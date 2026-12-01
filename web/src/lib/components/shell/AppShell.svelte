@@ -31,6 +31,7 @@
 	import { StubHousehold } from '#lib/stub/household.ts';
 	import { StubAuditSource, auditScenarioOf } from '#lib/stub/audit.ts';
 	import { StubWealthSource, signedInAs, startsEmpty } from '#lib/stub/source.ts';
+	import { eveningOf, seedEvening } from '#lib/stub/ways.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import { provideShell } from './actions.ts';
 	import { applyAppearance } from './appearance.ts';
@@ -74,6 +75,10 @@
 		empty: startsEmpty(window.location.search),
 		...(signedIn ? { me: signedIn } : {})
 	});
+	// ?evening=pot or ?evening=wedding opens the household with the evening's plans saved, the School fees pot applied
+	// and, with wedding, the wedding too, as the 2a states boards have them (MA-263).
+	const evening = eveningOf(window.location.search);
+	if (evening && !household.empty) seedEvening(household, evening);
 	// ?forecast=pot or ?forecast=wedding opens the Budget forecast on a later state of the evening it draws (MA-262).
 	provideWealth(new StubWealthSource(household, undefined, forecastRunOf(window.location.search)));
 	// Audit, Files and Activity read the same member's ledger (MA-184), so ?as= set on Home carries over to them.
@@ -235,6 +240,13 @@
 			void showChat(false).then(() => picker?.click());
 		}
 	});
+
+	/** A card's button that opens a page (MA-263): the sheet closes so the page shows, and the page opens. */
+	async function goTo(to: string) {
+		if (to !== 'budget') return;
+		if (sheet.open) closeSheet();
+		await goto(resolve('/budget'));
+	}
 
 	/** New conversation: an empty thread; a reply still being written stops where it is first. */
 	async function newConversation() {
@@ -422,6 +434,7 @@
 				onNew={() => void newConversation()}
 				{onPull}
 				{onLetGo}
+				onGo={(to: string) => void goTo(to)}
 			/>
 		</section>
 

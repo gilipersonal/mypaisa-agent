@@ -1,17 +1,18 @@
 /** Who may open which page (MA-185): signed out, every page of the app goes to the sign-in page; the sign-in page and an
  * invite link open for anyone. The dev switches that open the stub in a state (`?as=asha`, `?stub=empty`,
- * `?checkin=emi|several`, `?forecast=pot|wedding`, `?local`) count as signed in, so every earlier review link still
- * opens its page. */
+ * `?checkin=emi|several`, `?forecast=pot|wedding`, `?evening=pot|wedding`, `?local`) count as signed in, so every earlier
+ * review link still opens its page. */
 
 export const SIGN_IN = '/sign-in' as const;
 export const HOME = '/' as const;
 
-/** The query switches the stub already reads (MA-198, MA-205, MA-208, MA-262). */
+/** The query switches the stub already reads (MA-184, MA-198, MA-205, MA-208, MA-262, MA-263). */
 export const DEV_SWITCHES: readonly string[] = [
 	'as',
 	'stub',
 	'checkin',
 	'forecast',
+	'evening',
 	'audit',
 	'admin',
 	'check',
