@@ -22,6 +22,11 @@ export interface MoneyOptions {
 	whole?: boolean;
 }
 
+/** The sign a currency is written with: £, ₹, $ or €. */
+export function currencySymbol(currency: Currency): string {
+	return SYMBOL[currency];
+}
+
 export function isDecimal(value: string): boolean {
 	return DECIMAL.test(value);
 }
