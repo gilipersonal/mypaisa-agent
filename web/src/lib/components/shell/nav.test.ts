@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TestIDs } from '#lib/test-ids.ts';
-import { ADMIN, CHAT_TAB, MORE, MORE_PAGES, PAGES, TABS, isCurrent, isCurrentTab, placeOf } from './nav.ts';
+import { ADMIN, CHAT_TAB, MORE, MORE_PAGES, PAGES, TABS, cardTarget, isCurrent, isCurrentTab, placeOf } from './nav.ts';
 
 describe('the shell places', () => {
 	it('finds the page a path belongs to, the Chat tab standing for Home', () => {
@@ -76,5 +76,19 @@ describe('the shell places', () => {
 		]);
 		expect(new Set(side).size).toBe(side.length);
 		expect(side.some((id) => TABS.some((t) => t.testId === id))).toBe(false);
+	});
+});
+
+describe('MA-80 AC2: a card’s foot row opens its page at the record', () => {
+	it('reads the record from go.<page>/<id>, a page from go.<page>, and nothing else', () => {
+		expect(cardTarget('assets/ppfas')).toEqual({ page: 'assets', id: 'ppfas' });
+		expect(cardTarget('assets/monzo_savings')).toEqual({ page: 'assets', id: 'monzo_savings' });
+		expect(cardTarget('debts/hdfc')).toEqual({ page: 'debts', id: 'hdfc' });
+		expect(cardTarget('home')).toEqual({ page: 'home' });
+		expect(cardTarget('budget')).toEqual({ page: 'budget' });
+		expect(cardTarget('admin')).toBeUndefined();
+		expect(cardTarget('assets/')).toBeUndefined();
+		expect(cardTarget('budget/2026-10')).toBeUndefined();
+		expect(cardTarget('assets/../admin')).toBeUndefined();
 	});
 });

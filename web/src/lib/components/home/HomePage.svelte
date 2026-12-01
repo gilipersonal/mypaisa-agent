@@ -9,6 +9,7 @@
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { overviewQuery } from '#lib/api/queries.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
@@ -52,7 +53,7 @@
 			<h1 id="page-title" class="mp-large">Home</h1>
 			<p class="mp-foot mp-ink2">{sub}</p>
 		</div>
-		<HeaderControls views={overview.data?.views} rate={overview.data?.hero.rate} />
+		<HeaderControls views={overview.data?.views} rate={overview.data?.hero.rate} ask={PAGE_ASKS.home} />
 	</header>
 
 	{#if overview.data}

@@ -46,7 +46,13 @@ export const TestIDs = {
 	chatCheckIn: 'mp.chat.checkin',
 	chatCheckInConfirm: 'mp.chat.checkin.confirm',
 	chatCheckInMore: 'mp.chat.checkin.more',
-	chatCheckInUndo: 'mp.chat.checkin.undo'
+	chatCheckInUndo: 'mp.chat.checkin.undo',
+	pageAsk: 'mp.page.ask',
+	chatBack: 'mp.chat.back',
+	chatCardLink: 'mp.chat.cardLink',
+	chatToast: 'mp.chat.toast',
+	chatToastBack: 'mp.chat.toastBack',
+	chatCopyAddress: 'mp.chat.copyAddress'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

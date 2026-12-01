@@ -155,7 +155,7 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 				{ label: 'Units', value: 'about 10.8' },
 				{ label: 'Balanced', value: '£23,125' }
 			],
-			link: { label: 'Open Balanced', page: 'assets/balanced' }
+			link: { label: 'Open it on Assets', page: 'assets/balanced' }
 		});
 		// a saved card is not saved twice, and Open is the door's (MA-80): nothing is said
 		r.tapCard(id, 'confirm');
@@ -336,7 +336,7 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 			valued: '2026-10-26',
 			valuation_due: '2027-04-26'
 		});
-		expect(r.confirm()?.body.link).toEqual({ label: 'Open Home, Reading', page: 'assets/home' });
+		expect(r.confirm()?.body.link).toEqual({ label: 'Open it on Assets', page: 'assets/home' });
 	});
 
 	it('MA-39 AC6: the plain line names each question and its answers, and technical mode opens every Technical fold', () => {

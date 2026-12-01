@@ -46,4 +46,10 @@ public enum TestIDs {
   public static let chatCheckInConfirm = "mp.chat.checkin.confirm"
   public static let chatCheckInMore = "mp.chat.checkin.more"
   public static let chatCheckInUndo = "mp.chat.checkin.undo"
+  public static let pageAsk = "mp.page.ask"
+  public static let chatBack = "mp.chat.back"
+  public static let chatCardLink = "mp.chat.cardLink"
+  public static let chatToast = "mp.chat.toast"
+  public static let chatToastBack = "mp.chat.toastBack"
+  public static let chatCopyAddress = "mp.chat.copyAddress"
 }
