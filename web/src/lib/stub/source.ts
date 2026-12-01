@@ -6,6 +6,11 @@ import type { BudgetForecast } from '#lib/wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '#lib/wealth/overview.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '#lib/wealth/projection.ts';
 import type { PlanChange, Plans } from '#lib/wealth/plans.ts';
+import type { AssetFilters, AssetsPage, DebtsPage, RecordCorrection, RecordSheet } from '#lib/wealth/records.ts';
+import { buildAssets } from './assets.ts';
+import { buildAssetSheet } from './asset-sheet.ts';
+import { buildDebts, buildDebtSheet } from './debts.ts';
+import { correctRecord } from './record-correct.ts';
 import type { StubHousehold } from './household.ts';
 import { buildInvestedOwed, buildOwnOwe } from './home-charts.ts';
 import { buildOverview } from './overview.ts';
@@ -21,8 +26,47 @@ export class StubWealthSource implements WealthSource {
 		private readonly now: () => Date = () => new Date(),
 		/** Which of the evening's runs the Budget forecast shows (`./forecast.ts`): the school fees just saved, unless
 		 * the session opens on a later state. */
-		private readonly forecastRun: ForecastRun = 'R1'
+		private readonly forecastRun: ForecastRun = 'R1',
+		/** How the Assets and Debts reads behave (`recordsMode`): as they are, slow, failing, or with three prices a
+		 * close behind. */
+		private readonly records?: RecordsMode
 	) {}
+
+	/** A read of the records, as the mode asks: after a pause, or refused as the api's 503 would be. */
+	#read<T>(make: () => T): Promise<T> {
+		if (this.records === 'fail') return Promise.reject(new Error('The records could not be read.'));
+		if (this.records === 'slow')
+			return new Promise((resolve) =>
+				setTimeout(() => {
+					resolve(make());
+				}, 4000)
+			);
+		return Promise.resolve(make());
+	}
+
+	assets(view: string, currency: DisplayCurrency, filters: AssetFilters): Promise<AssetsPage> {
+		return this.#read(() => buildAssets(this.household, view, currency, filters, this.records === 'behind'));
+	}
+
+	asset(id: string, currency: DisplayCurrency): Promise<RecordSheet> {
+		return this.#read(() => buildAssetSheet(this.household, id, currency, this.records === 'behind'));
+	}
+
+	debts(view: string, currency: DisplayCurrency): Promise<DebtsPage> {
+		return this.#read(() => buildDebts(this.household, view, currency));
+	}
+
+	debt(id: string, currency: DisplayCurrency): Promise<RecordSheet> {
+		return this.#read(() => buildDebtSheet(this.household, id, currency));
+	}
+
+	/** Keeps the correction and its audit row, or rejects with the reason (`./record-correct.ts`). */
+	correctRecord(correction: RecordCorrection): Promise<void> {
+		return new Promise<void>((resolve) => {
+			correctRecord(this.household, correction, this.now());
+			resolve();
+		});
+	}
 
 	rates(): Promise<Rates> {
 		return Promise.resolve(this.household.rates);
@@ -81,6 +125,16 @@ export class StubWealthSource implements WealthSource {
  * states; anything else is the illustrative household. */
 export function startsEmpty(search: string): boolean {
 	return new URLSearchParams(search).get('stub') === 'empty';
+}
+
+/** How the stub's Assets and Debts reads behave, for seeing their states (MA-217): `?records=slow` reads for four
+ * seconds, `?records=fail` cannot read, `?records=behind` has three London prices a close behind; anything else reads
+ * as the figure set is. */
+export type RecordsMode = 'slow' | 'fail' | 'behind' | undefined;
+
+export function recordsMode(search: string): RecordsMode {
+	const mode = new URLSearchParams(search).get('records');
+	return mode === 'slow' || mode === 'fail' || mode === 'behind' ? mode : undefined;
 }
 
 /** Who the stubbed session is signed in as: `?as=asha` in the address opens the app as Asha, a member who is not an

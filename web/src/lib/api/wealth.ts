@@ -6,6 +6,7 @@ import type { BudgetForecast } from '../wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/overview.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
 import type { PlanChange, Plans } from '../wealth/plans.ts';
+import type { AssetFilters, AssetsPage, DebtsPage, RecordCorrection, RecordSheet } from '../wealth/records.ts';
 
 export interface WealthSource {
 	/** The day's ECB reference rates every converted figure is at (MA-213): a chat card's pounds are shown in the
@@ -38,4 +39,17 @@ export interface WealthSource {
 		currency: DisplayCurrency,
 		year?: number
 	): Promise<BudgetForecast>;
+	/** Assets (MA-217): the records of what is owned in the view, filtered, with the summary beside them, in the currency
+	 * the member reads totals in. */
+	assets(view: string, currency: DisplayCurrency, filters: AssetFilters): Promise<AssetsPage>;
+	/** One asset's sheet; a sheet marked `missing` when no record is at that id. */
+	asset(id: string, currency: DisplayCurrency): Promise<RecordSheet>;
+	/** Debts (MA-214): the loans and cards in the view, what is coming up, and what is owed and how it runs off. */
+	debts(view: string, currency: DisplayCurrency): Promise<DebtsPage>;
+	/** One loan's or card's sheet; `missing` when no record is at that id. */
+	debt(id: string, currency: DisplayCurrency): Promise<RecordSheet>;
+	/** An admin's correction in place to a figure of an asset or a debt (ARCHITECTURE §4.10). Refused for a member who
+	 * is not an admin, for a value the figure cannot take, and when the record has moved since the screen showed it;
+	 * the refusal's message is the reason, in the words the sheet shows. */
+	correctRecord(correction: RecordCorrection): Promise<void>;
 }

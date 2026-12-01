@@ -28,7 +28,7 @@
 	import { provideWealth } from '#lib/components/wealth/context.ts';
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
 	import { StubHousehold } from '#lib/stub/household.ts';
-	import { StubWealthSource, signedInAs, startsEmpty } from '#lib/stub/source.ts';
+	import { recordsMode, signedInAs, startsEmpty, StubWealthSource } from '#lib/stub/source.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import { provideShell } from './actions.ts';
 	import { applyAppearance } from './appearance.ts';
@@ -71,8 +71,16 @@
 		empty: startsEmpty(window.location.search),
 		...(signedIn ? { me: signedIn } : {})
 	});
-	// ?forecast=pot or ?forecast=wedding opens the Budget forecast on a later state of the evening it draws (MA-262).
-	provideWealth(new StubWealthSource(household, undefined, forecastRunOf(window.location.search)));
+	// ?forecast=pot or ?forecast=wedding opens the Budget forecast on a later state of the evening it draws (MA-262);
+	// ?records=slow, fail or behind shows Assets and Debts loading, unread, or three prices a close behind (MA-217).
+	provideWealth(
+		new StubWealthSource(
+			household,
+			undefined,
+			forecastRunOf(window.location.search),
+			recordsMode(window.location.search)
+		)
+	);
 	providePrivacy(new PrivacyMode(storage()));
 	provideHeaderChoice(new HeaderChoice(storage()));
 
