@@ -197,7 +197,7 @@ preferences (§1, rule 4).
 
 | You | MyPaisa |
 | --- | --- |
-| Open the app for the first time and sign in with Apple or Google | A three-step setup in the chat: base currency, what you hold (send a factsheet or a screenshot, or type it), how often to be told things. You become the household's owner, and its first admin. |
+| Open the app for the first time and sign in with Apple or Google | A three-step setup in the chat: base currency, what you hold (send a factsheet or a screenshot, or type it), how often to be told things; each answer is saved as it is given, with no card or Confirm (Arun, 1 Dec 2026, MA-35). You become the household's owner, and its first admin. |
 | Tap **Invite** in the Admin center (or type `/invite`) | A one-time link, sent with iOS's share sheet. Your wife opens it on her iPhone and signs in with her own Apple or Google account; she is a member of the same household, with her own chat, her own accounts and her own preferences; she views, unless you make her an admin in the chat (MA-308) |
 | Tap **Household** or **Me** on Home or the Portfolio card | The household overview across every member and account, or your own accounts in detail. An admin can open any member's detail; a member sees their own and the household totals |
 | Send a factsheet PDF (the camera, a scan, Photos or Files) | Reads it, shows a card: name, ISIN, cost, what it holds, where it invests; you tap Confirm |
@@ -223,7 +223,7 @@ preferences (§1, rule 4).
 | As an admin, say "£40,000 for a car deposit by Sep 2028", then ask "what would it take?" | A goal card from the solver: where the goal stands, the date it is reached at today's saving, the monthly saving that reaches it on time, and from the fan the chance; saved on Confirm, and every member sees it (§6.1, MA-314) |
 | Say "compare: a house in 2028, a house in 2030, no house" | Three scenarios side by side at 5, 10 and 20 years, with the leanest month and each goal's date, from one run of the engine; an admin keeps one by name or turns it into plan items with one Confirm (§6.3, MA-317) |
 | As an admin, open the chat on a Monday | One quiet digest card: what changed last week and why, what is coming (a maturity, a fixed rate ending, a tax year's end), and anything worth a look, all as facts; at most one timely nudge in the week besides (§10.1, MA-316) |
-| Pause MyPaisa in You, or type `/pause` | Everything scheduled stops until Resume (`/resume`); the kill switch |
+| Pause MyPaisa in You, or type `/pause` | Everything scheduled stops until any admin resumes it (Resume in You, or `/resume`); the kill switch. Pause and privacy mode act at once from You, the two exceptions to the card-and-Confirm rule for a preference: privacy is the device's own, and pause is the kill switch (Arun, 1 Dec 2026, MA-35) |
 
 Silence is a feature: about ten notifications a week, two with sound at most.
 
@@ -804,6 +804,12 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   2. A before → after line appears, with Save.
   3. Save writes the change as a `correction` event with its audit row
      (`via: inline_edit`).
+  The web app does it the same way on every page, in the row (MA-201 f1,
+  Arun, 1 Dec 2026): the figure's row opens into the field, before → after,
+  what follows, Save and Cancel; after Save the row keeps the new figure,
+  Saved and its audit line. Under Hide amounts a money figure offers "Show
+  this figure", which shows that one figure until Save or Cancel; offline a
+  correction is queued, sent once, and refused if the record moved.
 - **Deleting** a record, an event or a plan item happens only in the chat
   (MA-309): "delete the old Monzo pot" drafts the delete, and a card names
   what goes with it (child records, commitments, open check-ins); Confirm,
@@ -812,7 +818,14 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   rows and files are kept for good. "Restore the Monzo pot" brings it back
   the same way, with its audit row. Deleting is for a record added by
   mistake; closing one that ended (`closed`, `matured`, `sold`) stays
-  separate. Nothing is ever erased.
+  separate, so asked to delete a debt the chat first asks "paid off, or
+  added by mistake?". The delete card shows every figure that moves as
+  before → after, with a red Confirm used for deletes only; every delete,
+  a plan item's included, takes the second check; a plan item that pays the
+  deleted record pauses with it and returns on restore; Audit offers an
+  admin "Restore it in the chat" (MA-309 g1, Arun, 1 Dec 2026). A saved
+  change offers Undo to admins until the record next changes (MA-34 e1).
+  Nothing is ever erased.
 - **Nothing can be added or deleted in place,** and a derived figure (an
   EMI, a maturity value, net worth) is not editable: its inputs are.
 - **One write service** takes every path. It validates the change against the
@@ -1919,7 +1932,17 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   palette, the same as the iPad's: go to a page, find a record, or ask, its
   first row sending the question to the chat; nothing is created in it (MA-301
   g 1a; Arun, 23 Nov 2026). A flow
-  started on the laptop finishes on the phone.
+  started on the laptop finishes on the phone. Every page but the Admin
+  center has an Ask in its head that names what it asks about ("Ask about
+  Home") and opens the chat with that question in the composer, never sent
+  unasked; every card about a record carries an "Open it on …" row that opens
+  the page at that record (MA-80 a1, Arun, 1 Dec 2026). The chat's chips
+  follow the conversation, at most four, Help last; the first-run setup is a
+  card per step, and an invited member gets a short setup of her own, how
+  often to be told things (MA-35 b1). A file sent in the chat registers on
+  the same card as a sentence, with a "What the file says" fold (MA-37 c2);
+  "What changed this week?" lists the last seven days' changes by day, as
+  Audit shows them, only those the asker may see (MA-40 d1).
 - **The header's controls** (MA-358): at the top right of every page's head,
   whose view as a dropdown (Household, Me, each member), the currency, Light
   or Dark and Hide amounts, as labelled pills carried from page to page; one
