@@ -9892,6 +9892,22 @@
       ]
     },
     {
+      "key": "MA-367",
+      "type": "Task",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "Confluence publishes need no read-back: plan-sync's check and CI stop requiring the receipt",
+      "status": "In Progress",
+      "labels": [],
+      "arch": [
+        "15"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Arun, 1 Dec 2026: \"The verification process for confluence updates can we skip that please ? its taking long, I need faster uploads and model for confluence upload can be sonnet\"; asked, he chose to turn the receipt check off. A page published with no read-back is a note, not a failure; a read-back taken that differs still fails. Publish lanes run on Sonnet and only send the pages.",
+      "code": []
+    },
+    {
       "key": "MA-363",
       "type": "Story",
       "epic": "MA-9",
