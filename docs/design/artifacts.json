@@ -120,6 +120,66 @@
       "url": "https://claude.ai/artifact/UMuQNsNRQ4GV6M1RcTFCYP",
       "status": "record",
       "note": "MA-101's options round, 23 Oct 2026; its decision is docs/design/reviews/MA-101/."
+    },
+    {
+      "name": "MA-355 design review",
+      "url": "https://claude.ai/artifact/CLEEGezfb8aaiEBfeSKKJ6",
+      "status": "record",
+      "note": "MA-355's options round, 25 Nov 2026; a dated record, never republished. Its page is docs/design/reviews/MA-355/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-355/."
+    },
+    {
+      "name": "MA-224 design review",
+      "url": "https://claude.ai/artifact/XgnykUCzfAohsDiyT66Aix",
+      "status": "record",
+      "note": "MA-224's options round, 25 Nov 2026; a dated record, never republished. Its page is docs/design/reviews/MA-224/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-224/."
+    },
+    {
+      "name": "MA-185 design review",
+      "url": "https://claude.ai/artifact/3Qi16PACWiVmD4WAtYnqAs",
+      "status": "record",
+      "note": "MA-185's options round, 25 Nov 2026; a dated record, never republished. Its page is docs/design/reviews/MA-185/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-185/."
+    },
+    {
+      "name": "MA-32 design review",
+      "url": "https://claude.ai/artifact/LavYFM65ohRUigs5epK1Bu",
+      "status": "record",
+      "note": "MA-32's options round, 1 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-32/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-32/."
+    },
+    {
+      "name": "MA-217 design review",
+      "url": "https://claude.ai/artifact/EWUcMrVk2Ze22TC8QTh5xv",
+      "status": "record",
+      "note": "MA-217's options round, 1 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-217/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-217/."
+    },
+    {
+      "name": "MA-96 design review",
+      "url": "https://claude.ai/artifact/PeXaVSAy4HzyUmpxxFQWGK",
+      "status": "record",
+      "note": "MA-96's options round, 1 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-96/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-96/."
+    },
+    {
+      "name": "MA-184 (Audit, Files and Activity) design review",
+      "url": "https://claude.ai/artifact/PXkGqgaLeHCWm8SzmzKhtJ",
+      "status": "record",
+      "note": "MA-184's options round, 1 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-184/options-audit.html, published with root docs/design, and its decision is docs/design/reviews/MA-184/."
+    },
+    {
+      "name": "MA-184 (the Admin center) design review",
+      "url": "https://claude.ai/artifact/CG5r6frLVtnYw6yfMSDUQy",
+      "status": "record",
+      "note": "MA-184's options round, 1 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-184/options-admin.html, published with root docs/design, and its decision is docs/design/reviews/MA-184/."
+    },
+    {
+      "name": "MA-39 design review",
+      "url": "https://claude.ai/artifact/NYjwAmjb3f3BfPL5ux2Xjb",
+      "status": "record",
+      "note": "MA-39's options round, 1 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-39/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-39/."
+    },
+    {
+      "name": "MA-197 design review",
+      "url": "https://claude.ai/artifact/R3HoPFhz8jp6oGLNfXxhtp",
+      "status": "record",
+      "note": "MA-197's options round, 1 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-197/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-197/."
     }
   ]
 }
