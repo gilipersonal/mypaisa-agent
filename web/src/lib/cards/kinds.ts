@@ -9,6 +9,8 @@ import type { CardEnvelope } from './types.ts';
 export interface CardRow {
 	label: string;
 	value: string;
+	/** `up` draws the value in the gain's colour ("▲ £13,000"). */
+	tone?: 'up';
 }
 
 export interface ConfirmBody {
@@ -18,9 +20,23 @@ export interface ConfirmBody {
 	rows: CardRow[];
 	/** A quiet line under the rows, shown while the card waits. */
 	hint?: string;
-	state: 'open' | 'saved' | 'cancelled';
+	/** `working` holds the card's place while the engine works the figures out (no Confirm until they are there);
+	 * `closed` is a Confirm left for a day, so a stale one is never tappable (MA-39). */
+	state: 'open' | 'saved' | 'cancelled' | 'working' | 'closed';
 	/** ISO 8601, when Confirm saved it; the card says "Saved · in the audit log" with the time. */
 	saved_at?: string;
+	/** A guided flow's Confirm (MA-39): the saved check sits in its over line, as Web v4 · Guided flows 1a draws it. */
+	guided?: boolean;
+	/** The Technical fold: the working, a row each. Open from the start in technical mode. */
+	tech?: { open: boolean; rows: CardRow[] };
+	/** The row at the foot of a saved card that opens the record's screen: its tap sends `go.<page>` (MA-80). */
+	link?: { label: string; page: string };
+	/** With privacy on (1b·4b): the title, rows and hint that carry no amount and no rate; Show amounts shows this card. */
+	masked?: { title: string; rows: CardRow[]; hint?: string; fallback?: string };
+	/** Dimmed while an answer is being changed; it comes back worked out again. */
+	dimmed?: boolean;
+	/** Closed after a day: the line under the title and the footer. Start again sends `flow.again`. */
+	closed?: { text: string; foot: string };
 }
 
 export interface Money {
@@ -44,7 +60,36 @@ export type FigureCard = CardEnvelope<'figure', FigureBody>;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 
 function isRow(v: unknown): v is CardRow {
-	return isObject(v) && typeof v.label === 'string' && typeof v.value === 'string';
+	return (
+		isObject(v) &&
+		typeof v.label === 'string' &&
+		typeof v.value === 'string' &&
+		(v.tone === undefined || v.tone === 'up')
+	);
+}
+
+const STATES = ['open', 'saved', 'cancelled', 'working', 'closed'];
+const isRows = (v: unknown) => Array.isArray(v) && v.every(isRow);
+const optional = (v: unknown, test: (x: unknown) => boolean) => v === undefined || test(v);
+
+/** The parts a guided flow's Confirm adds (MA-39); each is optional, so a card without them is as it was. */
+function guidedParts(b: Record<string, unknown>): boolean {
+	return (
+		optional(b.guided, (g) => typeof g === 'boolean') &&
+		optional(b.dimmed, (d) => typeof d === 'boolean') &&
+		optional(b.tech, (t) => isObject(t) && typeof t.open === 'boolean' && isRows(t.rows)) &&
+		optional(b.link, (l) => isObject(l) && typeof l.label === 'string' && typeof l.page === 'string') &&
+		optional(
+			b.masked,
+			(m) =>
+				isObject(m) &&
+				typeof m.title === 'string' &&
+				isRows(m.rows) &&
+				optional(m.hint, (h) => typeof h === 'string') &&
+				optional(m.fallback, (f) => typeof f === 'string')
+		) &&
+		optional(b.closed, (c) => isObject(c) && typeof c.text === 'string' && typeof c.foot === 'string')
+	);
 }
 
 export function isConfirmCard(card: CardEnvelope): card is ConfirmCard {
@@ -56,9 +101,10 @@ export function isConfirmCard(card: CardEnvelope): card is ConfirmCard {
 		typeof b.title === 'string' &&
 		Array.isArray(b.rows) &&
 		b.rows.every(isRow) &&
-		(b.state === 'open' || b.state === 'saved' || b.state === 'cancelled') &&
+		STATES.includes(b.state as string) &&
 		(b.hint === undefined || typeof b.hint === 'string') &&
-		(b.saved_at === undefined || typeof b.saved_at === 'string')
+		(b.saved_at === undefined || typeof b.saved_at === 'string') &&
+		guidedParts(b)
 	);
 }
 

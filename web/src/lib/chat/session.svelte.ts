@@ -11,9 +11,11 @@ import {
 	activeTurn,
 	addOwn,
 	applyFrame,
+	clearWaiting,
 	emptyTimeline,
 	finishTurn,
 	markOwn,
+	markWaiting,
 	type FileRef,
 	type Timeline
 } from './timeline.ts';
@@ -81,6 +83,7 @@ export class ChatSession {
 	start(): () => void {
 		this.online = this.net.online();
 		for (const pending of this.outbox.list()) {
+			if (pending.answer) continue; // a flow's answer makes no bubble; it goes with the rest
 			this.#update((t) => addOwn(t, pending, 'waiting'));
 		}
 		this.#stops.push(
@@ -113,12 +116,19 @@ export class ChatSession {
 		};
 	}
 
-	async send(text: string): Promise<void> {
+	/** Sends the member's words; `from` names the page they were sent from (MA-80: a page's Update value). */
+	async send(text: string, from?: string): Promise<void> {
 		const body = text.trim();
 		const file = this.attachment;
 		if (!body && !file) return;
 		this.attachment = undefined;
-		const message = { id: this.#newId(), text: body, at: this.#now().toISOString(), ...(file ? { file } : {}) };
+		const message = {
+			id: this.#newId(),
+			text: body,
+			at: this.#now().toISOString(),
+			...(file ? { file } : {}),
+			...(from ? { from } : {})
+		};
 		if (!this.online) {
 			this.outbox.add(message);
 			this.#update((t) => addOwn(t, message, 'waiting'));
@@ -138,6 +148,11 @@ export class ChatSession {
 		const sent = await this.outbox.flush(async (pending) => {
 			this.#update((t) => markOwn(t, pending.id, 'sending'));
 			await this.transport.send(pending);
+			const answer = pending.answer;
+			if (answer) {
+				this.#update((t) => clearWaiting(t, answer.card));
+				return;
+			}
 			const at = timeOf(this.#now());
 			this.#update((t) => markOwn(t, pending.id, 'sent', `Sent at ${at}, when the connection came back`));
 		});
@@ -155,6 +170,18 @@ export class ChatSession {
 
 	tap(cardId: string, action: CardAction): Promise<void> {
 		return this.transport.tap(cardId, action);
+	}
+
+	/** A guided flow's answer (MA-39). It is a message to the server, so offline it waits like one: in the outbox, in
+	 * order, sent once when the connection is back; it makes no bubble, so the wait shows on the card it answers. */
+	async answer(cardId: string, action: CardAction): Promise<void> {
+		// Cancel, a folded line, Start again, Tell and Add are the card's own controls, not an answer to wait with.
+		if (this.online || /^flow\.(?:cancel|reopen|again|tell|add)$/.test(action)) {
+			await this.transport.tap(cardId, action);
+			return;
+		}
+		this.outbox.add({ id: this.#newId(), text: '', at: this.#now().toISOString(), answer: { card: cardId, action } });
+		this.#update((t) => markWaiting(t, cardId, action));
 	}
 
 	/** Stop: the turn ends where it is, and what was written stays. */

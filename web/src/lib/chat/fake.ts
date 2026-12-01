@@ -9,7 +9,9 @@ import { CARD_SCHEMA_VERSION } from '#lib/cards/types.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import type { StubHousehold } from '#lib/stub/household.ts';
 import { monzoSavings } from '#lib/stub/records.ts';
+import { flowScenarioOf, type FlowScenario } from '#lib/stub/flows.ts';
 import type { CheckInScript } from './checkins.ts';
+import { FlowScript } from './flows.ts';
 import { PlanScript } from './plans.ts';
 import type { CardAction, ChatTransport, Outgoing } from './transport.ts';
 import { WaysScript } from './ways.ts';
@@ -89,6 +91,9 @@ export class FakeTransport implements ChatTransport {
 		ways: (turn, gap) => this.#ways.offer(turn, gap)
 	});
 
+	/** MA-39: the guided flows, a card per question (`./flows.ts`); set up in the constructor, which knows the scenario. */
+	#flows: FlowScript;
+
 	constructor(
 		private readonly clock: Clock = realClock,
 		/** How long between two words while a reply streams. */
@@ -98,8 +103,24 @@ export class FakeTransport implements ChatTransport {
 		/** The stub household Confirm writes to (MA-208), so the pages beside the chat move when a record is saved. */
 		private readonly household?: StubHousehold,
 		/** The scripted check-ins (MA-205), when the address asks for them. */
-		private readonly checkIns?: CheckInScript
+		private readonly checkIns?: CheckInScript,
+		/** MA-39: the guided flow moment to open on (`?flow=resumed`, `expired`, `expired-confirm`); by default the
+		 * address's own, until the shell passes it as it does `?checkin=`. */
+		flowScenario: FlowScenario | undefined = flowScenarioOf(typeof location === 'undefined' ? '' : location.search)
 	) {
+		this.#flows = new FlowScript(
+			{
+				emit: (event, data) => {
+					this.#emit(event, data);
+				},
+				after: (key, fn, ms) => {
+					this.#after(key, fn, ms);
+				},
+				now: () => this.clock.now(),
+				household: () => this.household
+			},
+			flowScenario
+		);
 		// MA-205: the check-ins speak through this transport's frames and clock.
 		this.checkIns?.attach({
 			emit: (event, data) => {
@@ -115,6 +136,7 @@ export class FakeTransport implements ChatTransport {
 	connect(onFrame: (frame: StreamFrame) => void): () => void {
 		this.#onFrame = onFrame;
 		this.checkIns?.arrive(); // MA-205: today's check-in arrives once the chat is connected
+		this.#flows.arrive(); // MA-39: a flow left open waits where it was asked; one left a day has closed
 		return () => {
 			this.#onFrame = undefined;
 			for (const cancel of this.#cancels.values()) cancel();
@@ -124,12 +146,18 @@ export class FakeTransport implements ChatTransport {
 
 	send(message: Outgoing): Promise<void> {
 		if (!this.#onFrame) return Promise.reject(new Error('not connected'));
+		// MA-39: a flow's answer that waited offline: it goes to its card, and makes no bubble.
+		if (message.answer) {
+			this.#flows.tap(message.answer.card, message.answer.action);
+			return Promise.resolve();
+		}
 		this.#emit('message', {
 			id: message.id,
 			role: 'member',
 			text: message.text,
 			at: this.clock.now().toISOString(),
-			...(message.file ? { file: message.file } : {})
+			...(message.file ? { file: message.file } : {}),
+			...(message.from ? { meta: `from ${message.from}’s page` } : {})
 		});
 		this.#after(message.id, () => {
 			this.#answer(message);
@@ -153,6 +181,10 @@ export class FakeTransport implements ChatTransport {
 	}
 
 	tap(cardId: string, action: CardAction): Promise<void> {
+		if (this.#flows.owns(cardId)) {
+			this.#flows.tap(cardId, action);
+			return Promise.resolve();
+		}
 		if (this.#ways.owns(action)) {
 			this.#ways.tap(cardId, action);
 			return Promise.resolve();
@@ -214,6 +246,7 @@ export class FakeTransport implements ChatTransport {
 		}
 		if (this.#plans.answer(message)) return;
 		if (this.#ways.answer(message)) return;
+		if (this.#flows.answer(message)) return;
 		const text = message.text.trim();
 		// MA-205: an amount a check-in's short flow asked for.
 		if (this.checkIns?.takeText(text)) return;

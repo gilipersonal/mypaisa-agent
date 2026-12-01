@@ -221,8 +221,8 @@
 	}
 
 	provideShell({
-		openChat: (question?: string) => {
-			void showChat(question === undefined).then(() => (question ? chat.send(question) : undefined));
+		openChat: (question?: string, from?: string) => {
+			void showChat(question === undefined).then(() => (question ? chat.send(question, from) : undefined));
 		},
 		attachFile: () => {
 			void showChat(false).then(() => picker?.click());

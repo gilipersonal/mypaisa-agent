@@ -24,6 +24,27 @@ describe('the chat boards’ cards', () => {
 		expect(isConfirmCard(env('confirm', { ...confirm, state: 'cancelled', hint: undefined }))).toBe(true);
 	});
 
+	it('MA-39 AC7: reads a guided flow’s Confirm: working, closed, its Technical fold, Open, privacy’s words, dimmed', () => {
+		const guided = {
+			...confirm,
+			guided: true,
+			dimmed: true,
+			rows: [{ label: 'Change', value: '▲ £13,000', tone: 'up' }],
+			tech: { open: false, rows: [{ label: 'Event', value: 'x' }] },
+			link: { label: 'Open Home, Reading', page: 'assets/home' },
+			masked: { title: 't', rows: [], hint: 'h', fallback: 'f' }
+		};
+		expect(isConfirmCard(env('confirm', guided))).toBe(true);
+		expect(isConfirmCard(env('confirm', { ...confirm, state: 'working', rows: [] }))).toBe(true);
+		expect(isConfirmCard(env('confirm', { ...confirm, state: 'closed', closed: { text: 'a', foot: 'b' } }))).toBe(true);
+		expect(isConfirmCard(env('confirm', { ...guided, rows: [{ label: 'a', value: 'b', tone: 'down' }] }))).toBe(false);
+		expect(isConfirmCard(env('confirm', { ...guided, tech: { open: 'no', rows: [] } }))).toBe(false);
+		expect(isConfirmCard(env('confirm', { ...guided, link: { label: 'x' } }))).toBe(false);
+		expect(isConfirmCard(env('confirm', { ...guided, masked: { title: 't', rows: [], hint: 3 } }))).toBe(false);
+		expect(isConfirmCard(env('confirm', { ...guided, closed: { text: 'a' } }))).toBe(false);
+		expect(isConfirmCard(env('confirm', { ...guided, guided: 'yes' }))).toBe(false);
+	});
+
 	it('refuses a Confirm card it cannot draw', () => {
 		expect(isConfirmCard(env('figure', confirm))).toBe(false);
 		expect(isConfirmCard(env('confirm', null))).toBe(false);
