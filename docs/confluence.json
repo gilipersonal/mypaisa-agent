@@ -925,9 +925,9 @@
   },
   "phase-02-web.jpg": {
    "page": "phase-02",
-   "media": "c9cc0f85-9410-4f92-857b-c8d13bb9195a",
+   "media": "e53e44b2-7c46-41c8-bc56-2409e3075445",
    "collection": "contentId-197173",
-   "source": "be19f3d339b14fe5eb7d6df68010c0146ca67f23b3cfe61b04b6085b5ac9db7c"
+   "source": "0e74f6fe115f41e994669129c52fa0f9deef60f8662f67b8daac9d5efeb850ed"
   },
   "phase-02-ios.jpg": {
    "page": "phase-02",
@@ -1003,9 +1003,9 @@
   },
   "phase-08-web.jpg": {
    "page": "phase-08",
-   "media": "6165e625-ed10-4f69-87c1-a70ebeda0a1d",
+   "media": "5f6cdebe-9c8f-4f00-9bc7-8fc3d647a48d",
    "collection": "contentId-294962",
-   "source": "6abfecc5de8c8aa09b759012c99d2180272557dd23a6466c828ff90787ea514f"
+   "source": "d9ca824f006ecb4c49eeb40ce4fc0a82ac98a722ad8d38bb7ede45f05e846c85"
   },
   "phase-08-ios.jpg": {
    "page": "phase-08",
@@ -1063,9 +1063,9 @@
   },
   "phase-13-web.jpg": {
    "page": "phase-13",
-   "media": "491e0a53-e69c-4d3b-9117-a3b6e7d8f962",
+   "media": "c82be013-e464-4fca-8d41-b6766a2bf88b",
    "collection": "contentId-66125",
-   "source": "1780579f3bb5579f40fe25623e868696705db32efefc4ed3585d5fdd39862a48"
+   "source": "6451400ed0bd4a6b8bb8fc4ab0fcf6a90af571b3a9372c572ea939e78bb8af6c"
   },
   "phase-13-ios.jpg": {
    "page": "phase-13",
@@ -2515,15 +2515,15 @@
   },
   "screens-audit-web-v4-audit-activity-and-files.jpg": {
    "page": "screens-audit",
-   "media": "ad00984b-523b-413a-a28c-6da364f9616f",
+   "media": "db3d5456-fb42-41df-b2a9-ab41344f71bf",
    "collection": "contentId-328059",
-   "source": "a92e69832a711335ce2fbee043952311d513848efc41c3ae8bd08decf18683b9"
+   "source": "762f144e233fed0ef7f32fdd88a9b8444dc1d308bb85754f4321dd2f871f3c6c"
   },
   "screens-admin-web-v4-admin-center.jpg": {
    "page": "screens-admin",
-   "media": "7d5d5f17-4802-418b-9cd2-7d36655e4a15",
+   "media": "0925cb26-ed68-4221-963a-c6c4e439d81c",
    "collection": "contentId-197333",
-   "source": "38cc7920bc931bfd07ba2a18178a60378f38852c33dc7a13bae721a36b06a671"
+   "source": "66c2a7cde34d191f1d95c8322ab03e9cd28b0124927648a8d0e7392ec085e911"
   },
   "screens-admin-iphone-v4-admin-center.jpg": {
    "page": "screens-admin",
@@ -2668,6 +2668,42 @@
    "media": "a9f06f4d-0d9d-4669-9b02-e9736064385f",
    "collection": "contentId-66165",
    "source": "16ea7c020f18ba920cc6bd41d744ed74dd7ca2a5b387f95dd9400f500f50487b"
+  },
+  "screens-audit-web-v4-audit-activity-and-files-1a-1.jpg": {
+   "page": "screens-audit",
+   "media": "39f1f363-b43c-4828-be36-874e8bbf178a",
+   "collection": "contentId-328059",
+   "source": "e65e717f596124b4b22932700be46fca08485d369438a8b84aa4605cfd102de2"
+  },
+  "screens-audit-web-v4-audit-activity-and-files-1a-2.jpg": {
+   "page": "screens-audit",
+   "media": "449d80d8-eace-4c29-a1b0-f636f81b6138",
+   "collection": "contentId-328059",
+   "source": "e4622ced72744160030b5f6521f293b28a8399c9c2f2a84d5e47e6d240df4dd4"
+  },
+  "screens-audit-web-v4-audit-activity-and-files-1a-3.jpg": {
+   "page": "screens-audit",
+   "media": "8a6d0a51-73d2-45c0-8af3-725b6412862f",
+   "collection": "contentId-328059",
+   "source": "d94d8410143230e2f507c22e41635b9ed33ed53f7250590462983c058ab8bd19"
+  },
+  "screens-admin-web-v4-admin-center-1a-1.jpg": {
+   "page": "screens-admin",
+   "media": "598c23aa-0ec3-4c91-9d7e-7df9f743b327",
+   "collection": "contentId-197333",
+   "source": "efa9756505f8549a57ab6e0fa3f4a197178d2388bc4b522ebd1021ee4da321d7"
+  },
+  "screens-admin-web-v4-admin-center-1a-2.jpg": {
+   "page": "screens-admin",
+   "media": "293cd11a-833c-437e-95b9-24fe5a1f136b",
+   "collection": "contentId-197333",
+   "source": "e6f7166ff38831bf91fca027cb837855341b2add19bded4fef391da124d30d7b"
+  },
+  "screens-admin-web-v4-admin-center-1a-3.jpg": {
+   "page": "screens-admin",
+   "media": "c97394b9-eb78-48e1-bff2-b29521937f55",
+   "collection": "contentId-197333",
+   "source": "a4518d910128b77c1a1aa74a1103441acf0bead9e22471ed34c975286c3f9c3d"
   }
  },
  "databases": {
