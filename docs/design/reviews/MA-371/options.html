@@ -1,0 +1,190 @@
+<title>Web UI Wave 1</title>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Layout: one reading column; each part's options as tabs over a framed board, then the questions to settle, each with a suggested answer. Warm ledger tokens (MyPaisa DS v1). */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 32px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 74ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.1); border-radius: 999px; padding: 8px 12px; text-decoration: none; font: 600 14px/20px var(--ui); }
+.nav a:focus-visible, .tabs button:focus-visible, .open a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.item { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.prob { margin: 4px 0 0; color: var(--ink2); max-width: 80ch; }
+.prob b { color: var(--ink); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.opt { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.opt.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.opt p { margin: 0; font-size: 15px; line-height: 21px; }
+.opt .cost { margin-top: 6px; color: var(--ink2); }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(940px, 86vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.qs { margin: 0; padding-left: 20px; color: var(--ink2); max-width: 86ch; display: flex; flex-direction: column; gap: 8px; }
+.qs b { color: var(--ink); }
+.qs .ans { color: var(--good); font-weight: 600; }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+@media (max-width: 520px) { .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-371 &#xB7; wave 1 of the web UI &#xB7; options round &#xB7; Tue 1 Dec 2026</span>
+    <h1>Wave 1: joining up, and the chat&#x2019;s basics</h1>
+    <p>Your words, 1 Dec 2026: <q>lets build all the UI for webapp and PWA</q>. This is the first of eight waves. Eight parts, nine stories, drawn in today&#x2019;s shell (the four head pills, the chat as a sheet, the phone tabs) at 1440 and 390, light and dark, each with Hide amounts on, a member who is not an admin, and its empty, loading and error states. Parts a to g have two or three options; the first tab is the one I would pick. Part h is your 1b pick from 25 Oct carried into today&#x2019;s sheet, with its four missing states; it needs no pick.</p>
+    <p>Pick one option a part, or say <q>none of these</q> and what to change. Each part ends with questions only you can answer, each with the answer I would take; a yes to the suggested answers is enough. Browser only, as you chose; iPhone and iPad follow the picks when iOS starts.</p>
+    <nav class="nav" id="nav" aria-label="Parts"></nav>
+  </header>
+  <div id="parts"></div>
+  <p class="foot">Nothing here is built. After your picks the chosen frames move into app-v1, the trace marks each story picked and clears its undrawn items, and each story is built on stub data on its own branch. Figures and names are illustrative, from the design figure set: Mon 26 Oct 2026, prices at the Fri 23 Oct close, &#xA3;1 = &#x20B9;112.50. Found along the way and filed: MA-372 (Hide amounts leaks in the built chat cards and the in-place editor), MA-373 (two picked boards whose figures disagree), and the icon fault on MA-356.</p>
+</div>
+<script>
+(function () {
+  // every board path is written here, in the page's own table; nothing is read back from the page
+  var BASE = "reviews/MA-371/";
+  var PARTS = [
+    { k: "a", title: "A card opens its page; each page’s Ask opens the chat", story: "MA-80", file: "a · Cards and Ask.dc.html",
+      prob: "Cards in the chat open the page and record they are about, and every page has a way to ask the chat about it. Also the /web reply.",
+      opts: [
+        { id: "a1", name: "Ask in the page head", rec: true, why: "One Ask pill first in the head (“Ask about Home”, “Ask about Parag Parikh”) opens the chat with the question in the composer, ready to edit before sending. Every card about a record gets the saved Confirm card’s foot row, “Open it on Assets ›”; the page opens at that record with a “Back to the chat” toast. One place on every page, there while loading and for every member, never sends unasked, reuses the built link row.", cost: "Asks about the page, not one card; a record’s Ask moves from its sheet up to the head." },
+        { id: "a2", name: "Ask on every card", why: "Each card has its own Ask in its title row and sends that card’s question at once; a chat card’s title is its link.", cost: "Four or more Asks a page, a question sent before it is read, a title link easy to miss, no Ask while loading." },
+        { id: "a3", name: "The chat knows the page", why: "No new buttons: however the chat opens, the composer starts with a removable chip naming the page, and the suggestions become questions about it.", cost: "Nothing on a page says you can ask about it; on a phone the chip names a page already left." } ],
+      qs: [ ["Should Ask put the question in the composer (a1) or send it at once (a2, and today’s “Why?”)?", "Put it in the composer, and the “Why?” button does the same."],
+            ["Should Activity, Files and the Admin center get an Ask too?", "Activity and Files yes; the Admin center no."],
+            ["In the web app, should /web copy its address, or stay an iOS-only reply?", "Copy the address, as drawn."] ] },
+    { k: "b", title: "The chat’s basics: first-run setup, help, chips, pause, resume, privacy", story: "MA-35", file: "b · Chat basics.dc.html",
+      prob: "Your settled answers are drawn: any admin resumes; setup answers save as given; pause and privacy act at once.",
+      opts: [
+        { id: "b1", name: "A card per step, chips that follow the conversation", rec: true, why: "Each setup question is a small card that folds to its answer with a tick, as the picked guided flows do. At most four chips above the composer; the first ones follow the conversation (Resume while paused, “Log money into it” after a holding is named), Help last. Pause and resume each reply with a card saying what stopped and what still works.", cost: "A chip can disappear from one day to the next; the owner’s help card scrolls at 390." },
+        { id: "b2", name: "One setup card, and a command tray", why: "The setup is one card in MA-197’s style; the chips never change (Commands, Net worth, What’s due, Add anything, Send a statement); Commands, “/” or “help” opens a grouped tray.", cost: "A second way of asking beside the picked guided flows, one more layer over the sheet, no chip leads with what you need next." } ],
+      qs: [ ["A holding named at setup step 2 still gets its own card and Confirm (adding a record needs one). Did “no card or Confirm” mean only the setup’s own answers?", "Yes: only the setup’s answers; a holding gets its card."],
+            ["May a member who is not an admin pause?", "No; she is offered her own quiet hours instead, as drawn."],
+            ["Does an invited member get a short setup of her own?", "Yes: just how often to be told things."],
+            ["Should Hide amounts set from the chat get an audit row?", "No: it is this device’s own setting."],
+            ["“pause” typed offline: wait in the outbox, or be refused at once?", "Wait in the outbox, as drawn."] ] },
+    { k: "c", title: "A factsheet or screenshot sent in the chat", story: "MA-37", file: "c · A file in the chat.dc.html", shared: "cs",
+      prob: "Drop, paste or attach a file; it is read by the quarantined reader; a card shows what was read and the one thing it is unsure of; an admin confirms; the file is kept in Files.",
+      opts: [
+        { id: "c2", name: "A “What the file says” fold", rec: true, why: "The picked register card line for line, with a “from the file” mark. Only the unsure line shows the file’s own words; every other source line is one tap away in a fold that also opens the file. A sentence and a file register the same way, summary first.", cost: "Checking a sure line takes a tap." },
+        { id: "c1", name: "Source lines inline", why: "Every line shows the file’s own words and page under it.", cost: "Half again as tall; Confirm a second screen down at 390; detail always open." },
+        { id: "c3", name: "The file beside the card", why: "The sheet widens to 1040 px and shows the file, numbered boxes matching the card’s lines.", cost: "Changes the picked 600 px sheet; the reader must return positions; every view opens the file (an audit row); the file must hide under Hide amounts." } ],
+      qs: [ ["When a member who is not an admin sends a file, should the admin be told, and able to read it into a card from Files?", "Yes to both."],
+            ["Is typing a PDF’s password into the composer acceptable (sent once to the reader, never stored)?", "Yes."],
+            ["Should a file dropped on a page with the chat closed open the chat?", "Yes."],
+            ["Offline: should a file wait in the browser like typed text?", "No: it fails with Try again, as drawn (files can be large)."] ] },
+    { k: "d", title: "“What changed this week?”", story: "MA-40", file: "d · What changed this week.dc.html",
+      prob: "The chat’s answer: every change in the records this week, who and when, each opening its record or audit row. Distinct from Home’s “What moved net worth”, which explains the money; this lists the audit rows.",
+      opts: [
+        { id: "d1", name: "By day, every change", rec: true, why: "The summary heads the card (“6 changes · 4 by you · 1 by Asha · 1 by the schedule”), then every change under Audit’s own day headings; more than six fold to the newest four. The chat and Audit can never disagree.", cost: "The longest card; “who” is a word on each row." },
+        { id: "d2", name: "By member, who first", why: "Grouped under Arun, Asha and the schedule.", cost: "Loses the week’s order; one day under three headings." },
+        { id: "d3", name: "The week in a few lines", why: "Counts by kind, the newest two, and “Open the week in Audit”.", cost: "Most of the list is on another page." } ],
+      qs: [ ["Does “this week” mean the last seven days or since Monday?", "The last seven days, as Audit’s range."],
+            ["File openings: counted but not listed, or listed?", "Counted, not listed."],
+            ["Should a member’s answer say some changes are not shown to her?", "No; it lists what she may see (ARCHITECTURE 4.6)."],
+            ["Is a fifth suggestion chip for admins acceptable?", "Yes, if b1 is picked it follows the conversation instead."],
+            ["The asker as “you”, or named?", "“You”."] ] },
+    { k: "e", title: "The Portfolio card and the Confirm card", story: "MA-34, MA-36", file: "e · Portfolio and Confirm cards.dc.html",
+      prob: "The Portfolio card shows the household’s and each member’s holdings; the Confirm card is the one shape every write goes through.",
+      opts: [
+        { id: "e1", name: "A compact list, and the built Confirm card", rec: true, why: "Total and Friday’s move on one line, Household / Me / Asha tabs, a 56 px row per holding, four then More. The Confirm card is the built one plus the unsure field’s amber mark, Undo after saving, and an offline Try again. The least new building; reads like Assets.", cost: "No picture of the split; before → after is text." },
+        { id: "e2", name: "A summary tile, then the rows", why: "A navy tile with the total and a split bar; the Confirm card leads with a Now → After tile.", cost: "Taller; moves the Confirm card away from what is built." },
+        { id: "e3", name: "Two columns on the desktop", why: "Summary left, a holding table right; the Confirm card as a Before | After table.", cost: "Narrow columns, a second phone layout, the biggest change from the built card." } ],
+      qs: [ ["How long does Undo stay, and who sees it?", "Admins only, until the record next changes."],
+            ["Do pensions and the SIPP count as holdings on the Portfolio card?", "No; they stay on Assets."],
+            ["Should the card’s tabs follow the head’s whose-view pill?", "Yes, follow the pill."],
+            ["Should a member who is not an admin see a Confirm card at all?", "No; keep the picked refusal (e1)."] ] },
+    { k: "f", title: "Correcting a figure in place, the same on every page", story: "MA-201", file: "f · Correct in place.dc.html",
+      prob: "Tap an editable figure, type, see before → after, Save; the same audit row as a correction made in the chat. Home, one asset, Budget and the Projection each do it their own way today; this picks one.",
+      opts: [
+        { id: "f1", name: "In the row", rec: true, why: "The figure opens where it stands: the field, before → after, what follows, Save and Cancel; after Save the row keeps the new figure, “Saved” and its audit line. Rule 4 in its own words, context kept, no overlay; three of four pages already open in the row.", cost: "The row pushes what is below it down; on a phone the keyboard can hide what follows." },
+        { id: "f2", name: "Popover, sheet below 600 px", why: "Budget’s menu container on every page; the page never moves; a “Corrected 09:52” chip and a toast after Save.", cost: "Covers the figure’s context; the audit line leaves the page; a bigger build." } ],
+      qs: [ ["Under Hide amounts, an editable money figure offers “Show this figure” (only that one, hidden again on Save). Right, or not tappable at all?", "“Show this figure”, as drawn."],
+            ["Offline: a correction queued, or refused?", "Queued, sent once, refused if the record moved."],
+            ["Which Home figures take a pencil?", "The check-in’s figure and the values in Largest assets."] ] },
+    { k: "g", title: "Deleting and restoring, only through the chat", story: "MA-309", file: "g · Delete and restore.dc.html", shared: "gs",
+      prob: "An admin asks to delete; the card says what goes and what moves; the second check; the deleted state with Restore; the restore card later. Nothing is deleted on a page; history and files are kept. Draws MA-309’s two missing cards.",
+      opts: [
+        { id: "g1", name: "Before → after, line by line", rec: true, why: "What goes, then each figure that moves as a before → after line, what is kept, and a “close it instead” line; a red Confirm. Every changed figure is seen before a destructive Confirm.", cost: "On a phone the card’s top scrolls away." },
+        { id: "g2", name: "One verdict, figures in a fold", why: "“Net worth goes up £8,939, because the loan stops counting, not because it is paid”, then a fold.", cost: "Confirm can be tapped without seeing the figures." },
+        { id: "g3", name: "The changed cards, previewed", why: "Small copies of each page card it changes, struck lines for what leaves.", cost: "The heaviest; every page card change must be copied here." } ],
+      qs: [ ["Deleting a debt raises net worth. Should MyPaisa first ask “paid off, or added by mistake?”", "Yes, before drafting the delete."],
+            ["A plan item that pays the deleted loan: pause with it and return on restore?", "Yes, as drawn."],
+            ["Deleting a plan item: the second check too?", "Yes: every delete takes it (ARCHITECTURE 1, rule 4)."],
+            ["Should Audit offer admins “Restore it in the chat”?", "Yes."],
+            ["A red, destructive Confirm is new to the design system. Add it?", "Yes, for deletes only."] ] },
+    { k: "h", title: "The currency check, carried into today’s sheet", story: "MA-156", file: "h · Currency check.dc.html", picked: true,
+      prob: "Your pick of 25 Oct (1b, ask again in the holding’s currency) drawn in today’s sheet and guided-flow style, with its four missing states: a long holding name, privacy on with no currency named and with a rupee holding, the Technical fold under privacy, and the answer to “Which currency is Balanced in?”.",
+      opts: [ { id: "h1", name: "Picked 1b, carried into today’s sheet", rec: true, why: "Content and order unchanged; only the drawing moves.", cost: "None; no pick needed." } ],
+      qs: [ ["Under privacy, should the Technical fold hide the NAV too (a public price)?", "No; the NAV stays, as on the Privacy on boards."],
+            ["Should a member’s refusal name the currency mismatch?", "No; keep the picked refusal."],
+            ["Does the web board settle the item’s browser half, leaving the iPhone half until iOS?", "Yes."] ] }
+  ];
+  var enc = function (s) { return s.split("/").map(encodeURIComponent).join("/"); };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-371
+  var base = /\/reviews\/MA-371\/options\.html$/.test(location.pathname) ? "../../" : "";
+  var nav = document.getElementById("nav"), root = document.getElementById("parts");
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  PARTS.forEach(function (p) {
+    var a = el("a"); a.href = "#" + p.k; a.textContent = p.k + " · " + p.story; nav.appendChild(a);
+    var sec = el("section", "item"); sec.id = p.k;
+    sec.appendChild(el("div", "ihead", '<span class="ikey">' + p.k + '</span><div><h2>' + esc(p.title) + ' <span class="open">(' + esc(p.story) + ')</span></h2><p class="prob">' + esc(p.prob) + '</p></div>'));
+    var tabs = el("div", "tabs"); tabs.setAttribute("role", "tablist");
+    var opts = el("div", "opts");
+    var file = BASE + p.file;
+    var frame = el("div", "frame"), ifr = document.createElement("iframe");
+    ifr.loading = "lazy"; ifr.title = p.title; frame.appendChild(ifr);
+    var open = el("p", "open");
+    var notes = {};
+    function show(o) {
+      var src = base + enc(file) + "?embed=" + o.id;
+      ifr.src = src;
+      open.innerHTML = '<a target="_blank" rel="noopener" href="' + src + '">Open this option’s board on its own</a> · the whole canvas: <a target="_blank" rel="noopener" href="' + base + enc(file) + '">' + esc(p.file) + '</a>' + (p.shared ? ' · <a target="_blank" rel="noopener" href="' + base + enc(file) + '?embed=' + p.shared + '">the states every option shares</a>' : '');
+      Array.prototype.forEach.call(tabs.children, function (b) { b.setAttribute("aria-selected", b.dataset.id === o.id ? "true" : "false"); });
+      Object.keys(notes).forEach(function (id) { notes[id].classList.toggle("on", id === o.id); });
+    }
+    p.opts.forEach(function (o, i) {
+      var b = el("button", null, esc(o.id + " · " + o.name) + (o.rec ? ' <span class="rec">' + (p.picked ? "Picked" : "Recommended") + '</span>' : ""));
+      b.type = "button"; b.setAttribute("role", "tab"); b.dataset.id = o.id;
+      b.addEventListener("click", function () { show(o); });
+      tabs.appendChild(b);
+      var n = el("div", "opt", '<p><b>' + esc(o.id + " · " + o.name) + '.</b> ' + esc(o.why) + '</p><p class="cost"><b>Gives up:</b> ' + esc(o.cost) + '</p>');
+      notes[o.id] = n; opts.appendChild(n);
+    });
+    sec.appendChild(tabs); sec.appendChild(opts); sec.appendChild(frame); sec.appendChild(open);
+    var ql = el("ol", "qs");
+    p.qs.forEach(function (q) { ql.appendChild(el("li", null, '<b>' + esc(q[0]) + '</b> <span class="ans">Suggested: ' + esc(q[1]) + '</span>')); });
+    sec.appendChild(el("p", "prob", "<b>Yours to settle:</b>")); sec.appendChild(ql);
+    root.appendChild(sec);
+    show(p.opts[0]);
+  });
+  var h = (location.hash || "").slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>
