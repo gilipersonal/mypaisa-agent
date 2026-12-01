@@ -7,14 +7,17 @@ import type { Fig } from '#lib/wealth/overview.ts';
 
 /** The words alone, the amounts dropped, tidied: no doubled or trailing separator, no doubled space. */
 export function dropAmounts(parts: readonly Said[]): string {
+	// Split on the separator and keep the non-empty pieces: a doubled, leading or trailing "·" goes, with no regex that
+	// could backtrack (CodeQL js/redos on the earlier `(?:\s*·\s*)+(?=·)`).
 	return parts
 		.filter((p) => !p.fig)
 		.map((p) => p.text ?? '')
 		.join('')
 		.replace(/\s+/g, ' ')
-		.replace(/(?:\s*·\s*)+(?=·)/g, ' ')
-		.replace(/\s*·\s*$/, '')
-		.replace(/^\s*·\s*/, '')
+		.split('·')
+		.map((piece) => piece.trim())
+		.filter((piece) => piece !== '')
+		.join(' · ')
 		.replace(/ ([,;.])/g, '$1')
 		.trim();
 }
