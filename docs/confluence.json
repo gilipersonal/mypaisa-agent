@@ -979,15 +979,15 @@
   },
   "phase-06-web.jpg": {
    "page": "phase-06",
-   "media": "178e825f-1928-4c7f-9a2c-9a07b0c5fdea",
+   "media": "f5281e99-e61f-495f-a2a9-589099b7fef0",
    "collection": "contentId-66105",
-   "source": "8b98882b990818214de34e733300b2dfaf55bc285c39c4078238a62915cfa84f"
+   "source": "cbc695e3a124314fc9fcd25ff263bb2eaafbb81f5b387000cf6ed6fb80787b2e"
   },
   "phase-06-ios.jpg": {
    "page": "phase-06",
-   "media": "128b2624-67c3-4ae2-945f-a3e869bd5c32",
+   "media": "3bddd0b7-0d5b-4e90-b134-5815d2b4ea08",
    "collection": "contentId-66105",
-   "source": "fe1f604a54c93ba3f989810165c466a9f70b504522e2c2a1bbcdbb346b66541d"
+   "source": "32a9053ecd7740baaaa98359da4ecd2a0376671f2c09279e7c7b4709a05104df"
   },
   "phase-07-web.jpg": {
    "page": "phase-07",
@@ -1213,21 +1213,21 @@
   },
   "screens-assets-ipad-v4-budget-assets-and-debts.jpg": {
    "page": "screens-assets",
-   "media": "e7b327da-bda0-4959-b24c-eb073a8321a9",
+   "media": "10a3dc75-b874-4825-8d43-7d1b997dbcc8",
    "collection": "contentId-66185",
-   "source": "014b5b441f5a462ffc62b3c78cc0a639e47361d873b89e2988bae12cb5c1b1a0"
+   "source": "c20706182dba533f43155811f190ad253b650e6fd7945bb3bcac518d53618081"
   },
   "screens-budget-web-v4-budget.jpg": {
    "page": "screens-budget",
-   "media": "93896ae9-d299-44f3-9f56-f7bbef2d6f9f",
+   "media": "92bc2fbb-1045-416e-a98a-da38e033d807",
    "collection": "contentId-295042",
-   "source": "403dd63c617d3bd8eb9da6bddaf5f08980a251f1e5bb0e93e5cc8ea513af84c3"
+   "source": "e8f5b59530b127c41bd9ebf8471c1d3c58e01cbc846b493e27824bb82aae8848"
   },
   "screens-budget-iphone-v4-budget.jpg": {
    "page": "screens-budget",
-   "media": "7b782167-6787-4d4e-aa04-5a5e8f9b59b6",
+   "media": "3cc7ed94-dc48-4d57-88f6-a3809c225641",
    "collection": "contentId-295042",
-   "source": "9a42964867f8060bd01e4a741dd4847f25f5565ec785bdfb00c9a15d46abf133"
+   "source": "f16fddb1fd63c6cf615b550174afe416bdd0ce6a59e24c5547d6981767a7f008"
   },
   "screens-projection-web-v4-projection.jpg": {
    "page": "screens-projection",
@@ -2668,6 +2668,30 @@
    "media": "a9f06f4d-0d9d-4669-9b02-e9736064385f",
    "collection": "contentId-66165",
    "source": "16ea7c020f18ba920cc6bd41d744ed74dd7ca2a5b387f95dd9400f500f50487b"
+  },
+  "screens-budget-web-v4-budget-1a-1.jpg": {
+   "page": "screens-budget",
+   "media": "d3fc4c7a-4d05-4583-b2de-209265e5f051",
+   "collection": "contentId-295042",
+   "source": "97d864f02bf09a1cde14c46b0497e09ebbdd51f85bd565cb88f160871f744318"
+  },
+  "screens-budget-web-v4-budget-1a-2.jpg": {
+   "page": "screens-budget",
+   "media": "6101d5e2-305a-4039-9065-810d529ac486",
+   "collection": "contentId-295042",
+   "source": "ffd8197f89787b9db25185593442e54dcd4898cf0052988bd82f035c4c2eee42"
+  },
+  "screens-budget-web-v4-budget-1a-3.jpg": {
+   "page": "screens-budget",
+   "media": "70f8d43f-52b5-4a6f-a495-6983f2c3a8d2",
+   "collection": "contentId-295042",
+   "source": "6594e2497efc6dd8b84ef5eef3d740e174efe94bf5ff7b5a0d81b2ba19a5ad2e"
+  },
+  "screens-budget-web-v4-budget-1a-4.jpg": {
+   "page": "screens-budget",
+   "media": "8481d9ed-0d56-45bd-9b7d-af2c8dc42be9",
+   "collection": "contentId-295042",
+   "source": "daf0e0b111a2d75de5b11d4755380335a542c345b32f494273db63beb06ff3b5"
   }
  },
  "databases": {
