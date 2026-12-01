@@ -178,14 +178,9 @@ made in Confluence.
      the body (`format: html`, `versionMessage` naming the story), and
      record what is live:
      `python3 scripts/confluence_docs.py set-page <slug> <id> <new version> published`.
-     Then read the page back: save getConfluenceContent's whole reply (detail
-     full, html) to a scratch file, the JSON exactly as it came, not just its
-     body, and record it:
-     `python3 scripts/confluence_docs.py set-readback <slug> <file>`. The
-     check refuses a page whose read-back differs from what was sent, so a
-     publish that Confluence changed or dropped is caught, and a page
-     published but not read back fails the check (MA-303; pages published
-     before the receipts are notes, lesson 44).
+     No read-back is taken: Arun, 1 Dec 2026 (MA-367): "The verification process for confluence updates can we skip that please ? its taking long, I need faster uploads and model for confluence upload can be sonnet". `set-readback` stays for a page read
+     back by hand, and the check still refuses a read-back that differs from
+     what was sent (MA-303); a page with none is listed as a note (MA-367).
      Big pages are best sent by sub-agents, a few pages each, each given the
      file paths and ids; check afterwards that every page in `pending` is
      gone.
@@ -198,8 +193,8 @@ possible". A publish is split into lanes that run at the same time; only the rec
 `docs/confluence.json` is one file and two writers would lose each other's entries.
 
 - **Lanes do the sending, the coordinator does the recording.** A sub-agent uploads or publishes and returns what it
-  got (a preview's `fileId`, a page's new version and the path of its saved read-back). The coordinator alone runs
-  `set-image`, `set-page`, `set-readback` and `set-database`, one after another. No lane runs `confluence_docs.py`
+  got (a preview's `fileId`, a page's new version). The coordinator alone runs
+  `set-image`, `set-page` and `set-database`, one after another. Lanes run on Sonnet (Arun, 1 Dec 2026, MA-367). No lane runs `confluence_docs.py`
   or edits a repo file.
 - **Capture once, compose once.** One `capture_boards.js` run for every stale preview (its want-list built from
   `pending`'s images and `wanted_images`), then one `images` run. If the pinned playwright-core's Chromium is not on
@@ -213,8 +208,7 @@ possible". A publish is split into lanes that run at the same time; only the rec
 - **Publish lanes balanced by bytes,** about 200 KB of page per lane, the biggest pages first, six lanes for a
   full-site publish. Each lane, per page: read the live version (`detail: summary`) and stop if it is above the one
   recorded (an edit made in Confluence, carried back by hand); send `docs/confluence/<slug>.html` exactly, with its
-  title and a `versionMessage` naming the story; read it back (`detail: full`, html) and save the whole reply,
-  copying the harness's saved output file when the reply was too big to show. Each lane gets `reference/publish-lane-brief.md` (in this skill) and its list.
+  title and a `versionMessage` naming the story, and return its new version; no read-back (MA-367). Each lane gets `reference/publish-lane-brief.md` (in this skill) and its list.
 - **The coordinator works while the lanes run:** the story explorer database (`databases`), the gates that do not
   read Confluence (`pr-files`, the story's own gates), the artifacts, the commit. Then it records each lane's
   results as they land, and runs `pending` and `check` once all have.
