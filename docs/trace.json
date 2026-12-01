@@ -13191,7 +13191,7 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Found by the MA-95 lane drawing the Hide amounts states (1 Dec 2026): mo-lblrise in docs/design/ds-v1/motion.css forces translate(-50%,-100%) on chart labels, overriding an end label's own alignment on the picked Web v4 · Assets and debts 1a board. Placed under MA-9 with the other board-file faults (MA-356); the shared motion's copies in app-v1, ios-v1 and web follow the fix. A motion fix, not a new screen."
+      "notes": "Found by the MA-95 lane drawing the Hide amounts states (1 Dec 2026): mo-lblrise in docs/design/ds-v1/motion.css forces translate(-50%,-100%) on chart labels, overriding an end label's own alignment on the picked Web v4 · Assets and debts 1a board. Placed under MA-9 with the other board-file faults (MA-356); the shared motion's copies in app-v1, ios-v1 and web follow the fix. A motion fix, not a new screen; estimate 0, as for MA-356, since it is a few lines and moves no date."
     }
   ],
   "others": [

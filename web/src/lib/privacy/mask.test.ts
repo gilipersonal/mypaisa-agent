@@ -31,3 +31,19 @@ describe('maskedMoney', () => {
 		expect(maskedMoney('5', 'USD', true)).toBe(maskedMoney('5000000', 'USD', true));
 	});
 });
+
+describe('MA-95 AC3: a hidden amount in a sentence hides its scale too', () => {
+	it('MA-95 AC3: "about ₹4.87 crore", "£1.3m" and "₹3.4 Cr" keep no scale word under Hide amounts', () => {
+		expect(maskAmounts('Flat, Pune, revalued · about ₹4.87 crore in all', true)).toBe(
+			'Flat, Pune, revalued · about ₹•••• in all'
+		);
+		expect(maskAmounts('worth £1.3m today', true)).toBe('worth £•••• today');
+		expect(maskAmounts('₹3.4 Cr, $1.2bn and £400k', true)).toBe('₹••••, $•••• and £••••');
+		expect(hideAmounts('about ₹4.87 crore in all', true)).toBe('about hidden in all');
+	});
+
+	it('MA-95 AC3: words after an amount that only begin like a scale stay', () => {
+		expect(maskAmounts('£5 more than planned', true)).toBe('£•••• more than planned');
+		expect(maskAmounts('£12 Left over', true)).toBe('£•••• Left over');
+	});
+});

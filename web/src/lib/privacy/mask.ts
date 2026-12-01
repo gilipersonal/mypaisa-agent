@@ -17,8 +17,9 @@ export function maskWritten(written: string): string {
 	return `${/[£₹$€]/.exec(written)?.[0] ?? ''}${MASK}`;
 }
 
-/** An amount written into a sentence: an optional sign, a currency symbol, then digits with their commas and point. */
-const AMOUNT = /[−+-]?([£₹$€])\s?\d+(?:,\d+)*(?:\.\d+)?/g;
+/** An amount written into a sentence: an optional sign, a currency symbol, digits with their commas and point, and the
+ * scale word after them, so "about ₹4.87 crore" hides the scale as well as the digits (MA-95, the security read's S1). */
+const AMOUNT = /[−+-]?([£₹$€])\s?\d+(?:,\d+)*(?:\.\d+)?(?:\s?(?:k|m|bn|million|billion|L|Cr|lakh|crore)\b)?/g;
 
 /** Words the agent or the engine wrote, with every amount in them behind the mask: "Put £•••• in Monzo savings". */
 export function maskAmounts(text: string, privacy: boolean): string {
