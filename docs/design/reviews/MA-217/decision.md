@@ -158,4 +158,4 @@ keyboard order; the published Artifact, which the lead publishes.
 
 ## The pick
 
-Pick: pending.
+Pick: **1a, the list, and the record beside it, for Assets and for Debts alike**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise.
