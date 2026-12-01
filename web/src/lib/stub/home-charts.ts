@@ -23,6 +23,7 @@ import type {
 import { dayLabel, dayParts } from './dates.ts';
 import plans from './future-plans.json';
 import type { RecordCurrency, StubAsset, StubDebt, StubHousehold } from './household.ts';
+import { inCurrency, MONEY_WORDS } from './rates.ts';
 import { HOUSEHOLD, largestRemainder, toGbp, weight, type View } from './sums.ts';
 
 const SET = plans.home_charts;
@@ -129,16 +130,22 @@ export function ratio(a: number, b: number): number {
 export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurrency): OwnOwe {
 	const known = view === HOUSEHOLD || h.member(view) !== undefined ? view : HOUSEHOLD;
 	const words = whose(h, known);
+	// In pounds and rupees each record is taken in that money, a rupee record as its rupees; in dollars and euros
+	// (MA-213) each is its pounds at the day's rate, and the totals are the pound totals converted, as Home's are.
+	const rate = Number(h.rates.perPound[currency]);
+	const native = currency === 'GBP' || currency === 'INR';
 	const inDisplay = (value: number, ccy: RecordCurrency) =>
-		currency === 'GBP' ? toGbp(value, ccy, h.fx) : ccy === 'INR' ? value : value * h.fx;
+		ccy === currency ? value : toGbp(value, ccy, h.rates) * rate;
 
 	const held = h.assets.map((a) => ({ a, w: weight(a.owners, known) })).filter((x) => x.w > 0);
 	const owing = h.debts.map((d) => ({ d, w: weight(d.owners, known) })).filter((x) => x.w > 0);
-	const ownGbp = sum(held.map((x) => toGbp(x.a.value, x.a.ccy, h.fx) * x.w));
+	const ownGbp = sum(held.map((x) => toGbp(x.a.value, x.a.ccy, h.rates) * x.w));
 	const live = owing.filter((x) => x.d.balance > 0);
-	const oweGbp = sum(live.map((x) => toGbp(x.d.balance, x.d.ccy, h.fx) * x.w));
-	const ownShown = Math.round(sum(held.map((x) => inDisplay(x.a.value, x.a.ccy) * x.w)));
-	const oweShown = Math.round(sum(live.map((x) => inDisplay(x.d.balance, x.d.ccy) * x.w)));
+	const oweGbp = sum(live.map((x) => toGbp(x.d.balance, x.d.ccy, h.rates) * x.w));
+	const total = (raw: number, gbp: number) =>
+		native ? Math.round(raw) : inCurrency(Math.round(gbp), 'GBP', currency, h.rates);
+	const ownShown = total(sum(held.map((x) => inDisplay(x.a.value, x.a.ccy) * x.w)), ownGbp);
+	const oweShown = total(sum(live.map((x) => inDisplay(x.d.balance, x.d.ccy) * x.w)), oweGbp);
 	const key = 'Outer ring: what is owned, by kind. Inner ring: what is owed, on the same scale.';
 
 	if (held.length === 0 && owing.length === 0) {
@@ -165,7 +172,7 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 	const groups = KINDS.map((k) => ({ k, items: held.filter((x) => kindOf(x.a) === k.id) })).filter(
 		(g) => g.items.length > 0
 	);
-	const rawGbp = groups.map((g) => sum(g.items.map((x) => toGbp(x.a.value, x.a.ccy, h.fx) * x.w)));
+	const rawGbp = groups.map((g) => sum(g.items.map((x) => toGbp(x.a.value, x.a.ccy, h.rates) * x.w)));
 	const rawShown = groups.map((g) => sum(g.items.map((x) => inDisplay(x.a.value, x.a.ccy) * x.w)));
 	const shown = largestRemainder(rawShown, ownShown);
 	let at = 0;
@@ -190,16 +197,17 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 
 	at = 0;
 	const loans: RingPart[] = live
-		.map((x) => ({ ...x, gbp: toGbp(x.d.balance, x.d.ccy, h.fx) * x.w }))
+		.map((x) => ({ ...x, gbp: toGbp(x.d.balance, x.d.ccy, h.rates) * x.w }))
 		.sort((a, b) => b.gbp - a.gbp)
 		.map(({ d, w, gbp }) => {
 			const share = ratio(gbp, oweGbp);
-			const own = currency === 'GBP' && d.ccy === 'INR';
+			// In pounds a loan held in another currency keeps its own, its pounds beside it (the board's).
+			const own = currency === 'GBP' && d.ccy !== 'GBP';
 			const part: RingPart = {
 				id: d.id,
 				label: SHORT_LOAN[d.id] ?? shortName(d.name),
 				note: loanNote(d, w),
-				fig: own ? fig(d.balance * w, 'INR') : fig(inDisplay(d.balance, d.ccy) * w, currency),
+				fig: own ? fig(d.balance * w, d.ccy) : fig(inDisplay(d.balance, d.ccy) * w, currency),
 				...(own ? { alt: fig(gbp, 'GBP') } : {}),
 				share,
 				shareText: shareText(share),
@@ -358,13 +366,14 @@ function horizon(path: readonly PathPoint[], years: (typeof HORIZONS)[number], c
 /** What is invested (everything owned but property) and what is owed today, in whole pounds, from the records. */
 export function investedToday(h: StubHousehold): { invested: number; owed: number } {
 	return {
-		invested: Math.round(sum(h.assets.filter((a) => a.kind !== 'property').map((a) => toGbp(a.value, a.ccy, h.fx)))),
-		owed: Math.round(sum(h.debts.map((d) => toGbp(d.balance, d.ccy, h.fx))))
+		invested: Math.round(sum(h.assets.filter((a) => a.kind !== 'property').map((a) => toGbp(a.value, a.ccy, h.rates)))),
+		owed: Math.round(sum(h.debts.map((d) => toGbp(d.balance, d.ccy, h.rates))))
 	};
 }
 
 /** Invested against owed, and where the growth comes from, from the figure set's run. The run is the household's and in
- * pounds: a member's view and rupees say so rather than split or convert what the run does not hold. */
+ * pounds: a member's view, rupees, dollars and euros say so rather than split or convert what the run does not hold (the
+ * board draws no time card in rupees: the set has no rate per month). */
 export function buildInvestedOwed(h: StubHousehold, view: View, currency: DisplayCurrency): InvestedOwed {
 	const path = pathOf();
 	const crossing = path.findIndex((p) => p.label === SET.crossing.month);
@@ -376,7 +385,10 @@ export function buildInvestedOwed(h: StubHousehold, view: View, currency: Displa
 		);
 	}
 	if (currency !== 'GBP') {
-		notes.push('In pounds: the run holds no rupee rate for each month ahead, so its lines are not shown in rupees.');
+		const words = MONEY_WORDS[currency];
+		notes.push(
+			`In pounds: the run holds no ${words.one} rate for each month ahead, so its lines are not shown in ${words.many}.`
+		);
 	}
 	const now = investedToday(h);
 	const changed = now.invested !== SET.today.invested || now.owed !== SET.today.owed;

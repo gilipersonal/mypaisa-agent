@@ -8,7 +8,8 @@
  * the row shows it, but **the fan does not move**: the stub cannot run the Projection again, and no new figure is made
  * up for it. MA-219's engine behind the same seam is what moves it. */
 import { timeOf } from '#lib/chat/days.ts';
-import { formatMoney, type Decimal } from '#lib/formatting/money.ts';
+import { rateText } from '#lib/formatting/fx.ts';
+import { currencySymbol, formatMoney, type Decimal } from '#lib/formatting/money.ts';
 import { parseTyped } from '#lib/wealth/correct.ts';
 import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import type {
@@ -32,14 +33,13 @@ import { dayLabel, dayParts, shortDay } from './dates.ts';
 import plans from './future-plans.json';
 import type { RecordCurrency, StubCorrection, StubHousehold, StubPlanItem } from './household.ts';
 import { addedPlanItems, correctPlan, isPlanPart, movedSetItem, standingPlans, statusOf } from './plan-state.ts';
+import { inCurrency, MONEY_WORDS } from './rates.ts';
 
 const RUN = plans.R26;
-const RATE_DAY = 'Fri 23 Oct';
 const CHIPS = ['What if we buy a second flat?', 'What if the plan items fall away?', 'What moves the line most?'];
 const FOOT =
 	'Illustrative figures from the v4 figure set. A projection, not a promise: the engine’s middle path is no more likely than the band around it.';
 const SAVED = 'Saved. The Projection runs again with it.';
-const SYMBOL = { GBP: '£', INR: '₹' } as const;
 const MONTHS = [
 	'January',
 	'February',
@@ -257,9 +257,9 @@ export function fanScale(peak: number): { max: number; lines: number[] } {
 	return { max, lines: Array.from({ length: count(max) }, (_, i) => Math.round((i + 1) * step)) };
 }
 
-/** A gridline's amount in a few words: "£1m", "₹10 crore". */
+/** A gridline's amount in a few words: "£1m", "₹10 crore", "$2m". */
 export function lineLabel(amount: number, currency: DisplayCurrency): string {
-	if (currency === 'GBP') return formatMoney(whole(amount), 'GBP', { compact: true });
+	if (currency !== 'INR') return formatMoney(whole(amount), currency, { compact: true });
 	const [size, unit] = amount >= 10_000_000 ? [10_000_000, 'crore'] : [100_000, 'lakh'];
 	return `₹${String(Number((amount / size).toFixed(2)))} ${unit}`;
 }
@@ -272,26 +272,35 @@ export function converter(
 ): (v: number, n: number) => number {
 	const { UK, IN } = h.projection.inflation;
 	if (currency === 'GBP') return money === 'nominal' ? (v) => v : (v, n) => roundTo(v / (1 + UK) ** n, 1000);
-	// The engine drifts the rate by the inflation gap, so at today's prices the rupee figure is the pound figure at
-	// today's rate (board P3); in the rupees of each year it carries India's inflation instead of the UK's.
-	return money === 'today'
-		? (v, n) => roundTo((v / (1 + UK) ** n) * h.fx, 100_000)
-		: (v, n) => roundTo(v * h.fx * ((1 + IN) / (1 + UK)) ** n, 100_000);
+	if (currency === 'INR') {
+		// The engine drifts the rate by the inflation gap, so at today's prices the rupee figure is the pound figure at
+		// today's rate (board P3); in the rupees of each year it carries India's inflation instead of the UK's.
+		return money === 'today'
+			? (v, n) => roundTo((v / (1 + UK) ** n) * h.fx, 100_000)
+			: (v, n) => roundTo(v * h.fx * ((1 + IN) / (1 + UK)) ** n, 100_000);
+	}
+	// Dollars and euros (MA-213): at today's prices, as rupees are, the pound figure at today's rate. The figure set holds
+	// no US or euro-area inflation, so in the money of each year the rate is held at today's, and the head says so.
+	const at = (v: number) => inCurrency(v, 'GBP', currency, h.rates);
+	return money === 'today' ? (v, n) => roundTo(at(v / (1 + UK) ** n), 1000) : (v) => roundTo(at(v), 1000);
 }
 
 function head(h: StubHousehold, years: Horizon, money: MoneyBasis, currency: DisplayCurrency): string {
 	const run = `the engine’s run, ${RUN.when}`;
 	const year = h.today.slice(0, 4);
-	const rupee = `₹${h.fx.toFixed(2)} to the pound`;
+	const rate = `${rateText(currency, h.rates)} to the pound`;
+	const ecb = `(ECB, ${dayLabel(h.rates.day)})`;
 	const over = `Net worth over the next ${String(years)} years`;
+	const words = MONEY_WORDS[currency].many;
 	if (currency === 'GBP') {
 		return money === 'nominal'
 			? `${over}, in the pounds of each year · ${run}`
 			: `${over}, in pounds at ${year} prices: today’s money · ${run}`;
 	}
-	return money === 'today'
-		? `In rupees at ${year} prices: today’s money, at ${rupee} (ECB, ${RATE_DAY}) · ${run}`
-		: `${over}, in the rupees of each year, from ${rupee} today (ECB, ${RATE_DAY}) · ${run}`;
+	if (money === 'today') return `In ${words} at ${year} prices: today’s money, at ${rate} ${ecb} · ${run}`;
+	return currency === 'INR'
+		? `${over}, in the rupees of each year, from ${rate} today ${ecb} · ${run}`
+		: `${over}, in the ${words} of each year, at today’s ${rate} throughout ${ecb} · ${run}`;
 }
 
 function latest(h: StubHousehold, target: StubCorrection['target'], id: string): StubCorrection | undefined {
@@ -401,7 +410,7 @@ function planItem(h: StubHousehold, p: StubPlanItem): { view: PlanItem; standing
 				title: `${title} · ${sign}${written(amount, p.ccy)} ${lowerFirst(once)}`,
 				field: 'The amount',
 				unit: '',
-				lead: `${sign}${SYMBOL[p.ccy]}`,
+				lead: `${sign}${currencySymbol(p.ccy)}`,
 				sign,
 				currency: p.ccy,
 				current: amount,
@@ -418,8 +427,10 @@ function planItem(h: StubHousehold, p: StubPlanItem): { view: PlanItem; standing
 function fan(h: StubHousehold, years: Horizon, money: MoneyBasis, currency: DisplayCurrency, marks: FanMark[]): Fan {
 	const base = Number(h.today.slice(0, 4));
 	const to = converter(h, money, currency);
-	// Today is the figure set's own total, in pounds and in rupees; each year after is the run's.
-	const start = currency === 'INR' ? h.projectionStartInr : h.projection.start_net_gbp;
+	// Today is the figure set's own total, in pounds and in rupees, and the pounds at the day's rate in dollars and euros;
+	// each year after is the run's.
+	const start =
+		currency === 'INR' ? h.projectionStartInr : inCurrency(h.projection.start_net_gbp, 'GBP', currency, h.rates);
 	const rows = [
 		{ year: base, low: start, mid: start, high: start },
 		...RUN.fan

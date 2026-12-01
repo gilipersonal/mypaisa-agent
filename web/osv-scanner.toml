@@ -15,3 +15,8 @@ reason = "minimatch 5.1.9, glob-pattern denial of service (moderate): only in @r
 id = "GHSA-3g3m-2fjr-6pw4"
 ignoreUntil = 2027-02-03
 reason = "glob 9.3.5, an aborted async walk keeps reading directories (6.3 medium, no data at risk): only in React Native's dev tooling on a developer's machine or CI, never in the app, and only when a caller passes an AbortSignal. React Native pins the old major, so 14 cannot be forced on it; a React Native upgrade clears it (MA-165)."
+
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+ignoreUntil = 2027-02-03
+reason = "glob 13.0.6, ignore patterns miss the brace-expansion limit (6.3 medium, CPU only, no data at risk): only in Jest 30's reporters, config and runtime under the iOS shell's dev tests, on a developer's machine or CI, never shipped, and fed only our own test globs. Jest 30 pins glob 13, so 14 cannot be forced on it; a Jest release on glob 14 clears it, and Dependabot proposes it (MA-326, found on MA-213's scan, Tue 1 Dec 2026)."
