@@ -25,7 +25,7 @@ first", says. The records are in `docs/security/`; the procedure is
 | --- | --- | --- | --- |
 | 1 | `scripts/security_scan.sh` on Linux: gitleaks, semgrep (no Swift), osv-scanner, zizmor; CodeQL for actions, JavaScript and TypeScript and Python; Dependabot; secret scanning with push protection | CI, every PR, push to `main` and Monday | CI, on its own |
 | 2 | `scripts/security_scan.sh` on the laptop: the same, plus semgrep's Swift rules (`p/swift`, `p/mobsfscan`) and the `ios` mode | The laptop | `crew:sec-scan` (Opus 5.5, medium), one per mode |
-| 3 | The changed zones read against `docs/security/threat-model.md` | The laptop | `crew:security` (Fable 5.2, xhigh), 1 to 2 |
+| 3 | The changed zones read against `docs/security/threat-model.md` | The laptop | `crew:security` (Opus 5.5, xhigh; MA-368), 1 to 2 |
 | 4 | `claude-security:scan` on the branch diff | The laptop | the lead, alone |
 | 5 | Proving each real finding with a test | The laptop | `crew:sec-verify` (Opus 5.5, xhigh), one per finding |
 | 6 | Threat-model refresh; `claude-security:attack-surface-analysis`; the monthly `verified-security-sweep` | The laptop, at a phase exit or a month's turn | `crew:security`; the lead |
@@ -35,7 +35,7 @@ or Swift analysis on GitHub Actions). CodeQL has no Swift; no workflow adds one.
 
 ## /sec-check, in waves, within the caps
 
-The caps are `.claude/crew.json`'s: 10 crew agents live, `sec-verify` 5, Fable 3.
+The caps are `.claude/crew.json`'s: 10 crew agents live, `sec-verify` 5, Fable 3 (Fable only on Arun's yes, MA-368).
 The lead runs `/sec-check` and starts each wave only when the last has ended.
 
 1. **Wave 1:** `crew:sec-scan`, one per scan mode that matters (`secrets`,

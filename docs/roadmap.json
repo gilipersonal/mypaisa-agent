@@ -339,13 +339,14 @@
   "MA-363": 2,
   "MA-364": 0.5,
   "MA-365": 0.5,
-  "MA-366": 3
+  "MA-366": 3,
+  "MA-368": 0.25
  },
  "schedule": {
   "0": {
    "epic": "MA-9",
    "title": "Foundations at every door",
-   "lane_days": 65.75,
+   "lane_days": 66.0,
    "arun_days": 3.0,
    "working_days": 53,
    "start": "2026-11-02",
