@@ -144,9 +144,11 @@ describe('a plan item made by talking (board 2a)', () => {
 			sub: '£4,000 a month, Jan 2029 to Jul 2041, 4.5% a year · 2046 middle path ▼ £1,107,000',
 			audit: 'Audit · Plan item added · Arun · Mon 26 Oct 10:05 · in the chat'
 		});
+		// MA-263: the reply goes on to the ways to cover the gap, as the 2a board's 20:43 says.
 		expect(agent(r.timeline).at(-1)?.text).toBe(
-			'Saved, with its audit row. It leaves you £19,058 short over 50 months.'
+			'Saved, with its audit row. It leaves you £19,058 short over 50 months; code found three ways to cover it.'
 		);
+		expect(agent(r.timeline).at(-1)?.cards?.[0]?.type).toBe('ways');
 		expect(r.household?.plans.map((p) => [p.id, p.asSet])).toEqual([['schooling', true]]);
 		expect(r.frames.some((f) => f.event === 'records.changed')).toBe(true);
 		// a second tap does nothing more

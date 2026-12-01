@@ -1,0 +1,97 @@
+/* The Budget page's open month (MA-263), ported from the picked board's own rules (docs/design/app-v1/Web v4 · Plans in
+   the chat 2a states, the pot in the November budget: .wbcols, .wbhero, .wbsplit and the hairline-ruled split of MA-301
+   d 1a). Every rule is kept to the page with .bud, so nothing of Home or the Projection changes; every colour is a DS v1
+   token. */
+
+.bud .bud-seg {
+	align-self: flex-start;
+	width: min(240px, 100%);
+}
+.bud .bud-cols {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+	gap: 16px;
+	align-items: start;
+}
+.bud .bud-cols > div {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+.bud .bud-hero {
+	padding: 22px 24px 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.bud .bud-split {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	row-gap: 10px;
+	margin-top: 10px;
+	border-top: 1px solid var(--mp-hero-2);
+	padding-top: 12px;
+}
+.bud .bud-split > div {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: 0 12px;
+}
+.bud .bud-split > div:nth-child(odd) {
+	padding-left: 0;
+}
+.bud .bud-split > div:nth-child(even) {
+	border-left: 1px solid var(--mp-hero-2);
+}
+.bud .bud-split > div:nth-child(n + 3) {
+	border-top: 1px solid var(--mp-hero-2);
+	padding-top: 10px;
+}
+.bud .bud-card {
+	gap: 4px;
+	padding: 20px;
+}
+.bud .bud-hd {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.bud .lrow {
+	min-height: 58px;
+}
+.bud .lrv {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
+	text-align: right;
+	flex: none;
+}
+.bud .bud-aud {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	justify-content: space-between;
+	border-top: 1px solid var(--mp-line);
+	padding: 8px 0;
+}
+.bud .bud-aud > span:first-child {
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+	min-width: 0;
+}
+.bud .bud-aud .mp-btn {
+	flex: none;
+	margin-top: -10px;
+}
+.bud .bud-aud + .lrow {
+	border-top: 1px solid var(--mp-line);
+}
+.bud .bud-err {
+	color: var(--mp-alert);
+	margin: 0 0 8px;
+}
