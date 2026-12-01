@@ -1,0 +1,450 @@
+/* You (MA-32, picked 1a; MA-77, MA-172), ported from the picked board's own rules (docs/design/app-v1/Web v4 · Members
+   and invites 1a.dc.html, section 9, and the dialog of its sections 4 and 5) so the build draws what the board draws. The
+   page's padding, head, columns, cards and buttons are tokens.css's; the page's own parts are kept to .you, the dialogs'
+   to .ydlg, so nothing here reaches another page. Every colour is a DS v1 token, but for Apple's and Google's own
+   buttons, which keep auth.css's colours. */
+
+/* ---------- the cards ---------- */
+.you .cpad {
+	padding: 20px;
+}
+.you .yh,
+.ydlg .ydt {
+	margin: 0;
+}
+.you .ypp,
+.ydlg .ypp {
+	margin: 0;
+	text-wrap: pretty;
+}
+.you .yhead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 12px;
+	flex-wrap: wrap;
+}
+.you .yh:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+.you .yh:focus:not(:focus-visible) {
+	outline: none;
+}
+.you .yrows {
+	display: flex;
+	flex-direction: column;
+}
+.you .yrow {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 60px;
+	padding: 10px 0;
+	box-sizing: border-box;
+}
+.you .yrow + .yrow {
+	border-top: 1px solid var(--mp-line);
+}
+.you .yrows.tight .yrow {
+	min-height: 52px;
+	padding: 6px 0;
+}
+.you .yrtx,
+.ydlg .yrtx {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.you .yrtx > span {
+	overflow-wrap: anywhere;
+}
+.you .yrow > .mp-btn,
+.you .yrow > .mp-chip {
+	flex: none;
+}
+.you .ymark .apl,
+.ydlg .ydoor .apl {
+	width: 15px;
+	height: 18px;
+	fill: currentColor;
+	margin-top: -2px;
+}
+.you .ymark .ggl {
+	width: 17px;
+	height: 17px;
+}
+.you .ymark {
+	color: var(--mp-ink);
+}
+
+/* the line under the ways: why the only way stays, or that adding needs no check */
+.you .yhint {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 0;
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+	text-wrap: pretty;
+}
+.you .yhint .lc {
+	width: 16px;
+	height: 16px;
+	margin-top: 1px;
+	flex: none;
+}
+/* what was just added or removed */
+.you .yok {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	margin: 0;
+	color: var(--mp-up);
+	font: 600 13px/18px var(--mp-font);
+	outline: none;
+}
+.you .yok .lc {
+	width: 16px;
+	height: 16px;
+	flex: none;
+	margin-top: 1px;
+}
+.you .yok span {
+	color: var(--mp-ink);
+}
+/* a refusal: what happened, and that nothing changed */
+.you .yban {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 10px 14px;
+	border-radius: 14px;
+	font: 500 14px/19px var(--mp-font);
+	text-wrap: pretty;
+}
+.you .yban > .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	margin-top: 1px;
+}
+.you .yban b {
+	font-weight: 700;
+}
+.you .yban.off {
+	background: var(--mp-pause-bg);
+	color: var(--mp-pause);
+}
+.you .yban.err {
+	background: var(--mp-alert-bg);
+	color: var(--mp-ink);
+}
+.you .yban.err > .lc {
+	color: var(--mp-alert);
+}
+
+.you .yacts,
+.ydlg .yacts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+}
+.ydlg .yacts.yend {
+	justify-content: flex-end;
+	gap: 8px;
+}
+.you .ygrow {
+	flex: 1 1 12em;
+	min-width: 0;
+}
+.you .ystart,
+.you .yalertplain {
+	align-self: flex-start;
+}
+.you .yalertplain {
+	background: transparent;
+	color: var(--mp-alert);
+	padding: 0 8px;
+	min-height: 44px;
+}
+.you .yalertplain:hover {
+	color: var(--mp-alert);
+	background: var(--mp-alert-bg);
+}
+
+/* ---------- the toast: what happened, over the page, above the tab bar under 1024 px ---------- */
+.ytoastw {
+	position: fixed;
+	z-index: 60;
+	left: 0;
+	right: 0;
+	bottom: 100px;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+}
+.ytoastw .mp-toast {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	max-width: calc(100% - 32px);
+	box-sizing: border-box;
+	text-wrap: pretty;
+}
+.ytoastw .mp-toast .lc {
+	width: 20px;
+	height: 20px;
+	flex: none;
+}
+@media (min-width: 1024px) {
+	.ytoastw {
+		left: 248px;
+		bottom: 28px;
+	}
+}
+
+/* ---------- the dialogs: over the page from 600 px, a sheet from the foot under it ---------- */
+.yscrim {
+	position: fixed;
+	z-index: 40;
+}
+.ydlg {
+	position: fixed;
+	z-index: 41;
+	inset: 0;
+	margin: auto;
+	width: min(600px, calc(100% - 32px));
+	height: fit-content;
+	max-height: calc(100% - 64px);
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	border-radius: 28px;
+	background: var(--mp-bg);
+	color: var(--mp-ink);
+	box-shadow:
+		0 0 0 1px var(--mp-line),
+		var(--mp-shadow);
+	overflow: hidden;
+	outline: none;
+}
+.ydlg.ycdlg {
+	width: min(440px, calc(100% - 32px));
+	border-radius: 20px;
+}
+.ydlg .ygrab {
+	height: 20px;
+	display: grid;
+	place-items: center;
+	flex: none;
+}
+.ydlg .ygrab i {
+	display: block;
+	width: 36px;
+	height: 5px;
+	border-radius: 3px;
+	background: var(--mp-track);
+}
+.ydlg .ydh {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 0 16px 10px 24px;
+}
+.ydlg .ydt {
+	flex: 1;
+	min-width: 0;
+}
+.ydlg .ytile {
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	display: grid;
+	place-items: center;
+	flex: none;
+}
+.ydlg .ytile .lc {
+	width: 20px;
+	height: 20px;
+}
+.ydlg .ydb {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 4px 24px 20px;
+	overflow: auto;
+	min-height: 0;
+}
+.ydlg .ydf {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 12px 24px 20px;
+	border-top: 1px solid var(--mp-line);
+}
+.ydlg .ycdb {
+	padding: 22px 22px 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+.ydlg .yalert,
+.ydlg .yalert:hover {
+	color: var(--mp-alert);
+}
+
+/* what leaving does */
+.ydlg .ycons {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ydlg .ycons li {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	font: 400 15px/21px var(--mp-font);
+	text-wrap: pretty;
+}
+.ydlg .ycons li .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	margin-top: 2px;
+	color: var(--mp-ink-2);
+}
+
+/* Confirm it's you: the change's own Confirm, inside the one dialog (MA-184, MA-76) */
+.ydlg .ychk {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 16px;
+	border-radius: 16px;
+	background: var(--mp-surface-2);
+}
+.ydlg .ychk-h {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+}
+.ydlg .ychk-h > .lc {
+	width: 20px;
+	height: 20px;
+	color: var(--mp-accent);
+	flex: none;
+	margin-top: 1px;
+}
+.ydlg .ynote {
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+	margin: 0;
+	text-wrap: pretty;
+}
+.ydlg .ysaid {
+	display: flex;
+	gap: 6px;
+	align-items: flex-start;
+	margin: 0;
+	font: 400 14px/20px var(--mp-font);
+	color: var(--mp-ink-2);
+	text-wrap: pretty;
+}
+.ydlg .ysaid .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	margin-top: 1px;
+}
+.ydlg .ydoors {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+.ydlg .ydoors.one {
+	grid-template-columns: minmax(0, 1fr);
+}
+.ydlg .ydoor {
+	min-height: 48px;
+	border-radius: 12px;
+	padding: 0 14px;
+	font-size: 1rem;
+	line-height: 1.25rem;
+}
+.ydlg .ydoor .ggl {
+	width: 19px;
+	height: 19px;
+}
+.ydlg .ydoor-key,
+.ydlg .ydoor-key:hover {
+	grid-column: 1 / -1;
+	background: var(--mp-accent);
+	color: var(--mp-on-accent);
+}
+.ydlg .ydoor-key .lc {
+	color: inherit;
+}
+.ydlg .yfine {
+	font: 400 12px/16px var(--mp-font);
+	color: var(--mp-ink-2);
+	margin: 0;
+	text-wrap: pretty;
+}
+.ydlg .yfine b {
+	color: var(--mp-ink);
+	font-weight: 600;
+}
+
+@media (max-width: 599px) {
+	.ydlg:not(.ycdlg) {
+		inset: auto 0 0 0;
+		margin: 0;
+		width: 100%;
+		max-height: 92%;
+		border-radius: 16px 16px 0 0;
+		box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.22);
+	}
+	.ydlg .ydh {
+		padding: 0 12px 8px 20px;
+	}
+	.ydlg .ydb {
+		padding: 4px 20px 16px;
+		gap: 12px;
+	}
+	.ydlg .ydf {
+		padding: 10px 20px 24px;
+	}
+	.ydlg .ydoors {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ---------- motion: transform and opacity only; under Reduce Motion everything lands at once ---------- */
+@media (prefers-reduced-motion: no-preference) {
+	.you .yok,
+	.you .yban {
+		animation: mo-rise var(--mo-base) var(--mo-smooth) both;
+	}
+	.yscrim {
+		animation: mo-fade var(--mo-base) linear both;
+	}
+	.ydlg {
+		animation: mo-card var(--mo-base) var(--mo-snappy) both;
+	}
+	.ytoastw .mp-toast {
+		animation: mo-rise var(--mo-base) var(--mo-smooth) both;
+	}
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 599px) {
+	.ydlg:not(.ycdlg) {
+		animation: mo-sheet var(--mo-slow) var(--mo-sheet) both;
+	}
+}
