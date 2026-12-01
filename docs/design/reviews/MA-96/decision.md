@@ -170,3 +170,117 @@ code, MA-304); WebKit; widths other than 1440 and 390.
 ## The pick
 
 Pick: **1a, one ledger that adds up**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise.
+
+## Carried into app-v1
+
+Tue 1 Dec 2026, after the pick. The picked option is now the web spec, as one new file:
+`docs/design/app-v1/Web v4 · Budget 1a.dc.html`. It loads `./support.js`, `tokens.css`, `motion.css` and `motion.js`
+from its own folder, as `Web v4 · Home charts.dc.html` does. The planned `Web v4 · Budget.dc.html` is untouched and
+stays as the planned record. No iOS board is drawn (Browser only), no token is added, and nothing in `ds-v1/` changes.
+
+Each board is a numbered section of the file; its frames are captioned with the board's name, then what they show, the
+door and the theme (`Browser · Budget, phone · October closed · phone, 390 · Light`). 25 boards, 76 frames.
+
+**The page and its chat flows, as picked** (1a's frames from board a and the flows from board b, retitled):
+
+1. `Browser · Budget`
+2. `Browser · Budget, phone`
+3. `Browser · Budget, privacy on`
+4. `Browser · Budget, correct a plan amount`
+5. `Browser · Budget, a category’s inflation key`
+6. `Browser · Budget, income with its history and a dated change`
+7. `Browser · Budget in the chat, plan £700 a month for groceries`
+8. `Browser · Budget in the chat, a new category and its inflation key`
+9. `Browser · Budget in the chat, my salary is now`
+10. `Browser · Budget in the chat, a dated future change`
+
+**The states, drawn after the pick:**
+
+11. `Browser · Budget, the pot’s line opened`
+12. `Browser · Budget, the EMIs’ line and the SIP’s line opened`
+13. `Browser · Budget, the month’s menu open`
+14. `Browser · Budget, statements waiting and partly in`
+15. `Browser · Budget, Me and Asha`
+16. `Browser · Budget, as Asha sees it`
+17. `Browser · Budget, in rupees`
+18. `Browser · Budget, at 1024, 768, 600 and 320`
+19. `Browser · Budget, a long category name and thirteen categories`
+20. `Browser · Budget, a Save that is refused`
+21. `Browser · Budget, Undo of a change made in the chat`
+22. `Browser · Budget, keyboard focus`
+23. `Browser · Budget, loading`
+24. `Browser · Budget, could not load`
+25. `Browser · Budget, no budget yet`
+
+### What each item of "To draw after the pick" became
+
+| Item | Board |
+| --- | --- |
+| No budget yet (empty) | 25, at the desktop, at 390 and as a member who is not an admin sees it |
+| Loading | 23: the first read, and a read again over the last figures |
+| An error | 24: the first read failed, and a read again failed with the last figures kept |
+| A month with its statements waiting for Confirm, and partly in | 14: October on Sun 1 Nov, from the figure set's own statements (see below) |
+| Me and Asha in whose view | 15 |
+| The page as Asha sees it, and her "my salary is now ..." refused | 16 |
+| Rupees chosen | 17 |
+| 1024 px, 600 to 1023 px and 320 px | 18: 1024, 768, 600 and 320 |
+| A long category name and more than twelve categories | 19: thirteen, the household's own |
+| A Save that is refused | 20 |
+| Undo of a change made in the chat | 21: on the page and in the chat |
+| The month's menu open | 13: a popover at the desktop, a sheet from the bottom under 600 px |
+| Keyboard focus | 22 |
+| For 1a, the pot's line and the EMIs' line opened | 11 and 12; the SIP's line opens the same way and is on 12 |
+
+### What differs from the round's frames
+
+- **The frames of 1a and of board b are the round's own markup,** checked by the generator (38 cases compared) and
+  against the round's screenshots. Two things differ, both on purpose.
+- **The page behind each chat sheet is as it stood at that minute.** The round drew the 08:10 page behind every sheet;
+  here it shows £2,722 behind the 08:14 card, then £2,772, £2,832 with 13 categories, and income £7,810 with a planned
+  surplus of £2,046 behind the saved salary card. Behind Thursday's dated change the page says Thu 5 Nov.
+- **`Browser · Budget` gains a third frame,** November as the page opens (Spending plan open), which is the picked
+  November of MA-263 in today's shell.
+- **Under 600 px a menu is a sheet from the bottom,** as the head's menus are (MA-358). The round drew the inflation
+  key's menu only as a popover; board 5 adds its sheet at 390, and the month's menu follows the same rule.
+
+### Drawn one way, for Arun to settle
+
+1. **A member's view of spending** (board 15). ARCHITECTURE §11 keeps a Budget per member and makes the household
+   their sum. The figure set has one spending plan, set by Arun, and both of October's statements are of his accounts.
+   So the plan, the statement lines and the pot are drawn under Arun: October's surplus is £759 for Arun and £2,313
+   for Asha, £3,072 together. It leaves Arun's own November at −£367 planned beside Asha's £2,313 (the household's
+   £1,946). If spending should be shared between members instead, the two frames of board 15 change and nothing else.
+2. **Partly in** (board 14). In the figure set both statements were confirmed by one Confirm at 08:44, so the frame
+   with only Monzo's lines in is what the page would show, not a moment the set holds. Its sums are the set's:
+   £788 of spending so far, and £7,560 − £788 − £2,153 − £89 = £4,530.
+3. **The EMIs, the SIP and the pot are read-only on Budget** (boards 11 and 12), as the round's item 6 has it; each
+   row opens its loan, its holding or Plans.
+4. **Under 360 px the month's pill gives up its Open or Closed chip** (board 18); the ledger's heading still shows it.
+5. **A refused Save keeps what was typed** and says why in one red line that starts "Not saved:" (board 20), in the
+   built correction row's own words.
+
+### Seen along the way
+
+- **Rupees and the SIP** (board 17). Each rupee line is its pounds at £1 = ₹112.50, rounded, and the surplus is the
+  lines shown, added, as the picked Budget forecast in rupees does. So the SIP's line reads ₹10,013 beside its own
+  ₹10,000, because the figure set holds the month's SIP as £89. The engine's rupee lines should come from the
+  records' own rupees (MA-191).
+- **The head at 320 px** (board 18) follows the picked header's rule (MA-358): the name gives way first, which leaves
+  "H…" of Household. It is the header's to settle, not this page's.
+
+### Not drawn, and why
+
+- **The iPhone and iPad boards:** Browser only (Arun, 1 Dec 2026). They follow when iOS starts.
+- **Privacy on for the Forecast:** already drawn and picked on MA-262 and MA-224.
+- **November with statement lines in:** the figure set holds no November statement, so board 14 is October.
+- **More than thirteen categories:** the set has twelve and the morning adds one; board 19's note gives the rule (every
+  category listed, no fold).
+- **Dollars and euros:** the figure set holds no rate for them.
+- **Asha's own Me view, and every state in both themes at both widths:** each state is drawn in light and in dark at
+  least once, and at the desktop and the phone where the layout differs.
+
+### Not checked
+
+Motion at full frame rate (the screenshots are taken with motion off); contrast and 25% brightness (QA on the built
+code, MA-304); WebKit. The file loads with no console error or warning under a light and a dark system theme, with
+motion on and off.
