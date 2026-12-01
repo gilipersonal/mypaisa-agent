@@ -110,7 +110,7 @@ AREAS = [
      ["Web v4 · Shell and chat.dc.html", "Web v4 · Chat sheet.dc.html", "Web v4 · Header controls.dc.html",
       "iPhone v4 · Header controls.dc.html", "Mark in motion.dc.html", "iPhone v4 · Mark in motion.dc.html",
       "Web v4 · Login, invite and responsive.dc.html",
-      "Web v4 · Chat and guided flows.dc.html", "Shell options.dc.html",
+      "Web v4 · Chat and guided flows.dc.html", "Shell options.dc.html", "Web v4 · Guided flows 1a.dc.html",
       "iPhone v4 · Chat and guided flows.dc.html", "iPhone v4 · Sign-in and invite.dc.html",
       "iPhone v4 · You and settings.dc.html", "iPad v4 · Adaptive shell and foldable.dc.html"]),
     ("home", "Home and the dashboard",

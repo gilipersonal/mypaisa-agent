@@ -2443,15 +2443,15 @@
   },
   "screens-shell-web-v4-chat-and-guided-flows.jpg": {
    "page": "screens-shell",
-   "media": "bd71d33d-cdab-46a3-933e-b6d5221540ac",
+   "media": "6119fb64-9e72-4425-b703-0acf2de425eb",
    "collection": "contentId-295002",
-   "source": "9eb49c34f467d12fd61229dbb80c9a8bc3d7da048e55a5992a121c94806292af"
+   "source": "8aa49e37f858cd35e401b02a2ae48599951cf0959976432df97216d84d50b397"
   },
   "screens-shell-iphone-v4-chat-and-guided-flows.jpg": {
    "page": "screens-shell",
-   "media": "b7c53124-7ce9-4895-b574-d46844bc3b62",
+   "media": "0e453a25-a654-465f-a9d2-9190fe82e801",
    "collection": "contentId-295002",
-   "source": "aed55cdf98d6ba83acda4804e59685d3678aadd1e40e80496ba475998d1f5f1b"
+   "source": "50db3977b3d6aa8046038aefddf6eb3cfa9a50260e072fcb6159ae9328c9fcba"
   },
   "screens-shell-iphone-v4-sign-in-and-invite.jpg": {
    "page": "screens-shell",
@@ -2668,6 +2668,18 @@
    "media": "a9f06f4d-0d9d-4669-9b02-e9736064385f",
    "collection": "contentId-66165",
    "source": "16ea7c020f18ba920cc6bd41d744ed74dd7ca2a5b387f95dd9400f500f50487b"
+  },
+  "screens-shell-web-v4-guided-flows-1a-1.jpg": {
+   "page": "screens-shell",
+   "media": "d06e8d79-6b9f-4a3f-bfd1-9b7b95d06d3c",
+   "collection": "contentId-295002",
+   "source": "8eb261c68c0388e2cffd64bbebd264fa4c8f78405efd05c70f0c6a68b9eff3ff"
+  },
+  "screens-shell-web-v4-guided-flows-1a-2.jpg": {
+   "page": "screens-shell",
+   "media": "35abb158-dfe2-4345-bb3c-2591aa1ac55e",
+   "collection": "contentId-295002",
+   "source": "a2bd7cd17a6327781fd6571f929cce78fd210ad35373caa95573ff8a11b0e57d"
   }
  },
  "databases": {
