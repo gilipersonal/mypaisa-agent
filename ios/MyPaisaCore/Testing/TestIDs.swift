@@ -46,4 +46,11 @@ public enum TestIDs {
   public static let chatCheckInConfirm = "mp.chat.checkin.confirm"
   public static let chatCheckInMore = "mp.chat.checkin.more"
   public static let chatCheckInUndo = "mp.chat.checkin.undo"
+  public static let chatPortfolio = "mp.chat.portfolio"
+  public static let chatPortfolioTab = "mp.chat.portfolio.tab"
+  public static let chatPortfolioMore = "mp.chat.portfolio.more"
+  public static let chatPortfolioOpen = "mp.chat.portfolio.open"
+  public static let chatPortfolioRetry = "mp.chat.portfolio.retry"
+  public static let chatSuggestPortfolio = "mp.chat.suggest.portfolio"
+  public static let chatConfirmUndo = "mp.chat.confirm.undo"
 }

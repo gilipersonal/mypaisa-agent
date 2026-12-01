@@ -124,7 +124,7 @@ export function clock(at: Date): string {
 }
 
 /** The line under a record's name: whose, where, the account, and when it matures or unlocks. */
-function noteOf(h: StubHousehold, a: StubAsset, view: View): string {
+export function noteOf(h: StubHousehold, a: StubAsset, view: View): string {
 	const joint = a.owners.length > 1;
 	const parts: string[] = [];
 	if (view === HOUSEHOLD) parts.push(joint ? 'Joint' : (h.member(a.owners[0]?.[0] ?? '')?.name ?? ''));

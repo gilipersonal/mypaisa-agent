@@ -8,6 +8,7 @@ import type { BudgetForecast } from '../wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/overview.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
 import type { PlanChange, Plans } from '../wealth/plans.ts';
+import type { Portfolio } from '../wealth/portfolio.ts';
 import type { AssetFilters, AssetsPage, DebtsPage, RecordCorrection, RecordSheet } from '../wealth/records.ts';
 import { toApiError, type ApiClient } from './client.ts';
 import type { WealthSource } from './wealth.ts';
@@ -50,6 +51,7 @@ export const wealthKeys = {
 	assets: (view: string, currency: DisplayCurrency, filters: AssetFilters) =>
 		['wealth', 'assets', view, currency, filters.kind, filters.country, filters.matures] as const,
 	asset: (id: string, currency: DisplayCurrency) => ['wealth', 'asset', id, currency] as const,
+	portfolio: (view: string, currency: DisplayCurrency) => ['wealth', 'portfolio', view, currency] as const,
 	debts: (view: string, currency: DisplayCurrency) => ['wealth', 'debts', view, currency] as const,
 	debt: (id: string, currency: DisplayCurrency) => ['wealth', 'debt', id, currency] as const,
 	correctRecord: ['wealth', 'record', 'correct'] as const,
@@ -143,6 +145,14 @@ export function assetsQuery(source: WealthSource, view: string, currency: Displa
 	return {
 		queryKey: wealthKeys.assets(view, currency, filters),
 		queryFn: (): Promise<AssetsPage> => source.assets(view, currency, filters)
+	};
+}
+
+/** The chat's Portfolio card (MA-36): read again whenever the records change, as every wealth read is. */
+export function portfolioQuery(source: WealthSource, view: string, currency: DisplayCurrency) {
+	return {
+		queryKey: wealthKeys.portfolio(view, currency),
+		queryFn: (): Promise<Portfolio> => source.portfolio(view, currency)
 	};
 }
 

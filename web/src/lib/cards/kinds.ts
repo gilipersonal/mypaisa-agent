@@ -11,6 +11,9 @@ export interface CardRow {
 	value: string;
 	/** `up` draws the value in the gain's colour ("▲ £13,000"). */
 	tone?: 'up';
+	/** The one field the card is unsure of (MA-34, e1): the draft card's amber mark beside it ("not exact yet") and its
+	 * reason under it ("Exact with Monzo’s contract note"). */
+	unsure?: { mark: string; reason: string };
 }
 
 export interface ConfirmBody {
@@ -22,7 +25,7 @@ export interface ConfirmBody {
 	hint?: string;
 	/** `working` holds the card's place while the engine works the figures out (no Confirm until they are there);
 	 * `closed` is a Confirm left for a day, so a stale one is never tappable (MA-39). */
-	state: 'open' | 'saved' | 'cancelled' | 'working' | 'closed';
+	state: 'open' | 'saved' | 'cancelled' | 'working' | 'closed' | 'undone';
 	/** ISO 8601, when Confirm saved it; the card says "Saved · in the audit log" with the time. */
 	saved_at?: string;
 	/** A guided flow's Confirm (MA-39): the saved check sits in its over line, as Web v4 · Guided flows 1a draws it. */
@@ -37,6 +40,12 @@ export interface ConfirmBody {
 	dimmed?: boolean;
 	/** Closed after a day: the line under the title and the footer. Start again sends `flow.again`. */
 	closed?: { text: string; foot: string };
+	/** A saved card's Undo (MA-34, e1), an admin's alone, with the line beside it: "Until Balanced next changes · admins
+	 * only". It leaves the card once the record changes again; the Saved line stays. Its tap sends `confirm.undo`. */
+	undo?: { until: string };
+	/** After Undo: when (ISO 8601), and what it wrote: "The purchase is reversed by a new event; both stay in the audit
+	 * log." */
+	undone?: { at: string; text: string };
 }
 
 export interface Money {
@@ -64,11 +73,13 @@ function isRow(v: unknown): v is CardRow {
 		isObject(v) &&
 		typeof v.label === 'string' &&
 		typeof v.value === 'string' &&
-		(v.tone === undefined || v.tone === 'up')
+		(v.tone === undefined || v.tone === 'up') &&
+		(v.unsure === undefined ||
+			(isObject(v.unsure) && typeof v.unsure.mark === 'string' && typeof v.unsure.reason === 'string'))
 	);
 }
 
-const STATES = ['open', 'saved', 'cancelled', 'working', 'closed'];
+const STATES = ['open', 'saved', 'cancelled', 'working', 'closed', 'undone'];
 const isRows = (v: unknown) => Array.isArray(v) && v.every(isRow);
 const optional = (v: unknown, test: (x: unknown) => boolean) => v === undefined || test(v);
 
@@ -88,7 +99,9 @@ function guidedParts(b: Record<string, unknown>): boolean {
 				optional(m.hint, (h) => typeof h === 'string') &&
 				optional(m.fallback, (f) => typeof f === 'string')
 		) &&
-		optional(b.closed, (c) => isObject(c) && typeof c.text === 'string' && typeof c.foot === 'string')
+		optional(b.closed, (c) => isObject(c) && typeof c.text === 'string' && typeof c.foot === 'string') &&
+		optional(b.undo, (u) => isObject(u) && typeof u.until === 'string') &&
+		optional(b.undone, (u) => isObject(u) && typeof u.at === 'string' && typeof u.text === 'string')
 	);
 }
 

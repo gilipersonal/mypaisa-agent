@@ -12,6 +12,7 @@
 	import CloudOff from '@lucide/svelte/icons/cloud-off';
 	import FileUp from '@lucide/svelte/icons/file-up';
 	import SquarePen from '@lucide/svelte/icons/square-pen';
+	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import X from '@lucide/svelte/icons/x';
 	import { chatTimelineQuery } from '#lib/api/queries.ts';
 	import { useChat } from '#lib/chat/session.svelte.ts';
@@ -25,6 +26,7 @@
 	import { isConfirmCard } from '#lib/cards/kinds.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { hideAmounts } from '#lib/privacy/mask.ts';
+	import { TestIDs } from '#lib/test-ids.ts';
 
 	let {
 		place,
@@ -214,6 +216,12 @@
 				void chat.answer(card, action);
 				return;
 			}
+			// MA-36: the empty Portfolio card's Add anything is the suggestion's, the caret in the composer.
+			if (action === 'chat.add') {
+				void chat.send('Add anything');
+				field?.focus();
+				return;
+			}
 			if (holdsOffline(action, chat.online)) {
 				held = true;
 				return;
@@ -233,6 +241,15 @@
 		</button>
 		<button type="button" class="sg" onclick={() => void chat.send("What's due this week?")}>
 			<CalendarIcon class="lc" aria-hidden="true" />What's due
+		</button>
+		<!-- MA-36: the holdings, in the view the head's pill shows; nothing on the card writes, so every member has it -->
+		<button
+			type="button"
+			class="sg"
+			data-testid={TestIDs.chatSuggestPortfolio}
+			onclick={() => void chat.send('How are our investments doing?')}
+		>
+			<TrendingUp class="lc" aria-hidden="true" />Portfolio
 		</button>
 		{#if admin}
 			<!-- MA-197 (board 1a, Add anything tapped): it asks for the sentence, and the caret waits in the composer. -->

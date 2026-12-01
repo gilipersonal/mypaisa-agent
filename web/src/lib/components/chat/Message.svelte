@@ -12,6 +12,7 @@
 	import { isQuestionCard } from '#lib/cards/flow.ts';
 	import { isConfirmCard, isFigureCard } from '#lib/cards/kinds.ts';
 	import { isPlanCard } from '#lib/cards/plan.ts';
+	import { isPortfolioCard } from '#lib/cards/portfolio.ts';
 	import { canRender } from '#lib/cards/types.ts';
 	import { isWaysCard } from '#lib/cards/ways.ts';
 	import type { ChatMessage } from '#lib/chat/timeline.ts';
@@ -25,6 +26,7 @@
 	import FigureCard from './FigureCard.svelte';
 	import KindApprovalCard from './KindApprovalCard.svelte';
 	import PlanCard from './PlanCard.svelte';
+	import PortfolioCard from './PortfolioCard.svelte';
 	import QuestionCard from './QuestionCard.svelte';
 	import WaysCard from './WaysCard.svelte';
 
@@ -158,6 +160,14 @@
 				{:else if canRender(card) && isCheckInCard(card)}
 					<CheckInCard
 						{card}
+						privacy={privacy.on}
+						onTap={(action: CardAction) => {
+							onTap(card.id, action);
+						}}
+					/>
+				{:else if canRender(card) && isPortfolioCard(card)}
+					<!-- MA-36: the holdings, read through the wealth source in the head's view and currency -->
+					<PortfolioCard
 						privacy={privacy.on}
 						onTap={(action: CardAction) => {
 							onTap(card.id, action);

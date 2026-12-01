@@ -14,6 +14,7 @@ import type { CheckInScript } from './checkins.ts';
 import { BudgetScript } from './budget.ts';
 import { FlowScript } from './flows.ts';
 import { PlanScript } from './plans.ts';
+import { PORTFOLIO_ASK, portfolioCard } from './portfolio.ts';
 import { kindRunOf } from '#lib/stub/register.ts';
 import { RegisterScript } from './register.ts';
 import type { CardAction, ChatTransport, Outgoing } from './transport.ts';
@@ -279,6 +280,11 @@ export class FakeTransport implements ChatTransport {
 		const id = message.id;
 		if (message.file) {
 			this.#emit('reading', { turn_id: id, text: 'Reading it…', meta: READING_META });
+			return;
+		}
+		// MA-36: the Portfolio card; the door reads its figures.
+		if (PORTFOLIO_ASK.test(message.text)) {
+			this.#emit('message', { id, role: 'agent', text: '', cards: [portfolioCard(id, this.household)] });
 			return;
 		}
 		if (this.#budget.answer(message)) return;

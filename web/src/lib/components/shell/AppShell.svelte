@@ -267,9 +267,10 @@
 
 	/** A card's button that opens a page (MA-263): the sheet closes so the page shows, and the page opens. */
 	async function goTo(to: string) {
-		if (to !== 'budget') return;
+		// MA-36: the Portfolio card's Open Assets · Investments; the card has set the Kind filter before it asks.
+		if (to !== 'budget' && to !== 'assets') return;
 		if (sheet.open) closeSheet();
-		await goto(resolve('/budget'));
+		await goto(resolve(to === 'assets' ? '/assets' : '/budget'));
 	}
 
 	/** New conversation: an empty thread; a reply still being written stops where it is first. */

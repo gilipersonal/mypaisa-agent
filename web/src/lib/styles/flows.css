@@ -446,3 +446,82 @@ div.gf-fold {
 	outline: 3px solid var(--mp-focus);
 	outline-offset: 2px;
 }
+
+/* MA-34 (e1): the Confirm card's one unsure field, with the draft card's amber mark and its reason under it (the board's
+   .kvu, .vr, .vl, .src-n, .kvn), and the saved card's Undo with its line, and the line Undo leaves (.undo-until,
+   .undone) */
+.cc .kvr.cc-kvu {
+	align-items: flex-start;
+}
+.cc-vr {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 3px;
+	min-width: 0;
+	text-align: right;
+}
+.cc-vl {
+	display: flex;
+	flex-direction: row-reverse;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 3px 8px;
+}
+.cc-src {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	border-radius: 999px;
+	padding: 1px 8px 1px 6px;
+	font: 600 12px/16px var(--mp-font);
+	white-space: nowrap;
+	color: var(--mp-pause);
+	background: var(--mp-pause-bg);
+}
+.cc-src .lc {
+	width: 13px;
+	height: 13px;
+	stroke-width: 2.4;
+}
+.cc-kvn {
+	font: 400 12px/16px var(--mp-font);
+	color: var(--mp-ink-2);
+	text-wrap: pretty;
+}
+.cc-until {
+	align-self: center;
+}
+.cc-undone {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	padding: 8px 0 4px;
+	font: 400 14px/19px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+.cc-undone .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	margin-top: 1px;
+	color: var(--mp-accent);
+}
+/* a guided Confirm tapped offline: nothing written, said in the alert's colour with its icon (e1, not saved) */
+.cc-err {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 0;
+	padding: 10px 0 2px;
+	border-top: 1px solid var(--mp-line);
+	font: 600 14px/19px var(--mp-font);
+	color: var(--mp-alert);
+}
+.cc-err .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	margin-top: 1px;
+}
