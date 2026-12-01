@@ -4410,7 +4410,27 @@
         }
       ],
       "notes": "Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Settled: Does approving a new kind need the second check. Yes (Arun, 26 Oct 2026): a kind changes what every member can register, so approving it sits behind the second check (ARCHITECTURE 4.5, 4.8, 7; drawn on MA-227). The Premium Bonds board draws the second check and the approval (MA-227). Review round 1 of MA-245 (28 Oct 2026): the new-kind approval card shows its generated cases' result before Confirm (MA-254). Drawn: its web screens at desktop and 390, in the consolidated v4 design (MA-279). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-197/decision.md. Drawn: The new-kind approval card's eval result (its generated cases passed, failed with the failing cases named, or still running), carried by MA-254 (on Web v4 \u00b7 Register in the chat 1a, section 6)",
-      "undrawn": []
+      "undrawn": [],
+      "code": [
+        "web/src/lib/brand/activity.svelte.test.ts",
+        "web/src/lib/brand/watch.ts",
+        "web/src/lib/cards/draft.test.ts",
+        "web/src/lib/cards/draft.ts",
+        "web/src/lib/cards/kind-approval.test.ts",
+        "web/src/lib/cards/kind-approval.ts",
+        "web/src/lib/chat/fake.test.ts",
+        "web/src/lib/chat/fake.ts",
+        "web/src/lib/chat/register.test.ts",
+        "web/src/lib/chat/register.ts",
+        "web/src/lib/chat/transport.ts",
+        "web/src/lib/components/chat/ChatPanel.svelte",
+        "web/src/lib/components/chat/DraftCard.svelte",
+        "web/src/lib/components/chat/KindApprovalCard.svelte",
+        "web/src/lib/components/chat/Message.svelte",
+        "web/src/lib/stub/register.test.ts",
+        "web/src/lib/stub/register.ts",
+        "web/src/lib/styles/register.css"
+      ]
     },
     {
       "key": "MA-201",
