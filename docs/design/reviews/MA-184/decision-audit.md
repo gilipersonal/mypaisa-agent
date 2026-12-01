@@ -161,3 +161,193 @@ Artifact (opened here from a local server, at 1440 and at 400).
 ## The pick
 
 Pick: **1a, the split view**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise.
+
+## Carried into app-v1
+
+Tue 1 Dec 2026, after the pick. Option 1a is the web spec in a new file,
+`docs/design/app-v1/Web v4 · Audit, activity and files 1a.dc.html`, as MA-359 carried MA-355's c 1a into Web v4 · Home
+charts. It loads `./support.js`, `tokens.css`, `motion.css` and `motion.js` from its own folder, and names its Jira
+keys on each board. The planned `Web v4 · Audit, activity and files.dc.html` is untouched, and so is this round's own
+board. The round changes no token.
+
+It holds 59 frames on 14 boards: the 16 frames of 1a, renamed to plain `Browser · ...` names, and 43 drawn after the
+pick. Each title ends in the theme its frame is drawn in.
+
+### The rules the states settle
+
+- **Where the detail leaves the page.** The list and its detail stand side by side while the page is 900 px wide or
+  more; under that the list is the page and the chosen row is pushed as its own page, as at 390. A page is the window
+  less the 248 px sidebar from 1024 px, so the narrowest window with the sidebar that keeps the split is 1148 px.
+  Measured on the board at that width: the list has 459 px and the detail 353 px, the list wider than the 358 px a 390
+  phone gives its page and the detail within 5 px of it; at 1147 the detail leaves. At 1024 (a page of 776 px) and at
+  600 the detail is its own page.
+- **The bar.** From 600 px the three filters are always three pills. They share the line of the Changes and Files
+  switch while the page is 1000 px or more; under that the switch and the count take the first line and the filters
+  the second. Under 600 px they fold into one Filters pill, which carries the number set.
+- **The viewer.** In a page under 900 px its two panes stack, the file's page above what was read from it, in one
+  scrolling dialog. It stays in the page area, the sidebar in view.
+- **A row's own page** keeps a reading measure of 680 px from 600 px up.
+- **At 1920** nothing stretches: the shell's own cap of 1180 px, centred, gives the two columns 1440 has.
+
+### One change to a frame Arun picked from
+
+Browser · Files, the file open, phone: when the viewer's panes stack, Close is in the bar beside Download, not at the
+head of the second pane. At 1024 the second pane starts below the window, so a Close left there could not be reached
+without scrolling; the same rule is drawn at 390 so the two stacked viewers agree. Side by side, from a page of 900
+px, Close stays where the round drew it. If Arun prefers the round's place at 390, only that frame and the three phone
+viewer states change back.
+
+### What the states add to the ledger
+
+`audit/ledger.json` is this round's record and is not changed. Four states need a thing its week does not hold. Each
+is illustrative, worked out from the figure set, and named on the board's first page so the stub data can take it:
+
+- **A spreadsheet**, for the file that cannot be shown: `Zerodha-holdings-statement-as-on-18-Oct-2026.xlsx`, 64 KB,
+  kept on Sun 18 Oct at 16:40 as row #1837, the one row between #1836 and #1838. Its card was cancelled, so it fed
+  nothing. With it Files holds 6 files and 2.8 MB (2.72 MB and 64 KB). Its opening at 10:06 is row #1847. It is also
+  the long file name.
+- **Run r-1227's calls**, for the long run. The ledger holds its six steps. Its three model calls are worked out at
+  the prices run r-1235's calls follow ($3 a million tokens in, $0.30 cached, $15 out): $0.011, $0.023 and $0.013 are
+  $0.047, shown as $0.05; 7,680 in and 1,044 out are 8,724 tokens, 8.7k; 27,280 cached. 8.7 s of model, 12.5 s of
+  tools and 125 s waiting for Arun are 146.2 s of the run's 147 s; the rest is the hand-offs between them, as in run
+  r-1235 (67.5 s of 68 s).
+- **Row #1402**, for a change of many fields: the SBI fixed deposit added from `SBI-FD-receipt.jpg`, which the ledger
+  names. Its six fields are `household-v4.json`'s; its minute, 18:42, is illustrative. Its run is past the 90 days a
+  run is kept (ARCHITECTURE 9.1), and the detail says so.
+- **Three later moments.** Arun deleting Infosys in the chat at 10:12 (row #1848, with runs r-1166 for the record's
+  adding on Sat 17 Oct and r-1243 for the delete). Tonight's 21:00 Prices run failing once and finishing on its second
+  try 30 s later (runs r-1251 to r-1253, the middle one the alarm). The chain's next weekly check, Sun 1 Nov 03:00,
+  failing at row #1843.
+
+### As Asha sees it
+
+Drawn from ARCHITECTURE 4.6 and the answer this round drew to question 5. She sees 6 of the 9 rows: the 3 she does not
+see are for Arun's own records (#1844, #1839, #1838). Of her 6, Arun made 5 and she made 1. Her Files are the two
+behind her own records, 212 KB and 176 KB, 388 KB. A file that is not hers never appears in her lists; met through an
+address, the page refuses without naming the file, its record or its owner.
+
+### Not drawn, and why
+
+- **Activity as Asha sees it.** ARCHITECTURE does not say what a member sees of another member's run. The boards show
+  Arun her run with its cost and tools and never her words; whether she sees his the same way is Arun's to settle.
+- **Activity with no runs, and Activity loading.** The scheduled jobs run every day, so a day always has runs; a range
+  with none uses Audit's card. Loading uses Audit's skeleton in Activity's own row shapes. Both are said on the board,
+  not drawn.
+- **A stale price.** No holding is stale in the figure set, so none is invented: the Stale mark is drawn in the card's
+  own line about it.
+- **A record restored**, and a run that used all five tries and went to the dead-letter queue: the Admin center's
+  replay (MA-137, MA-145) owns the second.
+- **Hide amounts on each state.** The masks are drawn on board 5; no state adds a figure of money in a new place
+  except the long run, whose figures follow the run already drawn masked.
+- **Files and Activity at 1920, 1148 and 600.** They follow Audit's frames at those widths by the same rule; Activity
+  and the viewer are drawn at 1024.
+- **Under 390**, and the iPhone and iPad boards (Arun: "Browser only").
+
+### The boards, by their titles
+
+**1 · Audit** (the frames picked from)
+
+- Browser · Audit, a change and its file · Light
+- Browser · Audit, a correction in place · Dark
+- Browser · Audit, phone · Light
+- Browser · A change and its file, phone · Dark
+
+**2 · Filters, and their menus** (the frames picked from, and three menus drawn after the pick)
+
+- Browser · Audit, made by Arun with the Record menu open · Light
+- Browser · Audit, the filters, phone · Light
+- Browser · Audit, the Made by menu open · Dark (state)
+- Browser · Audit, the Date menu open · Light (state)
+- Browser · Audit, the record list in the filters, phone · Dark (state)
+
+**3 · Files** (the frames picked from)
+
+- Browser · Files, a file chosen · Light
+- Browser · Files, the file open · Dark
+- Browser · Files, phone · Light
+- Browser · Files, the file open, phone · Dark
+
+**4 · Activity** (the frames picked from)
+
+- Browser · Activity · Light
+- Browser · Activity, a run chosen · Dark
+- Browser · Activity, phone · Light
+- Browser · A run, phone · Dark
+
+**5 · Hide amounts on** (the frames picked from)
+
+- Browser · Audit, Hide amounts on · Light
+- Browser · Audit, Hide amounts on, phone · Dark
+
+**6 · Every width, and where the detail leaves the page** (after the pick)
+
+- Browser · Audit at 1920 · Light (state)
+- Browser · Audit at 1148, the narrowest split · Dark (state)
+- Browser · Audit at 1024, the list is the page · Light (state)
+- Browser · A change and its file at 1024 · Dark (state)
+- Browser · Audit at 600 · Light (state)
+- Browser · A change and its file at 600 · Dark (state)
+- Browser · Files, the file open at 1024 · Light (state)
+- Browser · Activity at 1024 · Dark (state)
+
+**7 · Nothing to show** (after the pick)
+
+- Browser · Audit, nothing in the range · Light (state)
+- Browser · Audit, nothing in the range, phone · Dark (state)
+- Browser · Audit, no rows yet · Dark (state)
+- Browser · Files, no files yet · Light (state)
+- Browser · Files, no files yet, phone · Dark (state)
+
+**8 · Loading, and a page that could not be read** (after the pick)
+
+- Browser · Audit, loading · Light (state)
+- Browser · Audit, loading, phone · Dark (state)
+- Browser · Audit, could not load · Dark (state)
+- Browser · Activity, could not load, phone · Light (state)
+- Browser · Audit, the chosen row could not load · Light (state)
+
+**9 · A link that has ended, and a file that cannot be shown** (after the pick)
+
+- Browser · Files, the link has ended · Light (state)
+- Browser · Files, the link has ended, phone · Dark (state)
+- Browser · Files, a spreadsheet that cannot be shown · Dark (state)
+- Browser · Files, a spreadsheet that cannot be shown, phone · Light (state)
+
+**10 · Long content** (after the pick)
+
+- Browser · A long run, the statement import · Light (state)
+- Browser · A long run, all 46 lines, phone · Dark (state)
+- Browser · A change of many fields · Light (state)
+- Browser · A change of many fields, phone · Dark (state)
+- Browser · Long names · Light (state)
+- Browser · Long names, phone · Dark (state)
+
+**11 · As Asha sees it** (after the pick)
+
+- Browser · Audit, as Asha sees it · Light (state)
+- Browser · Audit, as Asha sees it, phone · Dark (state)
+- Browser · Files, as Asha sees it · Dark (state)
+- Browser · Files, a file that is not hers to open · Light (state)
+
+**12 · Keyboard focus** (after the pick)
+
+- Browser · Audit, a row focused with the keyboard · Light (state)
+- Browser · Files, the file open, focus on Close · Dark (state)
+- Browser · Audit, the filters, focus on a chip, phone · Light (state)
+
+**13 · A deleted record, and the chain failing its check** (after the pick)
+
+- Browser · Audit, the rows and the file of a deleted record · Light (state)
+- Browser · A record deleted · Dark (state)
+- Browser · Audit, the chain failing its weekly check · Light (state)
+
+**14 · Activity: prices holding by holding, a run that failed, an alarm** (after the pick)
+
+- Browser · Activity, prices holding by holding · Light (state)
+- Browser · Activity, a run that failed and was tried again · Dark (state)
+
+### Checked
+
+Every frame was opened from a local server and captured in Chromium, with no console error under a light and under a
+dark system theme, and no frame's content wider than its frame. Not checked: motion at full frame rate, contrast and
+25% brightness (QA on the built code, MA-304), WebKit.

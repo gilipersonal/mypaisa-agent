@@ -213,3 +213,129 @@ Each of these states is drawn at 1440 and 390, light and dark.
 ## The pick
 
 Pick: **1a, three pages under one head**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise; MA-137's alert address stays his open question.
+
+## Carried into app-v1
+
+Tue 1 Dec 2026. The pick, 1a, is drawn as the web spec in one new file, with the states listed under "To draw after the
+pick": `docs/design/app-v1/Web v4 · Admin center 1a.dc.html`. It loads `./support.js`, `tokens.css`, `motion.css` and
+`motion.js` from its own folder, as `Web v4 · Home charts` does. The planned `Web v4 · Admin center.dc.html` is
+unchanged; the trace rows move to the new file when the lead updates them. No token changed. Browser only.
+
+- **People is MA-32's pick 1a, Members and devices,** drawn under this round's head and page row: the members with one
+  menu each, the invites waiting and the security log, as `MA-32/1a · Members and devices, in the Admin center` draws
+  them at 10:22. Invite with its link, Cancel invite and Remove are MA-32's and are drawn in
+  `Web v4 · Members and invites 1a`, not again here.
+- **One addition to MA-32's menu:** "Devices and sign-ins…" opens a member's devices (each with Sign out) and ways
+  in (each with Unlink), for MA-102's one device and the last-way-in refusal.
+- **Illustrative states past the figure set,** labelled so on the board: November's alerts firing (Claude $112.30 of
+  $160 on Mon 23 Nov; AWS 50% at £25.40, 80% at £40.30, forecast £55.30), the Replay that fails again (3 replayed, 2
+  ran, Parag Parikh Flexi Cap failed again on CAMS), the hard limit typed as $200, a passkey check, a Google-only check
+  and a non-owner admin (Asha made an admin).
+- **Each state** is drawn at 1440 and at 390, one light and one dark, except Change the steps, Change the guards (1440
+  only) and Renewal day (390 only); the three pages are drawn in both themes. A phone frame whose sheet is taller than
+  the window is drawn taller than a phone.
+
+### Every board title
+
+1 · The three pages:
+
+- Browser · Admin · People · Light
+- Browser · Admin · People, a member’s actions · Dark
+- Browser · Admin · Spend · Light
+- Browser · Admin · Spend, Hide amounts on · Dark
+- Browser · Admin · Alerts · Light
+- Browser · Admin · Alerts · Dark
+- Browser · Admin · People, phone · Dark
+- Browser · Admin · Spend, phone · Light
+- Browser · Admin · Alerts, phone · Dark
+- Browser · Admin · Spend, Hide amounts on, phone · Light
+
+2 · The second check and its states:
+
+- Browser · Admin · Replay 1 job, the second check · Light
+- Browser · Admin · Pause Asha, the second check, phone · Dark
+- Browser · Admin · Replay, waiting for Apple’s window · Dark
+- Browser · Admin · Pause Asha, waiting for Apple’s window, phone · Light
+- Browser · Admin · Replay, Apple’s window cancelled · Light
+- Browser · Admin · Pause Asha, Apple’s window cancelled, phone · Dark
+- Browser · Admin · Replay, the check refused: another account · Dark
+- Browser · Admin · Pause Asha, the check refused: another account, phone · Light
+- Browser · Admin · Replay, the check refused: over 5 minutes old · Light
+- Browser · Admin · Pause Asha, the check refused: over 5 minutes old, phone · Dark
+- Browser · Admin · Replay, the check with a passkey · Dark
+- Browser · Admin · Pause Asha, the check with a passkey, phone · Light
+- Browser · Admin · Replay, the check with Google only · Light
+- Browser · Admin · Pause Asha, the check with Google only, phone · Dark
+
+3 · Spend: the ceiling, the steps and the guards:
+
+- Browser · Admin · Move the ceiling to $140, it passes · Light
+- Browser · Admin · Move the ceiling to $140, it passes, phone · Dark
+- Browser · Admin · Move the ceiling to $180, refused · Dark
+- Browser · Admin · Move the ceiling to $180, refused, phone · Light
+- Browser · Admin · Type the hard limit, $200 · Dark
+- Browser · Admin · Type the hard limit, $200, phone · Light
+- Browser · Admin · Move the ceiling to $180, past the credit with your yes · Light
+- Browser · Admin · Move the ceiling to $180, past the credit before your yes, phone · Dark
+- Browser · Admin · Move the ceiling to $15, below what is spent · Dark
+- Browser · Admin · Move the ceiling to $15, below what is spent, phone · Light
+- Browser · Admin · Change the steps · Light
+- Browser · Admin · Renewal day, phone · Dark
+- Browser · Admin · Change the guards · Dark
+- Browser · Admin · Move the ceiling, Hide amounts on · Light
+- Browser · Admin · Move the ceiling, Hide amounts on, phone · Dark
+
+4 · AWS: the cap, its steps, and alerts firing:
+
+- Browser · Admin · Change the AWS cap to £60 · Light
+- Browser · Admin · AWS cap, the 80% step switched off, phone · Dark
+- Browser · Admin · Alerts firing, Mon 23 Nov · Dark
+- Browser · Admin · Alerts firing, Mon 23 Nov, phone · Light
+- Browser · Admin · Spend at Claude’s 70% and AWS’s 80% · Light
+- Browser · Admin · Spend at Claude’s 70% and AWS’s 80%, phone · Dark
+
+5 · Replay: it runs, it fails again, nothing waiting:
+
+- Browser · Admin · Replay ran, 10:12:30 · Light
+- Browser · Admin · Replay ran, 10:12:30, phone · Dark
+- Browser · Admin · Replay, 3 replayed, 2 ran, 1 failed again · Dark
+- Browser · Admin · Replay, 3 replayed, 2 ran, 1 failed again, phone · Light
+- Browser · Admin · Alerts, empty queues and no alerts · Light
+- Browser · Admin · Alerts, empty queues and no alerts, phone · Dark
+
+6 · People: devices, sign-ins, pause and restore:
+
+- Browser · Admin · People, Asha’s devices and sign-ins · Light
+- Browser · Admin · Sign out Asha’s iPad, the second check, phone · Dark
+- Browser · Admin · People, Meera’s Google unlink refused · Dark
+- Browser · Admin · People, Meera’s Google unlink refused, phone · Light
+- Browser · Admin · People, Asha paused · Dark
+- Browser · Admin · Restore Asha, the second check, phone · Light
+- Browser · Admin · An admin who is not the owner · Light
+- Browser · Admin · An admin who is not the owner, phone · Dark
+
+7 · Where alerts go, being changed:
+
+- Browser · Admin · Change the routing, holding values in email on · Light
+- Browser · Admin · Change the routing, holding values in email on, phone · Dark
+
+8 · Loading, could not load, long names and widths:
+
+- Browser · Admin · Spend, loading · Light
+- Browser · Admin · Spend, loading, phone · Dark
+- Browser · Admin · Spend, can’t reach MyPaisa · Dark
+- Browser · Admin · Spend, can’t reach MyPaisa, phone · Light
+- Browser · Admin · People, a long member name, phone · Light
+- Browser · Admin · People, a long device name · Dark
+- Browser · Admin · Spend at 320 · Light
+- Browser · Admin · People at 1024 · Dark
+- Browser · Admin · Alerts at 1920 · Light
+
+### Listed, not drawn
+
+- **Remove, and Invite with its link made:** drawn in MA-32's `Web v4 · Members and invites 1a`; one design, not two.
+- **The owner's own row with only sign-outs:** drawn as MA-32's pick has it, with no menu; his own sign-outs are in You.
+- **An admin who is not the owner, People with no actions:** drawn as Spend and Alerts only, since MA-32's pick makes
+  Members and devices the owner's alone; /admin opens on Spend for her.
+- **Reduce Motion:** a note on the board, not a frame; every frame is drawn still.
+- **Apple's and Google's windows and the browser's passkey sheet:** outside the page, not drawn.
