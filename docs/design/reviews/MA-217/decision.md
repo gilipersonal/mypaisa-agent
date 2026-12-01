@@ -159,3 +159,202 @@ keyboard order; the published Artifact, which the lead publishes.
 ## The pick
 
 Pick: **1a, the list, and the record beside it, for Assets and for Debts alike**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise.
+
+## Carried into app-v1
+
+Tue 1 Dec 2026. The pick is carried into the web app's board set as a new file, `docs/design/app-v1/Web v4 · Assets
+and debts 1a.dc.html`, the way MA-359 carried MA-355's pick c 1a into `Web v4 · Home charts.dc.html`: it loads
+`./support.js`, `tokens.css`, `motion.css` and `motion.js` from its own folder, its frames are titled `Browser · …`,
+and each group of frames names its Jira keys. The planned board, `Web v4 · Assets and debts.dc.html`, is left as it
+was; the new file's intro says which of its boards it supersedes. It holds 102 frames in 22 groups: option 1a's 34
+frames from both items, and 68 frames of the states listed above under "To draw after the pick".
+
+### The picked frames, under their app-v1 titles
+
+Each is the round's `1a · Browser · …` frame without the option's number, drawn by the round's own generator. Item b's
+"Update opens the chat" is `A loan, Update opens the chat`, since a title is used once in a file.
+
+- `Browser · Assets · Light`
+- `Browser · Assets · Dark`
+- `Browser · Assets, filtered, the Matures menu open · Light`
+- `Browser · Assets, amounts hidden · Dark`
+- `Browser · An asset · Light`
+- `Browser · An asset, the working shown · Dark`
+- `Browser · A deposit · Light`
+- `Browser · A deposit · Dark`
+- `Browser · Correct a value · Light`
+- `Browser · Correct a value, saved · Dark`
+- `Browser · A deposit, as a member who is not an admin · Light`
+- `Browser · Update opens the chat · Light`
+- `Browser · Assets, phone · Light`
+- `Browser · Assets, phone · Dark`
+- `Browser · Assets, the Matures sheet, phone · Light`
+- `Browser · An asset, phone · Light`
+- `Browser · An asset, scrolled to the working, phone · Dark`
+- `Browser · A deposit, phone · Light`
+- `Browser · Correct a value, phone · Light`
+- `Browser · Correct a value, saved, phone · Dark`
+- `Browser · An asset, amounts hidden, phone · Dark`
+- `Browser · Debts · Light`
+- `Browser · Debts · Dark`
+- `Browser · Debts, amounts hidden · Dark`
+- `Browser · A loan · Light`
+- `Browser · A loan · Dark`
+- `Browser · A loan, correcting the rate · Light`
+- `Browser · A loan, as a member who is not an admin · Light`
+- `Browser · A loan, Update opens the chat · Dark`
+- `Browser · Debts, phone · Light`
+- `Browser · Debts, phone · Dark`
+- `Browser · A loan, phone · Light`
+- `Browser · A loan, scrolled to the split and the what-ifs, phone · Dark`
+- `Browser · Debts, amounts hidden, phone · Light`
+
+### The states, by the item of the list they draw
+
+**Empty: no assets yet; no debts (nothing owed)**
+
+- `Browser · Assets, no assets yet · Light`
+- `Browser · Assets, no assets yet, phone · Dark`
+- `Browser · Assets, no assets yet, as a member who is not an admin · Light`
+- `Browser · Debts, nothing owed · Dark`
+- `Browser · Debts, nothing owed, phone · Light`
+
+**Loading: the list, the summary and a record, as skeletons**
+
+- `Browser · Assets, loading · Light`
+- `Browser · An asset, loading · Dark`
+- `Browser · Assets, loading, phone · Dark`
+- `Browser · An asset, loading, phone · Light`
+
+**Stale prices**
+
+- `Browser · Assets, three prices a close behind · Light`
+- `Browser · An asset, its price a close behind · Dark`
+- `Browser · Assets, three prices a close behind, phone · Light`
+
+**Error: the records could not be read; one record could not be read; a correction refused, with its reason**
+
+- `Browser · Assets, could not be read · Light`
+- `Browser · Assets, could not be read, phone · Dark`
+- `Browser · An asset, could not be read · Dark`
+- `Browser · Correct a value, typed what cannot be saved · Light`
+- `Browser · Correct a value, not saved: the record moved · Dark`
+
+**A long holding name, and a long account name, in the list and as a record's title**
+
+- `Browser · An asset, long names · Light`
+- `Browser · A cash account, a long name at 1024 · Dark`
+- `Browser · Assets, long names, phone · Light`
+- `Browser · An asset, long names, phone · Dark`
+
+**Many holdings, with More**
+
+- `Browser · Assets, a kind folded under More · Light`
+- `Browser · The list, More opened · Dark`
+- `Browser · Assets, a kind folded under More, phone · Light`
+
+**The Kind and Country menus open; a list row with keyboard focus; a record's address that is not found**
+
+- `Browser · An asset, no record at this address · Light`
+- `Browser · An asset, no record at this address, phone · Light`
+- `Browser · Assets, the Kind menu open · Light`
+- `Browser · Assets, the Country menu open · Dark`
+- `Browser · Assets, the Kind sheet, phone · Dark`
+- `Browser · Assets, a row focused with the keyboard · Light`
+- `Browser · Assets, no record matches the filters · Light`
+
+**Each kind of editable figure in its three states: a rate, a date, a number of shares, a principal**
+
+- `Browser · Correct a rate, the tap · Light`
+- `Browser · Correct a rate, typed · Light`
+- `Browser · Correct a rate, saved · Light`
+- `Browser · Correct a date, the tap · Dark`
+- `Browser · Correct a date, typed · Dark`
+- `Browser · Correct a date, saved · Dark`
+- `Browser · Correct a number of shares, the tap · Light`
+- `Browser · Correct a number of shares, typed · Light`
+- `Browser · Correct a number of shares, saved · Light`
+- `Browser · Correct a principal, the tap · Dark`
+- `Browser · Correct a principal, typed · Dark`
+- `Browser · Correct a principal, saved · Dark`
+
+**Whose view set to Me and to Asha; rupees chosen in the head**
+
+- `Browser · Assets, Me · Light`
+- `Browser · Assets, Asha · Dark`
+- `Browser · Assets, in rupees · Light`
+- `Browser · Debts, Me · Dark`
+- `Browser · Debts, Asha · Light`
+- `Browser · Debts, in rupees · Dark`
+- `Browser · Assets, in rupees, phone · Light`
+
+**The other records: a pension, a cash account, the mortgage, the car loan, the Barclaycard**
+
+- `Browser · A pension · Light`
+- `Browser · A cash account · Dark`
+- `Browser · The mortgage · Light`
+- `Browser · The car loan · Dark`
+- `Browser · The Barclaycard · Light`
+- `Browser · A pension, phone · Dark`
+- `Browser · The mortgage, phone · Light`
+- `Browser · The Barclaycard, phone · Dark`
+
+**The widths between: 1024 with the sidebar, and 600 to 1023 with the tab bar**
+
+- `Browser · Assets at 1024 · Light`
+- `Browser · An asset at 1024 · Dark`
+- `Browser · Assets at 768 · Light`
+- `Browser · An asset at 768 · Dark`
+- `Browser · Assets at 640 · Light`
+- `Browser · Debts at 1024 · Light`
+- `Browser · A loan at 768 · Dark`
+
+**Beside the picked frames, not on the list: a record with amounts hidden at 1440, and the page scrolled**
+
+- `Browser · An asset, the page scrolled and the list in its place · Light`
+- `Browser · An asset, amounts hidden · Light`
+- `Browser · A loan, amounts hidden · Dark`
+
+### Not drawn, and why
+
+- **The saved state of a loan's rate.** The figure set holds one correction, Home, Reading's value
+  (`correction_in_prototype`). The list above makes this frame wait for `make_household.py` to hold a debt correction,
+  and that file is not this round's to change.
+- **The iPhone and iPad boards.** Browser only (Arun, 1 Dec 2026); they follow when iOS starts.
+- **Infosys, a holding with no buy history.** MA-215's own round. Of a holding with no buys on record only the top of
+  its sheet is drawn here, for the stale label, and the part its shares sit in, for the correction.
+
+### Settled while drawing, for Arun to change if he wishes
+
+- **The widths.** The list is 36% of the page, never under 300 px or over 400 px, which is the picked 400 px at 1440.
+  Two panes hold from 700 px of page, as the round said: at 1024 with the sidebar the record has about 390 px and lays
+  itself out as it does on a phone, and at 768 with the tab bar the same. Under 700 px of page they are two pages.
+- **More.** A kind shows its eight largest records and folds the rest under one row; the household's largest kind has
+  six, so the fold is drawn after four rows to show it with the household's own figures (Robotics ETF £304 and Silver
+  ETC £188 are the £492). The eight is this drawing's choice.
+- **Stale prices.** The three London-listed holdings at the Thu 22 Oct close, worked out from Friday's moves in
+  `prices-v5.json` (£507, £311 and £191), so what we own reads £691,699 in those frames. Amber with a clock, never
+  red.
+- **Editable figures.** What is typed in the three-state frames (7.25%, 12 Mar 2026, 25.0506 shares, ₹5,50,000, and
+  £430,000 in the refusal) is for the drawing only, as the round's 8.25% is; no frame shows a figure that would
+  follow. A full date is a new kind for the built field, which reads a rate, an amount and a month today.
+- **A correction not saved.** Two cases: the field's own check, in the built field's words, and the write service's
+  refusal when the record has moved since the screen showed it (ARCHITECTURE §4.10).
+- **Whose view.** A member's records and their half of each joint one, the same totals as Home's ring (£385,435 and
+  £306,259; £134,567 and £112,177 owed). In a member's view "Whose and where" is only "Where", and Debts' By member
+  gives way to a line about the joint mortgage.
+- **Rupees.** Each record in its own currency first with the head's currency beside it, as Home's Largest assets does;
+  every total at £1 = ₹112.50 (₹7,78,15,563 owned, ₹2,77,58,640 owed, Home's figures).
+- **The other records.** The mortgage and the car loan carry the planned boards' figures. A pension valued once and an
+  account added today say "One value on record" where the chart will be; a record with no files says so in a line.
+- **Two fixes to the picked layout.** In a list under 340 px a row's figure sits at its top right and its chip takes
+  the row's width, so "Valuation overdue since 15 Jul" no longer runs under the figure; the picked frames at 1440 and
+  390 are unchanged by it. And a third figure at the end of a two-across grid takes its row, where the round left an
+  empty cell: on the picked frames that shows only on `Browser · A deposit, phone · Light`, under the tab bar.
+
+### Not checked
+
+Contrast and 25% brightness, WebKit, the keyboard order and motion at full frame rate are QA on the built code
+(MA-304). The frames were opened in Chromium with the device in light and in dark, with no console error. The 34
+picked frames were compared with the round's own, pixel for pixel: the same sizes, and under 0.03% of a frame's pixels
+differ, at the curved edges of icons and corners, apart from the grid fix above.
