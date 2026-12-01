@@ -2309,7 +2309,8 @@
         "web/src/lib/stub/household.ts",
         "web/src/lib/stub/source.ts",
         "web/src/lib/styles/budget.css",
-        "web/src/lib/wealth/budget.ts"
+        "web/src/lib/wealth/budget.ts",
+        "web/src/lib/stub/records-source.test.ts"
       ]
     },
     {
