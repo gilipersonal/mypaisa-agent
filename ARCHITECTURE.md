@@ -804,6 +804,12 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   2. A before → after line appears, with Save.
   3. Save writes the change as a `correction` event with its audit row
      (`via: inline_edit`).
+  The web app does it the same way on every page, in the row (MA-201 f1,
+  Arun, 1 Dec 2026): the figure's row opens into the field, before → after,
+  what follows, Save and Cancel; after Save the row keeps the new figure,
+  Saved and its audit line. Under Hide amounts a money figure offers "Show
+  this figure", which shows that one figure until Save or Cancel; offline a
+  correction is queued, sent once, and refused if the record moved.
 - **Deleting** a record, an event or a plan item happens only in the chat
   (MA-309): "delete the old Monzo pot" drafts the delete, and a card names
   what goes with it (child records, commitments, open check-ins); Confirm,
@@ -812,7 +818,14 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   rows and files are kept for good. "Restore the Monzo pot" brings it back
   the same way, with its audit row. Deleting is for a record added by
   mistake; closing one that ended (`closed`, `matured`, `sold`) stays
-  separate. Nothing is ever erased.
+  separate, so asked to delete a debt the chat first asks "paid off, or
+  added by mistake?". The delete card shows every figure that moves as
+  before → after, with a red Confirm used for deletes only; every delete,
+  a plan item's included, takes the second check; a plan item that pays the
+  deleted record pauses with it and returns on restore; Audit offers an
+  admin "Restore it in the chat" (MA-309 g1, Arun, 1 Dec 2026). A saved
+  change offers Undo to admins until the record next changes (MA-34 e1).
+  Nothing is ever erased.
 - **Nothing can be added or deleted in place,** and a derived figure (an
   EMI, a maturity value, net worth) is not editable: its inputs are.
 - **One write service** takes every path. It validates the change against the
@@ -1919,7 +1932,17 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   palette, the same as the iPad's: go to a page, find a record, or ask, its
   first row sending the question to the chat; nothing is created in it (MA-301
   g 1a; Arun, 23 Nov 2026). A flow
-  started on the laptop finishes on the phone.
+  started on the laptop finishes on the phone. Every page but the Admin
+  center has an Ask in its head that names what it asks about ("Ask about
+  Home") and opens the chat with that question in the composer, never sent
+  unasked; every card about a record carries an "Open it on …" row that opens
+  the page at that record (MA-80 a1, Arun, 1 Dec 2026). The chat's chips
+  follow the conversation, at most four, Help last; the first-run setup is a
+  card per step, and an invited member gets a short setup of her own, how
+  often to be told things (MA-35 b1). A file sent in the chat registers on
+  the same card as a sentence, with a "What the file says" fold (MA-37 c2);
+  "What changed this week?" lists the last seven days' changes by day, as
+  Audit shows them, only those the asker may see (MA-40 d1).
 - **The header's controls** (MA-358): at the top right of every page's head,
   whose view as a dropdown (Household, Me, each member), the currency, Light
   or Dark and Hide amounts, as labelled pills carried from page to page; one

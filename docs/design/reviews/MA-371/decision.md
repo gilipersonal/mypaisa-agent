@@ -48,4 +48,29 @@ Each part's questions only Arun can answer, with the suggested answer, are on th
 
 ## The pick
 
-Waiting for Arun.
+Tue 1 Dec 2026, Arun, in answer to the round's questions: **a1, b1, c2, d1, e1, f1, g1** (each the recommended
+option), h1 stands as the 25 Oct pick 1b, and "Take all suggested": every suggested answer on the round's page stands.
+
+- a1 (MA-80): Ask in each page's head puts the question in the composer, and "Why?" does the same; Activity and Files
+  get an Ask, the Admin center does not; /web copies its address.
+- b1 (MA-35): a holding named at setup step 2 gets its own card and Confirm; a member who is not an admin may not pause
+  (her own quiet hours are offered); an invited member gets a short setup, how often to be told things; Hide amounts
+  from the chat has no audit row; "pause" typed offline waits in the outbox.
+- c2 (MA-37): a file from a member who is not an admin is kept, the admin is told and can read it into a card from
+  Files; a PDF's password may be typed in the composer, sent once and never stored; a file dropped on a page opens the
+  chat; offline a file fails with Try again.
+- d1 (MA-40): "this week" is the last seven days; file openings are counted, not listed; a member sees only what she
+  may, with no hint of more; the chips follow the conversation; the asker is "you".
+- e1 (MA-34, MA-36): Undo for admins until the record next changes; pensions and the SIPP stay off the Portfolio card;
+  its tabs follow the head's whose-view pill; a member who is not an admin sees no Confirm card.
+- f1 (MA-201): "Show this figure" under Hide amounts; offline corrections queued; Home's pencils on the check-in's
+  figure and Largest assets' values.
+- g1 (MA-309): deleting a debt first asks "paid off, or added by mistake?"; a plan item paying the deleted record pauses
+  and returns with it; every delete takes the second check; Audit offers admins "Restore it in the chat"; a red
+  Confirm for deletes only.
+- h1 (MA-156): the NAV stays visible under privacy; the refusal does not name the mismatch; the web board settles the
+  browser half of the privacy item, the iPhone half waits for iOS.
+
+ARCHITECTURE §4.10 and §8.4 say so. The picked frames are carried into `app-v1/` as `Web v4 · Ask and card links`,
+`Chat basics`, `A file in the chat`, `What changed this week`, `Portfolio and Confirm cards`, `Correct in place`,
+`Delete and restore` and `Currency check`.

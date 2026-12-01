@@ -706,35 +706,45 @@
         "8.2"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 · Chat and guided flows.dc.html",
+          "board": "Browser · Guided Flows & Currency Check 1b · Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Chat and guided flows.dc.html",
+          "board": "Browser · Guided Flows & Currency Check 1b · Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Portfolio and Confirm cards.dc.html",
+          "board": "Browser · Confirm card e1, a transaction to check at 1440 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Portfolio and Confirm cards.dc.html",
+          "board": "Browser · Confirm card e1, saved with Undo at 1440 · Dark"
+        },
         {
           "project": "ds",
           "file": "iOS kit.dc.html",
-          "board": "6 \u00b7 Messages and cards"
+          "board": "6 · Messages and cards"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "iPhone \u00b7 Chat home & Home sheet \u00b7 Light"
+          "file": "iPhone v4 · Chat and guided flows.dc.html",
+          "board": "iPhone · Chat home & Home sheet · Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "iPhone \u00b7 Guided flows & long-list picker \u00b7 Light"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "Browser \u00b7 Guided Flows & Currency Check 1b \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "Browser \u00b7 Guided Flows & Currency Check 1b \u00b7 Phone 390"
+          "file": "iPhone v4 · Chat and guided flows.dc.html",
+          "board": "iPhone · Guided flows & long-list picker · Light"
         }
       ],
-      "notes": "Both cards were drawn under MA-101 in Warm ledger (picked 24 Oct 2026): the Portfolio card as rich message, privacy mode and HTML fallback; the Confirm card with one unsure field. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). The content and order Arun picked for the earlier boards carry over; only the iOS rendering awaits his look. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279).",
+      "notes": "Both cards were drawn under MA-101 in Warm ledger (picked 24 Oct 2026): the Portfolio card as rich message, privacy mode and HTML fallback; the Confirm card with one unsure field. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). The content and order Arun picked for the earlier boards carry over; only the iOS rendering awaits his look. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; e1, the built Confirm card with the unsure mark, Undo and an offline Try again. Spec: Web v4 · Portfolio and Confirm cards.",
       "undrawn": []
     },
     {
@@ -753,8 +763,23 @@
         "8.1"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 · Chat basics.dc.html",
+          "board": "Browser · Chat basics b1, first-run setup, 1 of 3 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Chat basics.dc.html",
+          "board": "Browser · Chat basics b1, help · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Chat basics.dc.html",
+          "board": "Browser · Chat basics b1, paused by Arun · Light"
+        },
         {
           "project": "ios",
           "file": "iPhone v4 · Sign-in and invite.dc.html",
@@ -781,8 +806,10 @@
           "board": "1 · Home whole-wealth states: four currencies, privacy, stale prices, loading and empty"
         }
       ],
-      "notes": "Arun kept /pause and /resume as the kill switch (24 Oct 2026); since MA-307 there is no PAUSE stance to confuse it with. The command menu board (ds-v1 Telegram kit controls · 8) is redrawn from /mute to /pause. Picked boards: Telegram kit controls · 8 · Reply keyboard and command menu; Telegram chats · b · Adding a holding from a factsheet. The onboarding message, the /help reply and the /pause and /resume replies were drawn in MA-158 (25 Oct 2026, Chat basics) and are planned, so its options round covers them. Options round: /pause and /privacy act at once with no Confirm (both audited); the setup answers (a3 to a5) are saved with no Confirm; whether a member may resume a pause the owner made (g2 says anyone may); /help lists /web, /link and /resume, which the kit's command menu (board 8) and ARCHITECTURE 8.1 do not have yet. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: the /pause and /resume replies in the chat. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Settled: Who may resume a pause: any admin (Arun, 1 Dec 2026, on MA-371), not the owner alone; the iPhone · Pause and resume board follows when iOS starts. Settled: Whether the first-run setup's answers need a Confirm: no, each answer is saved as it is given (Arun, 1 Dec 2026). Settled: Pause and privacy from You: both act at once, named in ARCHITECTURE 2 as the two exceptions to the card-and-Confirm rule (Arun, 1 Dec 2026).",
-      "undrawn": [],
+      "notes": "Arun kept /pause and /resume as the kill switch (24 Oct 2026); since MA-307 there is no PAUSE stance to confuse it with. The command menu board (ds-v1 Telegram kit controls · 8) is redrawn from /mute to /pause. Picked boards: Telegram kit controls · 8 · Reply keyboard and command menu; Telegram chats · b · Adding a holding from a factsheet. The onboarding message, the /help reply and the /pause and /resume replies were drawn in MA-158 (25 Oct 2026, Chat basics) and are planned, so its options round covers them. Options round: /pause and /privacy act at once with no Confirm (both audited); the setup answers (a3 to a5) are saved with no Confirm; whether a member may resume a pause the owner made (g2 says anyone may); /help lists /web, /link and /resume, which the kit's command menu (board 8) and ARCHITECTURE 8.1 do not have yet. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: the /pause and /resume replies in the chat. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Settled: Who may resume a pause: any admin (Arun, 1 Dec 2026, on MA-371), not the owner alone; the iPhone · Pause and resume board follows when iOS starts. Settled: Whether the first-run setup's answers need a Confirm: no, each answer is saved as it is given (Arun, 1 Dec 2026). Settled: Pause and privacy from You: both act at once, named in ARCHITECTURE 2 as the two exceptions to the card-and-Confirm rule (Arun, 1 Dec 2026). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; b1, a card per setup step and chips that follow the conversation. Spec: Web v4 · Chat basics. Still to draw, from the pick's answers: an invited member's short setup: how often to be told things.",
+      "undrawn": [
+        "an invited member's short setup: how often to be told things"
+      ],
       "open": []
     },
     {
@@ -799,30 +826,40 @@
         "8.2"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Consolidated options.dc.html",
-          "board": "iPhone \u00b7 1a Unified Whole-Wealth Ledger & Header 4-Currency Pill \u00b7 Light"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Holdings and India.dc.html",
-          "board": "iPhone \u00b7 Home in INR (\u20b95,00,56,988) \u00b7 Light"
+          "project": "app",
+          "file": "Web v4 · Consolidated options.dc.html",
+          "board": "Browser · 1a Unified Whole-Wealth Web Shell & Register · Desktop Light"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Consolidated options.dc.html",
-          "board": "Browser \u00b7 1a Unified Whole-Wealth Web Shell & Register \u00b7 Desktop Light"
+          "file": "Web v4 · Consolidated options.dc.html",
+          "board": "Browser · 1a Unified Whole-Wealth Web Shell & Register · Phone 390"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Consolidated options.dc.html",
-          "board": "Browser \u00b7 1a Unified Whole-Wealth Web Shell & Register \u00b7 Phone 390"
+          "file": "Web v4 · Portfolio and Confirm cards.dc.html",
+          "board": "Browser · Portfolio card e1, household at 1440 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Portfolio and Confirm cards.dc.html",
+          "board": "Browser · Portfolio card e1, Me, phone · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Consolidated options.dc.html",
+          "board": "iPhone · 1a Unified Whole-Wealth Ledger & Header 4-Currency Pill · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Holdings and India.dc.html",
+          "board": "iPhone · Home in INR (₹5,00,56,988) · Light"
         }
       ],
-      "notes": "Household and per-member views are drawn as the Portfolio card with its summary tile. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). The content and order Arun picked for the earlier boards carry over; only the iOS rendering awaits his look. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279).",
+      "notes": "Household and per-member views are drawn as the Portfolio card with its summary tile. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). The content and order Arun picked for the earlier boards carry over; only the iOS rendering awaits his look. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; e1, a compact list whose tabs follow the head's whose-view pill. Spec: Web v4 · Portfolio and Confirm cards.",
       "undrawn": []
     },
     {
@@ -841,31 +878,50 @@
         "21.2"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "iPhone \u00b7 Currency check 1b & screenshot confirm \u00b7 Light"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Audit, activity and files.dc.html",
-          "board": "iPhone \u00b7 Audit, Activity, Files & Search \u00b7 Light"
+          "project": "app",
+          "file": "Web v4 · Audit, activity and files.dc.html",
+          "board": "Browser · Audit with files · PDF viewer open"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Audit, activity and files.dc.html",
-          "board": "Browser \u00b7 Audit with files \u00b7 PDF viewer open"
+          "file": "Web v4 · Chat and guided flows.dc.html",
+          "board": "Browser · Guided Flows & Currency Check 1b · Desktop"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "Browser \u00b7 Guided Flows & Currency Check 1b \u00b7 Desktop"
+          "file": "Web v4 · A file in the chat.dc.html",
+          "board": "Browser · A file in the chat c2, a factsheet asks about the mix · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file in the chat.dc.html",
+          "board": "Browser · A file in the chat c2, What the file says open · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file in the chat.dc.html",
+          "board": "Browser · A file in the chat, a PDF with a password · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Chat and guided flows.dc.html",
+          "board": "iPhone · Currency check 1b & screenshot confirm · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Audit, activity and files.dc.html",
+          "board": "iPhone · Audit, Activity, Files & Search · Light"
         }
       ],
-      "notes": "Adding from a factsheet is drawn end to end and picked (Telegram kit \u00b7 5 \u00b7 Confirm after a factsheet; Telegram chats \u00b7 b \u00b7 Adding a holding from a factsheet). Updating a valuation from a screenshot was drawn in MA-158 (Chat basics \u00b7 Valuation from a screenshot) and is planned, so its options round covers it. With privacy on, its money cards follow Currency check options \u00b7 1b\u00b74b. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Its undrawn items still apply and are drawn on the iOS boards before it starts. Review round 1 of MA-245 (28 Oct 2026): the extractor has no tools and returns strict JSON with each field's source line and confidence; the file goes in as a labelled document or image block (ARCHITECTURE 21.2, MA-253). Drawn: Valuation from a screenshot h3: Leave it out shows the matched values to confirm, never saves on the tap, with the next state drawn (the board's copy says it saves; fix made, waiting on MA-160). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279).",
-      "undrawn": []
+      "notes": "Adding from a factsheet is drawn end to end and picked (Telegram kit · 5 · Confirm after a factsheet; Telegram chats · b · Adding a holding from a factsheet). Updating a valuation from a screenshot was drawn in MA-158 (Chat basics · Valuation from a screenshot) and is planned, so its options round covers it. With privacy on, its money cards follow Currency check options · 1b·4b. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Its undrawn items still apply and are drawn on the iOS boards before it starts. Review round 1 of MA-245 (28 Oct 2026): the extractor has no tools and returns strict JSON with each field's source line and confidence; the file goes in as a labelled document or image block (ARCHITECTURE 21.2, MA-253). Drawn: Valuation from a screenshot h3: Leave it out shows the matched values to confirm, never saves on the tap, with the next state drawn (the board's copy says it saves; fix made, waiting on MA-160). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; c2, the register card with a \"What the file says\" fold. Spec: Web v4 · A file in the chat. Still to draw, from the pick's answers: the admin's side when a member who is not an admin sends a file: told, and reading it into a card from Files; a file dropped on a page with the chat closed, opening the chat; the offline frame for a file, with Try again.",
+      "undrawn": [
+        "the admin's side when a member who is not an admin sends a file: told, and reading it into a card from Files",
+        "a file dropped on a page with the chat closed, opening the chat",
+        "the offline frame for a file, with Try again"
+      ]
     },
     {
       "key": "MA-38",
@@ -1227,31 +1283,43 @@
         "4.6"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Audit, activity and files.dc.html",
-          "board": "iPhone \u00b7 Audit, Activity, Files & Search \u00b7 Light"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Audit, activity and files.dc.html",
-          "board": "iPhone \u00b7 Audit, Activity, Files & Search \u00b7 Dark"
+          "project": "app",
+          "file": "Web v4 · Audit, activity and files.dc.html",
+          "board": "Browser · Audit, Activity & Files · Desktop Light"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Audit, activity and files.dc.html",
-          "board": "Browser \u00b7 Audit, Activity & Files \u00b7 Desktop Light"
+          "file": "Web v4 · Audit, activity and files.dc.html",
+          "board": "Browser · Audit, Activity & Files · Phone 390"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Audit, activity and files.dc.html",
-          "board": "Browser \u00b7 Audit, Activity & Files \u00b7 Phone 390"
+          "file": "Web v4 · What changed this week.dc.html",
+          "board": "Browser · What changed this week d1 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · What changed this week.dc.html",
+          "board": "Browser · What changed this week d1, phone · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Audit, activity and files.dc.html",
+          "board": "iPhone · Audit, Activity, Files & Search · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Audit, activity and files.dc.html",
+          "board": "iPhone · Audit, Activity, Files & Search · Dark"
         }
       ],
-      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: the Open Activity and Open Audit page buttons are web_app buttons, while the kit says a web_app button is always Open dashboard. With privacy on, its money cards follow Currency check options \u00b7 1b\u00b74b. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279).",
-      "undrawn": []
+      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: the Open Activity and Open Audit page buttons are web_app buttons, while the kit says a web_app button is always Open dashboard. With privacy on, its money cards follow Currency check options · 1b·4b. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; d1, by day, every change. Spec: Web v4 · What changed this week. Still to draw, from the pick's answers: the chip row that offers What changed before the question is asked.",
+      "undrawn": [
+        "the chip row that offers What changed before the question is asked"
+      ]
     },
     {
       "key": "MA-41",
@@ -1933,31 +2001,53 @@
         "17.2"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "iPhone \u00b7 Chat home & Home sheet \u00b7 Light"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "iPhone \u00b7 Alerts & commands \u00b7 Light"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Holdings and India.dc.html",
-          "board": "iPhone \u00b7 Register, Holdings & India \u00b7 Light"
+          "project": "app",
+          "file": "Web v4 · Login, invite and responsive.dc.html",
+          "board": "Browser · Responsive Overview & PWA · 1024"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
-          "board": "Browser \u00b7 Responsive Overview & PWA \u00b7 1024"
+          "file": "Web v4 · Ask and card links.dc.html",
+          "board": "Browser · Home, Ask a1 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Ask and card links.dc.html",
+          "board": "Browser · Home, Ask a1, phone · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Ask and card links.dc.html",
+          "board": "Browser · One asset, Ask a1 · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Ask and card links.dc.html",
+          "board": "Browser · Card opens its page a1, the answer card · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Chat and guided flows.dc.html",
+          "board": "iPhone · Chat home & Home sheet · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Chat and guided flows.dc.html",
+          "board": "iPhone · Alerts & commands · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Holdings and India.dc.html",
+          "board": "iPhone · Register, Holdings & India · Light"
         }
       ],
-      "notes": "The Open dashboard web_app button is drawn and picked (Telegram kit \u00b7 1 \u00b7 Portfolio card; Telegram kit controls \u00b7 7 \u00b7 Inline keyboard patterns). The /web reply was drawn in MA-158 (Chat basics \u00b7 The laptop address) and is planned, so its options round covers it. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). /web in the chat replies with the web app's address (the web app stays, MA-161). Drawn: the /web reply. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279).",
-      "undrawn": []
+      "notes": "The Open dashboard web_app button is drawn and picked (Telegram kit · 1 · Portfolio card; Telegram kit controls · 7 · Inline keyboard patterns). The /web reply was drawn in MA-158 (Chat basics · The laptop address) and is planned, so its options round covers it. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). /web in the chat replies with the web app's address (the web app stays, MA-161). Drawn: the /web reply. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; a1, Ask in each page's head, filling the composer, and an \"Open it on …\" row on every card about a record. Spec: Web v4 · Ask and card links. Still to draw, from the pick's answers: Activity's and Files' Ask, and the question each starts with.",
+      "undrawn": [
+        "Activity's and Files' Ask, and the question each starts with"
+      ]
     },
     {
       "key": "MA-93",
@@ -3905,35 +3995,47 @@
         "20.3"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "iPhone \u00b7 Currency check 1b & screenshot confirm \u00b7 Light"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "iPhone \u00b7 Currency check 1b \u00b7 Privacy on"
+          "project": "app",
+          "file": "Web v4 · Chat and guided flows.dc.html",
+          "board": "Browser · Guided Flows & Currency Check 1b · Desktop"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "Browser \u00b7 Guided Flows & Currency Check 1b \u00b7 Desktop"
+          "file": "Web v4 · Chat and guided flows.dc.html",
+          "board": "Browser · Guided Flows & Currency Check 1b · Phone 390"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "Browser \u00b7 Guided Flows & Currency Check 1b \u00b7 Phone 390"
+          "file": "Web v4 · Currency check.dc.html",
+          "board": "Browser · Currency check h1, the question, at 1440 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Currency check.dc.html",
+          "board": "Browser · Currency check h1, privacy on, a rupee holding instead, at 1440 · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Currency check.dc.html",
+          "board": "Browser · Currency check h1, the answer to which currency, at 1440 · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Chat and guided flows.dc.html",
+          "board": "iPhone · Currency check 1b & screenshot confirm · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Chat and guided flows.dc.html",
+          "board": "iPhone · Currency check 1b · Privacy on"
         }
       ],
-      "notes": "Arun picked option 1b, Ask again, in pounds (25 Oct 2026; docs/design/reviews/MA-156/decision.md): the guided flow's amount question asked again in the holding's currency, the ECB estimate one tap, Confirm a separate tap; with privacy on, no amount and no rate on the card. Since MA-161 the spec is the iOS board iPhone \u00b7 Currency check (planned), which carries 1b's content and order into the app's guided flow; the Telegram boards (Currency check options 1b, and boards 4 and 5 of Currency check.dc.html) stay in MyPaisa app v1 only as the record of the pick, and nothing is built from them (ARCHITECTURE 4.7). The undrawn states come before the build, which waits for MA-24's skeleton and MA-38's typed transactions (phases 0 and 5); the estimate button joins when MA-44 loads the daily ECB rates (phase 3), and until then it is left out. Settled: the HTML fallback: the app draws every card natively from its JSON (MA-174), so there is no HTML fallback to draw. Drawn: two or more rupee holdings. Drawn: the \"$\" that needs asking which dollar. Drawn: pounds typed against a rupee holding (phase 14). Drawn: the screenshot path for the pounds that arrived. Drawn: the ECB estimate's Confirm card with privacy on. Drawn: the question card before the daily rates load (MA-44): no estimate button. Drawn: what Cancel leaves on screen. Drawn: the audit row showing both amounts, typed and recorded. Drawn: the Prototype's currency chats clicking through 1b's boards, not the superseded Currency check boards 1 to 3 and 6 (fix made, waiting on MA-160). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Drawn: its web screens at desktop and 390, in the consolidated v4 design (MA-279).",
+      "notes": "Arun picked option 1b, Ask again, in pounds (25 Oct 2026; docs/design/reviews/MA-156/decision.md): the guided flow's amount question asked again in the holding's currency, the ECB estimate one tap, Confirm a separate tap; with privacy on, no amount and no rate on the card. Since MA-161 the spec is the iOS board iPhone · Currency check (planned), which carries 1b's content and order into the app's guided flow; the Telegram boards (Currency check options 1b, and boards 4 and 5 of Currency check.dc.html) stay in MyPaisa app v1 only as the record of the pick, and nothing is built from them (ARCHITECTURE 4.7). The undrawn states come before the build, which waits for MA-24's skeleton and MA-38's typed transactions (phases 0 and 5); the estimate button joins when MA-44 loads the daily ECB rates (phase 3), and until then it is left out. Settled: the HTML fallback: the app draws every card natively from its JSON (MA-174), so there is no HTML fallback to draw. Drawn: two or more rupee holdings. Drawn: the \"$\" that needs asking which dollar. Drawn: pounds typed against a rupee holding (phase 14). Drawn: the screenshot path for the pounds that arrived. Drawn: the ECB estimate's Confirm card with privacy on. Drawn: the question card before the daily rates load (MA-44): no estimate button. Drawn: what Cancel leaves on screen. Drawn: the audit row showing both amounts, typed and recorded. Drawn: the Prototype's currency chats clicking through 1b's boards, not the superseded Currency check boards 1 to 3 and 6 (fix made, waiting on MA-160). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Drawn: its web screens at desktop and 390, in the consolidated v4 design (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; h1, the 25 Oct pick 1b carried into today's sheet. Spec: Web v4 · Currency check. Drawn: a long holding name. Drawn: privacy on for boards 4 and 5 (no currency named; a rupee holding instead), drawn for the picked flow on iPhone · Currency check. Drawn: the Technical details fold open with privacy on. Drawn: the answer to \"Which currency is Balanced in?\". Still to draw, from the pick's answers: privacy on for boards 4 and 5 on iPhone · Currency check (the iPhone half; the browser half is drawn on Web v4 · Currency check).",
       "undrawn": [
-        "a long holding name",
-        "privacy on for boards 4 and 5 (no currency named; a rupee holding instead), drawn for the picked flow on iPhone \u00b7 Currency check",
-        "the Technical details fold open with privacy on",
-        "the answer to \"Which currency is Balanced in?\""
+        "privacy on for boards 4 and 5 on iPhone · Currency check (the iPhone half; the browser half is drawn on Web v4 · Currency check)"
       ]
     },
     {
@@ -6287,60 +6389,83 @@
         "4.10"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Dashboard.dc.html",
-          "board": "Browser \u00b7 Correct a figure in place"
+          "file": "Web v4 · Dashboard.dc.html",
+          "board": "Browser · Correct a figure in place"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Dashboard.dc.html",
-          "board": "Browser \u00b7 Correct a figure in place, phone"
+          "file": "Web v4 · Dashboard.dc.html",
+          "board": "Browser · Correct a figure in place, phone"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Assets and debts.dc.html",
+          "board": "Browser · Correct a value"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Assets and debts.dc.html",
+          "board": "Browser · Correct a value, phone"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Budget.dc.html",
+          "board": "Browser · Budget, correct a plan amount"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Budget.dc.html",
+          "board": "Browser · Budget, correct a plan amount, phone"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Correct in place.dc.html",
+          "board": "Browser · Home, correct in place f1, editing · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Correct in place.dc.html",
+          "board": "Browser · One asset, correct in place f1, saved · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Correct in place.dc.html",
+          "board": "Browser · Budget, correct in place f1, editing · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Correct in place.dc.html",
+          "board": "Browser · Projection, correct in place f1, saved · Dark"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Home.dc.html",
-          "board": "iPhone \u00b7 Correct a figure in place"
+          "file": "iPhone v4 · Home.dc.html",
+          "board": "iPhone · Correct a figure in place"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Register.dc.html",
-          "board": "iPhone \u00b7 Correct a figure in place: Home's value"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 Assets and debts.dc.html",
-          "board": "Browser \u00b7 Correct a value"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 Assets and debts.dc.html",
-          "board": "Browser \u00b7 Correct a value, phone"
+          "file": "iPhone v4 · Register.dc.html",
+          "board": "iPhone · Correct a figure in place: Home's value"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Assets and debts.dc.html",
-          "board": "iPhone \u00b7 Correct a value"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 Budget.dc.html",
-          "board": "Browser \u00b7 Budget, correct a plan amount"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 Budget.dc.html",
-          "board": "Browser \u00b7 Budget, correct a plan amount, phone"
+          "file": "iPhone v4 · Assets and debts.dc.html",
+          "board": "iPhone · Correct a value"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Budget.dc.html",
-          "board": "iPhone \u00b7 Budget, correct a plan amount"
+          "file": "iPhone v4 · Budget.dc.html",
+          "board": "iPhone · Budget, correct a plan amount"
         }
       ],
-      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3)."
+      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; f1, in the row, the same on every page. Spec: Web v4 · Correct in place. Still to draw, from the pick's answers: a queued correction refused because the record moved while it waited.",
+      "undrawn": [
+        "a queued correction refused because the record moved while it waited"
+      ]
     },
     {
       "key": "MA-203",
@@ -11294,12 +11419,27 @@
         "4.10"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
-      "notes": "MA-307: deletion only through the chat (Arun, 2 Nov 2026); the record is marked deleted, restorable, its history and files kept. Its card is still to draw (/design-first).",
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 · Delete and restore.dc.html",
+          "board": "Browser · Delete the car loan g1 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Delete and restore.dc.html",
+          "board": "Browser · Delete the car loan g1, paid off or added by mistake · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Delete and restore.dc.html",
+          "board": "Browser · Restore the car loan g1 · Dark"
+        }
+      ],
+      "notes": "MA-307: deletion only through the chat (Arun, 2 Nov 2026); the record is marked deleted, restorable, its history and files kept. Its card is still to draw (/design-first). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; g1, before → after line by line, a red Confirm for deletes, the second check for every delete. Spec: Web v4 · Delete and restore. Drawn: The delete card with what goes and what moves. Drawn: The restore card. Still to draw, from the pick's answers: the close card after Paid off.",
       "undrawn": [
-        "The delete card with what goes and what moves",
-        "The restore card"
+        "the close card after Paid off"
       ]
     },
     {
@@ -13227,11 +13367,88 @@
         "8.4"
       ],
       "ui": true,
-      "design": "planned",
-      "notes": "Arun, 1 Dec 2026: \"lets build all the UI for webapp and PWA\": the 69 web stories with no UI, on stub data, in eight waves of one options round each. Wave 1 is this round, browser only (desktop and 390), for MA-80, MA-35, MA-37, MA-40, MA-34, MA-36, MA-156, MA-201 and MA-309, drawn in docs/design/reviews/MA-371/ and published as one private Claude Artifact; each story is built on its own branch from its pick. Estimate 0, as other board work here.",
-      "undrawn": [
-        "the round's options, drawn in docs/design/reviews/MA-371/ before Arun picks"
+      "design": "picked",
+      "notes": "Arun, 1 Dec 2026: \"lets build all the UI for webapp and PWA\": the 69 web stories with no UI, on stub data, in eight waves of one options round each. Wave 1 is this round, browser only (desktop and 390), for MA-80, MA-35, MA-37, MA-40, MA-34, MA-36, MA-156, MA-201 and MA-309, drawn in docs/design/reviews/MA-371/ and published as one private Claude Artifact; each story is built on its own branch from its pick. Estimate 0, as other board work here. Drawn: the round's options, drawn in docs/design/reviews/MA-371/ before Arun picks. Picked on Tue 1 Dec 2026: a1, b1, c2, d1, e1, f1, g1, h1 stands; every suggested answer stands (decision.md). Published at https://claude.ai/artifact/4Cab3RsBHJE5S86zBavqTu.",
+      "undrawn": [],
+      "code": [
+        "docs/design/reviews/MA-371/"
+      ],
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 · Ask and card links.dc.html",
+          "board": "Browser · Home, Ask a1 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Chat basics.dc.html",
+          "board": "Browser · Chat basics b1, help · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file in the chat.dc.html",
+          "board": "Browser · A file in the chat c2, a factsheet asks about the mix · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · What changed this week.dc.html",
+          "board": "Browser · What changed this week d1 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Portfolio and Confirm cards.dc.html",
+          "board": "Browser · Portfolio card e1, household at 1440 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Correct in place.dc.html",
+          "board": "Browser · Home, correct in place f1, editing · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Delete and restore.dc.html",
+          "board": "Browser · Delete the car loan g1 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Currency check.dc.html",
+          "board": "Browser · Currency check h1, the question, at 1440 · Light"
+        }
       ]
+    },
+    {
+      "key": "MA-372",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "With Hide amounts on, a guided Confirm card's Technical fold still shows the units sum and the exchange rate, and a typed amount with no currency sign is not hidden",
+      "status": "To Do",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Found by MA-371's lanes (1 Dec 2026): ConfirmCard.svelte masks only signed amounts, so the Technical fold's Units row (flows.ts:1032, :1088) and Rate row (:1036) give the amount away; a bare '200' in a member's message is not masked (mask.ts:19); the in-place editor fills its field with the real figure (EditField.svelte:42-49). Fixes the built code to the picked boards; no new screen."
+    },
+    {
+      "key": "MA-373",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "Two picked boards show figures that disagree with their own lists and with the figure set",
+      "status": "To Do",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "8.3"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Found by MA-371's lane a (1 Dec 2026): Web v4 · Assets and debts 1a's Parag Parikh sheet (₹4,38,897 against ₹5,61,995) and Web v4 · Overview cards' phone Home (£286,772 against £444,951). A board fix; estimate 0."
     }
   ],
   "others": [
