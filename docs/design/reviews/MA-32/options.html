@@ -1,0 +1,143 @@
+<meta charset="utf-8">
+<title>Members and Invites</title>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Layout: one reading column, the three options as tabs over a framed board, as MA-355's round page. Warm ledger tokens (MyPaisa DS v1). */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 70ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.1); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+.nav a:focus-visible, .tabs button:focus-visible, .open a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.item { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.prob { margin: 4px 0 0; color: var(--ink2); max-width: 75ch; }
+.prob b { color: var(--ink); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.opt { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.opt.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.opt p { margin: 0; font-size: 15px; line-height: 21px; }
+.opt .cost { margin-top: 6px; color: var(--ink2); }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(980px, 88vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.list { margin: 0; padding-left: 1.2em; color: var(--ink2); max-width: 75ch; display: flex; flex-direction: column; gap: 6px; }
+.list b { color: var(--ink); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.tbl table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.tbl th { font-weight: 600; color: var(--ink2); font-size: 13px; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td:first-child { font-weight: 600; white-space: nowrap; }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+code { font: 14px/20px var(--mono); }
+@media (max-width: 520px) { .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-32 · options round · Tue 1 Dec 2026</span>
+    <h1>Members and invites on the web, 3 ways</h1>
+    <p>You asked to <q>complete the UI implementation end to end with stub data. Leave the iOS for now</q>, browser only. MA-32 is the owner making one-time invite links, cancelling them and removing members; with it, every member’s You: how they sign in, adding a second sign-in, where they are signed in, what MyPaisa remembers, and leaving the household.</p>
+    <p>Three options, each drawn at 1440 and 390 (and 320), in light and dark, with the two items still undrawn: the cancel-an-invite card and the first-run setup row. Pick one, or say “none of these” and what to change. The first tab is the one I would pick.</p>
+    <nav class="nav" aria-label="On this page"><a href="#options">The options</a><a href="#undrawn">The undrawn items</a><a href="#settle">Yours to settle</a><a href="#after">After the pick</a></nav>
+  </header>
+
+  <section class="item" id="options">
+    <div class="ihead"><span class="ikey">a</span><div><h2>Where the owner manages who can get in, and how each action runs</h2><p class="prob">Every action that lets someone in or takes them out is a card, Confirm, the second check (a fresh Apple or Google sign-in in the browser, or a passkey, under five minutes old and only for that action) and an audit row. The options differ in where the list lives and where those steps happen.</p></div></div>
+    <div class="tabs" role="tablist" aria-label="Options for members and invites"><button type="button" role="tab" id="t-1a" aria-selected="true" aria-controls="f-a" data-opt="1a">1a · Members and devices, in the Admin center <span class="rec">Recommended</span></button><button type="button" role="tab" id="t-1b" aria-selected="false" aria-controls="f-a" data-opt="1b">1b · Your household, in You</button><button type="button" role="tab" id="t-1c" aria-selected="false" aria-controls="f-a" data-opt="1c">1c · Made in the chat</button></div>
+    <div class="opts">
+      <div class="opt on" data-opt="1a"><p class="why"><b>1a · Members and devices, in the Admin center.</b> The owner’s list is an Admin center page: the members, the invites waiting and the security log. Invite someone, Cancel invite and Remove each open a dialog over the page (a sheet on a phone) in steps: who it’s for, check it’s you, then the link with Copy and Share. You is the same page for every member. It is what ARCHITECTURE, Prototype v5 and the iOS boards already say, so no record changes.</p><p class="cost"><b>Trade-off:</b> phase 1 ships the Admin center’s first page ahead of the rest of it (MA-184, phase 8), and the dialog covers the list while it runs.</p></div>
+      <div class="opt" data-opt="1b"><p class="why"><b>1b · Your household, in You.</b> Your You opens with your household (the members, the invites waiting, Invite someone) above your own sign-ins. Each action opens in place, in its own row, the check included; nothing covers the page. A member’s You has no household part, and no Admin center page is needed in phase 1.</p><p class="cost"><b>Trade-off:</b> it moves people out of the Admin center, so ARCHITECTURE, the join page’s words, the iOS boards and where the sign out and pause of MA-102 live all change; on a phone a panel can sit below a long list.</p></div>
+      <div class="opt" data-opt="1c"><p class="why"><b>1c · Made in the chat.</b> Members and devices is a list with nothing to fill in. Invite someone, Cancel and Remove open the chat with a card: Confirm, the check inside the card, then the card becomes the link or the result. The same card at both doors, and the conversation keeps it.</p><p class="cost"><b>Trade-off:</b> the list is dimmed while the chat is open, a link is copied out of a conversation, and a check inside a chat card is a new pattern.</p></div>
+    </div>
+    <p class="prob"><b>If picked, it builds:</b> for 1a and 1c, <code>/admin/people</code> (Members and devices) and <code>/you</code>; for 1b, <code>/you</code> with its household part. Each with the stub’s members, invites and security log, the second check in a browser, and You’s sign-ins, devices, notes and leaving. The picked boards move into <code>app-v1</code>, and the iPhone and iPad boards follow.</p>
+    <div class="frame"><iframe id="f-a" title="The option’s boards" loading="lazy" src="reviews/MA-32/1a%20%C2%B7%20Members%20and%20devices%2C%20in%20the%20Admin%20center.dc.html"></iframe></div>
+    <p class="open"><a id="o-a" href="reviews/MA-32/1a%20%C2%B7%20Members%20and%20devices%2C%20in%20the%20Admin%20center.dc.html" target="_blank" rel="noopener">Open this option’s boards on their own</a> · each board opens with the request and the three options side by side, then its sections.</p>
+  </section>
+
+  <section class="item" id="undrawn">
+    <div class="ihead"><span class="ikey">b</span><div><h2>The two undrawn items, in each option</h2><p class="prob">Both left the web’s sign-in board when MA-185 redrew it as the navy door.</p></div></div>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>The cancel-an-invite card</th><th>The first-run setup row</th></tr></thead>
+      <tbody>
+        <tr><td>1a</td><td>A dialog (a sheet at 390): Cancel the invite in crimson and Keep it, then the check, then the row goes with a toast and its log row.</td><td>Members and devices with only you, and one row: invite the people you share money with.</td></tr>
+        <tr><td>1b</td><td>A panel under the invite row, the check in the same panel, then a toast.</td><td>Your household, just you so far, with the same row as a panel.</td></tr>
+        <tr><td>1c</td><td>A chat card, drawn done: checked with Apple and written to the audit log.</td><td>The chat’s first words to you, with Invite someone as the first suggestion.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="item" id="settle">
+    <div class="ihead"><span class="ikey">c</span><div><h2>Yours to settle with the pick</h2></div></div>
+    <ol class="list">
+      <li><b>Who invites and removes.</b> ARCHITECTURE says the owner alone; the brief for this round said admins. Drawn as you alone.</li>
+      <li><b>The link shown once.</b> Drawn as shown only when it is made, so MyPaisa keeps no copy it could show again; to send it again you cancel it and make a new one. Or: Copy link again while it waits.</li>
+      <li><b>The four header pills</b> sit on every page’s head, these too, though nothing here has an amount. Keep them, or leave them off pages with no amounts?</li>
+      <li><b>You can’t leave the household,</b> as its owner. Drawn as one line on your You.</li>
+      <li><b>/invite in the chat:</b> in 1a it opens the same dialog; in 1c it is the card itself.</li>
+      <li><b>The viewer’s name.</b> Meera is named for this round only; the illustrative figures hold you and Asha.</li>
+    </ol>
+  </section>
+
+  <section class="item" id="after">
+    <div class="ihead"><span class="ikey">d</span><div><h2>Drawn after the pick</h2></div></div>
+    <ul class="list">
+      <li>An invite once used, once expired, and the join page for a cancelled link.</li>
+      <li>The second check refused: the window cancelled, a sign-in too old, the wrong account.</li>
+      <li>Adding a sign-in someone else already uses, refused; removing your last way in, refused.</li>
+      <li>Removing a member who owns records; the new-device message after a sign-in is added.</li>
+      <li>What MyPaisa remembers, in full (MA-288’s own round); the iPhone and iPad boards.</li>
+    </ul>
+  </section>
+
+  <p class="foot">Nothing here is built. After your pick, the chosen boards move into app-v1, the trace marks MA-32 picked, and the build follows on stubbed data. Illustrative names and times only; no page here shows an amount.</p>
+</div>
+<script>
+(function () {
+  // each tab's board, written here when the page is built; never read back from the page
+  var SRC = {
+    "t-1a": "reviews/MA-32/1a%20%C2%B7%20Members%20and%20devices%2C%20in%20the%20Admin%20center.dc.html",
+    "t-1b": "reviews/MA-32/1b%20%C2%B7%20Your%20household%2C%20in%20You.dc.html",
+    "t-1c": "reviews/MA-32/1c%20%C2%B7%20Made%20in%20the%20chat.dc.html"
+  };
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var o = b.getAttribute('data-opt');
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.opt').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-opt') === o); });
+      var f = document.getElementById('f-a'), a = document.getElementById('o-a');
+      var s = SRC[b.id];
+      if (s) { f.src = s; a.href = s; }
+    });
+  });
+  var h = (location.hash || '').slice(1);
+  if (h && /^[a-z]+$/.test(h) && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>
