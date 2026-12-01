@@ -17,6 +17,7 @@
 	import { CheckInScript, checkInScenario } from '#lib/chat/checkins.ts';
 	import { FakeTransport } from '#lib/chat/fake.ts';
 	import LogOut from '@lucide/svelte/icons/log-out';
+	import { provideMember } from '#lib/auth/member.ts';
 	import { browserSession, signedInLine } from '#lib/auth/session.ts';
 	import { Outbox } from '#lib/chat/outbox.ts';
 	import { ChatSession, provideChat } from '#lib/chat/session.svelte.ts';
@@ -30,6 +31,7 @@
 	import { StubHousehold } from '#lib/stub/household.ts';
 	import { recordsMode, signedInAs, startsEmpty, StubWealthSource } from '#lib/stub/source.ts';
 	import { eveningOf, seedEvening } from '#lib/stub/ways.ts';
+	import { personOf, youId } from '#lib/stub/you.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import { provideShell } from './actions.ts';
 	import { applyAppearance } from './appearance.ts';
@@ -131,8 +133,11 @@
 	const mac = isMac(navigator.platform);
 	const chatKey = chatKeyLabel(navigator.platform);
 	const admin = household.members.find((m) => m.id === household.me)?.admin ?? true;
+	// Who is signed in, for the pages that show the member themself (MA-32: You, the viewer Meera too).
+	const me = youId(signedIn);
+	provideMember(me);
 	// Sign out at the sidebar's foot (MA-185, Arun, 25 Nov 2026), from 1024 px; under it, on More.
-	const who = signedInLine(household.members.find((m) => m.id === household.me));
+	const who = signedInLine(personOf(me));
 	async function signOut() {
 		browserSession().signOut();
 		await goto(resolve('/sign-in'));
