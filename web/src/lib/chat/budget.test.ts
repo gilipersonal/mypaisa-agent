@@ -404,6 +404,87 @@ describe('MA-96 AC1: the budget flows’ edges', () => {
 		expect(cards(r.timeline).at(-1)?.body.over).toBe('Not saved · There is no such key.');
 	});
 
+	it('plans a category the chat added, with no key and nothing in October, and its key may be tapped first', async () => {
+		const r = rig();
+		const turn = await r.say('plan £30 a month for pilates');
+		await r.chip(turn, 'key:none');
+		// The key is kept on the questions card while the name is still to come; no Confirm card yet.
+		const q = cards(r.timeline).find((c) => c.id === `${turn}.questions`)?.body;
+		expect(q?.over).toBe('New category');
+		expect(q?.blocks[0]).not.toHaveProperty('chosen');
+		expect(q?.blocks[1]).toMatchObject({ id: 'key', chosen: 'none' });
+		expect(cards(r.timeline).some((c) => c.id === `${turn}.confirm.card`)).toBe(false);
+		await r.chip(turn, 'name:said');
+		await r.tap(last(r.timeline)?.id ?? '', 'confirm');
+		expect(categoryOf(r.household, 'Pilates')).toMatchObject({ plan: 30, key: 'none' });
+
+		await r.say('plan £40 a month for pilates');
+		const open = body(r.timeline);
+		expect(open).toMatchObject({ title: 'Pilates, £40 a month', sub: 'From November, the open month.' });
+		expect(kv(open)[0]).toBe('Plan, a month: £30 → £40');
+		expect(feet(open)[0]).toBe('It still rises with nothing: it stays as it is.');
+		expect(open.tech?.lines).toContain('inflation_key: none, unchanged · take-home');
+		await r.tap(last(r.timeline)?.id ?? '', 'confirm');
+		expect(categoryOf(r.household, 'Pilates')?.plan).toBe(40);
+		expect(body(r.timeline).sub).toBe(
+			'Still rising with nothing: it stays as it is · November’s planned surplus is now £1,906'
+		);
+	});
+
+	it('ignores a chip that is neither a name nor a key, and asks again', async () => {
+		const r = rig();
+		const turn = await r.say('plan £25 a month for flowers');
+		await r.chip(turn, 'colour:red');
+		const q = cards(r.timeline).find((c) => c.id === `${turn}.questions`)?.body;
+		expect(q).toMatchObject({ over: 'New category', title: 'Flowers, £25 a month' });
+		expect(q?.blocks.some((b) => 'chosen' in b)).toBe(false);
+		expect(r.household.budgetEdits).toHaveLength(0);
+	});
+
+	it('shows a surplus that goes below nothing with its minus sign', async () => {
+		const r = rig();
+		await r.say('plan £5,000 a month for groceries');
+		expect(kv(body(r.timeline))).toEqual([
+			'Plan, a month: £650 → £5,000',
+			'November’s spending plan: £2,682 → £7,032',
+			'November’s planned surplus: £1,946 → −£2,404'
+		]);
+	});
+
+	it('a salary’s Change saves nothing and asks for the salary again; with no step planned, none is kept', async () => {
+		const r = rig();
+		await r.say('my salary is now £4,600 a month');
+		const open = body(r.timeline);
+		expect(feet(open)[0]).toBe('Your history keeps £4,350 to Oct 2026.');
+		expect(open.tech?.lines.some((l) => l.startsWith('plan item kept'))).toBe(false);
+		await r.tap(last(r.timeline)?.id ?? '', 'edit');
+		expect(agentText(r.timeline).at(-1)).toBe('Say it again with the new amount: “my salary is now £… a month”.');
+		expect(pay(r.household, 'arun')?.amount).toBe(4350);
+		expect(r.household.budgetEdits).toHaveLength(0);
+	});
+
+	it('undoes a plan change after the category it changed was taken out', async () => {
+		const r = rig();
+		const turn = await r.say('plan £30 a month for pilates');
+		await r.chip(turn, 'name:said');
+		await r.chip(turn, 'key:UK');
+		await r.tap(last(r.timeline)?.id ?? '', 'confirm');
+		await r.say('plan £40 a month for pilates');
+		await r.tap(last(r.timeline)?.id ?? '', 'confirm');
+		await r.tap('any', 'undo.b1');
+		expect(categoryOf(r.household, 'Pilates')).toBeUndefined();
+		await r.tap('any', 'undo.b2');
+		expect(agentText(r.timeline).at(-1)).toBe(
+			'Undone. Pilates is £30 a month again, and the Budget forecast has run again.'
+		);
+		expect(body(r.timeline)).toMatchObject({ over: 'Undone', title: 'Pilates, £30 a month again' });
+		expect(body(r.timeline).blocks.at(-1)).toEqual({
+			kind: 'aud',
+			t: 'Audit · Undone · Pilates plan £40 → £30 a month from November · Arun · Fri 6 Nov 08:14 · in the chat'
+		});
+		expect(r.household.budgetEdits.every((e) => e.undone)).toBe(true);
+	});
+
 	it('undoes an in-place change by its id, with its own audit row', async () => {
 		const r = rig();
 		const key = changeKey(r.household, 'Health', 'UK', 'in place', new Date('2026-11-06T08:25:00'));
