@@ -19,6 +19,9 @@ describe('the dev switches', () => {
 		'?checkin=several',
 		'?forecast=pot',
 		'?forecast=wedding',
+		'?audit=evening',
+		'?admin=early',
+		'?check=stale',
 		'?local'
 	])('%s counts as signed in', (q) => {
 		expect(devSwitched(q)).toBe(true);
