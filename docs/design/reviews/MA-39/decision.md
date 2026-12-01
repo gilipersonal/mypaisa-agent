@@ -138,4 +138,4 @@ code, MA-304); WebKit; the boards in any browser but Chromium; a keyboard walk t
 
 ## The pick
 
-Pick: pending.
+Pick: **1a, a card per question, folded to its answer**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise.
