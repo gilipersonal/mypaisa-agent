@@ -110,14 +110,10 @@ describe('MA-201 AC3: offline corrections, for every page at once', () => {
 			return r && 'refused' in r ? r.refused : undefined;
 		};
 		expect(reason('record:home:value')).toContain('It was £415,000 here and is £420,000 now');
-		expect(reason('assumption:pay_arun')).toBe(
-			'Arun’s salary growth changed while this waited. It is 5% now; nothing was saved.'
-		);
-		expect(reason('budget:plan:Eating out')).toBe(
-			'the figure changed while this waited. It is £200 a month now; nothing was saved.'
-		);
+		expect(reason('assumption:pay_arun')).toBe('Arun’s salary growth changed while this waited. It is 5% now.');
+		expect(reason('budget:plan:Eating out')).toBe('the figure changed while this waited. It is £200 a month now.');
 		expect(h.assets.find((a) => a.id === 'home')?.value).toBe(420000);
-		expect(q.head('record:home:value')).toBe('Saved');
+		expect(q.head('record:home:value')).toBe('Changed at another door');
 	});
 
 	it('MA-201 AC3: Don’t send takes it back, and what waited from an earlier visit goes once the page starts online', async () => {

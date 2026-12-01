@@ -598,9 +598,7 @@ export function correctProjection(h: StubHousehold, correction: ProjectionCorrec
 	// A correction that waited offline carries the figure the screen showed; one whose figure moved meanwhile is refused
 	// with the figure it has now (MA-201).
 	if (correction.seen !== undefined && correction.seen !== (standing.spec.current ?? '')) {
-		throw new Error(
-			`${standing.spec.title} changed while this waited. It is ${shownOf(standing.spec.before)} now; nothing was saved.`
-		);
+		throw new Error(`${standing.spec.title} changed while this waited. It is ${shownOf(standing.spec.before)} now.`);
 	}
 	const value = parseTyped(standing.spec, correction.value);
 	if (value === undefined || value === standing.spec.current) throw new Error('Not a new value for this figure.');

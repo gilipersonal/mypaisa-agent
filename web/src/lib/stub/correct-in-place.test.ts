@@ -114,17 +114,17 @@ describe('MA-201 AC3: a queued correction is sent with the figure the screen sho
 		correctProjection(h, { target: 'assumption', id: 'pay_arun', value: '4.8', seen: '4.17' }, at);
 		expect(() => {
 			correctProjection(h, { target: 'assumption', id: 'pay_arun', value: '5', seen: '4.17' }, at);
-		}).toThrow('Arun’s salary growth changed while this waited. It is 4.8% now; nothing was saved.');
+		}).toThrow('Arun’s salary growth changed while this waited. It is 4.8% now.');
 		expect(h.corrections).toHaveLength(1);
 		correctBudget(h, 'plan:Eating out', '220', at, '180');
 		expect(() => correctBudget(h, 'plan:Eating out', '240', at, '180')).toThrow(
-			'the figure changed while this waited. It is £220 a month now; nothing was saved.'
+			'the figure changed while this waited. It is £220 a month now.'
 		);
 		expect(() => correctBudget(h, 'key:Eating out', 'none', at, 'UK CPI')).toThrow(
-			'the figure changed while this waited. It is UK 2.5% a year now; nothing was saved.'
+			'the figure changed while this waited. It is UK 2.5% a year now.'
 		);
 		expect(() => correctBudget(h, 'income:arun:now', '4500', at, '4000')).toThrow(
-			'the figure changed while this waited. It is £4,350 a month now; nothing was saved.'
+			'the figure changed while this waited. It is £4,350 a month now.'
 		);
 		correctBudget(h, 'income:rent', '20000', at, '18000');
 		expect(() => correctBudget(h, 'income:nobody:now', '4500', at, '4000')).toThrow('There is no such figure.');

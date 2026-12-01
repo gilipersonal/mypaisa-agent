@@ -74,9 +74,10 @@ export class CorrectionQueue {
 		return this.settled[key];
 	}
 
-	/** What a figure's saved line opens with: when a correction that waited was sent, or "Saved". */
+	/** What a figure's saved line opens with: when a correction that waited was sent, "Changed at another door" when it was refused (the line is the other door's), or "Saved". */
 	head(key: string): string {
 		const r = this.settled[key];
+		if (r && 'refused' in r) return 'Changed at another door';
 		return r && 'sent' in r ? `Sent at ${r.sent}, when you were back online` : 'Saved';
 	}
 

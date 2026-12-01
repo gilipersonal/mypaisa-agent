@@ -381,7 +381,7 @@ export function correctBudget(h: StubHousehold, id: string, value: string, at: D
 	const target = rest.join(':');
 	const standing = seen === undefined ? undefined : standingOf(h, kind, target);
 	if (standing && standing.now !== seen) {
-		throw new Error(`the figure changed while this waited. It is ${standing.words} now; nothing was saved.`);
+		throw new Error(`the figure changed while this waited. It is ${standing.words} now.`);
 	}
 	if (kind === 'plan') return changePlan(h, target, value, 'in place', at);
 	if (kind === 'key') return changeKey(h, target, value, 'in place', at);

@@ -6506,12 +6506,20 @@
           "project": "ios",
           "file": "iPhone v4 · Budget.dc.html",
           "board": "iPhone · Budget, correct a plan amount"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Correct in place.dc.html",
+          "board": "Browser · Correct in place f1, a queued correction refused · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Correct in place.dc.html",
+          "board": "Browser · Correct in place f1, a queued correction refused, phone · Dark"
         }
       ],
-      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; f1, in the row, the same on every page. Spec: Web v4 · Correct in place. Still to draw, from the pick's answers: a queued correction refused because the record moved while it waited.",
-      "undrawn": [
-        "a queued correction refused because the record moved while it waited"
-      ]
+      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; f1, in the row, the same on every page. Spec: Web v4 · Correct in place. Still to draw, from the pick's answers: a queued correction refused because the record moved while it waited. Drawn: a queued correction refused because the record moved while it waited (Web v4 · Correct in place, two frames added 1 Dec 2026 from the build: Budget's Eating out, refused once back online, \"Changed at another door\" over the other door's line).",
+      "undrawn": []
     },
     {
       "key": "MA-203",
