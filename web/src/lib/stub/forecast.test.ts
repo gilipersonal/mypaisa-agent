@@ -189,11 +189,15 @@ describe('every run’s every year', () => {
 		}
 	});
 
-	it('adds its lines up to the surplus shown in rupees and in today’s money', () => {
+	it('MA-213 AC4: adds its lines up to the surplus shown in each currency and in today’s money', () => {
 		for (const [money, currency] of [
 			['nominal', 'INR'],
 			['today', 'GBP'],
-			['today', 'INR']
+			['today', 'INR'],
+			['nominal', 'USD'],
+			['today', 'USD'],
+			['nominal', 'EUR'],
+			['today', 'EUR']
 		] as const) {
 			for (const year of [2027, 2029, 2041, 2056]) {
 				const f = buildBudgetForecast(arun(), 'R2', 30, money, currency, year);
@@ -288,6 +292,41 @@ describe('rupees and today’s money', () => {
 		const inrToday = buildBudgetForecast(arun(), 'R1', 20, 'today', 'INR');
 		expect(inrToday.head).toContain('in today’s rupees, at ₹112.50 to the pound');
 		expect(inrToday.year.meta).toContain('in today’s rupees');
+	});
+});
+
+describe('dollars and euros (MA-213)', () => {
+	it('MA-213 AC1: in dollars: each line at today’s rate, held and said so, the floor a dash, the axis in thousands', () => {
+		const f = buildBudgetForecast(arun(), 'R1', 20, 'nominal', 'USD');
+		expect(f.currency).toBe('USD');
+		expect(f.head).toBe(
+			'Each year to 2046, in dollars at today’s $1.30 to the pound · the engine’s run, Thu 5 Nov 20:43'
+		);
+		expect(f.chart.grid.map((g) => g.label)).toEqual(['$6k', '$3k', '$0', '−$2k']);
+		expect(f.chart.wide).toBe(false);
+		expect(f.chart.bars.every((b) => b.floorAt !== undefined)).toBe(true);
+		// 2029's leanest month, −£903, is −$1,174, inside the axis; 2042 on runs past it
+		expect(f.chart.bars.find((b) => b.year === 2029)?.fig).toEqual({ amount: '1174', currency: 'USD', pre: '−' });
+		expect(f.chart.bars.filter((b) => b.capTop).map((b) => b.year)).toEqual([2042, 2043, 2044, 2045, 2046]);
+		expect(words(f.chart.notes.at(-1)?.said ?? [])).toBe(
+			'In dollars, each year at today’s rate, £1 = $1.30, held for every year, so the £500 floor is a dash on each bar: $650 in 2029.'
+		);
+		expect(f.chart.legend[2]?.text).toBe('Your floor, £500 a month at today’s $1.30 to the pound');
+		expect(f.year.meta).toBe('Jan to Dec, in dollars, at today’s rate · tap a figure to see what makes it');
+		expect(f.foot).toBe(
+			'Illustrative figures. Each line is the engine’s pounds at today’s rate, rounded to the dollar; the surplus is those lines added.'
+		);
+	});
+
+	it('MA-213 AC1: in today’s euros: each line at the year’s deflator and today’s rate', () => {
+		const f = buildBudgetForecast(arun(), 'R1', 20, 'today', 'EUR');
+		expect(f.head).toBe(
+			'Each year to 2046, in today’s euros, at €1.17 to the pound · the engine’s run, Thu 5 Nov 20:43'
+		);
+		expect(f.chart.grid.map((g) => g.label)).toEqual(['€6k', '€3k', '€0', '−€2k']);
+		expect(f.year.meta).toBe('Jan to Dec, in today’s euros · tap a figure to see what makes it');
+		expect(f.chart.legend[2]?.text).toBe('Your floor, £500, in today’s money');
+		expect(f.foot).toMatch(/deflator at today’s rate, rounded to the euro/);
 	});
 });
 

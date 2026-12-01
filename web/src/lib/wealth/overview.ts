@@ -5,8 +5,8 @@
  * figure. Types only: no framework, no Intl. */
 import type { Currency, Decimal } from '#lib/formatting/money.ts';
 
-/** The currencies a member can read the totals in so far (MA-213 adds dollars and euros). */
-export type DisplayCurrency = 'GBP' | 'INR';
+/** The currencies a member can read every figure in: pounds, rupees, dollars and euros (MA-213, ARCHITECTURE §5.3). */
+export type DisplayCurrency = Currency;
 
 /** An amount with the words that travel with it: "▲ £5,000", "≈ £97,778", "£347 a month". */
 export interface Fig {

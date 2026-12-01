@@ -4,7 +4,8 @@
  * largest assets. The sums are `sums.ts`'s; the words are the board's. The api's overview (MA-208's backend half)
  * replaces this, and the page does not change. */
 import { timeOf } from '#lib/chat/days.ts';
-import type { Decimal } from '#lib/formatting/money.ts';
+import { ratePair, type Rates } from '#lib/formatting/fx.ts';
+import { currencySymbol, type Decimal } from '#lib/formatting/money.ts';
 import type {
 	AxisTick,
 	CardRow,
@@ -22,11 +23,12 @@ import { dayLabel, dayParts, monthsBetween, shortDay } from './dates.ts';
 import type { Change, RecordCurrency, Share, StubAsset, StubDebt, StubHousehold } from './household.ts';
 import { HOUSEHOLD, liquidityOf, toGbp, totals, weight, type Totals, type View } from './sums.ts';
 import { CARD_NOV, EMI_NOV, emiFigures } from './checkins.ts';
+import { inCurrency, MONEY_WORDS } from './rates.ts';
 
-const RATE_DAY = 'Fri 23 Oct';
+/** The day of the prices the figures are at: the figure set's Friday close. */
+const PRICE_DAY = 'Fri 23 Oct';
 const FOOT = 'Illustrative figures. Figures from the engine and the price registry; nothing here can trade.';
 const COUNTRY = { UK: 'UK', IN: 'India' } as const;
-const SYMBOL = { GBP: '£', INR: '₹' } as const;
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
 
 /** The two letters a record goes by until it has an icon (MA-241), as the board writes them. */
@@ -68,29 +70,31 @@ function jointLine(h: StubHousehold, owners: readonly Share[]): string | undefin
 	return owners.map(([id, pc]) => `${h.member(id)?.name ?? id} ${String(pc)}%`).join(' · ');
 }
 
-/** The totals in the currency the member reads them in. In rupees, India is its own rupee sum and the last part of
- * every split is the rest, so each split still adds up (the board's own rule). */
-function inDisplay(t: Totals, currency: DisplayCurrency, fx: number) {
+/** The totals in the currency the member reads them in, each the pound total at the day's rate, rounded once (MA-213:
+ * £444,951 is ₹5,00,56,988, $578,436 or €520,593). In rupees, India is its own rupee sum; in every currency the last
+ * part of each split is the rest, so each split still adds up (the board's own rule). */
+function inDisplay(t: Totals, currency: DisplayCurrency, rates: Rates) {
 	if (currency === 'GBP') {
 		return {
 			...t,
 			members: t.members.map((m) => m.net)
 		};
 	}
-	const x = (n: number) => Math.round(n * fx);
+	const x = (n: number) => inCurrency(n, 'GBP', currency, rates);
 	const net = x(t.net);
 	const own = x(t.own);
 	const liquid = x(t.liquid);
 	const fixed = x(t.fixed);
 	const first = t.members.slice(0, -1).map((m) => x(m.net));
 	const members = t.members.length > 0 ? [...first, net - first.reduce((a, b) => a + b, 0)] : [];
+	const ind = currency === 'INR' ? t.indInr : x(t.ind);
 	return {
 		...t,
 		net,
 		own,
 		owe: own - net,
-		ind: t.indInr,
-		uk: net - t.indInr,
+		ind,
+		uk: net - ind,
 		liquid,
 		fixed,
 		locked: own - liquid - fixed,
@@ -105,15 +109,18 @@ function checkInChange(h: StubHousehold, view: View, change: Change) {
 	if (!debt) return undefined;
 	const now = h.closed.includes(debt) ? 0 : debt.balance;
 	const moved =
-		change.before === undefined ? 0 : toGbp(change.before - now, debt.ccy, h.fx) * weight(debt.owners, view);
+		change.before === undefined ? 0 : toGbp(change.before - now, debt.ccy, h.rates) * weight(debt.owners, view);
 	// What is owed is rounded once, so the total moves by the change in that rounded sum.
-	const owed = h.debts.reduce((all, d) => all + toGbp(d.balance, d.ccy, h.fx) * weight(d.owners, view), 0);
+	const owed = h.debts.reduce((all, d) => all + toGbp(d.balance, d.ccy, h.rates) * weight(d.owners, view), 0);
 	return { added: Math.round(owed + moved) - Math.round(owed), at: change.at, line: change.line };
 }
 
 function hero(h: StubHousehold, view: View, currency: DisplayCurrency, t: Totals, shown: number): Hero {
 	const over = `Net worth · ${dayLabel(h.today)}`;
-	const rateLine = `£1 = ₹${h.fx.toFixed(2)} · ECB reference rate, ${RATE_DAY} · prices at the ${RATE_DAY} close`;
+	// The rate the figures in force are at, and its day (MA-213): in pounds the rupee's, which the rupee records convert
+	// at; in rupees, dollars or euros, that currency's.
+	const pair = ratePair(currency === 'GBP' ? 'INR' : currency, h.rates);
+	const rateLine = `${pair} · ECB reference rate, ${dayLabel(h.rates.day)} · prices at the ${PRICE_DAY} close`;
 	if (h.empty) {
 		return {
 			over,
@@ -130,11 +137,11 @@ function hero(h: StubHousehold, view: View, currency: DisplayCurrency, t: Totals
 	// MA-205: a payment a check-in recorded moves a debt; Undo says so with no figure.
 	const paid = change && checkInChange(h, view, change);
 	if (paid?.added === 0) return { over, net, line: `at ${timeOf(paid.at)} · ${paid.line}`, rate: rateLine };
-	const added = paid ? paid.added : record ? toGbp(record.value, record.ccy, h.fx) * weight(record.owners, view) : 0;
+	const added = paid ? paid.added : record ? toGbp(record.value, record.ccy, h.rates) * weight(record.owners, view) : 0;
 	if (!change || (!record && !paid) || added === 0) return { over, net, line: across, rate: rateLine };
 
 	const inr = currency === 'INR';
-	const delta = inr ? Math.round(added * h.fx) : Math.round(added);
+	const delta = currency === 'GBP' ? Math.round(added) : inCurrency(added, 'GBP', currency, h.rates);
 	const crore = inr && shown >= 10_000_000 ? ` · about ₹${(shown / 10_000_000).toFixed(2)} crore in all` : '';
 	return {
 		over,
@@ -192,7 +199,7 @@ function byCountry(h: StubHousehold, view: View, t: Totals, d: ReturnType<typeof
 	const card: WealthCard = {
 		id: 'by-country',
 		title: 'By country',
-		aside: inr ? 'in rupees' : 'in pounds',
+		aside: `in ${MONEY_WORDS[c].many}`,
 		parts: [
 			{
 				kind: 'meters',
@@ -536,19 +543,17 @@ function assetNote(h: StubHousehold, a: StubAsset): string {
 
 function largest(h: StubHousehold, view: View, c: DisplayCurrency): WealthCard {
 	const ranked = h.assets
-		.map((a) => ({ a, w: weight(a.owners, view), gbp: toGbp(a.value, a.ccy, h.fx) * weight(a.owners, view) }))
+		.map((a) => ({ a, w: weight(a.owners, view), gbp: toGbp(a.value, a.ccy, h.rates) * weight(a.owners, view) }))
 		.filter((x) => x.w > 0)
 		.sort((a, b) => b.gbp - a.gbp);
 	const top = ranked.slice(0, 5);
 	const others = ranked.slice(5);
-	const rows: RecordRow[] = top.map(({ a, w, gbp }) => {
+	// Each record in its own currency, with the member's beside it when that differs: "≈ £97,778" in pounds, as the
+	// board writes it; plain in rupees, dollars and euros ("€5,845", MA-279).
+	const rows: RecordRow[] = top.map(({ a, w }) => {
 		const joint = jointLine(h, a.owners);
-		const alt =
-			a.ccy === 'INR' && c === 'GBP'
-				? money(gbp, 'GBP', '≈ ')
-				: a.ccy === 'GBP' && c === 'INR'
-					? money(gbp * h.fx, 'INR')
-					: undefined;
+		const shown = inCurrency(a.value * w, a.ccy, c, h.rates);
+		const alt = a.ccy === c ? undefined : money(shown, c, c === 'GBP' ? '≈ ' : undefined);
 		return {
 			id: a.id,
 			lead:
@@ -558,7 +563,7 @@ function largest(h: StubHousehold, view: View, c: DisplayCurrency): WealthCard {
 					.slice(0, 2)
 					.toUpperCase(),
 			name: a.name,
-			place: `${COUNTRY[a.country]} · ${SYMBOL[a.ccy]}`,
+			place: `${COUNTRY[a.country]} · ${currencySymbol(a.ccy)}`,
 			...(joint ? { joint } : {}),
 			note: assetNote(h, a),
 			fig: money(a.value * w, a.ccy),
@@ -577,7 +582,7 @@ function largest(h: StubHousehold, view: View, c: DisplayCurrency): WealthCard {
 						{
 							kind: 'text' as const,
 							text: `${plural(others.length, 'more record')},`,
-							fig: c === 'INR' ? money(restGbp * h.fx, 'INR') : money(restGbp, 'GBP'),
+							fig: money(inCurrency(restGbp, 'GBP', c, h.rates), c),
 							after: 'in all.'
 						}
 					]
@@ -661,7 +666,7 @@ function emptyRows(): CardRow[] {
 export function buildOverview(h: StubHousehold, view: View, currency: DisplayCurrency): Overview {
 	const known = view === HOUSEHOLD || h.member(view) !== undefined ? view : HOUSEHOLD;
 	const t = totals(h, known);
-	const d = inDisplay(t, currency, h.fx);
+	const d = inDisplay(t, currency, h.rates);
 	const views = [
 		{ id: HOUSEHOLD, label: 'Household' },
 		{ id: h.me, label: 'Me' },
