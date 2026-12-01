@@ -12976,13 +12976,13 @@
       "type": "Task",
       "epic": "MA-9",
       "phase": 0,
-      "summary": "The crew agents run on Opus 5.5 by default; Fable 5.2 only when the lead escalates a failed lane",
+      "summary": "The crew agents run on Opus 5.5; Fable 5.2 only on Arun's yes, for innovative research or high-level conceptual design",
       "status": "In Progress",
       "labels": [],
       "arch": [],
       "ui": false,
       "design": "none",
-      "notes": "Arun, 1 Dec 2026: \"Okay, I need you to update the crew sub-agents. If not needed, don't go for Fable 5.2. Use Opus 5.5 as much as possible.\" Crew 0.3.0 moves architect, designer, security and debugger from Fable 5.2, mechanic and scribe from Sonnet 5.5 and scout from Haiku 5.5 to Opus 5.5, efforts unchanged; Fable is the lead's last escalation step. Confluence publish lanes stay on Sonnet (MA-367).",
+      "notes": "Arun, 1 Dec 2026: \"Okay, I need you to update the crew sub-agents. If not needed, don't go for Fable 5.2. Use Opus 5.5 as much as possible.\" Then: \"Only when innovative research or absolutely designs, high level conceptual designs are needed, then go for Fable 5.2. Ask me before going for Fable 5.2. Without that, don't go for Fable 5.2.\" Crew 0.3.1 moves architect, designer, security and debugger from Fable 5.2, mechanic and scribe from Sonnet 5.5 and scout from Haiku 5.5 to Opus 5.5, efforts unchanged. Fable is no longer an escalation step; its fable_gate hook asks before any Fable subagent. Confluence publish lanes stay on Sonnet (MA-367).",
       "code": []
     },
     {

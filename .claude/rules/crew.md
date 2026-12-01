@@ -15,12 +15,18 @@ rule: when a review runs, what a PR needs and who merges stay as
   the work, start only the agents it needs (one is a whole run), cut lanes of
   10 at most with one owner per file, join, run the gates itself, ask once.
   Small work stays with the lead.
-- **Opus 5.5 for every agent.** Arun, 1 Dec 2026 (MA-368): "If not needed,
-  don't go for Fable 5.2. Use Opus 5.5 as much as possible." Since Crew 0.3.0
-  every agent defaults to Opus 5.5, the scout, mechanic and scribe included.
-  Fable 5.2 is only the last step of the lead's escalation, for a lane that
-  failed its check on Opus a step up in effort; the overlay's Fable cap of 3
-  holds those. Each agent's effort is in its file in the plugin; the lead
+- **Opus 5.5 for every agent; Fable 5.2 only on his yes.** Arun, 1 Dec 2026
+  (MA-368): "If not needed, don't go for Fable 5.2. Use Opus 5.5 as much as
+  possible", and then: "Only when innovative research or absolutely designs,
+  high level conceptual designs are needed, then go for Fable 5.2. Ask me
+  before going for Fable 5.2. Without that, don't go for Fable 5.2." Since
+  Crew 0.3.1 every agent runs on Opus 5.5, the scout, mechanic and scribe
+  included. Fable 5.2 is never a default and never an escalation: the lead
+  asks Arun in words first, and only for innovative research or a high-level
+  conceptual design. The plugin's `fable_gate.py` hook puts a permission
+  prompt in front of any subagent call that names Fable, as the backstop; the
+  overlay's Fable cap of 3 still holds. A lane that fails its check gets one
+  retry a step up in effort, then comes to Arun. Each agent's effort is in its file in the plugin; the lead
   raises effort where a mistake is costly (migrations, IAM, auth, money maths,
   the release pipeline). Confluence publish lanes are not crew agents and stay
   on Sonnet (MA-367).

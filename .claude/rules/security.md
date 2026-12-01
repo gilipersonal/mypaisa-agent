@@ -35,7 +35,7 @@ or Swift analysis on GitHub Actions). CodeQL has no Swift; no workflow adds one.
 
 ## /sec-check, in waves, within the caps
 
-The caps are `.claude/crew.json`'s: 10 crew agents live, `sec-verify` 5, Fable 3 (an escalation only, MA-368).
+The caps are `.claude/crew.json`'s: 10 crew agents live, `sec-verify` 5, Fable 3 (Fable only on Arun's yes, MA-368).
 The lead runs `/sec-check` and starts each wave only when the last has ended.
 
 1. **Wave 1:** `crew:sec-scan`, one per scan mode that matters (`secrets`,
