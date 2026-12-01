@@ -15,11 +15,15 @@ rule: when a review runs, what a PR needs and who merges stay as
   the work, start only the agents it needs (one is a whole run), cut lanes of
   10 at most with one owner per file, join, run the gates itself, ask once.
   Small work stays with the lead.
-- **Quality first.** Fable 5.2 for architecture, design, security and root
-  cause; Opus 5.5 for building, tests, QA, audits and review; Sonnet 5.5 for
-  bulk edits and the records; Haiku 5.5 for search only. Each agent's default
-  model and effort is in its file in the plugin; the lead raises effort where a
-  mistake is costly (migrations, IAM, auth, money maths, the release pipeline).
+- **Opus 5.5 for every agent.** Arun, 1 Dec 2026 (MA-368): "If not needed,
+  don't go for Fable 5.2. Use Opus 5.5 as much as possible." Since Crew 0.3.0
+  every agent defaults to Opus 5.5, the scout, mechanic and scribe included.
+  Fable 5.2 is only the last step of the lead's escalation, for a lane that
+  failed its check on Opus a step up in effort; the overlay's Fable cap of 3
+  holds those. Each agent's effort is in its file in the plugin; the lead
+  raises effort where a mistake is costly (migrations, IAM, auth, money maths,
+  the release pipeline). Confluence publish lanes are not crew agents and stay
+  on Sonnet (MA-367).
 - **A checking agent asks first.** "Ask me first": any agent that checks another
   agent's work, the QA agent included, waits for his yes, in the same question
   as the merge. So `crew:qa` is offered beside the review in the merge question
