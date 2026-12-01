@@ -5417,7 +5417,7 @@
         "web/src/lib/stub/loans.ts",
         "web/src/routes/debts/+layout.svelte",
         "web/src/routes/debts/+page.svelte",
-        "web/src/routes/debts/[id]/+page.svelte"
+        "web/src/routes/debts/"
       ]
     },
     {
@@ -6223,10 +6223,10 @@
         "web/src/lib/wealth/records.ts",
         "web/src/routes/assets/+layout.svelte",
         "web/src/routes/assets/+page.svelte",
-        "web/src/routes/assets/[id]/+page.svelte",
+        "web/src/routes/assets/",
         "web/src/routes/debts/+layout.svelte",
         "web/src/routes/debts/+page.svelte",
-        "web/src/routes/debts/[id]/+page.svelte"
+        "web/src/routes/debts/"
       ]
     },
     {
