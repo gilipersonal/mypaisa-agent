@@ -1,0 +1,161 @@
+<title>Budget Page Options</title>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Layout: one reading column; the page's three options as tabs over a framed board, then the chat's cards, then what is drawn. Warm ledger tokens (MyPaisa DS v1). */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 70ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.1); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+.nav a:focus-visible, .tabs button:focus-visible, .open a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.item { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.prob { margin: 4px 0 0; color: var(--ink2); max-width: 75ch; }
+.prob b, .prob q { color: var(--ink); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.opt { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.opt.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.opt p { margin: 0; font-size: 15px; line-height: 21px; }
+.opt .cost { margin-top: 6px; color: var(--ink2); }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(980px, 88vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+.list { margin: 0; padding-left: 20px; color: var(--ink2); max-width: 80ch; display: flex; flex-direction: column; gap: 6px; }
+.list b { color: var(--ink); }
+/* tables: figures in columns, scrolling inside their own box on a phone */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.tbl table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.tbl th { font-weight: 600; color: var(--ink2); font-size: 13px; }
+.tbl td:first-child { min-width: 13em; font-weight: 600; }
+.tbl tr:last-child td { border-bottom: 0; }
+@media (max-width: 520px) { .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-96 &#xB7; options round &#xB7; Tue 1 Dec 2026</span>
+    <h1>The Budget page on the web, three ways</h1>
+    <p>Budget is the next planned page of the web app: each member&#x2019;s income with its history, a monthly plan for each category, and plan against actual. Its boards were drawn ahead of the story, before the chat became a sheet and the head got its four pills, so it goes through an options round before it is built on stubbed data. Three layouts are drawn, each at the desktop (1440) and the phone&#x2019;s browser (390), in light and dark, with Hide amounts on, with a figure corrected in place and with what the chat changes. Nothing is built and no picked board has changed.</p>
+    <p>Pick one option, or say <q>none of these</q> and what to change. The first tab is the one I would pick, with the reason. The chat&#x2019;s cards are the same under every option, so they are drawn once, in part b. iPhone and iPad follow the pick and are redrawn when iOS starts.</p>
+    <nav class="nav" aria-label="Parts"><a href="#a">a &#xB7; The Budget page</a><a href="#b">b &#xB7; Budget in the chat</a><a href="#drawn">What each option draws</a><a href="#settle">Yours to settle</a></nav>
+  </header>
+
+  <section class="item" id="a">
+    <div class="ihead"><span class="ikey">a</span><div><h2>The Budget page: income with its history, a plan for each category, and plan against actual</h2><p class="prob">Your words, 1 Dec 2026: <q>complete the UI implementation end to end with stub data. Leave the iOS for now.</q> The page sits under More on a phone and in the sidebar from 1024 px; whose view, the currency, light or dark and Hide amounts are the head&#x2019;s four pills. Every frame agrees with what you have picked: November carries the School fees pot (&#xA3;690, planned surplus &#xA3;1,946, down from &#xA3;2,636), and the salary step to &#xA3;5,500 from Sep 2028 shows wherever income shows.</p></div></div>
+    <div class="tabs" role="tablist" aria-label="Options for the Budget page"><button type="button" role="tab" id="t-a-1a" aria-selected="true" aria-controls="f-a">1a &#xB7; One ledger that adds up <span class="rec">Recommended</span></button><button type="button" role="tab" id="t-a-1b" aria-selected="false" aria-controls="f-a">1b &#xB7; The month&#x2019;s verdict first</button><button type="button" role="tab" id="t-a-1c" aria-selected="false" aria-controls="f-a">1c &#xB7; Month by month, and The plan</button></div>
+    <div class="opts">
+      <div class="opt on" id="o-a-1a"><p class="why"><b>1a &#xB7; One ledger that adds up.</b> The month drawn as the Budget forecast draws a year: a short ledger whose lines (income, spending, the EMIs, the SIP, a pot) add up to the surplus, each line opening what makes it. Income opens each member&#x2019;s pay with its history and what is planned ahead; Spending opens the categories; a category opens its plan, its inflation key and the statement lines behind its figure. The months so far sit under the ledger. I would pick it because the month and the forecast become one ledger in the same words, the sums are on the page, a phone shows the whole month in one screen, and a change made in the chat lands on exactly one line.</p><p class="cost"><b>Trade-off:</b> One line&#x2019;s detail is open at a time, so income history and the categories are never on screen together; a plan is two taps from its correction, not one; there is no navy card, so the page looks less like Home.</p></div>
+      <div class="opt" id="o-a-1b"><p class="why"><b>1b &#xB7; The month&#x2019;s verdict first.</b> The planned board, carried to today&#x2019;s shell: the navy card with the month&#x2019;s surplus against its plan, then every category, the income, the EMIs and the SIP, and each member&#x2019;s pay by year, all on the page at once, each figure one tap from its correction. Pick it if you want the page as it was drawn, with nothing to open.</p><p class="cost"><b>Trade-off:</b> On a phone the page is about 3,300 px and the salary history is five cards down; the surplus&#x2019;s arithmetic is in four tiles, not a sum; twelve pills and twelve inflation keys sit on a list that is about this month.</p></div>
+      <div class="opt" id="o-a-1c"><p class="why"><b>1c &#xB7; Month by month, and The plan.</b> Two views under the title, as the Projection has three. Month by month is what happened: the surplus, and where the month went, every category on one scale with its plan as a tick. The plan is what stands until it is changed: income as pay over time, and each category&#x2019;s plan with its inflation key. It is the best view of income over time, and of where the money went.</p><p class="cost"><b>Trade-off:</b> A second view to learn and a menu to reach it; the month&#x2019;s verdict and the income behind it are a view apart; a change made in the chat can land on the view that is not in front; a plan is not corrected where its overspend is seen.</p></div>
+    </div>
+    <p class="prob"><b>If picked, it changes:</b> a new Budget route and its components in the web app, on the stubbed figure set; the board Web v4 &#xB7; Budget (its Browser &#xB7; Budget boards) and MA-96&#x2019;s row in the trace. 1a reuses the Budget forecast&#x2019;s lines and trace rows and the Projection&#x2019;s correction row; 1b needs a hero, a table and bars; 1c needs a title menu, a ranked-bar list and a pay chart, and two views on one route. All three add a month stepper and a menu for the inflation key, both made of parts the design system has. No token changes.</p>
+    <div class="frame"><iframe id="f-a" title="The Budget page, the option chosen above" loading="lazy" src="reviews/MA-96/a%20%C2%B7%20Budget%20page.dc.html?embed=1a"></iframe></div>
+    <p class="open"><a id="l-a" href="reviews/MA-96/a%20%C2%B7%20Budget%20page.dc.html?embed=1a" target="_blank" rel="noopener">Open this option&#x2019;s board on its own</a> &#xB7; the whole canvas: <a id="w-a" href="reviews/MA-96/a%20%C2%B7%20Budget%20page.dc.html" target="_blank" rel="noopener">a &#xB7; Budget page.dc.html</a></p>
+  </section>
+
+  <section class="item" id="b">
+    <div class="ihead"><span class="ikey">b</span><div><h2>Budget in the chat: the same cards under every option</h2><p class="prob">The story&#x2019;s chat flows, drawn in the picked sheet at the desktop and as the Chat tab at 390: <q>plan &#xA3;700 a month for groceries</q> (an existing category, so nothing is asked), <q>plan &#xA3;60 a month for the kid&#x2019;s swimming lessons</q> (a new category, where its inflation key is asked), <q>my salary is now &#xA3;4,600 a month</q> (income changed from this month, its history kept), the dated change you picked on MA-222 inside the sheet, and the inflation key corrected in place. The cards are the plan card&#x2019;s own blocks, a card per step, so nothing new is needed to build them. This is not a pick: say if a card&#x2019;s words or order should change.</p></div></div>
+    <div class="frame"><iframe id="f-b" title="Budget in the chat" loading="lazy" src="reviews/MA-96/b%20%C2%B7%20Budget%20in%20the%20chat.dc.html?embed=flows"></iframe></div>
+    <p class="open"><a id="l-b" href="reviews/MA-96/b%20%C2%B7%20Budget%20in%20the%20chat.dc.html?embed=flows" target="_blank" rel="noopener">Open this board on its own</a> &#xB7; the whole canvas: <a id="w-b" href="reviews/MA-96/b%20%C2%B7%20Budget%20in%20the%20chat.dc.html" target="_blank" rel="noopener">b &#xB7; Budget in the chat.dc.html</a></p>
+  </section>
+
+  <section class="item" id="drawn">
+    <div class="ihead"><span class="ikey">c</span><div><h2>What each option draws of the story&#x2019;s list</h2><p class="prob">MA-96 lists screens still to draw. This round draws the browser ones; <q>its iOS screens</q> stay listed, as you chose Browser only.</p></div></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Still to draw on MA-96</th><th>1a &#xB7; One ledger</th><th>1b &#xB7; Verdict first</th><th>1c &#xB7; Two views</th></tr></thead>
+      <tbody>
+        <tr><td>Privacy on for Budget</td><td>Desktop light, phone dark</td><td>Desktop light, phone dark</td><td>Desktop light, phone dark (Month by month)</td></tr>
+        <tr><td>Privacy on for Forecast</td><td colspan="3">Already drawn and picked: Browser &#xB7; Budget forecast 1a, privacy on (MA-262) and Browser &#xB7; Projection, privacy on (MA-224). Nothing of the forecast is on Budget but a link.</td></tr>
+        <tr><td>&#x201C;plan &#xA3;&#x2026; a month for groceries&#x201D;</td><td colspan="3">Board b, F1 (the cards), and each option&#x2019;s detail &#x201C;saved, and what the chat changed&#x201D; (where it lands).</td></tr>
+        <tr><td>&#x201C;my salary is now &#x2026;&#x201D;</td><td colspan="3">Board b, F3, and each option&#x2019;s detail &#x201C;income after the chat&#x201D;: a dated row (1a), a row and a bar (1b), a step on the pay chart (1c).</td></tr>
+        <tr><td>Dated future income changes</td><td>The &#x201C;From Sep 2028&#x201D; row under Income</td><td>The outlined bar in Salary history</td><td>The dashed step on the pay chart, and its row</td></tr>
+        <tr><td>A category&#x2019;s inflation key</td><td>In the opened category, with what the plan becomes by Jan 2029</td><td>The line under each category&#x2019;s name</td><td>The line under each category&#x2019;s name, on The plan</td></tr>
+        <tr><td>The key asked and corrected</td><td colspan="3">Asked when a category is made (board b, F2); its menu in each option; before &#x2192; after and saved on board b, F4.</td></tr>
+        <tr><td>Its iOS screens</td><td colspan="3">Not drawn: iPhone and iPad follow the pick and are redrawn when iOS starts.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="item" id="settle">
+    <div class="ihead"><span class="ikey">d</span><div><h2>Yours to settle with the pick</h2><p class="prob">Each is drawn one way in all three options; say if you want it otherwise.</p></div></div>
+    <ol class="list">
+      <li><b>The month control</b> is a stepper with the month&#x2019;s name as a menu. It replaces the Sep, Oct, Nov switch of the planned board and the two-month switch on the picked November frame, which cannot grow past a few months.</li>
+      <li><b>A category&#x2019;s inflation key is corrected in place,</b> from a menu of the household&#x2019;s keys, with the before &#x2192; after line and Save. A key that does not exist yet is made in the chat. The other way would be the chat only.</li>
+      <li><b>A plan corrected while a closed month is on screen</b> changes the open month onward; the closed month keeps its figure. The planned board had it so.</li>
+      <li><b>The examples are this household&#x2019;s:</b> Groceries is &#xA3;650 a month, so <q>plan &#xA3;400 a month for groceries</q> is drawn as &#xA3;700; the new category and the new salary are this round&#x2019;s own inputs.</li>
+      <li><b>The cards show the month&#x2019;s sums only.</b> The Budget forecast and the Projection run again on Confirm, but their new long-range figures are not in the figure set, so no card draws one. If you want the middle path on these cards, as the plan cards have it, the figure set gains those runs first.</li>
+      <li><b>EMIs and the SIP are read-only on Budget:</b> each is corrected on its own record, so nobody types a figure twice.</li>
+      <li><b>Measured growth after a mid-year pay change</b> is drawn as 6.3% a year, by the figure set&#x2019;s own rule (first year to the latest figure, compounded). The engine&#x2019;s rule is the engine story&#x2019;s to set.</li>
+    </ol>
+    <p class="prob"><b>To draw after the pick,</b> for the picked option only: no budget yet (empty), loading and an error; a month with its statements waiting for Confirm, and partly in; Me and Asha in whose view; the page as Asha sees it, with her <q>my salary is now &#x2026;</q> refused; rupees chosen; 1024, 600 to 1023 and 320 px; a long category name and more than twelve categories; a Save that is refused; Undo of a change made in the chat; the month&#x2019;s menu open and keyboard focus.</p>
+  </section>
+
+  <p class="foot">Nothing here is built. After your pick the chosen boards move into app-v1, the trace marks MA-96 picked, and the page is built on the stubbed figure set. Figures and names are illustrative, from the design figure set: October 2026 closed on Sun 1 Nov; November as Arun opens it on Fri 6 Nov; &#xA3;1 = &#x20B9;112.50.</p>
+</div>
+<script>
+(function () {
+  // each tab's board, written here when the page is built; never read back from the page
+  var SRC = {
+    "t-a-1a": "reviews/MA-96/a%20%C2%B7%20Budget%20page.dc.html?embed=1a",
+    "t-a-1b": "reviews/MA-96/a%20%C2%B7%20Budget%20page.dc.html?embed=1b",
+    "t-a-1c": "reviews/MA-96/a%20%C2%B7%20Budget%20page.dc.html?embed=1c"
+  };
+  var NOTE = { "t-a-1a": "o-a-1a", "t-a-1b": "o-a-1b", "t-a-1c": "o-a-1c" };
+  var WHOLE = { a: "reviews/MA-96/a%20%C2%B7%20Budget%20page.dc.html", b: "reviews/MA-96/b%20%C2%B7%20Budget%20in%20the%20chat.dc.html" };
+  var FLOWS = "reviews/MA-96/b%20%C2%B7%20Budget%20in%20the%20chat.dc.html?embed=flows";
+  // published, the page sits at the root of docs/design; shown from the repo (a round run on localhost), it sits in reviews/MA-96
+  var base = /\/reviews\/MA-96\/options\.html$/.test(location.pathname) ? "../../" : "";
+  function show(id) {
+    var s = SRC[id];
+    if (!s) return;
+    document.getElementById("f-a").src = base + s;
+    document.getElementById("l-a").href = base + s;
+  }
+  if (base) {
+    show("t-a-1a");
+    document.getElementById("w-a").href = base + WHOLE.a;
+    document.getElementById("f-b").src = base + FLOWS;
+    document.getElementById("l-b").href = base + FLOWS;
+    document.getElementById("w-b").href = base + WHOLE.b;
+  }
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      Object.keys(NOTE).forEach(function (k) {
+        document.getElementById(NOTE[k]).classList.toggle("on", k === b.id);
+      });
+      show(b.id);
+    });
+  });
+  var h = (location.hash || "").slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>

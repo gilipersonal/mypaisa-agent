@@ -131,7 +131,7 @@ AREAS = [
       "Web v4 · Assets and debts 1a.dc.html"]),
     ("budget", "Budget and statements",
      "Each member's income, a plan per category, plan against actual, statements read and categorised, and the month closed on the 1st.",
-     ["Web v4 · Budget.dc.html", "iPhone v4 · Budget.dc.html"]),
+     ["Web v4 · Budget.dc.html", "iPhone v4 · Budget.dc.html", "Web v4 · Budget 1a.dc.html"]),
     ("projection", "Projection and the Budget forecast",
      "The Projection of the household's net worth over the years (the fan, its milestones and the editable assumptions), its Plans and Budget forecast tabs, a plan made in the admin's chat with the budget rearranged on Confirm (MA-264's options, Arun's picks 1a, 2a and 3a, and their states).",
      ["Web v4 · Projection.dc.html", "iPhone v4 · Projection.dc.html", "Web v4 · Budget forecast.dc.html",

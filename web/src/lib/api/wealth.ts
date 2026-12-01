@@ -1,7 +1,7 @@
 /** Where the wealth pages read from (MA-208). Today a stub of the design figure set stands behind it
  * (`#lib/stub/source.ts`; Arun, 25 Nov 2026: the whole UX on stubbed data first); each phase's backend story puts the
  * api behind the same seam, and no page changes. Shared by both doors: types only. */
-import type { BudgetMonth } from '../wealth/budget.ts';
+import type { BudgetMonth, BudgetAsk, BudgetCorrection, BudgetView } from '../wealth/budget.ts';
 import type { Rates } from '../formatting/fx.ts';
 import type { BudgetForecast } from '../wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/overview.ts';
@@ -59,4 +59,12 @@ export interface WealthSource {
 	/** An admin's Undo of a way applied to cover a gap, from its audit row on the Budget page; refused for a member who
 	 * is not an admin, and for a way that no longer stands. */
 	undoWay(id: string): Promise<void>;
+	/** The Budget page (MA-96, board Web v4 · Budget 1a): a month's ledger that adds up to its surplus, what makes each
+	 * line, and the months so far, in whose view and currency the member reads it. */
+	budget(ask: BudgetAsk): Promise<BudgetView>;
+	/** An admin's correction in place on the Budget page: a category's plan or key, or a figure of income. Refused for
+	 * a member who is not an admin and for a value the figure cannot take; the next read shows it. */
+	correctBudget(correction: BudgetCorrection): Promise<void>;
+	/** An admin's Undo, on the Budget page, of a change made to the budget in the chat; refused for a member. */
+	undoBudget(id: string): Promise<void>;
 }
