@@ -26,9 +26,11 @@
 	import ChatPanel from '#lib/components/chat/ChatPanel.svelte';
 	import { freshThread } from '#lib/components/chat/thread.ts';
 	import { HeaderChoice, provideHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import { provideAudit } from '#lib/components/audit/context.ts';
 	import { provideWealth } from '#lib/components/wealth/context.ts';
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
 	import { StubHousehold } from '#lib/stub/household.ts';
+	import { StubAuditSource, auditScenarioOf } from '#lib/stub/audit.ts';
 	import { recordsMode, StubWealthSource, budgetReviewOf, signedInAs, startsEmpty } from '#lib/stub/source.ts';
 	import { eveningOf, seedEvening } from '#lib/stub/ways.ts';
 	import { personOf, youId } from '#lib/stub/you.ts';
@@ -37,6 +39,7 @@
 	import { applyAppearance } from './appearance.ts';
 	import { AppearanceSetting, provideAppearance } from './appearance.svelte.ts';
 	import NavIcon from './NavIcon.svelte';
+	import { provideAdminFlag } from './role.ts';
 	import { ADMIN, CHAT_TAB, PAGES, TABS, isCurrentTab, placeOf } from './nav.ts';
 	import Palette from './Palette.svelte';
 	import { commandKeyLabel, nextAppearance, type PaletteAction } from './palette.ts';
@@ -90,6 +93,14 @@
 			recordsMode(window.location.search)
 		)
 	);
+	// Audit, Files and Activity read the same member's ledger (MA-184), so ?as= set on Home carries over to them.
+	provideAudit(
+		new StubAuditSource({
+			me: household.me,
+			empty: startsEmpty(window.location.search),
+			scenario: auditScenarioOf(window.location.search)
+		})
+	);
 	providePrivacy(new PrivacyMode(storage()));
 	provideHeaderChoice(new HeaderChoice(storage()));
 
@@ -135,6 +146,7 @@
 	const mac = isMac(navigator.platform);
 	const chatKey = chatKeyLabel(navigator.platform);
 	const admin = household.members.find((m) => m.id === household.me)?.admin ?? true;
+	provideAdminFlag(admin);
 	// Who is signed in, for the pages that show the member themself (MA-32: You, the viewer Meera too).
 	const me = youId(signedIn);
 	provideMember(me);
@@ -367,16 +379,18 @@
 						<NavIcon name={p.icon} />{p.label}
 					</a>
 				{/each}
-				<div class="side-sep" role="presentation"></div>
-				<a
-					class="mp-side-i"
-					class:on={place === ADMIN}
-					href={resolve(ADMIN.href)}
-					data-testid={ADMIN.sideId}
-					aria-current={place === ADMIN ? 'page' : undefined}
-				>
-					<NavIcon name={ADMIN.icon} />{ADMIN.label}
-				</a>
+				{#if admin}
+					<div class="side-sep" role="presentation"></div>
+					<a
+						class="mp-side-i"
+						class:on={place === ADMIN}
+						href={resolve(ADMIN.href)}
+						data-testid={ADMIN.sideId}
+						aria-current={place === ADMIN ? 'page' : undefined}
+					>
+						<NavIcon name={ADMIN.icon} />{ADMIN.label}
+					</a>
+				{/if}
 			</nav>
 			<div class="side-foot">
 				<span class="side-who">

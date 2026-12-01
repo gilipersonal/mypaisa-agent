@@ -6,8 +6,19 @@
 export const SIGN_IN = '/sign-in' as const;
 export const HOME = '/' as const;
 
-/** The query switches the stub already reads (MA-198, MA-205, MA-208, MA-217, MA-262, MA-263). */
-export const DEV_SWITCHES: readonly string[] = ['as', 'stub', 'checkin', 'forecast', 'records', 'evening', 'local'];
+/** The query switches the stub already reads (MA-184, MA-198, MA-205, MA-208, MA-217, MA-262, MA-263). */
+export const DEV_SWITCHES: readonly string[] = [
+	'as',
+	'stub',
+	'checkin',
+	'forecast',
+	'records',
+	'evening',
+	'audit',
+	'admin',
+	'check',
+	'local'
+];
 
 /** The sign-in page and an invite link (`/join/<token>`): the pages drawn without the app's shell. */
 export function isDoor(pathname: string): boolean {

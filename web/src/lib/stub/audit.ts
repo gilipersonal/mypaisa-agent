@@ -1,0 +1,856 @@
+/** The stub behind Audit, Files and Activity (MA-184): every answer is worked out from `./audit-ledger.ts` when it is
+ * asked for, as the member signed in may see it. An admin sees every row; a member sees the rows for her own records
+ * and the household's (ARCHITECTURE 4.6), and a file that is not hers is refused without naming it. Opening a file
+ * makes a five-minute link and is itself a row. `?audit=` in the address opens the stub on one of the board's moments
+ * or states (`auditScenarioOf`). */
+import {
+	NotYours,
+	type Activity,
+	type AuditFilters,
+	type AuditSource,
+	type ChainAlert,
+	type ChangeList,
+	type DateRange,
+	type DayGroup,
+	type FileCard,
+	type FileDetail,
+	type FileItem,
+	type FileList,
+	type FileOpening,
+	type FilterMenus,
+	type MenuChoice,
+	type Money,
+	type Nothing,
+	type RowDetail,
+	type RowItem,
+	type RunDetail,
+	type Words
+} from '#lib/api/audit.ts';
+import { dayLabel } from './dates.ts';
+import {
+	FILES,
+	JOBS,
+	MEMBERS,
+	OWNER,
+	PREFERENCES,
+	PRICES,
+	RECORDS,
+	ROWS,
+	RUNS_TODAY,
+	RUN_DETAILS,
+	SPEND,
+	usd,
+	type LedgerFile,
+	type LedgerMember,
+	type LedgerRow,
+	type LedgerRun,
+	type Moment
+} from './audit-ledger.ts';
+
+export interface AuditScenario {
+	moment: Moment;
+	/** The page never finishes reading: its skeletons stay. */
+	loading: boolean;
+	/** The first read of the list (`list`) or of one row's story (`row`) fails; Try again reads it. */
+	failOnce: 'list' | 'row' | null;
+}
+
+/** `?audit=later` (10:15: the spreadsheet opened, Infosys deleted), `evening` (21:04: the Prices run failed and was
+ * tried again), `chain` (Sun 1 Nov: the weekly check failed), `ended` (10:09: the 10:02 link has ended), `loading`,
+ * `error` (the list could not be read) or `row-error` (one row's story could not be). Anything else is 10:05. */
+export function auditScenarioOf(search: string): AuditScenario {
+	const value = new URLSearchParams(search).get('audit');
+	const moments: readonly Moment[] = ['later', 'evening', 'chain', 'ended'];
+	const moment = moments.find((m) => m === value) ?? 'now';
+	return {
+		moment,
+		loading: value === 'loading',
+		failOnce: value === 'error' ? 'list' : value === 'row-error' ? 'row' : null
+	};
+}
+
+const CLOCK: Record<Moment, string> = {
+	now: '2026-10-26T10:05',
+	later: '2026-10-26T10:15',
+	evening: '2026-10-26T21:04',
+	chain: '2026-11-01T08:00',
+	ended: '2026-10-26T10:09'
+};
+
+const FIVE_MINUTES = 5 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The ISO day `n` days from an ISO day, with no time zone: a calendar day is the same day everywhere. */
+export function addDays(iso: string, n: number): string {
+	const [y = 0, m = 1, d = 1] = iso.slice(0, 10).split('-').map(Number);
+	return new Date(Date.UTC(y, m - 1, d) + n * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** "3 rows", "1 row", "2 files". */
+export function counted(n: number, one: string, many = `${one}s`): string {
+	return `${String(n)} ${n === 1 ? one : many}`;
+}
+
+/** Kilobytes as the lists write them: "388 KB", "2.7 MB" (one place, from 1,000 KB). */
+export function sizeLabel(kb: number): string {
+	return kb >= 1000 ? `${(Math.round(kb / 100) / 10).toFixed(1)} MB` : `${String(kb)} KB`;
+}
+
+/** Money as a whole number of the currency's smallest units, from its decimal string, with no float. */
+function units(m: Money, places: number): bigint {
+	const [whole = '0', fraction = ''] = m.amount.split('.');
+	return BigInt(whole + fraction.padEnd(places, '0').slice(0, places));
+}
+
+/** The sum of figures in one currency, as a decimal string with `places` places. */
+export function sumMoney(figures: readonly Money[], places: 2 | 3): string {
+	const total = figures.reduce((t, m) => t + units(m, places), 0n);
+	const s = total.toString().padStart(places + 1, '0');
+	return `${s.slice(0, -places)}.${s.slice(-places)}`;
+}
+
+function time(iso: string): string {
+	return iso.slice(11, 16);
+}
+
+/** "Sun 25 Oct 2026, 19:20". */
+function when(iso: string): string {
+	return `${dayLabel(iso, true)}, ${time(iso)}`;
+}
+
+/** "Sun 25 Oct, 19:18". */
+function whenShort(iso: string): string {
+	return `${dayLabel(iso)}, ${time(iso)}`;
+}
+
+function rangeDays(range: DateRange, today: string): { from: string; to: string } {
+	switch (range.kind) {
+		case 'today':
+			return { from: today, to: today };
+		case 'week':
+			return { from: addDays(today, -6), to: today };
+		case 'month':
+			return { from: `${today.slice(0, 8)}01`, to: today };
+		case 'all':
+			return { from: '0000-01-01', to: today };
+		case 'dates':
+			return range.from <= range.to ? { from: range.from, to: range.to } : { from: range.to, to: range.from };
+	}
+}
+
+function inRange(iso: string, range: DateRange, today: string): boolean {
+	const { from, to } = rangeDays(range, today);
+	const day = iso.slice(0, 10);
+	return day >= from && day <= to;
+}
+
+/** "Last 7 days", "Today", "Tue 20 to Mon 26 Oct". */
+export function rangeLabel(range: DateRange, today: string): string {
+	switch (range.kind) {
+		case 'today':
+			return 'Today';
+		case 'week':
+			return 'Last 7 days';
+		case 'month':
+			return 'This month';
+		case 'all':
+			return 'All time';
+		case 'dates': {
+			const { from, to } = rangeDays(range, today);
+			return from === to ? dayLabel(from) : `${dayLabel(from)} to ${dayLabel(to)}`;
+		}
+	}
+}
+
+/** The words a count gives the range: "today", "this month", "from Tue 20 to Thu 22 Oct"; none for the default. */
+function rangePhrase(range: DateRange, today: string): string {
+	if (range.kind === 'today') return ' today';
+	if (range.kind === 'month') return ' this month';
+	if (range.kind === 'dates') return ` from ${rangeLabel(range, today)}`;
+	return '';
+}
+
+/** "in the last 7 days", for a menu's heading. */
+function rangeHeading(range: DateRange, today: string): string {
+	if (range.kind === 'week') return 'in the last 7 days';
+	if (range.kind === 'all') return 'ever';
+	return rangePhrase(range, today).trim();
+}
+
+function ranges(today: string): FilterMenus['ranges'] {
+	const week = rangeDays({ kind: 'week' }, today);
+	const p = (iso: string) => iso.slice(8, 10).replace(/^0/, '');
+	return [
+		{ range: { kind: 'today' }, label: 'Today', sub: dayLabel(today) },
+		{
+			range: { kind: 'week' },
+			label: 'Last 7 days',
+			sub: `${dayLabel(week.from).replace(/ \w+$/, '')} to ${dayLabel(today)}`
+		},
+		{ range: { kind: 'month' }, label: 'This month', sub: `1 to ${p(today)} ${dayLabel(today).slice(-3)}` },
+		{ range: { kind: 'all' }, label: 'All time', sub: 'from the first row' }
+	];
+}
+
+/** "Today · Mon 26 Oct", "Yesterday · Sun 25 Oct", "Sat 24 Oct". */
+function dayHeading(day: string, today: string): string {
+	if (day === today) return `Today · ${dayLabel(day)}`;
+	if (day === addDays(today, -1)) return `Yesterday · ${dayLabel(day)}`;
+	return dayLabel(day, day.slice(0, 4) !== today.slice(0, 4));
+}
+
+function byDay<T>(items: readonly T[], at: (t: T) => string, today: string, unit: string): DayGroup<T>[] {
+	const groups: { day: string; items: T[] }[] = [];
+	for (const item of items) {
+		const day = at(item).slice(0, 10);
+		const last = groups.at(-1);
+		if (last?.day === day) last.items.push(item);
+		else groups.push({ day, items: [item] });
+	}
+	return groups.map((g) => ({ label: dayHeading(g.day, today), count: counted(g.items.length, unit), items: g.items }));
+}
+
+const NOT_FOUND = 'not_found';
+
+export class StubAuditSource implements AuditSource {
+	readonly moment: Moment;
+	readonly #me: LedgerMember;
+	readonly #empty: boolean;
+	readonly #scenario: AuditScenario;
+	/** Rows written while the page is open: each file opened through Audit. */
+	readonly #opened: LedgerRow[] = [];
+	/** The board's own openings, given out once each: the 10:02 link to the CAS, and the 10:06 one to the spreadsheet. */
+	readonly #scripted = new Map<string, { row: number; at: string; until: string; ended: boolean }>();
+	#failed = false;
+
+	constructor(options: { me?: string | undefined; empty?: boolean; scenario?: AuditScenario } = {}) {
+		this.#me = MEMBERS.find((m) => m.id === options.me && m.id !== 'mypaisa') ?? OWNER;
+		this.#empty = options.empty ?? false;
+		this.#scenario = options.scenario ?? { moment: 'now', loading: false, failOnce: null };
+		this.moment = this.#scenario.moment;
+		if (this.moment === 'now' || this.moment === 'ended')
+			this.#scripted.set('cas', { row: 1846, at: '10:02', until: '10:07', ended: this.moment === 'ended' });
+		if (this.moment === 'later') this.#scripted.set('xlsx', { row: 1847, at: '10:06', until: '10:11', ended: false });
+	}
+
+	get clock(): string {
+		return CLOCK[this.moment];
+	}
+
+	get today(): string {
+		return this.clock.slice(0, 10);
+	}
+
+	// ---------- what the member may see ----------
+
+	#sees(owners: readonly string[]): boolean {
+		return this.#me.admin || owners.includes(this.#me.id);
+	}
+
+	#here(item: { from?: Moment }): boolean {
+		return item.from === undefined || item.from === this.moment;
+	}
+
+	/** Every row the member may see at this moment, newest first. */
+	#rows(): LedgerRow[] {
+		if (this.#empty) return [];
+		return [...this.#opened, ...ROWS.filter((r) => this.#here(r) && this.#sees(r.owners))].sort((a, b) => b.id - a.id);
+	}
+
+	#files(): LedgerFile[] {
+		if (this.#empty) return [];
+		return FILES.filter((f) => this.#here(f) && this.#sees(f.owners)).sort((a, b) => b.at.localeCompare(a.at));
+	}
+
+	#member(id: string): LedgerMember | undefined {
+		return MEMBERS.find((m) => m.id === id);
+	}
+
+	#name(id: string): string {
+		return this.#member(id)?.name ?? id;
+	}
+
+	#recordName(id: string): string {
+		if (id.startsWith('file:')) return FILES.find((f) => `file:${f.id}` === id)?.name ?? id;
+		return [...RECORDS, ...PREFERENCES].find((r) => r.id === id)?.name ?? id;
+	}
+
+	#deleted(record: string): boolean {
+		return this.moment === 'later' && record === 'infosys';
+	}
+
+	#gate<T>(read: () => T, failing: 'list' | 'row'): Promise<T> {
+		if (this.#scenario.loading) return new Promise<T>(() => undefined);
+		if (this.#scenario.failOnce === failing && !this.#failed) {
+			this.#failed = true;
+			return Promise.reject(new Error('could not be read'));
+		}
+		return new Promise<T>((resolve) => {
+			resolve(read());
+		});
+	}
+
+	// ---------- Audit: Changes ----------
+
+	changes(view: string, filters: AuditFilters): Promise<ChangeList> {
+		return this.#gate(() => this.#changes(view, filters), 'list');
+	}
+
+	#inView(owners: readonly string[], view: string): boolean {
+		return view === 'household' || owners.includes(view);
+	}
+
+	#changes(view: string, filters: AuditFilters): ChangeList {
+		const today = this.today;
+		const all = this.#rows();
+		const viewed = all.filter((r) => this.#inView(r.owners, view));
+		const ranged = viewed.filter((r) => inRange(r.at, filters.range, today));
+		const byWho = ranged.filter((r) => filters.who === null || r.who === filters.who);
+		const rows = byWho.filter((r) => filters.record === null || r.record === filters.record);
+		const items = rows.map((r) => this.#item(r));
+		const phrase = this.#phrase(filters, today);
+		const sub = `${this.#me.admin ? 'Every change to the records, newest first' : 'Every change to your records and the household’s'} · ${this.#clockLabel()} · Illustrative`;
+		return {
+			sub,
+			count:
+				all.length === 0
+					? 'No rows yet'
+					: `${counted(rows.length, 'row')}${phrase}${rows.length ? ' · newest first' : ''}`,
+			short: `${rangeLabel(filters.range, today)} · ${counted(rows.length, 'row')}`,
+			total: rows.length,
+			days: byDay(items, (i) => this.#atOf(i.id), today, 'row'),
+			nothing: this.#nothing(all.length, rows.length, filters, viewed, 'row'),
+			alert: this.#alert(),
+			menus: this.#menus(ranged, byWho, filters, 'row'),
+			first: rows[0]?.id
+		};
+	}
+
+	#atOf(id: number): string {
+		return this.#rows().find((r) => r.id === id)?.at ?? '';
+	}
+
+	#clockLabel(): string {
+		return `${dayLabel(this.clock)}, ${time(this.clock)}`;
+	}
+
+	#phrase(filters: AuditFilters, today: string): string {
+		const by = filters.who === null ? '' : ` by ${this.#name(filters.who)}`;
+		const of = filters.record === null ? '' : ` for ${this.#recordName(filters.record)}`;
+		return `${by}${of}${rangePhrase(filters.range, today)}`;
+	}
+
+	#item(r: LedgerRow): RowItem {
+		return {
+			id: r.id,
+			time: time(r.at),
+			title: r.title,
+			opening: r.opening ?? false,
+			line: r.line,
+			change: r.change,
+			who: this.#name(r.who),
+			how: r.how,
+			deleted: this.#deleted(r.record)
+		};
+	}
+
+	#nothing(
+		ever: number,
+		shown: number,
+		filters: AuditFilters,
+		viewed: readonly LedgerRow[],
+		unit: 'row' | 'file'
+	): Nothing | undefined {
+		if (shown > 0) return undefined;
+		const chat = this.#me.admin;
+		if (ever === 0)
+			return unit === 'row'
+				? {
+						kind: 'none-yet',
+						title: 'No changes yet',
+						text: 'Every change to the records leaves a row here: who made it, when, what it was before and after, the run that made it and the file behind it. A row is never edited or deleted. The first one comes from the chat.',
+						clear: false,
+						chat
+					}
+				: {
+						kind: 'none-yet',
+						title: 'No files yet',
+						text: 'Every file or photo sent in the chat is kept here before anything reads it, with the change it fed. Each one opens through a link that lasts five minutes.',
+						clear: false,
+						chat
+					};
+		const today = this.today;
+		const set = [filters.who, filters.record, filters.range.kind === 'week' ? null : filters.range].filter(
+			(f) => f !== null
+		).length;
+		const things = unit === 'row' ? 'rows' : 'files';
+		const by =
+			filters.who === null
+				? ''
+				: unit === 'row'
+					? ` by ${this.#name(filters.who)}`
+					: ` sent by ${this.#name(filters.who)}`;
+		const of = filters.record === null ? '' : ` for ${this.#recordName(filters.record)}`;
+		const title = `No ${things}${by}${of}${rangePhrase(filters.range, today)}`;
+		let pointer = '';
+		if (filters.who !== null && unit === 'row') {
+			const last = viewed.find((r) => r.who === filters.who);
+			const member = this.#member(filters.who);
+			if (last && member)
+				pointer = `${member.pronoun} last row is #${String(last.id)}, on ${dayLabel(last.at)}: ${last.gist}. `;
+		}
+		const matches =
+			set > 1 ? `these ${set === 2 ? 'two' : 'three'} filters match no ${unit}` : `this filter matches no ${unit}`;
+		const widen: Nothing['widen'] =
+			filters.range.kind === 'week'
+				? { label: 'Show all time', range: { kind: 'all' } }
+				: filters.range.kind === 'all'
+					? undefined
+					: { label: 'Show the last 7 days', range: { kind: 'week' } };
+		return {
+			kind: 'filtered',
+			title,
+			text: `${pointer}Nothing is hidden; ${matches}.`,
+			widen,
+			clear: true,
+			chat: false
+		};
+	}
+
+	#alert(): ChainAlert | undefined {
+		if (this.moment !== 'chain' || this.#empty) return undefined;
+		return {
+			title: 'The audit chain did not pass its weekly check',
+			text: 'Sun 1 Nov, 03:00: row #1843 does not follow row #1842 as recorded, so a row may have been edited or removed. Rows up to #1842 are intact. Arun has been told in the chat and by email.',
+			row: 1843
+		};
+	}
+
+	#menus(
+		ranged: readonly { who: string; record: string }[],
+		byWho: readonly { record: string }[],
+		filters: AuditFilters,
+		unit: 'row' | 'file'
+	): FilterMenus {
+		const today = this.today;
+		const heading = rangeHeading(filters.range, today);
+		const people = MEMBERS.filter((m) => unit === 'row' || m.id !== 'mypaisa');
+		const who: MenuChoice[] = [
+			{ id: '', label: 'Everyone', count: ranged.length },
+			...people.map((m) => ({
+				id: m.id,
+				label: m.name,
+				sub: m.menuRole,
+				count: ranged.filter((r) => r.who === m.id).length
+			}))
+		];
+		const counts = new Map<string, number>();
+		for (const r of byWho) counts.set(r.record, (counts.get(r.record) ?? 0) + 1);
+		const records = [...counts.entries()]
+			.sort(([a], [b]) => Number(a.startsWith('file:')) - Number(b.startsWith('file:')))
+			.map(([id, count]) => ({ id, label: this.#recordName(id), count }));
+		const mine = RECORDS.filter((r) => this.#sees(r.owners));
+		const files = this.#files();
+		const everything: MenuChoice[] = [
+			...mine.map((r) => ({ id: r.id, label: r.name })),
+			...files.map((f) => ({ id: `file:${f.id}`, label: f.name }))
+		];
+		const changed = unit === 'row' ? 'Changed' : 'Sent';
+		const { from, to } = rangeDays(filters.range, today);
+		return {
+			whoHeading: `${unit === 'row' ? 'Who made the change' : 'Who sent the file'} · ${unit}s ${heading}`,
+			who,
+			recordsHeading: `${changed}${filters.who === null ? '' : ` by ${this.#name(filters.who)}`} ${heading}`,
+			records,
+			everything,
+			everythingLabel: `All ${counted(mine.length, 'record')} and ${counted(files.length, 'file')}`,
+			ranges: ranges(today),
+			from: from === '0000-01-01' ? (this.#rows().at(-1)?.at.slice(0, 10) ?? today) : from,
+			to
+		};
+	}
+
+	// ---------- Audit: one row ----------
+
+	row(id: number): Promise<RowDetail> {
+		return this.#gate(() => this.#row(id), 'row');
+	}
+
+	#row(id: number): RowDetail {
+		const r = this.#rows().find((x) => x.id === id);
+		if (!r) {
+			if (ROWS.some((x) => x.id === id && this.#here(x))) throw new NotYours();
+			throw new Error(NOT_FOUND);
+		}
+		const member = this.#member(r.who);
+		const facts: RowDetail['facts'] = [
+			{ label: 'Who', value: `${member?.name ?? r.who} · ${member?.role ?? ''}` },
+			{ label: 'When', value: when(r.at) },
+			{ label: 'Through', value: r.through },
+			...(r.recordedAs ? [{ label: 'Recorded as', value: r.recordedAs, code: true }] : []),
+			this.#chain(r.id)
+		];
+		const deleted =
+			this.#deleted(r.record) && r.id !== 1848
+				? 'This record was deleted on Mon 26 Oct, row #1848. Its rows and its file are kept for good, and the file still opens.'
+				: undefined;
+		const file = r.file ? FILES.find((f) => f.id === r.file) : undefined;
+		return {
+			id: r.id,
+			heading: r.heading,
+			about: r.about,
+			deleted,
+			fields: r.fields ?? [],
+			note: r.note,
+			facts,
+			run: r.run,
+			file: file && this.#sees(file.owners) ? this.#card(file) : undefined,
+			noFile: r.noFile
+		};
+	}
+
+	#chain(id: number): RowDetail['facts'][number] {
+		const prev = `#${String(id - 1)}`;
+		if (this.moment !== 'chain')
+			return { label: 'Chain', value: `Follows ${prev} · intact at the last check, Sun 25 Oct` };
+		if (id === 1843)
+			return { label: 'Chain', value: `Does not follow ${prev} · failed the check of Sun 1 Nov`, bad: true };
+		if (id < 1843) return { label: 'Chain', value: `Follows ${prev} · intact at the check of Sun 1 Nov` };
+		return { label: 'Chain', value: `Follows ${prev} · after the break at #1843` };
+	}
+
+	#facts(f: LedgerFile): string {
+		return `${f.kind} · ${f.shape} · ${sizeLabel(f.kb)}`;
+	}
+
+	#card(f: LedgerFile): FileCard {
+		return {
+			id: f.id,
+			name: f.name,
+			tile: f.tile,
+			picture: f.picture,
+			facts: this.#facts(f),
+			sent: `Sent by ${this.#name(f.sentBy)} in the chat · ${whenShort(f.at)}`
+		};
+	}
+
+	// ---------- Audit: Files ----------
+
+	files(view: string, filters: AuditFilters): Promise<FileList> {
+		return this.#gate(() => this.#filesList(view, filters), 'list');
+	}
+
+	#fileRecords(f: LedgerFile): string[] {
+		const fed = f.fed ? ROWS.find((r) => r.id === f.fed?.row)?.record : undefined;
+		return [`file:${f.id}`, ...(fed ? [fed] : [])];
+	}
+
+	#filesList(view: string, filters: AuditFilters): FileList {
+		const today = this.today;
+		const all = this.#files();
+		const viewed = all.filter((f) => this.#inView(f.owners, view));
+		const ranged = viewed.filter((f) => inRange(f.at, filters.range, today));
+		const byWho = ranged.filter((f) => filters.who === null || f.sentBy === filters.who);
+		const files = byWho.filter((f) => filters.record === null || this.#fileRecords(f).includes(filters.record));
+		const kb = files.reduce((t, f) => t + f.kb, 0);
+		const items = files.map((f) => this.#fileItem(f));
+		const by = filters.who === null ? '' : ` sent by ${this.#name(filters.who)}`;
+		const of = filters.record === null ? '' : ` for ${this.#recordName(filters.record)}`;
+		const phrase = `${by}${of}${rangePhrase(filters.range, today)}`;
+		const sub = `${this.#me.admin ? 'Every change to the records, newest first' : 'Every change to your records and the household’s'} · ${this.#clockLabel()} · Illustrative`;
+		const records = byWho.flatMap((f) => this.#fileRecords(f).map((record) => ({ record })));
+		return {
+			sub,
+			count:
+				all.length === 0
+					? 'No files yet'
+					: `${counted(files.length, 'file')}${phrase}${files.length ? ` · ${sizeLabel(kb)} kept · newest first` : ''}`,
+			short: `${rangeLabel(filters.range, today)} · ${counted(files.length, 'file')}${files.length ? ` · ${sizeLabel(kb)}` : ''}`,
+			total: files.length,
+			days: byDay(items, (i) => FILES.find((f) => f.id === i.id)?.at ?? '', today, 'file'),
+			nothing: this.#nothing(all.length, files.length, filters, [], 'file'),
+			alert: this.#alert(),
+			menus: this.#menus(
+				ranged.map((f) => ({ who: f.sentBy, record: `file:${f.id}` })),
+				records,
+				filters,
+				'file'
+			),
+			first: files[0]?.id
+		};
+	}
+
+	#openings(f: LedgerFile): LedgerRow[] {
+		return this.#rows().filter((r) => r.how === 'opened' && r.file === f.id);
+	}
+
+	#openedLabel(n: number): string {
+		if (n === 0) return 'Not opened yet';
+		if (n === 1) return 'Opened once';
+		if (n === 2) return 'Opened twice';
+		return `Opened ${String(n)} times`;
+	}
+
+	#fileItem(f: LedgerFile): FileItem {
+		const n = this.#openings(f).length;
+		return {
+			...this.#card(f),
+			time: time(f.at),
+			line: `${f.kind} · ${f.shape} · ${sizeLabel(f.kb)} · sent by ${this.#name(f.sentBy)}, ${time(f.at)}`,
+			fed: f.fed ? `Fed: ${f.fed.what}` : `Fed nothing: ${f.fedNothing ?? ''}`,
+			opened: n > 0 ? this.#openedLabel(n) : undefined
+		};
+	}
+
+	file(id: string): Promise<FileDetail> {
+		return this.#gate(() => this.#file(id), 'row');
+	}
+
+	#visibleFile(id: string): LedgerFile {
+		const f = FILES.find((x) => x.id === id && this.#here(x));
+		if (!f || this.#empty) throw new Error(NOT_FOUND);
+		if (!this.#sees(f.owners)) throw new NotYours();
+		return f;
+	}
+
+	#file(id: string): FileDetail {
+		const f = this.#visibleFile(id);
+		const sender = this.#member(f.sentBy);
+		const openings = this.#openings(f);
+		const fedRow = f.fed ? ROWS.find((r) => r.id === f.fed?.row) : undefined;
+		return {
+			...this.#card(f),
+			kind: f.kind,
+			pages: f.pages,
+			shape: f.shape,
+			facts2: [
+				{ label: 'Sent by', value: `${sender?.name ?? f.sentBy} · ${sender?.role ?? ''}` },
+				{ label: 'When', value: when(f.at) },
+				{ label: 'Where', value: `In the chat · kept before anything read it, row #${String(f.keptRow)}` }
+			],
+			fed: f.fed
+				? { title: 'What it fed', text: f.fed.what, row: f.fed.row }
+				: { title: 'What it fed', text: `Nothing: ${f.fedNothing ?? ''}` },
+			openings: openings.map((r) => ({ row: r.id, text: `${whenShort(r.at)} · ${this.#name(r.who)}` })),
+			openingsTitle: this.#openedLabel(openings.length),
+			read: f.read,
+			viewerFacts: `${this.#facts(f)} · sent by ${this.#name(f.sentBy)}, ${dayLabel(f.at)} ${time(f.at)}`,
+			fedLine: f.fed && fedRow ? `Row #${String(f.fed.row)} · ${whenShort(fedRow.at)} · ${f.fed.line}` : undefined,
+			kept: f.fed
+				? undefined
+				: {
+						title: 'Kept all the same',
+						text: `Row #${String(f.keptRow)} · ${whenShort(f.at)} · kept before anything read it, as every file is.`
+					}
+		};
+	}
+
+	/** The stub's own copy of the file, drawn for the design (static/audit/files/). */
+	#url(f: LedgerFile): string {
+		return `/audit/files/${f.name}`;
+	}
+
+	open(id: string): Promise<FileOpening> {
+		if (this.#scenario.loading) return new Promise<FileOpening>(() => undefined);
+		return new Promise<FileOpening>((resolve) => {
+			const f = this.#visibleFile(id);
+			const scripted = this.#scripted.get(id);
+			if (scripted) {
+				this.#scripted.delete(id);
+				resolve({
+					row: scripted.row,
+					at: scripted.at,
+					until: scripted.until,
+					msLeft: scripted.ended ? 0 : FIVE_MINUTES,
+					url: this.#url(f)
+				});
+				return;
+			}
+			const ids = [...ROWS.filter((r) => this.#here(r)).map((r) => r.id), ...this.#opened.map((r) => r.id)];
+			const row = Math.max(...ids) + 1;
+			const at = this.clock;
+			const [h = 0, m = 0] = time(at).split(':').map(Number);
+			const end = h * 60 + m + 5;
+			const until = `${String(Math.floor(end / 60) % 24).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
+			this.#opened.push({
+				id: row,
+				at,
+				who: this.#me.id,
+				how: 'opened',
+				title: `${f.name} · opened`,
+				opening: true,
+				line: 'From Audit',
+				record: `file:${f.id}`,
+				owners: f.owners,
+				heading: 'File opened',
+				about: `${f.name} · ${this.#facts(f)}`,
+				through: `Audit, through a five-minute link (to ${until})`,
+				run: {
+					id: `r-${String(1244 + this.#opened.length)}`,
+					title: `Run r-${String(1244 + this.#opened.length)} · a file link`,
+					line: [`No model was involved. The api checked ${this.#me.name}’s role, then made the link.`]
+				},
+				file: f.id,
+				gist: `${f.name} opened`
+			});
+			resolve({ row, at: time(at), until, msLeft: FIVE_MINUTES, url: this.#url(f) });
+		});
+	}
+
+	// ---------- Activity ----------
+
+	#runs(): LedgerRun[] {
+		const runs = RUNS_TODAY.filter((r) => this.#here(r) && r.until !== this.moment);
+		if (!this.#empty) return runs;
+		return runs.filter((r) => r.id === 'r-1230' || r.out === 'Due');
+	}
+
+	/** Another member's words never show: only the cost and the tools of their run. */
+	#shown(r: LedgerRun): LedgerRun {
+		if (!r.words || r.by === this.#me.id || r.by === undefined) return r;
+		const m = this.#member(r.by);
+		const theirs = m?.pronoun === 'Her' ? 'hers' : 'his';
+		return { ...r, sub: [`${m?.pronoun ?? 'Their'} words stay ${theirs}; the cost and the tools show`] };
+	}
+
+	activity(mine: boolean): Promise<Activity> {
+		return this.#gate(() => this.#activity(mine), 'list');
+	}
+
+	#activity(mine: boolean): Activity {
+		const all = this.#runs();
+		const runs = (mine ? all.filter((r) => r.by === this.#me.id) : all).map((r) => this.#shown(r));
+		const done = runs.filter((r) => r.out === 'Done' || r.out === 'Saved').length;
+		const failed = runs.filter((r) => r.out === 'Failed').length;
+		const due = runs.filter((r) => r.out === 'Due').length;
+		const cost = usd(
+			sumMoney(
+				runs.flatMap((r) => (r.cost ? [r.cost] : [])),
+				2
+			)
+		);
+		const parts = [
+			`${String(done)} done`,
+			...(failed ? [`${String(failed)} failed`] : []),
+			...(due ? [`${String(due)} due`] : [])
+		];
+		const evening = this.moment === 'evening';
+		const alarms = evening
+			? [
+					{
+						title: 'A job failed: Prices',
+						text: 'Mon 26 Oct, 21:00 · closed 33 s later by the second try · sent to Arun in the chat and by email',
+						out: 'Closed'
+					}
+				]
+			: [];
+		const day = this.moment === 'chain' ? '2026-10-26' : this.today;
+		return {
+			sub: `What MyPaisa did today, ${dayLabel(day)}, to ${time(CLOCK[this.moment === 'chain' ? 'now' : this.moment])} · UK time · Illustrative`,
+			count: `${counted(runs.length, 'run')}${mine ? ' of yours' : ''}, as the day went · costs from the API’s own token counts`,
+			day: 'Today',
+			date: dayLabel(day),
+			listHead: [`${parts.join(' · ')} · `, cost, ' so far'],
+			runs,
+			alarms,
+			spend: SPEND,
+			jobs: evening ? JOBS.evening : JOBS.now,
+			jobsNote: alarms.length
+				? `${counted(alarms.length, 'alarm')} in the last 7 days`
+				: 'no alarms in the last 7 days',
+			prices: this.#empty ? [] : PRICES,
+			pricesHead: this.#empty ? 'none yet' : `${String(PRICES.length)} of ${String(PRICES.length)} current`,
+			pricesNote: this.#empty
+				? ['No holding with a market price is recorded yet. Prices are read at 07:00 and 21:00.']
+				: [
+						'Read today at 07:00; next today at 21:00. A price older than its last session is marked {stale} with its date, and raises an alarm after two days.',
+						`The other ${String(RECORDS.length - PRICES.length)} records have no market price: they are valued by hand or by their contract.`
+					]
+		};
+	}
+
+	run(id: string): Promise<RunDetail> {
+		return this.#gate(() => this.#run(id), 'row');
+	}
+
+	#run(id: string): RunDetail {
+		const today = this.#runs().find((r) => r.id === id);
+		const drawn = RUN_DETAILS[id];
+		const rows = this.#rows().filter((r) => 'id' in r.run && r.run.id === id);
+		if (!today && rows.length === 0) {
+			if (ROWS.some((r) => 'id' in r.run && r.run.id === id && this.#here(r)) || drawn) throw new NotYours();
+			throw new Error(NOT_FOUND);
+		}
+		if (drawn && (today?.by === undefined || today.by === this.#me.id || !today.words)) return drawn;
+		if (today) return this.#runFromList(this.#shown(today), rows);
+		return this.#runFromRows(id, rows);
+	}
+
+	#changed(rows: readonly LedgerRow[]): RunDetail['changed'] {
+		const changes = rows.filter((r) => !r.opening);
+		if (changes.length === 0) return { rows: [], none: 'No audit row: nothing in the records changed.' };
+		return {
+			rows: changes.map((r) => ({
+				row: r.id,
+				text: [
+					`Row #${String(r.id)} · ${r.title}`,
+					...(r.change ? [' · ', ...this.#value(r.change.before), ' → ', ...this.#value(r.change.after)] : [])
+				]
+			}))
+		};
+	}
+
+	#value(v: string | Money): Words {
+		return [v];
+	}
+
+	#runFromList(r: LedgerRun, rows: readonly LedgerRow[]): RunDetail {
+		const job = r.by === undefined;
+		const summary: RunDetail['summary'] = [
+			{ label: 'Trigger', value: [job ? `The ${r.time} schedule` : `${this.#name(r.by ?? '')} at ${r.time}`] },
+			...(r.meta ? [{ label: 'Model and time', value: [r.meta] }] : []),
+			...(r.tools ? [{ label: 'Tools', value: [r.tools] }] : []),
+			{ label: 'Outcome', value: [r.out === 'Due' ? 'Not run yet' : r.out] },
+			...(r.cost ? [{ label: 'Cost', value: [r.cost] }] : [])
+		];
+		return {
+			id: r.id,
+			heading: `${r.name}, ${r.time}`,
+			about: `${dayLabel(this.today)} · ${r.out === 'Due' ? 'scheduled' : `run ${r.id}`}`,
+			out: r.out,
+			summary,
+			changed: rows.length > 0 ? this.#changed(rows) : { rows: [], none: this.#noRows(r) }
+		};
+	}
+
+	#noRows(r: LedgerRun): string {
+		if (r.by === undefined) return 'No audit row: a job rebuilds views and reads prices; it changes no record.';
+		const hidden = ROWS.some((x) => this.#here(x) && 'id' in x.run && x.run.id === r.id);
+		return hidden
+			? 'Its rows are for another member’s own records, so they are not listed here.'
+			: 'No audit row: nothing in the records changed.';
+	}
+
+	#runFromRows(id: string, rows: readonly LedgerRow[]): RunDetail {
+		const first = rows.at(-1);
+		if (!first) throw new Error(NOT_FOUND);
+		const line = 'id' in first.run ? first.run : undefined;
+		const title = line?.title.replace(/^Run r-\d+ · /, '') ?? 'Run';
+		return {
+			id,
+			heading: `${title}, ${time(first.at)}`,
+			about: `${dayLabel(first.at)} · run ${id}`,
+			out: 'Saved',
+			summary: [
+				{ label: 'When', value: [whenShort(first.at)] },
+				{ label: 'What it did', value: line?.line ?? [] },
+				...(line?.tools ? [{ label: 'Tools', value: [line.tools] }] : []),
+				{
+					label: 'Outcome',
+					value: [`Saved · audit row${rows.length > 1 ? 's' : ''} ${rows.map((r) => `#${String(r.id)}`).join(' and ')}`]
+				}
+			],
+			changed: this.#changed(rows)
+		};
+	}
+}

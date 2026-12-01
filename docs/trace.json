@@ -4241,7 +4241,7 @@
         "14.2"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "app",
@@ -4272,10 +4272,773 @@
           "project": "app",
           "file": "Web v4 \u00b7 Admin center.dc.html",
           "board": "Browser \u00b7 Admin \u00b7 People, Routing & Replay \u00b7 Desktop Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 A change and its file at 1024 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 A change and its file at 600 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 A change and its file, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 A change of many fields \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 A change of many fields, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 A long run, all 46 lines, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 A long run, the statement import \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 A record deleted \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 A run, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Activity at 1024 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Activity \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Activity, a run chosen \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Activity, a run that failed and was tried again \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Activity, could not load, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Activity, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Activity, prices holding by holding \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit at 1024, the list is the page \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit at 1148, the narrowest split \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit at 1920 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit at 600 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, Hide amounts on \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, Hide amounts on, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, a change and its file \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, a correction in place \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, a row focused with the keyboard \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, as Asha sees it \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, as Asha sees it, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, could not load \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, loading \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, loading, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, made by Arun with the Record menu open \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, no rows yet \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, nothing in the range \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, nothing in the range, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, the Date menu open \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, the Made by menu open \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, the chain failing its weekly check \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, the chosen row could not load \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, the filters, focus on a chip, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, the filters, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, the record list in the filters, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Audit, the rows and the file of a deleted record \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, a file chosen \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, a file that is not hers to open \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, a spreadsheet that cannot be shown \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, a spreadsheet that cannot be shown, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, as Asha sees it \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, no files yet \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, no files yet, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, the file open at 1024 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, the file open \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, the file open, focus on Close \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, the file open, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, the link has ended \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Files, the link has ended, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Long names \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Audit, activity and files 1a.dc.html",
+          "board": "Browser \u00b7 Long names, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 AWS cap, the 80% step switched off, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Alerts at 1920 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Alerts firing, Mon 23 Nov \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Alerts firing, Mon 23 Nov, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Alerts \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Alerts \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Alerts, empty queues and no alerts \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Alerts, empty queues and no alerts, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Alerts, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 An admin who is not the owner \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 An admin who is not the owner, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Change the AWS cap to \u00a360 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Change the guards \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Change the routing, holding values in email on \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Change the routing, holding values in email on, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Change the steps \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Move the ceiling to $140, it passes \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Move the ceiling to $140, it passes, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Move the ceiling to $15, below what is spent \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Move the ceiling to $15, below what is spent, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Move the ceiling to $180, past the credit before your yes, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Move the ceiling to $180, past the credit with your yes \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Move the ceiling to $180, refused \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Move the ceiling to $180, refused, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Move the ceiling, Hide amounts on \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Move the ceiling, Hide amounts on, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Pause Asha, Apple\u2019s window cancelled, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Pause Asha, the check refused: another account, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Pause Asha, the check refused: over 5 minutes old, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Pause Asha, the check with Google only, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Pause Asha, the check with a passkey, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Pause Asha, the second check, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Pause Asha, waiting for Apple\u2019s window, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 People at 1024 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 People \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 People, Asha paused \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 People, Asha\u2019s devices and sign-ins \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 People, Meera\u2019s Google unlink refused \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 People, Meera\u2019s Google unlink refused, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 People, a long device name \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 People, a long member name, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 People, a member\u2019s actions \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 People, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Renewal day, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Replay 1 job, the second check \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Replay ran, 10:12:30 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Replay ran, 10:12:30, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Replay, 3 replayed, 2 ran, 1 failed again \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Replay, 3 replayed, 2 ran, 1 failed again, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Replay, Apple\u2019s window cancelled \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Replay, the check refused: another account \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Replay, the check refused: over 5 minutes old \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Replay, the check with Google only \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Replay, the check with a passkey \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Replay, waiting for Apple\u2019s window \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Restore Asha, the second check, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Sign out Asha\u2019s iPad, the second check, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Spend at 320 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Spend at Claude\u2019s 70% and AWS\u2019s 80% \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Spend at Claude\u2019s 70% and AWS\u2019s 80%, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Spend \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Spend, Hide amounts on \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Spend, Hide amounts on, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Spend, can\u2019t reach MyPaisa \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Spend, can\u2019t reach MyPaisa, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Spend, loading \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Spend, loading, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Spend, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Type the hard limit, $200 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Admin center 1a.dc.html",
+          "board": "Browser \u00b7 Admin \u00b7 Type the hard limit, $200, phone \u00b7 Light"
         }
       ],
-      "notes": "Audit and Activity's browser boards were picked on MA-71 and MA-79; the Admin center's are planned. The web app stays (MA-161). Drawn: the web Admin center's second check offering Sign in with Apple, a passkey or Google again (Admin center 2 says only \"your passkey on this Mac, or a fresh Google sign-in\"), and its actions' messages going to the app's chat and push, not \"a Telegram message\" (Admin center 2 and 3; MA-161). Drawn: the browser boards (Browser, Audit and files) redrawn, with Browser 2's Audit and Activity, to the iOS boards' household, figures and audit ledger, so the web app shows the same figures and the same rows and runs as the app (lesson 13; MA-161). Drawn: the web Admin center boards (Admin center 2 and 3) redrawn to the iOS boards' spend and cycle, $18 of the $160 ceiling and renewing Tue 3 Nov, where they show $41.20 and 1 Nov (lesson 13; MA-161). Drawn: The web page at a phone's width (below 600, the page alone as the web app shows it): Admin center 2, Browser 2 draw it at desktop width only, and the frames break there (MA-240's gate allows them until this is drawn). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279).",
-      "undrawn": []
+      "notes": "Audit and Activity's browser boards were picked on MA-71 and MA-79; the Admin center's are planned. The web app stays (MA-161). Drawn: the web Admin center's second check offering Sign in with Apple, a passkey or Google again (Admin center 2 says only \"your passkey on this Mac, or a fresh Google sign-in\"), and its actions' messages going to the app's chat and push, not \"a Telegram message\" (Admin center 2 and 3; MA-161). Drawn: the browser boards (Browser, Audit and files) redrawn, with Browser 2's Audit and Activity, to the iOS boards' household, figures and audit ledger, so the web app shows the same figures and the same rows and runs as the app (lesson 13; MA-161). Drawn: the web Admin center boards (Admin center 2 and 3) redrawn to the iOS boards' spend and cycle, $18 of the $160 ceiling and renewing Tue 3 Nov, where they show $41.20 and 1 Nov (lesson 13; MA-161). Drawn: The web page at a phone's width (below 600, the page alone as the web app shows it): Admin center 2, Browser 2 draw it at desktop width only, and the frames break there (MA-240's gate allows them until this is drawn). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-184/decision.md (Audit, Files and Activity 1a, the split view; the Admin center 1a, three pages under one head).",
+      "undrawn": [],
+      "code": [
+        "web/src/lib/api/admin.test.ts",
+        "web/src/lib/api/admin.ts",
+        "web/src/lib/api/audit.ts",
+        "web/src/lib/auth/guard.test.ts",
+        "web/src/lib/auth/guard.ts",
+        "web/src/lib/chat/session.svelte.ts",
+        "web/src/lib/components/admin/AdminDialog.svelte",
+        "web/src/lib/components/admin/AdminFrame.svelte",
+        "web/src/lib/components/admin/AdminHead.svelte",
+        "web/src/lib/components/admin/AlertsPage.svelte",
+        "web/src/lib/components/admin/AwsCapDialog.svelte",
+        "web/src/lib/components/admin/BeforeAfter.svelte",
+        "web/src/lib/components/admin/CancelInviteDialog.svelte",
+        "web/src/lib/components/admin/CeilingDialog.svelte",
+        "web/src/lib/components/admin/Cons.svelte",
+        "web/src/lib/components/admin/DevicesDialog.svelte",
+        "web/src/lib/components/admin/GuardsDialog.svelte",
+        "web/src/lib/components/admin/HardLimitDialog.svelte",
+        "web/src/lib/components/admin/HeadControls.svelte",
+        "web/src/lib/components/admin/InviteDialog.svelte",
+        "web/src/lib/components/admin/Kvs.svelte",
+        "web/src/lib/components/admin/MemberActionDialog.svelte",
+        "web/src/lib/components/admin/MiniStep.svelte",
+        "web/src/lib/components/admin/Money.svelte",
+        "web/src/lib/components/admin/PageState.svelte",
+        "web/src/lib/components/admin/PeoplePage.svelte",
+        "web/src/lib/components/admin/ReachCell.svelte",
+        "web/src/lib/components/admin/RenewalDialog.svelte",
+        "web/src/lib/components/admin/ReplayDialog.svelte",
+        "web/src/lib/components/admin/RoutingDialog.svelte",
+        "web/src/lib/components/admin/RoutingMatrix.svelte",
+        "web/src/lib/components/admin/SecNav.svelte",
+        "web/src/lib/components/admin/SecondCheck.svelte",
+        "web/src/lib/components/admin/SpendPage.svelte",
+        "web/src/lib/components/admin/Stepper.svelte",
+        "web/src/lib/components/admin/StepsDialog.svelte",
+        "web/src/lib/components/admin/WayMark.svelte",
+        "web/src/lib/components/admin/Words.svelte",
+        "web/src/lib/components/admin/check.ts",
+        "web/src/lib/components/admin/context.ts",
+        "web/src/lib/components/admin/notice.svelte.ts",
+        "web/src/lib/components/admin/people.ts",
+        "web/src/lib/components/admin/rich.ts",
+        "web/src/lib/components/admin/routing.ts",
+        "web/src/lib/components/admin/spend.test.ts",
+        "web/src/lib/components/admin/spend.ts",
+        "web/src/lib/components/admin/words.test.ts",
+        "web/src/lib/components/audit/ActivityPage.svelte",
+        "web/src/lib/components/audit/ActivitySide.svelte",
+        "web/src/lib/components/audit/AuditPage.svelte",
+        "web/src/lib/components/audit/BeforeAfter.svelte",
+        "web/src/lib/components/audit/DateChoices.svelte",
+        "web/src/lib/components/audit/DetailSkeleton.svelte",
+        "web/src/lib/components/audit/Failed.svelte",
+        "web/src/lib/components/audit/Fig.svelte",
+        "web/src/lib/components/audit/FileCard.svelte",
+        "web/src/lib/components/audit/FileRows.svelte",
+        "web/src/lib/components/audit/FileTile.svelte",
+        "web/src/lib/components/audit/FileViewer.svelte",
+        "web/src/lib/components/audit/FilterBar.svelte",
+        "web/src/lib/components/audit/FiltersSheet.svelte",
+        "web/src/lib/components/audit/HowChip.svelte",
+        "web/src/lib/components/audit/ListSkeleton.svelte",
+        "web/src/lib/components/audit/NotYoursCard.svelte",
+        "web/src/lib/components/audit/Nothing.svelte",
+        "web/src/lib/components/audit/Outcome.svelte",
+        "web/src/lib/components/audit/RecordChoices.svelte",
+        "web/src/lib/components/audit/RowDetail.svelte",
+        "web/src/lib/components/audit/RowList.svelte",
+        "web/src/lib/components/audit/RunDetail.svelte",
+        "web/src/lib/components/audit/RunRows.svelte",
+        "web/src/lib/components/audit/Said.svelte",
+        "web/src/lib/components/audit/context.test.ts",
+        "web/src/lib/components/audit/context.ts",
+        "web/src/lib/components/audit/page-width.svelte.test.ts",
+        "web/src/lib/components/audit/page-width.svelte.ts",
+        "web/src/lib/components/audit/view.test.ts",
+        "web/src/lib/components/audit/view.ts",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/components/shell/nav.ts",
+        "web/src/lib/components/shell/role.ts",
+        "web/src/lib/stub/admin-check.test.ts",
+        "web/src/lib/stub/admin-check.ts",
+        "web/src/lib/stub/admin-figures.ts",
+        "web/src/lib/stub/admin.test.ts",
+        "web/src/lib/stub/admin.ts",
+        "web/src/lib/stub/audit-ledger.ts",
+        "web/src/lib/stub/audit.test.ts",
+        "web/src/lib/stub/audit.ts",
+        "web/src/lib/styles/admin.css",
+        "web/src/lib/styles/audit.css",
+        "web/src/routes/activity/+page.svelte",
+        "web/src/routes/admin/+page.svelte",
+        "web/src/routes/admin/alerts/+page.svelte",
+        "web/src/routes/admin/people/+page.svelte",
+        "web/src/routes/admin/spend/+page.svelte",
+        "web/src/routes/audit/+page.svelte",
+        "web/src/routes/files/+page.svelte",
+        "web/src/routes/more/+page.svelte",
+        "web/static/audit/aviva-1.svg",
+        "web/static/audit/aviva-2.svg",
+        "web/static/audit/cas-1.svg",
+        "web/static/audit/cas-2.svg",
+        "web/static/audit/cas-3.svg",
+        "web/static/audit/cas-4.svg",
+        "web/static/audit/fd.svg",
+        "web/static/audit/files/Aviva-pension-Sep-2026.pdf",
+        "web/static/audit/files/CAS-Oct-2026.pdf",
+        "web/static/audit/files/Infosys-holding.png",
+        "web/static/audit/files/SBI-FD-receipt.jpg",
+        "web/static/audit/files/Vanguard-SIPP-Sep-2026.pdf",
+        "web/static/audit/files/Zerodha-holdings-statement-as-on-18-Oct-2026.xlsx",
+        "web/static/audit/infy.svg",
+        "web/static/audit/vanguard-1.svg",
+        "web/static/audit/vanguard-2.svg",
+        "web/static/audit/vanguard-3.svg"
+      ]
     },
     {
       "key": "MA-185",
