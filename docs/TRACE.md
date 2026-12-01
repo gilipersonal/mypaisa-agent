@@ -137,6 +137,8 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-367 | Confluence publishes need no read-back: plan-sync's check and CI stop requiring the receipt | In Progress | §15 | none |  |
 | MA-368 | The crew agents run on Opus 5.5; Fable 5.2 only on Arun's yes, for innovative research or high-level conceptual design | In Progress |  | none |  |
 | MA-369 | A chart's end label is pulled back to its point's centre by the shared label-rise motion, so it hangs past the card's edge on the boards | To Do | §8.1 | none |  |
+| MA-370 | CI's Review tooling job reaches its 10-minute limit as it finishes, so a clean run is cancelled | To Do | §17.4 | none |  |
+| MA-371 | Design options for wave 1 of the web UI: cards that open their pages, the chat's basics, files in the chat, what changed this week, the Portfolio and Confirm cards, the currency check, corrections and deleting in the chat | In Progress | §8.2, §8.3, §8.4 | planned |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 

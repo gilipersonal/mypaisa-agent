@@ -757,37 +757,33 @@
       "boards": [
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Sign-in and invite.dc.html",
-          "board": "iPhone \u00b7 Sign-in refused & first-run setup \u00b7 Light"
+          "file": "iPhone v4 · Sign-in and invite.dc.html",
+          "board": "iPhone · Sign-in refused & first-run setup · Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "iPhone \u00b7 Chat home & Home sheet \u00b7 Light"
+          "file": "iPhone v4 · Chat and guided flows.dc.html",
+          "board": "iPhone · Chat home & Home sheet · Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
-          "board": "iPhone \u00b7 Alerts & commands \u00b7 Light"
+          "file": "iPhone v4 · Chat and guided flows.dc.html",
+          "board": "iPhone · Alerts & commands · Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 You and settings.dc.html",
-          "board": "iPhone \u00b7 You, Sign-ins & Device Check \u00b7 Light"
+          "file": "iPhone v4 · You and settings.dc.html",
+          "board": "iPhone · You, Sign-ins & Device Check · Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Holdings and India.dc.html",
-          "board": "1 \u00b7 Home whole-wealth states: four currencies, privacy, stale prices, loading and empty"
+          "file": "iPhone v4 · Holdings and India.dc.html",
+          "board": "1 · Home whole-wealth states: four currencies, privacy, stale prices, loading and empty"
         }
       ],
-      "notes": "Arun kept /pause and /resume as the kill switch (24 Oct 2026); since MA-307 there is no PAUSE stance to confuse it with. The command menu board (ds-v1 Telegram kit controls \u00b7 8) is redrawn from /mute to /pause. Picked boards: Telegram kit controls \u00b7 8 \u00b7 Reply keyboard and command menu; Telegram chats \u00b7 b \u00b7 Adding a holding from a factsheet. The onboarding message, the /help reply and the /pause and /resume replies were drawn in MA-158 (25 Oct 2026, Chat basics) and are planned, so its options round covers them. Options round: /pause and /privacy act at once with no Confirm (both audited); the setup answers (a3 to a5) are saved with no Confirm; whether a member may resume a pause the owner made (g2 says anyone may); /help lists /web, /link and /resume, which the kit's command menu (board 8) and ARCHITECTURE 8.1 do not have yet. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: the /pause and /resume replies in the chat. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279).",
+      "notes": "Arun kept /pause and /resume as the kill switch (24 Oct 2026); since MA-307 there is no PAUSE stance to confuse it with. The command menu board (ds-v1 Telegram kit controls · 8) is redrawn from /mute to /pause. Picked boards: Telegram kit controls · 8 · Reply keyboard and command menu; Telegram chats · b · Adding a holding from a factsheet. The onboarding message, the /help reply and the /pause and /resume replies were drawn in MA-158 (25 Oct 2026, Chat basics) and are planned, so its options round covers them. Options round: /pause and /privacy act at once with no Confirm (both audited); the setup answers (a3 to a5) are saved with no Confirm; whether a member may resume a pause the owner made (g2 says anyone may); /help lists /web, /link and /resume, which the kit's command menu (board 8) and ARCHITECTURE 8.1 do not have yet. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: the /pause and /resume replies in the chat. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Settled: Who may resume a pause: any admin (Arun, 1 Dec 2026, on MA-371), not the owner alone; the iPhone · Pause and resume board follows when iOS starts. Settled: Whether the first-run setup's answers need a Confirm: no, each answer is saved as it is given (Arun, 1 Dec 2026). Settled: Pause and privacy from You: both act at once, named in ARCHITECTURE 2 as the two exceptions to the card-and-Confirm rule (Arun, 1 Dec 2026).",
       "undrawn": [],
-      "open": [
-        "Who may resume a pause: the owner only, as iPhone \u00b7 Pause and resume draws it, or any admin (MA-308); the Telegram board g2 let any member, but since MA-307 every other member views only; ARCHITECTURE 2 says only that everything stops until resume.",
-        "Whether the first-run setup's answers need a Confirm: saved as they are answered, as drawn and as the Telegram boards had it, or a card and Confirm, since preferences are records (ARCHITECTURE 4.6).",
-        "Pause and privacy from You: iPhone \u00b7 You and iPhone \u00b7 Pause and resume let Pause (which stops every alert and check-in) and privacy mode act at once, with no card or Confirm, while iPhone \u00b7 You's own rule sends any preference that changes what MyPaisa sends to a chat card and Confirm (ARCHITECTURE 1, rule 4). Either both act at once and the rule names them as exceptions, or both go through a card and Confirm."
-      ]
+      "open": []
     },
     {
       "key": "MA-36",
@@ -13197,6 +13193,45 @@
       "ui": false,
       "design": "none",
       "notes": "Found by the MA-95 lane drawing the Hide amounts states (1 Dec 2026): mo-lblrise in docs/design/ds-v1/motion.css forces translate(-50%,-100%) on chart labels, overriding an end label's own alignment on the picked Web v4 · Assets and debts 1a board. Placed under MA-9 with the other board-file faults (MA-356); the shared motion's copies in app-v1, ios-v1 and web follow the fix. A motion fix, not a new screen; estimate 0, as for MA-356, since it is a few lines and moves no date."
+    },
+    {
+      "key": "MA-370",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "CI's Review tooling job reaches its 10-minute limit as it finishes, so a clean run is cancelled",
+      "status": "To Do",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "17.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Found on MA-95's PR #177 (1 Dec 2026): every ledger passed (205) and the summary printed three seconds before the job's timeout-minutes: 10 cancelled it; MA-194's ledger alone took about 7 minutes. CI only, no screen; estimate 0, a limit or a faster ledger, moving no date."
+    },
+    {
+      "key": "MA-371",
+      "type": "Story",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "Design options for wave 1 of the web UI: cards that open their pages, the chat's basics, files in the chat, what changed this week, the Portfolio and Confirm cards, the currency check, corrections and deleting in the chat",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.2",
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "planned",
+      "notes": "Arun, 1 Dec 2026: \"lets build all the UI for webapp and PWA\": the 69 web stories with no UI, on stub data, in eight waves of one options round each. Wave 1 is this round, browser only (desktop and 390), for MA-80, MA-35, MA-37, MA-40, MA-34, MA-36, MA-156, MA-201 and MA-309, drawn in docs/design/reviews/MA-371/ and published as one private Claude Artifact; each story is built on its own branch from its pick. Estimate 0, as other board work here.",
+      "undrawn": [
+        "the round's options, drawn in docs/design/reviews/MA-371/ before Arun picks"
+      ]
     }
   ],
   "others": [

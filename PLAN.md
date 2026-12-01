@@ -923,6 +923,15 @@ Claude's:
   label arrival centres every chart label on its point, so an end label meant
   to sit beside its point hangs past the card's edge; found while drawing
   MA-95's Hide amounts boards.
+- **The Review tooling job's time limit (MA-370):** CI's Review tooling job now
+  runs every ledger to within seconds of its 10-minute limit, so a clean run can
+  be cancelled; the limit or MA-194's ledger changes so it finishes well inside.
+- **Wave 1 of the web UI on stub data (MA-371):** one options round for the
+  cards that open their pages (MA-80), the chat's basics (MA-35), files in the
+  chat (MA-37), what changed this week (MA-40), the Portfolio and Confirm cards
+  (MA-34, MA-36), the currency check (MA-156), corrections (MA-201) and deleting
+  in the chat (MA-309); each built on its own branch from its pick (Arun, 1 Dec
+  2026: "lets build all the UI for webapp and PWA").
 - **Already done:** the architecture and its records (MA-106, MA-112,
   MA-138, MA-141, MA-150), plan-sync (MA-155) and the opt-in review (MA-157).
 

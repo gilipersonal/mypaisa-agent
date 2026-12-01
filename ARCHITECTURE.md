@@ -197,7 +197,7 @@ preferences (§1, rule 4).
 
 | You | MyPaisa |
 | --- | --- |
-| Open the app for the first time and sign in with Apple or Google | A three-step setup in the chat: base currency, what you hold (send a factsheet or a screenshot, or type it), how often to be told things. You become the household's owner, and its first admin. |
+| Open the app for the first time and sign in with Apple or Google | A three-step setup in the chat: base currency, what you hold (send a factsheet or a screenshot, or type it), how often to be told things; each answer is saved as it is given, with no card or Confirm (Arun, 1 Dec 2026, MA-35). You become the household's owner, and its first admin. |
 | Tap **Invite** in the Admin center (or type `/invite`) | A one-time link, sent with iOS's share sheet. Your wife opens it on her iPhone and signs in with her own Apple or Google account; she is a member of the same household, with her own chat, her own accounts and her own preferences; she views, unless you make her an admin in the chat (MA-308) |
 | Tap **Household** or **Me** on Home or the Portfolio card | The household overview across every member and account, or your own accounts in detail. An admin can open any member's detail; a member sees their own and the household totals |
 | Send a factsheet PDF (the camera, a scan, Photos or Files) | Reads it, shows a card: name, ISIN, cost, what it holds, where it invests; you tap Confirm |
@@ -223,7 +223,7 @@ preferences (§1, rule 4).
 | As an admin, say "£40,000 for a car deposit by Sep 2028", then ask "what would it take?" | A goal card from the solver: where the goal stands, the date it is reached at today's saving, the monthly saving that reaches it on time, and from the fan the chance; saved on Confirm, and every member sees it (§6.1, MA-314) |
 | Say "compare: a house in 2028, a house in 2030, no house" | Three scenarios side by side at 5, 10 and 20 years, with the leanest month and each goal's date, from one run of the engine; an admin keeps one by name or turns it into plan items with one Confirm (§6.3, MA-317) |
 | As an admin, open the chat on a Monday | One quiet digest card: what changed last week and why, what is coming (a maturity, a fixed rate ending, a tax year's end), and anything worth a look, all as facts; at most one timely nudge in the week besides (§10.1, MA-316) |
-| Pause MyPaisa in You, or type `/pause` | Everything scheduled stops until Resume (`/resume`); the kill switch |
+| Pause MyPaisa in You, or type `/pause` | Everything scheduled stops until any admin resumes it (Resume in You, or `/resume`); the kill switch. Pause and privacy mode act at once from You, the two exceptions to the card-and-Confirm rule for a preference: privacy is the device's own, and pause is the kill switch (Arun, 1 Dec 2026, MA-35) |
 
 Silence is a feature: about ten notifications a week, two with sound at most.
 
