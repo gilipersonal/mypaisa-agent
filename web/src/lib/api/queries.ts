@@ -2,7 +2,7 @@
  * its fetch. Plain option objects with no framework import, so Svelte Query and React Query take the same definitions. */
 import type { components } from '../api-types.d.ts';
 import { emptyTimeline, type Timeline } from '../chat/timeline.ts';
-import type { BudgetMonth } from '../wealth/budget.ts';
+import type { BudgetAsk, BudgetCorrection, BudgetMonth, BudgetView } from '../wealth/budget.ts';
 import type { Rates } from '../formatting/fx.ts';
 import type { BudgetForecast } from '../wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/overview.ts';
@@ -47,7 +47,10 @@ export const wealthKeys = {
 	budgetForecast: (horizon: Horizon, money: MoneyBasis, currency: DisplayCurrency, year: number | undefined) =>
 		['wealth', 'forecast', horizon, money, currency, year ?? 'first'] as const,
 	budgetMonth: (currency: DisplayCurrency) => ['wealth', 'budget-month', currency] as const,
-	undoWay: ['wealth', 'undo-way'] as const
+	undoWay: ['wealth', 'undo-way'] as const,
+	budget: (ask: BudgetAsk) => ['wealth', 'budget', ask.month ?? 'open', ask.view, ask.currency] as const,
+	correctBudget: ['wealth', 'budget', 'correct'] as const,
+	undoBudget: ['wealth', 'budget', 'undo'] as const
 };
 
 /** The day's rates (MA-213): one entry, read again with the rest of the wealth. */
@@ -171,5 +174,30 @@ export function undoWayMutation(source: WealthSource) {
 	return {
 		mutationKey: wealthKeys.undoWay,
 		mutationFn: (id: string): Promise<void> => source.undoWay(id)
+	};
+}
+
+/** The Budget page (MA-96): one entry for each month, view and currency a member reads it in. */
+export function budgetQuery(source: WealthSource, ask: BudgetAsk) {
+	return {
+		queryKey: wealthKeys.budget(ask),
+		queryFn: (): Promise<BudgetView> => source.budget(ask)
+	};
+}
+
+/** An admin's correction in place on the Budget page. Whoever runs it reads the wealth again once it is kept
+ * (`wealthKeys.all`), as a `records.changed` frame does. */
+export function correctBudgetMutation(source: WealthSource) {
+	return {
+		mutationKey: wealthKeys.correctBudget,
+		mutationFn: (correction: BudgetCorrection): Promise<void> => source.correctBudget(correction)
+	};
+}
+
+/** An admin's Undo, from its audit row on the Budget page, of a change the chat made. */
+export function undoBudgetMutation(source: WealthSource) {
+	return {
+		mutationKey: wealthKeys.undoBudget,
+		mutationFn: (id: string): Promise<void> => source.undoBudget(id)
 	};
 }

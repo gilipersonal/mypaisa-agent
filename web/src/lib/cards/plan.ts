@@ -37,10 +37,12 @@ export interface PlanBars {
 }
 
 /** A button under a card's rows that takes the member somewhere or shows something again (MA-263): "See November's
- * budget", "See the three ways". `action` is what the tap sends. */
+ * budget", "See the three ways"; or, on a refusal, what the agent can do instead (MA-96): "Tell Arun", "Show it as a
+ * what-if". `action` is what the tap sends; `primary` draws the one the card leads with. */
 export interface PlanLink {
-	action: `go.${string}` | `ways.${string}`;
+	action: `go.${string}` | `ways.${string}` | `ask.${string}`;
 	label: string;
+	primary?: boolean;
 }
 
 export type PlanBlock =
@@ -158,7 +160,13 @@ function isBlock(v: unknown): v is PlanBlock {
 }
 
 function isLink(v: unknown): v is PlanLink {
-	return isObject(v) && isText(v.label) && isText(v.action) && /^(go|ways)\.[a-z0-9-]+$/.test(v.action);
+	return (
+		isObject(v) &&
+		isText(v.label) &&
+		isText(v.action) &&
+		/^(go|ways|ask)\.[a-z0-9-]+$/.test(v.action) &&
+		(v.primary === undefined || typeof v.primary === 'boolean')
+	);
 }
 
 export function isPlanCard(card: CardEnvelope): card is PlanCard {

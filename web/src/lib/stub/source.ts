@@ -1,7 +1,7 @@
 /** The stub behind the wealth pages' seam: every answer is worked out from the stub household when it is asked for, so
  * a record the chat has just confirmed is in the next read. */
 import type { WealthSource } from '#lib/api/wealth.ts';
-import type { BudgetMonth } from '#lib/wealth/budget.ts';
+import type { BudgetAsk, BudgetCorrection, BudgetMonth, BudgetView } from '#lib/wealth/budget.ts';
 import type { Rates } from '#lib/formatting/fx.ts';
 import type { BudgetForecast } from '#lib/wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '#lib/wealth/overview.ts';
@@ -12,6 +12,8 @@ import { buildInvestedOwed, buildOwnOwe } from './home-charts.ts';
 import { buildOverview } from './overview.ts';
 import { buildBudgetForecast, type ForecastRun } from './forecast.ts';
 import { buildBudgetMonth } from './budget.ts';
+import { buildBudget, type StatementStage } from './budget-page.ts';
+import { correctBudget, undoBudget } from './budget-plan.ts';
 import { undoWay } from './ways.ts';
 import { setPlanStatus } from './plan-state.ts';
 import { buildPlans } from './plans.ts';
@@ -24,8 +26,12 @@ export class StubWealthSource implements WealthSource {
 		private readonly now: () => Date = () => new Date(),
 		/** Which of the evening's runs the Budget forecast shows (`./forecast.ts`): the school fees just saved, unless
 		 * the session opens on a later state. */
-		private readonly forecastRun: ForecastRun = 'R1'
+		private readonly forecastRun: ForecastRun = 'R1',
+		/** The Budget page's review states (MA-96): October before it closed, and a read or a Save that fails. */
+		private readonly budgetReview: BudgetReview = {}
 	) {}
+
+	#budgetReads = 0;
 
 	rates(): Promise<Rates> {
 		return Promise.resolve(this.household.rates);
@@ -91,6 +97,65 @@ export class StubWealthSource implements WealthSource {
 			resolve();
 		});
 	}
+
+	/** The Budget page (MA-96), worked out from the household as it stands. A review state may hold the first read,
+	 * fail it, fail every read after the first, or take a few seconds over every read after the first. */
+	budget(ask: BudgetAsk): Promise<BudgetView> {
+		this.#budgetReads += 1;
+		const first = this.#budgetReads === 1;
+		const { read, statements } = this.budgetReview;
+		if (read === 'loading') return new Promise<BudgetView>(() => undefined);
+		if (read === 'fail' || (read === 'refail' && !first)) return Promise.reject(new Error(BUDGET_UNREAD));
+		const view = () => buildBudget(this.household, ask, this.now(), statements);
+		if (read === 'slow' && !first)
+			return new Promise<BudgetView>((resolve) => {
+				setTimeout(() => {
+					resolve(view());
+				}, SLOW_MS);
+			});
+		return Promise.resolve(view());
+	}
+
+	correctBudget(correction: BudgetCorrection): Promise<void> {
+		return new Promise<void>((resolve) => {
+			if (this.budgetReview.save === 'unreached') throw new Error(UNREACHED);
+			correctBudget(this.household, correction.id, correction.value, this.now());
+			resolve();
+		});
+	}
+
+	undoBudget(id: string): Promise<void> {
+		return new Promise<void>((resolve) => {
+			undoBudget(this.household, id, this.now(), 'in place');
+			resolve();
+		});
+	}
+}
+
+/** What a refused Save says when the service cannot be reached (board 20, in the correction row's own words). */
+export const UNREACHED = 'MyPaisa could not be reached. Nothing has changed; your figure is still here.';
+export const BUDGET_UNREAD = 'The budget could not be read.';
+/** How long a read again takes in the `slow` review state, so its banner can be seen. */
+export const SLOW_MS = 4000;
+
+/** The Budget page's review states, from the address (MA-96): `?statements=waiting|partly|in` puts October back
+ * before it closed; `?budget=loading|fail|refail|slow` holds, fails or slows its reads; `?budget=unreached` refuses
+ * every Save as if MyPaisa could not be reached. */
+export interface BudgetReview {
+	statements?: StatementStage | undefined;
+	read?: 'loading' | 'fail' | 'refail' | 'slow' | undefined;
+	save?: 'unreached' | undefined;
+}
+
+export function budgetReviewOf(search: string): BudgetReview {
+	const params = new URLSearchParams(search);
+	const asked = params.get('budget');
+	const statements = params.get('statements');
+	return {
+		...(statements === 'waiting' || statements === 'partly' || statements === 'in' ? { statements } : {}),
+		...(asked === 'loading' || asked === 'fail' || asked === 'refail' || asked === 'slow' ? { read: asked } : {}),
+		...(asked === 'unreached' ? { save: 'unreached' as const } : {})
+	};
 }
 
 /** Which household the stub starts with: `?stub=empty` in the address opens the app with no records, to see the empty

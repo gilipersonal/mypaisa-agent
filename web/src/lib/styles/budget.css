@@ -1,97 +1,612 @@
-/* The Budget page's open month (MA-263), ported from the picked board's own rules (docs/design/app-v1/Web v4 · Plans in
-   the chat 2a states, the pot in the November budget: .wbcols, .wbhero, .wbsplit and the hairline-ruled split of MA-301
-   d 1a). Every rule is kept to the page with .bud, so nothing of Home or the Projection changes; every colour is a DS v1
-   token. */
+/* The Budget page (MA-96), ported from the picked board's own rules (docs/design/app-v1/Web v4 · Budget 1a: the month's
+   stepper, the ledger .lg and .lgl, the meter list .drow with its tick, the opened row .dopen, the income rows .hrow,
+   the correction in place, the audit rows, the banners and the empty card). Every rule is kept to the page with .bud,
+   so nothing of Home, the Projection or the Budget forecast changes; every colour and size is a DS v1 token or the
+   board's own. */
 
-.bud .bud-seg {
-	align-self: flex-start;
-	width: min(240px, 100%);
-}
-.bud .bud-cols {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-	gap: 16px;
-	align-items: start;
-}
-.bud .bud-cols > div {
+.bud .cpad {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
+	gap: 12px;
+	padding: 18px 20px;
+}
+.bud .grow1 {
+	flex: 1;
 	min-width: 0;
 }
-.bud .bud-hero {
-	padding: 22px 24px 20px;
+.bud .pp {
+	margin: 0;
+	text-wrap: pretty;
+}
+.bud .btnrow {
 	display: flex;
-	flex-direction: column;
-	gap: 6px;
+	flex-wrap: wrap;
+	gap: 8px;
 }
-.bud .bud-split {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	row-gap: 10px;
-	margin-top: 10px;
-	border-top: 1px solid var(--mp-hero-2);
-	padding-top: 12px;
+.bud .fig {
+	font: 600 15px/20px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
-.bud .bud-split > div {
+.bud .chv {
+	width: 18px;
+	height: 18px;
+	color: var(--mp-ink-2);
+	flex: none;
+}
+
+/* the month: a stepper, any number of months */
+.bud .mrow {
 	display: flex;
-	flex-direction: column;
-	min-width: 0;
-	padding: 0 12px;
-}
-.bud .bud-split > div:nth-child(odd) {
-	padding-left: 0;
-}
-.bud .bud-split > div:nth-child(even) {
-	border-left: 1px solid var(--mp-hero-2);
-}
-.bud .bud-split > div:nth-child(n + 3) {
-	border-top: 1px solid var(--mp-hero-2);
-	padding-top: 10px;
-}
-.bud .bud-card {
-	gap: 4px;
-	padding: 20px;
-}
-.bud .bud-hd {
-	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
 	justify-content: space-between;
+	gap: 10px 16px;
+}
+.bud .mstep {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.bud .iconbtn.rnd {
+	border-radius: 50%;
+	background: var(--mp-surface);
+	box-shadow: inset 0 0 0 1px var(--mp-line);
+}
+.bud .iconbtn.rnd[aria-disabled='true'] {
+	color: var(--mp-ink-2);
+	background: transparent;
+	opacity: 0.55;
+	cursor: default;
+}
+.bud .vpill.mon {
+	padding: 0 12px 0 16px;
+}
+.bud .vpill.mon .mp-chip {
+	flex: none;
+}
+@container page (max-width: 599px) {
+	.bud .mstep {
+		flex: 1;
+	}
+	.bud .vpill.mon {
+		flex: 1;
+		justify-content: center;
+		min-width: 0;
+	}
+	.bud .cpad {
+		padding: 16px;
+	}
+}
+/* under 360 px the month's pill keeps its name and gives up its chip; the ledger's heading still says Open or Closed */
+@container page (max-width: 359px) {
+	.bud .vpill.mon .mp-chip {
+		display: none;
+	}
+	.bud .vpill.mon {
+		padding: 0 10px 0 12px;
+	}
+}
+
+/* the page's three cards: the ledger and the months so far on the left, what makes a line on the right; in one
+   column, what makes it comes straight after the ledger */
+@container page (max-width: 699px) {
+	.bud .mp-cols > .mp-col {
+		display: contents;
+	}
+	.bud .bud-ledger {
+		order: 1;
+	}
+	.bud .bud-detail {
+		order: 2;
+	}
+	.bud .bud-months {
+		order: 3;
+	}
+}
+@container app (max-width: 759px) {
+	.bud .mp-cols > .mp-col {
+		display: contents;
+	}
+	.bud .bud-ledger {
+		order: 1;
+	}
+	.bud .bud-detail {
+		order: 2;
+	}
+	.bud .bud-months {
+		order: 3;
+	}
+}
+
+/* one ledger; its lines add up to the surplus, and each opens what makes it */
+.bud .lg {
+	display: flex;
+	flex-direction: column;
+}
+.bud .lgl {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 12px 0;
+	border: 0;
+	border-top: 1px solid var(--mp-line);
+	box-sizing: border-box;
+	width: 100%;
+	text-align: left;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	border-radius: 0;
+}
+.bud div.lgl {
+	cursor: default;
+}
+.bud .lgl > .grow1 {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.bud .lgl .chv {
+	margin-top: 1px;
+}
+.bud .lgl.sel {
+	background: var(--mp-surface-2);
+	border-radius: 12px;
+	border-top-color: transparent;
+	margin: 0 -12px;
+	padding: 12px;
+	width: calc(100% + 24px);
+}
+.bud .lgl.sel + .lgl,
+.bud .lgl.sel + .pk-aud {
+	border-top-color: transparent;
+}
+.bud .lgl.sel .chv {
+	color: var(--mp-accent);
+}
+.bud .lgl:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: -3px;
+	border-radius: 12px;
+	margin-left: -12px;
+	margin-right: -12px;
+	padding-left: 12px;
+	padding-right: 12px;
+	width: calc(100% + 24px);
+}
+.bud .lgl.tot {
+	border-top: 2px solid var(--mp-ink);
+}
+.bud .lgl.tot .fig {
+	font: 800 20px/24px var(--mp-font-round);
+}
+.bud .lg > .pk-aud {
+	border-top: 1px solid var(--mp-line);
+}
+.bud .ltl {
+	display: flex;
 	align-items: center;
 	gap: 8px;
 	flex-wrap: wrap;
 }
-.bud .lrow {
-	min-height: 58px;
+.bud .lnote {
+	padding: 10px 0 4px;
+	border-top: 1px solid var(--mp-line);
 }
-.bud .lrv {
+.bud .kvs {
+	display: flex;
+	flex-direction: column;
+}
+.bud .kt {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 0;
+	border-top: 1px solid var(--mp-line);
+	min-width: 0;
+}
+.bud .ctl {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+/* an audit row, with an admin's Undo */
+.bud .pk-aud {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	justify-content: space-between;
+	padding: 8px 0;
+}
+.bud .pk-aud > span:first-child {
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+	min-width: 0;
+}
+.bud .pk-aud .mp-btn {
+	flex: none;
+	margin-top: -4px;
+}
+.bud .pk-aud.inrow {
+	border-top: 1px solid var(--mp-line);
+	align-items: center;
+}
+
+/* a note with an icon and, beside it, a way to the chat */
+.bud .note {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 12px 0 0;
+	border-top: 1px solid var(--mp-line);
+	border-bottom: 0;
+	color: var(--mp-ink-2);
+}
+.bud .note > .grow1 {
+	flex: 1 1 200px;
+}
+.bud .note > .lc {
+	width: 18px;
+	height: 18px;
+	margin-top: 1px;
+	flex: none;
+}
+.bud .note b {
+	color: var(--mp-ink);
+}
+
+/* what makes a line: a list, each row opening in place */
+.bud .drow {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 56px;
+	padding: 8px 0;
+	border: 0;
+	border-top: 1px solid var(--mp-line);
+	box-sizing: border-box;
+	width: 100%;
+	text-align: left;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+.bud .drow > .grow1 {
+	display: flex;
+	flex-direction: column;
+}
+.bud .drow > .rv {
+	flex: none;
+	min-width: 96px; /* one width for the figures, so every bar ends on the same line */
+}
+.bud .drow:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: -3px;
+	border-radius: 12px;
+	margin-left: -12px;
+	margin-right: -12px;
+	padding-left: 12px;
+	padding-right: 12px;
+	width: calc(100% + 24px);
+}
+.bud .drow.open {
+	border-top-color: transparent;
+}
+.bud .rv {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
 	gap: 2px;
 	text-align: right;
-	flex: none;
 }
-.bud .bud-aud {
+.bud .dopen {
+	background: var(--mp-surface-2);
+	border-radius: 14px;
+	margin: 0 -12px;
+	padding: 0 12px 12px;
 	display: flex;
-	gap: 8px;
-	align-items: flex-start;
-	justify-content: space-between;
-	border-top: 1px solid var(--mp-line);
-	padding: 8px 0;
+	flex-direction: column;
 }
-.bud .bud-aud > span:first-child {
+.bud .dopen + .drow,
+.bud .dopen + .svd + .drow {
+	border-top-color: transparent;
+}
+.bud .dopen .kt {
+	align-items: center;
+	min-height: 52px;
+	padding: 4px 0;
+	box-sizing: border-box;
+}
+.bud .dopen .fig.ed {
+	background: var(--mp-surface);
+}
+.bud .dopen .edrow {
+	background: var(--mp-surface);
+	margin: 4px 0 8px;
+}
+.bud .dopen .edrow .cancel {
+	background: var(--mp-surface-2);
+}
+.bud .fig.ed {
+	appearance: none;
+	margin: 0;
+	border: 0;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	padding: 0 10px 0 12px;
+	border-radius: 10px;
+	background: var(--mp-surface-2);
+	color: var(--mp-ink);
+	box-sizing: border-box;
+}
+.bud .fig.ed .lc {
+	width: 16px;
+	height: 16px;
+	color: var(--mp-accent);
+}
+.bud .fig.ed.on,
+.bud .fig.ed:focus-visible {
+	outline: none;
+	box-shadow: inset 0 0 0 2px var(--mp-focus);
+}
+.bud .edrow {
+	margin: 4px 0 8px;
+}
+.bud .edin input:focus-visible {
+	outline: none;
+}
+.bud .svd {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 4px 0 10px;
+}
+.bud .dopen .svd {
+	padding-bottom: 4px;
+}
+.bud .svd .audit {
+	border-top: 0;
+	padding-top: 0;
+}
+
+/* plan against actual: a meter, the tick is the plan */
+.bud .cmeter {
+	position: relative;
+	display: block;
+	height: 8px;
+	margin: 8px 0 2px;
+}
+.bud .cmeter .mp-track-clip > span {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: var(--mp-meter);
+}
+.bud .ptick {
+	position: absolute;
+	top: -3px;
+	bottom: -3px;
+	width: 3px;
+	margin-left: -3px;
+	border-radius: 2px;
+	background: var(--mp-ink);
+	box-shadow: 0 0 0 1.5px var(--mp-surface);
+	pointer-events: none;
+}
+
+/* what a category rises with: a quiet menu button, 18 drawn and 44 to tap */
+.bud .keyw {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
+	text-align: right;
+}
+.bud .keyb {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding: 0;
+	border: 0;
+	background: none;
 	font: 400 13px/18px var(--mp-font);
 	color: var(--mp-ink-2);
-	min-width: 0;
+	cursor: pointer;
 }
-.bud .bud-aud .mp-btn {
-	flex: none;
-	margin-top: -10px;
+.bud .keyb .chv {
+	width: 14px;
+	height: 14px;
+	color: currentColor;
 }
-.bud .bud-aud + .lrow {
+.bud .keyb::after {
+	content: '';
+	position: absolute;
+	inset: -13px -8px;
+}
+.bud .keyb[aria-expanded='true'] {
+	color: var(--mp-ink);
+	font-weight: 600;
+}
+.bud .keyb:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+/* the lines behind a month's figure */
+.bud .mhead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	flex-wrap: wrap;
+	padding: 10px 0 6px;
+}
+.bud .trl {
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
+	padding: 7px 0;
 	border-top: 1px solid var(--mp-line);
 }
+.bud .trl > .grow1 {
+	display: flex;
+	flex-direction: column;
+}
+
+/* income, and a record's own rows */
+.bud .ghead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	flex-wrap: wrap;
+	padding: 8px 0 6px;
+}
+.bud .hrow {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 52px;
+	padding: 4px 0;
+	border-top: 1px solid var(--mp-line);
+	box-sizing: border-box;
+}
+.bud .hrow > .grow1 {
+	display: flex;
+	flex-direction: column;
+}
+a.hrow {
+	color: inherit;
+	text-decoration: none;
+}
+.bud a.hrow:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: -3px;
+	border-radius: 12px;
+}
+.bud .hgrp + .hgrp {
+	margin-top: 6px;
+}
+
+/* a banner over the page: statements waiting, a read again, or a read that failed */
+.bud .banner {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 14px 16px;
+	border-radius: var(--mp-r-card);
+	background: var(--mp-surface);
+	box-shadow: inset 0 0 0 1.5px var(--mp-line);
+}
+.bud .banner > .lc {
+	width: 22px;
+	height: 22px;
+	margin-top: 1px;
+	color: var(--mp-ink-2);
+	flex: none;
+}
+.bud .banner.err {
+	box-shadow: inset 0 0 0 1.5px var(--mp-alert);
+}
+.bud .banner.err > .lc {
+	color: var(--mp-alert);
+}
+.bud .banner > .grow1 {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.bud .pbar {
+	height: 6px;
+	border-radius: 3px;
+	background: var(--mp-track);
+	overflow: hidden;
+	max-width: 420px;
+}
+.bud .pbar > span {
+	display: block;
+	height: 100%;
+	width: 62%;
+	border-radius: 3px;
+	background: var(--mp-meter);
+}
+.bud .stale {
+	opacity: 0.55;
+}
+
+/* no budget yet */
+.bud .empty {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 22px 20px 20px;
+}
+.bud .eico {
+	width: 48px;
+	height: 48px;
+	border-radius: 14px;
+	display: grid;
+	place-items: center;
+	background: var(--mp-surface-2);
+}
+.bud .eico .lc {
+	width: 26px;
+	height: 26px;
+	color: var(--mp-ink-2);
+}
+.bud .empty ul {
+	margin: 0;
+	padding: 0 0 0 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	list-style: disc;
+}
+
+/* loading: the shapes of the cards to come */
+.bud .skr {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 0;
+	border-top: 1px solid var(--mp-line);
+}
+.bud .skr > div {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	flex: 1;
+}
+.bud .sk {
+	display: block;
+	max-width: 100%;
+}
+.bud .sk.pil {
+	border-radius: 999px;
+}
+
 .bud .bud-err {
 	color: var(--mp-alert);
-	margin: 0 0 8px;
+	margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.bud .saved {
+		animation: mo-pop var(--mo-base) var(--mo-bouncy) both;
+	}
 }
