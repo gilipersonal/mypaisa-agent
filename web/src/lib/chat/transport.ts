@@ -27,7 +27,9 @@ export type CardAction =
 	| `undo.${string}`
 	| `ways.${string}`
 	| `go.${string}`
-	| `flow.${string}`;
+	| `flow.${string}`
+	/** MA-96: what the agent offers instead of a change it refused ("Tell Arun", "Show it as a what-if"). */
+	| `ask.${string}`;
 
 export interface ChatTransport {
 	/** Starts delivering frames, in order; returns a function that stops. */

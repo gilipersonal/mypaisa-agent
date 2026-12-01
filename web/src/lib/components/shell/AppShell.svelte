@@ -17,6 +17,7 @@
 	import { CheckInScript, checkInScenario } from '#lib/chat/checkins.ts';
 	import { FakeTransport } from '#lib/chat/fake.ts';
 	import LogOut from '@lucide/svelte/icons/log-out';
+	import { provideMember } from '#lib/auth/member.ts';
 	import { browserSession, signedInLine } from '#lib/auth/session.ts';
 	import { Outbox } from '#lib/chat/outbox.ts';
 	import { ChatSession, provideChat } from '#lib/chat/session.svelte.ts';
@@ -25,16 +26,20 @@
 	import ChatPanel from '#lib/components/chat/ChatPanel.svelte';
 	import { freshThread } from '#lib/components/chat/thread.ts';
 	import { HeaderChoice, provideHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import { provideAudit } from '#lib/components/audit/context.ts';
 	import { provideWealth } from '#lib/components/wealth/context.ts';
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
 	import { StubHousehold } from '#lib/stub/household.ts';
-	import { StubWealthSource, signedInAs, startsEmpty } from '#lib/stub/source.ts';
+	import { StubAuditSource, auditScenarioOf } from '#lib/stub/audit.ts';
+	import { recordsMode, StubWealthSource, budgetReviewOf, signedInAs, startsEmpty } from '#lib/stub/source.ts';
 	import { eveningOf, seedEvening } from '#lib/stub/ways.ts';
+	import { personOf, youId } from '#lib/stub/you.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import { provideShell } from './actions.ts';
 	import { applyAppearance } from './appearance.ts';
 	import { AppearanceSetting, provideAppearance } from './appearance.svelte.ts';
 	import NavIcon from './NavIcon.svelte';
+	import { provideAdminFlag } from './role.ts';
 	import { ADMIN, CHAT_TAB, PAGES, TABS, isCurrentTab, placeOf } from './nav.ts';
 	import Palette from './Palette.svelte';
 	import { commandKeyLabel, nextAppearance, type PaletteAction } from './palette.ts';
@@ -77,7 +82,25 @@
 	const evening = eveningOf(window.location.search);
 	if (evening && !household.empty) seedEvening(household, evening);
 	// ?forecast=pot or ?forecast=wedding opens the Budget forecast on a later state of the evening it draws (MA-262).
-	provideWealth(new StubWealthSource(household, undefined, forecastRunOf(window.location.search)));
+	// ?statements= and ?budget= open the Budget page on one of its review states (MA-96).
+	// ?records=slow, fail or behind shows Assets and Debts loading, unread, or three prices a close behind (MA-217).
+	provideWealth(
+		new StubWealthSource(
+			household,
+			undefined,
+			forecastRunOf(window.location.search),
+			budgetReviewOf(window.location.search),
+			recordsMode(window.location.search)
+		)
+	);
+	// Audit, Files and Activity read the same member's ledger (MA-184), so ?as= set on Home carries over to them.
+	provideAudit(
+		new StubAuditSource({
+			me: household.me,
+			empty: startsEmpty(window.location.search),
+			scenario: auditScenarioOf(window.location.search)
+		})
+	);
 	providePrivacy(new PrivacyMode(storage()));
 	provideHeaderChoice(new HeaderChoice(storage()));
 
@@ -123,8 +146,12 @@
 	const mac = isMac(navigator.platform);
 	const chatKey = chatKeyLabel(navigator.platform);
 	const admin = household.members.find((m) => m.id === household.me)?.admin ?? true;
+	provideAdminFlag(admin);
+	// Who is signed in, for the pages that show the member themself (MA-32: You, the viewer Meera too).
+	const me = youId(signedIn);
+	provideMember(me);
 	// Sign out at the sidebar's foot (MA-185, Arun, 25 Nov 2026), from 1024 px; under it, on More.
-	const who = signedInLine(household.members.find((m) => m.id === household.me));
+	const who = signedInLine(personOf(me));
 	async function signOut() {
 		browserSession().signOut();
 		await goto(resolve('/sign-in'));
@@ -352,16 +379,18 @@
 						<NavIcon name={p.icon} />{p.label}
 					</a>
 				{/each}
-				<div class="side-sep" role="presentation"></div>
-				<a
-					class="mp-side-i"
-					class:on={place === ADMIN}
-					href={resolve(ADMIN.href)}
-					data-testid={ADMIN.sideId}
-					aria-current={place === ADMIN ? 'page' : undefined}
-				>
-					<NavIcon name={ADMIN.icon} />{ADMIN.label}
-				</a>
+				{#if admin}
+					<div class="side-sep" role="presentation"></div>
+					<a
+						class="mp-side-i"
+						class:on={place === ADMIN}
+						href={resolve(ADMIN.href)}
+						data-testid={ADMIN.sideId}
+						aria-current={place === ADMIN ? 'page' : undefined}
+					>
+						<NavIcon name={ADMIN.icon} />{ADMIN.label}
+					</a>
+				{/if}
 			</nav>
 			<div class="side-foot">
 				<span class="side-who">

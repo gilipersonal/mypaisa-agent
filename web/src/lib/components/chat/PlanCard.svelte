@@ -234,7 +234,9 @@
 			{#each body.links as link (link.action)}
 				<button
 					type="button"
-					class="mp-btn mp-btn-small mp-btn-tinted"
+					class="mp-btn mp-btn-small"
+					class:mp-btn-primary={link.primary}
+					class:mp-btn-tinted={!link.primary}
 					onclick={() => {
 						onTap(link.action);
 					}}

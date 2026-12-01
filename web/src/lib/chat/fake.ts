@@ -11,6 +11,7 @@ import type { StubHousehold } from '#lib/stub/household.ts';
 import { monzoSavings } from '#lib/stub/records.ts';
 import { flowScenarioOf, type FlowScenario } from '#lib/stub/flows.ts';
 import type { CheckInScript } from './checkins.ts';
+import { BudgetScript } from './budget.ts';
 import { FlowScript } from './flows.ts';
 import { PlanScript } from './plans.ts';
 import type { CardAction, ChatTransport, Outgoing } from './transport.ts';
@@ -69,6 +70,17 @@ export class FakeTransport implements ChatTransport {
 	#seq = 0;
 	/** MA-263: the ways to cover a gap a plan leaves, in their own script (`./ways.ts`). */
 	#ways = new WaysScript({
+		emit: (event, data) => {
+			this.#emit(event, data);
+		},
+		after: (key, fn) => {
+			this.#after(key, fn);
+		},
+		now: () => this.clock.now(),
+		household: () => this.household
+	});
+	/** MA-96: a change to the budget made by talking, in its own script (`./budget.ts`). */
+	#budget = new BudgetScript({
 		emit: (event, data) => {
 			this.#emit(event, data);
 		},
@@ -166,6 +178,7 @@ export class FakeTransport implements ChatTransport {
 	}
 
 	choose(messageId: string, chipId: string): Promise<void> {
+		if (this.#budget.choose(messageId, chipId)) return Promise.resolve();
 		if (this.#plans.choose(messageId, chipId)) return Promise.resolve();
 		const draft = this.#drafts.get(messageId);
 		const chip = WHOSE.find((c) => c.id === chipId);
@@ -183,6 +196,10 @@ export class FakeTransport implements ChatTransport {
 	tap(cardId: string, action: CardAction): Promise<void> {
 		if (this.#flows.owns(cardId)) {
 			this.#flows.tap(cardId, action);
+			return Promise.resolve();
+		}
+		if (this.#budget.owns(cardId, action)) {
+			this.#budget.tap(cardId, action);
 			return Promise.resolve();
 		}
 		if (this.#ways.owns(action)) {
@@ -244,6 +261,7 @@ export class FakeTransport implements ChatTransport {
 			this.#emit('reading', { turn_id: id, text: 'Reading it…', meta: READING_META });
 			return;
 		}
+		if (this.#budget.answer(message)) return;
 		if (this.#plans.answer(message)) return;
 		if (this.#ways.answer(message)) return;
 		if (this.#flows.answer(message)) return;

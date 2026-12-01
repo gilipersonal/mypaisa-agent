@@ -1,0 +1,127 @@
+{
+  "about": "The illustrative audit ledger, files and runs behind the MA-184 Audit, Files and Activity option boards (lesson 13: one figure set and one ledger behind every set of boards). Every name, figure, file and run here is illustrative. The household, its records and their figures are docs/design/figures/household-v4.json's; this file adds only the rows, files and runs the pages list.",
+  "sources": {
+    "household": "docs/design/figures/household-v4.json",
+    "runs_today": "docs/design/app-v1/Web v4 · Shell and chat.dc.html, Browser · Activity and Browser · A run (run r-1235, its steps, calls and costs, kept as drawn)",
+    "rows_kept_from_the_planned_boards": "row 1842 (the CAS import, Sun 25 Oct 19:20) and row 1844 (the Monzo savings) keep the numbers the planned Audit boards give them",
+    "rows_changed_from_the_planned_boards": [
+      "row 1844 is at 09:41, not 09:12: household-v4.json registers the Monzo savings at 09:41, as Home, the chat and run r-1235 draw it",
+      "row 1843 is not a Pune flat correction of ₹95,00,000 to ₹96,50,000: the figure set holds the flat at ₹1,10,00,000 with its valuation overdue, and its one correction in place is Home, Reading, £415,000 to £428,000 at 09:52 (row 1845 here)",
+      "the 09:00 check-ins run sends two cards (Home, Reading and Flat, Pune), as household-v4.json's check_ins list, not one"
+    ]
+  },
+  "clock": { "now": "2026-10-26T10:05", "now_label": "Mon 26 Oct, 10:05", "range": "Last 7 days", "range_from": "2026-10-20", "range_to": "2026-10-26", "timezone": "UK time" },
+  "members": [
+    { "id": "arun", "name": "Arun", "role": "owner", "admin": true },
+    { "id": "asha", "name": "Asha", "role": "member", "admin": false },
+    { "id": "mypaisa", "name": "MyPaisa", "role": "the schedule", "system": true }
+  ],
+  "rows": [
+    { "id": 1846, "at": "2026-10-26T10:02", "who": "arun", "kind": "file_opened", "how": "opened", "record": "CAS-Oct-2026.pdf", "file": "cas", "through": "Audit, through a five-minute link (to 10:07)", "run": "r-1240" },
+    { "id": 1845, "at": "2026-10-26T09:52", "who": "arun", "kind": "correction", "how": "in_place", "record": "Home, Reading", "record_note": "property · joint, 50% each", "via": "inline_edit",
+      "fields": [
+        { "field": "Value", "before": "£415,000", "after": "£428,000", "money": true },
+        { "field": "Basis", "before": "Valuation, Thu 30 Apr 2026", "after": "Your estimate, Mon 26 Oct 2026", "money": false }
+      ],
+      "through": "Corrected in place on Assets, then Save", "run": "r-1238", "from": "household-v4.json correction_in_prototype" },
+    { "id": 1844, "at": "2026-10-26T09:41", "who": "arun", "kind": "record_added", "how": "chat", "record": "Instant access savings · Monzo", "record_note": "savings account · Arun, all of it · UK, pounds",
+      "fields": [ { "field": "Balance", "before": "No record", "after": "£5,000", "money": true } ],
+      "through": "A typed sentence in the chat, then Confirm", "run": "r-1235", "from": "household-v4.json new_record_in_prototype" },
+    { "id": 1843, "at": "2026-10-25T19:24", "who": "arun", "kind": "file_opened", "how": "opened", "record": "CAS-Oct-2026.pdf", "file": "cas", "through": "The Source button on the chat's card, through a five-minute link", "run": "r-1228" },
+    { "id": 1842, "at": "2026-10-25T19:20", "who": "arun", "kind": "events_added", "how": "file", "record": "Parag Parikh Flexi Cap · Direct Growth", "record_note": "mutual fund · Asha's · MF folio · CAMS",
+      "fields": [
+        { "field": "SIP instalments", "before": "0", "after": "46", "money": false },
+        { "field": "Invested", "before": "Not recorded", "after": "₹4,60,000", "money": true }
+      ],
+      "detail": "₹10,000 on the 10th of each month, Tue 10 Jan 2023 to Sat 10 Oct 2026. 46 × ₹10,000 = ₹4,60,000.",
+      "through": "A statement sent in the chat, then Confirm", "run": "r-1227", "file": "cas" },
+    { "id": 1841, "at": "2026-10-25T19:18", "who": "arun", "kind": "file_kept", "how": "file", "record": "CAS-Oct-2026.pdf", "file": "cas", "through": "Sent in the chat; kept before anything read it", "run": "r-1227" },
+    { "id": 1840, "at": "2026-10-24T21:14", "who": "asha", "kind": "preference", "how": "chat", "record": "Quiet hours", "record_note": "Asha's own preference",
+      "fields": [ { "field": "No notifications", "before": "None set", "after": "After 9 pm", "money": false } ],
+      "through": "A typed sentence in the chat, then Confirm", "run": "r-1221" },
+    { "id": 1839, "at": "2026-10-20T09:14", "who": "arun", "kind": "check_in_answer", "how": "check_in", "record": "Barclaycard", "record_note": "credit card · Arun",
+      "fields": [ { "field": "Balance owed", "before": "£1,240", "after": "£0", "money": true } ],
+      "detail": "The 1 Oct statement, answered Paid in full.", "through": "A check-in card's answer in the chat", "run": "r-1198", "from": "household-v4.json debts.card" },
+    { "id": 1838, "at": "2026-10-20T09:00", "who": "mypaisa", "kind": "autopay", "how": "schedule", "record": "Car loan · Close Brothers", "record_note": "car loan · Arun",
+      "fields": [
+        { "field": "Balance owed", "before": "£9,232", "after": "£8,939", "money": true },
+        { "field": "Payments made", "before": "19 of 48", "after": "20 of 48", "money": false }
+      ],
+      "detail": "£347 on the 20th, assumed paid because the loan is on autopay.", "through": "The schedule: an autopay payment assumed paid", "run": "r-1197", "from": "household-v4.json debts.car and autopay_digest_week" }
+  ],
+  "counts_last_7_days": { "rows": 9, "by_who": { "arun": 7, "asha": 1, "mypaisa": 1 }, "by_how": { "chat": 2, "file": 2, "in_place": 1, "check_in": 1, "schedule": 1, "opened": 2 } },
+  "chain": { "state": "intact", "checked": "2026-10-25T03:00", "next": "2026-11-01T03:00", "note": "The weekly check of ARCHITECTURE 4.6; its hour is illustrative." },
+  "files": [
+    { "id": "cas", "name": "CAS-Oct-2026.pdf", "kind": "PDF", "pages": 4, "size": "212 KB", "sent_by": "arun", "at": "2026-10-25T19:18", "where": "the chat", "kept_row": 1841,
+      "fed": [ { "row": 1842, "what": "46 SIP instalments added to Parag Parikh Flexi Cap" } ], "opened": [ { "row": 1843, "at": "2026-10-25T19:24", "who": "arun" }, { "row": 1846, "at": "2026-10-26T10:02", "who": "arun" } ] },
+    { "id": "infy", "name": "Infosys-holding.png", "kind": "Screenshot", "pixels": "1170 × 2532", "size": "384 KB", "sent_by": "arun", "at": "2026-10-17T11:32", "where": "the chat", "kept_row": 1835,
+      "fed": [ { "row": 1836, "what": "Infosys added: 120 shares, Demat · Zerodha" } ], "opened": [] },
+    { "id": "aviva", "name": "Aviva-pension-Sep-2026.pdf", "kind": "PDF", "pages": 2, "size": "148 KB", "sent_by": "arun", "at": "2026-10-01T20:05", "where": "the chat", "kept_row": 1810,
+      "fed": [ { "row": 1811, "what": "Workplace pension · Aviva valued at 30 Sep" } ], "opened": [] },
+    { "id": "vanguard", "name": "Vanguard-SIPP-Sep-2026.pdf", "kind": "PDF", "pages": 3, "size": "176 KB", "sent_by": "arun", "at": "2026-10-01T20:09", "where": "the chat", "kept_row": 1812,
+      "fed": [ { "row": 1813, "what": "SIPP · Vanguard valued at 30 Sep" } ], "opened": [] },
+    { "id": "fd", "name": "SBI-FD-receipt.jpg", "kind": "Photo", "pixels": "3024 × 4032", "size": "1.8 MB", "sent_by": "arun", "at": "2026-03-10T18:40", "where": "the chat", "kept_row": 1401,
+      "fed": [ { "row": 1402, "what": "Fixed deposit · SBI added" } ], "opened": [] }
+  ],
+  "files_total": { "count": 5, "size": "2.7 MB", "sum_check": "212 KB + 384 KB + 148 KB + 176 KB + 1.8 MB = 2.72 MB" },
+  "runs_today": [
+    { "id": "r-1230", "time": "01:00", "name": "Nightly views", "sub": "Net worth, the budget month and what is due, rebuilt from the events", "model": "No model", "tokens": "0", "cost": "$0.00", "took": "21 s", "tools": "", "out": "Done" },
+    { "id": "r-1231", "time": "07:00", "name": "Prices", "sub": "6 of 6 priced at the Fri 23 Oct close, and the ECB rate", "model": "No model", "tokens": "0", "cost": "$0.00", "took": "9 s", "tools": "", "out": "Done" },
+    { "id": "r-1232", "time": "08:12", "name": "Chat · Asha", "sub": "Her words stay hers; the cost and the tools show", "model": "Sonnet 5.5 · 2 calls", "tokens": "3.0k", "cost": "$0.02", "tools": "get_commitments", "out": "Done" },
+    { "id": "r-1233", "time": "09:00", "name": "Check-ins", "sub": "2 cards: Home, Reading and Flat, Pune · sent with push, no amount", "model": "No model", "tokens": "0", "cost": "$0.00", "took": "2 s", "tools": "", "out": "Done" },
+    { "id": "r-1235", "time": "09:40", "name": "Chat · Arun", "sub": "“£5,000 in Monzo savings” · saved 09:41", "model": "Sonnet 5.5 · 3 calls", "tokens": "4.3k", "cost": "$0.03", "tools": "draft_record, ask_user, propose_change", "out": "Saved", "changed": [1844] },
+    { "id": "r-1236", "time": "09:41", "name": "Views", "sub": "Rebuilt after the new record; Home moved at every door", "model": "No model", "tokens": "0", "cost": "$0.00", "took": "2 s", "tools": "", "out": "Done" },
+    { "id": "r-1237", "time": "09:43", "name": "Chat · Arun", "sub": "“What can we get at quickly now?”", "model": "Sonnet 5.5 · 2 calls", "tokens": "2.9k", "cost": "$0.02", "tools": "get_networth", "out": "Done" },
+    { "id": "r-1238", "time": "09:52", "name": "In place · Arun", "sub": "Home, Reading corrected on Assets; no model was involved", "model": "No model", "tokens": "0", "cost": "$0.00", "took": "0.2 s", "tools": "", "out": "Saved", "changed": [1845] },
+    { "id": "r-1239", "time": "09:52", "name": "Views", "sub": "Rebuilt after the correction; Home moved at every door", "model": "No model", "tokens": "0", "cost": "$0.00", "took": "2 s", "tools": "", "out": "Done" },
+    { "id": "r-1240", "time": "10:02", "name": "File link · Arun", "sub": "CAS-Oct-2026.pdf, a five-minute link", "model": "No model", "tokens": "0", "cost": "$0.00", "took": "0.1 s", "tools": "", "out": "Done", "changed": [1846] },
+    { "id": "", "time": "21:00", "name": "Prices", "sub": "Scheduled, not run yet", "model": "Not run yet", "tokens": "", "cost": "", "tools": "", "out": "Due" }
+  ],
+  "runs_today_total": { "done": 10, "due": 1, "cost": "$0.07", "sum_check": "$0.02 + $0.03 + $0.02, the three chat runs; every job is $0.00", "tokens": "10.2k", "tokens_check": "3.0k + 4.3k + 2.9k" },
+  "run_r_1235": {
+    "summary": [["Trigger", "Arun's message at 09:40:12"], ["Start → end", "09:40:12 → 09:41:20 · 68 s"], ["Where the time went", "6.3 s model, 0.2 s tools, 61 s for Arun"], ["Outcome", "Saved · audit row #1844 · nothing retried"], ["Cost", "$0.03 · 4.3k tokens, 23.4k cached"]],
+    "steps": [
+      ["09:40:12", "Trigger", "Arun wrote “£5,000 in Monzo savings”.", false],
+      ["09:40:15", "draft_record", "Code typed the draft against the savings account kind: Monzo, £5,000 in pounds, UK, instant access. Missing: whose.", true],
+      ["09:40:16", "ask_user", "“Whose is it?” with Arun, Asha and Joint.", true],
+      ["09:40:58", "Answer", "Arun tapped his own name.", false],
+      ["09:41:01", "propose_change", "The draft, hashed and held, owner Arun, all of it. The Confirm card went to the chat.", true],
+      ["09:41:20", "Confirm", "Arun tapped Confirm. The write service checked the hash, then saved the record, its first event and the audit row.", false],
+      ["09:41:20", "Stream", "records.changed went out; Home moved at every door.", false]
+    ],
+    "calls": [
+      ["1 · Sonnet 5.5 · drafted", "$0.012", "in 2,310 · cached 6,120 · out 196 · 2.5 s"],
+      ["2 · Sonnet 5.5 · asked whose", "$0.005", "in 410 · cached 8,430 · out 92 · 1.2 s"],
+      ["3 · Sonnet 5.5 · proposed", "$0.009", "in 1,060 · cached 8,840 · out 238 · 2.6 s"]
+    ],
+    "calls_check": "$0.012 + $0.005 + $0.009 = $0.026, shown as $0.03; in 2,310 + 410 + 1,060 = 3,780, out 196 + 92 + 238 = 526, 4.3k in all; cached 6,120 + 8,430 + 8,840 = 23,390",
+    "tools": [["draft_record", "80 ms"], ["ask_user", "20 ms, then 42 s for Arun"], ["propose_change", "110 ms"]],
+    "proposed": [["Record", "Instant access savings · Monzo"], ["Whose", "Arun, all of it"], ["Balance", "£5,000, from his message"], ["Where", "UK · pounds"], ["Get at it", "any time"]]
+  },
+  "run_r_1227": {
+    "note": "The CAS import, Sun 25 Oct. Only its steps are drawn; its tokens and cost are not on any board of this round.",
+    "steps": [
+      ["19:18:04", "Trigger", "Arun sent CAS-Oct-2026.pdf in the chat."],
+      ["19:18:05", "Kept", "The file was kept before anything read it: audit row #1841."],
+      ["19:18:21", "extract_document", "Read 4 pages: one folio, 46 SIP instalments."],
+      ["19:18:24", "draft_record", "Code typed 46 instalments against the mutual fund kind: ₹10,000 each."],
+      ["19:18:26", "propose_change", "The draft, hashed and held. The Confirm card went to the chat."],
+      ["19:20:31", "Confirm", "Arun tapped Confirm. The write service saved the 46 instalments and audit row #1842."]
+    ]
+  },
+  "run_r_1238": {
+    "note": "The correction in place, Mon 26 Oct 09:52: the write service, with no model. Its seconds are illustrative; the minute is household-v4.json's.",
+    "steps": [
+      ["09:52:07", "Save", "Arun typed £428,000 over £415,000 on Assets and pressed Save."],
+      ["09:52:07", "Write service", "The figure was checked against the property kind, then saved as a correction with audit row #1845. No model was involved."],
+      ["09:52:09", "Stream", "records.changed went out; Home and Assets moved at every door."]
+    ]
+  },
+  "jobs": [
+    { "name": "Nightly views", "last": "Today 01:00 · 21 s", "next": "Tue 27 Oct 01:00" },
+    { "name": "Prices", "last": "Today 07:00 · 6 of 6 at the Fri 23 Oct close", "next": "Today 21:00" },
+    { "name": "Check-ins", "last": "Today 09:00 · 2 cards", "next": "Tue 27 Oct 09:00" },
+    { "name": "Audit chain check", "last": "Sun 25 Oct 03:00 · intact", "next": "Sun 1 Nov 03:00" }
+  ],
+  "spend": { "claude": "$18 of the $160 ceiling · 11%", "renews": "3 Nov", "step": "Normal, under 70%", "aws": "£3 of £50 · 6%", "from": "Web v4 · Shell and chat, Browser · Activity" }
+}

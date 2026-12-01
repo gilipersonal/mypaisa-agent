@@ -52,7 +52,9 @@ export const MORE_PAGES: readonly Place[] = [...PAGES.filter((p) => !TABS.some((
 /** The page a path belongs to; `/chat` stands for Home's page, with the chat as the tab. */
 export function placeOf(path: string): Place | undefined {
 	const p = path === '/chat' ? '/' : path.replace(/\/+$/, '') || '/';
-	return [...PAGES, ADMIN, MORE].find((place) => place.href === p);
+	return [...PAGES, ADMIN, MORE].find(
+		(place) => place.href === p || (place.href !== '/' && p.startsWith(`${String(place.href)}/`))
+	);
 }
 
 export function isCurrent(place: Place, path: string): boolean {

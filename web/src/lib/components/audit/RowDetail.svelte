@@ -1,0 +1,121 @@
+<script lang="ts">
+	// One row's whole story (MA-184, 1a): what it was before and after, who, when and through what, the chain, the run
+	// that made it and the file behind it, with Open. Audit only reads: no Save, no Add, no delete on any row, for an
+	// admin or a member. Beside the list it names its row; as its own page the head above it does.
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Clock from '@lucide/svelte/icons/clock';
+	import Eye from '@lucide/svelte/icons/eye';
+	import Paperclip from '@lucide/svelte/icons/paperclip';
+	import ShieldX from '@lucide/svelte/icons/shield-x';
+	import Trash from '@lucide/svelte/icons/trash';
+	import { resolve } from '$app/paths';
+	import type { RowDetail } from '#lib/api/audit.ts';
+	import FileTile from './FileTile.svelte';
+	import Said from './Said.svelte';
+
+	let {
+		detail,
+		solo = false,
+		onOpen
+	}: {
+		detail: RowDetail;
+		/** As its own page: the head above names the row, so the card does not again. */
+		solo?: boolean;
+		onOpen: (file: string, opener: HTMLElement) => void;
+	} = $props();
+</script>
+
+<aside class="mp-card au-insp" class:solo aria-label="The chosen change">
+	{#if !solo}
+		<section>
+			<div class="au-shd">
+				<h2 class="mp-t3 au-ttl">{detail.heading}</h2>
+				<span class="mp-foot mp-ink2 nowrap">Row #{detail.id}</span>
+			</div>
+			<p class="mp-foot mp-ink2 pp au-about">{detail.about}</p>
+		</section>
+	{/if}
+	{#if detail.deleted}
+		<section><p class="au-fnote pp"><Trash class="lc" aria-hidden="true" /><span>{detail.deleted}</span></p></section>
+	{/if}
+	{#if detail.fields.length}
+		<section>
+			<div class="au-bag" class:many={detail.fields.length > 2} role="table" aria-label="Before and after">
+				<div class="au-bag-r" role="row">
+					<span class="h" role="columnheader">What</span><span class="h" role="columnheader">Before</span><span
+						class="h"
+						role="columnheader"
+					>
+						After
+					</span>
+				</div>
+				{#each detail.fields as f (f.field)}
+					<div class="au-bag-r" role="row">
+						<span class="c f" role="rowheader">{f.field}</span><span class="c b" role="cell">
+							<Said words={[f.before]} />
+						</span><span class="c a" role="cell"><span class="sr-only">became </span><Said words={[f.after]} /></span>
+					</div>
+				{/each}
+			</div>
+			{#if detail.note}<p class="mp-foot mp-ink2 pp"><Said words={detail.note} /></p>{/if}
+		</section>
+	{/if}
+	<section>
+		<div class="au-kvs">
+			{#each detail.facts as f (f.label)}
+				<div class="au-kvr">
+					<span>{f.label}</span>
+					<span class:au-code={f.code} class:au-badv={f.bad}>
+						{#if f.bad}<ShieldX class="lc" aria-hidden="true" />{/if}{f.value}
+					</span>
+				</div>
+			{/each}
+		</div>
+	</section>
+	<section>
+		{#if 'id' in detail.run}
+			<div class="au-shd">
+				<span class="mp-sub mp-w6">{detail.run.title}</span>
+				<a class="au-lnk" href={resolve(`/activity?run=${detail.run.id}`)}>
+					Open the run<ChevronRight class="lc" aria-hidden="true" />
+				</a>
+			</div>
+			<span class="mp-foot mp-ink2"><Said words={detail.run.line} /></span>
+			{#if detail.run.tools}<span class="au-tl">{detail.run.tools}</span>{/if}
+		{:else}
+			<span class="mp-sub mp-w6">{detail.run.title}</span>
+			<span class="mp-foot mp-ink2 pp">{detail.run.gone}</span>
+		{/if}
+	</section>
+	<section>
+		{#if detail.file}
+			{@const file = detail.file}
+			<div class="au-ftile">
+				<FileTile tile={file.tile} picture={file.picture} />
+				<div class="au-fbody">
+					<span class="au-fnm">{file.name}</span>
+					<span class="mp-foot mp-ink2">{file.facts}</span>
+					<span class="mp-foot mp-ink2">{file.sent}</span>
+				</div>
+				<button
+					type="button"
+					class="mp-btn mp-btn-tinted mp-btn-small"
+					aria-haspopup="dialog"
+					onclick={(e: MouseEvent) => {
+						onOpen(file.id, e.currentTarget as HTMLElement);
+					}}
+				>
+					<Eye class="lc" aria-hidden="true" />Open<span class="sr-only"> {file.name}</span>
+				</button>
+			</div>
+			<p class="au-fnote pp">
+				<Clock class="lc" aria-hidden="true" /><span>
+					Opens through a link that lasts five minutes, made only after your role is checked. Each opening is itself a
+					row here.
+				</span>
+			</p>
+		{:else if detail.noFile}
+			<p class="au-fnote pp"><Paperclip class="lc" aria-hidden="true" /><span>{detail.noFile}</span></p>
+		{/if}
+	</section>
+</aside>
