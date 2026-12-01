@@ -1,0 +1,150 @@
+<title>Overview Card Options</title>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Layout: one reading column; each card's options as tabs over a framed board, then the privacy states, then what is yours to settle. Warm ledger tokens (MyPaisa DS v1). */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 72ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.1); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+.nav a:focus-visible, .tabs button:focus-visible, .open a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.item { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.prob { margin: 4px 0 0; color: var(--ink2); max-width: 78ch; }
+.prob b, .prob q { color: var(--ink); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.opt { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.opt.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.opt p { margin: 0; font-size: 15px; line-height: 21px; }
+.opt .cost { margin-top: 6px; color: var(--ink2); }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(980px, 88vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+.list { margin: 0; padding-left: 20px; color: var(--ink2); max-width: 82ch; display: flex; flex-direction: column; gap: 8px; }
+.list b { color: var(--ink); }
+.sum { font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-95 &#xB7; options round &#xB7; Tue 1 Dec 2026</span>
+    <h1>The Overview&#x2019;s last two cards, and Hide amounts on every page</h1>
+    <p>Home is the Overview, and most of it is already built: own and owe, invested against owed, by country and member, liquid and locked, what is due, the run-off, maturing next and the largest assets. The spec also asks for <q>this month&#x2019;s cash flow</q> and <q>where growth comes from</q>, and no board draws either, so each gets three options here. Every option is drawn on Home at 1440 and 390, light and dark, with Hide amounts on, for one member, in rupees, and in its empty, loading and error states.</p>
+    <p>Pick one option for each card, or say <q>none of these</q> and what to change. The first tab of each is the one I would pick. Part c is not a pick: it shows Assets, An asset, Debts, A loan and Home with Hide amounts on, which MA-95 still had to draw. Browser only, as you chose; iPhone and iPad follow the picks when iOS starts.</p>
+    <nav class="nav" aria-label="Parts"><a href="#a">a &#xB7; This month&#x2019;s cash flow</a><a href="#b">b &#xB7; What moved net worth</a><a href="#c">c &#xB7; Hide amounts on every page</a><a href="#settle">Yours to settle</a></nav>
+  </header>
+
+  <section class="item" id="a">
+    <div class="ihead"><span class="ikey">a</span><div><h2>This month&#x2019;s cash flow</h2><p class="prob">October so far on Mon 26 Oct: take-home <span class="sum">&#xA3;7,560</span>, less spending <span class="sum">&#xA3;2,246</span>, EMIs <span class="sum">&#xA3;2,153</span> and the SIP <span class="sum">&#xA3;89</span>, leaves <span class="sum">&#xA3;3,072</span>, <span class="sum">&#xA3;436</span> ahead of the <span class="sum">&#xA3;2,636</span> planned. A tap opens Budget, where the month lives in full. Nothing on the card is edited; changes go through the chat.</p></div></div>
+    <div class="tabs" role="tablist" aria-label="Options for the cash flow card"><button type="button" role="tab" id="t-a-1a" aria-selected="true" aria-controls="f-a">1a &#xB7; The month in one bar <span class="rec">Recommended</span></button><button type="button" role="tab" id="t-a-1b" aria-selected="false" aria-controls="f-a">1b &#xB7; What is left over, first</button><button type="button" role="tab" id="t-a-1c" aria-selected="false" aria-controls="f-a">1c &#xB7; A strip in the hero</button></div>
+    <div class="opts">
+      <div class="opt on" id="o-a-1a"><p><b>1a &#xB7; The month in one bar.</b> A card in the left column under the two chart cards: <q>&#xA3;3,072 left over</q>, then one stacked bar splitting the take-home into spending, EMIs, the SIP and what is left, in the same bar style as Liquid and locked, with a row for each part. I would pick it because it is the only option whose figures visibly add up, it tells the month in the same order as the Budget ledger you picked, and it leaves the hero and the charts alone.</p><p class="cost"><b>Trade-off:</b> It sits low on the page (about the third screen on a laptop), plan against actual is one line, not a picture, and it moves <q>What we owe, and how it runs off</q> to the right column to keep the columns even.</p></div>
+      <div class="opt" id="o-a-1b"><p><b>1b &#xB7; What is left over, first.</b> A wide band under the hero: <span class="sum">&#xA3;3,072</span> large with <q>&#x25B2; &#xA3;436 more than planned</q>, so far against planned, and a spending meter against its plan beside the month&#x2019;s lines added up. Pick it if <q>how is this month going?</q> belongs on the first screen.</p><p class="cost"><b>Trade-off:</b> It pushes the picked charts down by about 280 px on a laptop and 580 px on a phone, and it shows no picture of where the money went.</p></div>
+      <div class="opt" id="o-a-1c"><p><b>1c &#xB7; A strip in the hero.</b> No new card: four figures in the navy hero (came in, went out, left over, saved 40.6% against 34.9% planned), with a link to Budget. The smallest change to the page.</p><p class="cost"><b>Trade-off:</b> No breakdown at all, and a month&#x2019;s flow sits inside the net-worth card, which is about a moment, not a month.</p></div>
+    </div>
+    <p class="prob"><b>If picked, it changes:</b> a new card on Home in the web app, read from the stubbed October budget through the existing wealth seam, and the board for MA-95 in app-v1. 1a reuses the Liquid and locked bar; 1b needs a band and a meter; 1c changes the hero. No token changes.</p>
+    <div class="frame"><iframe id="f-a" title="The cash flow card, the option chosen above" loading="lazy" src="reviews/MA-95/a%20%C2%B7%20Cash%20flow%20card.dc.html?embed=1a"></iframe></div>
+    <p class="open"><a id="l-a" href="reviews/MA-95/a%20%C2%B7%20Cash%20flow%20card.dc.html?embed=1a" target="_blank" rel="noopener">Open this option&#x2019;s board on its own</a> &#xB7; the whole canvas: <a id="w-a" href="reviews/MA-95/a%20%C2%B7%20Cash%20flow%20card.dc.html" target="_blank" rel="noopener">a &#xB7; Cash flow card.dc.html</a></p>
+  </section>
+
+  <section class="item" id="b">
+    <div class="ihead"><span class="ikey">b</span><div><h2>What moved net worth</h2><p class="prob">The spec&#x2019;s <q>where growth comes from</q>, read from the attribution engine (ARCHITECTURE &#xA7;6.2): net worth rose <span class="sum">&#xA3;5,304</span> in October, from saving <span class="sum">&#xA3;4,294</span>, markets <span class="sum">+&#xA3;1,180</span>, the rupee <span class="sum">&#x2212;&#xA3;460</span> and accrual <span class="sum">+&#xA3;290</span>. The saving went to cash <span class="sum">&#xA3;3,072</span>, investments <span class="sum">&#xA3;89</span> and loan principal <span class="sum">&#xA3;1,133</span>. It is named <q>What moved net worth</q> so it is never confused with the <q>Where the growth comes from</q> panel in Invested against owed, which looks ahead on the plan; this card is what already happened. Every figure is code&#x2019;s; the chat&#x2019;s <q>Why?</q> only puts them into words.</p></div></div>
+    <div class="tabs" role="tablist" aria-label="Options for the growth card"><button type="button" role="tab" id="t-b-2b" aria-selected="true" aria-controls="f-b">2b &#xB7; The parts ranked, the saving beside them <span class="rec">Recommended</span></button><button type="button" role="tab" id="t-b-2a" aria-selected="false" aria-controls="f-b">2a &#xB7; A bridge from September to today</button><button type="button" role="tab" id="t-b-2c" aria-selected="false" aria-controls="f-b">2c &#xB7; One sentence and one bar</button><button type="button" role="tab" id="t-b-st" aria-selected="false" aria-controls="f-b">States all three share</button></div>
+    <div class="opts">
+      <div class="opt on" id="o-b-2b"><p><b>2b &#xB7; The parts ranked, the saving beside them.</b> Two cards under the hero. The first lists the parts, largest first, each with a bar from <q>no change</q> (a fall points left), ending in the net change; each row opens its records. The second shows where the saving went. I would pick it because each part is a row that opens what makes it, as the spec asks; the two splits sit apart, so a loan paid down never reads as a cause; and it reads the same at 1440 and 390.</p><p class="cost"><b>Trade-off:</b> No single picture of the month; it takes two cards&#x2019; height.</p></div>
+      <div class="opt" id="o-b-2a"><p><b>2a &#xB7; A bridge from September to today.</b> A waterfall from <span class="sum">&#xA3;434,647</span> up and down by each part to <span class="sum">&#xA3;439,951</span>, with the saving split beside it; on a phone the bridge turns on its side. The whole story in one picture.</p><p class="cost"><b>Trade-off:</b> The tallest of the three, and a bridge cannot be drawn honestly when prices are missing, so that state falls back to rows.</p></div>
+      <div class="opt" id="o-b-2c"><p><b>2c &#xB7; One sentence and one bar.</b> A sentence filled from the parts by a fixed template, a bar of the gains with the falls under its end and a tick at the net, and each part as a chip that opens its records. The summary first.</p><p class="cost"><b>Trade-off:</b> The worst at comparing one part with another; the bar&#x2019;s shades sit close in dark mode.</p></div>
+    </div>
+    <p class="prob"><b>If picked, it changes:</b> a new card (or two) on Home, read from a stubbed October attribution added to the figure set, and the board for MA-95 in app-v1. The real parts come from MA-315&#x2019;s engine in phase 5; until then the card runs on the stub. No token changes.</p>
+    <div class="frame"><iframe id="f-b" title="The growth card, the option chosen above" loading="lazy" src="reviews/MA-95/b%20%C2%B7%20Growth%20card.dc.html?embed=2b"></iframe></div>
+    <p class="open"><a id="l-b" href="reviews/MA-95/b%20%C2%B7%20Growth%20card.dc.html?embed=2b" target="_blank" rel="noopener">Open this option&#x2019;s board on its own</a> &#xB7; the whole canvas: <a id="w-b" href="reviews/MA-95/b%20%C2%B7%20Growth%20card.dc.html" target="_blank" rel="noopener">b &#xB7; Growth card.dc.html</a></p>
+  </section>
+
+  <section class="item" id="c">
+    <div class="ihead"><span class="ikey">c</span><div><h2>Hide amounts on Assets, An asset, Debts, A loan and Home</h2><p class="prob">The states MA-95 still had to draw, in the picked style, so not a pick: Assets, An asset, Debts and A loan at 1440 and 390 with Hide amounts on, and Home with Hide amounts on in dark. Every pound and rupee is hidden, chart scales included; shares, counts, dates, rates and the shapes of rings, bars and lines stay. The NAV per unit stays (a market price, not a holding); the units go, since units times NAV is the value. Say if anything shown should be hidden.</p></div></div>
+    <div class="frame"><iframe id="f-c" title="Hide amounts on every page" loading="lazy" src="app-v1/Web%20v4%20%C2%B7%20Privacy%20on.dc.html"></iframe></div>
+    <p class="open"><a id="w-c" href="app-v1/Web%20v4%20%C2%B7%20Privacy%20on.dc.html" target="_blank" rel="noopener">Open the board on its own: Web v4 &#xB7; Privacy on.dc.html</a></p>
+  </section>
+
+  <section class="item" id="settle">
+    <div class="ihead"><span class="ikey">d</span><div><h2>Yours to settle with the picks</h2><p class="prob">Each is drawn one way; say if you want it otherwise.</p></div></div>
+    <ol class="list">
+      <li><b>How a hidden amount looks.</b> The picked boards hide a figure with a block that keeps its width (MA-300), and Assets and Debts are built that way. Home is built with a fixed <q>&#xA3;&#x2022;&#x2022;&#x2022;&#x2022;</q>, which hides how long the figure is. The width-keeping block lets someone glancing tell &#xA3;512 from &#xA3;512,778; the fixed mask does not. Part c draws the block. I would make every page the fixed mask, since it hides more, and redraw the boards to match; or keep the block and change Home.</li>
+      <li><b>Which October the cash flow card shows.</b> The figure set&#x2019;s <span class="sum">&#xA3;2,246</span> of spending is October once both statements are in, but the Barclaycard statement lands on Sun 1 Nov. The card is drawn on Mon 26 Oct as <q>so far, 5 days to go</q>. The other way is to draw the card on Sun 1 Nov, statements in and the month not yet closed.</li>
+      <li><b>1a moves one card.</b> To keep the columns even, <q>What we owe, and how it runs off</q> moves from the left column to the right, under What&#x2019;s due.</li>
+      <li><b>In rupees, the currency part turns round.</b> Shown in rupees, the change is the pound&#x2019;s rise on the UK records, not the rupee&#x2019;s fall on the Indian ones. Each board says so in a note.</li>
+      <li><b>A leak on the picked Assets board.</b> Its <q>An asset, amounts hidden</q> frames still read <q>Paid in, &#x20B9;10,000 a month</q>. Part c hides it; I will fix the picked board in the same change.</li>
+    </ol>
+    <p class="prob"><b>To draw after the pick,</b> for the picked options only: 320 and 1920 px, Increase Contrast and Reduce Transparency, keyboard focus, and the card under the chat sheet.</p>
+  </section>
+
+  <p class="foot">Nothing here is built. After your picks the chosen boards move into app-v1, the trace marks MA-95&#x2019;s boards and clears its browser items, and both cards are built on stub data. Figures and names are illustrative, from the design figure set: Mon 26 Oct 2026, prices at the Fri 23 Oct close, &#xA3;1 = &#x20B9;112.50.</p>
+</div>
+<script>
+(function () {
+  // each tab's board, written here when the page is built; never read back from the page
+  var A = "reviews/MA-95/a%20%C2%B7%20Cash%20flow%20card.dc.html";
+  var B = "reviews/MA-95/b%20%C2%B7%20Growth%20card.dc.html";
+  var C = "app-v1/Web%20v4%20%C2%B7%20Privacy%20on.dc.html";
+  var SRC = {
+    "t-a-1a": ["a", A + "?embed=1a"], "t-a-1b": ["a", A + "?embed=1b"], "t-a-1c": ["a", A + "?embed=1c"],
+    "t-b-2b": ["b", B + "?embed=2b"], "t-b-2a": ["b", B + "?embed=2a"], "t-b-2c": ["b", B + "?embed=2c"], "t-b-st": ["b", B + "?embed=states"]
+  };
+  var NOTE = { "t-a-1a": "o-a-1a", "t-a-1b": "o-a-1b", "t-a-1c": "o-a-1c", "t-b-2b": "o-b-2b", "t-b-2a": "o-b-2a", "t-b-2c": "o-b-2c" };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-95
+  var base = /\/reviews\/MA-95\/options\.html$/.test(location.pathname) ? "../../" : "";
+  function show(id) {
+    var s = SRC[id];
+    if (!s) return;
+    document.getElementById("f-" + s[0]).src = base + s[1];
+    document.getElementById("l-" + s[0]).href = base + s[1];
+  }
+  if (base) {
+    show("t-a-1a"); show("t-b-2b");
+    document.getElementById("w-a").href = base + A;
+    document.getElementById("w-b").href = base + B;
+    document.getElementById("f-c").src = base + C;
+    document.getElementById("w-c").href = base + C;
+  }
+  document.querySelectorAll(".tabs").forEach(function (group) {
+    var buttons = group.querySelectorAll("button");
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        buttons.forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+        buttons.forEach(function (x) { var n = NOTE[x.id]; if (n) document.getElementById(n).classList.toggle("on", x === b); });
+        show(b.id);
+      });
+    });
+  });
+  var h = (location.hash || "").slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>
