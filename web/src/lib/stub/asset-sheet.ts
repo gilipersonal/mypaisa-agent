@@ -471,8 +471,8 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	const before = valueCorrection ? Number(valueCorrection.was) : a.value;
 	const steps: [string, number][] = [
 		[boughtOn, boughtFor],
-		[valuedBefore(a, valueCorrection), boughtFor],
-		[valuedBefore(a, valueCorrection), before],
+		[valuedBefore(a, valueCorrection, h.today), boughtFor],
+		[valuedBefore(a, valueCorrection, h.today), before],
 		[h.today, before]
 	];
 	if (valueCorrection) steps.push([h.today, a.value]);
@@ -568,7 +568,7 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 		{
 			id: 'valued',
 			icon: 'house',
-			title: `Valuation · ${dayLabel(valuedBefore(a, valueCorrection), true)}`,
+			title: `Valuation · ${dayLabel(valuedBefore(a, valueCorrection, h.today), true)}`,
 			note: 'Arun, in the chat',
 			fig: fig(before, a.ccy)
 		},
@@ -606,7 +606,7 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 		]),
 		dots: [
 			{ ...dot(axis, boughtOn, boughtFor, fig(boughtFor, a.ccy), 'Bought ') },
-			...(valueCorrection ? [dot(axis, valuedBefore(a, valueCorrection), before)] : []),
+			...(valueCorrection ? [dot(axis, valuedBefore(a, valueCorrection, h.today), before)] : []),
 			{ ...dot(axis, h.today, a.value, fig(a.value, a.ccy)) }
 		],
 		legend: [{ key: 'line', text: 'Value as recorded, a step at each valuation' }],
@@ -624,9 +624,10 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	};
 }
 
-/** The day of the valuation before a correction: the record's own, which a correction moves to today. */
-function valuedBefore(a: StubAsset, c: StubRecordCorrection | undefined): string {
-	return c ? (a.valued_was ?? a.valued ?? '') : (a.valued ?? '');
+/** The day of the valuation before a correction: the record's own, which a correction moves to today; today when the
+ * record holds no valuation day. */
+function valuedBefore(a: StubAsset, c: StubRecordCorrection | undefined, today: string): string {
+	return (c ? (a.valued_was ?? a.valued) : a.valued) ?? today;
 }
 
 function gridFor(axis: Axis, ccy: StubAsset['ccy']): number[] {

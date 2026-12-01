@@ -294,7 +294,7 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 	const head_ =
 		mine.length === 0
 			? `No debts on record · ${day} · Illustrative figures`
-			: `${who}${what}${onlyJoint ? `, at ${words.half}` : ''} · ${day} · Illustrative figures`;
+			: `${who}${what.charAt(0).toUpperCase()}${what.slice(1)}${onlyJoint ? `, at ${words.half}` : ''} · ${day} · Illustrative figures`;
 	const groups: ListGroup[] = [];
 	if (loans.length > 0) {
 		groups.push({
@@ -334,7 +334,7 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 	const money_ = MONEY_WORDS[head].many;
 	const conversion = head === 'INR' ? 'Pounds in rupees' : `Rupees in ${money_}`;
 	const line = onlyJoint
-		? `After the ${SHORT[longest?.d.id ?? ''] ?? 'loan'}’s last payment, at ${words.half}. No other debt is ${words.half.split(' ')[0] === 'her' ? 'hers' : 'theirs'}.`
+		? `After the ${SHORT[longest?.d.id ?? ''] ?? 'loan'}’s last payment, at ${words.half}. No other debt is ${known === h.me ? 'yours' : words.half.startsWith('her') ? 'hers' : 'theirs'}.`
 		: `After each loan’s last payment${cardClear ? '; the card is clear' : ''}.${known !== HOUSEHOLD && mine.some((d) => d.owners.length > 1) ? ` The joint mortgage at ${words.half}.` : ''} ${conversion} at ${ratePairText(h)}.`;
 
 	const summary: DebtsPage['summary'] = {

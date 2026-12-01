@@ -1,6 +1,7 @@
 /** The stub behind the wealth pages' seam: every answer is worked out from the stub household when it is asked for, so
  * a record the chat has just confirmed is in the next read. */
 import type { WealthSource } from '#lib/api/wealth.ts';
+import type { BudgetMonth } from '#lib/wealth/budget.ts';
 import type { Rates } from '#lib/formatting/fx.ts';
 import type { BudgetForecast } from '#lib/wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '#lib/wealth/overview.ts';
@@ -15,6 +16,8 @@ import type { StubHousehold } from './household.ts';
 import { buildInvestedOwed, buildOwnOwe } from './home-charts.ts';
 import { buildOverview } from './overview.ts';
 import { buildBudgetForecast, type ForecastRun } from './forecast.ts';
+import { buildBudgetMonth } from './budget.ts';
+import { undoWay } from './ways.ts';
 import { setPlanStatus } from './plan-state.ts';
 import { buildPlans } from './plans.ts';
 import { buildProjection, correctProjection } from './projection.ts';
@@ -116,6 +119,19 @@ export class StubWealthSource implements WealthSource {
 	changePlan(change: PlanChange): Promise<void> {
 		return new Promise<void>((resolve) => {
 			setPlanStatus(this.household, change, this.now());
+			resolve();
+		});
+	}
+
+	/** This month's budget (MA-263): November as the figure set has it, with the pot while its way stands. */
+	budgetMonth(currency: DisplayCurrency): Promise<BudgetMonth> {
+		return Promise.resolve(buildBudgetMonth(this.household, currency));
+	}
+
+	/** An admin's Undo from the Budget page: the way stays in the history with its audit row, written "in place". */
+	undoWay(id: string): Promise<void> {
+		return new Promise<void>((resolve) => {
+			undoWay(this.household, id, this.now(), 'in place');
 			resolve();
 		});
 	}

@@ -19,6 +19,21 @@ describe('amounts hidden on Assets and Debts', () => {
 		]);
 	});
 
+	it('MA-217 AC4: a figure that gives an amount away is hidden wherever it appears, once, and an empty one hides nothing', () => {
+		expect(pieces('24.0506 shares; 24.0506 again', true, ['24.0506', ''])).toEqual([
+			{ text: '24.0506', hide: true },
+			{ text: ' shares; ', hide: false },
+			{ text: '24.0506', hide: true },
+			{ text: ' again', hide: false }
+		]);
+		// An amount inside a hidden figure is hidden once, with it.
+		expect(pieces('SIP ₹10,000 on the 10th', true, ['SIP ₹10,000'])).toEqual([
+			{ text: 'SIP ₹10,000', hide: true },
+			{ text: ' on the 10th', hide: false }
+		]);
+		expect(pieces('£5', true)).toEqual([{ text: '£5', hide: true }]);
+	});
+
 	it('MA-217 AC4: nothing is hidden while amounts are shown', () => {
 		expect(pieces('£415,000', false)).toEqual([{ text: '£415,000', hide: false }]);
 	});

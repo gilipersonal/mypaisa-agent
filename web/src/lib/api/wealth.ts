@@ -1,6 +1,7 @@
 /** Where the wealth pages read from (MA-208). Today a stub of the design figure set stands behind it
  * (`#lib/stub/source.ts`; Arun, 25 Nov 2026: the whole UX on stubbed data first); each phase's backend story puts the
  * api behind the same seam, and no page changes. Shared by both doors: types only. */
+import type { BudgetMonth } from '../wealth/budget.ts';
 import type { Rates } from '../formatting/fx.ts';
 import type { BudgetForecast } from '../wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/overview.ts';
@@ -52,4 +53,10 @@ export interface WealthSource {
 	 * is not an admin, for a value the figure cannot take, and when the record has moved since the screen showed it;
 	 * the refusal's message is the reason, in the words the sheet shows. */
 	correctRecord(correction: RecordCorrection): Promise<void>;
+	/** The Budget page's month (MA-263): this month's planned surplus, income and plan, with any line a rearrangement
+	 * put in and its audit row, in the currency the member reads totals in. */
+	budgetMonth(currency: DisplayCurrency): Promise<BudgetMonth>;
+	/** An admin's Undo of a way applied to cover a gap, from its audit row on the Budget page; refused for a member who
+	 * is not an admin, and for a way that no longer stands. */
+	undoWay(id: string): Promise<void>;
 }

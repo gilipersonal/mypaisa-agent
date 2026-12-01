@@ -10,15 +10,19 @@
  * - the salary step: `later.salary_step` (R2 → R3, and Aug 2028's £4,778);
  * - the HDFC closure: `later.hdfc_close` (the balance, the FD, what is left over, the EMIs not paid; R3 → R4).
  * They are shown only while the plans stand as the board had them before that step and the answers are the board's;
- * otherwise the card says the preview holds no run for it. Where the 2a boards go on to the ways to cover a gap, this
- * script stops: that card is MA-263's. */
+ * otherwise the card says the preview holds no run for it.
+ *
+ * MA-263 adds the sister's wedding (`evening2.wedding`: R7 → W, cash below zero in Jun 2027), and where a saved plan
+ * leaves the household short, its reply carries the ways to cover it (`./ways.ts`). */
 import { CARD_SCHEMA_VERSION } from '#lib/cards/types.ts';
 import type { PlanBars, PlanBlock, PlanBody, PlanCard, PlanChip } from '#lib/cards/plan.ts';
+import type { WaysCard } from '#lib/cards/ways.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import { dayLabel } from '#lib/stub/dates.ts';
 import type { StubHousehold, StubPlan } from '#lib/stub/household.ts';
 import figures from '#lib/stub/plan-figures.json';
 import { adminOf, standingPlans } from '#lib/stub/plan-state.ts';
+import { GAPS, WEDDING_PLAN, weddingCash, weddingPlan, weddingReady } from '#lib/stub/ways.ts';
 import { monthLabel, parseMonth, parseRate } from '#lib/wealth/correct.ts';
 import { timeOf } from './days.ts';
 import type { CardAction, Outgoing } from './transport.ts';
@@ -29,9 +33,11 @@ export interface ScriptHost {
 	after(key: string, fn: () => void): void;
 	now(): Date;
 	household(): StubHousehold | undefined;
+	/** MA-263: the ways to cover what a saved plan leaves short, if it does. */
+	ways?(turn: string, gap: 'floor' | 'cash'): WaysCard | undefined;
 }
 
-type Kind = 'school' | 'salary' | 'hdfc';
+type Kind = 'school' | 'salary' | 'hdfc' | 'wedding';
 type Slot = 'end' | 'growth' | 'paid' | 'leftover';
 
 interface Question {
@@ -68,6 +74,7 @@ interface Draft {
 const SCHOOL = /^£\s?([\d,]+) a month from ([a-z]+\.? \d{4}) for my kid['’]s schooling/i;
 const SALARY = /^my salary goes to £\s?([\d,]+) a month from ([a-z]+\.? \d{4})/i;
 const HDFC = /^close my hdfc loan with the sbi fd when it matures/i;
+const WEDDING = /^£\s?([\d,]+) for my sister['’]s wedding in ([a-z]+\.? \d{4})/i;
 const ADD = /^add\b.*£\s?[\d,]+.*\b(a month|a year|every|once)\b/i;
 const GYM = /^add £\s?([\d,]+) a month for my (\w+) from (\w+)/i;
 const INFLATION = /^make uk inflation (\d+(?:\.\d+)?)%/i;
@@ -121,6 +128,15 @@ const SALARY_Q: Record<'growth' | 'end', Question> = {
 		]
 	}
 };
+const WEDDING_Q: Question = {
+	slot: 'paid',
+	q: 'Paid from where?',
+	chips: [
+		{ id: 'budget', label: 'The monthly budget, then cash' },
+		{ id: 'pool', label: 'A pool you name' }
+	]
+};
+const WEDDING_PAID = 'The monthly budget, then cash';
 const HDFC_Q: Question = {
 	slot: 'leftover',
 	q: 'The FD is more than the balance then. Where does the rest go?',
@@ -199,6 +215,43 @@ function surplusBars(): PlanBars {
 	};
 }
 
+/** Cash at each month's end with the wedding, as the S5 board charts it: the bars across 86% of the plot, the scale
+ * beside them, ▼ under each month below zero. */
+function cashBars(): PlanBars {
+	const months = weddingCash();
+	const span = 0.86;
+	const slot = span / months.length;
+	const at = (name: string) => {
+		const i = months.findIndex((m) => m.month === name);
+		return (i + 0.5) * slot;
+	};
+	const first = months[0];
+	const wedding = months.find((m) => m.month === 'Mar 2027');
+	const last = months.at(-1);
+	return {
+		kind: 'bars',
+		variant: 'cash',
+		aria: `Cash at each month’s end with the wedding, ${first?.month ?? ''} to ${last?.month ?? ''}: ${gbp(first?.cash ?? 0)} in January, ${gbp(wedding?.cash ?? 0)} after the wedding in March, then ${gbp(GAPS.cash.short)} below zero in June when the extension is paid, climbing back to ${gbp(Math.abs(last?.cash ?? 0))} below zero by February 2028 and above zero in March 2028.`,
+		values: months.map((m) => String(m.cash)),
+		before: [],
+		flagged: months.map((m) => m.cash < 0),
+		max: '26000',
+		min: '-22000',
+		span,
+		grid: [
+			{ amount: '20000', label: '£20k' },
+			{ amount: '0', label: '£0' },
+			{ amount: '-20000', label: '−£20k' }
+		],
+		axis: [
+			{ label: first?.month ?? '', at: 0 },
+			{ label: 'Jun', at: at('Jun 2027') },
+			{ label: last?.month ?? '', at: span }
+		],
+		legend: { bar: 'Cash at each month’s end', flag: 'Below zero' }
+	};
+}
+
 export class PlanScript {
 	#drafts: Draft[] = [];
 
@@ -209,7 +262,7 @@ export class PlanScript {
 		const text = message.text.trim();
 		const h = this.host.household();
 		const isAdmin = h === undefined || h.member(h.me)?.admin === true;
-		const planlike = [SCHOOL, SALARY, HDFC, ADD].some((re) => re.test(text));
+		const planlike = [SCHOOL, SALARY, HDFC, WEDDING, ADD].some((re) => re.test(text));
 		if (!isAdmin && (planlike || INFLATION.test(text))) {
 			this.#refuse(message.id, text);
 			return true;
@@ -258,6 +311,7 @@ export class PlanScript {
 	#start(id: string, text: string): boolean {
 		const school = SCHOOL.exec(text);
 		const salary = SALARY.exec(text);
+		const wedding = WEDDING.exec(text);
 		let draft: Draft | undefined;
 		const base = { words: text, turn: id, cardId: `${id}.plan`, state: 'asking' as const, rounds: 0 };
 		if (school?.[1] && school[2]) {
@@ -294,6 +348,10 @@ export class PlanScript {
 				...(rate ? { growth: parseRate(rate) ?? rate } : {}),
 				questions: [...(rate ? [] : [{ ...SALARY_Q.growth }]), ...(end ? [] : [{ ...SALARY_Q.end }])]
 			};
+		} else if (wedding?.[1] && wedding[2]) {
+			const start = parseMonth(wedding[2]);
+			if (!start) return false;
+			draft = { ...base, kind: 'wedding', amount: plain(wedding[1]), start, questions: [{ ...WEDDING_Q }] };
 		} else {
 			draft = { ...base, kind: 'hdfc', amount: '', start: '2029-03', questions: [{ ...HDFC_Q }] };
 		}
@@ -311,6 +369,7 @@ export class PlanScript {
 		const things = `${THINGS[d.questions.length] ?? 'A few things'} first.`;
 		if (d.kind === 'school') return `I’ll set that up as a plan item. ${things}`;
 		if (d.kind === 'salary') return `I’ll change your salary from ${monthLabel(d.start)}. ${things}`;
+		if (d.kind === 'wedding') return `I’ll add that as a plan item. ${things}`;
 		return `That’s 10 Mar 2029. ${things}`;
 	}
 
@@ -322,6 +381,9 @@ export class PlanScript {
 				title: 'School fees',
 				sub: `${amount} a month from ${monthLabel(d.start)}, for your kid (not a member)`
 			};
+		}
+		if (d.kind === 'wedding') {
+			return { over: 'New plan item', title: WEDDING_PLAN.what, sub: `${amount}, once, in ${monthLabel(d.start)}` };
 		}
 		if (d.kind === 'salary') {
 			const asSet = d.amount === String(figures.later.salary_step.set_to) && d.start === '2028-09';
@@ -391,7 +453,7 @@ export class PlanScript {
 		} else if (q.slot === 'growth') {
 			d.growth = chip === 'none' ? '0' : chip === 'own' ? '4.8' : '4.5';
 		} else if (q.slot === 'paid') {
-			d.paid = 'The monthly budget';
+			d.paid = d.kind === 'wedding' ? WEDDING_PAID : 'The monthly budget';
 		} else {
 			d.leftover = chip === 'nre' ? 'nre' : 'cash';
 		}
@@ -448,7 +510,8 @@ export class PlanScript {
 			return d.leftover === 'cash' ? 'Into cash' : 'Into the NRE savings';
 		}
 		if (d.awaiting !== 'paid' && !/monthly budget/i.test(t)) return undefined;
-		d.paid = /monthly budget/i.test(t) ? 'The monthly budget' : curly(t.charAt(0).toUpperCase() + t.slice(1));
+		const budget = d.kind === 'wedding' ? WEDDING_PAID : 'The monthly budget';
+		d.paid = /monthly budget/i.test(t) ? budget : curly(t.charAt(0).toUpperCase() + t.slice(1));
 		return d.paid;
 	}
 
@@ -466,12 +529,14 @@ export class PlanScript {
 	/** Whether the plans stand as the board had them before this step, so the set's stored impact speaks for it. */
 	#asBoard(d: Draft): boolean {
 		const h = this.host.household();
+		// MA-263: the wedding's run (W) is the set's from the evening's plans its ways name (`#lib/stub/ways.ts`).
+		if (d.kind === 'wedding') return h !== undefined && weddingReady(h) && this.#draftAsSet(d);
 		const plans = h ? standingPlans(h) : [];
 		const base = plans.filter((p) => p.fromSet).every((p) => p.asSet && p.status === 'active');
 		const added = plans
 			.filter((p) => !p.fromSet && p.status !== 'ended')
 			.map((p) => (p.asSet && p.status === 'active' ? p.id : 'other'));
-		const before = { school: [], salary: ['schooling'], hdfc: ['schooling', 'salary_step'] }[d.kind];
+		const before = { school: [], salary: ['schooling'], hdfc: ['schooling', 'salary_step'], wedding: [] }[d.kind];
 		return base && added.sort().join() === [...before].sort().join() && this.#draftAsSet(d);
 	}
 
@@ -487,6 +552,9 @@ export class PlanScript {
 		}
 		if (d.kind === 'salary')
 			return d.amount === '5500' && d.start === '2028-09' && d.growth === '4.8' && d.end === RETIRE;
+		if (d.kind === 'wedding') {
+			return d.amount === WEDDING_PLAN.amount && d.start === WEDDING_PLAN.start && d.paid === WEDDING_PAID;
+		}
 		return d.leftover === 'cash';
 	}
 
@@ -538,6 +606,7 @@ export class PlanScript {
 				}
 			};
 		}
+		if (d.kind === 'wedding') return this.#weddingImpact(d, asBoard);
 		if (d.kind === 'salary') {
 			const step = later.salary_step;
 			const end = d.end ? (d.end === RETIRE ? 'until Jan 2051' : `until ${monthLabel(d.end)}`) : 'with no end';
@@ -580,6 +649,49 @@ export class PlanScript {
 			],
 			acts,
 			tech: { label: 'Details and technical', open: false, lines: this.#hdfcTech(d, asBoard) }
+		};
+	}
+
+	/** The wedding's impact (board S5 21:15): the middle path, then cash at each month's end, flagged below zero. */
+	#weddingImpact(d: Draft, asBoard: boolean): PlanBody {
+		const amount = gbp(Number(d.amount));
+		const paid = (d.paid ?? WEDDING_PAID).toLowerCase();
+		return {
+			over: 'Not saved yet',
+			title: `${WEDDING_PLAN.what}, ${amount} in ${monthLabel(d.start)}`,
+			sub: `Once, from ${paid}`,
+			blocks: asBoard
+				? [
+						{ kind: 'sec', t: 'Middle path', r: 'with the wedding' },
+						mp3(WEDDING_PLAN.before, WEDDING_PLAN.after),
+						{ kind: 'sec', t: 'Cash', r: 'each month’s end' },
+						cashBars(),
+						{
+							kind: 'flag',
+							t: `▼ Cash goes ${gbp(GAPS.cash.short)} below zero in ${GAPS.cash.month}, when the extension is paid; back above zero in ${GAPS.cash.back}`
+						},
+						{
+							kind: 'foot',
+							t: `No month is flagged under your £${String(figures.settings.floor_gbp_month)} floor; it is cash that runs short.`
+						}
+					]
+				: [{ kind: 'foot', t: NO_RUN }],
+			acts: ['confirm', 'edit', 'cancel'],
+			tech: {
+				label: 'Details and technical',
+				open: false,
+				lines: [
+					`propose_plan_item → ${WEDDING_PLAN.what} · new_flow · spend · once`,
+					`${monthLabel(d.start)} · ${amount} · paid from: ${paid}`,
+					`Every figure is the engine’s. Your words: “${curly(d.words)}”.`,
+					...(asBoard
+						? [
+								`Projection run R7 → W · 2046 middle path ${gbp(WEDDING_PLAN.before['2046'])} → ${gbp(WEDDING_PLAN.after['2046'])}`,
+								STORED
+							]
+						: [])
+				]
+			}
 		};
 	}
 
@@ -653,7 +765,9 @@ export class PlanScript {
 				? [SCHOOL_Q.end, SCHOOL_Q.growth, SCHOOL_Q.paid]
 				: d.kind === 'salary'
 					? [SALARY_Q.growth, SALARY_Q.end]
-					: [HDFC_Q];
+					: d.kind === 'wedding'
+						? [WEDDING_Q]
+						: [HDFC_Q];
 		d.rounds += 1;
 		d.state = 'asking';
 		d.turn = `${d.turn.split('.again')[0] ?? d.turn}.again${String(d.rounds)}`;
@@ -673,6 +787,13 @@ export class PlanScript {
 	#plan(d: Draft): StubPlan {
 		const asSet = this.#draftAsSet(d);
 		const common = { words: d.words, by: this.host.household()?.me ?? 'arun', at: this.host.now(), asSet };
+		if (d.kind === 'wedding') {
+			return {
+				...weddingPlan(common.by, common.at, asSet, d.amount, d.start),
+				words: d.words,
+				paidFrom: d.paid ?? WEDDING_PAID
+			};
+		}
 		if (d.kind === 'school') {
 			return {
 				id: 'schooling',
@@ -726,6 +847,8 @@ export class PlanScript {
 		const later = figures.later;
 		let body: PlanBody;
 		let reply: string;
+		/** MA-263: the gap a saved plan leaves, whose ways its reply carries. */
+		let short: 'floor' | 'cash' | undefined;
 		if (d.kind === 'school') {
 			const change = figures.impact.change['2046'];
 			body = {
@@ -736,10 +859,26 @@ export class PlanScript {
 				blocks: [],
 				audit: `Audit · Plan item added · ${who} · ${when} · in the chat`
 			};
-			// The board goes on: "...over 50 months; code found three ways to cover it." The ways are MA-263's card.
 			reply = asBoard
-				? `Saved, with its audit row. It leaves you ${gbp(figures.rearrange.gap_total)} short over ${String(figures.rearrange.months)} months.`
+				? `Saved, with its audit row. It leaves you ${gbp(figures.rearrange.gap_total)} short over ${String(figures.rearrange.months)} months`
 				: 'Saved, with its audit row.';
+			if (asBoard) short = 'floor';
+		} else if (d.kind === 'wedding') {
+			const drop = WEDDING_PLAN.before['2046'] - WEDDING_PLAN.after['2046'];
+			const title = `${WEDDING_PLAN.what}, ${gbp(Number(d.amount))} in ${monthLabel(d.start)}`;
+			body = {
+				over: 'Added to the plan',
+				done: true,
+				title,
+				...(asBoard
+					? { sub: `2046 middle path ▼ ${gbp(drop)} · cash below zero ${GAPS.cash.month} to ${GAPS.cash.last}` }
+					: {}),
+				blocks: [{ kind: 'aud', t: `Audit · Plan item added · ${title} · ${who} · ${when} · in the chat` }]
+			};
+			reply = asBoard
+				? `Saved, with its audit row. It leaves cash ${gbp(GAPS.cash.short)} short in ${GAPS.cash.month}, when the extension is paid`
+				: 'Saved, with its audit row.';
+			if (asBoard) short = 'cash';
 		} else if (d.kind === 'salary') {
 			const gain = later.salary_step.middle_path_after['2046'] - later.salary_step.middle_path_before['2046'];
 			const until = d.end === RETIRE ? 'until you retire at 60' : d.end ? `until ${monthLabel(d.end)}` : 'with no end';
@@ -780,7 +919,10 @@ export class PlanScript {
 		this.host.emit('records.changed', { record_id: plan.id, reason: 'plan_item' });
 		const done = `${d.impact.cardId}.done`;
 		this.host.after(done, () => {
-			this.host.emit('message', { id: done, role: 'agent', text: reply });
+			// The plan is kept by now, so the ways see it (MA-263); with none, the reply ends where it is.
+			const ways = short ? this.host.ways?.(done, short) : undefined;
+			const text = short ? `${reply}${ways ? '; code found three ways to cover it.' : '.'}` : reply;
+			this.host.emit('message', { id: done, role: 'agent', text, ...(ways ? { cards: [ways] } : {}) });
 		});
 	}
 
