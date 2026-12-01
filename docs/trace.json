@@ -4512,7 +4512,8 @@
         "web/src/lib/stub/sums.ts",
         "web/src/lib/wealth/overview.ts",
         "web/src/lib/wealth/prefs.test.ts",
-        "web/src/lib/wealth/prefs.ts"
+        "web/src/lib/wealth/prefs.ts",
+        "web/pnpm-lock.yaml"
       ]
     },
     {
