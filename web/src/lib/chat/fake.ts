@@ -14,6 +14,8 @@ import type { CheckInScript } from './checkins.ts';
 import { BudgetScript } from './budget.ts';
 import { FlowScript } from './flows.ts';
 import { PlanScript } from './plans.ts';
+import { kindRunOf } from '#lib/stub/register.ts';
+import { RegisterScript } from './register.ts';
 import type { CardAction, ChatTransport, Outgoing } from './transport.ts';
 import { WaysScript } from './ways.ts';
 
@@ -90,6 +92,19 @@ export class FakeTransport implements ChatTransport {
 		now: () => this.clock.now(),
 		household: () => this.household
 	});
+	/** MA-197: registering a record on one draft card, and approving a new kind, in their own script (`./register.ts`).
+	 * It answers only with the stub household; `?kind=fail` makes the kind's first run of checks fail. */
+	#register = new RegisterScript(
+		{
+			emit: (event, data) => {
+				this.#emit(event, data);
+			},
+			later: (fn, ms) => this.clock.later(fn, ms),
+			now: () => this.clock.now(),
+			household: () => this.household
+		},
+		kindRunOf(typeof location === 'undefined' ? '' : location.search)
+	);
 	/** MA-222: a plan item made by talking, in its own script (`./plans.ts`). */
 	#plans = new PlanScript({
 		emit: (event, data) => {
@@ -180,6 +195,7 @@ export class FakeTransport implements ChatTransport {
 	choose(messageId: string, chipId: string): Promise<void> {
 		if (this.#budget.choose(messageId, chipId)) return Promise.resolve();
 		if (this.#plans.choose(messageId, chipId)) return Promise.resolve();
+		if (this.#register.choose(messageId, chipId)) return Promise.resolve();
 		const draft = this.#drafts.get(messageId);
 		const chip = WHOSE.find((c) => c.id === chipId);
 		if (!draft || !chip) return Promise.resolve();
@@ -204,6 +220,10 @@ export class FakeTransport implements ChatTransport {
 		}
 		if (this.#ways.owns(action)) {
 			this.#ways.tap(cardId, action);
+			return Promise.resolve();
+		}
+		if (this.#register.owns(cardId)) {
+			this.#register.tap(cardId, action);
 			return Promise.resolve();
 		}
 		if (this.#plans.tap(cardId, action)) return Promise.resolve();
@@ -268,6 +288,7 @@ export class FakeTransport implements ChatTransport {
 		const text = message.text.trim();
 		// MA-205: an amount a check-in's short flow asked for.
 		if (this.checkIns?.takeText(text)) return;
+		if (this.#register.answer(message)) return;
 		const savings = /£\s?([\d,]+(?:\.\d+)?)\s+in\s+monzo/i.exec(text);
 		if (savings?.[1]) {
 			const amount = savings[1].replaceAll(',', '');

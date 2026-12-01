@@ -5885,7 +5885,7 @@
         "21.5"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "ios",
@@ -5906,11 +5906,259 @@
           "project": "app",
           "file": "Web v4 \u00b7 Register.dc.html",
           "board": "Browser \u00b7 Web v4 Register \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Approve a new kind, approved in place, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Approve a new kind, its checks failed, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Approve a new kind, its checks passed, at 768 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Approve a new kind, its checks passed, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Approve a new kind, its checks running \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Approve a new kind, the second check failed \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Approve a new kind, the second check timed out, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Approve a new kind, the second check \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Approve a new kind, the second check, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, Add anything tapped \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, Edit tapped \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, Increase Contrast \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, Joint then the shares question, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, Reduce Motion \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, Reduce Transparency \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, a line reopened \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, a second question after the first \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, a second question after the first, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, cancelled \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, held in dollars, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, keyboard focus on Confirm \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, keyboard focus on a chip \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, loading \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, no history: past buys or an estimate, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, not saved while offline \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, privacy mode, saved \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, ready to confirm \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, ready to confirm, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, saved in place, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, technical open \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, the Pune flat scrolled to its start, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, the Pune flat with one optional line, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, the Pune flat, phone 320 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, the deposit ready to confirm, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, the draft asks whose \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, the draft asks whose, at 768 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, the draft asks whose, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, the draft asks whose, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, the draft expired \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register a record, the plain line \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register for another member, a looked-up value and a SIP \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register for another member, a looked-up value and a SIP, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register for another member, saved with its SIP, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register in the chat, Asha is not an admin \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register in the chat, Asha is not an admin, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+          "board": "Browser \u00b7 Register in the chat, a new conversation \u00b7 Light"
         }
       ],
-      "notes": "Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Settled: Does approving a new kind need the second check. Yes (Arun, 26 Oct 2026): a kind changes what every member can register, so approving it sits behind the second check (ARCHITECTURE 4.5, 4.8, 7; drawn on MA-227). The Premium Bonds board draws the second check and the approval (MA-227). Review round 1 of MA-245 (28 Oct 2026): the new-kind approval card shows its generated cases' result before Confirm (MA-254). Drawn: its web screens at desktop and 390, in the consolidated v4 design (MA-279).",
-      "undrawn": [
-        "The new-kind approval card's eval result (its generated cases passed, failed with the failing cases named, or still running), carried by MA-254"
+      "notes": "Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Settled: Does approving a new kind need the second check. Yes (Arun, 26 Oct 2026): a kind changes what every member can register, so approving it sits behind the second check (ARCHITECTURE 4.5, 4.8, 7; drawn on MA-227). The Premium Bonds board draws the second check and the approval (MA-227). Review round 1 of MA-245 (28 Oct 2026): the new-kind approval card shows its generated cases' result before Confirm (MA-254). Drawn: its web screens at desktop and 390, in the consolidated v4 design (MA-279). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-197/decision.md. Drawn: The new-kind approval card's eval result (its generated cases passed, failed with the failing cases named, or still running), carried by MA-254 (on Web v4 \u00b7 Register in the chat 1a, section 6)",
+      "undrawn": [],
+      "code": [
+        "web/src/lib/brand/activity.svelte.test.ts",
+        "web/src/lib/brand/watch.ts",
+        "web/src/lib/cards/draft.test.ts",
+        "web/src/lib/cards/draft.ts",
+        "web/src/lib/cards/kind-approval.test.ts",
+        "web/src/lib/cards/kind-approval.ts",
+        "web/src/lib/chat/fake.test.ts",
+        "web/src/lib/chat/fake.ts",
+        "web/src/lib/chat/register.test.ts",
+        "web/src/lib/chat/register.ts",
+        "web/src/lib/chat/transport.ts",
+        "web/src/lib/components/chat/ChatPanel.svelte",
+        "web/src/lib/components/chat/DraftCard.svelte",
+        "web/src/lib/components/chat/KindApprovalCard.svelte",
+        "web/src/lib/components/chat/Message.svelte",
+        "web/src/lib/stub/register.test.ts",
+        "web/src/lib/stub/register.ts",
+        "web/src/lib/styles/register.css"
       ]
     },
     {

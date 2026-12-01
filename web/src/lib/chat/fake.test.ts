@@ -81,8 +81,11 @@ describe('the fake transport', () => {
 		clock.run();
 		await fake.choose('m1', 'joint');
 		clock.run();
+		// MA-197: with the household the draft card registers it (board 1a), and Joint asks the shares next.
+		await fake.choose('m1', 'half');
+		clock.run();
 		expect(household.assets).toHaveLength(16);
-		await fake.tap('m1.card', 'confirm');
+		await fake.tap('m1.draft', 'confirm');
 		expect(events.slice(-2)).toEqual(['card', 'records.changed']);
 		expect(household.assets.at(-1)).toMatchObject({ id: 'monzo_savings', value: 5000, owners: [{}, {}] });
 		expect(household.lastChange).toMatchObject({ recordId: 'monzo_savings', how: 'added in the chat' });

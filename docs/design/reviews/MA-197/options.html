@@ -1,0 +1,164 @@
+<title>Registering in the Chat</title>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Layout: one reading column; the three options as tabs over one framed board, a comparison under it. Warm ledger tokens (MyPaisa DS v1). */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --hold: #2453C9; --hold-bg: #E5ECFB; --pause: #8A5300; --pause-bg: #FCEED6; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --hold: #A8C3FF; --hold-bg: #1A2747; --pause: #F6BC4F; --pause-bg: #33270E; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --hold: #A8C3FF; --hold-bg: #1A2747; --pause: #F6BC4F; --pause-bg: #33270E; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 72ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.item { display: flex; flex-direction: column; gap: 14px; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.prob { margin: 0; color: var(--ink2); max-width: 78ch; }
+.prob b, .prob code { color: var(--ink); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.tabs button:focus-visible, .open a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--hold-bg); color: var(--hold); }
+.opt { background: var(--surface); border-radius: 16px; padding: 14px 16px; box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.opt[hidden] { display: none; }
+.opt p { margin: 0; font-size: 15px; line-height: 22px; max-width: 90ch; }
+.opt .cost { color: var(--ink2); }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(980px, 88vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.tbl table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; line-height: 20px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.tbl thead th { font-weight: 600; color: var(--ink2); font-size: 13px; }
+.tbl tbody th { font-weight: 600; width: 13em; }
+.tbl tr:last-child th, .tbl tr:last-child td { border-bottom: 0; }
+.qs { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 86ch; }
+.qs li { color: var(--ink2); }
+.qs b { color: var(--ink); }
+.marks { display: flex; flex-wrap: wrap; gap: 8px; }
+.mk { font: 600 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; }
+.mk.d { background: var(--hold-bg); color: var(--hold); }
+.mk.n { background: var(--pause-bg); color: var(--pause); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+@media (max-width: 520px) { .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-197 · options round · Tue 1 Dec 2026</span>
+    <h1>Registering anything in the web chat, three ways</h1>
+    <p>Your words, 1 Dec 2026: <q>complete the UI implementation end to end with stub data. Leave the iOS for now.</q> Before it is built: how the web chat registers a record. The agent asks only what is missing, one thing at a time, with chips; a card shows what the engine read from the sentence, what it worked out and what it still needs; Confirm saves exactly that draft. A kind MyPaisa does not know is approved behind the second check, with its generated checks’ result on the approval card.</p>
+    <p>Three options, each drawn at 1440 (the chat as a sheet over Home), at 390 and at 320, in light and dark, with the same three moments: £5,000 in Monzo savings (Mon 26 Oct), the Pune flat on setup day (Sun 25 Oct), and NS&amp;I Premium Bonds as a new kind (Sat 31 Oct). Asha, who is not an admin, is refused politely in each. Browser only; the iPhone and iPad boards follow your pick. Nothing is built.</p>
+  </header>
+
+  <section class="item" id="options" aria-labelledby="h-options">
+    <h2 id="h-options">The three options</h2>
+    <p class="prob">The first tab is the one I would pick, with the reason. Each board scrolls: section 1 is a record and its question, 2 long content, 3 the new kind and the second check, 4 who may write and the states (empty, loading, an error at Confirm, privacy mode, the technical detail, the plain line).</p>
+    <div class="tabs" role="tablist" aria-label="Options">
+      <button type="button" role="tab" id="t-1a" aria-selected="true" aria-controls="f-opt">1a · One draft card that fills in <span class="rec">Recommended</span></button>
+      <button type="button" role="tab" id="t-1b" aria-selected="false" aria-controls="f-opt" tabindex="-1">1b · Ask in the conversation, then one card</button>
+      <button type="button" role="tab" id="t-1c" aria-selected="false" aria-controls="f-opt" tabindex="-1">1c · The draft pinned above the composer</button>
+    </div>
+    <div class="opt" data-opt="1a">
+      <p><b>1a · One draft card that fills in.</b> The first reply is the draft itself: one card with every line of the kind, each marked where it came from (your message, <span class="mk d">worked out</span> by the engine, or <span class="mk n">needed</span>), and the one question asked on its own amber line with chips. Answers fill the card in place; with nothing left its foot becomes Confirm, and Confirm saves exactly the card on screen, which then edits in place to Saved. The new kind’s approval card is the same card, its checks updating in place: running, passed, or failed with the failing cases named.</p>
+      <p><b>Why I would pick it.</b> It is the one option where what code parsed, derived and still needs is on screen the whole time, before the member answers anything, so a wrong reading is caught at the first reply. One object from sentence to Saved matches how the chat’s cards already edit in place, and “Confirm commits exactly that draft” becomes something the member can see.</p>
+      <p class="cost"><b>Trade-off:</b> a new card type at both doors, carrying its own question, so the chips move from under the message into the card; the card is tall from the first reply (the Pune flat is nine lines at 390).</p>
+    </div>
+    <div class="opt" data-opt="1b" hidden>
+      <p><b>1b · Ask in the conversation, then one card.</b> The chat as built today (MA-199). Each missing thing is one short message with chips under it, and its sentence repeats what was understood; the answer goes up as the member’s bubble. Only when nothing is missing does the Confirm card come, its lines grouped under from what you said, worked out by MyPaisa’s engine and not given. A new kind’s checks report as messages, and only a kind that passed comes as an approval card.</p>
+      <p class="cost"><b>Trade-off:</b> the smallest build, but the draft is not seen until the end, so a worked-out figure (the pounds line, a maturity) first appears at Confirm; each question adds two bubbles, so a three-question record scrolls its start away; the groups break the kind’s own order of lines.</p>
+    </div>
+    <div class="opt" data-opt="1c" hidden>
+      <p><b>1c · The draft pinned above the composer.</b> While a draft is open it sits in a tray just above the composer, in the suggestion chips’ place: what it is, its amount, and the one question with chips, or Confirm once nothing is missing. The conversation scrolls above it and can carry on; opening the tray shows every line with its mark. Several drafts can be open at once (the Pune flat and the SBI deposit on setup day), and a kind to approve waits there too with its checks’ meter. On Confirm the tray closes and the saved card goes into the conversation.</p>
+      <p class="cost"><b>Trade-off:</b> a new kind of surface in the chat, unlike any card, at both doors; opened, it takes most of a 390 screen (and a phone keyboard takes the rest); until saved, the draft is not in the conversation’s history.</p>
+    </div>
+    <div class="frame"><iframe id="f-opt" title="Option 1a, One draft card that fills in" loading="lazy" src="reviews/MA-197/1a%20%C2%B7%20One%20draft%20card%20that%20fills%20in.dc.html"></iframe></div>
+    <p class="open"><a id="o-opt" href="reviews/MA-197/1a%20%C2%B7%20One%20draft%20card%20that%20fills%20in.dc.html" target="_blank" rel="noopener">Open this option’s board on its own</a></p>
+  </section>
+
+  <section class="item" id="compare" aria-labelledby="h-compare">
+    <h2 id="h-compare">Side by side</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th scope="col"></th><th scope="col">1a · One draft card</th><th scope="col">1b · Ask, then one card</th><th scope="col">1c · Draft above the composer</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">While it asks</th><td>The whole draft is on screen, every line marked</td><td>Only the question’s sentence</td><td>One line in the tray; every line one tap away</td></tr>
+          <tr><th scope="row">Where the question is</th><td>On its own amber line inside the card</td><td>A message, chips under it, as built</td><td>In the tray, by the composer</td></tr>
+          <tr><th scope="row">Read, worked out, needed</th><td>A mark on each line, in the kind’s order</td><td>Groups with headings on the Confirm card</td><td>A mark on each line, in the opened tray</td></tr>
+          <tr><th scope="row">The new kind’s checks (MA-254, undrawn until now)</th><td>On the approval card, updating in place: running, passed, failed with the cases named</td><td>Messages while they run; the card only once they pass; failed cases named in a card with no Approve</td><td>A meter in the tray; the cases in the opened tray</td></tr>
+          <tr><th scope="row">Best at</th><td>Catching a wrong reading at the first reply</td><td>The smallest build; reads like a conversation</td><td>Long or several drafts; Confirm always in one place</td></tr>
+          <tr><th scope="row">New to build</th><td>A draft card with its question; its lines’ sources in the card JSON</td><td>Groups on the Confirm card; a checks progress card</td><td>A tray in the chat panel, its tabs and the open flows</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="item" id="settle" aria-labelledby="h-settle">
+    <h2 id="h-settle">Yours to settle with the pick</h2>
+    <ol class="qs">
+      <li><b>Does a member’s request reach the admin?</b> The iPhone board has Asha’s chat say “I’ve asked Arun”. ARCHITECTURE §7 says no tool messages anyone but the member it is answering, and <code>propose_kind</code> is an admin’s. Drawn here: the reply names Arun as the admin and says nothing was saved, and claims nothing was sent.</li>
+      <li><b>Can a kind whose checks fail be approved anyway?</b> Drawn as no: Change it or Reject, and the 24 run again after a change. §21.5 says only that the card shows the result before Confirm.</li>
+      <li><b>Are “worked out” lines marked in simple mode, or only in Technical?</b> Drawn as marked in simple mode, since the rule is that the card says which values were derived.</li>
+      <li><b>The second check in a browser</b> is drawn with the member’s passkey first, then Apple again (Google again for a member who signs in with Google). Is that the order you want?</li>
+      <li><b>1c only:</b> does an open draft outlive a new conversation? Drawn as yes, kept by its flow until a day of silence clears it.</li>
+    </ol>
+  </section>
+
+  <p class="foot">Illustrative figures and names, from the household-v4 figure set; the Premium Bonds checks run on the seed household, so their phrasings are test inputs, not your money. Motion cannot be judged from a still: each frame plays its arrival when it scrolls into view on its board. After your pick, the picked boards move into app-v1, the trace marks MA-197 picked with its undrawn item drawn, and the build follows on stub data.</p>
+</div>
+<script>
+(function () {
+  // each tab's board, written here when the page is built; never read back from the page
+  var SRC = {
+    "t-1a": "reviews/MA-197/1a%20%C2%B7%20One%20draft%20card%20that%20fills%20in.dc.html",
+    "t-1b": "reviews/MA-197/1b%20%C2%B7%20Ask%20in%20the%20conversation%2C%20then%20one%20card.dc.html",
+    "t-1c": "reviews/MA-197/1c%20%C2%B7%20The%20draft%20pinned%20above%20the%20composer.dc.html"
+  };
+  var TITLE = {
+    "t-1a": "Option 1a, One draft card that fills in",
+    "t-1b": "Option 1b, Ask in the conversation, then one card",
+    "t-1c": "Option 1c, The draft pinned above the composer"
+  };
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs [role="tab"]'));
+  var frame = document.getElementById('f-opt'), open = document.getElementById('o-opt');
+  function pick(b, focus) {
+    tabs.forEach(function (x) {
+      var on = x === b;
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+      x.tabIndex = on ? 0 : -1;
+    });
+    var id = b.id.slice(2);
+    document.querySelectorAll('.opt').forEach(function (o) { o.hidden = o.getAttribute('data-opt') !== id; });
+    var s = SRC[b.id];
+    if (s) { frame.src = s; frame.title = TITLE[b.id]; open.href = s; }
+    if (focus) b.focus();
+  }
+  tabs.forEach(function (b, i) {
+    b.addEventListener('click', function () { pick(b, false); });
+    b.addEventListener('keydown', function (e) {
+      var n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (n) { e.preventDefault(); pick(tabs[(i + n + tabs.length) % tabs.length], true); }
+    });
+  });
+  var h = (location.hash || '').slice(1);
+  var t = document.getElementById('t-' + h);
+  if (t && SRC[t.id]) pick(t, false);
+})();
+</script>

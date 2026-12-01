@@ -16,6 +16,7 @@
 	import { chatTimelineQuery } from '#lib/api/queries.ts';
 	import { useChat } from '#lib/chat/session.svelte.ts';
 	import { activeTurn, type ChatMessage } from '#lib/chat/timeline.ts';
+	import { openPrompt } from '#lib/cards/draft.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
 	import Composer from './Composer.svelte';
 	import Timeline from './Timeline.svelte';
@@ -74,6 +75,8 @@
 		if (chat.online) held = false;
 	});
 
+	// MA-197: while a draft card's question is open, the composer says what typing answers ("Or type whose").
+	const asked = $derived(openPrompt(messages));
 	/** MA-39: the guided flow question waiting for an answer, if any: the composer says what it waits for, and the
 	 * suggestions step aside while it waits (Web v4 · Guided flows 1a). */
 	const asking = $derived(
@@ -86,11 +89,12 @@
 			? 'Offline · what you type waits here'
 			: streaming
 				? 'MyPaisa is writing…'
-				: asking && isQuestionCard(asking) && asking.body.placeholder
-					? asking.body.placeholder
-					: context
-						? `Ask about ${context}, or tell MyPaisa something new`
-						: 'Ask MyPaisa, or tell it something new'
+				: (asked ??
+					(asking && isQuestionCard(asking) && asking.body.placeholder
+						? asking.body.placeholder
+						: context
+							? `Ask about ${context}, or tell MyPaisa something new`
+							: 'Ask MyPaisa, or tell it something new'))
 	);
 	const suggest = $derived(
 		chat.online && !busy && !chat.attachment && !chat.back && text.trim() === '' && asking === undefined
@@ -231,7 +235,15 @@
 			<CalendarIcon class="lc" aria-hidden="true" />What's due
 		</button>
 		{#if admin}
-			<button type="button" class="sg" onclick={() => field?.focus()}>
+			<!-- MA-197 (board 1a, Add anything tapped): it asks for the sentence, and the caret waits in the composer. -->
+			<button
+				type="button"
+				class="sg"
+				onclick={() => {
+					void chat.send('Add anything');
+					field?.focus();
+				}}
+			>
 				<CirclePlus class="lc" aria-hidden="true" />Add anything
 			</button>
 			<button type="button" class="sg" onclick={() => picker?.click()}>

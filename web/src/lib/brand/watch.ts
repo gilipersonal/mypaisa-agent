@@ -4,6 +4,8 @@
 import { hashKey, type MutationCache, type QueryCache, type QueryClient } from '@tanstack/query-core';
 import { chatKeys } from '#lib/api/queries.ts';
 import { isCheckInCard } from '#lib/cards/checkin.ts';
+import { isDraftCard } from '#lib/cards/draft.ts';
+import { isKindCard } from '#lib/cards/kind-approval.ts';
 import { isConfirmCard } from '#lib/cards/kinds.ts';
 import { isPlanCard } from '#lib/cards/plan.ts';
 import { messageKey, type Timeline } from '#lib/chat/timeline.ts';
@@ -39,6 +41,11 @@ export function savesShown(t: Timeline): string[] {
 		for (const card of m.cards ?? []) {
 			if (isConfirmCard(card)) {
 				if (card.body.state === 'saved') out.push(card.id);
+			} else if (isDraftCard(card)) {
+				// MA-197: a record registered in the chat is saved when its draft card edits in place to Saved
+				if (card.body.state === 'saved') out.push(card.id);
+			} else if (isKindCard(card)) {
+				if (card.body.state === 'approved') out.push(card.id);
 			} else if (isPlanCard(card)) {
 				if (card.body.done === true) out.push(card.id);
 			} else if (isCheckInCard(card)) {

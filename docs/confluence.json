@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 102,
-   "sha256": "63ea9c76824b49a1db92520acdfca619e6c59c4f61c091b32a72e3180ce1ab02",
-   "source_sha256": "63ea9c76824b49a1db92520acdfca619e6c59c4f61c091b32a72e3180ce1ab02",
+   "version": 103,
+   "sha256": "c10e604a2b86a4845a424da55d7fcbe7460b00f6833c6a198649e5a2fe022197",
+   "source_sha256": "c10e604a2b86a4845a424da55d7fcbe7460b00f6833c6a198649e5a2fe022197",
    "readback_sha256": "680e22b1427d7413864604005ad18e742d3ca03fee6d193b51eb26161d52bfec",
    "readback_source_sha256": "0e452fae276088ea27b3d3c5e599e71a8f84ad3df936f0219f1961745473986e",
    "readback_ok": true,
@@ -42,9 +42,9 @@
   "screens": {
    "id": "197153",
    "title": "Screens, area by area",
-   "version": 26,
-   "sha256": "f90f55d6efa0bfd8cbfecae6957ca71359590fa8f51990159f1778f8c34d607e",
-   "source_sha256": "f90f55d6efa0bfd8cbfecae6957ca71359590fa8f51990159f1778f8c34d607e",
+   "version": 27,
+   "sha256": "34f800b7618319fee6794cb11f12426309653c065710b7d661d8dc80a51cdd8b",
+   "source_sha256": "34f800b7618319fee6794cb11f12426309653c065710b7d661d8dc80a51cdd8b",
    "readback_sha256": "146f2dc41deff3461f57643b3587e1088e0adb78465ebf5423cc22cb7605c224",
    "readback_source_sha256": "c257d1862fdca7d8a14058e348c6fceccc4093a9e6f66ea40e6c7b894b33bff6",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 33,
-   "sha256": "e7922da80f6ccc6ff73329790452ce78bae81967c977690f68ebbda3522a2a5e",
-   "source_sha256": "e7922da80f6ccc6ff73329790452ce78bae81967c977690f68ebbda3522a2a5e",
+   "version": 34,
+   "sha256": "9852dc3b7c7488af0defe720a297ca668eefbd45058239b5f5d429409548fad1",
+   "source_sha256": "9852dc3b7c7488af0defe720a297ca668eefbd45058239b5f5d429409548fad1",
    "readback_sha256": "fa0e034f4b5c27a69da09b0ec6adf714be89113ea79f8d4af5404f2bfdb0c741",
    "readback_source_sha256": "903cc21d296e382fbf628c1de04a933f114d92fbd048610e058b12076c20af01",
    "readback_ok": true,
@@ -319,9 +319,9 @@
   "screens-register": {
    "id": "295022",
    "title": "Screens · Registering and check-ins",
-   "version": 11,
-   "sha256": "e9587cffaa23ab615885bb06594a1c4f7812c4970b2321ae16a3d4f44b49f4af",
-   "source_sha256": "e9587cffaa23ab615885bb06594a1c4f7812c4970b2321ae16a3d4f44b49f4af",
+   "version": 12,
+   "sha256": "e071e8ab57f9990deab6453e44373bd149e6c97b7a9420df942ed7971f730d7e",
+   "source_sha256": "e071e8ab57f9990deab6453e44373bd149e6c97b7a9420df942ed7971f730d7e",
    "readback_sha256": "bd52c64953a55c88c74b7f64bcaa989c4b56d55b6ff340db60b4964d3c033b7f",
    "readback_source_sha256": "e9587cffaa23ab615885bb06594a1c4f7812c4970b2321ae16a3d4f44b49f4af",
    "readback_ok": true,
@@ -407,9 +407,9 @@
   "guardrails": {
    "id": "1540178",
    "title": "Guardrails and evals: how the agents are guarded and tested",
-   "version": 22,
-   "sha256": "e55206153a399a26a90a4794afd4554c98c87cda9066b751a9de029b099388f1",
-   "source_sha256": "e55206153a399a26a90a4794afd4554c98c87cda9066b751a9de029b099388f1",
+   "version": 23,
+   "sha256": "268b773361eaf6109a98dd8d1719c179b487bcfa93b580eb20e0684586c804c1",
+   "source_sha256": "268b773361eaf6109a98dd8d1719c179b487bcfa93b580eb20e0684586c804c1",
    "readback_sha256": "d284af425d353b1212227eae305375c9f212f42b6a63ee79df14f09a3cf4943d",
    "readback_source_sha256": "e55206153a399a26a90a4794afd4554c98c87cda9066b751a9de029b099388f1",
    "readback_ok": true,
@@ -473,9 +473,9 @@
   "rec-a-registry": {
    "id": "1442042",
    "title": "🗂️ §4 · The holdings registry and the data model",
-   "version": 26,
-   "sha256": "8a3e9b0a1e5c8db90c15573461c5afaee5f1a0f90b587052ff4f7f66c9a2ad5d",
-   "source_sha256": "8a3e9b0a1e5c8db90c15573461c5afaee5f1a0f90b587052ff4f7f66c9a2ad5d",
+   "version": 27,
+   "sha256": "4e38f948510428acfc511bc3a0996ae804ab39d1d1b088ebff421f1779d63ede",
+   "source_sha256": "4e38f948510428acfc511bc3a0996ae804ab39d1d1b088ebff421f1779d63ede",
    "readback_sha256": "fb332bd920e8876e744238a72d34dd6d551f90b868cc3b94faca96f46ae90c61",
    "readback_source_sha256": "6e0560fb0395e48c415c01cba278fca8564f52df7d9271fd3ff470e3d468dc85",
    "readback_ok": true,
@@ -528,9 +528,9 @@
   "rec-a-agent": {
    "id": "1671210",
    "title": "🤖 §7 · The agent: one tool loop, its tools and its models",
-   "version": 25,
-   "sha256": "43815361a3cc05bb0b00b636186bbba8c55547e1a17302303dbb148f2b466a10",
-   "source_sha256": "43815361a3cc05bb0b00b636186bbba8c55547e1a17302303dbb148f2b466a10",
+   "version": 26,
+   "sha256": "97be6a34556b25c8fdcf41bde240164984d73a1f10e7cf3323ae21d9948585b5",
+   "source_sha256": "97be6a34556b25c8fdcf41bde240164984d73a1f10e7cf3323ae21d9948585b5",
    "readback_sha256": "377ba387e3eb790568020286113c0486951c34a31adb8ce275635a4dbb514b97",
    "readback_source_sha256": "43815361a3cc05bb0b00b636186bbba8c55547e1a17302303dbb148f2b466a10",
    "readback_ok": true,
@@ -931,9 +931,9 @@
   },
   "phase-02-ios.jpg": {
    "page": "phase-02",
-   "media": "c5b6e91a-8b15-4911-b3ea-88bb33f74c25",
+   "media": "4ca673df-0342-4d9d-a45d-9c0f0584680d",
    "collection": "contentId-197173",
-   "source": "f5c87854aacd96ca18da185d6c1bf115e4cb720c687b839e06cd6863dd9ffabb"
+   "source": "8a5e33cc85d9821b8f1eb29e9016b5f8b275bfee94a9d7eb8f6df3503bec7aef"
   },
   "phase-02-system.jpg": {
    "page": "phase-02",
@@ -1183,9 +1183,9 @@
   },
   "screens-register-iphone-v4-register.jpg": {
    "page": "screens-register",
-   "media": "f7de9b9c-fd8b-473f-ba50-eda7b0d82a19",
+   "media": "47ead9df-4a7c-4c3c-9502-0d48999df39f",
    "collection": "contentId-295022",
-   "source": "40b5fdb2af886be1782abfe3bdf3300bed12d01398ce435bfffb625f7c5f5471"
+   "source": "3b2612c9a65c2e7050ec8b2334ed7074551bcef82e9b3ab5ca1ddbf131ff8174"
   },
   "screens-register-iphone-v4-check-ins.jpg": {
    "page": "screens-register",
@@ -2497,9 +2497,9 @@
   },
   "screens-register-web-v4-register.jpg": {
    "page": "screens-register",
-   "media": "ee7b049e-125c-4a8f-85a3-6f421917285f",
+   "media": "7807c2e7-2a2e-4809-941f-1583545f2456",
    "collection": "contentId-295022",
-   "source": "e7ee00e8f2af4e8d7efb8e73a73faedb1f4642ac3068b132233f6b117d618434"
+   "source": "06aeb5f99f9d2f51ac82be163beeb824534fc4dd34c3ea87ec1470186ae0a9a6"
   },
   "screens-projection-web-v4-forecast.jpg": {
    "page": "screens-projection",
@@ -2782,13 +2782,25 @@
    "media": "35abb158-dfe2-4345-bb3c-2591aa1ac55e",
    "collection": "contentId-295002",
    "source": "a2bd7cd17a6327781fd6571f929cce78fd210ad35373caa95573ff8a11b0e57d"
+  },
+  "screens-register-web-v4-register-in-the-chat-1a-1.jpg": {
+   "page": "screens-register",
+   "media": "dab63068-c765-47dd-a69d-08bd419a4574",
+   "collection": "contentId-295022",
+   "source": "e76eaf9c615f4d7b936b74ba7059d1e4c76f729597e0bc126ff84d95c6ecdfcc"
+  },
+  "screens-register-web-v4-register-in-the-chat-1a-2.jpg": {
+   "page": "screens-register",
+   "media": "3958e9ef-7f80-4434-8633-54ac931c1d9a",
+   "collection": "contentId-295022",
+   "source": "74350731b338ed497d438a26a267cdfd3c5ab914374ba567fc7e85afb0937657"
   }
  },
  "databases": {
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "b650462ba5f8aa83f08e5715f479b326cd1a281104f4ce0d54edca228460ad24"
+   "sha256": "2a2ceef40ba73f321516c3cf8a2d3bf9059b141691f22f81ad178077ca6a0949"
   }
  }
 }

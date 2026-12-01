@@ -7,6 +7,8 @@
 	import FileText from '@lucide/svelte/icons/file-text';
 	import Smartphone from '@lucide/svelte/icons/smartphone';
 	import { isCheckInCard } from '#lib/cards/checkin.ts';
+	import { isDraftCard } from '#lib/cards/draft.ts';
+	import { isKindCard } from '#lib/cards/kind-approval.ts';
 	import { isQuestionCard } from '#lib/cards/flow.ts';
 	import { isConfirmCard, isFigureCard } from '#lib/cards/kinds.ts';
 	import { isPlanCard } from '#lib/cards/plan.ts';
@@ -19,7 +21,9 @@
 	import { maskAmounts } from '#lib/privacy/mask.ts';
 	import CheckInCard from './CheckInCard.svelte';
 	import ConfirmCard from './ConfirmCard.svelte';
+	import DraftCard from './DraftCard.svelte';
 	import FigureCard from './FigureCard.svelte';
+	import KindApprovalCard from './KindApprovalCard.svelte';
 	import PlanCard from './PlanCard.svelte';
 	import QuestionCard from './QuestionCard.svelte';
 	import WaysCard from './WaysCard.svelte';
@@ -119,6 +123,23 @@
 					/>
 				{:else if canRender(card) && isWaysCard(card)}
 					<WaysCard
+						{card}
+						privacy={privacy.on}
+						onTap={(action: CardAction) => {
+							onTap(card.id, action);
+						}}
+					/>
+				{:else if canRender(card) && isDraftCard(card)}
+					<DraftCard
+						{card}
+						privacy={privacy.on}
+						{onChoose}
+						onTap={(action: CardAction) => {
+							onTap(card.id, action);
+						}}
+					/>
+				{:else if canRender(card) && isKindCard(card)}
+					<KindApprovalCard
 						{card}
 						privacy={privacy.on}
 						onTap={(action: CardAction) => {

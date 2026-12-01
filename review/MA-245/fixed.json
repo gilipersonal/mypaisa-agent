@@ -346,7 +346,15 @@
    "type": "trace",
    "key": "MA-197",
    "field": "undrawn",
-   "contains": "carried by MA-254"
+   "contains": "carried by MA-254",
+   "or_drawn": {
+    "file": "Web v4 \u00b7 Register in the chat 1a.dc.html",
+    "boards": [
+     "Browser \u00b7 Approve a new kind, its checks running \u00b7 Light",
+     "Browser \u00b7 Approve a new kind, its checks failed, phone \u00b7 Light",
+     "Browser \u00b7 Approve a new kind, its checks passed, phone \u00b7 Dark"
+    ]
+   }
   }
  },
  {

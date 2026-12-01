@@ -1,0 +1,525 @@
+/* The draft card and the new kind's card (MA-197), ported from the picked board's own rules
+   (docs/design/app-v1/Web v4 · Register in the chat 1a.dc.html). The card's frame, rows, actions and foot are shell.css's
+   (.cc, .cc-h, .cc-b, .kvr, .cc-a, .cc-f) and its chips the chat's (.chips, .chipb); everything here is scoped to .rg
+   (either card) and .rg-dlg (the second check), so nothing reaches another card. Every colour is a DS v1 token. */
+
+.rg .cc-a {
+	align-items: center;
+}
+.rg .ovr {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.rg .ttl {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	text-wrap: pretty;
+}
+.rg .ttl .lc {
+	width: 20px;
+	height: 20px;
+	flex: none;
+	color: var(--mp-accent);
+}
+.rg .kvr > .kvl {
+	color: var(--mp-ink-2);
+	flex: none;
+	max-width: 45%;
+}
+.rg .kvv {
+	font-weight: 600;
+	text-align: right;
+	min-width: 0;
+	text-wrap: pretty;
+	overflow-wrap: anywhere;
+}
+.rg .kvr > .kvr-r {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 3px;
+	min-width: 0;
+	text-align: right;
+	font-weight: 400;
+}
+.rg .kvln {
+	display: flex;
+	flex-direction: row-reverse;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: flex-start;
+	gap: 3px 8px;
+	min-width: 0;
+}
+.rg .kvln > .src {
+	align-self: center;
+}
+.rg .kvn {
+	font: 400 12px/16px var(--mp-font);
+	color: var(--mp-ink-2);
+	text-wrap: pretty;
+}
+
+/* where each line came from: an icon and a word, never colour alone */
+.rg .src {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	border-radius: 999px;
+	padding: 1px 8px 1px 6px;
+	font: 600 12px/16px var(--mp-font);
+	white-space: nowrap;
+}
+.rg .src .lc {
+	width: 13px;
+	height: 13px;
+	stroke-width: 2.4;
+}
+.rg .src-d {
+	color: var(--mp-hold);
+	background: var(--mp-hold-bg);
+}
+.rg .src-l,
+.rg .src-c {
+	color: var(--mp-ink-2);
+	background: var(--mp-surface-2);
+}
+.rg .src-n {
+	color: var(--mp-pause);
+	background: var(--mp-pause-bg);
+}
+.rg .legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	padding-top: 8px;
+	border-top: 1px solid var(--mp-line);
+	font: 400 12px/16px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+
+/* the one question, on its line: amber means not known yet, never red */
+.rg .needq {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 2px -8px 4px;
+	padding: 10px 8px 12px;
+	border-radius: 14px;
+	background: var(--mp-pause-bg);
+}
+.rg .needl {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font: 600 15px/20px var(--mp-font);
+	color: var(--mp-ink);
+	outline: none;
+}
+.rg .needl .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	color: var(--mp-pause);
+}
+.rg .needq .chipb {
+	background: var(--mp-surface);
+}
+.rg .needq .mp-foot {
+	color: var(--mp-ink);
+}
+/* tokens.css scrolls .mp .chips sideways, which clips; the row keeps 5 px round its chips so a focus ring is never cut */
+.rg .needq .chips {
+	padding: 5px;
+	margin: -5px;
+}
+
+/* Edit: a line that can change is a button with a pencil */
+.rg button.kvr.edl {
+	appearance: none;
+	margin: 0;
+	width: 100%;
+	background: none;
+	border: 0;
+	border-top: 1px solid var(--mp-line);
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+	min-height: 44px;
+	align-items: center;
+}
+.rg button.kvr.edl:hover {
+	background: var(--mp-surface-2);
+}
+.rg .edp {
+	display: inline-grid;
+	place-items: center;
+	margin-left: 8px;
+	color: var(--mp-accent);
+	vertical-align: -3px;
+}
+.rg .edp .lc {
+	width: 16px;
+	height: 16px;
+}
+
+/* an error, a reason, the technical lines */
+.rg .err,
+.rg .info {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 0;
+	padding: 10px 0 2px;
+	border-top: 1px solid var(--mp-line);
+	font: 600 14px/19px var(--mp-font);
+	color: var(--mp-alert);
+}
+.rg .info {
+	font-weight: 400;
+	color: var(--mp-ink-2);
+}
+.rg .err .lc,
+.rg .info .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	margin-top: 1px;
+}
+.rg-fold {
+	border-top: 1px solid var(--mp-line);
+}
+.rg-fold > summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 44px;
+	padding: 0 16px;
+	font: 600 15px/20px var(--mp-font);
+	color: var(--mp-accent);
+	cursor: pointer;
+	list-style: none;
+}
+.rg-fold > summary::-webkit-details-marker {
+	display: none;
+}
+.rg-fold > summary .lc {
+	width: 18px;
+	height: 18px;
+	transition: transform var(--mo-fast) var(--mo-smooth);
+}
+.rg-fold[open] > summary .lc {
+	transform: rotate(180deg);
+}
+.rg .tech {
+	display: flex;
+	flex-direction: column;
+	padding: 0 16px 14px;
+	border-top: 1px solid var(--mp-line);
+}
+.rg .tech > .kvr:first-child {
+	border-top: 0;
+}
+.rg .tech code {
+	font:
+		500 12px/17px ui-monospace,
+		Menlo,
+		monospace;
+	color: var(--mp-ink);
+	overflow-wrap: anywhere;
+	text-align: right;
+}
+
+/* while the engine reads the sentence: the kind's lines as shapes */
+.rg .skl {
+	display: block;
+	height: 12px;
+	border-radius: 6px;
+	background: var(--mp-surface-2);
+}
+.rg .skl-t {
+	width: 60%;
+	height: 18px;
+	margin-top: 4px;
+}
+.rg .cc-b > .kvr:has(> .skl) {
+	padding: 10px 0;
+}
+
+/* a new kind's checks (MA-254) */
+.rk-about {
+	margin: 0;
+	padding-bottom: 8px;
+}
+.rk .cks {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 6px;
+	padding-top: 10px;
+	border-top: 1px solid var(--mp-line);
+}
+.rk .ckbar {
+	height: 8px;
+}
+.rk .ckbar > span {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: var(--mp-meter);
+	transition: width var(--mo-base) var(--mo-smooth);
+}
+.rk .ckg {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font: 400 14px/19px var(--mp-font);
+}
+.rk .ck-i {
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	flex: none;
+	background: var(--mp-surface-2);
+	color: var(--mp-ink-2);
+}
+.rk .ck-i.ok {
+	color: var(--mp-accent);
+}
+.rk .ck-i .lc {
+	width: 14px;
+	height: 14px;
+}
+.rk .ckok,
+.rk .ckbad {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font: 600 15px/20px var(--mp-font);
+}
+.rk .ckok .lc {
+	color: var(--mp-accent);
+	width: 20px;
+	height: 20px;
+	flex: none;
+}
+.rk .ckbad {
+	color: var(--mp-alert);
+}
+.rk .ckbad .lc {
+	width: 20px;
+	height: 20px;
+	flex: none;
+}
+.rk .ckfails {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+}
+.rk .ckfails li {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 8px 0;
+	border-top: 1px solid var(--mp-line);
+}
+.rk .ckx {
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	flex: none;
+	background: var(--mp-alert-bg);
+	color: var(--mp-alert);
+	margin-top: 1px;
+}
+.rk .ckx .lc {
+	width: 14px;
+	height: 14px;
+	stroke-width: 2.6;
+}
+.rk .cc-a .mp-btn-primary[aria-disabled='true'] {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+/* the second check: a dialog over the sheet from 600 px, a sheet over the chat under it */
+.rg-scrim.mp-scrim {
+	position: fixed;
+	z-index: 60;
+}
+.rg-dlg {
+	position: fixed;
+	z-index: 61;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	width: 440px;
+	max-width: calc(100% - 40px);
+	max-height: calc(100% - 40px);
+	overflow: auto;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 22px 22px 18px;
+	border-radius: 24px;
+	background: var(--mp-surface);
+	color: var(--mp-ink);
+	box-shadow:
+		0 0 0 1px var(--mp-line),
+		0 24px 60px rgba(20, 23, 31, 0.3);
+	outline: none;
+}
+.rg-dlg > .grab {
+	display: none;
+	width: 36px;
+	height: 5px;
+	border-radius: 3px;
+	background: var(--mp-track);
+	margin: 0 auto;
+	flex: none;
+}
+.rg-dlg .dlg-ic {
+	width: 44px;
+	height: 44px;
+	border-radius: 14px;
+	display: grid;
+	place-items: center;
+	background: var(--mp-surface-2);
+	color: var(--mp-accent);
+}
+.rg-dlg .dlg-ic.bad {
+	background: var(--mp-alert-bg);
+	color: var(--mp-alert);
+}
+.rg-dlg .dlg-ic .lc {
+	width: 22px;
+	height: 22px;
+}
+.rg-dlg .dlg-t {
+	margin: 0;
+}
+.rg-dlg .c-alert {
+	color: var(--mp-alert);
+	font-weight: 600;
+}
+.rg-dlg .dlg-what {
+	display: flex;
+	flex-direction: column;
+	padding: 2px 12px;
+	border-radius: 14px;
+	background: var(--mp-bg);
+}
+.rg-dlg .dlg-what .kvr:first-child {
+	border-top: 0;
+}
+.rg-dlg .kvv {
+	font-weight: 600;
+	text-align: right;
+}
+.rg-dlg .dlg-acts {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	align-items: stretch;
+}
+.rg-dlg .dlg-acts .lc {
+	width: 18px;
+	height: 18px;
+}
+.rg-dlg .pp {
+	margin: 0;
+}
+@media (max-width: 599px) {
+	.rg-dlg {
+		left: 0;
+		right: 0;
+		top: auto;
+		bottom: 0;
+		transform: none;
+		width: auto;
+		max-width: none;
+		padding: 8px 16px 22px;
+		border-radius: 20px 20px 0 0;
+		box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.18);
+	}
+	.rg-dlg > .grab {
+		display: block;
+	}
+}
+
+/* At 320 the label column keeps 42% and a value wraps under itself, each mark under its value. */
+@media (max-width: 359px) {
+	.rg .kvr > .kvl {
+		max-width: 42%;
+	}
+}
+
+/* Motion: the question draws the eye once; Saved bounces once; the meter fills. Reduce Motion: a cross-fade only. */
+@media (prefers-reduced-motion: no-preference) {
+	.rg .needq {
+		animation: mo-attn 900ms var(--mo-snappy) 700ms 1 both;
+	}
+	.rg-done .ttl .okk {
+		animation: mo-saved var(--mo-slow) var(--mo-bouncy) both;
+	}
+	.rg .needq .chipb {
+		animation: mo-chip var(--mo-base) var(--mo-snappy) both;
+	}
+	.rg-dlg {
+		animation: mo-fade var(--mo-base) linear both;
+	}
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 599px) {
+	.rg-dlg {
+		animation: mo-sheet var(--mo-slow) var(--mo-sheet) both;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.rg .needq,
+	.rg .kvr {
+		animation: mo-fade 150ms linear both;
+	}
+	.rg-fold > summary .lc,
+	.rk .ckbar > span {
+		transition: none;
+	}
+}
+
+/* Increase Contrast: the card, the marks, the question's line, the chips and the lines between rows keep a 1 px edge,
+   as tokens.css gives .ccard and .mp-chip; no new colour. */
+@media (prefers-contrast: more) {
+	.rg.cc,
+	.rg-dlg {
+		box-shadow: 0 0 0 1px var(--mp-ink-3);
+	}
+	.rg .kvr,
+	.rg .legend,
+	.rg .tech,
+	.rg-fold,
+	.rg .cc-f {
+		border-top-color: var(--mp-ink-3);
+	}
+	.rg .src {
+		box-shadow: inset 0 0 0 1px currentColor;
+	}
+	.rg .needq {
+		box-shadow: inset 0 0 0 1px var(--mp-pause);
+	}
+	.rg .chipb {
+		box-shadow: inset 0 0 0 1px var(--mp-ink-3);
+	}
+	.rg .chipb.sel {
+		box-shadow: inset 0 0 0 2px var(--mp-accent);
+	}
+}

@@ -307,8 +307,6 @@ function shell(household = new StubHousehold()) {
 	return { queries, clock, session, heard, stop, stopSession };
 }
 
-const cardIds = (t: Timeline) => t.messages.flatMap((m) => m.cards ?? []).map((c) => c.id);
-
 describe('the mark watches the chat and the pages', () => {
 	it('laps when MyPaisa starts on a message and rings once when a Confirm saves', async () => {
 		const { clock, session, heard, stop, stopSession } = shell();
@@ -318,12 +316,12 @@ describe('the mark watches the chat and the pages', () => {
 		expect(heard).toEqual(['lap']);
 		await session.choose('m1', 'arun');
 		clock.run();
-		expect(heard).toEqual(['lap', 'lap']); // the answer is a message too
-		const confirmId = cardIds(session.timeline).at(-1) ?? '';
-		await session.tap(confirmId, 'confirm');
+		// MA-197: a chip fills the draft card in place, so the answer starts no new message and no lap
+		expect(heard).toEqual(['lap']);
+		await session.tap('m1.draft', 'confirm');
 		clock.run();
-		// one ring for the save, and no lap for the "Done." that follows it
-		expect(heard).toEqual(['lap', 'lap', 'saved']);
+		// one ring for the save, when the draft card edits in place to Saved
+		expect(heard).toEqual(['lap', 'saved']);
 		stop();
 		stopSession();
 	});

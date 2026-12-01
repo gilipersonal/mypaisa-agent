@@ -123,7 +123,7 @@ AREAS = [
       "Web v4 · Chart options.dc.html", "iPhone v4 · Chart options.dc.html"]),
     ("register", "Registering and check-ins",
      "Anything new is created in the chat: a sentence, a screenshot or a statement, the questions only for what is missing, a Confirm card and the audit row. Check-ins ask when a payment, a maturity or a valuation is due, and one tap records it.",
-     ["iPhone v4 · Register.dc.html", "Web v4 · Register.dc.html",
+     ["iPhone v4 · Register.dc.html", "Web v4 · Register.dc.html", "Web v4 · Register in the chat 1a.dc.html",
       "iPhone v4 · Check-ins.dc.html", "Web v4 · Check-ins.dc.html"]),
     ("assets", "Assets and debts",
      "Every record the household owns or owes, one asset and one loan, the event timeline, XIRR with its working, and a figure corrected in place.",
