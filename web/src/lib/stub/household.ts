@@ -133,6 +133,8 @@ export interface StubCorrection {
 export interface StubPlan {
 	id: string;
 	effect: 'new_flow' | 'change_flow' | 'record_event';
+	/** A new flow paid once, not each month (MA-263: the wedding), with its category. */
+	once?: { category: string };
 	what: string;
 	type: 'spend' | 'income';
 	ccy: RecordCurrency;
@@ -164,6 +166,21 @@ export interface StubPlanChange {
 	audit: string;
 }
 
+/** A way to cover a gap an admin applied in the chat (MA-263): which, against which gap, its audit rows, and its Undo
+ * once undone. Kept apart from the plan items: the stub's pages read it for this month's budget and the chat for what
+ * is still short. */
+export interface StubRearrangement {
+	/** The way's id, unique across the evening: `pot`, `trim`, `isa`, `wedding-isa`, `wedding-move`, `wedding-pot`. */
+	id: string;
+	/** The gap it covers: the surplus under the floor, or cash below zero. */
+	gap: 'floor' | 'cash';
+	by: string;
+	at: Date;
+	/** Its audit rows, as written when it was applied. */
+	audit: string[];
+	undone?: { by: string; at: Date; audit: string };
+}
+
 const SET = figures as unknown as FigureSet;
 
 export class StubHousehold {
@@ -185,6 +202,7 @@ export class StubHousehold {
 	#corrections: StubCorrection[] = [];
 	#plans: StubPlan[] = [];
 	#planChanges: StubPlanChange[] = [];
+	#rearrangements: StubRearrangement[] = [];
 	#answers = new Map<string, StubAnswer>();
 	#closed: StubDebt[] = [];
 
@@ -237,6 +255,31 @@ export class StubHousehold {
 
 	changePlan(change: StubPlanChange): void {
 		this.#planChanges = [...this.#planChanges, change];
+	}
+
+	/** The ways applied to cover a gap, oldest first, undone ones included (MA-263). */
+	get rearrangements(): readonly StubRearrangement[] {
+		return this.#rearrangements;
+	}
+
+	/** The way applied against a gap and not undone, if any. */
+	standingWay(gap: StubRearrangement['gap']): StubRearrangement | undefined {
+		return this.#rearrangements.findLast((r) => r.gap === gap && !r.undone);
+	}
+
+	/** Keeps a way applied on an admin's Confirm; a second with the same id while it stands is refused. */
+	rearrange(way: StubRearrangement): void {
+		if (this.#rearrangements.some((r) => r.id === way.id && !r.undone)) throw new Error('That way is applied already.');
+		this.#rearrangements = [...this.#rearrangements, way];
+	}
+
+	/** Undoes a way still standing: it stays in the history with its Undo's audit row. */
+	undoRearrangement(id: string, undone: NonNullable<StubRearrangement['undone']>): StubRearrangement {
+		const way = this.#rearrangements.findLast((r) => r.id === id && !r.undone);
+		if (!way) throw new Error('Nothing standing to undo.');
+		const done = { ...way, undone };
+		this.#rearrangements = this.#rearrangements.map((r) => (r === way ? done : r));
+		return done;
 	}
 
 	/** Adds a record, as the chat's Confirm does, and remembers it as the last change. A second record with the same

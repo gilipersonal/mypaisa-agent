@@ -14,6 +14,7 @@
 	import House from '@lucide/svelte/icons/house';
 	import HousePlus from '@lucide/svelte/icons/house-plus';
 	import Landmark from '@lucide/svelte/icons/landmark';
+	import PartyPopper from '@lucide/svelte/icons/party-popper';
 	import Percent from '@lucide/svelte/icons/percent';
 	import PiggyBank from '@lucide/svelte/icons/piggy-bank';
 	import RotateCcwClock from '@lucide/svelte/icons/rotate-ccw-clock';
@@ -26,6 +27,7 @@
 		calculator: Calculator,
 		calendar: Calendar,
 		car: Car,
+		celebration: PartyPopper,
 		construction: Construction,
 		contract: FileText,
 		gift: Gift,
