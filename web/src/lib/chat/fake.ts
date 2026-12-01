@@ -10,6 +10,7 @@ import { formatMoney } from '#lib/formatting/money.ts';
 import type { StubHousehold } from '#lib/stub/household.ts';
 import { monzoSavings } from '#lib/stub/records.ts';
 import type { CheckInScript } from './checkins.ts';
+import { BudgetScript } from './budget.ts';
 import { PlanScript } from './plans.ts';
 import type { CardAction, ChatTransport, Outgoing } from './transport.ts';
 import { WaysScript } from './ways.ts';
@@ -67,6 +68,17 @@ export class FakeTransport implements ChatTransport {
 	#seq = 0;
 	/** MA-263: the ways to cover a gap a plan leaves, in their own script (`./ways.ts`). */
 	#ways = new WaysScript({
+		emit: (event, data) => {
+			this.#emit(event, data);
+		},
+		after: (key, fn) => {
+			this.#after(key, fn);
+		},
+		now: () => this.clock.now(),
+		household: () => this.household
+	});
+	/** MA-96: a change to the budget made by talking, in its own script (`./budget.ts`). */
+	#budget = new BudgetScript({
 		emit: (event, data) => {
 			this.#emit(event, data);
 		},
@@ -138,6 +150,7 @@ export class FakeTransport implements ChatTransport {
 	}
 
 	choose(messageId: string, chipId: string): Promise<void> {
+		if (this.#budget.choose(messageId, chipId)) return Promise.resolve();
 		if (this.#plans.choose(messageId, chipId)) return Promise.resolve();
 		const draft = this.#drafts.get(messageId);
 		const chip = WHOSE.find((c) => c.id === chipId);
@@ -153,6 +166,10 @@ export class FakeTransport implements ChatTransport {
 	}
 
 	tap(cardId: string, action: CardAction): Promise<void> {
+		if (this.#budget.owns(cardId, action)) {
+			this.#budget.tap(cardId, action);
+			return Promise.resolve();
+		}
 		if (this.#ways.owns(action)) {
 			this.#ways.tap(cardId, action);
 			return Promise.resolve();
@@ -212,6 +229,7 @@ export class FakeTransport implements ChatTransport {
 			this.#emit('reading', { turn_id: id, text: 'Reading it…', meta: READING_META });
 			return;
 		}
+		if (this.#budget.answer(message)) return;
 		if (this.#plans.answer(message)) return;
 		if (this.#ways.answer(message)) return;
 		const text = message.text.trim();

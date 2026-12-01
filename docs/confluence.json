@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 99,
-   "sha256": "0ad95f877f5cf17a2d676c3ae0ee14b61dff8c65b08495285b272a6660b0cdec",
-   "source_sha256": "0ad95f877f5cf17a2d676c3ae0ee14b61dff8c65b08495285b272a6660b0cdec",
+   "version": 100,
+   "sha256": "dfe2b1e4d63faa651f24d63ee0dcbf9d96588ad472128055622a472d1ec39b1a",
+   "source_sha256": "dfe2b1e4d63faa651f24d63ee0dcbf9d96588ad472128055622a472d1ec39b1a",
    "readback_sha256": "680e22b1427d7413864604005ad18e742d3ca03fee6d193b51eb26161d52bfec",
    "readback_source_sha256": "0e452fae276088ea27b3d3c5e599e71a8f84ad3df936f0219f1961745473986e",
    "readback_ok": true,
@@ -42,9 +42,9 @@
   "screens": {
    "id": "197153",
    "title": "Screens, area by area",
-   "version": 23,
-   "sha256": "17b1b39db81e0437b49dd9758da70a79f3cbfd9eab717a00306358b644a9c3f2",
-   "source_sha256": "17b1b39db81e0437b49dd9758da70a79f3cbfd9eab717a00306358b644a9c3f2",
+   "version": 24,
+   "sha256": "b030abd09ef8a5b5d0da65fb4cd25c888b587a32ac280619370f2d9321164db9",
+   "source_sha256": "b030abd09ef8a5b5d0da65fb4cd25c888b587a32ac280619370f2d9321164db9",
    "readback_sha256": "146f2dc41deff3461f57643b3587e1088e0adb78465ebf5423cc22cb7605c224",
    "readback_source_sha256": "c257d1862fdca7d8a14058e348c6fceccc4093a9e6f66ea40e6c7b894b33bff6",
    "readback_ok": true,
@@ -152,9 +152,9 @@
   "phase-06": {
    "id": "66105",
    "title": "Phase 6 · Budget: statements and monthly check-ins",
-   "version": 26,
-   "sha256": "934aa41d4b00c20a309c9f7918b1f2d2bf59276558cd3044c82bc7ff5e40336c",
-   "source_sha256": "934aa41d4b00c20a309c9f7918b1f2d2bf59276558cd3044c82bc7ff5e40336c",
+   "version": 27,
+   "sha256": "950149dbcdb58168d950e77bbeb1045942a32a6f22560010b5875bc61f8d7069",
+   "source_sha256": "950149dbcdb58168d950e77bbeb1045942a32a6f22560010b5875bc61f8d7069",
    "readback_sha256": "c3cf48aa6b12a712167406be8ddf7fdb597b4e48159f19ad375f0a1c6fab305e",
    "readback_source_sha256": "934aa41d4b00c20a309c9f7918b1f2d2bf59276558cd3044c82bc7ff5e40336c",
    "readback_ok": true,
@@ -330,9 +330,9 @@
   "screens-assets": {
    "id": "66185",
    "title": "Screens · Assets and debts",
-   "version": 11,
-   "sha256": "1698b0f520796a79f1d2faaac8f1546be5f444b8c31306141161b13b6837ec0d",
-   "source_sha256": "1698b0f520796a79f1d2faaac8f1546be5f444b8c31306141161b13b6837ec0d",
+   "version": 12,
+   "sha256": "ea3d4fc1d410d2e812372f8dff430a7ac77d6b8e76e7b3c367a4597365639dd6",
+   "source_sha256": "ea3d4fc1d410d2e812372f8dff430a7ac77d6b8e76e7b3c367a4597365639dd6",
    "readback_sha256": "e4e37cccd0df133e62a959770044cd5039c57c685222a689ccffd9e297ab5c40",
    "readback_source_sha256": "c007e91a6e2773f831db71cd8fdc61cbe989444432bc06ccfc1e0a6a1bf4c851",
    "readback_ok": true,
@@ -341,9 +341,9 @@
   "screens-budget": {
    "id": "295042",
    "title": "Screens · Budget and statements",
-   "version": 9,
-   "sha256": "42626574e7665b32789e486a87b1338c9b66ec88bac1273783f65ede07e3bf93",
-   "source_sha256": "42626574e7665b32789e486a87b1338c9b66ec88bac1273783f65ede07e3bf93",
+   "version": 10,
+   "sha256": "a7207536ba28bac8445d1d3fbf824acf0f219bb9464f5ee38a96eade34aa1678",
+   "source_sha256": "a7207536ba28bac8445d1d3fbf824acf0f219bb9464f5ee38a96eade34aa1678",
    "readback_sha256": "11a211bccf82c8fe5405be42386ad36355ef22abad1247763d05903b52680541",
    "readback_source_sha256": "42626574e7665b32789e486a87b1338c9b66ec88bac1273783f65ede07e3bf93",
    "readback_ok": true,
@@ -473,9 +473,9 @@
   "rec-a-registry": {
    "id": "1442042",
    "title": "🗂️ §4 · The holdings registry and the data model",
-   "version": 24,
-   "sha256": "6e0560fb0395e48c415c01cba278fca8564f52df7d9271fd3ff470e3d468dc85",
-   "source_sha256": "6e0560fb0395e48c415c01cba278fca8564f52df7d9271fd3ff470e3d468dc85",
+   "version": 25,
+   "sha256": "f41509ce30fcae23f2e1013c5f02822057f7514c1242e077a57557cfa3f32bf3",
+   "source_sha256": "f41509ce30fcae23f2e1013c5f02822057f7514c1242e077a57557cfa3f32bf3",
    "readback_sha256": "fb332bd920e8876e744238a72d34dd6d551f90b868cc3b94faca96f46ae90c61",
    "readback_source_sha256": "6e0560fb0395e48c415c01cba278fca8564f52df7d9271fd3ff470e3d468dc85",
    "readback_ok": true,
@@ -517,9 +517,9 @@
   "rec-a-wealth": {
    "id": "1409199",
    "title": "🧮 §6 · The wealth maths",
-   "version": 18,
-   "sha256": "7a8a0e1188320a87981ce929ea94e767b0a84ad84f3dee6d4b22b5332cdf9300",
-   "source_sha256": "7a8a0e1188320a87981ce929ea94e767b0a84ad84f3dee6d4b22b5332cdf9300",
+   "version": 19,
+   "sha256": "a4c4153d2726e2dc8a2840ddbbf2b161253a92504bd9cd524aa8ec90e36a6148",
+   "source_sha256": "a4c4153d2726e2dc8a2840ddbbf2b161253a92504bd9cd524aa8ec90e36a6148",
    "readback_sha256": "a7ae57a4a1ad24ff483518cbfdc1d1a1611cbd076f140b3686e495466b5b5a98",
    "readback_source_sha256": "7a8a0e1188320a87981ce929ea94e767b0a84ad84f3dee6d4b22b5332cdf9300",
    "readback_ok": true,
@@ -561,9 +561,9 @@
   "rec-a-notify": {
    "id": "1703997",
    "title": "🔔 §10 to §12 · Notifications, the road from the wealth tracker, and the stack",
-   "version": 29,
-   "sha256": "d571dd674d13cc403aacda70efc9a87688061f3f40b8337cd422f505383d6349",
-   "source_sha256": "d571dd674d13cc403aacda70efc9a87688061f3f40b8337cd422f505383d6349",
+   "version": 30,
+   "sha256": "7513fccdf3f91d5d28c85691cc30ebf6321cf7b3f5dc4d3467f6db374d73cf30",
+   "source_sha256": "7513fccdf3f91d5d28c85691cc30ebf6321cf7b3f5dc4d3467f6db374d73cf30",
    "readback_sha256": "249a0d3e852035b4a4b3d267bafb00d1ea799d1a9c1b921355ab6f85bc684292",
    "readback_source_sha256": "1c5242eea17cd9c92f339e296ae1e1f5907171f4cbe1724e5d14454c4cce7d5d",
    "readback_ok": true,
@@ -979,15 +979,15 @@
   },
   "phase-06-web.jpg": {
    "page": "phase-06",
-   "media": "178e825f-1928-4c7f-9a2c-9a07b0c5fdea",
+   "media": "f5281e99-e61f-495f-a2a9-589099b7fef0",
    "collection": "contentId-66105",
-   "source": "8b98882b990818214de34e733300b2dfaf55bc285c39c4078238a62915cfa84f"
+   "source": "cbc695e3a124314fc9fcd25ff263bb2eaafbb81f5b387000cf6ed6fb80787b2e"
   },
   "phase-06-ios.jpg": {
    "page": "phase-06",
-   "media": "128b2624-67c3-4ae2-945f-a3e869bd5c32",
+   "media": "3bddd0b7-0d5b-4e90-b134-5815d2b4ea08",
    "collection": "contentId-66105",
-   "source": "fe1f604a54c93ba3f989810165c466a9f70b504522e2c2a1bbcdbb346b66541d"
+   "source": "32a9053ecd7740baaaa98359da4ecd2a0376671f2c09279e7c7b4709a05104df"
   },
   "phase-07-web.jpg": {
    "page": "phase-07",
@@ -1213,21 +1213,21 @@
   },
   "screens-assets-ipad-v4-budget-assets-and-debts.jpg": {
    "page": "screens-assets",
-   "media": "0061ebd8-2e30-42f8-8f82-b1f8e3978a6b",
+   "media": "07ff6fd6-022a-4c0b-9ac3-f675fc359a59",
    "collection": "contentId-66185",
-   "source": "afaa82eb86ae24f735b1c9bcce090b2beac077137c22c9dd30ca450ff4bdc79a"
+   "source": "b1cabca55aeba60520e48266a6e8915c22a4f9408f3af96bd9762112314ba478"
   },
   "screens-budget-web-v4-budget.jpg": {
    "page": "screens-budget",
-   "media": "93896ae9-d299-44f3-9f56-f7bbef2d6f9f",
+   "media": "92bc2fbb-1045-416e-a98a-da38e033d807",
    "collection": "contentId-295042",
-   "source": "403dd63c617d3bd8eb9da6bddaf5f08980a251f1e5bb0e93e5cc8ea513af84c3"
+   "source": "e8f5b59530b127c41bd9ebf8471c1d3c58e01cbc846b493e27824bb82aae8848"
   },
   "screens-budget-iphone-v4-budget.jpg": {
    "page": "screens-budget",
-   "media": "7b782167-6787-4d4e-aa04-5a5e8f9b59b6",
+   "media": "3cc7ed94-dc48-4d57-88f6-a3809c225641",
    "collection": "contentId-295042",
-   "source": "9a42964867f8060bd01e4a741dd4847f25f5565ec785bdfb00c9a15d46abf133"
+   "source": "f16fddb1fd63c6cf615b550174afe416bdd0ce6a59e24c5547d6981767a7f008"
   },
   "screens-projection-web-v4-projection.jpg": {
    "page": "screens-projection",
@@ -2710,13 +2710,37 @@
    "media": "8d0ca3b2-9800-4781-a51d-eb80516d229d",
    "collection": "contentId-66185",
    "source": "0813a5a5c77b68ad43530a1f5155aa688a62b6d7e8c8eca8292d73a20d06a0f4"
+  },
+  "screens-budget-web-v4-budget-1a-1.jpg": {
+   "page": "screens-budget",
+   "media": "d3fc4c7a-4d05-4583-b2de-209265e5f051",
+   "collection": "contentId-295042",
+   "source": "97d864f02bf09a1cde14c46b0497e09ebbdd51f85bd565cb88f160871f744318"
+  },
+  "screens-budget-web-v4-budget-1a-2.jpg": {
+   "page": "screens-budget",
+   "media": "6101d5e2-305a-4039-9065-810d529ac486",
+   "collection": "contentId-295042",
+   "source": "ffd8197f89787b9db25185593442e54dcd4898cf0052988bd82f035c4c2eee42"
+  },
+  "screens-budget-web-v4-budget-1a-3.jpg": {
+   "page": "screens-budget",
+   "media": "70f8d43f-52b5-4a6f-a495-6983f2c3a8d2",
+   "collection": "contentId-295042",
+   "source": "6594e2497efc6dd8b84ef5eef3d740e174efe94bf5ff7b5a0d81b2ba19a5ad2e"
+  },
+  "screens-budget-web-v4-budget-1a-4.jpg": {
+   "page": "screens-budget",
+   "media": "8481d9ed-0d56-45bd-9b7d-af2c8dc42be9",
+   "collection": "contentId-295042",
+   "source": "daf0e0b111a2d75de5b11d4755380335a542c345b32f494273db63beb06ff3b5"
   }
  },
  "databases": {
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "2265b58a896c16c6e921515d8bc01cd5b9a471ac1689fe960eaa99a2f027a496"
+   "sha256": "4aad03cfb7ba35a8a1d51dac50efa14141092a453ca18271134ff8ea936482b8"
   }
  }
 }

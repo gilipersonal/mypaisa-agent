@@ -38,12 +38,12 @@ describe('Assets and Debts through the wealth source', () => {
 	});
 
 	it('MA-217: the review switches read slowly, fail, or put three prices a close behind', async () => {
-		const failing = new StubWealthSource(new StubHousehold(), at, 'R1', 'fail');
+		const failing = new StubWealthSource(new StubHousehold(), at, 'R1', {}, 'fail');
 		await expect(failing.debts('household', 'GBP')).rejects.toThrow('could not be read');
-		const behind = new StubWealthSource(new StubHousehold(), at, 'R1', 'behind');
+		const behind = new StubWealthSource(new StubHousehold(), at, 'R1', {}, 'behind');
 		expect((await behind.asset('nasdaq', 'GBP')).value.amount).toBe('507');
 		vi.useFakeTimers();
-		const slow = new StubWealthSource(new StubHousehold(), at, 'R1', 'slow');
+		const slow = new StubWealthSource(new StubHousehold(), at, 'R1', {}, 'slow');
 		const read = slow.debt('car', 'GBP');
 		vi.advanceTimersByTime(4000);
 		expect((await read).title).toBe('Car loan · Close Brothers');

@@ -221,6 +221,25 @@ export interface StubRearrangement {
 	undone?: { by: string; at: Date; audit: string };
 }
 
+/** A change to the budget (MA-96): a category's plan or inflation key, a new category, a member's pay from a month, or
+ * a figure of income corrected in place; kept with its audit row, as the write service would, and its Undo once undone.
+ * `target` is the category's name, `<member>:now`, `<member>:<year>` or `rent`. */
+export interface StubBudgetEdit {
+	id: string;
+	kind: 'plan' | 'key' | 'add' | 'salary' | 'income';
+	target: string;
+	/** What it was and what it is: an amount in its own currency, or a key's name. */
+	from: string;
+	to: string;
+	/** A new category's inflation key, or `none`. */
+	key?: string;
+	how: 'in place' | 'in the chat';
+	by: string;
+	at: Date;
+	audit: string;
+	undone?: { by: string; at: Date; audit: string };
+}
+
 const SET = figures as unknown as FigureSet;
 
 export class StubHousehold {
@@ -243,6 +262,7 @@ export class StubHousehold {
 	#plans: StubPlan[] = [];
 	#planChanges: StubPlanChange[] = [];
 	#rearrangements: StubRearrangement[] = [];
+	#budget: StubBudgetEdit[] = [];
 	#answers = new Map<string, StubAnswer>();
 	#closed: StubDebt[] = [];
 	#added = new Map<string, Date>();
@@ -321,6 +341,24 @@ export class StubHousehold {
 		if (!way) throw new Error('Nothing standing to undo.');
 		const done = { ...way, undone };
 		this.#rearrangements = this.#rearrangements.map((r) => (r === way ? done : r));
+		return done;
+	}
+
+	/** The budget's changes, oldest first, undone ones included (MA-96). */
+	get budgetEdits(): readonly StubBudgetEdit[] {
+		return this.#budget;
+	}
+
+	editBudget(edit: StubBudgetEdit): void {
+		this.#budget = [...this.#budget, edit];
+	}
+
+	/** Undoes a budget change still standing: it stays in the history with its Undo's audit row. */
+	undoBudgetEdit(id: string, undone: NonNullable<StubBudgetEdit['undone']>): StubBudgetEdit {
+		const edit = this.#budget.find((e) => e.id === id && !e.undone);
+		if (!edit) throw new Error('Nothing standing to undo.');
+		const done = { ...edit, undone };
+		this.#budget = this.#budget.map((e) => (e === edit ? done : e));
 		return done;
 	}
 
