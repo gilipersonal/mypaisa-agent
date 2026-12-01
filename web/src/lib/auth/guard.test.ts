@@ -22,6 +22,7 @@ describe('the dev switches', () => {
 		'?audit=evening',
 		'?admin=early',
 		'?check=stale',
+		'?records=behind',
 		'?evening=pot',
 		'?as=asha&evening=wedding',
 		'?local'

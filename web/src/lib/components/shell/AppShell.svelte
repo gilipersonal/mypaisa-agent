@@ -17,6 +17,7 @@
 	import { CheckInScript, checkInScenario } from '#lib/chat/checkins.ts';
 	import { FakeTransport } from '#lib/chat/fake.ts';
 	import LogOut from '@lucide/svelte/icons/log-out';
+	import { provideMember } from '#lib/auth/member.ts';
 	import { browserSession, signedInLine } from '#lib/auth/session.ts';
 	import { Outbox } from '#lib/chat/outbox.ts';
 	import { ChatSession, provideChat } from '#lib/chat/session.svelte.ts';
@@ -30,8 +31,9 @@
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
 	import { StubHousehold } from '#lib/stub/household.ts';
 	import { StubAuditSource, auditScenarioOf } from '#lib/stub/audit.ts';
-	import { StubWealthSource, signedInAs, startsEmpty } from '#lib/stub/source.ts';
+	import { recordsMode, signedInAs, startsEmpty, StubWealthSource } from '#lib/stub/source.ts';
 	import { eveningOf, seedEvening } from '#lib/stub/ways.ts';
+	import { personOf, youId } from '#lib/stub/you.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import { provideShell } from './actions.ts';
 	import { applyAppearance } from './appearance.ts';
@@ -79,8 +81,16 @@
 	// and, with wedding, the wedding too, as the 2a states boards have them (MA-263).
 	const evening = eveningOf(window.location.search);
 	if (evening && !household.empty) seedEvening(household, evening);
-	// ?forecast=pot or ?forecast=wedding opens the Budget forecast on a later state of the evening it draws (MA-262).
-	provideWealth(new StubWealthSource(household, undefined, forecastRunOf(window.location.search)));
+	// ?forecast=pot or ?forecast=wedding opens the Budget forecast on a later state of the evening it draws (MA-262);
+	// ?records=slow, fail or behind shows Assets and Debts loading, unread, or three prices a close behind (MA-217).
+	provideWealth(
+		new StubWealthSource(
+			household,
+			undefined,
+			forecastRunOf(window.location.search),
+			recordsMode(window.location.search)
+		)
+	);
 	// Audit, Files and Activity read the same member's ledger (MA-184), so ?as= set on Home carries over to them.
 	provideAudit(
 		new StubAuditSource({
@@ -135,8 +145,11 @@
 	const chatKey = chatKeyLabel(navigator.platform);
 	const admin = household.members.find((m) => m.id === household.me)?.admin ?? true;
 	provideAdminFlag(admin);
+	// Who is signed in, for the pages that show the member themself (MA-32: You, the viewer Meera too).
+	const me = youId(signedIn);
+	provideMember(me);
 	// Sign out at the sidebar's foot (MA-185, Arun, 25 Nov 2026), from 1024 px; under it, on More.
-	const who = signedInLine(household.members.find((m) => m.id === household.me));
+	const who = signedInLine(personOf(me));
 	async function signOut() {
 		browserSession().signOut();
 		await goto(resolve('/sign-in'));

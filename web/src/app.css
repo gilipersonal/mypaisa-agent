@@ -13,6 +13,7 @@
 @import './lib/styles/forecast.css';
 @import './lib/styles/budget.css';
 @import './lib/styles/checkins.css';
+@import './lib/styles/records.css';
 
 /* Tailwind's dark: follows the theme exactly as the tokens do: the system's setting, unless .t-light or .t-dark
    forces one. */

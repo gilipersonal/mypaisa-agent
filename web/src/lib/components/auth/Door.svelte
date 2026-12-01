@@ -5,12 +5,16 @@
 	import type { Snippet } from 'svelte';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import Landmark from '@lucide/svelte/icons/landmark';
+	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import type { Invite } from '#lib/auth/invite.ts';
 	import '#lib/styles/auth.css';
-	import type { Navy } from './door.ts';
+	import { INVITE_WORDS, type Navy } from './door.ts';
 
 	let { navy, invite, children }: { navy: Navy; invite?: Invite; children: Snippet } = $props();
+
+	// A viewer's invite speaks of the overview, not the whole wealth (MA-32, Members and invites 1a, section 8).
+	const words = $derived(INVITE_WORDS[invite?.role ?? 'member']);
 </script>
 
 <a
@@ -41,26 +45,17 @@
 		{#if navy.kind === 'invite' && invite}
 			<div class="door-saywrap">
 				<h1 class="door-say">{invite.from} invited you to the {invite.household} household</h1>
-				<p class="door-sub">
-					As a member you see the household’s whole wealth and can ask the chat anything about it; the admins add and
-					correct the records.
-				</p>
+				<p class="door-sub">{words.sub}</p>
 				<ul class="door-see">
 					<li>
-						<Landmark class="lc lc-s" aria-hidden="true" /><span>
-							Everything the household owns and owes, in pounds and rupees, in one place.
-						</span>
+						{#if invite.role === 'viewer'}
+							<LayoutDashboard class="lc lc-s" aria-hidden="true" />
+						{:else}
+							<Landmark class="lc lc-s" aria-hidden="true" />
+						{/if}<span>{words.money}</span>
 					</li>
-					<li>
-						<MessageCircle class="lc lc-s" aria-hidden="true" /><span>
-							A chat that answers your questions about it, in plain words.
-						</span>
-					</li>
-					<li>
-						<EyeOff class="lc lc-s" aria-hidden="true" /><span>
-							Privacy mode, to hide every amount when someone is looking.
-						</span>
-					</li>
+					<li><MessageCircle class="lc lc-s" aria-hidden="true" /><span>{words.chat}</span></li>
+					<li><EyeOff class="lc lc-s" aria-hidden="true" /><span>{words.privacy}</span></li>
 				</ul>
 			</div>
 			<span class="door-end"></span>

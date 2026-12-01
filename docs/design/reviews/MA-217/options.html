@@ -1,0 +1,119 @@
+<title>Assets and Debts Options</title>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Layout: one reading column of items, each with its options as tabs over a framed board. Warm ledger tokens (MyPaisa DS v1). */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 70ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.1); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+.nav a:focus-visible, .tabs button:focus-visible, .open a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.item { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.prob { margin: 4px 0 0; color: var(--ink2); max-width: 75ch; }
+.prob b { color: var(--ink); }
+.prob code { font: 13px/18px var(--mono); background: var(--fill); padding: 1px 5px; border-radius: 5px; color: var(--ink); overflow-wrap: anywhere; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.opt { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.opt.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.opt p { margin: 0; font-size: 15px; line-height: 21px; }
+.opt .cost { margin-top: 6px; color: var(--ink2); }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(980px, 88vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; max-width: 90ch; }
+.tbl { overflow-x: auto; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.tbl table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; line-height: 20px; }
+.tbl th, .tbl td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font-weight: 600; color: var(--ink2); font-size: 13px; }
+.tbl td:first-child { font-weight: 600; min-width: 11em; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl th.pick, .tbl td.pick { background: color-mix(in srgb, var(--good-bg) 55%, var(--surface)); }
+@media (max-width: 520px) { .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-217 · options round · Tue 1 Dec 2026</span>
+    <h1>Assets and Debts on the web, three ways</h1>
+    <p>You asked for the web app’s screens to be built end to end on stub data, with an options round before each planned area. This is the round for Assets, one asset, a deposit, correcting a value, Debts and one loan. The planned boards are the starting point, not a pick.</p>
+    <p>Each option is drawn in the web app as built (the sidebar, the head’s four pills, the chat as a sheet, the five tabs on a phone), at 1440 and at 390, in light and dark. Nothing is built, and no picked board has changed. The iPhone and iPad boards follow your pick and are redrawn when iOS starts.</p>
+    <p>Pick one option for each item, or say “none of these” and what to change. The first tab of each item is the one I would pick.</p>
+    <nav class="nav" aria-label="Items"><a href="#a">a · Assets</a><a href="#b">b · Debts</a><a href="#compare">Side by side</a></nav>
+  </header>
+<section class="item" id="a">
+  <div class="ihead"><span class="ikey">a</span><div><h2>Assets, one asset, a deposit and correcting a value</h2><p class="prob">MA-217: “The Assets and one-asset screens show value, XIRR with its working, the event timeline and files, at every door.” Each option shows Assets with its filters, one asset (Parag Parikh Flexi Cap), a deposit (the SBI fixed deposit), a value corrected in place (Home, Reading), amounts hidden, and what a member who is not an admin sees.</p></div></div>
+  <div class="tabs" role="tablist" aria-label="Options for Assets"><button type="button" role="tab" id="t-a-1a" aria-selected="true" data-panel="a" data-opt="1a">1a · The list, and the record beside it <span class="rec">Recommended</span></button><button type="button" role="tab" id="t-a-1b" aria-selected="false" data-panel="a" data-opt="1b">1b · Summary first, a page for each record</button><button type="button" role="tab" id="t-a-1c" aria-selected="false" data-panel="a" data-opt="1c">1c · By date, a ledger for each record</button></div>
+  <div class="opts"><div class="opt on" data-panel="a" data-opt="1a"><p class="why"><b>1a · The list, and the record beside it.</b> Assets is one screen with two panes. The list of all 17 records stays at the left, grouped by kind with its totals and three filter pills. The pane beside it is the summary (what we own, by kind, what matures next) until you choose a record, then that record on one sheet: its value and chart, its figures, XIRR with the working one tap away, its events and files. The next record is one click, with nothing to go back from, and a correction moves the list and its totals where you can see them. On a phone the list is a page and a record is the next page.</p><p class="cost"><b>Trade-off:</b> A new layout for the web app, the first page that is not cards in two columns, with the list scrolling on its own beside the record. The working and the long lists start folded. The record has about 690 px at 1440: wider than 1b’s main column, narrower than the whole page.</p></div><div class="opt" data-panel="a" data-opt="1b"><p class="why"><b>1b · Summary first, a page for each record.</b> The planned boards, carried into the shell as built: the navy total, then every record in cards by kind in two columns, with what matures next. A row opens the record’s own page, with XIRR’s working open in its card. It is the shape Home and the Projection have, and the smallest redraw when iOS starts.</p><p class="cost"><b>Trade-off:</b> Every look at a record is a page away and back. Assets is about one and a half screens tall at 1440, and a filter empties whole cards, so the two columns reflow.</p></div><div class="opt" data-panel="a" data-opt="1c"><p class="why"><b>1c · By date, a ledger for each record.</b> Assets answers when each thing can be used: now, on a maturity date, at 57, or on no date. The bar across the top is the maturity window and filters the list. A record’s page is its ledger: every dated flow, XIRR as the ledger’s own result, a line for today, then what the terms say comes next. A correction is its newest row.</p><p class="cost"><b>Trade-off:</b> Three quarters of what you own has no date, so the bar is lopsided. What kind of thing it is becomes a filter, not the page’s shape. The bar and the ledger are both new to build, and a ledger is long on a phone.</p></div></div>
+  <p class="prob"><b>If picked, it changes:</b> new pages <code>/assets</code> and <code>/assets/[id]</code> under <code>web/src/routes/</code>, their components under <code>web/src/lib/components/assets/</code>, the stub’s records with their value series, flows, events and files (<code>web/src/lib/stub/</code>, from the design figure set), the correction field (the Projection’s <code>EditRow.svelte</code> and <code>wealth/correct.ts</code>, already built), the test ids, and the boards Web v4 · Assets and debts. 1a adds a list-and-record layout to the shell’s styles; 1c adds the availability bar and the ledger table.</p>
+  <p class="prob"><b>Yours to settle with the pick:</b> the acceptance lists a member filter, and every option leaves it to the head’s whose-view pill (Me shows that member’s records and their share of the joint ones); the kinds are Home’s five, so the LIC policy sits under Deposits, where the planned board had Policies apart; Matures counts the age a pension unlocks as well as a deposit’s end; in 1a no record is chosen on arrival, so the summary shows first.</p>
+  <div class="frame"><iframe id="f-a" title="Assets options" loading="lazy" src="reviews/MA-217/a%20%C2%B7%20Assets%20and%20one%20asset.dc.html?embed=1a"></iframe></div>
+  <p class="open"><a id="o-a" href="reviews/MA-217/a%20%C2%B7%20Assets%20and%20one%20asset.dc.html?embed=1a" target="_blank" rel="noopener">Open this option’s boards on their own</a> · the whole canvas: <a href="reviews/MA-217/a%20%C2%B7%20Assets%20and%20one%20asset.dc.html" target="_blank" rel="noopener">a · Assets and one asset.dc.html</a></p>
+</section>
+<section class="item" id="b">
+  <div class="ihead"><span class="ikey">b</span><div><h2>Debts and one loan</h2><p class="prob">MA-214: “The Debts and one-loan screens show what is owed, how it runs off and when each loan ends, at every door.” The same three ways, drawn on the four debts and the HDFC home loan. Under 1024 px Debts is under More.</p></div></div>
+  <div class="tabs" role="tablist" aria-label="Options for Debts"><button type="button" role="tab" id="t-b-1a" aria-selected="true" data-panel="b" data-opt="1a">1a · The list, and the record beside it <span class="rec">Recommended</span></button><button type="button" role="tab" id="t-b-1b" aria-selected="false" data-panel="b" data-opt="1b">1b · Summary first, a page for each record</button><button type="button" role="tab" id="t-b-1c" aria-selected="false" data-panel="b" data-opt="1c">1c · By date, a ledger for each record</button></div>
+  <div class="opts"><div class="opt on" data-panel="b" data-opt="1a"><p class="why"><b>1a · The list, and the record beside it.</b> The same two panes as Assets. The four debts stay at the left, each with how much of it is repaid, with what is coming up under them. The pane beside them is what we owe and how it runs off until you choose a loan, then that loan on one sheet: its balance against its plan, its terms, interest against principal by year, the prepayment what-ifs, its events and files.</p><p class="cost"><b>Trade-off:</b> With only four debts the list is short, so the left column carries Coming up to fill it. The split by year and the what-ifs make a long sheet.</p></div><div class="opt" data-panel="b" data-opt="1b"><p class="why"><b>1b · Summary first, a page for each record.</b> The planned boards in the built shell: the navy total with its run-off line, then the loans, the card and what is coming up in cards. A row opens the loan’s own page.</p><p class="cost"><b>Trade-off:</b> A page away and back for each loan, and each loan’s end date is a small chip on its row.</p></div><div class="opt" data-panel="b" data-opt="1c"><p class="why"><b>1c · By date, a ledger for each record.</b> A bar for each loan from today to the day it ends, soonest first, with what its end frees each month, over what we owe on the same years. Then every date ahead in order. A loan’s page is its ledger: each year’s EMIs split into interest and principal, a line for today, then the schedule to the last EMI.</p><p class="cost"><b>Trade-off:</b> The total and its three figures are a quiet strip, not the navy card. The payoff bars and the ledger are new to build, and a 16-row ledger is long on a phone.</p></div></div>
+  <p class="prob"><b>If picked, it changes:</b> new pages <code>/debts</code> and <code>/debts/[id]</code>, their components under <code>web/src/lib/components/debts/</code>, the stub’s loans with their schedules (the loan maths lives in the engine; the stub carries its results), and the same correction field. 1c adds the payoff bars and the schedule ledger.</p>
+  <p class="prob"><b>Yours to settle with the pick:</b> whether Debts takes the same pick as Assets (drawn so the two can differ, recommended the same); the rate typed in the correction frame, 8.25%, is for the drawing only: it is not in the figure set, and no frame shows what follows from it.</p>
+  <div class="frame"><iframe id="f-b" title="Debts options" loading="lazy" src="reviews/MA-217/b%20%C2%B7%20Debts%20and%20one%20loan.dc.html?embed=1a"></iframe></div>
+  <p class="open"><a id="o-b" href="reviews/MA-217/b%20%C2%B7%20Debts%20and%20one%20loan.dc.html?embed=1a" target="_blank" rel="noopener">Open this option’s boards on their own</a> · the whole canvas: <a href="reviews/MA-217/b%20%C2%B7%20Debts%20and%20one%20loan.dc.html" target="_blank" rel="noopener">b · Debts and one loan.dc.html</a></p>
+</section>
+<section class="item" id="compare">
+  <div class="ihead"><span class="ikey">=</span><div><h2>The three, side by side</h2><p class="prob">The records, the figures and the rules are the same in all three. These are the differences that change how Assets and Debts feel to use and what there is to build.</p></div></div>
+  <div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col" class="pick">1a · The list, and the record beside it</th><th scope="col">1b · Summary first, a page for each record</th><th scope="col">1c · By date, a ledger for each record</th></tr></thead><tbody><tr><td>To see the next record</td><td class="pick">One click; the list stays put</td><td>Back, then a click</td><td>Back, then a click</td></tr><tr><td>XIRR’s working</td><td class="pick">One tap away, opens in place</td><td>Open on the record’s page</td><td>The ledger itself</td></tr><tr><td>What a correction moves in sight</td><td class="pick">The record, its row, its kind’s total, the summary</td><td>The record’s page</td><td>The record, and a new ledger row</td></tr><tr><td>The maturity window</td><td class="pick">A Matures pill</td><td>A Matures pill</td><td>The bar’s five bands</td></tr><tr><td>When each loan ends</td><td class="pick">On each row, and dots on the run-off line</td><td>A chip on each row, dots on the line</td><td>A bar for each loan on a shared time axis</td></tr><tr><td>On a phone</td><td class="pick">The list, then the record</td><td>Cards in one column</td><td>Bands, a dated list, then a ledger</td></tr><tr><td>New to build</td><td class="pick">A list-and-record layout</td><td>Nothing new: cards in two columns</td><td>The bar, the payoff bars, the ledger</td></tr><tr><td>When iOS starts</td><td class="pick">A list then a page on iPhone; a split view on iPad</td><td>As the iPhone and iPad boards drawn today</td><td>New on both</td></tr></tbody></table></div>
+  <p class="prob"><b>Why 1a:</b> the household has 17 records and 4 debts, few enough to keep in view. What people come here to do is look a record up, check it and sometimes correct it, and 1a makes each of those one click with the list still beside them. It keeps the summary first, because the pane is the summary until a record is chosen, and on a phone it is the list and page people already know. 1b is the safest build. 1c is the clearest answer to “when”, and its payoff bars could be borrowed by either of the others later.</p>
+</section>
+  <p class="foot">Nothing here is built. After your pick the chosen boards move into app-v1 with their remaining states (empty, loading, stale prices, an error, a long holding name, many holdings with More), the trace marks MA-217 and MA-214 picked, and the build follows on stub data. In every option anything new is added in the chat, an admin corrects an existing figure in place, and a member who is not an admin views only. Illustrative figures and names only.</p>
+</div>
+<script>
+(function () {
+  // each tab's board, written here when the page is built; never read back from the page
+  var SRC = {
+    "t-a-1a": "reviews/MA-217/a%20%C2%B7%20Assets%20and%20one%20asset.dc.html?embed=1a",
+    "t-a-1b": "reviews/MA-217/a%20%C2%B7%20Assets%20and%20one%20asset.dc.html?embed=1b",
+    "t-a-1c": "reviews/MA-217/a%20%C2%B7%20Assets%20and%20one%20asset.dc.html?embed=1c",
+    "t-b-1a": "reviews/MA-217/b%20%C2%B7%20Debts%20and%20one%20loan.dc.html?embed=1a",
+    "t-b-1b": "reviews/MA-217/b%20%C2%B7%20Debts%20and%20one%20loan.dc.html?embed=1b",
+    "t-b-1c": "reviews/MA-217/b%20%C2%B7%20Debts%20and%20one%20loan.dc.html?embed=1c"
+  };
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-panel'), o = b.getAttribute('data-opt');
+      document.querySelectorAll('.tabs button[data-panel="' + k + '"]').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.opt[data-panel="' + k + '"]').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-opt') === o); });
+      var f = document.getElementById('f-' + k), a = document.getElementById('o-' + k);
+      var s = Object.prototype.hasOwnProperty.call(SRC, b.id) ? SRC[b.id] : null;
+      if (s) { f.src = s; a.href = s; }
+    });
+  });
+  var h = (location.hash || '').slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>

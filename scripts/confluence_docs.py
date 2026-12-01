@@ -110,6 +110,7 @@ AREAS = [
      ["Web v4 · Shell and chat.dc.html", "Web v4 · Chat sheet.dc.html", "Web v4 · Header controls.dc.html",
       "iPhone v4 · Header controls.dc.html", "Mark in motion.dc.html", "iPhone v4 · Mark in motion.dc.html",
       "Web v4 · Login, invite and responsive.dc.html",
+      "Web v4 · Members and invites 1a.dc.html",
       "Web v4 · Chat and guided flows.dc.html", "Shell options.dc.html",
       "iPhone v4 · Chat and guided flows.dc.html", "iPhone v4 · Sign-in and invite.dc.html",
       "iPhone v4 · You and settings.dc.html", "iPad v4 · Adaptive shell and foldable.dc.html"]),
@@ -126,7 +127,8 @@ AREAS = [
       "iPhone v4 · Check-ins.dc.html", "Web v4 · Check-ins.dc.html"]),
     ("assets", "Assets and debts",
      "Every record the household owns or owes, one asset and one loan, the event timeline, XIRR with its working, and a figure corrected in place.",
-     ["Web v4 · Assets and debts.dc.html", "iPhone v4 · Assets and debts.dc.html", "iPad v4 · Budget, assets and debts.dc.html"]),
+     ["Web v4 · Assets and debts.dc.html", "iPhone v4 · Assets and debts.dc.html", "iPad v4 · Budget, assets and debts.dc.html",
+      "Web v4 · Assets and debts 1a.dc.html"]),
     ("budget", "Budget and statements",
      "Each member's income, a plan per category, plan against actual, statements read and categorised, and the month closed on the 1st.",
      ["Web v4 · Budget.dc.html", "iPhone v4 · Budget.dc.html"]),
@@ -1147,7 +1149,7 @@ def render_sync(ctx: Ctx) -> str:
         "<li><strong>One source each.</strong> Estimates and dates live in docs/roadmap.json; stories, boards and code paths in docs/trace.json; the words in PLAN.md and ARCHITECTURE.md. Every page here is generated from them.</li>"
         "<li><strong>The check.</strong> <code>python3 scripts/plan_sync.py check</code> runs on every PR and in CI. It fails when a page in docs/confluence/ is stale or unpublished, a board preview is older than its board, the roadmap or PLAN's Timeline is stale, a board or a section a story cites is missing, or a story In Review or Done names no code, or code that does not exist.</li>"
         "<li><strong>The live side.</strong> <code>/plan-sync</code> compares each page's version here, each epic's due date and every story's key, epic, labels and status in Jira, and fixes or files what differs.</li>"
-        "<li><strong>The receipt</strong> (MA-303). A page sent by hand can arrive cut short (MA-300), so each page is read back from Confluence once it is published and compared with the file sent: <code>python3 scripts/confluence_docs.py set-readback</code> records the receipt, and the check fails while a page published is not read back, or as read back differs from what was published.</li>"
+        "<li><strong>The receipt</strong> (MA-303). A page sent by hand can arrive cut short (MA-300), so each page is read back from Confluence once it is published and compared with the file sent: <code>python3 scripts/confluence_docs.py set-readback</code> records the receipt, and the check fails while a page as read back differs from what was published. Since MA-367 (1 Dec 2026) a read-back is optional, so a publish is quicker: a page not read back is only listed.</li>"
         '<li><strong>The designs, in the repo</strong> (MA-260). Arun, 30 Oct 2026: "for all future design use Local folder and then Claude '
         'Artifact. Claude Design is going away, so no need to push to claude design". The boards are drawn and edited in docs/design/, and '
         "nothing is read from or written to Claude Design again. Git is the boards' only record (MA-296: \"I dont need claude-design sync "
@@ -1692,9 +1694,9 @@ def published_sha(rec: dict) -> str:
 
 
 def receipt_findings(recorded: dict, slugs: list[str]) -> tuple[list[str], list[str]]:
-    """(errors, notes) from the read-back receipts. A failed read-back of what is live is an error; so is a page
-    published under the receipts (its record holds source_sha256, from `set-page ... published`) with no read-back of
-    that publish. Only a page last published before MA-303 (sha256 alone, no source_sha256) with none is a note."""
+    """(errors, notes) from the read-back receipts. A read-back that was taken and differs from what is live is an
+    error. A page with no read-back of its last publish is a note: since MA-367 (Arun, 1 Dec 2026: "The verification
+    process for confluence updates can we skip that please ? its taking long") a publish needs no read-back."""
     errs, unread = [], []
     for s in slugs:
         rec = recorded.get(s, {})
@@ -1702,17 +1704,14 @@ def receipt_findings(recorded: dict, slugs: list[str]) -> tuple[list[str], list[
         if not src:
             continue
         if rec.get("readback_source_sha256") != src:  # none yet, or one for an older publish
-            if rec.get("source_sha256"):
-                errs.append(f"confluence: page {s} is published but not read back: read it back and run set-readback")
-            else:
-                unread.append(s)
+            unread.append(s)
         elif not rec.get("readback_ok"):
             errs.append(f"confluence: page {s} as read back differs from what was published: re-publish it, then set-readback")
     notes = []
     if unread:
         more = f" and {len(unread) - 8} more" if len(unread) > 8 else ""
         notes.append(f"confluence: {len(unread)} published pages have no read-back of what was published "
-                     f"({', '.join(unread[:8])}{more}): read each back and run set-readback")
+                     f"({', '.join(unread[:8])}{more}); optional since MA-367")
     return errs, notes
 
 
@@ -1815,9 +1814,8 @@ def selftest() -> int:
             rec = lambda: load(MANIFEST)["pages"]["p"]  # noqa: E731
             expect("set-page records source_sha256", rec().get("source_sha256"), sha(page))
             errs, notes = receipt_findings(load(MANIFEST)["pages"], ["p"])
-            expect("a page published under the receipts with no read-back is an error (R1-a101)",
-                   [e for e in errs if "published but not read back" in e and "set-readback" in e], errs[:1] or ["(none)"])
-            expect("... one error, and no note", (len(errs), notes), (1, []))
+            expect("MA-367: a page published with no read-back is a note, not an error (it was R1-a101's error)",
+                   (len(errs), len(notes)), (0, 1))
             legacy = {"p": {"id": "42", "title": "P", "version": 3, "sha256": sha(page)}}  # last published before MA-303
             expect("a page published before MA-303 (sha256 alone) with no read-back is a note, not an error",
                    [len(x) for x in receipt_findings(legacy, ["p"])], [0, 1])
@@ -1888,8 +1886,8 @@ def selftest() -> int:
             (PAGES / "p.html").write_text(page + "<p>More.</p>")
             record_page("p", "42", 4, "P", published=True)
             errs, notes = receipt_findings(load(MANIFEST)["pages"], ["p"])
-            expect("a stale read-back (for an older publish) does not count: the page is published but not read back",
-                   [len(errs), len(notes), "published but not read back" in "".join(errs)], [1, 0, True])
+            expect("a stale read-back (for an older publish) does not count as one: since MA-367 it is a note, not an error",
+                   [len(errs), len(notes)], [0, 1])
             expect("... while the stale receipt is kept", rec().get("readback_ok"), False)
             legacy = {"p": {**rec(), "source_sha256": None}}
             legacy["p"].pop("source_sha256")
