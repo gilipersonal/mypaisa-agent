@@ -670,7 +670,7 @@
         "web/src/lib/stub/you.test.ts",
         "web/src/lib/stub/you.ts",
         "web/src/lib/styles/you.css",
-        "web/src/routes/join/[token]/+page.svelte",
+        "web/src/routes/join/",
         "web/src/routes/you/+page.svelte",
         "web/src/routes/you/remembers/+page.svelte"
       ]
