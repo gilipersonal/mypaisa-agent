@@ -1,0 +1,128 @@
+<title>Guided Flows Options</title>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Layout: one reading column; the three options as tabs over a framed board, a row of section buttons to jump inside it. Warm ledger tokens (MyPaisa DS v1). */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 24px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 72ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.prob { margin: 0; color: var(--ink2); max-width: 78ch; }
+.prob b { color: var(--ink); }
+.tabs, .jumps { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.jumps button { min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 14px/18px var(--ui); cursor: pointer; }
+.jumps button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+.tabs button:focus-visible, .jumps button:focus-visible, .open a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); }
+.opt { display: none; background: var(--surface); border-radius: 16px; padding: 14px 16px; box-shadow: inset 0 0 0 1px var(--line); flex-direction: column; gap: 6px; }
+.opt.on { display: flex; }
+.opt p { margin: 0; font-size: 15px; line-height: 21px; }
+.opt .cost { color: var(--ink2); }
+.opt .cost b { color: var(--ink); }
+code { font: 13px/18px var(--mono); }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(980px, 88vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.tbl table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; line-height: 20px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.tbl th { font-weight: 600; color: var(--ink2); font-size: 13px; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td:first-child { font-weight: 600; white-space: nowrap; }
+.asks { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--ink2); max-width: 80ch; }
+.asks b { color: var(--ink); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+@media (max-width: 520px) { .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-39 · options round · Tue 1 Dec 2026</span>
+    <h1>Guided flows in the web chat, three ways</h1>
+    <p>The chat asks one thing at a time to log a transaction, add a holding, update a value or change a setting, with chips, skipping what you already said, then a Confirm card. Each option below draws the same moments in the chat sheet you picked (MA-355 a 1a) and on the phone’s Chat tab: the four flows, the currency check (MA-156), a card that opens its screen and a screen that opens the chat (MA-80), in light and dark, simple and technical, privacy on, and their states.</p>
+    <p>Browser only, as you asked on Tue 1 Dec. Nothing is built and no picked board has changed. Pick one option, or say “none of these” and what to change. The first tab is the one I would pick.</p>
+  </header>
+
+  <section class="tbl" aria-label="The options side by side">
+    <table>
+      <thead><tr><th scope="col">Option</th><th scope="col">How a question looks</th><th scope="col">What answered looks like</th><th scope="col">Confirm</th><th scope="col">Best for</th></tr></thead>
+      <tbody>
+        <tr><td>1a · A card per question <span class="rec">Recommended</span></td><td>A small card with its answers as chips</td><td>Folds in place to one line with a tick, as a check-in’s short flow does</td><td>Its own card at the end</td><td>Matching what you picked for check-ins and plans</td></tr>
+        <tr><td>1b · One card that fills in</td><td>Under the record’s rows, in the same card</td><td>Its row fills in with a tick; every field visible from the start</td><td>The same card, turned into Confirm</td><td>The tidiest conversation</td></tr>
+        <tr><td>1c · Answers at the composer</td><td>A card with the question large, edited in place</td><td>A tag in that card</td><td>The card, turned into Confirm</td><td>Answering fastest, by key or thumb</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="item" aria-labelledby="h-boards" style="display:flex;flex-direction:column;gap:14px">
+    <h2 id="h-boards">The boards</h2>
+    <div class="tabs" role="tablist" aria-label="Options"><button type="button" role="tab" id="t-1a" aria-selected="true" aria-controls="f-o">1a · A card per question <span class="rec">Recommended</span></button><button type="button" role="tab" id="t-1b" aria-selected="false" aria-controls="f-o">1b · One card that fills in</button><button type="button" role="tab" id="t-1c" aria-selected="false" aria-controls="f-o">1c · Answers at the composer</button></div>
+    <div class="opt on" id="n-1a"><p class="why"><b>1a · A card per question, folded to its answer.</b> Each question is its own small card. Answered, it folds in place to one line with its answer and a tick, exactly as a check-in’s short flow does today, and the next question arrives as the next card. At the end the Confirm card stands on its own: one job, one Confirm, one audit row.</p><p class="cost"><b>Best at:</b> The pattern you already picked twice (check-ins, MA-205; plans, 2a a card per step) and the one the code half has: <code>CheckInCard</code> folds its answers and <code>ConfirmCard</code> is built. Every card keeps one plain line for push and VoiceOver, and a folded answer is a 44 px row that reopens its question.</p><p class="cost"><b>Gives up:</b> The longest conversation of the three: four folded lines, then the Confirm card repeats them as rows. In a 600 px sheet the first answers scroll out of sight by the Confirm.</p></div><div class="opt" id="n-1b"><p class="why"><b>1b · One card that fills in.</b> The flow is one card from the first question to Saved. Its rows are the record, every field shown from the start (“—” until answered, a tick once it is), and the open question sits under them with its answers. When the last row fills, the same card becomes the Confirm card; nothing is said twice.</p><p class="cost"><b>Best at:</b> The tidiest conversation and the clearest sense of how long the flow is: you see every field before you answer one, skipped fields arrive already filled (“from your message”), and changing an answer is a tap on its row.</p><p class="cost"><b>Gives up:</b> It is the “one card that grows” you passed over for plans (MA-264, 2b), and it departs from the check-ins’ pattern. The card is tall at 390, its plain line changes at every step, and a screen reader needs each change announced.</p></div><div class="opt" id="n-1c"><p class="why"><b>1c · Answers at the composer.</b> The question is a card in the conversation, edited in place for each step, with the answers so far as small tags. The answers themselves sit in a tray that takes the suggestions’ place above the composer, where the hand and the pointer already are: numbered for the keyboard, the long list and the month opening inside the tray, and typing a name filtering the list as you type.</p><p class="cost"><b>Best at:</b> The fastest to answer: press 1 to 5 on a laptop, or tap at the foot of the phone without reaching up. Type the name becomes a real search over the long list. It is the composer’s “chips that follow the conversation” (ARCHITECTURE §8.1) carried into the flow.</p><p class="cost"><b>Gives up:</b> The question and its answers are apart, top and bottom of the sheet. The tray is a new part at both doors, and with the long list open it leaves about 250 px of conversation in the sheet. Confirm still lives on the card.</p></div>
+    <div class="jumps" role="group" aria-label="Show one part of the board"><button type="button" class="j" id="j-all" aria-pressed="true">Whole board</button><button type="button" class="j" id="j-s1">Log a transaction</button><button type="button" class="j" id="j-s2">Skipped, currency check</button><button type="button" class="j" id="j-s3">The other flows</button><button type="button" class="j" id="j-s4">Card to screen</button><button type="button" class="j" id="j-s5">390 and 320</button><button type="button" class="j" id="j-s6">States</button></div>
+    <div class="frame"><iframe id="f-o" title="The option’s board" loading="lazy" src="reviews/MA-39/1a%20%C2%B7%20A%20card%20per%20question.dc.html"></iframe></div>
+    <p class="open"><a id="o-o" href="reviews/MA-39/1a%20%C2%B7%20A%20card%20per%20question.dc.html" target="_blank" rel="noopener">Open this board on its own</a></p>
+  </section>
+
+  <section aria-labelledby="h-ask" style="display:flex;flex-direction:column;gap:10px">
+    <h2 id="h-ask">Yours to settle with the pick</h2>
+    <ul class="asks">
+      <li><b>Quiet hours as the setting.</b> The planned board changed the check-in time (09:00 to 08:30); ARCHITECTURE §2 names quiet hours (“no pings after 9 pm”) as the setting a member makes, so the boards draw that. Is that the setting you want shown?</li>
+      <li><b>A typed answer makes a bubble.</b> Drawn: a chip you tap makes no bubble of yours, a value you type does. Or should typed answers fold into the card too?</li>
+      <li><b>The member’s refusal comes first.</b> Drawn: a member who asks to log money is told at once, before any question. Should “Tell Arun” stay (it is on the plans refusal today)?</li>
+      <li><b>On iOS, in 1c,</b> the tray is the composer’s glass chip row. In 1a and 1b the answers stay on the solid card.</li>
+    </ul>
+  </section>
+
+  <p class="foot">Illustrative figures from household-v4.json, on Mon 26 Oct 2026: Balanced £22,925 at Friday’s NAV of 18.57, £1 = ₹112.50 (ECB, Fri 23 Oct), Home, Reading £415,000, net worth £439,951. The iPhone and iPad boards follow the pick. Motion cannot be judged from a still; the boards move as the shared motion files say.</p>
+</div>
+<script>
+(function () {
+  // each tab's board, written here when the page is built; never read back from the page
+  var SRC = {
+    "t-1a": "reviews/MA-39/1a%20%C2%B7%20A%20card%20per%20question.dc.html",
+    "t-1b": "reviews/MA-39/1b%20%C2%B7%20One%20card%20that%20fills%20in.dc.html",
+    "t-1c": "reviews/MA-39/1c%20%C2%B7%20Answers%20at%20the%20composer.dc.html"
+};
+  var cur = 't-1a', part = '';
+  var f = document.getElementById('f-o'), a = document.getElementById('o-o');
+  function show() {
+    var s = SRC[cur] + (part ? '?embed=' + part : '');
+    f.src = s; a.href = s;
+  }
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      cur = b.id;
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.opt').forEach(function (x) { x.classList.toggle('on', x.id === 'n-' + b.id.slice(2)); });
+      show();
+    });
+  });
+  document.querySelectorAll('.jumps button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      part = b.id === 'j-all' ? '' : b.id.slice(2);
+      document.querySelectorAll('.jumps button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      show();
+    });
+  });
+})();
+</script>

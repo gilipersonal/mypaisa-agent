@@ -290,7 +290,10 @@ number, so a reference to it holds wherever it now sits.
 
 44. **A receipt is required once the publish path writes one:** a page
     published under receipts with no read-back fails the check, only older
-    pages are notes (MA-303 round 1).
+    pages are notes (MA-303 round 1). Retired for the missing read-back on
+    1 Dec 2026 (MA-367): a publish needs no read-back, and a page with none
+    is a note; a read-back that is taken and differs still fails (lesson 45:
+    only the part Arun stopped is retired).
 
 45. **A retirement takes only the part of a check that ran a retired gate:**
     a check whose records half still guards a rule is narrowed, not retired

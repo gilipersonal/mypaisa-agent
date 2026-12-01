@@ -34,7 +34,8 @@
   "check": {
    "type": "cmd",
    "run": "python3 scripts/confluence_docs.py selftest && grep -q 'a page published under the receipts with no read-back is an error' scripts/confluence_docs.py"
-  }
+  },
+  "retired": "Arun, 1 Dec 2026: \"The verification process for confluence updates can we skip that please ? its taking long, I need faster uploads\"; he chose to turn the receipt check off (MA-367). A read-back taken that differs still fails, and the selftest holds both cases."
  },
  {
   "id": "r1-b1",

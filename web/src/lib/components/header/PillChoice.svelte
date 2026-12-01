@@ -11,6 +11,8 @@
 		icon?: Component<{ class?: string; 'aria-hidden'?: 'true' }> | undefined;
 		/** Listed, and not chosen: a currency the records cannot show yet. */
 		disabled?: boolean | undefined;
+		/** A chip beside the title: a month's "Open" or "Closed" (MA-96), with its design-system class. */
+		chip?: { text: string; class: string } | undefined;
 	}
 </script>
 
@@ -111,7 +113,13 @@
 		<r.icon class="lc lead" aria-hidden="true" />
 	{/if}
 	<span class="vm-b">
-		<span class="vm-t">{r.title}</span>
+		{#if r.chip}
+			<span class="vm-tc">
+				<span class="vm-t">{r.title}</span><span class="mp-chip chip-s {r.chip.class}">{r.chip.text}</span>
+			</span>
+		{:else}
+			<span class="vm-t">{r.title}</span>
+		{/if}
 		{#if r.sub}<span class="vm-s">{r.sub}</span>{/if}
 	</span>
 	{#if r.code}<span class="vm-code">{r.code}</span>{/if}

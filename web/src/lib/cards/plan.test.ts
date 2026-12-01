@@ -71,3 +71,17 @@ describe('the plan card', () => {
 		expect(isPlanCard(env('confirm', body))).toBe(false);
 	});
 });
+
+describe('MA-96 AC1: a refusal’s links, what the agent can do instead', () => {
+	it('takes an ask link, the primary one marked, and refuses a link of no kind or a primary that is not a yes or no', () => {
+		const links = [
+			{ action: 'ask.tell', label: 'Tell Arun', primary: true },
+			{ action: 'ask.whatif', label: 'Show it as a what-if' }
+		];
+		expect(isPlanCard(env('plan', { ...body, links }))).toBe(true);
+		expect(isPlanCard(env('plan', { ...body, links: [{ action: 'tell.arun', label: 'Tell Arun' }] }))).toBe(false);
+		expect(
+			isPlanCard(env('plan', { ...body, links: [{ action: 'ask.tell', label: 'Tell Arun', primary: 'yes' }] }))
+		).toBe(false);
+	});
+});

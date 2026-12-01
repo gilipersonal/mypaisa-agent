@@ -1,17 +1,24 @@
 /** The stub behind the wealth pages' seam: every answer is worked out from the stub household when it is asked for, so
  * a record the chat has just confirmed is in the next read. */
 import type { WealthSource } from '#lib/api/wealth.ts';
-import type { BudgetMonth } from '#lib/wealth/budget.ts';
+import type { BudgetAsk, BudgetCorrection, BudgetMonth, BudgetView } from '#lib/wealth/budget.ts';
 import type { Rates } from '#lib/formatting/fx.ts';
 import type { BudgetForecast } from '#lib/wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '#lib/wealth/overview.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '#lib/wealth/projection.ts';
 import type { PlanChange, Plans } from '#lib/wealth/plans.ts';
+import type { AssetFilters, AssetsPage, DebtsPage, RecordCorrection, RecordSheet } from '#lib/wealth/records.ts';
+import { buildAssets } from './assets.ts';
+import { buildAssetSheet } from './asset-sheet.ts';
+import { buildDebts, buildDebtSheet } from './debts.ts';
+import { correctRecord } from './record-correct.ts';
 import type { StubHousehold } from './household.ts';
 import { buildInvestedOwed, buildOwnOwe } from './home-charts.ts';
 import { buildOverview } from './overview.ts';
 import { buildBudgetForecast, type ForecastRun } from './forecast.ts';
 import { buildBudgetMonth } from './budget.ts';
+import { buildBudget, type StatementStage } from './budget-page.ts';
+import { correctBudget, undoBudget } from './budget-plan.ts';
 import { undoWay } from './ways.ts';
 import { setPlanStatus } from './plan-state.ts';
 import { buildPlans } from './plans.ts';
@@ -24,8 +31,50 @@ export class StubWealthSource implements WealthSource {
 		private readonly now: () => Date = () => new Date(),
 		/** Which of the evening's runs the Budget forecast shows (`./forecast.ts`): the school fees just saved, unless
 		 * the session opens on a later state. */
-		private readonly forecastRun: ForecastRun = 'R1'
+		private readonly forecastRun: ForecastRun = 'R1',
+		/** The Budget page's review states (MA-96): October before it closed, and a read or a Save that fails. */
+		private readonly budgetReview: BudgetReview = {},
+		/** How the Assets and Debts reads behave (`recordsMode`): as they are, slow, failing, or with three prices a
+		 * close behind. */
+		private readonly records?: RecordsMode
 	) {}
+
+	#budgetReads = 0;
+	/** A read of the records, as the mode asks: after a pause, or refused as the api's 503 would be. */
+	#read<T>(make: () => T): Promise<T> {
+		if (this.records === 'fail') return Promise.reject(new Error('The records could not be read.'));
+		if (this.records === 'slow')
+			return new Promise((resolve) =>
+				setTimeout(() => {
+					resolve(make());
+				}, 4000)
+			);
+		return Promise.resolve(make());
+	}
+
+	assets(view: string, currency: DisplayCurrency, filters: AssetFilters): Promise<AssetsPage> {
+		return this.#read(() => buildAssets(this.household, view, currency, filters, this.records === 'behind'));
+	}
+
+	asset(id: string, currency: DisplayCurrency): Promise<RecordSheet> {
+		return this.#read(() => buildAssetSheet(this.household, id, currency, this.records === 'behind'));
+	}
+
+	debts(view: string, currency: DisplayCurrency): Promise<DebtsPage> {
+		return this.#read(() => buildDebts(this.household, view, currency));
+	}
+
+	debt(id: string, currency: DisplayCurrency): Promise<RecordSheet> {
+		return this.#read(() => buildDebtSheet(this.household, id, currency));
+	}
+
+	/** Keeps the correction and its audit row, or rejects with the reason (`./record-correct.ts`). */
+	correctRecord(correction: RecordCorrection): Promise<void> {
+		return new Promise<void>((resolve) => {
+			correctRecord(this.household, correction, this.now());
+			resolve();
+		});
+	}
 
 	rates(): Promise<Rates> {
 		return Promise.resolve(this.household.rates);
@@ -91,12 +140,81 @@ export class StubWealthSource implements WealthSource {
 			resolve();
 		});
 	}
+
+	/** The Budget page (MA-96), worked out from the household as it stands. A review state may hold the first read,
+	 * fail it, fail every read after the first, or take a few seconds over every read after the first. */
+	budget(ask: BudgetAsk): Promise<BudgetView> {
+		this.#budgetReads += 1;
+		const first = this.#budgetReads === 1;
+		const { read, statements } = this.budgetReview;
+		if (read === 'loading') return new Promise<BudgetView>(() => undefined);
+		if (read === 'fail' || (read === 'refail' && !first)) return Promise.reject(new Error(BUDGET_UNREAD));
+		const view = () => buildBudget(this.household, ask, this.now(), statements);
+		if (read === 'slow' && !first)
+			return new Promise<BudgetView>((resolve) => {
+				setTimeout(() => {
+					resolve(view());
+				}, SLOW_MS);
+			});
+		return Promise.resolve(view());
+	}
+
+	correctBudget(correction: BudgetCorrection): Promise<void> {
+		return new Promise<void>((resolve) => {
+			if (this.budgetReview.save === 'unreached') throw new Error(UNREACHED);
+			correctBudget(this.household, correction.id, correction.value, this.now());
+			resolve();
+		});
+	}
+
+	undoBudget(id: string): Promise<void> {
+		return new Promise<void>((resolve) => {
+			undoBudget(this.household, id, this.now(), 'in place');
+			resolve();
+		});
+	}
+}
+
+/** What a refused Save says when the service cannot be reached (board 20, in the correction row's own words). */
+export const UNREACHED = 'MyPaisa could not be reached. Nothing has changed; your figure is still here.';
+export const BUDGET_UNREAD = 'The budget could not be read.';
+/** How long a read again takes in the `slow` review state, so its banner can be seen. */
+export const SLOW_MS = 4000;
+
+/** The Budget page's review states, from the address (MA-96): `?statements=waiting|partly|in` puts October back
+ * before it closed; `?budget=loading|fail|refail|slow` holds, fails or slows its reads; `?budget=unreached` refuses
+ * every Save as if MyPaisa could not be reached. */
+export interface BudgetReview {
+	statements?: StatementStage | undefined;
+	read?: 'loading' | 'fail' | 'refail' | 'slow' | undefined;
+	save?: 'unreached' | undefined;
+}
+
+export function budgetReviewOf(search: string): BudgetReview {
+	const params = new URLSearchParams(search);
+	const asked = params.get('budget');
+	const statements = params.get('statements');
+	return {
+		...(statements === 'waiting' || statements === 'partly' || statements === 'in' ? { statements } : {}),
+		...(asked === 'loading' || asked === 'fail' || asked === 'refail' || asked === 'slow' ? { read: asked } : {}),
+		...(asked === 'unreached' ? { save: 'unreached' as const } : {})
+	};
 }
 
 /** Which household the stub starts with: `?stub=empty` in the address opens the app with no records, to see the empty
  * states; anything else is the illustrative household. */
 export function startsEmpty(search: string): boolean {
 	return new URLSearchParams(search).get('stub') === 'empty';
+}
+
+/** How the stub's Assets and Debts reads behave, for seeing their states (MA-217): `?records=slow` reads for four
+ * seconds, `?records=fail` cannot read, `?records=behind` has three London prices a close behind; anything else reads
+ * as the figure set is. */
+export type RecordsMode = 'slow' | 'fail' | 'behind' | undefined;
+
+export function recordsMode(search: string): RecordsMode {
+	const mode = new URLSearchParams(search).get('records');
+	return mode === 'slow' || mode === 'fail' || mode === 'behind' ? mode : undefined;
 }
 
 /** Who the stubbed session is signed in as: `?as=asha` in the address opens the app as Asha, a member who is not an

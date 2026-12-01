@@ -1,0 +1,117 @@
+<title>Audit, Files and Activity Options</title>
+
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Layout: one reading column; the options as tabs over a framed board. Warm ledger tokens (MyPaisa DS v1), as MA-355's page. */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 70ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.item { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+h3 { margin: 6px 0 0; font: 700 17px/22px var(--ui); letter-spacing: -0.01em; }
+.prob { margin: 4px 0 0; color: var(--ink2); max-width: 75ch; }
+.prob b { color: var(--ink); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.tabs button:focus-visible, .open a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.opt { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.opt.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.opt p { margin: 0; font-size: 15px; line-height: 21px; }
+.opt .cost { color: var(--ink2); }
+.opt .cost b { color: var(--ink); }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(980px, 88vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+@media (max-width: 520px) { .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+/* the comparison: words in columns, scrolling inside its own box on a phone */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.tbl table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; line-height: 20px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.tbl th { font-weight: 600; color: var(--ink2); font-size: 13px; }
+.tbl td:first-child, .tbl th:first-child { min-width: 11em; font-weight: 600; }
+.tbl tr:last-child td { border-bottom: 0; }
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+.lists .opt ol, .plain { margin: 0; padding-left: 20px; font-size: 14px; line-height: 20px; color: var(--ink2); }
+.plain { max-width: 80ch; display: flex; flex-direction: column; gap: 6px; }
+.plain b { color: var(--ink); }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-184 · options round, part 1 · Tue 1 Dec 2026</span>
+    <h1>Audit, Files and Activity on the web, three ways</h1>
+    <p>You asked for the web app’s screens <q>end to end with stub data</q>, <q>Browser only</q>. Audit, Files and Activity have planned boards but no pick, so here they are as three options, each drawn at 1440 and at 390, in light and dark, with Hide amounts on. Nothing is built and no picked board has changed.</p>
+    <p>Pick one option, or say “none of these” and what to change. The first tab is the one I would pick, with the reason.</p>
+  </header>
+  <section class="item" id="audit">
+  <div class="ihead"><span class="ikey">a</span><div><h2>Audit, Files and Activity</h2><p class="prob">The planned board draws all three as one card of five rows. The acceptance asks for more: Audit filtered by member, record and date; each change’s before and after; the run that made it; the file behind it, opened through a link that lasts five minutes; Files; Hide amounts; and Activity’s runs, with what set each off, the tools it called, what it changed and what it cost. Every member reads these pages, and nothing is added, corrected or deleted on them. The three options draw the same nine rows, five files and eleven runs, and differ in where a row’s story goes.</p></div></div>
+  <div class="tabs" role="tablist" aria-label="Options for Audit, Files and Activity"><button type="button" role="tab" id="t-audit-1a" aria-selected="true" data-panel="audit" data-opt="1a">1a · Split view: the list, and the chosen row beside it <span class=rec>Recommended</span></button><button type="button" role="tab" id="t-audit-1b" aria-selected="false" data-panel="audit" data-opt="1b">1b · A timeline that opens in place</button><button type="button" role="tab" id="t-audit-1c" aria-selected="false" data-panel="audit" data-opt="1c">1c · The ledger as a table</button></div>
+  <div class="opts"><div class="opt on" data-panel="audit" data-opt="1a"><p class="why"><b>1a · Split view: the list, and the chosen row beside it.</b> The page is the shell’s own two columns. The left one is the list of rows, newest first, in days. The right one is whatever is chosen in it: a change with its before and after, who, when and through what, the run that made it and the file behind it. Files is the second view of the same page, and Activity is the same split, with the Claude spend and the jobs when no run is chosen. Open shows the file in a viewer over the page, its pages on the left and what was read from it on the right. At 390 the list is the page and a tap pushes the row as its own page.</p><p class="why"><b>Why this one:</b> it is the only option where everything the acceptance names for one change is on screen at once, and where an import can be checked against its statement side by side. Going down a week is one click or one arrow key a row, and the detail never moves. It is also the shape the iPhone and iPad already have for a list and its detail, so the app’s boards can follow it without a new idea.</p><p class="cost"><b>Trade-off:</b> On a phone the detail is a second page. The list gets about six tenths of the width. The viewer needs a way to draw a PDF’s pages inside the app, which the web app does not have today.</p></div><div class="opt" data-panel="audit" data-opt="1b"><p class="why"><b>1b · A timeline that opens in place.</b> One reading column of days. Each entry is a sentence (Arun corrected the value of Home, Reading) with its before and after under it, so the week reads without opening anything. A tap opens the entry where it stands: how it happened, as the run’s own steps, and the file, which opens inside the entry. Beside it on a laptop is the range in counts, by who and by how, and each line is a filter. The page is the same at 1440 and at 390.</p><p class="why"><b>Best at:</b> reading a week as a story, and on a phone, where nothing is a page away.</p><p class="cost"><b>Trade-off:</b> There is no fixed place for the detail. An open entry pushes the rest down, an open run is about 900 px tall, and a file is read at the column’s width with what was read from it under the page, not beside it. It needs the PDF drawn inside the app too.</p></div><div class="opt" data-panel="audit" data-opt="1c"><p class="why"><b>1c · The ledger as a table.</b> One row is one change, and its columns say everything without a click: when, who, the record, before and after, how, the run and the file. Files and Activity are tables of the same kind. A row opens a sheet over the page, the chat’s own kind, for the steps. A file opens in a new tab, in the browser’s own viewer.</p><p class="why"><b>Best at:</b> seeing a whole week at once and reading down a column. It is the smallest build: nothing has to be written to show a PDF.</p><p class="cost"><b>Trade-off:</b> A change of several fields is squeezed into one cell (“and 1 more field”). At 390 there is no table: the columns fold into the same two-line list as 1a. An open file leaves the app, with nothing of MyPaisa beside it.</p></div></div>
+  <div class="frame"><iframe id="f-audit" title="Audit, Files and Activity options"></iframe></div>
+  <p class="open"><a id="o-audit" href="reviews/MA-184/audit/a%20%C2%B7%20Audit%2C%20activity%20and%20files.dc.html?embed=1a" target="_blank" rel="noopener">Open this option’s board on its own</a> · the whole canvas: <a id="w-audit" href="reviews/MA-184/audit/a%20%C2%B7%20Audit%2C%20activity%20and%20files.dc.html" target="_blank" rel="noopener">a · Audit, activity and files.dc.html</a></p>
+  <h3>Side by side</h3>
+  <div class="tbl"><table><thead><tr><th></th><th>1a · Split view</th><th>1b · Timeline</th><th>1c · Table</th></tr></thead><tbody><tr><td>A row’s whole story</td><td>Beside the list, always in the same place</td><td>Inside the list, where the row stands</td><td>On the row, in columns; its steps in a sheet</td></tr><tr><td>At 390</td><td>The list, then the row as its own page</td><td>The same page; entries open in place</td><td>The table folds into a list; a sheet from the bottom</td></tr><tr><td>A file opens</td><td>In a viewer over the page: its pages beside what was read from it</td><td>Inside its entry: its page above what was read from it</td><td>In a new browser tab</td></tr><tr><td>A run in Activity</td><td>Beside the day’s runs</td><td>Inside the day’s runs</td><td>In a sheet over the table</td></tr><tr><td>Clicks to read one change in full</td><td>1</td><td>1</td><td>0 for the row, 1 for its steps</td></tr><tr><td>New to build</td><td>List, detail pane, file viewer, a PDF renderer</td><td>Timeline, counts, inline viewer, a PDF renderer</td><td>Table and sheet; no renderer</td></tr></tbody></table></div>
+  <p class="prob"><b>If picked, it changes:</b> the web app gains its Audit and Activity pages (both are in the sidebar and under More already, and open “not built yet” today), on stub data taken from this round’s ledger, with Hide amounts on both. The board Web v4 · Audit, activity and files is replaced by the picked option with its remaining states, and Browser · Activity and Browser · A run on Web v4 · Shell and chat are redrawn to it. 1a and 1b need a PDF drawn inside the app: a new dependency, and the documents host in the app’s content security policy once the api is real. 1c needs neither. The iPhone and iPad boards follow the pick in their own round; nothing in the app’s boards changes here.</p>
+  <h3>Yours to settle with the pick</h3>
+  <ol class="plain"><li>Is the member filter <b>who made the change</b> (drawn, as “Made by”), with the header’s Household pill deciding whose records are counted? Or should it be whose records the change touched?</li><li>Is <b>a file opened</b> shown among the changes (drawn: a row in lighter type, because each opening is an audit row), or only behind a filter?</li><li>A statement’s import is <b>one row for its Confirm</b> (46 instalments, as the planned boards draw it), not 46 rows. Agreed?</li><li>Do Audit’s figures stay <b>in the currency they were recorded in</b>, whatever the currency pill says? Drawn so: ₹4,60,000 stays in rupees.</li><li><b>Asha is not an admin</b>, so she has sent no file. May she open the statement behind a change to her own fund? ARCHITECTURE says a member opens their own files; only Arun’s view is drawn.</li><li>The range opens on <b>the last 7 days</b> (drawn). “This week” on a Monday would be one day.</li><li>For 1a or 1b, is <b>one new dependency</b> to draw a PDF’s pages inside the app acceptable? 1c avoids it.</li></ol>
+  <h3>What each option draws</h3>
+  <div class="lists"><div class="opt" data-list="1a"><p><b>1a · 16 frames</b></p><ol><li>Audit, a change from a file chosen · Desktop Light</li><li>Audit, a correction in place chosen · Desktop Dark</li><li>Audit · Phone 390 Light</li><li>Audit, a change opened · Phone 390 Dark</li><li>Audit, made by Arun, the record menu open · Desktop Light</li><li>Audit, the filters · Phone 390 Light</li><li>Files, a file chosen · Desktop Light</li><li>Files, the file open · Desktop Dark</li><li>Files · Phone 390 Light</li><li>Files, the file open · Phone 390 Dark</li><li>Activity · Desktop Light</li><li>Activity, a run chosen · Desktop Dark</li><li>Activity · Phone 390 Light</li><li>Activity, a run opened · Phone 390 Dark</li><li>Audit, Hide amounts on · Desktop Light</li><li>Audit, Hide amounts on · Phone 390 Dark</li></ol></div><div class="opt" data-list="1b"><p><b>1b · 16 frames</b></p><ol><li>Audit, an entry from a file opened · Desktop Light</li><li>Audit, a correction opened · Desktop Dark</li><li>Audit · Phone 390 Light</li><li>Audit, an entry opened · Phone 390 Dark</li><li>Audit, made by Asha, from the counts · Desktop Light</li><li>Audit, made by Arun, from the chips · Phone 390 Light</li><li>Files, a file’s entry opened · Desktop Light</li><li>Files, the file open inside its entry · Desktop Dark</li><li>Files · Phone 390 Light</li><li>Files, the file open inside its entry · Phone 390 Dark</li><li>Activity · Desktop Light</li><li>Activity, a run opened · Desktop Dark</li><li>Activity · Phone 390 Light</li><li>Activity, a run opened · Phone 390 Dark</li><li>Audit, Hide amounts on · Desktop Light</li><li>Audit, Hide amounts on · Phone 390 Dark</li></ol></div><div class="opt" data-list="1c"><p><b>1c · 15 frames</b></p><ol><li>Audit · Desktop Light</li><li>Audit, a row’s sheet · Desktop Dark</li><li>Audit · Phone 390 Light</li><li>Audit, a row’s sheet · Phone 390 Dark</li><li>Audit, the date menu open · Desktop Light</li><li>Audit, the filters · Phone 390 Light</li><li>Files · Desktop Light</li><li>A new browser tab · 1c · the file in the browser’s own viewer</li><li>Files · Phone 390 Light</li><li>Activity · Desktop Light</li><li>Activity, a run’s sheet · Desktop Dark</li><li>Activity · Phone 390 Light</li><li>Activity, a run’s sheet · Phone 390 Dark</li><li>Audit, Hide amounts on · Desktop Light</li><li>Audit, Hide amounts on · Phone 390 Dark</li></ol></div></div>
+  <p class="prob"><b>To draw after the pick, for the picked option only:</b> nothing in the range, and a household with no rows or files yet; loading, and a page that could not be read; a link that has expired, and Open again; a file that cannot be shown in the page (a spreadsheet) and one a member may not open; a long run (the statement import, r-1227, with its 46 lines) and a run that failed and was retried; a change of many fields, and a long record or file name; as Asha sees it: a member’s rows, and no Admin center; the record and date menus the option does not draw open; keyboard focus on a row and inside the viewer; 1024 px (the narrowest with the sidebar), 600 px and 1920 px; a deleted record’s rows and files, and the weekly check failing.</p>
+</section>
+  <p class="foot">Nothing here is built. After your pick, the chosen boards move into app-v1 with their remaining states, the trace marks them picked, and the build follows. Motion cannot be judged from a still: each frame on a board has a replay. Illustrative names, figures, files and runs only: the household of household-v4.json on Mon 26 Oct 2026 at 10:05.</p>
+</div>
+<script>
+(function () {
+  // each tab's board, written here when the page is built; never read back from the page
+  var SRC = {
+    "t-audit-1a": "reviews/MA-184/audit/a%20%C2%B7%20Audit%2C%20activity%20and%20files.dc.html?embed=1a",
+    "t-audit-1b": "reviews/MA-184/audit/a%20%C2%B7%20Audit%2C%20activity%20and%20files.dc.html?embed=1b",
+    "t-audit-1c": "reviews/MA-184/audit/a%20%C2%B7%20Audit%2C%20activity%20and%20files.dc.html?embed=1c"
+  };
+  var WHOLE = "reviews/MA-184/audit/a%20%C2%B7%20Audit%2C%20activity%20and%20files.dc.html";
+  // on the round's Artifact the page sits at the root of docs/design; opened from its own folder on a local server, two folders down
+  var UP = /\/reviews\/MA-184\//.test(location.pathname) ? '../../' : '';
+  function show(id) {
+    var s = SRC[id];
+    if (!s) return;
+    document.getElementById('f-audit').src = UP + s;
+    document.getElementById('o-audit').href = UP + s;
+  }
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-panel'), o = b.getAttribute('data-opt');
+      document.querySelectorAll('.tabs button[data-panel="' + k + '"]').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.opt[data-panel="' + k + '"]').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-opt') === o); });
+      show(b.id);
+    });
+  });
+  show('t-audit-1a');
+  document.getElementById('w-audit').href = UP + WHOLE;
+})();
+</script>

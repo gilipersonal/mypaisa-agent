@@ -25,6 +25,24 @@ export interface StubMember {
 
 export interface StubAsset {
 	id: string;
+	/** Bought on a day for an amount (a property). */
+	bought?: readonly [day: string, amount: number];
+	opened?: string;
+	principal?: number;
+	units?: number;
+	nav?: number;
+	price?: number;
+	sip?: readonly [amount: number, day: number];
+	invested?: number;
+	xirr?: number | null;
+	xirr_note?: string;
+	premium_year?: number;
+	premium_due?: string;
+	credited?: string;
+	rent_month?: number;
+	value_note?: string;
+	on_maturity?: string;
+	compounding?: string;
 	kind: string;
 	name: string;
 	account?: string;
@@ -35,6 +53,8 @@ export interface StubAsset {
 	/** `liquid`, `locked`, `locked until 57`, or `locked until <the day it matures>`. */
 	liquidity: string;
 	valued?: string;
+	/** The day of the valuation a correction in place replaced. */
+	valued_was?: string;
 	valuation_due?: string;
 	rate?: number;
 	matures?: string;
@@ -45,6 +65,13 @@ export interface StubAsset {
 
 export interface StubDebt {
 	id: string;
+	principal?: number;
+	term_months?: number;
+	first_payment?: string;
+	payment_day?: number;
+	payments_made?: number;
+	overpaid?: readonly (readonly [day: string, amount: number, what: string])[];
+	linked?: string;
 	kind: string;
 	name: string;
 	country: Country;
@@ -56,7 +83,20 @@ export interface StubDebt {
 	rate_note?: string;
 	ends?: string;
 	autopay: boolean;
-	statement?: { balance: number; due: string; paid: string };
+	statement?: { date?: string; balance: number; minimum?: number; due: string; paid: string };
+	next_statement?: { date: string; due: string };
+}
+
+/** A figure of an asset or a debt an admin corrected in place on its sheet (MA-217, MA-214): kept with what it was, as
+ * the write service keeps the audit row. */
+export interface StubRecordCorrection {
+	recordId: string;
+	field: string;
+	/** The new value and the old, as a correction sends them: "428000", "7.25", "2026-03-12", "25.0506". */
+	value: string;
+	was: string;
+	by: string;
+	at: Date;
 }
 
 /** A plan item as the figure set holds it: a one-off (`repeat` null) or a yearly flow from `when` to `until`. */
@@ -181,6 +221,25 @@ export interface StubRearrangement {
 	undone?: { by: string; at: Date; audit: string };
 }
 
+/** A change to the budget (MA-96): a category's plan or inflation key, a new category, a member's pay from a month, or
+ * a figure of income corrected in place; kept with its audit row, as the write service would, and its Undo once undone.
+ * `target` is the category's name, `<member>:now`, `<member>:<year>` or `rent`. */
+export interface StubBudgetEdit {
+	id: string;
+	kind: 'plan' | 'key' | 'add' | 'salary' | 'income';
+	target: string;
+	/** What it was and what it is: an amount in its own currency, or a key's name. */
+	from: string;
+	to: string;
+	/** A new category's inflation key, or `none`. */
+	key?: string;
+	how: 'in place' | 'in the chat';
+	by: string;
+	at: Date;
+	audit: string;
+	undone?: { by: string; at: Date; audit: string };
+}
+
 const SET = figures as unknown as FigureSet;
 
 export class StubHousehold {
@@ -203,8 +262,11 @@ export class StubHousehold {
 	#plans: StubPlan[] = [];
 	#planChanges: StubPlanChange[] = [];
 	#rearrangements: StubRearrangement[] = [];
+	#budget: StubBudgetEdit[] = [];
 	#answers = new Map<string, StubAnswer>();
 	#closed: StubDebt[] = [];
+	#added = new Map<string, Date>();
+	#recordCorrections: StubRecordCorrection[] = [];
 
 	constructor(options: { empty?: boolean; me?: string } = {}) {
 		this.#assets = options.empty ? [] : [...SET.assets];
@@ -282,11 +344,50 @@ export class StubHousehold {
 		return done;
 	}
 
+	/** The budget's changes, oldest first, undone ones included (MA-96). */
+	get budgetEdits(): readonly StubBudgetEdit[] {
+		return this.#budget;
+	}
+
+	editBudget(edit: StubBudgetEdit): void {
+		this.#budget = [...this.#budget, edit];
+	}
+
+	/** Undoes a budget change still standing: it stays in the history with its Undo's audit row. */
+	undoBudgetEdit(id: string, undone: NonNullable<StubBudgetEdit['undone']>): StubBudgetEdit {
+		const edit = this.#budget.find((e) => e.id === id && !e.undone);
+		if (!edit) throw new Error('Nothing standing to undo.');
+		const done = { ...edit, undone };
+		this.#budget = this.#budget.map((e) => (e === edit ? done : e));
+		return done;
+	}
+
 	/** Adds a record, as the chat's Confirm does, and remembers it as the last change. A second record with the same
 	 * id replaces the first, so a card confirmed twice counts once. */
 	add(asset: StubAsset, at: Date, how: string): void {
 		this.#assets = [...this.#assets.filter((a) => a.id !== asset.id), asset];
+		this.#added.set(asset.id, at);
 		this.lastChange = { recordId: asset.id, at, how };
+	}
+
+	/** When a record the chat added was confirmed; none for the figure set's own records. */
+	addedAt(id: string): Date | undefined {
+		return this.#added.get(id);
+	}
+
+	/** The corrections made in place on the Assets and Debts sheets, oldest first (MA-217, MA-214). */
+	get recordCorrections(): readonly StubRecordCorrection[] {
+		return this.#recordCorrections;
+	}
+
+	/** Keeps a correction to a record's figure and the record as it now stands; the figure set's file never changes. */
+	correctRecord(correction: StubRecordCorrection, record: StubAsset | StubDebt): void {
+		this.#recordCorrections = [...this.#recordCorrections, correction];
+		if (this.#assets.some((a) => a.id === record.id)) {
+			this.#assets = this.#assets.map((a) => (a.id === record.id ? (record as StubAsset) : a));
+		} else {
+			this.#debts = this.#debts.map((d) => (d.id === record.id ? (record as StubDebt) : d));
+		}
 	}
 
 	/** The check-ins' answers (MA-205), by the check-in's id. */

@@ -9,7 +9,11 @@
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import { browserSession } from '#lib/auth/session.ts';
 	import NavIcon from '#lib/components/shell/NavIcon.svelte';
-	import { MORE_PAGES } from '#lib/components/shell/nav.ts';
+	import { ADMIN, MORE_PAGES } from '#lib/components/shell/nav.ts';
+	import { useAdminFlag } from '#lib/components/shell/role.ts';
+
+	// A member who is not an admin never sees the Admin center (MA-184).
+	const pages = useAdminFlag() ? MORE_PAGES : MORE_PAGES.filter((p) => p !== ADMIN);
 
 	async function signOut() {
 		browserSession().signOut();
@@ -28,7 +32,7 @@
 	</header>
 	<nav class="mp-card cpad" aria-label="More pages">
 		<div class="lrows">
-			{#each MORE_PAGES as p (p.href)}
+			{#each pages as p (p.href)}
 				<a class="lrow" href={resolve(p.href)}>
 					<span class="mp-icontile mp-neutral"><NavIcon name={p.icon} small /></span>
 					<span class="rtx mp-sub mp-w6">{p.label}</span>

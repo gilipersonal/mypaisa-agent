@@ -1,7 +1,9 @@
 <script lang="ts">
 	// The join page (MA-185, 1b "An invite link"): the invitation itself on the navy, the way in beside it, with the words
 	// MA-301 e 1a picked; then the passkey offer, as after any first Apple or Google sign-in on this browser, then Home.
-	// A used link says when it was used; an expired one reads as the used one, with the time it ended (decision.md).
+	// A used link says when it was used; an expired one reads as the used one, with the time it ended (decision.md). A
+	// viewer's invite says what a viewer sees, on the navy; a link the owner cancelled says who cancelled it and when, and
+	// reads as the used and expired ones do (MA-32, Web v4 · Members and invites 1a, section 8).
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
@@ -81,6 +83,11 @@
 		{#if link.kind === 'used'}
 			<h1 class="door-h">This invite has been used</h1>
 			<p class="door-p mp-body mp-ink2">Each invite works once. This one was used on {link.usedAt}.</p>
+		{:else if link.kind === 'cancelled'}
+			<h1 class="door-h">This invite was cancelled</h1>
+			<p class="door-p mp-body mp-ink2">
+				{link.invite.from} cancelled this invite on {link.cancelledAt}, so it no longer works.
+			</p>
 		{:else}
 			<h1 class="door-h">This invite has expired</h1>
 			<p class="door-p mp-body mp-ink2">Each invite works for 24 hours. This one ended on {link.endedAt}.</p>

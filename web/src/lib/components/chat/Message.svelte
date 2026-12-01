@@ -5,9 +5,11 @@
 	import CheckCheck from '@lucide/svelte/icons/check-check';
 	import Clock from '@lucide/svelte/icons/clock';
 	import FileText from '@lucide/svelte/icons/file-text';
+	import Smartphone from '@lucide/svelte/icons/smartphone';
 	import { isCheckInCard } from '#lib/cards/checkin.ts';
 	import { isDraftCard } from '#lib/cards/draft.ts';
 	import { isKindCard } from '#lib/cards/kind-approval.ts';
+	import { isQuestionCard } from '#lib/cards/flow.ts';
 	import { isConfirmCard, isFigureCard } from '#lib/cards/kinds.ts';
 	import { isPlanCard } from '#lib/cards/plan.ts';
 	import { canRender } from '#lib/cards/types.ts';
@@ -23,6 +25,7 @@
 	import FigureCard from './FigureCard.svelte';
 	import KindApprovalCard from './KindApprovalCard.svelte';
 	import PlanCard from './PlanCard.svelte';
+	import QuestionCard from './QuestionCard.svelte';
 	import WaysCard from './WaysCard.svelte';
 
 	let {
@@ -58,7 +61,14 @@
 		<div class="mest"><Clock class="lc" aria-hidden="true" />Waiting · sends when you're back online</div>
 	{:else if message.sentLate}
 		<div class="mest"><CheckCheck class="lc" aria-hidden="true" />{message.sentLate}</div>
+	{:else if message.meta}
+		<!-- MA-39, MA-80: the door or the page it was sent from -->
+		<div class="mest">
+			{#if message.metaIcon === 'phone'}<Smartphone class="lc" aria-hidden="true" />{/if}{message.meta}
+		</div>
 	{/if}
+{:else if message.phase === 'done' && !message.text && !message.chips && (message.cards?.length ?? 0) === 0}
+	<!-- MA-39: a turn whose question moved under a typed answer has nothing left to show -->
 {:else}
 	<div class="ai">
 		<Mark class="aim" size={26} />
@@ -132,6 +142,15 @@
 					<KindApprovalCard
 						{card}
 						privacy={privacy.on}
+						onTap={(action: CardAction) => {
+							onTap(card.id, action);
+						}}
+					/>
+				{:else if canRender(card) && isQuestionCard(card)}
+					<QuestionCard
+						{card}
+						privacy={privacy.on}
+						waiting={message.waiting?.[card.id]}
 						onTap={(action: CardAction) => {
 							onTap(card.id, action);
 						}}

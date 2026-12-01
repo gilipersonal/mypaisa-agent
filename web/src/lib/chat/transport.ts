@@ -8,11 +8,16 @@ export interface Outgoing {
 	id: string;
 	text: string;
 	file?: FileRef;
+	/** MA-39: a guided flow's tapped answer, which waits offline like a typed message but makes no bubble. */
+	answer?: { card: string; action: CardAction };
+	/** MA-80: the page a message was sent from ("Flat, Pune"), said under it: "from Flat, Pune’s page". */
+	from?: string;
 }
 
 /** What a card's buttons ask for. A check-in card's buttons send their own ids, `checkin.<answer>` (MA-205). The ways
  * to cover a gap (MA-263): `way.<id>` confirms one, `undo.<id>` undoes one applied, `ways.<gap>` shows them again, and
- * `go.<page>` opens a page (the door goes there; the script says it in the conversation). A draft card (MA-197):
+ * `go.<page>` opens a page (the door goes there; the script says it in the conversation). A guided flow's card (MA-39)
+ * sends `flow.<answer>`: an answer, Cancel, a folded line reopened, Start again. A draft card (MA-197):
  * `draft.line.<field>` reopens a line in Edit, `draft.done` leaves Edit, `draft.again` starts an expired draft again;
  * a new kind's card: `kind.approve.<passkey|apple>` once the second check passed, `kind.change`, `kind.reject`. */
 export type CardAction =
@@ -25,7 +30,10 @@ export type CardAction =
 	| `ways.${string}`
 	| `go.${string}`
 	| `draft.${string}`
-	| `kind.${string}`;
+	| `kind.${string}`
+	| `flow.${string}`
+	/** MA-96: what the agent offers instead of a change it refused ("Tell Arun", "Show it as a what-if"). */
+	| `ask.${string}`;
 
 export interface ChatTransport {
 	/** Starts delivering frames, in order; returns a function that stops. */

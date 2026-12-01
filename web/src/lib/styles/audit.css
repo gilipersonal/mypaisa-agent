@@ -1,0 +1,1512 @@
+/* Audit, Files and Activity (MA-184), ported from the picked board's own rules (docs/design/app-v1/Web v4 · Audit,
+   activity and files 1a.dc.html, "MA-184: Audit, Files and Activity" and "MA-184 1a in app-v1") so the build draws what
+   the board draws. Every class is prefixed au- so none meets the chat's or the boards' own (.kvr, .ftile, .viewer).
+   Every colour is a DS v1 token; the cards, chips, segments, buttons, skeletons and masks are tokens.css's, and the
+   filters' pills and menus are the header's (header.css's .vpill, .vpop, .vm-*). The page's width decides, never the
+   device: the list and its detail stand side by side while the page is 900 px wide or more. */
+
+/* ---------- the page's own bar: the switch, the filters, the count ---------- */
+.au-abar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.au-seg {
+	flex: none;
+	width: 216px;
+}
+.au-seg.wide {
+	width: 264px;
+}
+.au-frow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	min-width: 0;
+}
+.au-cnt {
+	margin-left: auto;
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+	text-align: right;
+}
+.au-skl-t {
+	display: inline-block;
+	width: 132px;
+	height: 12px;
+	border-radius: 999px;
+	vertical-align: middle;
+}
+/* a filter is a pill of the header's own kind: what it filters, in secondary ink, then what it is set to */
+.au-fgrp {
+	display: inline-flex;
+	align-items: center;
+	border-radius: 999px;
+	flex: none;
+	max-width: 100%;
+}
+.vpill.au-flt {
+	font-size: 14px;
+	gap: 6px;
+	max-width: 100%;
+	min-width: 0;
+}
+.au-flt > .au-fl {
+	font-weight: 400;
+	color: var(--mp-ink-2);
+}
+.au-flt > .au-fv {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* a set filter: an ink ring, and a cross to clear it in place of the chevron */
+.au-fgrp.set {
+	box-shadow: inset 0 0 0 1.5px var(--mp-ink);
+	background: var(--mp-surface);
+}
+.au-fgrp.set > .vpill.au-flt {
+	box-shadow: none;
+	background: transparent;
+	padding-right: 2px;
+}
+.au-clr {
+	width: 36px;
+	min-height: 44px;
+	margin: 0 4px 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	color: var(--mp-ink-2);
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+}
+.au-clr > .lc {
+	width: 16px;
+	height: 16px;
+}
+.au-clr:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.au-n {
+	min-width: 20px;
+	height: 20px;
+	border-radius: 999px;
+	background: var(--mp-ink);
+	color: var(--mp-bg);
+	display: inline-grid;
+	place-items: center;
+	font: 700 12px/1 var(--mp-font);
+	font-variant-numeric: tabular-nums;
+}
+.au-fpill > .lc {
+	color: var(--mp-accent);
+}
+
+/* the menus: the header's popover on paper, a little wider for the record list and the two date fields */
+.vpop.au-pop-w {
+	width: 336px;
+}
+.au-pop .vm-i[aria-pressed='true'] .vm-t,
+.au-strong {
+	font-weight: 600;
+}
+.au-sep {
+	height: 1px;
+	margin: 6px 6px;
+	background: var(--mp-line);
+	flex: none;
+}
+.au-rc {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.au-rcl {
+	display: flex;
+	flex-direction: column;
+	max-height: min(420px, 60dvh);
+	overflow-y: auto;
+	outline: none;
+}
+.au-rc.sheet .au-rcl {
+	max-height: none;
+}
+.au-rc.sheet .vm-i {
+	min-height: 52px;
+}
+.au-find {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	margin: 2px 2px 4px;
+	padding: 0 12px;
+	border-radius: 10px;
+	background: var(--mp-surface-2);
+	color: var(--mp-ink-2);
+}
+.au-find > .lc {
+	width: 18px;
+	height: 18px;
+}
+.au-find > input {
+	flex: 1;
+	min-width: 0;
+	min-height: 44px;
+	border: 0;
+	background: transparent;
+	color: var(--mp-ink);
+	font: 400 15px/20px var(--mp-font);
+	outline: none;
+}
+.au-find:focus-within {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 1px;
+}
+.mp .au-find > input:focus-visible {
+	outline: none;
+}
+.au-dfields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	padding: 4px 6px 8px;
+}
+.au-dfield {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+.au-dfield > input {
+	min-height: 44px;
+	box-sizing: border-box;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 10px;
+	background: var(--mp-surface-2);
+	color: var(--mp-ink);
+	font: 500 15px/20px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+	box-shadow: inset 0 0 0 1px var(--mp-line);
+	min-width: 0;
+}
+.au-dfield > input:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 1px;
+}
+.au-showd {
+	margin: 0 6px 6px;
+}
+
+/* under 600 px: one Filters sheet; chips for the choices, a row for the record, and Show */
+.au-fsheet {
+	gap: 14px;
+	padding-left: 20px;
+	padding-right: 20px;
+}
+.au-shh {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
+}
+.au-shh.back {
+	justify-content: flex-start;
+}
+.au-fsec {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.au-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.au-lchip {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--mp-surface);
+	color: var(--mp-ink);
+	box-shadow: inset 0 0 0 1px var(--mp-line);
+	font: 500 15px/20px var(--mp-font);
+	white-space: nowrap;
+	cursor: pointer;
+}
+.au-lchip[aria-pressed='true'] {
+	background: var(--mp-ink);
+	color: var(--mp-bg);
+	box-shadow: none;
+}
+.au-lchip:focus-visible,
+.au-recrow:focus-visible,
+.au-iconbtn:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.au-recrow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 52px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 12px;
+	background: var(--mp-surface-2);
+	color: var(--mp-ink);
+	font: 400 15px/20px var(--mp-font);
+	text-align: left;
+	cursor: pointer;
+}
+.au-recrow > .lc {
+	width: 18px;
+	height: 18px;
+	color: var(--mp-ink-2);
+}
+.au-iconbtn {
+	width: 44px;
+	height: 44px;
+	margin-left: -12px;
+	border: 0;
+	border-radius: 12px;
+	background: none;
+	color: var(--mp-ink);
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+}
+.au-show {
+	width: 100%;
+	margin-top: 4px;
+}
+
+/* ---------- before and after: never colour alone; the arrow is drawn, "became" is read aloud ---------- */
+.au-ba {
+	display: inline-flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 2px 6px;
+	font-variant-numeric: tabular-nums;
+	min-width: 0;
+}
+.au-ba-b {
+	color: var(--mp-ink-2);
+}
+.au-ba-a {
+	font-weight: 600;
+	color: var(--mp-ink);
+}
+.au-ba .au-ba-ar {
+	width: 14px;
+	height: 14px;
+	color: var(--mp-ink-2);
+	align-self: center;
+}
+/* Hide amounts: a mask that keeps its width, so nothing moves; never the figure or its length */
+.mp-mask.au-mask {
+	min-width: 64px;
+	height: 1.15em;
+	vertical-align: -0.2em;
+	user-select: none;
+}
+
+/* ---------- a list whose rows run to the card's edge, so the chosen row is filled to it ---------- */
+.mp-card.au-lcard {
+	padding: 0;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+.au-lbox {
+	display: flex;
+	flex-direction: column;
+	outline: none;
+	padding-bottom: 6px;
+}
+.au-lhead {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 4px 12px;
+	padding: 16px 20px 2px;
+	flex-wrap: wrap;
+}
+.au-aday {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 14px 20px 6px;
+	font: 600 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+.au-aday > span:last-child {
+	font-weight: 400;
+}
+.au-arow,
+.au-rrun {
+	position: relative;
+	display: grid;
+	grid-template-columns: 44px minmax(0, 1fr) auto;
+	column-gap: 12px;
+	align-items: start;
+	width: 100%;
+	box-sizing: border-box;
+	min-height: 60px;
+	margin: 0;
+	padding: 10px 20px;
+	border: 0;
+	background: none;
+	text-align: left;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+.au-rrun {
+	padding: 11px 20px;
+}
+.au-arow::before,
+.au-rrun::before {
+	content: '';
+	position: absolute;
+	left: 76px;
+	right: 0;
+	top: 0;
+	height: 1px;
+	background: var(--mp-line);
+}
+.au-aday + .au-arow::before,
+.au-arow.on::before,
+.au-arow.on + .au-arow::before,
+.au-rrun:first-child::before,
+.au-rrun.on::before,
+.au-rrun.on + .au-rrun::before {
+	display: none;
+}
+.au-arow.on,
+.au-rrun.on {
+	background: var(--mp-surface-2);
+}
+.au-arow.on .mp-neutral,
+.au-rrun.on .mp-neutral {
+	background: var(--mp-surface);
+}
+@media (hover: hover) {
+	.au-arow:not(.on):hover,
+	.au-rrun:not(.on):hover {
+		background: color-mix(in srgb, var(--mp-surface-2) 60%, transparent);
+	}
+}
+/* the ring is the system's: 3 px in the focus colour, drawn inside the row */
+.mp .au-arow:focus-visible,
+.mp .au-rrun:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: -3px;
+	border-radius: 12px;
+}
+.mp .au-arow.on:focus-visible,
+.mp .au-rrun.on:focus-visible {
+	border-radius: 0;
+}
+.au-tm {
+	font: 600 13px/20px var(--mp-font);
+	color: var(--mp-ink-2);
+	font-variant-numeric: tabular-nums;
+}
+.au-mn {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+/* a name is never cut: it wraps onto as many lines as it needs, and one with no spaces breaks wherever it must */
+.au-nm,
+.au-fnm,
+.au-ttl {
+	overflow-wrap: anywhere;
+}
+.au-rt,
+.au-r-rt {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 4px;
+	padding-top: 1px;
+}
+.au-r-rt {
+	gap: 3px;
+	text-align: right;
+}
+.au-how {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+.au-how > .lc {
+	width: 13px;
+	height: 13px;
+	color: inherit;
+}
+.au-how-w,
+.au-mlp {
+	display: none;
+}
+/* the words that follow in a line: "· Arun", "· 80 ms" */
+.au-sp {
+	margin-left: 0.3em;
+}
+.au-lab {
+	margin-right: 0.3em;
+}
+/* Files: the tile stands in the time's place */
+.au-arow.au-frow {
+	grid-template-columns: 44px minmax(0, 1fr) auto;
+	padding-top: 10px;
+	padding-bottom: 10px;
+}
+.au-tl {
+	font:
+		400 12px/16px ui-monospace,
+		'SF Mono',
+		Menlo,
+		monospace;
+	color: var(--mp-ink-2);
+	overflow-wrap: anywhere;
+}
+.au-tl.au-tl-ink {
+	font-size: 13px;
+	line-height: 18px;
+	color: var(--mp-ink);
+}
+.au-cost {
+	font-variant-numeric: tabular-nums;
+}
+.au-out {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font: 600 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+	white-space: nowrap;
+}
+.au-out > .lc {
+	width: 16px;
+	height: 16px;
+}
+.au-out.bad {
+	color: var(--mp-alert);
+}
+
+/* ---------- the detail of one row: sections split by hairlines, never boxed again ---------- */
+.mp-card.au-insp {
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+}
+.au-insp > section {
+	padding: 16px 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.au-insp > section + section,
+.au-insp > section + .au-estate {
+	border-top: 1px solid var(--mp-line);
+}
+.au-shd {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 12px;
+}
+.au-shd > :first-child {
+	min-width: 0;
+}
+.au-fhd {
+	align-items: flex-start;
+}
+.au-fhd > .mp-btn {
+	flex: none;
+}
+.au-fhd > .au-solo-ft {
+	flex: 1;
+}
+.au-fhd:has(> .au-solo-ft) {
+	align-items: center;
+}
+.au-ttl {
+	margin: 0;
+}
+.au-about {
+	margin-top: -6px;
+}
+.au-gap {
+	margin-top: 8px;
+}
+.au-bag {
+	display: grid;
+	grid-template-columns: minmax(88px, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
+	font: 400 14px/20px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+}
+.au-bag.many {
+	grid-template-columns: minmax(104px, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.au-bag-r {
+	display: contents;
+}
+.au-bag .h {
+	font: 600 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+	padding: 0 12px 6px 0;
+}
+.au-bag .c {
+	padding: 8px 12px 8px 0;
+	border-top: 1px solid var(--mp-line);
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.au-bag .f,
+.au-bag .b {
+	color: var(--mp-ink-2);
+}
+.au-bag .a {
+	font-weight: 600;
+}
+.au-kvs {
+	display: flex;
+	flex-direction: column;
+}
+.au-kvr {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 12px;
+	padding: 7px 0;
+	border-top: 1px solid var(--mp-line);
+	font: 400 14px/19px var(--mp-font);
+}
+.au-kvs > .au-kvr:first-child {
+	border-top: 0;
+	padding-top: 0;
+}
+.au-kvs > .au-kvr:last-child {
+	padding-bottom: 0;
+}
+.au-kvr > span:first-child {
+	color: var(--mp-ink-2);
+	flex: none;
+}
+.au-kvr > span:last-child {
+	font-weight: 600;
+	text-align: right;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.au-kvr > span.au-code {
+	font:
+		400 13px/18px ui-monospace,
+		'SF Mono',
+		Menlo,
+		monospace;
+}
+.au-kvr > span.au-badv {
+	color: var(--mp-alert);
+	display: inline-flex;
+	gap: 6px;
+	align-items: flex-start;
+	justify-content: flex-end;
+}
+.au-badv > .lc {
+	width: 16px;
+	height: 16px;
+	margin-top: 2px;
+}
+.au-lnk {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 44px;
+	margin: -12px 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--mp-accent);
+	font: 600 14px/20px var(--mp-font);
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.au-lnk > .lc {
+	width: 16px;
+	height: 16px;
+}
+.au-lnk.au-lnk-b {
+	margin: 0;
+	font-size: 16px;
+}
+.au-more {
+	align-self: flex-start;
+}
+.au-lnk:focus-visible,
+.au-crumb:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+	border-radius: 6px;
+}
+.au-crumb {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	min-height: 44px;
+	margin: -10px 0 -4px -6px;
+	align-self: flex-start;
+	color: var(--mp-accent);
+	font: 600 15px/20px var(--mp-font);
+	text-decoration: none;
+}
+.au-crumb > .lc {
+	width: 18px;
+	height: 18px;
+}
+
+/* a file: its kind on a page-shaped tile (a picture shows itself), its name, its size, and Open */
+.au-ftile {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	min-width: 0;
+}
+.au-fbody {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.au-ftile > .mp-btn {
+	flex: none;
+}
+.au-fth {
+	width: 44px;
+	height: 56px;
+	border-radius: 6px;
+	background: var(--mp-surface-2);
+	box-shadow: inset 0 0 0 1px var(--mp-line);
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	color: var(--mp-ink-2);
+	font: 700 12px/14px var(--mp-font);
+	letter-spacing: 0.02em;
+}
+.au-fth > .lc {
+	width: 16px;
+	height: 16px;
+}
+.au-fth.img {
+	background: var(--mp-hero);
+	color: var(--mp-hero-ink-2);
+	box-shadow: none;
+}
+.au-fth.lg {
+	width: 64px;
+	height: 82px;
+	border-radius: 8px;
+}
+.au-fth.lg > .lc {
+	width: 24px;
+	height: 24px;
+}
+.au-fnm {
+	font: 600 15px/20px var(--mp-font);
+}
+.au-fnmw {
+	min-width: 0;
+}
+.au-fnote {
+	display: flex;
+	gap: 6px;
+	align-items: flex-start;
+	margin: 0;
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+	text-wrap: pretty;
+}
+.au-fnote > .lc {
+	width: 15px;
+	height: 15px;
+	margin-top: 1.5px;
+	flex: none;
+}
+.mp-btn > .lc {
+	width: 18px;
+	height: 18px;
+}
+/* the chosen file's first page, cut at the card's height */
+.au-insp > section.au-pvw {
+	padding: 16px 20px 0;
+	height: 196px;
+	overflow: hidden;
+	background: var(--mp-surface-2);
+	align-items: center;
+	border-top: 1px solid var(--mp-line);
+}
+.au-pvimg {
+	width: min(100%, 406px);
+	display: block;
+	border-radius: 4px 4px 0 0;
+	box-shadow: var(--mp-shadow);
+}
+.au-pvimg.pic {
+	width: auto;
+	height: 360px;
+}
+.au-nopv {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	padding: 14px;
+	border-radius: 12px;
+	background: var(--mp-surface-2);
+}
+.au-xrows {
+	display: flex;
+	flex-direction: column;
+}
+.au-xrow {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 8px;
+	padding: 6px 0;
+	border-top: 1px solid var(--mp-line);
+	font: 400 13px/18px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+}
+.au-xrows > .au-xrow:first-child {
+	border-top: 0;
+}
+.au-xrow > :last-child {
+	font-weight: 600;
+	text-align: right;
+}
+.au-xrow.au-xrow-p {
+	font-size: 14px;
+	line-height: 20px;
+}
+.au-xrow.au-xrow-p > :first-child {
+	color: var(--mp-ink-2);
+}
+.au-xrow.more > span {
+	font-weight: 400;
+	color: var(--mp-ink-2);
+}
+.au-xrow.tot {
+	border-top: 1.5px solid var(--mp-ink-2);
+}
+.au-xrow.tot > span {
+	font-weight: 600;
+}
+
+/* a run's steps and model calls, as Web v4 · Shell and chat draws them */
+.au-steps,
+.au-calls,
+.au-jobs {
+	display: flex;
+	flex-direction: column;
+}
+.au-step {
+	display: grid;
+	grid-template-columns: 62px minmax(0, 1fr);
+	gap: 12px;
+	padding: 9px 0;
+	border-top: 1px solid var(--mp-line);
+}
+.au-step > span:first-child {
+	font-variant-numeric: tabular-nums;
+}
+.au-call {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 9px 0;
+	border-top: 1px solid var(--mp-line);
+}
+.au-steps > .au-step:first-child,
+.au-calls > .au-call:first-child,
+.au-jobs > .au-jrow:first-child {
+	border-top: 0;
+	padding-top: 0;
+}
+.au-steps > .au-step:last-child,
+.au-calls > .au-call:last-child,
+.au-jobs > .au-jrow:last-child {
+	padding-bottom: 0;
+}
+.au-errbox {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 12px 14px;
+	border-radius: 12px;
+	background: var(--mp-alert-bg);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-alert) 45%, transparent);
+}
+.au-eh {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	font: 600 15px/20px var(--mp-font);
+}
+.au-eh > .lc {
+	width: 18px;
+	height: 18px;
+	color: var(--mp-alert);
+}
+
+/* the spend meter, the jobs and the prices, as Browser · Activity draws them */
+.au-spend {
+	gap: 8px;
+}
+.au-spfig {
+	display: flex;
+	gap: 8px;
+	align-items: baseline;
+	flex-wrap: wrap;
+}
+.au-mwrap {
+	position: relative;
+	margin-top: 4px;
+}
+.au-meter {
+	height: 10px;
+}
+.au-meter.thin {
+	height: 8px;
+}
+.au-mfill {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: var(--mp-meter);
+}
+.au-tick {
+	position: absolute;
+	top: -3px;
+	bottom: -3px;
+	width: 2px;
+	margin-left: -1px;
+	border-radius: 1px;
+	background: var(--mp-ink-2);
+}
+.au-ticks {
+	position: relative;
+	height: 16px;
+	font: 500 12px/16px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+.au-ticks > span {
+	position: absolute;
+	transform: translateX(-50%);
+}
+.au-jrow {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 2px 12px;
+	padding: 9px 0;
+	border-top: 1px solid var(--mp-line);
+	align-items: baseline;
+}
+.au-jl {
+	grid-column: 1 / -1;
+}
+.au-jrow > .mp-chip {
+	justify-self: end;
+}
+.au-stale {
+	color: var(--mp-pause);
+	background: var(--mp-pause-bg);
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+.au-stale > .lc {
+	width: 13px;
+	height: 13px;
+}
+.au-inl {
+	vertical-align: 1px;
+	margin: 0 2px;
+}
+.au-pnotes {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-top: 12px;
+	border-top: 1px solid var(--mp-line);
+}
+.au-alarm {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	gap: 12px;
+	align-items: start;
+}
+
+/* ---------- nothing to show, and could not load: one card, said plainly, with the way on ---------- */
+.au-estate {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 14px;
+	box-sizing: border-box;
+}
+.mp-card.au-estate {
+	padding: 28px 24px;
+}
+.au-estate.au-in {
+	padding: 20px;
+}
+.au-es-t {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-width: 60ch;
+}
+.au-es-t > h2,
+.au-es-t > h3,
+.au-es-t > p {
+	margin: 0;
+	text-wrap: pretty;
+}
+.au-es-a {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	align-items: center;
+}
+.au-estate .mp-icontile {
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+}
+.au-estate .mp-icontile > .lc {
+	width: 20px;
+	height: 20px;
+}
+
+/* ---------- the chain failing its weekly check: red is right here, an alert that asks for a person ---------- */
+.au-abanner {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	padding: 14px 16px;
+	border-radius: 14px;
+	background: var(--mp-alert-bg);
+	color: var(--mp-ink);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-alert) 45%, transparent);
+}
+.au-abanner > .lc {
+	color: var(--mp-alert);
+	margin-top: 1px;
+}
+.au-ab-t {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	flex: 1;
+	min-width: 0;
+}
+.au-ab-t > p {
+	margin: 0;
+	text-wrap: pretty;
+}
+.au-lnk.au-ab-l {
+	margin: -8px 0;
+	color: var(--mp-ink);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* ---------- loading: the page's own shapes, in the skeleton's tone ---------- */
+.au-skr {
+	pointer-events: none;
+}
+.au-sk {
+	display: block;
+	height: 14px;
+	border-radius: 999px;
+}
+.au-sk.sm {
+	height: 11px;
+}
+.au-sk.lg {
+	height: 20px;
+}
+.au-sk.pill {
+	width: 84px;
+	height: 20px;
+}
+.au-sk.btn {
+	width: 88px;
+	height: 44px;
+	border-radius: 12px;
+	flex: none;
+}
+.au-w12 {
+	width: 12%;
+}
+.au-w16 {
+	width: 16%;
+}
+.au-w20 {
+	width: 20%;
+}
+.au-w28 {
+	width: 28%;
+}
+.au-w40 {
+	width: 40%;
+}
+.au-w48 {
+	width: 48%;
+}
+.au-w50 {
+	width: 50%;
+}
+.au-w60 {
+	width: 60%;
+}
+.au-w72 {
+	width: 72%;
+}
+.au-w80 {
+	width: 80%;
+}
+.au-w100 {
+	width: 100%;
+}
+.au-skr .au-mn {
+	gap: 8px;
+}
+.au-skrow {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 24px;
+	padding: 4px 0;
+}
+.au-skrow > .au-sk {
+	width: 70%;
+}
+.au-skkv {
+	display: flex;
+	justify-content: space-between;
+	padding: 6px 0;
+}
+
+/* ---------- the two columns: side by side from a page of 900 px, the detail staying put as the list scrolls ---------- */
+.mp-cols.au-cols {
+	grid-template-columns: minmax(0, 1fr);
+}
+@container page (min-width: 900px) {
+	.mp-cols.au-cols.au-split {
+		grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr);
+		gap: 24px;
+	}
+	.au-detcol {
+		position: sticky;
+		top: 16px;
+		max-height: calc(100dvh - 32px);
+		overflow-y: auto;
+		scrollbar-width: thin;
+		border-radius: var(--mp-r-card);
+	}
+}
+/* a row's own page: the detail keeps a reading measure from 600 px up */
+.au-solohead .ttlwrap {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.au-solo-t {
+	margin: 0;
+	font: 700 1.75rem/2.125rem var(--mp-font);
+	letter-spacing: -0.02em;
+	overflow-wrap: anywhere;
+}
+@container page (min-width: 600px) {
+	.au-solobody > .au-insp,
+	.au-solobody > .au-estate {
+		max-width: 680px;
+	}
+}
+
+/* the bar: the filters share the switch's line while the page has room for them and the count (1000 px); under it the
+   switch and the count take the first line and the filters the second */
+@container page (max-width: 999px) {
+	.au-abar > .au-cnt {
+		order: 1;
+	}
+	.au-abar > .au-frow {
+		order: 2;
+		flex: 1 1 100%;
+	}
+}
+
+/* ---------- under 600 px: the phone's page ---------- */
+@container page (max-width: 599px) {
+	.au-seg,
+	.au-seg.wide {
+		width: auto;
+		flex: 1 1 100%;
+	}
+	.au-abar > .au-cnt {
+		order: 0;
+		margin-left: 0;
+		flex: 1;
+		text-align: left;
+	}
+	.au-arow,
+	.au-rrun {
+		padding: 10px 16px;
+		grid-template-columns: 40px minmax(0, 1fr) auto;
+		column-gap: 10px;
+	}
+	.au-rrun {
+		padding: 11px 16px;
+	}
+	.au-arow::before,
+	.au-rrun::before {
+		left: 66px;
+	}
+	.au-arow:not(.au-frow) > .au-rt {
+		display: none;
+	}
+	.au-arow:not(.au-frow) {
+		grid-template-columns: 40px minmax(0, 1fr);
+	}
+	.au-arow.au-frow {
+		grid-template-columns: 44px minmax(0, 1fr);
+	}
+	.au-arow.au-frow > .au-rt {
+		display: none;
+	}
+	.au-how-w,
+	.au-mlp {
+		display: inline;
+	}
+	/* Activity on a phone: the switch, then the runs; its one day needs no pill */
+	.au-act > .au-frow,
+	.au-act > .au-cnt {
+		display: none;
+	}
+	.au-ml {
+		display: none;
+	}
+	.au-aday,
+	.au-lhead {
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+	.au-insp > section {
+		padding: 14px 16px;
+	}
+	.mp-card.au-estate {
+		padding: 20px 16px;
+	}
+	.au-ftile {
+		flex-wrap: wrap;
+	}
+	.au-ftile > .mp-btn {
+		flex: 1 1 100%;
+	}
+	.au-step {
+		grid-template-columns: 58px minmax(0, 1fr);
+		gap: 8px;
+	}
+}
+
+/* ---------- the file viewer, over the page area: the sidebar stays in view and is not dimmed ---------- */
+.mp-scrim.au-vscrim {
+	position: fixed;
+	z-index: 40;
+}
+.au-viewer {
+	position: fixed;
+	z-index: 41;
+	inset: 40px;
+	margin: auto;
+	max-width: 1080px;
+	max-height: 800px;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 380px;
+	border-radius: 20px;
+	overflow: hidden;
+	background: var(--mp-surface);
+	color: var(--mp-ink);
+	box-shadow:
+		0 0 0 1px var(--mp-line),
+		var(--mp-shadow),
+		var(--mp-shadow);
+	outline: none;
+}
+@media (min-width: 1024px) {
+	.mp-scrim.au-vscrim {
+		left: 248px;
+	}
+	.au-viewer {
+		left: calc(248px + 40px);
+	}
+	.au-viewer.stack {
+		left: calc(248px + 20px);
+	}
+}
+.au-viewer.stack {
+	inset: 20px;
+	max-height: none;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: max-content max-content;
+	overflow-y: auto;
+	scrollbar-width: none;
+}
+@media (min-width: 1024px) {
+	.au-viewer.stack {
+		left: calc(248px + 20px);
+	}
+}
+@media (max-width: 599px) {
+	.au-viewer.stack {
+		inset: 12px;
+	}
+}
+.au-vprev {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	background: var(--mp-surface-2);
+}
+.au-vtop {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	min-height: 60px;
+	box-sizing: border-box;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--mp-line);
+}
+.au-viewer.stack .au-vtop {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: var(--mp-surface-2);
+}
+.au-vgrp {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.au-vnote {
+	padding: 0 6px;
+}
+.au-vpg {
+	padding: 0 8px;
+	font-variant-numeric: tabular-nums;
+	color: var(--mp-ink);
+}
+.au-vbtn {
+	width: 44px;
+	height: 44px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 12px;
+	display: grid;
+	place-items: center;
+	background: var(--mp-surface);
+	color: var(--mp-ink);
+	box-shadow: inset 0 0 0 1px var(--mp-line);
+	flex: none;
+	cursor: pointer;
+}
+.au-vbtn > .lc {
+	width: 20px;
+	height: 20px;
+}
+.au-vbtn:disabled {
+	background: transparent;
+	color: var(--mp-ink-3);
+	cursor: default;
+}
+.au-vfit {
+	min-height: 44px;
+	padding: 0 6px;
+	border: 0;
+	background: none;
+	color: var(--mp-ink-2);
+	cursor: pointer;
+}
+.au-vbtn:focus-visible,
+.au-vfit:focus-visible,
+.au-viewer .mp-btn:focus-visible,
+.au-viewer .au-lnk:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.au-vstage {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	display: grid;
+	place-items: start center;
+	padding: 18px;
+}
+.au-viewer.stack .au-vstage {
+	flex: none;
+	overflow: visible;
+}
+/* the file's own page: the member's document, never masked and never re-inked, in either theme */
+.au-page {
+	display: block;
+	width: calc(min(100%, 468px) * var(--z, 1));
+	max-width: none;
+	height: auto;
+	border-radius: 4px;
+	box-shadow:
+		var(--mp-shadow),
+		0 0 0 1px var(--mp-line);
+}
+.au-page.pic {
+	width: auto;
+	height: calc(min(100%, 600px) * var(--z, 1));
+	max-height: none;
+}
+.au-viewer.stack .au-page {
+	width: min(100%, calc(468px * var(--z, 1)));
+}
+.au-viewer.stack .au-page.pic {
+	width: min(100%, 320px);
+	height: auto;
+}
+.au-page-skel {
+	width: min(100%, 468px);
+	aspect-ratio: 595 / 842;
+	border-radius: 4px;
+}
+.au-vmsg {
+	place-self: center;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	max-width: 360px;
+	padding: 28px 24px;
+	box-sizing: border-box;
+	border-radius: 16px;
+	background: var(--mp-surface);
+	box-shadow: 0 0 0 1px var(--mp-line);
+}
+.au-viewer.stack .au-vmsg {
+	max-width: none;
+	width: 100%;
+}
+.au-vmsg .mp-icontile {
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+}
+.au-vside {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 16px 20px 20px;
+	min-height: 0;
+	overflow-y: auto;
+	border-left: 1px solid var(--mp-line);
+}
+.au-viewer.stack .au-vside {
+	border-left: 0;
+	border-top: 1px solid var(--mp-line);
+	overflow: visible;
+}
+.au-vhead {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+.au-vht {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.au-vtitle {
+	margin: 0;
+}
+.au-vsec {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-top: 14px;
+	border-top: 1px solid var(--mp-line);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.au-viewer[data-state='open'] {
+		animation: mo-menu var(--mo-base) var(--mo-snappy) both;
+	}
+}
+
+/* not drawn: Increase Contrast, every hairline steps up to --mp-ink-3, as the design system's cards and chips do */
+@media (prefers-contrast: more) {
+	.au-arow::before,
+	.au-rrun::before,
+	.au-bag .c,
+	.au-kvr,
+	.au-xrow,
+	.au-step,
+	.au-call,
+	.au-jrow,
+	.au-sep {
+		border-color: var(--mp-ink-3);
+	}
+	.au-arow::before,
+	.au-rrun::before,
+	.au-sep {
+		background: var(--mp-ink-3);
+	}
+	.au-insp > section + section,
+	.au-vtop,
+	.au-vside,
+	.au-vsec {
+		border-color: var(--mp-ink-3);
+	}
+}
+.au-vnote2 {
+	padding-top: 14px;
+	border-top: 1px solid var(--mp-line);
+}
+/* a menu or a sheet drawn outside the page keeps its own paper, not the page's ground */
+.mp.vpop,
+.mp.au-viewer {
+	background: var(--mp-surface);
+}
+.mp.au-fsheet {
+	background: var(--mp-surface);
+}
