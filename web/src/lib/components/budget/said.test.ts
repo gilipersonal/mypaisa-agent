@@ -27,6 +27,13 @@ describe('MA-96 AC5: words with amounts on the Budget page, in privacy mode', ()
 		expect(dropAmounts([{ text: 'from ' }, gbp('1'), { text: ', and then' }])).toBe('from, and then');
 	});
 
+	it('folds a long run of separators in linear time (CodeQL js/redos)', () => {
+		const run = ' · '.repeat(50_000);
+		const started = performance.now();
+		expect(dropAmounts([{ text: `· a${run}b ·` }])).toBe('a · b');
+		expect(performance.now() - started).toBeLessThan(1000);
+	});
+
 	it('writes the amounts in, or masks them, for a menu row or a screen reader', () => {
 		expect(saidText([{ text: 'planned surplus ' }, gbp('1946')], false)).toBe('planned surplus £1,946');
 		expect(saidText([{ text: 'planned surplus ' }, gbp('1946')], true)).toBe('planned surplus');
