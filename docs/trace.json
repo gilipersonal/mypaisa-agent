@@ -649,7 +649,31 @@
         }
       ],
       "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: /invite is drawn behind a card, Confirm and the second check (as MA-102), while the Agent Journey page shows the link at once. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Its undrawn items still apply and are drawn on the iOS boards before it starts. Drawn: cancelling an invite: a card, Confirm, the second check and an audit row (b2 and c1 cancel at once; fix made, waiting on MA-160). Drawn: the invite page at dashboard(-dev).mypaisapp.com/join/<token> opened on a device without the app: what MyPaisa is, where to get it (TestFlight while it is private), and that the link works once (served by MA-73). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). MA-301 (Arun, 2 Nov 2026, e 1a; settled 23 Nov: \"Browser joins\"): the invite page a browser shows is now a join page, Continue with Apple and Continue with Google creating the member, then a passkey offer; it supersedes the page above that said where to get the app. Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-32/decision.md. Drawn: the web's cancel-an-invite card and the first-run setup row, which left Web v4 \u00b7 Login, invite and responsive when MA-185 redrew its section 1 as 1b (25 Nov 2026); iOS still draws iPhone \u00b7 Cancel invite confirm \u00b7 Dark (on Web v4 \u00b7 Members and invites 1a)",
-      "undrawn": []
+      "undrawn": [],
+      "code": [
+        "web/src/lib/auth/invite.test.ts",
+        "web/src/lib/auth/invite.ts",
+        "web/src/lib/auth/member.test.ts",
+        "web/src/lib/auth/member.ts",
+        "web/src/lib/components/auth/Door.svelte",
+        "web/src/lib/components/auth/JoinPage.svelte",
+        "web/src/lib/components/auth/door.test.ts",
+        "web/src/lib/components/auth/door.ts",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/components/you/LeaveDialog.svelte",
+        "web/src/lib/components/you/NewSignInCard.svelte",
+        "web/src/lib/components/you/PlacesCard.svelte",
+        "web/src/lib/components/you/ProviderMark.svelte",
+        "web/src/lib/components/you/RemoveDialog.svelte",
+        "web/src/lib/components/you/WaysCard.svelte",
+        "web/src/lib/components/you/YouPage.svelte",
+        "web/src/lib/stub/you.test.ts",
+        "web/src/lib/stub/you.ts",
+        "web/src/lib/styles/you.css",
+        "web/src/routes/join/[token]/+page.svelte",
+        "web/src/routes/you/+page.svelte",
+        "web/src/routes/you/remembers/+page.svelte"
+      ]
     },
     {
       "key": "MA-33",
