@@ -2154,6 +2154,8 @@
         "web/src/lib/stub/source*.ts",
         "web/src/lib/components/shell/AppShell.svelte",
         "web/src/lib/privacy/mask.ts",
+      "web/src/lib/privacy/mask.test.ts",
+      "web/src/lib/components/records/mask.ts",
         "web/src/lib/components/records/Money.svelte",
         "web/src/lib/components/records/Words.svelte",
         "web/src/lib/components/records/LineChart.svelte",
