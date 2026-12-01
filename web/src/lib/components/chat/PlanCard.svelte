@@ -2,7 +2,8 @@
 	// A plan card (MA-222; board Web v4 · Plans in the chat, 2a a card per step): the questions, one card with a row of
 	// chips for each; the impact from the engine with its own Confirm, Change and Cancel; the plan saved, collapsed in
 	// place with its audit row; or a refusal with a lock. Every amount in its words is masked in privacy mode, the
-	// chart's grid labels with them, and a screen reader hears the chart as words.
+	// chart's grid labels with them, and a screen reader hears the chart as words. MA-263: a way applied, each audit row
+	// with its Undo, a button to the page it changed or to the ways again, and the wedding's cash at each month's end.
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Lock from '@lucide/svelte/icons/lock';
@@ -29,20 +30,22 @@
 	const LABEL: Record<CardAction, string> = { confirm: 'Confirm', edit: 'Change', cancel: 'Cancel' };
 	const pc = (f: number) => `${String(Math.round(f * 10000) / 100)}%`;
 
-	/** The chart's geometry from its amounts: where each bar and the before line sit, as shares of the plot. */
+	/** The chart's geometry from its amounts: where each bar and the before line sit, as shares of the plot. A cash
+	 * chart's bars take its `span`, and its ▼ sits under each bar below zero. */
 	function plot(b: PlanBars) {
 		const max = Number(b.max);
 		const min = Number(b.min);
 		const y = (v: number) => (max - v) / (max - min);
 		const zero = y(0);
 		const n = b.values.length;
-		const slot = 1 / n;
+		const cash = b.variant === 'cash';
+		const slot = (b.span ?? 1) / n;
 		const bars = b.values.map((v, i) => {
 			const value = Number(v);
 			const top = value >= 0 ? y(value) : zero;
 			return {
-				left: i * slot + slot * 0.2,
-				width: slot * 0.6,
+				left: i * slot + slot * (cash ? 0.18 : 0.2),
+				width: slot * (cash ? 0.64 : 0.6),
 				top,
 				height: Math.abs(y(value) - zero),
 				neg: value < 0,
@@ -53,8 +56,14 @@
 		return {
 			bars,
 			zero: zero * 100,
-			marks: bars.filter((r) => r.flag).map((r) => ({ left: r.left + r.width / 2, top: r.neg ? zero : r.top })),
-			line: `M${line.join(' L')}`,
+			marks: bars
+				.filter((r) => r.flag)
+				.map((r) => ({
+					left: r.left + r.width / 2,
+					top: cash && r.neg ? r.top + r.height : r.neg ? zero : r.top,
+					below: cash && r.neg
+				})),
+			line: line.length > 0 ? `M${line.join(' L')}` : '',
 			grid: b.grid.map((g) => ({ top: y(Number(g.amount)), label: g.label }))
 		};
 	}
@@ -128,17 +137,39 @@
 				{:else if block.kind === 'lock'}
 					<div class="pk-lock"><Lock class="lc" aria-hidden="true" /><span>{mask(block.t)}</span></div>
 				{:else if block.kind === 'aud'}
-					<p class="pp mp-foot mp-ink2 pk-aud">{mask(block.t)}</p>
+					{#if block.undo}
+						{@const undo = block.undo}
+						<div class="pk-aud pk-audu">
+							<span>{mask(block.t)}</span>
+							<button
+								type="button"
+								class="mp-btn mp-btn-plain mp-btn-small"
+								aria-label="Undo: {mask(block.t.replace(/^Audit · /, ''))}"
+								onclick={() => {
+									onTap(`undo.${undo}`);
+								}}
+							>
+								Undo
+							</button>
+						</div>
+					{:else}
+						<p class="pp mp-foot mp-ink2 pk-aud">{mask(block.t)}</p>
+					{/if}
 				{:else}
 					{@const p = plot(block)}
 					<div class="pk-bw">
-						<div class="pk-bars" role="img" aria-label={hideAmounts(block.aria, privacy)}>
+						<div
+							class="pk-bars"
+							class:pk-cash={block.variant === 'cash'}
+							role="img"
+							aria-label={hideAmounts(block.aria, privacy)}
+						>
 							<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
 								{#each p.grid as g (g.label)}
 									<line class="fgrid" x1="0" x2="100" y1={g.top * 100} y2={g.top * 100}></line>
 								{/each}
 								<line class="pk-zero" x1="0" x2="100" y1={p.zero} y2={p.zero}></line>
-								<path class="pk-before" d={p.line}></path>
+								{#if p.line}<path class="pk-before" d={p.line}></path>{/if}
 							</svg>
 							{#if !privacy}
 								{#each p.grid as g (g.label)}<span class="gy" style:top={pc(g.top)}>{g.label}</span>{/each}
@@ -155,18 +186,23 @@
 								></span>
 							{/each}
 							{#each p.marks as m, j (j)}
-								<span class="pk-fm" style:left={pc(m.left)} style:top={pc(m.top)} aria-hidden="true">▼</span>
+								<span class="pk-fm" class:dn={m.below} style:left={pc(m.left)} style:top={pc(m.top)} aria-hidden="true">
+									▼
+								</span>
 							{/each}
 						</div>
 						<div class="mp-chartaxis" aria-hidden="true">
 							{#each block.axis as a (a.label)}
-								<span class:ax0={a.at === 0} class:ax1={a.at === 1} style:left={pc(a.at)}>{a.label}</span>
+								<span class:ax0={a.at === 0} class:ax1={a.at === (block.span ?? 1)} style:left={pc(a.at)}>
+									{a.label}
+								</span>
 							{/each}
 						</div>
 					</div>
 					<div class="lgd" aria-hidden="true">
 						<span><i class="sw-bar"></i>{block.legend.bar}</span>
-						<span><i class="sw-dash"></i>{block.legend.line}</span>
+						{#if block.legend.line}<span><i class="sw-dash"></i>{block.legend.line}</span>{/if}
+						{#if block.legend.flag}<span><span class="sw-flag">▼</span>{block.legend.flag}</span>{/if}
 					</div>
 				{/if}
 			{/each}
@@ -189,6 +225,21 @@
 					}}
 				>
 					{LABEL[act]}
+				</button>
+			{/each}
+		</div>
+	{/if}
+	{#if body.links && body.links.length > 0}
+		<div class="pk-acts">
+			{#each body.links as link (link.action)}
+				<button
+					type="button"
+					class="mp-btn mp-btn-small mp-btn-tinted"
+					onclick={() => {
+						onTap(link.action);
+					}}
+				>
+					{link.label}
 				</button>
 			{/each}
 		</div>
