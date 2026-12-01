@@ -169,3 +169,94 @@ marked picked with its undrawn item drawn (rule 3 and rule 4 of `.claude/rules/p
 ## The pick
 
 Pick: **1a, one draft card that fills in**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise.
+
+## Carried into app-v1
+
+Tue 1 Dec 2026. The pick, 1a, is the web spec in `docs/design/app-v1/Web v4 · Register in the chat 1a.dc.html`, a new
+file (`Web v4 · Register` is untouched: it draws the whole-wealth Register page). It loads `./support.js`, `tokens.css`,
+`motion.css` and `motion.js` from its folder, changes no token, and draws the card in the built chat's own parts
+(`.cc`, `.cc-h`, `.cc-b`, `.kvr`, `.cc-a`, `.cc-f`, `.chips`, `.chipb`, from `web/src/lib/components/chat/`), so it
+sits beside MA-39's pick (1a, a card per question folded to its answer). The questions this round left open keep the
+answers it drew. Browser only (Arun, 1 Dec 2026).
+
+Its boards, exactly as titled. A board marked *(after the pick)* draws a state from "To draw after the pick":
+
+- Web v4 · Register in the chat 1a: intro
+- 1 · Register a record: the draft card fills in
+- Browser · Register a record, the draft asks whose · Light
+- Browser · Register a record, ready to confirm · Dark
+- Browser · Register a record, the draft asks whose, phone · Light
+- Browser · Register a record, the draft asks whose, phone · Dark
+- Browser · Register a record, ready to confirm, phone · Light
+- Browser · Register a record, saved in place, phone · Dark
+- Browser · Register a record, the draft asks whose, at 768 · Light *(after the pick)*
+- 2 · Long content: the Pune flat, at 390 and at 320
+- Browser · Register a record, the Pune flat scrolled to its start, phone · Light
+- Browser · Register a record, the Pune flat with one optional line, phone · Dark
+- Browser · Register a record, the Pune flat, phone 320 · Light
+- 3 · More than one question: Joint and its shares, and a second question after the first
+- Browser · Register a record, Joint then the shares question, phone · Light *(after the pick)*
+- Browser · Register a record, a second question after the first, phone · Dark *(after the pick)*
+- Browser · Register a record, the deposit ready to confirm, phone · Light *(after the pick)*
+- Browser · Register a record, a second question after the first · Dark *(after the pick)*
+- 4 · For another member: Asha’s fund, its NAV looked up, its SIP as a commitment
+- Browser · Register for another member, a looked-up value and a SIP · Light *(after the pick)*
+- Browser · Register for another member, a looked-up value and a SIP, phone · Dark *(after the pick)*
+- Browser · Register for another member, saved with its SIP, phone · Light *(after the pick)*
+- 5 · A member’s own estimate, and a record in dollars
+- Browser · Register a record, no history: past buys or an estimate, phone · Light *(after the pick)*
+- Browser · Register a record, held in dollars, phone · Dark *(after the pick)*
+- 6 · Approve a new kind: its checks on the card, then the second check
+- Browser · Approve a new kind, its checks running · Light
+- Browser · Approve a new kind, the second check · Dark
+- Browser · Approve a new kind, its checks failed, phone · Light
+- Browser · Approve a new kind, its checks passed, phone · Dark
+- Browser · Approve a new kind, the second check, phone · Light
+- Browser · Approve a new kind, approved in place, phone · Dark
+- Browser · Approve a new kind, the second check failed · Light *(after the pick)*
+- Browser · Approve a new kind, the second check timed out, phone · Dark *(after the pick)*
+- Browser · Approve a new kind, its checks passed, at 768 · Dark *(after the pick)*
+- 7 · The draft’s life: a new conversation, Edit, Cancel, expiry, an error
+- Browser · Register in the chat, a new conversation · Light *(after the pick)*
+- Browser · Register a record, Add anything tapped · Light
+- Browser · Register a record, loading · Light
+- Browser · Register a record, Edit tapped · Light *(after the pick)*
+- Browser · Register a record, a line reopened · Dark *(after the pick)*
+- Browser · Register a record, cancelled · Light *(after the pick)*
+- Browser · Register a record, the draft expired · Dark *(after the pick)*
+- Browser · Register a record, not saved while offline · Light
+- 8 · Who may write, privacy mode, technical and the plain line
+- Browser · Register in the chat, Asha is not an admin · Light
+- Browser · Register in the chat, Asha is not an admin, phone · Dark
+- Browser · Register a record, privacy mode, saved · Dark
+- Browser · Register a record, technical open · Light
+- Browser · Register a record, the plain line · Light
+- 9 · Keyboard, Increase Contrast, Reduce Transparency and Reduce Motion
+- Browser · Register a record, keyboard focus on a chip · Light *(after the pick)*
+- Browser · Register a record, keyboard focus on Confirm · Dark *(after the pick)*
+- Browser · Register a record, Increase Contrast · Light *(after the pick)*
+- Browser · Register a record, Reduce Transparency · Dark *(after the pick)*
+- Browser · Register a record, Reduce Motion · Light *(after the pick)*
+
+How each item of "To draw after the pick" was met:
+
+- A new conversation's empty thread in the sheet; a draft expired after a day of silence; Cancel; Edit reopening a
+  line: drawn (section 7).
+- Joint, and the shares question that follows it: drawn (section 3). The figure set's Monzo savings are Arun's alone, so
+  the frame draws the branch, with no total.
+- An admin registering for another member, the owner named twice, a looked-up value and a SIP as a commitment: drawn on
+  Asha's Parag Parikh fund (section 4): 6,437.512 units × ₹87.30 (AMFI, Fri 23 Oct) = ₹5,61,995, £4,996; the SIP's next
+  buy Tue 10 Nov.
+- A member's own estimate (MA-215): drawn as the question on Arun's Infosys shares (no history, as the figure set
+  says), with the "your estimate" mark in the card's key. The estimate given is not drawn: the figure set holds none.
+- A record in dollars or euros: drawn as a dollar account at Wise with its balance as the one question and the pounds
+  line waiting at $1.30 per £ (ECB, Fri 23 Oct, MA-213's stub). The balance is not drawn: the figure set holds no dollar
+  or euro record.
+- A second question after the first: drawn on the SBI deposit (section 3): Whose answered, then how the interest is
+  paid, then ₹5,17,908 today and ₹6,17,538 at maturity, Sat 10 Mar 2029.
+- The second check failed or timed out: drawn as frames (section 6).
+- Reduce Motion, Increase Contrast and Reduce Transparency; keyboard focus on the chips and the card's actions; 768:
+  drawn (sections 1, 6 and 9).
+- Not drawn here: the iPhone and iPad boards in `ios-v1/` (Arun, 1 Dec 2026: "Browser only"), and moving
+  `Web v4 · Register`'s citations in MA-197's, MA-206's and MA-216's trace rows to this file (the trace's change, not a
+  board's).
