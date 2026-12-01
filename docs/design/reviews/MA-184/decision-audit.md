@@ -160,4 +160,4 @@ Artifact (opened here from a local server, at 1440 and at 400).
 
 ## The pick
 
-Pick: pending.
+Pick: **1a, the split view**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise.

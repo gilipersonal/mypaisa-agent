@@ -21,5 +21,7 @@ when iOS starts.
 
 ## The picks
 
-- Part 1, Audit, Files and Activity: pending (1a recommended).
-- Part 2, the Admin center: pending (1a recommended).
+- Part 1, Audit, Files and Activity: **1a, the split view**.
+- Part 2, the Admin center: **1a, three pages under one head**.
+
+Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions each part left open keep the answers it drew, unless Arun says otherwise.

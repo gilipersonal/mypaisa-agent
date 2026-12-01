@@ -212,4 +212,4 @@ Each of these states is drawn at 1440 and 390, light and dark.
 
 ## The pick
 
-Pending.
+Pick: **1a, three pages under one head**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise; MA-137's alert address stays his open question.
