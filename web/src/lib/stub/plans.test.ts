@@ -126,6 +126,15 @@ describe('the Plans view, as the household starts', () => {
 		expect(inr.summary).toMatch(/^On them, the middle path reaches ₹[\d,]+ in 2036; 8 in 10 runs end between ₹/);
 	});
 
+	it('MA-213 AC1: says it in dollars and euros too, at the day’s rate', () => {
+		const eur = buildPlans(new StubHousehold(), 10, 'nominal', 'EUR');
+		expect(eur.summary).toMatch(
+			/^On them, the middle path reaches €[\d,]+ in 2036; 8 in 10 runs end between €[\d,]+ and €/
+		);
+		const usd = buildPlans(new StubHousehold(), 10, 'today', 'USD');
+		expect(usd.summary).toMatch(/^On them, the middle path reaches \$[\d,]+ in 2036, in today’s money; /);
+	});
+
 	it('opens each plan with its words, its figures as pencils for an admin, and its history', () => {
 		const p = buildPlans(new StubHousehold(), 20, 'nominal', 'GBP');
 		const sheet = row(p, 'extension').sheet;

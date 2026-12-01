@@ -22,31 +22,38 @@ const views = [
 ];
 
 describe('the currency pill', () => {
-	it('names pounds, rupees, dollars and euros, and lists the ones the records cannot show yet as not available', () => {
+	it('MA-213 AC1: names pounds, rupees, dollars and euros, and offers all four', () => {
 		expect(CURRENCIES.map((c) => `${c.symbol} ${c.name} ${c.code}`)).toEqual([
 			'£ Pounds GBP',
 			'₹ Rupees INR',
 			'$ US dollars USD',
 			'€ Euros EUR'
 		]);
-		expect(CURRENCIES.filter((c) => c.available).map((c) => c.code)).toEqual(['GBP', 'INR']);
-		expect(isDisplayCurrency('USD')).toBe(false);
+		expect(CURRENCIES.filter((c) => c.available).map((c) => c.code)).toEqual(['GBP', 'INR', 'USD', 'EUR']);
+		expect(['GBP', 'INR', 'USD', 'EUR'].every(isDisplayCurrency)).toBe(true);
+		expect(isDisplayCurrency('JPY')).toBe(false);
 		expect(isDisplayCurrency('toString')).toBe(false);
 	});
 
 	it('says what is in force', () => {
 		expect(currencyOf('INR').symbol).toBe('₹');
+		expect(currencyOf('EUR').symbol).toBe('€');
 		expect(currencyLabel('GBP')).toBe('Amounts in pounds. Change the currency');
 		expect(currencyLabel('INR')).toBe('Amounts in rupees. Change the currency');
+		expect(currencyLabel('USD')).toBe('Amounts in US dollars. Change the currency');
+		expect(currencyLabel('EUR')).toBe('Amounts in euros. Change the currency');
 	});
 
-	it('gives the day’s rate under the menu when the rate line has it, and the plain note when it does not', () => {
+	it('MA-213 AC2: gives the day’s rate under the menu when the rate line has it, and the plain note when not', () => {
 		const line = '£1 = ₹112.50 · ECB reference rate, Fri 23 Oct · prices at the Fri 23 Oct close';
 		expect(currencyNote(line)).toBe(
 			'Totals convert at the ECB’s daily rate; each record keeps its own currency. £1 = ₹112.50, Fri 23 Oct.'
 		);
 		expect(currencyNote('£1 = ₹112.50')).toBe(
 			'Totals convert at the ECB’s daily rate; each record keeps its own currency. £1 = ₹112.50.'
+		);
+		expect(currencyNote('£1 = $1.30 · ECB reference rate, Fri 23 Oct · prices at the Fri 23 Oct close')).toBe(
+			'Totals convert at the ECB’s daily rate; each record keeps its own currency. £1 = $1.30, Fri 23 Oct.'
 		);
 		expect(currencyNote(undefined)).toBe('Totals convert at the ECB’s daily rate; each record keeps its own currency.');
 		expect(currencyNote('no rate today')).toBe(

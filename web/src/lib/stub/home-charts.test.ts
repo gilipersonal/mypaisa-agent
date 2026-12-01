@@ -125,6 +125,31 @@ describe('What we own and owe, as the board draws it', () => {
 		expect(o.paid[0]?.fig).toEqual({ amount: '0', currency: 'INR' });
 	});
 
+	it('MA-213 AC1: in dollars and euros, every kind and loan at the day’s rate, the totals Home’s own', () => {
+		const h = after();
+		const eur = buildOwnOwe(h, HOUSEHOLD, 'EUR');
+		expect([eur.own, eur.owe]).toEqual([
+			{ amount: '809282', currency: 'EUR' },
+			{ amount: '288689', currency: 'EUR' }
+		]);
+		expect(eur.kinds.reduce((a, k) => a + Number(k.fig.amount), 0)).toBe(809282);
+		expect(eur.kinds.map((k) => k.fig.currency)).toEqual(['EUR', 'EUR', 'EUR', 'EUR', 'EUR']);
+		expect(rows(eur.loans).map((r) => [r[0], r[2], r[5]])).toEqual([
+			['Mortgage', 'EUR', undefined],
+			['HDFC loan', 'EUR', undefined],
+			['Car loan', 'EUR', undefined]
+		]);
+		// the HDFC loan's ₹15,13,257 at ₹112.50 and €1.17 to the pound
+		expect(eur.loans[1]?.fig.amount).toBe('15738');
+		expect(eur.paid[0]?.fig).toEqual({ amount: '0', currency: 'EUR' });
+		const usd = buildOwnOwe(h, HOUSEHOLD, 'USD');
+		expect([usd.own.amount, usd.owe.amount]).toEqual(['899202', '320766']);
+		// shares and arcs are the same in every currency
+		const gbp = buildOwnOwe(h, HOUSEHOLD, 'GBP');
+		expect(usd.kinds.map((k) => k.shareText)).toEqual(gbp.kinds.map((k) => k.shareText));
+		expect(usd.oweShareText).toBe(gbp.oweShareText);
+	});
+
 	it('Me: my share of each record, the joint ones half each', () => {
 		const o = buildOwnOwe(after(), 'arun', 'GBP');
 		expect([o.aside, o.ownLabel, o.oweLabel, o.own.amount, o.owe.amount]).toEqual([
@@ -411,6 +436,17 @@ describe('Invested against owed, in the states the board leaves to the build', (
 		]);
 		expect(horizon(io, 5).invested.amount).toBe('430362');
 		expect(buildInvestedOwed(after(), 'nobody', 'GBP').notes).toEqual([]);
+	});
+
+	it('MA-213 AC1: dollars and euros, as rupees: the run’s pounds, saying so', () => {
+		const usd = buildInvestedOwed(after(), HOUSEHOLD, 'USD');
+		expect(usd.currency).toBe('GBP');
+		expect(usd.notes).toEqual([
+			'In pounds: the run holds no dollar rate for each month ahead, so its lines are not shown in dollars.'
+		]);
+		expect(buildInvestedOwed(after(), HOUSEHOLD, 'EUR').notes).toEqual([
+			'In pounds: the run holds no euro rate for each month ahead, so its lines are not shown in euros.'
+		]);
 	});
 
 	it('stale once the records move past the run: what they hold now, and the run’s day', () => {

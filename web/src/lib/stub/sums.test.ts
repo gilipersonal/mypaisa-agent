@@ -55,8 +55,21 @@ describe('the stub household’s sums match the figure set', () => {
 
 describe('the helpers', () => {
 	it('converts rupees at the one rate and leaves pounds alone', () => {
-		expect(toGbp(11000000, 'INR', 112.5)).toBeCloseTo(97777.78, 2);
-		expect(toGbp(415000, 'GBP', 112.5)).toBe(415000);
+		const { rates } = new StubHousehold();
+		expect(toGbp(11000000, 'INR', rates)).toBeCloseTo(97777.78, 2);
+		expect(toGbp(415000, 'GBP', rates)).toBe(415000);
+	});
+
+	it('MA-213 AC5: converts a dollar or a euro record at the day’s rate, as data, with no code for its currency', () => {
+		const h = new StubHousehold();
+		expect(toGbp(1300, 'USD', h.rates)).toBeCloseTo(1000, 9);
+		expect(toGbp(1170, 'EUR', h.rates)).toBeCloseTo(1000, 9);
+		const before = totals(h, HOUSEHOLD);
+		h.add({ ...MONZO, id: 'brokerage_us', name: 'Brokerage · Schwab', ccy: 'USD', value: 13000 }, new Date(), 'x');
+		h.add({ ...MONZO, id: 'savings_eu', name: 'Savings · N26', ccy: 'EUR', value: 11700 }, new Date(), 'x');
+		const after = totals(h, HOUSEHOLD);
+		expect(after.own - before.own).toBe(20000);
+		expect(after.net - before.net).toBe(20000);
 	});
 
 	it('weighs a record by the view', () => {
