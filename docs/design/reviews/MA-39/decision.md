@@ -139,3 +139,78 @@ code, MA-304); WebKit; the boards in any browser but Chromium; a keyboard walk t
 ## The pick
 
 Pick: **1a, a card per question, folded to its answer**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise.
+
+## Carried into app-v1
+
+Tue 1 Dec 2026. The pick is the web spec in `docs/design/app-v1/Web v4 · Guided flows 1a.dc.html` (ten numbered boards,
+`?embed=s1` to `?embed=s10`). It loads app-v1's own `support.js`, `tokens.css`, `motion.css` and `motion.js`, and changes no
+token. Boards 1 to 6 are 1a's frames from this round, retitled to plain `Browser · …` names, unchanged otherwise. Boards 7 to
+10 draw the states this round left for after the pick: a flow resumed the next morning, a flow expired, two members mid-flow
+at once, and offline. The planned `Web v4 · Chat and guided flows.dc.html` is left as it was; its flows are superseded by
+this file. Registering a record stays MA-197's pick (one draft card that fills in) and is not drawn here.
+
+What the new states decide, for the build:
+
+- **Resumed:** the open question keeps its place; a question asked on an earlier day gets a footer, "Asked yesterday at
+  20:41 · open until 20:41 today" (the PendingAction's 24 h, ARCHITECTURE §4.1). The door a flow began on shows under the
+  first message ("in the iPhone app").
+- **Expired:** closed in place, quietly (no push, no message): the answers dimmed, chips and Confirm gone, the footer
+  "Closed after a day with no answer · nothing was saved" (or "with no Confirm"), and **Start again**, which asks from the
+  first question. A Confirm closes too, so a stale Confirm is never tappable: `ConfirmCard` gains a fourth state, closed.
+- **Two members:** each member's flows are their own; only the admin writes records, so two flows never change one record;
+  Arun's Confirm moves Asha's dashboard at once (§19.5) and leaves her open flow alone.
+- **Offline:** the built chat's banners, word for word. A tapped answer waits like a typed message (a clock for its tick,
+  "Waiting · sends when you're back online"); Confirm is never queued: it is held, nothing saved, the card left open.
+
+Not drawn: the pick at the iPad and iPhone sizes, which waits until iOS comes back (Arun, 1 Dec 2026: "Browser only").
+
+The board titles, exactly:
+
+- Browser · Guided flow, log a transaction, 1 What kind? · Light
+- Browser · Guided flow, log a transaction, 2 the short list · Light
+- Browser · Guided flow, log a transaction, 2 More opened · Light
+- Browser · Guided flow, log a transaction, 3 How much? · Light
+- Browser · Guided flow, log a transaction, 4 Pick a date · Light
+- Browser · Guided flow, log a transaction, Confirm · Light
+- Browser · Guided flow, log a transaction, Confirm in technical mode · Light
+- Browser · Guided flow, log a transaction, saved · Light
+- Browser · Guided flow, already said and skipped · Light
+- Browser · Guided flow, already said and skipped · Dark
+- Browser · Currency check, the question · Light
+- Browser · Currency check, Confirm · Dark
+- Browser · Currency check, privacy on, the question · Light
+- Browser · Currency check, privacy on, Confirm · Dark
+- Browser · Guided flow, add a holding, Confirm, at 1440 · Light
+- Browser · Guided flow, add a holding, Confirm, at 1440 · Dark
+- Browser · Guided flow, update a value, the long list, at 1440 · Light
+- Browser · Guided flow, update a value, Confirm, at 1440 · Dark
+- Browser · Guided flow, change a setting, at 1920 · Light
+- Browser · Guided flow, change a setting, Confirm, at 1440 · Dark
+- Browser · Guided flow, a card opens its screen: the pointer on Open Home, Reading · Light
+- Browser · Guided flow, its screen: Home, Reading, the chat lowered · Light
+- Browser · Guided flow, a screen’s Update value opens the chat: Flat, Pune · Dark
+- Browser · Guided flow, log a transaction, phone 390, the short list · Light
+- Browser · Guided flow, log a transaction, phone 390, the short list · Dark
+- Browser · Guided flow, log a transaction, phone 390, Pick a date · Light
+- Browser · Currency check, phone 390, privacy on · Dark
+- Browser · Guided flow, log a transaction, phone 320, More opened · Light
+- Browser · Guided flow, empty: nothing to log against yet · Light
+- Browser · Guided flow, loading: the engine works out the Confirm · Light
+- Browser · Guided flow, an answer it cannot use · Dark
+- Browser · Guided flow, long content: a long name, rupees · Light
+- Browser · Guided flow, a member: refused at once, her own setting allowed · Light
+- Browser · Guided flow, cancelled · Dark
+- Browser · Guided flow, changing an answer before Confirm · Light
+- Browser · Guided flow, resumed the next morning: the question still open · Light (after the pick)
+- Browser · Guided flow, resumed the next morning: answered, the next question today · Light (after the pick)
+- Browser · Guided flow, resumed the next morning, phone 390 · Dark (after the pick)
+- Browser · Guided flow, expired: a question closed after a day · Light (after the pick)
+- Browser · Guided flow, expired: a Confirm closed after a day · Dark (after the pick)
+- Browser · Guided flow, two members at once: Arun’s Confirm at 1440 · Light (after the pick)
+- Browser · Guided flow, two members at once: Asha’s quiet hours, phone 390 · Light (after the pick)
+- Browser · Guided flow, two members at once: Arun’s saved, Home moved at 1440 · Dark (after the pick)
+- Browser · Guided flow, two members at once: Asha’s Confirm, phone 390 · Dark (after the pick)
+- Browser · Guided flow, offline: an answer waits · Light (after the pick)
+- Browser · Guided flow, offline: Confirm held, nothing saved · Dark (after the pick)
+- Browser · Guided flow, back online: the answer sent, the next question · Light (after the pick)
+- Browser · Guided flow, offline: Confirm held, phone 320 · Light (after the pick)
