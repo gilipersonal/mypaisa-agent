@@ -6,12 +6,20 @@ import { MASK, maskWritten } from '#lib/privacy/mask.ts';
 import type { MaskCase } from './mask-cases.ts';
 import MaskCases from './MaskCases.svelte';
 
+/** Removes every match, again and again until none is left, so nothing a removal joins back together survives. */
+function stripAll(s: string, pattern: RegExp): string {
+	let out = s;
+	for (let before = ''; before !== out;) {
+		before = out;
+		out = out.replace(pattern, '');
+	}
+	return out;
+}
 /** What a member's browser gets: the rendered markup without Svelte's hydration comments. */
-const html = (c: MaskCase, on = true) => render(MaskCases, { props: { on, c } }).body.replace(/<!--[^>]*-->/g, '');
+const html = (c: MaskCase, on = true) => stripAll(render(MaskCases, { props: { on, c } }).body, /<!--[^>]*-->/g);
 /** The words on the screen, without the markup. */
 const text = (c: MaskCase, on = true) =>
-	html(c, on)
-		.replace(/<[^>]+>/g, '')
+	stripAll(html(c, on), /<[^>]+>/g)
 		.replace(/\s+/g, ' ')
 		.trim();
 

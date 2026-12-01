@@ -62,15 +62,21 @@ peerDependencyRules:
   allowedVersions:
     runed>@sveltejs/kit: '3'
     openapi-typescript>typescript: '6'
-# Security overrides (MA-194): the patched minimatch, only for the tools that work with it (eslint and
+# Security overrides (MA-194; raised to 11.0.8 for GHSA-cf2h-pxjq-68xw, GHSA-hqmv-qgp3-jx75 and GHSA-c859-jr93-m5j4 on
+# MA-95, 1 Dec 2026): the patched minimatch, only for the tools that work with it (eslint and
 # typescript-eslint). openapi-typescript's @redocly/openapi-core calls minimatch 5's API, so it keeps 5.x, with a dated
 # exception in osv-scanner.toml.
 overrides:
-  '@eslint/config-array>minimatch': '>=11.0.1'
+  '@eslint/config-array>minimatch': '>=11.0.8'
   # One query core at both doors (TECH_STACK §2): Svelte Query's own pin sits one patch behind React Query's.
   '@tanstack/query-core': 5.108.4
-  '@typescript-eslint/typescript-estree>minimatch': '>=11.0.1'
-  'eslint>minimatch': '>=11.0.1'
+  '@typescript-eslint/typescript-estree>minimatch': '>=11.0.8'
+  'eslint>minimatch': '>=11.0.8'
   # GHSA-474x-hrwr-fgx4 (low, 3.7), fixed in 5.12.0: React Native's CLI (cli-config-android, cli-platform-apple 20.2.0)
   # pins 5.11.2; dev tooling only, never shipped (MA-342, 23 Nov 2026).
   'fast-xml-parser': '>=5.12.0'
+  # GHSA-6jpm-p5cq-9q44 (5.3 medium), fixed in 5.51.3: only in metro-minify-terser, the iOS shell's bundler (MA-95).
+  terser: '>=5.51.3'
+  # GHSA-37g9-w4hg-h9qr (7.5 high), fixed in 6.2.7 and 7.5.14: React Native's CLI dev server, dev tooling only (MA-95).
+  'ws@6': '^6.2.7'
+  'ws@7': '^7.5.14'

@@ -20,3 +20,8 @@ reason = "glob 9.3.5, an aborted async walk keeps reading directories (6.3 mediu
 id = "GHSA-qxr8-q827-836c"
 ignoreUntil = 2027-02-03
 reason = "glob 13.0.6, ignore patterns miss the brace-expansion limit (6.3 medium, CPU only, no data at risk): only in Jest 30's reporters, config and runtime under the iOS shell's dev tests, on a developer's machine or CI, never shipped, and fed only our own test globs. Jest 30 pins glob 13, so 14 cannot be forced on it; a Jest release on glob 14 clears it, and Dependabot proposes it (MA-326, found on MA-213's scan, Tue 1 Dec 2026)."
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-02-03
+reason = "minimatch 8.0.7, 9.0.9 and 10.2.6, glob-pattern denial of service (5.4 medium, CPU only, no data at risk): only under the iOS shell's dev tooling (glob 9 in babel-plugin-module-resolver, glob 10 and 13 in Jest 30's istanbul and reporters), on a developer's machine or CI, never shipped, and fed only our own globs. The fix exists only in minimatch 11, whose API those globs do not use, so it cannot be forced on them; the 11.x used by eslint is raised to 11.0.8 (pnpm-workspace.yaml overrides). Found on MA-95's CI, Tue 1 Dec 2026."
