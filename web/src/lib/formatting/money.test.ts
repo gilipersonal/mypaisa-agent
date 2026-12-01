@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMoney, isDecimal } from './money.ts';
+import { currencySymbol, formatMoney, isDecimal } from './money.ts';
 
 describe('formatMoney', () => {
 	it('formats each currency in its own locale, to the penny', () => {
@@ -11,6 +11,37 @@ describe('formatMoney', () => {
 	it('groups rupees by lakh and crore', () => {
 		expect(formatMoney('1234567.5', 'INR')).toBe('₹12,34,567.50');
 		expect(formatMoney('123456789', 'INR', { whole: true })).toBe('₹12,34,56,789');
+	});
+
+	it('MA-213 AC3: groups rupees by lakh and crore at every edge: thousands, lakh, crore and past a hundred crore', () => {
+		const inr = (amount: string) => formatMoney(amount, 'INR', { whole: true });
+		expect(['0', '999', '1000', '99999', '100000', '999999', '9999999', '10000000'].map(inr)).toEqual([
+			'₹0',
+			'₹999',
+			'₹1,000',
+			'₹99,999',
+			'₹1,00,000',
+			'₹9,99,999',
+			'₹99,99,999',
+			'₹1,00,00,000'
+		]);
+		expect(inr('1000000000')).toBe('₹1,00,00,00,000');
+		expect(inr('123456789012')).toBe('₹1,23,45,67,89,012');
+		expect(inr('50056988')).toBe('₹5,00,56,988');
+		expect(formatMoney('-12345678.905', 'INR')).toBe('-₹1,23,45,678.91');
+		expect(formatMoney('1513257', 'INR', { signed: true, whole: true })).toBe('+₹15,13,257');
+	});
+
+	it('MA-213 AC3: groups dollars and euros by thousands, as pounds are', () => {
+		expect(formatMoney('578436', 'USD', { whole: true })).toBe('$578,436');
+		expect(formatMoney('520593', 'EUR', { whole: true })).toBe('€520,593');
+		expect(formatMoney('50056988', 'USD', { whole: true })).toBe('$50,056,988');
+		expect(formatMoney('578436', 'USD', { compact: true })).toBe('$578.4k');
+		expect(formatMoney('-1174', 'EUR', { whole: true })).toBe('-€1,174');
+	});
+
+	it('names each currency’s sign', () => {
+		expect((['GBP', 'INR', 'USD', 'EUR'] as const).map(currencySymbol)).toEqual(['£', '₹', '$', '€']);
 	});
 
 	it('keeps every digit of a decimal string, with no float rounding', () => {

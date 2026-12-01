@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { dayLabel } from './dates.ts';
 import { StubHousehold, type StubAsset } from './household.ts';
 
 const read = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8');
@@ -31,6 +32,14 @@ describe('the stub household', () => {
 		expect(h.fx).toBe(112.5);
 		expect(h.today).toBe('2026-10-26');
 		expect(h.lastChange).toBeUndefined();
+	});
+
+	it('MA-213 AC2: converts at the figure set’s rupee rate and the boards’ dollar and euro rates, all of Fri 23 Oct', () => {
+		const h = new StubHousehold();
+		const set = JSON.parse(read('./household.json')) as { clock: { fx: { gbp_inr: number; source: string } } };
+		expect(h.rates.perPound.INR).toBe(String(set.clock.fx.gbp_inr));
+		expect(set.clock.fx.source).toContain(dayLabel(h.rates.day));
+		expect([h.rates.perPound.USD, h.rates.perPound.EUR]).toEqual(['1.30', '1.17']);
 	});
 
 	it('can start with nothing', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { timeOf } from '#lib/chat/days.ts';
-import type { Part, WealthCard } from '#lib/wealth/overview.ts';
+import { convert } from '#lib/formatting/fx.ts';
+import type { DisplayCurrency, Part, WealthCard } from '#lib/wealth/overview.ts';
 import { StubHousehold, type StubAsset } from './household.ts';
 import { buildOverview } from './overview.ts';
 import { monzoSavings } from './records.ts';
@@ -14,7 +15,7 @@ function after(): StubHousehold {
 	return h;
 }
 
-function card(h: StubHousehold, id: string, view = HOUSEHOLD, currency: 'GBP' | 'INR' = 'GBP'): WealthCard {
+function card(h: StubHousehold, id: string, view = HOUSEHOLD, currency: DisplayCurrency = 'GBP'): WealthCard {
 	const found = buildOverview(h, view, currency)
 		.rows.flatMap((r) => r.columns.flat())
 		.find((c) => c.id === id);
@@ -219,6 +220,77 @@ describe('the Overview in rupees', () => {
 		expect(rows[0]).toMatchObject({ fig: { amount: '415000', currency: 'GBP' }, alt: { amount: '46687500' } });
 		expect(rows[1]?.alt).toBeUndefined();
 		expect(part(card(h, 'largest', HOUSEHOLD, 'INR'), 'text').fig?.currency).toBe('INR');
+	});
+});
+
+describe('the Overview in dollars and euros (MA-213)', () => {
+	const h = after();
+	const amounts = (c: WealthCard, kind: 'meters' | 'stack') =>
+		part(c, kind).items.map((m: { fig: { amount: string } }) => m.fig.amount);
+
+	it('MA-213 AC1: shows every total in euros, the board’s €520,593, each split still adding up', () => {
+		const o = buildOverview(h, HOUSEHOLD, 'EUR');
+		expect(o.currency).toBe('EUR');
+		expect(o.hero.net).toEqual({ amount: '520593', currency: 'EUR' });
+		expect(o.hero.delta).toEqual({ amount: '5850', currency: 'EUR', pre: '▲ ' });
+		expect(o.hero.rollFrom).toBe('514743');
+		expect(o.hero.line).not.toContain('crore');
+		const country = card(h, 'by-country', HOUSEHOLD, 'EUR');
+		expect(country.aside).toBe('in euros');
+		expect(amounts(country, 'meters')).toEqual(['396008', '124585']);
+		const india = part(country, 'meters').items[1];
+		expect(india?.note).toBe('24% · 7 assets, 1 loan, held in rupees:');
+		expect(india?.noteFig).toEqual({ amount: '11979306', currency: 'INR' });
+		expect(amounts(card(h, 'by-member', HOUSEHOLD, 'EUR'), 'meters')).toEqual(['293516', '227077']);
+		expect(amounts(card(h, 'liquidity', HOUSEHOLD, 'EUR'), 'stack')).toEqual(['43987', '27694', '737601']);
+		expect(card(h, 'runoff', HOUSEHOLD, 'EUR').asideFig).toEqual({ amount: '288689', currency: 'EUR' });
+	});
+
+	it('MA-213 AC1: shows every total in dollars, the Reports board’s $578,436, UK $440,008 and India $138,428', () => {
+		const o = buildOverview(h, HOUSEHOLD, 'USD');
+		expect(o.hero.net).toEqual({ amount: '578436', currency: 'USD' });
+		expect(o.hero.delta).toEqual({ amount: '6500', currency: 'USD', pre: '▲ ' });
+		expect(card(h, 'by-country', HOUSEHOLD, 'USD').aside).toBe('in dollars');
+		expect(amounts(card(h, 'by-country', HOUSEHOLD, 'USD'), 'meters')).toEqual(['440008', '138428']);
+		expect(amounts(card(h, 'by-member', HOUSEHOLD, 'USD'), 'meters')).toEqual(['326128', '252308']);
+		expect(amounts(card(h, 'liquidity', HOUSEHOLD, 'USD'), 'stack')).toEqual(['48875', '30771', '819556']);
+		expect(card(h, 'runoff', HOUSEHOLD, 'USD').asideFig).toEqual({ amount: '320766', currency: 'USD' });
+	});
+
+	it('MA-213 AC2: names the rate the figures are at, and its day, under the hero', () => {
+		const line = (c: DisplayCurrency) => buildOverview(h, HOUSEHOLD, c).hero.rate;
+		expect(line('GBP')).toBe('£1 = ₹112.50 · ECB reference rate, Fri 23 Oct · prices at the Fri 23 Oct close');
+		expect(line('INR')).toBe('£1 = ₹112.50 · ECB reference rate, Fri 23 Oct · prices at the Fri 23 Oct close');
+		expect(line('USD')).toBe('£1 = $1.30 · ECB reference rate, Fri 23 Oct · prices at the Fri 23 Oct close');
+		expect(line('EUR')).toBe('£1 = €1.17 · ECB reference rate, Fri 23 Oct · prices at the Fri 23 Oct close');
+		expect(buildOverview(new StubHousehold({ empty: true }), HOUSEHOLD, 'EUR').hero.rate).toMatch(/^£1 = €1\.17 · /);
+	});
+
+	it('MA-213 AC4: the four views agree to the penny: each total is the pound total at the day’s rate', () => {
+		const pounds = buildOverview(h, HOUSEHOLD, 'GBP');
+		for (const c of ['INR', 'USD', 'EUR'] as const) {
+			const o = buildOverview(h, HOUSEHOLD, c);
+			expect(o.hero.net?.amount).toBe(convert(pounds.hero.net?.amount ?? '', 'GBP', c, h.rates));
+			expect(o.hero.delta?.amount).toBe(convert(pounds.hero.delta?.amount ?? '', 'GBP', c, h.rates));
+			for (const id of ['by-country', 'by-member'] as const) {
+				const sum = amounts(card(h, id, HOUSEHOLD, c), 'meters').reduce((a, b) => a + Number(b), 0);
+				expect(String(sum)).toBe(o.hero.net?.amount);
+			}
+		}
+	});
+
+	it('MA-213 AC1: keeps each record in its own currency, with the euros beside it, pound and rupee records alike', () => {
+		const rows = part(card(h, 'largest', HOUSEHOLD, 'EUR'), 'rows').items;
+		expect(rows[0]).toMatchObject({
+			fig: { amount: '415000', currency: 'GBP' },
+			alt: { amount: '485550', currency: 'EUR' }
+		});
+		expect(rows[1]).toMatchObject({
+			fig: { amount: '11000000', currency: 'INR' },
+			alt: { amount: '114400', currency: 'EUR' }
+		});
+		expect(rows.every((r) => r.alt?.pre === undefined)).toBe(true);
+		expect(part(card(h, 'largest', HOUSEHOLD, 'EUR'), 'text').fig?.currency).toBe('EUR');
 	});
 });
 

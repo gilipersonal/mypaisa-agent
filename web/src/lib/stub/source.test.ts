@@ -5,6 +5,7 @@ import {
 	overviewQuery,
 	plansQuery,
 	projectionQuery,
+	ratesQuery,
 	wealthKeys
 } from '#lib/api/queries.ts';
 import { StubHousehold } from './household.ts';
@@ -20,6 +21,16 @@ describe('the stub behind the wealth seam', () => {
 		expect((await query.queryFn()).hero.net?.amount).toBe('439951');
 		h.add(monzoSavings('5000', 'arun'), new Date(), 'added in the chat');
 		expect((await query.queryFn()).hero.net?.amount).toBe('444951');
+	});
+
+	it('MA-213 AC2: answers the day’s rates, all four, with their ECB day, read again with the rest of the wealth', async () => {
+		const query = ratesQuery(new StubWealthSource(new StubHousehold()));
+		expect(query.queryKey).toEqual(['wealth', 'rates']);
+		expect(query.queryKey.slice(0, 1)).toEqual([...wealthKeys.all]);
+		expect(await query.queryFn()).toEqual({
+			day: '2026-10-23',
+			perPound: { GBP: '1', INR: '112.5', USD: '1.30', EUR: '1.17' }
+		});
 	});
 
 	it('answers the Projection query for a horizon, a money and a currency', async () => {

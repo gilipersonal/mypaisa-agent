@@ -2,6 +2,7 @@
  * the set's one rate, what is owned and owed each rounded once, net worth their difference, and every split rounded by
  * largest remainder so its parts always add up to the total shown. A stand-in for the engine (MA-191), kept honest by
  * the figure set's own totals in its test. */
+import type { Rates } from '#lib/formatting/fx.ts';
 import type { RecordCurrency, Share, StubAsset, StubHousehold } from './household.ts';
 
 /** `household`, or a member's id for that member's share of every record. */
@@ -35,8 +36,9 @@ export interface Totals {
 	nDebts: number;
 }
 
-export function toGbp(amount: number, ccy: RecordCurrency, fx: number): number {
-	return ccy === 'INR' ? amount / fx : amount;
+/** A record's amount in pounds at the day's rate for its currency (MA-213: any of the four). */
+export function toGbp(amount: number, ccy: RecordCurrency, rates: Rates): number {
+	return ccy === 'GBP' ? amount : amount / Number(rates.perPound[ccy]);
 }
 
 /** How much of a record counts in a view: all of it for the household, the member's share in theirs. */
@@ -69,18 +71,18 @@ const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 export function totals(h: StubHousehold, view: View): Totals {
 	const assets = h.assets.map((a) => ({ a, w: weight(a.owners, view) })).filter((x) => x.w > 0);
 	const debts = h.debts.map((d) => ({ d, w: weight(d.owners, view) })).filter((x) => x.w > 0);
-	const assetGbp = (x: (typeof assets)[number]) => toGbp(x.a.value, x.a.ccy, h.fx) * x.w;
-	const debtGbp = (x: (typeof debts)[number]) => toGbp(x.d.balance, x.d.ccy, h.fx) * x.w;
+	const assetGbp = (x: (typeof assets)[number]) => toGbp(x.a.value, x.a.ccy, h.rates) * x.w;
+	const debtGbp = (x: (typeof debts)[number]) => toGbp(x.d.balance, x.d.ccy, h.rates) * x.w;
 
 	// The household's split by member, rounded so it adds up; a member's own view shows the same figure for them, and
 	// what they owe is what they own less it.
 	const household =
-		Math.round(sum(h.assets.map((a) => toGbp(a.value, a.ccy, h.fx)))) -
-		Math.round(sum(h.debts.map((d) => toGbp(d.balance, d.ccy, h.fx))));
+		Math.round(sum(h.assets.map((a) => toGbp(a.value, a.ccy, h.rates)))) -
+		Math.round(sum(h.debts.map((d) => toGbp(d.balance, d.ccy, h.rates))));
 	const raw = h.members.map(
 		(m) =>
-			sum(h.assets.map((a) => toGbp(a.value, a.ccy, h.fx) * weight(a.owners, m.id))) -
-			sum(h.debts.map((d) => toGbp(d.balance, d.ccy, h.fx) * weight(d.owners, m.id)))
+			sum(h.assets.map((a) => toGbp(a.value, a.ccy, h.rates) * weight(a.owners, m.id))) -
+			sum(h.debts.map((d) => toGbp(d.balance, d.ccy, h.rates) * weight(d.owners, m.id)))
 	);
 	const split = largestRemainder(raw, household);
 	const mine = h.members.findIndex((m) => m.id === view);

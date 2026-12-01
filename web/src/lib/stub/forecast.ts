@@ -10,7 +10,8 @@
  * Nothing here is an engine. Rupees and today's money are worked out as the states board says it does: each line is the
  * year's pounds at its factor (the year's average projected rate, or UK inflation's deflator), rounded, and a total is
  * the sum of the lines shown, so a year's lines always add up to its surplus. */
-import { formatMoney } from '#lib/formatting/money.ts';
+import { rateText, type Rates } from '#lib/formatting/fx.ts';
+import { currencySymbol, formatMoney } from '#lib/formatting/money.ts';
 import { hideAmounts } from '#lib/privacy/mask.ts';
 import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import type {
@@ -30,6 +31,7 @@ import type {
 import type { Horizon, MoneyBasis } from '#lib/wealth/projection.ts';
 import plans from './future-plans.json';
 import type { StubHousehold } from './household.ts';
+import { MONEY_WORDS } from './rates.ts';
 
 /** Which of the evening's runs the stub shows. */
 export type ForecastRun = 'R1' | 'R2' | 'W';
@@ -148,11 +150,22 @@ const said = (n: number, currency: DisplayCurrency | 'GBP' | 'INR', pre = ''): S
 /** A month's name and year: "Jan 2029". */
 const monthOf = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1] ?? ''} ${iso.slice(0, 4)}`;
 
-/** The factor that turns a period's pounds into the money and currency asked for. */
-function factor(money: MoneyBasis, currency: DisplayCurrency): (p: Period) => number {
+/** The factor that turns a period's pounds into the money and currency asked for. Dollars and euros (MA-213) are at the
+ * day's rate: the figure set holds no US or euro-area inflation to drift it by, so it is held, and the words say so. */
+function factor(money: MoneyBasis, currency: DisplayCurrency, rates: Rates): (p: Period) => number {
 	if (currency === 'GBP') return money === 'today' ? (p) => p.deflator : () => 1;
-	return money === 'today' ? (p) => p.deflator * SET.clock.fx : (p) => p.fx_avg;
+	if (currency === 'INR') return money === 'today' ? (p) => p.deflator * SET.clock.fx : (p) => p.fx_avg;
+	const rate = Number(rates.perPound[currency]);
+	return money === 'today' ? (p) => p.deflator * rate : () => rate;
 }
+
+/** The chart's floor and ceiling, a month's surplus, in each currency: past them a bar is drawn with a break. */
+const BOUNDS: Record<DisplayCurrency, readonly [number, number]> = {
+	GBP: [-1000, 4000],
+	INR: [-100_000, 600_000],
+	USD: [-2000, 6000],
+	EUR: [-2000, 6000]
+};
 
 function runWhen(run: ForecastRun): string {
 	return run === 'W' ? `${SET.clock.day_label} ${SET.evening2.wedding.undone.when}` : SET.runs[run].when;
@@ -192,18 +205,24 @@ interface Ctx {
 	floorTo: number;
 }
 
-const unitOfYears = (c: Ctx) =>
-	c.currency === 'GBP'
-		? c.money === 'today'
-			? 'in today’s pounds'
-			: 'in pounds of each year'
-		: c.money === 'today'
+/** "£1.30 to the pound", for the words that name the rate held. */
+const perPound = (c: Ctx) => `${rateText(c.currency, c.h.rates)} to the pound`;
+
+function unitOfYears(c: Ctx): string {
+	if (c.currency === 'GBP') return c.money === 'today' ? 'in today’s pounds' : 'in pounds of each year';
+	if (c.currency === 'INR') {
+		return c.money === 'today'
 			? `in today’s rupees, at ₹${SET.clock.fx.toFixed(2)} to the pound`
 			: 'in rupees at each year’s projected rate';
+	}
+	const words = MONEY_WORDS[c.currency].many;
+	return c.money === 'today' ? `in today’s ${words}, at ${perPound(c)}` : `in ${words} at today’s ${perPound(c)}`;
+}
 
 function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, selected: number): ForecastChart {
 	const inr = c.currency === 'INR';
-	const [lo, hi] = inr ? [-100_000, 600_000] : [-1000, 4000];
+	const [lo, hi] = BOUNDS[c.currency];
+	const sym = currencySymbol(c.currency);
 	const yp = (v: number) => (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo);
 	const zero = yp(0);
 	const retired = rows.some((r) => r.year > c.floorTo);
@@ -242,10 +261,10 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 	const label = (n: number) =>
 		inr
 			? `${n < 0 ? '−' : ''}₹${String(Math.abs(n) / 100_000)} lakh`
-			: `${n < 0 ? '−' : ''}£${String(Math.abs(n) / 1000)}k`;
+			: `${n < 0 ? '−' : ''}${sym}${String(Math.abs(n) / 1000)}k`;
 	const grid: ForecastGridLine[] = [hi, hi / 2, 0, lo].map((n) => ({
 		at: yp(n),
-		label: n === 0 ? (inr ? '₹0' : '£0') : label(n),
+		label: n === 0 ? `${sym}0` : label(n),
 		kind: n === 0 ? 'zero' : n === lo ? 'foot' : 'line'
 	}));
 	if (line) grid.splice(2, 0, { at: yp(FLOOR), label: `£${String(FLOOR)}`, kind: 'floor' });
@@ -259,7 +278,9 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 			? `${Whose}, £${String(FLOOR)} a month, while anyone earns a salary`
 			: inr
 				? `${Whose}, £${String(FLOOR)} a month at each year’s rate`
-				: `${Whose}, £${String(FLOOR)}, in today’s money`;
+				: c.money === 'nominal'
+					? `${Whose}, £${String(FLOOR)} a month at today’s ${perPound(c)}`
+					: `${Whose}, £${String(FLOOR)}, in today’s money`;
 	const legend: ForecastChart['legend'] = [
 		{ key: 'ok', text: `At or above ${c.whose}`, textPrivate: `At or above ${c.whose}` },
 		{ key: 'lo', text: '▼ Below it', textPrivate: '▼ Below it' },
@@ -304,7 +325,7 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 		notes.push({
 			said: [
 				text(
-					`${span(over)} run past ${inr ? '₹6 lakh' : '£4,000'} a month at their leanest, so they are drawn with a break.`
+					`${span(over)} run past ${inr ? '₹6 lakh' : formatMoney(String(hi), c.currency, { whole: true })} a month at their leanest, so they are drawn with a break.`
 				)
 			],
 			hidden: true
@@ -315,7 +336,7 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 		notes.push({
 			said: [
 				text(
-					`${span(underFoot)} fall below ${inr ? '−₹1 lakh' : '−£1,000'} a month at their leanest, so they are drawn with a break.`
+					`${span(underFoot)} fall below ${inr ? '−₹1 lakh' : `−${formatMoney(String(-lo), c.currency, { whole: true })}`} a month at their leanest, so they are drawn with a break.`
 				)
 			],
 			hidden: true
@@ -331,6 +352,19 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 				said(FLOOR, 'GBP'),
 				text(' floor is a dash on each bar: '),
 				said(floorIn(sel), 'INR'),
+				text(` in ${String(sel.year)}.`)
+			]
+		});
+	}
+	if (!inr && c.currency !== 'GBP' && c.money === 'nominal' && sel) {
+		notes.push({
+			said: [
+				text(
+					`In ${MONEY_WORDS[c.currency].many}, each year at today’s rate, £1 = ${rateText(c.currency, c.h.rates)}, held for every year, so the `
+				),
+				said(FLOOR, 'GBP'),
+				text(' floor is a dash on each bar: '),
+				said(floorIn(sel), c.currency),
 				text(` in ${String(sel.year)}.`)
 			]
 		});
@@ -640,14 +674,17 @@ function yearCard(c: Ctx, all: YearFigures[], r: YearFigures, run: RunFigures): 
 				: r.from_pot > 0
 					? { text: `At ${c.whose} all year`, alert: false }
 					: { text: `No month below ${c.whose}`, alert: false };
+	const words = MONEY_WORDS[c.currency].many;
 	const unit =
 		c.currency === 'GBP'
 			? c.money === 'today'
 				? 'in today’s pounds'
 				: `in pounds of ${String(r.year)}`
 			: c.money === 'today'
-				? 'in today’s rupees'
-				: `in rupees, at ${String(r.year)}’s projected rate`;
+				? `in today’s ${words}`
+				: c.currency === 'INR'
+					? `in rupees, at ${String(r.year)}’s projected rate`
+					: `in ${words}, at today’s rate`;
 	const flagged = !retired && (r.below_floor > 0 || r.cash_negative !== null);
 	return {
 		year: r.year,
@@ -795,7 +832,7 @@ export function buildBudgetForecast(
 		run,
 		money,
 		currency,
-		k: factor(money, currency),
+		k: factor(money, currency, h.rates),
 		whose: canEdit ? 'your floor' : `${admin}’s floor`,
 		admin,
 		canEdit,
@@ -812,9 +849,11 @@ export function buildBudgetForecast(
 	const foot =
 		currency === 'INR'
 			? 'Illustrative figures. Each line is the engine’s pounds at the year’s rate, rounded to the rupee; the surplus is those lines added.'
-			: money === 'today'
-				? 'Illustrative figures. Each line is the engine’s pounds × the year’s deflator, rounded; the surplus is those lines added.'
-				: `Illustrative figures from the future-plans figure set, the engine’s run of ${when}. A forecast of the budget, not a promise.`;
+			: currency !== 'GBP'
+				? `Illustrative figures. Each line is the engine’s pounds${money === 'today' ? ' × the year’s deflator' : ''} at today’s rate, rounded to the ${MONEY_WORDS[currency].one}; the surplus is those lines added.`
+				: money === 'today'
+					? 'Illustrative figures. Each line is the engine’s pounds × the year’s deflator, rounded; the surplus is those lines added.'
+					: `Illustrative figures from the future-plans figure set, the engine’s run of ${when}. A forecast of the budget, not a promise.`;
 	return {
 		empty: h.empty,
 		head: h.empty ? 'No budget yet' : `Each year to ${String(last)}, ${unitOfYears(c)} · the engine’s run, ${when}`,
