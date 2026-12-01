@@ -37,7 +37,9 @@ function growth(c: (typeof plansSet.settings.categories)[number]): string {
 }
 
 export function buildBudgetMonth(h: StubHousehold, currency: DisplayCurrency): BudgetMonth {
-	const k = currency === 'GBP' ? 1 : NOVEMBER.fx_avg;
+	// Rupees at the month's average rate, as the Budget forecast does (MA-262); dollars and euros at the day's rate,
+	// held, as the forecast holds them (MA-213).
+	const k = currency === 'GBP' ? 1 : currency === 'INR' ? NOVEMBER.fx_avg : Number(h.rates.perPound[currency]);
 	const fig = (n: number, pre = '') => amountFig(n * k, currency, pre);
 	const pot = novemberPot(h);
 	const surplus = NOVEMBER.surplus + NOVEMBER.to_pot - pot.amount;

@@ -3,6 +3,7 @@
 import type { components } from '../api-types.d.ts';
 import { emptyTimeline, type Timeline } from '../chat/timeline.ts';
 import type { BudgetMonth } from '../wealth/budget.ts';
+import type { Rates } from '../formatting/fx.ts';
 import type { BudgetForecast } from '../wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/overview.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
@@ -33,6 +34,7 @@ export function chatTimelineQuery() {
 /** The household's wealth (MA-208): everything under `all` is refetched when the stream says `records.changed`. */
 export const wealthKeys = {
 	all: ['wealth'] as const,
+	rates: ['wealth', 'rates'] as const,
 	overview: (view: string, currency: DisplayCurrency) => ['wealth', 'overview', view, currency] as const,
 	ownOwe: (view: string, currency: DisplayCurrency) => ['wealth', 'own-owe', view, currency] as const,
 	investedOwed: (view: string, currency: DisplayCurrency) => ['wealth', 'invested-owed', view, currency] as const,
@@ -47,6 +49,14 @@ export const wealthKeys = {
 	budgetMonth: (currency: DisplayCurrency) => ['wealth', 'budget-month', currency] as const,
 	undoWay: ['wealth', 'undo-way'] as const
 };
+
+/** The day's rates (MA-213): one entry, read again with the rest of the wealth. */
+export function ratesQuery(source: WealthSource) {
+	return {
+		queryKey: wealthKeys.rates,
+		queryFn: (): Promise<Rates> => source.rates()
+	};
+}
 
 export function overviewQuery(source: WealthSource, view: string, currency: DisplayCurrency) {
 	return {

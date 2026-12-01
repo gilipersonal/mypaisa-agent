@@ -2,6 +2,7 @@
  * a record the chat has just confirmed is in the next read. */
 import type { WealthSource } from '#lib/api/wealth.ts';
 import type { BudgetMonth } from '#lib/wealth/budget.ts';
+import type { Rates } from '#lib/formatting/fx.ts';
 import type { BudgetForecast } from '#lib/wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '#lib/wealth/overview.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '#lib/wealth/projection.ts';
@@ -25,6 +26,10 @@ export class StubWealthSource implements WealthSource {
 		 * the session opens on a later state. */
 		private readonly forecastRun: ForecastRun = 'R1'
 	) {}
+
+	rates(): Promise<Rates> {
+		return Promise.resolve(this.household.rates);
+	}
 
 	overview(view: string, currency: DisplayCurrency): Promise<Overview> {
 		return Promise.resolve(buildOverview(this.household, view, currency));

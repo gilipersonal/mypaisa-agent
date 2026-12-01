@@ -82,6 +82,13 @@ describe('MA-263 AC5: November’s budget, as the board draws it after the rearr
 		expect(buildBudgetMonth(new StubHousehold({ empty: true }), 'GBP').empty).toBe(true);
 	});
 
+	it('MA-213 AC1: is in dollars and euros at the day’s rate, not the rupee’s', () => {
+		const h = new StubHousehold();
+		seedEvening(h, 'pot');
+		expect(buildBudgetMonth(h, 'USD').hero.fig).toEqual({ amount: String(Math.round(1946 * 1.3)), currency: 'USD' });
+		expect(buildBudgetMonth(h, 'EUR').hero.fig).toEqual({ amount: String(Math.round(1946 * 1.17)), currency: 'EUR' });
+	});
+
 	it('is read through the wealth seam, and an admin’s Undo there takes the pot out', async () => {
 		const h = new StubHousehold();
 		seedEvening(h, 'pot');

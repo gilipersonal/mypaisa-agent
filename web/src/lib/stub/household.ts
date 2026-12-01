@@ -4,10 +4,15 @@
  * household starts as the boards do before the first record (£439,951 across 20 records) and takes the records the
  * chat's Confirm adds. Each phase's backend story replaces what reads this with the api; nothing here is the product's
  * engine. Every name, balance and account is illustrative. */
+import type { Rates } from '#lib/formatting/fx.ts';
+import type { Currency } from '#lib/formatting/money.ts';
 import figures from './household.json';
+import { stubRates } from './rates.ts';
 
 export type Country = 'UK' | 'IN';
-export type RecordCurrency = 'GBP' | 'INR';
+/** A record's own currency: the household's are in pounds and rupees; one in dollars or euros is converted at the day's
+ * rate as they are (MA-213: a US or euro-area record is data, not code). */
+export type RecordCurrency = Currency;
 /** A member's id and their percentage of a record. */
 export type Share = readonly [member: string, percent: number];
 
@@ -182,6 +187,8 @@ export class StubHousehold {
 	readonly members: readonly StubMember[] = SET.members;
 	/** Rupees to the pound, the figure set's ECB reference rate. */
 	readonly fx = SET.clock.fx.gbp_inr;
+	/** The day's rates for all four currencies (MA-213), the rupee's the figure set's own (`./rates.ts`). */
+	readonly rates: Rates = stubRates(SET.clock.fx.gbp_inr);
 	/** The figure set's own clock: the boards' "today", an ISO date. */
 	readonly today = SET.clock.today;
 	/** The signed-in member of the stubbed session: the owner, unless the session opens as another member. */

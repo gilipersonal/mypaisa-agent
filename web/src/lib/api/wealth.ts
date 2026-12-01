@@ -2,12 +2,16 @@
  * (`#lib/stub/source.ts`; Arun, 25 Nov 2026: the whole UX on stubbed data first); each phase's backend story puts the
  * api behind the same seam, and no page changes. Shared by both doors: types only. */
 import type { BudgetMonth } from '../wealth/budget.ts';
+import type { Rates } from '../formatting/fx.ts';
 import type { BudgetForecast } from '../wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/overview.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
 import type { PlanChange, Plans } from '../wealth/plans.ts';
 
 export interface WealthSource {
+	/** The day's ECB reference rates every converted figure is at (MA-213): a chat card's pounds are shown in the
+	 * member's currency at them. */
+	rates(): Promise<Rates>;
 	/** The Overview for the household (`household`) or one member's id, in the currency the member reads totals in. */
 	overview(view: string, currency: DisplayCurrency): Promise<Overview>;
 	/** Home's What we own and owe (MA-359): what is owned by kind and owed by loan, on one scale, for the view. */
