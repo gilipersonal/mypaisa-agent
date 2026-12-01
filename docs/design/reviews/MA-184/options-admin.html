@@ -1,0 +1,137 @@
+<title>Admin Center Options</title>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Layout: one reading column of items, each with its options as tabs over a framed board. Warm ledger tokens (MyPaisa DS v1). */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 70ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.1); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+.nav a:focus-visible, .tabs button:focus-visible, .open a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.item { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.prob { margin: 4px 0 0; color: var(--ink2); max-width: 75ch; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.opt { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.opt.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.opt p { margin: 0; font-size: 15px; line-height: 21px; }
+.opt .cost { margin-top: 6px; color: var(--ink2); }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(980px, 88vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (max-width: 520px) { .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+
+/* this round's tables: figures in columns, scrolling inside their own box on a phone */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.tbl table { border-collapse: collapse; width: 100%; min-width: 620px; font-variant-numeric: tabular-nums; font-size: 14px; }
+.tbl th, .tbl td { text-align: right; padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; white-space: normal; }
+.tbl th { font-weight: 600; color: var(--ink2); font-size: 13px; }
+.tbl tr:last-child td { border-bottom: 0; }
+#decide .opts { display: flex; flex-direction: column; gap: 12px; }
+#decide .opt.on { border-color: var(--line); }                /* six things to answer, none of them a selected option */
+#boards .opt { display: none; }                               /* only the open board's note shows */
+#boards .opt.on { display: block; border-color: var(--line); }
+.tbl td:first-child, .tbl th:first-child { min-width: 11em; }
+.tbl table.narrow { min-width: 0; }
+</style>
+<style>
+.tbl table.wrapcells td, .tbl table.wrapcells th { white-space: normal; text-align: left; vertical-align: top; min-width: 10em; }
+.tbl table.wrapcells { min-width: 760px; }
+.facts { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--ink2); max-width: 80ch; }
+.facts b { color: var(--ink); }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-184 · options round, part 2 · Tue 1 Dec 2026</span>
+    <h1>The Admin center in a browser, three ways</h1>
+    <p>You asked on 1 Dec to <q>complete the UI implementation end to end with stub data. Leave the iOS for now.</q> The web Admin center is still a “not built yet” page. These are three ways to lay it out: People (sign out a device or everywhere, pause, restore, remove), Spend (the Claude ceiling and the AWS cap), and Alerts (the routing, quiet hours, cooldown, the digest and Replay). Every action sits behind the browser’s second check. Each option is drawn at 1440 and 390, light and dark, on stubbed figures. Nothing is built and no picked board has changed.</p>
+    <p>Pick one, or say “none of these” and what to change. The first tab is the one I would pick, with the reason.</p>
+    <nav class="nav" aria-label="Sections"><a href="#adm">The options</a><a href="#recon">Admin center 2 and 3</a><a href="#quiet">Quiet hours, cooldown, digest</a><a href="#ask">Yours to settle</a></nav>
+  </header>
+  <section class="item" id="adm">
+  <div class="ihead"><span class="ikey">A</span><div><h2>How the Admin center is laid out, and where a change is made</h2><p class="prob">The same figures in all three, from the phase-8 figure set (talk-v5.json) on Mon 26 Oct at 10:00: $18 of the $160 ceiling, renewing Tue 3 Nov; £3 of the £50 AWS cap; Asha with two devices; one job waiting in a dead-letter queue. They differ in structure (three pages, a list and a pane, one page) and in where a change is made (a dialog, a save bar, under the row).</p></div></div>
+  <div class="tabs" role="tablist" aria-label="Options for the Admin center"><button type="button" role="tab" id="t-adm-1a" aria-selected="true" data-panel="adm" data-opt="1a">1a · Three pages under one head <span class=rec>Recommended</span></button><button type="button" role="tab" id="t-adm-1b" aria-selected="false" data-panel="adm" data-opt="1b">1b · What needs you, then one list and a pane</button><button type="button" role="tab" id="t-adm-1c" aria-selected="false" data-panel="adm" data-opt="1c">1c · One page, every value corrected in place</button></div>
+  <div class="opts"><div class="opt on" data-panel="adm" data-opt="1a"><p class="why"><b>1a · Three pages under one head.</b> People, Spend and Alerts each get a whole page and the shell’s two columns, in a row of three under the title. Every change opens the chat sheet’s own window, which says what the change does, in the engine’s figures, before the second check ends it. That leaves room for what a ceiling move needs: the warning past the credit, your explicit yes, or the refusal with its steps. Phase 8’s Evals page and phase 13’s Approvals and Agents join the same row. It is the structure you picked as A · People first on 24 Oct, cut to phase 8’s three pages.</p><p class="cost"><b>Trade-off:</b> something that needs you can sit on a page you have not opened; the count on Alerts carries it. It has the most screens to build: three pages and about nine dialogs. At 390 a page is long; Spend is about 3,400 px.</p></div><div class="opt" data-panel="adm" data-opt="1b"><p class="why"><b>1b · What needs you, then one list and a pane.</b> Every person, meter and setting is one row in one list, with what needs you first, so coming in from an alert is one click. The chosen row opens in a pane beside the list, where its values are fields. A change raises a save bar at the foot of the pane, and the save bar ends in the second check. Nothing covers the page.</p><p class="cost"><b>Trade-off:</b> a phone has two levels, the list and then a pushed page. Finding one setting means scanning a long list. Two fields changed in one pane are saved together, so one check covers a set of changes, which is harder to word. It is the least like the other pages of the web app.</p></div><div class="opt" data-panel="adm" data-opt="1c"><p class="why"><b>1c · One page, every value corrected in place.</b> The Admin center becomes one page of grouped rows, with the label at the left and the value at the right, and every value in view. A value with a pencil opens under its own row, in the correction-in-place grammar every other page uses: the before and after, what it does, then the second check as its Save. It reads the same at 390 and 1440, and it is the cheapest to build, with one row component.</p><p class="cost"><b>Trade-off:</b> it is one long page, about 4,300 px at 390. A ceiling move’s consequences and refusal are cramped inside a row. The meters and the routing matrix become rows, so it reads like a settings list, not a dashboard. Labelling the judges’ runs (MA-255, Evals) does not fit a row.</p></div></div>
+  <p class="prob"><b>The second check is the same in all three</b> (MA-76; ARCHITECTURE 4.5): the sign-in page’s own Continue with Apple and Continue with Google buttons, with a passkey once one is added. You have none yet, so the boards say where to add one. The check is the change’s Confirm, and it is made for that one change. The server takes it only if it is yours, under five minutes old and made for that change, then writes an audit row. Nothing here changes the household’s records, and a member or a viewer never sees the Admin center.</p>
+  <p class="prob"><b>Why 1a:</b> the changes made here are the rare, weighty ones, such as a ceiling past the credit, pausing someone or a cap, and each needs its consequence said in full before the check. 1a gives each one a window with room for that. It keeps the structure you already picked, and it grows into phase 8’s Evals and phase 13’s Approvals and Agents without a redesign. 1b is the better choice if you mostly arrive from an alert and act. 1c is the better choice if you want the Admin center to feel like every other page, and the cheapest to build.</p>
+  <p class="prob"><b>If picked, it changes:</b> new routes under <code>web/src/routes/admin/</code> (1a: <code>people</code>, <code>spend</code>, <code>alerts</code>; 1b: one route with the pane’s row in the address; 1c: one route) on stubbed figures, a second-check component reusing the sign-in page’s buttons (<code>Ways.svelte</code>), and the shell’s Admin center entry. The boards: Web v4 · Admin center in app-v1 is redrawn from the pick with its remaining states. The iPhone and iPad boards follow the pick in a later round (you said “Browser only”).</p>
+  <div class="frame"><iframe id="f-adm" title="Admin center options" loading="lazy" src="reviews/MA-184/admin/1a%20%C2%B7%20Three%20pages.dc.html?embed=1"></iframe></div>
+  <p class="open"><a id="o-adm" href="reviews/MA-184/admin/1a%20%C2%B7%20Three%20pages.dc.html?embed=1" target="_blank" rel="noopener">Open this option’s board on its own</a> · each whole board: <a href="reviews/MA-184/admin/1a%20%C2%B7%20Three%20pages.dc.html" target="_blank" rel="noopener">1a · Three pages.dc.html</a> · <a href="reviews/MA-184/admin/1b%20%C2%B7%20One%20list%2C%20one%20pane.dc.html" target="_blank" rel="noopener">1b · One list, one pane.dc.html</a> · <a href="reviews/MA-184/admin/1c%20%C2%B7%20One%20page%2C%20in%20place.dc.html" target="_blank" rel="noopener">1c · One page, in place.dc.html</a></p>
+  </section>
+  <section class="item" id="recon">
+  <div class="ihead"><span class="ikey">B</span><div><h2>Admin center 2 and 3, reconciled</h2><p class="prob">MA-137’s row says Admin center 3 adds entry buttons and a Queues card that 2 does not have, and leaves out five things 2 has. Here is how each option settles them.</p></div></div>
+  <div class="tbl"><table class="wrapcells"><thead><tr><th>What Admin center 2 and 3 disagreed on</th><th>1a</th><th>1b</th><th>1c</th></tr></thead><tbody><tr><td>Admin center 3’s entry buttons (Move the ceiling, Change the steps, Renewal day, Change the guards, Type the hard limit, Change the cap, Change the routing, Change them, Change the tries)</td><td>Kept, one under each card; each opens its dialog</td><td>Gone: each value is a field in the pane</td><td>Gone: each value is its own entry, marked with a pencil</td></tr><tr><td>Admin center 3’s Queues card (tries and backoff)</td><td>A card on Alerts, beside the routing it feeds</td><td>A row under Alerts, with its own pane</td><td>The last group on the page</td></tr><tr><td>Admin center 2’s Each agent’s share card</td><td>Waits for MA-136 (phase 13): a card on Spend</td><td>Waits for MA-136: a row under Spend</td><td>Waits for MA-136: rows in Claude</td></tr><tr><td>Admin center 2’s agent guard</td><td>Waits for MA-136: a fourth guard</td><td>Waits for MA-136: a fourth guard in the Guards pane</td><td>Waits for MA-136: a fourth guard row</td></tr><tr><td>Admin center 2’s paid-feeds line</td><td>Back, in AWS and others: “None this month”</td><td>Back, in the AWS pane</td><td>Back, as a read-only row</td></tr><tr><td>Admin center 2’s line that the meter was checked against the Console</td><td>Back, in Behind Claude’s meter: “every Monday, last today”</td><td>Back, in the Behind Claude’s meter pane</td><td>Back, as a read-only row</td></tr><tr><td>Admin center 2’s Every budget setting link</td><td>Gone: the Spend page holds every budget setting (the Settings page is phase 13’s, MA-130)</td><td>Gone: the list is every setting</td><td>Gone: the page is every setting</td></tr><tr><td>Admin center 2 and 3’s “Fresh check good until 08:33” for every action</td><td colspan="3">Gone in all three: each check is made for its own change (ARCHITECTURE 4.5)</td></tr><tr><td>Admin center 2 and 3’s Prod and Dev switch in each dialog</td><td colspan="3">Prod only in all three: dev’s ceiling is moved on dashboard-dev (a question for you, below)</td></tr></tbody></table></div>
+  </section>
+  <section class="item" id="quiet">
+  <div class="ihead"><span class="ikey">C</span><div><h2>Quiet hours, the cooldown and the digest</h2><p class="prob">MA-137 left these to the designer. All three options settle them the same way, as defaults you can change. They differ only in where you change them: a dialog (1a), the pane (1b), or under the row (1c).</p></div></div>
+  <ul class="facts">
+    <li><b>Push: quiet from 22:00 to 07:00.</b> A critical alert breaks through, time-sensitive and with sound; the rest arrive quietly, with no amount on a lock screen.</li>
+    <li><b>Email: held from 22:00 to 07:00, then sent at 07:00.</b> A critical alert goes at once.</li>
+    <li><b>Cooldown: the same alert at most once in 6 hours.</b> Failed work alerts once per queue until it is replayed; a spend step alerts once per cycle.</li>
+    <li><b>Daily digest: 19:00, in the admins’ chat, with one quiet push.</b> It lists the day’s alerts that were not critical, and what was fixed on its own. Those alerts still arrive at once, quietly, so the digest repeats them and never holds them back.</li>
+    <li><b>Why these:</b> the figure set already uses them, ARCHITECTURE 14.2 gives each channel its own quiet hours, and a digest that held alerts back would have delayed the failed-work alert that the figure set shows arriving at 21:52.</li>
+  </ul>
+  </section>
+  <section class="item" id="ask">
+  <div class="ihead"><span class="ikey">D</span><div><h2>Yours to settle with the pick</h2></div></div>
+  <ul class="facts">
+    <li><b>MA-137’s open question stays yours:</b> does the admin’s alert address go in a plain Terraform variable, or is the subscription made outside Terraform? Every option shows the address read-only, “set where the topic is made, not here”, and draws no way to change it.</li>
+    <li><b>Dev’s ceiling:</b> Admin center 3’s dialogs had a Prod and Dev switch. Each environment has its own dashboard, so all three options move prod’s ceiling only, and dev’s is moved on dashboard-dev. Is that right, or should the prod Admin center move both?</li>
+    <li><b>The head’s pills:</b> only the appearance and Hide amounts are drawn. Whose view and the currency do not apply here: Claude is in dollars, as the Console bills it, with pounds beside; AWS is in pounds, as its cap is set.</li>
+    <li><b>For 1a only:</b> the Admin center opens on People, as A · People first did. Should it open on Alerts instead when something is waiting?</li>
+  </ul>
+  </section>
+  <p class="foot">Nothing here is built. After your pick, the chosen board moves into app-v1 with its remaining states, the trace marks MA-184 and its stories picked, and the web build follows on stubbed figures. Illustrative figures and names only.</p>
+</div>
+<script>
+(function () {
+  // each tab's board, written here when the page is built; never read back from the page
+  var SRC = {
+    "t-adm-1a": "reviews/MA-184/admin/1a%20%C2%B7%20Three%20pages.dc.html?embed=1",
+    "t-adm-1b": "reviews/MA-184/admin/1b%20%C2%B7%20One%20list%2C%20one%20pane.dc.html?embed=1",
+    "t-adm-1c": "reviews/MA-184/admin/1c%20%C2%B7%20One%20page%2C%20in%20place.dc.html?embed=1"
+  };
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-panel'), o = b.getAttribute('data-opt');
+      document.querySelectorAll('.tabs button[data-panel="' + k + '"]').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.opt[data-panel="' + k + '"]').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-opt') === o); });
+      var f = document.getElementById('f-' + k), a = document.getElementById('o-' + k);
+      var s = SRC[b.id];
+      if (s) { f.src = s; a.href = s; }
+    });
+  });
+  var h = (location.hash || '').slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>
