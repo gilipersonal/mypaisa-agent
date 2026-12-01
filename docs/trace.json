@@ -5540,7 +5540,7 @@
         "11"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "app",
@@ -5596,9 +5596,529 @@
           "project": "ios",
           "file": "iPad v4 \u00b7 Budget, assets and debts.dc.html",
           "board": "iPad \u00b7 A loan"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A cash account \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A cash account, a long name at 1024 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A deposit \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A deposit \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A deposit, as a member who is not an admin \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A deposit, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan at 768 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan, Update opens the chat \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan, amounts hidden \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan, as a member who is not an admin \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan, correcting the rate \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan, scrolled to the split and the what-ifs, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A pension \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A pension, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset at 1024 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset at 768 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, amounts hidden \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, amounts hidden, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, could not be read \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, its price a close behind \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, loading \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, loading, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, long names \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, long names, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, no record at this address \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, no record at this address, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, scrolled to the working, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, the page scrolled and the list in its place \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, the working shown \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets at 1024 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets at 640 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets at 768 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, Asha \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, Me \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, a kind folded under More \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, a kind folded under More, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, a row focused with the keyboard \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, amounts hidden \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, could not be read \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, could not be read, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, filtered, the Matures menu open \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, in rupees \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, in rupees, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, loading \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, loading, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, long names, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, no assets yet \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, no assets yet, as a member who is not an admin \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, no assets yet, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, no record matches the filters \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, the Country menu open \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, the Kind menu open \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, the Kind sheet, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, the Matures sheet, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, three prices a close behind \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, three prices a close behind, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a date, saved \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a date, the tap \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a date, typed \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a number of shares, saved \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a number of shares, the tap \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a number of shares, typed \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a principal, saved \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a principal, the tap \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a principal, typed \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a rate, saved \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a rate, the tap \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a rate, typed \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a value \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a value, not saved: the record moved \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a value, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a value, saved \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a value, saved, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a value, typed what cannot be saved \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts at 1024 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, Asha \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, Me \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, amounts hidden \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, amounts hidden, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, in rupees \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, nothing owed \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, nothing owed, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 The Barclaycard \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 The Barclaycard, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 The car loan \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 The list, More opened \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 The mortgage \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 The mortgage, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Update opens the chat \u00b7 Light"
         }
       ],
-      "notes": "Starts from boards drawn for MA-95 before MA-186; the rest is drawn on MA-193. Drawn: Debts and one loan on iPhone, iPad and at phone width (MA-186), except the iPad, on MA-193. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). It supersedes Wealth.dc.html's Browser \u00b7 Debts, Wealth.dc.html's Browser \u00b7 A loan. Drawn: Debts and one loan on iPad (MA-193 drew iPhone and 390), on iPad v4 \u00b7 Budget, assets and debts.dc.html (MA-227)."
+      "notes": "Starts from boards drawn for MA-95 before MA-186; the rest is drawn on MA-193. Drawn: Debts and one loan on iPhone, iPad and at phone width (MA-186), except the iPad, on MA-193. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). It supersedes Wealth.dc.html's Browser \u00b7 Debts, Wealth.dc.html's Browser \u00b7 A loan. Drawn: Debts and one loan on iPad (MA-193 drew iPhone and 390), on iPad v4 \u00b7 Budget, assets and debts.dc.html (MA-227). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-217/decision.md.",
+      "code": [
+        "web/src/lib/stub/debt-sheets.test.ts",
+        "web/src/lib/stub/debts.test.ts",
+        "web/src/lib/stub/debts.ts",
+        "web/src/lib/stub/loans.test.ts",
+        "web/src/lib/stub/loans.ts",
+        "web/src/routes/debts/+layout.svelte",
+        "web/src/routes/debts/+page.svelte",
+        "web/src/routes/debts/"
+      ]
     },
     {
       "key": "MA-206",
@@ -5767,7 +6287,7 @@
         "11"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "app",
@@ -5838,9 +6358,576 @@
           "project": "ios",
           "file": "iPad v4 \u00b7 Budget, assets and debts.dc.html",
           "board": "iPad \u00b7 An asset"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A cash account \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A cash account, a long name at 1024 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A deposit \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A deposit \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A deposit, as a member who is not an admin \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A deposit, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan at 768 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan, Update opens the chat \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan, amounts hidden \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan, as a member who is not an admin \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan, correcting the rate \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A loan, scrolled to the split and the what-ifs, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A pension \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 A pension, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset at 1024 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset at 768 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, amounts hidden \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, amounts hidden, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, could not be read \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, its price a close behind \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, loading \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, loading, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, long names \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, long names, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, no record at this address \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, no record at this address, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, scrolled to the working, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, the page scrolled and the list in its place \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 An asset, the working shown \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets at 1024 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets at 640 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets at 768 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, Asha \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, Me \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, a kind folded under More \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, a kind folded under More, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, a row focused with the keyboard \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, amounts hidden \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, could not be read \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, could not be read, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, filtered, the Matures menu open \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, in rupees \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, in rupees, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, loading \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, loading, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, long names, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, no assets yet \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, no assets yet, as a member who is not an admin \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, no assets yet, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, no record matches the filters \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, the Country menu open \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, the Kind menu open \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, the Kind sheet, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, the Matures sheet, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, three prices a close behind \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Assets, three prices a close behind, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a date, saved \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a date, the tap \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a date, typed \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a number of shares, saved \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a number of shares, the tap \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a number of shares, typed \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a principal, saved \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a principal, the tap \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a principal, typed \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a rate, saved \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a rate, the tap \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a rate, typed \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a value \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a value, not saved: the record moved \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a value, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a value, saved \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a value, saved, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Correct a value, typed what cannot be saved \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts at 1024 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, Asha \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, Me \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, amounts hidden \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, amounts hidden, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, in rupees \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, nothing owed \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, nothing owed, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Debts, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 The Barclaycard \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 The Barclaycard, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 The car loan \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 The list, More opened \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 The mortgage \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 The mortgage, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts 1a.dc.html",
+          "board": "Browser \u00b7 Update opens the chat \u00b7 Light"
         }
       ],
-      "notes": "Starts from boards drawn for MA-95 before MA-186; the rest is drawn on MA-193. Drawn: Assets and one asset on iPhone, iPad and at phone width, with XIRR's working (MA-186), except the iPad, on MA-193. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). It supersedes Wealth.dc.html's Browser \u00b7 Assets, Wealth.dc.html's Browser \u00b7 An asset. Drawn: Assets and one asset on iPad (MA-193 drew iPhone and 390), on iPad v4 \u00b7 Budget, assets and debts.dc.html (MA-227)."
+      "notes": "Starts from boards drawn for MA-95 before MA-186; the rest is drawn on MA-193. Drawn: Assets and one asset on iPhone, iPad and at phone width, with XIRR's working (MA-186), except the iPad, on MA-193. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). It supersedes Wealth.dc.html's Browser \u00b7 Assets, Wealth.dc.html's Browser \u00b7 An asset. Drawn: Assets and one asset on iPad (MA-193 drew iPhone and 390), on iPad v4 \u00b7 Budget, assets and debts.dc.html (MA-227). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-217/decision.md.",
+      "code": [
+        "web/src/app.css",
+        "web/src/lib/api/queries.ts",
+        "web/src/lib/api/wealth.ts",
+        "web/src/lib/auth/guard.test.ts",
+        "web/src/lib/auth/guard.ts",
+        "web/src/lib/components/records/AssetsScreen.svelte",
+        "web/src/lib/components/records/Bars.svelte",
+        "web/src/lib/components/records/DatedRows.svelte",
+        "web/src/lib/components/records/DebtsScreen.svelte",
+        "web/src/lib/components/records/EditField.svelte",
+        "web/src/lib/components/records/FilterBar.svelte",
+        "web/src/lib/components/records/LineChart.svelte",
+        "web/src/lib/components/records/ListPane.svelte",
+        "web/src/lib/components/records/Money.svelte",
+        "web/src/lib/components/records/Msg.svelte",
+        "web/src/lib/components/records/RecChip.svelte",
+        "web/src/lib/components/records/RecIcon.svelte",
+        "web/src/lib/components/records/Sheet.svelte",
+        "web/src/lib/components/records/SummaryHero.svelte",
+        "web/src/lib/components/records/Words.svelte",
+        "web/src/lib/components/records/chart.ts",
+        "web/src/lib/components/records/filters.svelte.ts",
+        "web/src/lib/components/records/mask.ts",
+        "web/src/lib/components/records/places.ts",
+        "web/src/lib/components/records/records.test.ts",
+        "web/src/lib/components/records/words.ts",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/stub/asset-sheet.test.ts",
+        "web/src/lib/stub/asset-sheet.ts",
+        "web/src/lib/stub/asset-sheets.test.ts",
+        "web/src/lib/stub/assets.test.ts",
+        "web/src/lib/stub/assets.ts",
+        "web/src/lib/stub/charts.ts",
+        "web/src/lib/stub/debt-sheets.test.ts",
+        "web/src/lib/stub/debts.test.ts",
+        "web/src/lib/stub/debts.ts",
+        "web/src/lib/stub/household.ts",
+        "web/src/lib/stub/loans.test.ts",
+        "web/src/lib/stub/loans.ts",
+        "web/src/lib/stub/record-correct.ts",
+        "web/src/lib/stub/record-parts.ts",
+        "web/src/lib/stub/record-shapes.test.ts",
+        "web/src/lib/stub/record-support.test.ts",
+        "web/src/lib/stub/records-source.test.ts",
+        "web/src/lib/stub/source.ts",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/wealth/record-correct.test.ts",
+        "web/src/lib/wealth/record-correct.ts",
+        "web/src/lib/wealth/records.ts",
+        "web/src/routes/assets/+layout.svelte",
+        "web/src/routes/assets/+page.svelte",
+        "web/src/routes/assets/",
+        "web/src/routes/debts/+layout.svelte",
+        "web/src/routes/debts/+page.svelte",
+        "web/src/routes/debts/"
+      ]
     },
     {
       "key": "MA-218",
