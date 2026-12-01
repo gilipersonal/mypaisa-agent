@@ -13340,7 +13340,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "CI's Review tooling job reaches its 10-minute limit as it finishes, so a clean run is cancelled",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "bug"
       ],
@@ -13349,7 +13349,10 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Found on MA-95's PR #177 (1 Dec 2026): every ledger passed (205) and the summary printed three seconds before the job's timeout-minutes: 10 cancelled it; MA-194's ledger alone took about 7 minutes. CI only, no screen; estimate 0, a limit or a faster ledger, moving no date."
+      "notes": "Found on MA-95's PR #177 (1 Dec 2026): every ledger passed (205) and the summary printed three seconds before the job's timeout-minutes: 10 cancelled it; MA-194's ledger alone took about 7 minutes. CI only, no screen; estimate 0, a limit or a faster ledger, moving no date. Fixed by raising the job's limit to 20 minutes, with the reason beside it in the workflow (1 Dec 2026).",
+      "code": [
+        ".github/workflows/ci.yml"
+      ]
     },
     {
       "key": "MA-371",
