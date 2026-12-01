@@ -134,3 +134,102 @@ code, MA-304); WebKit; the iPhone and iPad frames.
 ## The pick
 
 Pick: **1a, members and devices, in the Admin center (the owner alone invites and removes, as drawn)**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise.
+
+## Carried into app-v1
+
+Tue 1 Dec 2026. The pick, 1a, is the web spec for members, invites and You in
+`docs/design/app-v1/Web v4 · Members and invites 1a.dc.html`: the round's 1a frames retitled `Browser · …`, under the
+Admin center's head and page row as `Web v4 · Admin center 1a` (MA-184) draws them (Admin center, Prod, the day, owner
+only; Appearance and Hide amounts; then People, Spend and Alerts; Members and devices is the People page), with the
+states this round left to draw. It loads `support.js`, `tokens.css`, `motion.css` and `motion.js` from its own folder. Browser only (Arun, 1 Dec 2026).
+`Web v4 · Login, invite and responsive` is unchanged.
+
+The questions the round left open keep the answers it drew. Three things follow `Web v4 · Admin center 1a`, which owns
+the Admin center and the second check (MA-184, MA-76):
+
+- the Admin center's head carries its two controls, Appearance and Hide amounts, not the four pills; You keeps the
+  four (MA-358);
+- the second check is the change's own Confirm, inside one dialog: what the change does, then "Confirm it's you" with
+  Continue with Apple and Continue with Google (a passkey first, once the member has one; Google alone for a member who
+  signs in only with Google), and Cancel at its foot. The round's separate "Check it's you" step is gone; inviting,
+  cancelling, removing and leaving are each one dialog, and the link follows in it once the check passes. The cancel
+  dialog's foot says Keep it, so "Cancel" is not said twice;
+- a member's menu opens with Devices and sign-ins… (MA-102), then Sign out everywhere, Pause and Remove from the
+  household….
+
+Alerts shows no count on any frame: the one job waiting was replayed at 10:12 on Mon 26 Oct (talk-v5.json), and
+nothing had failed on Sat 17 Oct or Fri 4 Sep.
+
+The boards, by section (a `states` title is a strip of states beside the frames):
+
+1. The owner's page
+   - Browser · Admin · Members and devices · Light
+   - Browser · Admin · Members and devices, a member’s actions · Dark
+   - Browser · Admin · Members and devices, phone · Light
+   - Browser · Admin · Members and devices, the invites and the log, phone · Dark
+   - Browser · Admin · Members and devices, 320 · Light
+   - Browser · Admin · Members and devices, 1920 · Dark
+2. Invite someone
+   - Browser · Invite someone · Light
+   - Browser · Invite someone, waiting for Apple’s window · Dark
+   - Browser · Invite someone, the link · Light
+   - Browser · Invite someone, phone · Light
+   - Browser · Invite someone, the link, phone · Dark
+   - Browser · Invite someone, the link, 320 · Light
+   - Browser · Invite someone, states · Light
+3. An invite waiting, used or expired (new)
+   - Browser · Admin · Members and devices, the invite waiting · Light
+   - Browser · Admin · Members and devices, the invite used · Dark
+   - Browser · Admin · Members and devices, the invite used, phone · Light
+   - Browser · Admin · An invite expired, states · Light
+4. Cancel an invite
+   - Browser · Cancel an invite · Dark
+   - Browser · Cancel an invite, the check with a passkey · Light
+   - Browser · Cancel an invite, keyboard focus · Light (new)
+   - Browser · Cancel an invite, phone · Light
+   - Browser · Admin · Invite cancelled, phone · Dark
+5. The second check refused (new)
+   - Browser · Second check refused, Apple’s window closed · Light
+   - Browser · Second check refused, over five minutes old · Dark
+   - Browser · Second check refused, the wrong account, phone · Light
+   - Browser · Second check refused, states · Dark
+6. Remove a member
+   - Browser · Remove a member · Light
+   - Browser · Remove a member, phone · Dark
+   - Browser · Admin · Member removed, phone · Light
+   - Browser · Remove a member who owns records, states · Light (new)
+7. First run, and the page's states
+   - Browser · First run, just the owner · Light
+   - Browser · First run, just the owner, phone · Dark
+   - Browser · Admin · Members and devices, states · Dark
+8. The join page (new; MA-185's built page)
+   - Browser · Join, a viewer’s invite · Light
+   - Browser · Join, a viewer’s invite, phone · Dark
+   - Browser · Join, a cancelled link · Dark
+   - Browser · Join, a cancelled link, phone · Light
+9. You
+   - Browser · You · Light
+   - Browser · You, adding a passkey · Dark
+   - Browser · You, a viewer, phone · Light
+   - Browser · You, a viewer, 320 · Dark (new)
+   - Browser · You, Apple added, phone · Dark
+   - Browser · You, leaving the household, phone · Light
+   - Browser · You, states · Light (adds: an account already linked to someone else, and removing your last way in, refused)
+   - Browser · You, a new sign-in, states · Dark (new)
+
+What "to draw after the pick" listed, and where it went:
+
+- An invite used, expired and cancelled: section 3, and section 8 for the cancelled link's join page. The expired
+  invite is drawn on its card alone: in the figures the Mon 26 Oct invite is cancelled at 10:24 and never expires.
+- The second check refused (a window closed, over five minutes old, the wrong account): section 5, with a passkey this
+  browser does not hold and a session that ends while the dialog is open.
+- Adding a sign-in already linked to someone else, and removing your last way in, refused: section 9's states.
+- Removing a member who owns records (Asha): section 6's states, as the dialog alone (she is not removed in the figures).
+- The new-device message (§4.5): section 9's states, as a what-if after Apple added.
+- 1920 wide: section 1. Keyboard focus inside the dialog and Esc: section 4. Reduce Motion: a note in section 4 (a
+  board shows no motion).
+- Not drawn: MA-288's own page (its own round) and the iPhone and iPad boards in `ios-v1/` (Arun, 1 Dec 2026:
+  "Browser only").
+
+The join page's two states need the built page to know an invite's role and a `cancelled` kind with its time
+(`web/src/lib/auth/invite.ts`, `JoinPage.svelte`, `Door.svelte`): MA-185's page, for the build to place.
