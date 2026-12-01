@@ -164,8 +164,6 @@ a.plan-k:hover { color: #FFFFFF; background: #233558; }
 .psheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; padding: 8px 16px 28px; border-radius: 16px 16px 0 0; background: var(--mp-surface); box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.22); display: flex; flex-direction: column; gap: 8px; }
 .pscrim { position: absolute; inset: 0; z-index: 7; background: rgba(5, 8, 14, 0.32); }
 .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--mp-line); margin: 0 auto 4px; }
-
-.mp-mask { color: transparent; }
 /* MA-300: the drawn controls are real buttons. A zero-specificity reset strips the browser's own button look,
    so every class rule above (tokens.css, ios.css, this board) still draws them exactly as before. */
 :where(button.gbtn, button.gtext, button.tab, button.tabsearch, button.gchip, button.cplus, button.csend,

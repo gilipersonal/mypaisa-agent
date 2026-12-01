@@ -139,7 +139,6 @@ a.plan-k:hover { color: #FFFFFF; background: #233558; }
 .cdash { fill: none; stroke: var(--mp-ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .gy4 { position: absolute; left: 0; transform: translateY(-100%); margin-top: -3px; font: 500 12px/14px var(--mp-font); white-space: nowrap; }   /* 12 px floor (MA-300) */
 .gy-h { color: var(--mp-hero-ink-2); } .gy-c { color: var(--mp-ink-2); }
-.gy4.mp-mask { min-width: 34px; color: transparent; }
 .ax-h { color: var(--mp-hero-ink-2); } .ax-c { color: var(--mp-ink-2); }
 .cd4 { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--mp-surface); box-shadow: 0 0 0 2.5px var(--mp-chart-line); }
 .cd-h { background: var(--mp-hero); box-shadow: 0 0 0 2.5px var(--mp-hero-ink); }
@@ -148,7 +147,6 @@ a.plan-k:hover { color: #FFFFFF; background: #233558; }
 .cl4.lo { margin-top: 10px; transform: translate(0, 0); }
 .cl4.al.lo { transform: translate(-100%, 0); margin-left: -6px; }
 .cl-h { color: var(--mp-hero-ink); } .cl-c { color: var(--mp-ink); }
-.cl4.mp-mask { color: transparent; min-width: 60px; }
 .lgd4 { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font: 13px/18px var(--mp-font); }
 .lgk { display: inline-flex; align-items: center; gap: 6px; }
 .k-line { width: 16px; height: 3px; border-radius: 2px; background: var(--mp-chart-line); }
@@ -190,7 +188,6 @@ a.plan-k:hover { color: #FFFFFF; background: #233558; }
 .mt4 { margin-top: 4px; } .mt6 { margin-top: 6px; } .mt12 { margin-top: 12px; }
 .wrap { flex-wrap: wrap; }
 .hind { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: var(--mp-ink); z-index: 7; }
-.mp-mask { color: transparent; }
 @container app (min-width: 1024px) { .hsplit .mp-hl { font-size: 20px; line-height: 25px; } .kvg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </helmet>
@@ -368,7 +365,7 @@ const dd = (t, yr) => { const d = new Date(t); return DW[d.getUTCDay()] + ' ' + 
 const mon = (y, m, k) => { const d = new Date(Date.UTC(y, m - 1 + k, 1)); return MN[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
 /* ---------- privacy: an amount is a {v, c, r, l} the templates draw; masked, its digits become a pill ---------- */
 const HID = (s) => String(s).replace(/[0-9£₹$€]/g, '\u2007').replace(/[,.]/g, '\u2008'); // MA-300: a mask keeps the figure's width, never its digits
-const V = (s, priv) => (priv ? { v: HID(s), c: 'mp-mask', r: 'img', l: 'Hidden amount' } : { v: s, c: '', r: null, l: null });
+const V = (s, priv) => (priv ? { v: HID(s), c: 'mp-mask' + (/₹/.test(String(s)) ? ' mp-ccy-inr' : /\$/.test(String(s)) ? ' mp-ccy-usd' : /€/.test(String(s)) ? ' mp-ccy-eur' : ''), r: 'img', l: 'Hidden amount' } : { v: s, c: '', r: null, l: null });
 const T = (s) => V(s, false);
 const E = T('');
 const key = (k) => ({ k: k, href: 'https://duttaarun2015.atlassian.net/browse/' + k });
@@ -413,10 +410,10 @@ if (s.area) areas.push({ d: d + ' L' + pts[pts.length - 1][0] + ',' + (H - bot) 
 const hero = !!o.hero;
 return {
 cv: o.cv || 'ch-m', aria: o.aria, lines: lines, areas: areas, gc: hero ? 'gl-h' : 'gl-c',
-grid: (o.grid || []).map((g) => ({ y: Y(g[0]), top: pcs((Y(g[0]) / H) * 100), l: o.priv ? HID(g[1]) : g[1], m: (hero ? 'gy-h ' : 'gy-c ') + (o.priv ? 'mp-mask' : '') })),
+grid: (o.grid || []).map((g) => ({ y: Y(g[0]), top: pcs((Y(g[0]) / H) * 100), l: o.priv ? HID(g[1]) : g[1], m: (hero ? 'gy-h ' : 'gy-c ') + (o.priv ? 'mp-mask' + (/₹/.test(g[1]) ? ' mp-ccy-inr' : /\$/.test(g[1]) ? ' mp-ccy-usd' : /€/.test(g[1]) ? ' mp-ccy-eur' : '') : '') })),
 xs: (o.xs || []).map((x) => ({ left: pcs(X(x[0]) / 10), l: x[1], c: x[2] || (X(x[0]) < 40 ? 'ax-start' : '') })), hasAx: !!(o.xs && o.xs.length), ax: hero ? 'ax-h' : 'ax-c',
 dots: (o.dots || []).map((d) => ({ left: pcs(X(d[0]) / 10), top: pcs((Y(d[1]) / H) * 100), c: d[2] || (hero ? 'cd4 cd-h' : 'cd4') })),
-lbls: (o.lbls || []).map((d) => ({ left: pcs(X(d[0]) / 10), top: pcs((Y(d[1]) / H) * 100), t: o.priv && d[4] ? HID(d[2]) : d[2], c: (hero ? 'cl4 cl-h ' : 'cl4 cl-c ') + (d[3] || '') + (o.priv && d[4] ? ' mp-mask' : '') })),
+lbls: (o.lbls || []).map((d) => ({ left: pcs(X(d[0]) / 10), top: pcs((Y(d[1]) / H) * 100), t: o.priv && d[4] ? HID(d[2]) : d[2], c: (hero ? 'cl4 cl-h ' : 'cl4 cl-c ') + (d[3] || '') + (o.priv && d[4] ? ' mp-mask' + (/₹/.test(d[2]) ? ' mp-ccy-inr' : /\$/.test(d[2]) ? ' mp-ccy-usd' : /€/.test(d[2]) ? ' mp-ccy-eur' : '') : '') })),
 keys: o.keys || [], hasKeys: !!(o.keys && o.keys.length), kc: hero ? 'mp-hero-2' : 'mp-ink2'
 };
 };

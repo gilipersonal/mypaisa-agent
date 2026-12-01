@@ -429,7 +429,7 @@ const P = (a, b) => Math.round((a / b) * 100) + '%';
 const r1 = (v) => Math.round(v * 10) / 10;
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 const HID = (s) => String(s).replace(/[0-9£₹$€]/g, '\u2007').replace(/[,.]/g, '\u2008'); // MA-300: a mask keeps the figure's width, never its digits
-const V = (s, pv) => (pv ? { v: HID(s), c: 'mp-mask' } : { v: String(s), c: '' });
+const V = (s, pv) => (pv ? { v: HID(s), c: 'mp-mask' + (/₹/.test(String(s)) ? ' mp-ccy-inr' : /\$/.test(String(s)) ? ' mp-ccy-usd' : /€/.test(String(s)) ? ' mp-ccy-eur' : '') } : { v: String(s), c: '' });
 const NONE = { v: '', c: 'hide' };
 
 /* ---------- the figure set (household-v4.json) after Sunday's statement, and after Thursday's EMI ---------- */

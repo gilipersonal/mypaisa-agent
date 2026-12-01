@@ -11,7 +11,7 @@ export interface Piece {
 /** A day's exchange rate, or a unit's price after its "×", which are not amounts anyone holds; then an amount: a sign,
  * a symbol, digits, a scale. */
 const PATTERN =
-	/([£$€]1 = [₹$€£][\d.,]+|× [£₹$€][\d.,]+)|([−+-]?[£₹$€]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:k|m|lakh|crore)\b)?)/g;
+	/([£$€]1 = [₹$€£][\d.,]+|× [£₹$€][\d.,]+)|([−+-]?[£₹$€]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:k|m|bn|million|billion|L|Cr|lakh|crore)\b)?)/g;
 
 /** Splits words into what stays and what is hidden; `secrets` are figures that give an amount away, as units do. */
 export function pieces(text: string, hidden: boolean, secrets: readonly string[] = []): Piece[] {

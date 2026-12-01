@@ -183,14 +183,11 @@ a.plan-k:hover { color: #FFFFFF; background: #233558; }
 .psheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; padding: 8px 16px 28px; border-radius: 16px 16px 0 0; background: var(--mp-surface); box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.22); display: flex; flex-direction: column; gap: 8px; }
 .pscrim { position: absolute; inset: 0; z-index: 7; background: rgba(5, 8, 14, 0.32); }
 .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--mp-line); margin: 0 auto 4px; }
-.frame .mp-mask { color: transparent; }
 
 /* ---------- lane A (round 2): the 1a's remaining states ---------- */
 .mk { display: inline; }
 .stk { display: flex; flex-direction: column; gap: 14px; }
 .chip-n { background: var(--mp-surface-2); color: var(--mp-ink); }
-.mk.mp-mask { display: inline-block; min-width: 56px; }
-.byl .mk.mp-mask { min-width: 32px; }
 .bch.wide { padding-left: 60px; }
 .bch.wide .byl { left: -60px; width: 54px; }
 .bcols, .bflags, .cstrip { grid-template-columns: var(--cols); }
@@ -514,7 +511,7 @@ const base = (o) => Object.assign({ pl: false, who: 'Arun · admin', chatWho: 'A
 
 const HID = (s) => String(s).replace(/[0-9£₹$€]/g, '\u2007').replace(/[,.]/g, '\u2008'); // MA-300: a mask keeps the figure's width, never its digits
 // a mask holds no figure: every masked value, the total and the axis labels, emptied to its width
-const hideMasked = (o) => { if (Array.isArray(o)) o.forEach(hideMasked); else if (o && typeof o === 'object') { if (o.m === 'mp-mask') { if (typeof o.v === 'string') o.v = HID(o.v); if ('lc' in o && typeof o.l === 'string') o.l = HID(o.l); } if (o.totM === 'mp-mask' && typeof o.tot === 'string') o.tot = HID(o.tot); Object.values(o).forEach(hideMasked); } return o; };
+const hideMasked = (o) => { if (Array.isArray(o)) o.forEach(hideMasked); else if (o && typeof o === 'object') { if (o.m === 'mp-mask') { const k = typeof o.v === 'string' ? o.v : ('lc' in o && typeof o.l === 'string' ? o.l : ''); o.m += (/₹/.test(k) ? ' mp-ccy-inr' : /\$/.test(k) ? ' mp-ccy-usd' : /€/.test(k) ? ' mp-ccy-eur' : ''); if (typeof o.v === 'string') o.v = HID(o.v); if ('lc' in o && typeof o.l === 'string') o.l = HID(o.l); } if (o.totM === 'mp-mask' && typeof o.tot === 'string') { o.totM += (/₹/.test(o.tot) ? ' mp-ccy-inr' : /\$/.test(o.tot) ? ' mp-ccy-usd' : /€/.test(o.tot) ? ' mp-ccy-eur' : ''); o.tot = HID(o.tot); } Object.values(o).forEach(hideMasked); } return o; };
 const V = {
   pot: base({ pl: potLedger('gbp', false), meta: 'Each year to 2046, in pounds of each year · the engine’s run, ' + D.R2.run,
     ch: chart(R2, { mode: 'gbp', years: 20, sel: 2029, aria: potAria, notes: [potNote] }), yr: potCard('gbp', false),

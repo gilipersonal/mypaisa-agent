@@ -167,14 +167,10 @@ a.plan-k:hover { color: #FFFFFF; background: #233558; }
 .pscrim { position: absolute; inset: 0; z-index: 7; background: rgba(5, 8, 14, 0.32); }
 .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--mp-line); margin: 0 auto 4px; }
 
-.mp-mask { color: transparent; }
-
 /* ---------- lane A (round 2): the 1a's remaining states ---------- */
 .mk { display: inline; }
 .stk { display: flex; flex-direction: column; gap: 14px; }
 .chip-n { background: var(--mp-surface-2); color: var(--mp-ink); }
-.mk.mp-mask { display: inline-block; min-width: 56px; }
-.byl .mk.mp-mask { min-width: 32px; }
 .bch.wide { padding-left: 60px; }
 .bch.wide .byl { left: -60px; width: 54px; }
 .bcols, .bflags, .cstrip { grid-template-columns: var(--cols); }
@@ -595,10 +591,11 @@ const hideAll = (o, seen) => {
   seen.add(o);
   if (Array.isArray(o)) { o.forEach((x) => hideAll(x, seen)); return o; }
   if (typeof o.m === 'string' && /\bmp-mask\b/.test(o.m)) {
+    o.m += (/₹/.test(String(typeof o.v === 'string' ? o.v : o.l)) ? ' mp-ccy-inr' : /\$/.test(String(typeof o.v === 'string' ? o.v : o.l)) ? ' mp-ccy-usd' : /€/.test(String(typeof o.v === 'string' ? o.v : o.l)) ? ' mp-ccy-eur' : '');
     if (typeof o.v === 'string') o.v = HIDE(o.v); else if (typeof o.l === 'string') o.l = HIDE(o.l);
     o.ar = 'img'; o.al = 'Hidden';
   }
-  if (o.totM === 'mp-mask' && typeof o.tot === 'string') { o.tot = HIDE(o.tot); o.totAr = 'img'; o.totAl = 'Hidden'; }
+  if (o.totM === 'mp-mask' && typeof o.tot === 'string') { o.totM += (/₹/.test(o.tot) ? ' mp-ccy-inr' : /\$/.test(o.tot) ? ' mp-ccy-usd' : /€/.test(o.tot) ? ' mp-ccy-eur' : ''); o.tot = HIDE(o.tot); o.totAr = 'img'; o.totAl = 'Hidden'; }
   Object.keys(o).forEach((k) => hideAll(o[k], seen));
   return o;
 };

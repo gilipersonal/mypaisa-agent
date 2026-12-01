@@ -2687,7 +2687,10 @@ and opens only through five-minute links after a role check (§4.6, MA-148,
 MA-149); extracted figures carry their source line, and extracted records
 never keep a PAN, an address or an account number; a protected PDF's
 password is never stored; privacy mode hides pounds in every card, every
-screen and every notification.
+screen and every notification, each amount shown as the same fixed text,
+`£••••` (or `₹••••`, `$••••`, `€••••`), so neither the figure nor its length
+shows (Arun, 1 Dec 2026, MA-95; it replaces the boards' mask that kept each
+figure's width).
 
 Untrusted text is no longer only the web's: every third-party text, a file's
 included, reaches a model only as labelled data, files are read by a

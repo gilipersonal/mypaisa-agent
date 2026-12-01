@@ -365,7 +365,7 @@ button.strip-go::after { content: ""; position: absolute; inset: -11px; }   /* 2
 <div class="mp-hero hero">
 <span class="mp-over mp-hero-2">{{ f.h.over }}</span>
 <div class="fx ac gap12 wrap"><span class="mp-num-hero {{ f.h.m }}">{{ f.h.nw }}</span><sc-if value="{{ f.h.live }}" hint-placeholder-val="{{ false }}"><span class="mp-chip upchip">▲ £5,000 at 09:41</span></sc-if></div>
-<span class="mp-sub mp-hero-2 fxl"><span class="{{ f.h.m }}">{{ f.h.inr }}</span><span class="nwr">{{ f.h.fx }}</span></span>
+<span class="mp-sub mp-hero-2 fxl"><span class="{{ f.h.mI }}">{{ f.h.inr }}</span><span class="nwr">{{ f.h.fx }}</span></span>
 <div class="mp-hairs">
 <div><span class="mp-foot mp-hero-2">Own</span><span class="mp-hl nwr"><span class="{{ f.h.m }}">{{ f.h.own }}</span></span></div>
 <div><span class="mp-foot mp-hero-2">Owe</span><span class="mp-hl nwr"><span class="{{ f.h.m }}">{{ f.h.owe }}</span></span></div>
@@ -576,14 +576,14 @@ const home = (which, o) => {
 const n = FIG[which].n, priv = !!o.priv;
 const f = priv ? Object.fromEntries(Object.entries(FIG[which]).map(([k, v]) => [k, typeof v === 'string' ? HID(v) : v])) : FIG[which];
 return Object.assign({}, f, {
-m: priv ? 'mp-mask' : '', pr: priv ? 'true' : 'false', eye: priv ? 'visibility_off' : 'visibility', eyeLc: lcOf(priv ? 'visibility_off' : 'visibility'), live: !!o.live, sub: o.sub,
+m: priv ? 'mp-mask' : '', mI: priv ? 'mp-mask mp-ccy-inr' : '', pr: priv ? 'true' : 'false', eye: priv ? 'visibility_off' : 'visibility', eyeLc: lcOf(priv ? 'visibility_off' : 'visibility'), live: !!o.live, sub: o.sub,
 over: 'Net worth · ' + (o.day || 'Mon 26 Oct'),
 fx: priv ? 'at the ECB rate of Fri 30 Oct' : 'at £1 = ₹112.50 · ECB, Fri 23 Oct',
 ukF: n[1], inF: n[2], arF: n[3], asF: n[4],
 ukP: pc(n[1], n[0]), inP: pc(n[2], n[0]), arP: pc(n[3], n[0]), asP: pc(n[4], n[0]),
 dUK: o.live ? '+£5,000' : '', dAr: o.live ? '+£5,000' : '',
 liveT: 'Updated live at 09:41: the change came over the stream, no reload. It was £439,951.',
-due: (o.due || DUE_MON).map((d) => ({ icon: d[0], lc: lcOf(d[0]), t: d[1], s: d[2], a: priv && d[3] ? HID(d[3]) : d[3] || '', ac: priv && d[3] ? 'mp-mask' : '' }))
+due: (o.due || DUE_MON).map((d) => ({ icon: d[0], lc: lcOf(d[0]), t: d[1], s: d[2], a: priv && d[3] ? HID(d[3]) : d[3] || '', ac: priv && d[3] ? 'mp-mask' + (/₹/.test(d[3]) ? ' mp-ccy-inr' : /\$/.test(d[3]) ? ' mp-ccy-usd' : /€/.test(d[3]) ? ' mp-ccy-eur' : '') : '' }))
 });
 };
 const SUB = 'Mon 26 Oct · prices at the Fri 23 Oct close · illustrative figures';

@@ -184,15 +184,6 @@
 .ad-num {
 	font-variant-numeric: tabular-nums;
 }
-.ad-mask {
-	min-width: 56px;
-	height: 1em;
-	vertical-align: -0.1em;
-}
-.mp-num-l .ad-mask {
-	min-width: 86px;
-	height: 1.1em;
-}
 
 /* the figures' head: $18 of the $160 ceiling */
 .ad-big {
@@ -1530,8 +1521,4 @@ fieldset.ad-roles {
 	.ad-dlg .ad-pmx {
 		display: flex;
 	}
-}
-.ad-stepv .ad-mask {
-	min-width: 86px;
-	height: 1.625rem;
 }

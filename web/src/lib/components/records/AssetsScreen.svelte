@@ -23,6 +23,7 @@
 	import { assetsView } from './filters.svelte.ts';
 	import ListPane from './ListPane.svelte';
 	import Money from './Money.svelte';
+	import Words from './Words.svelte';
 	import Msg from './Msg.svelte';
 	import { AUDIT } from './places.ts';
 	import RecIcon from './RecIcon.svelte';
@@ -362,7 +363,7 @@
 										<div>
 											<span class="mp-foot mp-ink2">{m.label}</span>
 											<span class="mp-hl nowrap"><Money fig={m.fig} /></span>
-											<span class="mp-foot mp-ink2">{m.note}</span>
+											<span class="mp-foot mp-ink2"><Words text={m.note} /></span>
 										</div>
 									{/each}
 								</div>

@@ -919,6 +919,10 @@ Claude's:
   the developer role), each proved or refuted by `crew:sec-verify` on your yes,
   then fixed, accepted in your words or moved to the story it blocks
   (`docs/security/threat-model.md`).
+- **A chart label pulled off its alignment (MA-369):** the shared motion's
+  label arrival centres every chart label on its point, so an end label meant
+  to sit beside its point hangs past the card's edge; found while drawing
+  MA-95's Hide amounts boards.
 - **Already done:** the architecture and its records (MA-106, MA-112,
   MA-138, MA-141, MA-150), plan-sync (MA-155) and the opt-in review (MA-157).
 

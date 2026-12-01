@@ -1,7 +1,8 @@
 <script lang="ts">
-	// Words that may carry amounts (MA-217, MA-214): with amounts hidden each amount, and each figure that gives one
-	// away (`secrets`, as units × NAV is the value), is a block at its own width; the rest of the sentence stays, and a
-	// screen reader hears "hidden" in each amount's place.
+	// Words that may carry amounts (MA-217, MA-214): with amounts hidden each amount is its currency then the dots, one
+	// length whatever the figure (MA-95), and each figure that gives one away (`secrets`, as units × NAV is the value)
+	// is the dots alone; the rest of the sentence stays, and a screen reader hears "hidden" in each amount's place.
+	import { maskWritten } from '#lib/privacy/mask.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { pieces, spoken } from './mask.ts';
 
@@ -11,6 +12,5 @@
 </script>
 
 {#if privacy.on}<span class="sr-only">{spoken(text, true, secrets)}</span><span aria-hidden="true">
-		{#each parts as p, i (i)}{#if p.hide}<span class="mp-mask mblk" style:width="{p.text.length * 0.6}em"
-				></span>{:else}{p.text}{/if}{/each}
+		{#each parts as p, i (i)}{p.hide ? maskWritten(p.text) : p.text}{/each}
 	</span>{:else}{text}{/if}

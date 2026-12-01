@@ -1,8 +1,10 @@
 <script lang="ts">
 	// A typed figure with a step either side (the ceiling, the hard limit, the AWS cap): − and + move it by `step`, and
-	// the figure itself is typed. A refused value rings red and says why under it; Hide amounts masks the figure.
+	// the figure itself is typed. A refused value rings red and says why under it; Hide amounts masks the figure as Home
+	// does, its sign then the dots (MA-95).
 	import Minus from '@lucide/svelte/icons/minus';
 	import Plus from '@lucide/svelte/icons/plus';
+	import { MASK } from '#lib/privacy/mask.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 
 	let {
@@ -45,7 +47,7 @@
 	</button>
 	<div class="ad-stepv" class:err={state === 'err'} class:ok={state === 'ok'}>
 		{#if privacy.on}
-			<span class="mp-mask ad-mask" role="img" aria-label="hidden">&#8199;&#8199;</span>
+			<span class="ad-stepin mp-num-l" role="img" aria-label="hidden">{sign}{MASK}</span>
 		{:else}
 			<span class="ad-stepin mp-num-l">
 				<span aria-hidden="true">{sign}</span><input

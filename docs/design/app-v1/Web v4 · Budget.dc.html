@@ -83,7 +83,6 @@ a.plan-k:hover { color: #FFFFFF; background: #233558; }
 .cbtn-ghost { background: transparent; color: var(--mp-accent); padding: 0 8px; }
 .cmpw { flex: none; display: flex; gap: 8px; align-items: center; padding: 10px 12px 14px; border-top: 1px solid var(--mp-line); background: var(--mp-bg); }
 .cfw { flex: 1; min-width: 0; min-height: 44px; border-radius: 22px; background: var(--mp-surface); box-shadow: inset 0 0 0 1px var(--mp-line); display: flex; align-items: center; padding: 0 16px; font: 400 16px/21px var(--mp-font); color: var(--mp-ink-2); }
-.frame .mp-mask { color: transparent; }
 .ctls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .sg-m { flex: 1 1 180px; max-width: 220px; } .sg-w { flex: 1 1 240px; max-width: 300px; } .sg-c { flex: none; }
 .sg-c .mp-seg-i { padding: 0 12px; white-space: nowrap; }
@@ -118,7 +117,6 @@ a.plan-k:hover { color: #FFFFFF; background: #233558; }
 .bcol { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; }
 .bv { font: 600 12px/16px var(--mp-font); color: var(--mp-ink); white-space: nowrap; }
 .bb { width: 100%; max-width: 40px; border-radius: 6px 6px 2px 2px; background: var(--mp-meter); }
-.bv.mp-mask { min-width: 0; width: 100%; max-width: 48px; }
 .by { font: 500 12px/16px var(--mp-font); color: var(--mp-ink-2); }
 .me.mf { padding: 6px; display: flex; flex-direction: column; gap: 4px; }
 .mft { padding: 2px 8px 4px; }
@@ -138,7 +136,6 @@ a.plan-k:hover { color: #FFFFFF; background: #233558; }
 .mth { font: 600 12px/16px var(--mp-font); color: var(--mp-ink-2); padding: 0 0 4px; }
 .cfiles { display: flex; flex-direction: column; gap: 6px; }
 .cfile { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 12px; background: var(--mp-surface-2); }
-.mp-foot .mp-mask { margin-top: 2px; }
 
 /* MA-301 f 1a: Lucide icons (.lc) in the frames redrawn for MA-301 (the statement review and the saved card); the
    board's other frames keep .ms until the sweep (MA-340) */
@@ -319,7 +316,7 @@ const R = 112.5;
 const gbp = (n, dp) => '£' + Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: dp || 0, maximumFractionDigits: dp || 0 });
 const inr = (n) => { const s = String(Math.round(Math.abs(n))); let h = s.length > 3 ? s.slice(0, -3) : '', o = s.slice(-3); while (h.length > 2) { o = h.slice(-2) + ',' + o; h = h.slice(0, -2); } if (h) o = h + ',' + o; return '₹' + o; };
 const HID = (s) => String(s).replace(/[0-9£₹$€]/g, '\u2007').replace(/[,.]/g, '\u2008'); // MA-300: a mask keeps the figure's width, never its digits
-const V = (s, priv) => (priv ? { v: HID(s), c: 'mp-mask', r: 'img', l: 'Hidden amount' } : { v: String(s), c: '', r: null, l: null });
+const V = (s, priv) => (priv ? { v: HID(s), c: 'mp-mask' + (/₹/.test(String(s)) ? ' mp-ccy-inr' : /\$/.test(String(s)) ? ' mp-ccy-usd' : /€/.test(String(s)) ? ' mp-ccy-eur' : ''), r: 'img', l: 'Hidden amount' } : { v: String(s), c: '', r: null, l: null });
 const T = (s) => ({ v: s, c: '', r: null, l: null });
 const rt = function () { return Array.prototype.slice.call(arguments).map((x) => (typeof x === 'string' ? T(x) : x)); };
 const key = (k) => ({ k: k, href: 'https://duttaarun2015.atlassian.net/browse/' + k });

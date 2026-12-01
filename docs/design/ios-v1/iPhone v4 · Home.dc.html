@@ -157,7 +157,6 @@ a { color: #C2381F; } a:not([class]):hover { color: #8F2915; }
 /* the household strip carries balances, so it is solid ledger, never glass (MA-300, P1-2) */
 .strip.solid { position: relative; background: var(--mp-surface); color: var(--mp-ink); box-shadow: inset 0 0 0 1px var(--mp-line), 0 2px 10px rgba(0, 0, 0, 0.08); }
 .strip.solid .mp-up { color: var(--mp-up); }
-.strip.solid .mp-mask { background: var(--mp-mask); }
 /* Ask in the bar, on every iPad: no iPad is 1393 pt wide, so the chat is always a sheet away, opened by Ask or by Chat in the
    sidebar (MA-301 c 1c, Arun, 2 Nov 2026; until then the chat sat beside the screen from about 1133 pt) */
 .askw { display: inline-flex; }
@@ -224,7 +223,7 @@ a { color: #C2381F; } a:not([class]):hover { color: #8F2915; }
 <sc-if value="{{ f.p.h.isFig }}" hint-placeholder-val="{{ true }}">
 <div class="fx ac gap10 wrap">
 <sc-if value="{{ f.p.h.plain }}" hint-placeholder-val="{{ true }}"><span class="mp-num-hero nowrap">{{ f.p.h.fig }}</span></sc-if>
-<sc-if value="{{ f.p.h.masked }}" hint-placeholder-val="{{ false }}"><span class="mp-num-hero nowrap"><span class="mp-mask" role="img" aria-label="Hidden">{{ f.p.h.fig }}</span></span></sc-if>
+<sc-if value="{{ f.p.h.masked }}" hint-placeholder-val="{{ false }}"><span class="mp-num-hero nowrap"><span class="mp-mask {{ f.p.h.figC }}" role="img" aria-label="Hidden">{{ f.p.h.fig }}</span></span></sc-if>
 <sc-if value="{{ f.p.h.roll }}" hint-placeholder-val="{{ false }}"><span class="mp-num-hero nowrap"><span data-roll-from="{{ f.p.h.from }}">{{ f.p.h.fig }}</span></span></sc-if>
 <sc-if value="{{ f.p.h.hasChip }}" hint-placeholder-val="{{ false }}"><span class="mp-chip {{ f.p.h.chipC }}">{{ f.p.h.chip }}</span></sc-if>
 </div>
@@ -442,11 +441,11 @@ const tabsFor = (on) => [['message-circle', 'Chat'], ['house', 'Home'], ['activi
 const page = (S) => {
 const F = FIG[S.fig || 'after'], inr = S.ccy === 'inr', priv = !!S.priv;
 // under privacy a mask never carries the figure: its digits drawn as 0 (same width, tabular figures), read as Hidden (MA-300, P0-2)
-const a = (v) => (v ? (priv ? { v: String(v).replace(/[0-9]/g, '0'), c: 'mp-mask', r: 'img', l: 'Hidden' } : { v: v, c: '', r: null, l: null }) : { v: '', c: 'hide', r: null, l: null });
+const a = (v) => (v ? (priv ? { v: String(v).replace(/[0-9]/g, '0'), c: 'mp-mask' + (/₹/.test(String(v)) ? ' mp-ccy-inr' : /\$/.test(String(v)) ? ' mp-ccy-usd' : /€/.test(String(v)) ? ' mp-ccy-eur' : ''), r: 'img', l: 'Hidden' } : { v: v, c: '', r: null, l: null }) : { v: '', c: 'hide', r: null, l: null });
 const M = (k) => (inr ? R(INR[k]) : G(F[k]));
 const none = a('');
 // the hero
-const h = { over: 'Net worth · Mon 26 Oct', gOn: inr ? '' : 'on', iOn: inr ? 'on' : '', isEmpty: !!S.empty, isFig: !S.empty, fig: priv ? M('net').replace(/[0-9]/g, '0') : M('net'), plain: !priv && !S.roll, masked: priv, roll: !!S.roll, from: String(FIG.before.net), hasChip: false, chip: '', chipC: '', hasSplit: false, split: [], sa: none, st: '', rate: '£1 = ₹112.50 · ECB reference rate, Fri 23 Oct · prices at the Fri 23 Oct close' };
+const h = { over: 'Net worth · Mon 26 Oct', figC: inr ? 'mp-ccy-inr' : '', gOn: inr ? '' : 'on', iOn: inr ? 'on' : '', isEmpty: !!S.empty, isFig: !S.empty, fig: priv ? M('net').replace(/[0-9]/g, '0') : M('net'), plain: !priv && !S.roll, masked: priv, roll: !!S.roll, from: String(FIG.before.net), hasChip: false, chip: '', chipC: '', hasSplit: false, split: [], sa: none, st: '', rate: '£1 = ₹112.50 · ECB reference rate, Fri 23 Oct · prices at the Fri 23 Oct close' };
 if (S.fig === 'before') { h.st = 'Across 20 records in the UK and India'; }
 else if (S.fig === 'saved') { h.sa = a('▲ ' + G(13000)); h.st = 'at 09:52 · Home, Reading corrected in place'; }
 else if (!S.empty) { h.sa = a('▲ ' + (inr ? R(5000 * FX) : G(5000))); h.st = 'at 09:41 · Instant access savings · Monzo, added in the chat' + (inr ? ' · about ₹5.01 crore in all' : ''); }

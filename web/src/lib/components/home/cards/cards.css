@@ -1,0 +1,417 @@
+/* Home's month and what moved it (MA-95), ported from the picked boards' own rules (docs/design/reviews/MA-95:
+   a · Cash flow card, 1a; b · Growth card, 2b) so the build draws what they draw. Rows, swatches and messages are
+   charts.css's (.hc-row, .hc-sw, .hc-msg); every colour is a DS v1 token; motion is motion.css's keyframes, and under
+   Reduce Motion everything lands at once. */
+
+/* ---------- this month's cash flow: one bar (1a) ---------- */
+/* the parts' colours: chart tokens only, the same meanings Home already uses */
+.k-spending {
+	--k: var(--mp-meter);
+}
+.k-emis {
+	--k: var(--mp-down-quiet);
+}
+.k-sip {
+	--k: var(--mp-chart-5);
+}
+.k-left {
+	--k: var(--mp-chart-line);
+}
+.hc-sw.k-spending,
+.hc-sw.k-emis,
+.hc-sw.k-sip,
+.hc-sw.k-left,
+.cf-bar > span {
+	background: var(--k);
+}
+.hc-sw.pl,
+.cf-bar > span.pl {
+	background: transparent;
+	box-shadow: inset 0 0 0 2px var(--k);
+}
+.cf {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	text-decoration: none;
+	color: var(--mp-ink);
+	cursor: pointer;
+}
+a.cf:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.cf .ctl {
+	align-items: center;
+}
+.cf-go {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	min-height: 24px;
+	font: 600 15px/20px var(--mp-font);
+	color: var(--mp-accent);
+	white-space: nowrap;
+}
+.cf-chv {
+	width: 18px;
+	height: 18px;
+	flex: none;
+}
+.cf-head {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+}
+.cf-head > .hc-sw {
+	margin-top: 10px;
+}
+.cf-headt {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.cf-dn {
+	color: var(--mp-down-quiet);
+}
+.cf-barw {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.cf-bar {
+	height: 16px;
+}
+.cf-bar > span {
+	flex: 0 1 0;
+	min-width: 4px;
+}
+.cf-ax {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+.cf-axv {
+	color: var(--mp-ink);
+}
+.cf .hc-row {
+	min-height: 52px;
+}
+.cf-last {
+	padding-top: 10px;
+	border-top: 1px solid var(--mp-line);
+}
+
+/* ---------- what moved net worth: the parts ranked (2b) ---------- */
+.gcard {
+	container: gc / inline-size;
+}
+.g-head {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.g-big {
+	font: 800 28px/32px var(--mp-font-round);
+	letter-spacing: -0.02em;
+	white-space: nowrap;
+}
+.g-wait {
+	font: 800 22px/28px var(--mp-font-round);
+	color: var(--mp-ink);
+}
+.g-up {
+	color: var(--mp-up);
+}
+.g-dn {
+	color: var(--mp-down-quiet);
+}
+.rv {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
+	text-align: right;
+}
+.gp {
+	display: flex;
+	flex-direction: column;
+}
+.gp-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto 18px;
+	column-gap: 14px;
+	row-gap: 8px;
+	align-items: center;
+	min-height: 60px;
+	padding: 8px;
+	margin: 0 -8px;
+	width: calc(100% + 16px);
+	box-sizing: border-box;
+	border: 0;
+	border-top: 1px solid var(--mp-line);
+	border-radius: 10px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+}
+button.gp-row {
+	cursor: pointer;
+}
+button.gp-row:focus-visible,
+.g-rec:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.gp > .gp-row:first-child {
+	border-top-color: transparent;
+}
+.gp-row.on {
+	background: var(--mp-surface-2);
+	border-radius: 12px 12px 0 0;
+	border-top-color: transparent;
+}
+.gp-row .chv {
+	color: var(--mp-ink-2);
+	transition: transform var(--mo-fast) var(--mo-smooth);
+}
+.gp-row .chv.up {
+	transform: rotate(180deg);
+}
+.gp-row .chv.down {
+	transform: rotate(90deg);
+}
+.gp-n {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.gp-bar {
+	position: relative;
+	display: block;
+	height: 14px;
+}
+.gp-axis {
+	position: absolute;
+	top: -5px;
+	bottom: -5px;
+	width: 2px;
+	margin-left: -1px;
+	border-radius: 1px;
+	background: var(--mp-ink-2);
+}
+.gp-fill {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	border-radius: 3px;
+	min-width: 3px;
+}
+.gp-fill.up {
+	background: var(--mp-up);
+}
+.gp-fill.dn {
+	background: var(--mp-down-quiet);
+}
+.gp-none {
+	display: block;
+	height: 2px;
+	margin: 6px 0;
+	background: repeating-linear-gradient(90deg, var(--mp-line) 0 6px, transparent 6px 11px);
+}
+.gp-wait .gp-n > .mp-sub,
+.gp-wait .rv > .mp-sub {
+	color: var(--mp-ink-2);
+}
+.g-prev {
+	grid-template-columns: minmax(0, 1fr) auto 18px;
+}
+.g-before {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding-top: 4px;
+}
+.g-recs {
+	display: flex;
+	flex-direction: column;
+	padding: 2px 8px 10px 12px;
+	margin: 0 -8px 4px;
+	border-radius: 0 0 12px 12px;
+	background: var(--mp-surface-2);
+}
+.g-rec {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 48px;
+	padding: 6px 0;
+	border-top: 1px solid var(--mp-line);
+	text-decoration: none;
+	color: var(--mp-ink);
+}
+.g-rec:first-child {
+	border-top: 0;
+}
+.g-rec .chv {
+	color: var(--mp-ink-2);
+	flex: none;
+}
+.g-recn {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.g-recs > p {
+	padding-top: 8px;
+	border-top: 1px solid var(--mp-line);
+}
+.g-zero {
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
+	padding: 10px 0 0;
+	border-top: 1px solid var(--mp-line);
+}
+.g-zv {
+	color: var(--mp-ink-2);
+}
+.gp-tot {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding-top: 10px;
+	border-top: 2px solid var(--mp-ink);
+}
+.g-totn,
+.g-zero > :first-child {
+	flex: 1;
+}
+.g-totn {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.g-tv {
+	font: 800 22px/26px var(--mp-font-round);
+	white-space: nowrap;
+}
+.btnrow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.btnrow .mp-btn {
+	min-height: 44px;
+}
+.g-techbtn .chv {
+	transition: transform var(--mo-fast) var(--mo-smooth);
+}
+.g-techbtn .chv.up {
+	transform: rotate(180deg);
+}
+.g-tech {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 14px;
+	border-radius: 14px;
+	background: var(--mp-surface-2);
+}
+.g-mono {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	font:
+		400 13px/19px ui-monospace,
+		'SF Mono',
+		Menlo,
+		monospace;
+	color: var(--mp-ink-2);
+	overflow-wrap: anywhere;
+}
+.g-mono > span {
+	white-space: pre-wrap;
+}
+.g-mono > span:first-child {
+	color: var(--mp-ink);
+}
+/* at a phone's width each bar goes under its words, full width, so the one scale still holds */
+@container gc (max-width: 520px) {
+	.gp-row {
+		grid-template-columns: minmax(0, 1fr) auto 18px;
+	}
+	.gp-row > .gp-bar {
+		grid-column: 1 / -1;
+		order: 3;
+	}
+}
+
+/* ---------- where the saving went ---------- */
+.gs {
+	display: flex;
+	flex-direction: column;
+}
+.gs-row {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 0;
+	border-top: 1px solid var(--mp-line);
+}
+.gs-row:first-child {
+	border-top: 0;
+}
+.gs-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+}
+.gs-n {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.gs-m {
+	display: block;
+	height: 8px;
+}
+.gs-m .mp-track-clip > span {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: var(--mp-meter);
+}
+.gs-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding-top: 12px;
+	border-top: 1px solid var(--mp-line);
+	color: var(--mp-ink-2);
+}
+.gs-note .lc {
+	flex: none;
+	margin-top: 1px;
+}
+
+/* ---------- arrival: the bars grow from no change, the records rise ---------- */
+@media (prefers-reduced-motion: no-preference) {
+	.cf-bar > span,
+	.gp-fill,
+	.gs-m .mp-track-clip > span {
+		animation: mo-barx var(--mo-slow) var(--mo-smooth) both;
+		animation-delay: calc(220ms + var(--i, 0) * 70ms);
+		transform-origin: 0 50%;
+	}
+	.g-recs,
+	.g-tech,
+	.g-before {
+		animation: mo-rise var(--mo-base) var(--mo-smooth) both;
+	}
+}

@@ -2024,7 +2024,7 @@
       "epic": "MA-18",
       "phase": 9,
       "summary": "The Overview is complete at every door: liquid and locked, what is owed, this month's cash flow, by member and by country, maturing next and the largest assets",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -2037,30 +2037,145 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Dashboard.dc.html",
-          "board": "Browser \u00b7 Dashboard, net worth first"
+          "file": "Web v4 · Dashboard.dc.html",
+          "board": "Browser · Dashboard, net worth first"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Dashboard.dc.html",
-          "board": "Browser \u00b7 Dashboard, net worth first, phone"
+          "file": "Web v4 · Dashboard.dc.html",
+          "board": "Browser · Dashboard, net worth first, phone"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Overview cards.dc.html",
+          "board": "Browser · Home, cash flow 1a · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Overview cards.dc.html",
+          "board": "Browser · Home, cash flow 1a, phone · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Overview cards.dc.html",
+          "board": "Browser · Home, cash flow 1a, privacy on · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Overview cards.dc.html",
+          "board": "Browser · Home, growth 2b · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Overview cards.dc.html",
+          "board": "Browser · Home, growth 2b, phone · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Overview cards.dc.html",
+          "board": "Browser · Home, growth 2b, privacy on, phone · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Overview cards.dc.html",
+          "board": "Browser · Growth 2b, Technical open · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Privacy on.dc.html",
+          "board": "Browser · Assets, privacy on"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Privacy on.dc.html",
+          "board": "Browser · Assets, privacy on, phone"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Privacy on.dc.html",
+          "board": "Browser · An asset, privacy on"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Privacy on.dc.html",
+          "board": "Browser · An asset, privacy on, phone"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Privacy on.dc.html",
+          "board": "Browser · Debts, privacy on"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Privacy on.dc.html",
+          "board": "Browser · Debts, privacy on, phone"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Privacy on.dc.html",
+          "board": "Browser · A loan, privacy on"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Privacy on.dc.html",
+          "board": "Browser · A loan, privacy on, phone"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Privacy on.dc.html",
+          "board": "Browser · Dashboard, privacy on, dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Privacy on.dc.html",
+          "board": "Browser · Dashboard, privacy on, dark, phone"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Home.dc.html",
-          "board": "iPhone \u00b7 Home, net worth first"
+          "file": "iPhone v4 · Home.dc.html",
+          "board": "iPhone · Home, net worth first"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Home.dc.html",
-          "board": "iPad \u00b7 Whole wealth, the chat a sheet away"
+          "file": "iPhone v4 · Home.dc.html",
+          "board": "iPad · Whole wealth, the chat a sheet away"
         }
       ],
-      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: the Mini App tabs become Overview, Assets, Debts, Plan, More, and the browser sidebar gains Wealth, Investing and Records groups. Options round: the browser sidebar has no Admin entry for the owner (the picked Admin center and Audit and files show one; the Prototype adds one); the Undo buttons on saved cards (a8, u4, f2) each go through their own card, Confirm and the second check. MA-161: the web app stays (Arun, 25 Oct 2026), so its browser boards stay this story's web spec beside the iOS boards. Picked on MA-193 (26 Oct 2026): the web shell 1a Chat beside, the dashboard 1a Net worth first, the check-in card 1b Paid as the Confirm, the Projection 1a the fan first; this row lists the picked boards and the states drawn in those styles. It supersedes Wealth.dc.html's Browser \u00b7 Household overview. MA-301 (23 Nov 2026): its iPad board, renamed from \"iPad \u00b7 Whole wealth with the chat beside it\" to \"iPad \u00b7 Whole wealth, the chat a sheet away\", draws the chat as a sheet (the chat sits beside only from about 1393 pt, Arun, 2 Nov 2026, c 1c).",
+      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: the Mini App tabs become Overview, Assets, Debts, Plan, More, and the browser sidebar gains Wealth, Investing and Records groups. Options round: the browser sidebar has no Admin entry for the owner (the picked Admin center and Audit and files show one; the Prototype adds one); the Undo buttons on saved cards (a8, u4, f2) each go through their own card, Confirm and the second check. MA-161: the web app stays (Arun, 25 Oct 2026), so its browser boards stay this story's web spec beside the iOS boards. Picked on MA-193 (26 Oct 2026): the web shell 1a Chat beside, the dashboard 1a Net worth first, the check-in card 1b Paid as the Confirm, the Projection 1a the fan first; this row lists the picked boards and the states drawn in those styles. It supersedes Wealth.dc.html's Browser · Household overview. MA-301 (23 Nov 2026): its iPad board, renamed from \"iPad · Whole wealth with the chat beside it\" to \"iPad · Whole wealth, the chat a sheet away\", draws the chat as a sheet (the chat sits beside only from about 1393 pt, Arun, 2 Nov 2026, c 1c). Options round (1 Dec 2026, docs/design/reviews/MA-95/decision.md): the two cards the spec lists that no board drew, this month's cash flow and where growth comes from, browser only. Picked by Arun, 1 Dec 2026: the cash flow card 1a, the month in one bar (the run-off card moves to the right column), and What moved net worth 2b, the parts ranked with the saving beside them (from the attribution engine, §6.2, MA-315), carried into Web v4 · Overview cards. Settled: how a hidden amount looks, one fixed text everywhere, £•••• (₹•••• for rupees), so neither a figure nor its length shows (ARCHITECTURE §13). Drawn: privacy on for Assets, An asset, Debts and A loan, at both doors (the browser door in Web v4 · Privacy on; the iOS door follows with its iOS screens). Drawn: the browser privacy board in dark (Web v4 · Privacy on, Browser · Dashboard, privacy on, dark).",
       "undrawn": [
-        "privacy on for Assets, An asset, Debts and A loan, at both doors",
-        "the browser privacy board in dark",
         "its iOS screens, drawn in MyPaisa iOS v1 before it starts (MA-161)"
+      ],
+      "code": [
+        "web/src/lib/components/home/**",
+        "web/src/lib/components/wealth/WealthCardView.svelte",
+        "web/src/lib/wealth/overview.ts",
+        "web/src/lib/stub/attribution*.ts",
+        "web/src/lib/stub/overview*.ts",
+        "web/src/lib/stub/source*.ts",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/privacy/mask.ts",
+      "web/src/lib/privacy/mask.test.ts",
+      "web/src/lib/components/records/mask.ts",
+      "web/pnpm-workspace.yaml",
+      "web/pnpm-lock.yaml",
+      "web/osv-scanner.toml",
+        "web/src/lib/components/records/Money.svelte",
+        "web/src/lib/components/records/Words.svelte",
+        "web/src/lib/components/records/LineChart.svelte",
+        "web/src/lib/components/records/ListPane.svelte",
+        "web/src/lib/components/records/AssetsScreen.svelte",
+        "web/src/lib/components/records/MaskCases.svelte",
+        "web/src/lib/components/records/mask-cases.ts",
+        "web/src/lib/components/records/masks.test.ts",
+        "web/src/lib/components/admin/Money.svelte",
+        "web/src/lib/components/admin/Stepper.svelte",
+        "web/src/lib/components/audit/Fig.svelte",
+        "web/src/lib/styles/admin.css",
+        "web/src/lib/styles/audit.css",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/styles/tokens.css",
+        "web/src/lib/test-ids.ts",
+        "ios/MyPaisaCore/Testing/TestIDs.swift"
       ]
     },
     {
@@ -13065,6 +13180,23 @@
       "ui": false,
       "design": "none",
       "notes": "Filed from MA-363's crew:security pass (26 Nov 2026, read only, no scanner run): F1 to F12 in docs/security/threat-model.md, none P0 (prod holds no household data). Each is proved or refuted by crew:sec-verify on Arun's yes, then fixed, accepted in his words, or moved to the story it blocks (MA-109, MA-143, MA-73, MA-347, MA-167). Dev tooling and infrastructure only, no product UI."
+    },
+    {
+      "key": "MA-369",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "A chart's end label is pulled back to its point's centre by the shared label-rise motion, so it hangs past the card's edge on the boards",
+      "status": "To Do",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "8.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Found by the MA-95 lane drawing the Hide amounts states (1 Dec 2026): mo-lblrise in docs/design/ds-v1/motion.css forces translate(-50%,-100%) on chart labels, overriding an end label's own alignment on the picked Web v4 · Assets and debts 1a board. Placed under MA-9 with the other board-file faults (MA-356); the shared motion's copies in app-v1, ios-v1 and web follow the fix. A motion fix, not a new screen; estimate 0, as for MA-356, since it is a few lines and moves no date."
     }
   ],
   "others": [

@@ -102,7 +102,6 @@
 /* the household strip carries balances, so it is solid ledger, never glass (MA-300, P1-2) */
 .strip.solid { position: relative; background: var(--mp-surface); color: var(--mp-ink); box-shadow: inset 0 0 0 1px var(--mp-line), 0 2px 10px rgba(0, 0, 0, 0.08); }
 .strip.solid .mp-up { color: var(--mp-up); }
-.strip.solid .mp-mask { background: var(--mp-mask); }
 </style>
       </helmet>
 
@@ -766,8 +765,8 @@
                 <div class="scroll"><div class="fadet"></div><div class="chat cb">
                   <div class="daysep">Today 09:00</div>
                   <div class="ai"><div class="ai-mark"><i></i></div><div class="ai-body"><div class="ccard">
-                    <div class="ccard-h"><span class="fx ac jb"><span class="mp-chip mp-neutral"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC.event_available }}"></path></svg>Check-in</span><span class="mp-foot mp-ink2">due today</span></span><span class="mp-hl">Was November's EMI of <span class="mp-mask" role="img" aria-label="Hidden">₹00,000</span> paid?</span></div>
-                    <div class="ccard-b"><div class="kv"><span>Loan</span><span>HDFC home loan · Pune flat</span></div><div class="kv"><span>Paid saves</span><span><span class="mp-mask" role="img" aria-label="Hidden">₹00,000</span> on Thu 5 Nov</span></div><span class="mp-foot mp-ink2">Privacy is on: amounts hidden.</span><span class="fref"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC.visibility }}"></path></svg>Show amounts on this card</span></div>
+                    <div class="ccard-h"><span class="fx ac jb"><span class="mp-chip mp-neutral"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC.event_available }}"></path></svg>Check-in</span><span class="mp-foot mp-ink2">due today</span></span><span class="mp-hl">Was November's EMI of <span class="mp-mask" role="img" aria-label="Hidden" data-ccy="INR">₹00,000</span> paid?</span></div>
+                    <div class="ccard-b"><div class="kv"><span>Loan</span><span>HDFC home loan · Pune flat</span></div><div class="kv"><span>Paid saves</span><span><span class="mp-mask" role="img" aria-label="Hidden" data-ccy="INR">₹00,000</span> on Thu 5 Nov</span></div><span class="mp-foot mp-ink2">Privacy is on: amounts hidden.</span><span class="fref"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC.visibility }}"></path></svg>Show amounts on this card</span></div>
                     <div class="ccard-acts"><button type="button" class="cbtn cbtn-primary">Paid</button><button type="button" class="cbtn">Something else<svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC.expand_more }}"></path></svg></button></div>
                   </div></div></div>
                 </div></div>
