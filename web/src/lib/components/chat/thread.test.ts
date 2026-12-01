@@ -33,4 +33,12 @@ describe('a tap while offline', () => {
 		expect(holdsOffline('cancel', false)).toBe(false);
 		expect(holdsOffline('checkin.type', false)).toBe(false);
 	});
+
+	it('MA-263 AC2: holds a way’s Confirm and an Undo, and lets Show them again and Go through', () => {
+		expect(holdsOffline('way.pot', false)).toBe(true);
+		expect(holdsOffline('undo.pot', false)).toBe(true);
+		expect(holdsOffline('way.pot', true)).toBe(false);
+		expect(holdsOffline('ways.floor', false)).toBe(false);
+		expect(holdsOffline('go.budget', false)).toBe(false);
+	});
 });

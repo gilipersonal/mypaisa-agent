@@ -32,6 +32,7 @@
 		onNew,
 		onPull,
 		onLetGo,
+		onGo,
 		field = $bindable(),
 		picker = $bindable()
 	}: {
@@ -50,6 +51,8 @@
 		onPull: (dy: number) => void;
 		/** The grabber is let go after a pull of `dy` px that took `ms`. */
 		onLetGo: (dy: number, ms: number) => void;
+		/** A card's button that opens a page (MA-263: "See November's budget"): the shell goes there. */
+		onGo?: (page: string) => void;
 		field?: HTMLTextAreaElement | undefined;
 		/** The composer's file input, so the palette's Send a statement can open it. */
 		picker?: HTMLInputElement | undefined;
@@ -187,6 +190,8 @@
 				return;
 			}
 			void chat.tap(card, action);
+			// MA-263: the conversation says it; the shell opens the page.
+			if (action.startsWith('go.')) onGo?.(action.slice(3));
 		}}
 	/>
 {/if}

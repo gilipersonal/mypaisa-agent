@@ -10,8 +10,18 @@ export interface Outgoing {
 	file?: FileRef;
 }
 
-/** What a card's buttons ask for. A check-in card's buttons send their own ids, `checkin.<answer>` (MA-205). */
-export type CardAction = 'confirm' | 'edit' | 'cancel' | `checkin.${string}`;
+/** What a card's buttons ask for. A check-in card's buttons send their own ids, `checkin.<answer>` (MA-205). The ways
+ * to cover a gap (MA-263): `way.<id>` confirms one, `undo.<id>` undoes one applied, `ways.<gap>` shows them again, and
+ * `go.<page>` opens a page (the door goes there; the script says it in the conversation). */
+export type CardAction =
+	| 'confirm'
+	| 'edit'
+	| 'cancel'
+	| `checkin.${string}`
+	| `way.${string}`
+	| `undo.${string}`
+	| `ways.${string}`
+	| `go.${string}`;
 
 export interface ChatTransport {
 	/** Starts delivering frames, in order; returns a function that stops. */

@@ -12,6 +12,7 @@ import { monzoSavings } from '#lib/stub/records.ts';
 import type { CheckInScript } from './checkins.ts';
 import { PlanScript } from './plans.ts';
 import type { CardAction, ChatTransport, Outgoing } from './transport.ts';
+import { WaysScript } from './ways.ts';
 
 export interface Clock {
 	now(): Date;
@@ -64,6 +65,17 @@ export class FakeTransport implements ChatTransport {
 	#cancels = new Map<string, () => void>();
 	#drafts = new Map<string, Draft>();
 	#seq = 0;
+	/** MA-263: the ways to cover a gap a plan leaves, in their own script (`./ways.ts`). */
+	#ways = new WaysScript({
+		emit: (event, data) => {
+			this.#emit(event, data);
+		},
+		after: (key, fn) => {
+			this.#after(key, fn);
+		},
+		now: () => this.clock.now(),
+		household: () => this.household
+	});
 	/** MA-222: a plan item made by talking, in its own script (`./plans.ts`). */
 	#plans = new PlanScript({
 		emit: (event, data) => {
@@ -73,7 +85,8 @@ export class FakeTransport implements ChatTransport {
 			this.#after(key, fn);
 		},
 		now: () => this.clock.now(),
-		household: () => this.household
+		household: () => this.household,
+		ways: (turn, gap) => this.#ways.offer(turn, gap)
 	});
 
 	constructor(
@@ -140,6 +153,10 @@ export class FakeTransport implements ChatTransport {
 	}
 
 	tap(cardId: string, action: CardAction): Promise<void> {
+		if (this.#ways.owns(action)) {
+			this.#ways.tap(cardId, action);
+			return Promise.resolve();
+		}
 		if (this.#plans.tap(cardId, action)) return Promise.resolve();
 		// MA-205: a check-in card, or a step of its short flow, is the script's own.
 		if (this.checkIns?.owns(cardId)) {
@@ -196,6 +213,7 @@ export class FakeTransport implements ChatTransport {
 			return;
 		}
 		if (this.#plans.answer(message)) return;
+		if (this.#ways.answer(message)) return;
 		const text = message.text.trim();
 		// MA-205: an amount a check-in's short flow asked for.
 		if (this.checkIns?.takeText(text)) return;

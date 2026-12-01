@@ -12,20 +12,35 @@ export interface PlanChip {
 	label: string;
 }
 
-/** A chart of a yearly figure, before and after: bars for after, a dashed line for before, a year flagged ▼. */
+/** A chart of a yearly figure, before and after: bars for after, a dashed line for before, a year flagged ▼. Or, as
+ * `cash` (MA-263, the wedding), cash at each month's end: no line, its scale at the right, ▼ under each month below
+ * zero. */
 export interface PlanBars {
 	kind: 'bars';
+	/** `cash`: each month's cash, the bars across `span` of the plot and the scale beside them. */
+	variant?: 'cash';
 	/** What a screen reader hears, in words, with its amounts. */
 	aria: string;
 	values: Decimal[];
+	/** The dashed line of before; none for a cash chart. */
 	before: Decimal[];
 	flagged: boolean[];
 	/** The top and foot of the plot. */
 	max: Decimal;
 	min: Decimal;
+	/** The share of the plot's width the bars take, 0 to 1; the rest holds the scale. All of it when unset. */
+	span?: number;
 	grid: { amount: Decimal; label: string }[];
 	axis: { label: string; at: number }[];
-	legend: { bar: string; line: string };
+	/** The legend: the bars, then the dashed line or the ▼ mark. */
+	legend: { bar: string; line?: string; flag?: string };
+}
+
+/** A button under a card's rows that takes the member somewhere or shows something again (MA-263): "See November's
+ * budget", "See the three ways". `action` is what the tap sends. */
+export interface PlanLink {
+	action: `go.${string}` | `ways.${string}`;
+	label: string;
 }
 
 export type PlanBlock =
@@ -37,7 +52,8 @@ export type PlanBlock =
 	| { kind: 'flag'; t: string }
 	| { kind: 'ok'; t: string }
 	| { kind: 'lock'; t: string }
-	| { kind: 'aud'; t: string }
+	/** An audit row; with `undo`, its Undo sends `undo.<undo>` (MA-263). */
+	| { kind: 'aud'; t: string; undo?: string }
 	| PlanBars;
 
 export interface PlanBody {
@@ -50,6 +66,8 @@ export interface PlanBody {
 	blocks: PlanBlock[];
 	/** The card's own buttons: Confirm, Change (the questions again) and Cancel. */
 	acts?: ('confirm' | 'edit' | 'cancel')[];
+	/** Buttons that go somewhere or show something again, after the rows (MA-263). */
+	links?: PlanLink[];
 	/** The audit row, as a quiet strip at the card's foot. */
 	audit?: string;
 	/** What the agent called and wrote, under a fold. */
@@ -67,8 +85,20 @@ function isChip(v: unknown): v is PlanChip {
 	return isObject(v) && isText(v.id) && isText(v.label);
 }
 
+function isLegend(v: unknown): boolean {
+	return (
+		isObject(v) &&
+		isText(v.bar) &&
+		(v.line === undefined || isText(v.line)) &&
+		(v.flag === undefined || isText(v.flag)) &&
+		(v.line !== undefined || v.flag !== undefined)
+	);
+}
+
 function isBars(b: Record<string, unknown>): boolean {
 	return (
+		(b.variant === undefined || b.variant === 'cash') &&
+		(b.span === undefined || (typeof b.span === 'number' && b.span > 0 && b.span <= 1)) &&
 		isText(b.aria) &&
 		isDecimals(b.values) &&
 		isDecimals(b.before) &&
@@ -82,9 +112,7 @@ function isBars(b: Record<string, unknown>): boolean {
 		b.grid.every((g) => isObject(g) && isText(g.amount) && isDecimal(g.amount) && isText(g.label)) &&
 		Array.isArray(b.axis) &&
 		b.axis.every((a) => isObject(a) && isText(a.label) && typeof a.at === 'number') &&
-		isObject(b.legend) &&
-		isText(b.legend.bar) &&
-		isText(b.legend.line)
+		isLegend(b.legend)
 	);
 }
 
@@ -119,13 +147,18 @@ function isBlock(v: unknown): v is PlanBlock {
 		case 'flag':
 		case 'ok':
 		case 'lock':
-		case 'aud':
 			return isText(v.t);
+		case 'aud':
+			return isText(v.t) && (v.undo === undefined || isText(v.undo));
 		case 'bars':
 			return isBars(v);
 		default:
 			return false;
 	}
+}
+
+function isLink(v: unknown): v is PlanLink {
+	return isObject(v) && isText(v.label) && isText(v.action) && /^(go|ways)\.[a-z0-9-]+$/.test(v.action);
 }
 
 export function isPlanCard(card: CardEnvelope): card is PlanCard {
@@ -141,6 +174,7 @@ export function isPlanCard(card: CardEnvelope): card is PlanCard {
 		b.blocks.every(isBlock) &&
 		(b.acts === undefined ||
 			(Array.isArray(b.acts) && b.acts.every((a) => a === 'confirm' || a === 'edit' || a === 'cancel'))) &&
+		(b.links === undefined || (Array.isArray(b.links) && b.links.every(isLink))) &&
 		(b.audit === undefined || isText(b.audit)) &&
 		(b.tech === undefined ||
 			(isObject(b.tech) && isText(b.tech.label) && typeof b.tech.open === 'boolean' && isTexts(b.tech.lines)))

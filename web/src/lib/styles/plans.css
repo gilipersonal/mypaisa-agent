@@ -947,6 +947,146 @@
 	color: var(--mp-add);
 }
 
+/* MA-263: the ways to cover a gap (2a, Cover the gap), a way applied with its Undo, and the wedding's cash chart */
+.pk .pk-way {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px 16px;
+	border-top: 1px solid var(--mp-line);
+}
+.pk .pk-wh {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+}
+.pk .f1 {
+	flex: 1;
+	min-width: 0;
+}
+.pk .pk-rk {
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	flex: none;
+	font: 800 15px/1 var(--mp-font-round);
+	background: var(--mp-surface-2);
+	color: var(--mp-ink);
+}
+.pk .pk-rk.one {
+	background: var(--mp-hero);
+	color: var(--mp-hero-ink);
+}
+.pk .pk-chg {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.pk .pk-chg > li {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	font: 400 15px/20px var(--mp-font);
+	color: var(--mp-ink);
+}
+.pk .pk-chg > li > i {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--mp-ink-2);
+	flex: none;
+	margin-top: 7px;
+}
+.pk .pk-eff {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 8px;
+}
+.pk .pk-eff .mp-chip {
+	white-space: normal;
+}
+.pk .pk-wacts {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.pk .pk-wdone {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 0;
+	padding: 12px 16px;
+	border-top: 1px solid var(--mp-line);
+	font: 600 15px/20px var(--mp-font);
+	color: var(--mp-add);
+}
+.pk .pk-wdone .lc {
+	width: 18px;
+	height: 18px;
+	margin-top: 1px;
+	flex: none;
+}
+.pk .pk-more {
+	display: flex;
+	flex-direction: column;
+	padding: 12px 16px;
+	border-top: 1px solid var(--mp-line);
+}
+.pk .pk-mw {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.pk .pk-mw + .pk-mw {
+	border-top: 1px solid var(--mp-line);
+	padding-top: 12px;
+	margin-top: 12px;
+}
+.pk .pk-mw .mp-btn {
+	align-self: flex-start;
+}
+.pk .pk-ways > .pk-b {
+	padding-bottom: 14px;
+}
+.pk .pk-audu {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	justify-content: space-between;
+}
+.pk .pk-audu > span:first-child {
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+	min-width: 0;
+}
+.pk .pk-audu .mp-btn {
+	flex: none;
+	margin-top: -10px;
+}
+.pk .pk-cash {
+	height: 92px;
+}
+.pk .pk-cash .gy {
+	left: auto;
+	right: 0;
+	transform: translateY(-50%);
+	padding-bottom: 0;
+}
+.pk .pk-fm.dn {
+	transform: translate(-50%, 4px);
+	margin-top: 0;
+}
+.pk .sw-flag {
+	color: var(--mp-alert);
+	font: 700 12px/12px var(--mp-font);
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.plv .tb {
 		animation: mo-barx var(--mo-slow) var(--mo-smooth) both;

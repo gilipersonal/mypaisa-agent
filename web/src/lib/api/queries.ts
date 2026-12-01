@@ -2,6 +2,7 @@
  * its fetch. Plain option objects with no framework import, so Svelte Query and React Query take the same definitions. */
 import type { components } from '../api-types.d.ts';
 import { emptyTimeline, type Timeline } from '../chat/timeline.ts';
+import type { BudgetMonth } from '../wealth/budget.ts';
 import type { Rates } from '../formatting/fx.ts';
 import type { BudgetForecast } from '../wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/overview.ts';
@@ -44,7 +45,9 @@ export const wealthKeys = {
 		['wealth', 'plans', horizon, money, currency] as const,
 	changePlan: ['wealth', 'plans', 'change'] as const,
 	budgetForecast: (horizon: Horizon, money: MoneyBasis, currency: DisplayCurrency, year: number | undefined) =>
-		['wealth', 'forecast', horizon, money, currency, year ?? 'first'] as const
+		['wealth', 'forecast', horizon, money, currency, year ?? 'first'] as const,
+	budgetMonth: (currency: DisplayCurrency) => ['wealth', 'budget-month', currency] as const,
+	undoWay: ['wealth', 'undo-way'] as const
 };
 
 /** The day's rates (MA-213): one entry, read again with the rest of the wealth. */
@@ -151,5 +154,22 @@ export function readinessQuery(api: ApiClient) {
 			if (response.status === 503 && isReadiness(error)) return error;
 			throw toApiError(response.status, error);
 		}
+	};
+}
+
+/** The Budget page's month (MA-263): one entry for each currency a member reads it in. */
+export function budgetMonthQuery(source: WealthSource, currency: DisplayCurrency) {
+	return {
+		queryKey: wealthKeys.budgetMonth(currency),
+		queryFn: (): Promise<BudgetMonth> => source.budgetMonth(currency)
+	};
+}
+
+/** An admin's Undo of a way from its audit row on the Budget page. Whoever runs it reads the wealth again once it is
+ * kept, as a `records.changed` frame does. */
+export function undoWayMutation(source: WealthSource) {
+	return {
+		mutationKey: wealthKeys.undoWay,
+		mutationFn: (id: string): Promise<void> => source.undoWay(id)
 	};
 }

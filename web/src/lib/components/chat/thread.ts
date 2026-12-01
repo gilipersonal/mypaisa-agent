@@ -15,7 +15,7 @@ export function freshThread(timeline: Timeline): Timeline {
 }
 
 /** A Confirm writes, and a write needs the connection: offline it is held, nothing is saved, and the card stays open
- * so it can be tapped again once the connection is back. */
+ * so it can be tapped again once the connection is back. A way's Confirm and an Undo write too (MA-263). */
 export function holdsOffline(action: CardAction, online: boolean): boolean {
-	return !online && action === 'confirm';
+	return !online && (action === 'confirm' || action.startsWith('way.') || action.startsWith('undo.'));
 }

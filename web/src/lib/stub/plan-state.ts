@@ -121,11 +121,13 @@ const NAME: Record<StubPlan['effect'], string> = {
 
 function fromAdded(h: StubHousehold, p: StubPlan): Standing {
 	const said = `${nameOf(h, p.by)} · ${when(h, p.at)} · in the chat`;
+	// MA-263: a one-off the chat added (the wedding) is named and described from its own fields.
+	const once = p.once;
 	return {
 		id: p.id,
-		icon: ADDED[p.effect].icon,
-		name: NAME[p.effect],
-		kind: ADDED[p.effect].kind,
+		icon: once ? 'celebration' : ADDED[p.effect].icon,
+		name: once ? curly(p.what) : NAME[p.effect],
+		kind: once ? 'one_off' : ADDED[p.effect].kind,
 		type: p.type,
 		ccy: p.ccy,
 		...(p.amount ? { amount: p.amount } : {}),
@@ -133,7 +135,7 @@ function fromAdded(h: StubHousehold, p: StubPlan): Standing {
 		...(p.end ? { end: p.end } : {}),
 		...(p.growth !== undefined ? { growth: p.growth } : {}),
 		...(p.paidFrom ? { paidFrom: p.paidFrom } : {}),
-		effect: EFFECT[p.effect],
+		effect: once ? `Once · money ${p.type === 'spend' ? 'out' : 'in'} · ${once.category}` : EFFECT[p.effect],
 		words: curly(p.words),
 		said,
 		status: 'active',
@@ -236,7 +238,7 @@ export function addedPlanItems(h: StubHousehold): PlanItem[] {
 			const paused = p.status === 'paused' ? ' · paused, not counted' : '';
 			const from = monthLabel(p.start);
 			const span =
-				p.kind === 'record_event'
+				p.kind === 'record_event' || p.kind === 'one_off'
 					? `Once, ${from}`
 					: p.kind === 'change_flow'
 						? `From ${from}`
@@ -251,7 +253,7 @@ export function addedPlanItems(h: StubHousehold): PlanItem[] {
 					amount,
 					currency: p.ccy,
 					pre: p.type === 'spend' ? '−' : '+',
-					...(p.kind === 'record_event' ? {} : { post: ' a month' })
+					...(p.kind === 'record_event' || p.kind === 'one_off' ? {} : { post: ' a month' })
 				}
 			};
 		});
