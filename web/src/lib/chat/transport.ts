@@ -12,7 +12,9 @@ export interface Outgoing {
 
 /** What a card's buttons ask for. A check-in card's buttons send their own ids, `checkin.<answer>` (MA-205). The ways
  * to cover a gap (MA-263): `way.<id>` confirms one, `undo.<id>` undoes one applied, `ways.<gap>` shows them again, and
- * `go.<page>` opens a page (the door goes there; the script says it in the conversation). */
+ * `go.<page>` opens a page (the door goes there; the script says it in the conversation). A draft card (MA-197):
+ * `draft.line.<field>` reopens a line in Edit, `draft.done` leaves Edit, `draft.again` starts an expired draft again;
+ * a new kind's card: `kind.approve.<passkey|apple>` once the second check passed, `kind.change`, `kind.reject`. */
 export type CardAction =
 	| 'confirm'
 	| 'edit'
@@ -21,7 +23,9 @@ export type CardAction =
 	| `way.${string}`
 	| `undo.${string}`
 	| `ways.${string}`
-	| `go.${string}`;
+	| `go.${string}`
+	| `draft.${string}`
+	| `kind.${string}`;
 
 export interface ChatTransport {
 	/** Starts delivering frames, in order; returns a function that stops. */

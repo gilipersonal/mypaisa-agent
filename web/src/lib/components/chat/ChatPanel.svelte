@@ -16,6 +16,7 @@
 	import { chatTimelineQuery } from '#lib/api/queries.ts';
 	import { useChat } from '#lib/chat/session.svelte.ts';
 	import { activeTurn, type ChatMessage } from '#lib/chat/timeline.ts';
+	import { openPrompt } from '#lib/cards/draft.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
 	import Composer from './Composer.svelte';
 	import Timeline from './Timeline.svelte';
@@ -72,14 +73,15 @@
 		if (chat.online) held = false;
 	});
 
+	// MA-197: while a draft card's question is open, the composer says what typing answers ("Or type whose").
+	const asked = $derived(openPrompt(messages));
 	const placeholder = $derived(
 		!chat.online
 			? 'Offline · what you type waits here'
 			: streaming
 				? 'MyPaisa is writing…'
-				: context
-					? `Ask about ${context}, or tell MyPaisa something new`
-					: 'Ask MyPaisa, or tell it something new'
+				: (asked ??
+					(context ? `Ask about ${context}, or tell MyPaisa something new` : 'Ask MyPaisa, or tell it something new'))
 	);
 	const suggest = $derived(chat.online && !busy && !chat.attachment && !chat.back && text.trim() === '');
 
@@ -206,7 +208,15 @@
 			<CalendarIcon class="lc" aria-hidden="true" />What's due
 		</button>
 		{#if admin}
-			<button type="button" class="sg" onclick={() => field?.focus()}>
+			<!-- MA-197 (board 1a, Add anything tapped): it asks for the sentence, and the caret waits in the composer. -->
+			<button
+				type="button"
+				class="sg"
+				onclick={() => {
+					void chat.send('Add anything');
+					field?.focus();
+				}}
+			>
 				<CirclePlus class="lc" aria-hidden="true" />Add anything
 			</button>
 			<button type="button" class="sg" onclick={() => picker?.click()}>
