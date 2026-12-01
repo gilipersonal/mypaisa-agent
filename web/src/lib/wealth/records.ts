@@ -1,0 +1,334 @@
+/** What the Assets and Debts pages show (MA-217, MA-214; board Web v4 · Assets and debts 1a): a list of the records,
+ * grouped, beside a summary until a record is chosen, then that record on one sheet. Every amount is a decimal string
+ * with its currency, formatted and hidden at the door; the door works out no figure. Words that carry an amount are
+ * plain strings, hidden at the door by the amount they hold. Types only: no framework, no Intl. */
+import type { DisplayCurrency, Fig } from './overview.ts';
+
+/** Home's five kinds, in Home's order (MA-359); a debt is a loan or a card. */
+export type KindId = 'property' | 'pensions' | 'investments' | 'deposits' | 'cash';
+export type GroupTone = 'c1' | 'c2' | 'c3' | 'c4' | 'c5' | 'owed';
+
+export type CountryFilter = 'all' | 'UK' | 'IN';
+/** Any time, within a year, in one to five years, after five (the pensions' age), or no date at all. */
+export type MaturesFilter = 'any' | 'year' | 'five' | 'later' | 'none';
+
+export interface AssetFilters {
+	kind: KindId | 'all';
+	country: CountryFilter;
+	matures: MaturesFilter;
+}
+
+export const NO_FILTERS: AssetFilters = { kind: 'all', country: 'all', matures: 'any' };
+
+/** A chip: what a row or a record carries ("Valuation due Fri 30 Oct", "Liquid", "Locked until 57"). */
+export interface RecChip {
+	tone: 'pause' | 'add' | 'neutral' | 'liquid' | 'hold';
+	/** A lucide icon's name: clock, check, circle-question-mark, droplet, repeat, lock, circle-check, calendar. */
+	icon?: string;
+	text: string;
+	/** What it reads with amounts hidden, when hiding them would leave the chip saying less than nothing. */
+	hidden?: string;
+}
+
+export interface ListRow {
+	id: string;
+	href: string;
+	/** Two letters that stand for the record until it has an icon (MA-241). */
+	lead: string;
+	name: string;
+	note: string;
+	chip?: RecChip;
+	/** In the record's own currency first; the head's currency beside it when they differ. */
+	fig: Fig;
+	alt?: Fig;
+	/** A loan's progress: how much of what was borrowed is repaid. */
+	repaid?: { share: number; text: string };
+}
+
+export interface ListGroup {
+	id: string;
+	label: string;
+	tone: GroupTone;
+	/** The kind's total in the head's currency, counting every record, folded or not. */
+	total: Fig;
+	rows: ListRow[];
+	/** Rows after this many fold under More; absent, none fold. */
+	fold?: number;
+	/** "2 more", and what the folded rows hold together. */
+	more?: { label: string; total: Fig };
+}
+
+/** One choice of a filter's menu, with how many records it holds. */
+export interface FilterOption {
+	id: string;
+	title: string;
+	sub?: string;
+	count: number;
+}
+
+export interface FilterMenu {
+	id: 'kind' | 'country' | 'matures';
+	/** The pill's name while it is not set: "Kind". */
+	label: string;
+	/** The menu's heading: "Matures or unlocks". */
+	heading: string;
+	value: string;
+	/** What the pill reads while set: "India". */
+	valueLabel?: string;
+	options: FilterOption[];
+	footer?: string;
+}
+
+/** A figure of a summary or a sheet: a label, an amount or words, and the quiet line under it. */
+export interface Stat {
+	id: string;
+	label: string;
+	fig?: Fig;
+	text?: string;
+	/** The value carries ▲ in the gain colour. */
+	up?: boolean;
+	note: string;
+	/** The figure an admin may correct in place. */
+	edit?: RecordEdit;
+	/** It is being corrected beside it: "being corrected". */
+	editing?: boolean;
+}
+
+export interface SummaryHero {
+	/** "What we own · Household", "Matching · 3 of 17 records". */
+	over: string;
+	aside: string;
+	/** "India · matures in 1 to 5 years", under the over line while filtered. */
+	under?: string;
+	total: Fig;
+	alt?: Fig;
+	line: string;
+	parts: Stat[];
+}
+
+export interface KindBar {
+	id: KindId;
+	label: string;
+	tone: GroupTone;
+	fig: Fig;
+	share: number;
+	shareText: string;
+}
+
+/** A dated line: a maturity ahead, an event on a record, a payment coming up. */
+export interface DatedRow {
+	id: string;
+	icon: string;
+	title: string;
+	note: string;
+	fig?: Fig;
+	/** A second figure under the first: the head's currency, or what it is ("at maturity"). */
+	sub?: Fig;
+	subText?: string;
+	/** Words in place of a figure: "open", "to come". */
+	text?: string;
+	chip?: { tone: 'info' | 'add' | 'pause'; text: string };
+}
+
+export interface Split {
+	label: string;
+	fig: Fig;
+	note: string;
+}
+
+export interface AssetsSummary {
+	hero: SummaryHero;
+	/** Three prices a close behind: said once, above the summary. */
+	stale?: { title: string; text: string };
+	byKind?: KindBar[];
+	maturing: { rows: DatedRow[]; foot: string };
+	/** "Whose and where", or "Where" in a member's view. */
+	whose?: { title: string; members: Split[]; places: Split[]; foot?: string };
+	/** Under the summary while filtered. */
+	foot?: string;
+}
+
+export interface AssetsPage {
+	/** No asset is on record: the page says how to begin in the chat. */
+	empty: boolean;
+	/** Under the title: "17 assets in the UK and India · Illustrative figures". */
+	head: string;
+	admin: boolean;
+	/** "Arun", the household's admin, named to a member on the empty page. */
+	adminName: string;
+	filters: AssetFilters;
+	menus: FilterMenu[];
+	/** "3 of 17 records", while a filter is set. */
+	matching?: string;
+	/** While the filters leave nothing: why, and what they are. */
+	noMatch?: { line: string; text: string };
+	groups: ListGroup[];
+	summary: AssetsSummary;
+	currency: DisplayCurrency;
+}
+
+/** A row of By member on Debts. */
+export interface OweRow {
+	label: string;
+	owes: Fig;
+	month: Fig;
+	interest: Fig;
+	total?: boolean;
+}
+
+export interface DebtsSummary {
+	hero: SummaryHero;
+	/** What is owed month by month to the day the last loan ends, in the head's currency. */
+	runoff: RunoffChart;
+	byMember?: { rows: OweRow[]; note: string };
+	/** In a member's view, the joint mortgage in words. */
+	joint?: { title: string; aside: string; text: string };
+	card?: { title: string; aside: string; lead: string; text: string; rows: DatedRow[]; foot: string };
+}
+
+export interface DebtsPage {
+	empty: boolean;
+	head: string;
+	admin: boolean;
+	groups: ListGroup[];
+	comingUp: DatedRow[];
+	summary: DebtsSummary;
+	currency: DisplayCurrency;
+}
+
+/* ---------- one record's sheet ---------- */
+
+/** A figure an admin corrects in place (ARCHITECTURE §4.10): tap it, type, see before → after, Save. */
+export interface RecordEdit {
+	recordId: string;
+	field: string;
+	/** A rate in per cent, a whole amount, a full date ("12 Mar 2026"), or a number of shares (four decimals). */
+	kind: 'rate' | 'amount' | 'date' | 'shares';
+	/** "Value of Home, Reading", "Rate, a year". */
+	label: string;
+	/** The value as it stands, in the form a correction sends: "415000", "7.1", "2026-03-10", "24.0506". */
+	current: string;
+	/** What stands before the digits ("£") and after them ("%"). */
+	lead?: string;
+	unit?: string;
+	currency?: DisplayCurrency;
+	/** The line under Save. */
+	note: string;
+}
+
+export interface RecordCorrection {
+	recordId: string;
+	field: string;
+	value: string;
+	/** The value the screen showed when it was typed over: refused if the record has moved since. */
+	seen: string;
+}
+
+export interface ChartTick {
+	label: string;
+	/** Where along the axis, 0 to 1. */
+	at: number;
+	/** An amount on the scale, hidden with the rest. */
+	amount?: boolean;
+}
+
+/** A value or a balance over time, drawn in the house style: the line, its area, a dashed line beside it. */
+export interface LineChart {
+	kind: 'line';
+	/** Each series as points of 0 to 1 across and 0 to 1 up. */
+	value: readonly (readonly [number, number])[];
+	/** Drawn as steps (a valuation, a quarter's interest) rather than straight. */
+	steps?: boolean;
+	dashed?: readonly (readonly [number, number])[];
+	/** Where the value line stops and its area with it, when the dashed line carries on (a loan's schedule ahead). */
+	ys: ChartTick[];
+	xs: ChartTick[];
+	/** The scale at the right, for a falling line. */
+	scaleRight?: boolean;
+	dots: { x: number; y: number; label?: string; amount?: Fig; pre?: string; below?: boolean }[];
+	legend: { key: 'line' | 'dash' | 'dot'; text: string }[];
+	aria: string;
+}
+
+export interface RunoffChart extends Omit<LineChart, 'kind'> {
+	kind: 'runoff';
+}
+
+export interface Working {
+	label: string;
+	open: string;
+	intro: string;
+	rows: { label: string; fig?: Fig; text?: string; years: string; strong?: boolean }[];
+	solve: string[];
+	note: string;
+}
+
+export interface BarYear {
+	label: string;
+	/** Of the tallest year's EMIs, 0 to 1. */
+	interest: number;
+	principal: number;
+	ahead: boolean;
+	now: boolean;
+	/** Shown under the bar. */
+	tick: boolean;
+}
+
+export type SheetSection =
+	| { kind: 'chart'; chart: LineChart }
+	| { kind: 'single'; title: string; text: string }
+	| { kind: 'stats'; title?: string; aside?: string; cols: 2 | 3 | 4; stats: Stat[]; note?: string; noteIcon?: string }
+	| { kind: 'working'; working: Working }
+	/** `ask`: a question MyPaisa will put on a day; `warn`: a figure to read with care (a price a close behind). */
+	| { kind: 'callout'; tone: 'ask' | 'warn'; title: string; text: string }
+	| {
+			kind: 'bars';
+			title: string;
+			aside: string;
+			years: BarYear[];
+			stats: Stat[];
+			note: string;
+	  }
+	| {
+			kind: 'whatifs';
+			title: string;
+			aside: string;
+			rows: { id: string; icon: string; title: string; note: string; saves: string }[];
+			note: string;
+	  }
+	| { kind: 'events'; title: string; aside: string; rows: DatedRow[]; link?: string; foot?: string }
+	| { kind: 'files'; aside: string; rows: { name: string; note: string }[]; empty?: string };
+
+/** What the sheet says once a correction is kept: the audit row's line, with the way to it. */
+export interface SavedNote {
+	text: string;
+	/** Which section it shows in: the value's, or the section of the figure corrected. */
+	at: 'value' | 'section';
+	section?: number;
+}
+
+export interface RecordSheet {
+	id: string;
+	kind: 'asset' | 'debt';
+	/** No record at this address: a mistyped link, or a record deleted in the chat. */
+	missing?: boolean;
+	over: string;
+	title: string;
+	/** Under the title on the phone, where the title is the page's: "Direct Growth · MF folio · CAMS". */
+	sub: string;
+	value: Fig;
+	alt?: Fig;
+	/** After the value: "valued Thu 30 Apr", "left to pay". */
+	valueNote?: string;
+	valueEdit?: RecordEdit;
+	/** A sentence of what the record is; `secret` is a part that gives the value away (units × price). */
+	line?: string;
+	secret?: string;
+	chips: RecChip[];
+	saved?: SavedNote;
+	sections: SheetSection[];
+	admin: boolean;
+	/** What Ask and Update say in the chat. */
+	ask: string;
+	update: string;
+}

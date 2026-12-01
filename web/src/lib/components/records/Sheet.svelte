@@ -1,0 +1,396 @@
+<script lang="ts">
+	// One record on one sheet (MA-217, MA-214; boards One asset, A deposit, Correcting a value, One loan, The other
+	// records): what it is and whose, its value, the line it draws, its figures, XIRR with its working one tap away,
+	// a loan's split by year and its what-ifs, its events and its files. An admin corrects an editable figure in place;
+	// a member who is not one sees no pencil and no Update. Ask and Update open the chat on the record: nothing is
+	// created or deleted here.
+	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
+	import { tick } from 'svelte';
+	import { resolve } from '$app/paths';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import FileText from '@lucide/svelte/icons/file-text';
+	import FlaskConical from '@lucide/svelte/icons/flask-conical';
+	import Lock from '@lucide/svelte/icons/lock';
+	import MessageCircle from '@lucide/svelte/icons/message-circle';
+	import Pencil from '@lucide/svelte/icons/pencil';
+	import SquarePen from '@lucide/svelte/icons/square-pen';
+	import { correctRecordMutation, wealthKeys } from '#lib/api/queries.ts';
+	import { useShell } from '#lib/components/shell/actions.ts';
+	import { useWealth } from '#lib/components/wealth/context.ts';
+	import type { RecordEdit, RecordSheet, Stat } from '#lib/wealth/records.ts';
+	import Bars from './Bars.svelte';
+	import DatedRows from './DatedRows.svelte';
+	import EditField from './EditField.svelte';
+	import LineChart from './LineChart.svelte';
+	import Money from './Money.svelte';
+	import { ACTIVITY, AUDIT } from './places.ts';
+	import RecChip from './RecChip.svelte';
+	import RecIcon from './RecIcon.svelte';
+	import Words from './Words.svelte';
+
+	let { sheet, back }: { sheet: RecordSheet; back: { href: '/assets' | '/debts'; label: string } } = $props();
+
+	const source = useWealth();
+	const shell = useShell();
+	const queries = useQueryClient();
+	const uid = $props.id();
+	/** The figure being corrected: one at a time on the sheet. */
+	let editing = $state<string | undefined>();
+	let working = $state(false);
+
+	const correct = createMutation(() => ({
+		...correctRecordMutation(source),
+		// Kept or refused, every wealth page reads again (as records.changed does): a refusal because the record moved
+		// shows the new figure as Before.
+		onSettled: () => queries.invalidateQueries({ queryKey: wealthKeys.all })
+	}));
+	const refused = $derived(correct.error?.message);
+
+	function open(field: string) {
+		correct.reset();
+		editing = field;
+	}
+
+	async function focusBack(field: string) {
+		await tick();
+		document.getElementById(`${uid}-e-${field}`)?.focus();
+	}
+
+	function cancel() {
+		const was = editing;
+		editing = undefined;
+		correct.reset();
+		if (was) void focusBack(was);
+	}
+
+	async function save(edit: RecordEdit, value: string) {
+		try {
+			await correct.mutateAsync({ recordId: edit.recordId, field: edit.field, value, seen: edit.current });
+		} catch {
+			return; // the field stays open and says why
+		}
+		editing = undefined;
+		void focusBack(edit.field);
+	}
+
+	const editIn = (stats: readonly Stat[]) => stats.find((s) => s.edit && s.edit.field === editing)?.edit;
+</script>
+
+{#snippet acts(where: 'top' | 'low')}
+	<div class="acts {where}">
+		<button
+			type="button"
+			class="mp-btn mp-btn-tinted min-h-11"
+			onclick={() => {
+				shell.openChat();
+			}}
+		>
+			<MessageCircle class="lc lc-s" aria-hidden="true" />Ask<span class="sr-only"> about {sheet.title}</span>
+		</button>
+		{#if sheet.admin}
+			<button
+				type="button"
+				class="mp-btn mp-btn-tinted min-h-11"
+				onclick={() => {
+					shell.openChat(sheet.update);
+				}}
+			>
+				<SquarePen class="lc lc-s" aria-hidden="true" />Update<span class="sr-only"> {sheet.title}</span>
+			</button>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet savedNote(text: string)}
+	<div class="audit4" role="status">
+		<CircleCheck class="lc lc-s" aria-hidden="true" />
+		<div class="flex flex-col gap-1">
+			<p class="mp-foot pp"><Words {text} /></p>
+			<a class="mp-foot mp-w6 underline" href={resolve(AUDIT)}>Open in Audit</a>
+		</div>
+	</div>
+{/snippet}
+
+{#snippet statValue(s: Stat)}
+	{#if s.fig}<Money fig={s.fig} />{:else}{s.text}{/if}
+{/snippet}
+
+<article class="rec" aria-labelledby="{uid}-t">
+	<section class="sec">
+		<a class="backl" href={resolve(back.href)}><ChevronLeft class="lc" aria-hidden="true" />{back.label}</a>
+		<div class="rech">
+			<div class="flex min-w-0 flex-col gap-0.5">
+				<span class="mp-over mp-ink2">{sheet.over}</span>
+				<h2 id="{uid}-t" class="mp-t2 ttl">{sheet.title}</h2>
+			</div>
+			{@render acts('top')}
+		</div>
+		{#if editing === 'value' && sheet.valueEdit}
+			<EditField
+				edit={sheet.valueEdit}
+				big
+				error={refused}
+				busy={correct.isPending}
+				onSave={(v: string) => {
+					if (sheet.valueEdit) void save(sheet.valueEdit, v);
+				}}
+				onCancel={cancel}
+			/>
+		{:else}
+			<div class="bigr">
+				<span class="mp-num-l" class:edf={sheet.valueEdit !== undefined}><Money fig={sheet.value} /></span>
+				{#if sheet.valueEdit}
+					<button
+						id="{uid}-e-value"
+						type="button"
+						class="edbtn"
+						aria-label="Correct the value of {sheet.title}"
+						onclick={() => {
+							open('value');
+						}}
+					>
+						<Pencil class="lc lc-s" aria-hidden="true" />
+					</button>
+				{/if}
+				{#if sheet.alt !== undefined || sheet.valueNote !== undefined}
+					<span class="mp-sub mp-ink2">
+						{#if sheet.alt}<Money fig={sheet.alt} />{/if}{#if sheet.alt && sheet.valueNote}&nbsp;·
+						{/if}{sheet.valueNote ?? ''}
+					</span>
+				{/if}
+			</div>
+		{/if}
+		{#if sheet.saved?.at === 'value'}{@render savedNote(sheet.saved.text)}{/if}
+		{#if sheet.line}<p class="mp-sub pp">
+				<Words text={sheet.line} secrets={sheet.secret ? [sheet.secret] : []} />
+			</p>{/if}
+		{#if sheet.chips.length > 0}
+			<div class="chipr">
+				{#each sheet.chips as chip (chip.text)}<RecChip {chip} />{/each}
+			</div>
+		{/if}
+		{@render acts('low')}
+	</section>
+
+	{#each sheet.sections as s, i (i)}
+		{#if s.kind === 'chart'}
+			<section class="sec" aria-label="The value over time">
+				<LineChart chart={s.chart} large />
+			</section>
+		{:else if s.kind === 'single'}
+			<section class="sec">
+				<div class="note4">
+					<RecIcon name="chart-line" />
+					<div class="nb">
+						<span class="mp-sub mp-w6">{s.title}</span>
+						<span class="mp-foot mp-ink2">{s.text}</span>
+					</div>
+				</div>
+			</section>
+		{:else if s.kind === 'stats'}
+			{@const edit = editIn(s.stats)}
+			<section class="sec" aria-labelledby={s.title ? `${uid}-s${String(i)}` : undefined}>
+				{#if s.title}
+					<div class="ctl">
+						<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title}</h3>
+						{#if s.aside}<span class="mp-foot mp-ink2">{s.aside}</span>{/if}
+					</div>
+				{/if}
+				{#if edit}
+					<EditField
+						{edit}
+						error={refused}
+						busy={correct.isPending}
+						onSave={(v: string) => void save(edit, v)}
+						onCancel={cancel}
+					/>
+				{/if}
+				<div class="kvg c{s.cols}">
+					{#each s.stats as st (st.id)}
+						<div>
+							<span class="mp-foot mp-ink2">{st.label}</span>
+							<span class="mp-hl kvv" class:mp-up={st.up}>
+								<span class:edf={st.edit !== undefined}>{@render statValue(st)}</span>
+								{#if st.edit}
+									<button
+										id="{uid}-e-{st.edit.field}"
+										type="button"
+										class="edbtn"
+										aria-label="Correct {st.label}"
+										aria-expanded={editing === st.edit.field}
+										onclick={() => {
+											if (st.edit) open(st.edit.field);
+										}}
+									>
+										<Pencil class="lc lc-s" aria-hidden="true" />
+									</button>
+								{/if}
+							</span>
+							<span class="mp-foot mp-ink2">
+								{#if st.edit && editing === st.edit.field}being corrected{:else}<Words text={st.note} />{/if}
+							</span>
+						</div>
+					{/each}
+				</div>
+				{#if sheet.saved?.at === 'section' && sheet.saved.section === i}{@render savedNote(sheet.saved.text)}{/if}
+				{#if s.note}
+					<p class="ftn mp-foot mp-ink2 pp"><RecIcon name={s.noteIcon ?? 'info'} small /><span>{s.note}</span></p>
+				{/if}
+			</section>
+		{:else if s.kind === 'working'}
+			<section class="sec">
+				<button
+					type="button"
+					class="disc"
+					aria-expanded={working}
+					aria-controls="{uid}-w"
+					onclick={() => (working = !working)}
+				>
+					<span>{working ? s.working.open : s.working.label}</span><ChevronDown class="lc" aria-hidden="true" />
+				</button>
+				{#if working}
+					<div id="{uid}-w" class="flex flex-col gap-3">
+						<p class="mp-sub pp">{s.working.intro}</p>
+						<div class="tb4" role="table" aria-label="Every dated flow">
+							<div role="row" class="contents">
+								<span role="columnheader" class="th4">Date and flow</span>
+								<span role="columnheader" class="th4 r">Amount</span>
+								<span role="columnheader" class="th4 r">Years</span>
+							</div>
+							{#each s.working.rows as r, k (k)}
+								<div role="row" class="contents">
+									<span role="cell" class="td4" class:w6={r.strong} class:last={k === s.working.rows.length - 1}>
+										{r.label}
+									</span>
+									<span role="cell" class="td4 r" class:w6={r.strong} class:last={k === s.working.rows.length - 1}>
+										{#if r.fig}<Money fig={r.fig} />{:else}{r.text}{/if}
+									</span>
+									<span role="cell" class="td4 r s" class:w6={r.strong} class:last={k === s.working.rows.length - 1}>
+										{r.years}
+									</span>
+								</div>
+							{/each}
+						</div>
+						<pre class="code4">{#each s.working.solve as line (line)}<span><Words text={line} /></span>{/each}</pre>
+						<p class="ftn mp-foot mp-ink2 pp"><RecIcon name="square-function" small /><span>{s.working.note}</span></p>
+					</div>
+				{/if}
+			</section>
+		{:else if s.kind === 'callout'}
+			<section class="sec">
+				{#if s.tone === 'ask'}
+					<h3 class="mp-hl m-0">When it matures</h3>
+					<div class="ask4">
+						<span class="mp-icontile"><RecIcon name="circle-question-mark" small /></span>
+						<div class="flex flex-col gap-1">
+							<span class="mp-hl">{s.title}</span>
+							<p class="mp-sub pp">{s.text}</p>
+						</div>
+					</div>
+				{:else}
+					<div class="note4 warn" role="note">
+						<RecIcon name="clock" />
+						<div class="nb">
+							<span class="mp-sub mp-w6 nt">{s.title}</span>
+							<span class="mp-foot">{s.text}</span>
+						</div>
+					</div>
+				{/if}
+			</section>
+		{:else if s.kind === 'bars'}
+			<section class="sec" aria-labelledby="{uid}-s{i}">
+				<div class="ctl">
+					<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title}</h3>
+					<span class="mp-foot mp-ink2">{s.aside}</span>
+				</div>
+				<Bars years={s.years} label="{s.title}, {s.years[0]?.label ?? ''} to {s.years.at(-1)?.label ?? ''}" />
+				<div class="kvg c2">
+					{#each s.stats as st (st.id)}
+						<div>
+							<span class="mp-foot mp-ink2">{st.label}</span>
+							<span class="mp-hl">{@render statValue(st)}</span>
+							<span class="mp-foot mp-ink2">{st.note}</span>
+						</div>
+					{/each}
+				</div>
+				<p class="ftn mp-foot mp-ink2 pp"><RecIcon name="info" small /><span>{s.note}</span></p>
+			</section>
+		{:else if s.kind === 'whatifs'}
+			<section class="sec" aria-labelledby="{uid}-s{i}">
+				<div class="ctl">
+					<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title}</h3>
+					<span class="mp-foot mp-ink2">{s.aside}</span>
+				</div>
+				<ul class="m-0 flex list-none flex-col p-0">
+					{#each s.rows as r (r.id)}
+						<li class="li4">
+							<span class="mp-icontile tl"><RecIcon name={r.icon} small /></span>
+							<div class="rt">
+								<span class="mp-sub"><Words text={r.title} /></span>
+								<span class="mp-foot mp-ink2"><Words text={r.note} /></span>
+								<span class="mp-foot mp-w6 mp-up"><Words text={r.saves} /></span>
+							</div>
+						</li>
+					{/each}
+				</ul>
+				<p class="ftn mp-foot mp-ink2 pp"><FlaskConical class="lc" aria-hidden="true" /><span>{s.note}</span></p>
+			</section>
+		{:else if s.kind === 'events'}
+			<section class="sec" aria-labelledby="{uid}-s{i}">
+				<div class="ctl">
+					<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title}</h3>
+					<span class="mp-foot mp-ink2">{s.aside}</span>
+				</div>
+				<DatedRows rows={s.rows} />
+				{#if s.link}
+					<a
+						class="mp-sub mp-w6 self-start underline"
+						style:color="var(--mp-accent)"
+						href={resolve(s.link === 'Open in Audit' ? AUDIT : ACTIVITY)}
+					>
+						{s.link}
+					</a>
+				{/if}
+				{#if s.foot}<p class="ftn mp-foot mp-ink2 pp">
+						<RecIcon name="calendar-clock" small /><span>{s.foot}</span>
+					</p>{/if}
+			</section>
+		{:else}
+			<section class="sec" aria-labelledby="{uid}-s{i}">
+				<div class="ctl">
+					<h3 id="{uid}-s{i}" class="mp-hl m-0">Files</h3>
+					<span class="mp-foot mp-ink2">{s.aside}</span>
+				</div>
+				{#if s.rows.length > 0}
+					{#each s.rows as f (f.name)}
+						<div class="filerow">
+							<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
+							<div class="rt">
+								<span class="mp-foot mp-w6">{f.name}</span>
+								<span class="mp-foot mp-ink2">{f.note}</span>
+							</div>
+							<button
+								type="button"
+								class="mp-btn mp-btn-plain"
+								onclick={() => {
+									shell.openChat(`Open ${f.name}`);
+								}}
+							>
+								Open<span class="sr-only"> {f.name}</span>
+							</button>
+						</div>
+					{/each}
+					<p class="ftn mp-foot mp-ink2 pp">
+						<Lock class="lc" aria-hidden="true" /><span>
+							A file opens with a link that works for five minutes, and the opening is logged.
+						</span>
+					</p>
+				{:else}
+					<p class="mp-foot mp-ink2 pp">{s.empty}</p>
+				{/if}
+			</section>
+		{/if}
+	{/each}
+</article>

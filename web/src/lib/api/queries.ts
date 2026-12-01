@@ -8,6 +8,7 @@ import type { BudgetForecast } from '../wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/overview.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
 import type { PlanChange, Plans } from '../wealth/plans.ts';
+import type { AssetFilters, AssetsPage, DebtsPage, RecordCorrection, RecordSheet } from '../wealth/records.ts';
 import { toApiError, type ApiClient } from './client.ts';
 import type { WealthSource } from './wealth.ts';
 
@@ -46,6 +47,12 @@ export const wealthKeys = {
 	changePlan: ['wealth', 'plans', 'change'] as const,
 	budgetForecast: (horizon: Horizon, money: MoneyBasis, currency: DisplayCurrency, year: number | undefined) =>
 		['wealth', 'forecast', horizon, money, currency, year ?? 'first'] as const,
+	assets: (view: string, currency: DisplayCurrency, filters: AssetFilters) =>
+		['wealth', 'assets', view, currency, filters.kind, filters.country, filters.matures] as const,
+	asset: (id: string, currency: DisplayCurrency) => ['wealth', 'asset', id, currency] as const,
+	debts: (view: string, currency: DisplayCurrency) => ['wealth', 'debts', view, currency] as const,
+	debt: (id: string, currency: DisplayCurrency) => ['wealth', 'debt', id, currency] as const,
+	correctRecord: ['wealth', 'record', 'correct'] as const,
 	budgetMonth: (currency: DisplayCurrency) => ['wealth', 'budget-month', currency] as const,
 	undoWay: ['wealth', 'undo-way'] as const
 };
@@ -125,6 +132,46 @@ export function budgetForecastQuery(
 	return {
 		queryKey: wealthKeys.budgetForecast(horizon, money, currency, year),
 		queryFn: (): Promise<BudgetForecast> => source.budgetForecast(horizon, money, currency, year)
+	};
+}
+
+/** Assets (MA-217): one entry for each view, currency and set of filters a member looks at. */
+export function assetsQuery(source: WealthSource, view: string, currency: DisplayCurrency, filters: AssetFilters) {
+	return {
+		queryKey: wealthKeys.assets(view, currency, filters),
+		queryFn: (): Promise<AssetsPage> => source.assets(view, currency, filters)
+	};
+}
+
+/** One asset's sheet (MA-217). */
+export function assetQuery(source: WealthSource, id: string, currency: DisplayCurrency) {
+	return {
+		queryKey: wealthKeys.asset(id, currency),
+		queryFn: (): Promise<RecordSheet> => source.asset(id, currency)
+	};
+}
+
+/** Debts (MA-214): one entry for each view and currency. */
+export function debtsQuery(source: WealthSource, view: string, currency: DisplayCurrency) {
+	return {
+		queryKey: wealthKeys.debts(view, currency),
+		queryFn: (): Promise<DebtsPage> => source.debts(view, currency)
+	};
+}
+
+/** One loan's or card's sheet (MA-214). */
+export function debtQuery(source: WealthSource, id: string, currency: DisplayCurrency) {
+	return {
+		queryKey: wealthKeys.debt(id, currency),
+		queryFn: (): Promise<RecordSheet> => source.debt(id, currency)
+	};
+}
+
+/** An admin's correction in place on a record's sheet. Whoever runs it reads the wealth again once it is kept. */
+export function correctRecordMutation(source: WealthSource) {
+	return {
+		mutationKey: wealthKeys.correctRecord,
+		mutationFn: (correction: RecordCorrection): Promise<void> => source.correctRecord(correction)
 	};
 }
 

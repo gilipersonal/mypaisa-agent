@@ -29,7 +29,7 @@
 	import { provideWealth } from '#lib/components/wealth/context.ts';
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
 	import { StubHousehold } from '#lib/stub/household.ts';
-	import { StubWealthSource, signedInAs, startsEmpty } from '#lib/stub/source.ts';
+	import { recordsMode, signedInAs, startsEmpty, StubWealthSource } from '#lib/stub/source.ts';
 	import { eveningOf, seedEvening } from '#lib/stub/ways.ts';
 	import { personOf, youId } from '#lib/stub/you.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
@@ -78,8 +78,16 @@
 	// and, with wedding, the wedding too, as the 2a states boards have them (MA-263).
 	const evening = eveningOf(window.location.search);
 	if (evening && !household.empty) seedEvening(household, evening);
-	// ?forecast=pot or ?forecast=wedding opens the Budget forecast on a later state of the evening it draws (MA-262).
-	provideWealth(new StubWealthSource(household, undefined, forecastRunOf(window.location.search)));
+	// ?forecast=pot or ?forecast=wedding opens the Budget forecast on a later state of the evening it draws (MA-262);
+	// ?records=slow, fail or behind shows Assets and Debts loading, unread, or three prices a close behind (MA-217).
+	provideWealth(
+		new StubWealthSource(
+			household,
+			undefined,
+			forecastRunOf(window.location.search),
+			recordsMode(window.location.search)
+		)
+	);
 	providePrivacy(new PrivacyMode(storage()));
 	provideHeaderChoice(new HeaderChoice(storage()));
 

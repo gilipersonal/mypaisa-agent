@@ -1,0 +1,251 @@
+<script lang="ts">
+	// Debts (MA-214; board Web v4 · Assets and debts 1a, item b, picked 1 Dec 2026): laid out as Assets is. The loans
+	// and the card at the left, each with how much is repaid and when it ends, and what is coming up under them; beside
+	// them what we owe, how it runs off to the day the last loan ends, by member, and the card; until a loan is chosen,
+	// then that loan on one sheet. Under 700 px of page, two pages. Nothing is created or deleted here.
+	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { resolve } from '$app/paths';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import MessageCircle from '@lucide/svelte/icons/message-circle';
+	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
+	import { debtQuery, debtsQuery, overviewQuery } from '#lib/api/queries.ts';
+	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
+	import { useShell } from '#lib/components/shell/actions.ts';
+	import { useWealth } from '#lib/components/wealth/context.ts';
+	import type { Overview } from '#lib/wealth/overview.ts';
+	import DatedRows from './DatedRows.svelte';
+	import ListPane from './ListPane.svelte';
+	import Money from './Money.svelte';
+	import Msg from './Msg.svelte';
+	import { AUDIT } from './places.ts';
+	import RecIcon from './RecIcon.svelte';
+	import Sheet from './Sheet.svelte';
+	import SummaryHero from './SummaryHero.svelte';
+	import Words from './Words.svelte';
+
+	let { id }: { id?: string | undefined } = $props();
+
+	const source = useWealth();
+	const choice = useHeaderChoice();
+	const shell = useShell();
+	const narrow = new MediaQuery('(max-width: 699px)', false);
+
+	const page = createQuery(() => ({
+		...debtsQuery(source, choice.view, choice.currency),
+		placeholderData: keepPreviousData
+	}));
+	const record = createQuery(() => ({
+		...debtQuery(source, id ?? '', choice.currency),
+		enabled: id !== undefined
+	}));
+	const people = createQuery(() => ({
+		...overviewQuery(source, choice.view, choice.currency),
+		placeholderData: keepPreviousData,
+		select: (o: Overview) => ({ views: o.views, rate: o.hero.rate })
+	}));
+
+	const data = $derived(page.data);
+	const chosenRow = $derived(id ? data?.groups.flatMap((g) => g.rows).find((r) => r.id === id) : undefined);
+	const solo = $derived(narrow.current);
+</script>
+
+<div class="mp-pagepad adp">
+	<header class="mp-pagehead">
+		<div class="hd-t">
+			{#if solo && id}
+				<a class="crumb" href={resolve('/debts')}><ChevronLeft class="lc" aria-hidden="true" />Debts</a>
+				<h1 id="page-title" class="mp-large ttl">
+					{record.data?.missing ? 'Not found' : (record.data?.title ?? chosenRow?.name ?? 'Debts')}
+				</h1>
+				<p class="mp-foot mp-ink2 pp">
+					{record.data ? record.data.sub : record.isError ? 'Illustrative figures' : 'Reading the record'}
+				</p>
+			{:else}
+				<h1 id="page-title" class="mp-large ttl">Debts</h1>
+				<p class="mp-foot mp-ink2 pp">
+					{data ? data.head : page.isError ? 'Illustrative figures' : 'Reading the records · Illustrative figures'}
+				</p>
+			{/if}
+		</div>
+		<HeaderControls views={people.data?.views} rate={people.data?.rate} />
+	</header>
+
+	{#if !data && page.isError}
+		<div class="solo">
+			<Msg
+				icon="refresh-cw"
+				bad
+				alert
+				title="Debts could not be read"
+				text="Nothing is lost: the records are as they were. Try again in a moment."
+			>
+				<button type="button" class="mp-btn mp-btn-tinted min-h-11" onclick={() => page.refetch()}>
+					<RefreshCw class="lc lc-s" aria-hidden="true" />Try again
+				</button>
+			</Msg>
+		</div>
+	{:else if data?.empty}
+		<div class="solo">
+			<div class="rec msg">
+				<span class="mp-icontile"><RecIcon name="landmark" /></span>
+				<div class="mtx">
+					<h2 class="mp-t3 m-0">Nothing is owed</h2>
+					<p class="mp-sub mp-ink2 pp">
+						No loan, mortgage or card balance is on record. If you take one on, tell MyPaisa in the chat: who lends, the
+						payment, and when it ends.
+					</p>
+				</div>
+				{#if data.admin}
+					<ul class="said"><li>“The mortgage with Nationwide, £1,456 a month.”</li></ul>
+					<button
+						type="button"
+						class="mp-btn mp-btn-primary min-h-11"
+						onclick={() => {
+							shell.openChat();
+						}}
+					>
+						<MessageCircle class="lc lc-s" aria-hidden="true" />Open the chat
+					</button>
+				{/if}
+			</div>
+		</div>
+	{:else}
+		<div class="two">
+			{#if !(solo && id)}
+				<div class="lcol">
+					{#if solo && data}
+						<SummaryHero hero={data.summary.hero} />
+					{:else if solo}
+						<div class="mp-skel sk-hero" aria-hidden="true"></div>
+					{/if}
+					{#if data}
+						<ListPane groups={data.groups} chosen={id} base="/debts" label="The debts" />
+						{#if data.comingUp.length > 0}
+							<section class="mp-card cpad" aria-labelledby="ad-coming">
+								<div class="ctl">
+									<h2 id="ad-coming" class="mp-hl m-0">Coming up</h2>
+									<span class="mp-foot mp-ink2">payments and check-ins</span>
+								</div>
+								<DatedRows rows={data.comingUp} />
+							</section>
+						{/if}
+					{:else}
+						<div class="lp" aria-busy="true" aria-label="The debts">
+							{#each { length: 4 } as _, k (k)}
+								<div class="sk-row" aria-hidden="true">
+									<span class="mp-skel sk-lead"></span>
+									<span class="sk-t">
+										<span class="mp-skel h-3 w-3/4"></span><span class="mp-skel h-3 w-1/2"></span>
+									</span>
+									<span class="sk-v"><span class="mp-skel h-3 w-16"></span></span>
+								</div>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			{/if}
+
+			{#if id !== undefined || !solo}
+				<div class="rp">
+					{#if id}
+						{#if record.data?.missing}
+							<Msg
+								icon="file-question-mark"
+								title="No record at this address"
+								text="The link may be mistyped, or the record was deleted in the chat. A deleted record leaves every list and total; its events, audit rows and files are kept, and an admin can restore it in the chat."
+							>
+								<div class="flex flex-wrap gap-2">
+									<a class="mp-btn mp-btn-tinted min-h-11" href={resolve('/debts')}>All debts</a>
+									<a class="mp-btn mp-btn-plain" href={resolve(AUDIT)}>Open Audit</a>
+								</div>
+							</Msg>
+						{:else if record.data}
+							<Sheet sheet={record.data} back={{ href: '/debts', label: 'All debts' }} />
+						{:else if record.isError}
+							<Msg
+								icon="refresh-cw"
+								bad
+								alert
+								title="This record could not be read"
+								text="Nothing is lost: the record is as it was, and the list beside it is up to date. Try again in a moment."
+							>
+								<div class="flex flex-wrap gap-2">
+									<button type="button" class="mp-btn mp-btn-tinted min-h-11" onclick={() => record.refetch()}>
+										<RefreshCw class="lc lc-s" aria-hidden="true" />Try again
+									</button>
+									<a class="mp-btn mp-btn-plain" href={resolve('/debts')}>All debts</a>
+								</div>
+							</Msg>
+						{:else}
+							<div class="rec" aria-busy="true" aria-label="Reading the record">
+								<div class="sec">
+									<span class="mp-skel h-3 w-40"></span>
+									<span class="mp-skel h-6 w-64"></span>
+									<span class="mp-skel h-8 w-48"></span>
+								</div>
+								<div class="sec"><span class="mp-skel h-40 w-full"></span></div>
+							</div>
+							<p class="sr-only" aria-live="polite">Reading the record…</p>
+						{/if}
+					{:else if data}
+						{@const s = data.summary}
+						<SummaryHero hero={s.hero} chart={s.runoff} />
+						{#if s.byMember}
+							<section class="mp-card cpad" aria-labelledby="ad-member">
+								<div class="ctl">
+									<h2 id="ad-member" class="mp-hl m-0">By member</h2>
+									<span class="mp-foot mp-ink2">the joint mortgage counts half to each</span>
+								</div>
+								<div class="owe-t" role="table" aria-labelledby="ad-member">
+									<div role="row" class="contents">
+										<span role="columnheader" class="h l">Member</span>
+										<span role="columnheader" class="h">Owes</span>
+										<span role="columnheader" class="h">A month</span>
+										<span role="columnheader" class="h">Interest left</span>
+									</div>
+									{#each s.byMember.rows as r (r.label)}
+										<div role="row" class="contents">
+											<span role="cell" class="l" class:t={r.total}>{r.label}</span>
+											<span role="cell" class:t={r.total}><Money fig={r.owes} /></span>
+											<span role="cell" class:t={r.total}><Money fig={r.month} /></span>
+											<span role="cell" class:t={r.total}><Money fig={r.interest} /></span>
+										</div>
+									{/each}
+								</div>
+								<p class="ftn mp-foot mp-ink2 pp"><RecIcon name="info" small /><span>{s.byMember.note}</span></p>
+							</section>
+						{/if}
+						{#if s.joint}
+							<section class="mp-card cpad" aria-labelledby="ad-joint">
+								<div class="ctl">
+									<h2 id="ad-joint" class="mp-hl m-0">{s.joint.title}</h2>
+									<span class="mp-foot mp-ink2">{s.joint.aside}</span>
+								</div>
+								<p class="mp-sub pp"><Words text={s.joint.text} /></p>
+							</section>
+						{/if}
+						{#if s.card}
+							<section class="mp-card cpad" aria-labelledby="ad-card">
+								<div class="ctl">
+									<h2 id="ad-card" class="mp-hl m-0">{s.card.title}</h2>
+									<span class="mp-foot mp-ink2">{s.card.aside}</span>
+								</div>
+								<p class="mp-sub pp"><b>{s.card.lead}</b> <Words text={s.card.text} /></p>
+								<DatedRows rows={s.card.rows} />
+								<p class="ftn mp-foot mp-ink2 pp"><RecIcon name="info" small /><span>{s.card.foot}</span></p>
+							</section>
+						{/if}
+					{:else}
+						<div aria-busy="true" class="flex flex-col gap-5" aria-label="Reading the records">
+							<div class="mp-skel sk-hero"></div>
+							<div class="mp-skel h-48 rounded-[var(--mp-r-card)]"></div>
+						</div>
+						<p class="sr-only" aria-live="polite">Reading the records…</p>
+					{/if}
+				</div>
+			{/if}
+		</div>
+	{/if}
+</div>

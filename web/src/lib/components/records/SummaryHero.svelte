@@ -1,0 +1,35 @@
+<script lang="ts">
+	// The navy total beside the list (MA-217, MA-214; boards Assets and Debts, 1a): what we own or owe in the view, or
+	// what the filters match, its three parts, and on Debts the line of how it runs off.
+	import type { RunoffChart, SummaryHero } from '#lib/wealth/records.ts';
+	import LineChart from './LineChart.svelte';
+	import Money from './Money.svelte';
+	import Words from './Words.svelte';
+
+	let { hero, chart }: { hero: SummaryHero; chart?: RunoffChart | undefined } = $props();
+</script>
+
+<section class="mp-hero hero" aria-label={hero.over}>
+	<div class="ctl">
+		<span class="mp-over mp-hero-2">{hero.over}</span>
+		{#if hero.aside}<span class="mp-foot mp-hero-2">{hero.aside}</span>{/if}
+	</div>
+	{#if hero.under}<span class="mp-foot mp-hero-2 -mt-2">{hero.under}</span>{/if}
+	<div class="bigr">
+		<span class="mp-num-hero nowrap"><Money fig={hero.total} /></span>
+		{#if hero.alt}<span class="mp-hl mp-hero-2 nowrap"><Money fig={hero.alt} /></span>{/if}
+	</div>
+	<p class="mp-foot mp-hero-2 pp"><Words text={hero.line} /></p>
+	<div class="hsp">
+		{#each hero.parts as p (p.id)}
+			<div>
+				<span class="mp-foot mp-hero-2">{p.label}</span>
+				<span class="mp-hl nowrap">
+					{#if p.fig}<Money fig={p.fig} />{:else}{p.text}{/if}
+				</span>
+				<span class="mp-cap mp-hero-2">{p.note}</span>
+			</div>
+		{/each}
+	</div>
+	{#if chart}<div class="mt-2"><LineChart {chart} onHero /></div>{/if}
+</section>
