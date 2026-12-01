@@ -38,9 +38,14 @@ export interface ChatMessage {
 	chips?: Chip[];
 	chosen?: string;
 	cards?: CardEnvelope[];
-	/** A quiet line under an agent's words: where its figures come from, or what happens next. */
+	/** A quiet line under an agent's words: where its figures come from, or what happens next. Under a member's own:
+	 * the door or the page it was sent from (MA-39: "20:40 · in the iPhone app"; MA-80: "from Flat, Pune’s page"). */
 	meta?: string;
+	/** `phone` draws a phone before the member's line: the door it was sent from. */
+	metaIcon?: 'phone';
 	phase?: Phase;
+	/** MA-39: a guided flow's answers tapped offline, by card: the card folds with a clock until they are sent. */
+	waiting?: Record<string, string>;
 }
 
 export interface Timeline {
@@ -141,11 +146,13 @@ export function applyFrame(timeline: Timeline, frame: StreamFrame, now: () => Da
 			if (role === 'member') next.delivery = 'sent';
 			else next.phase = 'done';
 			const cards = Array.isArray(data.cards) ? data.cards.filter(isCardEnvelope) : [];
-			if (cards.length > 0) next.cards = cards;
+			// a message sent again with no cards clears the ones it had (MA-39: a question moved under a typed answer)
+			if (cards.length > 0 || (Array.isArray(data.cards) && was?.cards)) next.cards = cards;
 			const chips = chipsOf(data.chips);
 			if (chips) next.chips = chips;
 			const meta = str(data.meta);
 			if (meta) next.meta = meta;
+			if (data.meta_icon === 'phone') next.metaIcon = 'phone';
 			const file = fileOf(data.file);
 			if (file) next.file = file;
 			return { messages: upsert(messages, next), lastEventId };
@@ -190,6 +197,29 @@ export function markOwn(timeline: Timeline, id: string, delivery: Delivery, sent
 		messages: timeline.messages.map((m) =>
 			m.role === 'member' && m.id === id ? { ...m, delivery, ...(sentLate ? { sentLate } : {}) } : m
 		)
+	};
+}
+
+/** MA-39: a guided flow's answer tapped offline: the card it answers shows it waiting, with a clock. */
+export function markWaiting(timeline: Timeline, card: string, action: string): Timeline {
+	return {
+		...timeline,
+		messages: timeline.messages.map((m) =>
+			m.cards?.some((c) => c.id === card) ? { ...m, waiting: { ...m.waiting, [card]: action } } : m
+		)
+	};
+}
+
+/** The waiting answer has gone: its card is the transport's again. */
+export function clearWaiting(timeline: Timeline, card: string): Timeline {
+	return {
+		...timeline,
+		messages: timeline.messages.map((m) => {
+			if (!m.waiting || !(card in m.waiting)) return m;
+			const { [card]: _, ...rest } = m.waiting;
+			const { waiting: __, ...message } = m;
+			return Object.keys(rest).length > 0 ? { ...message, waiting: rest } : message;
+		})
 	};
 }
 

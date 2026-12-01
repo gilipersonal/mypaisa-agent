@@ -3,8 +3,9 @@
 import { getContext, setContext } from 'svelte';
 
 export interface ShellActions {
-	/** Brings the chat into view; with a question, asks it there too, as a page's shortcut chip does. */
-	openChat(question?: string): void;
+	/** Brings the chat into view; with a question, asks it there too, as a page's shortcut chip does. `from` names the
+	 * page that asked (MA-80: "from Flat, Pune's page"), drawn on the member's message. */
+	openChat(question?: string, from?: string): void;
 	attachFile(): void;
 }
 

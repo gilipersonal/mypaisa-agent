@@ -926,7 +926,7 @@
         "8.1"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "ios",
@@ -947,10 +947,275 @@
           "project": "app",
           "file": "Web v4 \u00b7 Chat and guided flows.dc.html",
           "board": "Browser \u00b7 Guided Flows & Currency Check 1b \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Currency check, Confirm \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Currency check, phone 390, privacy on \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Currency check, privacy on, Confirm \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Currency check, privacy on, the question \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Currency check, the question \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, a card opens its screen: the pointer on Open Home, Reading \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, a member: refused at once, her own setting allowed \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, a screen\u2019s Update value opens the chat: Flat, Pune \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, add a holding, Confirm, at 1440 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, add a holding, Confirm, at 1440 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, already said and skipped \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, already said and skipped \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, an answer it cannot use \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, back online: the answer sent, the next question \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, cancelled \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, change a setting, Confirm, at 1440 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, change a setting, at 1920 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, changing an answer before Confirm \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, empty: nothing to log against yet \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, expired: a Confirm closed after a day \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, expired: a question closed after a day \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, its screen: Home, Reading, the chat lowered \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, loading: the engine works out the Confirm \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, log a transaction, 1 What kind? \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, log a transaction, 2 More opened \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, log a transaction, 2 the short list \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, log a transaction, 3 How much? \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, log a transaction, 4 Pick a date \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, log a transaction, Confirm in technical mode \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, log a transaction, Confirm \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, log a transaction, phone 320, More opened \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, log a transaction, phone 390, Pick a date \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, log a transaction, phone 390, the short list \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, log a transaction, phone 390, the short list \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, log a transaction, saved \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, long content: a long name, rupees \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, offline: Confirm held, nothing saved \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, offline: Confirm held, phone 320 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, offline: an answer waits \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, resumed the next morning, phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, resumed the next morning: answered, the next question today \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, resumed the next morning: the question still open \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, two members at once: Arun\u2019s Confirm at 1440 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, two members at once: Arun\u2019s saved, Home moved at 1440 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, two members at once: Asha\u2019s Confirm, phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, two members at once: Asha\u2019s quiet hours, phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, update a value, Confirm, at 1440 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Guided flows 1a.dc.html",
+          "board": "Browser \u00b7 Guided flow, update a value, the long list, at 1440 \u00b7 Light"
         }
       ],
-      "notes": "Logging a transaction and adding a holding are drawn and picked (Telegram kit controls \u00b7 6 \u00b7 Guided flow: one message, edited in place; Telegram kit controls \u00b7 7 \u00b7 Inline keyboard patterns; Telegram chats \u00b7 b \u00b7 Adding a holding from a factsheet). Updating a valuation and changing a setting were drawn in MA-158 (Chat basics \u00b7 Guided flow) and are planned, so its options round covers them. With privacy on, its money cards follow Currency check options \u00b7 1b\u00b74b. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: adding a holding. Drawn: updating a valuation. Drawn: changing a setting. Drawn: the long-list question in a guided flow: a short list, More, and Type the name (iPhone \u00b7 Guided flow: log a transaction shows only the step already answered). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279).",
-      "undrawn": []
+      "notes": "Logging a transaction and adding a holding are drawn and picked (Telegram kit controls \u00b7 6 \u00b7 Guided flow: one message, edited in place; Telegram kit controls \u00b7 7 \u00b7 Inline keyboard patterns; Telegram chats \u00b7 b \u00b7 Adding a holding from a factsheet). Updating a valuation and changing a setting were drawn in MA-158 (Chat basics \u00b7 Guided flow) and are planned, so its options round covers them. With privacy on, its money cards follow Currency check options \u00b7 1b\u00b74b. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: adding a holding. Drawn: updating a valuation. Drawn: changing a setting. Drawn: the long-list question in a guided flow: a short list, More, and Type the name (iPhone \u00b7 Guided flow: log a transaction shows only the step already answered). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-39/decision.md.",
+      "undrawn": [],
+      "code": [
+        "web/src/lib/auth/guard.test.ts",
+        "web/src/lib/auth/guard.ts",
+        "web/src/lib/cards/flow.test.ts",
+        "web/src/lib/cards/flow.ts",
+        "web/src/lib/cards/kinds.test.ts",
+        "web/src/lib/cards/kinds.ts",
+        "web/src/lib/chat/fake.ts",
+        "web/src/lib/chat/flows-seams.test.ts",
+        "web/src/lib/chat/flows.test.ts",
+        "web/src/lib/chat/flows.ts",
+        "web/src/lib/chat/outbox.ts",
+        "web/src/lib/chat/session.svelte.ts",
+        "web/src/lib/chat/timeline.ts",
+        "web/src/lib/chat/transport.ts",
+        "web/src/lib/components/chat/ChatPanel.svelte",
+        "web/src/lib/components/chat/ConfirmCard.svelte",
+        "web/src/lib/components/chat/Message.svelte",
+        "web/src/lib/components/chat/QuestionCard.svelte",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/components/shell/actions.ts",
+        "web/src/lib/stub/flows.test.ts",
+        "web/src/lib/stub/flows.ts",
+        "web/src/lib/styles/flows.css"
+      ]
     },
     {
       "key": "MA-40",

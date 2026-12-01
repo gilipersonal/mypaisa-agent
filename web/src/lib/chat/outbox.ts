@@ -2,12 +2,15 @@
  * offline), and sent once, in order, when the connection is back. A message leaves the outbox only once the transport
  * has taken it; a failure stops the flush there, so the order holds and nothing is sent twice. */
 import type { FileRef } from './timeline.ts';
+import type { CardAction } from './transport.ts';
 
 export interface Pending {
 	id: string;
 	text: string;
 	at: string;
 	file?: FileRef;
+	/** MA-39: a guided flow's tapped answer, sent once with the rest when the connection is back. */
+	answer?: { card: string; action: CardAction };
 }
 
 /** The part of the Web Storage API the outbox uses; a test passes a map. */

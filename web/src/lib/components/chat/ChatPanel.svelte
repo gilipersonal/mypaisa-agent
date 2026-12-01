@@ -20,6 +20,8 @@
 	import Composer from './Composer.svelte';
 	import Timeline from './Timeline.svelte';
 	import { holdsOffline } from './thread.ts';
+	import { isQuestionCard } from '#lib/cards/flow.ts';
+	import { isConfirmCard } from '#lib/cards/kinds.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { hideAmounts } from '#lib/privacy/mask.ts';
 
@@ -72,16 +74,27 @@
 		if (chat.online) held = false;
 	});
 
+	/** MA-39: the guided flow question waiting for an answer, if any: the composer says what it waits for, and the
+	 * suggestions step aside while it waits (Web v4 · Guided flows 1a). */
+	const asking = $derived(
+		messages
+			.flatMap((m) => m.cards ?? [])
+			.findLast((c) => isQuestionCard(c) && c.body.state === 'open' && c.body.placeholder !== undefined)
+	);
 	const placeholder = $derived(
 		!chat.online
 			? 'Offline · what you type waits here'
 			: streaming
 				? 'MyPaisa is writing…'
-				: context
-					? `Ask about ${context}, or tell MyPaisa something new`
-					: 'Ask MyPaisa, or tell it something new'
+				: asking && isQuestionCard(asking) && asking.body.placeholder
+					? asking.body.placeholder
+					: context
+						? `Ask about ${context}, or tell MyPaisa something new`
+						: 'Ask MyPaisa, or tell it something new'
 	);
-	const suggest = $derived(chat.online && !busy && !chat.attachment && !chat.back && text.trim() === '');
+	const suggest = $derived(
+		chat.online && !busy && !chat.attachment && !chat.back && text.trim() === '' && asking === undefined
+	);
 
 	const privacy = usePrivacy();
 
@@ -89,7 +102,10 @@
 	const said = $derived.by(() => {
 		const last = messages.findLast((m) => m.role === 'agent' && m.phase === 'done');
 		if (!last) return '';
-		const words = [last.text, ...(last.cards ?? []).map((c) => c.fallback)].filter(Boolean).join(' ');
+		// MA-39: with privacy on, a card's own words without amounts (1b·4b) when it has them
+		const plain = (c: NonNullable<typeof last.cards>[number]) =>
+			privacy.on && isConfirmCard(c) && c.body.masked?.fallback ? c.body.masked.fallback : c.fallback;
+		const words = [last.text, ...(last.cards ?? []).map(plain)].filter(Boolean).join(' ');
 		return hideAmounts(words, privacy.on);
 	});
 
@@ -185,6 +201,15 @@
 		onTap={(card: string, action: CardAction) => {
 			// MA-205: "Type HDFC's figure" puts the caret in the composer, where the amount is typed.
 			if (action === 'checkin.type') field?.focus();
+			// MA-39: a guided flow's answer is a message: offline it waits in the outbox. Type the name is the composer.
+			if (action === 'flow.type') {
+				field?.focus();
+				return;
+			}
+			if (action.startsWith('flow.')) {
+				void chat.answer(card, action);
+				return;
+			}
 			if (holdsOffline(action, chat.online)) {
 				held = true;
 				return;

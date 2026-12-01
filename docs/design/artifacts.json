@@ -57,8 +57,8 @@
         "scripts/boards_page/viewer.html"
       ],
       "note": "index.html is built by scripts/boards_page/build.py from the three board folders; see its docstring for the publish. Retired by MA-296 on 30 Oct 2026 and kept in sync again since MA-324.",
-      "sources_sha256": "e65d15e6e5a61be8a830deaa47d0cda7fe3cc0f7fdaa37377bbd346ad24be2f7",
-      "version": "1796135620-4ebd",
+      "sources_sha256": "c0f955dd6697a8190cd90579353d0c5d4b3433b9675c3b28e0fd6d60602929f1",
+      "version": "1796136463-1893",
       "published_at": "2026-12-01"
     },
     {

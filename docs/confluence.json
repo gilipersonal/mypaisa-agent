@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 101,
-   "sha256": "bb15770f90446d9dd2378155a8da2f20617ad683c66f2341326e4cbd26f4737f",
-   "source_sha256": "bb15770f90446d9dd2378155a8da2f20617ad683c66f2341326e4cbd26f4737f",
+   "version": 102,
+   "sha256": "63ea9c76824b49a1db92520acdfca619e6c59c4f61c091b32a72e3180ce1ab02",
+   "source_sha256": "63ea9c76824b49a1db92520acdfca619e6c59c4f61c091b32a72e3180ce1ab02",
    "readback_sha256": "680e22b1427d7413864604005ad18e742d3ca03fee6d193b51eb26161d52bfec",
    "readback_source_sha256": "0e452fae276088ea27b3d3c5e599e71a8f84ad3df936f0219f1961745473986e",
    "readback_ok": true,
@@ -42,9 +42,9 @@
   "screens": {
    "id": "197153",
    "title": "Screens, area by area",
-   "version": 25,
-   "sha256": "9179a24cf80df126a1293f9594d385f92c6563e866b3784e04f76f267e155ac9",
-   "source_sha256": "9179a24cf80df126a1293f9594d385f92c6563e866b3784e04f76f267e155ac9",
+   "version": 26,
+   "sha256": "f90f55d6efa0bfd8cbfecae6957ca71359590fa8f51990159f1778f8c34d607e",
+   "source_sha256": "f90f55d6efa0bfd8cbfecae6957ca71359590fa8f51990159f1778f8c34d607e",
    "readback_sha256": "146f2dc41deff3461f57643b3587e1088e0adb78465ebf5423cc22cb7605c224",
    "readback_source_sha256": "c257d1862fdca7d8a14058e348c6fceccc4093a9e6f66ea40e6c7b894b33bff6",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 32,
-   "sha256": "8849e7cd4a707b8429366bbde45e51095fca81d76d3a313d07cc7f87cec7b59d",
-   "source_sha256": "8849e7cd4a707b8429366bbde45e51095fca81d76d3a313d07cc7f87cec7b59d",
+   "version": 33,
+   "sha256": "e7922da80f6ccc6ff73329790452ce78bae81967c977690f68ebbda3522a2a5e",
+   "source_sha256": "e7922da80f6ccc6ff73329790452ce78bae81967c977690f68ebbda3522a2a5e",
    "readback_sha256": "fa0e034f4b5c27a69da09b0ec6adf714be89113ea79f8d4af5404f2bfdb0c741",
    "readback_source_sha256": "903cc21d296e382fbf628c1de04a933f114d92fbd048610e058b12076c20af01",
    "readback_ok": true,
@@ -297,9 +297,9 @@
   "screens-shell": {
    "id": "295002",
    "title": "Screens · Shell, chat and sign-in",
-   "version": 18,
-   "sha256": "7997e77719d9bd58b7d4ed3844be4af0513b28471db2789ab47844c5251c9bb4",
-   "source_sha256": "7997e77719d9bd58b7d4ed3844be4af0513b28471db2789ab47844c5251c9bb4",
+   "version": 19,
+   "sha256": "dfbd4f6607078a5f9c360c346af0167ca627e0606b60494188f4a76e03917d9e",
+   "source_sha256": "dfbd4f6607078a5f9c360c346af0167ca627e0606b60494188f4a76e03917d9e",
    "readback_sha256": "7a8aca06045c2584b6ae450d9adfe29a71dcf1b1f6050578a355ff6f6694ec10",
    "readback_source_sha256": "7997e77719d9bd58b7d4ed3844be4af0513b28471db2789ab47844c5251c9bb4",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 69,
-   "sha256": "92bf6f4615c8fde212d40e17664f088b637ad4e8983baa3181c3bd0f45a51d5e",
-   "source_sha256": "92bf6f4615c8fde212d40e17664f088b637ad4e8983baa3181c3bd0f45a51d5e",
+   "version": 70,
+   "sha256": "791cd8ac85a2c07dc35a60fdd0bbb155e04bb0882b969b0f605008e046d3f24e",
+   "source_sha256": "791cd8ac85a2c07dc35a60fdd0bbb155e04bb0882b969b0f605008e046d3f24e",
    "readback_sha256": "2a3456920294a8b0614b57e73c021394404c3a4bd4d1be5c7fb595e5f19866c4",
    "readback_source_sha256": "9ec6eaff0c20fd67a295a7c7f8899ac6d8e3851bba1ac8f7fb51311e55ff0806",
    "readback_ok": true,
@@ -2443,15 +2443,15 @@
   },
   "screens-shell-web-v4-chat-and-guided-flows.jpg": {
    "page": "screens-shell",
-   "media": "bd71d33d-cdab-46a3-933e-b6d5221540ac",
+   "media": "6119fb64-9e72-4425-b703-0acf2de425eb",
    "collection": "contentId-295002",
-   "source": "9eb49c34f467d12fd61229dbb80c9a8bc3d7da048e55a5992a121c94806292af"
+   "source": "8aa49e37f858cd35e401b02a2ae48599951cf0959976432df97216d84d50b397"
   },
   "screens-shell-iphone-v4-chat-and-guided-flows.jpg": {
    "page": "screens-shell",
-   "media": "b7c53124-7ce9-4895-b574-d46844bc3b62",
+   "media": "0e453a25-a654-465f-a9d2-9190fe82e801",
    "collection": "contentId-295002",
-   "source": "aed55cdf98d6ba83acda4804e59685d3678aadd1e40e80496ba475998d1f5f1b"
+   "source": "50db3977b3d6aa8046038aefddf6eb3cfa9a50260e072fcb6159ae9328c9fcba"
   },
   "screens-shell-iphone-v4-sign-in-and-invite.jpg": {
    "page": "screens-shell",
@@ -2770,13 +2770,25 @@
    "media": "c97394b9-eb78-48e1-bff2-b29521937f55",
    "collection": "contentId-197333",
    "source": "a4518d910128b77c1a1aa74a1103441acf0bead9e22471ed34c975286c3f9c3d"
+  },
+  "screens-shell-web-v4-guided-flows-1a-1.jpg": {
+   "page": "screens-shell",
+   "media": "d06e8d79-6b9f-4a3f-bfd1-9b7b95d06d3c",
+   "collection": "contentId-295002",
+   "source": "8eb261c68c0388e2cffd64bbebd264fa4c8f78405efd05c70f0c6a68b9eff3ff"
+  },
+  "screens-shell-web-v4-guided-flows-1a-2.jpg": {
+   "page": "screens-shell",
+   "media": "35abb158-dfe2-4345-bb3c-2591aa1ac55e",
+   "collection": "contentId-295002",
+   "source": "a2bd7cd17a6327781fd6571f929cce78fd210ad35373caa95573ff8a11b0e57d"
   }
  },
  "databases": {
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "e296913b197b6aa8b4c6a5d4965af13d0ea40480867aedc96c3621d3313ce06f"
+   "sha256": "b650462ba5f8aa83f08e5715f479b326cd1a281104f4ce0d54edca228460ad24"
   }
  }
 }

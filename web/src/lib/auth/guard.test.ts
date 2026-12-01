@@ -19,6 +19,7 @@ describe('the dev switches', () => {
 		'?checkin=several',
 		'?forecast=pot',
 		'?forecast=wedding',
+		'?flow=resumed',
 		'?audit=evening',
 		'?admin=early',
 		'?check=stale',

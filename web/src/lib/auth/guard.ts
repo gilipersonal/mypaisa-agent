@@ -6,12 +6,13 @@
 export const SIGN_IN = '/sign-in' as const;
 export const HOME = '/' as const;
 
-/** The query switches the stub already reads (MA-184, MA-198, MA-205, MA-208, MA-217, MA-262, MA-263). */
+/** The query switches the stub already reads (MA-39, MA-184, MA-198, MA-205, MA-208, MA-217, MA-262, MA-263). */
 export const DEV_SWITCHES: readonly string[] = [
 	'as',
 	'stub',
 	'checkin',
 	'forecast',
+	'flow',
 	'records',
 	'evening',
 	'audit',
