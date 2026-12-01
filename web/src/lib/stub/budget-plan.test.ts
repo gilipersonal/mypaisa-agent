@@ -54,13 +54,13 @@ describe('MA-96 AC6: only an admin changes the budget, and only to a figure it c
 		const h = new StubHousehold();
 		const rupees = correctBudget(h, 'plan:Family support, India', '30000', at('08:10'));
 		expect(rupees.audit).toBe(
-			'Corrected in place · Family support, India plan ₹25,000 → ₹30,000 a month from November · Arun · Fri 6 Nov 08:10'
+			'Audit · Family support, India · plan ₹25,000 → ₹30,000 a month, from November · Arun · Fri 6 Nov 08:10 · in place'
 		);
 		expect(categoryOf(h, 'family support, india')?.gbp).toBe(267);
 		const key = correctBudget(h, 'key:Health', 'none', at('08:11'));
 		expect(keyWords('none')).toBe('no inflation key');
 		expect(key.audit).toBe(
-			'Corrected in place · Health rises with UK health 4% → no inflation key · Arun · Fri 6 Nov 08:11'
+			'Audit · Health · rises with UK health 4% → no inflation key · Arun · Fri 6 Nov 08:11 · in place'
 		);
 		const back = changeKey(h, 'Health', 'UK health', 'in the chat', at('08:12'));
 		expect(back.audit).toBe(
@@ -71,7 +71,7 @@ describe('MA-96 AC6: only an admin changes the budget, and only to a figure it c
 			'Audit · Budget category added · Kids’ clubs £60 a month from November, no inflation key · Arun · Fri 6 Nov 08:17 · in the chat'
 		);
 		const pay1 = correctBudget(h, 'income:arun:now', '4400', at('08:20'));
-		expect(pay1.audit).toBe('Corrected in place · Arun’s take-home £4,350 → £4,400 a month · Arun · Fri 6 Nov 08:20');
+		expect(pay1.audit).toBe('Audit · Arun · take-home £4,350 → £4,400 a month · Arun · Fri 6 Nov 08:20 · in place');
 		expect(pay(h, 'arun')).toMatchObject({ amount: 4400, corrected: pay1 });
 		const salary = changeSalary(h, 'arun', '4600', at('08:21'));
 		expect(november(h).income).toBe(4600 + 3050 + 160);

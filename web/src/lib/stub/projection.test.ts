@@ -315,7 +315,7 @@ describe('who may change it', () => {
 	it('a member who is not an admin sees every figure, a lock and no edit', () => {
 		const p = buildProjection(new StubHousehold({ me: 'asha' }), 20, 'nominal', 'GBP');
 		expect(p.assumptions.locked).toBe(true);
-		expect(p.assumptions.note).toBe('Arun keeps these figures. Ask in the chat to see what other figures would do.');
+		expect(p.assumptions.note).toBe('Only an admin changes these; Arun is one. Ask about any of them in the chat.');
 		expect(rows(p).every((r) => r.edit === undefined)).toBe(true);
 		expect(p.plan.items.every((i) => i.edit === undefined)).toBe(true);
 		expect(p.plan.aside).toBe('Arun’s, the admin’s');
@@ -348,8 +348,9 @@ describe('a correction in place', () => {
 			before: { text: '4.8%' }
 		});
 		expect(p.assumptions.saved).toEqual({
-			text: 'Saved. The Projection runs again with it.',
-			audit: `Audit · Arun’s salary growth 4.17% → 4.8% · Arun · Mon 26 Oct ${timeOf(AT)} · edited in place`
+			audit: `Audit · Arun’s salary growth · 4.17% → 4.8% a year · Arun · Mon 26 Oct ${timeOf(AT)} · in place`,
+			follow: 'The Projection runs again with it.',
+			id: 'pay_arun'
 		});
 		expect(p.plan.saved).toBeUndefined();
 		// the stub holds one stored run and no engine: nothing on the fan moves, and no figure is made up
@@ -363,7 +364,7 @@ describe('a correction in place', () => {
 		correctProjection(h, { target: 'assumption', id: 'pay_arun', value: '5' }, AT);
 		const p = buildProjection(h, 20, 'nominal', 'GBP');
 		expect(row(p, 'pay_arun').why).toBe('was 4.8%, set by Arun');
-		expect(p.assumptions.saved?.audit).toContain('Arun’s salary growth 4.8% → 5%');
+		expect(p.assumptions.saved?.audit).toContain('Arun’s salary growth · 4.8% → 5% a year');
 	});
 
 	it('a recurring plan item: its growth, as board P6 draws it', () => {
@@ -381,7 +382,7 @@ describe('a correction in place', () => {
 		});
 		expect(plan(p, 'bonus').edit).toMatchObject({ current: '3.5', before: { text: '3.5% a year' } });
 		expect(p.plan.saved?.audit).toBe(
-			`Audit · Plan item corrected · Asha’s annual bonus: growth none → 3.5% a year · Arun · Mon 26 Oct ${timeOf(AT)} · edited in place`
+			`Audit · Asha’s annual bonus · growth none → 3.5% a year · Arun · Mon 26 Oct ${timeOf(AT)} · in place`
 		);
 		expect(p.assumptions.saved).toBeUndefined();
 		correctProjection(h, { target: 'plan', id: 'bonus', value: '4' }, AT);
@@ -398,7 +399,7 @@ describe('a correction in place', () => {
 			fig: { amount: '40000', currency: 'GBP', pre: '−' },
 			corrected: { by: 'Corrected by Arun', was: 'was', wasFig: { amount: '35000', currency: 'GBP', pre: '−' } }
 		});
-		expect(p.plan.saved?.audit).toContain('Home extension: amount −£35,000 → −£40,000');
+		expect(p.plan.saved?.audit).toContain('Home extension · amount −£35,000 → −£40,000');
 	});
 
 	it('is refused for a member who is not an admin, an unknown figure, and a value that is not a new one', () => {

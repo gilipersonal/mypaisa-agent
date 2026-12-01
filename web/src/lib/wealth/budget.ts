@@ -5,7 +5,7 @@
  * masked at the door; a line's words may carry amounts, masked at the door too. Types only: no framework, no Intl. */
 import type { Said } from './forecast.ts';
 import type { DisplayCurrency, Fig } from './overview.ts';
-import type { EditSpec } from './projection.ts';
+import type { EditSpec, Saved } from './projection.ts';
 
 export interface BudgetLine {
 	id: string;
@@ -134,7 +134,7 @@ export interface BudgetCategory {
 	/** The chat's change to it, with its Undo for an admin, or its Undo's row. */
 	audit?: BudgetAudit;
 	/** A correction made in place: saved, and its audit row. */
-	saved?: { text: string; audit: string };
+	saved?: Saved;
 }
 
 export interface KeyOption {
@@ -164,7 +164,7 @@ export interface IncomeRow {
 	/** A plan item: shown, and changed on Plans or in the chat. */
 	plan?: boolean;
 	edit?: EditSpec;
-	saved?: { text: string; audit: string };
+	saved?: Saved;
 }
 
 export interface IncomeDetail {
@@ -240,4 +240,6 @@ export interface BudgetCorrection {
 	target: 'budget';
 	id: string;
 	value: string;
+	/** The figure the screen showed: refused if it has moved since (MA-201, a correction that waited offline). */
+	seen?: string;
 }

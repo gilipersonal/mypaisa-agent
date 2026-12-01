@@ -342,6 +342,7 @@
 		{editing}
 		error={correct.error?.message}
 		busy={change.isPending}
+		saving={correct.isPending}
 		onClose={close}
 		onEdit={(part: PlanField | 'legacy') => {
 			correct.reset();

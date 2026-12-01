@@ -4,6 +4,7 @@
  * prepayment what-ifs, its events and files. Every figure is worked out from the figure set's terms by the schedules in
  * `loans.ts`, as the engine would; the words are the board's. The api's debts read replaces this. */
 import { formatMoney } from '#lib/formatting/money.ts';
+import { auditLine } from '#lib/wealth/edit.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 import type {
 	BarYear,
@@ -19,7 +20,6 @@ import type {
 	SheetSection,
 	Stat
 } from '#lib/wealth/records.ts';
-import { clock } from './assets.ts';
 import { dot, points, xTicks, yTicks, type Axis } from './charts.ts';
 import { dayLabel, dayParts } from './dates.ts';
 import type { StubDebt, StubHousehold, StubRecordCorrection } from './household.ts';
@@ -33,6 +33,7 @@ import {
 	isAdmin,
 	kindWord,
 	knownView,
+	lockLine,
 	leadOf,
 	listWords,
 	nameOf,
@@ -874,7 +875,18 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 		sections,
 		sub: [on, `${on ? 'ends' : 'Ends'} ${monthYear(ends)}`].filter(Boolean).join(' · '),
 		savedText: c
-			? `Corrected in place by ${h.member(c.by)?.name ?? c.by}, ${dayLabel(h.today)}, ${clock(c.at)}: ${c.was}% → ${c.value}%. The end date and the interest left follow, the engine’s figures. Written as a correction with its audit row (via inline edit).`
+			? {
+					audit: auditLine({
+						record: nameOf(d),
+						field: 'rate',
+						before: `${c.was}%`,
+						after: `${c.value}%`,
+						who: h.member(c.by)?.name ?? c.by,
+						day: dayLabel(h.today),
+						at: c.at
+					}),
+					follow: 'The end date and the interest left follow, the engine’s figures.'
+				}
 			: undefined
 	};
 }
@@ -971,9 +983,10 @@ export function buildDebtSheet(h: StubHousehold, id: string, head: DisplayCurren
 		valueNote: isLoan(d) ? 'left to pay' : 'owed today',
 		line: built.line,
 		chips: built.chips,
-		...(built.savedText ? { saved: { text: built.savedText, at: 'section' as const, section: statsAt } } : {}),
+		...(built.savedText ? { saved: { ...built.savedText, at: 'section' as const, section: statsAt } } : {}),
 		sections: built.sections,
 		admin,
+		...(admin ? {} : { lock: lockLine(h) }),
 		ask: `Ask about ${name}`,
 		update: `Update ${name}`
 	};

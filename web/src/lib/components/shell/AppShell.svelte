@@ -13,7 +13,7 @@
 	import { page } from '$app/state';
 	import { useQueryClient } from '@tanstack/svelte-query';
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
-	import { chatKeys } from '#lib/api/queries.ts';
+	import { chatKeys, wealthKeys } from '#lib/api/queries.ts';
 	import { CheckInScript, checkInScenario } from '#lib/chat/checkins.ts';
 	import { FakeTransport } from '#lib/chat/fake.ts';
 	import LogOut from '@lucide/svelte/icons/log-out';
@@ -23,11 +23,13 @@
 	import { ChatSession, provideChat } from '#lib/chat/session.svelte.ts';
 	import { emptyTimeline, type Timeline } from '#lib/chat/timeline.ts';
 	import Mark from '#lib/components/brand/Mark.svelte';
+	import { CorrectionQueue, provideCorrections } from '#lib/components/correct/queue.svelte.ts';
 	import ChatPanel from '#lib/components/chat/ChatPanel.svelte';
 	import { freshThread } from '#lib/components/chat/thread.ts';
 	import { HeaderChoice, provideHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { provideAudit } from '#lib/components/audit/context.ts';
 	import { provideWealth } from '#lib/components/wealth/context.ts';
+	import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
 	import { StubHousehold } from '#lib/stub/household.ts';
 	import { StubAuditSource, auditScenarioOf } from '#lib/stub/audit.ts';
@@ -92,16 +94,15 @@
 	// ?statements= and ?budget= open the Budget page on one of its review states (MA-96).
 	// ?records=slow, fail or behind shows Assets and Debts loading, unread, or three prices a close behind (MA-217).
 	// ?home=markets-fell, net-fell, no-prices or first-day opens Home's two new cards on that state (MA-95).
-	provideWealth(
-		new StubWealthSource(
-			household,
-			undefined,
-			forecastRunOf(window.location.search),
-			budgetReviewOf(window.location.search),
-			recordsMode(window.location.search),
-			homeReviewOf(window.location.search)
-		)
+	const wealth = new StubWealthSource(
+		household,
+		undefined,
+		forecastRunOf(window.location.search),
+		budgetReviewOf(window.location.search),
+		recordsMode(window.location.search),
+		homeReviewOf(window.location.search)
 	);
+	provideWealth(wealth);
 	// Audit, Files and Activity read the same member's ledger (MA-184), so ?as= set on Home carries over to them.
 	provideAudit(
 		new StubAuditSource({
@@ -134,6 +135,22 @@
 		}
 	});
 	provideChat(chat);
+	// MA-201: corrections saved offline wait in this browser and are sent once when the connection is back, from any page.
+	const corrections = new CorrectionQueue(
+		new CorrectionOutbox(storage()),
+		wealth,
+		() => queries.invalidateQueries({ queryKey: wealthKeys.all }),
+		{
+			online: () => navigator.onLine,
+			addEventListener: (type, fn) => {
+				window.addEventListener(type, fn);
+			},
+			removeEventListener: (type, fn) => {
+				window.removeEventListener(type, fn);
+			}
+		}
+	);
+	provideCorrections(corrections);
 
 	const sheet = new ChatSheet();
 	/** The window is 600 px or wider: the chat is the sheet, centred in the window. */
@@ -187,9 +204,11 @@
 		sync();
 		wide.addEventListener('change', sync);
 		const stop = chat.start();
+		const stopCorrections = corrections.start();
 		return () => {
 			wide.removeEventListener('change', sync);
 			stop();
+			stopCorrections();
 		};
 	});
 

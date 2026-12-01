@@ -46,7 +46,16 @@ export const TestIDs = {
 	chatCheckIn: 'mp.chat.checkin',
 	chatCheckInConfirm: 'mp.chat.checkin.confirm',
 	chatCheckInMore: 'mp.chat.checkin.more',
-	chatCheckInUndo: 'mp.chat.checkin.undo'
+	chatCheckInUndo: 'mp.chat.checkin.undo',
+	correctFigure: 'mp.correct.figure',
+	correctEditor: 'mp.correct.editor',
+	correctField: 'mp.correct.field',
+	correctSave: 'mp.correct.save',
+	correctCancel: 'mp.correct.cancel',
+	correctShow: 'mp.correct.show',
+	correctSaved: 'mp.correct.saved',
+	correctWaiting: 'mp.correct.waiting',
+	correctLock: 'mp.correct.lock'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

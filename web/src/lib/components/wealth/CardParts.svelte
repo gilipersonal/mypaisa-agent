@@ -2,19 +2,58 @@
 	// A wealth card's parts, as board 1a draws each: meters, the stacked bar with its legend, dated rows, run-off bars
 	// on one time axis, record rows, a list that starts a conversation, a line of text and a link. Home's chart cards
 	// (MA-359) draw themselves: WealthCardView hands them to their own components. Bars keep their
-	// proportions in privacy mode; only the amounts are masked.
+	// proportions in privacy mode; only the amounts are masked. On Home an admin corrects a valuation check-in's figure
+	// and a record's value in Largest assets in place (MA-201, f1), when the page hands its cards `c`.
 	import { resolve } from '$app/paths';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import NavIcon from '#lib/components/shell/NavIcon.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import EditFigure from '#lib/components/correct/EditFigure.svelte';
+	import Editor from '#lib/components/correct/Editor.svelte';
+	import { recordKey, type RecordCorrecting } from '#lib/components/correct/record-correcting.ts';
+	import SavedLine from '#lib/components/correct/SavedLine.svelte';
+	import Waiting from '#lib/components/correct/Waiting.svelte';
 	import { hideAmounts } from '#lib/privacy/mask.ts';
+	import { fromRecord } from '#lib/wealth/edit.ts';
 	import type { Part } from '#lib/wealth/overview.ts';
+	import type { RecordEdit } from '#lib/wealth/records.ts';
+	import type { Saved } from '#lib/wealth/projection.ts';
 	import Amount from './Amount.svelte';
 
-	let { parts, onStart }: { parts: Part[]; onStart?: ((id: string) => void) | undefined } = $props();
+	let {
+		parts,
+		onStart,
+		c
+	}: {
+		parts: Part[];
+		onStart?: ((id: string) => void) | undefined;
+		/** Home's corrections in place; absent, every figure is drawn plain. */
+		c?: RecordCorrecting | undefined;
+	} = $props();
 	const privacy = usePrivacy();
+	const recordOf = (e: RecordEdit) => e.label.replace(/^Value of /, '');
 	const pc = (share: number) => `${String(Math.round(share * 1000) / 10)}%`;
 </script>
+
+{#snippet after(place: string, edit: RecordEdit | undefined, saved: Saved | undefined)}
+	{#if c && edit}
+		{#if c.editing(place)}
+			<Editor
+				edit={fromRecord(edit, recordOf(edit), edit.sub)}
+				error={c.error}
+				busy={c.busy}
+				onSave={(v: string) => {
+					c.save(place, edit, v);
+				}}
+				onCancel={() => {
+					c.cancel();
+				}}
+			/>
+		{/if}
+		<Waiting key={recordKey(edit)} />
+		{#if saved && c.saved === place && !c.editing(place)}<SavedLine {saved} />{/if}
+	{/if}
+{/snippet}
 
 {#each parts as part, i (i)}
 	{#if part.kind === 'meters'}
@@ -62,6 +101,7 @@
 	{:else if part.kind === 'due'}
 		<div class="drows">
 			{#each part.items as it (it.id)}
+				{@const place = `due:${it.id}`}
 				<div class="drow" class:moved={it.done}>
 					<div class="dtile" class:today={it.today}>
 						<span class="mp-cap mp-w6">{it.weekday}</span>
@@ -71,16 +111,34 @@
 					</div>
 					<div class="rtx">
 						<div class="mp-sub mp-w6">{it.title}</div>
-						<div class="mp-foot mp-ink2">
-							{it.note}
-							{#if it.noteFig}<Amount fig={it.noteFig} />{/if}
-						</div>
+						{#if c && it.noteEdit && it.noteFig}
+							{@const edit = it.noteEdit}
+							<div class="mp-foot mp-ink2 cx-nl">
+								{it.note}
+								<EditFigure
+									id="home-fig-{place}"
+									label="Correct {recordOf(edit)}’s value"
+									open={c.editing(place)}
+									onclick={() => {
+										c.open(place);
+									}}
+								>
+									<Amount fig={it.noteFig} />
+								</EditFigure>
+							</div>
+						{:else}
+							<div class="mp-foot mp-ink2">
+								{it.note}
+								{#if it.noteFig}<Amount fig={it.noteFig} />{/if}
+							</div>
+						{/if}
 					</div>
 					<div class="tr">
 						{#if it.fig}<div class="mp-sub mp-w6 nowrap"><Amount fig={it.fig} /></div>{/if}
 						<span class="mp-chip chip-s mp-{it.chip.tone}">{it.chip.text}</span>
 					</div>
 				</div>
+				{@render after(place, it.noteEdit, it.saved)}
 			{/each}
 		</div>
 	{:else if part.kind === 'runoff'}
@@ -116,6 +174,7 @@
 	{:else if part.kind === 'rows'}
 		<div class="rows">
 			{#each part.items as it (it.id)}
+				{@const place = `rows:${it.id}`}
 				<div class="rrow">
 					<span class="mp-row-lead mp-neutral" aria-hidden="true">{it.lead}</span>
 					<div class="rtx">
@@ -127,10 +186,27 @@
 						</div>
 					</div>
 					<div class="tr">
-						<div class="mp-sub mp-w6 nowrap"><Amount fig={it.fig} /></div>
+						{#if c && it.edit}
+							{@const edit = it.edit}
+							<div class="mp-sub mp-w6 nowrap">
+								<EditFigure
+									id="home-fig-{place}"
+									label="Correct {recordOf(edit)}’s value"
+									open={c.editing(place)}
+									onclick={() => {
+										c.open(place);
+									}}
+								>
+									<Amount fig={it.fig} />
+								</EditFigure>
+							</div>
+						{:else}
+							<div class="mp-sub mp-w6 nowrap"><Amount fig={it.fig} /></div>
+						{/if}
 						{#if it.alt}<div class="mp-foot mp-ink2 nowrap"><Amount fig={it.alt} /></div>{/if}
 					</div>
 				</div>
+				{@render after(place, it.edit, it.saved)}
 			{/each}
 		</div>
 	{:else if part.kind === 'list'}

@@ -6,6 +6,7 @@
  * Only an admin changes the budget (ARCHITECTURE §4.10); a new category is made only in the chat. */
 import { timeOf } from '#lib/chat/days.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
+import { auditLine } from '#lib/wealth/edit.ts';
 import { dayLabel } from './dates.ts';
 import plansSet from './future-plans.json';
 import figures from './household.json';
@@ -43,6 +44,11 @@ export function isoDay(at: Date): string {
 /** When a budget change is stamped: the Budget page's day, at the time it was made. */
 export function stamp(at: Date): string {
 	return `${dayLabel(BUDGET_DAY)} ${timeOf(at)}`;
+}
+
+/** A change made in place on the Budget page, in the one audit line every page writes (MA-201). */
+function inPlace(who: string, record: string, field: string, before: string, after: string, at: Date, note?: string) {
+	return auditLine({ record, field, before, after, ...(note ? { note } : {}), who, day: dayLabel(BUDGET_DAY), at });
 }
 
 interface SetMember {
@@ -245,7 +251,7 @@ export function changePlan(h: StubHousehold, name: string, value: string, how: S
 	const words = `${money(c.plan, c.ccy)} → ${money(to, c.ccy)} a month from November`;
 	const audit =
 		how === 'in place'
-			? `Corrected in place · ${c.name} plan ${words} · ${who} · ${stamp(at)}`
+			? inPlace(who, c.name, 'plan', money(c.plan, c.ccy), `${money(to, c.ccy)} a month`, at, 'from November')
 			: `Audit · Budget plan changed · ${c.name} ${words} · ${who} · ${stamp(at)} · in the chat`;
 	return keep(h, { kind: 'plan', target: c.name, from: String(c.plan), to: String(to), how, at, audit });
 }
@@ -258,10 +264,11 @@ export function changeKey(h: StubHousehold, name: string, key: string, how: Stub
 	if (key !== NO_KEY && KEYS[key] === undefined)
 		throw new Error('There is no such key; a new one is made in the chat.');
 	if (key === c.key) throw new Error('It rises with that already.');
-	const words = `${c.key === NO_KEY ? 'nothing' : `${c.key} ${pct(KEYS[c.key] ?? 0)}`} → ${keyWords(key)}`;
+	const from = c.key === NO_KEY ? 'nothing' : `${c.key} ${pct(KEYS[c.key] ?? 0)}`;
+	const words = `${from} → ${keyWords(key)}`;
 	const audit =
 		how === 'in place'
-			? `Corrected in place · ${c.name} rises with ${words} · ${who} · ${stamp(at)}`
+			? inPlace(who, c.name, 'rises with', from, keyWords(key), at)
 			: `Audit · Budget key changed · ${c.name} rises with ${words} · ${who} · ${stamp(at)} · in the chat`;
 	return keep(h, { kind: 'key', target: c.name, from: c.key, to: key, how, at, audit });
 }
@@ -299,28 +306,34 @@ export function changeSalary(h: StubHousehold, member: string, value: string, at
 	});
 }
 
+/** A figure of income as it stands (`<member>:now`, `<member>:<year>`, `rent`): its amount, and whose and which. */
+function incomeNow(
+	h: StubHousehold,
+	target: string
+): { from: number; record: string; field: string; ccy: 'GBP' | 'INR' } | undefined {
+	if (target === 'rent') return { from: rent(h).inr, record: 'Flat, Pune', field: 'rent', ccy: 'INR' };
+	const [member = '', year = ''] = target.split(':');
+	const now = pay(h, member);
+	const row = now?.history.find((r) => r.year === year);
+	if (!now || (year !== 'now' && !row)) return undefined;
+	return {
+		from: year === 'now' ? now.amount : (row?.amount ?? 0),
+		record: now.name,
+		field: `take-home${year === 'now' ? '' : ` in ${year}`}`,
+		ccy: 'GBP'
+	};
+}
+
 /** A figure of income corrected in place: a member's pay now or in a year, or the rent (`<member>:now`,
  * `<member>:<year>`, `rent`). */
 export function correctIncome(h: StubHousehold, target: string, value: string, at: Date) {
 	const who = mustAdmin(h);
 	const to = amountOf(value);
-	let from: number;
-	let what: string;
-	let ccy: 'GBP' | 'INR' = 'GBP';
-	if (target === 'rent') {
-		from = rent(h).inr;
-		what = 'Flat, Pune rent';
-		ccy = 'INR';
-	} else {
-		const [member = '', year = ''] = target.split(':');
-		const now = pay(h, member);
-		const row = now?.history.find((r) => r.year === year);
-		if (!now || (year !== 'now' && !row)) throw new Error('There is no such figure.');
-		from = year === 'now' ? now.amount : (row?.amount ?? 0);
-		what = `${now.name}’s take-home${year === 'now' ? '' : ` in ${year}`}`;
-	}
+	const now = incomeNow(h, target);
+	if (!now) throw new Error('There is no such figure.');
+	const { from, ccy } = now;
 	if (to === from) throw new Error('That is the figure already.');
-	const audit = `Corrected in place · ${what} ${money(from, ccy)} → ${money(to, ccy)} a month · ${who} · ${stamp(at)}`;
+	const audit = inPlace(who, now.record, now.field, money(from, ccy), `${money(to, ccy)} a month`, at);
 	return keep(h, { kind: 'income', target, from: String(from), to: String(to), how: 'in place', at, audit });
 }
 
@@ -351,10 +364,25 @@ export function undoBudget(h: StubHousehold, id: string, at: Date, how: StubBudg
 	return h.undoBudgetEdit(id, { by: h.me, at, audit });
 }
 
-/** A change to the budget made in place on the page (`BudgetCorrection`'s ids). */
-export function correctBudget(h: StubHousehold, id: string, value: string, at: Date): StubBudgetEdit {
+/** The figure a correction's id names, as it stands, in the form a correction sends it. */
+function standingOf(h: StubHousehold, kind: string, target: string): { now: string; words: string } | undefined {
+	const c = categoryOf(h, target);
+	if (kind === 'plan' && c) return { now: String(c.plan), words: `${money(c.plan, c.ccy)} a month` };
+	if (kind === 'key' && c) return { now: c.key, words: keyWords(c.key) };
+	const income = kind === 'income' ? incomeNow(h, target) : undefined;
+	return income && { now: String(income.from), words: `${money(income.from, income.ccy)} a month` };
+}
+
+/** A change to the budget made in place on the page (`BudgetCorrection`'s ids). One that waited offline carries the
+ * figure the screen showed (`seen`), and is refused, with the figure it has now, if that figure moved meanwhile
+ * (MA-201). */
+export function correctBudget(h: StubHousehold, id: string, value: string, at: Date, seen?: string): StubBudgetEdit {
 	const [kind = '', ...rest] = id.split(':');
 	const target = rest.join(':');
+	const standing = seen === undefined ? undefined : standingOf(h, kind, target);
+	if (standing && standing.now !== seen) {
+		throw new Error(`the figure changed while this waited. It is ${standing.words} now; nothing was saved.`);
+	}
 	if (kind === 'plan') return changePlan(h, target, value, 'in place', at);
 	if (kind === 'key') return changeKey(h, target, value, 'in place', at);
 	if (kind === 'income') return correctIncome(h, target, value, at);

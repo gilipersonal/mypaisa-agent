@@ -1,24 +1,28 @@
 <script lang="ts">
 	// One category of the spending (MA-96, boards 1, 4, 5, 19 to 22): its figure against its plan, a tap opening its
-	// plan, what it rises with and the statement lines behind its figure. An admin corrects the plan in place, and its
+	// plan, what it rises with and the statement lines behind its figure. An admin corrects the plan in place (MA-201's
+	// one editor, f1), and its
 	// key from a menu of the household's keys (a popover from 600 px, a sheet under it), seeing before → after and
 	// Save; a change the chat made shows its audit row, with Undo. A closed month keeps its own plan: a correction
 	// there changes the open month onward.
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
-	import Pencil from '@lucide/svelte/icons/pencil';
 	import PillChoice from '#lib/components/header/PillChoice.svelte';
-	import EditRow from '#lib/components/projection/EditRow.svelte';
-	import SavedLine from '#lib/components/projection/SavedLine.svelte';
+	import EditFigure from '#lib/components/correct/EditFigure.svelte';
+	import Editor from '#lib/components/correct/Editor.svelte';
+	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
+	import SavedLine from '#lib/components/correct/SavedLine.svelte';
+	import Waiting from '#lib/components/correct/Waiting.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
 	import type { BudgetAudit, BudgetCategory, KeyOption } from '#lib/wealth/budget.ts';
-	import type { EditSpec, ProjectionCorrection } from '#lib/wealth/projection.ts';
+	import { fromSpec } from '#lib/wealth/edit.ts';
+	import type { EditSpec } from '#lib/wealth/projection.ts';
 	import BudgetSaid from './BudgetSaid.svelte';
 	import Chip from './Chip.svelte';
-	import { figId } from './said.ts';
+	import { figId, figText } from './said.ts';
 
 	let {
 		row,
@@ -26,6 +30,7 @@
 		open,
 		editing,
 		error,
+		busy = false,
 		compact,
 		month,
 		onToggle,
@@ -42,18 +47,20 @@
 		open: boolean;
 		editing: EditSpec | undefined;
 		error: string | undefined;
+		busy?: boolean;
 		compact: boolean;
 		month: string;
 		onToggle: () => void;
 		onEdit: (spec: EditSpec) => void;
 		onCancel: () => void;
-		onSave: (c: ProjectionCorrection) => void;
+		onSave: (spec: EditSpec, value: string) => void;
 		onKey: (key: string) => Promise<boolean>;
 		onReset: () => void;
 		onUndo: (audit: BudgetAudit) => void;
 	} = $props();
 
 	const privacy = usePrivacy();
+	const corrections = useCorrections();
 	const mask = (t: string) => maskAmounts(t, privacy.on);
 	const uid = $props.id();
 	/** A key chosen from the menu, waiting for Save. */
@@ -108,7 +115,11 @@
 {/snippet}
 
 {#snippet saved()}
-	{#if row.saved}<div class="svd"><SavedLine saved={row.saved} /></div>{/if}
+	{#if row.plan.edit}<Waiting key="budget:{row.plan.edit.id}" />{/if}
+	{#if row.saved && !editing}<SavedLine
+			saved={row.saved}
+			head={row.plan.edit ? corrections.head(`budget:${row.plan.edit.id}`) : 'Saved'}
+		/>{/if}
 {/snippet}
 
 {#if open}
@@ -118,25 +129,35 @@
 			<span class="mp-sub">Plan, a month</span>
 			{#if row.plan.edit}
 				{@const spec = row.plan.edit}
-				<button
-					type="button"
-					id={figId(spec.id)}
-					class="fig ed"
-					class:on={editing !== undefined}
-					aria-expanded={editing !== undefined}
-					aria-label="Correct {row.id}’s plan, a month"
-					onclick={() => {
-						pending = undefined;
-						onEdit(spec);
-					}}
-				>
-					<Amount fig={row.plan.fig} /><Pencil class="lc" aria-hidden="true" />
-				</button>
+				<span class="fig">
+					<EditFigure
+						id={figId(spec.id)}
+						label="Correct {row.id}’s plan, a month: {figText(row.plan.fig, privacy.on)}"
+						open={editing !== undefined}
+						onclick={() => {
+							pending = undefined;
+							onEdit(spec);
+						}}
+					>
+						<Amount fig={row.plan.fig} />
+					</EditFigure>
+				</span>
 			{:else}
 				<span class="fig"><Amount fig={row.plan.fig} /></span>
 			{/if}
 		</div>
-		{#if editing}<EditRow spec={editing} {error} {onSave} {onCancel} />{/if}
+		{#if editing}
+			{@const spec = editing}
+			<Editor
+				edit={fromSpec(spec)}
+				{error}
+				{busy}
+				onSave={(value: string) => {
+					onSave(spec, value);
+				}}
+				{onCancel}
+			/>
+		{/if}
 		{#if row.audit}
 			{@const audit = row.audit}
 			<div class="pk-aud inrow">

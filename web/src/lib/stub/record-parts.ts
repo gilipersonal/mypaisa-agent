@@ -204,4 +204,11 @@ export function isAdmin(h: StubHousehold): boolean {
 	return h.member(h.me)?.admin ?? false;
 }
 
+/** What a member who is not an admin is told on a record's sheet in place of the pencils (MA-201): who can. */
+export function lockLine(h: StubHousehold): string {
+	const admins = h.members.filter((m) => m.admin).map((m) => m.name);
+	const who = admins.length === 1 ? `${admins[0] ?? ''} is one` : `${admins.join(' and ')} are`;
+	return `Only an admin corrects a figure; ${who}. Ask about any figure in the chat.`;
+}
+
 export type AnyRecord = StubAsset | StubDebt;
