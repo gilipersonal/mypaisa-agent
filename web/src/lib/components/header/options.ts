@@ -4,18 +4,20 @@ import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 import { HOUSEHOLD_VIEW } from '#lib/wealth/prefs.ts';
 import type { Appearance } from '#lib/components/shell/palette.ts';
 
-export type CurrencyCode = DisplayCurrency | 'USD' | 'EUR';
+export type CurrencyCode = DisplayCurrency;
 
 export interface CurrencyOption {
 	code: CurrencyCode;
 	symbol: string;
 	name: string;
-	/** In the overview's money now; dollars and euros are named, listed as not available until MA-213 shows them. */
+	/** In the overview's money: all four since MA-213; a currency named before its figures exist is listed as not
+	 * available. */
 	available: boolean;
 }
 
-/** Every currency the records can be shown in; the type makes a new one a compile error here until it is listed. */
-const SHOWN: Record<DisplayCurrency, true> = { GBP: true, INR: true };
+/** Every currency the records can be shown in (MA-213: pounds, rupees, dollars and euros); the type makes a new one a
+ * compile error here until it is listed. */
+const SHOWN: Record<DisplayCurrency, true> = { GBP: true, INR: true, USD: true, EUR: true };
 
 export function isDisplayCurrency(code: string): code is DisplayCurrency {
 	return Object.hasOwn(SHOWN, code);
@@ -40,15 +42,17 @@ export function currencyOf(code: DisplayCurrency): CurrencyOption {
 	return CURRENCIES.find((c) => c.code === code) ?? POUNDS;
 }
 
-/** What a screen reader hears for the currency pill: "Amounts in pounds. Change the currency". */
+/** What a screen reader hears for the currency pill: "Amounts in pounds. Change the currency", "Amounts in US dollars.
+ * …": a name is lower-cased in a sentence, an initialism is not. */
 export function currencyLabel(code: DisplayCurrency): string {
-	return `Amounts in ${currencyOf(code).name.toLowerCase()}. Change the currency`;
+	const name = currencyOf(code).name.replace(/^[A-Z][a-z]/, (start) => start.toLowerCase());
+	return `Amounts in ${name}. Change the currency`;
 }
 
 const CURRENCY_NOTE = 'Totals convert at the ECB’s daily rate; each record keeps its own currency.';
 
 /** The line under the currency menu, with the day's rate when the hero's rate line gives it: "£1 = ₹112.50 · ECB
- * reference rate, Fri 23 Oct · …" becomes "£1 = ₹112.50, Fri 23 Oct.". */
+ * reference rate, Fri 23 Oct · …" becomes "£1 = ₹112.50, Fri 23 Oct.", and in dollars "£1 = $1.30, Fri 23 Oct.". */
 export function currencyNote(rate?: string): string {
 	const [pair, source] = (rate ?? '').split(' · ');
 	const day = /rate, (.+)$/.exec(source ?? '')?.[1];

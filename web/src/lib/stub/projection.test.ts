@@ -56,6 +56,8 @@ describe('the fan’s scale', () => {
 		expect(lineLabel(100_000_000, 'INR')).toBe('₹10 crore');
 		expect(lineLabel(25_000_000, 'INR')).toBe('₹2.5 crore');
 		expect(lineLabel(5_000_000, 'INR')).toBe('₹50 lakh');
+		expect(lineLabel(2_000_000, 'USD')).toBe('$2m');
+		expect(lineLabel(1_500_000, 'EUR')).toBe('€1.5m');
 	});
 
 	it('places a month as the board does: years from Mon 26 Oct 2026', () => {
@@ -276,6 +278,36 @@ describe('today’s money and rupees, derived as board P3 derives them', () => {
 		);
 		expect(p.hero.over).toBe('Middle path in 2046');
 		expect(p.hero.mid.amount).toBe(String(Math.round((3_378_000 * 112.5 * (1.05 / 1.025) ** 20) / 1e5) * 1e5));
+	});
+});
+
+describe('dollars and euros (MA-213)', () => {
+	it('MA-213 AC1: dollars at 2026 prices: the pound figure at today’s rate, starting from the pounds at it', () => {
+		const p = buildProjection(new StubHousehold(), 20, 'today', 'USD');
+		expect(p.head).toBe(
+			'In dollars at 2026 prices: today’s money, at $1.30 to the pound (ECB, Fri 23 Oct) · the engine’s run, Mon 26 Oct 09:53'
+		);
+		// today: £457,951 at $1.30; 2046: the run's £3,378,000 over twenty years of UK inflation, at $1.30, to the thousand
+		expect(p.hero.from).toEqual({ amount: '595336', currency: 'USD' });
+		expect(p.hero.mid).toEqual({
+			amount: String(Math.round(((3_378_000 / 1.025 ** 20) * 1.3) / 1000) * 1000),
+			currency: 'USD'
+		});
+		expect(p.fan.currency).toBe('USD');
+		expect(p.fan.lines.map((l) => l.label)).toEqual(['$1m', '$2m', '$3m']);
+		expect(p.fan.marks.filter((m) => m.label).map((m) => m.label)).toEqual(['HDFC loan ends']);
+		expect(p.fan.aria).toContain('from $595,336 to $2,680,000');
+	});
+
+	it('MA-213 AC1: the euros of each year hold today’s rate, and say so, the figure set having no euro-area inflation', () => {
+		const p = buildProjection(new StubHousehold(), 20, 'nominal', 'EUR');
+		expect(p.head).toBe(
+			'Net worth over the next 20 years, in the euros of each year, at today’s €1.17 to the pound throughout (ECB, Fri 23 Oct) · the engine’s run, Mon 26 Oct 09:53'
+		);
+		expect(p.hero.from).toEqual({ amount: '535803', currency: 'EUR' });
+		expect(p.hero.mid.amount).toBe(String(Math.round((3_378_000 * 1.17) / 1000) * 1000));
+		// milestones and plan items keep their own currency
+		expect(p.milestones[0]?.fig).toEqual({ amount: '10460', currency: 'GBP' });
 	});
 });
 
