@@ -931,9 +931,9 @@
   },
   "phase-02-ios.jpg": {
    "page": "phase-02",
-   "media": "c5b6e91a-8b15-4911-b3ea-88bb33f74c25",
+   "media": "4ca673df-0342-4d9d-a45d-9c0f0584680d",
    "collection": "contentId-197173",
-   "source": "f5c87854aacd96ca18da185d6c1bf115e4cb720c687b839e06cd6863dd9ffabb"
+   "source": "8a5e33cc85d9821b8f1eb29e9016b5f8b275bfee94a9d7eb8f6df3503bec7aef"
   },
   "phase-02-system.jpg": {
    "page": "phase-02",
@@ -1183,9 +1183,9 @@
   },
   "screens-register-iphone-v4-register.jpg": {
    "page": "screens-register",
-   "media": "f7de9b9c-fd8b-473f-ba50-eda7b0d82a19",
+   "media": "47ead9df-4a7c-4c3c-9502-0d48999df39f",
    "collection": "contentId-295022",
-   "source": "40b5fdb2af886be1782abfe3bdf3300bed12d01398ce435bfffb625f7c5f5471"
+   "source": "3b2612c9a65c2e7050ec8b2334ed7074551bcef82e9b3ab5ca1ddbf131ff8174"
   },
   "screens-register-iphone-v4-check-ins.jpg": {
    "page": "screens-register",
@@ -2497,9 +2497,9 @@
   },
   "screens-register-web-v4-register.jpg": {
    "page": "screens-register",
-   "media": "ee7b049e-125c-4a8f-85a3-6f421917285f",
+   "media": "7807c2e7-2a2e-4809-941f-1583545f2456",
    "collection": "contentId-295022",
-   "source": "e7ee00e8f2af4e8d7efb8e73a73faedb1f4642ac3068b132233f6b117d618434"
+   "source": "06aeb5f99f9d2f51ac82be163beeb824534fc4dd34c3ea87ec1470186ae0a9a6"
   },
   "screens-projection-web-v4-forecast.jpg": {
    "page": "screens-projection",
@@ -2668,6 +2668,18 @@
    "media": "a9f06f4d-0d9d-4669-9b02-e9736064385f",
    "collection": "contentId-66165",
    "source": "16ea7c020f18ba920cc6bd41d744ed74dd7ca2a5b387f95dd9400f500f50487b"
+  },
+  "screens-register-web-v4-register-in-the-chat-1a-1.jpg": {
+   "page": "screens-register",
+   "media": "dab63068-c765-47dd-a69d-08bd419a4574",
+   "collection": "contentId-295022",
+   "source": "e76eaf9c615f4d7b936b74ba7059d1e4c76f729597e0bc126ff84d95c6ecdfcc"
+  },
+  "screens-register-web-v4-register-in-the-chat-1a-2.jpg": {
+   "page": "screens-register",
+   "media": "3958e9ef-7f80-4434-8633-54ac931c1d9a",
+   "collection": "contentId-295022",
+   "source": "74350731b338ed497d438a26a267cdfd3c5ab914374ba567fc7e85afb0937657"
   }
  },
  "databases": {
