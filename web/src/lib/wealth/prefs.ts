@@ -1,7 +1,8 @@
-/** The currency a member reads the totals in (board Browser · Dashboard, in rupees), and whose records they are looking
- * at (MA-358, Web v4 · Header controls): their own choices, which change no record. Kept in this browser until the
- * member's settings hold them (MA-213). */
+/** The currency a member reads every figure in (board Browser · Dashboard, in rupees; MA-213's four), and whose records
+ * they are looking at (MA-358, Web v4 · Header controls): their own choices, which change no record. Kept in this
+ * browser until the member's settings hold them (MA-213). */
 import type { KeyValue } from '#lib/chat/outbox.ts';
+import { CURRENCIES } from '#lib/formatting/money.ts';
 import type { DisplayCurrency } from './overview.ts';
 
 const KEY = 'mp.currency';
@@ -10,9 +11,11 @@ const VIEW_KEY = 'mp.view';
 /** The household's own view: everyone's records, in full. */
 export const HOUSEHOLD_VIEW = 'household';
 
+/** Pounds, rupees, dollars or euros (MA-213); pounds until the member chooses, or when what is kept is not one of them. */
 export function readCurrency(store: KeyValue | undefined): DisplayCurrency {
 	try {
-		return store?.getItem(KEY) === 'INR' ? 'INR' : 'GBP';
+		const kept = store?.getItem(KEY);
+		return CURRENCIES.find((c) => c === kept) ?? 'GBP';
 	} catch {
 		return 'GBP';
 	}

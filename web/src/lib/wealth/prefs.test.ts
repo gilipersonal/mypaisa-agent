@@ -33,6 +33,16 @@ describe('the currency a member reads totals in', () => {
 		expect(readCurrency(store)).toBe('GBP');
 	});
 
+	it('MA-213 AC1: remembers dollars and euros too, and reads anything else kept as pounds', () => {
+		const store = memory();
+		saveCurrency(store, 'USD');
+		expect(readCurrency(store)).toBe('USD');
+		saveCurrency(store, 'EUR');
+		expect(readCurrency(store)).toBe('EUR');
+		store.setItem('mp.currency', 'JPY');
+		expect(readCurrency(store)).toBe('GBP');
+	});
+
 	it('is pounds when storage is missing or blocked', () => {
 		expect(readCurrency(undefined)).toBe('GBP');
 		expect(readCurrency(blocked)).toBe('GBP');

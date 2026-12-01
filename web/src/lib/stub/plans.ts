@@ -10,7 +10,7 @@
  *   board's figure, not a run of this household as it stands.
  * For any other plans the summary says plainly that the preview holds no run. MA-219's engine behind the same seam
  * runs every one. */
-import { formatMoney } from '#lib/formatting/money.ts';
+import { currencySymbol, formatMoney } from '#lib/formatting/money.ts';
 import { monthLabel } from '#lib/wealth/correct.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 import type { EditSpec, Horizon, MoneyBasis, PlanField } from '#lib/wealth/projection.ts';
@@ -165,7 +165,7 @@ function figure(
 					kind: 'amount',
 					field: `The amount · now ${value}`,
 					unit: p.kind === 'one_off' || p.kind === 'yearly' ? '' : ' a month',
-					lead: `${p.kind === 'one_off' || p.kind === 'yearly' ? sign(p) : ''}${p.ccy === 'INR' ? '₹' : '£'}`,
+					lead: `${p.kind === 'one_off' || p.kind === 'yearly' ? sign(p) : ''}${currencySymbol(p.ccy)}`,
 					...(p.kind === 'one_off' || p.kind === 'yearly' ? { sign: sign(p) } : {}),
 					currency: p.ccy,
 					...(p.amount ? { current: p.amount } : {})
