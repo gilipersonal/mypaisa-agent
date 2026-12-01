@@ -154,7 +154,6 @@
           .erow .tl-t { flex: 1; }
           .enote { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
           /* privacy: a mask keeps each figure's place */
-          .sg.mp-mask { min-width: 56px; }
           /* figures the admin corrects in place, as on the Projection boards */
           .fig { font: 600 15px/20px var(--mp-font); font-variant-numeric: tabular-nums; white-space: nowrap; }
           .krow .fig { white-space: normal; }
@@ -455,7 +454,7 @@
           const S = (...parts) => parts.map((p) => (Array.isArray(p) ? { t: p[0], m: true } : { t: p, m: false }));
           // With nothing to mask, a line stays one run of text; with privacy on, each figure is its own masked span.
           const HID = (s) => String(s).replace(/[0-9£₹$€]/g, '\u2007').replace(/[,.]/g, '\u2008'); // MA-300: a mask keeps the figure's width, never its digits
-          const masked = (segs, priv) => (priv ? segs.map((s) => ({ t: s.m ? HID(s.t) : s.t, c: s.m ? 'mp-mask' : '' })) : [{ t: segs.map((s) => s.t).join(''), c: '' }]);
+          const masked = (segs, priv) => (priv ? segs.map((s) => ({ t: s.m ? HID(s.t) : s.t, c: s.m ? 'mp-mask' + (/₹/.test(s.t) ? ' mp-ccy-inr' : /\$/.test(s.t) ? ' mp-ccy-usd' : /€/.test(s.t) ? ' mp-ccy-eur' : '') : '' })) : [{ t: segs.map((s) => s.t).join(''), c: '' }]);
           const P = {
             pot: { i: 'savings', name: 'School fees pot', sub: S(['£690'], ' a month to Dec 2028, then tops up the surplus'), bars: [bar('pot', 2026, 11, 2029, 1), bar('drawn', 2029, 1, 2029, 3)], marks: [], past: false,
               aria: 'School fees pot: £690 a month from Nov 2026 to Dec 2028; it tops up the surplus by £1,361 in Jan and Feb 2029, and £17,238 stays in it.' },

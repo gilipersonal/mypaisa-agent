@@ -3,11 +3,14 @@ import { timeOf } from '#lib/chat/days.ts';
 import { convert } from '#lib/formatting/fx.ts';
 import type { DisplayCurrency, Part, WealthCard } from '#lib/wealth/overview.ts';
 import { StubHousehold, type StubAsset } from './household.ts';
-import { buildOverview } from './overview.ts';
+import { buildBudget } from './budget-page.ts';
+import { buildCashFlow, buildOverview } from './overview.ts';
 import { monzoSavings } from './records.ts';
 import { HOUSEHOLD } from './sums.ts';
 
 const AT = new Date('2026-10-26T09:41:00');
+const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
+const pct1 = (a: number, b: number) => `${(Math.round((a / b) * 1000) / 10).toFixed(1)}%`;
 
 function after(): StubHousehold {
 	const h = new StubHousehold();
@@ -46,16 +49,18 @@ describe('the Overview before the first record', () => {
 		expect(o.hero.rate).toBe('£1 = ₹112.50 · ECB reference rate, Fri 23 Oct · prices at the Fri 23 Oct close');
 	});
 
-	it('lays the cards out with the two chart cards first, then two columns balanced by height (MA-359)', () => {
+	it('MA-95: lays out what moved net worth under the hero, the chart cards, then the month’s cash flow first on the left and the run-off on the right', () => {
 		expect(o.rows.map((r) => r.columns.map((col) => col.map((c) => c.id)))).toEqual([
+			[['moved'], ['saving']],
 			[['own-owe']],
 			[['invested-owed']],
 			[
-				['by-country', 'by-member', 'runoff'],
-				['liquidity', 'due']
+				['cash-flow', 'by-country', 'by-member'],
+				['liquidity', 'due', 'runoff']
 			],
 			[['maturing'], ['largest']]
 		]);
+		expect(o.rows[0]?.layout).toBe('two');
 	});
 });
 
@@ -80,7 +85,7 @@ describe('the Overview after the Monzo savings', () => {
 			title: 'Invested against owed',
 			parts: [{ kind: 'investedowed', view: 'asha', currency: 'INR' }]
 		});
-		expect(buildOverview(h, 'nobody', 'GBP').rows[0]?.columns[0]?.[0]?.parts[0]).toMatchObject({ view: HOUSEHOLD });
+		expect(card(h, 'own-owe', 'nobody').parts[0]).toMatchObject({ view: HOUSEHOLD });
 		// The meters card it supersedes is gone: no meter says what we own or owe.
 		const meters = o.rows
 			.flatMap((r) => r.columns.flat())
@@ -302,7 +307,10 @@ describe('a member’s own view', () => {
 		expect(o.hero.net?.amount).toBe('194083');
 		expect(o.hero.delta).toBeUndefined();
 		expect(o.hero.line).toBe('Across 9 records in the UK and India');
-		expect(o.rows[2]?.columns[0]?.map((c) => c.id)).toEqual(['by-country', 'runoff']);
+		expect(o.rows[3]?.columns.map((col) => col.map((c) => c.id))).toEqual([
+			['cash-flow', 'by-country'],
+			['liquidity', 'due', 'runoff']
+		]);
 		expect(part(card(h, 'due', 'asha'), 'due').items.map((d) => d.title)).toEqual([
 			'Valuation due: Home, Reading',
 			'Valuation overdue: Flat, Pune',
@@ -334,7 +342,8 @@ describe('an empty household', () => {
 		expect(o.rows.map((r) => r.columns.flat().map((c) => c.id))).toEqual([
 			['own-owe'],
 			['invested-owed'],
-			['say-it', 'start']
+			['say-it', 'start'],
+			['cash-flow']
 		]);
 		expect(o.rows.every((r) => r.layout === 'one')).toBe(true);
 		const [say, start] = o.rows[2]?.columns[0] ?? [];
@@ -392,5 +401,140 @@ describe('records the figure set does not have', () => {
 		h.lastChange = undefined;
 		expect(part(card(h, 'liquidity'), 'stack').items[2]?.note).toBe('one home, and one pension that unlocks at 57');
 		expect(buildOverview(h, HOUSEHOLD, 'GBP').hero.line).toContain('in the UK');
+	});
+});
+
+/* ---------- MA-95: this month's cash flow (board MA-95 a 1a) ---------- */
+
+const NOW = new Date('2026-10-26T09:00:00');
+const flowAmounts = (said: readonly { fig?: { amount: string } }[]) =>
+	said.flatMap((p) => (p.fig ? [Number(p.fig.amount)] : []));
+
+/** The Budget page's October, as the Budget page reads it: the ledger the card must agree with. */
+function october(h: StubHousehold, view: string, currency: DisplayCurrency) {
+	const b = buildBudget(h, { month: '2026-10', view, currency }, NOW);
+	const line = (id: string) => Number(b.ledger.lines.find((l) => l.id === id)?.fig.amount ?? 0);
+	return {
+		income: line('income'),
+		spending: line('spending'),
+		emis: line('emis'),
+		sip: line('sip'),
+		left: Number(b.ledger.total.fig.amount)
+	};
+}
+
+describe('MA-95 AC1: this month’s cash flow adds up', () => {
+	const cases = [
+		['household', 'GBP'],
+		['arun', 'GBP'],
+		['asha', 'GBP'],
+		['household', 'INR'],
+		['asha', 'INR'],
+		['household', 'USD'],
+		['household', 'EUR']
+	] as const;
+
+	it('MA-95 AC1: reads the Budget’s own October, and the bar’s parts are the take-home', () => {
+		const h = new StubHousehold();
+		for (const [view, currency] of cases) {
+			const b = october(h, view, currency);
+			const flow = buildCashFlow(h, view, currency);
+			expect(flow.state).toBe('month');
+			expect(Number(flow.total?.amount)).toBe(b.income);
+			expect(Number(flow.left?.amount)).toBe(b.left);
+			// Spending, the EMIs, the SIP and what is left add up to the take-home: on the rows and on the bar.
+			const rows = flow.rows.map((r) => Number(r.fig.amount));
+			expect(sum(rows) + Number(flow.left?.amount)).toBe(b.income);
+			expect(rows).toEqual([b.spending, b.emis, b.sip].filter((n) => n > 0));
+			expect(sum(flow.bar.map((s) => s.share))).toBeCloseTo(1, 9);
+			for (const r of flow.rows) expect(r.share).toBe(pct1(Number(r.fig.amount), b.income));
+			expect(flow.leftLine).toBe(`left over so far, ${pct1(b.left, b.income)} of take-home`);
+			expect(flow.href).toBe('/budget');
+		}
+	});
+
+	it('MA-95 AC1: the verdict and the spending row agree with the plan: ahead by what is left less what was planned', () => {
+		const h = new StubHousehold();
+		for (const [view, currency] of cases) {
+			const b = october(h, view, currency);
+			const flow = buildCashFlow(h, view, currency);
+			const spending = flow.rows.find((r) => r.key === 'spending');
+			if (!spending) {
+				expect(flow.verdict?.tone).toBe('plain');
+				continue;
+			}
+			const [ahead = 0, planned = 0] = flowAmounts(flow.verdict?.said ?? []);
+			const [under = 0, plan = 0] = flowAmounts(spending.note);
+			expect(b.left - planned).toBe(ahead);
+			// The spending plan is what the plan leaves after the EMIs, the SIP and the planned surplus.
+			expect(plan).toBe(b.income - b.emis - b.sip - planned);
+			expect(plan - b.spending).toBe(under);
+			expect(flow.verdict?.tone).toBe('up');
+		}
+	});
+
+	it('MA-95 AC1: the board’s figures: October so far, £3,072 left, £436 ahead of the £2,636 planned', () => {
+		const flow = buildCashFlow(new StubHousehold(), HOUSEHOLD, 'GBP');
+		expect(flow.title).toBe('October’s cash flow');
+		expect(flow.left?.amount).toBe('3072');
+		expect(flow.rows.map((r) => [r.label, r.fig.amount, r.share])).toEqual([
+			['Spending', '2246', '29.7%'],
+			['EMIs', '2153', '28.5%'],
+			['SIP', '89', '1.2%']
+		]);
+		expect(flowAmounts(flow.verdict?.said ?? [])).toEqual([436, 2636]);
+		expect(flow.rows[1]?.note[0]?.text).toBe('Mortgage, car loan and HDFC');
+		expect(flowAmounts(flow.foot)).toEqual([4350, 3050, 160]);
+		expect(sum(flowAmounts(flow.foot))).toBe(Number(flow.total?.amount));
+	});
+
+	it('MA-95 AC1: Me and Asha see their own lines, and say what is left out', () => {
+		const h = new StubHousehold();
+		const me = buildCashFlow(h, 'arun', 'GBP');
+		expect(me.left?.amount).toBe('759');
+		expect(me.rows.map((r) => r.key)).toEqual(['spending', 'emis']);
+		expect(me.rows[1]?.note[0]?.text).toBe('Half the mortgage, the car loan and HDFC');
+		expect(me.footHidden).toBe(
+			'Take-home: your pay and half the Pune rent. The SIP is Asha’s, so it is not here; Household shows every line.'
+		);
+		const asha = buildCashFlow(h, 'asha', 'GBP');
+		expect(asha.left?.amount).toBe('2313');
+		expect(asha.rows.map((r) => r.key)).toEqual(['emis', 'sip']);
+		expect(asha.verdict?.said[0]?.text).toBe('No spending on Asha’s lines, so nothing to set against a plan');
+		expect(sum(flowAmounts(asha.foot))).toBe(Number(asha.total?.amount));
+	});
+
+	it('MA-95 AC1: in rupees each line is the Budget’s, and the words say at what rate', () => {
+		const flow = buildCashFlow(new StubHousehold(), HOUSEHOLD, 'INR');
+		expect(flow.left).toEqual({ amount: '345599', currency: 'INR' });
+		expect(flow.foot[0]?.text).toBe(
+			'In rupees at £1 = ₹112.50, Fri 23 Oct: each line is its pounds at that rate, as Budget shows it. October closes on Sun 1 Nov.'
+		);
+	});
+
+	it('MA-95 AC1: on the 1st the plan stands in outline and adds up to the take-home expected', () => {
+		const h = new StubHousehold();
+		const flow = buildCashFlow(h, HOUSEHOLD, 'GBP', 'first-day');
+		expect(flow.state).toBe('first-day');
+		expect(flow.title).toBe('November’s cash flow');
+		expect(sum(flow.rows.map((r) => Number(r.fig.amount))) + Number(flow.left?.amount)).toBe(
+			Number(flow.total?.amount)
+		);
+		expect(flow.rows.every((r) => r.share === 'planned')).toBe(true);
+		expect(flow.rows[1]?.note[0]?.text).toBe('Mortgage Sun 1 Nov, HDFC Thu 5 Nov, car loan Fri 20 Nov');
+		expect(flowAmounts(flow.foot)).toEqual([october(h, HOUSEHOLD, 'GBP').left]);
+		expect(buildOverview(h, HOUSEHOLD, 'GBP', { day: 'first-day' }).rows[0]?.layout).toBe('one');
+	});
+
+	it('MA-95 AC1: with no budget yet the card says so, and offers nothing to add', () => {
+		const flow = buildCashFlow(new StubHousehold({ empty: true }), HOUSEHOLD, 'GBP');
+		expect(flow).toMatchObject({ state: 'no-budget', title: 'This month’s cash flow', rows: [], bar: [] });
+		expect(flow.left).toBeUndefined();
+	});
+
+	it('MA-95: the review states reach Home through its builder', () => {
+		const h = new StubHousehold();
+		const moved = buildOverview(h, HOUSEHOLD, 'GBP', { moved: 'net-fell' }).rows[0]?.columns[0]?.[0]?.parts[0];
+		expect(moved?.kind === 'moved' && moved.moved.total?.up).toBe(false);
 	});
 });

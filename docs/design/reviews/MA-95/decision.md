@@ -75,4 +75,15 @@ growth comes from" panel inside Invested against owed, which looks ahead on the 
 
 ## The pick
 
-Waiting for Arun.
+Tue 1 Dec 2026, Arun, in answer to the round's questions:
+
+- This month's cash flow: **1a · The month in one bar**, with "What we owe, and how it runs off" moved to the right
+  column.
+- What moved net worth: **2b · The parts ranked, the saving beside them**.
+- How a hidden amount looks: **a fixed mask everywhere**, then, asked which look: **the text `£••••`** (`₹••••` for
+  rupees), at every door and on every board; it replaces the width-keeping block (MA-300) and the fixed grey block of
+  Audit and the Admin center. ARCHITECTURE §13 says so; the design system's `.mp-mask` draws it on every board.
+- October on the cash flow card: **Mon 26 Oct, so far**, as drawn.
+
+The picked frames are carried into `app-v1/Web v4 · Overview cards.dc.html`; the Hide amounts states are
+`app-v1/Web v4 · Privacy on.dc.html`. iPhone and iPad follow the picks when iOS starts.

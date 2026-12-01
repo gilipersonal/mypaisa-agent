@@ -10,6 +10,13 @@ export function maskedMoney(amount: Decimal, currency: Currency, privacy: boolea
 	return `${symbol}${MASK}`;
 }
 
+/** The mask for an amount already written out ("£512,778", "−₹4.6 lakh", "£400k"): its currency sign, then the dots, one
+ * length whatever the figure (MA-95). A figure with no sign, as a number of units that gives a value away, is the dots
+ * alone. */
+export function maskWritten(written: string): string {
+	return `${/[£₹$€]/.exec(written)?.[0] ?? ''}${MASK}`;
+}
+
 /** An amount written into a sentence: an optional sign, a currency symbol, then digits with their commas and point. */
 const AMOUNT = /[−+-]?([£₹$€])\s?\d+(?:,\d+)*(?:\.\d+)?/g;
 

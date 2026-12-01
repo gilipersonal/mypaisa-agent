@@ -200,7 +200,7 @@
           .crop { width: 420px; border-radius: 22px; padding: 20px; box-sizing: border-box; background: var(--mp-bg); box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 16px 40px rgba(0,0,0,.12); display: flex; flex-direction: column; gap: 12px; }
           .edrow { display: flex; flex-direction: column; gap: 10px; padding: 12px; margin: 4px -12px; border-radius: 14px; background: var(--mp-surface-2); }
           .edin { display: flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 14px; border-radius: 12px; background: var(--mp-surface); box-shadow: inset 0 0 0 2px var(--mp-focus); font: 600 20px/24px var(--mp-font); }
-          .mp-num-hero.mp-mask { align-self: flex-start; min-width: 300px; }
+          .mp-num-hero.mp-mask { align-self: flex-start; }
           .cancel { background: var(--mp-surface); }
           .caret { display: inline-block; width: 2px; height: 22px; background: var(--mp-accent); margin: 0 3px 0 1px; }
           .ba { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 400 15px/20px var(--mp-font); }
@@ -536,13 +536,13 @@
           const PI4 = [['savings', 'School fees pot', 'A month, Nov 2026 to Dec 2028', '−£690'], ['construction', 'Home extension', 'Once, Jun 2027', '−£35,000'], ['redeem', 'Asha’s annual bonus', 'Each March, grows 3.5%', '+£3,000'], ['work', 'Arun’s salary', 'A month, from Sep 2028', '£5,500'], ['school', 'School fees', 'A month, Jan 2029 to Jul 2041', '−£4,000'], ['real_estate_agent', 'Close the HDFC home loan', 'SBI FD, Mar 2029', '₹5,93,849'], ['directions_car', 'Replace the car', 'Once, Jun 2031', '−£25,000']];
           const view = (o) => {
             const HID = (s) => String(s).replace(/[0-9£₹$€]/g, '\u2007').replace(/[,.]/g, '\u2008'); // MA-300: a mask keeps the figure's width, never its digits
-            const mk = (v) => ({ v: o.priv && v ? HID(v) : v, m: o.priv && v ? 'mp-mask' : '' });   // no empty mask: it drew nothing
+            const mk = (v) => ({ v: o.priv && v ? HID(v) : v, m: o.priv && v ? 'mp-mask' + (/₹/.test(String(v)) ? ' mp-ccy-inr' : /\$/.test(String(v)) ? ' mp-ccy-usd' : /€/.test(String(v)) ? ' mp-ccy-eur' : '') : '' });   // no empty mask: it drew nothing
             const k = (v, y) => o.inr ? Math.round(v / Math.pow(1.025, y - 2026) * 112.5 / 1e5) * 1e5 : v;
             const fmt = o.inr ? inr : gbp;
             const Yr = o.a ? 20 : 30, base = o.r4 ? F4 : F0, MSx = o.r4 ? MS4 : MS, last = 2026 + Yr;
             const rows = base.map((r) => [r[0], k(r[1], r[0]), k(r[2], r[0]), k(r[3], r[0])]);
             const vmax = o.inr ? (Yr === 20 ? 3.4e8 : 3.8e8) : (Yr === 20 ? 4.5e6 : 7e6), c = chart(rows.slice(0, Yr + 1), Yr, vmax), end = rows[Yr], y36 = rows[10];
-            const grid = (o.inr ? [[1e8, '₹10 crore'], [2e8, '₹20 crore'], [3e8, '₹30 crore']] : (Yr === 20 ? [[1e6, '£1m'], [2e6, '£2m'], [3e6, '£3m'], [4e6, '£4m']] : [[2e6, '£2m'], [4e6, '£4m'], [6e6, '£6m']])).map((g) => ({ y: c.Y(g[0]).toFixed(2), top: pc(c.Y(g[0])), l: o.priv ? HID(g[1]) : g[1], m: o.priv ? 'mp-mask' : '' }));
+            const grid = (o.inr ? [[1e8, '₹10 crore'], [2e8, '₹20 crore'], [3e8, '₹30 crore']] : (Yr === 20 ? [[1e6, '£1m'], [2e6, '£2m'], [3e6, '£3m'], [4e6, '£4m']] : [[2e6, '£2m'], [4e6, '£4m'], [6e6, '£6m']])).map((g) => ({ y: c.Y(g[0]).toFixed(2), top: pc(c.Y(g[0])), l: o.priv ? HID(g[1]) : g[1], m: o.priv ? 'mp-mask' + (/₹/.test(g[1]) ? ' mp-ccy-inr' : /\$/.test(g[1]) ? ' mp-ccy-usd' : /€/.test(g[1]) ? ' mp-ccy-eur' : '') : '' }));
             const axis = (Yr === 20 ? (o.w390 ? [[0, 'Today', 'ax0'], [10, '2036', ''], [20, '2046', 'ax1']] : [[0, 'Today', 'ax0'], [5, '2031', ''], [10, '2036', ''], [15, '2041', ''], [20, '2046', 'ax1']]) : [[0, 'Today', 'ax0'], [5, '2031', ''], [10, '2036', ''], [15, '2041', ''], [20, '2046', ''], [25, '2051', ''], [30, '2056', 'ax1']]).map((a) => ({ left: pc(c.X(a[0])), l: a[1], c: a[2] }));
             const fromV = o.r4 ? gbp(START4) : (o.inr ? '₹5,15,19,488' : gbp(START));
             return {
@@ -558,7 +558,7 @@
                 ticks: MSx.filter((m) => m[4] === 'mk-tk' && m[5] <= last).map((m) => ({ left: pc(c.X(tOf(m[5], m[6]))) })),
                 sq: o.r4 ? MS4.filter((m) => m[4] === 'mk-sq').map((m) => c.P(tOf(m[5], m[6]), 2)) : PI.filter((p) => p[5] && p[5] <= last).map((p) => c.P(tOf(p[5], p[6]), 2)),
                 lbls: (Yr === 20 ? (o.inr || o.w390 ? [] : o.r4 ? [['Fees start', 2029, 1]] : [['HDFC loan ends', 2030, 7]]) : [['Mortgage paid off', 2045, 10], ['Arun retires', 2051, 1]]).map((l) => Object.assign(c.P(tOf(l[1], l[2]), 2), { l: l[0] })),
-                ends: [[3, 'lbl-2'], [2, ''], [1, 'lbl-2']].map((e) => ({ top: pc(c.Y(end[e[0]])), l: o.priv ? HID(fmt(end[e[0]])) : fmt(end[e[0]]), c: e[1], m: o.priv ? 'mp-mask' : '' })) },
+                ends: [[3, 'lbl-2'], [2, ''], [1, 'lbl-2']].map((e) => ({ top: pc(c.Y(end[e[0]])), l: o.priv ? HID(fmt(end[e[0]])) : fmt(end[e[0]]), c: e[1], m: o.priv ? 'mp-mask' + (/₹/.test(fmt(end[e[0]])) ? ' mp-ccy-inr' : /\$/.test(fmt(end[e[0]])) ? ' mp-ccy-usd' : /€/.test(fmt(end[e[0]])) ? ' mp-ccy-eur' : '') : '' })) },
               scrub: o.priv ? null : { left: pc(c.X(10)), t90: pc(c.Y(y36[3])), t10: pc(c.Y(y36[1])), y: '2036', m: fmt(y36[2]), r: fmt(y36[1]) + ' to ' + fmt(y36[3]) },
               ms: MSx.filter((m) => m[5] <= last).map((m) => ({ i: m[0], w: m[1], d: m[2], a: mk(m[3]), x: /[£₹]/.test(m[7]) ? mk(m[7]) : { v: m[7], m: '' }, k: m[4] })),
               pi: o.r4 ? PI4.map((p) => ({ i: p[0], w: p[1], s: p[2], a: mk(p[3]), ed: o.mem ? '' : 'ed' })) : PI.map((p) => ({ i: p[0], w: p[1], s: p[2], a: mk((p[3] > 0 ? '+' : '') + gbp(p[3]) + p[4]), ed: o.mem ? '' : 'ed' })),

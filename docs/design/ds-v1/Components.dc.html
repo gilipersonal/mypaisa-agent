@@ -421,7 +421,7 @@
           </sc-for>
         </div>
         <div class="notes">
-          <div class="note"><b>The mask</b><code>.mp-mask</code>: a <code>--mp-surface-2</code> pill (<code>--mp-hero-2</code> on the hero), radius 8, at least 64 wide, the height of the line it replaces. Text inside is transparent.</div>
+          <div class="note"><b>The mask</b><code>.mp-mask</code>: the text £•••• in the figure’s own size, weight and colour, one length whatever the figure, so neither the figure nor its length shows (MA-95). <code>data-ccy="INR"</code> reads ₹••••, and likewise USD and EUR. What the span holds is never seen; it keeps <code>role="img" aria-label="hidden"</code>.</div>
           <div class="note"><b>What hides, what stays</b>Pounds hide: values, totals, amounts in sentences. Percentages, ▲ ▼, XIRR, status chips and chart shapes stay.</div>
           <div class="note"><b>Never in the page</b>The mask holds a placeholder with the same number of digits (£18,640 becomes £00,000), never the real figure, and carries <code>aria-label="Hidden"</code>, so a screen reader or a screenshot cannot leak it.</div>
           <div class="note"><b>Nothing moves</b>Figures are tabular, so the placeholder is exactly as wide as the figure it hides: names keep the same room and clip in the same place. Figures narrower than 64 get the 64 minimum.</div>

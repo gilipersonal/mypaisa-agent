@@ -98,7 +98,7 @@
           .mk-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mp-surface); box-shadow: 0 0 0 2px var(--mp-chart-line); }
           .mk-sq { width: 8px; height: 8px; border-radius: 2px; background: var(--mp-surface); box-shadow: 0 0 0 2px var(--mp-ink); }
           .mk-tk { width: 2px; height: 11px; border-radius: 1px; background: var(--mp-ink); }
-          .mp-num-hero.mp-mask { align-self: flex-start; min-width: 220px; }
+          .mp-num-hero.mp-mask { align-self: flex-start; }
           /* assumptions and plan items */
           .src { display: inline-flex; align-items: center; gap: 4px; font: 600 12px/16px var(--mp-font); color: var(--mp-ink-2); background: var(--mp-surface-2); border-radius: 999px; padding: 2px 8px 2px 6px; white-space: nowrap; }
           .src .lc { width: 14px; height: 14px; }
@@ -181,7 +181,6 @@
 /* the household strip carries balances, so it is solid ledger, never glass (MA-300, P1-2) */
 .strip.solid { position: relative; background: var(--mp-surface); color: var(--mp-ink); box-shadow: inset 0 0 0 1px var(--mp-line), 0 2px 10px rgba(0, 0, 0, 0.08); }
 .strip.solid .mp-up { color: var(--mp-up); }
-.strip.solid .mp-mask { background: var(--mp-mask); }
 
 /* MA-301 a 1b (Arun, Mon 2 Nov 2026): the title is the picker (Net worth, Plans, Budget forecast); the horizon is a row of
    chips under the chart; money (Nominal or Today's money) is one corner button. £ or ₹ follow the app's currency pill
@@ -449,7 +448,7 @@
           // privacy: a masked figure keeps only its width (figure spaces), and reads as Hidden; dates and % stay
           const HIDE = (t) => { const w = [...String(t)].map((ch) => (/[,.]/.test(ch) ? '\u2008' : '\u2007')).join(''); return w.length < 4 ? '\u2007'.repeat(4) : w; };
           const view = (o) => {
-            const mk = (v) => (o.priv ? { v: HIDE(v), m: 'mp-mask', ar: 'img', al: 'Hidden' } : { v, m: '' });
+            const mk = (v) => (o.priv ? { v: HIDE(v), m: 'mp-mask' + (/₹/.test(String(v)) ? ' mp-ccy-inr' : /\$/.test(String(v)) ? ' mp-ccy-usd' : /€/.test(String(v)) ? ' mp-ccy-eur' : ''), ar: 'img', al: 'Hidden' } : { v, m: '' });
             const k = (v, y) => o.inr ? Math.round(v / (o.tm ? Math.pow(1.025, y - 2026) : 1) * 112.5 / 1e5) * 1e5 : v;
             const fmt = o.inr ? inr : gbp;
             const Yr = o.yrs || 30, last = 2026 + Yr, base = o.r4 ? F4 : F0, MSx = o.r4 ? MS4 : MS;
@@ -466,7 +465,7 @@
               over: o.inr ? 'Middle path in ' + last + ', in today’s money' : 'Middle path in ' + last,
               big: mk(fmt(end[2])), from: mk(fromV), lo: mk(fmt(end[1])), hi: mk(fmt(end[3])), ax,
               ch: { band: c.band, line: c.line,
-                grid: (o.inr ? [[1e8, '₹10 crore'], [2e8, '₹20 crore'], [3e8, '₹30 crore']] : (Yr === 20 ? [[1e6, '£1m'], [2e6, '£2m'], [3e6, '£3m'], [4e6, '£4m']] : [[2e6, '£2m'], [4e6, '£4m'], [6e6, '£6m']])).map((g) => ({ y: c.Y(g[0]).toFixed(2), top: pc(c.Y(g[0])), l: o.priv ? HIDE(g[1]) : g[1], m: o.priv ? 'mp-mask' : '', ar: o.priv ? 'img' : null, al: o.priv ? 'Hidden' : null })),
+                grid: (o.inr ? [[1e8, '₹10 crore'], [2e8, '₹20 crore'], [3e8, '₹30 crore']] : (Yr === 20 ? [[1e6, '£1m'], [2e6, '£2m'], [3e6, '£3m'], [4e6, '£4m']] : [[2e6, '£2m'], [4e6, '£4m'], [6e6, '£6m']])).map((g) => ({ y: c.Y(g[0]).toFixed(2), top: pc(c.Y(g[0])), l: o.priv ? HIDE(g[1]) : g[1], m: o.priv ? 'mp-mask' + (/₹/.test(g[1]) ? ' mp-ccy-inr' : /\$/.test(g[1]) ? ' mp-ccy-usd' : /€/.test(g[1]) ? ' mp-ccy-eur' : '') : '', ar: o.priv ? 'img' : null, al: o.priv ? 'Hidden' : null })),
                 aria: o.priv ? ('Net worth to ' + last + ': amounts hidden in privacy mode; milestones listed below.') : ('Net worth to ' + last + ': the middle path from ' + fromV + ' to ' + fmt(end[2]) + ', with 8 in 10 runs between ' + fmt(end[1]) + ' and ' + fmt(end[3]) + '; milestones listed below.'),
                 dots: MSx.filter((m) => m[4] === 'mk-dot' && m[5] <= last).map((m) => c.P(tOf(m[5], m[6]), 2)),
                 ticks: MSx.filter((m) => m[4] === 'mk-tk' && m[5] <= last).map((m) => ({ left: pc(c.X(tOf(m[5], m[6]))) })),

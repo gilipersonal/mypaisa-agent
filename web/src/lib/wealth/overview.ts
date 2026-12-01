@@ -4,6 +4,7 @@
  * pieces. Every amount is a decimal string with its currency, formatted and masked at the door; the door works out no
  * figure. Types only: no framework, no Intl. */
 import type { Currency, Decimal } from '#lib/formatting/money.ts';
+import type { Said } from './forecast.ts';
 
 /** The currencies a member can read every figure in: pounds, rupees, dollars and euros (MA-213, ARCHITECTURE §5.3). */
 export type DisplayCurrency = Currency;
@@ -113,7 +114,11 @@ export type Part =
 	/** Home's two chart cards (MA-359; board Web v4 · Home charts, MA-355 c 1a). Each reads its own query for the view
 	 * and currency it names, so it loads, fails and empties by itself while the rest of Home stays. */
 	| { kind: 'ownowe'; view: string; currency: DisplayCurrency }
-	| { kind: 'investedowed'; view: string; currency: DisplayCurrency };
+	| { kind: 'investedowed'; view: string; currency: DisplayCurrency }
+	/** Home's month cash flow and what moved net worth (MA-95; boards MA-95 a 1a and b 2b): each draws its whole card. */
+	| { kind: 'cashflow'; flow: CashFlow }
+	| { kind: 'moved'; moved: Moved }
+	| { kind: 'saving'; saving: SavingSplit };
 
 export interface WealthCard {
 	id: string;
@@ -300,4 +305,119 @@ export interface InvestedOwed {
 	/** Set when the records have changed since the run the lines come from. */
 	stale?: { title: string; text: string };
 	foot: string;
+}
+
+/* ---------- Home's month and what moved it (MA-95; boards MA-95 a 1a and b 2b) ---------- */
+
+/** A part of the month's take-home, as the bar and its rows draw it: spending, the EMIs, the SIP and what is left. */
+export type FlowKey = 'spending' | 'emis' | 'sip' | 'left';
+
+/** A row under the bar: its name, what makes it, its amount and its share of the take-home ("29.7%", or "planned"). */
+export interface FlowRow {
+	key: Exclude<FlowKey, 'left'>;
+	label: string;
+	note: Said[];
+	fig: Fig;
+	share: string;
+}
+
+/** This month's cash flow (board MA-95 a 1a, the month in one bar): what is left over so far, one stacked bar of the
+ * take-home, a row for each part and the words under them. The whole card opens Budget; nothing is added or edited on
+ * it. `month` is a month under way; `first-day` the plan alone, in outline, before money moves; `no-budget` before an
+ * admin has told MyPaisa what comes in. */
+export interface CashFlow {
+	state: 'month' | 'first-day' | 'no-budget';
+	/** "October’s cash flow". */
+	title: string;
+	href: string;
+	/** What is left over (or planned to be), and the words under it. */
+	left?: Fig;
+	leftLine: string;
+	/** "▲ £436 more than the £2,636 planned", and how it reads: a gain, a shortfall or plain words. */
+	verdict?: { said: Said[]; tone: 'up' | 'down' | 'plain' };
+	/** The bar's parts, each a share of the take-home, 0 to 1; outlined while they are only planned. */
+	bar: { key: FlowKey; share: number }[];
+	/** What a screen reader hears for the bar: shares only. */
+	barAria: string;
+	/** "So far, of the take-home" and the take-home. */
+	axis: string;
+	total?: Fig;
+	rows: FlowRow[];
+	/** The words under the rows; `footHidden` stands for them in privacy mode, as the board writes it. */
+	foot: Said[];
+	footHidden: string;
+	/** The whole card's name for a screen reader, with its amounts; they are hidden in privacy mode. */
+	aria: Said[];
+}
+
+/** The parts the attribution engine splits a change in net worth into (ARCHITECTURE §6.2). */
+export type MovedPartId = 'saved' | 'markets' | 'currency' | 'accrual' | 'revaluations' | 'corrections' | 'other';
+
+/** A record behind a part, with what it moved; it opens its page. */
+export interface MovedRecord {
+	id: string;
+	name: string;
+	note: Said[];
+	fig: Fig;
+	up: boolean;
+	href: string;
+}
+
+/** A part as its row draws it: its words, its signed amount, and its bar on the card's one scale from no change. */
+export interface MovedPart {
+	id: MovedPartId;
+	label: string;
+	note: Said[];
+	/** Absent while the part waits for prices: the row says "Not yet". */
+	fig?: Fig;
+	up: boolean;
+	/** "added" or "took off"; "no prices" while it waits. */
+	verb: string;
+	/** Where no change sits and where the bar starts and how wide it is, 0 to 1 of the track. */
+	bar?: { axis: number; from: number; width: number };
+	/** What a screen reader hears for the bar. */
+	aria: string;
+	records: MovedRecord[];
+	/** Under the records: what they are and what each opens. */
+	recordsNote: string;
+}
+
+/** What moved net worth (board MA-95 b 2b, the parts ranked): the change, the parts largest first that add up to it,
+ * the parts with nothing in them on one quiet line, the total, Why? and the engine's working. `no-prices` before the
+ * first prices: only the parts that need none, and no total; `first-day` before the month has any parts, with the
+ * month before one tap away. */
+export interface Moved {
+	state: 'ready' | 'no-prices' | 'first-day';
+	title: string;
+	/** "October, to Mon 26 Oct", "Asha · October, to Mon 26 Oct". */
+	aside: string;
+	head?: { fig: Fig; up: boolean; line: Said[] };
+	wait?: { title: string; text: string };
+	parts: MovedPart[];
+	/** "Revaluations, corrections and other: none…", with its £0. */
+	zero?: { text: string; fig: Fig };
+	total?: { fig: Fig; up: boolean };
+	/** The engine's working, behind Technical; absent before the month has parts. */
+	technical?: { lead: string; head: string; rows: { key: string; value: Said[] }[] };
+	/** The question Why? asks in the chat; absent before the month has parts. */
+	why?: string;
+	/** On the first day of a month: the month before, closed, one tap away. */
+	previous?: { label: string; note: string; moved: Moved };
+}
+
+/** Where the saving went (board MA-95 b 2b's second card): the saving split by where it is now, beside the parts, so
+ * a loan paid down never reads as a cause of the change. */
+export interface SavingSplit {
+	title: string;
+	aside: Said[];
+	rows: {
+		id: 'cash' | 'principal' | 'investments';
+		label: string;
+		note: Said[];
+		fig: Fig;
+		share: number;
+		shareText: string;
+	}[];
+	note: string;
+	link: { text: string; href: string };
 }

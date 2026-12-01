@@ -31,7 +31,14 @@
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
 	import { StubHousehold } from '#lib/stub/household.ts';
 	import { StubAuditSource, auditScenarioOf } from '#lib/stub/audit.ts';
-	import { recordsMode, StubWealthSource, budgetReviewOf, signedInAs, startsEmpty } from '#lib/stub/source.ts';
+	import {
+		recordsMode,
+		StubWealthSource,
+		budgetReviewOf,
+		homeReviewOf,
+		signedInAs,
+		startsEmpty
+	} from '#lib/stub/source.ts';
 	import { eveningOf, seedEvening } from '#lib/stub/ways.ts';
 	import { personOf, youId } from '#lib/stub/you.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
@@ -84,13 +91,15 @@
 	// ?forecast=pot or ?forecast=wedding opens the Budget forecast on a later state of the evening it draws (MA-262).
 	// ?statements= and ?budget= open the Budget page on one of its review states (MA-96).
 	// ?records=slow, fail or behind shows Assets and Debts loading, unread, or three prices a close behind (MA-217).
+	// ?home=markets-fell, net-fell, no-prices or first-day opens Home's two new cards on that state (MA-95).
 	provideWealth(
 		new StubWealthSource(
 			household,
 			undefined,
 			forecastRunOf(window.location.search),
 			budgetReviewOf(window.location.search),
-			recordsMode(window.location.search)
+			recordsMode(window.location.search),
+			homeReviewOf(window.location.search)
 		)
 	);
 	// Audit, Files and Activity read the same member's ledger (MA-184), so ?as= set on Home carries over to them.

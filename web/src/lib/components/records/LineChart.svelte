@@ -1,9 +1,10 @@
 <script lang="ts">
 	// A value or a balance over time in the house style (MA-217, MA-214; boards One asset, A deposit, A loan, Debts): the
 	// line and its area, a dashed line beside it, the scale's gridlines with their labels, the axis's dates and the dots
-	// that name a moment. With amounts hidden the scale and the labels are blocks. A screen reader hears the chart's
-	// summary; the figures it shows are in the sheet in words.
+	// that name a moment. With amounts hidden the scale and the labels are masks, their currency then the dots (MA-95). A
+	// screen reader hears the chart's summary; the figures it shows are in the sheet in words.
 	import type { LineChart, RunoffChart } from '#lib/wealth/records.ts';
+	import { maskWritten } from '#lib/privacy/mask.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Money from './Money.svelte';
 	import Words from './Words.svelte';
@@ -30,8 +31,7 @@
 		</svg>
 		{#each chart.ys as y (y.label)}
 			<span class="gy4" class:gr={chart.scaleRight} style:top="{(1 - y.at) * 100}%" aria-hidden="true">
-				{#if privacy.on && y.amount}<span class="mp-mask mblk" style:width="{y.label.length * 0.55}em"
-					></span>{:else}{y.label}{/if}
+				{privacy.on && y.amount ? maskWritten(y.label) : y.label}
 			</span>
 		{/each}
 		{#each chart.dots as d, i (i)}

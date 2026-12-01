@@ -14,7 +14,7 @@ import { buildDebts, buildDebtSheet } from './debts.ts';
 import { correctRecord } from './record-correct.ts';
 import type { StubHousehold } from './household.ts';
 import { buildInvestedOwed, buildOwnOwe } from './home-charts.ts';
-import { buildOverview } from './overview.ts';
+import { buildOverview, type HomeReview } from './overview.ts';
 import { buildBudgetForecast, type ForecastRun } from './forecast.ts';
 import { buildBudgetMonth } from './budget.ts';
 import { buildBudget, type StatementStage } from './budget-page.ts';
@@ -36,7 +36,9 @@ export class StubWealthSource implements WealthSource {
 		private readonly budgetReview: BudgetReview = {},
 		/** How the Assets and Debts reads behave (`recordsMode`): as they are, slow, failing, or with three prices a
 		 * close behind. */
-		private readonly records?: RecordsMode
+		private readonly records?: RecordsMode,
+		/** Home's review states (MA-95): the cash flow and what moved net worth on another day or month (`homeReviewOf`). */
+		private readonly homeReview: HomeReview = {}
 	) {}
 
 	#budgetReads = 0;
@@ -81,7 +83,7 @@ export class StubWealthSource implements WealthSource {
 	}
 
 	overview(view: string, currency: DisplayCurrency): Promise<Overview> {
-		return Promise.resolve(buildOverview(this.household, view, currency));
+		return Promise.resolve(buildOverview(this.household, view, currency, this.homeReview));
 	}
 
 	ownOwe(view: string, currency: DisplayCurrency): Promise<OwnOwe> {
@@ -221,4 +223,13 @@ export function recordsMode(search: string): RecordsMode {
  * admin, to see what she sees; anything else is the owner. */
 export function signedInAs(search: string): string | undefined {
 	return new URLSearchParams(search).get('as') ?? undefined;
+}
+
+/** Home's review states (MA-95): `?home=markets-fell`, `net-fell` or `no-prices` shows What moved net worth in that
+ * month, and `?home=first-day` shows both new cards on the 1st, before money moves; anything else is Home as it is. */
+export function homeReviewOf(search: string): HomeReview {
+	const home = new URLSearchParams(search).get('home');
+	if (home === 'first-day') return { day: 'first-day', moved: 'first-day' };
+	if (home === 'markets-fell' || home === 'net-fell' || home === 'no-prices') return { moved: home };
+	return {};
 }

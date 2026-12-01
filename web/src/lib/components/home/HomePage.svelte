@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Home (MA-208; board Web v4 · Dashboard, 1a Net worth first, with MA-358's head, Web v4 · Header controls b 1a): the
-	// household's whole wealth, for the household or one member, in the member's currency, with every amount hidden on
+	// household's whole wealth: what moved it this month straight under the hero, and this month's cash flow under the
+	// chart cards (MA-95), for the household or one member, in the member's currency, with every amount hidden on
 	// Hide amounts. Whose view, the currency, the appearance and Hide amounts are the head's four pills, held by the shell
 	// so they carry from page to page. It reads the overview through its query, which the stream's records.changed
 	// refetches, so a change confirmed in the chat moves every card with no reload. Nothing is created here: an empty
@@ -78,6 +79,10 @@
 		</div>
 	{:else}
 		<div class="mp-skel h-44" aria-hidden="true"></div>
+		<div class="mp-cols" aria-hidden="true">
+			<div class="mp-col"><div class="mp-skel h-72"></div></div>
+			<div class="mp-col"><div class="mp-skel h-64"></div></div>
+		</div>
 		<div class="mp-cols" aria-hidden="true">
 			<div class="mp-col">
 				<div class="mp-skel h-40"></div>

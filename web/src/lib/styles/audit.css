@@ -314,14 +314,6 @@
 	color: var(--mp-ink-2);
 	align-self: center;
 }
-/* Hide amounts: a mask that keeps its width, so nothing moves; never the figure or its length */
-.mp-mask.au-mask {
-	min-width: 64px;
-	height: 1.15em;
-	vertical-align: -0.2em;
-	user-select: none;
-}
-
 /* ---------- a list whose rows run to the card's edge, so the chosen row is filled to it ---------- */
 .mp-card.au-lcard {
 	padding: 0;

@@ -10,7 +10,7 @@ import {
 } from '#lib/api/queries.ts';
 import { StubHousehold } from './household.ts';
 import { monzoSavings } from './records.ts';
-import { StubWealthSource, signedInAs, startsEmpty } from './source.ts';
+import { StubWealthSource, homeReviewOf, signedInAs, startsEmpty } from './source.ts';
 
 describe('the stub behind the wealth seam', () => {
 	it('answers the overview query from the household as it is now', async () => {
@@ -96,5 +96,14 @@ describe('the stub behind the wealth seam', () => {
 		expect(startsEmpty('?stub=empty')).toBe(true);
 		expect(startsEmpty('?stub=full')).toBe(false);
 		expect(startsEmpty('')).toBe(false);
+	});
+});
+
+describe('MA-95 AC1: Home opens on its review states from the address', () => {
+	it('MA-95 AC1: ?home= picks the state, and anything else is Home as it is', () => {
+		expect(homeReviewOf('?home=net-fell')).toEqual({ moved: 'net-fell' });
+		expect(homeReviewOf('?home=first-day')).toEqual({ day: 'first-day', moved: 'first-day' });
+		expect(homeReviewOf('?home=whatever')).toEqual({});
+		expect(homeReviewOf('')).toEqual({});
 	});
 });

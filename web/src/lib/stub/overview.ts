@@ -6,10 +6,14 @@
 import { timeOf } from '#lib/chat/days.ts';
 import { ratePair, type Rates } from '#lib/formatting/fx.ts';
 import { currencySymbol, type Decimal } from '#lib/formatting/money.ts';
+import type { BudgetView, LedgerLine, LedgerLineId } from '#lib/wealth/budget.ts';
+import type { Said } from '#lib/wealth/forecast.ts';
 import type {
 	AxisTick,
 	CardRow,
+	CashFlow,
 	DisplayCurrency,
+	FlowRow,
 	DueItem,
 	Fig,
 	Hero,
@@ -24,6 +28,9 @@ import type { Change, RecordCurrency, Share, StubAsset, StubDebt, StubHousehold 
 import { HOUSEHOLD, liquidityOf, toGbp, totals, weight, type Totals, type View } from './sums.ts';
 import { CARD_NOV, EMI_NOV, emiFigures } from './checkins.ts';
 import { inCurrency, MONEY_WORDS } from './rates.ts';
+import { buildMoved, type MovedScenario } from './attribution.ts';
+import { buildBudget } from './budget-page.ts';
+import { FIRST_MONTH, OPEN_MONTH } from './budget-plan.ts';
 
 /** The day of the prices the figures are at: the figure set's Friday close. */
 const PRICE_DAY = 'Fri 23 Oct';
@@ -47,6 +54,10 @@ const SHARE_LINE: Record<string, string> = {
 };
 const JOINT_LINE = 'Joint: Home, Reading, the Pune flat, the mortgage and the Monzo pot, 50% each.';
 const SHORT_NAME: Record<string, string> = { saver: 'the saver', sbi_fd: 'the SBI deposit' };
+/** November's payments, as What's due and the first day's cash flow date them. */
+const NOV_DUE = { mortgage: '2026-11-01', hdfc: '2026-11-05', sip: '2026-11-10', car: '2026-11-20' } as const;
+/** October closes at the check-in on Sun 1 Nov, at 09:02 (MA-96). */
+const OCTOBER_CLOSES = '2026-11-01';
 
 const whole = (n: number): Decimal => String(Math.round(n));
 const money = (n: number, currency: RecordCurrency, pre?: string, post?: string): Fig => ({
@@ -348,19 +359,19 @@ function due(h: StubHousehold, view: View): WealthCard {
 				chip: asks
 			}),
 		mortgage?.payment !== undefined &&
-			dueItem(h, '2026-11-01', 'mortgage', {
+			dueItem(h, NOV_DUE.mortgage, 'mortgage', {
 				title: 'Mortgage · Nationwide',
 				note: 'UK · joint, 50% each',
 				fig: money(mortgage.payment, mortgage.ccy),
 				chip: autopay
 			}),
-		dueItem(h, '2026-11-01', undefined, {
+		dueItem(h, OCTOBER_CLOSES, undefined, {
 			title: "Close October's budget",
 			note: 'Anything not on a statement?',
 			chip: asks
 		}),
 		hdfc?.payment !== undefined &&
-			dueItem(h, '2026-11-05', 'hdfc', {
+			dueItem(h, NOV_DUE.hdfc, 'hdfc', {
 				title: 'Home loan EMI · HDFC',
 				...emiDue(h, hdfc.balance),
 				fig: money(hdfc.payment, hdfc.ccy),
@@ -376,14 +387,14 @@ function due(h: StubHousehold, view: View): WealthCard {
 				chip: asks
 			}),
 		asset('ppfas') &&
-			dueItem(h, '2026-11-10', 'ppfas', {
+			dueItem(h, NOV_DUE.sip, 'ppfas', {
 				title: 'SIP · Parag Parikh',
 				note: 'India · Asha',
 				fig: money(10000, 'INR'),
 				chip: asks
 			}),
 		car?.payment !== undefined &&
-			dueItem(h, '2026-11-20', 'car', {
+			dueItem(h, NOV_DUE.car, 'car', {
 				title: 'Car loan · Close Brothers',
 				note: 'UK · Arun',
 				fig: money(car.payment, car.ccy),
@@ -592,6 +603,360 @@ function largest(h: StubHousehold, view: View, c: DisplayCurrency): WealthCard {
 	};
 }
 
+/* ---------- this month's cash flow (MA-95; board MA-95 a 1a, the month in one bar) ---------- */
+
+/** Which day Home is read on, for the cash flow and what moved net worth: a month under way (the figure set's Mon 26
+ * Oct), or the first day of the next, before money moves (the boards' "1st of the month" states). */
+export type HomeDay = 'so-far' | 'first-day';
+
+/** The review states Home can be read in (the boards' states); Home as it stands reads none. */
+export interface HomeReview {
+	day?: HomeDay;
+	moved?: MovedScenario;
+}
+
+const MONTHS = [
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December'
+];
+const monthOf = (id: string) => MONTHS[Number(id.slice(5, 7)) - 1] ?? '';
+const said = (text: string): Said => ({ text });
+const figSaid = (fig: Fig): Said => ({ fig });
+const share1 = (a: number, b: number) => `${(b === 0 ? 0 : Math.round((a / b) * 1000) / 10).toFixed(1)}%`;
+const lineOf = (b: BudgetView, id: LedgerLineId): LedgerLine | undefined => b.ledger.lines.find((l) => l.id === id);
+const amountOf = (l: LedgerLine | undefined) => (l ? Number(l.fig.amount) : 0);
+const listed = (names: readonly string[]) =>
+	names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1) ?? ''}`;
+
+/** The figure that follows a word in a line's words: the plan after "plan" in the total's. */
+function figAfter(parts: readonly Said[], word: string): Fig | undefined {
+	const at = parts.findIndex((p) => p.text?.replace(/[·\s]+/g, ' ').trim() === word);
+	return at < 0 ? undefined : parts.slice(at + 1).find((p) => p.fig)?.fig;
+}
+
+/** A line's words with each amount, in order: "Arun" £4,350, "Asha" £3,050, "Pune rent" £160. */
+function pairs(parts: readonly Said[]): { label: string; fig: Fig }[] {
+	const out: { label: string; fig: Fig }[] = [];
+	let label = '';
+	for (const p of parts) {
+		if (p.fig) {
+			out.push({
+				label: label
+					.replace(/^[\s·]+/, '')
+					.replace(/^expected:\s*/, '')
+					.trim(),
+				fig: p.fig
+			});
+			label = '';
+		} else label += p.text ?? '';
+	}
+	return out;
+}
+
+/** The EMIs' names as a row writes them: "Mortgage, car loan and HDFC"; "Half the mortgage, the car loan and HDFC". */
+function emiWords(line: LedgerLine, member: boolean, days = false): string {
+	const named = pairs(line.sub).map(({ label }) => {
+		const acronym = /^[A-Z]{2,}/.test(label);
+		const word = acronym ? label : label.toLowerCase();
+		const key = label.toLowerCase().includes('mortgage') ? 'mortgage' : label === 'HDFC' ? 'hdfc' : 'car';
+		return {
+			when: NOV_DUE[key],
+			text: days
+				? `${word} ${dayLabel(NOV_DUE[key])}`
+				: member && !acronym && !word.startsWith('half ')
+					? `the ${word}`
+					: word
+		};
+	});
+	// On the first day each EMI is named with the day it is taken, in the order they fall.
+	if (days) named.sort((a, b) => a.when.localeCompare(b.when));
+	const names = named.map((n) => n.text);
+	const text = days ? names.join(', ') : listed(names);
+	return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** This month's cash flow for the view, in the member's currency, read from the Budget's own month as the Budget page
+ * reads it (`buildBudget`), so the card and the page say the same figures. */
+export function buildCashFlow(
+	h: StubHousehold,
+	view: View,
+	currency: DisplayCurrency,
+	day: HomeDay = 'so-far'
+): CashFlow {
+	const now = new Date(`${h.today}T09:00:00`);
+	const october = buildBudget(h, { month: FIRST_MONTH, view, currency }, now);
+	if (october.empty) {
+		return {
+			state: 'no-budget',
+			title: 'This month’s cash flow',
+			href: '/budget',
+			leftLine: '',
+			bar: [],
+			barAria: '',
+			axis: '',
+			rows: [],
+			foot: [],
+			footHidden: '',
+			aria: [said('This month’s cash flow: no budget yet. Opens Budget.')]
+		};
+	}
+	return day === 'first-day' ? firstDay(h, view, currency, october, now) : soFar(h, view, currency, october);
+}
+
+function soFar(h: StubHousehold, view: View, currency: DisplayCurrency, b: BudgetView): CashFlow {
+	const member = view === HOUSEHOLD ? undefined : h.member(view);
+	const fig = (n: number, pre = ''): Fig => money(Math.abs(n), currency, pre || undefined);
+	const spendLine = lineOf(b, 'spending');
+	const emiLine = lineOf(b, 'emis');
+	const sipLine = lineOf(b, 'sip');
+	const income = amountOf(lineOf(b, 'income'));
+	const spend = amountOf(spendLine);
+	const emis = amountOf(emiLine);
+	const sip = amountOf(sipLine);
+	const left = Number(b.ledger.total.fig.amount);
+	const planned = Number(figAfter(b.ledger.total.sub, 'plan')?.amount ?? left);
+	const plan = income - emis - sip - planned;
+	const title = `${monthOf(FIRST_MONTH)}’s cash flow`;
+	const whose = member ? (view === h.me ? 'your' : `${member.name}’s`) : 'the household’s';
+	const gap = left - planned;
+	const verdict: CashFlow['verdict'] = !spendLine
+		? { said: [said(`No spending on ${whose} lines, so nothing to set against a plan`)], tone: 'plain' }
+		: gap === 0
+			? { said: [said('On the '), figSaid(fig(planned)), said(' planned')], tone: 'plain' }
+			: {
+					said: [
+						figSaid(fig(gap, gap > 0 ? '▲ ' : '▼ ')),
+						said(gap > 0 ? ' more than the ' : ' less than the '),
+						figSaid(fig(planned)),
+						said(' planned')
+					],
+					tone: gap > 0 ? 'up' : 'down'
+				};
+	const under = plan - spend;
+	const rows: FlowRow[] = [];
+	if (spendLine)
+		rows.push({
+			key: 'spending',
+			label: 'Spending',
+			note:
+				under === 0
+					? [said('on the '), figSaid(fig(plan)), said(' plan')]
+					: [
+							figSaid(fig(under, under > 0 ? '▼ ' : '▲ ')),
+							said(under > 0 ? ' under the ' : ' over the '),
+							figSaid(fig(plan)),
+							said(' plan')
+						],
+			fig: fig(spend),
+			share: share1(spend, income)
+		});
+	if (emiLine)
+		rows.push({
+			key: 'emis',
+			label: 'EMIs',
+			note: [said(emiWords(emiLine, member !== undefined))],
+			fig: fig(emis),
+			share: share1(emis, income)
+		});
+	if (sipLine)
+		rows.push({
+			key: 'sip',
+			label: 'SIP',
+			note: [said('Parag Parikh Flexi Cap')],
+			fig: fig(sip),
+			share: share1(sip, income)
+		});
+	const parts = [
+		{ key: 'spending' as const, n: spend, words: 'spending' },
+		{ key: 'emis' as const, n: emis, words: 'EMIs' },
+		{ key: 'sip' as const, n: sip, words: 'SIP' },
+		{ key: 'left' as const, n: Math.max(0, left), words: 'left over' }
+	].filter((p) => p.n > 0);
+	const tail = memberTail(h, view, b);
+	const closes = `${monthOf(FIRST_MONTH)} closes on ${dayLabel(OCTOBER_CLOSES)}`;
+	const { foot, footHidden } =
+		currency === 'GBP'
+			? takeHome(h, view, b, tail, `${closes}, when its statements are in.`)
+			: (() => {
+					const words = `In ${MONEY_WORDS[currency].many} at ${ratePair(currency, h.rates)}, ${dayLabel(h.rates.day)}: each line is its pounds at that rate, as Budget shows it. ${tail || `${closes}.`}`;
+					return { foot: [said(words)], footHidden: words };
+				})();
+	const aria: Said[] = [said(`${title} so far: take-home `), figSaid(fig(income))];
+	if (spendLine)
+		aria.push(said('; spending '), figSaid(fig(spend)), said(' of '), figSaid(fig(plan)), said(' planned'));
+	if (emiLine) aria.push(said('; EMIs '), figSaid(fig(emis)));
+	if (sipLine) aria.push(said('; SIP '), figSaid(fig(sip)));
+	aria.push(said('; '), figSaid(fig(left)), said(` left over, ${share1(left, income)} of take-home. Opens Budget.`));
+	return {
+		state: 'month',
+		title,
+		href: '/budget',
+		left: money(left, currency),
+		leftLine: `left over so far, ${share1(left, income)} of take-home`,
+		verdict,
+		bar: parts.map((p) => ({ key: p.key, share: income === 0 ? 0 : p.n / income })),
+		barAria: `Of the take-home: ${parts.map((p) => `${p.words} ${share1(p.n, income)}`).join(', ')}`,
+		axis: 'So far, of the take-home',
+		total: money(income, currency),
+		rows,
+		foot,
+		footHidden,
+		aria
+	};
+}
+
+/** Why a member's lines leave something out, as the board says it: the SIP is the other member's, or the spending
+ * plan is kept under the admin. */
+function memberTail(h: StubHousehold, view: View, b: BudgetView): string {
+	if (view === HOUSEHOLD) return '';
+	const all = buildBudget(h, { month: FIRST_MONTH, view: HOUSEHOLD, currency: 'GBP' }, new Date(`${h.today}T09:00:00`));
+	const sipOwner = h.assets.find((a) => a.id === 'ppfas')?.owners[0]?.[0];
+	const admin = h.members.find((m) => m.admin)?.name ?? 'Arun';
+	if (!lineOf(b, 'spending') && lineOf(all, 'spending'))
+		return `The spending plan and ${monthOf(FIRST_MONTH)}’s statements are kept under ${admin}, so Spending is not here; Household shows every line.`;
+	if (!lineOf(b, 'sip') && lineOf(all, 'sip'))
+		return `The SIP is ${h.member(sipOwner ?? '')?.name ?? 'another member'}’s, so it is not here; Household shows every line.`;
+	return '';
+}
+
+/** "Take-home: Arun £4,350, Asha £3,050 and the Pune rent £160." from the income line's own words and amounts; with
+ * Hide amounts on, the board keeps the names: "Take-home: Arun’s and Asha’s pay and the Pune rent." */
+function takeHome(h: StubHousehold, view: View, b: BudgetView, tail: string, closes: string) {
+	const income = lineOf(b, 'income');
+	const items = pairs(income?.sub ?? []).map(({ label, fig }, i) => {
+		const rent = /rent$/i.test(label);
+		const name = rent ? (label.startsWith('half') ? label : `the ${label}`) : label;
+		if (view === HOUSEHOLD || rent || i > 0) return { name, fig, pay: !rent };
+		return { name: view === h.me ? 'your pay' : `${h.member(view)?.name ?? label}’s pay`, fig, pay: false };
+	});
+	const foot: Said[] = [said('Take-home: ')];
+	items.forEach((it, i) => {
+		foot.push(said(`${i === 0 ? '' : i === items.length - 1 ? ' and ' : ', '}${it.name} `), figSaid(it.fig));
+	});
+	const after = view === HOUSEHOLD ? closes : tail;
+	foot.push(said(`.${after ? ` ${after}` : ''}`));
+	const pays = items.filter((it) => it.pay).map((it) => `${it.name}’s`);
+	const rest = items.filter((it) => !it.pay).map((it) => it.name);
+	const hidden = [pays.length > 0 ? `${listed(pays)} pay` : '', ...rest].filter(Boolean);
+	return { foot, footHidden: `Take-home: ${listed(hidden)}.${after ? ` ${after}` : ''}` };
+}
+
+function firstDay(h: StubHousehold, view: View, currency: DisplayCurrency, october: BudgetView, now: Date): CashFlow {
+	const b = buildBudget(h, { month: OPEN_MONTH, view, currency }, now);
+	const member = view !== HOUSEHOLD;
+	const income = amountOf(lineOf(b, 'income'));
+	const spendLine = lineOf(b, 'spending');
+	const emiLine = lineOf(b, 'emis');
+	const sipLine = lineOf(b, 'sip');
+	const left = Number(b.ledger.total.fig.amount);
+	const octLeft = Number(october.ledger.total.fig.amount);
+	const octIncome = amountOf(lineOf(october, 'income'));
+	const title = `${monthOf(OPEN_MONTH)}’s cash flow`;
+	const rows: FlowRow[] = [];
+	if (spendLine)
+		rows.push({
+			key: 'spending',
+			label: 'Spending plan',
+			note: [
+				said(`${spendLine.sub[0]?.text?.split(' · ')[0] ?? ''} · actuals come with ${monthOf(OPEN_MONTH)}’s statements`)
+			],
+			fig: money(amountOf(spendLine), currency),
+			share: 'planned'
+		});
+	if (emiLine)
+		rows.push({
+			key: 'emis',
+			label: 'EMIs',
+			note: [said(emiWords(emiLine, member, true))],
+			fig: money(amountOf(emiLine), currency),
+			share: 'planned'
+		});
+	if (sipLine)
+		rows.push({
+			key: 'sip',
+			label: 'SIP',
+			note: [said(`Parag Parikh Flexi Cap · ${dayLabel(NOV_DUE.sip)}`)],
+			fig: money(amountOf(sipLine), currency),
+			share: 'planned'
+		});
+	const bar = [
+		{ key: 'spending' as const, n: amountOf(spendLine) },
+		{ key: 'emis' as const, n: amountOf(emiLine) },
+		{ key: 'sip' as const, n: amountOf(sipLine) },
+		{ key: 'left' as const, n: Math.max(0, left) }
+	].filter((p) => p.n > 0);
+	const closed = `${monthOf(FIRST_MONTH)} closed this morning at 09:02`;
+	return {
+		state: 'first-day',
+		title,
+		href: '/budget',
+		left: money(left, currency),
+		leftLine: `planned to be left over, ${share1(left, income)} of take-home`,
+		verdict: { said: [said('Nothing has come in or gone out yet')], tone: 'plain' },
+		bar: bar.map((p) => ({ key: p.key, share: income === 0 ? 0 : p.n / income })),
+		barAria: 'The plan, of the take-home: spending, EMIs, SIP and what is left over, in outline until money moves',
+		axis: 'The plan, of the take-home expected',
+		total: money(income, currency),
+		rows,
+		foot: [
+			said(`${closed}: `),
+			figSaid(money(octLeft, currency)),
+			said(` left over, ${share1(octLeft, octIncome)} of take-home.`)
+		],
+		footHidden: `${closed}, with ${share1(octLeft, octIncome)} of take-home left over.`,
+		aria: [
+			said(`${title}: nothing has come in or gone out yet. Planned: `),
+			figSaid(money(left, currency)),
+			said(` left over, ${share1(left, income)} of `),
+			figSaid(money(income, currency)),
+			said(` take-home. ${monthOf(FIRST_MONTH)} closed with `),
+			figSaid(money(octLeft, currency)),
+			said(' left over. Opens Budget.')
+		]
+	};
+}
+
+function cashFlowCard(flow: CashFlow): WealthCard {
+	return { id: 'cash-flow', title: flow.title, aside: '', parts: [{ kind: 'cashflow', flow }] };
+}
+
+/** What moved net worth and where the saving went: two cards straight under the hero (board MA-95 b 2b). */
+function movedRow(
+	h: StubHousehold,
+	view: View,
+	label: string,
+	currency: DisplayCurrency,
+	review: HomeReview
+): CardRow[] {
+	const scenario = review.moved ?? (review.day === 'first-day' ? 'first-day' : 'october');
+	const built = buildMoved(h, view, label, currency, scenario);
+	if (!built) return [];
+	const moved: WealthCard = {
+		id: 'moved',
+		title: built.moved.title,
+		aside: '',
+		parts: [{ kind: 'moved', moved: built.moved }]
+	};
+	if (!built.saving) return [{ layout: 'one', columns: [[moved]] }];
+	const saving: WealthCard = {
+		id: 'saving',
+		title: built.saving.title,
+		aside: '',
+		parts: [{ kind: 'saving', saving: built.saving }]
+	};
+	return [{ layout: 'two', columns: [[moved], [saving]] }];
+}
+
 function emptyRows(): CardRow[] {
 	return [
 		{
@@ -663,7 +1028,12 @@ function emptyRows(): CardRow[] {
 	];
 }
 
-export function buildOverview(h: StubHousehold, view: View, currency: DisplayCurrency): Overview {
+export function buildOverview(
+	h: StubHousehold,
+	view: View,
+	currency: DisplayCurrency,
+	review: HomeReview = {}
+): Overview {
 	const known = view === HOUSEHOLD || h.member(view) !== undefined ? view : HOUSEHOLD;
 	const t = totals(h, known);
 	const d = inDisplay(t, currency, h.rates);
@@ -682,18 +1052,27 @@ export function buildOverview(h: StubHousehold, view: View, currency: DisplayCur
 		hero: hero(h, known, currency, t, d.net),
 		foot: FOOT
 	};
-	if (h.empty) return { ...base, rows: [...chartCards(known, currency), ...emptyRows()] };
-	// The two columns under the chart cards are balanced by height (Arun, 25 Nov 2026: the meters card left the left
-	// column short, a gap beside What's due): By country, By member and the run-off on the left; Liquid and locked and
-	// What's due on the right; then Maturing next beside Largest assets.
-	const left = [byCountry(h, known, t, d, currency)];
+	const flow = cashFlowCard(buildCashFlow(h, known, currency, review.day));
+	if (h.empty)
+		return {
+			...base,
+			rows: [...chartCards(known, currency), ...emptyRows(), { layout: 'one', columns: [[flow]] }]
+		};
+	// What moved net worth and where the saving went sit straight under the hero (MA-95 b 2b). Under the chart cards the
+	// two columns stay balanced by height (Arun, 25 Nov 2026): the month's cash flow first on the left (MA-95 a 1a), then
+	// By country and By member; Liquid and locked, What's due and the run-off on the right; then Maturing next beside
+	// Largest assets.
+	const left = [flow, byCountry(h, known, t, d, currency)];
 	if (known === HOUSEHOLD) left.push(byMember(t, d, currency));
-	left.push(runoff(h, known, d, currency));
 	return {
 		...base,
 		rows: [
+			...movedRow(h, known, who, currency, review),
 			...chartCards(known, currency),
-			{ layout: 'two', columns: [left, [liquidity(h, known, t, d, currency), due(h, known)]] },
+			{
+				layout: 'two',
+				columns: [left, [liquidity(h, known, t, d, currency), due(h, known), runoff(h, known, d, currency)]]
+			},
 			{ layout: 'two', columns: [[maturing(h, known)], [largest(h, known, currency)]] }
 		]
 	};

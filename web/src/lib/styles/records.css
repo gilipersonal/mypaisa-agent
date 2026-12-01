@@ -1002,15 +1002,6 @@
 	background: var(--mp-chart-2);
 }
 
-/* a block for an amount hidden, at the figure's own width */
-.adp .mblk,
-.csheet .mblk {
-	min-width: 0;
-	height: 0.85em;
-	vertical-align: -0.05em;
-	border-radius: 5px;
-}
-
 /* one column where the two panes would be, and a message in a pane's place */
 .adp .solo {
 	display: flex;

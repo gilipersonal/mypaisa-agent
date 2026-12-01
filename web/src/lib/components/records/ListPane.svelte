@@ -10,6 +10,7 @@
 	import type { ListGroup } from '#lib/wealth/records.ts';
 	import Money from './Money.svelte';
 	import RecChip from './RecChip.svelte';
+	import Words from './Words.svelte';
 	import { listWords } from './words.ts';
 
 	let {
@@ -83,7 +84,7 @@
 				<span class="mp-row-lead mp-neutral" aria-hidden="true">{r.lead}</span>
 				<div class="rt">
 					<span class="mp-sub mp-w6">{r.name}</span>
-					<span class="mp-foot mp-ink2">{r.note}</span>
+					<span class="mp-foot mp-ink2"><Words text={r.note} /></span>
 					{#if r.repaid}
 						<span class="prog">
 							<span class="mp-track pt" aria-hidden="true">
