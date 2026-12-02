@@ -47,6 +47,9 @@ export interface RowItem {
 	how: How;
 	/** The row's record has since been deleted: the row and its file are kept for good. */
 	deleted: boolean;
+	/** MA-381: the run that wrote it, when a file it came from wrote more rows than one: the rows of one statement fold
+	 * as one run in the list. `title` names what the run read: "CAS-Oct-2026.pdf". */
+	run?: { id: string; title: string } | undefined;
 }
 
 export interface DayGroup<T> {
@@ -55,6 +58,8 @@ export interface DayGroup<T> {
 	/** "3 rows", "1 file". */
 	count: string;
 	items: readonly T[];
+	/** MA-381: the day is today, so the list opens it; every day before it is one line until it is opened. */
+	today?: boolean | undefined;
 }
 
 /** A choice in one of the filters' menus, with the rows it holds in the range. */

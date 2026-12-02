@@ -343,7 +343,8 @@ export function buildPlans(h: StubHousehold, horizon: Horizon, basis: MoneyBasis
 		...lane(h, p, horizon),
 		paused: p.status === 'paused',
 		aria: ariaOf(p),
-		sheet: sheetOf(p)
+		sheet: sheetOf(p),
+		year: String(Math.max(Number(p.start.slice(0, 4)), base))
 	}));
 	const endedRows: EndedRow[] = ended.map((p) => ({
 		id: p.id,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stubRates } from './rates.ts';
-import { buildAssets, FOLD_AFTER, maturesOf } from './assets.ts';
+import { buildAssets, SHOW_NARROW, SHOW_WIDE, maturesOf } from './assets.ts';
 import { at, scaleLabel, up } from './charts.ts';
 import { StubHousehold, type StubAsset } from './household.ts';
 import { quarters, schedule, xirr } from './loans.ts';
@@ -147,17 +147,24 @@ describe('the Assets page in other views', () => {
 		expect(stubRates(112.5).perPound.USD).toBe('1.30');
 	});
 
-	it('MA-217 AC1: a kind folds after its eight largest, and opens by itself when the Kind filter names it', () => {
+	it('MA-381 AC2: an opened kind shows its eight largest (five on a phone), then the rest in one line that adds up', () => {
 		const h = new StubHousehold();
 		for (let i = 1; i <= 4; i++) h.add(fund(`f${String(i)}`, i * 10), at9, 'confirmed in the chat');
 		const folded = buildAssets(h, HOUSEHOLD, 'GBP').groups.find((g) => g.id === 'investments');
-		expect([folded?.rows.length, folded?.fold, folded?.more]).toEqual([
+		expect([folded?.rows.length, folded?.count, folded?.rest?.wide?.label, folded?.rest?.narrow?.label]).toEqual([
 			10,
-			FOLD_AFTER,
-			{ label: '2 more', total: { amount: '30', currency: 'GBP' } }
+			10,
+			'The other 2 investments',
+			'The other 5 investments'
 		]);
-		const named = buildAssets(h, HOUSEHOLD, 'GBP', { kind: 'investments', country: 'all', matures: 'any' }).groups[0];
-		expect([named?.fold, named?.more]).toEqual([undefined, undefined]);
+		// The two smallest are the funds of £10 and £20: what the rest line says they hold.
+		expect(folded?.rest?.wide?.total).toEqual({ amount: '30', currency: 'GBP' });
+		expect([SHOW_WIDE, SHOW_NARROW, folded?.all?.label, folded?.all?.href]).toEqual([
+			8,
+			5,
+			'Show all 10 investments',
+			'/assets/kind/investments'
+		]);
 	});
 
 	it('MA-217 AC1: each Matures choice, and a single filter that leaves nothing, in words', () => {

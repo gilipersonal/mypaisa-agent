@@ -126,7 +126,7 @@ describe('MA-96 AC3: October, closed, plan against actual (board 1, Spending ope
 		const s = detail(v, 'spending', 'spending');
 		expect(words(s.title)).toBe('Spending, [2246GBP] of [2682GBP] planned');
 		expect(s.source).toBe('From the Barclaycard statement of Sun 1 Nov and Monzo’s for October: 22 lines.');
-		const bills = s.rows[0];
+		const bills = s.rows.find((r) => r.id === 'Bills and council tax');
 		expect(bills?.meter).toEqual({ fill: 100, tick: 97.4, aria: 'Bills and council tax: 103 per cent of plan' });
 		expect(bills && words(bills.right)).toBe('▲ [11GBP] over');
 		const groceries = s.rows.find((r) => r.id === 'Groceries');
@@ -361,7 +361,7 @@ describe('MA-96 AC6: the morning of Fri 6 Nov, changed in place and in the chat 
 			text: 'Audit · Budget plan changed · Groceries £650 → £700 a month from November · Arun · Fri 6 Nov 08:14 · in the chat',
 			undo: { kind: 'budget', id: 'b2' }
 		});
-		expect(rows.at(-1)).toMatchObject({
+		expect(rows.find((r) => r.id === 'Kids’ activities')).toMatchObject({
 			id: 'Kids’ activities',
 			key: 'UK 2.5% a year',
 			chip: { text: [{ text: 'added 08:17' }] }
@@ -408,13 +408,21 @@ describe('MA-96 AC6: the morning of Fri 6 Nov, changed in place and in the chat 
 		expect(v.ledger.lines[0]?.fig.amount).toBe('7569');
 	});
 
-	it('names a long category in full and lists every one, thirteen with no fold (board 19)', () => {
+	// MA-381 retires board 19's "thirteen with no fold": the page shows the categories as tiles, largest plan first,
+	// and folds the smallest into "Other N" (Web v5 · Lists 1a, boards 4 and 5; `components/budget/tiles.ts`).
+	it('MA-381 AC4: names a long category in full and reads every one, largest plan first, for the tiles to fold', () => {
 		const h = potHousehold();
 		const name = 'Kids’ activities: swimming lessons, football club and school trips';
 		addCategory(h, name, '60', 'UK', at('08:17'));
 		const rows = detail(view(h), 'spending', 'spending').rows;
 		expect(rows).toHaveLength(13);
-		expect(rows.at(-1)?.id).toBe(name);
+		expect(rows.map((r) => r.id)).toContain(name);
+		const plans = rows.map((r) => Number(r.plan.fig.currency === 'GBP' ? r.plan.fig.amount : '222'));
+		expect(plans).toEqual([...plans].sort((a, b) => b - a));
+		expect(rows.slice(0, 3).map((r) => r.id)).toEqual(['Groceries', 'Bills and council tax', 'Holidays']);
+		const october = detail(view(h, '2026-10'), 'spending', 'spending').rows;
+		expect(october.slice(0, 3).map((r) => r.id)).toEqual(['Groceries', 'Bills and council tax', 'Holidays']);
+		expect(october.at(-1)?.id).toBe('Subscriptions');
 	});
 });
 

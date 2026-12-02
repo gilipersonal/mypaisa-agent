@@ -937,6 +937,11 @@ Claude's:
   server on the owner's laptop, from a file git ignores. The boards then draw
   v5's figures, the same screens (MA-379), and the web app runs on v5 by
   default, every test on its figures (MA-380).
+- **Long lists read at a glance (MA-381):** no list scrolls inside its own
+  box, and no list runs on without end: each long list opens on the shape of
+  what is there and lets the member open what they need, at both doors
+  (Arun, 2 Dec 2026: "more human centric", "more sophisticated and good on
+  the eye"); a design round first.
 - **Wave 1 of the web UI on stub data (MA-371):** one options round for the
   cards that open their pages (MA-80), the chat's basics (MA-35), files in the
   chat (MA-37), what changed this week (MA-40), the Portfolio and Confirm cards
@@ -2415,22 +2420,22 @@ How the dates are worked out:
 <!-- roadmap:start -->
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
-| 0 Foundations at every door | 78 (and 3 of yours) | 63 | Mon 2 Nov 2026 | Fri 5 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 114.75 (and 0.5 of yours) | 92 | Mon 8 Feb 2027 | Mon 21 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 53 | 43 | Tue 22 Jun 2027 | Thu 19 Aug 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Fri 20 Aug 2027 | Fri 10 Sep 2027 |
-| 4 Debts and check-ins | 19 | 16 | Mon 13 Sep 2027 | Mon 4 Oct 2027 |
-| 5 Investments, priced | 32 | 26 | Tue 5 Oct 2027 | Tue 9 Nov 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Wed 10 Nov 2027 | Tue 23 Nov 2027 |
-| 7 Projection | 36.5 | 30 | Wed 24 Nov 2027 | Thu 13 Jan 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Fri 14 Jan 2028 | Wed 16 Feb 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 17 Feb 2028 | Mon 20 Mar 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 21 Mar 2028 | Wed 5 Apr 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Thu 6 Apr 2028 | Wed 19 Apr 2028 |
+| 0 Foundations at every door | 81 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
+| 1 Talk: sign in and chat with the agent at every door | 114.75 (and 0.5 of yours) | 92 | Wed 10 Feb 2027 | Wed 23 Jun 2027 |
+| 2 The first record: one dynamic structure, one write path | 53 | 43 | Thu 24 Jun 2027 | Mon 23 Aug 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Tue 24 Aug 2027 | Tue 14 Sep 2027 |
+| 4 Debts and check-ins | 19 | 16 | Wed 15 Sep 2027 | Wed 6 Oct 2027 |
+| 5 Investments, priced | 32 | 26 | Thu 7 Oct 2027 | Thu 11 Nov 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 12 Nov 2027 | Thu 25 Nov 2027 |
+| 7 Projection | 36.5 | 30 | Fri 26 Nov 2027 | Mon 17 Jan 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 18 Jan 2028 | Fri 18 Feb 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Mon 21 Feb 2028 | Wed 22 Mar 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Thu 23 Mar 2028 | Fri 7 Apr 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Mon 10 Apr 2028 | Fri 21 Apr 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Thu 20 Apr 2028 | Fri 12 May 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Mon 15 May 2028 | Thu 25 May 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Fri 26 May 2028 | Wed 7 Jun 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 24 Apr 2028 | Tue 16 May 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 17 May 2028 | Tue 30 May 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 31 May 2028 | Fri 9 Jun 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

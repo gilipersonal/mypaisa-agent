@@ -66,6 +66,9 @@ export interface PlanRow {
 	/** What a screen reader hears for the lane. */
 	aria: string;
 	sheet: PlanSheet;
+	/** MA-381: the year the plan starts, or this year for one already running: a long list of plans opens on its years,
+	 * the next one open. */
+	year?: string | undefined;
 }
 
 export interface EndedRow {

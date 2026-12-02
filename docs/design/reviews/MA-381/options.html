@@ -1,0 +1,160 @@
+<meta charset="utf-8">
+<title>Lists at a Glance</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column; the request and today's look, then each option (recommended first) with what it is best at,
+   what it gives up, and its boards in a frame switched by tabs. Warm ledger tokens (MyPaisa DS v1). */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 36px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 78ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.12); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+section { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); vertical-align: 3px; margin-left: 6px; }
+.lead { margin: 4px 0 0; color: var(--ink2); max-width: 82ch; }
+.lead b { color: var(--ink); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.card p { margin: 0; font-size: 15px; line-height: 21px; }
+.card .h { font: 600 13px/18px var(--ui); color: var(--ink2); margin-bottom: 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(940px, 86vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.now figure { margin: 0; background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; min-width: 0; }
+.now img { display: block; width: 100%; height: auto; max-width: 100%; }
+.now figcaption { padding: 10px 14px; font-size: 14px; color: var(--ink2); }
+.rule { background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; max-width: 86ch; }
+.rule p { margin: 0; }
+#options { display: flex; flex-direction: column; gap: 40px; }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+@media (max-width: 640px) { .two, .now { grid-template-columns: minmax(0, 1fr); } .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-381 · options round · Wed 2 Dec 2026</span>
+    <h1>Long lists, read at a glance</h1>
+    <p>Your words, 2 Dec 2026, on the Assets list pane: <q>This kind of scroll is not looking good, I need a different approach. Check all places where we have used this kind of concept and give a different approach, more human centric.</q> And on Budget’s spending plan: <q>All list views seem to go on forever, they should [use] some other concepts for this, more sophisticated and good on the eye.</q></p>
+    <p>Three options, each drawn for Assets (desktop and 390), Budget’s spending plan (desktop and 390), Audit as a list in time, and Assets on iPhone, in light and dark, with amounts hidden and for a five-record household. Figures are illustrative, at the real household’s counts: 93 assets, 13 budget lines, deposits maturing on many dates.</p>
+    <nav class="nav" aria-label="Sections"><a href="#today">Today</a><a href="#opt-a">a · Overview first (recommended)</a><a href="#opt-b">b · A ledger that folds</a><a href="#opt-c">c · The picture navigates</a></nav>
+  </header>
+
+  <section id="today" aria-labelledby="today-h">
+    <h2 id="today-h">Today: where a list scrolls in a box, or runs on</h2>
+    <p class="lead">The Assets and Debts list pane is sticky and scrolls on its own from 700 px wide; Audit’s detail column and its Record menu do the same. Budget’s thirteen lines, its EMIs and months, Plans (about 30 items), Audit, Files, Activity and the Admin center’s logs are flat lists that grow without end.</p>
+    <div class="now" id="now"></div>
+  </section>
+
+  <div id="options"></div>
+
+  <div class="rule"><p><b>The one rule a pick would set.</b> With a: a page shows its groups, a group shows its first eight, and “Show all” is a page, never a box. With b: one table per page, groups folded, twenty rows then the next. With c: a picture picks the group, at most eight rows follow. In every option nothing scrolls inside a card.</p></div>
+
+  <p class="foot">Nothing here is built and no picked board is changed. After your pick the chosen boards move into the Assets and debts, Budget, Audit and Plans boards at both doors, then the web app is built to them. The full record, with the files the build would touch, is decision.md in this round’s folder.</p>
+</div>
+<script>
+(function () {
+  // every board path is written here, in the page's own table; nothing is read back from the page
+  var OPTIONS = [
+    { k: "a", name: "Overview first, open a group", rec: true,
+      lead: "Each list page opens on its groups. A group is one line: its count, total, share and one plain sentence. Opening it shows its eight largest in the page, one line for the rest, and “Show all”, which is a page of its own. Budget becomes eight tiles, plan against spent; Audit shows today open and every earlier day as one line.",
+      best: "Both complaints go away everywhere with one rule a member can learn. Nothing scrolls inside a card, and no list shows more than eight rows before it is asked to. It keeps today’s rows, chips and hero, and carries to Activity, Files, Plans and the logs, and to iPhone as a List of disclosure groups.",
+      cost: "One more tap to reach a row. The list beside its record (MA-217 1a) gives way to a record that opens as a page or in place. “Show all” is one more page per kind to build.",
+      web: "app-v1/Web v5 \u00b7 Lists 1a.dc.html", ios: "ios-v1/iPhone v5 \u00b7 Lists 1a.dc.html",
+      boards: [["Assets", "1"], ["All 34 deposits", "2"], ["Assets, 390", "3"], ["Budget", "4"], ["Budget, 390", "5"], ["Audit", "6"], ["Five records", "7"]] },
+    { k: "b", name: "A ledger table that folds",
+      lead: "Every record in one well-set table that scrolls with the page. Groups fold to a total line; an open group shows twenty rows, then the next fourteen in the page. Sort, search across every group, column filters, and a group’s header stays under the window’s top edge. Budget is a two-column table with spark bars; Audit is the same table with its days as headers.",
+      best: "Density and control: any row is one search or sort away. The most direct use of TanStack Table, which the architecture already names.",
+      cost: "An open group is still a long list, so it fixes the box more than the endlessness. The least warm of the three; on a phone it folds back into rows much like today’s.",
+      web: "app-v1/Web v5 \u00b7 Lists 1b.dc.html", ios: "ios-v1/iPhone v5 \u00b7 Lists 1b.dc.html",
+      boards: [["Assets", "1"], ["Assets, 390", "2"], ["Budget", "3"], ["Budget, 390", "4"], ["Audit", "5"], ["Five records", "6"]] },
+    { k: "c", name: "The picture is the navigator",
+      lead: "A bar of what we own by kind picks the kind; for deposits a second picture, when they mature, picks a period; at most eight rows follow, then “See all”. Budget is a ranked bar chart, the five largest and “Other 8”; the months are a strip of columns. Audit gets a strip of entries a day that picks the day.",
+      best: "The most good on the eye: the shape of the money comes before any row, and two taps reach any of 34 deposits.",
+      cost: "The most to build: charts that are also controls, with keyboard and screen-reader paths. Figures are read from a picture first. Picking hides the other kinds, and with amounts hidden the picture still shows proportions.",
+      web: "app-v1/Web v5 \u00b7 Lists 1c.dc.html", ios: "ios-v1/iPhone v5 \u00b7 Lists 1c.dc.html",
+      boards: [["Assets", "1"], ["Assets, 390", "2"], ["Budget", "3"], ["Budget, 390", "4"], ["Audit", "5"], ["Five records", "6"]] }
+  ];
+  var NOW = [
+    ["reviews/MA-381/current/assets-g11-page-scrolled-list-scrolls-on-its-own-light.png", "Assets today (board g11): the list keeps its place and scrolls on its own."],
+    ["reviews/MA-381/current/budget-thirteen-categories-light.png", "Budget today: thirteen lines, each repeating its inflation key."]
+  ];
+  var enc = function (s) { return s.split("/").map(encodeURIComponent).join("/"); };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-381
+  var base = /\/reviews\/MA-381\/options\.html$/.test(location.pathname) ? "../../" : "";
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+  var now = document.getElementById("now");
+  NOW.forEach(function (n) {
+    var f = el("figure"), img = document.createElement("img");
+    img.src = base + enc(n[0]); img.alt = n[1]; img.loading = "lazy";
+    f.appendChild(img); f.appendChild(el("figcaption", null, n[1])); now.appendChild(f);
+  });
+
+  var root = document.getElementById("options");
+  OPTIONS.forEach(function (o) {
+    var sec = el("section"); sec.id = "opt-" + o.k; sec.setAttribute("aria-labelledby", "h-" + o.k);
+    var head = el("div", "ihead"), key = el("span", "ikey", o.k), hd = el("div"), h2 = el("h2", null, o.name);
+    h2.id = "h-" + o.k;
+    if (o.rec) h2.appendChild(el("span", "rec", "Recommended"));
+    hd.appendChild(h2); hd.appendChild(el("p", "lead", o.lead));
+    head.appendChild(key); head.appendChild(hd); sec.appendChild(head);
+    var two = el("div", "two");
+    [["Best at", o.best], ["Gives up", o.cost]].forEach(function (c) { var d = el("div", "card"); d.appendChild(el("div", "h", c[0])); d.appendChild(el("p", null, c[1])); two.appendChild(d); });
+    sec.appendChild(two);
+    var tabs = el("div", "tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Boards of option " + o.k);
+    var frame = el("div", "frame"), ifr = document.createElement("iframe");
+    ifr.loading = "lazy"; ifr.title = "Option " + o.k + " boards"; frame.appendChild(ifr);
+    var open = el("p", "open");
+    var list = o.boards.map(function (b) { return { label: b[0], file: o.web, id: b[1] }; });
+    list.push({ label: "iPhone", file: o.ios, id: "1" });
+    function show(b, btn) {
+      var src = base + enc(b.file) + "#" + b.id;
+      ifr.src = src;
+      open.textContent = "";
+      var a = el("a", null, "Open " + b.file.split("/").pop() + " on its own");
+      a.href = base + enc(b.file); a.target = "_blank"; a.rel = "noopener";
+      open.appendChild(a);
+      Array.prototype.forEach.call(tabs.children, function (t) { t.setAttribute("aria-selected", t === btn ? "true" : "false"); });
+    }
+    list.forEach(function (b, i) {
+      var t = el("button", null, b.label); t.type = "button"; t.setAttribute("role", "tab");
+      t.addEventListener("click", function () { show(b, t); });
+      tabs.appendChild(t);
+    });
+    sec.appendChild(tabs); sec.appendChild(frame); sec.appendChild(open);
+    root.appendChild(sec);
+    show(list[0], tabs.children[0]);
+  });
+  var h = (location.hash || "").slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>

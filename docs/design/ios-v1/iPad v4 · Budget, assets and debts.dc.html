@@ -192,6 +192,11 @@ a { color: #C2381F; } a:not([class]):hover { color: #8F2915; }
 .sheet.chatsheet { left: 0; right: 0; top: 0; bottom: 0; margin: auto; width: min(600px, calc(100% - 32px)); height: 640px; box-sizing: border-box; overflow: hidden; border-radius: 28px; padding: 10px 18px 18px; gap: 12px; background: var(--mp-bg); box-shadow: var(--mp-shadow), 0 0 0 1px var(--mp-line); }
 .chatsheet .chat.askchat { flex: 1; min-height: 0; padding: 0; justify-content: flex-end; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent 0, var(--mp-ink) 40px); mask-image: linear-gradient(180deg, transparent 0, var(--mp-ink) 40px); }
 .chatsheet .chips { flex: none; }
+/* MA-381: the kinds as disclosure groups; categories folded after seven */
+.i-kind { align-items: center; min-height: 60px; } .i-kind.open { background: var(--mp-surface-2); }
+.i-sw { width: 14px; height: 14px; border-radius: 4px; flex: none; } .i-chv { width: 18px; height: 18px; color: var(--mp-ink-2); flex: none; }
+.i-more { justify-content: space-between; align-items: center; min-height: 52px; } .i-acc { color: var(--mp-accent); }
+.cmore { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 4px 2px; border-top: 1px solid var(--mp-line); } .cmore-a { color: var(--mp-accent); }
 </style>
 </helmet>
 
@@ -249,11 +254,12 @@ a { color: #C2381F; } a:not([class]):hover { color: #8F2915; }
 <div class="ctab">
 <div class="cth">Category</div><div class="cth tr cnum">Actual</div><div class="cth tr cnum">Plan</div>
 <sc-for list="{{ f.b.cats.rows }}" as="r" hint-placeholder-count="12">
-<div class="ctd"><span class="mp-sub mp-w6">{{ r.name }}</span><span class="mp-track cmeter" role="img" aria-label="{{ r.aria }}"><span style="width: {{ r.w }}"></span></span></div>
+<div class="ctd"><span class="mp-sub mp-w6">{{ r.name }}</span><span class="mp-track cmeter" role="img" aria-label="{{ r.aria }}"><span style="width: {{ r.w }}"></span></span><sc-if value="{{ r.isOther }}" hint-placeholder-val="{{ false }}"><span class="mp-foot mp-ink2">{{ r.names }}</span></sc-if></div>
 <div class="ctd cnum"><span class="mp-sub mp-w6 nowrap {{ r.act.c }}" role="{{ r.act.r }}" aria-label="{{ r.act.l }}">{{ r.act.v }}</span><span class="mp-foot mp-ink2 nowrap"><sc-for list="{{ r.d }}" as="s" hint-placeholder-count="3"><span class="{{ s.c }}" role="{{ s.r }}" aria-label="{{ s.l }}">{{ s.v }}</span></sc-for></span></div>
-<div class="ctd cnum"><button class="edb" type="button" aria-label="Correct the {{ r.name }} plan"><span class="{{ r.plan.c }}" role="{{ r.plan.r }}" aria-label="{{ r.plan.l }}">{{ r.plan.v }}</span></button></div>
+<div class="ctd cnum"><sc-if value="{{ r.isOther }}" hint-placeholder-val="{{ false }}"><span class="mp-sub mp-w6 nowrap {{ r.plan.c }}" role="{{ r.plan.r }}" aria-label="{{ r.plan.l }}">{{ r.plan.v }}</span></sc-if><sc-if value="{{ r.notOther }}" hint-placeholder-val="{{ true }}"><button class="edb" type="button" aria-label="Correct the {{ r.name }} plan"><span class="{{ r.plan.c }}" role="{{ r.plan.r }}" aria-label="{{ r.plan.l }}">{{ r.plan.v }}</span></button></sc-if></div>
 </sc-for>
 </div>
+<div class="cmore" role="button" tabindex="0"><span class="mp-sub mp-w6 cmore-a">{{ f.b.cats.more }}</span><span class="mp-foot mp-ink2">{{ f.b.cats.moreSub }}</span></div>
 <div class="mp-foot mp-ink2">From the Barclaycard statement of Sun 1 Nov and Monzo’s for October: 22 lines.</div>
 <div class="banner"><svg class="lc lc-s" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC.add_comment }}"></path></svg><div class="mp-foot grow1"><span class="mp-w6">New categories are made in the chat,</span> never on this page: ask “add a category for …” and confirm its card.</div></div>
 </div>
@@ -318,6 +324,24 @@ a { color: #C2381F; } a:not([class]):hover { color: #8F2915; }
 <div class="rt"><span class="mp-sub mp-w6">{{ r.name }}</span><span class="mp-foot mp-ink2">{{ r.sub }}</span><div class="tags"><sc-for list="{{ r.tags }}" as="tg" hint-placeholder-count="1"><span class="mp-chip chip-s {{ tg.c }}"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC[tg.i] }}"></path></svg>{{ tg.t }}</span></sc-for></div></div>
 <div class="rv"><span class="mp-sub mp-w6"><span class="{{ r.a.c }}" role="{{ r.a.r }}" aria-label="{{ r.a.l }}">{{ r.a.v }}</span></span><span class="mp-foot {{ r.bC }}"><span class="{{ r.b.c }}" role="{{ r.b.r }}" aria-label="{{ r.b.l }}">{{ r.b.v }}</span></span></div>
 </div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<!-- MA-381: the kinds first, as disclosure groups; one open, its eight largest, then “The other N” and “Show all N” (iPhone v5 · Lists 1a, carried to iPad) -->
+<sc-if value="{{ k.isDisc }}" hint-placeholder-val="{{ false }}">
+<div>
+<div class="sh4"><span class="mp-over mp-ink2">{{ k.over }}</span><span class="mp-foot mp-ink2">{{ k.right }}</span></div>
+<div class="mp-group">
+<sc-for list="{{ k.items }}" as="r" hint-placeholder-count="6">
+<sc-if value="{{ r.isKind }}" hint-placeholder-val="{{ true }}"><div class="mp-row row4 i-kind {{ r.oc }}" role="button" tabindex="0" aria-expanded="{{ r.exp }}"><span class="i-sw" style="background: {{ r.sw }}"></span><div class="rt"><span class="mp-sub mp-w6">{{ r.name }}</span><span class="mp-foot mp-ink2">{{ r.sub }}</span></div><div class="rv"><span class="mp-sub mp-w6"><span class="{{ r.a.c }}" role="{{ r.a.r }}" aria-label="{{ r.a.l }}">{{ r.a.v }}</span></span><span class="mp-foot mp-ink2">{{ r.pct }}</span></div><svg class="lc i-chv" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ r.chv }}"></path></svg></div></sc-if>
+<sc-if value="{{ r.isRec }}" hint-placeholder-val="{{ false }}"><div class="mp-row row4" role="link" tabindex="0">
+<div class="mp-row-lead {{ r.leadC }}">{{ r.lead }}</div>
+<div class="rt"><span class="mp-sub mp-w6">{{ r.name }}</span><span class="mp-foot mp-ink2">{{ r.sub }}</span><div class="tags"><sc-for list="{{ r.tags }}" as="tg" hint-placeholder-count="1"><span class="mp-chip chip-s {{ tg.c }}"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC[tg.i] }}"></path></svg>{{ tg.t }}</span></sc-for></div></div>
+<div class="rv"><span class="mp-sub mp-w6"><span class="{{ r.a.c }}" role="{{ r.a.r }}" aria-label="{{ r.a.l }}">{{ r.a.v }}</span></span><span class="mp-foot {{ r.bC }}"><span class="{{ r.b.c }}" role="{{ r.b.r }}" aria-label="{{ r.b.l }}">{{ r.b.v }}</span></span></div>
+
+</div></sc-if>
+<sc-if value="{{ r.isMore }}" hint-placeholder-val="{{ false }}"><div class="mp-row row4 i-more" role="button" tabindex="0"><span class="mp-foot mp-ink2">{{ r.sub }}</span><span class="mp-sub mp-w6 i-acc">{{ r.name }}</span></div></sc-if>
 </sc-for>
 </div>
 </div>
@@ -423,7 +447,7 @@ const key = (k) => ({ k: k, href: 'https://duttaarun2015.atlassian.net/browse/' 
 const N2 = (a) => a.map((n) => ({ b: n[0], t: n[1] }));
 
 /* ---------- blocks and card parts (one vocabulary for both doors) ---------- */
-const BK = ['Hero', 'Card', 'Sect', 'Banner', 'Filters'];
+const BK = ['Hero', 'Card', 'Sect', 'Banner', 'Filters', 'Disc'];
 const blk = (type, o) => { const b = {}; BK.forEach((x) => { b['is' + x] = x === type; }); return Object.assign(b, o); };
 const PK = ['P', 'Foot', 'Big', 'Edit', 'Audit', 'KV', 'List', 'Chart', 'Cols', 'Files', 'Btns', 'Chips', 'Tbl', 'Code', 'Ask'];
 const prt = (type, o) => { const b = {}; PK.forEach((x) => { b['is' + x] = x === type; }); return Object.assign(b, o || {}); };
@@ -561,6 +585,19 @@ const matCard = (priv, only) => card('Maturing next', 'from the records', [list(
 { hasI: true, i: 'policy', name: 'LIC Jeevan Anand', sub: '28 Mar 2031 · Asha · ' + (priv ? 'a yearly premium' : 'premium ₹42,000 a year'), a: V(inr(1000000), priv), b: T('sum assured') },
 { hasI: true, i: 'account_balance', name: 'PPF · SBI', sub: '31 Mar 2031 · Arun · 7.1%', a: V(inr(680000), priv), b: T('today') }
 ].filter((x, i) => !only || i > 0)), F('A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.')]);
+/* MA-381: the kinds first, as disclosure groups (iPhone v5 · Lists 1a, carried to iPad): each kind one row with its count, total and share;
+   one open, its eight largest in the list's own flow, then "The other N" and "Show all N". This household's largest kind has six, so nothing folds. */
+const KSW = { prop: 'var(--mp-chart-line)', pen: 'var(--mp-chart-2)', inv: 'var(--mp-chart-4)', dep: 'var(--mp-chart-5)', cash: 'var(--mp-chart-3)', pol: 'var(--mp-chart-1)' };
+const KSUB = { prop: 'Flat, Pune’s valuation is overdue', pen: 'Both unlock at 57', inv: '2 in India · 1 with no buy history', dep: 'Nationwide matures Mon 14 Dec', cash: 'Ready today · 1 in India', pol: 'LIC matures 28 Mar 2031' };
+const KMANY = { inv: 'investments', prop: 'homes', cash: 'accounts', dep: 'deposits', pen: 'pensions', pol: 'policies' };
+const discKinds = (priv, open, lim) => { const ks = ['prop', 'pen', 'inv', 'dep', 'cash', 'pol'].sort((a, b) => sum(REC[b].map(inG)) - sum(REC[a].map(inG))); const items = [];
+  ks.forEach((k) => { const rs = REC[k].slice().sort((a, b) => inG(b) - inG(a)), on = k === open, g = sum(rs.map(inG));
+    items.push({ isKind: true, isRec: false, isMore: false, oc: on ? 'open' : '', exp: on ? 'true' : 'false', sw: KSW[k], name: GN[k] + ' · ' + rs.length, sub: KSUB[k], a: V(gbp(g), priv), pct: pcs((g / OWN) * 100), chv: on ? 'm18 15-6-6-6 6' : 'm6 9 6 6 6-6' });
+    if (!on) return;
+    rs.slice(0, lim).forEach((r) => items.push(Object.assign({ isKind: false, isRec: true, isMore: false }, RW(recRow(r, priv)))));
+    if (rs.length > lim) { const rest = rs.slice(lim); items.push({ isKind: false, isRec: false, isMore: true, name: 'Show all ' + rs.length + ' ' + KMANY[k], sub: 'The other ' + rest.length + ' · ' + (priv ? '£0,000' : gbp(sum(rest.map(inG)))) }); }
+  });
+  return blk('Disc', { over: 'By kind', right: 'one open at a time', items: items }); };
 PG.assets = (o) => { o = o || {}; const priv = !!o.priv, f = !!o.filtered;
 if (f) {
 const rs = [REC.dep[1], REC.dep[2], REC.pol[0]], tr = sum(rs.map((r) => r.v));
@@ -569,7 +606,7 @@ split: [{ l: 'Liquid', a: V('₹0', priv), s: 'none' }, { l: 'Notice', a: V('₹
 return { title: 'Assets', meta: 'Filtered: Country India, Matures in 1 to 5 years · Mon 26 Oct, 09:41 · Illustrative figures', filters: filt(true), cols: [[hero, grpSect('dep', priv, [REC.dep[1], REC.dep[2]]), grpSect('pol', priv)], [matCard(priv, true), card('', '', [F('Filters only change the view. Clear them to see all 17 records again; nothing here changes a record.', 'filter_alt')])]] };
 }
 return { title: 'Assets', meta: 'Mon 26 Oct, 09:41 · investments at the Fri 23 Oct close, the rest as last recorded · Illustrative figures', filters: filt(false),
-cols: [[ownHero(priv), grpSect('inv', priv), grpSect('prop', priv), whereCard(priv)], [grpSect('cash', priv), grpSect('dep', priv), grpSect('pen', priv), grpSect('pol', priv), matCard(priv)]] };
+cols: [[ownHero(priv), discKinds(priv, 'inv', 8), whereCard(priv)], [matCard(priv)]] };
 };
 
 /* Parag Parikh Flexi Cap: 46 SIPs of ₹10,000 on the 10th, Jan 2023 to Oct 2026; 6,437.512 units at NAV ₹87.30 */
@@ -738,9 +775,13 @@ const budPage = (pv) => {
     months: segs(['Sep', 'Oct', 'Nov'], 'Oct'), whose: segs(['Household', 'Me', 'Asha'], 'Household'),
     hero: { over: 'October · closed', chip: rt('▲ ', L(planG - actG), ' over plan'), a: L(SUR_A), lab: 'surplus', sub: rt('Plan ', L(SUR_P), ' · savings rate ' + pc1(SUR_A / INC) + ', plan ' + pc1(SUR_P / INC)),
       split: [{ l: 'Income', a: L(INC), n: rt('salaries and rent') }, { l: 'EMIs', a: L(EMI), n: rt('3 loans') }, { l: 'SIP', a: L(SIP), n: rt('1 fund') }, { l: 'Spending', a: L(actG), n: rt('of ', L(planG), ' planned') }] },
-    cats: { right: rt(L(actG), ' of ', L(planG)), rows: CATS.map((c) => ({ name: c[0], act: L(c[2]), plan: L(c[1]), w: Math.round(Math.min(c[2] / c[1], 1) * 1000) / 10 + '%',
-      d: pv ? rt(c[2] > c[1] ? '▲ over' : c[2] < c[1] ? '▼ under' : 'on plan') : c[2] > c[1] ? rt('▲ ', L(c[2] - c[1]), ' over') : c[2] < c[1] ? rt('▼ ', L(c[1] - c[2]), ' under') : rt('on plan'),
-      aria: c[0] + ': ' + Math.round((c[2] / c[1]) * 100) + ' per cent of plan' })) },
+    // MA-381: the seven largest plans, then the rest as one line, “Other 5”, and “Show all 12”, which adds them in place (iPhone v5 · Lists 1a).
+    cats: (() => { const S = CATS.slice().sort((a, b) => b[1] - a[1]), TOP = S.slice(0, 7), REST = S.slice(7), rP = sum(REST.map((c) => c[1])), rA = sum(REST.map((c) => c[2]));
+      const row = (c) => ({ name: c[0], act: L(c[2]), plan: L(c[1]), w: Math.round(Math.min(c[2] / c[1], 1) * 1000) / 10 + '%', isOther: false, notOther: true, names: '',
+        d: pv ? rt(c[2] > c[1] ? '▲ over' : c[2] < c[1] ? '▼ under' : 'on plan') : c[2] > c[1] ? rt('▲ ', L(c[2] - c[1]), ' over') : c[2] < c[1] ? rt('▼ ', L(c[1] - c[2]), ' under') : rt('on plan'),
+        aria: c[0] + ': ' + Math.round((c[2] / c[1]) * 100) + ' per cent of plan' });
+      const other = Object.assign(row(['Other ' + REST.length, rP, rA]), { isOther: true, notOther: false, names: REST.map((c) => c[0]).join(', '), aria: 'The other ' + REST.length + ': ' + Math.round((rA / rP) * 100) + ' per cent of their plan' });
+      return { right: rt(L(actG), ' of ', L(planG)), rows: TOP.map(row).concat([other]), more: 'Show all ' + CATS.length + ' categories', moreSub: 'adds the other ' + REST.length + ' here' }; })(),
     income: { right: L(INC), rows: [
       { i: 'person', name: 'Arun', sub: 'net salary', a: L(salA), hasB: false, b: E },
       { i: 'person', name: 'Asha', sub: 'net salary', a: L(salS), hasB: false, b: E },
@@ -807,13 +848,15 @@ B({ id: 'd-bud', tid: 'D1', name: 'iPad · Budget', arch: 'ARCHITECTURE.md §12 
    ['The chat, a sheet away,', 'shows the morning that closed October: the two statements sent at 08:40 and saved at 08:44, and the check-in closed at 09:02, with Undo. No iPad is 1393 pt wide, so on iPad the chat is always a sheet over the screen, never a column beside it (MA-301 c 1c).'],
    ['Where the sheet sits:', 'in the middle of the screen, the same margin above it as below. Centred in the window at desktop and tablet widths (Arun, 25 Nov 2026).'],
    ['Correct in place, create in the chat:', 'an admin taps a plan, income or salary figure and corrects it; a new category is made only in the chat, by an admin. A member who is not an admin views only.'],
-   ['Glass is the controls only:', 'the sidebar, the toolbar buttons and the composer; the hero, the cards and the bars are solid Warm ledger.']]),
+   ['Glass is the controls only:', 'the sidebar, the toolbar buttons and the composer; the hero, the cards and the bars are solid Warm ledger.'],
+   ['MA-381:', 'plan against actual shows the seven largest plans, then the other five as one line, “Other 5”, and “Show all 12 categories”, which adds them in place; nothing scrolls on its own (iPhone v5 · Lists 1a).']]),
 B({ id: 'd-as', tid: 'D2', name: 'iPad · Assets', arch: 'ARCHITECTURE.md §9.1, §9.3, §4.8', intro: 'Everything the household owns on iPad in landscape: the four filters across the top, the total and how much of it is liquid, then every record by kind in two columns. At 9:41 on Mon 26 Oct, the morning’s chat a sheet away. Light, dark, and privacy on.', keys: ['MA-217'] },
-  pair('iPad · Assets', { on: 'Assets', title: 'Assets', page: (pv) => PG.assets({ priv: pv }), lay: [[0], [1, 2, 3], [4, 5, 6, 7, 8]], ph: 'Ask about Assets' }).concat([frame('iPad · Assets', TH[1], { on: 'Assets', title: 'Assets', page: (pv) => PG.assets({ priv: pv }), lay: [[0], [1, 2, 3], [4, 5, 6, 7, 8]], ph: 'Ask about Assets', priv: true })]),
+  pair('iPad · Assets', { on: 'Assets', title: 'Assets', page: (pv) => PG.assets({ priv: pv }), lay: [[0], [1], [2, 3]], ph: 'Ask about Assets' }).concat([frame('iPad · Assets', TH[1], { on: 'Assets', title: 'Assets', page: (pv) => PG.assets({ priv: pv }), lay: [[0], [1], [2, 3]], ph: 'Ask about Assets', priv: true })]),
   [['The figures are iPhone · Assets’:', '17 records, £691,694 owned and £37,596 of it liquid at 9:41, the Monzo savings of 09:41 included and Home, Reading still at £415,000 (its correction comes at 09:52).'],
    ['The four filters sit in one row', 'at regular width; each opens the same partial sheet as on iPhone.'],
    ['Privacy on', 'masks every amount on the screen and in the chat’s sheet, the hero’s included; the eye in the toolbar is tinted. Counts, names and dates stay.'],
-   ['Created in the chat only:', 'the screen has no add button; the chat, a sheet away, is where the Monzo savings came from.']]),
+   ['Created in the chat only:', 'the screen has no add button; the chat, a sheet away, is where the Monzo savings came from.'],
+   ['MA-381:', 'the records come under their kinds as disclosure groups, as iPhone v5 · Lists 1a picks: each kind one row with its count, total and share, one open at a time (Investments here), its eight largest, then “The other N” and “Show all N”. This household’s largest kind has six, so nothing folds; nothing scrolls on its own.']]),
 B({ id: 'd-asset', tid: 'D3', name: 'iPad · An asset', arch: 'ARCHITECTURE.md §9.3, §6.6, §4.8', intro: 'Asha’s Parag Parikh Flexi Cap, pushed from Assets: ₹5,61,995 (£4,996) with the value series across the screen, the XIRR of 10.7% with the engine’s working beneath it, then the returns, the SIP’s events and the file in two columns.', keys: ['MA-217', 'MA-212'] },
   pair('iPad · An asset', { on: 'Assets', back: 'Assets', title: 'Parag Parikh Flexi Cap', page: () => PG.asset({ wide: true }), lay: [[0, 1], [2, 4], [3]], ph: 'Ask about this fund' }),
   [['The figures and the working are iPhone · An asset’s:', '47 dated flows, Newton’s method from 8% to 10.687%, shown as 10.7%; the value series is derived from the figure set’s figures, each SIP grown at the XIRR.'],

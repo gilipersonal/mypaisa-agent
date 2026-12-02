@@ -152,6 +152,10 @@ a { color: #C2381F; } a:not([class]):hover { color: #8F2915; }
 /* the household strip carries balances, so it is solid ledger, never glass (MA-300, P1-2) */
 .strip.solid { position: relative; background: var(--mp-surface); color: var(--mp-ink); box-shadow: inset 0 0 0 1px var(--mp-line), 0 2px 10px rgba(0, 0, 0, 0.08); }
 .strip.solid .mp-up { color: var(--mp-up); }
+/* MA-381: the kinds as disclosure groups */
+.i-kind { align-items: center; min-height: 60px; } .i-kind.open { background: var(--mp-surface-2); }
+.i-sw { width: 14px; height: 14px; border-radius: 4px; flex: none; } .i-chv { width: 18px; height: 18px; color: var(--mp-ink-2); flex: none; }
+.i-more { justify-content: space-between; align-items: center; min-height: 52px; } .i-acc { color: var(--mp-accent); }
 </style>
 </helmet>
 
@@ -215,6 +219,23 @@ a { color: #C2381F; } a:not([class]):hover { color: #8F2915; }
 <div class="rt"><span class="mp-sub mp-w6">{{ r.name }}</span><span class="mp-foot mp-ink2">{{ r.sub }}</span><div class="tags"><sc-for list="{{ r.tags }}" as="tg" hint-placeholder-count="1"><span class="mp-chip chip-s {{ tg.c }}"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC[tg.i] }}"></path></svg>{{ tg.t }}</span></sc-for></div></div>
 <div class="rv"><span class="mp-sub mp-w6"><span class="{{ r.a.c }}" role="{{ r.a.r }}" aria-label="{{ r.a.l }}">{{ r.a.v }}</span></span><span class="mp-foot {{ r.bC }}"><span class="{{ r.b.c }}" role="{{ r.b.r }}" aria-label="{{ r.b.l }}">{{ r.b.v }}</span></span></div>
 </div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<!-- MA-381: the kinds first, as disclosure groups; one open, its five largest, then “Show all” (iPhone v5 · Lists 1a) -->
+<sc-if value="{{ k.isDisc }}" hint-placeholder-val="{{ false }}">
+<div>
+<div class="sh4"><span class="mp-over mp-ink2">{{ k.over }}</span><span class="mp-foot mp-ink2">{{ k.right }}</span></div>
+<div class="mp-group">
+<sc-for list="{{ k.items }}" as="r" hint-placeholder-count="6">
+<sc-if value="{{ r.isKind }}" hint-placeholder-val="{{ true }}"><div class="mp-row row4 i-kind {{ r.oc }}" role="button" tabindex="0" aria-expanded="{{ r.exp }}"><span class="i-sw" style="background: {{ r.sw }}"></span><div class="rt"><span class="mp-sub mp-w6">{{ r.name }}</span><span class="mp-foot mp-ink2">{{ r.sub }}</span></div><div class="rv"><span class="mp-sub mp-w6"><span class="{{ r.a.c }}" role="{{ r.a.r }}" aria-label="{{ r.a.l }}">{{ r.a.v }}</span></span><span class="mp-foot mp-ink2">{{ r.pct }}</span></div><svg class="lc i-chv" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ r.chv }}"></path></svg></div></sc-if>
+<sc-if value="{{ r.isRec }}" hint-placeholder-val="{{ false }}"><div class="mp-row row4" role="link" tabindex="0">
+<div class="mp-row-lead {{ r.leadC }}">{{ r.lead }}</div>
+<div class="rt"><span class="mp-sub mp-w6">{{ r.name }}</span><span class="mp-foot mp-ink2">{{ r.sub }}</span><div class="tags"><sc-for list="{{ r.tags }}" as="tg" hint-placeholder-count="1"><span class="mp-chip chip-s {{ tg.c }}"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC[tg.i] }}"></path></svg>{{ tg.t }}</span></sc-for></div></div>
+<div class="rv"><span class="mp-sub mp-w6"><span class="{{ r.a.c }}" role="{{ r.a.r }}" aria-label="{{ r.a.l }}">{{ r.a.v }}</span></span><span class="mp-foot {{ r.bC }}"><span class="{{ r.b.c }}" role="{{ r.b.r }}" aria-label="{{ r.b.l }}">{{ r.b.v }}</span></span></div>
+</div></sc-if>
+<sc-if value="{{ r.isMore }}" hint-placeholder-val="{{ false }}"><div class="mp-row row4 i-more" role="button" tabindex="0"><span class="mp-sub mp-w6 i-acc">{{ r.name }}</span><span class="mp-foot mp-ink2">{{ r.sub }}</span></div></sc-if>
 </sc-for>
 </div>
 </div>
@@ -304,7 +325,7 @@ const key = (k) => ({ k: k, href: 'https://duttaarun2015.atlassian.net/browse/' 
 const N2 = (a) => a.map((n) => ({ b: n[0], t: n[1] }));
 
 /* ---------- blocks and card parts (one vocabulary for both doors) ---------- */
-const BK = ['Hero', 'Card', 'Sect', 'Banner', 'Filters'];
+const BK = ['Hero', 'Card', 'Sect', 'Banner', 'Filters', 'Disc'];
 const blk = (type, o) => { const b = {}; BK.forEach((x) => { b['is' + x] = x === type; }); return Object.assign(b, o); };
 const PK = ['P', 'Foot', 'Big', 'Edit', 'Audit', 'KV', 'List', 'Chart', 'Cols', 'Files', 'Btns', 'Chips', 'Tbl', 'Code', 'Ask'];
 const prt = (type, o) => { const b = {}; PK.forEach((x) => { b['is' + x] = x === type; }); return Object.assign(b, o || {}); };
@@ -424,6 +445,21 @@ const recRow = (r, priv) => ({ lead: r.lead, name: r.name, sub: r.sub, tags: [r.
 const grpTot = (rs, priv) => { const g = sum(rs.map(inG)); return V(gbp(g), priv); };
 const grpSect = (k, priv, rs) => sect(GN[k], grpTot(rs || REC[k], priv), (rs || REC[k]).map((r) => recRow(r, priv)));
 
+/* MA-381: the kinds first, as disclosure groups (iPhone v5 · Lists 1a): each kind one row with its count, total and share; one open,
+   its five largest in the list's own flow, then "Show all" for the rest. Nothing scrolls on its own; the page does. */
+const KSW = { prop: 'var(--mp-chart-line)', pen: 'var(--mp-chart-2)', inv: 'var(--mp-chart-4)', dep: 'var(--mp-chart-5)', cash: 'var(--mp-chart-3)', pol: 'var(--mp-chart-1)' };
+const KSUB = { prop: 'Flat, Pune’s valuation is overdue', pen: 'Both unlock at 57', inv: '2 in India · 1 with no buy history', dep: 'Nationwide matures Mon 14 Dec', cash: 'Ready today · 1 in India', pol: 'LIC matures 28 Mar 2031' };
+const KONE = { inv: 'investment', prop: 'home', cash: 'account', dep: 'deposit', pen: 'pension', pol: 'policy' };
+const KMANY = { inv: 'investments', prop: 'homes', cash: 'accounts', dep: 'deposits', pen: 'pensions', pol: 'policies' };
+const discKinds = (priv, open) => { const ks = ['prop', 'pen', 'inv', 'dep', 'cash', 'pol'].sort((a, b) => sum(REC[b].map(inG)) - sum(REC[a].map(inG))); const items = [];
+  ks.forEach((k) => { const rs = REC[k].slice().sort((a, b) => inG(b) - inG(a)), on = k === open, g = sum(rs.map(inG));
+    items.push({ isKind: true, isRec: false, isMore: false, oc: on ? 'open' : '', exp: on ? 'true' : 'false', sw: KSW[k], name: GN[k] + ' · ' + rs.length, sub: KSUB[k], a: V(gbp(g), priv), pct: pcs((g / OWN) * 100), chv: on ? 'm18 15-6-6-6 6' : 'm6 9 6 6 6-6' });
+    if (!on) return;
+    rs.slice(0, 5).forEach((r) => items.push(Object.assign({ isKind: false, isRec: true, isMore: false }, RW(recRow(r, priv)))));
+    if (rs.length > 5) { const rest = rs.slice(5); items.push({ isKind: false, isRec: false, isMore: true, name: 'Show all ' + rs.length + ' ' + KMANY[k], sub: 'the other ' + (rest.length === 1 ? KONE[k] : rest.length + ' ' + KMANY[k]) + ' · ' + (priv ? '£0,000' : gbp(sum(rest.map(inG)))) }); }
+  });
+  return blk('Disc', { over: 'By kind', right: 'one open at a time', items: items }); };
+
 /* ---------- pages: the web door draws them in its shell, the iPhone door in its frame ---------- */
 const PG = {};
 const filt = (on) => blk('Filters', { items: [['Kind', 'All kinds', false], ['Member', 'Everyone', false], ['Country', on ? 'India' : 'UK and India', on], ['Matures', on ? '1 to 5 years' : 'Any time', on]].map((f) => ({ k: f[0], v: f[1], on: f[2] ? 'on' : '' })), hasClear: !!on });
@@ -449,7 +485,7 @@ split: [{ l: 'Liquid', a: V('₹0', priv), s: 'none' }, { l: 'Notice', a: V('₹
 return { title: 'Assets', meta: 'Filtered: Country India, Matures in 1 to 5 years · Mon 26 Oct, 09:41 · Illustrative figures', filters: filt(true), cols: [[hero, grpSect('dep', priv, [REC.dep[1], REC.dep[2]]), grpSect('pol', priv)], [matCard(priv, true), card('', '', [F('Filters only change the view. Clear them to see all 17 records again; nothing here changes a record.', 'filter_alt')])]] };
 }
 return { title: 'Assets', meta: 'Mon 26 Oct, 09:41 · investments at the Fri 23 Oct close, the rest as last recorded · Illustrative figures', filters: filt(false),
-cols: [[ownHero(priv), grpSect('inv', priv), grpSect('prop', priv), whereCard(priv)], [grpSect('cash', priv), grpSect('dep', priv), grpSect('pen', priv), grpSect('pol', priv), matCard(priv)]] };
+cols: [[ownHero(priv), discKinds(priv, 'inv'), whereCard(priv)], [matCard(priv)]] };
 };
 
 /* Parag Parikh Flexi Cap: 46 SIPs of ₹10,000 on the 10th, Jan 2023 to Oct 2026; 6,437.512 units at NAV ₹87.30 */
@@ -751,7 +787,8 @@ B({ id: 'p-as', tid: 'P1', name: 'iPhone · Assets', arch: 'ARCHITECTURE.md §9.
 ['Liquid, notice or locked', 'in words with an icon on every row; Notice is £0, since the household has no notice account.'],
 ['The Member filter’s choices are Arun, Asha and Joint,', 'the owner chips the chat uses, with Everyone for the household.'],
 ['The 09:41 Monzo savings is in the list and the totals:', '£691,694 owned, £37,596 liquid; drawn at 9:41, before the 09:52 correction of Home, Reading. The Pune flat’s valuation has been overdue since 15 Jul.'],
-['Glass is only the back button, the toolbar group and the tab bar;', 'the hero, the groups and the cards are solid Warm ledger.']]),
+['Glass is only the back button, the toolbar group and the tab bar;', 'the hero, the groups and the cards are solid Warm ledger.'],
+['MA-381:', 'the records come under their kinds as disclosure groups, as iPhone v5 · Lists 1a picks: each kind one row with its count, total and share, one open at a time, its five largest, then “Show all 6 investments” for the rest; nothing scrolls on its own.']]),
 B({ id: 'p-asset', tid: 'P2', name: 'iPhone · An asset', arch: 'ARCHITECTURE.md §9.3, §6.6, §4.8', intro: 'Asha’s Parag Parikh Flexi Cap: ₹5,61,995 (£4,996), ₹4,60,000 paid in through a ₹10,000 SIP since Jan 2023, XIRR 10.7% with the engine’s working, the value series, the SIP’s events and the file. As it opens, scrolled to the working, then to the end.', keys: ['MA-217', 'MA-212'] },
 [].concat(both('iPhone · An asset', () => PG.asset({ phase: 'top' }), { back: 'Assets' }), both('iPhone · An asset · the working', () => PG.asset({ phase: 'work' }), { back: 'Assets' }), both('iPhone · An asset · scrolled to the end', () => PG.asset({ phase: 'end' }), { back: 'Assets' })),
 [['The working is the engine’s:', '47 dated flows, then Newton’s method from 8% to 10.687% (years of 365.25 days, the figure set’s 10.69%), shown as 10.7%. Claude only words it.'],

@@ -1,7 +1,8 @@
 <script lang="ts">
 	// Audit and Files (MA-184, picked 1a, Web v4 · Audit, activity and files 1a; MA-79, MA-149, MA-40): the shell's own
-	// two columns. The left one is the list, newest first, in days; the right one is the chosen row's whole story, or
-	// the chosen file. They stand side by side while the page is 900 px wide or more; under it the list is the page and
+	// two columns. The left one is the list, newest first, in days: today open and every day before it one line (MA-381,
+	// option a); the right one is the chosen row's whole story, or the chosen file, in the page's own flow: neither column
+	// scrolls on its own. They stand side by side while the page is 900 px wide or more; under it the list is the page and
 	// the chosen row is pushed as its own page, with Audit as the way back. The same address holds at every width, so a
 	// link, Back and a resize keep the row. Files is the second view of the same page. Every member reads it; nothing is
 	// created, corrected or deleted here: opening a file is the one thing that writes, and it writes only its own row.
@@ -41,6 +42,7 @@
 	import DetailSkeleton from './DetailSkeleton.svelte';
 	import ListSkeleton from './ListSkeleton.svelte';
 	import { useAudit } from './context.ts';
+	import { capOf } from './fold.ts';
 	import { PageWidth } from './page-width.svelte.ts';
 	import { placeQuery, readPlace, type AuditPlace, type AuditTab } from './view.ts';
 	import '#lib/styles/audit.css';
@@ -55,6 +57,7 @@
 
 	const place = $derived(readPlace(page.url.searchParams));
 	const split = $derived(width.split);
+	const cap = $derived(capOf(width.width));
 	const files = $derived(place.tab === 'files');
 
 	// whose view the header's pill names: the household, or a member's records
@@ -305,6 +308,7 @@
 								days={fileList.data.days}
 								chosen={chosenFile}
 								{split}
+								{cap}
 								onChoose={chooseFile}
 								onEnter={(id: string) => {
 									openFile(id, document.activeElement as HTMLElement | null);
@@ -315,6 +319,7 @@
 								days={changes.data.days}
 								chosen={chosenRow}
 								{split}
+								{cap}
 								onChoose={chooseRow}
 								onEnter={openFromList}
 							/>

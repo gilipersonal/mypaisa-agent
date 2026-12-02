@@ -143,6 +143,75 @@
 	border-top: 1px solid var(--mp-line);
 	box-sizing: border-box;
 }
+/* MA-381, option a: more than twelve plans open on their years, the next one open; an opened year shows eight lanes
+   (five on a phone), then the rest as one line and "Show all", in the page's own flow */
+.plv .tl-grp {
+	border-top: 1px solid var(--mp-line);
+}
+.plv .tl-grp.open {
+	background: color-mix(in srgb, var(--mp-surface-2) 55%, var(--mp-surface));
+	margin: 0 -18px;
+	padding: 0 18px;
+}
+.plv .tl-gh {
+	appearance: none;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 60px;
+	margin: 0;
+	padding: 8px 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.plv .tl-gh > .tl-t {
+	flex: 1;
+}
+.plv .tl-gh > .chv {
+	width: 20px;
+	height: 20px;
+	color: var(--mp-ink-2);
+}
+.plv .tl-gh:focus-visible,
+.plv-more > .mp-btn:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+	border-radius: 10px;
+}
+.plv .tl-more {
+	border-top: 1px solid var(--mp-line);
+}
+.plv-more {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 12px;
+	flex-wrap: wrap;
+	padding: 6px 0 2px;
+}
+.plv-more > .mp-btn {
+	gap: 6px;
+	margin-left: auto;
+}
+.plv-more > .mp-btn > .lc {
+	width: 18px;
+	height: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.plv .tl-grp.open ~ .tl-row {
+		animation: mo-rise var(--mo-base) var(--mo-smooth) both;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.plv .tl-grp.open ~ .tl-row {
+		animation: mo-fade var(--mo-fast) linear both;
+	}
+}
 .plv .tl-n {
 	grid-area: n;
 	min-width: 0;

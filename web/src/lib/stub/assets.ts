@@ -13,10 +13,13 @@ import {
 	type DatedRow,
 	type FilterMenu,
 	type GroupTone,
+	type GroupRest,
 	type KindBar,
 	type KindId,
+	type KindPeriod,
 	type ListGroup,
 	type ListRow,
+	type LookRow,
 	type MaturesFilter,
 	type RecChip,
 	type Split,
@@ -53,8 +56,51 @@ export const KINDS: readonly { id: KindId; label: string; tone: GroupTone }[] = 
 	{ id: 'cash', label: 'Cash', tone: 'c3' }
 ];
 
-/** A kind shows its eight largest records and folds the rest under More (the board's "built at eight"). */
-export const FOLD_AFTER = 8;
+/** MA-381 (board Web v5 · Lists 1a): an opened kind shows its eight largest, five under 600 px, then one line for the
+ * rest and "Show all", its page of its own. */
+export const SHOW_WIDE = 8;
+export const SHOW_NARROW = 5;
+/** Up to twelve records the page lists them all under their kinds, with nothing to fold (board 7). */
+export const FEW = 12;
+
+/** What one and many of a kind are called: "The other 26 deposits", "Search 34 deposits". */
+export const KIND_NOUN: Readonly<Record<KindId, { one: string; many: string }>> = {
+	property: { one: 'property', many: 'properties' },
+	pensions: { one: 'pension', many: 'pensions' },
+	investments: { one: 'investment', many: 'investments' },
+	deposits: { one: 'deposit', many: 'deposits' },
+	cash: { one: 'cash account', many: 'cash accounts' }
+};
+
+const NUMBER_WORDS = [
+	'No',
+	'One',
+	'Two',
+	'Three',
+	'Four',
+	'Five',
+	'Six',
+	'Seven',
+	'Eight',
+	'Nine',
+	'Ten',
+	'Eleven',
+	'Twelve'
+];
+const MONTH_LONG = [
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December'
+];
 
 const FOOT_MATURES =
 	'A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.';
@@ -153,8 +199,62 @@ function rowOf(h: StubHousehold, x: Held, view: View, head: DisplayCurrency, beh
 		note: noteOf(h, x.a, view),
 		...(chip ? { chip } : {}),
 		fig: fig(x.value, x.a.ccy),
-		...(beside ? { alt: beside } : {})
+		...(beside ? { alt: beside } : {}),
+		...(x.a.matures ? { when: x.a.matures, period: periodOf(x.a.matures, h.today).id } : {})
 	};
+}
+
+/** The period a day falls in, seen from today: this month, then the quarters to the end of next year, then the year
+ * after, then everything later; a quarter already begun starts at next month. */
+export function periodOf(day: string, today: string): { id: string; label: string; short: string } {
+	const [ty = 0, tm = 1] = today.split('-').map(Number);
+	const [y = 0, m = 1] = day.split('-').map(Number);
+	const month = (k: number) => dayParts(`2000-${String(k).padStart(2, '0')}-01`).month;
+	if (y < ty || (y === ty && m <= tm)) {
+		return {
+			id: 'm0',
+			label: `This month, ${MONTH_LONG[tm - 1] ?? ''} ${String(ty)}`,
+			short: `${month(tm)} ${String(ty)}`
+		};
+	}
+	if (y <= ty + 1) {
+		const q = Math.floor((m - 1) / 3);
+		const from = y === ty ? Math.max(q * 3 + 1, tm + 1) : q * 3 + 1;
+		const to = q * 3 + 3;
+		const span = from === to ? month(from) : `${month(from)} to ${month(to)}`;
+		return { id: `q${String(y)}-${String(q + 1)}`, label: `${span} ${String(y)}`, short: `${span} ${String(y)}` };
+	}
+	if (y === ty + 2) return { id: `y${String(y)}`, label: String(y), short: String(y) };
+	const later = `${String(ty + 3)} and later`;
+	return { id: 'later', label: later, short: later };
+}
+
+/** One plain line for a kind, what needs a look first: a valuation overdue, a price with no buy history, what matures
+ * this month; then what is plain about the rest: when they unlock, how many next year, how many in India. */
+export function kindLine(h: StubHousehold, id: KindId, items: readonly Held[]): string {
+	const n = items.length;
+	const parts: string[] = [];
+	const overdue = items.filter((x) => x.a.valuation_due !== undefined && x.a.valuation_due < h.today);
+	const due = items.filter((x) => x.a.valuation_due !== undefined && x.a.valuation_due >= h.today);
+	if (overdue.length === 1 && overdue[0]) parts.push(`${nameOf(overdue[0].a)}’s valuation is overdue`);
+	else if (overdue.length > 1) parts.push(`${String(overdue.length)} valuations are overdue`);
+	else if (due[0]) parts.push(`${nameOf(due[0].a)}’s valuation is due ${dayLabel(due[0].a.valuation_due ?? h.today)}`);
+	const month = h.today.slice(0, 7);
+	const thisMonth = items.filter((x) => x.a.matures !== undefined && x.a.matures.slice(0, 7) <= month).length;
+	if (thisMonth > 0) parts.push(`${String(thisMonth)} ${thisMonth === 1 ? 'matures' : 'mature'} this month`);
+	const next = String(Number(h.today.slice(0, 4)) + 1);
+	const nextYear = items.filter((x) => x.a.matures?.startsWith(next)).length;
+	if (nextYear > 0) parts.push(`${String(nextYear)} in ${next}`);
+	const ages = [...new Set(items.flatMap((x) => (x.a.unlocks_at === undefined ? [] : [String(x.a.unlocks_at)])))];
+	if (ages.length > 0)
+		parts.push(ages.length === 1 && n > 1 ? `All unlock at ${ages[0] ?? ''}` : `Unlock at ${listWords(ages)}`);
+	if (id === 'cash') parts.push('Ready today');
+	const india = items.filter((x) => x.a.country === 'IN').length;
+	if (india > 0 && india < n) parts.push(`${String(india)} in India`);
+	else if (india > 0) parts.push(n === 1 ? 'In India' : 'All in India');
+	const unpriced = items.filter((x) => x.a.xirr === null).length;
+	if (unpriced > 0) parts.push(`${String(unpriced)} with no buy history`);
+	return parts.slice(0, 2).join(' · ') || (n === 1 ? 'In the UK' : 'All in the UK');
 }
 
 function groupsOf(
@@ -164,7 +264,7 @@ function groupsOf(
 	view: View,
 	head: DisplayCurrency,
 	behind: boolean,
-	filters: AssetFilters
+	allGbp: number
 ) {
 	const kinds = KINDS.map((k) => ({ k, items: held.filter((x) => kindOf(x.a) === k.id) })).filter(
 		(g) => g.items.length > 0
@@ -175,24 +275,109 @@ function groupsOf(
 	);
 	return kinds.map((g, i): ListGroup => {
 		const items = [...g.items].sort((a, b) => b.gbp - a.gbp);
-		const rest = items.slice(FOLD_AFTER);
-		const group: ListGroup = {
+		const noun = KIND_NOUN[g.k.id];
+		const kindTotal = totals[i] ?? 0;
+		// The rest after the first rows, in the head's currency, so the shown rows and the rest add up to the kind's total.
+		const restAfter = (shown: number): GroupRest | undefined => {
+			const left = items.slice(shown);
+			if (left.length === 0) return undefined;
+			const firstPart = Math.round(sum(items.slice(0, shown).map((x) => x.shown)));
+			return {
+				label: `The other ${String(left.length)} ${left.length === 1 ? noun.one : noun.many}`,
+				total: fig(Math.max(0, kindTotal - firstPart), head)
+			};
+		};
+		const wide = restAfter(SHOW_WIDE);
+		const narrow = restAfter(SHOW_NARROW);
+		const share = pc(sum(items.map((x) => x.gbp)), allGbp);
+		return {
 			id: g.k.id,
 			label: `${g.k.label} · ${String(items.length)}`,
+			name: g.k.label,
+			noun,
 			tone: g.k.tone,
-			total: fig(totals[i] ?? 0, head),
-			rows: items.map((x) => rowOf(h, x, view, head, behind))
+			total: fig(kindTotal, head),
+			count: items.length,
+			share,
+			shareText: shareText(share),
+			line: kindLine(h, g.k.id, items),
+			rows: items.map((x) => rowOf(h, x, view, head, behind)),
+			...(wide || narrow ? { rest: { ...(wide ? { wide } : {}), ...(narrow ? { narrow } : {}) } } : {}),
+			...(narrow
+				? { all: { label: `Show all ${String(items.length)} ${noun.many}`, href: `/assets/kind/${g.k.id}` } }
+				: {})
 		};
-		// A kind opens by itself when the Kind filter is set to it, or when the filters leave eight or fewer.
-		if (rest.length > 0 && filters.kind !== g.k.id && held.length > FOLD_AFTER) {
-			group.fold = FOLD_AFTER;
-			group.more = {
-				label: `${String(rest.length)} more`,
-				total: fig(Math.round(sum(rest.map((x) => x.shown))), head)
-			};
-		}
-		return group;
 	});
+}
+
+/** The periods one kind's records mature in, soonest first, each with its count and its total in the head's currency;
+ * the totals add up to the kind's. Absent when none of them has a date. */
+function periodsOf(h: StubHousehold, items: readonly Held[], total: number, head: DisplayCurrency): KindPeriod[] {
+	const dated = items.filter((x) => x.a.matures !== undefined);
+	if (dated.length === 0) return [];
+	const byId = new Map<string, { label: string; short: string; first: string; items: Held[] }>();
+	for (const x of dated) {
+		const day = x.a.matures ?? h.today;
+		const p = periodOf(day, h.today);
+		const at = byId.get(p.id) ?? { label: p.label, short: p.short, first: day, items: [] };
+		at.items.push(x);
+		if (day < at.first) at.first = day;
+		byId.set(p.id, at);
+	}
+	const list = [...byId.entries()].sort((a, b) => a[1].first.localeCompare(b[1].first));
+	const totals = largestRemainder(
+		list.map(([, p]) => sum(p.items.map((x) => x.shown))),
+		total
+	);
+	return list.map(([id, p], i) => ({
+		id,
+		label: p.label,
+		short: p.short,
+		count: p.items.length,
+		total: fig(totals[i] ?? 0, head),
+		share: pc(totals[i] ?? 0, total)
+	}));
+}
+
+/** Needs a look: a valuation overdue or due, the deposits maturing this month, a holding with no buy history. */
+function lookOf(h: StubHousehold, held: readonly Held[], view: View): LookRow[] {
+	const rows: LookRow[] = [];
+	for (const x of held.filter((y) => y.a.valuation_due !== undefined)) {
+		const day = x.a.valuation_due ?? h.today;
+		rows.push({
+			id: `look-${x.a.id}`,
+			icon: 'clock',
+			title: nameOf(x.a),
+			note: `${day < h.today ? `Valuation overdue since ${dayLabel(day)}` : `Valuation due ${dayLabel(day)}`} · ${noteOf(h, x.a, view)}`,
+			to: { record: x.a.id }
+		});
+	}
+	const month = h.today.slice(0, 7);
+	const maturing = held
+		.filter((x) => x.a.matures?.slice(0, 7) === month && (x.a.matures ?? '') >= h.today)
+		.sort((a, b) => (a.a.matures ?? '').localeCompare(b.a.matures ?? ''));
+	if (maturing.length > 0) {
+		rows.push({
+			id: 'look-maturing',
+			icon: 'calendar',
+			title:
+				maturing.length === 1
+					? `${nameOf(maturing[0]?.a ?? { id: '', name: '' })} matures this month`
+					: `${String(maturing.length)} deposits mature this month`,
+			note: `${listWords(maturing.map((x) => `${nameOf(x.a).split(' · ').at(-1) ?? ''} ${dayLabel(x.a.matures ?? h.today)}`))} · MyPaisa asks on the day`,
+			to: { kind: 'deposits' }
+		});
+	}
+	for (const x of held.filter((y) => y.a.xirr === null)) {
+		rows.push({
+			id: `look-${x.a.id}`,
+			icon: 'circle-question-mark',
+			title: `${nameOf(x.a)} has no buy history`,
+			note: 'Its gain cannot be worked out until it does',
+			to: { record: x.a.id }
+		});
+	}
+	return rows;
 }
 
 const KIND_LABEL: Record<KindId | 'all', string> = {
@@ -550,7 +735,8 @@ export function buildAssets(
 					: {}),
 				byKind,
 				maturing: { rows: maturing(h, all, head), foot: FOOT_MATURES },
-				whose: whose(h, known, all, total, head, behind)
+				whose: whose(h, known, all, total, head, behind),
+				look: lookOf(h, all, known)
 			};
 
 	return {
@@ -558,7 +744,18 @@ export function buildAssets(
 		empty: all.length === 0,
 		...(filtered ? { matching: `${String(shown.length)} of ${count(all.length, 'record')}` } : {}),
 		...(filtered && shown.length === 0 ? { noMatch: noMatch(filters) } : {}),
-		groups: groupsOf(h, shown, shownTotal, known, head, behind, filters),
+		...(all.length > 0 && all.length <= FEW
+			? {
+					few: {
+						title: `${NUMBER_WORDS[all.length] ?? String(all.length)} ${all.length === 1 ? 'record' : 'records'}, so no kinds to open`,
+						text: `Up to ${String(FEW)} records the page lists them all, as here. From ${String(FEW + 1)} it opens on its kinds. New records are added in the chat.`
+					}
+				}
+			: {}),
+		...(filters.kind !== 'all' && shown.some((x) => x.a.matures !== undefined)
+			? { periods: periodsOf(h, shown, shownTotal, head) }
+			: {}),
+		groups: groupsOf(h, shown, shownTotal, known, head, behind, allGbp),
 		summary
 	};
 }

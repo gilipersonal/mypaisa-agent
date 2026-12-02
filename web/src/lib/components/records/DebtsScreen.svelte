@@ -1,8 +1,10 @@
 <script lang="ts">
-	// Debts (MA-214; board Web v4 · Assets and debts 1a, item b, picked 1 Dec 2026): laid out as Assets is. The loans
-	// and the card at the left, each with how much is repaid and when it ends, and what is coming up under them; beside
-	// them what we owe, how it runs off to the day the last loan ends, by member, and the card; until a loan is chosen,
-	// then that loan on one sheet. Under 700 px of page, two pages. Nothing is created or deleted here.
+	// Debts (MA-214; board Web v4 · Assets and debts 1a, item b, picked 1 Dec 2026; MA-381, Web v5 · Lists 1a): laid out
+	// as Assets is. The loans and the card at the left, each with how much is repaid and when it ends, and what is coming
+	// up under them; beside them what we owe, how it runs off to the day the last loan ends, by member, and the card;
+	// until a loan is chosen, then that loan on one sheet beside them. With 12 debts or fewer they are listed under their
+	// kinds; from 13 the page opens on its kinds as Assets does. Nothing scrolls inside a card. Under 700 px of page, two
+	// pages. Nothing is created or deleted here.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
@@ -17,6 +19,8 @@
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import type { Overview } from '#lib/wealth/overview.ts';
 	import DatedRows from './DatedRows.svelte';
+	import { debtsView } from './filters.svelte.ts';
+	import KindsPane from './KindsPane.svelte';
 	import ListPane from './ListPane.svelte';
 	import Money from './Money.svelte';
 	import Msg from './Msg.svelte';
@@ -32,6 +36,7 @@
 	const choice = useHeaderChoice();
 	const shell = useShell();
 	const narrow = new MediaQuery('(max-width: 699px)', false);
+	const phone = new MediaQuery('(max-width: 599px)', false);
 
 	const page = createQuery(() => ({
 		...debtsQuery(source, choice.view, choice.currency),
@@ -117,7 +122,7 @@
 			</div>
 		</div>
 	{:else}
-		<div class="two">
+		<div class={solo || id ? 'two' : 'l5-ovw'}>
 			{#if !(solo && id)}
 				<div class="lcol">
 					{#if solo && data}
@@ -126,7 +131,19 @@
 						<div class="mp-skel sk-hero" aria-hidden="true"></div>
 					{/if}
 					{#if data}
-						<ListPane groups={data.groups} chosen={id} base="/debts" label="The debts" />
+						{#if data.few}
+							<ListPane groups={data.groups} chosen={id} base="/debts" label="The debts" />
+						{:else}
+							<KindsPane
+								groups={data.groups}
+								chosen={id}
+								base="/debts"
+								label="The debts, by kind"
+								narrow={phone.current}
+								view={debtsView}
+								of="of what we owe"
+							/>
+						{/if}
 						{#if data.comingUp.length > 0}
 							<section class="mp-card cpad" aria-labelledby="ad-coming">
 								<div class="ctl">

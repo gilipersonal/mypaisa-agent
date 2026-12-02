@@ -1,12 +1,14 @@
 <script lang="ts">
 	// The Record filter's list (MA-184, board 2): first what changed in the range, with its count, then every record and
 	// file the member may see, with a search. Used in the Record menu from 600 px and in the Filters sheet under it.
-	// The arrows move between the choices; Return or a click chooses.
+	// The arrows move between the choices; Return or a click chooses. The list is bounded, never a box that scrolls on
+	// its own (MA-381, option a): eight choices, then one line saying how many more, which the search finds.
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Search from '@lucide/svelte/icons/search';
 	import type { FilterMenus } from '#lib/api/audit.ts';
+	import { OPEN_ROWS, capped } from './fold.ts';
 
 	let {
 		menus,
@@ -29,7 +31,8 @@
 		if (!q) return null;
 		return menus.everything.filter((c) => c.label.toLowerCase().includes(q));
 	});
-	const shown = $derived(found ?? (whole ? menus.everything : menus.records));
+	const listed = $derived(found ?? (whole ? menus.everything : menus.records));
+	const shown = $derived(capped(listed, OPEN_ROWS, false));
 
 	function rove(event: KeyboardEvent) {
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -82,7 +85,7 @@
 			</button>
 			<div class="vm-h" aria-hidden="true">{whole ? menus.everythingLabel : menus.recordsHeading}</div>
 		{/if}
-		{#each shown as c (c.id)}
+		{#each shown.shown as c (c.id)}
 			<button
 				type="button"
 				class="vm-i"
@@ -99,6 +102,15 @@
 		{:else}
 			<p class="vm-f">Nothing is called that.</p>
 		{/each}
+		{#if shown.rest > 0}
+			<p class="vm-f au-rcmore" aria-live="polite">
+				{#if found}
+					{shown.rest} more {shown.rest === 1 ? 'match' : 'matches'}: keep typing to narrow them.
+				{:else}
+					{shown.rest} more: type a few letters of a name to find {shown.rest === 1 ? 'it' : 'them'}.
+				{/if}
+			</p>
+		{/if}
 		{#if !whole && !found}
 			<div class="au-sep" role="presentation"></div>
 			<button type="button" class="vm-i" data-choice onclick={() => (whole = true)}>

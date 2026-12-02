@@ -382,7 +382,8 @@ function planSpec(c: CategoryNow, open: boolean): EditSpec {
 
 const timeIn = (at: Date) => `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
 
-/** The spending's categories in the month: the plan in an open month, what came in against the plan once lines are in. */
+/** The spending's categories in the month, largest plan in pounds first (MA-381: the page shows them as tiles, the
+ * smallest folded into "Other N"): the plan in an open month, what came in against the plan once lines are in. */
 function categoryRows(
 	h: StubHousehold,
 	month: string,
@@ -391,11 +392,15 @@ function categoryRows(
 	admin: boolean
 ): BudgetCategory[] {
 	const cats = categories(h);
-	const shown = month === OPEN_MONTH ? cats : cats.filter((c) => c.base !== undefined);
+	const planOf = (c: CategoryNow) =>
+		month === OPEN_MONTH ? c.gbp : (OCT.plan.find((p) => p.category === c.name)?.plan ?? c.gbp);
+	const shown = (month === OPEN_MONTH ? cats : cats.filter((c) => c.base !== undefined)).sort(
+		(a, b) => planOf(b) - planOf(a)
+	);
 	const closedLines = month === FIRST_MONTH && stage !== 'waiting';
 	const lines = closedLines ? linesIn(stage) : [];
 	return shown.map((c) => {
-		const octPlan = OCT.plan.find((p) => p.category === c.name)?.plan ?? c.gbp;
+		const octPlan = planOf(c);
 		const mine = lines.filter((l) => l.category === c.name).sort((a, b) => b.amount_gbp - a.amount_gbp);
 		const actual = mine.reduce((s, l) => s + l.amount_gbp, 0);
 		const key = keyWords(month === OPEN_MONTH ? c.key : (c.base?.key ?? c.key));
@@ -510,8 +515,8 @@ function spendingDetail(
 				t(' planned')
 			],
 			note: partly
-				? `Each bar is what is in so far; the tick is the plan. ${NUMBERS[zero] ?? String(zero)} categories have no lines until the Barclaycard statement is confirmed.`
-				: 'Each bar is what was spent; the tick is the plan. Tap a category for its plan, what it rises with and its lines.',
+				? `Largest plan first; each bar fills to what is in so far against its plan. ${NUMBERS[zero] ?? String(zero)} categories have no lines until the Barclaycard statement is confirmed.`
+				: 'Largest plan first; each bar fills to what was spent against its plan. Open a tile for its plan, what it rises with and its lines.',
 			rows,
 			source: partly
 				? `From Monzo’s statement for October: ${String(monzo)} lines. The Barclaycard statement of ${dayLabel(STATEMENTS.barclaycard_nov.statement)} is waiting: ${String(barclay)} lines.`
@@ -525,8 +530,8 @@ function spendingDetail(
 		title: [t('Spending plan, '), f(d.fig(s.plan)), t(' a month')],
 		note:
 			stage === 'waiting'
-				? `Actuals arrive when you confirm October’s statements in the chat. Tap a category for its plan and what it rises with.${ownCurrency}`
-				: `Actuals arrive when ${name}’s statements are confirmed in the chat. Tap a category for its plan and what it rises with.${ownCurrency}`,
+				? `Largest plan first. Actuals arrive when you confirm October’s statements in the chat. Open a tile for its plan and what it rises with.${ownCurrency}`
+				: `Largest plan first. Actuals arrive when ${name}’s statements are confirmed in the chat. Open a tile for its plan and what it rises with.${ownCurrency}`,
 		rows,
 		...(admin ? { keys: keyOptions() } : {})
 	};
