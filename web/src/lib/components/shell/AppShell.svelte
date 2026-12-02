@@ -33,7 +33,7 @@
 	import { provideWealth } from '#lib/components/wealth/context.ts';
 	import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
-	import { StubHousehold } from '#lib/stub/household.ts';
+	import { LOCAL_FIGURES, StubHousehold, localTitle } from '#lib/stub/household.ts';
 	import { StubAuditSource, auditScenarioOf } from '#lib/stub/audit.ts';
 	import {
 		recordsMode,
@@ -203,6 +203,22 @@
 	const path = $derived(page.url.pathname);
 	const onChat = $derived(path === '/chat');
 	const place = $derived(placeOf(path));
+
+	// MA-378: under `pnpm dev:local` with the owner's own figures, every page's title reads "Local figures · …", so a
+	// tab of his real figures is never taken for the stub's. Pages set their titles from <svelte:head>; this marks each.
+	onMount(() => {
+		if (!LOCAL_FIGURES) return;
+		const mark = () => {
+			const marked = localTitle(document.title);
+			if (marked !== document.title) document.title = marked;
+		};
+		mark();
+		const watch = new MutationObserver(mark);
+		watch.observe(document.head, { childList: true, characterData: true, subtree: true });
+		return () => {
+			watch.disconnect();
+		};
+	});
 
 	// The pill back to the page lasts as long as the Chat tab it was put on.
 	$effect(() => {

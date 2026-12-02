@@ -256,3 +256,83 @@ sets went with their scripts; git history keeps them. `prices-v5.json` is the pr
 prices that value the holdings. `talk-v5.json` and `team-india-v5.json` were cut by hand to match the prototype, so
 `make_talk.py` would put the market rows back, and `make_team_india.py`, which still reads the deleted Forecaster and
 engine sets, cannot run, until each is cut the same way.
+
+# The real household's shape, made-up figures (MA-378): `household-v5.json`
+
+`make_household_v5.py` writes the set: `python3 -I make_household_v5.py > household-v5.json`. `household_v5.py check
+household-v5.json` checks it. The set has the owner's real household's records, by kind and by owner pattern, and none
+of its figures. Every amount comes from `random.Random(378)`, sized for its kind and currency: a rupee deposit in lakhs,
+a UK pension in tens of thousands of pounds. None is derived, scaled or perturbed from a real figure, and the dates are
+made up too. **Every figure and every person here is made up.**
+
+- **People.** Akash is the owner and admin. Mashu is a member. Mani, the mother, is a member called "Ma". Rishi is
+  Akash and Mashu's son, a dependant with three school-fee plans.
+- **Names kept.** The banks, insurers, assets and shares keep the names the owner chose to keep: SBI, Post Office, BOI,
+  LIC, HDFC Life, the two Indian flats (Tattvam, Merlin Ivy) and the share names. No policy, account or folio number,
+  street address or other person's name is in the set.
+- **Ids.** Every id is new, made from its kind and a number (`fixed_deposit_3`, `home_loan_1`, `plan_spend_4`,
+  `line_2027-01_2`). v4's records keep their own ids.
+- **Ownership** follows the owner's rules:
+  - the two Indian flats are owned in thirds, 33.34, 33.33 and 33.33;
+  - both SBI home loans are Akash's, `paid_from: "akash"`;
+  - a holding Mani shares with Akash is hers outright, with Akash as a 0% joint holder (`joint_holders`).
+- **Blocks.** Exactly the HouseholdV5 blocks: `schema`, `about`, `clock` (Wed 2 Dec 2026), `fx` (made-up rates),
+  `members`, `dependants`, `assets`, `debts`, `income`, `budget` (December to June), `payment_schedules` (the two
+  flats), `plans`, `pot_projection`, `growth_policy` and `totals`.
+- **Growth.** Policies, the ULIP and every deposit are `fixed_maturity`. Shares and mutual funds are `default` at 6%,
+  or `xirr` where their flows are dated. Pensions and NPS are `valuation_xirr`. Property is `valuation_cagr` at 6%.
+  Cash, savings and the rent deposit are `none`. The UK pot is projected at 3% a year simple interest, credited monthly
+  on the principal at the end of the month before, never on interest.
+- **v4's records are kept** as made-up extras, so the pages built on v4 still find them:
+  - all 16 of v4's assets and 4 of its debts, with their v4 ids and figures;
+  - owners remapped arun → akash and asha → mashu;
+  - each with the growth method its class implies;
+  - three v4 debt keys the v5 schema does not name are left out: `balance_after`, `balance_after_nov_emi` and
+    `balance_note`.
+
+  v4's scene blocks (check-ins, statements, the what-if and the totals after each frame) are not in v5.
+  `household-v4.json` and `make_household.py` are unchanged.
+- **Totals** count every non-stale record, v4's extras included, per member and per currency, in each record's own
+  currency. Six matured deposits are stale and left out.
+
+## The check
+
+`python3 -I household_v5.py check <file>` exits 0 when the set holds and 1 with each fault listed. It exits 2 when the
+file cannot be read or parsed. It refuses:
+
+- a key the schema does not name, or a required one missing;
+- a total that does not recompute from the records: by member, by currency, the budget's months, the living costs and
+  the pot;
+- an owners list that does not sum to 100 (99.99 is refused);
+- an owner, `member_id`, `paid_from` or joint holder who is not a member;
+- a `linked` id, which may name several ids separated by commas, that is not a record;
+- a dependant's plan, a plan's dependant or a schedule's property that does not exist;
+- a growth method outside its class in `growth_policy`.
+
+`test_household_v5.py` (stdlib, `python3 -I`) holds the cases. Each refusal mutates a copy and expects its own message.
+
+## The local overlay (dev only)
+
+The owner's real file stays on his laptop, in `.local/`, which git ignores. The lead turns it into the overlay with
+`python3 -I docs/design/figures/household_v5.py overlay .local/dataset/household-real.json .local/household-local.json`:
+
+- **Renamed:** `projection` → `pot_projection`, `*_alternative_per_term` → `alternative_per_term`, `alternative_from_*`
+  → `alternative_rate`, `school_year_*` → `school_year` and `payment_<mon>_<yyyy>` → `payment_change`.
+- **Dropped:**
+  - everywhere: `src`, `also_src`, `ext`, `cell`, `gbp_cell`, `settled` and `*_sheet` mirrors;
+  - at the top: `reconciliations`, `extensions` and `projection_sheet`;
+  - in `fx`: `cells`, `fallbacks_in_formulas` and `note`;
+  - in `totals`: `excluding_synthetic_balances` and `note`;
+  - in the projection, its audit-only keys: `clock`, `sheet_2040` and `growth.why_monthly`;
+  - any optional field whose value is null where the type does not allow null.
+- **Packed:** a payment schedule's flat keys go into `figures` (numbers) and `notes` (text).
+- **Filled:** a member's missing currency in `totals.by_member` gets nil totals.
+- **Left as it is:** an earlier value with no `what`; `what` is optional, and no label is filled in.
+- **Beyond the contract's wording, agreed with the lead (2 Dec 2026):** the packing and the nil totals above;
+  `settled` dropped wherever it appears; a `growth_policy` class entry may be a kind or an id (the real file lists ids);
+  and all of v4's records kept with their v4 ids, `pension_arun` and `sipp_asha` included.
+- **Refused:** any other key. The adapter exits 1, prints the key paths to this terminal only and writes nothing.
+- **Fails closed:** it writes only to a path `git check-ignore` passes, run in the output's own folder. Any other path
+  exits 2 before the real file is read.
+
+The fixture `fixtures/real-shaped-household.json` is a made-up file in the real file's shape, for the adapter's tests.
