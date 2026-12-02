@@ -1,6 +1,7 @@
 <script lang="ts">
-	// Activity (MA-184, picked 1a; MA-196): the same split as Audit. Today's runs on the left, as the day went; on the
-	// right the chosen run, or with none chosen the Claude spend, the scheduled jobs and the prices. Under a page of 900
+	// Activity (MA-184, picked 1a; MA-196): the same split as Audit. Today's runs on the left, as the day went, eight of
+	// them and then "Show all" (MA-381, option a); on the right, in the page's own flow, the chosen run, or with none
+	// chosen the Claude spend, the scheduled jobs and the prices. Under a page of 900
 	// px the runs are the page, the spend and the jobs follow them, and a run is pushed as its own page. Each run shows
 	// what set it off, its tools, what it changed and what it cost; another member's words never show.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
@@ -28,6 +29,7 @@
 	import RunDetail from './RunDetail.svelte';
 	import RunRows from './RunRows.svelte';
 	import { useAudit } from './context.ts';
+	import { capOf } from './fold.ts';
 	import { PageWidth } from './page-width.svelte.ts';
 	import { present } from './view.ts';
 	import '#lib/styles/audit.css';
@@ -41,6 +43,7 @@
 	const mine = $derived(page.url.searchParams.get('mine') === '1');
 	const runId = $derived(present(page.url.searchParams.get('run')));
 	const split = $derived(width.split);
+	const cap = $derived(capOf(width.width));
 	const solo = $derived(!split && runId !== null);
 
 	const overview = createQuery(() => ({
@@ -163,7 +166,14 @@
 			<div class="mp-cols au-cols" class:au-split={split}>
 				<div class="mp-col au-listcol">
 					{#if activity.data}
-						<RunRows runs={activity.data.runs} head={activity.data.listHead} chosen={runId} {split} onChoose={choose} />
+						<RunRows
+							runs={activity.data.runs}
+							head={activity.data.listHead}
+							chosen={runId}
+							{split}
+							{cap}
+							onChoose={choose}
+						/>
 						{#if activity.data.alarms.length}
 							<div class="mp-card cpad">
 								<div class="ctl">
@@ -181,7 +191,7 @@
 								{/each}
 							</div>
 						{/if}
-						{#if !split}<ActivitySide activity={activity.data} />{/if}
+						{#if !split}<ActivitySide activity={activity.data} {cap} />{/if}
 					{:else}
 						<ListSkeleton rows={8} />
 					{/if}
@@ -189,7 +199,7 @@
 				{#if split}
 					<div class="mp-col au-detcol">
 						{#if runId === null}
-							{#if activity.data}<ActivitySide activity={activity.data} />{:else}<DetailSkeleton />{/if}
+							{#if activity.data}<ActivitySide activity={activity.data} {cap} />{:else}<DetailSkeleton />{/if}
 						{:else if run.data}
 							<RunDetail run={run.data} />
 						{:else if run.error instanceof NotYours}

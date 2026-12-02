@@ -10,6 +10,7 @@ import type {
 	BarYear,
 	DatedRow,
 	DebtsPage,
+	GroupRest,
 	LineChart,
 	ListGroup,
 	ListRow,
@@ -58,6 +59,72 @@ const ordinal = (n: number) =>
 	`${String(n)}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 
 const isLoan = (d: StubDebt) => d.kind !== 'credit_card';
+
+/** MA-381 (board Web v5 · Lists 1a): an opened kind shows its eight largest, five under 600 px, then the rest in one
+ * line and "Show all"; up to twelve debts the page lists them all under their kinds. */
+export const DEBT_SHOW_WIDE = 8;
+export const DEBT_SHOW_NARROW = 5;
+export const DEBT_FEW = 12;
+
+const DEBT_KINDS = {
+	loans: { name: 'Loans', noun: { one: 'loan', many: 'loans' } },
+	cards: { name: 'Cards', noun: { one: 'card', many: 'cards' } }
+} as const;
+
+/** One plain line for a kind of debt: how many are joint and how many in India. */
+export function debtLine(items: readonly StubDebt[]): string {
+	const n = items.length;
+	const joint = items.filter((d) => d.owners.length > 1).length;
+	const india = items.filter((d) => d.country === 'IN').length;
+	const parts = [
+		joint === 0 ? '' : joint === n ? (n === 1 ? 'Joint' : 'All joint') : `${String(joint)} joint`,
+		india === 0 ? '' : india === n ? (n === 1 ? 'In India' : 'All in India') : `${String(india)} in India`
+	].filter(Boolean);
+	return parts.join(' · ') || (n === 1 ? 'In the UK' : 'All in the UK');
+}
+
+/** A kind of debt as the page's group: its count, total, share of what is owed and its line; opened, its first rows
+ * and the rest in one line, whose total keeps the shown rows and the rest adding up to the kind's. */
+function debtGroup(
+	id: keyof typeof DEBT_KINDS,
+	items: readonly StubDebt[],
+	rows: ListRow[],
+	shown: (d: StubDebt) => number,
+	gbp: (d: StubDebt) => number,
+	allGbp: number,
+	kindTotal: number,
+	head: DisplayCurrency
+): ListGroup {
+	const k = DEBT_KINDS[id];
+	const restAfter = (first: number): GroupRest | undefined => {
+		const left = items.length - first;
+		if (left <= 0) return undefined;
+		const firstPart = Math.round(sum(items.slice(0, first).map(shown)));
+		return {
+			label: `The other ${String(left)} ${left === 1 ? k.noun.one : k.noun.many}`,
+			total: fig(Math.max(0, kindTotal - firstPart), head)
+		};
+	};
+	const wide = restAfter(DEBT_SHOW_WIDE);
+	const narrow = restAfter(DEBT_SHOW_NARROW);
+	const share = allGbp === 0 ? 0 : sum(items.map(gbp)) / allGbp;
+	const tenths = Math.round(share * 1000) / 10;
+	return {
+		id,
+		label: `${k.name} · ${String(items.length)}`,
+		name: k.name,
+		noun: { ...k.noun },
+		tone: 'owed',
+		total: fig(kindTotal, head),
+		count: items.length,
+		share,
+		shareText: share > 0 && tenths === 0 ? 'under 0.1%' : `${tenths.toFixed(1)}%`,
+		line: debtLine(items),
+		rows,
+		...(wide || narrow ? { rest: { ...(wide ? { wide } : {}), ...(narrow ? { narrow } : {}) } } : {}),
+		...(narrow ? { all: { label: `Show all ${String(items.length)} ${k.noun.many}`, href: `/debts/kind/${id}` } } : {})
+	};
+}
 
 /** A loan worked out from its terms: its history as paid, what is left from today, and its original plan. */
 export function loanOf(h: StubHousehold, d: StubDebt) {
@@ -297,23 +364,16 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 			? `No debts on record · ${day} · Illustrative figures`
 			: `${who}${what.charAt(0).toUpperCase()}${what.slice(1)}${onlyJoint ? `, at ${words.half}` : ''} · ${day} · Illustrative figures`;
 	const groups: ListGroup[] = [];
+	const allGbp = sum(mine.map(gbp));
+	const kindTotal = (items: readonly StubDebt[]) => totalIn(sum(items.map(shown)), sum(items.map(gbp)), head, h.rates);
 	if (loans.length > 0) {
-		groups.push({
-			id: 'loans',
-			label: `Loans · ${String(loans.length)}`,
-			tone: 'owed',
-			total: fig(totalIn(sum(loans.map(shown)), sum(loans.map(gbp)), head, h.rates), head),
-			rows: [...loans].sort((a, b) => gbp(b) - gbp(a)).map((d) => rowOf(h, d, known, head))
-		});
+		const sorted = [...loans].sort((a, b) => gbp(b) - gbp(a));
+		const rows = sorted.map((d) => rowOf(h, d, known, head));
+		groups.push(debtGroup('loans', sorted, rows, shown, gbp, allGbp, kindTotal(loans), head));
 	}
 	if (cards.length > 0) {
-		groups.push({
-			id: 'cards',
-			label: `Cards · ${String(cards.length)}`,
-			tone: 'owed',
-			total: fig(totalIn(sum(cards.map(shown)), sum(cards.map(gbp)), head, h.rates), head),
-			rows: cards.map((d) => rowOf(h, d, known, head))
-		});
+		const rows = cards.map((d) => rowOf(h, d, known, head));
+		groups.push(debtGroup('cards', cards, rows, shown, gbp, allGbp, kindTotal(cards), head));
 	}
 
 	const live = loans.filter((d) => d.balance > 0);
@@ -439,7 +499,8 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 		groups,
 		comingUp: comingUp(h, known),
 		summary,
-		currency: head
+		currency: head,
+		...(mine.length > 0 && mine.length <= DEBT_FEW ? { few: true } : {})
 	};
 }
 

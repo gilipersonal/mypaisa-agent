@@ -1,5 +1,5 @@
 /* The Budget page (MA-96), ported from the picked board's own rules (docs/design/app-v1/Web v4 · Budget 1a: the month's
-   stepper, the ledger .lg and .lgl, the meter list .drow with its tick, the opened row .dopen, the income rows .hrow,
+   stepper, the ledger .lg and .lgl, the income rows .hrow,
    the correction in place, the audit rows, the banners and the empty card). Every rule is kept to the page with .bud,
    so nothing of Home, the Projection or the Budget forecast changes; every colour and size is a DS v1 token or the
    board's own. */
@@ -263,78 +263,13 @@
 	color: var(--mp-ink);
 }
 
-/* what makes a line: a list, each row opening in place */
-.bud .drow {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	min-height: 56px;
-	padding: 8px 0;
-	border: 0;
-	border-top: 1px solid var(--mp-line);
-	box-sizing: border-box;
-	width: 100%;
-	text-align: left;
-	background: none;
-	color: inherit;
-	font: inherit;
-	cursor: pointer;
-}
-.bud .drow > .grow1 {
-	display: flex;
-	flex-direction: column;
-}
-.bud .drow > .rv {
-	flex: none;
-	min-width: 96px; /* one width for the figures, so every bar ends on the same line */
-}
-.bud .drow:focus-visible {
-	outline: 3px solid var(--mp-focus);
-	outline-offset: -3px;
-	border-radius: 12px;
-	margin-left: -12px;
-	margin-right: -12px;
-	padding-left: 12px;
-	padding-right: 12px;
-	width: calc(100% + 24px);
-}
-.bud .drow.open {
-	border-top-color: transparent;
-}
+/* what makes a line: the figures on its right */
 .bud .rv {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
 	gap: 2px;
 	text-align: right;
-}
-.bud .dopen {
-	background: var(--mp-surface-2);
-	border-radius: 14px;
-	margin: 0 -12px;
-	padding: 0 12px 12px;
-	display: flex;
-	flex-direction: column;
-}
-.bud .dopen + .drow,
-.bud .dopen + .svd + .drow {
-	border-top-color: transparent;
-}
-.bud .dopen .kt {
-	align-items: center;
-	min-height: 52px;
-	padding: 4px 0;
-	box-sizing: border-box;
-}
-.bud .dopen .fig.ed {
-	background: var(--mp-surface);
-}
-.bud .dopen .edrow {
-	background: var(--mp-surface);
-	margin: 4px 0 8px;
-}
-.bud .dopen .edrow .cancel {
-	background: var(--mp-surface-2);
 }
 .bud .fig.ed {
 	appearance: none;
@@ -373,37 +308,218 @@
 	gap: 10px;
 	padding: 4px 0 10px;
 }
-.bud .dopen .svd {
-	padding-bottom: 4px;
-}
 .bud .svd .audit {
 	border-top: 0;
 	padding-top: 0;
 }
 
-/* plan against actual: a meter, the tick is the plan */
-.bud .cmeter {
-	position: relative;
-	display: block;
-	height: 8px;
-	margin: 8px 0 2px;
+/* MA-381 (option a; Web v5 · Lists 1a, boards 4 and 5): the spending plan as tiles, largest plan first, eight at most,
+   the smallest folded into "Other N". A tile opens its detail across the row under it: the grid packs densely, so the
+   detail follows the tile that opened it at any width. Two across in a narrow card, then three, then four as the card
+   widens. Nothing scrolls in a box of its own. */
+.bud .bud-detail {
+	container: bdet / inline-size;
 }
-.bud .cmeter .mp-track-clip > span {
+.bud .ctiles {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-auto-flow: row dense;
+	gap: 10px;
+}
+@container bdet (min-width: 560px) {
+	.bud .ctiles {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 12px;
+	}
+}
+@container bdet (min-width: 760px) {
+	.bud .ctiles {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+.bud .ct {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+	min-height: 128px;
+	padding: 14px 16px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: var(--mp-r-card);
+	background: var(--mp-surface);
+	box-shadow: inset 0 0 0 1px var(--mp-line);
+	text-align: left;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+.bud .ct.sel {
+	box-shadow: inset 0 0 0 2px var(--mp-ink);
+}
+.bud .ct.other {
+	background: var(--mp-surface-2);
+	box-shadow: none;
+}
+.bud .ct.other.sel {
+	box-shadow: inset 0 0 0 2px var(--mp-ink);
+}
+.bud .ct:focus-visible,
+.bud .crow:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+	border-radius: var(--mp-r-card);
+}
+.bud .cth {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.bud .ctv {
+	margin-top: auto;
+	font: 800 24px/28px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+/* what was spent against the plan: full at the plan, amber past it, and the words say so too */
+.bud .ctbar {
+	display: block;
+	flex: none;
+	height: 8px;
+}
+.bud .ctbar > span {
 	display: block;
 	height: 100%;
 	border-radius: 999px;
 	background: var(--mp-meter);
 }
-.bud .ptick {
-	position: absolute;
-	top: -3px;
-	bottom: -3px;
-	width: 3px;
-	margin-left: -3px;
-	border-radius: 2px;
-	background: var(--mp-ink);
-	box-shadow: 0 0 0 1.5px var(--mp-surface);
-	pointer-events: none;
+.bud .ctbar > span.over {
+	background: var(--mp-pause);
+}
+.bud .ctbar.mini {
+	width: 72px;
+	height: 6px;
+}
+.bud .cts.over {
+	color: var(--mp-pause);
+	font-weight: 600;
+}
+.bud .cts.under {
+	color: var(--mp-up);
+}
+
+/* a tile opened: its detail across the row under it, with what it rises with, its lines and the plan's pencil */
+.bud .cdet {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+	padding: 16px 18px;
+	border-radius: var(--mp-r-card);
+	background: var(--mp-surface);
+	box-shadow: inset 0 0 0 2px var(--mp-ink);
+}
+.bud .cdh {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 6px 12px;
+}
+.bud .dgrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+@container bdet (min-width: 560px) {
+	.bud .dgrid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+.bud .dgrid > .kv {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	min-width: 0;
+}
+.bud .dgrid .keyw {
+	align-items: flex-start;
+	text-align: left;
+}
+.bud .dgrid .keyb {
+	font: 600 15px/20px var(--mp-font);
+	color: var(--mp-ink);
+}
+/* Other N, opened: each small line still its own, and opened in place under its line */
+.bud .crow {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-height: 56px;
+	width: 100%;
+	padding: 6px 0;
+	box-sizing: border-box;
+	border: 0;
+	border-top: 1px solid var(--mp-line);
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.bud .crow > .grow1 {
+	display: flex;
+	flex-direction: column;
+}
+.bud .crow.open {
+	font-weight: 600;
+}
+.bud .cin {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0 -12px;
+	padding: 10px 12px 12px;
+	border-radius: 14px;
+	background: var(--mp-surface-2);
+}
+.bud .cin .edrow {
+	background: var(--mp-surface);
+}
+@container bdet (max-width: 419px) {
+	.bud .ctbar.mini {
+		display: none;
+	}
+}
+
+/* a list that never runs on: eight rows (five on a phone), then the rest as one line and Show all, in the page */
+.bud .frows {
+	display: flex;
+	flex-direction: column;
+}
+.bud .more {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	padding: 10px 0 2px;
+	border-top: 1px solid var(--mp-line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.bud .cdet,
+	.bud .cin {
+		animation: mo-rise var(--mo-base) var(--mo-smooth) both;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.bud .cdet,
+	.bud .cin {
+		animation: mo-fade var(--mo-base) linear both;
+	}
 }
 
 /* what a category rises with: a quiet menu button, 18 drawn and 44 to tap */

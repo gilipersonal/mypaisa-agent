@@ -2,8 +2,10 @@
 	// Spend (MA-116, MA-137; Web v4 · Admin center 1a): Claude's prod ceiling with its ladder, the guards under it and
 	// this cycle by member; AWS and others with its cap and steps; and what stands behind Claude's meter. Claude is in
 	// dollars, as the Console bills it, with pounds beside it at $1.30; AWS in pounds, as its cap is set. Each button
-	// opens its change's dialog, whose Confirm is the second check. Prod only: dev's are moved on dashboard-dev.
+	// opens its change's dialog, whose Confirm is the second check. Prod only: dev's are moved on dashboard-dev. This
+	// cycle by member shows eight members (five on a phone), then the rest as one line and "Show all" (MA-381).
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
+	import { MediaQuery } from 'svelte/reactivity';
 	import Calendar from '@lucide/svelte/icons/calendar';
 	import Gauge from '@lucide/svelte/icons/gauge';
 	import Keyboard from '@lucide/svelte/icons/keyboard';
@@ -11,6 +13,8 @@
 	import Shield from '@lucide/svelte/icons/shield';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import { adminKeys, spendQuery, type AdminAccess, type Outcome } from '#lib/api/admin.ts';
+	import MoreLine from '#lib/components/audit/MoreLine.svelte';
+	import { OPEN_ROWS, OPEN_ROWS_PHONE, capped, moreWords } from '#lib/components/audit/fold.ts';
 	import AwsCapDialog from './AwsCapDialog.svelte';
 	import CeilingDialog from './CeilingDialog.svelte';
 	import { useAdmin } from './context.ts';
@@ -37,6 +41,10 @@
 	type Open = 'ceiling' | 'steps' | 'renewal' | 'guards' | 'aws' | 'hard' | undefined;
 	let open = $state<Open>();
 	let by = $state<'member' | 'feature' | 'model' | 'day'>('member');
+	const phone = new MediaQuery('(max-width: 599px)', false);
+	const cap = $derived(phone.current ? OPEN_ROWS_PHONE : OPEN_ROWS);
+	let allMembers = $state(false);
+	const membersWord = (n: number) => `${String(n)} ${n === 1 ? 'member' : 'members'}`;
 
 	function done(outcome: Outcome) {
 		open = undefined;
@@ -142,7 +150,7 @@
 					<button type="button" class="mp-seg-i" aria-disabled="true">Day</button>
 				</div>
 				<div class="ad-bars">
-					{#each c.byMember as m (m.name)}
+					{#each capped(c.byMember, cap, allMembers).shown as m (m.name)}
 						<div>
 							<div class="bh">
 								<span class="mp-sub mp-w6">{m.name}</span><span class="mp-sub mp-w6"><Money amt={m.amount} /></span>
@@ -154,6 +162,16 @@
 						</div>
 					{/each}
 				</div>
+				{#if c.byMember.length > cap}
+					<MoreLine
+						cls="ad-more"
+						words={moreWords(c.byMember.length - cap, membersWord(c.byMember.length))}
+						all={`Show all ${membersWord(c.byMember.length)}`}
+						expanded={allMembers}
+						of="This cycle, by member"
+						onToggle={() => (allMembers = !allMembers)}
+					/>
+				{/if}
 			</section>
 		</div>
 

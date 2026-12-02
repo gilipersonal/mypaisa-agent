@@ -207,7 +207,12 @@ function byDay<T>(items: readonly T[], at: (t: T) => string, today: string, unit
 		if (last?.day === day) last.items.push(item);
 		else groups.push({ day, items: [item] });
 	}
-	return groups.map((g) => ({ label: dayHeading(g.day, today), count: counted(g.items.length, unit), items: g.items }));
+	return groups.map((g) => ({
+		label: dayHeading(g.day, today),
+		count: counted(g.items.length, unit),
+		items: g.items,
+		today: g.day === today
+	}));
 }
 
 const NOT_FOUND = 'not_found';
@@ -350,8 +355,19 @@ export class StubAuditSource implements AuditSource {
 			change: r.change,
 			who: this.#name(r.who),
 			how: r.how,
-			deleted: this.#deleted(r.record)
+			deleted: this.#deleted(r.record),
+			run: this.#runOf(r)
 		};
+	}
+
+	/** MA-381: the run a file's rows share, when that file wrote more than one row the member may see; the list folds
+	 * them as one run. A file opened writes its own run each time, so an opening never joins one. */
+	#runOf(r: LedgerRow): RowItem['run'] {
+		if (r.how !== 'file' || !r.file || !('id' in r.run)) return undefined;
+		const id = r.run.id;
+		const shared = this.#rows().filter((o) => o.how === 'file' && 'id' in o.run && o.run.id === id).length;
+		if (shared < 2) return undefined;
+		return { id, title: FILES.find((f) => f.id === r.file)?.name ?? r.run.title };
 	}
 
 	#nothing(

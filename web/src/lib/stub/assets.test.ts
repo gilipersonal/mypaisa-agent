@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Fig } from '#lib/wealth/overview.ts';
 import type { AssetsPage } from '#lib/wealth/records.ts';
-import { buildAssets, FOLD_AFTER } from './assets.ts';
+import { buildAssets, SHOW_WIDE } from './assets.ts';
 import { buildOwnOwe } from './home-charts.ts';
 import { StubHousehold } from './household.ts';
 import { monzoSavings } from './records.ts';
@@ -67,8 +67,8 @@ describe('the Assets page on stub data', () => {
 			'Arun · India · matures Mar 2029',
 			'Asha · India · matures Mar 2031'
 		]);
-		// The household's largest kind has six, under the eight a kind shows before it folds.
-		expect(p.groups.every((g) => g.fold === undefined && g.rows.length <= FOLD_AFTER)).toBe(true);
+		// The household's largest kind has six, under the eight an opened kind shows before its rest line.
+		expect(p.groups.every((g) => g.rest?.wide === undefined && g.rows.length <= SHOW_WIDE)).toBe(true);
 	});
 
 	it('MA-217 AC1: By kind and Whose and where hold Home’s ring and its member split', () => {
