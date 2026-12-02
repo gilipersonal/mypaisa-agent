@@ -127,4 +127,9 @@ a's kinds as a summary without changing the pattern.
 
 ## Pick
 
-Pick: pending.
+Pick: **a, overview first, open a group**, by Arun on 2 Dec 2026 (in this session, from the published round).
+
+Settled with the pick (Arun, 2 Dec 2026):
+- A record keeps the side-by-side split on wide screens (MA-217 1a): the record opens beside the groups; only the
+  list's own scroll box goes.
+- With amounts hidden, the group tiles keep their shares and bars, as today's Assets board does.

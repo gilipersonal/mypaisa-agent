@@ -13627,8 +13627,18 @@
         "8.4"
       ],
       "ui": true,
-      "design": "todo",
-      "notes": "Arun, 2 Dec 2026: the scroll pane inside a card (Assets' grouped list) \"is not looking good, I need a different approach. Check all places where we have used this kind of concept and give a different approach, more human centric\", and \"All list views seem to go on forever\". A design-first round draws 2 or 3 options for every page with an inner-scrolling or long flat list, at both doors; the boards are this round's work."
+      "design": "picked",
+      "boards": [
+        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "Assets: the kinds first, one opened in the page"},
+        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "All of one kind, a page of its own"},
+        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "Assets in the phone’s browser, 390"},
+        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "Budget: the spending plan as tiles, largest first"},
+        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "Budget in the phone’s browser, 390"},
+        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "Audit: today open, every day before it one line"},
+        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "The smallest household: five records"},
+        {"project": "ios", "file": "iPhone v5 · Lists 1a.dc.html", "board": "Assets on iPhone: overview first, open a group"}
+      ],
+      "notes": "Arun, 2 Dec 2026: the scroll pane inside a card (Assets' grouped list) \"is not looking good, I need a different approach. Check all places where we have used this kind of concept and give a different approach, more human centric\", and \"All list views seem to go on forever\". A design-first round draws 2 or 3 options for every page with an inner-scrolling or long flat list, at both doors; the boards are this round's work. Picked 2 Dec 2026: option a, overview first, open a group (docs/design/reviews/MA-381/decision.md). Settled: record view: keep the side-by-side split on wide screens (MA-217 1a), only the list's scroll box goes. Settled: hidden amounts: group tiles keep their shares and bars."
     }
   ],
   "others": [
