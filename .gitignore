@@ -36,3 +36,8 @@ AuthKey_*.p8
 
 # QA output (MA-273, MA-362): Playwright traces and reports, Maestro JUnit and screenshots.
 qa-output/
+
+# MA-378: the owner's real household and the privacy gate's term list, on the laptop only; never committed
+/.local/
+**/household-real*.json
+**/household-local*.json
