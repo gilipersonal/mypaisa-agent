@@ -2,7 +2,6 @@
 	// The month as one ledger (MA-96, board 1): its lines add up to the surplus, each a button that opens what makes it
 	// beside the ledger; the line that put the School fees pot in carries its audit row, with Undo for an admin (MA-263).
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
@@ -16,8 +15,7 @@
 		open,
 		undoError,
 		onPick,
-		onUndo,
-		onAsk
+		onUndo
 	}: {
 		ledger: BudgetLedger;
 		selected: LedgerLineId;
@@ -26,7 +24,6 @@
 		undoError?: string | undefined;
 		onPick: (id: LedgerLineId) => void;
 		onUndo: (audit: BudgetAudit) => void;
-		onAsk: () => void;
 	} = $props();
 
 	const privacy = usePrivacy();
@@ -95,11 +92,6 @@
 				<span class="mp-foot mp-ink2">{fact.label}</span><span class="mp-sub mp-w6">{fact.value}</span>
 			</div>
 		{/each}
-	</div>
-	<div class="btnrow">
-		<button type="button" class="mp-btn mp-btn-tinted mp-btn-small" onclick={onAsk}>
-			<MessageCircle class="lc lc-s" aria-hidden="true" />{ledger.ask}
-		</button>
 	</div>
 	<span class="sr-only">{open ? 'Open month' : 'Closed month'}</span>
 </section>

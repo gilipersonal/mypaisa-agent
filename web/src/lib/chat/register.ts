@@ -81,6 +81,8 @@ interface Flow {
 	committed?: string;
 	at?: string;
 	note?: string | undefined;
+	/** The record Confirm wrote, for the saved card's row that opens it (MA-80). */
+	saved?: string;
 }
 
 interface KindFlow {
@@ -309,6 +311,7 @@ export class RegisterScript {
 			f.spec.savedNote?.(f.answers, c) ??
 			(isNew ? `Net worth ${pounds(before)} → ${pounds(after)}, on every open door.` : undefined);
 		f.state = 'saved';
+		f.saved = asset.id;
 		f.at = this.host.now().toISOString();
 		this.host.emit('card', { card: this.#card(f) });
 		this.host.emit('records.changed', { record_id: asset.id, reason: 'added' });
@@ -361,6 +364,8 @@ export class RegisterScript {
 				}
 			],
 			...(f.at ? { at: f.at } : {}),
+			// MA-80 a1: the saved card's foot row opens the record on Assets
+			...(f.state === 'saved' && f.saved ? { link: { label: 'Open it on Assets', page: `assets/${f.saved}` } } : {}),
 			flow: f.flow,
 			hash
 		};

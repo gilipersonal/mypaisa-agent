@@ -987,7 +987,7 @@ export class FlowScript {
 					{ label: 'Writes', value: 'one valuation + its audit row · via chat' }
 				],
 				plain: `${asset.name}, ${m(asset.value)} to ${m(next)}, ${from}.`,
-				link: { label: `Open ${asset.name}`, page: `assets/${asset.id}` }
+				link: { label: 'Open it on Assets', page: `assets/${asset.id}` }
 			};
 		}
 		return this.#transactionBody(flow);
@@ -1037,7 +1037,7 @@ export class FlowScript {
 			{ label: 'Checked', value: 'the fund kind’s spec: amount, date, account' },
 			{ label: 'Writes', value: 'one event + its audit row · via chat' }
 		];
-		const link = x ? { label: `Open ${x.short}`, page: `assets/${x.id}` } : undefined;
+		const link = x ? { label: 'Open it on Assets', page: `assets/${x.id}` } : undefined;
 		const saved: CardRow[] = [
 			...(units !== undefined ? [{ label: 'Units', value: `about ${about}` }] : []),
 			...(trades ? [{ label: x?.row ?? '', value: m(after) }] : [{ label: 'Amount', value: m(amount) }])

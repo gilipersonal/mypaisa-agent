@@ -46,6 +46,46 @@
 	min-width: 0;
 }
 
+/* MA-80 a1: a page's Ask, first in the head's controls, in the accent (the board's .vpill.askp); a long record's name
+   gives way at the end, and its whole name stays the button's name */
+.vpill.askp {
+	color: var(--mp-accent);
+	max-width: 320px;
+}
+.vpill.sm.askp {
+	padding: 0 14px 0 12px;
+}
+.askp-t {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* from 600 px, with the Ask in the bar, the title gives way first: its lines wrap so the bar keeps the title's line, as
+   the board draws "Ask about Parag Parikh Flexi Cap" beside Assets at 1440; when even then they do not fit, the bar
+   takes the next line, as before (the Projection's title keeps its own 18em) */
+@container page (min-width: 600px) {
+	.mp-pagehead:has(> .vbar .askp) > :first-child:not(.ttlwrap) {
+		flex: 1 1 12em;
+		min-width: 12em;
+	}
+}
+/* under 600 px the small Ask shares the title's line, at its right, and the bar takes the line under them */
+@container page (max-width: 599px) {
+	.mp-pagehead:has(> .askp) {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: 12px;
+	}
+	.mp-pagehead:has(> .askp) > :first-child {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.mp-pagehead:has(> .askp) > .vbar {
+		flex: 1 1 100%;
+	}
+}
+
 /* a labelled pill: 44 px, on paper; a chevron when it opens a menu, none when it is a switch */
 .vpill {
 	display: inline-flex;

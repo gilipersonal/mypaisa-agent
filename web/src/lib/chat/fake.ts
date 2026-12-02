@@ -4,11 +4,12 @@
  * and the local preview. Its words and figures are the boards' (Web v4 · Shell and chat, 2a to 2d), and it says plainly
  * that it is a preview whenever it is asked something off its script. */
 import type { StreamFrame } from '#lib/api/stream.ts';
-import type { ConfirmCard, FigureCard } from '#lib/cards/kinds.ts';
+import type { AddressCard, ConfirmCard, FigureCard } from '#lib/cards/kinds.ts';
 import { CARD_SCHEMA_VERSION } from '#lib/cards/types.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import type { StubHousehold } from '#lib/stub/household.ts';
 import { monzoSavings } from '#lib/stub/records.ts';
+import { COUNTRY_WORD, kindWord, nameOf, whoseWords } from '#lib/stub/record-parts.ts';
 import { flowScenarioOf, type FlowScenario } from '#lib/stub/flows.ts';
 import type { CheckInScript } from './checkins.ts';
 import { BudgetScript } from './budget.ts';
@@ -46,6 +47,13 @@ export const NET_WORTH_REPLY =
 export const DONE_REPLY = 'Done. Tell me the next one the same way, or send a statement.';
 export const WHOSE_ASK = 'A savings account at Monzo. Whose is it?';
 export const READING_META = 'Kept for good before anything reads it. A card with every line sorted comes next.';
+/** MA-80: the /web reply and its card (board Browser · The /web reply a1). */
+export const WEB_REPLY = 'Here is the web app’s address.';
+export const WEB_ADDRESS = 'dashboard.mypaisapp.com';
+/** MA-80: the answer a page's Ask gets about one record, its card opening the record's page. */
+export const RECORD_REPLY = 'Here it is, as the engine has it.';
+const ASKED_ASSET = /^how is (.+?) doing\??$/i;
+const ASKED_DEBT = /^how much is left on (?:the )?(.+?), and when does it end\??$/i;
 
 const WHOSE = [
 	{ id: 'arun', label: 'Arun' },
@@ -281,6 +289,15 @@ export class FakeTransport implements ChatTransport {
 			this.#emit('reading', { turn_id: id, text: 'Reading it…', meta: READING_META });
 			return;
 		}
+		if (/^\/web$/i.test(message.text.trim())) {
+			this.#stream(id, WEB_REPLY, [this.#address(id)]);
+			return;
+		}
+		const record = this.#record(id, message.text.trim());
+		if (record) {
+			this.#stream(id, RECORD_REPLY, [record]);
+			return;
+		}
 		if (this.#budget.answer(message)) return;
 		if (this.#plans.answer(message)) return;
 		if (this.#ways.answer(message)) return;
@@ -347,7 +364,58 @@ export class FakeTransport implements ChatTransport {
 						],
 				state,
 				...(open ? { hint: 'Nothing is saved until you tap Confirm.' } : {}),
-				...(state === 'saved' ? { saved_at: this.clock.now().toISOString() } : {})
+				...(state === 'saved'
+					? {
+							saved_at: this.clock.now().toISOString(),
+							// MA-80: the saved card's foot row opens the new record on Assets
+							link: { label: 'Open it on Assets', page: `assets/${monzoSavings('0', 'arun').id}` }
+						}
+					: {})
+			}
+		};
+	}
+
+	#address(id: string): AddressCard {
+		return {
+			type: 'address',
+			version: CARD_SCHEMA_VERSION,
+			id: `${id}.web`,
+			fallback: `The web app: ${WEB_ADDRESS}. Open it on a laptop or another phone and sign in.`,
+			body: {
+				over: 'The web app',
+				address: WEB_ADDRESS,
+				text: 'You are on it now. On a laptop or another phone, open this address and sign in with your passkey or Google.',
+				note: 'The same household, the same chat and the same Hide amounts.',
+				copy: 'Copy the address'
+			}
+		};
+	}
+
+	/** MA-80: "How is Parag Parikh Flexi Cap doing?", as a page's Ask puts it: the record's figure from the stub
+	 * household, with the row that opens it on its page. A name it does not know is left to the other answers. */
+	#record(id: string, text: string): FigureCard | undefined {
+		const h = this.household;
+		if (!h) return undefined;
+		const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+		const asked = ASKED_ASSET.exec(text)?.[1];
+		const asset = asked ? h.assets.find((a) => same(nameOf(a), asked)) : undefined;
+		const loan = ASKED_DEBT.exec(text)?.[1];
+		const debt = loan ? h.debts.find((d) => same(nameOf(d), loan)) : undefined;
+		const r = asset ?? debt;
+		if (!r) return undefined;
+		const name = nameOf(r);
+		const page = asset ? 'Assets' : 'Debts';
+		return {
+			type: 'figure',
+			version: CARD_SCHEMA_VERSION,
+			id: `${id}.record`,
+			fallback: `${name}, from the engine. Open it on ${page}.`,
+			body: {
+				over: `${kindWord(r.kind)} · ${COUNTRY_WORD[r.country]} · ${whoseWords(h, r.owners)}`,
+				title: name,
+				value: { amount: String(Math.round(asset ? asset.value : (debt?.balance ?? 0))), currency: r.ccy },
+				source: debt ? 'From the engine · left to pay' : 'From the engine',
+				link: { label: `Open it on ${page}`, page: `${page.toLowerCase()}/${r.id}` }
 			}
 		};
 	}
@@ -362,7 +430,8 @@ export class FakeTransport implements ChatTransport {
 				over: 'Net worth · household',
 				value: { amount: '444951', currency: 'GBP' },
 				was: { value: { amount: '439951', currency: 'GBP' }, why: 'before the new savings' },
-				source: 'Figures: the engine'
+				source: 'Figures: the engine',
+				link: { label: 'Open it on Home', page: 'home' }
 			}
 		};
 	}
@@ -377,7 +446,8 @@ export class FakeTransport implements ChatTransport {
 				over: 'Liquid now · household',
 				value: { amount: '37596', currency: 'GBP' },
 				was: { value: { amount: '32596', currency: 'GBP' }, why: 'before the new savings' },
-				source: 'Figures: the engine'
+				source: 'Figures: the engine',
+				link: { label: 'Open it on Home', page: 'home' }
 			}
 		};
 	}

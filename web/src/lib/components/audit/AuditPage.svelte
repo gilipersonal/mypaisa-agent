@@ -25,6 +25,7 @@
 	} from '#lib/api/audit.ts';
 	import { overviewQuery } from '#lib/api/queries.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
@@ -190,7 +191,11 @@
 					</p>
 				{/if}
 			</div>
-			<HeaderControls views={overview.data?.views} rate={overview.data?.hero.rate} />
+			<HeaderControls
+				views={overview.data?.views}
+				rate={overview.data?.hero.rate}
+				ask={files ? PAGE_ASKS.files : PAGE_ASKS.audit}
+			/>
 		</header>
 		<div class="au-solobody">
 			{#if files}
@@ -229,7 +234,11 @@
 					{list.data?.sub ?? 'Every change to the records, newest first'}
 				</p>
 			</div>
-			<HeaderControls views={overview.data?.views} rate={overview.data?.hero.rate} />
+			<HeaderControls
+				views={overview.data?.views}
+				rate={overview.data?.hero.rate}
+				ask={files ? PAGE_ASKS.files : PAGE_ASKS.audit}
+			/>
 		</header>
 
 		{#if list.error && !list.data}

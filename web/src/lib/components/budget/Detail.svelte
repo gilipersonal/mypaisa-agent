@@ -32,8 +32,7 @@
 		error,
 		onSave,
 		onReset,
-		onUndo,
-		onAsk
+		onUndo
 	}: {
 		detail: BudgetDetail;
 		admin: boolean;
@@ -44,7 +43,6 @@
 		onSave: (correction: BudgetCorrection) => Promise<boolean>;
 		onReset: () => void;
 		onUndo: (audit: BudgetAudit) => void;
-		onAsk: () => void;
 	} = $props();
 
 	/** The figure being corrected, by its correction's id; one at a time on the page. */
@@ -124,9 +122,6 @@
 				{adminName} is one. You can ask about any figure in the chat.
 			</span>
 		{/if}
-		<button type="button" class="mp-btn mp-btn-tinted mp-btn-small" onclick={onAsk}>
-			<MessageCircle class="lc lc-s" aria-hidden="true" />Ask in the chat
-		</button>
 	</div>
 {:else if detail.kind === 'income'}
 	{#each detail.groups as group (group.name)}

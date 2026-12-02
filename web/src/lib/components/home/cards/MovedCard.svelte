@@ -3,7 +3,7 @@
 	// engine splits it into, largest first, each with a bar from no change (a fall points left), its figure with ▲ or ▼
 	// and "added" or "took off", so colour is never the only signal. A part's row opens the records behind it in place;
 	// each record opens its page. The parts with nothing in them share one quiet line, the ruled total adds them up, Why?
-	// asks the chat about it and Technical shows the engine's working. Before the first prices only the parts that need
+	// puts its question in the chat's composer, never sent (MA-80), and Technical shows the engine's working. Before the first prices only the parts that need
 	// none show, and no total; on the first day of a month the month before, closed, is one tap away. Nothing is edited
 	// here. With Hide amounts on every amount is the mask; the bars stay.
 	import { resolve } from '$app/paths';
@@ -150,7 +150,7 @@
 					class="mp-btn mp-btn-tinted mp-btn-small"
 					data-testid={TestIDs.homeMovedWhy}
 					onclick={() => {
-						shell.openChat(why, 'Home');
+						shell.compose(why, 'Home');
 					}}
 				>
 					<MessageCircle class="lc lc-s" aria-hidden="true" />Why?

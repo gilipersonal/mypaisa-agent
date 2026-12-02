@@ -30,7 +30,7 @@ export interface ConfirmBody {
 	/** The Technical fold: the working, a row each. Open from the start in technical mode. */
 	tech?: { open: boolean; rows: CardRow[] };
 	/** The row at the foot of a saved card that opens the record's screen: its tap sends `go.<page>` (MA-80). */
-	link?: { label: string; page: string };
+	link?: CardLink;
 	/** With privacy on (1b·4b): the title, rows and hint that carry no amount and no rate; Show amounts shows this card. */
 	masked?: { title: string; rows: CardRow[]; hint?: string; fallback?: string };
 	/** Dimmed while an answer is being changed; it comes back worked out again. */
@@ -44,18 +44,41 @@ export interface Money {
 	currency: Currency;
 }
 
+/** The row at the foot of a card about a record or a page (MA-80 a1): "Open it on Assets ›"; its tap sends `go.<page>`,
+ * `page` naming the record when there is one (`assets/ppfas`). */
+export interface CardLink {
+	label: string;
+	page: string;
+}
+
 export interface FigureBody {
 	over: string;
+	/** The record the figure is (MA-80's answer card: "Parag Parikh Flexi Cap"), under the over line. */
+	title?: string;
 	value: Money;
 	/** What it was before, and why it moved: drawn "It was £32,596 before the new savings", the amount masked with
 	 * every other in privacy mode. */
 	was?: { value: Money; why: string };
 	/** Where the figure came from: always the engine or the registry, never the model. */
 	source: string;
+	/** The page the figure is on, or its record's (MA-80). */
+	link?: CardLink;
+}
+
+/** The /web reply (MA-80 a1, board The /web reply): the web app's address, what it is, and a row that copies it. */
+export interface AddressBody {
+	over: string;
+	/** The address without its scheme: "dashboard.mypaisapp.com". */
+	address: string;
+	text: string;
+	note: string;
+	/** The foot row's words: "Copy the address". */
+	copy: string;
 }
 
 export type ConfirmCard = CardEnvelope<'confirm', ConfirmBody>;
 export type FigureCard = CardEnvelope<'figure', FigureBody>;
+export type AddressCard = CardEnvelope<'address', AddressBody>;
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 
@@ -68,6 +91,8 @@ function isRow(v: unknown): v is CardRow {
 	);
 }
 
+const isLink = (l: unknown): boolean => isObject(l) && typeof l.label === 'string' && typeof l.page === 'string';
+
 const STATES = ['open', 'saved', 'cancelled', 'working', 'closed'];
 const isRows = (v: unknown) => Array.isArray(v) && v.every(isRow);
 const optional = (v: unknown, test: (x: unknown) => boolean) => v === undefined || test(v);
@@ -78,7 +103,7 @@ function guidedParts(b: Record<string, unknown>): boolean {
 		optional(b.guided, (g) => typeof g === 'boolean') &&
 		optional(b.dimmed, (d) => typeof d === 'boolean') &&
 		optional(b.tech, (t) => isObject(t) && typeof t.open === 'boolean' && isRows(t.rows)) &&
-		optional(b.link, (l) => isObject(l) && typeof l.label === 'string' && typeof l.page === 'string') &&
+		optional(b.link, isLink) &&
 		optional(
 			b.masked,
 			(m) =>
@@ -125,6 +150,29 @@ export function isFigureCard(card: CardEnvelope): card is FigureCard {
 		typeof b.over === 'string' &&
 		isMoney(b.value) &&
 		typeof b.source === 'string' &&
-		(b.was === undefined || (isObject(b.was) && isMoney(b.was.value) && typeof b.was.why === 'string'))
+		(b.was === undefined || (isObject(b.was) && isMoney(b.was.value) && typeof b.was.why === 'string')) &&
+		optional(b.title, (t) => typeof t === 'string') &&
+		optional(b.link, isLink)
+	);
+}
+
+/** The web app's own hosts (ARCHITECTURE §8.4, MA-194): the only addresses a /web card may show and copy, since the
+ * card tells the member to open it and sign in there. */
+export const APP_HOSTS: readonly string[] = ['dashboard.mypaisapp.com', 'dashboard-dev.mypaisapp.com'];
+
+/** Whether an address card may show this address: one of the app's own hosts, or `localhost[:port]` only when the
+ * caller says it is a dev build. The web passes `import.meta.env.DEV`; this module stays free of Vite so the iOS shell
+ * can share it (web/CLAUDE.md). */
+export function isAppAddress(address: string, dev = false): boolean {
+	return APP_HOSTS.includes(address) || (dev && /^localhost(?::\d{1,5})?$/.test(address));
+}
+
+export function isAddressCard(card: CardEnvelope, dev = false): card is AddressCard {
+	const b = card.body;
+	return (
+		card.type === 'address' &&
+		isObject(b) &&
+		['over', 'address', 'text', 'note', 'copy'].every((k) => typeof b[k] === 'string') &&
+		isAppAddress(b.address as string, dev)
 	);
 }

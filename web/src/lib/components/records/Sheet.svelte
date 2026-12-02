@@ -2,8 +2,8 @@
 	// One record on one sheet (MA-217, MA-214; boards One asset, A deposit, Correcting a value, One loan, The other
 	// records): what it is and whose, its value, the line it draws, its figures, XIRR with its working one tap away,
 	// a loan's split by year and its what-ifs, its events and its files. An admin corrects an editable figure in place;
-	// a member who is not one sees no pencil and no Update. Ask and Update open the chat on the record: nothing is
-	// created or deleted here.
+	// a member who is not one sees no pencil and no Update. Update opens the chat on the record, and its Ask is the
+	// page head's (MA-80 a1): nothing is created or deleted here.
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { tick } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -13,7 +13,6 @@
 	import FileText from '@lucide/svelte/icons/file-text';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import Lock from '@lucide/svelte/icons/lock';
-	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import SquarePen from '@lucide/svelte/icons/square-pen';
 	import { correctRecordMutation, wealthKeys } from '#lib/api/queries.ts';
@@ -79,17 +78,8 @@
 </script>
 
 {#snippet acts(where: 'top' | 'low')}
-	<div class="acts {where}">
-		<button
-			type="button"
-			class="mp-btn mp-btn-tinted min-h-11"
-			onclick={() => {
-				shell.openChat();
-			}}
-		>
-			<MessageCircle class="lc lc-s" aria-hidden="true" />Ask<span class="sr-only"> about {sheet.title}</span>
-		</button>
-		{#if sheet.admin}
+	{#if sheet.admin}
+		<div class="acts {where}">
 			<button
 				type="button"
 				class="mp-btn mp-btn-tinted min-h-11"
@@ -99,8 +89,8 @@
 			>
 				<SquarePen class="lc lc-s" aria-hidden="true" />Update<span class="sr-only"> {sheet.title}</span>
 			</button>
-		{/if}
-	</div>
+		</div>
+	{/if}
 {/snippet}
 
 {#snippet savedNote(text: string)}

@@ -24,6 +24,7 @@
 		wealthKeys
 	} from '#lib/api/queries.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import { PAGE_ASKS, monthAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
@@ -108,7 +109,11 @@
 				{data ? data.head : budget.isError ? 'Could not be read · Illustrative' : 'Reading the budget · Illustrative'}
 			</p>
 		</div>
-		<HeaderControls views={people.data?.views} rate={people.data?.rate} />
+		<HeaderControls
+			views={people.data?.views}
+			rate={people.data?.rate}
+			ask={data && !data.empty ? monthAsk(data.month.label, data.month.open) : PAGE_ASKS.budget}
+		/>
 	</header>
 
 	{#if data?.empty}
@@ -191,9 +196,6 @@
 					onPick={(id: LedgerLineId) => void pick(id)}
 					{undoError}
 					onUndo={undo}
-					onAsk={() => {
-						shell.openChat();
-					}}
 				/>
 				<MonthsSoFar
 					months={data.months}
@@ -217,9 +219,6 @@
 								correct.reset();
 							}}
 							onUndo={undo}
-							onAsk={() => {
-								shell.openChat();
-							}}
 						/>
 					</section>
 				{/if}
