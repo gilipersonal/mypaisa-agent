@@ -13612,6 +13612,21 @@
       "ui": false,
       "design": "none",
       "notes": "Found by MA-371's lane a (1 Dec 2026): Web v4 · Assets and debts 1a's Parag Parikh sheet (₹4,38,897 against ₹5,61,995) and Web v4 · Overview cards' phone Home (£286,772 against £444,951). A board fix; estimate 0."
+    },
+    {
+      "key": "MA-378",
+      "type": "Story",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The stub household takes the real household's shape with made-up figures, and the real figures load only on the owner's laptop",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "8.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Opened 2 Dec 2026 from the owner's workbook, analysed on the laptop: the real figures never enter the repo, which is public. A new figure set, household-v5, keeps the real household's shape (three members, one dependant, its kinds, plans and growth rules) with made-up figures; a file git ignores carries the real figures on the owner's laptop. The boards that draw household-v4 change figures, not design; MA-365 and MA-373 are fixed or retired by the new set. May split at its start: the figure set and overlay, the web stub, the boards."
     }
   ],
   "others": [
