@@ -123,6 +123,10 @@ members = [
 assets: list[dict] = []
 
 
+# where a record is held (a bank, an insurer, a broker): the record's JSON key, named apart from the data it holds
+HELD_KEY = 'account'
+
+
 def asset(kind: str, name: str, ccy: str, owners: list, value: float, liquidity: str, growth: dict, **more) -> dict:
     a = {'id': new_id(kind), 'kind': kind, 'name': name, 'country': 'UK' if ccy == 'GBP' else 'IN', 'ccy': ccy,
          'owners': owners, 'value': round(value, 2), 'liquidity': liquidity, **more, 'growth': growth}
@@ -147,7 +151,7 @@ def fixed(principal: float, at_maturity: float | None, opened: date, matures: da
             'value_until_maturity': round(principal, 2), 'at_maturity': at_maturity, 'contract_rate': contract}
 
 
-def deposit(kind: str, name: str, account: str, owner: str, *, years: float, joint: bool = False, matured: bool = False,
+def deposit(kind: str, name: str, held_at: str, owner: str, *, years: float, joint: bool = False, matured: bool = False,
             with_rate: bool = True, opened_shown: bool = True, implied: bool = False, quarterly_payout: bool = False,
             matures: date | None = None, lo: float = 50000, hi: float = 500000) -> dict:
     principal = amount(lo, hi, 1000)
@@ -163,7 +167,7 @@ def deposit(kind: str, name: str, account: str, owner: str, *, years: float, joi
     else:
         at_mat = compound(principal, r, years)
     name = name.format(rate=f'{r * 100:.2f}'.rstrip('0').rstrip('.'), years=f'{years:g}')
-    more: dict = {'account': account}
+    more: dict = {HELD_KEY: held_at}
     if joint:
         more['joint_holders'] = [A]
     more['principal'] = principal
@@ -189,9 +193,9 @@ def deposit(kind: str, name: str, account: str, owner: str, *, years: float, joi
     return asset(kind, name, 'INR', [[owner, 100]], value, liquidity, g, **more)
 
 
-def savings(name: str, account: str | None, owners: list, lo: float, hi: float, ccy: str = 'INR', joint: bool = False,
+def savings(name: str, held_at: str | None, owners: list, lo: float, hi: float, ccy: str = 'INR', joint: bool = False,
             kind: str = 'savings_account') -> dict:
-    more: dict = {'account': account} if account else {}
+    more: dict = {HELD_KEY: held_at} if held_at else {}
     if joint:
         more['joint_holders'] = [A]
     return asset(kind, name, ccy, owners, amount(lo, hi, 1 if ccy == 'GBP' else 10), 'liquid', no_growth(), **more)
@@ -216,7 +220,7 @@ for name in ['LIC Jeevan Labh', 'LIC Jeevan Anand', 'LIC New Money Back Policy',
     g['maturity_irr'] = {'rate': xirr(cfs), 'cashflows': flows_note(cfs),
                          'note': 'information only, drives nothing: today\'s value and each premium still due paid '
                                  'in, the maturity value paid out'}
-    asset('endowment', name, 'INR', [[A, 100]], value, f'locked until {long_day(matures)}', g, account='LIC policy',
+    asset('endowment', name, 'INR', [[A, 100]], value, f'locked until {long_day(matures)}', g, **{HELD_KEY: 'LIC policy'},
           value_note='the surrender value on the last statement', premium_year=premium,
           premium_frequency=rng.choice(['monthly', 'quarterly', 'yearly']), premiums_until=premiums_until.isoformat(),
           matures=matures.isoformat(), at_maturity=at_mat, sum_assured=sum_assured)
@@ -233,7 +237,7 @@ _cfs = [(TODAY, -_value), (_matures, _at)]
 _g['maturity_irr'] = {'rate': xirr(_cfs), 'cashflows': flows_note(_cfs),
                       'note': 'information only, drives nothing: today\'s value against the maturity value'}
 asset('ulip', 'HDFC Life Combo Sanchay (ULIP)', 'INR', [[A, 100]], _value, f'locked until {long_day(_matures)}', _g,
-      account='HDFC Life policy', value_note='the fund value on the last statement',
+      **{HELD_KEY: 'HDFC Life policy'}, value_note='the fund value on the last statement',
       premium_year=amount(50000, 150000, 1000), premium_years=float(rng.randint(5, 10)),
       matures=_matures.isoformat(), at_maturity=_at)
 
@@ -313,7 +317,7 @@ asset('share', 'Stocks and shares ISA', 'GBP', [[A, 100]], _isa, 'liquid',
        'observed_cagr': {'rate': _isa_cagr, 'from': _isa_from.isoformat(), 'to': TODAY.isoformat(),
                          'start_value': float(_isa_paid), 'alternative_rate': round(_isa_cagr + 0.012, 4),
                          'note': 'information only: what was paid in against today\'s value, on dates not recorded'}},
-      account='ISA', invested=float(_isa_paid), value_note='the newest statement; it holds both ISAs',
+      **{HELD_KEY: 'ISA'}, invested=float(_isa_paid), value_note='the newest statement; it holds both ISAs',
       earlier_values=[{'what': 'eToro ISA', 'value': float(round(_isa * 0.55)), 'as_of': '2024-04-05'},
                       {'what': 'BlackRock ISA', 'value': float(round(_isa * 0.3)), 'as_of': None}],
       xirr=None, xirr_note='no dated flows, so the default 6%')
@@ -336,12 +340,12 @@ def default_growth(why: str) -> dict:
 
 for who, label, lo, hi in ((A, 'Akash', 300000, 1200000), (M, 'Mashu', 100000, 500000)):
     asset('mutual_fund', f'Mutual funds · {label}', 'INR', [[who, 100]], amount(lo, hi, 1), 'liquid',
-          default_growth('the SIPs are dated but the lump sums are not'), account='MF folios',
+          default_growth('the SIPs are dated but the lump sums are not'), **{HELD_KEY: 'MF folios'},
           value_note='the newest consolidated statement', xirr=None,
           xirr_note='no dated flows for the lump sums, so the default 6%')
 _hdfc_fd = amount(200000, 600000, 1000)
 asset('fixed_deposit', 'Fixed deposits · HDFC', 'INR', [[A, 100]], _hdfc_fd, 'locked',
-      fixed(_hdfc_fd, None, TODAY, None, None), account='HDFC FD',
+      fixed(_hdfc_fd, None, TODAY, None, None), **{HELD_KEY: 'HDFC FD'},
       value_note='with interest to date; no maturity day recorded',
       earlier_values=[{'what': 'the deposits listed one by one', 'value': float(round(_hdfc_fd * 0.93, -2)),
                        'as_of': None}])
@@ -448,7 +452,7 @@ for name in SHARES:
     if name in SPLIT:
         mine = round(rng.uniform(70, 95), 2)
         owners = [[A, mine], [M, round(100 - mine, 2)]]
-    more = {'account': 'Demat · HDFC Securities', 'units': units, 'avg_cost': cost, 'invested': round(units * cost, 2)}
+    more = {HELD_KEY: 'Demat · HDFC Securities', 'units': units, 'avg_cost': cost, 'invested': round(units * cost, 2)}
     if name == 'UJAAS':
         value = 0.0
         more['value_note'] = 'no price today: valued at nil'
