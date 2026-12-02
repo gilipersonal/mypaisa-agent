@@ -5,15 +5,21 @@
 	// Hide amounts. Whose view, the currency, the appearance and Hide amounts are the head's four pills, held by the shell
 	// so they carry from page to page. It reads the overview through its query, which the stream's records.changed
 	// refetches, so a change confirmed in the chat moves every card with no reload. Nothing is created here: an empty
-	// household is shown how to begin in the chat.
-	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
-	import { overviewQuery } from '#lib/api/queries.ts';
+	// household is shown how to begin in the chat. An admin corrects a valuation check-in's figure and a record's value
+	// in Largest assets in place, the one way every page does (MA-201, f1); saved offline, it waits in this browser.
+	import { createMutation, createQuery, keepPreviousData, useQueryClient } from '@tanstack/svelte-query';
+	import { tick } from 'svelte';
+	import { correctRecordMutation, overviewQuery, wealthKeys } from '#lib/api/queries.ts';
+	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
+	import { recordKey, type RecordCorrecting } from '#lib/components/correct/record-correcting.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import WealthCardView from '#lib/components/wealth/WealthCardView.svelte';
+	import { figureText, fromRecord } from '#lib/wealth/edit.ts';
+	import type { RecordEdit } from '#lib/wealth/records.ts';
 	import Hero from './Hero.svelte';
 
 	const source = useWealth();
@@ -45,6 +51,72 @@
 		if (id === 'statement') shell.attachFile();
 		else shell.openChat();
 	}
+
+	const queries = useQueryClient();
+	const corrections = useCorrections();
+	const correct = createMutation(() => ({
+		...correctRecordMutation(source),
+		// Kept or refused, every wealth page reads again (as records.changed does): a refusal because the record moved
+		// shows the new figure as Before.
+		onSettled: () => queries.invalidateQueries({ queryKey: wealthKeys.all })
+	}));
+	/** The figure open in place, by its place on the page; and the one saved last, whose row keeps its saved line. */
+	let editing = $state<string | undefined>();
+	let saved = $state<string | undefined>();
+
+	async function focusBack(place: string) {
+		await tick();
+		document.getElementById(`home-fig-${place}`)?.focus();
+	}
+
+	function cancel() {
+		const was = editing;
+		editing = undefined;
+		correct.reset();
+		if (was) void focusBack(was);
+	}
+
+	async function save(place: string, edit: RecordEdit, value: string) {
+		const correction = { recordId: edit.recordId, field: edit.field, value, seen: edit.current };
+		if (!corrections.online) {
+			const f = fromRecord(edit, edit.label);
+			corrections.queue(
+				recordKey(edit),
+				{ to: 'record', correction },
+				`${f.before} → ${figureText(f, value)}`,
+				'the value'
+			);
+		} else {
+			try {
+				await correct.mutateAsync(correction);
+			} catch {
+				return; // the field stays open and says why
+			}
+		}
+		editing = undefined;
+		saved = place;
+		void focusBack(place);
+	}
+
+	const fix: RecordCorrecting = {
+		editing: (place) => editing === place,
+		open: (place) => {
+			correct.reset();
+			saved = undefined;
+			editing = place;
+		},
+		save: (place, edit, value) => void save(place, edit, value),
+		cancel,
+		get saved() {
+			return saved;
+		},
+		get error() {
+			return correct.error?.message;
+		},
+		get busy() {
+			return correct.isPending;
+		}
+	};
 </script>
 
 <div class="mp-pagepad">
@@ -63,7 +135,7 @@
 				{#each row.columns as column, c (c)}
 					<div class="mp-col">
 						{#each column as card (card.id)}
-							<WealthCardView {card} onStart={start} />
+							<WealthCardView {card} onStart={start} c={fix} />
 						{/each}
 					</div>
 				{/each}

@@ -78,6 +78,13 @@ export function correctRecord(h: StubHousehold, c: RecordCorrection, at: Date): 
 	if (!record || !kind || current === undefined) throw new Error('this figure cannot be corrected here.');
 	const value = parseRecordValue(kind, c.value);
 	if (value === undefined) throw new Error(recordProblem(kind, c.value) ?? 'the value cannot be saved.');
+	// The kind's own range, checked by the write service on Save (MA-201; board f1, refused by the kind): a deposit
+	// cannot open after today.
+	if (c.field === 'opened' && value > h.today) {
+		throw new Error(
+			`a fixed deposit cannot open after today, ${dayLabel(h.today, true)}. The deposit kind takes a day on or before it. Nothing changed.`
+		);
+	}
 	if (current !== c.seen) {
 		const last = [...h.recordCorrections].reverse().find((x) => x.recordId === c.recordId && x.field === c.field);
 		const ccy = record.ccy;

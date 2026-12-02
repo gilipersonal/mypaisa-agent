@@ -49,6 +49,11 @@ export class Outbox {
 		this.#write(this.list().filter((p) => p.id !== id));
 	}
 
+	/** Empties the outbox unsent: signing out (S1), so the next member's session never sends it in their name. */
+	clear(): void {
+		this.#write([]);
+	}
+
 	/** Sends what waits, oldest first, each once. Returns the ones sent. A second call while one runs does nothing. */
 	async flush(send: (pending: Pending) => Promise<void>): Promise<Pending[]> {
 		if (this.#flushing) return [];

@@ -13,6 +13,8 @@
 	import { provideAdminFlag } from '#lib/components/shell/role.ts';
 	import { provideWealth } from '#lib/components/wealth/context.ts';
 	import type { WealthSource } from '#lib/api/wealth.ts';
+	import { CorrectionQueue, provideCorrections } from '#lib/components/correct/queue.svelte.ts';
+	import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
 	import { HeaderChoice, provideHeaderChoice } from './choice.svelte.ts';
 
 	let {
@@ -33,6 +35,23 @@
 	setQueryClientContext(client);
 	// svelte-ignore state_referenced_locally
 	provideWealth(source);
+	// The shell's offline correction queue (MA-201), here online and kept in memory: the pages' editors need it.
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- a test's storage, never rendered
+	const store = new Map<string, string>();
+	provideCorrections(
+		new CorrectionQueue(
+			new CorrectionOutbox({
+				getItem: (k) => store.get(k) ?? null,
+				setItem: (k, v) => void store.set(k, v),
+				removeItem: (k) => void store.delete(k)
+			}),
+			// svelte-ignore state_referenced_locally
+			source,
+			() => undefined,
+			{ online: () => true, addEventListener: () => undefined, removeEventListener: () => undefined },
+			'arun'
+		)
+	);
 	providePrivacy(
 		new PrivacyMode({
 			getItem: () => (hidden ? '1' : null),

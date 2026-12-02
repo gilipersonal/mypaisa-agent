@@ -367,16 +367,16 @@ function planSpec(c: CategoryNow, open: boolean): EditSpec {
 		target: 'plan',
 		id: `plan:${c.name}`,
 		kind: 'amount',
-		title: c.name,
-		field: 'Plan, a month',
+		title: `${c.name} · plan, a month`,
+		field: `Rises with ${keyWords(c.key)}`,
 		unit: '',
 		lead: symbol,
 		currency: c.ccy,
 		current: String(c.plan),
 		before: { fig: own(c.plan, c.ccy) },
 		hint: open
-			? 'From November, the open month.'
-			: `From November, the open month. October is closed and keeps ${money(c.base?.plan ?? c.plan, c.ccy)}.`
+			? 'From November, the open month, on. The plan and the forecast run again when you save.'
+			: `From November, the open month, on; October is closed and keeps ${money(c.base?.plan ?? c.plan, c.ccy)}. The plan and the forecast run again when you save.`
 	};
 }
 
@@ -476,7 +476,7 @@ function categoryRows(
 					}
 				: {}),
 			...(audit ? { audit } : {}),
-			...(c.inPlace ? { saved: { text: 'Saved', audit: c.inPlace.audit } } : {})
+			...(c.inPlace ? { saved: { audit: c.inPlace.audit } } : {})
 		};
 	});
 }
@@ -568,8 +568,7 @@ function incomeDetail(
 	const who = whose(h, ask.view);
 	const inr = (n: number): Partial<IncomeRow> =>
 		ask.currency === 'INR' ? { inr: own(Math.round(n * h.fx), 'INR') } : {};
-	const savedOf = (e?: { audit: string; how: string }) =>
-		e?.how === 'in place' ? { saved: { text: 'Saved', audit: e.audit } } : {};
+	const savedOf = (e?: { audit: string; how: string }) => (e?.how === 'in place' ? { saved: { audit: e.audit } } : {});
 	const groups: { name: string; growth?: string; rows: IncomeRow[] }[] = [];
 	for (const member of h.members) {
 		if (who.member && who.member.id !== member.id) continue;

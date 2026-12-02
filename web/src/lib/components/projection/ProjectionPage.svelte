@@ -17,6 +17,7 @@
 		projectionQuery,
 		wealthKeys
 	} from '#lib/api/queries.ts';
+	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
 	import BudgetForecast from '#lib/components/forecast/BudgetForecast.svelte';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
@@ -26,16 +27,19 @@
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
+	import { figureText, fromSpec } from '#lib/wealth/edit.ts';
 	import type { Overview } from '#lib/wealth/overview.ts';
 	import {
 		DEFAULT_HORIZON,
 		HORIZONS,
+		type EditSpec,
 		type Horizon,
 		type MoneyBasis,
 		type ProjectionCorrection
 	} from '#lib/wealth/projection.ts';
 	import Assumptions from './Assumptions.svelte';
 	import ChoiceMenu from './ChoiceMenu.svelte';
+	import type { Correcting } from './correcting.ts';
 	import FanChart from './FanChart.svelte';
 	import Milestones from './Milestones.svelte';
 	import PlanItems from './PlanItems.svelte';
@@ -45,6 +49,7 @@
 	const choice = useHeaderChoice();
 	const shell = useShell();
 	const queries = useQueryClient();
+	const corrections = useCorrections();
 
 	const currency = $derived(choice.currency);
 	let view = $state<ViewId>('net');
@@ -87,11 +92,11 @@
 
 	const data = $derived(projection.data);
 	const current = $derived(viewOf(view));
-	const editingIn = (target: ProjectionCorrection['target']) => (editing?.target === target ? editing.id : undefined);
 	const refused = $derived(correct.error?.message);
 
 	function edit(target: ProjectionCorrection['target'], id: string) {
 		correct.reset();
+		corrections.forget(`${target}:${id}`);
 		editing = { target, id };
 	}
 
@@ -108,15 +113,47 @@
 		if (was) void back(was.target, was.id);
 	}
 
-	async function save(correction: ProjectionCorrection) {
-		try {
-			await correct.mutateAsync(correction);
-		} catch {
-			return; // the row stays open and says why
+	async function save(spec: EditSpec, value: string) {
+		const correction: ProjectionCorrection = {
+			target: spec.target,
+			id: spec.id,
+			value,
+			...(spec.part ? { part: spec.part } : {}),
+			...(spec.current !== undefined ? { seen: spec.current } : {})
+		};
+		if (!corrections.online) {
+			// Offline: kept in this browser and sent once when the connection is back (MA-201).
+			const f = fromSpec(spec);
+			corrections.queue(
+				`${spec.target}:${spec.id}`,
+				{ to: 'projection', correction },
+				`${f.before} → ${figureText(f, value)}`,
+				spec.target === 'assumption' ? 'the assumption' : 'the plan item'
+			);
+		} else {
+			try {
+				await correct.mutateAsync(correction);
+			} catch {
+				return; // the row stays open and says why
+			}
 		}
 		editing = undefined;
 		void back(correction.target, correction.id);
 	}
+
+	/** What the cards need to correct a figure in place. */
+	const c: Correcting = {
+		editing: (target, id) => editing?.target === target && editing.id === id,
+		open: edit,
+		save: (spec, value) => void save(spec, value),
+		cancel,
+		get error() {
+			return refused;
+		},
+		get busy() {
+			return correct.isPending;
+		}
+	};
 </script>
 
 <div class="mp-pagepad proj">
@@ -256,28 +293,13 @@
 				<Milestones milestones={data.milestones} />
 				<PlanItems
 					plan={data.plan}
-					editing={editingIn('plan')}
-					error={refused}
-					onEdit={(id: string) => {
-						edit('plan', id);
-					}}
-					onSave={(c: ProjectionCorrection) => void save(c)}
-					onCancel={cancel}
+					{c}
 					onAdd={() => {
 						shell.openChat();
 					}}
 				/>
 			</div>
-			<Assumptions
-				assumptions={data.assumptions}
-				editing={editingIn('assumption')}
-				error={refused}
-				onEdit={(id: string) => {
-					edit('assumption', id);
-				}}
-				onSave={(c: ProjectionCorrection) => void save(c)}
-				onCancel={cancel}
-			/>
+			<Assumptions assumptions={data.assumptions} {c} />
 		</div>
 		<p class="pp mp-foot mp-ink2">{data.foot}</p>
 	{:else if projection.isError}

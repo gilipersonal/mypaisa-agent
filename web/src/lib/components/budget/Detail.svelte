@@ -1,9 +1,10 @@
 <script lang="ts">
 	// What makes a line of the ledger (MA-96, boards 1 to 6, 11, 12 and 19): the categories with their plan, key and
 	// lines; each member's pay with its history and what is planned ahead; the loans; the fund; or the pot. An admin
-	// corrects a plan, a key or a figure of income in place, one at a time: the figure opens into its correction row,
-	// before → after shows, and Save keeps it with its audit row. The EMIs, the SIP and the pot are read-only here, each
-	// a way to its own record. A member sees no pencil, and is told whose the budget is.
+	// corrects a plan, a key or a figure of income in place, one at a time, the one way every page does (MA-201, f1):
+	// the figure's row opens into the editor, before → after shows, and Save keeps it with its audit line; saved offline,
+	// it waits in this browser. The EMIs, the SIP and the pot are read-only here, each a way to its own record. A member
+	// sees no pencil, and is told whose the budget is.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { PathnameWithSearchOrHash as Pathname } from '$app/types';
@@ -12,16 +13,20 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Lock from '@lucide/svelte/icons/lock';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
-	import Pencil from '@lucide/svelte/icons/pencil';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
-	import EditRow from '#lib/components/projection/EditRow.svelte';
-	import SavedLine from '#lib/components/projection/SavedLine.svelte';
+	import EditFigure from '#lib/components/correct/EditFigure.svelte';
+	import Editor from '#lib/components/correct/Editor.svelte';
+	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
+	import SavedLine from '#lib/components/correct/SavedLine.svelte';
+	import Waiting from '#lib/components/correct/Waiting.svelte';
+	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import type { BudgetAudit, BudgetCorrection, BudgetDetail } from '#lib/wealth/budget.ts';
-	import type { EditSpec, ProjectionCorrection } from '#lib/wealth/projection.ts';
+	import { figureText, fromSpec } from '#lib/wealth/edit.ts';
+	import type { EditSpec } from '#lib/wealth/projection.ts';
 	import BudgetSaid from './BudgetSaid.svelte';
 	import CategoryRow from './CategoryRow.svelte';
-	import { figId } from './said.ts';
+	import { figId, figText } from './said.ts';
 
 	let {
 		detail,
@@ -31,6 +36,7 @@
 		compact,
 		error,
 		onSave,
+		busy = false,
 		onReset,
 		onUndo
 	}: {
@@ -40,11 +46,16 @@
 		month: string;
 		compact: boolean;
 		error: string | undefined;
-		onSave: (correction: BudgetCorrection) => Promise<boolean>;
+		/** Keeps a correction, or, given the words of its change, keeps it in this browser while offline. */
+		onSave: (correction: BudgetCorrection, words?: string) => Promise<boolean>;
+		/** A correction is on its way to the write service. */
+		busy?: boolean;
 		onReset: () => void;
 		onUndo: (audit: BudgetAudit) => void;
 	} = $props();
 
+	const corrections = useCorrections();
+	const privacy = usePrivacy();
 	/** The figure being corrected, by its correction's id; one at a time on the page. */
 	let editing = $state<string | undefined>();
 	/** The category opened, by its name. */
@@ -52,6 +63,7 @@
 
 	function edit(spec: EditSpec) {
 		onReset();
+		corrections.forget(`budget:${spec.id}`);
 		editing = editing === spec.id ? undefined : spec.id;
 	}
 
@@ -67,10 +79,17 @@
 		if (was) void back(was);
 	}
 
-	async function save(c: ProjectionCorrection) {
-		if (!(await onSave({ target: 'budget', id: c.id, value: c.value }))) return;
+	async function save(spec: EditSpec, value: string) {
+		const f = fromSpec(spec);
+		const correction: BudgetCorrection = {
+			target: 'budget',
+			id: spec.id,
+			value,
+			...(spec.current !== undefined ? { seen: spec.current } : {})
+		};
+		if (!(await onSave(correction, `${f.before} → ${figureText(f, value)}`))) return;
 		editing = undefined;
-		void back(c.id);
+		void back(spec.id);
 	}
 
 	const goForecast = () => void goto(resolve('/projection'));
@@ -91,6 +110,7 @@
 				open={opened === row.id}
 				editing={row.plan.edit && editing === row.plan.edit.id ? row.plan.edit : undefined}
 				{error}
+				{busy}
 				{compact}
 				{month}
 				onToggle={() => {
@@ -100,7 +120,7 @@
 				}}
 				onEdit={edit}
 				onCancel={cancel}
-				onSave={(c: ProjectionCorrection) => void save(c)}
+				onSave={(spec: EditSpec, value: string) => void save(spec, value)}
 				onKey={(key: string) => onSave({ target: 'budget', id: `key:${row.id}`, value: key })}
 				{onReset}
 				{onUndo}
@@ -139,19 +159,18 @@
 					<span class="rv">
 						{#if row.edit}
 							{@const spec = row.edit}
-							<button
-								type="button"
-								id={figId(spec.id)}
-								class="fig ed"
-								class:on={editing === spec.id}
-								aria-expanded={editing === spec.id}
-								aria-label="Correct {spec.title}"
-								onclick={() => {
-									edit(spec);
-								}}
-							>
-								<Amount fig={row.fig} /><Pencil class="lc" aria-hidden="true" />
-							</button>
+							<span class="fig">
+								<EditFigure
+									id={figId(spec.id)}
+									label="Correct {spec.title}, {spec.field}: {figText(row.fig, privacy.on)}"
+									open={editing === spec.id}
+									onclick={() => {
+										edit(spec);
+									}}
+								>
+									<Amount fig={row.fig} />
+								</EditFigure>
+							</span>
 						{:else}
 							<span class="fig"><Amount fig={row.fig} /></span>
 						{/if}
@@ -160,9 +179,20 @@
 					</span>
 				</div>
 				{#if row.edit && editing === row.edit.id}
-					<EditRow spec={row.edit} {error} onSave={(c: ProjectionCorrection) => void save(c)} onCancel={cancel} />
+					{@const spec = row.edit}
+					<Editor
+						edit={fromSpec(spec)}
+						{error}
+						{busy}
+						onSave={(value: string) => void save(spec, value)}
+						onCancel={cancel}
+					/>
 				{/if}
-				{#if row.saved}<div class="svd"><SavedLine saved={row.saved} /></div>{/if}
+				{#if row.edit}<Waiting key="budget:{row.edit.id}" />{/if}
+				{#if row.saved && !(row.edit && editing === row.edit.id)}<SavedLine
+						saved={row.saved}
+						head={row.edit ? corrections.head(`budget:${row.edit.id}`) : 'Saved'}
+					/>{/if}
 			{/each}
 		</div>
 	{/each}

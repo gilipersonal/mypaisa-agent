@@ -8,7 +8,8 @@
   "finding": "The web gate passed with a CSP whose script-src carried no SvelteKit hash or allowed unsafe-inline, and with no manifest",
   "check": {
    "type": "cmd",
-   "run": "bash review/MA-194/check.sh clean-copy && bash review/MA-194/check.sh csp-unsafe-inline && bash review/MA-194/check.sh csp-no-manifest"
+   "run": "bash review/MA-194/check.sh clean-copy && bash review/MA-194/check.sh csp-unsafe-inline && bash review/MA-194/check.sh csp-no-manifest",
+   "timeout": 1020
   }
  },
  {

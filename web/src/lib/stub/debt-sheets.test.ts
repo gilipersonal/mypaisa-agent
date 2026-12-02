@@ -64,9 +64,10 @@ describe('every debt’s sheet', () => {
 		const before = loanOf(h, debt(h, 'car')).interestLeft;
 		correctRecord(h, { recordId: 'car', field: 'rate', value: '5.9', seen: '6.9' }, at);
 		const s = buildDebtSheet(h, 'car', 'GBP');
-		expect(s.saved?.text).toBe(
-			'Corrected in place by Arun, Mon 26 Oct, 09:52: 6.9% → 5.9%. The end date and the interest left follow, the engine’s figures. Written as a correction with its audit row (via inline edit).'
-		);
+		expect([s.saved?.audit, s.saved?.follow]).toEqual([
+			'Audit · Car loan · Close Brothers · rate 6.9% → 5.9% · Arun · Mon 26 Oct 09:52 · in place',
+			'The end date and the interest left follow, the engine’s figures.'
+		]);
 		expect(s.saved?.section).toBe(1);
 		expect(section(s, 'stats')?.aside).toBe('after the correction');
 		expect(loanOf(h, debt(h, 'car')).interestLeft).toBeLessThan(before);

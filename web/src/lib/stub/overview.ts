@@ -26,6 +26,7 @@ import type {
 import { dayLabel, dayParts, monthsBetween, shortDay } from './dates.ts';
 import type { Change, RecordCurrency, Share, StubAsset, StubDebt, StubHousehold } from './household.ts';
 import { HOUSEHOLD, liquidityOf, toGbp, totals, weight, type Totals, type View } from './sums.ts';
+import { assetSaved, valueEditOf } from './asset-sheet.ts';
 import { CARD_NOV, EMI_NOV, emiFigures } from './checkins.ts';
 import { inCurrency, MONEY_WORDS } from './rates.ts';
 import { buildMoved, type MovedScenario } from './attribution.ts';
@@ -333,6 +334,28 @@ function dueItem(
 	};
 }
 
+/** A valuation check-in's value was corrected in place today, which answers it (MA-201). */
+function answeredInPlace(h: StubHousehold, a: StubAsset): boolean {
+	return h.recordCorrections.some((c) => c.recordId === a.id && c.field === 'value' && a.valued === h.today);
+}
+
+/** A valuation check-in's line, its figure one an admin corrects in place, and what the last correction said (MA-201;
+ * board Web v4 · Correct in place, f1, Home). */
+function valuationAsk(h: StubHousehold, a: StubAsset, asks: string): Pick<DueItem, 'note' | 'noteEdit' | 'saved'> {
+	const answered = answeredInPlace(h, a);
+	const edit = valueEditOf(
+		h,
+		a,
+		'Your estimate. Save writes a correction with its audit row and answers the check-in. Net worth follows, the engine’s figure.'
+	);
+	const saved = assetSaved(h, a.id);
+	return {
+		note: answered ? 'Answered in place:' : asks,
+		...(edit ? { noteEdit: { ...edit, sub: `${edit.sub ?? 'Not valued yet'} · this morning’s check-in asks` } } : {}),
+		...(saved ? { saved } : {})
+	};
+}
+
 function due(h: StubHousehold, view: View): WealthCard {
 	const asset = (id: string) => h.assets.find((a) => a.id === id);
 	const debt = (id: string) => h.debts.find((x) => x.id === id);
@@ -347,16 +370,16 @@ function due(h: StubHousehold, view: View): WealthCard {
 		home &&
 			dueItem(h, '2026-10-26', 'home', {
 				title: 'Valuation due: Home, Reading',
-				note: 'Asks: still about',
+				...valuationAsk(h, home, 'Asks: still about'),
 				noteFig: money(home.value, home.ccy),
-				chip: asks
+				chip: answeredInPlace(h, home) ? { tone: 'add', text: 'Done' } : asks
 			}),
 		pune &&
 			dueItem(h, '2026-10-26', 'pune', {
 				title: 'Valuation overdue: Flat, Pune',
-				note: `Due since ${shortDay(pune.valuation_due ?? h.today)}. Asks: still about`,
+				...valuationAsk(h, pune, `Due since ${shortDay(pune.valuation_due ?? h.today)}. Asks: still about`),
 				noteFig: money(pune.value, pune.ccy),
-				chip: asks
+				chip: answeredInPlace(h, pune) ? { tone: 'add', text: 'Done' } : asks
 			}),
 		mortgage?.payment !== undefined &&
 			dueItem(h, NOV_DUE.mortgage, 'mortgage', {
@@ -563,6 +586,12 @@ function largest(h: StubHousehold, view: View, c: DisplayCurrency): WealthCard {
 	// board writes it; plain in rupees, dollars and euros ("€5,845", MA-279).
 	const rows: RecordRow[] = top.map(({ a, w }) => {
 		const joint = jointLine(h, a.owners);
+		const edit = valueEditOf(
+			h,
+			a,
+			'Save writes a correction with its audit row. Net worth follows, the engine’s figure.'
+		);
+		const saved = assetSaved(h, a.id);
 		const shown = inCurrency(a.value * w, a.ccy, c, h.rates);
 		const alt = a.ccy === c ? undefined : money(shown, c, c === 'GBP' ? '≈ ' : undefined);
 		return {
@@ -578,7 +607,10 @@ function largest(h: StubHousehold, view: View, c: DisplayCurrency): WealthCard {
 			...(joint ? { joint } : {}),
 			note: assetNote(h, a),
 			fig: money(a.value * w, a.ccy),
-			...(alt ? { alt } : {})
+			...(alt ? { alt } : {}),
+			// The pencil corrects the record's own value, so it shows only where the row shows all of it (MA-201).
+			...(w === 1 && edit ? { edit } : {}),
+			...(saved ? { saved } : {})
 		};
 	});
 	const restGbp = Math.round(others.reduce((s, x) => s + x.gbp, 0));

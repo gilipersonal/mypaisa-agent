@@ -5,6 +5,8 @@
  * figure. Types only: no framework, no Intl. */
 import type { Currency, Decimal } from '#lib/formatting/money.ts';
 import type { Said } from './forecast.ts';
+import type { Saved } from './projection.ts';
+import type { RecordEdit } from './records.ts';
 
 /** The currencies a member can read every figure in: pounds, rupees, dollars and euros (MA-213, ARCHITECTURE §5.3). */
 export type DisplayCurrency = Currency;
@@ -59,6 +61,10 @@ export interface DueItem {
 	chip: Chip;
 	/** Answered in the chat just now: the row is tinted as it ticks to Done (MA-205). */
 	done?: boolean;
+	/** The note's figure is one an admin corrects in place (MA-201: a valuation check-in's figure). */
+	noteEdit?: RecordEdit;
+	/** The last correction to its record, as its saved line says it. */
+	saved?: Saved;
 }
 
 export interface RunoffItem {
@@ -92,6 +98,10 @@ export interface RecordRow {
 	fig: Fig;
 	/** The same value in the other currency, beside it. */
 	alt?: Fig;
+	/** The value is one an admin corrects in place (MA-201), in the record's own currency. */
+	edit?: RecordEdit;
+	/** The last correction to its record, as its saved line says it. */
+	saved?: Saved;
 }
 
 export interface StartItem {

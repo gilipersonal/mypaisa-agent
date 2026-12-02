@@ -52,7 +52,9 @@ describe('the stub behind the wealth seam', () => {
 		expect(h.corrections).toHaveLength(1);
 		expect(h.corrections[0]).toMatchObject({ id: 'pay_arun', value: '4.8', by: 'arun' });
 		const after = await source.projection(20, 'nominal', 'GBP');
-		expect(after.assumptions.saved?.audit).toMatch(/^Audit · Arun’s salary growth 4\.17% → 4\.8% · Arun · Mon 26 Oct /);
+		expect(after.assumptions.saved?.audit).toMatch(
+			/^Audit · Arun’s salary growth · 4\.17% → 4\.8% a year · Arun · Mon 26 Oct /
+		);
 		expect(after.fan).toEqual(before.fan);
 	});
 

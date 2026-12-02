@@ -1465,6 +1465,15 @@ maths arrives.
   guided Confirm card's Technical fold still shows the units sum and the rate,
   a typed amount with no currency sign shows, and the in-place editor fills
   its field with the real figure; found on MA-371's round.
+- **Offline corrections sent twice (MA-374):** two tabs can send the same
+  queued correction, and one with no figure seen can overwrite another
+  door's change; found on MA-201's security read.
+- **Offline words kept in the browser (MA-375):** unsent chat messages and
+  corrections stay in the browser's storage in plain text with no expiry;
+  found on MA-201's security read.
+- **Card lines outside the mask (MA-376):** the Confirm card's new lines and
+  the Portfolio card's notes are drawn without the Hide amounts mask; found
+  on MA-36's security read.
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the

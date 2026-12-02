@@ -7,10 +7,10 @@
  * to the lakh). So when an admin corrects an assumption or a plan item, the correction is kept with its audit line and
  * the row shows it, but **the fan does not move**: the stub cannot run the Projection again, and no new figure is made
  * up for it. MA-219's engine behind the same seam is what moves it. */
-import { timeOf } from '#lib/chat/days.ts';
 import { rateText } from '#lib/formatting/fx.ts';
 import { currencySymbol, formatMoney, type Decimal } from '#lib/formatting/money.ts';
 import { parseTyped } from '#lib/wealth/correct.ts';
+import { auditLine, writtenFig as figWords } from '#lib/wealth/edit.ts';
 import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import type {
 	Assumption,
@@ -39,7 +39,7 @@ const RUN = plans.R26;
 const CHIPS = ['What if we buy a second flat?', 'What if the plan items fall away?', 'What moves the line most?'];
 const FOOT =
 	'Illustrative figures from the v4 figure set. A projection, not a promise: the engine’s middle path is no more likely than the band around it.';
-const SAVED = 'Saved. The Projection runs again with it.';
+const FOLLOW = 'The Projection runs again with it.';
 const MONTHS = [
 	'January',
 	'February',
@@ -314,7 +314,8 @@ interface Standing {
 	spec: EditSpec;
 	was: string;
 	wasAmount?: StubCorrection['wasAmount'];
-	audit: (value: string) => string;
+	/** The audit line's record, field, before and after for a new value (MA-201's one wording). */
+	audit: (value: string) => { record: string; field?: string; before: string; after: string };
 }
 
 function assumption(h: StubHousehold, row: AssumptionRow): { view: Assumption; standing: Standing } {
@@ -343,7 +344,7 @@ function assumption(h: StubHousehold, row: AssumptionRow): { view: Assumption; s
 		standing: {
 			spec,
 			was: `was ${value}, ${c ? origin : row.was}`,
-			audit: (v) => `${row.name} ${value} → ${v}%`
+			audit: (v) => ({ record: row.name, before: value, after: `${v}% a year` })
 		}
 	};
 }
@@ -391,7 +392,7 @@ function planItem(h: StubHousehold, p: StubPlanItem): { view: PlanItem; standing
 					hint: `${pay.name} is ${pay.value} a year, from the assumptions.`
 				},
 				was: grows ? `was ${grows}` : 'was no growth',
-				audit: (v) => `Plan item corrected · ${title}: growth ${grows ?? 'none'} → ${v}% a year`
+				audit: (v) => ({ record: title, field: 'growth', before: grows ?? 'none', after: `${v}% a year` })
 			}
 		};
 	}
@@ -418,8 +419,12 @@ function planItem(h: StubHousehold, p: StubPlanItem): { view: PlanItem; standing
 			},
 			was: 'was',
 			wasAmount: now,
-			audit: (v) =>
-				`Plan item corrected · ${title}: amount ${sign}${written(amount, p.ccy)} → ${sign}${written(v, p.ccy)}`
+			audit: (v) => ({
+				record: title,
+				field: 'amount',
+				before: `${sign}${written(amount, p.ccy)}`,
+				after: `${sign}${written(v, p.ccy)}`
+			})
 		}
 	};
 }
@@ -466,7 +471,7 @@ function fan(h: StubHousehold, years: Horizon, money: MoneyBasis, currency: Disp
 
 function saved(h: StubHousehold, target: StubCorrection['target']): { saved?: Saved } {
 	const last = h.corrections.at(-1);
-	return last?.target === target ? { saved: { text: SAVED, audit: last.audit } } : {};
+	return last?.target === target ? { saved: { audit: last.audit, follow: FOLLOW, id: last.id } } : {};
 }
 
 export function buildProjection(
@@ -562,7 +567,7 @@ export function buildProjection(
 		assumptions: {
 			note: canEdit
 				? 'Click a figure to correct it. Only an admin can; each change is audited.'
-				: `${admin} keeps these figures. Ask in the chat to see what other figures would do.`,
+				: `Only an admin changes these; ${admin} is one. Ask about any of them in the chat.`,
 			locked: !canEdit,
 			groups,
 			...saved(h, 'assumption')
@@ -570,6 +575,8 @@ export function buildProjection(
 		foot: FOOT
 	};
 }
+
+const shownOf = (v: EditSpec['before']) => ('text' in v ? v.text : figWords(v.fig));
 
 /** Keeps an admin's correction in place, as the write service would: checked, then recorded with its audit line. The
  * stored run is not run again (see the note at the top), so the next read shows the corrected row and the same fan. */
@@ -588,6 +595,11 @@ export function correctProjection(h: StubHousehold, correction: ProjectionCorrec
 					.map((row) => assumption(h, row).standing)[0]
 			: h.projection.plan_items.filter((p) => p.id === correction.id).map((p) => planItem(h, p).standing)[0];
 	if (!standing) throw new Error('The Projection has no such figure.');
+	// A correction that waited offline carries the figure the screen showed; one whose figure moved meanwhile is refused
+	// with the figure it has now (MA-201).
+	if (correction.seen !== undefined && correction.seen !== (standing.spec.current ?? '')) {
+		throw new Error(`${standing.spec.title} changed while this waited. It is ${shownOf(standing.spec.before)} now.`);
+	}
 	const value = parseTyped(standing.spec, correction.value);
 	if (value === undefined || value === standing.spec.current) throw new Error('Not a new value for this figure.');
 	h.correct({
@@ -598,6 +610,6 @@ export function correctProjection(h: StubHousehold, correction: ProjectionCorrec
 		at,
 		was: standing.was,
 		...(standing.wasAmount ? { wasAmount: standing.wasAmount } : {}),
-		audit: `Audit · ${standing.audit(value)} · ${who.name} · ${dayLabel(h.today)} ${timeOf(at)} · edited in place`
+		audit: auditLine({ ...standing.audit(value), who: who.name, day: dayLabel(h.today), at })
 	});
 }

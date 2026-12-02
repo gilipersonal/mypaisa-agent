@@ -1,27 +1,32 @@
 <script lang="ts">
 	// One record on one sheet (MA-217, MA-214; boards One asset, A deposit, Correcting a value, One loan, The other
 	// records): what it is and whose, its value, the line it draws, its figures, XIRR with its working one tap away,
-	// a loan's split by year and its what-ifs, its events and its files. An admin corrects an editable figure in place;
-	// a member who is not one sees no pencil and no Update. Update opens the chat on the record, and its Ask is the
-	// page head's (MA-80 a1): nothing is created or deleted here.
+	// a loan's split by year and its what-ifs, its events and its files. An admin corrects an editable figure in place,
+	// the one way every page does (MA-201, f1): its row opens into the editor, and once saved keeps the audit line; saved
+	// offline, it waits in this browser. A member who is not one sees no pencil and no Update, and a line saying who
+	// can. Update opens the chat on the record, and its Ask is the page head's (MA-80 a1): nothing is created or deleted here.
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import Lock from '@lucide/svelte/icons/lock';
-	import Pencil from '@lucide/svelte/icons/pencil';
 	import SquarePen from '@lucide/svelte/icons/square-pen';
 	import { correctRecordMutation, wealthKeys } from '#lib/api/queries.ts';
+	import { TestIDs } from '#lib/test-ids.ts';
+	import EditFigure from '#lib/components/correct/EditFigure.svelte';
+	import Editor from '#lib/components/correct/Editor.svelte';
+	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
+	import SavedLine from '#lib/components/correct/SavedLine.svelte';
+	import Waiting from '#lib/components/correct/Waiting.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
+	import { figureText, fromRecord } from '#lib/wealth/edit.ts';
 	import type { RecordEdit, RecordSheet, Stat } from '#lib/wealth/records.ts';
 	import Bars from './Bars.svelte';
 	import DatedRows from './DatedRows.svelte';
-	import EditField from './EditField.svelte';
 	import LineChart from './LineChart.svelte';
 	import Money from './Money.svelte';
 	import { ACTIVITY, AUDIT } from './places.ts';
@@ -33,6 +38,7 @@
 
 	const source = useWealth();
 	const shell = useShell();
+	const corrections = useCorrections();
 	const queries = useQueryClient();
 	const uid = $props.id();
 	/** The figure being corrected: one at a time on the sheet. */
@@ -47,8 +53,11 @@
 	}));
 	const refused = $derived(correct.error?.message);
 
+	const keyOf = (field: string) => `record:${sheet.id}:${field}`;
+
 	function open(field: string) {
 		correct.reset();
+		corrections.forget(keyOf(field));
 		editing = field;
 	}
 
@@ -65,16 +74,32 @@
 	}
 
 	async function save(edit: RecordEdit, value: string) {
-		try {
-			await correct.mutateAsync({ recordId: edit.recordId, field: edit.field, value, seen: edit.current });
-		} catch {
-			return; // the field stays open and says why
+		const correction = { recordId: edit.recordId, field: edit.field, value, seen: edit.current };
+		if (!corrections.online) {
+			// Offline: kept in this browser and sent once when the connection is back, with the figure the screen showed.
+			const f = fromRecord(edit, sheet.title);
+			corrections.queue(
+				keyOf(edit.field),
+				{ to: 'record', correction },
+				`${f.before} → ${figureText(f, value)}`,
+				edit.field === 'value' ? 'the value' : 'the figure'
+			);
+		} else {
+			try {
+				await correct.mutateAsync(correction);
+			} catch {
+				return; // the field stays open and says why
+			}
 		}
 		editing = undefined;
 		void focusBack(edit.field);
 	}
 
 	const editIn = (stats: readonly Stat[]) => stats.find((s) => s.edit && s.edit.field === editing)?.edit;
+	/** "Sent at 10:09, when you were back online", for a correction that waited; "Saved" otherwise. */
+	const headOf = (fields: readonly string[]) =>
+		fields.map((f) => corrections.head(keyOf(f))).find((h) => h !== 'Saved') ?? 'Saved';
+	const statFields = (stats: readonly Stat[]) => stats.flatMap((s) => (s.edit ? [s.edit.field] : []));
 </script>
 
 {#snippet acts(where: 'top' | 'low')}
@@ -93,14 +118,8 @@
 	{/if}
 {/snippet}
 
-{#snippet savedNote(text: string)}
-	<div class="audit4" role="status">
-		<CircleCheck class="lc lc-s" aria-hidden="true" />
-		<div class="flex flex-col gap-1">
-			<p class="mp-foot pp"><Words {text} /></p>
-			<a class="mp-foot mp-w6 underline" href={resolve(AUDIT)}>Open in Audit</a>
-		</div>
-	</div>
+{#snippet waiting(fields: readonly string[])}
+	{#each fields as f (f)}<Waiting key={keyOf(f)} />{/each}
 {/snippet}
 
 {#snippet statValue(s: Stat)}
@@ -117,42 +136,45 @@
 			</div>
 			{@render acts('top')}
 		</div>
+		<div class="bigr">
+			{#if sheet.valueEdit}
+				<EditFigure
+					id="{uid}-e-value"
+					label="Correct the value of {sheet.title}"
+					open={editing === 'value'}
+					big
+					onclick={() => {
+						open('value');
+					}}
+				>
+					<Money fig={sheet.value} />
+				</EditFigure>
+			{:else}
+				<span class="mp-num-l"><Money fig={sheet.value} /></span>
+			{/if}
+			{#if sheet.alt !== undefined || sheet.valueNote !== undefined}
+				<span class="mp-sub mp-ink2">
+					{#if sheet.alt}<Money fig={sheet.alt} />{/if}{#if sheet.alt && sheet.valueNote}&nbsp;·
+					{/if}{sheet.valueNote ?? ''}
+				</span>
+			{/if}
+		</div>
 		{#if editing === 'value' && sheet.valueEdit}
-			<EditField
-				edit={sheet.valueEdit}
+			{@const edit = sheet.valueEdit}
+			<Editor
+				edit={fromRecord(edit, sheet.title, edit.sub)}
 				big
 				error={refused}
 				busy={correct.isPending}
-				onSave={(v: string) => {
-					if (sheet.valueEdit) void save(sheet.valueEdit, v);
-				}}
+				onSave={(v: string) => void save(edit, v)}
 				onCancel={cancel}
 			/>
-		{:else}
-			<div class="bigr">
-				<span class="mp-num-l" class:edf={sheet.valueEdit !== undefined}><Money fig={sheet.value} /></span>
-				{#if sheet.valueEdit}
-					<button
-						id="{uid}-e-value"
-						type="button"
-						class="edbtn"
-						aria-label="Correct the value of {sheet.title}"
-						onclick={() => {
-							open('value');
-						}}
-					>
-						<Pencil class="lc lc-s" aria-hidden="true" />
-					</button>
-				{/if}
-				{#if sheet.alt !== undefined || sheet.valueNote !== undefined}
-					<span class="mp-sub mp-ink2">
-						{#if sheet.alt}<Money fig={sheet.alt} />{/if}{#if sheet.alt && sheet.valueNote}&nbsp;·
-						{/if}{sheet.valueNote ?? ''}
-					</span>
-				{/if}
-			</div>
 		{/if}
-		{#if sheet.saved?.at === 'value'}{@render savedNote(sheet.saved.text)}{/if}
+		{@render waiting(['value'])}
+		{#if sheet.saved?.at === 'value' && editing !== 'value'}<SavedLine
+				saved={sheet.saved}
+				head={headOf(['value'])}
+			/>{/if}
 		{#if sheet.line}<p class="mp-sub pp">
 				<Words text={sheet.line} secrets={sheet.secret ? [sheet.secret] : []} />
 			</p>{/if}
@@ -160,6 +182,11 @@
 			<div class="chipr">
 				{#each sheet.chips as chip (chip.text)}<RecChip {chip} />{/each}
 			</div>
+		{/if}
+		{#if sheet.lock}
+			<p class="cx-lockn mp-foot pp" data-testid={TestIDs.correctLock}>
+				<Lock class="lc lc-s" aria-hidden="true" /><span>{sheet.lock}</span>
+			</p>
 		{/if}
 		{@render acts('low')}
 	</section>
@@ -188,34 +215,25 @@
 						{#if s.aside}<span class="mp-foot mp-ink2">{s.aside}</span>{/if}
 					</div>
 				{/if}
-				{#if edit}
-					<EditField
-						{edit}
-						error={refused}
-						busy={correct.isPending}
-						onSave={(v: string) => void save(edit, v)}
-						onCancel={cancel}
-					/>
-				{/if}
 				<div class="kvg c{s.cols}">
 					{#each s.stats as st (st.id)}
 						<div>
 							<span class="mp-foot mp-ink2">{st.label}</span>
 							<span class="mp-hl kvv" class:mp-up={st.up}>
-								<span class:edf={st.edit !== undefined}>{@render statValue(st)}</span>
 								{#if st.edit}
-									<button
-										id="{uid}-e-{st.edit.field}"
-										type="button"
-										class="edbtn"
-										aria-label="Correct {st.label}"
-										aria-expanded={editing === st.edit.field}
+									{@const field = st.edit.field}
+									<EditFigure
+										id="{uid}-e-{field}"
+										label="Correct {st.label}"
+										open={editing === field}
 										onclick={() => {
-											if (st.edit) open(st.edit.field);
+											open(field);
 										}}
 									>
-										<Pencil class="lc lc-s" aria-hidden="true" />
-									</button>
+										{@render statValue(st)}
+									</EditFigure>
+								{:else}
+									{@render statValue(st)}
 								{/if}
 							</span>
 							<span class="mp-foot mp-ink2">
@@ -224,7 +242,20 @@
 						</div>
 					{/each}
 				</div>
-				{#if sheet.saved?.at === 'section' && sheet.saved.section === i}{@render savedNote(sheet.saved.text)}{/if}
+				{#if edit}
+					<Editor
+						edit={fromRecord(edit, sheet.title, s.stats.find((st) => st.edit === edit)?.note)}
+						error={refused}
+						busy={correct.isPending}
+						onSave={(v: string) => void save(edit, v)}
+						onCancel={cancel}
+					/>
+				{/if}
+				{@render waiting(statFields(s.stats))}
+				{#if sheet.saved?.at === 'section' && sheet.saved.section === i && !edit}<SavedLine
+						saved={sheet.saved}
+						head={headOf(statFields(s.stats))}
+					/>{/if}
 				{#if s.note}
 					<p class="ftn mp-foot mp-ink2 pp"><RecIcon name={s.noteIcon ?? 'info'} small /><span>{s.note}</span></p>
 				{/if}

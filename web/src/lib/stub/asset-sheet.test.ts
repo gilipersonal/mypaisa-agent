@@ -167,9 +167,10 @@ describe('a correction in place', () => {
 			'your estimate, Mon 26 Oct',
 			'Locked · your estimate, Mon 26 Oct'
 		]);
-		expect(s.saved?.text).toBe(
-			'Corrected in place by Arun, Mon 26 Oct, 09:52: £415,000 → £428,000, his estimate. Written as a correction with its audit row (via inline edit). Net worth is now £457,951, the engine’s figure.'
-		);
+		expect([s.saved?.audit, s.saved?.follow]).toEqual([
+			'Audit · Home, Reading · value £415,000 → £428,000, your estimate · Arun · Mon 26 Oct 09:52 · in place',
+			'Net worth is now £457,951, the engine’s figure.'
+		]);
 		expect(s.chips.map((c) => c.text)).toEqual(['Locked', 'Valuation check-in answered']);
 		expect(section(s, 'stats')?.aside).toBe('after the correction');
 		expect(section(s, 'stats')?.stats.map((x) => amount(x.fig) ?? x.text)).toEqual([
@@ -215,9 +216,10 @@ describe('a correction in place', () => {
 		correctRecord(h, { recordId: 'sbi_fd', field: 'rate', value: '7.25', seen: '7.1' }, at);
 		let s = buildAssetSheet(h, 'sbi_fd', 'GBP');
 		expect(section(s, 'stats', 1)?.stats[1]?.text).toBe('7.25%');
-		expect(s.saved?.text).toBe(
-			'Corrected in place by Arun, Mon 26 Oct: 7.1% → 7.25%. The maturity value and the value today follow, the engine’s figures. Written as a correction with its audit row (via inline edit).'
-		);
+		expect([s.saved?.audit, s.saved?.follow]).toEqual([
+			'Audit · Fixed deposit · SBI · rate 7.1% → 7.25% · Arun · Mon 26 Oct 09:52 · in place',
+			'The maturity value and the value today follow, the engine’s figures.'
+		]);
 		correctRecord(h, { recordId: 'sbi_fd', field: 'opened', value: '12 Mar 2026', seen: '2026-03-10' }, at);
 		s = buildAssetSheet(h, 'sbi_fd', 'GBP');
 		expect(
@@ -233,7 +235,8 @@ describe('a correction in place', () => {
 		correctRecord(h, { recordId: 'robotics', field: 'units', value: '25.0506', seen: '24.0506' }, at);
 		s = buildAssetSheet(h, 'robotics', 'GBP');
 		expect([section(s, 'stats')?.stats[0]?.text, amount(s.value)]).toEqual(['25.0506', 'GBP 317']);
-		expect(s.saved?.text).toContain('24.0506 → 25.0506 shares. The value follows at the same price');
+		expect(s.saved?.audit).toContain('units 24.0506 → 25.0506 · Arun');
+		expect(s.saved?.follow).toBe('The value follows at the same price, the engine’s figure.');
 		correctRecord(h, { recordId: 'hdfc', field: 'rate', value: '8.25', seen: '8.5' }, at);
 		expect(h.debts.find((d) => d.id === 'hdfc')?.rate).toBe(0.0825);
 	});
