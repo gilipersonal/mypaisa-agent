@@ -8,6 +8,7 @@
 	// amount is masked in privacy mode.
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
 	import Clock from '@lucide/svelte/icons/clock';
@@ -34,6 +35,8 @@
 	import { useChat } from '#lib/chat/session.svelte.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
+	import { TestIDs } from '#lib/test-ids.ts';
+	import '#lib/styles/flows.css';
 	import '#lib/styles/register.css';
 
 	let {
@@ -331,6 +334,20 @@
 		</div>
 		<div class="cc-f"><span>Expired · nothing was saved</span><span>{body.day}, {time}</span></div>
 	{:else if body.state === 'saved'}
+		{#if body.link}
+			{@const link = body.link}
+			<!-- MA-80 a1: the saved Confirm card's foot row, the same on the draft card once it is saved -->
+			<button
+				type="button"
+				class="gf-link"
+				data-testid={TestIDs.chatCardLink}
+				onclick={() => {
+					onTap(`go.${link.page}`);
+				}}
+			>
+				{link.label}<ChevronRight class="lc" aria-hidden="true" />
+			</button>
+		{/if}
 		<div class="cc-f">
 			<span class="flex items-center gap-2"><History class="lc" aria-hidden="true" />Saved · in the audit log</span>
 			<span>{time}</span>

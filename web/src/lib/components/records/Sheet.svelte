@@ -4,7 +4,7 @@
 	// a loan's split by year and its what-ifs, its events and its files. An admin corrects an editable figure in place,
 	// the one way every page does (MA-201, f1): its row opens into the editor, and once saved keeps the audit line; saved
 	// offline, it waits in this browser. A member who is not one sees no pencil and no Update, and a line saying who
-	// can. Ask and Update open the chat on the record: nothing is created or deleted here.
+	// can. Update opens the chat on the record, and its Ask is the page head's (MA-80 a1): nothing is created or deleted here.
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { tick } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -13,7 +13,6 @@
 	import FileText from '@lucide/svelte/icons/file-text';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import Lock from '@lucide/svelte/icons/lock';
-	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import SquarePen from '@lucide/svelte/icons/square-pen';
 	import { correctRecordMutation, wealthKeys } from '#lib/api/queries.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
@@ -104,17 +103,8 @@
 </script>
 
 {#snippet acts(where: 'top' | 'low')}
-	<div class="acts {where}">
-		<button
-			type="button"
-			class="mp-btn mp-btn-tinted min-h-11"
-			onclick={() => {
-				shell.openChat();
-			}}
-		>
-			<MessageCircle class="lc lc-s" aria-hidden="true" />Ask<span class="sr-only"> about {sheet.title}</span>
-		</button>
-		{#if sheet.admin}
+	{#if sheet.admin}
+		<div class="acts {where}">
 			<button
 				type="button"
 				class="mp-btn mp-btn-tinted min-h-11"
@@ -124,8 +114,8 @@
 			>
 				<SquarePen class="lc lc-s" aria-hidden="true" />Update<span class="sr-only"> {sheet.title}</span>
 			</button>
-		{/if}
-	</div>
+		</div>
+	{/if}
 {/snippet}
 
 {#snippet waiting(fields: readonly string[])}

@@ -72,3 +72,17 @@ export function isCurrentTab(tab: Place, path: string, chatIsSheet: boolean): bo
 	if (tab === CHAT_TAB) return false;
 	return isCurrent(tab, path === '/chat' ? '/' : path);
 }
+
+/** Where a chat card's foot row goes (MA-80 a1, "Open it on Assets ›"): the page its `go.<page>` names, at the record
+ * when it names one (`assets/ppfas`, `debts/hdfc`). Anything else stays where it is. */
+export type CardTarget =
+	| { page: 'home' | 'budget' | 'assets' | 'debts' | 'projection' | 'audit' | 'activity' }
+	| { page: 'assets' | 'debts'; id: string };
+
+export function cardTarget(to: string): CardTarget | undefined {
+	const record = /^(assets|debts)\/([a-z0-9_-]+)$/.exec(to);
+	if (record?.[1] && record[2]) return { page: record[1] as 'assets' | 'debts', id: record[2] };
+	const pages = ['home', 'budget', 'assets', 'debts', 'projection', 'audit', 'activity'] as const;
+	const page = pages.find((p) => p === to);
+	return page ? { page } : undefined;
+}

@@ -20,6 +20,7 @@
 	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
 	import BudgetForecast from '#lib/components/forecast/BudgetForecast.svelte';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PlansView from '#lib/components/plans/PlansView.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
@@ -178,7 +179,11 @@
 						: forecastHead || current.head}
 			</p>
 		</div>
-		<HeaderControls views={people.data?.views} rate={people.data?.rate} />
+		<HeaderControls
+			views={people.data?.views}
+			rate={people.data?.rate}
+			ask={view === 'plans' ? PAGE_ASKS.plans : PAGE_ASKS.projection}
+		/>
 	</header>
 
 	{#if view === 'plans' && plans.data && !plans.data.empty}

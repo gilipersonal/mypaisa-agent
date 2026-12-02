@@ -16,6 +16,7 @@
 	import { NotYours, activityQuery, runQuery } from '#lib/api/audit.ts';
 	import { overviewQuery } from '#lib/api/queries.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import ActivitySide from './ActivitySide.svelte';
@@ -97,7 +98,7 @@
 				<h1 id="page-title" class="au-solo-t">{run.data?.heading ?? 'A run'}</h1>
 				<p class="mp-foot mp-ink2 pp">{run.data?.about ?? ' '}</p>
 			</div>
-			<HeaderControls views={overview.data?.views} rate={overview.data?.hero.rate} />
+			<HeaderControls views={overview.data?.views} rate={overview.data?.hero.rate} ask={PAGE_ASKS.activity} />
 		</header>
 		<div class="au-solobody">
 			{#if run.data}
@@ -120,7 +121,7 @@
 				<h1 id="page-title" class="mp-large">Activity</h1>
 				<p class="mp-foot mp-ink2 pp">{activity.data?.sub ?? 'What MyPaisa did today'}</p>
 			</div>
-			<HeaderControls views={overview.data?.views} rate={overview.data?.hero.rate} />
+			<HeaderControls views={overview.data?.views} rate={overview.data?.hero.rate} ask={PAGE_ASKS.activity} />
 		</header>
 		{#if activity.error && !activity.data}
 			<Failed

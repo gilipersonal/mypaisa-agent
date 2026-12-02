@@ -906,3 +906,100 @@
 		display: none;
 	}
 }
+
+/* MA-80 a1 (Web v4 · Ask and card links): the Chat tab a page's Ask opened, under 600 px, has a pill back to that page
+   at its top (the board's .ctop and .backp) */
+.ctop {
+	flex: none;
+	padding: 10px 16px 0;
+}
+.backp {
+	display: inline-flex;
+	border: 0;
+	cursor: pointer;
+	align-items: center;
+	gap: 4px;
+	min-height: 44px;
+	max-width: 100%;
+	padding: 0 14px 0 10px;
+	border-radius: 999px;
+	background: var(--mp-surface);
+	box-shadow: inset 0 0 0 1px var(--mp-line);
+	color: var(--mp-accent);
+	font: 600 14px/18px var(--mp-font);
+	text-decoration: none;
+	box-sizing: border-box;
+}
+.backp-t {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.backp:focus-visible,
+.landb:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+@media (hover: hover) {
+	.backp:hover {
+		background: var(--mp-surface-2);
+	}
+}
+
+/* the /web reply's card: its two lines under the address */
+.cc-addr {
+	gap: 4px;
+}
+
+/* a card opened its page: the toast over the page, above the tab bar under 1024 px, centred beside the sidebar from it
+   (the board's .toastw); it stays 6 s, longer while the pointer or the focus is on it */
+.landw {
+	position: fixed;
+	z-index: 6;
+	left: 0;
+	right: 0;
+	bottom: 92px;
+	display: flex;
+	justify-content: center;
+	padding: 0 16px;
+	pointer-events: none;
+}
+.landt {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	max-width: 100%;
+	box-sizing: border-box;
+	pointer-events: auto;
+}
+.landb {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	margin: -8px -8px -8px 0;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 10px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	white-space: nowrap;
+	cursor: pointer;
+}
+@container app (min-width: 1024px) {
+	.landw {
+		left: 248px;
+		bottom: 28px;
+		padding: 0;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.landt {
+		animation: mo-rise var(--mo-base, 240ms) var(--mo-smooth, ease-out) both;
+	}
+}

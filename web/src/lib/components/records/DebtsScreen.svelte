@@ -11,6 +11,7 @@
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { debtQuery, debtsQuery, overviewQuery } from '#lib/api/queries.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import { PAGE_ASKS, debtAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
@@ -69,7 +70,11 @@
 				</p>
 			{/if}
 		</div>
-		<HeaderControls views={people.data?.views} rate={people.data?.rate} />
+		<HeaderControls
+			views={people.data?.views}
+			rate={people.data?.rate}
+			ask={id && record.data && !record.data.missing ? debtAsk(record.data.title) : PAGE_ASKS.debts}
+		/>
 	</header>
 
 	{#if !data && page.isError}

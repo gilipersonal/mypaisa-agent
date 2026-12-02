@@ -5,7 +5,11 @@
 	// bar never waits for the page: it is whole while the figures are read, when they cannot be, and before anything is
 	// recorded. Under 600 px it is one row under the title: whose view and the currency keep their labels, the
 	// appearance and the eye are icons, and each menu is a sheet from the bottom.
+	// MA-80 (a1, picked Tue 1 Dec 2026): a page's Ask comes first, before whose view, naming the page or the record open on
+	// it ("Ask about Home"); under 600 px it is a small "Ask" beside the title. It opens the chat with the page's question
+	// in the composer, never sent. It is there while the page is read, naming the page only until the record is.
 	import { MediaQuery } from 'svelte/reactivity';
+	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import MonitorSmartphone from '@lucide/svelte/icons/monitor-smartphone';
@@ -13,10 +17,13 @@
 	import Sun from '@lucide/svelte/icons/sun';
 	import User from '@lucide/svelte/icons/user';
 	import Users from '@lucide/svelte/icons/users';
+	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useAppearance } from '#lib/components/shell/appearance.svelte.ts';
 	import type { Appearance } from '#lib/components/shell/palette.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import { TestIDs } from '#lib/test-ids.ts';
 	import { HOUSEHOLD_VIEW } from '#lib/wealth/prefs.ts';
+	import type { PageAsk } from './ask.ts';
 	import { useHeaderChoice } from './choice.svelte.ts';
 	import {
 		APPEARANCES,
@@ -39,15 +46,19 @@
 
 	let {
 		views,
-		rate
+		rate,
+		ask
 	}: {
 		/** Household, Me and each other member, as the overview lists them; the household alone until they are read. */
 		views?: readonly ViewChoice[] | undefined;
 		/** The hero's rate line, for the day's rate under the currency menu. */
 		rate?: string | undefined;
+		/** MA-80: the page's Ask, what it names and the question it puts in the composer; the Admin center has none. */
+		ask?: PageAsk | undefined;
 	} = $props();
 
 	const choice = useHeaderChoice();
+	const shell = useShell();
 	const appearance = useAppearance();
 	const privacy = usePrivacy();
 	const phone = new MediaQuery('(max-width: 599px)', false);
@@ -96,7 +107,26 @@
 	}
 </script>
 
+{#snippet askPill(small: boolean, a: PageAsk)}
+	<button
+		type="button"
+		class={small ? 'vpill sm askp' : 'vpill askp'}
+		data-testid={TestIDs.pageAsk}
+		aria-label={small ? `Ask about ${a.about}` : undefined}
+		onclick={() => {
+			shell.compose(a.question, a.page ?? a.about);
+		}}
+	>
+		<MessageCircle class="lc" aria-hidden="true" /><span class="askp-t">{small ? 'Ask' : `Ask about ${a.about}`}</span>
+	</button>
+{/snippet}
+
+{#if ask && compact}{@render askPill(true, ask)}{/if}
 <div class="vbar" class:vrow={compact} role="toolbar" aria-label="How the money is shown" tabindex="-1" {onkeydown}>
+	{#if ask && !compact}
+		{@render askPill(false, ask)}
+		<span class="vsep" aria-hidden="true"></span>
+	{/if}
 	<PillChoice
 		value={choice.view}
 		rows={whoRows}

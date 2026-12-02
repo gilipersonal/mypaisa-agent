@@ -84,6 +84,8 @@ export interface DraftBody {
 	tech: TechRow[];
 	/** ISO 8601: when it was saved, cancelled or cleared. */
 	at?: string;
+	/** Once saved, the row at its foot that opens the record (MA-80): "Open it on Assets ›", sending `go.<page>`. */
+	link?: { label: string; page: string };
 	/** The day an expired draft was cleared, as the household's calendar has it: "Tue 27 Oct". */
 	day?: string;
 	/** The draft's flow id and hash, as `PendingAction` holds them: Confirm commits exactly this draft. */
@@ -229,6 +231,7 @@ export function isDraftCard(card: CardEnvelope): card is DraftCard {
 		Array.isArray(b.tech) &&
 		b.tech.every((r) => isObject(r) && isText(r.label) && isText(r.value)) &&
 		isText(b.flow) &&
-		isText(b.hash)
+		isText(b.hash) &&
+		(b.link === undefined || (isObject(b.link) && isText(b.link.label) && isText(b.link.page)))
 	);
 }

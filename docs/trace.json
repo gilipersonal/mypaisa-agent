@@ -1991,7 +1991,47 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Each card opens its dashboard screen, and each screen's Ask opens the chat about it",
-      "status": "To Do",
+      "status": "In Progress",
+      "code": [
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/lib/cards/draft.ts",
+        "web/src/lib/cards/kinds.ts",
+        "web/src/lib/chat/fake.ts",
+        "web/src/lib/chat/flows.test.ts",
+        "web/src/lib/chat/flows.ts",
+        "web/src/lib/chat/links.test.ts",
+        "web/src/lib/chat/register.ts",
+        "web/src/lib/components/audit/ActivityPage.svelte",
+        "web/src/lib/components/audit/AuditPage.svelte",
+        "web/src/lib/components/budget/BudgetPage.svelte",
+        "web/src/lib/components/budget/Detail.svelte",
+        "web/src/lib/components/budget/Ledger.svelte",
+        "web/src/lib/components/chat/AddressCard.svelte",
+        "web/src/lib/components/chat/ChatPanel.svelte",
+        "web/src/lib/components/chat/ConfirmCard.svelte",
+        "web/src/lib/components/chat/DraftCard.svelte",
+        "web/src/lib/components/chat/FigureCard.svelte",
+        "web/src/lib/components/chat/Message.svelte",
+        "web/src/lib/components/chat/draft.svelte.ts",
+        "web/src/lib/components/header/HeaderControls.svelte",
+        "web/src/lib/components/header/PageAskCase.svelte",
+        "web/src/lib/components/header/ask.test.ts",
+        "web/src/lib/components/header/ask.ts",
+        "web/src/lib/components/header/header.css",
+        "web/src/lib/components/home/HomePage.svelte",
+        "web/src/lib/components/home/cards/MovedCard.svelte",
+        "web/src/lib/components/projection/ProjectionPage.svelte",
+        "web/src/lib/components/records/AssetsScreen.svelte",
+        "web/src/lib/components/records/DebtsScreen.svelte",
+        "web/src/lib/components/records/Sheet.svelte",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/components/shell/actions.test.ts",
+        "web/src/lib/components/shell/actions.ts",
+        "web/src/lib/components/shell/nav.test.ts",
+        "web/src/lib/components/shell/nav.ts",
+        "web/src/lib/styles/shell.css",
+        "web/src/lib/test-ids.ts"
+      ],
       "labels": [
         "design"
       ],
@@ -2026,6 +2066,16 @@
         {
           "project": "app",
           "file": "Web v4 · Ask and card links.dc.html",
+          "board": "Browser · Activity, Ask a1 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Ask and card links.dc.html",
+          "board": "Browser · Files, Ask a1, phone · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Ask and card links.dc.html",
           "board": "Browser · Card opens its page a1, the answer card · Dark"
         },
         {
@@ -2044,10 +2094,8 @@
           "board": "iPhone · Register, Holdings & India · Light"
         }
       ],
-      "notes": "The Open dashboard web_app button is drawn and picked (Telegram kit · 1 · Portfolio card; Telegram kit controls · 7 · Inline keyboard patterns). The /web reply was drawn in MA-158 (Chat basics · The laptop address) and is planned, so its options round covers it. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). /web in the chat replies with the web app's address (the web app stays, MA-161). Drawn: the /web reply. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; a1, Ask in each page's head, filling the composer, and an \"Open it on …\" row on every card about a record. Spec: Web v4 · Ask and card links. Still to draw, from the pick's answers: Activity's and Files' Ask, and the question each starts with.",
-      "undrawn": [
-        "Activity's and Files' Ask, and the question each starts with"
-      ]
+      "notes": "The Open dashboard web_app button is drawn and picked (Telegram kit · 1 · Portfolio card; Telegram kit controls · 7 · Inline keyboard patterns). The /web reply was drawn in MA-158 (Chat basics · The laptop address) and is planned, so its options round covers it. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). /web in the chat replies with the web app's address (the web app stays, MA-161). Drawn: the /web reply. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; a1, Ask in each page's head, filling the composer, and an \"Open it on …\" row on every card about a record. Spec: Web v4 · Ask and card links. Drawn: Activity's and Files' Ask, and the question each starts with (Web v4 \u00b7 Ask and card links, two frames added 1 Dec 2026, drawn from the build: \"What happened in my activity this week?\" and \"Which files have I sent?\").",
+      "undrawn": []
     },
     {
       "key": "MA-93",
@@ -13392,7 +13440,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "CI's Review tooling job reaches its 10-minute limit as it finishes, so a clean run is cancelled",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "bug"
       ],
@@ -13401,7 +13449,10 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Found on MA-95's PR #177 (1 Dec 2026): every ledger passed (205) and the summary printed three seconds before the job's timeout-minutes: 10 cancelled it; MA-194's ledger alone took about 7 minutes. CI only, no screen; estimate 0, a limit or a faster ledger, moving no date."
+      "notes": "Found on MA-95's PR #177 (1 Dec 2026): every ledger passed (205) and the summary printed three seconds before the job's timeout-minutes: 10 cancelled it; MA-194's ledger alone took about 7 minutes. CI only, no screen; estimate 0, a limit or a faster ledger, moving no date. Fixed by raising the job's limit to 20 minutes, with the reason beside it in the workflow (1 Dec 2026).",
+      "code": [
+        ".github/workflows/ci.yml"
+      ]
     },
     {
       "key": "MA-371",

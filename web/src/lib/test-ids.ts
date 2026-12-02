@@ -55,7 +55,13 @@ export const TestIDs = {
 	correctShow: 'mp.correct.show',
 	correctSaved: 'mp.correct.saved',
 	correctWaiting: 'mp.correct.waiting',
-	correctLock: 'mp.correct.lock'
+	correctLock: 'mp.correct.lock',
+	pageAsk: 'mp.page.ask',
+	chatBack: 'mp.chat.back',
+	chatCardLink: 'mp.chat.cardLink',
+	chatToast: 'mp.chat.toast',
+	chatToastBack: 'mp.chat.toastBack',
+	chatCopyAddress: 'mp.chat.copyAddress'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

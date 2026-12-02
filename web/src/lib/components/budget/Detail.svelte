@@ -38,8 +38,7 @@
 		onSave,
 		busy = false,
 		onReset,
-		onUndo,
-		onAsk
+		onUndo
 	}: {
 		detail: BudgetDetail;
 		admin: boolean;
@@ -53,7 +52,6 @@
 		busy?: boolean;
 		onReset: () => void;
 		onUndo: (audit: BudgetAudit) => void;
-		onAsk: () => void;
 	} = $props();
 
 	const corrections = useCorrections();
@@ -144,9 +142,6 @@
 				{adminName} is one. You can ask about any figure in the chat.
 			</span>
 		{/if}
-		<button type="button" class="mp-btn mp-btn-tinted mp-btn-small" onclick={onAsk}>
-			<MessageCircle class="lc lc-s" aria-hidden="true" />Ask in the chat
-		</button>
 	</div>
 {:else if detail.kind === 'income'}
 	{#each detail.groups as group (group.name)}

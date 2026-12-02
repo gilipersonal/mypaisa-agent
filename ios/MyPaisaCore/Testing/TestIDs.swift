@@ -55,4 +55,10 @@ public enum TestIDs {
   public static let correctSaved = "mp.correct.saved"
   public static let correctWaiting = "mp.correct.waiting"
   public static let correctLock = "mp.correct.lock"
+  public static let pageAsk = "mp.page.ask"
+  public static let chatBack = "mp.chat.back"
+  public static let chatCardLink = "mp.chat.cardLink"
+  public static let chatToast = "mp.chat.toast"
+  public static let chatToastBack = "mp.chat.toastBack"
+  public static let chatCopyAddress = "mp.chat.copyAddress"
 }

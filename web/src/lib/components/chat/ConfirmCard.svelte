@@ -16,6 +16,7 @@
 	import { timeOf } from '#lib/chat/days.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
+	import { TestIDs } from '#lib/test-ids.ts';
 	import '#lib/styles/flows.css';
 
 	let {
@@ -166,6 +167,7 @@
 			<button
 				type="button"
 				class="gf-link"
+				data-testid={TestIDs.chatCardLink}
 				onclick={() => {
 					onTap(`go.${body.link?.page ?? ''}`);
 				}}
