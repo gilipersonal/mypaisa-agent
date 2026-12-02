@@ -85,7 +85,7 @@ const SHOWN_NAME: Record<string, string> = {
 };
 
 /** What a kind is called at the head of a record's sheet. */
-const KIND_WORD: Record<string, string> = {
+export const KIND_WORD: Readonly<Record<string, string>> = {
 	oeic: 'Fund',
 	etf: 'ETF',
 	commodity_etc: 'ETC',
@@ -104,7 +104,16 @@ const KIND_WORD: Record<string, string> = {
 	mortgage: 'Mortgage',
 	home_loan: 'Home loan',
 	car_loan: 'Car loan',
-	credit_card: 'Credit card'
+	credit_card: 'Credit card',
+	// MA-378: household-v5's kinds.
+	mis: 'Monthly income scheme',
+	kvp: 'Kisan Vikas Patra',
+	nps: 'National Pension System',
+	ulip: 'ULIP',
+	property_under_construction: 'Flat being built',
+	rent_deposit: 'Tenancy deposit',
+	bnpl: 'Buy now, pay later',
+	personal_loan: 'Personal loan'
 };
 
 export const COUNTRY_WORD = { UK: 'UK', IN: 'India' } as const;

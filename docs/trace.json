@@ -13614,6 +13614,76 @@
       "notes": "Found by MA-371's lane a (1 Dec 2026): Web v4 · Assets and debts 1a's Parag Parikh sheet (₹4,38,897 against ₹5,61,995) and Web v4 · Overview cards' phone Home (£286,772 against £444,951). A board fix; estimate 0."
     },
     {
+      "key": "MA-378",
+      "type": "Story",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The stub household takes the real household's shape with made-up figures, and the real figures load only on the owner's laptop",
+      "status": "In Progress",
+      "labels": [],
+      "code": [
+        "docs/design/figures/make_household_v5.py",
+        "docs/design/figures/household-v5.json",
+        "docs/design/figures/household_v5.py",
+        "docs/design/figures/test_household_v5.py",
+        "docs/design/figures/fixtures/**",
+        "scripts/privacy_gate.py",
+        "scripts/privacy/**",
+        "web/local-figures.ts",
+        "web/vite.config.ts",
+        "web/package.json",
+        "web/.prettierignore",
+        "web/CLAUDE.md",
+        "web/src/virtual-modules.d.ts",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/stub/household.ts",
+        "web/src/lib/stub/household.test.ts",
+        "web/src/lib/stub/local-figures.test.ts",
+        "web/src/lib/stub/any-household.test.ts",
+        "web/src/lib/stub/household-v5.json",
+        "web/src/lib/stub/asset-sheet.ts",
+        "web/src/lib/stub/debts.ts",
+        "web/src/lib/stub/record-parts.ts",
+        "web/src/lib/stub/sums.ts"
+      ],
+      "arch": [
+        "8.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Opened 2 Dec 2026 from the owner's workbook, analysed on the laptop: the real figures never enter the repo, which is public. Split at its start (2 Dec 2026): this story makes household-v5 (the real household's shape and counts, made-up figures, test names Akash, Mashu and Mani, bank and asset names kept, v4's scene records kept as made-up extras), the overlay that loads the real figures in the dev server only from a git-ignored file under .local/, the types, and the stub able to run on any household; MA-379 brings the boards to v5's figures, MA-380 makes v5 the web app's default. Safeguards (owner, 2 Dec 2026): no pre-commit block, settings deny or full sweep; the git-ignored folder, the dev-only overlay and a CI step."
+    },
+    {
+      "key": "MA-379",
+      "type": "Story",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The boards draw household-v5's figures, the same screens with the new figure set",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "8.3"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Split from MA-378 (2 Dec 2026). About 40 boards type household-v4's figures into their scripts; the owner kept v4's scene records in v5 as made-up extras, so the boards change figures, not design. Prototype v5 stays on v4 (rule 5). Fixes MA-373."
+    },
+    {
+      "key": "MA-380",
+      "type": "Story",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The web app runs on household-v5 by default, every page and test on its figures",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "8.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Split from MA-378 (2 Dec 2026). About 68 stub and chat files and 55 test files read household-v4's ids and figures; v5 becomes the default, the growth rules drive the figures, and a test holds the Projection's start equal to Home's hero (fixes MA-365)."
+    },
+    {
       "key": "MA-381",
       "type": "Story",
       "epic": "MA-9",

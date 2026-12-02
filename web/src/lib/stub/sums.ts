@@ -60,9 +60,10 @@ export function largestRemainder(parts: readonly number[], total: number): numbe
 	return floors;
 }
 
-/** Liquid now, paying out on a day (a fixed term), or locked: a home, or a pension until an age. */
+/** Liquid now (a deposit that has matured is: MA-378), paying out on a day (a fixed term), or locked: a home, or a
+ * pension until an age. */
 export function liquidityOf(asset: StubAsset): Liquidity {
-	if (asset.liquidity === 'liquid') return 'liquid';
+	if (asset.liquidity === 'liquid' || asset.liquidity === 'matured') return 'liquid';
 	return asset.matures ? 'fixed' : 'locked';
 }
 
