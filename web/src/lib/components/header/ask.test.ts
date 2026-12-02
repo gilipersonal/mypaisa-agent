@@ -25,7 +25,17 @@ function asks(html: string): string[] {
 	const pills = [
 		...plain(html).matchAll(new RegExp(`<button[^>]*data-testid="${TestIDs.pageAsk}"[^>]*>(.*?)</button>`, 'g'))
 	];
-	return pills.map((m) => (m[1] ?? '').replace(/<[^>]+>/g, '').trim());
+	return pills.map((m) => stripAll(m[1] ?? '').trim());
+}
+
+/** The text a pill reads: its markup stripped until none is left, so no tag can survive one pass (CodeQL). */
+function stripAll(text: string): string {
+	let out = text;
+	for (let prev = ''; prev !== out;) {
+		prev = out;
+		out = out.replace(/<[^>]*>/g, '');
+	}
+	return out;
 }
 
 const source = () => new StubWealthSource(new StubHousehold());
