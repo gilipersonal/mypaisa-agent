@@ -91,4 +91,32 @@ describe('MA-80 AC2: a card’s foot row opens its page at the record', () => {
 		expect(cardTarget('budget/2026-10')).toBeUndefined();
 		expect(cardTarget('assets/../admin')).toBeUndefined();
 	});
+
+	it('refuses a link that would leave the app or reach past a record', () => {
+		for (const to of [
+			'javascript:alert(1)',
+			'//evil.com',
+			'https://evil.com',
+			'http://evil.com/assets/ppfas',
+			'assets/x?y',
+			'assets/x#y',
+			'assets/../admin',
+			'assets/x/y',
+			'assets/%2e%2e',
+			'assets/PPFAS',
+			'/assets/ppfas',
+			'assets/ppfas/',
+			'home/',
+			'budget/',
+			'/home',
+			'Home',
+			' home',
+			'home\n',
+			'assets/ppfas\n',
+			'admin',
+			'you',
+			''
+		])
+			expect(cardTarget(to), JSON.stringify(to)).toBeUndefined();
+	});
 });

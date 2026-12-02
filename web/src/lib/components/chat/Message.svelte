@@ -119,7 +119,7 @@
 							onTap(card.id, action);
 						}}
 					/>
-				{:else if canRender(card) && isAddressCard(card)}
+				{:else if canRender(card) && isAddressCard(card, import.meta.env.DEV)}
 					<AddressCard {card} />
 				{:else if canRender(card) && isPlanCard(card)}
 					<PlanCard

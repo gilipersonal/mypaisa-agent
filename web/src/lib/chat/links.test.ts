@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { StreamFrame } from '#lib/api/stream.ts';
 import { isDraftCard } from '#lib/cards/draft.ts';
-import { isAddressCard, isConfirmCard, isFigureCard } from '#lib/cards/kinds.ts';
+import { APP_HOSTS, isAddressCard, isAppAddress, isConfirmCard, isFigureCard } from '#lib/cards/kinds.ts';
 import type { CardEnvelope } from '#lib/cards/types.ts';
 import { cardTarget } from '#lib/components/shell/nav.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
@@ -146,12 +146,65 @@ describe('MA-80 AC3: /web, typed in the web chat, replies with the web app’s a
 		const env = (body: unknown): CardEnvelope => ({ type: 'address', version: 1, id: 'a', fallback: '', body });
 		const good = { over: 'The web app', address: 'dashboard.mypaisapp.com', text: 't', note: 'n', copy: 'c' };
 		expect(isAddressCard(env(good))).toBe(true);
-		expect(isAddressCard(env({ ...good, address: 'localhost:5182' }))).toBe(true);
 		expect(isAddressCard(env({ ...good, copy: undefined }))).toBe(false);
 		expect(isAddressCard(env({ ...good, address: 'javascript:alert(1)' }))).toBe(false);
 		expect(isAddressCard(env({ ...good, address: 'evil.com/x' }))).toBe(false);
 		expect(isAddressCard(env(null))).toBe(false);
 		expect(isAddressCard({ ...env(good), type: 'figure' })).toBe(false);
+	});
+
+	it('shows only the web app’s own hosts, so a card cannot send the member to sign in somewhere else', () => {
+		const env = (address: unknown): CardEnvelope => ({
+			type: 'address',
+			version: 1,
+			id: 'a',
+			fallback: '',
+			body: { over: 'The web app', address, text: 't', note: 'n', copy: 'c' }
+		});
+		expect(APP_HOSTS).toEqual(['dashboard.mypaisapp.com', 'dashboard-dev.mypaisapp.com']);
+		expect(isAddressCard(env('dashboard.mypaisapp.com'))).toBe(true);
+		expect(isAddressCard(env('dashboard-dev.mypaisapp.com'))).toBe(true);
+		for (const address of [
+			'mypaisapp-signin.com',
+			'dashboard.mypaisapp.com.evil.com',
+			'mypaisapp.com.evil.com',
+			'dashboard.mypaisapp.co',
+			'dashboard-mypaisapp.com',
+			'evil.mypaisapp.com',
+			'mypaisapp.com',
+			'api.mypaisapp.com',
+			'login.dashboard.mypaisapp.com',
+			'DASHBOARD.mypaisapp.com.evil.com',
+			'dashboard.mypaisapp.com/x',
+			'dashboard.mypaisapp.com:443',
+			'dashboard.mypaisapp.com.',
+			' dashboard.mypaisapp.com',
+			'dashboard.mypaisapp.com\n',
+			'user@dashboard.mypaisapp.com',
+			'https://dashboard.mypaisapp.com',
+			'',
+			42
+		])
+			expect(isAddressCard(env(address)), String(address)).toBe(false);
+	});
+
+	it('shows localhost only in a dev build: a production build refuses it', () => {
+		const env = (address: string): CardEnvelope => ({
+			type: 'address',
+			version: 1,
+			id: 'a',
+			fallback: '',
+			body: { over: 'The web app', address, text: 't', note: 'n', copy: 'c' }
+		});
+		expect(isAddressCard(env('localhost:5182'))).toBe(false);
+		expect(isAddressCard(env('localhost'), false)).toBe(false);
+		expect(isAddressCard(env('localhost:5182'), true)).toBe(true);
+		expect(isAddressCard(env('localhost'), true)).toBe(true);
+		expect(isAddressCard(env('localhost.evil.com'), true)).toBe(false);
+		expect(isAddressCard(env('localhost:5182/x'), true)).toBe(false);
+		expect(isAddressCard(env('localhost:123456'), true)).toBe(false);
+		expect(isAddressCard(env('127.0.0.1:5182'), true)).toBe(false);
+		expect(isAppAddress('dashboard.mypaisapp.com', true)).toBe(true);
 	});
 
 	it('a figure card with a malformed row or title is refused', () => {

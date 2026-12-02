@@ -156,12 +156,23 @@ export function isFigureCard(card: CardEnvelope): card is FigureCard {
 	);
 }
 
-export function isAddressCard(card: CardEnvelope): card is AddressCard {
+/** The web app's own hosts (ARCHITECTURE §8.4, MA-194): the only addresses a /web card may show and copy, since the
+ * card tells the member to open it and sign in there. */
+export const APP_HOSTS: readonly string[] = ['dashboard.mypaisapp.com', 'dashboard-dev.mypaisapp.com'];
+
+/** Whether an address card may show this address: one of the app's own hosts, or `localhost[:port]` only when the
+ * caller says it is a dev build. The web passes `import.meta.env.DEV`; this module stays free of Vite so the iOS shell
+ * can share it (web/CLAUDE.md). */
+export function isAppAddress(address: string, dev = false): boolean {
+	return APP_HOSTS.includes(address) || (dev && /^localhost(?::\d{1,5})?$/.test(address));
+}
+
+export function isAddressCard(card: CardEnvelope, dev = false): card is AddressCard {
 	const b = card.body;
 	return (
 		card.type === 'address' &&
 		isObject(b) &&
 		['over', 'address', 'text', 'note', 'copy'].every((k) => typeof b[k] === 'string') &&
-		/^[a-z0-9.-]+(?::\d+)?$/i.test(b.address as string)
+		isAppAddress(b.address as string, dev)
 	);
 }
