@@ -13619,7 +13619,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The stub household takes the real household's shape with made-up figures, and the real figures load only on the owner's laptop",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [],
       "arch": [
         "8.4"
