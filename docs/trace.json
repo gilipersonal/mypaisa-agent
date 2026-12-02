@@ -13674,6 +13674,20 @@
       "summary": "The web app runs on household-v5 by default, every page and test on its figures",
       "status": "In Progress",
       "labels": [],
+      "code": [
+        "docs/design/figures/make_scenes_v5.py",
+        "docs/design/figures/scenes-v5.json",
+        "docs/design/figures/test_scenes_v5.py",
+        "docs/design/figures/make_future_plans_v5.py",
+        "docs/design/figures/future-plans-v5.json",
+        "docs/design/figures/test_future_plans_v5.py",
+        "web/src/lib/stub/household-v5.json",
+        "web/src/lib/stub/scenes-v5.json",
+        "web/src/lib/stub/future-plans-v5.json",
+        "web/.prettierignore",
+        "scripts/privacy_gate.py",
+        "scripts/privacy/**"
+      ],
       "arch": [
         "8.4"
       ],

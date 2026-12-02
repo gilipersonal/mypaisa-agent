@@ -1,0 +1,20 @@
+{
+  "schema": "future-plans-v5",
+  "base": {
+    "when": "2026-01-15",
+    "start": 90000,
+    "fan": [
+      {
+        "year": 2027,
+        "p50": 95000
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "pot",
+      "name": "made up, ref 0042",
+      "rate": 0.03
+    }
+  ]
+}

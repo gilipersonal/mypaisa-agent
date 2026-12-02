@@ -12,7 +12,12 @@ same shape with made-up figures. `ci` (run by CI's Security job, `.github/workfl
      `python3 -I docs/design/figures/make_household_v5.py` prints;
   3. a household-v5 that `python3 -I docs/design/figures/household_v5.py check <file>` refuses, an `account` field
      that does not match `^\\D*\\d{0,4}$`, or any string in it (a key or a value) with 5 or more digits in a row;
-  4. any string with 9 or more digits in a row in `docs/design/figures/*.json` or `web/src/lib/stub/*.json`.
+  4. any string with 9 or more digits in a row in `docs/design/figures/*.json` or `web/src/lib/stub/*.json`;
+  5. a `scenes-v5.json` or `future-plans-v5.json` in `docs/design/figures/` that is not byte for byte what
+     `make_scenes_v5.py` or `make_future_plans_v5.py` beside it prints, or that holds a string (a key or a value)
+     with 5 or more digits in a row (MA-380);
+  6. a web copy in `web/src/lib/stub/` (`household-v5.json`, `scenes-v5.json`, `future-plans-v5.json`) that is not
+     byte for byte its file in `docs/design/figures/` (MA-380).
 
 It fails closed (lesson 12 of .claude/rules/independent-review.md): a file it cannot read or parse, a generator or
 checker that fails or runs over, a scan glob that matches nothing, or a root that is not a git checkout is a failure.
@@ -45,6 +50,15 @@ FIXTURE_TREE = REPO / "scripts" / "privacy" / "fixtures" / "tree"
 V5 = Path("docs/design/figures/household-v5.json")
 GENERATOR = Path("docs/design/figures/make_household_v5.py")
 CHECKER = Path("docs/design/figures/household_v5.py")
+# Check 5: each derived figure file, the generator that prints it, and the prefix of its failure codes (MA-380).
+DERIVED = (
+    (Path("docs/design/figures/scenes-v5.json"), Path("docs/design/figures/make_scenes_v5.py"), "scenes"),
+    (Path("docs/design/figures/future-plans-v5.json"), Path("docs/design/figures/make_future_plans_v5.py"), "plans"),
+)
+# Check 6: each web copy and the docs file it must equal byte for byte (MA-380).
+WEB_COPIES = tuple(
+    (Path("web/src/lib/stub") / src.name, src) for src in (V5, *(json_rel for json_rel, _, _ in DERIVED))
+)
 SCAN_GLOBS = ("docs/design/figures/*.json", "web/src/lib/stub/*.json")
 PRIVATE_NAMES = ("household-real*", "household-local*", "privacy-terms*")
 
@@ -164,14 +178,35 @@ def run_py(script: Path, args: list[str], root: Path) -> tuple[subprocess.Comple
     return proc, ""
 
 
-def first_difference(a: bytes, b: bytes) -> str:
+def first_difference(a: bytes, b: bytes, other: str = "the generator printed") -> str:
     la, lb = a.splitlines(), b.splitlines()
     for i, (x, y) in enumerate(zip(la, lb), start=1):
         if x != y:
             return f"line {i} differs"
     if len(la) != len(lb):
-        return f"the file has {len(la)} lines, the generator printed {len(lb)}"
+        return f"the file has {len(la)} lines, {other} {len(lb)}"
     return "they differ in line endings or the final newline"
+
+
+def check_generated(rel: Path, on_disk: bytes, generator: Path, root: Path, failed: str, differs: str) -> list[Failure]:
+    """The file is byte for byte what its generator prints: a hand edit, or a real figure pasted in, differs."""
+    proc, why = run_py(generator, [], root)
+    if proc is None:
+        return [(failed, why)]
+    if proc.returncode != 0:
+        return [(failed, f"{generator.name} exited {proc.returncode}: {tail(proc.stderr.decode('utf-8', 'replace'))}")]
+    if proc.stdout != on_disk:
+        return [(differs, f"{rel} is not what {generator.name} prints: {first_difference(on_disk, proc.stdout)}")]
+    return []
+
+
+def digit_runs(rel: Path, doc: Any, code: str) -> list[Failure]:
+    """No string anywhere in the document, keys included, holds 5 or more digits in a row."""
+    return [
+        (code, f"{rel} {mask(path)}: a string with 5 or more digits in a row")
+        for path, text in strings(doc)
+        if V5_DIGIT_RUN.search(text)
+    ]
 
 
 def check_v5(root: Path, generator: Path, checker: Path) -> list[Failure]:
@@ -183,21 +218,8 @@ def check_v5(root: Path, generator: Path, checker: Path) -> list[Failure]:
         return [("v5-unreadable", f"{V5}: cannot read it ({type(err).__name__})")]
     found: list[Failure] = []
 
-    # 2. Byte for byte what the generator prints: a hand edit, or a real figure pasted in, differs.
-    proc, why = run_py(generator, [], root)
-    if proc is None:
-        found.append(("generator-failed", why))
-    elif proc.returncode != 0:
-        found.append(
-            (
-                "generator-failed",
-                f"{generator.name} exited {proc.returncode}: {tail(proc.stderr.decode('utf-8', 'replace'))}",
-            )
-        )
-    elif proc.stdout != on_disk:
-        found.append(
-            ("v5-not-generated", f"{V5} is not what {generator.name} prints: {first_difference(on_disk, proc.stdout)}")
-        )
+    # 2. Byte for byte what the generator prints.
+    found += check_generated(V5, on_disk, generator, root, "generator-failed", "v5-not-generated")
 
     # 3a. The figure set's own check.
     proc, why = run_py(checker, ["check", str(v5)], root)
@@ -219,9 +241,42 @@ def check_v5(root: Path, generator: Path, checker: Path) -> list[Failure]:
         elif not ACCOUNT_SHAPE.fullmatch(str(value)):
             found.append(("account-shape", f"{V5} {path}: not words then at most 4 digits ({mask(str(value))!r})"))
     # 3c. No string anywhere holds 5 or more digits in a row.
-    for path, text in strings(doc):
-        if V5_DIGIT_RUN.search(text):
-            found.append(("v5-digit-run", f"{V5} {mask(path)}: a string with 5 or more digits in a row"))
+    return found + digit_runs(V5, doc, "v5-digit-run")
+
+
+def check_derived(root: Path) -> list[Failure]:
+    """Check 5: the scenes and future plans are their generators' output and hold no 5-digit run (MA-380)."""
+    found: list[Failure] = []
+    for rel, generator, prefix in DERIVED:
+        try:
+            on_disk = (root / rel).read_bytes()
+        except OSError as err:
+            found.append((f"{prefix}-unreadable", f"{rel}: cannot read it ({type(err).__name__})"))
+            continue
+        found += check_generated(
+            rel, on_disk, root / generator, root, f"{prefix}-generator-failed", f"{prefix}-not-generated"
+        )
+        doc, err = read_json(root / rel, root)
+        found += [err] if err else digit_runs(rel, doc, f"{prefix}-digit-run")
+    return found
+
+
+def check_web_copies(root: Path) -> list[Failure]:
+    """Check 6: each web copy is byte for byte its docs file (MA-380)."""
+    found: list[Failure] = []
+    for copy, src in WEB_COPIES:
+        try:
+            copy_bytes, src_bytes = (root / copy).read_bytes(), (root / src).read_bytes()
+        except OSError as err:
+            found.append(("web-copy-unreadable", f"{copy} or {src}: cannot read it ({type(err).__name__})"))
+            continue
+        if copy_bytes != src_bytes:
+            found.append(
+                (
+                    "web-copy-differs",
+                    f"{copy} is not {src} byte for byte: {first_difference(copy_bytes, src_bytes, 'its docs file has')}",
+                )
+            )
     return found
 
 
@@ -251,6 +306,8 @@ def run_ci(root: Path, generator: Path | None = None, checker: Path | None = Non
         check_tracked(root)
         + check_v5(root, generator or root / GENERATOR, checker or root / CHECKER)
         + check_long_numbers(root)
+        + check_derived(root)
+        + check_web_copies(root)
     )
 
 
@@ -275,17 +332,35 @@ def replace(path: Path, old: str, new: str) -> None:
 
 
 def regenerate(root: Path) -> None:
-    """Write the generator's output over household-v5.json, so only the planted rule is broken."""
-    out = subprocess.run(
-        [sys.executable, "-I", str(root / FIX_GEN)], cwd=root, capture_output=True, timeout=60, check=True
-    )
-    (root / FIX_V5).write_bytes(out.stdout)
+    """Write each generator's output over its file, and each docs file over its web copy, so only the planted rule
+    is broken."""
+    for rel, gen in ((FIX_V5, FIX_GEN), *((rel, gen) for rel, gen, _ in DERIVED)):
+        out = subprocess.run(
+            [sys.executable, "-I", str(root / gen)], cwd=root, capture_output=True, timeout=60, check=True
+        )
+        (root / rel).write_bytes(out.stdout)
+    sync_copies(root)
 
 
-def gen_edit(old: str, new: str) -> Callable[[Path], None]:
+def sync_copies(root: Path) -> None:
+    for copy, src in WEB_COPIES:
+        shutil.copyfile(root / src, root / copy)
+
+
+def gen_edit(old: str, new: str, gen: Path = FIX_GEN) -> Callable[[Path], None]:
     def plant(root: Path) -> None:
-        replace(root / FIX_GEN, old, new)
+        replace(root / gen, old, new)
         regenerate(root)
+
+    return plant
+
+
+def hand_edit(rel: str, old: str, new: str) -> Callable[[Path], None]:
+    """Edit a docs figure file by hand and carry the edit to its web copy, so only its generator check bites."""
+
+    def plant(root: Path) -> None:
+        replace(root / rel, old, new)
+        sync_copies(root)
 
     return plant
 
@@ -322,6 +397,8 @@ def file_edit(rel: str, old: str, new: str) -> Callable[[Path], None]:
 NINE = "1" + "2" * 8  # a made-up 9-digit run, built here so no 9-digit string sits in this file's text
 STUB = "web/src/lib/stub/stub.json"
 OTHER = "docs/design/figures/other-v4.json"
+(SCENES, SCENES_GEN, _), (PLANS, PLANS_GEN, _) = DERIVED
+WEB_V5, WEB_SCENES, WEB_PLANS = (str(copy) for copy, _ in WEB_COPIES)
 
 CASES: list[tuple[str, Callable[[Path], None] | None, set[str]]] = [
     ("MA-378-AC5-1 a clean tree passes", None, set()),
@@ -363,7 +440,7 @@ CASES: list[tuple[str, Callable[[Path], None] | None, set[str]]] = [
     ),
     (
         "MA-378-AC5-10 a hand-edited v5 that differs from its generator is refused",
-        file_edit(str(FIX_V5), '"amount": 250000', '"amount": 250001'),
+        hand_edit(str(FIX_V5), '"amount": 250000', '"amount": 250001'),
         {"v5-not-generated"},
     ),
     (
@@ -386,7 +463,11 @@ CASES: list[tuple[str, Callable[[Path], None] | None, set[str]]] = [
         file_edit(str(FIX_GEN), "raise SystemExit(0)", "raise SystemExit(3)"),
         {"generator-failed"},
     ),
-    ("MA-378-AC5-15 a missing v5 is refused", remove(str(FIX_V5)), {"v5-unreadable"}),
+    (
+        "MA-378-AC5-15 a missing v5 is refused (and its web copy has nothing to equal)",
+        remove(str(FIX_V5)),
+        {"v5-unreadable", "web-copy-unreadable"},
+    ),
     ("MA-378-AC5-16 a missing generator is refused", remove(str(FIX_GEN)), {"generator-failed"}),
     ("MA-378-AC5-17 a missing checker is refused", remove("docs/design/figures/household_v5.py"), {"v5-check-failed"}),
     (
@@ -409,7 +490,74 @@ CASES: list[tuple[str, Callable[[Path], None] | None, set[str]]] = [
         file_edit(STUB, '"label": "made up"', '"label": '),
         {"json-unreadable"},
     ),
-    ("MA-378-AC5-22 an empty scan glob is refused", remove(STUB), {"scan-empty"}),
+    (
+        "MA-378-AC5-22 an empty scan glob is refused (the web copies go with it)",
+        remove(STUB, WEB_V5, WEB_SCENES, WEB_PLANS),
+        {"scan-empty", "web-copy-unreadable"},
+    ),
+    (
+        "MA-380-AC6-1 a scenes-v5 that differs from its generator is refused",
+        hand_edit(str(SCENES), '"payment": 1200', '"payment": 1201'),
+        {"scenes-not-generated"},
+    ),
+    (
+        "MA-380-AC6-2 a future-plans-v5 that differs from its generator is refused",
+        hand_edit(str(PLANS), '"start": 90000', '"start": 90001'),
+        {"plans-not-generated"},
+    ),
+    (
+        "MA-380-AC6-3 a web household-v5 that differs from its docs file is refused",
+        file_edit(WEB_V5, '"amount": 250000', '"amount": 250001'),
+        {"web-copy-differs"},
+    ),
+    (
+        "MA-380-AC6-4 a web scenes-v5 that differs from its docs file is refused",
+        file_edit(WEB_SCENES, '"payment": 1200', '"payment": 1201'),
+        {"web-copy-differs"},
+    ),
+    (
+        "MA-380-AC6-5 a web future-plans-v5 that differs from its docs file is refused",
+        file_edit(WEB_PLANS, '"start": 90000', '"start": 90001'),
+        {"web-copy-differs"},
+    ),
+    ("MA-380-AC6-6 a missing scenes generator is refused", remove(str(SCENES_GEN)), {"scenes-generator-failed"}),
+    ("MA-380-AC6-7 a missing future-plans generator is refused", remove(str(PLANS_GEN)), {"plans-generator-failed"}),
+    (
+        "MA-380-AC6-8 a scenes generator that fails is refused",
+        file_edit(str(SCENES_GEN), "raise SystemExit(0)", "raise SystemExit(3)"),
+        {"scenes-generator-failed"},
+    ),
+    (
+        "MA-380-AC6-9 a future-plans generator that fails is refused",
+        file_edit(str(PLANS_GEN), "raise SystemExit(0)", "raise SystemExit(3)"),
+        {"plans-generator-failed"},
+    ),
+    (
+        "MA-380-AC6-10 a scenes-v5 string with 5 digits in a row is refused",
+        gen_edit('"note": "made up, ref 0042"', '"note": "made up, ref 12345"', SCENES_GEN),
+        {"scenes-digit-run"},
+    ),
+    (
+        "MA-380-AC6-11 a future-plans-v5 string with 5 digits in a row is refused",
+        gen_edit('"name": "made up, ref 0042"', '"name": "made up, ref 12345"', PLANS_GEN),
+        {"plans-digit-run"},
+    ),
+    (
+        "MA-380-AC6-12 a future-plans-v5 key with 5 digits in a row is refused",
+        gen_edit('"year": 2027', '"20271": 2027', PLANS_GEN),
+        {"plans-digit-run"},
+    ),
+    (
+        "MA-380-AC6-13 a 9-digit string in scenes-v5 is refused",
+        gen_edit('"note": "made up, ref 0042"', f'"note": "ref {NINE}"', SCENES_GEN),
+        {"scenes-digit-run", "long-digit-run"},
+    ),
+    (
+        "MA-380-AC6-14 a missing scenes-v5 is refused",
+        remove(str(SCENES), WEB_SCENES),
+        {"scenes-unreadable", "web-copy-unreadable"},
+    ),
+    ("MA-380-AC6-15 a missing web copy is refused", remove(WEB_PLANS), {"web-copy-unreadable"}),
 ]
 
 
@@ -456,7 +604,7 @@ def selftest() -> int:
                 timeout=600,
                 check=False,
             )
-            label = f"MA-378-AC5-{len(CASES) + 1 + (name == 'faulty')} `ci` on a {name} tree exits {want}"
+            label = f"MA-378-AC5-{23 + (name == 'faulty')} `ci` on a {name} tree exits {want}"
             if proc.returncode == want:
                 print(f"  ok   {label}")
             else:
@@ -489,7 +637,10 @@ def main(argv: list[str]) -> int:
     if failures:
         print(f"privacy gate: {len(failures)} failure(s)")
         return 1
-    print("privacy gate: ok: nothing private tracked; household-v5 is generated, checked and holds no long number")
+    print(
+        "privacy gate: ok: nothing private tracked; household-v5, scenes-v5 and future-plans-v5 are generated and hold"
+        " no long number; the web copies equal them"
+    )
     return 0
 
 

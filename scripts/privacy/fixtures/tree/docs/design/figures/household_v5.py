@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """A stand-in for the real figure-set check, for scripts/privacy_gate.py's selftest only (MA-378).
 
     python3 -I household_v5.py check <file>

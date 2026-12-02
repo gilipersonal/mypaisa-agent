@@ -60,7 +60,8 @@
    "plans": [
     "plan_spend_16",
     "plan_spend_17",
-    "plan_spend_18"
+    "plan_spend_18",
+    "plan_spend_19"
    ]
   }
  ],
@@ -1522,11 +1523,11 @@
    "valued": "2026-09-02",
    "growth": {
     "method": "valuation_xirr",
-    "rate": 0.1879,
+    "rate": null,
     "from": "2025-01-06",
     "to": "2026-09-02",
     "flows": [],
-    "note": "from the dated valuations: XIRR over two valuations",
+    "note": "two dated valuations, but no reliable history: their XIRR is not used, and it grows at the default 6% a year (Arun, 2 Dec 2026)",
     "cashflows": [
      [
       "2025-01-06",
@@ -2809,7 +2810,7 @@
    ],
    "value": 415000,
    "valued": "2026-04-30",
-   "valuation_due": "2026-10-30",
+   "valuation_due": "2026-12-06",
    "bought": [
     "2021-06-18",
     330000
@@ -3312,8 +3313,8 @@
      "shortens the term"
     ]
    ],
-   "balance": 224353.48,
-   "payments_made": 64,
+   "balance": 223079.75,
+   "payments_made": 66,
    "ends": "2045-10-01",
    "autopay": true
   },
@@ -3335,8 +3336,8 @@
    "first_payment": "2025-03-20",
    "payment_day": 20,
    "payment": 346.55,
-   "balance": 8938.81,
-   "payments_made": 20,
+   "balance": 8643.66,
+   "payments_made": 21,
    "ends": "2029-02-20",
    "autopay": true
   },
@@ -3358,8 +3359,8 @@
    "first_payment": "2015-08-05",
    "payment_day": 5,
    "payment": 39389.58,
-   "balance": 1513257.4,
-   "payments_made": 135,
+   "balance": 1484586.73,
+   "payments_made": 136,
    "ends": "2030-07-05",
    "autopay": false,
    "linked": "pune"
@@ -3377,15 +3378,15 @@
     ]
    ],
    "statement": {
-    "date": "2026-10-01",
-    "balance": 1240.0,
+    "date": "2026-11-01",
+    "balance": 1458.0,
     "minimum": 25.0,
-    "due": "2026-10-20",
+    "due": "2026-11-20",
     "paid": "in full"
    },
    "next_statement": {
-    "date": "2026-11-01",
-    "due": "2026-11-20"
+    "date": "2026-12-01",
+    "due": "2026-12-20"
    },
    "balance": 0.0,
    "autopay": false
@@ -5328,6 +5329,52 @@
    "repeat": "monthly",
    "until": "2040-12",
    "source_text": "HSBC and Monzo credit paid off: the UK pot takes £530 a month: £530 in 2027-10"
+  },
+  {
+   "id": "extension",
+   "what": "Home extension",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 35000.0,
+   "when": "2027-06",
+   "repeat": null
+  },
+  {
+   "id": "bonus",
+   "what": "Mashu's annual bonus",
+   "member_id": "mashu",
+   "type": "income",
+   "ccy": "GBP",
+   "amount": 3000.0,
+   "when": "2027-03",
+   "repeat": "yearly",
+   "until": "2052-03",
+   "growth_note": "the bonus grows 3.5% a year"
+  },
+  {
+   "id": "car2",
+   "what": "Replace the car",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 25000.0,
+   "when": "2031-06",
+   "repeat": null
+  },
+  {
+   "id": "plan_spend_19",
+   "what": "Schooling, a month",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 1500.0,
+   "when": "2029-01",
+   "repeat": "monthly",
+   "until": "2041-07",
+   "dependant": "rishi",
+   "growth_note": "fees rise 4.5% a year",
+   "source_text": "Add £1,500 a month for my kid's schooling"
   }
  ],
  "pot_projection": {
@@ -6598,20 +6645,20 @@
    "akash": {
     "GBP": {
      "own": 429806.5,
-     "owe": 142991.55,
-     "net": 286814.95
+     "owe": 142059.54,
+     "net": 287746.96
     },
     "INR": {
      "own": 28986263.92,
-     "owe": 6413321.4,
-     "net": 22572942.52
+     "owe": 6384650.73,
+     "net": 22601613.19
     }
    },
    "mashu": {
     "GBP": {
      "own": 269499.5,
-     "owe": 119932.74,
-     "net": 149566.76
+     "owe": 119295.88,
+     "net": 150203.62
     },
     "INR": {
      "own": 12100720.35,
@@ -6635,13 +6682,13 @@
   "by_ccy": {
    "GBP": {
     "own": 699306.0,
-    "owe": 262924.29,
-    "net": 436381.71
+    "owe": 261355.41,
+    "net": 437950.59
    },
    "INR": {
     "own": 52800620.15,
-    "owe": 6413321.4,
-    "net": 46387298.75
+    "owe": 6384650.73,
+    "net": 46415969.42
    }
   },
   "counted_ids": [
