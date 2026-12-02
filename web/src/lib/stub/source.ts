@@ -171,7 +171,7 @@ export class StubWealthSource implements WealthSource {
 	correctBudget(correction: BudgetCorrection): Promise<void> {
 		return new Promise<void>((resolve) => {
 			if (this.budgetReview.save === 'unreached') throw new Error(UNREACHED);
-			correctBudget(this.household, correction.id, correction.value, this.now());
+			correctBudget(this.household, correction.id, correction.value, this.now(), correction.seen);
 			resolve();
 		});
 	}

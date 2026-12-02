@@ -13,9 +13,10 @@
 	import { page } from '$app/state';
 	import { useQueryClient } from '@tanstack/svelte-query';
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
-	import { chatKeys } from '#lib/api/queries.ts';
+	import { chatKeys, wealthKeys } from '#lib/api/queries.ts';
 	import { CheckInScript, checkInScenario } from '#lib/chat/checkins.ts';
 	import { FakeTransport } from '#lib/chat/fake.ts';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import { provideMember } from '#lib/auth/member.ts';
 	import { browserSession, signedInLine } from '#lib/auth/session.ts';
@@ -23,11 +24,14 @@
 	import { ChatSession, provideChat } from '#lib/chat/session.svelte.ts';
 	import { emptyTimeline, type Timeline } from '#lib/chat/timeline.ts';
 	import Mark from '#lib/components/brand/Mark.svelte';
+	import { CorrectionQueue, provideCorrections } from '#lib/components/correct/queue.svelte.ts';
 	import ChatPanel from '#lib/components/chat/ChatPanel.svelte';
+	import { ChatDraft } from '#lib/components/chat/draft.svelte.ts';
 	import { freshThread } from '#lib/components/chat/thread.ts';
 	import { HeaderChoice, provideHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { provideAudit } from '#lib/components/audit/context.ts';
 	import { provideWealth } from '#lib/components/wealth/context.ts';
+	import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
 	import { StubHousehold } from '#lib/stub/household.ts';
 	import { StubAuditSource, auditScenarioOf } from '#lib/stub/audit.ts';
@@ -42,12 +46,12 @@
 	import { eveningOf, seedEvening } from '#lib/stub/ways.ts';
 	import { personOf, youId } from '#lib/stub/you.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
-	import { provideShell } from './actions.ts';
+	import { provideShell, shellActions } from './actions.ts';
 	import { applyAppearance } from './appearance.ts';
 	import { AppearanceSetting, provideAppearance } from './appearance.svelte.ts';
 	import NavIcon from './NavIcon.svelte';
 	import { provideAdminFlag } from './role.ts';
-	import { ADMIN, CHAT_TAB, PAGES, TABS, isCurrentTab, placeOf } from './nav.ts';
+	import { ADMIN, CHAT_TAB, PAGES, TABS, cardTarget, isCurrentTab, placeOf } from './nav.ts';
 	import Palette from './Palette.svelte';
 	import { commandKeyLabel, nextAppearance, type PaletteAction } from './palette.ts';
 	import { PrivacyMode, providePrivacy } from './privacy.svelte.ts';
@@ -92,16 +96,15 @@
 	// ?statements= and ?budget= open the Budget page on one of its review states (MA-96).
 	// ?records=slow, fail or behind shows Assets and Debts loading, unread, or three prices a close behind (MA-217).
 	// ?home=markets-fell, net-fell, no-prices or first-day opens Home's two new cards on that state (MA-95).
-	provideWealth(
-		new StubWealthSource(
-			household,
-			undefined,
-			forecastRunOf(window.location.search),
-			budgetReviewOf(window.location.search),
-			recordsMode(window.location.search),
-			homeReviewOf(window.location.search)
-		)
+	const wealth = new StubWealthSource(
+		household,
+		undefined,
+		forecastRunOf(window.location.search),
+		budgetReviewOf(window.location.search),
+		recordsMode(window.location.search),
+		homeReviewOf(window.location.search)
 	);
+	provideWealth(wealth);
 	// Audit, Files and Activity read the same member's ledger (MA-184), so ?as= set on Home carries over to them.
 	provideAudit(
 		new StubAuditSource({
@@ -134,8 +137,34 @@
 		}
 	});
 	provideChat(chat);
+	// MA-201: corrections saved offline wait in this browser and are sent once when the connection is back, from any page;
+	// each is kept with who saved it, and only their session sends or shows it (S1).
+	const corrections = new CorrectionQueue(
+		new CorrectionOutbox(storage()),
+		wealth,
+		() => queries.invalidateQueries({ queryKey: wealthKeys.all }),
+		{
+			online: () => navigator.onLine,
+			addEventListener: (type, fn) => {
+				window.addEventListener(type, fn);
+			},
+			removeEventListener: (type, fn) => {
+				window.removeEventListener(type, fn);
+			}
+		},
+		signedIn ?? household.me
+	);
+	provideCorrections(corrections);
 
 	const sheet = new ChatSheet();
+	/** What waits in the composer, one for the sheet and the Chat tab alike (MA-80: a page's Ask puts its question here). */
+	const draft = new ChatDraft();
+	/** MA-80: under 600 px, the page a page's Ask came from, for the Chat tab's pill back to it. */
+	let backTo = $state<{ label: string } | undefined>();
+	let askedFrom: { label: string } | undefined;
+	/** MA-80: a card's foot row opened its page; the toast says so and takes the member back, for 6 s. */
+	let landed = $state(false);
+	let landedTimer: ReturnType<typeof setTimeout> | undefined;
 	/** The window is 600 px or wider: the chat is the sheet, centred in the window. */
 	let roomy = $state(false);
 	let innerWidth = $state(0);
@@ -175,6 +204,11 @@
 	const onChat = $derived(path === '/chat');
 	const place = $derived(placeOf(path));
 
+	// The pill back to the page lasts as long as the Chat tab it was put on.
+	$effect(() => {
+		if (!onChat) backTo = undefined;
+	});
+
 	onMount(() => {
 		const wide = window.matchMedia(`(min-width: ${String(SHEET_FROM)}px)`);
 		const sync = () => {
@@ -187,9 +221,12 @@
 		sync();
 		wide.addEventListener('change', sync);
 		const stop = chat.start();
+		const stopCorrections = corrections.start();
 		return () => {
 			wide.removeEventListener('change', sync);
+			clearTimeout(landedTimer);
 			stop();
+			stopCorrections();
 		};
 	});
 
@@ -256,21 +293,69 @@
 		field?.focus();
 	}
 
-	provideShell({
-		openChat: (question?: string, from?: string) => {
-			void showChat(question === undefined).then(() => (question ? chat.send(question, from) : undefined));
-		},
-		attachFile: () => {
-			void showChat(false).then(() => picker?.click());
-		}
-	});
+	provideShell(
+		shellActions({
+			show: (fromPage: boolean) => showChat(fromPage),
+			send: (question: string, from?: string) => chat.send(question, from),
+			put: (question: string, from: string) => {
+				draft.put(question, from);
+				// Under 600 px the chat is its own page: its tab gets a pill back to the page the question came from.
+				askedFrom = roomy || onChat ? undefined : { label: from };
+			},
+			composed: () => {
+				if (askedFrom) backTo = askedFrom;
+				askedFrom = undefined;
+				// After the sheet's own focus (a frame after it opens): the caret at the end of the question, Send lit.
+				requestAnimationFrame(() => {
+					requestAnimationFrame(() => {
+						if (!field) return;
+						field.focus({ preventScroll: true });
+						field.setSelectionRange(field.value.length, field.value.length);
+					});
+				});
+			},
+			pick: () => picker?.click()
+		})
+	);
 
-	/** A card's button that opens a page (MA-263): the sheet closes so the page shows, and the page opens. */
+	function holdLanded(held: boolean) {
+		clearTimeout(landedTimer);
+		if (!held && landed) landedTimer = setTimeout(() => (landed = false), 6000);
+	}
+
+	/** A card's button or foot row that opens a page (MA-263, MA-80): the sheet closes so the page shows, the page opens
+	 * at the record, and a toast offers the way back to the chat. */
 	async function goTo(to: string) {
-		// MA-36: the Portfolio card's Open Assets · Investments; the card has set the Kind filter before it asks.
-		if (to !== 'budget' && to !== 'assets') return;
+		const target = cardTarget(to);
+		if (!target) return;
 		if (sheet.open) closeSheet();
-		await goto(resolve(to === 'assets' ? '/assets' : '/budget'));
+		if ('id' in target) {
+			await goto(
+				target.page === 'assets'
+					? resolve('/assets/[id]', { id: target.id })
+					: resolve('/debts/[id]', { id: target.id })
+			);
+		} else {
+			const href = {
+				home: '/',
+				budget: '/budget',
+				assets: '/assets',
+				debts: '/debts',
+				projection: '/projection',
+				audit: '/audit',
+				activity: '/activity'
+			} as const;
+			await goto(resolve(href[target.page]));
+		}
+		landed = true;
+		holdLanded(false);
+	}
+
+	/** The toast's Back to the chat: the sheet again, where it was, or the Chat tab under 600 px. */
+	function backToChat() {
+		landed = false;
+		clearTimeout(landedTimer);
+		void showChat(false);
 	}
 
 	/** New conversation: an empty thread; a reply still being written stops where it is first. */
@@ -460,8 +545,43 @@
 				{onPull}
 				{onLetGo}
 				onGo={(to: string) => void goTo(to)}
+				{draft}
+				back={backTo}
+				onBack={() => {
+					// The Chat tab was opened from that page a step ago: going back shows it as it was left.
+					history.back();
+				}}
 			/>
 		</section>
+
+		{#if landed && !open}
+			<!-- MA-80: landed on a page from a card in the chat; over the tab bar under 1024 px, beside the sidebar from it. -->
+			<div class="landw" role="status" data-testid={TestIDs.chatToast}>
+				<!-- held while the pointer or the focus is on it, so its button never goes from under the member -->
+				<div
+					class="mp-toast landt"
+					role="group"
+					aria-label="Opened from the chat"
+					onpointerenter={() => {
+						holdLanded(true);
+					}}
+					onpointerleave={() => {
+						holdLanded(false);
+					}}
+					onfocusin={() => {
+						holdLanded(true);
+					}}
+					onfocusout={() => {
+						holdLanded(false);
+					}}
+				>
+					<span>Opened from the chat</span>
+					<button type="button" class="landb" data-testid={TestIDs.chatToastBack} onclick={backToChat}>
+						<ArrowLeft class="lc lc-s" aria-hidden="true" />Back to the chat
+					</button>
+				</div>
+			</div>
+		{/if}
 
 		<!-- Under the dim while the sheet is open (600 to 1023 px), so out of reach until it closes. -->
 		<nav class="mp-tabbar mp-shell-tabs tabs" aria-label="Sections" inert={open}>

@@ -53,7 +53,22 @@ export const TestIDs = {
 	chatPortfolioOpen: 'mp.chat.portfolio.open',
 	chatPortfolioRetry: 'mp.chat.portfolio.retry',
 	chatSuggestPortfolio: 'mp.chat.suggest.portfolio',
-	chatConfirmUndo: 'mp.chat.confirm.undo'
+	chatConfirmUndo: 'mp.chat.confirm.undo',
+	correctFigure: 'mp.correct.figure',
+	correctEditor: 'mp.correct.editor',
+	correctField: 'mp.correct.field',
+	correctSave: 'mp.correct.save',
+	correctCancel: 'mp.correct.cancel',
+	correctShow: 'mp.correct.show',
+	correctSaved: 'mp.correct.saved',
+	correctWaiting: 'mp.correct.waiting',
+	correctLock: 'mp.correct.lock',
+	pageAsk: 'mp.page.ask',
+	chatBack: 'mp.chat.back',
+	chatCardLink: 'mp.chat.cardLink',
+	chatToast: 'mp.chat.toast',
+	chatToastBack: 'mp.chat.toastBack',
+	chatCopyAddress: 'mp.chat.copyAddress'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

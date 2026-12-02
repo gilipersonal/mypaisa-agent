@@ -3,6 +3,7 @@
  * with its currency, formatted and hidden at the door; the door works out no figure. Words that carry an amount are
  * plain strings, hidden at the door by the amount they hold. Types only: no framework, no Intl. */
 import type { DisplayCurrency, Fig } from './overview.ts';
+import type { Saved } from './projection.ts';
 
 /** Home's five kinds, in Home's order (MA-359); a debt is a loan or a card. */
 export type KindId = 'property' | 'pensions' | 'investments' | 'deposits' | 'cash';
@@ -214,6 +215,8 @@ export interface RecordEdit {
 	currency?: DisplayCurrency;
 	/** The line under Save. */
 	note: string;
+	/** The quieter line under the figure's name as the editor opens (MA-201): "Valued Thu 30 Apr 2026, a valuation". */
+	sub?: string;
 }
 
 export interface RecordCorrection {
@@ -299,9 +302,8 @@ export type SheetSection =
 	| { kind: 'events'; title: string; aside: string; rows: DatedRow[]; link?: string; foot?: string }
 	| { kind: 'files'; aside: string; rows: { name: string; note: string }[]; empty?: string };
 
-/** What the sheet says once a correction is kept: the audit row's line, with the way to it. */
-export interface SavedNote {
-	text: string;
+/** What the sheet says once a correction is kept: the audit row's line and what follows, with the way to it. */
+export interface SavedNote extends Saved {
 	/** Which section it shows in: the value's, or the section of the figure corrected. */
 	at: 'value' | 'section';
 	section?: number;
@@ -328,6 +330,9 @@ export interface RecordSheet {
 	saved?: SavedNote;
 	sections: SheetSection[];
 	admin: boolean;
+	/** For a member who is not an admin: who corrects a figure (MA-201), "Only an admin corrects a figure; Arun is one.
+	 * Ask about any figure in the chat." */
+	lock?: string;
 	/** What Ask and Update say in the chat. */
 	ask: string;
 	update: string;

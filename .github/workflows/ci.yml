@@ -97,7 +97,9 @@ jobs:
   review-tooling:
     name: Review tooling
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Every ledger runs here (review_regress.py --every); MA-194's alone takes about 7 minutes, and on 1 Dec 2026 a clean
+    # run of all 205 checks was cancelled three seconds after its summary at 10 minutes (MA-370). 20 leaves room.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

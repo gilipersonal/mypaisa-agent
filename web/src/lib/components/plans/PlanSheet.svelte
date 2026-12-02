@@ -9,14 +9,15 @@
 	import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import Pause from '@lucide/svelte/icons/pause';
-	import Pencil from '@lucide/svelte/icons/pencil';
 	import Play from '@lucide/svelte/icons/play';
 	import X from '@lucide/svelte/icons/x';
-	import EditRow from '#lib/components/projection/EditRow.svelte';
+	import EditFigure from '#lib/components/correct/EditFigure.svelte';
+	import Editor from '#lib/components/correct/Editor.svelte';
 	import Icon from '#lib/components/projection/Icon.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { hideAmounts, maskAmounts } from '#lib/privacy/mask.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
+	import { fromSpec } from '#lib/wealth/edit.ts';
 	import type { PlanFigure, PlanRow } from '#lib/wealth/plans.ts';
 	import type { PlanField, ProjectionCorrection } from '#lib/wealth/projection.ts';
 
@@ -26,6 +27,7 @@
 		editing,
 		error,
 		busy,
+		saving = false,
 		onClose,
 		onEdit,
 		onCancelEdit,
@@ -40,6 +42,8 @@
 		editing: PlanField | 'legacy' | undefined;
 		error: string | undefined;
 		busy: boolean;
+		/** A correction is on its way to the write service. */
+		saving?: boolean;
 		onClose: () => void;
 		onEdit: (part: PlanField | 'legacy') => void;
 		onCancelEdit: () => void;
@@ -100,32 +104,46 @@
 				<ul class="krows">
 					{#each sheet.figures as f (f.label)}
 						<li>
-							{#if f.edit && editing === keyOf(f)}
-								<EditRow spec={f.edit} {error} {onSave} onCancel={onCancelEdit} />
-							{:else}
-								<div class="krow">
-									<span class="mp-sub mp-ink2">{f.label}</span>
-									<span>
-										{#if f.edit}
-											<button
-												type="button"
+							<div class="krow">
+								<span class="mp-sub mp-ink2">{f.label}</span>
+								<span>
+									{#if f.edit}
+										<span class="fig">
+											<EditFigure
 												id="plv-fig-{keyOf(f)}"
-												class="fig ed"
-												aria-label="Correct {f.label}: {hideAmounts(f.value, privacy.on)}"
+												label="Correct {f.label}: {hideAmounts(f.value, privacy.on)}"
+												open={editing === keyOf(f)}
 												onclick={() => {
 													onEdit(keyOf(f));
 												}}
 											>
-												{mask(f.value)}<Pencil class="lc" aria-hidden="true" />
-											</button>
-										{:else}
-											<span class="fig">{mask(f.value)}</span>
-										{/if}
-										{#if f.source}
-											<span class="src"><Icon name={f.source.icon} />{mask(f.source.label)}</span>
-										{/if}
-									</span>
-								</div>
+												{mask(f.value)}
+											</EditFigure>
+										</span>
+									{:else}
+										<span class="fig">{mask(f.value)}</span>
+									{/if}
+									{#if f.source}
+										<span class="src"><Icon name={f.source.icon} />{mask(f.source.label)}</span>
+									{/if}
+								</span>
+							</div>
+							{#if f.edit && editing === keyOf(f)}
+								{@const spec = f.edit}
+								<Editor
+									edit={fromSpec(spec)}
+									{error}
+									busy={saving}
+									onSave={(value: string) => {
+										onSave({
+											target: spec.target,
+											id: spec.id,
+											value,
+											...(spec.part ? { part: spec.part } : {})
+										});
+									}}
+									onCancel={onCancelEdit}
+								/>
 							{/if}
 						</li>
 					{/each}

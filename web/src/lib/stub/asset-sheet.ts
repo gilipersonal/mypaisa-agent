@@ -3,7 +3,9 @@
  * correct, XIRR with its working, its events and its files. Every figure is the figure set's or worked out from it here,
  * as the engine would (`loans.ts`); the words are the board's. The api's record read replaces this. */
 import { formatMoney } from '#lib/formatting/money.ts';
+import { auditLine } from '#lib/wealth/edit.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
+import type { Saved } from '#lib/wealth/projection.ts';
 import type {
 	DatedRow,
 	LineChart,
@@ -32,13 +34,13 @@ import {
 	grouped,
 	isAdmin,
 	kindWord,
+	lockLine,
 	nameOf,
 	whoseWords
 } from './record-parts.ts';
 import { HOUSEHOLD, totals } from './sums.ts';
 
 const SAVE_NOTE = 'Save writes a correction with its audit row. Nothing else on the record changes.';
-const WRITTEN = 'Written as a correction with its audit row (via inline edit).';
 const ONE_VALUE = 'A line needs two. The chart starts with the next valuation or balance.';
 
 /** The sheets' longer names, for a record whose own is short: its scheme's or fund's name, and the line under it. */
@@ -84,28 +86,49 @@ function liquidChip(a: StubAsset): RecChip {
 	return { tone: 'neutral', icon: 'lock', text: 'Locked' };
 }
 
-/** What the sheet says once a correction to this record is kept. */
-function savedText(h: StubHousehold, a: StubAsset, c: StubRecordCorrection): string {
-	const who = h.member(c.by)?.name ?? c.by;
-	const when = dayLabel(h.today);
-	if (c.field === 'value') {
-		const net = totals(h, HOUSEHOLD).net;
-		const est = a.kind === 'property' ? `, ${pronoun(h, c.by)} estimate` : '';
-		return `Corrected in place by ${who}, ${when}, ${clock(c.at)}: ${money(Number(c.was), a.ccy)} → ${money(Number(c.value), a.ccy)}${est}. ${WRITTEN} Net worth is now ${money(net, 'GBP')}, the engine’s figure.`;
-	}
-	if (c.field === 'bought') {
-		return `Corrected in place by ${who}, ${when}: ${money(Number(c.was), a.ccy)} → ${money(Number(c.value), a.ccy)}. The gain on paper follows. ${WRITTEN}`;
-	}
-	if (c.field === 'rate') {
-		return `Corrected in place by ${who}, ${when}: ${c.was}% → ${c.value}%. The maturity value and the value today follow, the engine’s figures. ${WRITTEN}`;
-	}
-	if (c.field === 'opened') {
-		return `Corrected in place by ${who}, ${when}: ${dayLabel(c.was, true)} → ${dayLabel(c.value, true)}. The term now runs to ${dayLabel(a.matures ?? c.value, true)}; the interest dates follow, the engine’s. ${WRITTEN}`;
-	}
-	if (c.field === 'principal') {
-		return `Corrected in place by ${who}, ${when}: ${money(Number(c.was), a.ccy)} → ${money(Number(c.value), a.ccy)}. The value today and the maturity value follow, the engine’s figures. ${WRITTEN}`;
-	}
-	return `Corrected in place by ${who}, ${when}: ${c.was} → ${c.value} shares. The value follows at the same price, the engine’s figure. ${WRITTEN}`;
+/** What each corrected field is called in its audit line. */
+const FIELD_WORD: Record<string, string> = {
+	value: 'value',
+	bought: 'bought for',
+	principal: 'put in',
+	rate: 'rate',
+	opened: 'opened',
+	units: 'units'
+};
+
+/** What the sheet says once a correction to this record is kept (MA-201): the one audit line every page writes, and
+ * what follows from it, the engine's. */
+function savedText(h: StubHousehold, a: StubAsset, c: StubRecordCorrection): Saved {
+	const whose = c.by === h.me ? 'your' : pronoun(h, c.by);
+	const amount = (v: string) => money(Number(v), a.ccy);
+	const shown: Record<string, (v: string) => string> = {
+		value: amount,
+		bought: amount,
+		principal: amount,
+		rate: (v) => `${v}%`,
+		opened: (v) => dayLabel(v, true),
+		units: (v) => v
+	};
+	const show = shown[c.field] ?? ((v: string) => v);
+	const audit = auditLine({
+		record: nameOf(a),
+		field: FIELD_WORD[c.field] ?? c.field,
+		before: show(c.was),
+		after: show(c.value),
+		...(c.field === 'value' && a.kind === 'property' ? { note: `${whose} estimate` } : {}),
+		who: h.member(c.by)?.name ?? c.by,
+		day: dayLabel(h.today),
+		at: c.at
+	});
+	const follow: Record<string, string> = {
+		value: `Net worth is now ${money(totals(h, HOUSEHOLD).net, 'GBP')}, the engine’s figure.`,
+		bought: 'The gain on paper follows.',
+		rate: 'The maturity value and the value today follow, the engine’s figures.',
+		opened: `The term now runs to ${dayLabel(a.matures ?? c.value, true)}; the interest dates follow, the engine’s.`,
+		principal: 'The value today and the maturity value follow, the engine’s figures.',
+		units: 'The value follows at the same price, the engine’s figure.'
+	};
+	return { audit, follow: follow[c.field] ?? '' };
 }
 
 /* ---------- a mutual fund on a SIP: its value grown at its XIRR, and the working ---------- */
@@ -887,6 +910,31 @@ function otherSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency) {
 	return { chips: [liquidChip(a)], sections };
 }
 
+/** An asset's value as an admin corrects it in place (MA-217, MA-201): a property's, a pension's or cash's, typed in
+ * the record's own currency; a priced holding's value follows its units, so it has none. Nothing for a member who is
+ * not an admin. */
+export function valueEditOf(h: StubHousehold, a: StubAsset, note = SAVE_NOTE): RecordEdit | undefined {
+	if (!isAdmin(h) || !['property', 'pensions', 'cash'].includes(kindOf(a))) return undefined;
+	return {
+		recordId: a.id,
+		field: 'value',
+		kind: 'amount',
+		label: `Value of ${nameOf(a)}`,
+		current: String(a.value),
+		lead: a.ccy === 'INR' ? '₹' : a.ccy === 'GBP' ? '£' : a.ccy === 'USD' ? '$' : '€',
+		currency: a.ccy,
+		note,
+		...(a.valued ? { sub: `Valued ${dayLabel(a.valued, true)}` } : {})
+	};
+}
+
+/** What the last correction to this asset says once kept, for Home's rows (MA-201). */
+export function assetSaved(h: StubHousehold, id: string): Saved | undefined {
+	const a = h.assets.find((x) => x.id === id);
+	const c = last(h, id);
+	return a && c ? savedText(h, a, c) : undefined;
+}
+
 /** The sheet of the asset at this address, or a sheet that says no record is there. */
 export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurrency, behind = false): RecordSheet {
 	const a = h.assets.find((x) => x.id === id);
@@ -912,19 +960,7 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 	const over = `${kindWord(a.kind)} · ${COUNTRY_WORD[a.country]} · ${whoseWords(h, a.owners)}`;
 	const name = nameOf(a);
 	const c = last(h, a.id);
-	const valueEdit: RecordEdit | undefined =
-		admin && ['property', 'pensions', 'cash'].includes(kindOf(a))
-			? {
-					recordId: a.id,
-					field: 'value',
-					kind: 'amount',
-					label: `Value of ${name}`,
-					current: String(a.value),
-					lead: a.ccy === 'INR' ? '₹' : a.ccy === 'GBP' ? '£' : a.ccy === 'USD' ? '$' : '€',
-					currency: a.ccy,
-					note: SAVE_NOTE
-				}
-			: undefined;
+	const valueEdit = valueEditOf(h, a);
 	let built: {
 		chips: RecChip[];
 		sections: SheetSection[];
@@ -969,12 +1005,13 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 			? {
 					saved:
 						c.field === 'value'
-							? { text: savedText(h, a, c), at: 'value' as const }
-							: { text: savedText(h, a, c), at: 'section' as const, section: savedSection }
+							? { ...savedText(h, a, c), at: 'value' as const }
+							: { ...savedText(h, a, c), at: 'section' as const, section: savedSection }
 				}
 			: {}),
 		sections: built.sections,
 		admin,
+		...(admin ? {} : { lock: lockLine(h) }),
 		ask: `Ask about ${name}`,
 		update: `Update ${name}`
 	};

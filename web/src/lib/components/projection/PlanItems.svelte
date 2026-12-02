@@ -1,39 +1,27 @@
 <script lang="ts">
 	// The plan items (boards 1a, P2 and P6): the admin's future one-offs and recurring flows, each a square on the line.
-	// An admin corrects one in place and adds one only in the chat; a member who is not an admin sees them plain, with
-	// the board's note and no edit.
+	// An admin corrects one in place, the one way every page does (MA-201, f1), and adds one only in the chat; a member
+	// who is not an admin sees them plain, with the board's note and no pencil.
 	import Lock from '@lucide/svelte/icons/lock';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
-	import Pencil from '@lucide/svelte/icons/pencil';
+	import EditFigure from '#lib/components/correct/EditFigure.svelte';
+	import Editor from '#lib/components/correct/Editor.svelte';
+	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
+	import SavedLine from '#lib/components/correct/SavedLine.svelte';
+	import Waiting from '#lib/components/correct/Waiting.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import { maskedMoney } from '#lib/privacy/mask.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
-	import type { Projection, ProjectionCorrection } from '#lib/wealth/projection.ts';
-	import EditRow from './EditRow.svelte';
+	import { fromSpec } from '#lib/wealth/edit.ts';
+	import type { Projection } from '#lib/wealth/projection.ts';
+	import type { Correcting } from './correcting.ts';
 	import Icon from './Icon.svelte';
-	import SavedLine from './SavedLine.svelte';
 
-	let {
-		plan,
-		editing,
-		error,
-		onEdit,
-		onSave,
-		onCancel,
-		onAdd
-	}: {
-		plan: Projection['plan'];
-		/** The plan item being corrected, by its id. */
-		editing: string | undefined;
-		error: string | undefined;
-		onEdit: (id: string) => void;
-		onSave: (correction: ProjectionCorrection) => void;
-		onCancel: () => void;
-		onAdd: () => void;
-	} = $props();
+	let { plan, c, onAdd }: { plan: Projection['plan']; c: Correcting; onAdd: () => void } = $props();
 
 	const privacy = usePrivacy();
+	const corrections = useCorrections();
 </script>
 
 <div class="pstack tight">
@@ -44,50 +32,61 @@
 		</div>
 		<ul>
 			{#each plan.items as p (p.id)}
+				{@const open = p.edit !== undefined && c.editing('plan', p.id)}
 				<li>
-					{#if p.edit && editing === p.id}
-						<EditRow spec={p.edit} {error} {onSave} {onCancel} />
-					{:else}
-						<div class="lrow">
-							<span class="mp-icontile mp-neutral"><Icon name={p.icon} small /></span>
-							<div class="rtx flex flex-col">
-								<span class="mp-sub mp-w6">{p.title}</span>
-								<span class="lsub mp-foot mp-ink2">
-									<span class="mk" aria-hidden="true"><i class="mk-square"></i></span><span>{p.when}</span>
-								</span>
-								{#if p.corrected}
-									<span class="as-s done">
-										<span class="src"><Icon name="member" />{p.corrected.by}</span>
-										<span class="mp-foot mp-ink2">
-											{p.corrected.was}
-											{#if p.corrected.wasFig}<Amount fig={p.corrected.wasFig} />{/if}
-										</span>
+					<div class="lrow">
+						<span class="mp-icontile mp-neutral"><Icon name={p.icon} small /></span>
+						<div class="rtx flex flex-col">
+							<span class="mp-sub mp-w6">{p.title}</span>
+							<span class="lsub mp-foot mp-ink2">
+								<span class="mk" aria-hidden="true"><i class="mk-square"></i></span><span>{p.when}</span>
+							</span>
+							{#if p.corrected}
+								<span class="as-s done">
+									<span class="src"><Icon name="member" />{p.corrected.by}</span>
+									<span class="mp-foot mp-ink2">
+										{p.corrected.was}
+										{#if p.corrected.wasFig}<Amount fig={p.corrected.wasFig} />{/if}
 									</span>
-								{/if}
-							</div>
-							{#if p.edit}
-								<button
-									type="button"
-									id="pj-fig-plan-{p.id}"
-									class="fig ed"
-									aria-label="Correct {p.title}: {p.fig.pre ?? ''}{maskedMoney(
-										p.fig.amount,
-										p.fig.currency,
-										privacy.on,
-										{
-											whole: true
-										}
-									)}"
-									onclick={() => {
-										onEdit(p.id);
-									}}
-								>
-									<Amount fig={p.fig} /><Pencil class="lc" aria-hidden="true" />
-								</button>
-							{:else}
-								<span class="fig"><Amount fig={p.fig} /></span>
+								</span>
 							{/if}
 						</div>
+						{#if p.edit}
+							<span class="fig">
+								<EditFigure
+									id="pj-fig-plan-{p.id}"
+									label="Correct {p.title}: {p.fig.pre ?? ''}{maskedMoney(p.fig.amount, p.fig.currency, privacy.on, {
+										whole: true
+									})}"
+									{open}
+									onclick={() => {
+										c.open('plan', p.id);
+									}}
+								>
+									<Amount fig={p.fig} />
+								</EditFigure>
+							</span>
+						{:else}
+							<span class="fig"><Amount fig={p.fig} /></span>
+						{/if}
+					</div>
+					{#if open && p.edit}
+						{@const spec = p.edit}
+						<Editor
+							edit={fromSpec(spec)}
+							error={c.error}
+							busy={c.busy}
+							onSave={(v: string) => {
+								c.save(spec, v);
+							}}
+							onCancel={() => {
+								c.cancel();
+							}}
+						/>
+					{/if}
+					<Waiting key="plan:{p.id}" />
+					{#if plan.saved?.id === p.id && !open}
+						<SavedLine saved={plan.saved} head={corrections.head(`plan:${p.id}`)} />
 					{/if}
 				</li>
 			{/each}
@@ -98,10 +97,9 @@
 			</button>
 		{/if}
 		{#if plan.note}
-			<div class="note below">
+			<div class="note below" data-testid={TestIDs.correctLock}>
 				<Lock class="lc" aria-hidden="true" /><span class="mp-foot mp-ink2">{plan.note}</span>
 			</div>
 		{/if}
 	</section>
-	{#if plan.saved && editing === undefined}<SavedLine saved={plan.saved} />{/if}
 </div>

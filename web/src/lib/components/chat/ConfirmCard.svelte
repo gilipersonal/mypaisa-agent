@@ -217,6 +217,7 @@
 			<button
 				type="button"
 				class="gf-link"
+				data-testid={TestIDs.chatCardLink}
 				onclick={() => {
 					onTap(`go.${body.link?.page ?? ''}`);
 				}}

@@ -23,7 +23,9 @@
 		undoWayMutation,
 		wealthKeys
 	} from '#lib/api/queries.ts';
+	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import { PAGE_ASKS, monthAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
@@ -40,6 +42,7 @@
 	const choice = useHeaderChoice();
 	const shell = useShell();
 	const queries = useQueryClient();
+	const corrections = useCorrections();
 	const phone = new MediaQuery('(max-width: 599px)', false);
 
 	/** The month asked for; the open month until one is. */
@@ -90,7 +93,17 @@
 		else undoChange.mutate(audit.undo.id);
 	}
 
-	async function save(c: BudgetCorrection): Promise<boolean> {
+	async function save(c: BudgetCorrection, words?: string): Promise<boolean> {
+		if (words !== undefined && !corrections.online) {
+			// Offline: kept in this browser and sent once when the connection is back (MA-201).
+			corrections.queue(
+				`budget:${c.id}`,
+				{ to: 'budget', correction: c },
+				words,
+				c.id.startsWith('plan:') ? 'the plan' : 'the figure'
+			);
+			return true;
+		}
 		try {
 			await correct.mutateAsync(c);
 			return true;
@@ -108,7 +121,11 @@
 				{data ? data.head : budget.isError ? 'Could not be read · Illustrative' : 'Reading the budget · Illustrative'}
 			</p>
 		</div>
-		<HeaderControls views={people.data?.views} rate={people.data?.rate} />
+		<HeaderControls
+			views={people.data?.views}
+			rate={people.data?.rate}
+			ask={data && !data.empty ? monthAsk(data.month.label, data.month.open) : PAGE_ASKS.budget}
+		/>
 	</header>
 
 	{#if data?.empty}
@@ -191,9 +208,6 @@
 					onPick={(id: LedgerLineId) => void pick(id)}
 					{undoError}
 					onUndo={undo}
-					onAsk={() => {
-						shell.openChat();
-					}}
 				/>
 				<MonthsSoFar
 					months={data.months}
@@ -212,14 +226,12 @@
 							month={data.month.id}
 							compact={phone.current}
 							error={correct.error?.message}
+							busy={correct.isPending}
 							onSave={save}
 							onReset={() => {
 								correct.reset();
 							}}
 							onUndo={undo}
-							onAsk={() => {
-								shell.openChat();
-							}}
 						/>
 					</section>
 				{/if}

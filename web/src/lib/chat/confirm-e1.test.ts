@@ -106,7 +106,7 @@ describe('MA-34 AC2: saved with Undo, an admin’s until the record next changes
 			state: 'saved',
 			over: 'Log a transaction · saved',
 			undo: { until: 'Until Balanced next changes · admins only' },
-			link: { label: 'Open Balanced', page: 'assets/balanced' }
+			link: { label: 'Open it on Assets', page: 'assets/balanced' }
 		});
 		r.at(9, 33);
 		r.tap(id, 'confirm.undo');

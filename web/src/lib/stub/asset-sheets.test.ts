@@ -169,15 +169,17 @@ describe('what a correction leaves on the sheet', () => {
 		correctRecord(h, { recordId: 'home', field: 'bought', value: '335000', seen: '330000' }, at);
 		const home = buildAssetSheet(h, 'home', 'GBP');
 		expect(home.saved).toMatchObject({ at: 'section', section: 1 });
-		expect(home.saved?.text).toBe(
-			'Corrected in place by Arun, Mon 26 Oct: £330,000 → £335,000. The gain on paper follows. Written as a correction with its audit row (via inline edit).'
-		);
+		expect([home.saved?.audit, home.saved?.follow]).toEqual([
+			'Audit · Home, Reading · bought for £330,000 → £335,000 · Arun · Mon 26 Oct 09:52 · in place',
+			'The gain on paper follows.'
+		]);
 		expect(stats(home)?.[0]?.[1]).toBe('GBP 335000');
 		correctRecord(h, { recordId: 'pension_arun', field: 'value', value: '90,000', seen: '86400' }, at);
 		const pension = buildAssetSheet(h, 'pension_arun', 'GBP');
-		expect(pension.saved?.text).toBe(
-			'Corrected in place by Arun, Mon 26 Oct, 09:52: £86,400 → £90,000. Written as a correction with its audit row (via inline edit). Net worth is now £448,551, the engine’s figure.'
-		);
+		expect([pension.saved?.audit, pension.saved?.follow]).toEqual([
+			'Audit · Workplace pension · Aviva · value £86,400 → £90,000 · Arun · Mon 26 Oct 09:52 · in place',
+			'Net worth is now £448,551, the engine’s figure.'
+		]);
 		expect(section(pension, 'stats')?.aside).toBe('after the correction');
 		correctRecord(h, { recordId: 'monzo_savings', field: 'value', value: '5500', seen: '5000' }, at);
 		expect(section(buildAssetSheet(h, 'monzo_savings', 'GBP'), 'stats')?.aside).toBe('after the correction');

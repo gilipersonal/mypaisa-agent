@@ -106,6 +106,9 @@ export interface ProjectionCorrection {
 	target: 'assumption' | 'plan';
 	id: string;
 	value: Decimal;
+	/** The figure the screen showed, in the form it is sent: refused if it has moved since (MA-201, a correction that
+	 * waited offline). */
+	seen?: string;
 	/** Which figure of a plan item, when it has several (MA-222); absent, it is the one the Net worth view corrects. */
 	part?: PlanField;
 }
@@ -146,11 +149,15 @@ export interface PlanItem {
 	edit?: EditSpec;
 }
 
-/** The last correction, as its card shows it once saved. */
+/** The last correction, as its row shows it once saved (MA-201: one wording on every page): the audit row's own line,
+ * "Audit · record · field before → after · who · day time · in place", and what follows from it. Its amounts are
+ * hidden with the rest in privacy mode. */
 export interface Saved {
-	text: string;
-	/** The audit row's own line; its amounts are hidden with the rest in privacy mode. */
 	audit: string;
+	/** "The Projection runs again with it.", "Net worth is now £457,951, the engine’s figure." */
+	follow?: string;
+	/** The row of its card it was made on, when the card has several: the saved line sits under that row. */
+	id?: string;
 }
 
 export interface Projection {

@@ -2055,7 +2055,47 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Each card opens its dashboard screen, and each screen's Ask opens the chat about it",
-      "status": "To Do",
+      "status": "In Progress",
+      "code": [
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/lib/cards/draft.ts",
+        "web/src/lib/cards/kinds.ts",
+        "web/src/lib/chat/fake.ts",
+        "web/src/lib/chat/flows.test.ts",
+        "web/src/lib/chat/flows.ts",
+        "web/src/lib/chat/links.test.ts",
+        "web/src/lib/chat/register.ts",
+        "web/src/lib/components/audit/ActivityPage.svelte",
+        "web/src/lib/components/audit/AuditPage.svelte",
+        "web/src/lib/components/budget/BudgetPage.svelte",
+        "web/src/lib/components/budget/Detail.svelte",
+        "web/src/lib/components/budget/Ledger.svelte",
+        "web/src/lib/components/chat/AddressCard.svelte",
+        "web/src/lib/components/chat/ChatPanel.svelte",
+        "web/src/lib/components/chat/ConfirmCard.svelte",
+        "web/src/lib/components/chat/DraftCard.svelte",
+        "web/src/lib/components/chat/FigureCard.svelte",
+        "web/src/lib/components/chat/Message.svelte",
+        "web/src/lib/components/chat/draft.svelte.ts",
+        "web/src/lib/components/header/HeaderControls.svelte",
+        "web/src/lib/components/header/PageAskCase.svelte",
+        "web/src/lib/components/header/ask.test.ts",
+        "web/src/lib/components/header/ask.ts",
+        "web/src/lib/components/header/header.css",
+        "web/src/lib/components/home/HomePage.svelte",
+        "web/src/lib/components/home/cards/MovedCard.svelte",
+        "web/src/lib/components/projection/ProjectionPage.svelte",
+        "web/src/lib/components/records/AssetsScreen.svelte",
+        "web/src/lib/components/records/DebtsScreen.svelte",
+        "web/src/lib/components/records/Sheet.svelte",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/components/shell/actions.test.ts",
+        "web/src/lib/components/shell/actions.ts",
+        "web/src/lib/components/shell/nav.test.ts",
+        "web/src/lib/components/shell/nav.ts",
+        "web/src/lib/styles/shell.css",
+        "web/src/lib/test-ids.ts"
+      ],
       "labels": [
         "design"
       ],
@@ -2090,6 +2130,16 @@
         {
           "project": "app",
           "file": "Web v4 · Ask and card links.dc.html",
+          "board": "Browser · Activity, Ask a1 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Ask and card links.dc.html",
+          "board": "Browser · Files, Ask a1, phone · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Ask and card links.dc.html",
           "board": "Browser · Card opens its page a1, the answer card · Dark"
         },
         {
@@ -2108,10 +2158,8 @@
           "board": "iPhone · Register, Holdings & India · Light"
         }
       ],
-      "notes": "The Open dashboard web_app button is drawn and picked (Telegram kit · 1 · Portfolio card; Telegram kit controls · 7 · Inline keyboard patterns). The /web reply was drawn in MA-158 (Chat basics · The laptop address) and is planned, so its options round covers it. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). /web in the chat replies with the web app's address (the web app stays, MA-161). Drawn: the /web reply. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; a1, Ask in each page's head, filling the composer, and an \"Open it on …\" row on every card about a record. Spec: Web v4 · Ask and card links. Still to draw, from the pick's answers: Activity's and Files' Ask, and the question each starts with.",
-      "undrawn": [
-        "Activity's and Files' Ask, and the question each starts with"
-      ]
+      "notes": "The Open dashboard web_app button is drawn and picked (Telegram kit · 1 · Portfolio card; Telegram kit controls · 7 · Inline keyboard patterns). The /web reply was drawn in MA-158 (Chat basics · The laptop address) and is planned, so its options round covers it. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). /web in the chat replies with the web app's address (the web app stays, MA-161). Drawn: the /web reply. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; a1, Ask in each page's head, filling the composer, and an \"Open it on …\" row on every card about a record. Spec: Web v4 · Ask and card links. Drawn: Activity's and Files' Ask, and the question each starts with (Web v4 \u00b7 Ask and card links, two frames added 1 Dec 2026, drawn from the build: \"What happened in my activity this week?\" and \"Which files have I sent?\").",
+      "undrawn": []
     },
     {
       "key": "MA-93",
@@ -6444,7 +6492,53 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "One write service takes the chat's Confirm and an in-place correction alike, checked against the kind and audited",
-      "status": "To Do",
+      "status": "In Progress",
+      "code": [
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/app.css",
+        "web/src/lib/components/budget/BudgetPage.svelte",
+        "web/src/lib/components/budget/CategoryRow.svelte",
+        "web/src/lib/components/budget/Detail.svelte",
+        "web/src/lib/components/correct/**",
+        "web/src/lib/components/home/HomePage.svelte",
+        "web/src/lib/components/plans/PlanSheet.svelte",
+        "web/src/lib/components/plans/PlansView.svelte",
+        "web/src/lib/components/projection/Assumptions.svelte",
+        "web/src/lib/components/projection/PlanItems.svelte",
+        "web/src/lib/components/projection/ProjectionPage.svelte",
+        "web/src/lib/components/projection/correcting.ts",
+        "web/src/lib/components/records/Sheet.svelte",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/components/wealth/CardParts.svelte",
+        "web/src/lib/components/wealth/WealthCardView.svelte",
+        "web/src/lib/stub/asset-sheet.test.ts",
+        "web/src/lib/stub/asset-sheet.ts",
+        "web/src/lib/stub/asset-sheets.test.ts",
+        "web/src/lib/stub/budget-page.test.ts",
+        "web/src/lib/stub/budget-page.ts",
+        "web/src/lib/stub/budget-plan.test.ts",
+        "web/src/lib/stub/budget-plan.ts",
+        "web/src/lib/stub/correct-in-place.test.ts",
+        "web/src/lib/stub/debt-sheets.test.ts",
+        "web/src/lib/stub/debts.ts",
+        "web/src/lib/stub/overview.ts",
+        "web/src/lib/stub/projection.test.ts",
+        "web/src/lib/stub/projection.ts",
+        "web/src/lib/stub/record-correct.ts",
+        "web/src/lib/stub/record-parts.ts",
+        "web/src/lib/stub/source.test.ts",
+        "web/src/lib/stub/source.ts",
+        "web/src/lib/styles/correct.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/budget.ts",
+        "web/src/lib/wealth/correct-outbox.test.ts",
+        "web/src/lib/wealth/correct-outbox.ts",
+        "web/src/lib/wealth/edit.test.ts",
+        "web/src/lib/wealth/edit.ts",
+        "web/src/lib/wealth/overview.ts",
+        "web/src/lib/wealth/projection.ts",
+        "web/src/lib/wealth/records.ts"
+      ],
       "labels": [
         "design"
       ],
@@ -6524,12 +6618,20 @@
           "project": "ios",
           "file": "iPhone v4 · Budget.dc.html",
           "board": "iPhone · Budget, correct a plan amount"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Correct in place.dc.html",
+          "board": "Browser · Correct in place f1, a queued correction refused · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Correct in place.dc.html",
+          "board": "Browser · Correct in place f1, a queued correction refused, phone · Dark"
         }
       ],
-      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; f1, in the row, the same on every page. Spec: Web v4 · Correct in place. Still to draw, from the pick's answers: a queued correction refused because the record moved while it waited.",
-      "undrawn": [
-        "a queued correction refused because the record moved while it waited"
-      ]
+      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; f1, in the row, the same on every page. Spec: Web v4 · Correct in place. Still to draw, from the pick's answers: a queued correction refused because the record moved while it waited. Drawn: a queued correction refused because the record moved while it waited (Web v4 · Correct in place, two frames added 1 Dec 2026 from the build: Budget's Eating out, refused once back online, \"Changed at another door\" over the other door's line).",
+      "undrawn": []
     },
     {
       "key": "MA-203",
@@ -8458,7 +8560,6 @@
         "web/src/lib/components/records/Bars.svelte",
         "web/src/lib/components/records/DatedRows.svelte",
         "web/src/lib/components/records/DebtsScreen.svelte",
-        "web/src/lib/components/records/EditField.svelte",
         "web/src/lib/components/records/FilterBar.svelte",
         "web/src/lib/components/records/LineChart.svelte",
         "web/src/lib/components/records/ListPane.svelte",
@@ -8796,7 +8897,6 @@
         "web/src/lib/components/plans/EndDialog.svelte",
         "web/src/lib/components/plans/PlanSheet.svelte",
         "web/src/lib/components/plans/PlansView.svelte",
-        "web/src/lib/components/projection/EditRow.svelte",
         "web/src/lib/components/projection/Icon.svelte",
         "web/src/lib/components/projection/ProjectionPage.svelte",
         "web/src/lib/components/projection/fan.test.ts",
@@ -13404,7 +13504,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "CI's Review tooling job reaches its 10-minute limit as it finishes, so a clean run is cancelled",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "bug"
       ],
@@ -13413,7 +13513,10 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Found on MA-95's PR #177 (1 Dec 2026): every ledger passed (205) and the summary printed three seconds before the job's timeout-minutes: 10 cancelled it; MA-194's ledger alone took about 7 minutes. CI only, no screen; estimate 0, a limit or a faster ledger, moving no date."
+      "notes": "Found on MA-95's PR #177 (1 Dec 2026): every ledger passed (205) and the summary printed three seconds before the job's timeout-minutes: 10 cancelled it; MA-194's ledger alone took about 7 minutes. CI only, no screen; estimate 0, a limit or a faster ledger, moving no date. Fixed by raising the job's limit to 20 minutes, with the reason beside it in the workflow (1 Dec 2026).",
+      "code": [
+        ".github/workflows/ci.yml"
+      ]
     },
     {
       "key": "MA-371",
@@ -13496,6 +13599,60 @@
       "ui": false,
       "design": "none",
       "notes": "Found by MA-371's lanes (1 Dec 2026): ConfirmCard.svelte masks only signed amounts, so the Technical fold's Units row (flows.ts:1032, :1088) and Rate row (:1036) give the amount away; a bare '200' in a member's message is not masked (mask.ts:19); the in-place editor fills its field with the real figure (EditField.svelte:42-49). Fixes the built code to the picked boards; no new screen."
+    },
+    {
+      "key": "MA-374",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A correction saved offline can be sent twice from two tabs, and a correction with no figure seen can overwrite another door's change",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "4.10"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Found by MA-201's security read (S2, P3, 2 Dec 2026): the outbox's lock is per tab, the waiting correction's id is never sent, and seen is optional for Budget and the Projection (correct-outbox.ts, queue.svelte.ts). Fixes the built code to ARCHITECTURE 4.10; no new screen."
+    },
+    {
+      "key": "MA-375",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Unsent chat messages and offline corrections stay in the browser in plain text with no expiry",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "4.10"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Found by MA-201's security read (S3, P3, 2 Dec 2026): mp.correct.outbox keeps figures before and after, and mp.chat.outbox typed text, in localStorage with no expiry (MA-201 clears a member's own entries at sign-out). No new screen."
+    },
+    {
+      "key": "MA-376",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "The Confirm card's new lines and the Portfolio card's notes are drawn without the Hide amounts mask",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Found by MA-36's security read (S5, P3, 2 Dec 2026): ConfirmCard's unsure, undo and undone lines, QuestionCard's lock_head and PortfolioCard's notes skip maskAmounts; no stub string holds an amount yet. Goes with MA-372. No new screen."
     },
     {
       "key": "MA-373",

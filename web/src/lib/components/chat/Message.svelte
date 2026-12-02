@@ -10,7 +10,7 @@
 	import { isDraftCard } from '#lib/cards/draft.ts';
 	import { isKindCard } from '#lib/cards/kind-approval.ts';
 	import { isQuestionCard } from '#lib/cards/flow.ts';
-	import { isConfirmCard, isFigureCard } from '#lib/cards/kinds.ts';
+	import { isAddressCard, isConfirmCard, isFigureCard } from '#lib/cards/kinds.ts';
 	import { isPlanCard } from '#lib/cards/plan.ts';
 	import { isPortfolioCard } from '#lib/cards/portfolio.ts';
 	import { canRender } from '#lib/cards/types.ts';
@@ -20,6 +20,7 @@
 	import Mark from '#lib/components/brand/Mark.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
+	import AddressCard from './AddressCard.svelte';
 	import CheckInCard from './CheckInCard.svelte';
 	import ConfirmCard from './ConfirmCard.svelte';
 	import DraftCard from './DraftCard.svelte';
@@ -113,7 +114,15 @@
 						}}
 					/>
 				{:else if canRender(card) && isFigureCard(card)}
-					<FigureCard {card} privacy={privacy.on} />
+					<FigureCard
+						{card}
+						privacy={privacy.on}
+						onTap={(action: CardAction) => {
+							onTap(card.id, action);
+						}}
+					/>
+				{:else if canRender(card) && isAddressCard(card, import.meta.env.DEV)}
+					<AddressCard {card} />
 				{:else if canRender(card) && isPlanCard(card)}
 					<PlanCard
 						{card}

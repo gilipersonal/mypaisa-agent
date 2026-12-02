@@ -138,7 +138,9 @@ describe('MA-96 AC3: October, closed, plan against actual (board 1, Spending ope
 			'Sainsbury’s · Wed 7 Oct · Barclaycard · 58'
 		]);
 		expect(groceries?.rises.by && words(groceries.rises.by)).toBe('[700GBP] a month by Jan 2029');
-		expect(groceries?.plan.edit?.hint).toBe('From November, the open month. October is closed and keeps £650.');
+		expect(groceries?.plan.edit?.hint).toBe(
+			'From November, the open month, on; October is closed and keeps £650. The plan and the forecast run again when you save.'
+		);
 		for (const row of s.rows) {
 			const actual = figures.budget_oct.plan.find((p) => p.category === row.id)?.actual;
 			expect(row.lines?.rows.reduce((t, r) => t + Number(r.fig.amount), 0)).toBe(actual);
@@ -349,7 +351,7 @@ describe('MA-96 AC6: the morning of Fri 6 Nov, changed in place and in the chat 
 		const rows = spend().rows;
 		const eating = rows.find((r) => r.id === 'Eating out');
 		expect(eating?.saved?.audit).toBe(
-			'Corrected in place · Eating out plan £180 → £220 a month from November · Arun · Fri 6 Nov 08:12'
+			'Audit · Eating out · plan £180 → £220 a month, from November · Arun · Fri 6 Nov 08:12 · in place'
 		);
 		expect(eating?.chip).toBeUndefined();
 		expect(eating?.rises.by).toBeUndefined();
@@ -392,12 +394,12 @@ describe('MA-96 AC6: the morning of Fri 6 Nov, changed in place and in the chat 
 		const kids = detail(v, 'spending', 'spending').rows.find((r) => r.id === 'Kids’ activities');
 		expect(kids?.key).toBe('UK school fees 4.5% a year');
 		expect(kids?.saved?.audit).toBe(
-			'Corrected in place · Kids’ activities rises with UK 2.5% → UK school fees 4.5% a year · Arun · Fri 6 Nov 08:25'
+			'Audit · Kids’ activities · rises with UK 2.5% → UK school fees 4.5% a year · Arun · Fri 6 Nov 08:25 · in place'
 		);
 		const income = detail(v, 'income', 'income');
 		expect(income.groups[1]?.rows.find((r) => r.title === '2024')).toMatchObject({
 			fig: { amount: '2950' },
-			saved: { text: 'Saved' }
+			saved: { audit: expect.stringMatching(/^Audit · Asha · take-home in 2024 .* · in place$/) as string }
 		});
 		expect(income.groups[2]?.rows[0]).toMatchObject({
 			fig: { amount: '19000' },

@@ -11,6 +11,7 @@
 	import CirclePlus from '@lucide/svelte/icons/circle-plus';
 	import CloudOff from '@lucide/svelte/icons/cloud-off';
 	import FileUp from '@lucide/svelte/icons/file-up';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import SquarePen from '@lucide/svelte/icons/square-pen';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import X from '@lucide/svelte/icons/x';
@@ -19,14 +20,15 @@
 	import { activeTurn, type ChatMessage } from '#lib/chat/timeline.ts';
 	import { openPrompt } from '#lib/cards/draft.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
+	import { TestIDs } from '#lib/test-ids.ts';
 	import Composer from './Composer.svelte';
+	import type { ChatDraft } from './draft.svelte.ts';
 	import Timeline from './Timeline.svelte';
 	import { holdsOffline } from './thread.ts';
 	import { isQuestionCard } from '#lib/cards/flow.ts';
 	import { isConfirmCard } from '#lib/cards/kinds.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { hideAmounts } from '#lib/privacy/mask.ts';
-	import { TestIDs } from '#lib/test-ids.ts';
 
 	let {
 		place,
@@ -38,6 +40,9 @@
 		onPull,
 		onLetGo,
 		onGo,
+		draft,
+		back,
+		onBack,
 		field = $bindable(),
 		picker = $bindable()
 	}: {
@@ -58,6 +63,12 @@
 		onLetGo: (dy: number, ms: number) => void;
 		/** A card's button that opens a page (MA-263: "See November's budget"): the shell goes there. */
 		onGo?: (page: string) => void;
+		/** What waits in the composer, held by the shell so a page's Ask can put a question there (MA-80). */
+		draft: ChatDraft;
+		/** MA-80: under 600 px, the page a page's Ask came from, as a pill back to it at the top of the Chat tab. */
+		back?: { label: string } | undefined;
+		/** The pill's tap: the page it names, as it was left. */
+		onBack?: () => void;
 		field?: HTMLTextAreaElement | undefined;
 		/** The composer's file input, so the palette's Send a statement can open it. */
 		picker?: HTMLInputElement | undefined;
@@ -69,7 +80,6 @@
 	const streaming = $derived(timeline.data ? activeTurn(timeline.data) !== undefined : false);
 	const busy = $derived(messages.some((m) => m.role === 'agent' && m.phase !== 'done'));
 	const empty = $derived(timeline.isSuccess && messages.length === 0);
-	let text = $state('');
 	/** A Confirm tapped offline: held, nothing saved, until the connection is back. */
 	let held = $state(false);
 
@@ -99,7 +109,7 @@
 							: 'Ask MyPaisa, or tell it something new'))
 	);
 	const suggest = $derived(
-		chat.online && !busy && !chat.attachment && !chat.back && text.trim() === '' && asking === undefined
+		chat.online && !busy && !chat.attachment && !chat.back && draft.text.trim() === '' && asking === undefined
 	);
 
 	const privacy = usePrivacy();
@@ -144,6 +154,21 @@
 		onLetGo(0, 0);
 	}
 </script>
+
+{#if place === 'tab' && back}
+	<!-- MA-80: the Chat tab opened by a page's Ask has a pill back to that page (board: Ask opens the chat, phone). -->
+	<div class="ctop">
+		<button
+			type="button"
+			class="backp"
+			data-testid={TestIDs.chatBack}
+			aria-label="Back to {back.label}"
+			onclick={onBack}
+		>
+			<ChevronLeft class="lc lc-s" aria-hidden="true" /><span class="backp-t">{back.label}</span>
+		</button>
+	</div>
+{/if}
 
 {#if place === 'sheet'}
 	<!-- The grabber is for the pointer only (the board's note): the keyboard has Close and Esc. -->
@@ -274,9 +299,12 @@
 	{placeholder}
 	{streaming}
 	bind:attachment={chat.attachment}
-	bind:text
+	bind:text={draft.text}
 	bind:field
 	bind:picker
-	onSend={(t: string) => void chat.send(t)}
+	onSend={(t: string) => {
+		// MA-80: words a page's Ask put here say which page they came from once sent
+		void chat.send(t, draft.sent(t));
+	}}
 	onStop={() => void chat.stop()}
 />
