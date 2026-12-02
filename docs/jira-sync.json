@@ -1483,6 +1483,10 @@
   "MA-363": {
    "jira": "3a9ef5cf6595",
    "repo": "ae17bfd5edb2"
+  },
+  "MA-381": {
+   "jira": "26eeb4d81ac2",
+   "repo": "7f2d05f4b1f2"
   }
  }
 }

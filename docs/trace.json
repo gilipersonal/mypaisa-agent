@@ -13612,6 +13612,23 @@
       "ui": false,
       "design": "none",
       "notes": "Found by MA-371's lane a (1 Dec 2026): Web v4 · Assets and debts 1a's Parag Parikh sheet (₹4,38,897 against ₹5,61,995) and Web v4 · Overview cards' phone Home (£286,772 against £444,951). A board fix; estimate 0."
+    },
+    {
+      "key": "MA-381",
+      "type": "Story",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "Long lists read at a glance: no scroll box inside a card, and no list that runs on without end",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "notes": "Arun, 2 Dec 2026: the scroll pane inside a card (Assets' grouped list) \"is not looking good, I need a different approach. Check all places where we have used this kind of concept and give a different approach, more human centric\", and \"All list views seem to go on forever\". A design-first round draws 2 or 3 options for every page with an inner-scrolling or long flat list, at both doors; the boards are this round's work."
     }
   ],
   "others": [
