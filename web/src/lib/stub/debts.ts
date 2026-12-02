@@ -22,7 +22,7 @@ import type {
 } from '#lib/wealth/records.ts';
 import { dot, points, xTicks, yTicks, type Axis } from './charts.ts';
 import { dayLabel, dayParts } from './dates.ts';
-import type { StubDebt, StubHousehold, StubRecordCorrection } from './household.ts';
+import { linkedIds, type StubDebt, type StubHousehold, type StubRecordCorrection } from './household.ts';
 import { addMonths, monthsFrom, paymentFor, schedule, type Payment } from './loans.ts';
 import {
 	COUNTRY_WORD,
@@ -867,7 +867,7 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 					empty: `No files yet. ${d.kind === 'mortgage' ? 'A mortgage' : 'A loan'} statement sent in the chat is kept with this record, and opens from here.`
 				}
 	);
-	const linked = h.assets.find((a) => a.id === d.linked || (d.kind === 'mortgage' && a.id === 'home'));
+	const linked = h.assets.find((a) => linkedIds(d.linked).includes(a.id) || (d.kind === 'mortgage' && a.id === 'home'));
 	const on = linked ? (linked.id === 'pune' ? 'On the Pune flat' : `On ${linked.name}`) : '';
 	return {
 		line,
@@ -950,7 +950,7 @@ function cardSheet(h: StubHousehold, d: StubDebt) {
 }
 
 export function buildDebtSheet(h: StubHousehold, id: string, head: DisplayCurrency): RecordSheet {
-	const d = h.debts.find((x) => x.id === id);
+	const d = h.debts.find((x) => x.id === id) ?? h.staleDebts.find((x) => x.id === id);
 	const admin = isAdmin(h);
 	if (!d) {
 		return {

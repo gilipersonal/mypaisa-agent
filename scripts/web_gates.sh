@@ -3,6 +3,7 @@
 #   scripts/web_gates.sh            # every gate
 #   scripts/web_gates.sh --offline  # every gate but the dependency audit, which needs the network
 #   scripts/web_gates.sh --check-axe <web folder>  # only the one-axe-importer check, on that folder (its selftest uses it)
+#   scripts/web_gates.sh --check-local-figures <build folder> <marker>  # only the local-figures canary check (MA-378)
 # Playwright, axe and Argos do not run here (MA-303, MA-304, MA-362); only the check that axe has one importer does. Playwright functional tests run locally, by crew:qa-web, only when Arun asks.
 # axe and Argos run only in .github/workflows/qa-web.yml on GitHub, started only when Arun asks; axe never runs on the laptop.
 set -euo pipefail
@@ -46,8 +47,39 @@ axe_check() {
   echo "axe check: one importer, e2e/fixtures/qa.ci.ts"
 }
 
+# The owner's own figures load under `pnpm dev:local` alone (MA-378, web/local-figures.ts). The gate's one build runs with
+# the flag set and a canary file of made-up figures carrying a random marker; the marker must reach no file of the build,
+# and no file there may be named household-local*. It fails closed and first reads a string it knows is in the build (the
+# CSP's sha256- hash in index.html), so a read that sees nothing fails rather than passing (lesson 49).
+# scripts/web_gates_selftest.sh plants the marker and expects the refusal.
+local_figures_check() {
+  local root=${1%/} marker=$2 known out rc count named
+  [[ -n "$marker" ]] || { echo "local figures check: no marker given" >&2; return 1; }
+  [[ -f "$root/index.html" ]] || { echo "local figures check: no index.html under $root (read nothing)" >&2; return 1; }
+  known=$(grep -cF 'sha256-' "$root/index.html" || true)
+  [[ "$known" -ge 1 ]] || { echo "local figures check: read nothing (index.html carries no sha256- hash)" >&2; return 1; }
+  set +e
+  out=$(grep -rlF -- "$marker" "$root")
+  rc=$?
+  set -e
+  (( rc <= 1 )) || { echo "local figures check: grep failed (exit $rc) reading $root" >&2; return 1; }
+  count=$(printf '%s\n' "$out" | grep -c . || true)
+  if [[ "$count" != 0 ]]; then
+    echo "local figures check: the build carries the local figures' canary in $count file(s):" >&2
+    printf '  %s\n' "${out//$root\//}" >&2
+    return 1
+  fi
+  named=$(find "$root" -name 'household-local*' | wc -l | tr -d ' ')
+  [[ "$named" == 0 ]] || { echo "local figures check: the build has $named file(s) named household-local*" >&2; return 1; }
+  echo "local figures check: no canary in the build"
+}
+
 if [[ "${1:-}" == "--check-axe" ]]; then
   axe_check "${2:?--check-axe needs the web folder to check}"
+  exit
+fi
+if [[ "${1:-}" == "--check-local-figures" ]]; then
+  local_figures_check "${2:?--check-local-figures needs the build folder}" "${3:?--check-local-figures needs the marker}"
   exit
 fi
 
@@ -55,7 +87,8 @@ step "install: pnpm-lock.yaml as committed"
 pnpm install --frozen-lockfile --silent
 step "api types: src/lib/api-types.d.ts matches backend/openapi.json"
 fresh=$(mktemp)
-trap 'rm -f "$fresh"' EXIT
+canary=$(mktemp "${TMPDIR:-/tmp}/household-local.XXXXXX")
+trap 'rm -f "$fresh" "$canary"' EXIT
 pnpm --silent exec openapi-typescript ../backend/openapi.json -o "$fresh" >/dev/null
 cmp -s "$fresh" src/lib/api-types.d.ts || { echo "api-types.d.ts is stale: run pnpm --dir web api:types" >&2; exit 1; }
 step "types: svelte-check (strict, warnings fail), the service worker's own project"
@@ -70,8 +103,10 @@ pnpm --silent test:coverage
 step "axe: imported in e2e/fixtures/qa.ci.ts alone, and the check's selftest (MA-304, MA-362)"
 axe_check "$PWD"
 ../scripts/web_gates_selftest.sh
-step "build: adapter-static, the service worker, the CSP"
-pnpm --silent build >/dev/null
+step "build: adapter-static, the service worker, the CSP; with the local figures' flag and a canary (MA-378)"
+marker="mypaisa-local-canary-$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')"
+printf '{"schema":"household-v5","about":"%s"}\n' "$marker" >"$canary"
+MYPAISA_FIGURES=local MYPAISA_LOCAL_FIGURES="$canary" pnpm --silent build >/dev/null
 for f in index.html service-worker.js manifest.webmanifest .well-known/apple-app-site-association; do
   test -f "build/$f" || { echo "the build has no $f" >&2; exit 1; }
 done
@@ -80,6 +115,8 @@ script_src=$(printf '%s' "$csp" | grep -o "script-src [^;\"]*" || true)
 [[ -n "$script_src" ]] || { echo "the built page has no CSP script-src" >&2; exit 1; }
 [[ "$script_src" == *"'sha256-"* ]] || { echo "the CSP's script-src carries no SvelteKit hash: $script_src" >&2; exit 1; }
 [[ "$script_src" != *"unsafe-inline"* ]] || { echo "the CSP's script-src allows unsafe-inline: $script_src" >&2; exit 1; }
+step "the owner's local figures are not in the build (MA-378)"
+local_figures_check build "$marker"
 step "fonts: from the app's own origin, preloaded, never from Google (MA-340)"
 font_src=$(printf '%s' "$csp" | grep -o "font-src [^;\"]*" || true)
 [[ "$font_src" == "font-src 'self'" ]] || { echo "the CSP's font-src is not 'self' alone: ${font_src:-none}" >&2; exit 1; }

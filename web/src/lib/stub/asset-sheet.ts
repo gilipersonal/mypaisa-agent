@@ -20,7 +20,7 @@ import { clock, maturesOf, valueOf } from './assets.ts';
 import { daysBetween, dot, points, xTicks, yTicks, type Axis } from './charts.ts';
 import { dayLabel, dayParts, shortDay } from './dates.ts';
 import { kindOf } from './home-charts.ts';
-import type { StubAsset, StubHousehold, StubRecordCorrection } from './household.ts';
+import { linkedIds, type StubAsset, type StubHousehold, type StubRecordCorrection } from './household.ts';
 import { addMonths, depositValue, monthsFrom, quarters, xirr } from './loans.ts';
 import {
 	BEHIND_DAY,
@@ -80,6 +80,7 @@ function noFiles(what: string): SheetSection {
 
 function liquidChip(a: StubAsset): RecChip {
 	if (a.liquidity === 'liquid') return { tone: 'liquid', icon: 'droplet', text: 'Liquid' };
+	if (a.liquidity === 'matured') return { tone: 'liquid', icon: 'droplet', text: 'Matured' };
 	if (a.unlocks_at !== undefined)
 		return { tone: 'neutral', icon: 'lock', text: `Locked until ${String(a.unlocks_at)}` };
 	if (a.matures) return { tone: 'neutral', icon: 'lock', text: `Locked until ${dayLabel(a.matures, true)}` };
@@ -501,7 +502,7 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	if (valueCorrection) steps.push([h.today, a.value]);
 	const top = Math.max(...steps.map(([, v]) => v));
 	const axis: Axis = { from: boughtOn, to: h.today, min: boughtFor * 0.82, max: top * 1.06 };
-	const mortgage = h.debts.find((d) => d.linked === a.id || (a.id === 'home' && d.id === 'mortgage'));
+	const mortgage = h.debts.find((d) => linkedIds(d.linked).includes(a.id) || (a.id === 'home' && d.id === 'mortgage'));
 	const owed = mortgage ? mortgage.balance : 0;
 	const gain = a.value - boughtFor;
 	const halves = a.owners.length === 2 && a.owners.every(([, pc]) => pc === 50);
@@ -937,7 +938,7 @@ export function assetSaved(h: StubHousehold, id: string): Saved | undefined {
 
 /** The sheet of the asset at this address, or a sheet that says no record is there. */
 export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurrency, behind = false): RecordSheet {
-	const a = h.assets.find((x) => x.id === id);
+	const a = h.assets.find((x) => x.id === id) ?? h.staleAssets.find((x) => x.id === id);
 	const admin = isAdmin(h);
 	if (!a) {
 		return {

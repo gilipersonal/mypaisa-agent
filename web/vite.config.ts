@@ -2,9 +2,12 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
+import { localFigures } from './local-figures.ts';
 
 export default defineConfig({
 	plugins: [
+		// MA-378: the owner's own figures under `pnpm dev:local` alone; null in every build, preview and test.
+		localFigures(),
 		tailwindcss(),
 		// SvelteKit 3 takes its configuration here. The web app is a single-page app on S3 and CloudFront
 		// (ARCHITECTURE §8.4, MA-73): adapter-static with an index.html fallback, every page rendered in the browser.

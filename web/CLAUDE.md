@@ -73,3 +73,8 @@ Playwright runs on the laptop, by `crew:qa-web`, when Arun asks (MA-304). axe an
 Needs Node 24 or later with corepack (on Node 25 and later, `brew install corepack` first). Run locally:
 `corepack pnpm@12.16.1 --dir web dev`, with the local stack running (`scripts/local/README.md`): Vite proxies `/v1` to it on
 port 8787, or to `MYPAISA_API_PROXY`.
+
+`pnpm dev:local` (MA-378) is the owner's alone: it lays his own figures from `../.local/household-local.json` (or
+`MYPAISA_LOCAL_FIGURES`) over the stub through `local-figures.ts`, dev server only, and every page's title reads "Local
+figures · …"; a build, a preview, vitest and CI always get null, and the web gate's canary proves no build carries it.
+No agent runs `dev:local`, and no agent reads anything under `.local/`.

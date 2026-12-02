@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The web gate's axe check, proved to bite (MA-304, MA-362; lessons 12, 16 and 49 of .claude/rules/independent-review.md).
+# The web gate's axe check and its local-figures canary check (MA-378), proved to bite (MA-304, MA-362; lessons 12, 16 and 49 of .claude/rules/independent-review.md).
 # Each case copies web/e2e, web/src and web's top-level files into a fresh folder, plants one fault, runs the gate's own
 # check on it (scripts/web_gates.sh --check-axe) and expects the failure it names; the untouched copy must pass, so the
 # harness makes no failure of its own. scripts/web_gates.sh runs this after the check; run it alone the same way.
@@ -80,6 +80,50 @@ expect "src/ missing" "$d" "no src/ under"
 d=$(fresh blind-e2e)
 find "$d/e2e" -type f -exec sed -i.bak -e "s#@playwright/test#@example/test#g" {} \; && find "$d/e2e" -name '*.bak' -delete
 expect "a read of e2e/ that sees nothing" "$d" "read nothing under e2e/"
+
+# The local-figures canary check (MA-378): a made-up build folder with the CSP's known string; a planted marker in any
+# file, or a file named household-local*, is refused; a clean folder passes; an empty folder fails (it read nothing).
+# expect_local <case> <dir> <pass|text the failure must say>
+expect_local() {
+  local name=$1 dir=$2 want=$3 out rc
+  set +e
+  out=$("$gate" --check-local-figures "$dir" "$marker" 2>&1)
+  rc=$?
+  set -e
+  if [[ "$want" == pass ]]; then
+    if (( rc == 0 )); then passed=$((passed + 1)); else failed=$((failed + 1)); printf 'FAIL %s: expected a pass, got exit %s:\n%s\n' "$name" "$rc" "$out"; fi
+  elif (( rc != 0 )) && [[ "$out" == *"$want"* ]]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    printf 'FAIL %s: expected a failure saying "%s", got exit %s:\n%s\n' "$name" "$want" "$rc" "$out"
+  fi
+}
+marker="mypaisa-local-canary-selftest-$$"
+build() {
+  local dir="$work/$1"
+  mkdir -p "$dir/_app/immutable/chunks"
+  printf '<meta http-equiv="content-security-policy" content="script-src %s">\n' "'self' 'sha256-abc='" >"$dir/index.html"
+  printf 'export default null;\n' >"$dir/_app/immutable/chunks/household.js"
+  printf '%s' "$dir"
+}
+
+d=$(build local-clean); expect_local "a build with no canary" "$d" pass
+
+d=$(build local-planted)
+printf 'export default {"schema":"household-v5","about":"%s"};\n' "$marker" >"$d/_app/immutable/chunks/household.js"
+expect_local "the canary's marker planted in a chunk" "$d" "carries the local figures' canary in 1 file(s)"
+
+d=$(build local-named)
+printf '{}\n' >"$d/household-local.json"
+expect_local "a file named household-local*" "$d" "named household-local*"
+
+d="$work/local-empty"; mkdir -p "$d"
+expect_local "an empty build folder" "$d" "read nothing"
+
+d=$(build local-blind)
+printf '<meta http-equiv="content-security-policy" content="script-src %s">\n' "'self'" >"$d/index.html"
+expect_local "an index.html with no known string" "$d" "read nothing"
 
 printf 'web gates selftest: %s passed, %s failed\n' "$passed" "$failed"
 (( failed == 0 ))
