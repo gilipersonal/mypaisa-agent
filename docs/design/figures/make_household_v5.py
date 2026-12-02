@@ -13,6 +13,7 @@ from __future__ import annotations
 import calendar
 import json
 import random
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -851,4 +852,5 @@ out = {
 }
 
 if __name__ == '__main__':
-    print(json.dumps(out, indent=1, ensure_ascii=False))
+    # the made-up set goes to stdout as bytes, the file the generator makes (MA-378); nothing here is logged
+    sys.stdout.buffer.write((json.dumps(out, indent=1, ensure_ascii=False) + '\n').encode('utf-8'))
