@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 106,
-   "sha256": "1b3306a88d1b663733a7c7af5a8b9910d3ca346cde120bd0320630e1307d17be",
-   "source_sha256": "1b3306a88d1b663733a7c7af5a8b9910d3ca346cde120bd0320630e1307d17be",
+   "version": 107,
+   "sha256": "200f9e5c06fc486624ec08692c8c9003895d340e796b32db6d4429470b291596",
+   "source_sha256": "200f9e5c06fc486624ec08692c8c9003895d340e796b32db6d4429470b291596",
    "readback_sha256": "680e22b1427d7413864604005ad18e742d3ca03fee6d193b51eb26161d52bfec",
    "readback_source_sha256": "0e452fae276088ea27b3d3c5e599e71a8f84ad3df936f0219f1961745473986e",
    "readback_ok": true,
@@ -86,13 +86,13 @@
   "phase-00": {
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
-   "version": 142,
-   "sha256": "524089f19c63fea81795cf20e16cb0848a79a7858caa8ad565f09feed7728cb5",
-   "source_sha256": "524089f19c63fea81795cf20e16cb0848a79a7858caa8ad565f09feed7728cb5",
-   "readback_sha256": "75c02e7b731e366c6e760e42356c81b6323733d949dded53f2e507fa2fbc1149",
-   "readback_source_sha256": "524089f19c63fea81795cf20e16cb0848a79a7858caa8ad565f09feed7728cb5",
+   "version": 143,
+   "sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
+   "source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
+   "readback_sha256": "97015287fefc38bbf1265cc2e529dae8f7cb34d188c4a3e2fd4546afdf66bc50",
+   "readback_source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
    "readback_ok": true,
-   "readback_at": "2026-12-01T22:13:31Z"
+   "readback_at": "2026-12-02T08:41:23Z"
   },
   "phase-01": {
    "id": "327939",
@@ -605,13 +605,13 @@
   "rec-a-delivery": {
    "id": "1540302",
    "title": "🚀 §17 · Environments, domains and delivery",
-   "version": 60,
-   "sha256": "719afe399c9844c20f8fefbeb8e6f37ae863d41e9e6898d3b52ce3dfa81cd261",
-   "source_sha256": "719afe399c9844c20f8fefbeb8e6f37ae863d41e9e6898d3b52ce3dfa81cd261",
-   "readback_sha256": "23094cb1afc5aefff01d8922a7783b2803831ac9449aadfb82965378a69b613d",
-   "readback_source_sha256": "719afe399c9844c20f8fefbeb8e6f37ae863d41e9e6898d3b52ce3dfa81cd261",
+   "version": 61,
+   "sha256": "35bbf55145790ebc59540427db29bcc8c68a155c29d20ede89849b1fbd612351",
+   "source_sha256": "35bbf55145790ebc59540427db29bcc8c68a155c29d20ede89849b1fbd612351",
+   "readback_sha256": "3c7cc80e0d70325d16ac9801d2a1cc276bed0e65e8063bd46655d23bbd60ef56",
+   "readback_source_sha256": "35bbf55145790ebc59540427db29bcc8c68a155c29d20ede89849b1fbd612351",
    "readback_ok": true,
-   "readback_at": "2026-12-01T22:01:15Z"
+   "readback_at": "2026-12-02T08:41:23Z"
   },
   "rec-a-forecaster": {
    "id": "1704037",
@@ -2860,7 +2860,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "1713320389bd9830aa60ec6077e76b3c67ce2aa4e60b6489fad7566f59ecb7b9"
+   "sha256": "78687950daa1bf747be59cf526a5a4196d0f147542383eb10917cd28cd35a942"
   }
  }
 }
