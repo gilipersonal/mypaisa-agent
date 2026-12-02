@@ -135,7 +135,8 @@
 		}
 	});
 	provideChat(chat);
-	// MA-201: corrections saved offline wait in this browser and are sent once when the connection is back, from any page.
+	// MA-201: corrections saved offline wait in this browser and are sent once when the connection is back, from any page;
+	// each is kept with who saved it, and only their session sends or shows it (S1).
 	const corrections = new CorrectionQueue(
 		new CorrectionOutbox(storage()),
 		wealth,
@@ -148,7 +149,8 @@
 			removeEventListener: (type, fn) => {
 				window.removeEventListener(type, fn);
 			}
-		}
+		},
+		signedIn ?? household.me
 	);
 	provideCorrections(corrections);
 

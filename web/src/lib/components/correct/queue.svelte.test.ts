@@ -54,6 +54,7 @@ describe('MA-201 AC3: offline corrections, for every page at once', () => {
 			new StubWealthSource(h, at(10, 9)),
 			() => (reads += 1),
 			w,
+			'arun',
 			at(10, 9),
 			() => 'c1'
 		);
@@ -91,7 +92,7 @@ describe('MA-201 AC3: offline corrections, for every page at once', () => {
 		const h = new StubHousehold();
 		const w = net(false);
 		const source = new StubWealthSource(h, at(10, 9));
-		const q = new CorrectionQueue(new CorrectionOutbox(memory()), source, () => undefined, w, at(10, 9));
+		const q = new CorrectionQueue(new CorrectionOutbox(memory()), source, () => undefined, w, 'arun', at(10, 9));
 		q.start();
 		const home = { recordId: 'home', field: 'value', value: '428000', seen: '415000' };
 		q.queue(recordKey(home), { to: 'record', correction: home }, '£415,000 → £428,000', 'the value');
@@ -119,13 +120,25 @@ describe('MA-201 AC3: offline corrections, for every page at once', () => {
 	it('MA-201 AC3: Don’t send takes it back, and what waited from an earlier visit goes once the page starts online', async () => {
 		const h = new StubHousehold();
 		const store = memory();
-		const off = new CorrectionQueue(new CorrectionOutbox(store), new StubWealthSource(h), () => undefined, net(false));
+		const off = new CorrectionQueue(
+			new CorrectionOutbox(store),
+			new StubWealthSource(h),
+			() => undefined,
+			net(false),
+			'arun'
+		);
 		off.start();
 		const p = off.queue('budget:plan:Eating out', { to: 'budget', correction: PLAN }, 'w', 'the plan');
 		off.drop(p.id);
 		expect(off.pending).toEqual([]);
 		off.queue('budget:plan:Eating out', { to: 'budget', correction: PLAN }, 'w', 'the plan');
-		const later = new CorrectionQueue(new CorrectionOutbox(store), new StubWealthSource(h), () => undefined, net(true));
+		const later = new CorrectionQueue(
+			new CorrectionOutbox(store),
+			new StubWealthSource(h),
+			() => undefined,
+			net(true),
+			'arun'
+		);
 		later.start();
 		await settle();
 		expect(h.budgetEdits).toHaveLength(1);
@@ -136,7 +149,13 @@ describe('MA-201 AC3: offline corrections, for every page at once', () => {
 
 	it('is provided only inside the shell', () => {
 		expect(() => useCorrections()).toThrow();
-		const q = new CorrectionQueue(new CorrectionOutbox(undefined), {} as WealthSource, () => undefined, net(true));
+		const q = new CorrectionQueue(
+			new CorrectionOutbox(undefined),
+			{} as WealthSource,
+			() => undefined,
+			net(true),
+			'arun'
+		);
 		expect(() => {
 			provideCorrections(q);
 		}).toThrow();

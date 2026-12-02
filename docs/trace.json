@@ -13486,6 +13486,60 @@
       "notes": "Found by MA-371's lanes (1 Dec 2026): ConfirmCard.svelte masks only signed amounts, so the Technical fold's Units row (flows.ts:1032, :1088) and Rate row (:1036) give the amount away; a bare '200' in a member's message is not masked (mask.ts:19); the in-place editor fills its field with the real figure (EditField.svelte:42-49). Fixes the built code to the picked boards; no new screen."
     },
     {
+      "key": "MA-374",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A correction saved offline can be sent twice from two tabs, and a correction with no figure seen can overwrite another door's change",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "4.10"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Found by MA-201's security read (S2, P3, 2 Dec 2026): the outbox's lock is per tab, the waiting correction's id is never sent, and seen is optional for Budget and the Projection (correct-outbox.ts, queue.svelte.ts). Fixes the built code to ARCHITECTURE 4.10; no new screen."
+    },
+    {
+      "key": "MA-375",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Unsent chat messages and offline corrections stay in the browser in plain text with no expiry",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "4.10"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Found by MA-201's security read (S3, P3, 2 Dec 2026): mp.correct.outbox keeps figures before and after, and mp.chat.outbox typed text, in localStorage with no expiry (MA-201 clears a member's own entries at sign-out). No new screen."
+    },
+    {
+      "key": "MA-376",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "The Confirm card's new lines and the Portfolio card's notes are drawn without the Hide amounts mask",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Found by MA-36's security read (S5, P3, 2 Dec 2026): ConfirmCard's unsure, undo and undone lines, QuestionCard's lock_head and PortfolioCard's notes skip maskAmounts; no stub string holds an amount yet. Goes with MA-372. No new screen."
+    },
+    {
       "key": "MA-373",
       "type": "Bug",
       "epic": "MA-9",

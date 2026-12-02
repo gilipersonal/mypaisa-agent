@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { KeyValue } from '#lib/chat/outbox.ts';
+import { Outbox, type KeyValue } from '#lib/chat/outbox.ts';
+import { CorrectionOutbox, type PendingCorrection } from '#lib/wealth/correct-outbox.ts';
 import { StubSession, browserSession, browserStorage, signedInLine } from './session.ts';
 
 function memory(): KeyValue & { data: Map<string, string> } {
@@ -70,6 +71,31 @@ describe('the stubbed session', () => {
 		expect(s.signedIn).toBe(false);
 		expect(store.data.has('mp.session')).toBe(false);
 		expect(s.offered()).toBe(true);
+	});
+
+	it('MA-201 S1: signing out discards what the member queued offline and did not send, and only theirs', () => {
+		const store = memory();
+		const box = new CorrectionOutbox(store);
+		const waiting = (id: string, member: string): PendingCorrection => ({
+			id,
+			member,
+			key: `budget:plan:${id}`,
+			at: '2026-10-26T10:05:00.000Z',
+			words: '£180 → £220 a month',
+			what: 'the plan',
+			send: { to: 'budget', correction: { target: 'budget', id: `plan:${id}`, value: '220', seen: '180' } }
+		});
+		box.add(waiting('a', 'arun'));
+		box.add(waiting('b', 'priya'));
+		new Outbox(store).add({ id: 'm1', text: 'Paid the plumber £120', at: '2026-10-26T10:06:00.000Z' });
+		const s = new StubSession(store);
+		s.signIn('apple', 'arun', at);
+		s.signOut();
+		expect(box.list().map((p) => p.member)).toEqual(['priya']);
+		expect(store.data.has('mp.chat.outbox')).toBe(false);
+		// signed out already, or let in on a dev switch: no member's corrections go
+		s.signOut();
+		expect(box.list().map((p) => p.member)).toEqual(['priya']);
 	});
 
 	it('lets a page in on a dev switch without storing a session, until sign-out', () => {

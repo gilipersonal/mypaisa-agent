@@ -22,6 +22,8 @@ export class CorrectionQueue {
 		/** Every wealth page reads again once a waiting correction is taken or refused. */
 		private readonly refresh: () => unknown,
 		private readonly net: Connectivity,
+		/** Who is signed in: the queue keeps, shows and sends only their corrections (S1). */
+		private readonly member: string,
 		now?: () => Date,
 		private readonly newId: () => string = () => crypto.randomUUID()
 	) {
@@ -31,10 +33,11 @@ export class CorrectionQueue {
 
 	readonly #now: () => Date;
 
-	/** Shows what waited from an earlier visit, sends it if the browser is online, and listens. Returns a stop. */
+	/** Shows what this member left waiting on an earlier visit, sends it if the browser is online, and listens. Returns a
+	 * stop. */
 	start(): () => void {
 		this.online = this.net.online();
-		this.pending = this.outbox.list();
+		this.pending = this.outbox.mine(this.member);
 		const goOnline = () => {
 			this.online = true;
 			void this.flush();
@@ -53,7 +56,15 @@ export class CorrectionQueue {
 
 	/** Keeps a correction saved while offline, with its clock, for the figure `key`. */
 	queue(key: string, send: CorrectionSend, words: string, what: string): PendingCorrection {
-		const pending: PendingCorrection = { id: this.newId(), key, at: this.#now().toISOString(), words, what, send };
+		const pending: PendingCorrection = {
+			id: this.newId(),
+			member: this.member,
+			key,
+			at: this.#now().toISOString(),
+			words,
+			what,
+			send
+		};
 		this.outbox.add(pending);
 		this.pending = [...this.pending.filter((p) => p.key !== key), pending];
 		this.forget(key);
@@ -91,6 +102,7 @@ export class CorrectionQueue {
 	/** Sends what waits, each once, and records what became of each. */
 	async flush(): Promise<void> {
 		const outcomes = await this.outbox.flush(
+			this.member,
 			(p) => this.#send(p),
 			() => !this.net.online()
 		);
@@ -99,7 +111,7 @@ export class CorrectionQueue {
 		const next = { ...this.settled };
 		for (const o of outcomes) next[o.pending.key] = 'sent' in o ? { sent: at } : { refused: o.refused };
 		this.settled = next;
-		this.pending = this.outbox.list();
+		this.pending = this.outbox.mine(this.member);
 		await this.refresh();
 	}
 

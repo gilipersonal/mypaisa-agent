@@ -2,10 +2,12 @@
 	// A correction saved offline, in the row it came from (MA-201; board Web v4 · Correct in place, f1, offline): it is
 	// kept in this browser and sent once when the connection is back; Don't send takes it back. If the record moved
 	// while it waited, the service refused it: the row says so with the reason and the figure it has now, and nothing
-	// was saved.
+	// was saved. Only an admin corrects, so only an admin sees it, where the pencil is; a member who is not an admin never
+	// sees a waiting line or Don't send (S1).
 	import CircleX from '@lucide/svelte/icons/circle-x';
 	import Clock from '@lucide/svelte/icons/clock';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import { useAdminFlag } from '#lib/components/shell/role.ts';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import { useCorrections } from './queue.svelte.ts';
@@ -15,9 +17,10 @@
 
 	const privacy = usePrivacy();
 	const corrections = useCorrections();
+	const admin = useAdminFlag();
 	const mask = (t: string) => maskAmounts(t, privacy.on);
-	const pending = $derived(corrections.waiting(key));
-	const settled = $derived(corrections.result(key));
+	const pending = $derived(admin ? corrections.waiting(key) : undefined);
+	const settled = $derived(admin ? corrections.result(key) : undefined);
 </script>
 
 {#if pending}

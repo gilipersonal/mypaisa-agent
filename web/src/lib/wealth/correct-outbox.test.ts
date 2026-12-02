@@ -24,8 +24,9 @@ const blocked: KeyValue = {
 	}
 };
 
-const plan = (id: string, value = '220', at = '2026-10-26T10:05:00.000Z'): PendingCorrection => ({
+const plan = (id: string, value = '220', at = '2026-10-26T10:05:00.000Z', member = 'arun'): PendingCorrection => ({
 	id,
+	member,
 	key: 'budget:plan:Eating out',
 	at,
 	words: '£180 → £220 a month',
@@ -35,6 +36,7 @@ const plan = (id: string, value = '220', at = '2026-10-26T10:05:00.000Z'): Pendi
 
 const value = (id: string): PendingCorrection => ({
 	id,
+	member: 'arun',
 	key: 'record:home:value',
 	at: '2026-10-26T10:06:00.000Z',
 	words: '£415,000 → £428,000',
@@ -65,6 +67,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		let release: () => void = () => undefined;
 		const slow = new Promise<void>((r) => (release = r));
 		const first = box.flush(
+			'arun',
 			async (p) => {
 				sent.push(p.id);
 				if (p.id === 'a') await slow;
@@ -73,6 +76,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		);
 		expect(
 			await box.flush(
+				'arun',
 				() => Promise.resolve(),
 				() => false
 			)
@@ -84,6 +88,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		expect(box.list()).toEqual([]);
 		expect(
 			await box.flush(
+				'arun',
 				() => Promise.reject(new Error('never')),
 				() => false
 			)
@@ -95,6 +100,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		box.add(plan('a'));
 		box.add(value('b'));
 		const done = await box.flush(
+			'arun',
 			(p) =>
 				p.id === 'a'
 					? Promise.reject(new Error('the figure changed while this waited. It is £200 a month now.'))
@@ -110,6 +116,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		odd.add(plan('x'));
 		expect(
 			await odd.flush(
+				'arun',
 				() => Promise.reject(new Error('plain')),
 				() => false
 			)
@@ -117,6 +124,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		odd.add(plan('y'));
 		expect(
 			await odd.flush(
+				'arun',
 				// eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- a reason that is not an Error
 				() => Promise.reject('a bare reason'),
 				() => false
@@ -129,11 +137,46 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		box.add(plan('a'));
 		box.add(value('b'));
 		const done = await box.flush(
+			'arun',
 			() => Promise.reject(new TypeError('Failed to fetch')),
 			() => true
 		);
 		expect(done).toEqual([]);
 		expect(box.list().map((p) => p.id)).toEqual(['a', 'b']);
+	});
+
+	it('MA-201 S1: each member sends and sees only their own; signing out discards only theirs', async () => {
+		const store = memory();
+		const box = new CorrectionOutbox(store);
+		box.add(plan('a'));
+		box.add(plan('b', '250', '2026-10-26T10:07:00.000Z', 'priya'));
+		// the same figure from another member does not replace the first member's word
+		expect(box.list().map((p) => p.id)).toEqual(['a', 'b']);
+		expect(box.mine('priya').map((p) => p.id)).toEqual(['b']);
+		const sent: string[] = [];
+		const done = await box.flush(
+			'priya',
+			(p) => {
+				sent.push(p.id);
+				return Promise.resolve();
+			},
+			() => false
+		);
+		expect(sent).toEqual(['b']);
+		expect(done).toHaveLength(1);
+		expect(box.list().map((p) => p.id)).toEqual(['a']);
+		box.add(plan('c', '260', '2026-10-26T10:08:00.000Z', 'priya'));
+		box.discard('arun');
+		expect(box.list().map((p) => p.id)).toEqual(['c']);
+		box.discard('priya');
+		expect(store.data.size).toBe(0);
+	});
+
+	it('MA-201 S1: a waiting correction that names no member is never read, so never sent', () => {
+		const store = memory();
+		const { member: _gone, ...unowned } = plan('a');
+		store.setItem('mp.correct.outbox', JSON.stringify([unowned, { ...plan('b'), member: '' }, plan('c')]));
+		expect(new CorrectionOutbox(store).list().map((p) => p.id)).toEqual(['c']);
 	});
 
 	it('reads nothing it cannot trust, and lives for the page when storage is missing or blocked', () => {

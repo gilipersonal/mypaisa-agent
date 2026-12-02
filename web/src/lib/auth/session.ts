@@ -1,7 +1,8 @@
 /** The stubbed sign-in (MA-185, option 1b "The navy door", picked by Arun on 25 Nov 2026): who is signed in on this
  * browser, kept in its storage, with no network and no real sign-in. MA-109, MA-143 and MA-73 put the real one behind
  * the same calls. Storage may be blocked: the session then lasts as long as the page, and nothing throws. */
-import type { KeyValue } from '#lib/chat/outbox.ts';
+import { Outbox, type KeyValue } from '#lib/chat/outbox.ts';
+import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
 
 /** How a member signs in: Apple's or Google's account, or a passkey added after the first of those (§4.5). */
 export type Way = 'apple' | 'google' | 'passkey';
@@ -96,10 +97,15 @@ export class StubSession {
 		this.write(OFFERED, '1');
 	}
 
-	/** Signs out: the session and the page's pass go; the offer stays made, as it is per browser, not per sign-in. */
+	/** Signs out: the session and the page's pass go; the offer stays made, as it is per browser, not per sign-in. What
+	 * the member queued offline and did not send goes with them (S1): their waiting corrections, and the chat's outbox,
+	 * whose messages the next session would otherwise send in its own name. */
 	signOut(): void {
+		const member = this.current()?.member;
 		this.passed = false;
 		this.write(SESSION, undefined);
+		if (member) new CorrectionOutbox(this.store).discard(member);
+		new Outbox(this.store).clear();
 	}
 }
 
