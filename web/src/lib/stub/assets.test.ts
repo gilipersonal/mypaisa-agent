@@ -1,74 +1,109 @@
+/** The Assets page on household-v5 (MA-217, MA-380): its figures are the generators' own (`./oracle.ts`), worked out in
+ * Python, never by the builder under test; its words are the board's, with the figures and days put in. */
 import { describe, expect, it } from 'vitest';
+import { formatMoney } from '#lib/formatting/money.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
-import type { AssetsPage } from '#lib/wealth/records.ts';
 import { buildAssets, SHOW_WIDE } from './assets.ts';
+import { dayLabel, shortDay } from './dates.ts';
+import { SCENES } from './figures-v5.ts';
 import { buildOwnOwe } from './home-charts.ts';
-import { StubHousehold } from './household.ts';
+import { StubHousehold, v5Figures, type FigureSet, type HouseholdV5 } from './household.ts';
+import { V5, adminOf, assetOf, expectAt, figuresWith, nameOf, nonAdmins } from './oracle.ts';
+import { BEHIND_DAY, HOLDINGS, nameOf as recordName } from './record-parts.ts';
 import { monzoSavings } from './records.ts';
 import { HOUSEHOLD } from './sums.ts';
 
-/** The household as the boards draw it: the figure set's records with the Monzo savings the chat confirmed at 09:41. */
-function boards(options: { me?: string } = {}): StubHousehold {
+const ADMIN = adminOf().id;
+const MEMBER = nonAdmins()[0]?.id ?? '';
+const FIRST = new Date(SCENES.first_record.registered);
+
+/** The household as the day draws it: household-v5's records with the Monzo savings the chat confirmed at 09:41. */
+function boards(options: { me?: string; figures?: FigureSet } = {}): StubHousehold {
 	const h = new StubHousehold(options);
-	h.add(monzoSavings('5000', 'arun'), new Date(2026, 9, 26, 9, 41), 'confirmed in the chat');
+	h.add(monzoSavings('5000', []), FIRST, 'confirmed in the chat');
 	return h;
 }
 
 const amount = (f: Fig | undefined) => (f ? `${f.currency} ${f.amount}` : undefined);
-const group = (p: AssetsPage, id: string) => p.groups.find((g) => g.id === id);
+const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
+const n = (f: Fig | undefined) => Number(f?.amount ?? NaN);
+const fresh = V5.assets.filter((a) => a.stale !== true);
+const COUNT = fresh.length + 1;
+const RATE = SCENES.clock.gbp_inr;
+
+/** What the Assets page misses of a figure set's own totals and shares: the page is built from `set`, the expected
+ * figures and words from `v5` (the oracle), so a fault planted in either is named (lessons 3, 16). */
+function missesAssets(v5: HouseholdV5, set: FigureSet): string[] {
+	const misses: string[] = [];
+	const h = new StubHousehold({ figures: set });
+	const p = buildAssets(h, HOUSEHOLD, 'GBP');
+	const own = v5.totals.by_ccy.GBP.own + v5.totals.by_ccy.INR.own / v5.fx.rates.GBPINR;
+	if (Math.abs(n(p.summary.hero.total) - own) > 1) misses.push(`own: shows ${String(n(p.summary.hero.total))}`);
+	if (sum(p.groups.map((g) => n(g.total))) !== n(p.summary.hero.total)) misses.push('the kinds do not add up');
+	// Each joint record reads at the member's own share: a third as a third, never "half".
+	const word = (pc: number) =>
+		Math.abs(pc - 50) < 0.01 ? 'half' : Math.abs(pc - 100 / 3) < 0.01 ? 'third' : `${String(Number(pc.toFixed(2)))}%`;
+	for (const m of v5.members) {
+		const rows = buildAssets(h, m.id, 'GBP').groups.flatMap((g) => g.rows);
+		for (const a of v5.assets.filter((x) => x.owners.length > 1 && x.stale !== true)) {
+			const pc = a.owners.find(([id]) => id === m.id)?.[1];
+			if (pc === undefined) continue;
+			const note = rows.find((r) => r.id === a.id)?.note ?? '';
+			const whose = m.id === h.me ? 'Your' : `${m.name}’s`;
+			if (!note.startsWith(`${whose} ${word(pc)}`)) misses.push(`${m.id} ${a.id}: "${note}"`);
+		}
+	}
+	return misses;
+}
 
 describe('the Assets page on stub data', () => {
-	it('MA-217 AC1: what we own is £691,694 across 17 records, split liquid, fixed and locked as the board draws', () => {
+	it('MA-217 AC1: what we own, across every record, split liquid, fixed and locked as the board draws', () => {
 		const p = buildAssets(boards(), HOUSEHOLD, 'GBP');
-		expect(p.head).toBe('17 assets in the UK and India · Illustrative figures');
-		expect(amount(p.summary.hero.total)).toBe('GBP 691694');
-		expect(p.summary.hero.aside).toBe('17 records');
-		expect(p.summary.hero.parts.map((s) => [amount(s.fig), s.note])).toEqual([
-			['GBP 37596', '9 records'],
-			['GBP 23670', '4 pay out at maturity'],
-			['GBP 630428', '2 homes, 2 pensions']
-		]);
-		expect(p.summary.hero.line).toBe('UK and India, in pounds at £1 = ₹112.50 (ECB, Fri 23 Oct)');
+		const e = expectAt('after_first_record');
+		expect(p.head).toBe(`${String(COUNT)} assets in the UK and India · Illustrative figures`);
+		expect(amount(p.summary.hero.total)).toBe(`GBP ${String(e.own_gbp)}`);
+		expect(p.summary.hero.aside).toBe(`${String(COUNT)} records`);
+		const [liquid, fixed, locked] = p.summary.hero.parts;
+		expect(amount(liquid?.fig)).toBe(`GBP ${String(e.liquid_gbp)}`);
+		expect(n(fixed?.fig) + n(locked?.fig)).toBe(e.own_gbp - e.liquid_gbp);
+		// A fixed term is a record with a day it matures that is not yet liquid.
+		const terms = fresh.filter((a) => a.matures !== undefined && a.liquidity.startsWith('locked')).length;
+		expect(fixed?.note).toBe(`${String(terms)} pay out at maturity`);
+		expect(p.summary.hero.line).toBe(
+			`UK and India, in pounds at £1 = ₹${RATE.toFixed(2)} (ECB, ${dayLabel(SCENES.clock.rate_day)})`
+		);
 	});
 
 	it('MA-217 AC1: the list groups Home’s five kinds, largest first, each with its total', () => {
 		const p = buildAssets(boards(), HOUSEHOLD, 'GBP');
-		expect(p.groups.map((g) => [g.label, amount(g.total)])).toEqual([
-			['Property · 2', 'GBP 512778'],
-			['Pensions · 2', 'GBP 117650'],
-			['Investments · 6', 'GBP 30504'],
-			['Deposits · 4', 'GBP 23670'],
-			['Cash · 3', 'GBP 7092']
+		expect(p.groups.map((g) => g.id)).toEqual(['property', 'pensions', 'investments', 'deposits', 'cash']);
+		expect(sum(p.groups.map((g) => g.count ?? 0))).toBe(COUNT);
+		expect(sum(p.groups.map((g) => n(g.total)))).toBe(n(p.summary.hero.total));
+		const home = assetOf('home');
+		const pune = assetOf('pune');
+		const rows = p.groups.flatMap((g) => g.rows);
+		const row = (id: string) => rows.find((r) => r.id === id);
+		expect([row('home')?.note, row('home')?.chip?.text]).toEqual([
+			'Joint · UK',
+			`Valuation due ${dayLabel(home.valuation_due ?? '')}`
 		]);
-		const inv = group(p, 'investments');
-		expect(inv?.rows.map((r) => r.name)).toEqual([
-			'Balanced (BlackRock MyMap 5)',
-			'Parag Parikh Flexi Cap',
-			'Infosys',
-			'NASDAQ 100 ETF',
-			'Robotics ETF',
-			'Silver ETC'
-		]);
-		const pune = group(p, 'property')?.rows[1];
-		expect([pune?.note, pune?.chip?.text, amount(pune?.fig), amount(pune?.alt)]).toEqual([
+		expect([row('pune')?.note, row('pune')?.chip?.text, amount(row('pune')?.fig)]).toEqual([
 			'Joint · India',
-			'Valuation overdue since 15 Jul',
-			'INR 11000000',
-			'GBP 97778'
+			`Valuation overdue since ${shortDay(pune.valuation_due ?? '')}`,
+			`INR ${String(pune.value)}`
 		]);
-		const ppfas = inv?.rows[1];
-		expect(ppfas?.note).toBe('Asha · India · XIRR 10.7%');
-		expect(group(p, 'property')?.rows[0]?.chip?.text).toBe('Valuation due Fri 30 Oct');
-		expect(inv?.rows[2]?.chip?.text).toBe('No buy history');
-		expect(group(p, 'cash')?.rows[0]?.chip?.text).toBe('Added today, 09:41');
-		expect(group(p, 'deposits')?.rows.map((r) => r.note)).toEqual([
-			'Asha · matures Mon 14 Dec',
-			'Arun · India · matures Mar 2031',
-			'Arun · India · matures Mar 2029',
-			'Asha · India · matures Mar 2031'
-		]);
-		// The household's largest kind has six, under the eight an opened kind shows before its rest line.
-		expect(p.groups.every((g) => g.rest?.wide === undefined && g.rows.length <= SHOW_WIDE)).toBe(true);
+		const ppfas = assetOf('ppfas');
+		expect(row('ppfas')?.note).toBe(
+			`${nameOf(ppfas.owners[0]?.[0] ?? '')} · India · XIRR ${((ppfas.growth?.rate ?? 0) * 100).toFixed(1)}%`
+		);
+		expect(row('infosys')?.chip?.text).toBe('No buy history');
+		expect(row('monzo_savings')?.chip?.text).toBe('Added today, 09:41');
+		// Each kind is largest first, in pounds.
+		for (const g of p.groups) {
+			const gbp = g.rows.map((r) => (r.fig.currency === 'GBP' ? n(r.fig) : n(r.alt)));
+			expect(gbp).toEqual([...gbp].sort((a, b) => b - a));
+		}
+		expect(p.groups.some((g) => g.rows.length > SHOW_WIDE && g.rest?.wide !== undefined)).toBe(true);
 	});
 
 	it('MA-217 AC1: By kind and Whose and where hold Home’s ring and its member split', () => {
@@ -78,118 +113,168 @@ describe('the Assets page on stub data', () => {
 		expect(p.summary.byKind?.map((k) => [k.label, amount(k.fig), k.shareText])).toEqual(
 			ring.kinds.map((k) => [k.label, amount(k.fig), k.shareText])
 		);
-		expect(p.summary.byKind?.map((k) => k.shareText)).toEqual(['74.1%', '17.0%', '4.4%', '3.4%', '1.0%']);
-		expect(p.summary.whose?.members.map((m) => [m.label, amount(m.fig), m.note])).toEqual([
-			['Arun', 'GBP 385435', '55.7% · his own, and half of each joint record'],
-			['Asha', 'GBP 306259', '44.3% · her own, and half of each joint record']
+		const members = p.summary.whose?.members ?? [];
+		expect(members.map((m) => m.label)).toEqual(V5.members.map((m) => m.name));
+		expect(sum(members.map((m) => n(m.fig)))).toBe(n(p.summary.hero.total));
+		expect(members.every((m) => m.note.endsWith('% · their own, and their share of each joint record'))).toBe(true);
+		// The UK holds the pound records, the Monzo savings among them; India the rest, its rupees said once.
+		const uk = V5.totals.by_ccy.GBP.own + 5000;
+		expect(p.summary.whose?.places.map((m) => [m.label, amount(m.fig)])).toEqual([
+			['United Kingdom', `GBP ${String(uk)}`],
+			['India', `GBP ${String(n(p.summary.hero.total) - uk)}`]
 		]);
-		expect(p.summary.whose?.places.map((m) => [amount(m.fig), m.note])).toEqual([
-			['GBP 571760', '82.7% · 10 records'],
-			['GBP 119934', '17.3% · 7 records · ₹1,34,92,563']
-		]);
+		expect(p.summary.whose?.places[1]?.note).toContain(
+			formatMoney(String(Math.round(V5.totals.by_ccy.INR.own)), 'INR', { whole: true })
+		);
 	});
 
-	it('MA-217 AC1: Maturing next lists the four fixed terms, soonest first, as the board words them', () => {
+	it('MA-217 AC1: Maturing next lists the fixed terms, soonest first, at what each pays as its growth holds it', () => {
 		const p = buildAssets(boards(), HOUSEHOLD, 'GBP');
-		expect(p.summary.maturing.rows.map((r) => [r.title, r.note, amount(r.fig), r.subText ?? amount(r.sub)])).toEqual([
-			['Fixed-rate saver · Nationwide', 'Mon 14 Dec · Asha · MyPaisa asks then', 'GBP 10460', 'at maturity'],
-			['Fixed deposit · SBI', 'Sat 10 Mar 2029 · Arun · outcome still to be asked', 'INR 617538', 'GBP 5489'],
-			['LIC Jeevan Anand', 'Fri 28 Mar 2031 · Asha · premium ₹42,000 a year', 'INR 1000000', 'sum assured'],
-			['PPF · SBI', 'Mon 31 Mar 2031 · Arun · 7.1%', 'INR 680000', 'today']
+		const rows = p.summary.maturing.rows;
+		const days = rows.map((r) => assetOf(r.id).matures ?? '');
+		expect(days).toEqual([...days].sort());
+		expect(rows).toHaveLength(fresh.filter((a) => a.matures !== undefined).length);
+		const saver = assetOf('saver');
+		const at = (id: string) => rows.find((r) => r.id === id);
+		expect([at('saver')?.note, amount(at('saver')?.fig), at('saver')?.subText]).toEqual([
+			`${dayLabel(saver.matures ?? '')} · ${nameOf(saver.owners[0]?.[0] ?? '')} · MyPaisa asks then`,
+			`GBP ${String(saver.growth?.at_maturity)}`,
+			'at maturity'
 		]);
+		const lic = assetOf('lic');
+		expect([amount(at('lic')?.fig), at('lic')?.subText]).toEqual([`INR ${String(lic.sum_assured)}`, 'sum assured']);
+		expect(at('ppf')?.subText).toBe('today');
 	});
 
 	it('MA-217 AC1: the filters narrow the list and the summary to India, maturing in 1 to 5 years', () => {
 		const p = buildAssets(boards(), HOUSEHOLD, 'GBP', { kind: 'all', country: 'IN', matures: 'five' });
-		expect(p.matching).toBe('3 of 17 records');
-		expect(p.groups.map((g) => [g.label, amount(g.total)])).toEqual([['Deposits · 3', 'GBP 13670']]);
-		expect(p.summary.hero.over).toBe('Matching · 3 of 17 records');
+		const today = SCENES.clock.today;
+		const by = (years: number) => `${String(Number(today.slice(0, 4)) + years)}${today.slice(4)}`;
+		const match = fresh.filter(
+			(a) => a.country === 'IN' && a.matures !== undefined && a.matures > by(1) && a.matures <= by(5)
+		);
+		expect(p.matching).toBe(`${String(match.length)} of ${String(COUNT)} records`);
+		expect(p.summary.hero.over).toBe(`Matching · ${String(match.length)} of ${String(COUNT)} records`);
 		expect(p.summary.hero.under).toBe('India · matures in 1 to 5 years');
-		expect([amount(p.summary.hero.total), amount(p.summary.hero.alt)]).toEqual(['GBP 13670', 'INR 1537908']);
-		expect(p.summary.hero.parts.map((s) => [amount(s.fig), s.note])).toEqual([
-			['GBP 0', 'none'],
-			['GBP 13670', 'all 3'],
-			['GBP 0', 'none']
-		]);
+		expect(amount(p.summary.hero.alt)).toBe(`INR ${String(Math.round(sum(match.map((a) => a.value))))}`);
+		expect(sum(p.groups.map((g) => n(g.total)))).toBe(n(p.summary.hero.total));
+		expect(p.summary.hero.parts.map((s) => s.note)).toEqual(['none', `all ${String(match.length)}`, 'none']);
 		const matures = p.menus.find((m) => m.id === 'matures');
-		expect(matures?.options.map((o) => [o.title, o.sub ?? '', o.count])).toEqual([
-			['Any time', '', 17],
-			['Within a year', 'by Tue 26 Oct 2027', 1],
-			['1 to 5 years', 'by Sun 26 Oct 2031', 3],
-			['After 5 years', 'the two pensions, at 57', 2],
-			['No date', 'nothing matures or unlocks', 11]
+		expect(matures?.options.map((o) => [o.title, o.sub ?? ''])).toEqual([
+			['Any time', ''],
+			['Within a year', `by ${dayLabel(by(1), true)}`],
+			['1 to 5 years', `by ${dayLabel(by(5), true)}`],
+			['After 5 years', expect.stringMatching(/^\d+ pensions, at 57 and 60$/)],
+			['No date', 'nothing matures or unlocks']
 		]);
-		expect(p.menus.find((m) => m.id === 'country')?.options.map((o) => o.count)).toEqual([17, 10, 7]);
+		expect(sum(matures?.options.slice(1).map((o) => o.count) ?? [])).toBe(COUNT);
+		const uk = fresh.filter((a) => a.country === 'UK').length + 1;
+		expect(p.menus.find((m) => m.id === 'country')?.options.map((o) => o.count)).toEqual([COUNT, uk, COUNT - uk]);
 	});
 
 	it('MA-217 AC1: filters that leave nothing say which, and change no record', () => {
 		const p = buildAssets(boards(), HOUSEHOLD, 'GBP', { kind: 'cash', country: 'all', matures: 'year' });
 		expect(p.groups).toEqual([]);
-		expect(p.matching).toBe('0 of 17 records');
+		expect(p.matching).toBe(`0 of ${String(COUNT)} records`);
 		expect(p.noMatch).toEqual({
 			line: 'No record is both Cash and maturing within a year.',
 			text: 'Kind is Cash and Matures is Within a year. The filters only change the view; nothing here changes a record.'
 		});
+		const uk = buildAssets(boards(), HOUSEHOLD, 'GBP', { kind: 'property', country: 'UK', matures: 'year' });
+		expect(uk.noMatch).toEqual({
+			line: 'No record is both Property, held in the UK and maturing within a year.',
+			text: 'Kind is Property, Country is the UK and Matures is Within a year. The filters only change the view; nothing here changes a record.'
+		});
+		const india = buildAssets(boards(), HOUSEHOLD, 'GBP', { kind: 'cash', country: 'IN', matures: 'year' });
+		expect(india.noMatch?.line).toBe('No record is both Cash, held in India and maturing within a year.');
 	});
 
-	it('MA-217 AC1: whose view shows a member’s records and their half of the joint ones, Home’s totals', () => {
-		const me = buildAssets(boards(), 'arun', 'GBP');
-		expect(me.head).toBe('Me · 12 assets in the UK and India · Illustrative figures');
-		expect(amount(me.summary.hero.total)).toBe('GBP 385435');
+	it('MA-380 AC2: a member’s view shows their records and each joint one at their own share, a third as a third', () => {
+		const house = buildAssets(boards(), HOUSEHOLD, 'GBP');
+		const p = buildAssets(boards(), MEMBER, 'GBP');
+		const name = nameOf(MEMBER);
+		expect(p.summary.hero.over).toBe(`What ${name} owns`);
+		// A member's total is their part of the household's Whose and where.
+		expect(amount(p.summary.hero.total)).toBe(amount(house.summary.whose?.members.find((m) => m.label === name)?.fig));
+		const row = (id: string) => p.groups.flatMap((g) => g.rows).find((r) => r.id === id);
+		expect(row('home')?.note).toBe(`${name}’s half · UK`);
+		expect(row('property_1')?.note).toBe(`${name}’s third · India`);
+		const share = assetOf('share_2').owners.find(([id]) => id === MEMBER)?.[1] ?? 0;
+		expect(row('share_2')?.note).toBe(`${name}’s ${String(share)}% · India`);
+		expect(p.summary.hero.line).toContain(`. Joint records at ${name}’s share of each.`);
+		expect(p.summary.whose?.title).toBe('Where');
+		const me = buildAssets(boards(), ADMIN, 'GBP');
+		expect(me.head.startsWith('Me · ')).toBe(true);
 		expect(me.summary.hero.over).toBe('What I own');
-		expect(me.groups.map((g) => [g.label, amount(g.total)])).toEqual([
-			['Property · 2', 'GBP 256389'],
-			['Pensions · 1', 'GBP 86400'],
-			['Investments · 4', 'GBP 24996'],
-			['Deposits · 2', 'GBP 10648'],
-			['Cash · 3', 'GBP 7002']
-		]);
-		expect(me.groups[0]?.rows[0]?.note).toBe('Your half · UK');
-		expect(me.groups[4]?.rows[0]?.note).toBe('Yours');
-		expect(me.summary.whose?.title).toBe('Where');
-		expect(me.summary.whose?.places.map((s) => [amount(s.fig), s.note])).toEqual([
-			['GBP 322408', '83.6% · 7 records'],
-			['GBP 63027', '16.4% · 5 records · ₹70,90,568']
-		]);
-		const asha = buildAssets(boards(), 'asha', 'GBP');
-		expect(amount(asha.summary.hero.total)).toBe('GBP 306259');
-		expect(asha.summary.hero.parts.map((s) => amount(s.fig))).toEqual(['GBP 5598', 'GBP 13022', 'GBP 287639']);
-		expect(asha.groups[4]?.rows[0]?.note).toBe('Asha’s half');
+		expect(me.groups.flatMap((g) => g.rows).find((r) => r.id === 'home')?.note).toBe('Your half · UK');
 	});
 
-	it('MA-217 AC1: in rupees each record keeps its own currency first, and every total is at £1 = ₹112.50', () => {
+	it('MA-217 AC1: in rupees each record keeps its own currency first, and every total is at the day’s rate', () => {
 		const p = buildAssets(boards(), HOUSEHOLD, 'INR');
-		expect(amount(p.summary.hero.total)).toBe('INR 77815563');
-		expect(p.summary.hero.parts.map((s) => amount(s.fig))).toEqual(['INR 4229530', 'INR 2662908', 'INR 70923125']);
-		const home = p.groups[0]?.rows[0];
-		expect([amount(home?.fig), amount(home?.alt)]).toEqual(['GBP 415000', 'INR 46687500']);
-		expect(p.groups.map((g) => amount(g.total))).toEqual([
-			'INR 57687500',
-			'INR 13235625',
-			'INR 3431668',
-			'INR 2662908',
-			'INR 797862'
+		const home = p.groups.flatMap((g) => g.rows).find((r) => r.id === 'home');
+		expect([amount(home?.fig), amount(home?.alt)]).toEqual([
+			`GBP ${String(assetOf('home').value)}`,
+			`INR ${String(Math.round(assetOf('home').value * RATE))}`
 		]);
+		expect(sum(p.groups.map((g) => n(g.total)))).toBe(n(p.summary.hero.total));
+		const own = expectAt('after_first_record').own_gbp * RATE;
+		expect(Math.abs(n(p.summary.hero.total) - own)).toBeLessThan(RATE);
 	});
 
-	it('MA-217 AC1: three prices a close behind are valued at Thursday’s close and labelled', () => {
+	it('MA-217 AC1: the London-listed prices a close behind are valued at the close before, and the words follow the days', () => {
 		const p = buildAssets(boards(), HOUSEHOLD, 'GBP', undefined, true);
-		expect(amount(p.summary.hero.total)).toBe('GBP 691699');
-		expect(amount(group(p, 'investments')?.total)).toBe('GBP 30509');
-		const rows = group(p, 'investments')?.rows.slice(3);
-		expect(rows?.map((r) => [amount(r.fig), r.chip?.text])).toEqual([
-			['GBP 507', 'Thu 22 Oct close'],
-			['GBP 311', 'Thu 22 Oct close'],
-			['GBP 191', 'Thu 22 Oct close']
-		]);
-		expect(p.summary.whose?.members.map((m) => amount(m.fig))).toEqual(['GBP 385445', 'GBP 306254']);
+		const listed = Object.entries(HOLDINGS).filter(([, x]) => x.listed);
+		const moved = sum(listed.map(([, x]) => x.move));
+		expect(Math.abs(n(p.summary.hero.total) - (expectAt('after_first_record').own_gbp - moved))).toBeLessThanOrEqual(1);
+		const rows = p.groups.flatMap((g) => g.rows);
+		for (const [id, x] of listed) {
+			const row = rows.find((r) => r.id === id);
+			expect([amount(row?.fig), row?.chip?.text]).toEqual([
+				`GBP ${String(Math.round(assetOf(id).value - x.move))}`,
+				`${dayLabel(BEHIND_DAY)} close`
+			]);
+		}
 		expect(p.summary.stale?.title).toBe('Three prices are a close behind');
+		expect(p.summary.stale?.text).toContain(
+			`valued at the ${dayLabel(BEHIND_DAY)} close: Tuesday’s London prices have not arrived. Every other price is the ${dayLabel(SCENES.clock.prices_as_of)} close.`
+		);
+		expect(p.summary.hero.line.endsWith('. Three prices are a close behind.')).toBe(true);
+		// Planted: one listed holding left, said in the singular
+		const [keep, ...gone] = listed.map(([id]) => id);
+		const one = new StubHousehold({
+			figures: figuresWith((set) => {
+				set.assets = set.assets.filter((a) => !gone.includes(a.id));
+			})
+		});
+		const single = buildAssets(one, HOUSEHOLD, 'GBP', undefined, true).summary.stale;
+		expect(single?.title).toBe('One price is a close behind');
+		expect(single?.text.startsWith(`${recordName(assetOf(keep ?? ''))} is valued at the `)).toBe(true);
+		expect(single?.text.endsWith('it moves on its own when the prices come.')).toBe(true);
 	});
 
 	it('MA-217 AC1: with no records the page says so, and names the admin to a member', () => {
-		const p = buildAssets(new StubHousehold({ empty: true, me: 'asha' }), HOUSEHOLD, 'GBP');
+		const p = buildAssets(new StubHousehold({ empty: true, me: MEMBER }), HOUSEHOLD, 'GBP');
 		expect(p.empty).toBe(true);
 		expect(p.head).toBe('No assets yet · Illustrative figures');
-		expect([p.admin, p.adminName]).toEqual([false, 'Arun']);
+		expect([p.admin, p.adminName]).toEqual([false, adminOf().name]);
+	});
+
+	it('MA-380 AC2: the page holds household-v5’s own totals and shares, and the check names a planted fault', () => {
+		expect(missesAssets(V5, v5Figures(V5))).toEqual([]);
+		// The flat in Pune held a third each in a copy: the page follows the record, so the oracle's words miss it.
+		const thirds = figuresWith((set) => {
+			const pune = set.assets.find((a) => a.id === 'pune');
+			if (pune) pune.owners = set.members.map((m, i) => [m.id, i === 0 ? 33.34 : 33.33] as const);
+		});
+		expect(missesAssets(V5, thirds)).toEqual(
+			expect.arrayContaining([
+				expect.stringMatching(new RegExp(`^${ADMIN} pune: "Your third`)),
+				expect.stringMatching(new RegExp(`^${MEMBER} pune: `))
+			])
+		);
+		// The page's own total, planted a thousand pounds off in the oracle.
+		const GBP = { ...V5.totals.by_ccy.GBP, own: V5.totals.by_ccy.GBP.own + 1000 };
+		const off: HouseholdV5 = { ...V5, totals: { ...V5.totals, by_ccy: { ...V5.totals.by_ccy, GBP } } };
+		expect(missesAssets(off, v5Figures(V5))).toEqual([expect.stringMatching(/^own: shows /)]);
 	});
 });

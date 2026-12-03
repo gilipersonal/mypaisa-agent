@@ -1,6 +1,6 @@
-/** What the Budget page shows of this month (MA-263; board Web v4 · Plans in the chat 2a states, the pot in the November
- * budget): the planned surplus and how it splits, each member's income, and the month's plan line by line, with a line a
- * rearrangement put in and that change's audit row with its Undo. The rest of the Budget page (October closed, plan
+/** What the Budget page shows of this month (MA-263; board Web v4 · Plans in the chat 2a states, the pot in the open
+ * month's budget): the planned surplus and how it splits, each member's income, and the month's plan line by line, with a line a
+ * rearrangement put in and that change's audit row with its Undo. The rest of the Budget page (the month closed, plan
  * against actual, the chat's budget flows) is MA-96's. Every amount is a decimal string with its currency, formatted and
  * masked at the door; a line's words may carry amounts, masked at the door too. Types only: no framework, no Intl. */
 import type { Said } from './forecast.ts';
@@ -26,7 +26,7 @@ export interface BudgetChange {
 }
 
 export interface BudgetMonth {
-	/** "November 2026 · open · the plan, take-home". */
+	/** "December 2026 · open · the plan, take-home". */
 	head: string;
 	/** The months the page can show; only the open one is built here. */
 	months: { id: string; label: string; open: boolean }[];
@@ -56,7 +56,7 @@ export interface BudgetMonth {
 /** The lines of a month's ledger, each opening what makes it. */
 export type LedgerLineId = 'income' | 'spending' | 'emis' | 'sip' | 'pot';
 
-/** What the page asks for: a month ("2026-10"; the open month when absent), whose view, and the currency. */
+/** What the page asks for: a month ("2026-11"; the open month when absent), whose view, and the currency. */
 export interface BudgetAsk {
 	month?: string | undefined;
 	view: string;
@@ -87,17 +87,17 @@ export interface LedgerLine {
 }
 
 export interface BudgetLedger {
-	/** "November 2026". */
+	/** "December 2026". */
 	title: string;
 	chip: BudgetChip;
-	/** "Open, as planned on Fri 6 Nov · take-home, in pounds · tap a line to see what makes it". */
+	/** "Open, as planned on Wed 2 Dec · take-home, in pounds · tap a line to see what makes it". */
 	meta: string;
 	lines: LedgerLine[];
 	total: { title: string; sub: Said[]; fig: Fig };
 	/** Whose lines these are, in a member's view. */
 	note?: string;
 	facts: { label: string; value: string }[];
-	/** "Ask about November". */
+	/** "Ask about December". */
 	ask: string;
 }
 
@@ -127,8 +127,9 @@ export interface BudgetCategory {
 	meter?: { fill: number; tick: number; aria: string };
 	/** The plan a month, in the category's own currency; an admin corrects it in place. */
 	plan: { fig: Fig; edit?: EditSpec };
-	/** What it rises with; `by` is what the plan becomes by Jan 2029, where the figure set holds it. */
-	rises: { key: string; label: string; by?: Said[] };
+	/** What it rises with; `from` is when a change to it starts ("From December", or the open month's words for a
+	 * closed month's); `by` is what the plan becomes by Jan 2029, where the figure set holds it. */
+	rises: { key: string; label: string; from: string; by?: Said[] };
 	/** The statement lines behind a month's figure. */
 	lines?: { title: string; note: string; rows: { name: string; sub: string; fig: Fig }[]; empty?: string };
 	/** The chat's change to it, with its Undo for an admin, or its Undo's row. */
@@ -203,12 +204,12 @@ export interface BudgetEmpty {
 }
 
 export interface BudgetView {
-	/** Under the title: "November 2026 · open · Fri 6 Nov · Illustrative". */
+	/** Under the title: "December 2026 · open · Wed 2 Dec · Illustrative". */
 	head: string;
-	/** When these figures were read: "Fri 6 Nov at 08:10", for a banner while they are read again. */
+	/** When these figures were read: "Wed 2 Dec at 08:10", for a banner while they are read again. */
 	read: string;
 	admin: boolean;
-	/** The admin a member is pointed to: "Arun". */
+	/** The admin a member is pointed to, by name. */
 	adminName: string;
 	empty?: BudgetEmpty;
 	month: {
@@ -217,9 +218,9 @@ export interface BudgetView {
 		open: boolean;
 		prev?: { id: string; label: string };
 		next?: { id: string; label: string };
-		/** Why there is no next month yet: "December opens on Tue 1 Dec". */
+		/** Why there is no next month yet: "January opens on Fri 1 Jan". */
 		nextNote?: string;
-		/** Why there is no month before: "The budget starts in October 2026". */
+		/** Why there is no month before: "The budget starts in November 2026". */
 		prevNote?: string;
 	};
 	months: BudgetMonthRow[];
@@ -234,8 +235,8 @@ export interface BudgetView {
 }
 
 /** A correction made in place on the Budget page, as the door sends it (ARCHITECTURE §4.10): a category's plan
- * (`plan:<category>`) or its key (`key:<category>`), a member's pay now or in a year (`income:<member>:now`,
- * `income:<member>:<year>`), or the rent (`income:rent`). */
+ * (`plan:<category>`) or its key (`key:<category>`), or a member's pay now or in a year (`income:<member>:now`,
+ * `income:<member>:<year>`). */
 export interface BudgetCorrection {
 	target: 'budget';
 	id: string;

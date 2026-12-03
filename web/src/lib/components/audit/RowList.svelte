@@ -31,7 +31,7 @@
 		onEnter: (id: number) => void;
 	} = $props();
 
-	/** A folded run's second line: "Arun 2 · from a file · one run". */
+	/** A folded run's second line: "Akash 2 · from a file · one run". */
 	function runLine(items: readonly RowItem[]): string {
 		const first = items[0];
 		return capitalised(`${tally(items.map(whoOf))} · ${first ? HOW[first.how].words : ''} · one run`);

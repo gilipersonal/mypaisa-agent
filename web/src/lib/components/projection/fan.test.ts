@@ -1,18 +1,50 @@
 import { describe, expect, it } from 'vitest';
 import { StubHousehold } from '#lib/stub/household.ts';
+import { expectAt, fanYear } from '#lib/stub/oracle.ts';
 import { buildProjection } from '#lib/stub/projection.ts';
 import type { Fan } from '#lib/wealth/projection.ts';
 import { across, down, endLabels, fanRows, indexAt, midAt, placeMarks, scrubAt } from './fan.ts';
 import { MONEY, VIEWS, moneyOf, viewOf } from './views.ts';
 
-const fan = buildProjection(new StubHousehold(), 20, 'nominal', 'GBP').fan;
+/** A fan drawn to £4.5m over 20 years, its figures made up for the layout's maths: a straight middle path, a band
+ * 10% either side, and one mark of each shape. */
+const points = Array.from({ length: 21 }, (_, n) => {
+	const mid = 500_000 + n * 150_000;
+	return { year: 2026 + n, low: String(mid - mid / 10), mid: String(mid), high: String(mid + mid / 10) };
+});
+const fan: Fan = {
+	years: 20,
+	currency: 'GBP',
+	max: '4500000',
+	points,
+	lines: [],
+	axis: [],
+	marks: [
+		{ id: 'saver', shape: 'tick', at: 0.5 },
+		{ id: 'car', shape: 'dot', at: 2.2 },
+		{ id: 'extension', shape: 'square', at: 3 },
+		{ id: 'hdfc', shape: 'dot', at: 3.6, label: 'HDFC loan ends' }
+	],
+	aria: '',
+	ariaPrivate: ''
+};
 
 describe('where the fan’s parts sit', () => {
 	it('gives the chart one row a year, in years from today', () => {
 		const rows = fanRows(fan);
 		expect(rows).toHaveLength(21);
-		expect(rows[0]).toEqual({ at: 0, low: 457951, mid: 457951, high: 457951 });
-		expect(rows[20]).toEqual({ at: 20, low: 2980000, mid: 3378000, high: 4055000 });
+		expect(rows[0]).toEqual({ at: 0, low: 450000, mid: 500000, high: 550000 });
+		expect(rows[20]).toEqual({ at: 20, low: 3150000, mid: 3500000, high: 3850000 });
+	});
+
+	it('MA-380 AC4: draws the household’s fan from Home’s own figure today, then the stored run', () => {
+		const drawn = buildProjection(new StubHousehold(), 20, 'nominal', 'GBP').fan;
+		const rows = fanRows(drawn);
+		const start = expectAt('start').net_gbp;
+		expect(rows[0]).toEqual({ at: 0, low: start, mid: start, high: start });
+		const end = fanYear('base', drawn.points[20]?.year ?? 0);
+		expect(rows[20]).toEqual({ at: 20, low: end.p10, mid: end.p50, high: end.p90 });
+		expect(placeMarks(drawn).pills.map((p) => p.label)).toEqual(['HDFC loan ends']);
 	});
 
 	it('places a time across the plot and an amount down it, as the board does', () => {
@@ -25,33 +57,32 @@ describe('where the fan’s parts sit', () => {
 
 	it('reads the middle path between two years, so a mark sits on the line', () => {
 		const rows = fanRows(fan);
-		expect(midAt(rows, 10)).toBe(1472000);
-		expect(midAt(rows, 9.5)).toBe((1331000 + 1472000) / 2);
-		expect(midAt(rows, 0)).toBe(457951);
-		expect(midAt(rows, 25)).toBe(3378000);
+		expect(midAt(rows, 10)).toBe(2000000);
+		expect(midAt(rows, 9.5)).toBe((1850000 + 2000000) / 2);
+		expect(midAt(rows, 0)).toBe(500000);
+		expect(midAt(rows, 25)).toBe(3500000);
 		expect(midAt([], 3)).toBe(0);
 	});
 
 	it('sorts the marks by shape: dots and squares on the line, ticks on the axis, a few with words', () => {
 		const marks = placeMarks(fan);
-		expect(marks.dots.map((d) => d.id)).toEqual(['2029-02-20', '2030-07-05', '2045-10-01']);
-		expect(marks.squares.map((s) => s.id)).toEqual(['extension', 'car2']);
-		expect(marks.ticks).toHaveLength(4);
-		expect(marks.ticks[0]).toEqual({ id: '2026-12-14', left: across(fan, fan.marks[0]?.at ?? 0) });
+		expect(marks.dots.map((d) => d.id)).toEqual(['car', 'hdfc']);
+		expect(marks.squares.map((s) => s.id)).toEqual(['extension']);
+		expect(marks.ticks).toEqual([{ id: 'saver', left: across(fan, 0.5) }]);
 		expect(marks.pills).toHaveLength(1);
 		expect(marks.pills[0]?.label).toBe('HDFC loan ends');
 		const hdfc = marks.dots[1];
-		expect(hdfc).toEqual({ id: '2030-07-05', left: marks.pills[0]?.left, top: marks.pills[0]?.top });
-		// between 2029's £681,000 and 2030's £780,000 on the plot
-		expect(Number.parseFloat(hdfc?.top ?? '0')).toBeGreaterThan(Number.parseFloat(down(fan, 780000)));
-		expect(Number.parseFloat(hdfc?.top ?? '0')).toBeLessThan(Number.parseFloat(down(fan, 681000)));
+		expect(hdfc).toEqual({ id: 'hdfc', left: marks.pills[0]?.left, top: marks.pills[0]?.top });
+		// between the third year's £950,000 and the fourth's £1,100,000 on the plot
+		expect(Number.parseFloat(hdfc?.top ?? '0')).toBeGreaterThan(Number.parseFloat(down(fan, 1100000)));
+		expect(Number.parseFloat(hdfc?.top ?? '0')).toBeLessThan(Number.parseFloat(down(fan, 950000)));
 	});
 
 	it('labels the fan’s end: the top of the band, the middle path, the foot', () => {
 		expect(endLabels(fan)).toEqual([
-			{ id: 'high', top: down(fan, 4055000), fig: { amount: '4055000', currency: 'GBP' }, quiet: true },
-			{ id: 'mid', top: down(fan, 3378000), fig: { amount: '3378000', currency: 'GBP' }, quiet: false },
-			{ id: 'low', top: down(fan, 2980000), fig: { amount: '2980000', currency: 'GBP' }, quiet: true }
+			{ id: 'high', top: down(fan, 3850000), fig: { amount: '3850000', currency: 'GBP' }, quiet: true },
+			{ id: 'mid', top: down(fan, 3500000), fig: { amount: '3500000', currency: 'GBP' }, quiet: false },
+			{ id: 'low', top: down(fan, 3150000), fig: { amount: '3150000', currency: 'GBP' }, quiet: true }
 		]);
 		expect(endLabels({ ...fan, points: [] })).toEqual([]);
 	});
@@ -60,12 +91,12 @@ describe('where the fan’s parts sit', () => {
 		expect(scrubAt(fan, 10)).toEqual({
 			left: '50.00%',
 			right: '50.00%',
-			topHigh: down(fan, 1710000),
-			topLow: down(fan, 1213000),
+			topHigh: down(fan, 2200000),
+			topLow: down(fan, 1800000),
 			year: '2036',
-			mid: { amount: '1472000', currency: 'GBP' },
-			low: { amount: '1213000', currency: 'GBP' },
-			high: { amount: '1710000', currency: 'GBP' },
+			mid: { amount: '2000000', currency: 'GBP' },
+			low: { amount: '1800000', currency: 'GBP' },
+			high: { amount: '2200000', currency: 'GBP' },
 			flip: false
 		});
 		expect(scrubAt(fan, 0)?.year).toBe('Today');

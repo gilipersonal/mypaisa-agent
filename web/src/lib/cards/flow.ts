@@ -53,7 +53,7 @@ export interface QuestionBody {
 	note?: string;
 	/** A locked line, for a member refused before any question. */
 	lock?: string;
-	/** One button in the card's body: "Add a holding", "Tell Arun". Its tap sends `flow.<id>`. */
+	/** One button in the card's body: "Add a holding", "Tell" and the admin's name. Its tap sends `flow.<id>`. */
 	action?: { id: string; label: string; icon?: 'plus' };
 	/** When it was asked and until when it stays open (24 h): the footer shows only on a question from an earlier day. */
 	asked_at?: string;

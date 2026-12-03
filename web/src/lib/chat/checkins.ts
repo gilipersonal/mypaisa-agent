@@ -5,7 +5,7 @@
  * Something else holds Not yet, Different amount and Paid off in full, each a short flow of cards; several due at once
  * share one card with All paid. Every answer is written to the stub household, and `records.changed` moves the pages
  * beside the chat, as a confirmed record does. Check-ins go to the admins: a member who is not an admin sees the card
- * with no buttons, and her taps are refused. */
+ * with no buttons, and their taps are refused. */
 import type { CheckInAction, CheckInBody, CheckInCard, CheckInItem } from '#lib/cards/checkin.ts';
 import type { CardRow, ConfirmCard } from '#lib/cards/kinds.ts';
 import { CARD_SCHEMA_VERSION } from '#lib/cards/types.ts';
@@ -17,6 +17,9 @@ import {
 	day,
 	emiFigures,
 	leftAfter,
+	monthBefore,
+	monthOf,
+	nextMonday,
 	notYet,
 	payCardBill,
 	payEmi,
@@ -45,11 +48,13 @@ export interface CheckInPort {
 /** The card bill's other answers are its own flow (MA-210), not scripted here. */
 export const CARD_FLOW_REPLY =
 	'The minimum and part of the bill are the card bill’s own short flow, which this preview does not script yet.';
-export const PAID_OFF_SAID =
-	'The Pune flat has no loan on it now. The projection ran again, with ₹39,390 a month freed from December.';
+const inr = (n: number) => formatMoney(String(n), 'INR', { whole: true });
+const EMI = emiFigures();
+/** The EMI's month, as every card names it: "December’s EMI". */
+const EMI_MONTH = `${monthOf(EMI.due)}’s EMI`;
+export const PAID_OFF_SAID = `The Pune flat has no loan on it now. The projection ran again, with ${inr(EMI.payment)} a month freed from ${monthOf(EMI.next)}.`;
 export const PAID_OFF_META = 'Figures: the engine’s schedule and projection';
 
-const inr = (n: number) => formatMoney(String(n), 'INR', { whole: true });
 const gbp = (n: number) => formatMoney(String(n), 'GBP', { whole: true });
 const row = (label: string, value: string): CardRow => ({ label, value });
 const LOAN = row('Loan', 'HDFC home loan · Pune flat');
@@ -124,7 +129,7 @@ export class CheckInScript {
 		return true;
 	}
 
-	/* ---------- November's EMI ---------- */
+	/* ---------- the EMI ---------- */
 
 	#tapEmi(action: CardAction): void {
 		const f = emiFigures();
@@ -160,7 +165,7 @@ export class CheckInScript {
 		return this.#card('checkin.emi', {
 			chip: 'Check-in',
 			right: undoneAt ? 'open again' : 'due today',
-			title: `Was November’s EMI of ${pay} paid?`,
+			title: `Was ${EMI_MONTH} of ${pay} paid?`,
 			rows: [LOAN, row('Paid saves', `${pay} on ${due}`)],
 			...(undoneAt ? { undone: { at: undoneAt.toISOString(), text: REVERSED } } : {}),
 			...(answers && !undoneAt ? { hint: 'One tap on Paid saves exactly this, with Undo.' } : {}),
@@ -168,7 +173,7 @@ export class CheckInScript {
 				? {
 						actions: [{ id: 'checkin.paid', label: 'Paid', style: 'primary' }],
 						options: [
-							{ id: 'checkin.not_yet', label: 'Not yet', note: 'I’ll ask again on Mon 9 Nov' },
+							{ id: 'checkin.not_yet', label: 'Not yet', note: `I’ll ask again on ${day(nextMonday(f.due))}` },
 							{ id: 'checkin.different', label: 'Different amount', note: 'Tell me what was paid' },
 							{ id: 'checkin.paid_off', label: 'Paid off in full', note: 'Closes the loan, after a Confirm' }
 						]
@@ -184,7 +189,7 @@ export class CheckInScript {
 			right: 'answered',
 			right_at: at.toISOString(),
 			saved: true,
-			title: 'Paid · November’s EMI',
+			title: `Paid · ${EMI_MONTH}`,
 			rows: [row('Paid', `${inr(f.payment)} on ${day(f.due)}`), LOAN, row('Left to pay', inr(f.after))],
 			hint: 'Left to pay is the engine’s schedule after this EMI.',
 			actions: [UNDO],
@@ -198,15 +203,15 @@ export class CheckInScript {
 			chip: 'Check-in',
 			right: 'answered',
 			right_at: at.toISOString(),
-			title: 'Not yet · November’s EMI',
-			text: 'I’ll ask again on Mon 9 Nov. If it’s still open then, it shows as overdue on Home.',
+			title: `Not yet · ${EMI_MONTH}`,
+			text: `I’ll ask again on ${day(nextMonday(f.due))}. If it’s still open then, it shows as overdue on Home.`,
 			rows: [LOAN, row('Due', `${day(f.due)} · ${inr(f.payment)}`)],
 			fold: { text: 'Noted · nothing saved to the loan', at: at.toISOString(), icon: 'noted' }
 		});
 	}
 
 	#folded(answer: string): CheckInBody {
-		return { over: 'Check-in · November’s EMI', answers: [row('Answer', answer)] };
+		return { over: `Check-in · ${EMI_MONTH}`, answers: [row('Answer', answer)] };
 	}
 
 	/* ---------- the short flows: Different amount, Paid off in full ---------- */
@@ -233,7 +238,7 @@ export class CheckInScript {
 							{ id: 'checkin.engine', label: `${inr(f.payoff)} · the engine’s figure`, style: 'tinted' },
 							{ id: 'checkin.type', label: 'Type HDFC’s figure', style: 'plain' }
 						],
-						hint: 'The engine’s figure: the balance after October’s EMI, with November’s interest.'
+						hint: `The engine’s figure: the balance after ${monthBefore(f.due)}’s EMI, with ${monthOf(f.due)}’s interest.`
 					};
 		this.#later(`${question}.m`, () => {
 			this.#say(`${question}.m`, '', [this.#card(question, body)]);
@@ -288,7 +293,7 @@ export class CheckInScript {
 			? saved
 				? 'HDFC home loan · closed'
 				: 'HDFC home loan, paid off in full'
-			: 'HDFC home loan · November’s EMI';
+			: `HDFC home loan · ${EMI_MONTH}`;
 		const over = payoff
 			? saved
 				? 'Loan closed · saved'
@@ -380,7 +385,7 @@ export class CheckInScript {
 					note: `${gbp(c.bill - c.minimum)} carries over; its interest counts as spending`
 				},
 				{ id: 'checkin.part', label: 'Part of it', note: 'Tell me how much' },
-				{ id: 'checkin.not_yet', label: 'Not yet', note: 'I’ll ask again on Mon 23 Nov' }
+				{ id: 'checkin.not_yet', label: 'Not yet', note: `I’ll ask again on ${day(nextMonday(c.due))}` }
 			]
 		});
 	}
@@ -419,7 +424,7 @@ export class CheckInScript {
 					right: 'answered',
 					right_at: at,
 					title: 'Not yet · the Barclaycard bill',
-					text: 'I’ll ask again on Mon 23 Nov.',
+					text: `I’ll ask again on ${day(nextMonday(c.due))}.`,
 					rows: [row('Statement', day(c.statement)), row('Due', `${day(c.due)} · ${gbp(c.bill)}`)],
 					fold: { text: 'Noted · nothing saved', at, icon: 'noted' }
 				})
@@ -442,7 +447,7 @@ export class CheckInScript {
 			{
 				tile: '₹',
 				name: 'HDFC home loan',
-				note: done ? 'November’s EMI' : `EMI due ${day(f.due)}`,
+				note: done ? EMI_MONTH : `EMI due ${day(f.due)}`,
 				value: inr(f.payment),
 				...(done ? { done: true } : { chip: 'Overdue' })
 			},

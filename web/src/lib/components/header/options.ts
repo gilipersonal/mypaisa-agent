@@ -51,8 +51,8 @@ export function currencyLabel(code: DisplayCurrency): string {
 
 const CURRENCY_NOTE = 'Totals convert at the ECB’s daily rate; each record keeps its own currency.';
 
-/** The line under the currency menu, with the day's rate when the hero's rate line gives it: "£1 = ₹112.50 · ECB
- * reference rate, Fri 23 Oct · …" becomes "£1 = ₹112.50, Fri 23 Oct.", and in dollars "£1 = $1.30, Fri 23 Oct.". */
+/** The line under the currency menu, with the day's rate when the hero's rate line gives it: "£1 = ₹110.18 · ECB
+ * reference rate, Tue 1 Dec · …" becomes "£1 = ₹110.18, Tue 1 Dec.", and in dollars "£1 = $1.2485, Tue 1 Dec.". */
 export function currencyNote(rate?: string): string {
 	const [pair, source] = (rate ?? '').split(' · ');
 	const day = /rate, (.+)$/.exec(source ?? '')?.[1];

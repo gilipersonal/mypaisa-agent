@@ -1,20 +1,22 @@
 import { describe, expect, it } from 'vitest';
+import { MEMBERS } from '#lib/stub/oracle.ts';
 import { dropAmounts, figId, figText, saidText } from './said.ts';
 
 const gbp = (amount: string, pre?: string) => ({ fig: { amount, currency: 'GBP' as const, ...(pre ? { pre } : {}) } });
 
 describe('MA-96 AC5: words with amounts on the Budget page, in privacy mode', () => {
 	it('keeps the words and drops the amounts, with no separator left dangling', () => {
+		const [one, two] = MEMBERS.map((m) => m.name);
 		expect(
 			dropAmounts([
-				{ text: 'expected: Arun ' },
-				gbp('4350'),
-				{ text: ' · Asha ' },
-				gbp('3050'),
+				{ text: `expected: ${one ?? ''} ` },
+				gbp('4250'),
+				{ text: ` · ${two ?? ''} ` },
+				gbp('3750'),
 				{ text: ' · Pune rent ' },
 				gbp('160')
 			])
-		).toBe('expected: Arun · Asha · Pune rent');
+		).toBe(`expected: ${one ?? ''} · ${two ?? ''} · Pune rent`);
 		expect(dropAmounts([{ text: 'Parag Parikh Flexi Cap · ' }, gbp('10000')])).toBe('Parag Parikh Flexi Cap');
 		expect(dropAmounts([{ text: '▲ ' }, gbp('436'), { text: ' above plan' }])).toBe('▲ above plan');
 		expect(dropAmounts([gbp('690'), { text: ' a month to Dec 2028' }])).toBe('a month to Dec 2028');

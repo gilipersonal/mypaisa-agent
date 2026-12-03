@@ -1,21 +1,25 @@
 /** A scripted stand-in for the agent (MA-199), so the chat can be built and used before the chat api (MA-31) and the
  * stream (MA-30) exist. It speaks the stream's own frames (delta, reading, message, card, chosen), as the local stack's
  * do, so the timeline cannot tell it from the real thing. MA-352 replaces it with the real transport; it stays for tests
- * and the local preview. Its words and figures are the boards' (Web v4 · Shell and chat, 2a to 2d), and it says plainly
- * that it is a preview whenever it is asked something off its script. */
+ * and the local preview. Its words are the boards' (Web v4 · Shell and chat, 2a to 2d), worded from the stub household
+ * (MA-380): whose chips from its members, the figures from its records, what is due from the scenes' check-ins. It says
+ * plainly that it is a preview whenever it is asked something off its script. */
 import type { StreamFrame } from '#lib/api/stream.ts';
 import type { AddressCard, ConfirmCard, FigureCard } from '#lib/cards/kinds.ts';
 import { CARD_SCHEMA_VERSION } from '#lib/cards/types.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
-import type { StubHousehold } from '#lib/stub/household.ts';
+import { dayLabel, shortDay } from '#lib/stub/dates.ts';
+import { StubHousehold } from '#lib/stub/household.ts';
 import { monzoSavings } from '#lib/stub/records.ts';
-import { COUNTRY_WORD, kindWord, nameOf, whoseWords } from '#lib/stub/record-parts.ts';
-import { flowScenarioOf, type FlowScenario } from '#lib/stub/flows.ts';
+import { whoseSplit } from '#lib/stub/assets.ts';
+import { COUNTRY_WORD, count, kindWord, listWords, nameOf } from '#lib/stub/record-parts.ts';
+import { dayFrom, flowScenarioOf, ownersOf, totalsWithout, type FlowScenario } from '#lib/stub/flows.ts';
+import { HOUSEHOLD, liquidityOf, totals, type Totals } from '#lib/stub/sums.ts';
 import type { CheckInScript } from './checkins.ts';
 import { BudgetScript } from './budget.ts';
 import { FlowScript } from './flows.ts';
 import { PlanScript } from './plans.ts';
-import { kindRunOf } from '#lib/stub/register.ts';
+import { jointIds, kindRunOf } from '#lib/stub/register.ts';
 import { RegisterScript } from './register.ts';
 import type { CardAction, ChatTransport, Outgoing } from './transport.ts';
 import { WaysScript } from './ways.ts';
@@ -38,10 +42,48 @@ export const realClock: Clock = {
 
 export const PREVIEW_REPLY =
 	'This is a preview of the chat: the replies are scripted until MyPaisa is connected. Try "£5,000 in Monzo savings", "What can we get at quickly now?" or "What\'s due this week?", or send a statement.';
-export const LIQUID_REPLY =
-	"Money you could get at within days: the new Monzo savings, the Monzo pot, the NRE account in India, and the funds and shares if you sold them. Asha's fixed-rate saver unlocks on Mon 14 Dec; the pensions not until 57.";
-export const DUE_REPLY =
-	"Two things this week: the valuation of Home, Reading is due on Fri 30 Oct, and October's budget closes on Sun 1 Nov, the day the Barclaycard statement comes.";
+/** "Money you could get at within days": the household's liquid records, counted, then the first fixed one to unlock
+ * and the age the pensions unlock at, each from the records. */
+export function liquidReply(h: StubHousehold): string {
+	const liquid = h.assets.filter((a) => liquidityOf(a) === 'liquid');
+	const cash = liquid.filter((a) => a.kind === 'cash' || a.kind === 'savings_account' || a.liquidity === 'matured');
+	const sold = liquid.length - cash.length;
+	const fresh = h.assets.some((a) => a.id === h.scenes.first_record.record.id);
+	const parts = [
+		`${count(cash.length, 'cash or savings account', 'cash and savings accounts')}${fresh ? ', the new savings among them' : ''}`,
+		...(sold > 0 ? [`${count(sold, 'fund or share', 'funds and shares')} if you sold them`] : [])
+	];
+	const next = h.assets
+		.filter((a) => liquidityOf(a) === 'fixed' && (a.matures ?? '') >= h.today)
+		.sort((a, b) => (a.matures ?? '').localeCompare(b.matures ?? ''))[0];
+	const ages = h.assets.flatMap((a) => (a.unlocks_at === undefined ? [] : [a.unlocks_at]));
+	const unlock = next?.matures
+		? ` ${ownersOf(h, next)}’s ${nameOf(next)} unlocks on ${dayLabel(next.matures)}${ages.length > 0 ? ';' : '.'}`
+		: '';
+	const pensions = ages.length > 0 ? ` ${unlock ? 'the' : 'The'} pensions not until ${String(Math.min(...ages))}.` : '';
+	return `Money you could get at within days: ${parts.join(', and ')}.${unlock}${pensions}`;
+}
+
+const NUMBER = ['Nothing', 'One thing', 'Two things', 'Three things', 'Four things', 'Five things'];
+
+/** "What's due this week": the scenes' check-ins from today to six days on, each in words from its record. */
+export function dueReply(h: StubHousehold): string {
+	const last = dayFrom(h, 6);
+	const due = h.scenes.check_ins.filter((c) => c.when.slice(0, 10) >= h.today && c.when.slice(0, 10) <= last);
+	if (due.length === 0) return 'Nothing is due this week.';
+	const items = due.map((c) => {
+		const day = dayLabel(c.when);
+		const asset = h.assets.find((a) => a.id === c.record);
+		const valued = asset?.valuation_due;
+		if (asset && valued)
+			return valued >= h.today
+				? `the valuation of ${nameOf(asset)} is due on ${dayLabel(valued)}`
+				: `the valuation of ${nameOf(asset)} has been due since ${shortDay(valued)}`;
+		if (c.record) return `the ${c.what}${c.amount ? ` of ${c.amount}` : ''} is due on ${day}`;
+		return `${c.what.charAt(0).toLowerCase()}${c.what.slice(1)}, ${day}`;
+	});
+	return `${NUMBER[due.length] ?? `${String(due.length)} things`} this week: ${listWords(items)}.`;
+}
 export const NET_WORTH_REPLY =
 	"The household's net worth today, everything owned less everything owed, from the engine:";
 export const DONE_REPLY = 'Done. Tell me the next one the same way, or send a statement.';
@@ -55,16 +97,22 @@ export const RECORD_REPLY = 'Here it is, as the engine has it.';
 const ASKED_ASSET = /^how is (.+?) doing\??$/i;
 const ASKED_DEBT = /^how much is left on (?:the )?(.+?), and when does it end\??$/i;
 
-const WHOSE = [
-	{ id: 'arun', label: 'Arun' },
-	{ id: 'asha', label: 'Asha' },
-	{ id: 'joint', label: 'Joint' }
-];
-const OWNER: Record<string, string> = {
-	arun: 'Arun, all of it',
-	asha: 'Asha, all of it',
-	joint: 'Arun and Asha, half each'
-};
+/** Whose is it: the household's members, then Joint, which holds it for Joint's members in equal shares. */
+function whoseChips(h: StubHousehold): { id: string; label: string }[] {
+	return [...h.members.map((m) => ({ id: m.id, label: m.name })), { id: 'joint', label: 'Joint' }];
+}
+
+/** The members a choice holds it for: one member, or Joint's. */
+function ownersChosen(h: StubHousehold, chip: string | undefined): string[] {
+	return chip === 'joint' ? jointIds(h) : [chip ?? h.me];
+}
+
+/** The Whose row: "Akash, all of it", or Joint's names "half each". */
+function ownerWords(h: StubHousehold, chip: string | undefined): string {
+	const names = ownersChosen(h, chip).map((id) => h.member(id)?.name ?? id);
+	if (names.length === 1) return `${names[0] ?? ''}, all of it`;
+	return `${listWords(names)}, ${names.length === 2 ? 'half each' : 'in equal shares'}`;
+}
 
 interface Draft {
 	turn: string;
@@ -78,6 +126,8 @@ export class FakeTransport implements ChatTransport {
 	#cancels = new Map<string, () => void>();
 	#drafts = new Map<string, Draft>();
 	#seq = 0;
+	/** The stub household the words are worded from when the transport was given none (a test's). */
+	#fallback: StubHousehold | undefined;
 	/** MA-263: the ways to cover a gap a plan leaves, in their own script (`./ways.ts`). */
 	#ways = new WaysScript({
 		emit: (event, data) => {
@@ -205,7 +255,7 @@ export class FakeTransport implements ChatTransport {
 		if (this.#plans.choose(messageId, chipId)) return Promise.resolve();
 		if (this.#register.choose(messageId, chipId)) return Promise.resolve();
 		const draft = this.#drafts.get(messageId);
-		const chip = WHOSE.find((c) => c.id === chipId);
+		const chip = whoseChips(this.#h()).find((c) => c.id === chipId);
 		if (!draft || !chip) return Promise.resolve();
 		draft.owner = chipId;
 		this.#emit('chosen', { message_id: messageId, chip_id: chipId });
@@ -246,7 +296,7 @@ export class FakeTransport implements ChatTransport {
 			this.#emit('card', { card: this.#confirm(draft, 'saved') });
 			// As the api does after a write (ARCHITECTURE §19.5): the record is kept, then every open door is told.
 			if (this.household) {
-				const record = monzoSavings(draft.amount, draft.owner ?? 'arun');
+				const record = monzoSavings(draft.amount, ownersChosen(this.household, draft.owner));
 				this.household.add(record, this.clock.now(), 'added in the chat');
 				this.#emit('records.changed', { record_id: record.id, reason: 'added' });
 			}
@@ -259,7 +309,7 @@ export class FakeTransport implements ChatTransport {
 			// Edit reopens the question it changes: whose.
 			const turn = `${cardId}.edit`;
 			this.#drafts.set(turn, { ...draft, turn, cardId: `${cardId}.e` });
-			this.#emit('message', { id: turn, role: 'agent', text: WHOSE_ASK, chips: WHOSE });
+			this.#emit('message', { id: turn, role: 'agent', text: WHOSE_ASK, chips: whoseChips(this.#h()) });
 		}
 		return Promise.resolve();
 	}
@@ -268,6 +318,11 @@ export class FakeTransport implements ChatTransport {
 		this.#cancels.get(turnId)?.();
 		this.#cancels.delete(turnId);
 		return Promise.resolve();
+	}
+
+	/** The household the words are worded from: the transport's, else a stub household of its own. */
+	#h(): StubHousehold {
+		return this.household ?? (this.#fallback ??= new StubHousehold());
 	}
 
 	#emit(event: string, data: Record<string, unknown>): void {
@@ -310,13 +365,13 @@ export class FakeTransport implements ChatTransport {
 		if (savings?.[1]) {
 			const amount = savings[1].replaceAll(',', '');
 			this.#drafts.set(id, { turn: id, amount, cardId: `${id}.card` });
-			this.#emit('message', { id, role: 'agent', text: WHOSE_ASK, chips: WHOSE });
+			this.#emit('message', { id, role: 'agent', text: WHOSE_ASK, chips: whoseChips(this.#h()) });
 		} else if (/net ?worth/i.test(text)) {
 			this.#stream(id, NET_WORTH_REPLY, [this.#netWorth(id)]);
 		} else if (/quickly|liquid/i.test(text)) {
-			this.#stream(id, LIQUID_REPLY, [this.#liquid(id)]);
+			this.#stream(id, liquidReply(this.#h()), [this.#liquid(id)]);
 		} else if (/due/i.test(text)) {
-			this.#stream(id, DUE_REPLY, [], 'From the registry: what is due');
+			this.#stream(id, dueReply(this.#h()), [], 'From the registry: what is due');
 		} else {
 			this.#stream(id, PREVIEW_REPLY, []);
 		}
@@ -341,7 +396,7 @@ export class FakeTransport implements ChatTransport {
 
 	#confirm(draft: Draft, state: ConfirmCard['body']['state']): ConfirmCard {
 		const amount = formatMoney(draft.amount, 'GBP', { whole: !draft.amount.includes('.') });
-		const owner = OWNER[draft.owner ?? 'arun'] ?? '';
+		const owner = ownerWords(this.#h(), draft.owner);
 		const open = state === 'open';
 		return {
 			type: 'confirm',
@@ -368,7 +423,7 @@ export class FakeTransport implements ChatTransport {
 					? {
 							saved_at: this.clock.now().toISOString(),
 							// MA-80: the saved card's foot row opens the new record on Assets
-							link: { label: 'Open it on Assets', page: `assets/${monzoSavings('0', 'arun').id}` }
+							link: { label: 'Open it on Assets', page: `assets/${monzoSavings('0', []).id}` }
 						}
 					: {})
 			}
@@ -411,7 +466,7 @@ export class FakeTransport implements ChatTransport {
 			id: `${id}.record`,
 			fallback: `${name}, from the engine. Open it on ${page}.`,
 			body: {
-				over: `${kindWord(r.kind)} · ${COUNTRY_WORD[r.country]} · ${whoseWords(h, r.owners)}`,
+				over: `${kindWord(r.kind)} · ${COUNTRY_WORD[r.country]} · ${whoseSplit(h, r.owners)}`,
 				title: name,
 				value: { amount: String(Math.round(asset ? asset.value : (debt?.balance ?? 0))), currency: r.ccy },
 				source: debt ? 'From the engine · left to pay' : 'From the engine',
@@ -420,35 +475,40 @@ export class FakeTransport implements ChatTransport {
 		};
 	}
 
-	#netWorth(id: string): FigureCard {
+	/** The household's totals now and, once the chat has added the scenes' first record, before it. */
+	#figures(): { now: Totals; before?: Totals } {
+		const h = this.#h();
+		const now = totals(h, HOUSEHOLD);
+		const first = h.scenes.first_record.record.id;
+		return h.assets.some((a) => a.id === first) ? { now, before: totalsWithout(h, first) } : { now };
+	}
+
+	#figure(id: string, over: string, now: number, before?: number): FigureCard {
+		const pounds = (n: number) => formatMoney(String(n), 'GBP', { whole: true });
 		return {
 			type: 'figure',
 			version: CARD_SCHEMA_VERSION,
-			id: `${id}.networth`,
-			fallback: 'Net worth, household: £444,951.',
+			id,
+			fallback: `${over}, household: ${pounds(now)}.`,
 			body: {
-				over: 'Net worth · household',
-				value: { amount: '444951', currency: 'GBP' },
-				was: { value: { amount: '439951', currency: 'GBP' }, why: 'before the new savings' },
+				over: `${over} · household`,
+				value: { amount: String(now), currency: 'GBP' },
+				...(before === undefined
+					? {}
+					: { was: { value: { amount: String(before), currency: 'GBP' }, why: 'before the new savings' } }),
 				source: 'Figures: the engine',
 				link: { label: 'Open it on Home', page: 'home' }
 			}
 		};
 	}
 
+	#netWorth(id: string): FigureCard {
+		const { now, before } = this.#figures();
+		return this.#figure(`${id}.networth`, 'Net worth', now.net, before?.net);
+	}
+
 	#liquid(id: string): FigureCard {
-		return {
-			type: 'figure',
-			version: CARD_SCHEMA_VERSION,
-			id: `${id}.liquid`,
-			fallback: 'Liquid now, household: £37,596.',
-			body: {
-				over: 'Liquid now · household',
-				value: { amount: '37596', currency: 'GBP' },
-				was: { value: { amount: '32596', currency: 'GBP' }, why: 'before the new savings' },
-				source: 'Figures: the engine',
-				link: { label: 'Open it on Home', page: 'home' }
-			}
-		};
+		const { now, before } = this.#figures();
+		return this.#figure(`${id}.liquid`, 'Liquid now', now.liquid, before?.liquid);
 	}
 }

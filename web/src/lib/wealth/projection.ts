@@ -118,7 +118,7 @@ export type PlanField = 'amount' | 'start' | 'end' | 'growth';
 
 export interface Source {
 	kind: 'history' | 'prior' | 'contract' | 'member';
-	/** "History, shrunk to a prior", "Set by Arun". */
+	/** "History, else the default", "Set by <admin>". */
 	label: string;
 }
 

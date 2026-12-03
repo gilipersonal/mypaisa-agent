@@ -1,18 +1,19 @@
-/** The illustrative household behind the stubbed pages (Arun, 25 Nov 2026: "complete all the UX implementation work that
- * we designed using stubbed data"). Its records are the design figure set's own, `docs/design/figures/household-v4.json`,
- * copied to `household.json` and held equal by a test, so a stubbed page and its board show the same figures. The
- * household starts as the boards do before the first record (£439,951 across 20 records) and takes the records the
- * chat's Confirm adds. Each phase's backend story replaces what reads this with the api; nothing here is the product's
- * engine. Every name, balance and account is illustrative.
+/** The illustrative household behind the stubbed pages (the owner, 25 Nov 2026: "complete all the UX implementation work
+ * that we designed using stubbed data"). MA-380: its records are household-v5's (`docs/design/figures/household-v5.json`,
+ * the shape of a real household with every figure made up), copied to `household-v5.json` and held equal by a test, with
+ * its scenes (`scenes-v5.json`) and its future plans (`future-plans-v5.json`, `./figures-v5.ts`). The household starts as
+ * the day does before the first record and takes the records the chat's Confirm adds. Each phase's backend story
+ * replaces what reads this with the api; nothing here is the product's engine. Every name, balance and account is made
+ * up.
  *
- * MA-378: the types also read the household-v5 shape (`docs/design/figures/household-v5.json`: the real household's shape
- * with made-up figures). On the owner's laptop alone, `pnpm dev:local` lays his own figures over the records through the
- * dev-only `virtual:mypaisa/local-figures` (`web/local-figures.ts`); every build, preview, test and CI run gets null there,
- * and the household is household-v4's. */
+ * MA-378: on the owner's laptop alone, `pnpm dev:local` lays his own figures over the records through the dev-only
+ * `virtual:mypaisa/local-figures` (`web/local-figures.ts`); every build, preview, test and CI run gets null there, and
+ * the household is household-v5's. */
 import type { Rates } from '#lib/formatting/fx.ts';
 import type { Currency } from '#lib/formatting/money.ts';
 import local from 'virtual:mypaisa/local-figures';
-import figures from './household.json';
+import { PLANS, SCENES, type FuturePlans, type Scenes } from './figures-v5.ts';
+import v5json from './household-v5.json';
 import { stubRates } from './rates.ts';
 
 export type Country = 'UK' | 'IN';
@@ -403,16 +404,8 @@ export interface StubMilestone {
 	frees?: string;
 }
 
-/** The Projection's inputs in the figure set: where it starts, its rates, its plan items and its milestones. */
-export interface ProjectionFigures {
-	start_net_gbp: number;
-	assumptions: Record<string, number>;
-	inflation: { UK: number; IN: number };
-	plan_items: StubPlanItem[];
-	milestones: StubMilestone[];
-}
-
-/** A figure set the stub runs on: household-v4's blocks, and household-v5's record blocks once they are laid over it. */
+/** A figure set the stub runs on: a clock, the members and the records, and household-v5's other blocks (MA-380: the
+ * Projection's inputs and the scenes' totals are no longer here; they are the future plans' and the scenes'). */
 export interface FigureSet {
 	clock: {
 		today: string;
@@ -424,9 +417,7 @@ export interface FigureSet {
 	members: StubMember[];
 	assets: StubAsset[];
 	debts: StubDebt[];
-	totals_after_correction: { net_gbp: number; net_inr: number };
-	projection: ProjectionFigures;
-	/** MA-378: household-v5's blocks, present once a v5 set is laid over (`overlayRecords`). */
+	/** MA-378: household-v5's blocks, present on every v5 set (`v5Figures`, `overlayRecords`). */
 	fx?: HouseholdV5['fx'];
 	dependants?: StubDependant[];
 	income?: StubIncome[];
@@ -438,9 +429,8 @@ export interface FigureSet {
 	totals?: StubTotals;
 }
 
-/** Lays a household-v5 set's record blocks and rates over a figure set (MA-378). The clock takes v5's day and every
- * clock field v5 holds, and keeps the base's for the rest; every other block of the base (the Projection's inputs, the
- * scenes' totals) stays as it was. */
+/** Lays a household-v5 set's record blocks and rates over a figure set (MA-378): `pnpm dev:local` lays the owner's over
+ * household-v5. The clock takes v5's day and every clock field v5 holds, and keeps the base's for the rest. */
 export function overlayRecords(base: FigureSet, local: HouseholdV5): FigureSet {
 	const { clock } = local;
 	return {
@@ -467,34 +457,19 @@ export function overlayRecords(base: FigureSet, local: HouseholdV5): FigureSet {
 	};
 }
 
-/** A household-v5 set alone as a figure set the stub runs on (MA-378, AC3): its records, clock and rates, with the
- * household-v4 blocks v5 does not hold filled from v5 itself. The clock's rate is v5's GBPINR; the Projection's start is
- * v5's own net worth (its `totals`, every record that is not stale, the rupees' through the pound); and the Projection's
- * other inputs are empty, since v5 holds none (MA-380 brings them). */
+/** A household-v5 set as a figure set the stub runs on (MA-378 AC3, MA-380 AC1): its records, clock and rates. The
+ * clock's rate is v5's GBPINR. */
 export function v5Figures(v5: HouseholdV5): FigureSet {
-	const { GBP, INR } = v5.totals.by_ccy;
-	const gbpInr = v5.fx.rates.GBPINR;
 	const base: FigureSet = {
 		clock: {
 			today: v5.clock.today,
 			today_label: v5.clock.today_label ?? v5.clock.today,
 			prices_label: v5.clock.prices_label ?? v5.clock.prices_as_of ?? v5.clock.today,
-			fx: { gbp_inr: gbpInr, source: v5.fx.source }
+			fx: { gbp_inr: v5.fx.rates.GBPINR, source: v5.fx.source }
 		},
 		members: [],
 		assets: [],
-		debts: [],
-		totals_after_correction: {
-			net_gbp: Math.round(GBP.net + INR.net / gbpInr),
-			net_inr: Math.round(GBP.net * gbpInr + INR.net)
-		},
-		projection: {
-			start_net_gbp: Math.round(GBP.net + INR.net / gbpInr),
-			assumptions: {},
-			inflation: { UK: 0, IN: 0 },
-			plan_items: [],
-			milestones: []
-		}
+		debts: []
 	};
 	return overlayRecords(base, v5);
 }
@@ -643,15 +618,38 @@ export interface StubBudgetEdit {
 	undone?: { by: string; at: Date; audit: string };
 }
 
-/** household-v4, the stub's figure set (MA-380 moves the default to household-v5). */
-const V4 = figures as unknown as FigureSet;
+/** household-v5, the stub's figure set (MA-380 AC1). */
+const V5 = v5Figures(assertV5(v5json));
 
 /** True only under `pnpm dev:local` with the owner's file in place: the dev-only plugin gives null everywhere else. */
 export const LOCAL_FIGURES = local !== null;
 
-/** The figure set a household starts from: household-v4, with the owner's own records laid over it under
+/** The figure set a household starts from: household-v5, with the owner's own records laid over it under
  * `pnpm dev:local` alone. */
-const SET: FigureSet = local === null ? V4 : overlayRecords(V4, assertV5(local));
+const SET: FigureSet = local === null ? V5 : overlayRecords(V5, assertV5(local));
+
+/** The member a household signs in as when no one is named: the set's admin, else its first member, else nobody. */
+export function ownerOf(members: readonly StubMember[]): string {
+	return (members.find((m) => m.admin) ?? members[0])?.id ?? '';
+}
+
+/** Who the stub's default household signs in as when no one is named (MA-380: household-v5's admin). */
+export const DEFAULT_MEMBER = ownerOf(SET.members);
+
+/** The stub's default household's members, for what is drawn before a household is made (the sign-in, an invite). */
+export const DEFAULT_MEMBERS: readonly StubMember[] = SET.members;
+
+/** A record put back into the live or the stale list, as its own `stale` says: mapped in place where it stays in the
+ * same list, appended where it moves (MA-380). */
+function move<T extends { id: string }>(live: T[], old: T[], record: T, stale: boolean): [T[], T[]] {
+	const into = stale ? old : live;
+	const from = stale ? live : old;
+	const kept = into.some((r) => r.id === record.id)
+		? into.map((r) => (r.id === record.id ? record : r))
+		: [...into, record];
+	const left = from.filter((r) => r.id !== record.id);
+	return stale ? [left, kept] : [kept, left];
+}
 
 export class StubHousehold {
 	/** The figure set this household runs on. */
@@ -663,17 +661,18 @@ export class StubHousehold {
 	readonly rates: Rates;
 	/** The figure set's own clock: the boards' "today", an ISO date. */
 	readonly today: string;
-	/** The signed-in member of the stubbed session: the owner, unless the session opens as another member. */
+	/** The signed-in member of the stubbed session: the set's admin, unless the session opens as another member. */
 	readonly me: string;
-	/** The Projection's inputs, and the rupee total the figure set gives for its start. */
-	readonly projection: ProjectionFigures;
-	readonly projectionStartInr: number;
+	/** household-v5's scenes (MA-380): the clock, the day's records, the check-ins and the oracle's totals. */
+	readonly scenes: Scenes;
+	/** household-v5's future plans (MA-380): the runs, the plans, the forecast and Home's chart figures. */
+	readonly plansSet: FuturePlans;
 	lastChange: Change | undefined;
 	#assets: StubAsset[];
 	#debts: StubDebt[];
 	/** MA-378: records whose value is old (`stale`), left out of every list and total; their sheets still open. */
-	readonly staleAssets: readonly StubAsset[];
-	readonly staleDebts: readonly StubDebt[];
+	#staleAssets: StubAsset[];
+	#staleDebts: StubDebt[];
 	#corrections: StubCorrection[] = [];
 	#plans: StubPlan[] = [];
 	#planChanges: StubPlanChange[] = [];
@@ -684,22 +683,30 @@ export class StubHousehold {
 	#added = new Map<string, Date>();
 	#recordCorrections: StubRecordCorrection[] = [];
 
-	constructor(options: { figures?: FigureSet; empty?: boolean; me?: string } = {}) {
+	constructor(
+		options: { figures?: FigureSet; scenes?: Scenes; plans?: FuturePlans; empty?: boolean; me?: string } = {}
+	) {
 		const set = options.figures ?? SET;
 		this.figures = set;
+		this.scenes = options.scenes ?? SCENES;
+		this.plansSet = options.plans ?? PLANS;
 		this.members = set.members;
 		this.fx = set.fx?.rates.GBPINR ?? set.clock.fx.gbp_inr;
-		this.rates = stubRates(this.fx);
+		// The scenes' rates, with the set's own rupee rate, and its dollar rate and day where it holds them.
+		const { clock } = this.scenes;
+		this.rates = stubRates({
+			...clock,
+			gbp_inr: this.fx,
+			usd_per_gbp: set.fx?.rates.GBPUSD ?? clock.usd_per_gbp,
+			rate_day: set.fx?.as_of ?? clock.rate_day
+		});
 		this.today = set.clock.today;
-		this.projection = set.projection;
-		this.projectionStartInr = set.totals_after_correction.net_inr;
 		this.#assets = options.empty ? [] : set.assets.filter((a) => a.stale !== true);
 		this.#debts = options.empty ? [] : set.debts.filter((d) => d.stale !== true);
-		this.staleAssets = options.empty ? [] : set.assets.filter((a) => a.stale === true);
-		this.staleDebts = options.empty ? [] : set.debts.filter((d) => d.stale === true);
-		// The owner: the first admin of the set (household-v4's is arun), unless the session opens as another member.
-		const owner = this.members.find((m) => m.admin) ?? this.members[0];
-		this.me = this.members.find((m) => m.id === options.me)?.id ?? owner?.id ?? 'arun';
+		this.#staleAssets = options.empty ? [] : set.assets.filter((a) => a.stale === true);
+		this.#staleDebts = options.empty ? [] : set.debts.filter((d) => d.stale === true);
+		// The set's admin, unless the session opens as another member of it; never a name written here.
+		this.me = this.members.find((m) => m.id === options.me)?.id ?? ownerOf(this.members);
 	}
 
 	/** The records counted: every one but the stale. */
@@ -709,6 +716,15 @@ export class StubHousehold {
 
 	get debts(): readonly StubDebt[] {
 		return this.#debts;
+	}
+
+	/** The stale records (MA-378): left out of every list and total; their sheets still open. */
+	get staleAssets(): readonly StubAsset[] {
+		return this.#staleAssets;
+	}
+
+	get staleDebts(): readonly StubDebt[] {
+		return this.#staleDebts;
 	}
 
 	get empty(): boolean {
@@ -812,10 +828,17 @@ export class StubHousehold {
 	/** Keeps a correction to a record's figure and the record as it now stands; the figure set's file never changes. */
 	correctRecord(correction: StubRecordCorrection, record: StubAsset | StubDebt): void {
 		this.#recordCorrections = [...this.#recordCorrections, correction];
-		if (this.#assets.some((a) => a.id === record.id)) {
-			this.#assets = this.#assets.map((a) => (a.id === record.id ? (record as StubAsset) : a));
+		// The record lands in the list its own `stale` names (MA-380): a stale record whose value is corrected counts
+		// again. Where it stays in the same list it keeps its place.
+		const stale = record.stale === true;
+		if ([...this.#assets, ...this.#staleAssets].some((a) => a.id === record.id)) {
+			const [live, old] = move(this.#assets, this.#staleAssets, record as StubAsset, stale);
+			this.#assets = live;
+			this.#staleAssets = old;
 		} else {
-			this.#debts = this.#debts.map((d) => (d.id === record.id ? (record as StubDebt) : d));
+			const [live, old] = move(this.#debts, this.#staleDebts, record as StubDebt, stale);
+			this.#debts = live;
+			this.#staleDebts = old;
 		}
 	}
 

@@ -10,10 +10,10 @@ import { convert, rateText } from '#lib/formatting/fx.ts';
 import { formatMoney, type Currency } from '#lib/formatting/money.ts';
 import { dayLabel, dayParts } from './dates.ts';
 import type { Share, StubAsset, StubHousehold } from './household.ts';
-import figures from './household.json';
-import { RATE_DAY } from './rates.ts';
+import figures from './household-v5.json';
 
-/** What the member has answered so far, by field: stored forms such as `arun`, `half`, `60`, `added`, `amount:1000`. */
+/** What the member has answered so far, by field: stored forms such as a member's id, `joint`, `half`, `60`, `added`,
+ * `amount:1000`. */
 export type Answers = Readonly<Record<string, string>>;
 
 /** What a spec reads besides the answers: the household and the clock. */
@@ -50,7 +50,7 @@ export interface RecordSpec {
 	id: string;
 	/** The words that start it; a spec that only the script starts matches nothing. */
 	match: RegExp;
-	/** "New savings"; "New mutual fund · for Asha". */
+	/** "New savings"; "New mutual fund · for Mashu", the owner's name from the household. */
 	over(c: Ctx): string;
 	title(a: Answers): string;
 	/** Answers the sentence itself gives: the balance in "£5,000 in Monzo savings". */
@@ -88,9 +88,9 @@ const monthOf = (iso: string): string => {
 	const p = dayParts(iso);
 	return `${p.month} ${p.year}`;
 };
-/** The day's rate as a card's note: "at ₹112.50 per £, ECB, Fri 23 Oct". */
+/** The day's rate as a card's note: "at ₹110.18 per £, ECB, Tue 1 Dec", on the household's own rate day. */
 export const rateNote = (ccy: Currency, c: Ctx): string =>
-	`at ${rateText(ccy, c.h.rates)} per £, ECB, ${dayLabel(RATE_DAY)}`;
+	`at ${rateText(ccy, c.h.rates)} per £, ECB, ${dayLabel(c.h.rates.day)}`;
 const inPounds = (n: number, ccy: Currency, c: Ctx): string => gbp(convert(String(n), ccy, 'GBP', c.h.rates));
 const todayLine = (c: Ctx): string => `today, ${dayLabel(c.h.today)}`;
 const plusDays = (iso: string, days: number): string =>
@@ -114,6 +114,23 @@ export function amountIn(text: string): { n: number; ccy?: Currency } | undefine
 	const n = Number(m[2].replaceAll(',', '')) * scale;
 	const ccy = m[1] ? SYMBOLS[m[1]] : undefined;
 	return ccy ? { n, ccy } : { n };
+}
+
+/** Who Joint is (MA-380): the members who hold the household's shared records together, the set of owners most of
+ * them share, in the household's order; the first two members while nothing is shared. Never a name written here. */
+export function jointIds(h: StubHousehold): string[] {
+	const seen = new Map<string, number>();
+	for (const r of [...h.assets, ...h.debts]) {
+		if (r.owners.length < 2) continue;
+		const key = r.owners
+			.map(([id]) => id)
+			.sort()
+			.join(' ');
+		seen.set(key, (seen.get(key) ?? 0) + 1);
+	}
+	const top = [...seen.entries()].sort((a, b) => b[1] - a[1])[0]?.[0].split(' ');
+	const ids = h.members.map((m) => m.id);
+	return top ? ids.filter((id) => top.includes(id)) : ids.slice(0, 2);
 }
 
 /** Who it is: the household's members, then Joint. */
@@ -141,7 +158,7 @@ function whoseSlot(after: string, c: Ctx): Slot {
 }
 
 function sharesSlot(c: Ctx): Slot {
-	const [a, b] = c.h.members;
+	const [a, b] = jointIds(c.h).map((id) => c.h.member(id));
 	const split = `like “${a?.name ?? ''} 60, ${b?.name ?? ''} 40”`;
 	return {
 		key: 'shares',
@@ -174,19 +191,20 @@ function sharesSlot(c: Ctx): Slot {
 	};
 }
 
-/** The owners an answer gives: one member, or two with their shares. */
+/** The owners an answer gives: one member, or Joint's two with their shares. */
 export function ownersOf(a: Answers, c: Ctx): Share[] {
-	const [x, y] = c.h.members;
+	const [x, y] = jointIds(c.h);
 	if (!x || !y) return [[c.h.me, 100]];
 	if (a.whose !== 'joint') return [[a.whose ?? c.h.me, 100]];
 	const first = a.shares === undefined || a.shares === 'half' ? 50 : Number(a.shares);
 	return [
-		[x.id, first],
-		[y.id, 100 - first]
+		[x, first],
+		[y, 100 - first]
 	];
 }
 
-/** The Whose line: "Arun, all of it", "Joint, Arun and Asha" while the shares are asked, "Arun 60% · Asha 40%". */
+/** The Whose line, each name the household's: "Akash, all of it", "Joint, Akash and Mashu" while the shares are asked,
+ * "Akash 60% · Mashu 40%". */
 export function whoseText(a: Answers, c: Ctx): string {
 	const name = (id: string) => c.h.member(id)?.name ?? id;
 	const owners = ownersOf(a, c);
@@ -521,7 +539,7 @@ function stepText(a: Answers): string {
 	return '';
 }
 
-/** Asha's fund, registered by an admin (board section 4): the owner named twice, its NAV looked up, its worth worked out
+/** A member's fund, registered by an admin (board section 4): the owner named twice, its NAV looked up, its worth worked out
  * from it, and its SIP a commitment whose next buy the SIP's check-in asks about. The step-up is the optional line. */
 const PPFAS: RecordSpec = {
 	id: 'ppfas',
@@ -623,7 +641,7 @@ const PPFAS: RecordSpec = {
 	hint: (_a, c) => {
 		const me = c.h.member(c.h.me)?.name ?? '';
 		const owner = ownerName(FUND, c);
-		return `Confirm saves it as ${owner}’s, registered by you, ${me}. She sees it in her view; only an admin can change it.`;
+		return `Confirm saves it as ${owner}’s, registered by you, ${me}. ${owner} sees it in their view; only an admin can change it.`;
 	},
 	savedNote: (_a, c) =>
 		`${ownerName(FUND, c)}’s now, registered by you. On ${dayLabel(nextOnDay(c.h.today, FUND.sip[1]))} the SIP asks whether it went through, and its buy is recorded at that day’s NAV.`,
@@ -825,7 +843,7 @@ const WISE: RecordSpec = {
 		{ label: 'Tool', value: 'draft_record' },
 		{ label: '“Wise”', value: 'institution wise · parsed' },
 		{ label: 'Currency', value: `${heldOf(a)} · parsed` },
-		{ label: 'Rate', value: `${c.h.rates.perPound[heldOf(a)]} ${heldOf(a)} per GBP · ECB ${RATE_DAY}` },
+		{ label: 'Rate', value: `${c.h.rates.perPound[heldOf(a)]} ${heldOf(a)} per GBP · ECB ${c.h.rates.day}` },
 		{
 			label: 'Balance',
 			value: a.balance ? `${Number(a.balance).toFixed(2)} ${heldOf(a)} · your answer` : 'not given yet'
@@ -843,7 +861,7 @@ const WISE: RecordSpec = {
 	})
 };
 
-/** NS&I Premium Bonds for Asha, once the kind is approved (board section 6): how much she holds is the one question;
+/** NS&I Premium Bonds for another member, once the kind is approved (board section 6): how much they hold is the one question;
  * they are held in pounds only. The figure set holds no Premium Bonds, so no amount is drawn until it is typed. */
 const BONDS: RecordSpec = {
 	id: 'premium_bonds',
@@ -885,7 +903,8 @@ const BONDS: RecordSpec = {
 			value: l.key === 'asof' ? dayLabel(c.h.today) : l.key === 'counts' ? 'liquid' : l.value,
 			mark: 'said' as const
 		})),
-	hint: (_a, c) => `Confirm saves them as ${bondsOwner(c)}’s, registered by you. She sees them in her view.`,
+	hint: (_a, c) =>
+		`Confirm saves them as ${bondsOwner(c)}’s, registered by you. ${bondsOwner(c)} sees them in their view.`,
 	plain: (a) => `NS&I Premium Bonds${a.balance ? `, ${money(a.balance, 'GBP')}` : ''}`,
 	tech: (a, c) => [
 		{ label: 'Kind', value: 'premium_bonds · v1 · approved' },
@@ -905,7 +924,7 @@ const BONDS: RecordSpec = {
 	})
 };
 
-/** The member the bonds are for: the household's other member, as the board's Asha. */
+/** The member the bonds are for: the household's first member who is not the one signed in. */
 const bondsOwnerId = (c: Ctx): string => c.h.members.find((m) => m.id !== c.h.me)?.id ?? c.h.me;
 export const bondsOwner = (c: Ctx): string => c.h.member(bondsOwnerId(c))?.name ?? '';
 
@@ -949,8 +968,9 @@ export const CHECK_GROUPS: readonly Pick<CheckGroup, 'name' | 'total'>[] = [
 	{ name: 'A missing field', total: 6 }
 ];
 
-/** The three cases a first run fails, by their index among the 24 (board section 6: its checks failed). */
-export const FAILING: readonly (CheckFail & { at: number })[] = [
+/** The three cases a first run fails, by their index among the 24 (board section 6: its checks failed), the missing
+ * field's words naming the member the bonds are for. */
+export const failing = (c: Ctx): readonly (CheckFail & { at: number })[] => [
 	{
 		at: 9,
 		group: 'Currencies',
@@ -963,7 +983,12 @@ export const FAILING: readonly (CheckFail & { at: number })[] = [
 		words: '“£2,000 as of 03/04/26”',
 		did: 'read as Wed 4 Mar 2026; it should be Fri 3 Apr 2026'
 	},
-	{ at: 21, group: 'A missing field', words: '“Premium Bonds for Asha”', did: 'drafted at £0; it should ask how much' }
+	{
+		at: 21,
+		group: 'A missing field',
+		words: `“Premium Bonds for ${bondsOwner(c)}”`,
+		did: 'drafted at £0; it should ask how much'
+	}
 ];
 
 /** How the kind's first run goes in the preview: every case passes, or, with `?kind=fail`, the three above fail and

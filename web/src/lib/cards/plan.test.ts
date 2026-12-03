@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { isPlanCard, type PlanBody } from './plan.ts';
 import type { CardEnvelope } from './types.ts';
+import { adminOf } from '#lib/stub/oracle.ts';
+
+/** A name from the figure set: its admin's. */
+const A = adminOf();
 
 const env = (type: string, body: unknown): CardEnvelope => ({ type, version: 1, id: 'c', fallback: 'x', body });
 const bars = {
@@ -32,7 +36,7 @@ const body: PlanBody = {
 		bars as PlanBody['blocks'][number]
 	],
 	acts: ['confirm', 'edit', 'cancel'],
-	audit: 'Audit · Plan item added · Arun',
+	audit: `Audit · Plan item added · ${A.name}`,
 	tech: { label: 'Technical', open: true, lines: ['propose_plan_item'] }
 };
 
@@ -75,13 +79,15 @@ describe('the plan card', () => {
 describe('MA-96 AC1: a refusal’s links, what the agent can do instead', () => {
 	it('takes an ask link, the primary one marked, and refuses a link of no kind or a primary that is not a yes or no', () => {
 		const links = [
-			{ action: 'ask.tell', label: 'Tell Arun', primary: true },
+			{ action: 'ask.tell', label: `Tell ${A.name}`, primary: true },
 			{ action: 'ask.whatif', label: 'Show it as a what-if' }
 		];
 		expect(isPlanCard(env('plan', { ...body, links }))).toBe(true);
-		expect(isPlanCard(env('plan', { ...body, links: [{ action: 'tell.arun', label: 'Tell Arun' }] }))).toBe(false);
+		expect(isPlanCard(env('plan', { ...body, links: [{ action: `tell.${A.id}`, label: `Tell ${A.name}` }] }))).toBe(
+			false
+		);
 		expect(
-			isPlanCard(env('plan', { ...body, links: [{ action: 'ask.tell', label: 'Tell Arun', primary: 'yes' }] }))
+			isPlanCard(env('plan', { ...body, links: [{ action: 'ask.tell', label: `Tell ${A.name}`, primary: 'yes' }] }))
 		).toBe(false);
 	});
 });

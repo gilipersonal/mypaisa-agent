@@ -32,7 +32,7 @@ export class StubWealthSource implements WealthSource {
 		/** Which of the evening's runs the Budget forecast shows (`./forecast.ts`): the school fees just saved, unless
 		 * the session opens on a later state. */
 		private readonly forecastRun: ForecastRun = 'R1',
-		/** The Budget page's review states (MA-96): October before it closed, and a read or a Save that fails. */
+		/** The Budget page's review states (MA-96): November before it closed, and a read or a Save that fails. */
 		private readonly budgetReview: BudgetReview = {},
 		/** How the Assets and Debts reads behave (`recordsMode`): as they are, slow, failing, or with three prices a
 		 * close behind. */
@@ -130,7 +130,7 @@ export class StubWealthSource implements WealthSource {
 		});
 	}
 
-	/** This month's budget (MA-263): November as the figure set has it, with the pot while its way stands. */
+	/** This month's budget (MA-263): December as the figure set has it, with the pot while its way stands. */
 	budgetMonth(currency: DisplayCurrency): Promise<BudgetMonth> {
 		return Promise.resolve(buildBudgetMonth(this.household, currency));
 	}
@@ -183,7 +183,7 @@ export const BUDGET_UNREAD = 'The budget could not be read.';
 /** How long a read again takes in the `slow` review state, so its banner can be seen. */
 export const SLOW_MS = 4000;
 
-/** The Budget page's review states, from the address (MA-96): `?statements=waiting|partly|in` puts October back
+/** The Budget page's review states, from the address (MA-96): `?statements=waiting|partly|in` puts November back
  * before it closed; `?budget=loading|fail|refail|slow` holds, fails or slows its reads; `?budget=unreached` refuses
  * every Save as if MyPaisa could not be reached. */
 export interface BudgetReview {
@@ -219,8 +219,8 @@ export function recordsMode(search: string): RecordsMode {
 	return mode === 'slow' || mode === 'fail' || mode === 'behind' ? mode : undefined;
 }
 
-/** Who the stubbed session is signed in as: `?as=asha` in the address opens the app as Asha, a member who is not an
- * admin, to see what she sees; anything else is the owner. */
+/** Who the stubbed session is signed in as: `?as=mashu` in the address opens the app as that member of the household
+ * (on household-v5, Mashu, who is not an admin), to see what they see; anything else is the set's admin. */
 export function signedInAs(search: string): string | undefined {
 	return new URLSearchParams(search).get('as') ?? undefined;
 }

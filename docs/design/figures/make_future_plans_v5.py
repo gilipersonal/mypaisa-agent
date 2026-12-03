@@ -1099,6 +1099,33 @@ def whole(x):
     return int(x) if isinstance(x, float) and x.is_integer() else x
 
 
+def js_round(x: float) -> int:
+    """JavaScript's Math.round: half up, as the stub rounds."""
+    return math.floor(x + 0.5)
+
+
+def budget_surplus(L: Ledger, key: str) -> int:
+    """A month's planned surplus as household-v5's own budget and the Budget page have it (scenes-v5's budget_close):
+    each member's take-home from the budget's income, less each category's plan (its spend lines and the living
+    costs, rounded), the EMIs (the budget's debt lines and each loan with a payment day no budget line pays) and the
+    SIP. The ways' words about this month's budget use it; the projection's ledger counts every flow instead."""
+    h, fx = L.h, L.fx0
+    month = L.budget_months[key]
+    cats: dict[str, float] = {}
+    for line in month['lines']:
+        if line['flow'] == 'spend':
+            cats[line['category']] = cats.get(line['category'], 0.0) + line['amount']
+    for item, amt in h['budget']['living_costs']['items'].items():
+        cats[item] = cats.get(item, 0.0) + amt
+    debt_lines = [x for x in month['lines'] if x['flow'] == 'debt']
+    paid = {d for x in debt_lines for d in linked_ids(x.get('linked'))}
+    loans = [d for d in L.debts if d.get('payment_day') and d.get('payment') and d['id'] not in paid]
+    emis = js_round(sum(x['amount'] for x in debt_lines)
+                    + sum(d['payment'] if d['ccy'] == 'GBP' else d['payment'] / fx for d in loans))
+    sip = js_round(sum(a['sip'][0] / (fx if a['ccy'] == 'INR' else 1) for a in L.assets if a.get('sip')))
+    return js_round(sum(month['income'].values())) - sum(js_round(v) for v in cats.values()) - emis - sip
+
+
 def month_words(key: str) -> str:
     """'2041-07' as 'Jul 2041'."""
     return f'{MONTHS[int(key[5:7]) - 1]} {key[:4]}'
@@ -1240,7 +1267,7 @@ def build_output(h: dict, paths: int = PATHS) -> dict:
     s0 = {r['year']: r for r in E.forecast(B['r0'])}
     s1 = {r['year']: r for r in E.forecast(B['r1'])}
     span = range(L.first_year + 1, L.first_year + 21)
-    plan_now = E.ledger_rows([B['r1'].months[0]])['surplus']
+    plan_now = budget_surplus(L, L.key(0))          # this month's planned surplus as its budget has it
     pot = B['pot']
     pot_months = E.fees_from
     pot_total = pot * pot_months

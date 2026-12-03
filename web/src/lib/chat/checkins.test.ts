@@ -2,13 +2,31 @@ import { describe, expect, it } from 'vitest';
 import type { StreamFrame } from '#lib/api/stream.ts';
 import { isCheckInCard, type CheckInBody } from '#lib/cards/checkin.ts';
 import { isConfirmCard, type ConfirmBody } from '#lib/cards/kinds.ts';
-import { EMI_NOV, CARD_NOV } from '#lib/stub/checkins.ts';
+import { formatMoney } from '#lib/formatting/money.ts';
+import { EMI_NOV, CARD_NOV, monthBefore, monthOf, nextMonday } from '#lib/stub/checkins.ts';
+import { dayLabel } from '#lib/stub/dates.ts';
+import { SCENES } from '#lib/stub/figures-v5.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
+import { nonAdmins } from '#lib/stub/oracle.ts';
 import { CARD_FLOW_REPLY, CheckInScript, PAID_OFF_SAID, checkInScenario, type CheckInScenario } from './checkins.ts';
 import { FakeTransport, PREVIEW_REPLY, type Clock } from './fake.ts';
 import { applyFrame, emptyTimeline, type Timeline } from './timeline.ts';
 
-const NOW = new Date('2026-11-05T09:12:00Z');
+/** The scenes' EMI and card bill (MA-380): every figure and day on the cards is theirs, in the cards' words. */
+const E = SCENES.emi;
+const B = SCENES.card_bill;
+const NOW = new Date(`${E.due}T09:12:00Z`);
+const inr = (n: number) => formatMoney(String(n), 'INR', { whole: true });
+const gbp = (n: number) => formatMoney(String(n), 'GBP', { whole: true });
+const PAY = inr(E.payment);
+const DUE = dayLabel(E.due);
+const EMI = `${monthOf(E.due)}’s EMI`;
+const ASKED = `Was ${EMI} of ${PAY} paid?`;
+const AGAIN = `I’ll ask again on ${dayLabel(nextMonday(E.due))}`;
+const BILL = gbp(B.balance);
+/** What ₹30,000 on the due day leaves: the balance with the month's interest, less it, to the paisa. */
+const LEFT_30K = Math.round((E.before + E.interest - 30000) * 100) / 100;
+const MEMBER = nonAdmins()[0]?.id ?? '';
 
 function manual(): Clock & { run(): void } {
 	let queue: { fn: () => void; live: boolean }[] = [];
@@ -62,7 +80,7 @@ function rig(scenario: CheckInScenario, me?: string) {
 	};
 	const question = () => cards().findLast((x) => x.id.startsWith('checkin.q.'))?.id ?? '';
 	const changed = () => frames.filter((f) => f.event === 'records.changed').length;
-	const hdfc = () => household.debts.find((d) => d.id === 'hdfc')?.balance;
+	const hdfc = () => household.debts.find((d) => d.id === E.record)?.balance;
 	return {
 		clock,
 		household,
@@ -89,7 +107,7 @@ describe('which check-in the address asks for', () => {
 	});
 });
 
-describe("November's EMI (Web v4 · Check-ins, K2): Paid is the Confirm, with Undo", () => {
+describe('MA-380 AC3: the scenes’ EMI (Web v4 · Check-ins, K2): Paid is the Confirm, with Undo', () => {
 	it('arrives once, with exactly what Paid saves, Paid and Something else', () => {
 		const r = rig('emi');
 		r.fake.connect(() => undefined); // a second connect does not ask again
@@ -97,15 +115,15 @@ describe("November's EMI (Web v4 · Check-ins, K2): Paid is the Confirm, with Un
 		expect(r.body('checkin.emi')).toMatchObject({
 			chip: 'Check-in',
 			right: 'due today',
-			title: 'Was November’s EMI of ₹39,390 paid?',
+			title: ASKED,
 			rows: [
 				{ label: 'Loan', value: 'HDFC home loan · Pune flat' },
-				{ label: 'Paid saves', value: '₹39,390 on Thu 5 Nov' }
+				{ label: 'Paid saves', value: `${PAY} on ${DUE}` }
 			],
 			hint: 'One tap on Paid saves exactly this, with Undo.',
 			actions: [{ id: 'checkin.paid', label: 'Paid', style: 'primary' }],
 			options: [
-				{ label: 'Not yet', note: 'I’ll ask again on Mon 9 Nov' },
+				{ label: 'Not yet', note: AGAIN },
 				{ label: 'Different amount', note: 'Tell me what was paid' },
 				{ label: 'Paid off in full', note: 'Closes the loan, after a Confirm' }
 			]
@@ -120,23 +138,23 @@ describe("November's EMI (Web v4 · Check-ins, K2): Paid is the Confirm, with Un
 			right: 'answered',
 			right_at: NOW.toISOString(),
 			saved: true,
-			title: 'Paid · November’s EMI',
-			rows: [{ value: '₹39,390 on Thu 5 Nov' }, {}, { label: 'Left to pay', value: '₹14,84,587' }],
+			title: `Paid · ${EMI}`,
+			rows: [{ value: `${PAY} on ${DUE}` }, {}, { label: 'Left to pay', value: inr(E.after) }],
 			hint: 'Left to pay is the engine’s schedule after this EMI.',
 			actions: [{ id: 'checkin.undo', label: 'Undo', icon: 'undo' }],
 			fold: { text: 'Saved · in the audit log', icon: 'saved' }
 		});
-		expect(r.hdfc()).toBe(1484586.73);
+		expect(r.hdfc()).toBe(E.after);
 		expect(r.changed()).toBe(1);
 		await r.tap('checkin.emi', 'checkin.paid'); // twice counts once
 		expect(r.changed()).toBe(1);
 
 		await r.tap('checkin.emi', 'checkin.undo');
 		const open = r.body('checkin.emi');
-		expect(open).toMatchObject({ right: 'open again', title: 'Was November’s EMI of ₹39,390 paid?' });
+		expect(open).toMatchObject({ right: 'open again', title: ASKED });
 		expect(open.undone?.text).toBe('The payment is reversed by a new event; both stay in the audit log.');
 		expect(open.hint).toBeUndefined();
-		expect(r.hdfc()).toBe(1513257.4);
+		expect(r.hdfc()).toBe(E.before);
 		expect(r.household.answerOf(EMI_NOV)?.answer).toBe('undone');
 		expect(r.changed()).toBe(2);
 	});
@@ -145,12 +163,12 @@ describe("November's EMI (Web v4 · Check-ins, K2): Paid is the Confirm, with Un
 		const r = rig('emi');
 		await r.tap('checkin.emi', 'checkin.not_yet');
 		expect(r.body('checkin.emi')).toMatchObject({
-			title: 'Not yet · November’s EMI',
-			text: 'I’ll ask again on Mon 9 Nov. If it’s still open then, it shows as overdue on Home.',
-			rows: [{}, { label: 'Due', value: 'Thu 5 Nov · ₹39,390' }],
+			title: `Not yet · ${EMI}`,
+			text: `${AGAIN}. If it’s still open then, it shows as overdue on Home.`,
+			rows: [{}, { label: 'Due', value: `${DUE} · ${PAY}` }],
 			fold: { text: 'Noted · nothing saved to the loan', icon: 'noted' }
 		});
-		expect(r.hdfc()).toBe(1513257.4);
+		expect(r.hdfc()).toBe(E.before);
 	});
 });
 
@@ -159,13 +177,13 @@ describe('Something else: the short flows (K3, K4)', () => {
 		const r = rig('emi');
 		await r.tap('checkin.emi', 'checkin.different');
 		expect(r.body('checkin.emi')).toEqual({
-			over: 'Check-in · November’s EMI',
+			over: `Check-in · ${EMI}`,
 			answers: [{ label: 'Answer', value: 'Different amount' }]
 		});
 		expect(r.body(r.question())).toMatchObject({
 			over: 'Different amount · one question',
 			cancel: 'Cancel',
-			title: 'How much went to HDFC on Thu 5 Nov?',
+			title: `How much went to HDFC on ${DUE}?`,
 			hint: 'Then a Confirm card shows what will be saved.'
 		});
 		await r.send('no amount here');
@@ -173,19 +191,19 @@ describe('Something else: the short flows (K3, K4)', () => {
 		await r.send('₹30,000');
 		expect(r.body(r.question()).answers).toEqual([
 			{ label: 'Amount paid', value: '₹30,000' },
-			{ label: 'Paid on', value: 'Thu 5 Nov' }
+			{ label: 'Paid on', value: DUE }
 		]);
 		const c = r.confirm();
 		expect(c.body).toMatchObject({
 			over: 'Different amount · check it',
-			rows: [{ value: '₹30,000 on Thu 5 Nov' }, {}, { label: 'Left to pay', value: '₹14,93,976' }],
+			rows: [{ value: `₹30,000 on ${DUE}` }, {}, { label: 'Left to pay', value: inr(LEFT_30K) }],
 			hint: 'Nothing is saved until you tap Confirm.',
 			state: 'open'
 		});
-		expect(r.hdfc()).toBe(1513257.4); // nothing until Confirm
+		expect(r.hdfc()).toBe(E.before); // nothing until Confirm
 		await r.tap(c.id, 'confirm');
 		expect(r.confirm().body).toMatchObject({ over: 'Different amount · saved', state: 'saved' });
-		expect(r.hdfc()).toBe(1493976.31);
+		expect(r.hdfc()).toBe(LEFT_30K);
 		expect(r.changed()).toBe(1);
 	});
 
@@ -196,20 +214,20 @@ describe('Something else: the short flows (K3, K4)', () => {
 		expect(r.body(q)).toMatchObject({
 			over: 'Paid off in full · 1 of 2',
 			title: 'What was the final amount?',
-			text: 'Use HDFC’s closing figure, or the engine’s for Thu 5 Nov.',
+			text: `Use HDFC’s closing figure, or the engine’s for ${DUE}.`,
 			picks: [
-				{ id: 'checkin.engine', label: '₹15,23,976 · the engine’s figure' },
+				{ id: 'checkin.engine', label: `${inr(E.payoff)} · the engine’s figure` },
 				{ id: 'checkin.type', label: 'Type HDFC’s figure' }
 			],
-			hint: 'The engine’s figure: the balance after October’s EMI, with November’s interest.'
+			hint: `The engine’s figure: the balance after ${monthBefore(E.due)}’s EMI, with ${monthOf(E.due)}’s interest.`
 		});
 		await r.tap(q, 'checkin.type'); // the composer takes it from here
 		await r.tap(q, 'checkin.engine');
 		expect(r.body(q)).toEqual({
 			over: 'Paid off in full',
 			answers: [
-				{ label: 'Final amount', value: '₹15,23,976' },
-				{ label: 'Paid on', value: 'Thu 5 Nov' }
+				{ label: 'Final amount', value: inr(E.payoff) },
+				{ label: 'Paid on', value: DUE }
 			]
 		});
 		const c = r.confirm();
@@ -217,8 +235,8 @@ describe('Something else: the short flows (K3, K4)', () => {
 			over: 'Close the loan · check it',
 			title: 'HDFC home loan, paid off in full',
 			rows: [
-				{ label: 'Final payment', value: '₹15,23,976' },
-				{ label: 'Paid on', value: 'Thu 5 Nov' },
+				{ label: 'Final payment', value: inr(E.payoff) },
+				{ label: 'Paid on', value: DUE },
 				{ label: 'The loan', value: 'closes; kept in the history' },
 				{ label: 'Its check-ins', value: 'end with this one' },
 				{ label: 'Then', value: 'the projection runs again' }
@@ -229,12 +247,15 @@ describe('Something else: the short flows (K3, K4)', () => {
 			over: 'Loan closed · saved',
 			title: 'HDFC home loan · closed',
 			rows: [
-				{ label: 'Paid off', value: '₹15,23,976, Thu 5 Nov' },
+				{ label: 'Paid off', value: `${inr(E.payoff)}, ${DUE}` },
 				{ label: 'Its check-ins', value: 'ended' }
 			],
 			state: 'saved'
 		});
-		expect(r.household.closed.map((d) => d.id)).toEqual(['hdfc']);
+		expect(r.household.closed.map((d) => d.id)).toEqual([E.record]);
+		expect(PAID_OFF_SAID).toBe(
+			`The Pune flat has no loan on it now. The projection ran again, with ${PAY} a month freed from ${monthOf(E.next)}.`
+		);
 		expect(r.timeline().messages.at(-1)).toMatchObject({
 			text: PAID_OFF_SAID,
 			meta: 'Figures: the engine’s schedule and projection'
@@ -257,7 +278,7 @@ describe('Something else: the short flows (K3, K4)', () => {
 		await r.tap(r.confirm().id, 'cancel');
 		expect(r.confirm().body.state).toBe('cancelled');
 		expect(r.body('checkin.emi')).toMatchObject({ right: 'due today', actions: [{ id: 'checkin.paid' }] });
-		expect(r.household.debts.some((d) => d.id === 'hdfc')).toBe(true);
+		expect(r.household.debts.some((d) => d.id === E.record)).toBe(true);
 		expect(r.changed()).toBe(0);
 	});
 
@@ -282,8 +303,8 @@ describe('several due at once (K5): one card, All paid', () => {
 			right: '2 due',
 			title: 'Two payments to tick off',
 			items: [
-				{ tile: '₹', name: 'HDFC home loan', note: 'EMI due Thu 5 Nov', value: '₹39,390', chip: 'Overdue' },
-				{ tile: '£', name: 'Barclaycard', note: 'The bill in full · due today', value: '£1,458' }
+				{ tile: '₹', name: 'HDFC home loan', note: `EMI due ${DUE}`, value: PAY, chip: 'Overdue' },
+				{ tile: '£', name: 'Barclaycard', note: 'The bill in full · due today', value: BILL }
 			],
 			hint: 'All paid saves both, exactly as shown, each with its audit row.',
 			actions: [{ label: 'All paid' }, { label: 'One by one' }]
@@ -293,17 +314,17 @@ describe('several due at once (K5): one card, All paid', () => {
 			saved: true,
 			title: 'Both paid',
 			items: [
-				{ note: 'November’s EMI', done: true },
+				{ note: EMI, done: true },
 				{ note: 'The bill in full', done: true }
 			],
 			actions: [{ label: 'Undo both', icon: 'undo' }]
 		});
-		expect(r.hdfc()).toBe(1484586.73);
+		expect(r.hdfc()).toBe(E.after);
 		expect(r.household.answerOf(CARD_NOV)?.answer).toBe('paid');
 		expect(r.household.lastChange?.line).toBe('two payments saved in the chat');
 		await r.tap('checkin.several', 'checkin.undo');
 		expect(r.body('checkin.several')).toMatchObject({ right: 'open again', undone: { at: NOW.toISOString() } });
-		expect(r.hdfc()).toBe(1513257.4);
+		expect(r.hdfc()).toBe(E.before);
 		expect(r.household.answerOf(CARD_NOV)?.answer).toBe('undone');
 	});
 
@@ -312,20 +333,23 @@ describe('several due at once (K5): one card, All paid', () => {
 		await r.tap('checkin.several', 'checkin.one_by_one');
 		expect(r.body('checkin.several').actions).toBeUndefined();
 		expect(r.body('checkin.card')).toMatchObject({
-			title: 'Was the £1,458 Barclaycard bill paid in full?',
+			title: `Was the ${BILL} Barclaycard bill paid in full?`,
 			rows: [
-				{ label: 'Statement', value: 'Sun 1 Nov' },
-				{ label: 'Minimum', value: '£25' },
-				{ label: 'Paid in full saves', value: '£1,458 on Fri 20 Nov' }
+				{ label: 'Statement', value: dayLabel(B.statement) },
+				{ label: 'Minimum', value: gbp(B.minimum) },
+				{ label: 'Paid in full saves', value: `${BILL} on ${dayLabel(B.due)}` }
 			],
 			actions: [{ label: 'Paid in full' }],
 			options: [
-				{ label: 'The minimum, £25', note: '£1,433 carries over; its interest counts as spending' },
+				{
+					label: `The minimum, ${gbp(B.minimum)}`,
+					note: `${gbp(B.balance - B.minimum)} carries over; its interest counts as spending`
+				},
 				{ label: 'Part of it' },
-				{ label: 'Not yet', note: 'I’ll ask again on Mon 23 Nov' }
+				{ label: 'Not yet', note: `I’ll ask again on ${dayLabel(nextMonday(B.due))}` }
 			]
 		});
-		expect(r.body('checkin.emi').title).toBe('Was November’s EMI of ₹39,390 paid?');
+		expect(r.body('checkin.emi').title).toBe(ASKED);
 		await r.tap('checkin.card', 'checkin.minimum');
 		expect(r.timeline().messages.at(-1)?.text).toBe(CARD_FLOW_REPLY);
 		await r.tap('checkin.card', 'checkin.paid');
@@ -336,22 +360,22 @@ describe('several due at once (K5): one card, All paid', () => {
 		expect(r.body('checkin.card')).toMatchObject({ title: 'Not yet · the Barclaycard bill' });
 		expect(r.household.answerOf(CARD_NOV)?.answer).toBe('not_yet');
 		await r.tap('checkin.several', 'checkin.all_paid'); // split: the shared card no longer answers
-		expect(r.hdfc()).toBe(1513257.4);
+		expect(r.hdfc()).toBe(E.before);
 	});
 });
 
 describe('check-ins go to the admins', () => {
-	it('Asha sees the card with no buttons, and her taps and typed amounts are refused', async () => {
-		const r = rig('emi', 'asha');
+	it('a member who is not an admin sees the card with no buttons, and their taps and typed amounts are refused', async () => {
+		const r = rig('emi', MEMBER);
 		const body = r.body('checkin.emi');
-		expect(body.title).toBe('Was November’s EMI of ₹39,390 paid?');
+		expect(body.title).toBe(ASKED);
 		expect(body.actions).toBeUndefined();
 		expect(body.options).toBeUndefined();
 		expect(body.hint).toBeUndefined();
 		await r.tap('checkin.emi', 'checkin.paid');
-		expect(r.hdfc()).toBe(1513257.4);
+		expect(r.hdfc()).toBe(E.before);
 		expect(r.script.takeText('30000')).toBe(false);
-		const several = rig('several', 'asha');
+		const several = rig('several', MEMBER);
 		expect(several.body('checkin.several').actions).toBeUndefined();
 	});
 

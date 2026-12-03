@@ -6,6 +6,7 @@ import { StubAdminSource } from '#lib/stub/admin.ts';
 import { StubAuditSource } from '#lib/stub/audit.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { buildPlans } from '#lib/stub/plans.ts';
+import { adminOf } from '#lib/stub/oracle.ts';
 import {
 	FOLD_OVER,
 	OPEN_ROWS,
@@ -27,7 +28,9 @@ import {
 
 const WEEK: AuditFilters = { who: null, record: null, range: { kind: 'week' } };
 const ALL: AuditFilters = { who: null, record: null, range: { kind: 'all' } };
-const arun = () => new StubAuditSource({ me: 'arun', scenario: { moment: 'now', loading: false, failOnce: null } });
+/** The household's admin, who wrote yesterday's rows: named as the set names them. */
+const ADMIN = adminOf();
+const admin = () => new StubAuditSource({ me: ADMIN.id, scenario: { moment: 'now', loading: false, failOnce: null } });
 
 const row = (id: number, who: string, how: RowItem['how'], run?: string): RowItem => ({
 	id,
@@ -42,10 +45,10 @@ const row = (id: number, who: string, how: RowItem['how'], run?: string): RowIte
 
 describe('MA-381 AC5: Audit, Activity and Files open today, earlier days one line each; a statement’s rows fold as one run', () => {
 	it('marks today’s day, and only today’s, so the list opens it and folds every day before it', async () => {
-		const days = (await arun().changes('household', WEEK)).days;
-		expect(days.map((d) => d.today)).toEqual([true, false, false, false]);
-		expect(days[0]?.label).toBe('Today · Mon 26 Oct');
-		const files = (await arun().files('household', ALL)).days;
+		const days = (await admin().changes('household', WEEK)).days;
+		expect(days.map((d) => d.today)).toEqual([true, false, false]);
+		expect(days[0]?.label).toBe('Today · Wed 2 Dec');
+		const files = (await admin().files('household', ALL)).days;
 		expect(files.every((d) => d.today === false)).toBe(true);
 	});
 
@@ -58,7 +61,7 @@ describe('MA-381 AC5: Audit, Activity and Files open today, earlier days one lin
 	});
 
 	it('gives the stub’s rows of one statement their run, and leaves an opening, a lone row and a row of one run alone', async () => {
-		const items = (await arun().changes('household', ALL)).days.flatMap((d) => d.items);
+		const items = (await admin().changes('household', ALL)).days.flatMap((d) => d.items);
 		const run = (id: number) => items.find((r) => r.id === id)?.run;
 		expect(run(1842)).toEqual({ id: 'r-1227', title: 'CAS-Oct-2026.pdf' });
 		expect(run(1841)).toEqual({ id: 'r-1227', title: 'CAS-Oct-2026.pdf' });
@@ -69,11 +72,11 @@ describe('MA-381 AC5: Audit, Activity and Files open today, earlier days one lin
 
 	it('folds a run’s rows into one piece where its first row stood, wherever its rows fall in the day', () => {
 		const items = [
-			row(1, 'Arun', 'chat'),
-			row(2, 'Arun', 'file', 'cas'),
-			row(3, 'Asha', 'opened'),
-			row(4, 'Arun', 'file', 'cas'),
-			row(5, 'Arun', 'file', 'solo')
+			row(1, 'Ann', 'chat'),
+			row(2, 'Ann', 'file', 'cas'),
+			row(3, 'Bea', 'opened'),
+			row(4, 'Ann', 'file', 'cas'),
+			row(5, 'Ann', 'file', 'solo')
 		];
 		const pieces = piecesOf(items, (r) => r.run);
 		expect(
@@ -82,7 +85,7 @@ describe('MA-381 AC5: Audit, Activity and Files open today, earlier days one lin
 	});
 
 	it('folds yesterday’s CAS statement as one run in the stub’s own list', async () => {
-		const yesterday = (await arun().changes('household', WEEK)).days[1];
+		const yesterday = (await admin().changes('household', WEEK)).days[1];
 		if (!yesterday) throw new Error('no yesterday');
 		const pieces = piecesOf(yesterday.items, (r) => r.run);
 		expect(pieces.map((p) => (p.kind === 'run' ? `${p.title} × ${String(p.items.length)}` : p.item.id))).toEqual([
@@ -92,28 +95,28 @@ describe('MA-381 AC5: Audit, Activity and Files open today, earlier days one lin
 	});
 
 	it('says in a folded day’s one line who wrote its rows and what each run read', async () => {
-		const days = (await arun().changes('household', WEEK)).days;
-		expect(days[1] && changesLine(days[1])).toBe('Arun 3 · 2 from CAS-Oct-2026.pdf');
+		const days = (await admin().changes('household', WEEK)).days;
+		expect(days[1] && changesLine(days[1])).toBe(`${ADMIN.name} 3 · 2 from CAS-Oct-2026.pdf`);
 		const schedule: DayGroup<RowItem> = {
 			label: 'Mon 30 Nov',
 			count: '3 rows',
-			items: [row(1, 'MyPaisa', 'schedule'), row(2, 'Arun', 'chat'), row(3, 'MyPaisa', 'schedule')]
+			items: [row(1, 'MyPaisa', 'schedule'), row(2, 'Ann', 'chat'), row(3, 'MyPaisa', 'schedule')]
 		};
-		expect(changesLine(schedule)).toBe('Arun 1 · the schedule 2');
+		expect(changesLine(schedule)).toBe('Ann 1 · the schedule 2');
 		expect(tally(['the schedule', 'the schedule'])).toBe('the schedule 2');
 		expect(capitalised(tally(['the schedule']))).toBe('The schedule 1');
 		expect(whoOf(row(1, 'MyPaisa', 'schedule'))).toBe('the schedule');
 	});
 
 	it('names a folded day’s files in Files', async () => {
-		const days = (await arun().files('household', ALL)).days;
+		const days = (await admin().files('household', ALL)).days;
 		expect(days.map(filesLine)).toContain('CAS-Oct-2026.pdf');
 		expect(namesLine(['a.pdf', 'b.png', 'c.xlsx'])).toBe('a.pdf and 2 more');
 		expect(namesLine([])).toBe('');
 	});
 
 	it('folds the Admin center’s security log the same way: today open, every day before it one line', async () => {
-		const log = (await new StubAdminSource({ me: 'arun', scenarios: [] }).people()).log;
+		const log = (await new StubAdminSource({ me: ADMIN.id, scenarios: [] }).people()).log;
 		expect(log[0]?.day).toBe('Today');
 		const opened = log.map((d) =>
 			isOpen(

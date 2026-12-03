@@ -28,22 +28,26 @@ export function monthsFrom(from: string, to: string): number {
 	return (ty - fy) * 12 + (tm - fm);
 }
 
-/** The payments that clear `balance` at `rate` a year with `payment` a month, the first in `first`: the last one is
- * whatever is left with its interest, and a balance under one unit goes with the payment before it. `extra` pays a lump in a month, after that month's payment. */
+/** The payments that clear `balance` at `rate` a year with `payment` a month (or each month's own, MA-380: a payment
+ * that changes from a month), the first in `first`: the last one is whatever is left with its interest, and a balance
+ * under one unit goes with the payment before it. `extra` pays a lump in a month, after that month's payment; `clearBy`
+ * is the month a planned payoff clears whatever is left (a pre-EMI loan, paying its interest only until then). */
 export function schedule(
 	balance: number,
 	rate: number,
-	payment: number,
+	payment: number | ((month: string) => number),
 	first: string,
-	extra: ReadonlyMap<string, number> = new Map()
+	extra: ReadonlyMap<string, number> = new Map(),
+	clearBy?: string
 ): Payment[] {
 	const r = rate / 12;
 	const out: Payment[] = [];
+	const payOf = typeof payment === 'number' ? () => payment : payment;
 	let left = balance;
 	for (let n = 1; left > 0.005 && n <= 1200; n++) {
 		const month = addMonths(first, n - 1);
 		const interest = left * r;
-		let paid = Math.min(payment, left + interest);
+		let paid = month === clearBy ? left + interest : Math.min(payOf(month), left + interest);
 		left = left + interest - paid;
 		// A balance under one unit is cleared with the payment that leaves it, as a lender rounds the last EMI.
 		if (left < 1) {
@@ -67,6 +71,11 @@ export function interestLeft(balance: number, rate: number, payment: number): nu
 /** How many payments are left on a balance. */
 export function paymentsLeft(balance: number, rate: number, payment: number): number {
 	return schedule(balance, rate, payment, '2000-01').length;
+}
+
+/** True when a payment repays something of a balance each month: more than the month's interest. */
+export function repays(balance: number, rate: number, payment: number): boolean {
+	return payment > (balance * rate) / 12 + 0.005;
 }
 
 /** The monthly payment that clears `balance` at `rate` in `months` payments. */

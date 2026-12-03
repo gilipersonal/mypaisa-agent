@@ -3,19 +3,43 @@ import type { StreamFrame } from '#lib/api/stream.ts';
 import { isQuestionCard, type QuestionCard } from '#lib/cards/flow.ts';
 import { isConfirmCard, type ConfirmCard } from '#lib/cards/kinds.ts';
 import type { CardEnvelope } from '#lib/cards/types.ts';
+import { dayLabel, dayParts, shortDay } from '#lib/stub/dates.ts';
+import { SCENES } from '#lib/stub/figures-v5.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
+import { formatMoney } from '#lib/formatting/money.ts';
+import { adminOf, assetOf, expectAt, nonAdmins } from '#lib/stub/oracle.ts';
 import { FlowScript, amountOf, dateOf } from './flows.ts';
 import { applyFrame, emptyTimeline, type Timeline } from './timeline.ts';
 import type { CardAction } from './transport.ts';
 
 const DAY = 86_400_000;
+/** The set's admin, signed in by default, and its first member who is not. */
+const A = adminOf();
+const [B = A] = nonAdmins();
+/** The scenes' today, and a day from it, as the cards write them. */
+const [Y = 0, M = 1, D = 1] = SCENES.clock.today.split('-').map(Number);
+const dayOf = (offset: number) => new Date(Date.UTC(Y, M - 1, D + offset)).toISOString().slice(0, 10);
+/** A value updated today is due again six months on; the scenes' correction moves the net worth by what it moves the
+ * oracle's by. */
+const NEXT_DUE = new Date(Date.UTC(Y, M - 1 + 6, D)).toISOString().slice(0, 10);
+const MOVED = expectAt('after_correction').net_gbp - expectAt('after_first_record').net_gbp;
+const TODAY = dayLabel(SCENES.clock.today);
+const RATE_DAY = dayLabel(SCENES.clock.rate_day);
+const PRICE_DAY = dayLabel(SCENES.clock.prices_as_of);
+const WEEKDAY: Readonly<Record<string, string>> = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday' };
+const PRICE_WEEKDAY = WEEKDAY[dayParts(SCENES.clock.prices_as_of).weekday] ?? 'Friday';
+/** An amount in pounds as a card writes it, whole. */
+const pounds = (n: number) => formatMoney(String(n), 'GBP', { whole: true });
+/** ₹20,000 in pounds at the scenes' rate, to the penny, and the units of Balanced it buys at its NAV. */
+const ECB = (Math.round((20000 / SCENES.clock.gbp_inr) * 100) / 100).toFixed(2);
+const ECB_UNITS = (Number(ECB) / 18.57).toFixed(1);
 
 /** A flow script on a manual clock, its frames folded into a timeline as the chat does. */
 function rig(
 	options: { household?: StubHousehold; member?: string; scenario?: 'resumed' | 'expired' | 'expired-confirm' } = {}
 ) {
 	const household = options.household ?? new StubHousehold();
-	let now = new Date(2026, 9, 26, 9, 30);
+	let now = new Date(Y, M - 1, D, 9, 30);
 	let queue: (() => void)[] = [];
 	let timeline: Timeline = emptyTimeline();
 	const frames: StreamFrame[] = [];
@@ -118,7 +142,7 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 			'Bought',
 			'Balanced',
 			'£200',
-			'Today, Mon 26 Oct'
+			`Today, ${TODAY}`
 		]);
 		const card = r.confirm();
 		expect(card?.body).toMatchObject({
@@ -128,16 +152,16 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 			guided: true
 		});
 		expect(rows(card)).toEqual({
-			Holding: 'Balanced (BlackRock MyMap 5), Arun’s ISA',
+			Holding: `Balanced (BlackRock MyMap 5), ${A.name}’s ISA`,
 			Amount: '£200',
-			On: 'Mon 26 Oct',
-			Units: 'about 10.8, at Friday’s NAV of 18.57',
+			On: TODAY,
+			Units: `about 10.8, at ${PRICE_WEEKDAY}’s NAV of 18.57`,
 			Balanced: '£22,925 → £23,125'
 		});
 		expect(card?.body.hint).toBe(
 			'Nothing is saved until you tap Confirm. The exact units come with Monzo’s contract note.'
 		);
-		expect(card?.fallback).toBe('Bought £200 of Balanced on Mon 26 Oct, about 10.8 units. Confirm, Edit or Cancel.');
+		expect(card?.fallback).toBe(`Bought £200 of Balanced on ${TODAY}, about 10.8 units. Confirm, Edit or Cancel.`);
 	});
 
 	it('MA-39 AC1: Confirm is a separate tap: the record is kept, every door told, and the card edits to Saved with Open', () => {
@@ -200,12 +224,12 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 			'Type the name'
 		]);
 		expect(body?.more?.items.map((i) => `${i.tile} ${i.name} · ${i.note}`)).toEqual([
-			'£ Balanced (BlackRock MyMap 5) · Arun · ISA at Monzo',
-			'£ NASDAQ 100 ETF · Asha · ISA',
-			'₹ Parag Parikh Flexi Cap · Direct Growth · Asha · MF folio at CAMS',
-			'£ Robotics ETF · Arun · GIA',
-			'£ Silver ETC · Arun · GIA',
-			'₹ Infosys · Arun · Demat at Zerodha',
+			`£ Balanced (BlackRock MyMap 5) · ${A.name} · ISA at Monzo`,
+			`£ NASDAQ 100 ETF · ${B.name} · ISA`,
+			`₹ Parag Parikh Flexi Cap · Direct Growth · ${B.name} · MF folio at CAMS`,
+			`£ Robotics ETF · ${A.name} · GIA`,
+			`£ Silver ETC · ${A.name} · GIA`,
+			`₹ Infosys · ${A.name} · Demat at Zerodha`,
 			'+ Something new · add it first, then log the money'
 		]);
 		expect(body?.placeholder).toBe('Or type the holding’s name');
@@ -220,12 +244,12 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 	it('MA-39 AC3: Pick a date takes a day up to today, and refuses a day after it', () => {
 		const r = rig();
 		r.say('I put £200 into Balanced');
-		expect(r.open()?.body.date).toEqual({ today: '2026-10-26' });
-		r.tap('date:2026-10-27'); // after today: not taken
+		expect(r.open()?.body.date).toEqual({ today: SCENES.clock.today });
+		r.tap(`date:${dayOf(1)}`); // after today: not taken
 		expect(r.open()?.body.title).toBe('When?');
-		r.tap('date:2026-10-22');
-		expect(r.questions().at(-1)?.body.fold?.rows[0]?.value).toBe('Thu 22 Oct');
-		expect(rows(r.confirm()).On).toBe('Thu 22 Oct');
+		r.tap(`date:${dayOf(-4)}`);
+		expect(r.questions().at(-1)?.body.fold?.rows[0]?.value).toBe(dayLabel(dayOf(-4)));
+		expect(rows(r.confirm()).On).toBe(dayLabel(dayOf(-4)));
 	});
 
 	it('MA-39 AC4: a transaction typed in another currency is asked again in the holding’s, with the ECB estimate one tap', () => {
@@ -239,7 +263,7 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 			placeholder: 'Or type the pounds that arrived'
 		});
 		expect(q?.body.answers.map((a) => a.label)).toEqual([
-			'Use the ECB estimate: £177.78',
+			`Use the ECB estimate: £${ECB}`,
 			'A rupee holding instead',
 			'Type the pounds'
 		]);
@@ -252,16 +276,16 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 		r.tap('ecb');
 		expect(r.questions().at(-1)?.body.fold?.rows).toEqual([{ label: 'Recorded', value: 'the ECB estimate' }]);
 		const c = r.confirm();
-		expect(c?.body.title).toBe('Bought £177.78 of Balanced');
+		expect(c?.body.title).toBe(`Bought £${ECB} of Balanced`);
 		expect(rows(c)).toEqual({
-			Recorded: '£177.78, the ECB estimate',
+			Recorded: `£${ECB}, the ECB estimate`,
 			'You typed': '₹20,000',
-			Rate: '£1 = ₹112.50 · ECB, Fri 23 Oct',
-			On: 'Mon 26 Oct',
-			Units: 'about 9.6, at NAV 18.57'
+			Rate: `£1 = ₹${SCENES.clock.gbp_inr.toFixed(2)} · ECB, ${RATE_DAY}`,
+			On: TODAY,
+			Units: `about ${ECB_UNITS}, at NAV 18.57`
 		});
 		expect(c?.fallback).toBe(
-			'Bought £177.78 of Balanced, the ECB estimate for the ₹20,000 you typed. Confirm, Edit or Cancel.'
+			`Bought £${ECB} of Balanced, the ECB estimate for the ₹20,000 you typed. Confirm, Edit or Cancel.`
 		);
 		expect(c?.body.masked?.title).toBe('Bought Balanced, in pounds');
 		expect(c?.body.masked?.fallback).toBe(
@@ -315,26 +339,29 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 			'More (5)',
 			'Type the name'
 		]);
-		expect(r.open()?.body.more?.items.map((i) => i.note)).toContain('Arun and Asha · overdue since 15 Jul');
+		expect(r.open()?.body.more?.items.map((i) => i.note)).toContain(`${A.name} and ${B.name} · overdue since 15 Jul`);
 		r.tap('home');
-		expect(r.open()?.body.text).toBe('It was £415,000, valued on Thu 30 Apr; due Fri 30 Oct.');
+		const home = assetOf('home');
+		expect(r.open()?.body.text).toBe(
+			`It was £415,000, valued on ${dayLabel(home.valued ?? '')}; due ${dayLabel(home.valuation_due ?? '')}.`
+		);
 		r.say('£428,000');
 		r.tap('estimate');
 		const c = r.confirm();
 		expect(rows(c)).toEqual({
 			Value: '£415,000 → £428,000',
 			Change: '▲ £13,000',
-			From: 'your estimate, Mon 26 Oct',
-			'Next due': 'Mon 26 Apr 2027',
-			'Net worth': '£439,951 → £452,951'
+			From: `your estimate, ${TODAY}`,
+			'Next due': dayLabel(NEXT_DUE, true),
+			'Net worth': `${pounds(expectAt('start').net_gbp)} → ${pounds(expectAt('start').net_gbp + MOVED)}`
 		});
 		expect(c?.body.rows[1]?.tone).toBe('up');
 		expect(c?.body.hint).toBe('This answers today’s 09:00 check-in too. Nothing is saved until you tap Confirm.');
 		r.tapCard(c?.id ?? '', 'confirm');
 		expect(r.household.assets.find((a) => a.id === 'home')).toMatchObject({
 			value: 428000,
-			valued: '2026-10-26',
-			valuation_due: '2027-04-26'
+			valued: SCENES.clock.today,
+			valuation_due: NEXT_DUE
 		});
 		expect(r.confirm()?.body.link).toEqual({ label: 'Open it on Assets', page: 'assets/home' });
 	});
@@ -349,7 +376,7 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 			rows: [
 				{ label: 'Event', value: 'transaction · buy · balanced' },
 				{ label: 'Units', value: '£200 ÷ 18.57 = 10.77' },
-				{ label: 'NAV', value: '18.57 · Fri 23 Oct close · registry ✓' },
+				{ label: 'NAV', value: `18.57 · ${PRICE_DAY} close · registry ✓` },
 				{ label: 'Checked', value: 'the fund kind’s spec: amount, date, account' },
 				{ label: 'Writes', value: 'one event + its audit row · via chat' }
 			]
@@ -381,7 +408,7 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 		});
 		expect(c?.fallback).toBe('Quiet hours 21:00 to 07:00, red alerts still come through. Confirm, Edit or Cancel.');
 		r.tapCard(c?.id ?? '', 'confirm');
-		expect(r.script.quietHours('arun')).toEqual({ start: '21:00', until: '07:00', red: true });
+		expect(r.script.quietHours(A.id)).toEqual({ start: '21:00', until: '07:00', red: true });
 	});
 
 	it('MA-39 AC6: adds a holding from one line, straight to its Confirm with the net worth it moves', () => {
@@ -389,11 +416,11 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 		r.say('Add £5,000 in Monzo savings');
 		expect(r.questions()[0]?.body.fold?.head).toBe('Add a holding · from your message');
 		expect(rows(r.confirm())).toEqual({
-			Whose: 'Arun, all of it',
+			Whose: `${A.name}, all of it`,
 			Balance: '£5,000, from your message',
 			Where: 'UK · pounds',
 			'Get at it': 'any time, so it counts as liquid',
-			'Net worth': '£439,951 → £444,951'
+			'Net worth': `${pounds(expectAt('start').net_gbp)} → ${pounds(expectAt('after_first_record').net_gbp)}`
 		});
 		r.tapCard(r.confirm()?.id ?? '', 'confirm');
 		expect(r.household.assets.at(-1)).toMatchObject({ id: 'monzo_savings', value: 5000 });
@@ -447,29 +474,31 @@ describe('MA-39 AC7: the states the board draws', () => {
 		expect(r.open()?.body.title).toBe('When?');
 	});
 
-	it('MA-39 AC7: long content: the longest name in rupees, logged by an admin for Asha', () => {
+	it(`MA-39 AC7: long content: the longest name in rupees, logged by an admin for ${B.name}`, () => {
 		const r = rig();
 		r.say('I put ₹10,000 into Parag Parikh Flexi Cap today');
 		const c = r.confirm();
 		expect(c?.body.title).toBe('Bought ₹10,000 of Parag Parikh Flexi Cap · Direct Growth');
 		expect(rows(c)).toMatchObject({
-			Holding: 'Parag Parikh Flexi Cap · Direct Growth, Asha’s MF folio at CAMS',
+			Holding: `Parag Parikh Flexi Cap · Direct Growth, ${B.name}’s MF folio at CAMS`,
 			Units: 'about 114.5, at NAV 87.30',
 			'Parag Parikh': '₹5,61,995 → ₹5,71,995'
 		});
-		expect(c?.body.hint).toBe('Asha’s holding, logged by you as an admin. Nothing is saved until you tap Confirm.');
+		expect(c?.body.hint).toBe(
+			`${B.name}’s holding, logged by you as an admin. Nothing is saved until you tap Confirm.`
+		);
 	});
 
-	it('MA-39 AC7: a member is refused before any question, with Tell Arun; her own quiet hours are hers', () => {
-		const r = rig({ household: new StubHousehold({ me: 'asha' }) });
+	it(`MA-39 AC7: a member is refused before any question, with Tell ${A.name}; their own quiet hours are theirs`, () => {
+		const r = rig({ household: new StubHousehold({ me: B.id }) });
 		r.say('I put £200 into the NASDAQ ETF');
 		const refused = r.questions().at(-1);
 		expect(refused?.body).toMatchObject({
 			over: 'Not saved',
 			title: 'Records are an admin’s to change',
 			text: '£200 into NASDAQ 100 ETF, your words.',
-			lock: 'Arun is the household’s admin. Nothing is saved, and nothing is asked.',
-			action: { label: 'Tell Arun' }
+			lock: `${A.name} is the household’s admin. Nothing is saved, and nothing is asked.`,
+			action: { label: `Tell ${A.name}` }
 		});
 		expect(r.open()?.body.answers ?? []).toEqual([]);
 		r.tapCard(refused?.id ?? '', 'flow.tell');
@@ -564,7 +593,7 @@ describe('MA-39 AC7: the states the board draws', () => {
 			closed: { foot: 'Closed after a day with no answer · nothing was saved' }
 		});
 		expect(closed?.body.closed?.text).toMatch(
-			/^No answer came for a day, so this closed on Mon 26 Oct at 09:3\d\. Start again asks/
+			new RegExp(`^No answer came for a day, so this closed on ${TODAY} at 09:3\\d\\. Start again asks`)
 		);
 		expect(r.questions()[0]?.body.dim).toBe(true);
 		// quietly: no message of its own, only the cards edited
@@ -580,7 +609,7 @@ describe('MA-39 AC7: the states the board draws', () => {
 		expect(r.open()?.body).toMatchObject({ over: 'Log a transaction · 1 of 4', title: 'What kind?' });
 	});
 
-	// 24 hours after it was asked, so across the clock change (Sun 25 Oct 2026 in the UK) the hour moves with it
+	// 24 hours after it was asked: yesterday, its figures the day before's
 	it('MA-39 AC7: expired: a Confirm left for a day closes, so a stale one is never tappable', () => {
 		const r = rig({ scenario: 'expired-confirm' });
 		r.script.arrive();
@@ -592,7 +621,9 @@ describe('MA-39 AC7: the states the board draws', () => {
 			closed: { foot: 'Closed after a day with no Confirm · nothing was saved' }
 		});
 		expect(c?.body.closed?.text).toMatch(
-			/^Not confirmed for a day, so this closed on Sun 25 Oct at \d\d:15\. Its figures were Saturday’s/
+			new RegExp(
+				`^Not confirmed for a day, so this closed on ${dayLabel(dayOf(-1))} at \\d\\d:15\\. Its figures were ${WEEKDAY[dayParts(dayOf(-2)).weekday] ?? ''}’s`
+			)
 		);
 		r.tapCard(c?.id ?? '', 'confirm');
 		expect(r.household.assets.find((a) => a.id === 'balanced')?.value).toBe(22925);
@@ -602,26 +633,26 @@ describe('MA-39 AC7: the states the board draws', () => {
 		expect(q.questions().at(-1)?.body).toMatchObject({ state: 'closed', title: 'What’s Home, Reading worth now?' });
 	});
 
-	it('MA-39 AC7: two members at once: each one’s flows are their own, and Arun’s Confirm leaves Asha’s open', () => {
+	it(`MA-39 AC7: two members at once: each one’s flows are their own, and ${A.name}’s Confirm leaves ${B.name}’s open`, () => {
 		const household = new StubHousehold();
-		const arun = rig({ household, member: 'arun' });
-		const asha = rig({ household, member: 'asha' });
-		asha.say('No pings after 9 pm');
-		arun.say('Update a value');
-		arun.tap('home');
-		arun.say('£428,000');
-		arun.tap('estimate');
-		// Asha's typed answer is hers: it never answers Arun's question
-		expect(asha.open()?.body.title).toBe('Quiet until when?');
-		arun.tapCard(arun.confirm()?.id ?? '', 'confirm');
+		const admin = rig({ household, member: A.id });
+		const member = rig({ household, member: B.id });
+		member.say('No pings after 9 pm');
+		admin.say('Update a value');
+		admin.tap('home');
+		admin.say('£428,000');
+		admin.tap('estimate');
+		// The member's typed answer is their own: it never answers the admin's question
+		expect(member.open()?.body.title).toBe('Quiet until when?');
+		admin.tapCard(admin.confirm()?.id ?? '', 'confirm');
 		expect(household.assets.find((a) => a.id === 'home')?.value).toBe(428000);
-		expect(asha.open()?.body.title).toBe('Quiet until when?');
-		asha.tap('t:07:00');
-		asha.tap('yes');
-		expect(asha.confirm()?.body.title).toBe('Quiet hours');
-		// and a record she asks to change is refused, so two flows never change one record
-		asha.say('Update Home, Reading’s value');
-		expect(asha.questions().at(-1)?.body.title).toBe('Records are an admin’s to change');
+		expect(member.open()?.body.title).toBe('Quiet until when?');
+		member.tap('t:07:00');
+		member.tap('yes');
+		expect(member.confirm()?.body.title).toBe('Quiet hours');
+		// and a record the member asks to change is refused, so two flows never change one record
+		member.say('Update Home, Reading’s value');
+		expect(member.questions().at(-1)?.body.title).toBe('Records are an admin’s to change');
 	});
 
 	it('MA-39 AC7: Something new leaves the list and asks for the holding first', () => {
@@ -658,7 +689,7 @@ describe('MA-39 every answer the flows take', () => {
 			r.tap('amt:100');
 			r.tap('today');
 			expect(r.confirm()?.body.title).toBe(title);
-			expect(rows(r.confirm())).toEqual({ Holding: 'NASDAQ 100 ETF, Asha’s ISA', Amount: '£100', On: 'Mon 26 Oct' });
+			expect(rows(r.confirm())).toEqual({ Holding: `NASDAQ 100 ETF, ${B.name}’s ISA`, Amount: '£100', On: TODAY });
 			r.tapCard(r.confirm()?.id ?? '', 'confirm');
 			expect(r.confirm()?.body.rows).toEqual([{ label: 'Amount', value: '£100' }]);
 			expect(r.household.assets.find((a) => a.id === 'nasdaq')?.value).toBe(512);
@@ -672,7 +703,7 @@ describe('MA-39 every answer the flows take', () => {
 		shares.tap('today');
 		expect(rows(shares.confirm()).Units).toBe('about 10.0, at ₹1,480.50 a share');
 		expect(shares.confirm()?.body.tech?.rows.find((t) => t.label === 'Price')?.value).toBe(
-			'1,480.50 · Fri 23 Oct close · registry ✓'
+			`1,480.50 · ${PRICE_DAY} close · registry ✓`
 		);
 	});
 
@@ -696,7 +727,7 @@ describe('MA-39 every answer the flows take', () => {
 			'Held until 07:00': 'every alert and push'
 		});
 		r.tapCard(r.confirm()?.id ?? '', 'confirm');
-		expect(r.script.quietHours('arun')).toEqual({ start: '22:00', until: '07:00', red: false });
+		expect(r.script.quietHours(A.id)).toEqual({ start: '22:00', until: '07:00', red: false });
 		expect(r.confirm()?.body.over).toBe('Your setting · saved');
 	});
 
@@ -712,13 +743,13 @@ describe('MA-39 every answer the flows take', () => {
 		expect(r.open()?.body.note).toBe('I need the exact amount that left your account, like ₹10,000 or ₹10,000.50.');
 		r.say('₹5,000');
 		r.say('next week');
-		expect(r.open()?.body.note).toBe('I need a day, like today, yesterday or 22 Oct.');
-		r.say('30 Oct');
-		expect(r.open()?.body.note).toBe('Days after today can’t be picked: a day up to Mon 26 Oct.');
+		expect(r.open()?.body.note).toBe(`I need a day, like today, yesterday or ${shortDay(dayOf(-4))}.`);
+		r.say(shortDay(dayOf(4)));
+		expect(r.open()?.body.note).toBe(`Days after today can’t be picked: a day up to ${TODAY}.`);
 		r.say('What is the NAV?'); // a question is not an answer
-		expect(r.open()?.body.note).toBe('Days after today can’t be picked: a day up to Mon 26 Oct.');
+		expect(r.open()?.body.note).toBe(`Days after today can’t be picked: a day up to ${TODAY}.`);
 		r.say('yesterday');
-		expect(rows(r.confirm()).On).toBe('Sun 25 Oct');
+		expect(rows(r.confirm()).On).toBe(dayLabel(dayOf(-1)));
 	});
 
 	it('MA-39 AC5: a value that falls, one that stays, and a record with no due date', () => {
@@ -728,7 +759,7 @@ describe('MA-39 every answer the flows take', () => {
 		expect(down.open()?.body.text).toBe('It was £86,400, valued on Wed 30 Sep.');
 		down.say('£80,000');
 		down.say('A statement');
-		expect(rows(down.confirm())).toMatchObject({ Change: '▼ £6,400', From: 'a statement, Mon 26 Oct' });
+		expect(rows(down.confirm())).toMatchObject({ Change: '▼ £6,400', From: `a statement, ${TODAY}` });
 		expect(rows(down.confirm())).not.toHaveProperty('Next due');
 		expect(down.confirm()?.body.tech?.rows[1]?.value).toBe('£80,000 − £86,400 = −£6,400');
 		const still = rig();
@@ -750,17 +781,17 @@ describe('MA-39 every answer the flows take', () => {
 		expect(bad.open()?.body.note).toBe('I need the amount itself, like £200 or £200.50.');
 	});
 
-	it('MA-39 AC7: Edit on an added holding asks whose, and the Confirm comes back for Asha', () => {
+	it(`MA-39 AC7: Edit on an added holding asks whose, and the Confirm comes back for ${B.name}`, () => {
 		const r = rig();
 		r.say('Add £5,000 in Monzo savings');
 		r.tapCard(r.confirm()?.id ?? '', 'edit');
-		expect(r.open()?.body.answers.map((a) => a.label)).toEqual(['Balance · £5,000', 'Whose · Arun']);
+		expect(r.open()?.body.answers.map((a) => a.label)).toEqual(['Balance · £5,000', `Whose · ${A.name}`]);
 		r.say('whose');
 		expect(r.open()?.body.title).toBe('Whose is it?');
-		r.tap('asha');
-		expect(rows(r.confirm()).Whose).toBe('Asha, all of it');
+		r.tap(B.id);
+		expect(rows(r.confirm()).Whose).toBe(`${B.name}, all of it`);
 		r.tapCard(r.confirm()?.id ?? '', 'confirm');
-		expect(r.household.assets.at(-1)?.owners).toEqual([['asha', 100]]);
+		expect(r.household.assets.at(-1)?.owners).toEqual([[B.id, 100]]);
 		const typed = rig();
 		typed.say('Add £5,000 in Monzo savings');
 		typed.tapCard(typed.confirm()?.id ?? '', 'edit');
@@ -829,8 +860,8 @@ describe('MA-39 reading what was typed', () => {
 
 	it('MA-39 AC3: reads a day the way it is typed', () => {
 		const h = new StubHousehold();
-		expect(dateOf('today', h)).toBe('2026-10-26');
-		expect(dateOf('Yesterday', h)).toBe('2026-10-25');
+		expect(dateOf('today', h)).toBe(SCENES.clock.today);
+		expect(dateOf('Yesterday', h)).toBe(dayOf(-1));
 		expect(dateOf('22 Oct', h)).toBe('2026-10-22');
 		expect(dateOf('Thu 22 October', h)).toBe('2026-10-22');
 		expect(dateOf('22/10', h)).toBe('2026-10-22');

@@ -7,7 +7,6 @@ src/lib/styles/tokens.css
 src/lib/styles/motion.css
 src/lib/styles/fonts.css
 static/
-src/lib/stub/household.json
 src/lib/stub/household-v5.json
 src/lib/stub/scenes-v5.json
 src/lib/stub/future-plans-v5.json

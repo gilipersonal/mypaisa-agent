@@ -1,16 +1,21 @@
 /** You on stub data (MA-32, picked 1a: Web v4 · Members and invites 1a, section 9; MA-77, MA-172 and MA-288's place),
  * the same page for every member: how they sign in, where they are signed in, what MyPaisa remembers, and leaving the
- * household (the owner's card instead says he can't leave and points to Members and devices). The figures are
+ * household (the owner's card instead says they can't leave and points to Members and devices). The figures are
  * `docs/design/figures/talk-v5.json`'s, with what the MA-32 round added after its last event: Meera Rao, the viewer
- * (the local stack's `viewer_guest`), who joined from Arun's invite on Sat 17 Oct with Google, on Chrome on an Android
- * phone. Addresses are masked as the figures mask them. Nothing here calls a provider: adding a sign-in, removing one and
+ * (the local stack's `viewer_guest`), who joined from the admin's invite on Sat 17 Oct with Google, on Chrome on an
+ * Android phone. MA-380: You follows the signed-in member of the stub household (household-v5's `members`), each drawn
+ * by their place in it. Addresses are masked as the figures mask them. Nothing here calls a provider: adding a sign-in, removing one and
  * the second check are stubbed, and MA-77, MA-172 and MA-102 put the api behind the same calls.
  *
  * Review switches, on `/you`: `?state=taken` refuses adding Apple or Google (an account already linked to someone
  * else), `?state=lastway` opens on removing the last way in refused (the other removed from another tab),
  * `?state=closed` refuses the leaving check (the provider's window closed), and `?state=newsignin` shows the new-device
- * message a sign-in added makes (drawn for Meera only). `?as=meera` opens You as the viewer, `?as=asha` as a member. */
+ * message a sign-in added makes (drawn for Meera only). `?as=meera` opens You as the viewer, `?as=mashu` as a member. */
+import { addDays } from '#lib/api/admin.ts';
 import type { Way } from '#lib/auth/session.ts';
+import { SURNAME, inOrder, maskedOf } from './admin-figures.ts';
+import { dayLabel } from './dates.ts';
+import { StubHousehold, ownerOf, type StubMember } from './household.ts';
 
 export type YouRole = 'owner' | 'admin' | 'member' | 'viewer';
 export type PlaceKind = 'laptop' | 'phone' | 'tablet' | 'fold';
@@ -72,83 +77,139 @@ export interface You {
 
 const NOT_ADDED_KEY = 'Not added. Sign in with your fingerprint, face or screen lock.';
 
-/** The owner: You for anyone the stub does not know. */
-const ARUN: You = {
-	id: 'arun',
-	name: 'Arun',
-	full: 'Arun Dutta',
-	role: 'owner',
-	household: 'Dutta',
-	owner: 'Arun',
-	ways: [
-		{
-			way: 'apple',
-			added: true,
-			line: 'ar•••@icloud.com · your first way in, since Fri 4 Sep',
-			alone: 'ar•••@icloud.com · your only way in'
-		},
-		{ way: 'google', added: true, line: 'Linked Mon 12 Oct', alone: 'Linked Mon 12 Oct · your only way in' },
-		{ way: 'passkey', added: false, line: NOT_ADDED_KEY, lead: true }
-	],
-	places: [
-		{
-			id: 'arun_chrome',
-			name: 'Chrome on a MacBook Air',
-			line: 'This browser · signed in with Apple today at 09:30',
-			kind: 'laptop',
-			here: true
-		},
-		{ id: 'arun_safari', name: 'Safari on an iPhone', line: 'Sun 25 Oct · with Apple', kind: 'phone' },
-		{ id: 'arun_iphone', name: 'Arun’s iPhone', line: 'The app · iPhone 17 Pro · today 09:37', kind: 'phone' },
-		{ id: 'arun_ipad', name: 'Arun’s iPad', line: 'The app · iPad Air · today 07:20', kind: 'tablet' },
-		{ id: 'arun_fold', name: 'Arun’s foldable', line: 'The app · Sat 24 Oct', kind: 'fold' }
-	],
-	notes: [
-		{ text: 'Wants the household’s figure first, then his own', line: 'About you · Mon 26 Oct' },
-		{ text: 'Likes the Technical part folded away unless he asks', line: 'About you · Wed 14 Oct' },
-		{ text: 'Calls the Monzo pot ‘the joint pot’', line: 'About the household · Sat 3 Oct' }
-	],
-	owns: 'You own the Dutta household: 3 members and 1 invite waiting. Who can get in is in the Admin center.',
-	keyPrompt: 'Finish in Chrome’s window: Touch ID on this Mac'
-};
-
-const PEOPLE: Readonly<Record<string, You>> = {
-	arun: ARUN,
-	asha: {
-		id: 'asha',
-		name: 'Asha',
-		full: 'Asha Dutta',
-		role: 'member',
-		household: 'Dutta',
-		owner: 'Arun',
-		ways: [
-			{
-				way: 'apple',
-				added: true,
-				line: 'as•••@icloud.com · your first way in, since Sun 6 Sep',
-				alone: 'as•••@icloud.com · your only way in'
-			},
-			{ way: 'google', added: true, line: 'Linked Sun 6 Sep', alone: 'Linked Sun 6 Sep · your only way in' },
-			{ way: 'passkey', added: false, line: NOT_ADDED_KEY, lead: true }
-		],
-		// Her iPad was signed out by the pause at 10:07 and signs in when she next opens it, so it is not listed.
-		places: [
-			{ id: 'asha_web', name: 'This browser', line: 'Signed in with Apple', kind: 'laptop', here: true },
-			{ id: 'asha_iphone', name: 'Asha’s iPhone', line: 'The app · iPhone 16 · today 10:14', kind: 'phone' }
-		],
-		notes: [
-			{ text: 'Prefers short answers, with the detail one tap away', line: 'About you · Tue 20 Oct' },
-			{ text: 'Calls the Monzo pot ‘the joint pot’', line: 'About the household · Sat 3 Oct' }
-		],
-		keyPrompt: 'Finish in the browser’s window: your fingerprint, face or screen lock'
-	},
-	meera: {
-		id: 'meera',
+/** Each member's You, by their place in the household (MA-380: its members are the set's, `h.members`, never a name
+ * written here): the admin is the owner as MA-32's board draws them, the first member who is not one is the member the
+ * board draws, and the second joined with Google on one phone. Meera, the viewer, stands beside them. Days the boards
+ * drew as today and the days before it follow the household's own day; the household's first days keep theirs. */
+export function youTable(members: readonly StubMember[], today: string): Record<string, You> {
+	const ordered = inOrder(members);
+	const [admin, ...others] = ordered;
+	const owner = admin?.name ?? '';
+	const ago = (n: number) => dayLabel(addDays(today, -n));
+	const out: Record<string, You> = {};
+	if (admin) {
+		const masked = maskedOf(admin.id, 'icloud.com');
+		out[admin.id] = {
+			id: admin.id,
+			name: admin.name,
+			full: `${admin.name} ${SURNAME}`,
+			role: 'owner',
+			household: SURNAME,
+			owner,
+			ways: [
+				{
+					way: 'apple',
+					added: true,
+					line: `${masked} · your first way in, since Fri 4 Sep`,
+					alone: `${masked} · your only way in`
+				},
+				{ way: 'google', added: true, line: 'Linked Mon 12 Oct', alone: 'Linked Mon 12 Oct · your only way in' },
+				{ way: 'passkey', added: false, line: NOT_ADDED_KEY, lead: true }
+			],
+			places: [
+				{
+					id: `${admin.id}_chrome`,
+					name: 'Chrome on a MacBook Air',
+					line: 'This browser · signed in with Apple today at 09:30',
+					kind: 'laptop',
+					here: true
+				},
+				{ id: `${admin.id}_safari`, name: 'Safari on an iPhone', line: `${ago(1)} · with Apple`, kind: 'phone' },
+				{
+					id: `${admin.id}_iphone`,
+					name: `${admin.name}’s iPhone`,
+					line: 'The app · iPhone 17 Pro · today 09:37',
+					kind: 'phone'
+				},
+				{
+					id: `${admin.id}_ipad`,
+					name: `${admin.name}’s iPad`,
+					line: 'The app · iPad Air · today 07:20',
+					kind: 'tablet'
+				},
+				{ id: `${admin.id}_fold`, name: `${admin.name}’s foldable`, line: `The app · ${ago(2)}`, kind: 'fold' }
+			],
+			notes: [
+				{ text: 'Wants the household’s figure first, then their own', line: `About you · ${dayLabel(today)}` },
+				{ text: 'Likes the Technical part folded away unless they ask', line: 'About you · Wed 14 Oct' },
+				{ text: 'Calls the Monzo pot ‘the joint pot’', line: 'About the household · Sat 3 Oct' }
+			],
+			owns: `You own the ${SURNAME} household: ${String(ordered.length + 1)} members and 1 invite waiting. Who can get in is in the Admin center.`,
+			keyPrompt: 'Finish in Chrome’s window: Touch ID on this Mac'
+		};
+	}
+	const [member, third] = others;
+	if (member) {
+		const masked = maskedOf(member.id, 'icloud.com');
+		out[member.id] = {
+			id: member.id,
+			name: member.name,
+			full: `${member.name} ${SURNAME}`,
+			role: 'member',
+			household: SURNAME,
+			owner,
+			ways: [
+				{
+					way: 'apple',
+					added: true,
+					line: `${masked} · your first way in, since Sun 6 Sep`,
+					alone: `${masked} · your only way in`
+				},
+				{ way: 'google', added: true, line: 'Linked Sun 6 Sep', alone: 'Linked Sun 6 Sep · your only way in' },
+				{ way: 'passkey', added: false, line: NOT_ADDED_KEY, lead: true }
+			],
+			// Their iPad was signed out by the pause at 10:07 and signs in when they next open it, so it is not listed.
+			places: [
+				{ id: `${member.id}_web`, name: 'This browser', line: 'Signed in with Apple', kind: 'laptop', here: true },
+				{
+					id: `${member.id}_iphone`,
+					name: `${member.name}’s iPhone`,
+					line: 'The app · iPhone 16 · today 10:14',
+					kind: 'phone'
+				}
+			],
+			notes: [
+				{ text: 'Prefers short answers, with the detail one tap away', line: `About you · ${ago(6)}` },
+				{ text: 'Calls the Monzo pot ‘the joint pot’', line: 'About the household · Sat 3 Oct' }
+			],
+			keyPrompt: 'Finish in the browser’s window: your fingerprint, face or screen lock'
+		};
+	}
+	for (const m of [third, ...others.slice(2)]) {
+		if (!m) continue;
+		const masked = maskedOf(m.id, 'gmail.com');
+		out[m.id] = {
+			id: m.id,
+			name: m.name,
+			full: `${m.name} ${SURNAME}`,
+			role: 'member',
+			household: SURNAME,
+			owner,
+			ways: [
+				{
+					way: 'google',
+					added: true,
+					line: `${masked} · your first way in, since Sun 11 Oct`,
+					alone: `${masked} · since Sun 11 Oct · your only way in`
+				},
+				{ way: 'apple', added: false, line: 'Not added' },
+				{ way: 'passkey', added: false, line: NOT_ADDED_KEY, lead: true }
+			],
+			places: [
+				{ id: `${m.id}_web`, name: 'This browser', line: 'Signed in with Google', kind: 'laptop', here: true },
+				{ id: `${m.id}_phone`, name: `${m.name}’s phone`, line: `The app · Pixel 9 · ${ago(1)}`, kind: 'phone' }
+			],
+			notes: [{ text: 'Calls the Monzo pot ‘the joint pot’', line: 'About the household · Sat 3 Oct' }],
+			keyPrompt: 'Finish in the browser’s window: your fingerprint, face or screen lock'
+		};
+	}
+	out[VIEWER] = {
+		id: VIEWER,
 		name: 'Meera',
 		full: 'Meera Rao',
 		role: 'viewer',
-		household: 'Dutta',
-		owner: 'Arun',
+		household: SURNAME,
+		owner,
 		ways: [
 			{
 				way: 'google',
@@ -171,23 +232,41 @@ const PEOPLE: Readonly<Record<string, You>> = {
 		notes: [],
 		keyPrompt: 'Finish in Chrome’s window: your fingerprint or screen lock',
 		newSignIn: {
-			where: 'In Meera’s chat, and as a push to her other devices',
+			where: 'In Meera’s chat, and as a push to their other devices',
 			what: 'Safari on a Mac, with Apple, today at 20:31. Was this you?',
 			place: 'Safari on a Mac'
 		}
-	}
-};
+	};
+	return out;
+}
 
-/** The member You is drawn for: the one signed in, or the owner for anyone the stub does not know (as the shell's
- * household does). `viewer_guest`, the local stack's viewer, is Meera. */
+/** The viewer MA-32's round added: the local stack's `viewer_guest`. */
+const VIEWER = 'meera';
+
+let drawn: { household: StubHousehold; people: Record<string, You> } | undefined;
+
+/** Everyone You is drawn for in the stub household: made once, from its members and its day. */
+function everyone(): { household: StubHousehold; people: Record<string, You> } {
+	if (!drawn) {
+		const household = new StubHousehold();
+		drawn = { household, people: youTable(household.members, household.today) };
+	}
+	return drawn;
+}
+
+/** The member You is drawn for: the one signed in, or the household's admin for anyone the stub does not know (as the
+ * shell's household does). `viewer_guest`, the local stack's viewer, is Meera. */
 export function youId(member: string | undefined): string {
-	if (member === 'viewer_guest') return 'meera';
-	return member && member in PEOPLE ? member : 'arun';
+	if (member === 'viewer_guest') return VIEWER;
+	const { household, people: all } = everyone();
+	return member && member in all ? member : ownerOf(household.members);
 }
 
 /** A fresh copy of a member's You, to change as the page does. */
 export function youOf(member: string | undefined): You {
-	const you = PEOPLE[youId(member)] ?? ARUN;
+	const all = everyone().people;
+	const you = all[youId(member)] ?? Object.values(all)[0];
+	if (!you) throw new Error('The household has nobody to draw You for.');
 	return structuredClone(you);
 }
 
@@ -197,7 +276,7 @@ export function personOf(member: string | undefined): { name: string; role: stri
 	return { name: you.name, role: you.role };
 }
 
-/** The line under the page's title: "Arun Dutta · owner of the Dutta household". */
+/** The line under the page's title: "Akash Dutta · owner of the Dutta household". */
 export function headLine(you: You): string {
 	const how = you.role === 'viewer' ? 'viewer in' : `${you.role} of`;
 	return `${you.full} · ${how} the ${you.household} household`;
@@ -262,7 +341,7 @@ function clock(at: Date): string {
 	return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
 }
 
-/** A way added: linked now, with the New chip; no second check (Arun, 29 Oct 2026, MA-77). */
+/** A way added: linked now, with the New chip; no second check (the owner, 29 Oct 2026, MA-77). */
 export function addWay(you: You, way: Way, at: Date): You {
 	return {
 		...you,

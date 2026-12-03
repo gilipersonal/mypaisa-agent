@@ -1,7 +1,7 @@
 <script lang="ts">
 	// People (MA-32's pick 1a, Members and devices, under MA-184 1a's head): the members with one menu each, the invites
 	// waiting and the security log, newest first. The owner's alone (ARCHITECTURE §4.5: the owner alone invites and
-	// removes); the owner's own row has no menu, since he can neither pause nor remove himself, and his own sign-outs are
+	// removes); the owner's own row has no menu, since they can neither pause nor remove themself, and their own sign-outs are
 	// in You. Every action opens one dialog over the page, its second check inside it. With only the owner so far, the
 	// list holds the first-run row: who to invite and how the link works. The security log opens on today; every day
 	// before it is one line saying how many entries and what came first, opened in the page on request (MA-381, option a).
@@ -182,8 +182,8 @@
 							<div class="rtx">
 								<span class="mp-sub mp-w6">Invite the people you share money with</span>
 								<span class="mp-foot mp-ink2">
-									Asha, or anyone else in the household. Each gets a link that works once, for 24 hours, as a member or
-									a viewer.
+									A partner, a parent, or anyone else in the household. Each gets a link that works once, for 24 hours,
+									as a member or a viewer.
 								</span>
 							</div>
 							<button

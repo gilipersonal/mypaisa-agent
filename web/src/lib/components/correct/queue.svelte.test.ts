@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { WealthSource } from '#lib/api/wealth.ts';
 import type { KeyValue } from '#lib/chat/outbox.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
+import { SCENES } from '#lib/stub/figures-v5.ts';
+import { adminOf } from '#lib/stub/oracle.ts';
 import { StubWealthSource } from '#lib/stub/source.ts';
 import { buildBudget } from '#lib/stub/budget-page.ts';
 import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
@@ -35,11 +37,16 @@ function net(start: boolean) {
 	};
 }
 
-const at = (h: number, m: number) => () => new Date(2026, 10, 6, h, m);
+const at = (h: number, m: number) => () => new Date(2026, 11, 2, h, m);
 const settle = () => new Promise((r) => setTimeout(r, 0));
-const PLAN = { target: 'budget' as const, id: 'plan:Eating out', value: '220', seen: '180' };
+/** The household's admin, from household-v5. */
+const ADMIN = adminOf().id;
+/** Eating out's plan as the figure set holds it (the scenes' November close), and a correction to it. */
+const EATING = SCENES.budget_close.plan.find((r) => r.category === 'Eating out')?.plan ?? 0;
+const PLAN = { target: 'budget' as const, id: 'plan:Eating out', value: String(EATING + 40), seen: String(EATING) };
+const WORDS = `£${String(EATING)} → £${String(EATING + 40)} a month`;
 const plan = (h: StubHousehold) =>
-	buildBudget(h, { view: 'household', currency: 'GBP' }, new Date(2026, 10, 6, 10, 9)).details.find(
+	buildBudget(h, { view: 'household', currency: 'GBP' }, new Date(2026, 11, 2, 10, 9)).details.find(
 		(d) => d.line === 'spending'
 	);
 
@@ -54,14 +61,14 @@ describe('MA-201 AC3: offline corrections, for every page at once', () => {
 			new StubWealthSource(h, at(10, 9)),
 			() => (reads += 1),
 			w,
-			'arun',
+			ADMIN,
 			at(10, 9),
 			() => 'c1'
 		);
 		const stop = q.start();
 		expect(q.online).toBe(false);
-		q.queue('budget:plan:Eating out', { to: 'budget', correction: PLAN }, '£180 → £220 a month', 'the plan');
-		expect(q.waiting('budget:plan:Eating out')?.at).toBe(new Date(2026, 10, 6, 10, 9).toISOString());
+		q.queue('budget:plan:Eating out', { to: 'budget', correction: PLAN }, WORDS, 'the plan');
+		expect(q.waiting('budget:plan:Eating out')?.at).toBe(new Date(2026, 11, 2, 10, 9).toISOString());
 		expect(h.budgetEdits).toEqual([]);
 		// a reload still has it
 		expect(new CorrectionOutbox(store).list().map((p) => p.id)).toEqual(['c1']);
@@ -74,7 +81,7 @@ describe('MA-201 AC3: offline corrections, for every page at once', () => {
 		expect(reads).toBe(1);
 		const rows = plan(h);
 		expect(rows?.kind === 'spending' && rows.rows.find((r) => r.id === 'Eating out')?.saved?.audit).toBe(
-			'Audit · Eating out · plan £180 → £220 a month, from November · Arun · Fri 6 Nov 10:09 · in place'
+			`Audit · Eating out · plan ${WORDS}, from December · ${adminOf().name} · Wed 2 Dec 10:09 · in place`
 		);
 		// sent once: a second online sends nothing again
 		w.set(false);
@@ -92,16 +99,16 @@ describe('MA-201 AC3: offline corrections, for every page at once', () => {
 		const h = new StubHousehold();
 		const w = net(false);
 		const source = new StubWealthSource(h, at(10, 9));
-		const q = new CorrectionQueue(new CorrectionOutbox(memory()), source, () => undefined, w, 'arun', at(10, 9));
+		const q = new CorrectionQueue(new CorrectionOutbox(memory()), source, () => undefined, w, ADMIN, at(10, 9));
 		q.start();
 		const home = { recordId: 'home', field: 'value', value: '428000', seen: '415000' };
 		q.queue(recordKey(home), { to: 'record', correction: home }, '£415,000 → £428,000', 'the value');
-		const salary = { target: 'assumption' as const, id: 'pay_arun', value: '4.8', seen: '4.17' };
-		q.queue('assumption:pay_arun', { to: 'projection', correction: salary }, '4.17% → 4.8%', 'the assumption');
-		q.queue('budget:plan:Eating out', { to: 'budget', correction: PLAN }, '£180 → £220 a month', 'the plan');
+		const growth = { target: 'assumption' as const, id: 'valuation_cagr', value: '6.5', seen: '6' };
+		q.queue('assumption:valuation_cagr', { to: 'projection', correction: growth }, '6% → 6.5%', 'the assumption');
+		q.queue('budget:plan:Eating out', { to: 'budget', correction: PLAN }, WORDS, 'the plan');
 		// meanwhile, at another door, each record moves
 		await source.correctRecord({ recordId: 'home', field: 'value', value: '420000', seen: '415000' });
-		await source.correctProjection({ target: 'assumption', id: 'pay_arun', value: '5' });
+		await source.correctProjection({ target: 'assumption', id: 'valuation_cagr', value: '7' });
 		await source.correctBudget({ target: 'budget', id: 'plan:Eating out', value: '200' });
 		w.set(true);
 		await settle();
@@ -111,7 +118,7 @@ describe('MA-201 AC3: offline corrections, for every page at once', () => {
 			return r && 'refused' in r ? r.refused : undefined;
 		};
 		expect(reason('record:home:value')).toContain('It was £415,000 here and is £420,000 now');
-		expect(reason('assumption:pay_arun')).toBe('Arun’s salary growth changed while this waited. It is 5% now.');
+		expect(reason('assumption:valuation_cagr')).toMatch(/ changed while this waited\. It is 7%/);
 		expect(reason('budget:plan:Eating out')).toBe('the figure changed while this waited. It is £200 a month now.');
 		expect(h.assets.find((a) => a.id === 'home')?.value).toBe(420000);
 		expect(q.head('record:home:value')).toBe('Changed at another door');
@@ -125,7 +132,7 @@ describe('MA-201 AC3: offline corrections, for every page at once', () => {
 			new StubWealthSource(h),
 			() => undefined,
 			net(false),
-			'arun'
+			ADMIN
 		);
 		off.start();
 		const p = off.queue('budget:plan:Eating out', { to: 'budget', correction: PLAN }, 'w', 'the plan');
@@ -137,7 +144,7 @@ describe('MA-201 AC3: offline corrections, for every page at once', () => {
 			new StubWealthSource(h),
 			() => undefined,
 			net(true),
-			'arun'
+			ADMIN
 		);
 		later.start();
 		await settle();
@@ -154,7 +161,7 @@ describe('MA-201 AC3: offline corrections, for every page at once', () => {
 			{} as WealthSource,
 			() => undefined,
 			net(true),
-			'arun'
+			ADMIN
 		);
 		expect(() => {
 			provideCorrections(q);

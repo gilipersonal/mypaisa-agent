@@ -215,8 +215,8 @@ All planned (ARCHITECTURE §21.2, §22.3, §11.1) but the last row. Nothing here
 
 ## Boundary 10: the owner's real figures on the laptop
 
-Added 2 Dec 2026 (MA-378). The web app's stub runs on made-up figures: household-v4 by default until MA-380, and
-household-v5, with the shape of the owner's own household (`ARCHITECTURE.md` §8.4). The real figures load only in the
+Added 2 Dec 2026 (MA-378). The web app's stub runs on made-up figures: household-v5 by default since MA-380,
+with the shape of the owner's own household (`ARCHITECTURE.md` §8.4). The real figures load only in the
 dev server on the owner's laptop, from a file git ignores (A12). The new entry point is the Vite dev server's virtual
 module `virtual:mypaisa/local-figures` under `pnpm dev:local`. The repo is public, so a real figure committed or built
 is exposed at once.

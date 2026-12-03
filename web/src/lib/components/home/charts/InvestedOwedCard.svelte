@@ -169,7 +169,7 @@
 							</span>
 						</span>
 					{:else}
-						<span class="hc-big">{crossing ? crossing.label : `Not by ${h.to}`}</span>
+						<span class="hc-big">{crossing ? crossing.label : (data.headline.already ?? `Not by ${h.to}`)}</span>
 						<span class="mp-sub mp-ink2">
 							{data.headline.text}
 							<Amount fig={data.headline.fig} />
@@ -283,8 +283,7 @@
 				</div>
 				<div class="hc-stk" role="img" aria-label={h.partsAria}>
 					{#each h.parts as p (p.id)}
-						<span class={p.tone} class:hc-dim={chosenPart && chosenPart.id !== p.id} style:flex="{p.fig.amount} 1 0"
-						></span>
+						<span class={p.tone} class:hc-dim={chosenPart && chosenPart.id !== p.id} style:flex="{p.bar} 1 0"></span>
 					{/each}
 				</div>
 				<div class="hc-rows">
@@ -295,7 +294,7 @@
 							class:on={part === p.id}
 							class:hc-dim={part !== undefined && part !== p.id}
 							aria-pressed={part === p.id}
-							aria-label="{p.label}, {said(p.fig.amount)}, {p.shareText} of what is invested by {h.to}"
+							aria-label="{p.label}, {p.fig.pre ?? ''}{said(p.fig.amount)}, {p.shareText} of what is invested by {h.to}"
 							onclick={() => (part = part === p.id ? undefined : p.id)}
 						>
 							<span class="hc-sw {p.tone}"></span>

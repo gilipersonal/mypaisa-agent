@@ -1,11 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminRefused, CheckStopped, type AdminAction } from '#lib/api/admin.ts';
 import { StubCheck, StubSignIn, checkScriptOf } from './admin-check.ts';
+import { SCENES } from './figures-v5.ts';
+import { adminOf, nonAdmins } from './oracle.ts';
 
-const PAUSE: AdminAction = { kind: 'pause', member: 'asha' };
-const REMOVE: AdminAction = { kind: 'remove', member: 'asha' };
-const NOW = '2026-10-26T10:07:00';
-const MINE = ['apple:arun', 'google:arun'];
+/** The household's admin, who confirms, and its first member who is not one, whom the actions are about. */
+const ADMIN = adminOf().id;
+const MEMBER = nonAdmins()[0]?.id ?? '';
+const TODAY = SCENES.clock.today;
+
+const PAUSE: AdminAction = { kind: 'pause', member: MEMBER };
+const REMOVE: AdminAction = { kind: 'remove', member: MEMBER };
+const NOW = `${TODAY}T10:07:00`;
+const MINE = [`apple:${ADMIN}`, `google:${ADMIN}`];
 
 function refusal(fn: () => void): AdminRefused {
 	try {
@@ -22,7 +29,7 @@ describe('MA-76 AC1: the second check is bound to its one action', () => {
 		const check = new StubCheck();
 		const c = check.issue(PAUSE, NOW);
 		expect(() => {
-			check.verify(PAUSE, { way: 'apple', account: 'apple:arun', nonce: c.nonce, at: NOW }, MINE, NOW);
+			check.verify(PAUSE, { way: 'apple', account: `apple:${ADMIN}`, nonce: c.nonce, at: NOW }, MINE, NOW);
 		}).not.toThrow();
 	});
 
@@ -31,7 +38,7 @@ describe('MA-76 AC1: the second check is bound to its one action', () => {
 		const c = check.issue(PAUSE, NOW);
 		expect(
 			refusal(() => {
-				check.verify(REMOVE, { way: 'apple', account: 'apple:arun', nonce: c.nonce, at: NOW }, MINE, NOW);
+				check.verify(REMOVE, { way: 'apple', account: `apple:${ADMIN}`, nonce: c.nonce, at: NOW }, MINE, NOW);
 			}).reason
 		).toBe('not-this-change');
 		const d = check.issue(PAUSE, NOW);
@@ -39,7 +46,7 @@ describe('MA-76 AC1: the second check is bound to its one action', () => {
 			refusal(() => {
 				check.verify(
 					{ kind: 'pause', member: 'meera' },
-					{ way: 'apple', account: 'apple:arun', nonce: d.nonce, at: NOW },
+					{ way: 'apple', account: `apple:${ADMIN}`, nonce: d.nonce, at: NOW },
 					MINE,
 					NOW
 				);
@@ -51,7 +58,7 @@ describe('MA-76 AC1: the second check is bound to its one action', () => {
 		const check = new StubCheck();
 		expect(
 			refusal(() => {
-				check.verify(PAUSE, { way: 'apple', account: 'apple:arun', nonce: 'forged', at: NOW }, MINE, NOW);
+				check.verify(PAUSE, { way: 'apple', account: `apple:${ADMIN}`, nonce: 'forged', at: NOW }, MINE, NOW);
 			}).reason
 		).toBe('not-this-change');
 	});
@@ -59,7 +66,7 @@ describe('MA-76 AC1: the second check is bound to its one action', () => {
 	it('uses a sign-in once: the same one again is refused', () => {
 		const check = new StubCheck();
 		const c = check.issue(PAUSE, NOW);
-		const a = { way: 'apple' as const, account: 'apple:arun', nonce: c.nonce, at: NOW };
+		const a = { way: 'apple' as const, account: `apple:${ADMIN}`, nonce: c.nonce, at: NOW };
 		check.verify(PAUSE, a, MINE, NOW);
 		expect(
 			refusal(() => {
@@ -86,7 +93,7 @@ describe('MA-76 AC2: a sign-in that is not the member’s, or is stale, is refus
 		const r = refusal(() => {
 			check.verify(
 				PAUSE,
-				{ way: 'apple', account: 'apple:arun', nonce: c.nonce, at: '2026-10-26T10:02:00' },
+				{ way: 'apple', account: `apple:${ADMIN}`, nonce: c.nonce, at: `${TODAY}T10:02:00` },
 				MINE,
 				NOW
 			);
@@ -101,7 +108,7 @@ describe('MA-76 AC2: a sign-in that is not the member’s, or is stale, is refus
 		expect(() => {
 			check.verify(
 				PAUSE,
-				{ way: 'google', account: 'google:arun', nonce: c.nonce, at: '2026-10-26T10:02:01' },
+				{ way: 'google', account: `google:${ADMIN}`, nonce: c.nonce, at: `${TODAY}T10:02:01` },
 				MINE,
 				NOW
 			);
@@ -117,12 +124,12 @@ describe('the simulated Apple, Google and passkey sign-in', () => {
 		vi.useRealTimers();
 	});
 	const challenge = { nonce: 'n1', for: 'x', at: NOW };
-	const accounts = () => ({ apple: 'apple:arun', google: 'google:arun' });
+	const accounts = () => ({ apple: `apple:${ADMIN}`, google: `google:${ADMIN}` });
 
 	it('answers with the member’s account and the challenge’s nonce, after a moment', async () => {
 		const p = new StubSignIn(accounts, () => NOW).signIn('apple', challenge);
 		vi.advanceTimersByTime(1200);
-		await expect(p).resolves.toEqual({ way: 'apple', account: 'apple:arun', nonce: 'n1', at: NOW });
+		await expect(p).resolves.toEqual({ way: 'apple', account: `apple:${ADMIN}`, nonce: 'n1', at: NOW });
 	});
 
 	it('plays each scripted outcome', async () => {
@@ -134,15 +141,15 @@ describe('the simulated Apple, Google and passkey sign-in', () => {
 		await expect(run('cancelled')).rejects.toBeInstanceOf(CheckStopped);
 		await expect(run('signed-out')).rejects.toMatchObject({ reason: 'signed-out' });
 		await expect(run('no-passkey', 'passkey')).rejects.toMatchObject({ reason: 'no-passkey' });
-		await expect(run('no-passkey', 'apple')).resolves.toMatchObject({ account: 'apple:arun' });
+		await expect(run('no-passkey', 'apple')).resolves.toMatchObject({ account: `apple:${ADMIN}` });
 		await expect(run('other')).resolves.toMatchObject({ account: 'apple:someone-else' });
-		await expect(run('stale')).resolves.toMatchObject({ at: '2026-10-26T10:01:00' });
+		await expect(run('stale')).resolves.toMatchObject({ at: `${TODAY}T10:01:00` });
 		await expect(run('passkey', 'passkey')).resolves.toMatchObject({ account: 'passkey:unlinked' });
 	});
 
 	it('reads its script from the address, passing by default', () => {
 		expect(checkScriptOf('')).toBe('pass');
 		expect(checkScriptOf('?check=nonsense')).toBe('pass');
-		expect(checkScriptOf('?as=asha&check=stale')).toBe('stale');
+		expect(checkScriptOf(`?as=${MEMBER}&check=stale`)).toBe('stale');
 	});
 });

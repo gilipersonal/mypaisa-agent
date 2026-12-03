@@ -204,7 +204,7 @@ export interface AssetsPage {
 	/** Under the title: "17 assets in the UK and India · Illustrative figures". */
 	head: string;
 	admin: boolean;
-	/** "Arun", the household's admin, named to a member on the empty page. */
+	/** The household's admin, by name, named to a member on the empty page. */
 	adminName: string;
 	filters: AssetFilters;
 	menus: FilterMenu[];
@@ -385,7 +385,7 @@ export interface RecordSheet {
 	saved?: SavedNote;
 	sections: SheetSection[];
 	admin: boolean;
-	/** For a member who is not an admin: who corrects a figure (MA-201), "Only an admin corrects a figure; Arun is one.
+	/** For a member who is not an admin: who corrects a figure (MA-201), "Only an admin corrects a figure; <the admin> is one.
 	 * Ask about any figure in the chat." */
 	lock?: string;
 	/** What Ask and Update say in the chat. */

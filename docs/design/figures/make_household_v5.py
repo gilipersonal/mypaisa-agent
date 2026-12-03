@@ -299,7 +299,7 @@ asset('workplace_pension', 'Workplace pension · Aviva', 'GBP', [[A, 100]], _pen
       # null and it grows at the default 6%, as a pension with no reliable history does; its valuations stay.
       {'method': 'valuation_xirr', 'rate': None, 'from': _earlier_day.isoformat(), 'to': _valued.isoformat(),
        'flows': [], 'note': 'two dated valuations, but no reliable history: their XIRR is not used, and it grows at '
-                            'the default 6% a year (Arun, 2 Dec 2026)', 'cashflows': flows_note(_cfs),
+                            'the default 6% a year (the owner, 2 Dec 2026)', 'cashflows': flows_note(_cfs),
        'valuations': 2},
       value_note='the newest statement', unlocks_at=57,
       earlier_values=[{'what': 'an earlier statement', 'value': float(_earlier), 'as_of': _earlier_day.isoformat()},

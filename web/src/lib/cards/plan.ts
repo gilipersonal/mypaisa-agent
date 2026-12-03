@@ -37,7 +37,7 @@ export interface PlanBars {
 }
 
 /** A button under a card's rows that takes the member somewhere or shows something again (MA-263): "See November's
- * budget", "See the three ways"; or, on a refusal, what the agent can do instead (MA-96): "Tell Arun", "Show it as a
+ * budget", "See the three ways"; or, on a refusal, what the agent can do instead (MA-96): "Tell" and the admin's name, "Show it as a
  * what-if". `action` is what the tap sends; `primary` draws the one the card leads with. */
 export interface PlanLink {
 	action: `go.${string}` | `ways.${string}` | `ask.${string}`;

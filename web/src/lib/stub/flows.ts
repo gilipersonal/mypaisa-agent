@@ -1,12 +1,18 @@
 /** What the guided flows ask about, from the stub household (MA-39; board Web v4 · Guided flows 1a): the holdings money
  * is logged against, with the short list first; the records whose value is updated by hand, what is due first; and the
- * sums a Confirm shows, as the engine would work them out from the figure set. Balanced's NAV of 18.57 is ARCHITECTURE
- * §8.2's (the figure set holds no units for Balanced), as MA-156's round used it; every other figure is the set's own. A
- * stand-in for the engine and the registry; each phase's backend story replaces what reads this. */
+ * sums a Confirm shows, as the engine would work them out from the figure set. Every word about a record is worded from
+ * the household (MA-380): whose it is from its owners, where it is held from its account, its price from the record or
+ * the day's prices at the scenes' close, and what is due from its own dates. Balanced's NAV is the day's prices' own
+ * (`./record-parts.ts`), as MA-156's round used it. A stand-in for the engine and the registry; each phase's backend
+ * story replaces what reads this. */
 import { formatMoney, type Currency } from '#lib/formatting/money.ts';
-import { dayLabel } from './dates.ts';
+import { dayLabel, dayParts, shortDay } from './dates.ts';
 import type { StubAsset, StubHousehold } from './household.ts';
-import { HOUSEHOLD, totals } from './sums.ts';
+import { HOLDINGS as PRICED, listWords } from './record-parts.ts';
+import { HOUSEHOLD, totals, type Totals } from './sums.ts';
+
+/** How a holding's price is written: a fund's NAV at the close, a folio's NAV, or a share's price at the close. */
+export type PriceWords = 'fund' | 'nav' | 'share';
 
 /** A holding money is logged against, with the words the board writes for it. */
 export interface FlowHolding {
@@ -17,13 +23,9 @@ export interface FlowHolding {
 	named: string;
 	/** The before → after row's label: "Balanced", "Parag Parikh". */
 	row: string;
-	/** Under its name in the long list: "Arun · ISA at Monzo". */
-	note: string;
-	/** After its name on the Holding row: "Arun’s ISA". */
-	where: string;
-	/** The price units are worked out at, its words on the Units row, and its source in the Technical fold. */
-	price?: { value: number; words: string; source: string };
-	/** Whose contract note brings the exact units. */
+	/** How its price is written, when units are worked out from one (`holdingPrice`). */
+	price?: PriceWords;
+	/** Whose contract note brings the exact units; the Holding row then names only the wrapper: "Akash’s ISA". */
 	broker?: string;
 	/** What the member may call it. */
 	alias: RegExp;
@@ -35,80 +37,109 @@ export const HOLDINGS: readonly FlowHolding[] = [
 		short: 'Balanced',
 		named: 'Balanced',
 		row: 'Balanced',
-		note: 'Arun · ISA at Monzo',
-		where: 'Arun’s ISA',
-		price: { value: 18.57, words: 'Friday’s NAV of 18.57', source: '18.57 · Fri 23 Oct close · registry ✓' },
+		price: 'fund',
 		broker: 'Monzo',
 		alias: /\bbalanced\b/i
 	},
-	{
-		id: 'nasdaq',
-		short: 'NASDAQ 100 ETF',
-		named: 'NASDAQ 100 ETF',
-		row: 'NASDAQ 100 ETF',
-		note: 'Asha · ISA',
-		where: 'Asha’s ISA',
-		alias: /\bnasdaq\b/i
-	},
+	{ id: 'nasdaq', short: 'NASDAQ 100 ETF', named: 'NASDAQ 100 ETF', row: 'NASDAQ 100 ETF', alias: /\bnasdaq\b/i },
 	{
 		id: 'ppfas',
 		short: 'Parag Parikh Flexi Cap',
 		named: 'Parag Parikh Flexi Cap · Direct Growth',
 		row: 'Parag Parikh',
-		note: 'Asha · MF folio at CAMS',
-		where: 'Asha’s MF folio at CAMS',
-		price: { value: 87.3, words: 'NAV 87.30', source: '87.30 · Fri 23 Oct · registry ✓' },
+		price: 'nav',
 		alias: /\bparag\b|\bflexi ?cap\b/i
 	},
-	{
-		id: 'robotics',
-		short: 'Robotics ETF',
-		named: 'Robotics ETF',
-		row: 'Robotics ETF',
-		note: 'Arun · GIA',
-		where: 'Arun’s GIA',
-		alias: /\brobotics\b/i
-	},
-	{
-		id: 'silver',
-		short: 'Silver ETC',
-		named: 'Silver ETC',
-		row: 'Silver ETC',
-		note: 'Arun · GIA',
-		where: 'Arun’s GIA',
-		alias: /\bsilver\b/i
-	},
-	{
-		id: 'infosys',
-		short: 'Infosys',
-		named: 'Infosys',
-		row: 'Infosys',
-		note: 'Arun · Demat at Zerodha',
-		where: 'Arun’s Demat at Zerodha',
-		price: { value: 1480.5, words: '₹1,480.50 a share', source: '1,480.50 · Fri 23 Oct close · registry ✓' },
-		alias: /\binfosys\b/i
-	}
+	{ id: 'robotics', short: 'Robotics ETF', named: 'Robotics ETF', row: 'Robotics ETF', alias: /\brobotics\b/i },
+	{ id: 'silver', short: 'Silver ETC', named: 'Silver ETC', row: 'Silver ETC', alias: /\bsilver\b/i },
+	{ id: 'infosys', short: 'Infosys', named: 'Infosys', row: 'Infosys', price: 'share', alias: /\binfosys\b/i }
 ];
 
 /** "Your three most used come first." */
 export const SHORT_LIST = 3;
 
-/** A record whose value is updated by hand, with the words the long list writes under it. Due ones come first. */
+/** A record whose value is updated by hand. Due ones come first. */
 export interface FlowValued {
 	id: string;
-	note: string;
 	alias: RegExp;
 }
 
 export const VALUED: readonly FlowValued[] = [
-	{ id: 'home', note: 'Arun and Asha · due Fri 30 Oct', alias: /\bhome\b|\breading\b/i },
-	{ id: 'pune', note: 'Arun and Asha · overdue since 15 Jul', alias: /\bpune\b|\bflat\b/i },
-	{ id: 'pension_arun', note: 'Arun · valued 30 Sep', alias: /\baviva\b|\bpension\b/i },
-	{ id: 'sipp_asha', note: 'Asha · valued 30 Sep', alias: /\bsipp\b|\bvanguard\b/i },
-	{ id: 'lic', note: 'Asha · surrender value', alias: /\blic\b|\bjeevan\b/i },
-	{ id: 'pot', note: 'Arun and Asha · cash', alias: /\bpot\b/i },
-	{ id: 'nre', note: 'Arun · cash', alias: /\bnre\b|\bhdfc\b/i }
+	{ id: 'home', alias: /\bhome\b|\breading\b/i },
+	{ id: 'pune', alias: /\bpune\b|\bflat\b/i },
+	{ id: 'pension_arun', alias: /\baviva\b|\bpension\b/i },
+	{ id: 'sipp_asha', alias: /\bsipp\b|\bvanguard\b/i },
+	{ id: 'lic', alias: /\blic\b|\bjeevan\b/i },
+	{ id: 'pot', alias: /\bpot\b/i },
+	{ id: 'nre', alias: /\bnre\b|\bhdfc\b/i }
 ];
+
+const WEEKDAY: Readonly<Record<string, string>> = {
+	Mon: 'Monday',
+	Tue: 'Tuesday',
+	Wed: 'Wednesday',
+	Thu: 'Thursday',
+	Fri: 'Friday',
+	Sat: 'Saturday',
+	Sun: 'Sunday'
+};
+
+/** Where a record is held, as the long list writes it: "ISA at Monzo", "MF folio at CAMS", "GIA". */
+function heldAt(a: Pick<StubAsset, 'account'>): string {
+	return (a.account ?? '').replace(' · ', ' at ');
+}
+
+/** Under a holding's name in the long list: "Akash · ISA at Monzo". */
+export function holdingNote(h: StubHousehold, a: StubAsset): string {
+	return [ownersOf(h, a), heldAt(a)].filter(Boolean).join(' · ');
+}
+
+/** After a holding's name on the Holding row: "Akash’s Demat at Zerodha", or only the wrapper, "Akash’s ISA", where
+ * the broker is named on the card already. */
+export function holdingWhere(h: StubHousehold, a: StubAsset, x?: FlowHolding): string {
+	const at = x?.broker ? (a.account ?? '').split(' · ')[0] : heldAt(a);
+	return `${ownersOf(h, a)}’s ${at ?? ''}`.trim();
+}
+
+/** The price units are worked out at, its words on the Units row, and its source in the Technical fold, at the scenes'
+ * close: "Tuesday’s NAV of 18.57", "18.57 · Tue 1 Dec close · registry ✓". */
+export function holdingPrice(
+	h: StubHousehold,
+	x: FlowHolding,
+	a: StubAsset
+): { value: number; words: string; source: string } | undefined {
+	const value = a.nav ?? a.price ?? PRICED[a.id]?.price;
+	if (!x.price || value === undefined) return undefined;
+	const at = h.scenes.clock.prices_as_of;
+	const day = dayLabel(at);
+	const shown = formatMoney(value.toFixed(2), a.ccy).replace(/^[^\d]+/, '');
+	if (x.price === 'fund')
+		return {
+			value,
+			words: `${WEEKDAY[dayParts(at).weekday] ?? ''}’s NAV of ${shown}`,
+			source: `${shown} · ${day} close · registry ✓`
+		};
+	if (x.price === 'nav') return { value, words: `NAV ${shown}`, source: `${shown} · ${day} · registry ✓` };
+	return {
+		value,
+		words: `${formatMoney(value.toFixed(2), a.ccy)} a share`,
+		source: `${shown} · ${day} close · registry ✓`
+	};
+}
+
+/** Under a valued record's name in the long list: whose, then when it is due, when it was valued, or what it is:
+ * "Akash and Mashu · due Sun 6 Dec", "… · overdue since 15 Jul", "Akash · valued 30 Sep", "Mashu · surrender value". */
+export function valuedNote(h: StubHousehold, a: StubAsset): string {
+	const due = a.valuation_due;
+	const what = due
+		? due >= h.today
+			? `due ${dayLabel(due)}`
+			: `overdue since ${shortDay(due)}`
+		: a.valued
+			? `valued ${shortDay(a.valued)}`
+			: (a.value_note ?? (a.kind === 'cash' || a.kind === 'savings_account' ? 'cash' : ''));
+	return [ownersOf(h, a), what].filter(Boolean).join(' · ');
+}
 
 /** "What’s due comes first." */
 export const DUE_FIRST = 2;
@@ -143,21 +174,29 @@ export function rounded(value: number, places: number): number {
 	return Math.sign(value) * (Math.round(Math.abs(value) * f + 1e-9) / f);
 }
 
+/** The household's totals with its assets as given: `totals` reads only the records, the rates and the members. */
+function totalsWith(h: StubHousehold, assets: readonly StubAsset[]): Totals {
+	return totals({ assets, debts: h.debts, rates: h.rates, members: h.members } as unknown as StubHousehold, HOUSEHOLD);
+}
+
 /** The household's net worth in pounds, now and with one record's value changed or one record added. */
 export function netWorths(h: StubHousehold, change: StubAsset): { before: number; after: number } {
 	const before = totals(h, HOUSEHOLD).net;
-	const assets = [...h.assets.filter((a) => a.id !== change.id), change];
-	// `totals` reads only the records, the rates and the members: the household as it would be after the change.
-	const after = totals(
-		{ assets, debts: h.debts, rates: h.rates, members: h.members } as unknown as StubHousehold,
-		HOUSEHOLD
-	).net;
+	const after = totalsWith(h, [...h.assets.filter((a) => a.id !== change.id), change]).net;
 	return { before, after };
 }
 
-/** Who owns a record, as a list writes it: "Arun", "Asha", or "Arun and Asha". */
+/** The household's totals in pounds as they were before one record was added: without it. */
+export function totalsWithout(h: StubHousehold, id: string): Totals {
+	return totalsWith(
+		h,
+		h.assets.filter((a) => a.id !== id)
+	);
+}
+
+/** Who owns a record, as a list writes it: a member's name, or every owner's: "Akash and Mashu". */
 export function ownersOf(h: StubHousehold, asset: Pick<StubAsset, 'owners'>): string {
-	return asset.owners.map(([id]) => h.member(id)?.name ?? id).join(' and ');
+	return listWords(asset.owners.map(([id]) => h.member(id)?.name ?? id));
 }
 
 /** The household's calendar day `offset` days from its today, as an ISO date. */
@@ -166,7 +205,7 @@ export function dayFrom(h: StubHousehold, offset: number): string {
 	return new Date(Date.UTC(y, m - 1, d + offset)).toISOString().slice(0, 10);
 }
 
-/** "Today, Mon 26 Oct", "Yesterday, Sun 25 Oct", or "Thu 22 Oct". */
+/** "Today, Wed 2 Dec", "Yesterday, Tue 1 Dec", or "Fri 27 Nov". */
 export function whenLabel(h: StubHousehold, iso: string): string {
 	if (iso === h.today) return `Today, ${dayLabel(iso)}`;
 	if (iso === dayFrom(h, -1)) return `Yesterday, ${dayLabel(iso)}`;

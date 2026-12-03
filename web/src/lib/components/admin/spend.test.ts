@@ -2,9 +2,16 @@ import { describe, expect, it } from 'vitest';
 import type { Rich } from './rich.ts';
 import { plain } from './rich.ts';
 import { StubAdminSource } from '#lib/stub/admin.ts';
+import { SCENES } from '#lib/stub/figures-v5.ts';
+import { adminOf, nonAdmins } from '#lib/stub/oracle.ts';
 import { awsPreview, ceilingPreview, guardsPreview, hardLimitPreview, renewalPreview, stepsPreview } from './spend.ts';
 
 const spend = async () => new StubAdminSource().spend();
+/** The boards' day, and the household's members as the guards name them: the admin first. */
+const TODAY = SCENES.clock.today;
+const ADMIN = adminOf();
+const [MEMBER, THIRD] = nonAdmins();
+if (!MEMBER || !THIRD) throw new Error('household-v5 has two members who are not the admin');
 const say = (w: Rich | undefined) => plain(w ?? [], false);
 
 describe('MA-116 AC2: moving the ceiling says what happens before the check', () => {
@@ -15,7 +22,7 @@ describe('MA-116 AC2: moving the ceiling says what happens before the check', ()
 		expect(p.off).toBeUndefined();
 		expect(p.what).toBe('move the prod ceiling to $140');
 		expect(say(p.cons[0])).toBe('$18 of $140 is 13%: MyPaisa stays on Normal, as now.');
-		expect(say(p.cons[1])).toBe('From the next model call, to the renewal on Tue 3 Nov; then it stays.');
+		expect(say(p.cons[1])).toBe('From the next model call, to the renewal on Thu 10 Dec; then it stays.');
 		expect(p.ladder.map((r) => r.usd)).toEqual([98, 119, 133, 140]);
 	});
 
@@ -63,7 +70,7 @@ describe('MA-116 AC2: moving the ceiling says what happens before the check', ()
 		const { claude } = await spend();
 		const p = ceilingPreview(15, claude, false, false);
 		expect(say(p.stops)).toBe(
-			'$18.02 is already spent this cycle, more than $15. From the next call MyPaisa is on Templates only until Tue 3 Nov, or until the ceiling is above $18.02.'
+			'$18.02 is already spent this cycle, more than $15. From the next call MyPaisa is on Templates only until Thu 10 Dec, or until the ceiling is above $18.02.'
 		);
 		expect(p.what).toBe('set the ceiling to $15 and stop Claude now');
 		expect(ceilingPreview(15, claude, true, false).what).toBe(
@@ -114,18 +121,18 @@ describe('MA-116 AC3: the hard limit, the steps, the renewal day and the guards'
 		);
 	});
 
-	it('renews on the 1st: this cycle ends two days early', async () => {
+	it('renews on the 8th: this cycle ends two days early', async () => {
 		const { claude } = await spend();
-		const p = renewalPreview(1, claude, '2026-10-26');
+		const p = renewalPreview(8, claude, TODAY);
 		expect(p.cons.map(say)).toEqual([
-			'This cycle ends Sat 31 Oct, two days early; its $160 ceiling holds to then.',
-			'From Sun 1 Nov the meter starts again at $0 on the 1st of each month.',
+			'This cycle ends Mon 7 Dec, two days early; its $160 ceiling holds to then.',
+			'From Tue 8 Dec the meter starts again at $0 on the 8th of each month.',
 			'Change it only when the Console’s day has changed too, or the meter and the bill disagree for those days.'
 		]);
-		expect(p.what).toBe('renew the cycle on the 1st');
-		expect(say(renewalPreview(4, claude, '2026-10-26').cons[0])).toContain('one day late');
-		expect(say(renewalPreview(28, claude, '2026-10-26').cons[0])).toContain('Tue 27 Oct, six days early');
-		expect(renewalPreview(3, claude, '2026-10-26').off).toBeDefined();
+		expect(p.what).toBe('renew the cycle on the 8th');
+		expect(say(renewalPreview(11, claude, TODAY).cons[0])).toContain('one day late');
+		expect(say(renewalPreview(4, claude, TODAY).cons[0])).toContain('Thu 3 Dec, six days early');
+		expect(renewalPreview(10, claude, TODAY).off).toBeDefined();
 	});
 
 	it('sets each member’s share to 50%: $96 to $80, both under it', async () => {
@@ -134,7 +141,7 @@ describe('MA-116 AC3: the hard limit, the steps, the renewal day and the guards'
 		expect(p.what).toBe('set each member’s share to 50%');
 		expect(p.ba.map((b) => `${say(b.was)} > ${say(b.now)}`)).toEqual(['$96 each > $80 each']);
 		expect(say(p.cons[0])).toBe(
-			'Arun has used $9.42 and Asha $4.10 this cycle, both under $80: nothing changes today.'
+			`${ADMIN.name} has used $9.42, ${MEMBER.name} $2.85 and ${THIRD.name} $1.25 this cycle, all under $80: nothing changes today.`
 		);
 		expect(say(p.cons[1])).toBe('Past $80, that member’s chat runs at the 95% step to the renewal.');
 		expect(guardsPreview({ share: 60, dayTimes: 4, calls: 8 }, claude).what).toBe(
@@ -146,11 +153,13 @@ describe('MA-116 AC3: the hard limit, the steps, the renewal day and the guards'
 	});
 
 	it('says who is past a lower share', async () => {
-		const { claude } = await new StubAdminSource({ scenarios: ['nov'] }).spend();
+		const { claude } = await new StubAdminSource({ scenarios: ['month'] }).spend();
 		const p = guardsPreview({ share: 30, dayTimes: 3, calls: 8 }, claude);
-		expect(say(p.cons[0])).toBe('Arun has used more than $48: that chat runs at the 95% step from the next call.');
+		expect(say(p.cons[0])).toBe(
+			`${ADMIN.name} has used more than $48: that chat runs at the 95% step from the next call.`
+		);
 		const q = guardsPreview({ share: 10, dayTimes: 3, calls: 8 }, claude);
-		expect(say(q.cons[0])).toContain('Arun and Asha have used more than $16');
+		expect(say(q.cons[0])).toContain(`${ADMIN.name} and ${MEMBER.name} have used more than $16`);
 	});
 });
 
@@ -192,9 +201,9 @@ describe('MA-137 AC1: the AWS cap and its steps', () => {
 		const { aws } = await spend();
 		expect(awsPreview(75, true, true, aws).state).toBe('err');
 		expect(awsPreview(50, true, true, aws).off).toBeDefined();
-		const nov = (await new StubAdminSource({ scenarios: ['nov'] }).spend()).aws;
-		expect(say(awsPreview(50, true, true, { ...nov, cap: '45' }).cons[0])).toContain('the 80% step is reached');
-		expect(say(awsPreview(40, true, true, nov).cons[0])).toContain('the 100% step is reached');
-		expect(say(awsPreview(70, true, true, nov).cons[0])).toContain('the 50% step is reached');
+		const later = (await new StubAdminSource({ scenarios: ['month'] }).spend()).aws;
+		expect(say(awsPreview(50, true, true, { ...later, cap: '45' }).cons[0])).toContain('the 80% step is reached');
+		expect(say(awsPreview(40, true, true, later).cons[0])).toContain('the 100% step is reached');
+		expect(say(awsPreview(70, true, true, later).cons[0])).toContain('the 50% step is reached');
 	});
 });

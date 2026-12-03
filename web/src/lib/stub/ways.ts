@@ -1,22 +1,19 @@
 /** The ways to cover a gap, on stub data (MA-263; boards Web v4 · Plans in the chat, 2a a card per step, and Web v4 ·
- * Plans in the chat 2a states). Nothing here is an engine: the ways, their ranks, their effects and their audit rows are
- * the figure set's (`docs/design/figures/future-plans-v4.json`, through `future-plans.json` and `plan-figures.json`),
- * shown only while the plans stand as the set's run had them:
- * - the floor: the school fees saved as the 2a board settles them leave the surplus under the £500 floor in 50 months
- *   (`rearrange`, from run R1); three ways and two more;
- * - cash: the sister's wedding, said as the set has it, leaves cash below zero in Jun 2027 (`evening2.wedding`, from run
- *   R7 to W). Its ways name the School fees pot and the home extension, so they are shown only while the fees stand,
- *   the pot is applied and the extension is where the set has it. The set ran W after the Plans tab's changes of 21:08
- *   to 21:13 and the salary step and the HDFC closure; the preview does not ask for those.
- * Where the words of a way differ from the set's, they are the board's, and `ways.test.ts` holds every amount in them to
- * the set's. Only an admin applies or undoes a way (ARCHITECTURE §4.10); each is kept with its audit rows, and its Undo
- * keeps it in the history. */
+ * Plans in the chat 2a states). Nothing here is an engine: the ways, their ranks, their effects, whether each covers the
+ * whole gap, and their audit rows are household-v5's future plans' (`future-plans-v5.json`, through `PLANS`), shown
+ * only while the plans stand as the set's run had them:
+ * - the floor: the schooling saved as the 2a board settles it leaves the surplus under the floor (`rearrange`, from run
+ *   R1); three ways and two more;
+ * - cash: the sister's wedding, said as the set has it, leaves cash below zero (`evening2.wedding`, run W). Its ways
+ *   name the School fees pot and the home extension, so they are shown only while the schooling stands, the pot is
+ *   applied and the extension is where the set has it.
+ * The words of each way are the set's. Only an admin applies or undoes a way (ARCHITECTURE §4.10); each is kept with
+ * its audit rows, and its Undo keeps it in the history. */
 import { timeOf } from '#lib/chat/days.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import { dayLabel } from './dates.ts';
-import plansSet from './future-plans.json';
-import type { StubHousehold, StubRearrangement } from './household.ts';
-import figures from './plan-figures.json';
+import { PLANS, type FuturePlans } from './figures-v5.ts';
+import { ownerOf, type StubHousehold, type StubRearrangement } from './household.ts';
 import { standingPlans } from './plan-state.ts';
 
 export type Gap = StubRearrangement['gap'];
@@ -34,6 +31,10 @@ export interface WayFigures {
 	before2046: number;
 	/** It changes this month's budget. */
 	touchesThisMonth: boolean;
+	/** It covers the whole gap (the set's `covers`); only then do its words say it covers it. */
+	covers: boolean;
+	/** What it draws to cover the gap, in pounds. */
+	drawn: number;
 }
 
 /** A way that cannot rank among the three (the set's `rearrange.more`). */
@@ -45,61 +46,84 @@ export interface MoreWayFigures {
 }
 
 const curly = (t: string) => t.replace(/'/g, '’');
+/** A rate a year as the plans hold it, in per cent as typed: 0.045 is "4.5"; none is no growth. */
+export const pctOf = (pct: number | undefined): string =>
+	pct === undefined ? '0' : String(Number((pct * 100).toFixed(2)));
 export const gbp = (n: number): string =>
 	`${n < 0 ? '−' : ''}${formatMoney(String(Math.round(Math.abs(n))), 'GBP', { whole: true })}`;
 
-const SET = plansSet.rearrange;
-const WEDDING = plansSet.evening2.wedding;
-/** November 2026 with the pot, the month the rearrangement changes (`forecast.R2.months_2026[0]`). */
-const [NOVEMBER_R2] = plansSet.forecast.R2.months_2026;
-if (!NOVEMBER_R2) throw new Error('The figure set has no November 2026 in run R2.');
+const SET = PLANS.rearrange;
+const WEDDING = PLANS.evening2.wedding;
+/** This month with the pot, the month the rearrangement changes (`forecast.R2.months_2026[0]`: December 2026 on
+ * household-v5; the name is kept for the pages that read it). */
+const [NOVEMBER_R2] = PLANS.forecast.R2.months_2026 ?? [];
+if (!NOVEMBER_R2) throw new Error('The figure set has no first month in run R2.');
 export const NOVEMBER = NOVEMBER_R2;
-export const FLOOR = plansSet.settings.floor_gbp_month;
+export const FLOOR = PLANS.settings.floor_gbp_month;
+const MONTH_NAMES = [
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December'
+];
+const SHORT = MONTH_NAMES.map((m) => m.slice(0, 3));
+/** This month's name, as the budget's rows say it: "December". */
+export const MONTH_NAME = MONTH_NAMES[SHORT.indexOf(NOVEMBER.month.slice(0, 3))] ?? NOVEMBER.month;
+/** This month's planned surplus, as its budget has it, before way 1 and with it: the set's own words for way 1 name
+ * it ("planned surplus £3,245 → £3,185"); failing those, the month of run R2 with and without the pot. */
+export const PLANNED_SURPLUS: { before: number; after: number } = (() => {
+	const words = SET.options[0]?.changes.join(' ') ?? '';
+	const [, before, after] = /planned surplus £([\d,]+) → £([\d,]+)/.exec(words) ?? [];
+	const n = (t: string | undefined) => Number((t ?? '').replace(/,/g, ''));
+	return before && after
+		? { before: n(before), after: n(after) }
+		: { before: NOVEMBER.surplus + NOVEMBER.to_pot, after: NOVEMBER.surplus };
+})();
+/** The pot way 1 starts, as the set's audit rows name it. */
+export const POT_NAME = 'School fees pot';
 
-/** The board's words for the floor's ways where they differ from the set's (Web v4 · Plans in the chat, 2a). */
-const FLOOR_WORDS: Record<string, { changes?: string[]; why?: string }> = {
-	pot: {
-		changes: [
-			'£690 a month into a School fees pot, Nov 2026 to Dec 2028 (£17,940), this month included: November’s planned surplus £2,636 → £1,946',
-			'From Jan 2029 the pot tops the surplus up to £500, until Feb 2035'
-		]
-	},
-	trim: {
-		changes: [
-			'Holidays £400 → £150, Eating out £180 → £100, Shopping £250 → £150 a month, Jan 2029 to Jul 2041, in today’s money',
-			'Balanced (ISA) covers what the trims do not: £5,458, in 2029 to 2031'
-		],
-		why: 'The highest net worth of the three, for £430 a month less to spend, in today’s money, for twelve and a half years.'
-	}
-};
-
-/** The board's words for the two more ways (Web v4 · Plans in the chat 2a states, the two more ways opened). */
-const MORE_WORDS: Pick<MoreWayFigures, 'id' | 'note' | 'confirm'>[] = [
-	{
-		id: 'later',
-		note: 'Covers it, but only if the start date can move; school dates usually can’t. It moves a plan’s start, so it is way 4, not one of the first three.',
-		confirm: true
-	},
-	{
-		id: 'sip',
-		note: 'Covers £3,436 of £19,058; not enough on its own, so it cannot be confirmed by itself.',
-		confirm: false
-	}
+/** Which of the two more ways can be confirmed by itself: moving the start covers it; a part on its own cannot. */
+const MORE_IDS: Pick<MoreWayFigures, 'id' | 'confirm'>[] = [
+	{ id: 'later', confirm: true },
+	{ id: 'sip', confirm: false }
 ];
 
-const PLAN_SAVED = figures.impact.middle_path_after['2046'];
+/** A way's words, held to whether it covers the whole gap: a sentence that says it covers is kept only when it does. */
+function held(words: string, covers: boolean): string {
+	if (covers) return words;
+	return words
+		.split(/(?<=\.)\s+/)
+		.filter((sentence) => !/\bcovers?\b/i.test(sentence))
+		.join(' ');
+}
 
-export const FLOOR_WAYS: readonly WayFigures[] = SET.options.map((o) => ({
-	id: o.id,
-	gap: 'floor',
-	rank: o.rank,
-	title: curly(o.title),
-	changes: FLOOR_WORDS[o.id]?.changes ?? o.changes.map(curly),
-	why: FLOOR_WORDS[o.id]?.why ?? curly(o.why),
-	mp2046: o.effect.middle_path['2046'],
-	before2046: PLAN_SAVED,
-	touchesThisMonth: o.touches_this_month
-}));
+/** The floor's three ways, as a set of future plans ranks them (`rearrange.options`). */
+export function floorWays(set: FuturePlans): WayFigures[] {
+	const saved = set.impact.middle_path_after['2046'] ?? 0;
+	return set.rearrange.options.map((o) => ({
+		id: o.id,
+		gap: 'floor',
+		rank: o.rank,
+		title: curly(o.title),
+		changes: o.changes.map((c) => held(curly(c), o.covers)),
+		why: held(curly(o.why), o.covers),
+		mp2046: o.effect.middle_path['2046'] ?? 0,
+		before2046: saved,
+		touchesThisMonth: o.touches_this_month,
+		covers: o.covers,
+		drawn: o.drawn
+	}));
+}
+
+export const FLOOR_WAYS: readonly WayFigures[] = floorWays(PLANS);
 
 export const CASH_WAYS: readonly WayFigures[] = WEDDING.options.map((o) => ({
 	id: `wedding-${o.id}`,
@@ -108,16 +132,19 @@ export const CASH_WAYS: readonly WayFigures[] = WEDDING.options.map((o) => ({
 	title: curly(o.title),
 	changes: o.changes.map(curly),
 	why: curly(o.why),
-	mp2046: o.middle_path['2046'],
-	before2046: WEDDING.middle_path_after['2046'],
-	touchesThisMonth: o.id === 'pot'
+	mp2046: o.middle_path['2046'] ?? 0,
+	before2046: WEDDING.middle_path_after['2046'] ?? 0,
+	touchesThisMonth: o.id === 'pot',
+	// The wedding's ways each bring cash back above zero: the set lists only those that do.
+	covers: true,
+	drawn: o.drawn
 }));
 
 export const MORE_WAYS: readonly MoreWayFigures[] = SET.more.map((m, i) => ({
-	id: MORE_WORDS[i]?.id ?? `more-${String(i)}`,
+	id: MORE_IDS[i]?.id ?? `more-${String(i)}`,
 	title: curly(m.title),
-	note: MORE_WORDS[i]?.note ?? curly(m.note),
-	confirm: MORE_WORDS[i]?.confirm ?? false
+	note: curly(m.note),
+	confirm: MORE_IDS[i]?.confirm ?? false
 }));
 
 /** What each gap is, in the set's figures. */
@@ -131,11 +158,11 @@ export const GAPS = {
 		after: SET.options[0]?.effect.below_floor_months ?? 0
 	},
 	cash: {
-		month: WEDDING.cash_short[0] as string,
-		short: Math.abs(WEDDING.cash_short[1] as number),
+		month: WEDDING.cash_short[0],
+		short: Math.abs(WEDDING.cash_short[1]),
 		back: WEDDING.cash_back_above_zero,
 		/** The last month below zero. */
-		last: WEDDING.negative_months.at(-1)?.[0] as string
+		last: WEDDING.negative_months.at(-1)?.[0] ?? WEDDING.cash_short[0]
 	}
 } as const;
 
@@ -161,7 +188,7 @@ export function waysOf(gap: Gap): readonly WayFigures[] {
 
 /** The school fees stand as the set's run with the fees saved (R1) has them, so the floor's ways speak for them. */
 export function floorRun(h: StubHousehold): boolean {
-	const fees = standingPlans(h).find((p) => p.id === 'schooling');
+	const fees = standingPlans(h).find((p) => p.id === h.plansSet.plans.schooling.id);
 	return fees?.status === 'active' && fees.asSet;
 }
 
@@ -170,7 +197,9 @@ export function weddingReady(h: StubHousehold): boolean {
 	const plans = standingPlans(h);
 	const active = (id: string) => plans.find((p) => p.id === id && p.status === 'active');
 	return (
-		active('extension')?.asSet === true && active('schooling') !== undefined && h.standingWay('floor')?.id === 'pot'
+		active('extension')?.asSet === true &&
+		active(h.plansSet.plans.schooling.id) !== undefined &&
+		h.standingWay('floor')?.id === 'pot'
 	);
 }
 
@@ -180,13 +209,11 @@ export function cashRun(h: StubHousehold): boolean {
 	return wedding?.asSet === true && weddingReady(h);
 }
 
-/** Cash at each month's end with the wedding, Jan 2027 to Feb 2028 (`forecast.W.months_2027`, then the set's months
- * below zero into 2028), as the wedding's impact card charts it. */
+/** Cash at each month's end with the wedding through 2027 (`forecast.W.months_2027`), then the set's months below zero
+ * into 2028, as the wedding's impact card charts it. */
 export function weddingCash(): { month: string; cash: number }[] {
-	const year = plansSet.forecast.W.months_2027.map((m) => ({ month: m.month, cash: m.closing_cash }));
-	const into2028 = WEDDING.negative_months
-		.filter(([m]) => String(m).endsWith('2028'))
-		.map(([m, v]) => ({ month: String(m), cash: Number(v) }));
+	const year = (PLANS.forecast.W.months_2027 ?? []).map((m) => ({ month: m.month, cash: m.closing_cash }));
+	const into2028 = WEDDING.negative_months.filter(([m]) => m.endsWith('2028')).map(([m, v]) => ({ month: m, cash: v }));
 	return [...year, ...into2028];
 }
 
@@ -212,19 +239,18 @@ function restamp(audit: string, who: string, when: string, where = 'in the chat'
 }
 
 /** The pot's two rows: the plan item and this month's budget (the set's conversation at 20:46). */
-const POT_AUDIT = figures.conversation.find((c) => Array.isArray((c as { audit?: unknown }).audit)) as
-	{ audit: string[] } | undefined;
+const POT_AUDIT = PLANS.conversation.map((c) => c.audit).find((a): a is string[] => Array.isArray(a));
 
 function auditRows(way: WayFigures, who: string, when: string): string[] {
 	switch (way.id) {
 		case 'pot':
-			return (POT_AUDIT?.audit ?? []).map((a) => restamp(a, who, when));
+			return (POT_AUDIT ?? []).map((a) => restamp(a, who, when));
 		case 'wedding-isa':
 			return [restamp(WEDDING.applied.audit, who, when)];
 		case 'wedding-pot':
 			return [
 				`Audit · Plan item added · ${way.title} · ${who} · ${when} · in the chat`,
-				`Audit · November’s budget changed · School fees pot paused to Jun 2027; planned surplus ${gbp(NOVEMBER.surplus)} → ${gbp(NOVEMBER.surplus + NOVEMBER.to_pot)} · ${who} · ${when} · in the chat`
+				`Audit · ${MONTH_NAME}’s budget changed · ${POT_NAME} paused to Jun 2027; planned surplus ${gbp(PLANNED_SURPLUS.after)} → ${gbp(PLANNED_SURPLUS.before)} · ${who} · ${when} · in the chat`
 			];
 		default:
 			return [`Audit · Plan item added · ${way.title} · ${who} · ${when} · in the chat`];
@@ -235,9 +261,9 @@ function auditRows(way: WayFigures, who: string, when: string): string[] {
 function undoneWhat(way: WayFigures): string {
 	switch (way.id) {
 		case 'pot':
-			return `School fees pot, £690 a month from Nov 2026; November’s planned surplus back to ${gbp(NOVEMBER.surplus + NOVEMBER.to_pot)}`;
+			return `${POT_NAME}, ${gbp(NOVEMBER.to_pot)} a month from ${NOVEMBER.month}; ${MONTH_NAME}’s planned surplus back to ${gbp(PLANNED_SURPLUS.before)}`;
 		case 'wedding-pot':
-			return `School fees pot paused to Jun 2027; November’s planned surplus back to ${gbp(NOVEMBER.surplus)}`;
+			return `${POT_NAME} paused to Jun 2027; ${MONTH_NAME}’s planned surplus back to ${gbp(PLANNED_SURPLUS.after)}`;
 		default:
 			return way.title;
 	}
@@ -286,7 +312,7 @@ export function novemberPot(h: StubHousehold): { amount: number; paused: boolean
 
 /** The evening up to a point, for the review links (`?evening=pot`, `?evening=wedding`): the plans the 2a boards saved,
  * each at the board's time on the household's day, and the pot applied at 20:46; with `wedding`, the salary step, the
- * HDFC closure and the wedding too, as Asha finds them at 21:20. Only an admin's session writes them; a member's
+ * HDFC closure and the wedding too, as another member finds them at 21:20. Only an admin's session writes them; a member's
  * session is seeded as the admin's. */
 export type Evening = 'pot' | 'wedding';
 
@@ -296,21 +322,22 @@ export function eveningOf(search: string): Evening | undefined {
 }
 
 export function seedEvening(h: StubHousehold, evening: Evening): void {
-	const admin = h.members.find((m) => m.admin)?.id ?? 'arun';
+	const admin = ownerOf(h.members);
 	const at = (hm: string) => new Date(`${h.today}T${hm}:00`);
 	const by = { by: admin, asSet: true };
+	const { schooling, salary_step: step, hdfc_close: close } = h.plansSet.plans;
 	h.addPlan({
-		id: 'schooling',
+		id: schooling.id,
 		effect: 'new_flow',
-		what: 'School fees',
+		what: curly(schooling.what),
 		type: 'spend',
-		ccy: 'GBP',
-		amount: '4000',
-		start: '2029-01',
-		end: '2041-07',
-		growth: '4.5',
+		ccy: schooling.ccy,
+		amount: String(schooling.amount ?? 0),
+		start: schooling.start,
+		...(schooling.end ? { end: schooling.end } : {}),
+		growth: pctOf(schooling.growth?.pct),
 		paidFrom: 'The monthly budget',
-		words: "£4,000 a month from Jan 2029 for my kid's schooling",
+		words: schooling.source_text,
 		at: at('20:43'),
 		...by
 	});
@@ -326,29 +353,30 @@ export function seedEvening(h: StubHousehold, evening: Evening): void {
 		});
 	}
 	if (evening === 'pot') return;
+	const retires = h.plansSet.settings.retire[step.member_id];
 	h.addPlan({
-		id: 'salary_step',
+		id: step.id,
 		effect: 'change_flow',
-		what: 'Arun’s salary',
+		what: curly(step.what),
 		type: 'income',
-		ccy: 'GBP',
-		amount: '5500',
-		start: '2028-09',
-		end: '2051-01',
-		growth: '4.8',
-		words: 'my salary goes to £5,500 a month from Sep 2028',
+		ccy: step.ccy,
+		amount: String(step.amount ?? 0),
+		start: step.start,
+		...(retires ? { end: retires } : {}),
+		growth: pctOf(step.growth?.pct),
+		words: step.source_text,
 		at: at('20:53'),
 		...by
 	});
 	h.addPlan({
-		id: 'hdfc_close',
+		id: close.id,
 		effect: 'record_event',
-		what: 'Close the HDFC home loan',
+		what: curly(close.what),
 		type: 'spend',
-		ccy: 'INR',
-		start: '2029-03',
+		ccy: close.ccy,
+		start: close.start,
 		paidFrom: 'Fixed deposit · SBI',
-		words: 'close my HDFC loan with the SBI FD when it matures',
+		words: close.source_text,
 		at: at('20:59'),
 		...by
 	});

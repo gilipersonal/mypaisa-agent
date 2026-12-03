@@ -23,6 +23,12 @@ function limits(c: ClaudeSpend) {
 	return { floor: n(c.floor), hard: n(c.hard), dev: n(c.dev), credit: n(c.credit), spent: n(c.spent) };
 }
 
+/** "Akash", "Akash and Mashu", "Akash, Mashu and Mani": the members as a sentence names them. */
+function andNames(names: readonly string[]): string {
+	if (names.length <= 1) return names[0] ?? '';
+	return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1] ?? ''}`;
+}
+
 /** "about £108": a dollar figure in pounds at the head's rate. */
 export function inPounds(dollars: number, c: ClaudeSpend): number {
 	return Math.round(dollars / n(c.usdGbp));
@@ -169,7 +175,7 @@ export function ceilingPreview(value: number, c: ClaudeSpend, hidden: boolean, y
 			],
 			cons: [
 				['Buttons and guided flows still work, and alerts are never dropped: a template needs no model.'],
-				[`Arun and Asha see one line in the chat: Claude is paused until ${c.renews}.`]
+				[`${andNames(c.members.map((m) => m.name))} see one line in the chat: Claude is paused until ${c.renews}.`]
 			],
 			ladder: [],
 			what: hidden
@@ -395,8 +401,9 @@ export function guardsPreview(next: Guards, c: ClaudeSpend): GuardsPreview {
 	}
 	const over = c.members.filter((m) => n(m.spent) > each);
 	const ess = `${String(c.steps.essentials)}%`;
+	const last = c.members.length - 1;
 	const used: Rich = c.members.flatMap((m, i) => [
-		i === 0 ? '' : ' and ',
+		i === 0 ? '' : i === last ? ' and ' : ', ',
 		m.name,
 		i === 0 ? ' has used ' : ' ',
 		usd(n(m.spent), true)
@@ -406,12 +413,12 @@ export function guardsPreview(next: Guards, c: ClaudeSpend): GuardsPreview {
 			? [
 					...used,
 					' this cycle, ',
-					c.members.length > 1 ? 'both under ' : 'under ',
+					c.members.length > 2 ? 'all under ' : c.members.length > 1 ? 'both under ' : 'under ',
 					usd(each),
 					': nothing changes today.'
 				]
 			: [
-					over.map((m) => m.name).join(' and '),
+					andNames(over.map((m) => m.name)),
 					over.length > 1 ? ' have used more than ' : ' has used more than ',
 					usd(each),
 					`: that chat runs at the ${ess} step from the next call.`

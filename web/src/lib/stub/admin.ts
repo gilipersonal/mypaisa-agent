@@ -4,10 +4,12 @@
  * the same seam; nothing here is the product's engine.
  *
  * `?admin=` in the address opens it in one of the boards' states (comma-separated): `early` (10:00, before the Replay
- * and the pause), `first` (the first run, just the owner), `expired` (the invite expired), `nov` (November's alerts
- * firing), `again` (a Replay that fails again), `empty` (nothing waiting), `long` (long names), `passkey` (the owner
- * has a passkey), `google` (the owner signs in only with Google), `asha-admin` (Asha made an admin), `loading` and
- * `offline`. With none it is Mon 26 Oct at 10:22, as MA-32's page draws it. */
+ * and the pause), `first` (the first run, just the owner), `expired` (the invite expired), `month` (a month on, the
+ * alerts firing), `again` (a Replay that fails again), `empty` (nothing waiting), `long` (long names), `passkey` (the owner
+ * has a passkey), `google` (the owner signs in only with Google), `member-admin` (the first member who is not the owner
+ * made an admin), `loading` and `offline`. With none it is 10:22 on the boards' day, as MA-32's page draws it (MA-380:
+ * the household's own day, Wed 2 Dec on household-v5). The members are the household's (`h.members`): its admin is the
+ * owner, the others its members, and Meera the viewer beside them. */
 import {
 	AdminRefused,
 	addDays,
@@ -43,42 +45,46 @@ import {
 } from '#lib/api/admin.ts';
 import {
 	AGAIN,
-	ARUN,
-	ASHA,
-	EMAIL,
 	FAILED,
 	LIMITS,
-	LOG,
 	LOG_SHOWN,
-	LONG_DEVICE,
-	LONG_NAME,
-	MEERA,
-	NOVEMBER,
-	OCTOBER,
+	MONTH_ON,
+	MONTH_ON_DAYS,
 	QUEUES,
 	QUIET,
 	ROUTES,
 	RUNGS,
+	SURNAME,
+	THIS_CYCLE,
 	addMinutes,
+	emailFacts,
+	figureMembers,
 	hhmm,
+	longDevice,
+	longName,
+	monthName,
+	monthTurn,
+	securityLog,
+	viewer,
 	type FigureDevice,
 	type FigureMember,
 	type SpendFigures
 } from './admin-figures.ts';
 import { StubCheck } from './admin-check.ts';
 import { dayLabel } from './dates.ts';
+import { StubHousehold, ownerOf, type StubMember } from './household.ts';
 
 export const SCENARIOS = [
 	'early',
 	'first',
 	'expired',
-	'nov',
+	'month',
 	'again',
 	'empty',
 	'long',
 	'passkey',
 	'google',
-	'asha-admin',
+	'member-admin',
 	'loading',
 	'offline'
 ] as const;
@@ -119,7 +125,7 @@ interface InviteState {
 	expired: boolean;
 }
 
-type AlertsState = 'waiting' | 'ran' | 'again' | 'again-ran' | 'empty' | 'nov';
+type AlertsState = 'waiting' | 'ran' | 'again' | 'again-ran' | 'empty' | 'month';
 
 const usd = (n: number, cents = false): Amt => ({
 	amount: cents ? n.toFixed(2) : String(Math.round(n)),
@@ -143,8 +149,14 @@ export class StubAdminSource implements AdminSource {
 	#invites: InviteState[];
 	#invitesMade = 0;
 	#alerts: AlertsState;
-	#replay = { at: '2026-10-26T10:12', way: 'Apple', by: 'Arun' };
+	#replay: { at: string; way: string; by: string };
 	#figures: SpendFigures;
+	/** The household's members, the admin first; their spend this cycle is by the same order. */
+	readonly #household: readonly FigureMember[];
+	/** The boards' day: the household's own (MA-380: the scenes' day). */
+	readonly #day: string;
+	/** The admin's masked address, where the alert emails go. */
+	readonly #masked: string;
 	#ceiling: number = LIMITS.ceiling;
 	#hard: number = LIMITS.hard;
 	#steps: Steps = { ...LIMITS.steps };
@@ -160,90 +172,115 @@ export class StubAdminSource implements AdminSource {
 	#holdingValues = false;
 	readonly #check: StubCheck;
 
-	constructor(options: { me?: string; scenarios?: Iterable<AdminScenario>; check?: StubCheck } = {}) {
+	constructor(
+		options: {
+			me?: string;
+			/** The household whose members and day the Admin center reads: the stub's own unless one is given. */
+			household?: { readonly members: readonly StubMember[]; readonly today: string };
+			scenarios?: Iterable<AdminScenario>;
+			check?: StubCheck;
+		} = {}
+	) {
 		const s = new Set(options.scenarios ?? []);
 		this.scenarios = s;
-		this.#me = options.me ?? 'arun';
+		const household = options.household ?? new StubHousehold();
+		const day = household.today;
+		this.#day = day;
+		// The set's admin when no one is named: never a name written here.
+		this.#me = options.me ?? ownerOf(household.members);
 		this.#check = options.check ?? new StubCheck();
-		this.#figures = s.has('nov') ? NOVEMBER : OCTOBER;
+		this.#figures = s.has('month') ? MONTH_ON : THIS_CYCLE;
+		const figures = figureMembers(household.members, day);
+		this.#household = figures;
+		const at = (time: string, on = day) => `${on}T${time}`;
 
-		const asha: MemberState = {
-			fig: ASHA,
-			name: s.has('long') ? LONG_NAME : ASHA.name,
-			role: s.has('asha-admin') ? 'admin' : 'member',
-			status: 'active',
-			devices: ASHA.devices.map((d) => (s.has('long') && d.id === 'asha_ipad' ? { ...d, name: LONG_DEVICE } : d)),
-			ways: [...ASHA.ways]
-		};
-		const arunWays = s.has('google') ? ARUN.ways.filter((w) => w.way === 'google') : [...ARUN.ways];
-		if (s.has('passkey')) arunWays.push({ way: 'passkey', line: 'On this Mac, added Mon 26 Oct' });
-		const arun: MemberState = {
-			fig: ARUN,
-			name: ARUN.name,
+		const [ownerFig, ...othersFig] = figures;
+		const meera = viewer(ownerFig?.first ?? '');
+		this.#masked = ownerFig?.masked ?? meera.masked;
+		const owner: MemberState | undefined = ownerFig && {
+			fig: ownerFig,
+			name: ownerFig.name,
 			role: 'owner',
 			status: 'active',
-			devices: [],
-			ways: arunWays
+			devices: [...ownerFig.devices],
+			ways: s.has('google') ? ownerFig.ways.filter((w) => w.way === 'google') : [...ownerFig.ways]
 		};
-		arun.devices = [...ARUN.devices];
-		const meera: MemberState = {
-			fig: MEERA,
-			name: MEERA.name,
+		if (owner && s.has('passkey')) owner.ways.push({ way: 'passkey', line: `On this Mac, added ${dayLabel(day)}` });
+		const others = othersFig.map((fig, i): MemberState => {
+			const first = i === 0;
+			return {
+				fig,
+				name: first && s.has('long') ? longName(fig.first) : fig.name,
+				role: first && s.has('member-admin') ? 'admin' : 'member',
+				status: 'active',
+				devices: fig.devices.map((d) =>
+					first && s.has('long') && d.kind === 'tablet' ? { ...d, name: longDevice(fig.first) } : d
+				),
+				ways: [...fig.ways]
+			};
+		});
+		const guest: MemberState = {
+			fig: meera,
+			name: meera.name,
 			role: 'viewer',
 			status: 'active',
-			devices: [...MEERA.devices],
-			ways: [...MEERA.ways]
+			devices: [...meera.devices],
+			ways: [...meera.ways]
 		};
 
-		let until = '2026-10-26T10:20';
-		this.#now = '2026-10-26T10:22:00';
-		this.#invites = [{ id: 'inv-1020', role: 'member', made: '2026-10-26T10:20', expired: false }];
+		let until = at('10:20');
+		this.#now = at('10:22:00');
+		this.#invites = [{ id: 'inv-1020', role: 'member', made: at('10:20'), expired: false }];
 		this.#alerts = 'ran';
+		this.#replay = { at: at('10:12'), way: 'Apple', by: ownerFig?.first ?? '' };
 		if (s.has('early')) {
-			until = '2026-10-26T09:40';
-			this.#now = '2026-10-26T10:00:00';
+			until = at('09:40');
+			this.#now = at('10:00:00');
 			this.#invites = [];
 			this.#alerts = 'waiting';
 		}
+		const next = addDays(day, 1);
 		if (s.has('expired')) {
-			this.#now = '2026-10-27T10:21:00';
-			this.#invites = [{ id: 'inv-1020', role: 'member', made: '2026-10-26T10:20', expired: true }];
+			this.#now = at('10:21:00', next);
+			this.#invites = [{ id: 'inv-1020', role: 'member', made: at('10:20'), expired: true }];
 		}
 		if (s.has('again')) {
-			this.#now = '2026-10-26T11:00:00';
+			this.#now = at('11:00:00');
 			this.#alerts = 'again';
 		}
-		if (s.has('nov')) {
-			this.#now = '2026-11-23T14:10:00';
-			this.#alerts = 'nov';
+		if (s.has('month')) {
+			this.#now = at('14:10:00', addDays(day, MONTH_ON_DAYS));
+			this.#alerts = 'month';
 		}
 		if (s.has('empty')) this.#alerts = 'empty';
 
-		this.#members = [arun, asha, meera];
-		this.#log = LOG.filter((r) => r.at <= until).map((r) => this.#row(r.at, r.who, r.what, r.detail, false));
+		this.#members = [...(owner ? [owner] : []), ...others, guest];
+		this.#log = securityLog(household.members, day)
+			.filter((r) => r.at <= until)
+			.map((r) => this.#row(r.at, r.who, r.what, r.detail, false));
 		if (s.has('expired')) {
 			this.#log.push(
 				this.#row(
-					'2026-10-27T10:20',
+					at('10:20', next),
 					'',
 					'An invite expired',
-					'The member invite of Mon 26 Oct 10:20; nobody used it.',
+					`The member invite of ${dayLabel(day)} 10:20; nobody used it.`,
 					false
 				)
 			);
 		}
-		if (s.has('first')) {
+		if (s.has('first') && owner) {
 			this.#now = '2026-09-04T19:31:00';
-			this.#members = [arun];
-			arun.line = 'Since today at 19:29 · Apple · this browser';
+			this.#members = [owner];
+			owner.line = 'Since today at 19:29 · Apple · this browser';
 			this.#invites = [];
 			this.#alerts = 'empty';
 			this.#log = [
 				this.#row(
 					'2026-09-04T19:29',
-					'Arun',
+					owner.fig.first,
 					'First sign-in, with Apple',
-					'The first person to sign in owns the household: you own the Dutta household.',
+					`The first person to sign in owns the household: you own the ${SURNAME} household.`,
 					false
 				)
 			];
@@ -316,7 +353,7 @@ export class StubAdminSource implements AdminSource {
 
 	#alertCount(): string {
 		if (this.#alerts === 'waiting' || this.#alerts === 'again') return '1 waiting';
-		if (this.#alerts === 'nov') return '4 new';
+		if (this.#alerts === 'month') return '4 new';
 		return '';
 	}
 
@@ -326,7 +363,7 @@ export class StubAdminSource implements AdminSource {
 		return this.#read(() => {
 			if (this.#role() !== 'owner') throw new AdminRefused('not-allowed', 'Members and devices is the owner’s alone.');
 			return {
-				household: 'Dutta',
+				household: SURNAME,
 				firstRun: this.#members.length === 1,
 				members: this.#members.map((m) => this.#memberView(m)),
 				invites: this.#invites.map((i) => ({
@@ -371,13 +408,13 @@ export class StubAdminSource implements AdminSource {
 	/** "both devices signed out", as a paused member's row says it. */
 	#signedOutWords(m: MemberState): string {
 		const n = m.fig.devices.length;
-		return n === 2 ? 'both devices signed out' : n === 1 ? `${m.fig.her} device signed out` : 'signed out everywhere';
+		return n === 2 ? 'both devices signed out' : n === 1 ? 'their device signed out' : 'signed out everywhere';
 	}
 
-	/** "both her devices", as the log says it. */
+	/** "both their devices", as the log says it. */
 	#theirDevices(m: MemberState): string {
 		const n = m.fig.devices.length;
-		return n === 2 ? `both ${m.fig.her} devices` : n === 1 ? `${m.fig.her} device` : 'every browser';
+		return n === 2 ? 'both their devices' : n === 1 ? 'their device' : 'every browser';
 	}
 
 	#dayWord(at: string): string {
@@ -421,7 +458,6 @@ export class StubAdminSource implements AdminSource {
 			if (this.#role() !== 'owner' || !m)
 				throw new AdminRefused('not-allowed', 'Only the owner sees a member’s devices.');
 			const linked = m.ways.map((w) => w.way);
-			const pronoun = m.fig.her === 'his' ? 'He' : 'She';
 			const unlinked = (['apple', 'google'] as const)
 				.filter((w) => !linked.includes(w))
 				.map((w) => ({ way: w, title: WAY_TITLE[w], line: 'Not added', linked: false }));
@@ -443,7 +479,7 @@ export class StubAdminSource implements AdminSource {
 								{
 									way: 'passkey' as const,
 									title: 'Passkey',
-									line: `Not added. ${pronoun} adds one from You.`,
+									line: `Not added. ${m.fig.first} adds one from You.`,
 									linked: false
 								}
 							])
@@ -460,7 +496,8 @@ export class StubAdminSource implements AdminSource {
 
 	#spend(): Spend {
 		const f = this.#figures;
-		const spent = Math.round((f.arun + f.asha + f.jobs) * 100) / 100;
+		const spent = this.#spent();
+		const people = this.#spenders();
 		const share = (spent / this.#ceiling) * 100;
 		const percent = Math.round(share);
 		const step = stepAt(share, this.#steps);
@@ -518,10 +555,7 @@ export class StubAdminSource implements AdminSource {
 						key: 'A member',
 						value: [`${String(this.#share)}% of the ceiling, `, usd(each), ' each'],
 						note: [
-							'Arun ',
-							usd(f.arun, true),
-							', Asha ',
-							usd(f.asha, true),
+							...people.flatMap((p, i) => [`${i === 0 ? '' : ', '}${p.first} `, usd(p.spent, true)]),
 							`. Past it, that member’s chat runs at the ${essentials} step to the renewal.`
 						]
 					},
@@ -540,8 +574,12 @@ export class StubAdminSource implements AdminSource {
 				dayTimes: this.#dayTimes,
 				calls: this.#calls,
 				byMember: [
-					{ name: 'Arun', amount: usd(f.arun, true), words: 'his chat and his plans', v: f.arun },
-					{ name: 'Asha', amount: usd(f.asha, true), words: 'her chat', v: f.asha },
+					...people.map((p, i) => ({
+						name: p.first,
+						amount: usd(p.spent, true),
+						words: i === 0 ? 'their chat and their plans' : 'their chat',
+						v: p.spent
+					})),
 					{
 						name: 'The household’s jobs',
 						amount: usd(f.jobs, true),
@@ -572,27 +610,37 @@ export class StubAdminSource implements AdminSource {
 						note: ['Checked against the Console every Monday: last today.']
 					}
 				],
-				members: [
-					{ name: 'Arun', spent: f.arun.toFixed(2) },
-					{ name: 'Asha', spent: f.asha.toFixed(2) }
-				]
+				members: people.map((p) => ({ name: p.first, spent: p.spent.toFixed(2) }))
 			},
 			aws
 		};
 	}
 
+	/** Each member's spend this cycle, by their place in the household, the admin first. */
+	#spenders(): { first: string; spent: number }[] {
+		return this.#household.map((m, i) => ({ first: m.first, spent: this.#figures.members[i] ?? 0 }));
+	}
+
+	/** What Claude has cost this cycle: the members' and the jobs', to the cent. */
+	#spent(): number {
+		const members = this.#spenders().reduce((t, p) => t + p.spent, 0);
+		return Math.round((members + this.#figures.jobs) * 100) / 100;
+	}
+
 	#aws(): Spend['aws'] {
 		const f = this.#figures.aws;
+		const month = monthName(this.#today);
+		const turn = dayLabel(monthTurn(this.#today));
 		const cap = this.#awsCap;
 		const percent = (f.spent / cap) * 100;
-		const flag = this.#pauseAt80 && percent >= 80 ? f.flag : undefined;
+		const flag = this.#pauseAt80 && percent >= 80 && f.flag ? `${f.flag}, since ${this.#monthOn(-2)} 06:00` : undefined;
 		const facts: KeyValue[] = [
 			{
 				key: 'Flags set now',
 				value: [flag ?? 'None'],
 				note: [
 					flag
-						? 'It clears at the month’s turn, Tue 1 Dec, or when the cap is raised past it.'
+						? `It clears at the month’s turn, ${turn}, or when the cap is raised past it.`
 						: 'Each step sets a flag the jobs read, never a change to AWS.'
 				]
 			},
@@ -607,13 +655,13 @@ export class StubAdminSource implements AdminSource {
 			spent: String(f.spent),
 			cap: String(cap),
 			forecast: f.forecast.toFixed(2),
-			month: f.month,
+			month,
 			backstop: String(LIMITS.backstop),
 			percent: Math.round(percent),
 			head: [
 				'of the ',
 				gbp(cap),
-				` cap · ${f.month} · forecast `,
+				` cap · ${month} · forecast `,
 				{ ...gbp(f.forecast), amount: f.forecast.toFixed(2), cents: true }
 			],
 			steps: [
@@ -659,13 +707,13 @@ export class StubAdminSource implements AdminSource {
 				ran: 'nothing waiting · newest first',
 				'again-ran': 'nothing waiting · newest first',
 				empty: 'none · newest first',
-				nov: '4 new · newest first'
+				month: '4 new · newest first'
 			};
 			const notes: Partial<Record<AlertsState, string>> = {
 				waiting: 'Nothing else in the last 7 days.',
 				ran: 'Nothing else in the last 7 days.',
 				'again-ran': 'Nothing else in the last 7 days.',
-				nov: 'Illustrative, past the figure set: one November as the steps would read it.'
+				month: `Illustrative, past the figure set: one ${monthName(this.#today)} as the steps would read it.`
 			};
 			const note = notes[this.#alerts];
 			return {
@@ -677,13 +725,24 @@ export class StubAdminSource implements AdminSource {
 				holdingValues: this.#holdingValues,
 				quiet: QUIET,
 				queues: QUEUES.map((q) => ({ ...q, waiting: q.name === 'Work' ? waiting : 0 })),
-				email: EMAIL
+				email: emailFacts(this.#masked)
 			};
 		});
 	}
 
+	/** "Mon 28 Dec": a day counted from today, as the review state a month on dates its alerts. */
+	#monthOn(days: number): string {
+		return dayLabel(addDays(this.#today, days));
+	}
+
+	/** The close the prices are at: the day before the boards' day (MA-380: the scenes' Tue 1 Dec). */
+	#close(): string {
+		return dayLabel(addDays(this.#day, -1));
+	}
+
 	#alertItems(): AlertItem[] {
 		const queue: KeyValue = { key: 'Queue', value: [FAILED.queue], mono: true };
+		const close = this.#close();
 		switch (this.#alerts) {
 			case 'waiting':
 				return [
@@ -696,15 +755,15 @@ export class StubAdminSource implements AdminSource {
 						sub: 'In the work queue’s dead-letter queue',
 						facts: [
 							queue,
-							{ key: 'Waiting', value: [`1 job, since ${FAILED.since}`] },
+							{ key: 'Waiting', value: [`1 job, since ${close} ${FAILED.at}`] },
 							{ key: 'Tried', value: [`${String(FAILED.tries)} times, ${FAILED.window}`] },
 							{ key: 'Why', value: ['The price source timed out'] }
 						],
 						effect: {
-							words: 'The 07:00 run today priced Silver ETC at the Fri 23 Oct close, so nothing is stale.',
+							words: `The 07:00 run today priced Silver ETC at the ${close} close, so nothing is stale.`,
 							info: false
 						},
-						sent: 'Sent Fri 23 Oct 21:52, in the app and by push, quietly. Email is off for failed work.',
+						sent: `Sent ${close} ${FAILED.at}, in the app and by push, quietly. Email is off for failed work.`,
 						action: {
 							kind: 'replay',
 							label: 'Replay 1 job',
@@ -733,8 +792,7 @@ export class StubAdminSource implements AdminSource {
 						...(this.#alerts === 'ran'
 							? {
 									effect: {
-										words:
-											'Silver ETC’s price is unchanged: the 07:00 run had already priced it at the Fri 23 Oct close.',
+										words: `Silver ETC’s price is unchanged: the 07:00 run had already priced it at the ${close} close.`,
 										info: false
 									}
 								}
@@ -751,7 +809,7 @@ export class StubAdminSource implements AdminSource {
 						tone: 'pause',
 						title: 'Replay · 3 replayed, 2 ran, 1 failed again',
 						chip: 'Waiting for you',
-						sub: 'Replayed by Arun at 10:12, from the work queue’s dead-letter queue',
+						sub: `Replayed by ${this.#replay.by} at 10:12, from the work queue’s dead-letter queue`,
 						facts: [],
 						results: [
 							{ ok: true, name: 'Prices · Silver ETC', words: 'ran at 10:12:30.' },
@@ -763,8 +821,7 @@ export class StubAdminSource implements AdminSource {
 							}
 						],
 						effect: {
-							words:
-								'Until it runs, Parag Parikh Flexi Cap keeps its last NAV, dated Fri 23 Oct, and says so where it is shown.',
+							words: `Until it runs, Parag Parikh Flexi Cap keeps its last NAV, dated ${close}, and says so where it is shown.`,
 							info: true
 						},
 						sent: 'Sent 10:58, in the app and by push, quietly: once for this queue until it is replayed. Email is off for failed work.',
@@ -775,61 +832,68 @@ export class StubAdminSource implements AdminSource {
 						}
 					}
 				];
-			case 'nov':
+			case 'month': {
+				const { next } = renewalDates(this.#renewalDay, this.#today);
+				const left = daysBetween(this.#today, next);
+				const until = dayLabel(monthTurn(this.#today));
 				return [
 					{
-						id: 'nov-claude',
+						id: 'month-claude',
 						icon: 'gauge',
 						tone: 'neutral',
 						title: 'Claude spend · 70%, a heads-up',
-						chip: 'Mon 23 Nov 14:05',
+						chip: `${this.#monthOn(0)} 14:05`,
 						sub: 'Prod · one message to the admins; nothing changes',
 						facts: [
-							{ key: 'Spent', value: [usd(112.3, true), ' of the ', usd(160), ' ceiling'] },
-							{ key: 'Next step', value: ['Savers at ', usd(136)] },
-							{ key: 'Renews', value: ['Thu 3 Dec, 10 days left'] }
+							{ key: 'Spent', value: [usd(this.#spent(), true), ' of the ', usd(this.#ceiling), ' ceiling'] },
+							{ key: 'Next step', value: ['Savers at ', usd(Math.round((this.#ceiling * this.#steps.savers) / 100))] },
+							{ key: 'Renews', value: [`${dayLabel(next)}, ${String(left)} days left`] }
 						],
 						sent: 'Sent 14:05, in the app, by push and by email. Not critical.',
 						action: { kind: 'ceiling', label: 'Move the ceiling' }
 					},
 					{
-						id: 'nov-aws80',
+						id: 'month-aws80',
 						icon: 'server',
 						tone: 'pause',
 						title: 'AWS spend · 80%, dev’s schedules paused',
-						chip: 'Sat 21 Nov 06:00',
+						chip: `${this.#monthOn(-2)} 06:00`,
 						sub: 'The flag is set; dev’s schedules read it and pause',
 						facts: [
 							{ key: 'Spent', value: [gbp(40.3), ' of the ', gbp(50), ' cap, read at 06:00'] },
-							{ key: 'Flag', value: ['Set until Tue 1 Dec, or until the cap is raised'] }
+							{ key: 'Flag', value: [`Set until ${until}, or until the cap is raised`] }
 						],
 						sent: 'Sent 06:00, in the app and by push, quietly; the email at 07:00, after quiet hours.',
 						action: { kind: 'aws-cap', label: 'Change the cap' }
 					},
 					{
-						id: 'nov-aws50',
+						id: 'month-aws50',
 						icon: 'server',
 						tone: 'neutral',
 						title: 'AWS spend · 50%',
-						chip: 'Sat 14 Nov 06:00',
+						chip: `${this.#monthOn(-9)} 06:00`,
 						sub: 'You are told; nothing pauses',
 						facts: [{ key: 'Spent', value: [gbp(25.4), ' of the ', gbp(50), ' cap'] }],
 						sent: 'Sent 06:00, quietly; the email at 07:00.'
 					},
 					{
-						id: 'nov-forecast',
+						id: 'month-forecast',
 						icon: 'trending-up',
 						tone: 'neutral',
 						title: 'AWS forecast · over the cap',
-						chip: 'Thu 12 Nov 06:00',
+						chip: `${this.#monthOn(-11)} 06:00`,
 						sub: 'The month’s forecast passed the cap',
 						facts: [
 							{ key: 'Spent', value: [gbp(22.1), ' so far'] },
-							{ key: 'Forecast', value: [gbp(55.3), ' for November, over the ', gbp(50), ' cap'] }
+							{
+								key: 'Forecast',
+								value: [gbp(55.3), ` for ${monthName(this.#today)}, over the `, gbp(50), ' cap']
+							}
 						],
 						sent: 'Sent 06:00, quietly; the email at 07:00.'
 					}
 				];
+			}
 			case 'empty':
 				return [];
 		}
@@ -940,9 +1004,9 @@ export class StubAdminSource implements AdminSource {
 				const where = m.devices.every((d) => d.kind === 'browser') ? 'in every browser' : 'on every device';
 				this.#log1(
 					`Removed ${m.fig.first}`,
-					`${m.fig.her === 'his' ? 'His' : 'Her'} ${ways.join(' and ')} sign-in${ways.length > 1 ? 's' : ''} ended ${where}. ${checked}.`
+					`Their ${ways.join(' and ')} sign-in${ways.length > 1 ? 's' : ''} ended ${where}. ${checked}.`
 				);
-				const toast = `${m.fig.first} removed. ${m.fig.her === 'his' ? 'His' : 'Her'} sign-in has ended.`;
+				const toast = `${m.fig.first} removed. Their sign-in has ended.`;
 				return { toast, said: toast };
 			}
 			case 'pause': {
@@ -953,7 +1017,7 @@ export class StubAdminSource implements AdminSource {
 				m.devices = [];
 				this.#log1(
 					`Paused ${m.fig.first}`,
-					`${checked}, in Chrome. ${m.fig.her === 'his' ? 'His' : 'Her'} sign-in is refused; ${this.#theirDevices(m)} signed out.`
+					`${checked}, in Chrome. Their sign-in is refused; ${this.#theirDevices(m)} signed out.`
 				);
 				return { said: `${m.fig.first} paused.` };
 			}
@@ -962,10 +1026,7 @@ export class StubAdminSource implements AdminSource {
 				if (m.status !== 'paused') this.#invalid(`${m.fig.first} is not paused.`);
 				m.status = 'active';
 				delete m.pausedAt;
-				this.#log1(
-					`Restored ${m.fig.first}`,
-					`${checked}, in Chrome. ${m.fig.her === 'his' ? 'He' : 'She'} signs in as before.`
-				);
+				this.#log1(`Restored ${m.fig.first}`, `${checked}, in Chrome. They sign in as before.`);
 				return { said: `${m.fig.first} restored.` };
 			}
 			case 'sign-out-everywhere': {
@@ -987,10 +1048,7 @@ export class StubAdminSource implements AdminSource {
 				if (!m.ways.some((w) => w.way === action.way)) this.#invalid('That way in is not linked.');
 				if (m.ways.length === 1) this.#invalid(`${WAY_TITLE[action.way]} is ${m.fig.first}’s only way in.`);
 				m.ways = m.ways.filter((w) => w.way !== action.way);
-				this.#log1(
-					`Unlinked ${m.fig.first}’s ${WAY_TITLE[action.way]}`,
-					`It no longer signs ${m.fig.her === 'his' ? 'him' : 'her'} in. ${checked}.`
-				);
+				this.#log1(`Unlinked ${m.fig.first}’s ${WAY_TITLE[action.way]}`, `It no longer signs them in. ${checked}.`);
 				return { said: `${WAY_TITLE[action.way]} unlinked.` };
 			}
 			case 'replay': {
@@ -1002,7 +1060,7 @@ export class StubAdminSource implements AdminSource {
 				return { toast, said: toast };
 			}
 			case 'ceiling': {
-				const spent = this.#figures.arun + this.#figures.asha + this.#figures.jobs;
+				const spent = this.#spent();
 				const v = ceilingVerdict(action.usd, this.#ceiling, { ...this.#limits(), spent });
 				if (!v.ok) this.#invalid('That ceiling is out of range.');
 				if (v.pastCredit > 0 && !action.pastCredit) this.#invalid('It is past the credit, and that needs your yes.');

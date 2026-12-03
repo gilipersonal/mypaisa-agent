@@ -362,13 +362,13 @@ class RolledForward(unittest.TestCase):
 
     def test_ac3_7_aviva_pension_grows_at_the_default(self):
         """MA-380 AC3-7 (Arun, 2 Dec 2026): Workplace pension · Aviva has no rate, so it grows at the 6% default; its
-        note says so and cites Arun; its two valuations stay; check refuses nothing about it."""
+        note says so and cites the owner; its two valuations stay; check refuses nothing about it."""
         a = self.by_id['workplace_pension_1']
         self.assertEqual(a['name'], 'Workplace pension · Aviva')
         g = a['growth']
         self.assertEqual((g['method'], g['rate'], g['valuations']), ('valuation_xirr', None, 2))
         self.assertIn('default 6%', g['note'])
-        self.assertIn('Arun, 2 Dec 2026', g['note'])
+        self.assertIn('the owner, 2 Dec 2026', g['note'])
         self.assertEqual(self.data['growth_policy']['default_rate'], 0.06)
         self.assertEqual(len(g['cashflows']), 2)
         # no valuation_xirr record carries a rate above the default's reach (the 18.79% that compounded to millions)

@@ -292,6 +292,35 @@ class FuturePlans(unittest.TestCase):
         self.assertFalse(E.caused_gap(B['r0'], L.run(B['S1'], E.pot_change(B['pot']))))
         self.assertTrue(E.caused_gap(B['r0'], L.run(B['S1'], E.pot_change(B['pot'] - 10))))
 
+    def test_ac5_17_the_ways_quote_this_months_budget(self):
+        """MA-380 AC5-17: a way's "planned surplus … → …" is December's surplus as household-v5's budget has it: the
+        take-home less each category's plan (spend lines and living costs, rounded), the EMIs (debt lines and each
+        loan with a payment day no line pays) and the SIP: £8,000 − £1,742 − £2,922 − £91 = £3,245, scenes-v5's
+        planned surplus; after the pot, that less its amount."""
+        h, fx = self.h, self.h['fx']['rates']['GBPINR']
+        dec = next(m for m in h['budget']['months'] if m['month'] == '2026-12')
+        cats = {}
+        for x in dec['lines']:
+            if x['flow'] == 'spend':
+                cats[x['category']] = cats.get(x['category'], 0) + x['amount']
+        for k, v in h['budget']['living_costs']['items'].items():
+            cats[k] = cats.get(k, 0) + v
+        jr = lambda x: int(x + 0.5) if x >= 0 else -int(-x + 0.5)
+        lines = [x for x in dec['lines'] if x['flow'] == 'debt']
+        named = {d.strip() for x in lines for d in x.get('linked', '').split(',')}
+        loans = [d for d in h['debts'] if d.get('payment_day') and d.get('payment') and d['id'] not in named]
+        emis = jr(sum(x['amount'] for x in lines) + sum(d['payment'] / (fx if d['ccy'] == 'INR' else 1) for d in loans))
+        sip = jr(find(h['assets'], 'ppfas')['sip'][0] / fx)
+        surplus = jr(sum(dec['income'].values())) - sum(jr(v) for v in cats.values()) - emis - sip
+        self.assertEqual((sum(jr(v) for v in cats.values()), emis, sip, surplus), (1742, 2922, 91, 3245))
+        self.assertEqual(surplus, load(SCENES)['budget_close']['surplus_plan'])
+        pot = int(re.search(r'£(\d+) a month into a School fees pot', self.out['rearrange']['options'][0]['changes'][0]).group(1))
+        words = f'planned surplus £{surplus:,} → £{surplus - pot:,}'
+        self.assertIn(words, self.out['rearrange']['options'][0]['changes'][0])
+        audit = next(c for c in self.out['conversation'] if isinstance(c.get('audit'), list))['audit'][1]
+        self.assertIn(words, audit)
+        self.assertEqual(sum('planned surplus' in t for t in re.findall(r'"[^"]*"', PLANS.read_text(encoding='utf-8'))), 2)
+
     # --- AC4: the projection starts where Home's hero does ------------------------------------------------------
     def test_ac4_1_base_start_is_net_worth_at_the_clock(self):
         """MA-380 AC4-1: base.start is household-v5's net worth at the clock as sums.ts works it out (owned and owed

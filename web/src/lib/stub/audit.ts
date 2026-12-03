@@ -1,8 +1,9 @@
 /** The stub behind Audit, Files and Activity (MA-184): every answer is worked out from `./audit-ledger.ts` when it is
- * asked for, as the member signed in may see it. An admin sees every row; a member sees the rows for her own records
- * and the household's (ARCHITECTURE 4.6), and a file that is not hers is refused without naming it. Opening a file
+ * asked for, as the member signed in may see it. An admin sees every row; a member sees the rows for their own records
+ * and the household's (ARCHITECTURE 4.6), and a file that is not theirs is refused without naming it. Opening a file
  * makes a five-minute link and is itself a row. `?audit=` in the address opens the stub on one of the board's moments
- * or states (`auditScenarioOf`). */
+ * or states (`auditScenarioOf`). MA-380: the ledger is the stub household's (household-v5 and its scenes by default),
+ * on the scenes' day. */
 import {
 	NotYours,
 	type Activity,
@@ -28,24 +29,18 @@ import {
 } from '#lib/api/audit.ts';
 import { dayLabel } from './dates.ts';
 import {
-	FILES,
-	JOBS,
-	MEMBERS,
-	OWNER,
-	PREFERENCES,
-	PRICES,
-	RECORDS,
-	ROWS,
-	RUNS_TODAY,
-	RUN_DETAILS,
-	SPEND,
+	MYPAISA,
+	ledgerOf,
+	momentClock,
 	usd,
+	type Ledger,
 	type LedgerFile,
 	type LedgerMember,
 	type LedgerRow,
 	type LedgerRun,
 	type Moment
 } from './audit-ledger.ts';
+import { StubHousehold, ownerOf } from './household.ts';
 
 export interface AuditScenario {
 	moment: Moment;
@@ -56,7 +51,7 @@ export interface AuditScenario {
 }
 
 /** `?audit=later` (10:15: the spreadsheet opened, Infosys deleted), `evening` (21:04: the Prices run failed and was
- * tried again), `chain` (Sun 1 Nov: the weekly check failed), `ended` (10:09: the 10:02 link has ended), `loading`,
+ * tried again), `chain` (the next Sunday: the weekly check failed), `ended` (10:09: the 10:02 link has ended), `loading`,
  * `error` (the list could not be read) or `row-error` (one row's story could not be). Anything else is 10:05. */
 export function auditScenarioOf(search: string): AuditScenario {
 	const value = new URLSearchParams(search).get('audit');
@@ -68,14 +63,6 @@ export function auditScenarioOf(search: string): AuditScenario {
 		failOnce: value === 'error' ? 'list' : value === 'row-error' ? 'row' : null
 	};
 }
-
-const CLOCK: Record<Moment, string> = {
-	now: '2026-10-26T10:05',
-	later: '2026-10-26T10:15',
-	evening: '2026-10-26T21:04',
-	chain: '2026-11-01T08:00',
-	ended: '2026-10-26T10:09'
-};
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -113,12 +100,12 @@ function time(iso: string): string {
 	return iso.slice(11, 16);
 }
 
-/** "Sun 25 Oct 2026, 19:20". */
+/** "Tue 1 Dec 2026, 19:20". */
 function when(iso: string): string {
 	return `${dayLabel(iso, true)}, ${time(iso)}`;
 }
 
-/** "Sun 25 Oct, 19:18". */
+/** "Tue 1 Dec, 19:18". */
 function whenShort(iso: string): string {
 	return `${dayLabel(iso)}, ${time(iso)}`;
 }
@@ -144,7 +131,7 @@ function inRange(iso: string, range: DateRange, today: string): boolean {
 	return day >= from && day <= to;
 }
 
-/** "Last 7 days", "Today", "Tue 20 to Mon 26 Oct". */
+/** "Last 7 days", "Today", "Thu 26 Nov to Wed 2 Dec". */
 export function rangeLabel(range: DateRange, today: string): string {
 	switch (range.kind) {
 		case 'today':
@@ -162,7 +149,7 @@ export function rangeLabel(range: DateRange, today: string): string {
 	}
 }
 
-/** The words a count gives the range: "today", "this month", "from Tue 20 to Thu 22 Oct"; none for the default. */
+/** The words a count gives the range: "today", "this month", "from Mon 30 Nov to Tue 1 Dec"; none for the default. */
 function rangePhrase(range: DateRange, today: string): string {
 	if (range.kind === 'today') return ' today';
 	if (range.kind === 'month') return ' this month';
@@ -192,7 +179,7 @@ function ranges(today: string): FilterMenus['ranges'] {
 	];
 }
 
-/** "Today · Mon 26 Oct", "Yesterday · Sun 25 Oct", "Sat 24 Oct". */
+/** "Today · Wed 2 Dec", "Yesterday · Tue 1 Dec", "Mon 30 Nov". */
 function dayHeading(day: string, today: string): string {
 	if (day === today) return `Today · ${dayLabel(day)}`;
 	if (day === addDays(today, -1)) return `Yesterday · ${dayLabel(day)}`;
@@ -219,7 +206,11 @@ const NOT_FOUND = 'not_found';
 
 export class StubAuditSource implements AuditSource {
 	readonly moment: Moment;
-	readonly #me: LedgerMember;
+	readonly #household: StubHousehold;
+	readonly #meId: string;
+	readonly #clocks: Readonly<Record<Moment, string>>;
+	/** The ledger, built when it is first read, so a set it cannot be built from fails the read, not the page. */
+	#built: Ledger | undefined;
 	readonly #empty: boolean;
 	readonly #scenario: AuditScenario;
 	/** Rows written while the page is open: each file opened through Audit. */
@@ -228,8 +219,19 @@ export class StubAuditSource implements AuditSource {
 	readonly #scripted = new Map<string, { row: number; at: string; until: string; ended: boolean }>();
 	#failed = false;
 
-	constructor(options: { me?: string | undefined; empty?: boolean; scenario?: AuditScenario } = {}) {
-		this.#me = MEMBERS.find((m) => m.id === options.me && m.id !== 'mypaisa') ?? OWNER;
+	constructor(
+		options: {
+			me?: string | undefined;
+			empty?: boolean;
+			scenario?: AuditScenario;
+			/** The household whose ledger this is: the stub's own unless one is given. */
+			household?: StubHousehold;
+		} = {}
+	) {
+		this.#household = options.household ?? new StubHousehold();
+		const { members } = this.#household;
+		this.#meId = members.find((m) => m.id === options.me)?.id ?? ownerOf(members);
+		this.#clocks = momentClock(this.#household.scenes.clock.today);
 		this.#empty = options.empty ?? false;
 		this.#scenario = options.scenario ?? { moment: 'now', loading: false, failOnce: null };
 		this.moment = this.#scenario.moment;
@@ -239,7 +241,18 @@ export class StubAuditSource implements AuditSource {
 	}
 
 	get clock(): string {
-		return CLOCK[this.moment];
+		return this.#clocks[this.moment];
+	}
+
+	/** The household's ledger, built once, on the first read. */
+	get #l(): Ledger {
+		this.#built ??= ledgerOf(this.#household.figures, this.#household.scenes);
+		return this.#built;
+	}
+
+	/** The member signed in: one of the household's, or its admin. */
+	get #me(): LedgerMember {
+		return this.#l.members.find((m) => m.id === this.#meId) ?? this.#l.owner;
 	}
 
 	get today(): string {
@@ -259,16 +272,18 @@ export class StubAuditSource implements AuditSource {
 	/** Every row the member may see at this moment, newest first. */
 	#rows(): LedgerRow[] {
 		if (this.#empty) return [];
-		return [...this.#opened, ...ROWS.filter((r) => this.#here(r) && this.#sees(r.owners))].sort((a, b) => b.id - a.id);
+		return [...this.#opened, ...this.#l.rows.filter((r) => this.#here(r) && this.#sees(r.owners))].sort(
+			(a, b) => b.id - a.id
+		);
 	}
 
 	#files(): LedgerFile[] {
 		if (this.#empty) return [];
-		return FILES.filter((f) => this.#here(f) && this.#sees(f.owners)).sort((a, b) => b.at.localeCompare(a.at));
+		return this.#l.files.filter((f) => this.#here(f) && this.#sees(f.owners)).sort((a, b) => b.at.localeCompare(a.at));
 	}
 
 	#member(id: string): LedgerMember | undefined {
-		return MEMBERS.find((m) => m.id === id);
+		return this.#l.members.find((m) => m.id === id);
 	}
 
 	#name(id: string): string {
@@ -276,8 +291,8 @@ export class StubAuditSource implements AuditSource {
 	}
 
 	#recordName(id: string): string {
-		if (id.startsWith('file:')) return FILES.find((f) => `file:${f.id}` === id)?.name ?? id;
-		return [...RECORDS, ...PREFERENCES].find((r) => r.id === id)?.name ?? id;
+		if (id.startsWith('file:')) return this.#l.files.find((f) => `file:${f.id}` === id)?.name ?? id;
+		return [...this.#l.records, ...this.#l.preferences].find((r) => r.id === id)?.name ?? id;
 	}
 
 	#deleted(record: string): boolean {
@@ -367,7 +382,7 @@ export class StubAuditSource implements AuditSource {
 		const id = r.run.id;
 		const shared = this.#rows().filter((o) => o.how === 'file' && 'id' in o.run && o.run.id === id).length;
 		if (shared < 2) return undefined;
-		return { id, title: FILES.find((f) => f.id === r.file)?.name ?? r.run.title };
+		return { id, title: this.#l.files.find((f) => f.id === r.file)?.name ?? r.run.title };
 	}
 
 	#nothing(
@@ -413,7 +428,7 @@ export class StubAuditSource implements AuditSource {
 			const last = viewed.find((r) => r.who === filters.who);
 			const member = this.#member(filters.who);
 			if (last && member)
-				pointer = `${member.pronoun} last row is #${String(last.id)}, on ${dayLabel(last.at)}: ${last.gist}. `;
+				pointer = `${member.name}’s last row is #${String(last.id)}, on ${dayLabel(last.at)}: ${last.gist}. `;
 		}
 		const matches =
 			set > 1 ? `these ${set === 2 ? 'two' : 'three'} filters match no ${unit}` : `this filter matches no ${unit}`;
@@ -437,7 +452,7 @@ export class StubAuditSource implements AuditSource {
 		if (this.moment !== 'chain' || this.#empty) return undefined;
 		return {
 			title: 'The audit chain did not pass its weekly check',
-			text: 'Sun 1 Nov, 03:00: row #1843 does not follow row #1842 as recorded, so a row may have been edited or removed. Rows up to #1842 are intact. Arun has been told in the chat and by email.',
+			text: `${dayLabel(this.#l.checks.next)}, 03:00: row #1843 does not follow row #1842 as recorded, so a row may have been edited or removed. Rows up to #1842 are intact. ${this.#l.owner.name} has been told in the chat and by email.`,
 			row: 1843
 		};
 	}
@@ -450,7 +465,7 @@ export class StubAuditSource implements AuditSource {
 	): FilterMenus {
 		const today = this.today;
 		const heading = rangeHeading(filters.range, today);
-		const people = MEMBERS.filter((m) => unit === 'row' || m.id !== 'mypaisa');
+		const people = this.#l.members.filter((m) => unit === 'row' || m.id !== MYPAISA.id);
 		const who: MenuChoice[] = [
 			{ id: '', label: 'Everyone', count: ranged.length },
 			...people.map((m) => ({
@@ -465,7 +480,7 @@ export class StubAuditSource implements AuditSource {
 		const records = [...counts.entries()]
 			.sort(([a], [b]) => Number(a.startsWith('file:')) - Number(b.startsWith('file:')))
 			.map(([id, count]) => ({ id, label: this.#recordName(id), count }));
-		const mine = RECORDS.filter((r) => this.#sees(r.owners));
+		const mine = this.#l.records.filter((r) => this.#sees(r.owners));
 		const files = this.#files();
 		const everything: MenuChoice[] = [
 			...mine.map((r) => ({ id: r.id, label: r.name })),
@@ -495,7 +510,7 @@ export class StubAuditSource implements AuditSource {
 	#row(id: number): RowDetail {
 		const r = this.#rows().find((x) => x.id === id);
 		if (!r) {
-			if (ROWS.some((x) => x.id === id && this.#here(x))) throw new NotYours();
+			if (this.#l.rows.some((x) => x.id === id && this.#here(x))) throw new NotYours();
 			throw new Error(NOT_FOUND);
 		}
 		const member = this.#member(r.who);
@@ -508,9 +523,9 @@ export class StubAuditSource implements AuditSource {
 		];
 		const deleted =
 			this.#deleted(r.record) && r.id !== 1848
-				? 'This record was deleted on Mon 26 Oct, row #1848. Its rows and its file are kept for good, and the file still opens.'
+				? `This record was deleted on ${dayLabel(this.today)}, row #1848. Its rows and its file are kept for good, and the file still opens.`
 				: undefined;
-		const file = r.file ? FILES.find((f) => f.id === r.file) : undefined;
+		const file = r.file ? this.#l.files.find((f) => f.id === r.file) : undefined;
 		return {
 			id: r.id,
 			heading: r.heading,
@@ -527,11 +542,12 @@ export class StubAuditSource implements AuditSource {
 
 	#chain(id: number): RowDetail['facts'][number] {
 		const prev = `#${String(id - 1)}`;
+		const { last, next } = this.#l.checks;
 		if (this.moment !== 'chain')
-			return { label: 'Chain', value: `Follows ${prev} · intact at the last check, Sun 25 Oct` };
+			return { label: 'Chain', value: `Follows ${prev} · intact at the last check, ${dayLabel(last)}` };
 		if (id === 1843)
-			return { label: 'Chain', value: `Does not follow ${prev} · failed the check of Sun 1 Nov`, bad: true };
-		if (id < 1843) return { label: 'Chain', value: `Follows ${prev} · intact at the check of Sun 1 Nov` };
+			return { label: 'Chain', value: `Does not follow ${prev} · failed the check of ${dayLabel(next)}`, bad: true };
+		if (id < 1843) return { label: 'Chain', value: `Follows ${prev} · intact at the check of ${dayLabel(next)}` };
 		return { label: 'Chain', value: `Follows ${prev} · after the break at #1843` };
 	}
 
@@ -557,7 +573,7 @@ export class StubAuditSource implements AuditSource {
 	}
 
 	#fileRecords(f: LedgerFile): string[] {
-		const fed = f.fed ? ROWS.find((r) => r.id === f.fed?.row)?.record : undefined;
+		const fed = f.fed ? this.#l.rows.find((r) => r.id === f.fed?.row)?.record : undefined;
 		return [`file:${f.id}`, ...(fed ? [fed] : [])];
 	}
 
@@ -583,7 +599,7 @@ export class StubAuditSource implements AuditSource {
 					: `${counted(files.length, 'file')}${phrase}${files.length ? ` · ${sizeLabel(kb)} kept · newest first` : ''}`,
 			short: `${rangeLabel(filters.range, today)} · ${counted(files.length, 'file')}${files.length ? ` · ${sizeLabel(kb)}` : ''}`,
 			total: files.length,
-			days: byDay(items, (i) => FILES.find((f) => f.id === i.id)?.at ?? '', today, 'file'),
+			days: byDay(items, (i) => this.#l.files.find((f) => f.id === i.id)?.at ?? '', today, 'file'),
 			nothing: this.#nothing(all.length, files.length, filters, [], 'file'),
 			alert: this.#alert(),
 			menus: this.#menus(
@@ -623,7 +639,7 @@ export class StubAuditSource implements AuditSource {
 	}
 
 	#visibleFile(id: string): LedgerFile {
-		const f = FILES.find((x) => x.id === id && this.#here(x));
+		const f = this.#l.files.find((x) => x.id === id && this.#here(x));
 		if (!f || this.#empty) throw new Error(NOT_FOUND);
 		if (!this.#sees(f.owners)) throw new NotYours();
 		return f;
@@ -633,7 +649,7 @@ export class StubAuditSource implements AuditSource {
 		const f = this.#visibleFile(id);
 		const sender = this.#member(f.sentBy);
 		const openings = this.#openings(f);
-		const fedRow = f.fed ? ROWS.find((r) => r.id === f.fed?.row) : undefined;
+		const fedRow = f.fed ? this.#l.rows.find((r) => r.id === f.fed?.row) : undefined;
 		return {
 			...this.#card(f),
 			kind: f.kind,
@@ -682,7 +698,7 @@ export class StubAuditSource implements AuditSource {
 				});
 				return;
 			}
-			const ids = [...ROWS.filter((r) => this.#here(r)).map((r) => r.id), ...this.#opened.map((r) => r.id)];
+			const ids = [...this.#l.rows.filter((r) => this.#here(r)).map((r) => r.id), ...this.#opened.map((r) => r.id)];
 			const row = Math.max(...ids) + 1;
 			const at = this.clock;
 			const [h = 0, m = 0] = time(at).split(':').map(Number);
@@ -716,7 +732,7 @@ export class StubAuditSource implements AuditSource {
 	// ---------- Activity ----------
 
 	#runs(): LedgerRun[] {
-		const runs = RUNS_TODAY.filter((r) => this.#here(r) && r.until !== this.moment);
+		const runs = this.#l.runsToday.filter((r) => this.#here(r) && r.until !== this.moment);
 		if (!this.#empty) return runs;
 		return runs.filter((r) => r.id === 'r-1230' || r.out === 'Due');
 	}
@@ -724,9 +740,7 @@ export class StubAuditSource implements AuditSource {
 	/** Another member's words never show: only the cost and the tools of their run. */
 	#shown(r: LedgerRun): LedgerRun {
 		if (!r.words || r.by === this.#me.id || r.by === undefined) return r;
-		const m = this.#member(r.by);
-		const theirs = m?.pronoun === 'Her' ? 'hers' : 'his';
-		return { ...r, sub: [`${m?.pronoun ?? 'Their'} words stay ${theirs}; the cost and the tools show`] };
+		return { ...r, sub: ['Their words stay theirs; the cost and the tools show'] };
 	}
 
 	activity(mine: boolean): Promise<Activity> {
@@ -751,36 +765,37 @@ export class StubAuditSource implements AuditSource {
 			...(due ? [`${String(due)} due`] : [])
 		];
 		const evening = this.moment === 'evening';
+		const l = this.#l;
 		const alarms = evening
 			? [
 					{
 						title: 'A job failed: Prices',
-						text: 'Mon 26 Oct, 21:00 · closed 33 s later by the second try · sent to Arun in the chat and by email',
+						text: `${dayLabel(l.today)}, 21:00 · closed 33 s later by the second try · sent to ${l.owner.name} in the chat and by email`,
 						out: 'Closed'
 					}
 				]
 			: [];
-		const day = this.moment === 'chain' ? '2026-10-26' : this.today;
+		const day = this.moment === 'chain' ? l.today : this.today;
 		return {
-			sub: `What MyPaisa did today, ${dayLabel(day)}, to ${time(CLOCK[this.moment === 'chain' ? 'now' : this.moment])} · UK time · Illustrative`,
+			sub: `What MyPaisa did today, ${dayLabel(day)}, to ${time(this.#clocks[this.moment === 'chain' ? 'now' : this.moment])} · UK time · Illustrative`,
 			count: `${counted(runs.length, 'run')}${mine ? ' of yours' : ''}, as the day went · costs from the API’s own token counts`,
 			day: 'Today',
 			date: dayLabel(day),
 			listHead: [`${parts.join(' · ')} · `, cost, ' so far'],
 			runs,
 			alarms,
-			spend: SPEND,
-			jobs: evening ? JOBS.evening : JOBS.now,
+			spend: l.spend,
+			jobs: evening ? l.jobs.evening : l.jobs.now,
 			jobsNote: alarms.length
 				? `${counted(alarms.length, 'alarm')} in the last 7 days`
 				: 'no alarms in the last 7 days',
-			prices: this.#empty ? [] : PRICES,
-			pricesHead: this.#empty ? 'none yet' : `${String(PRICES.length)} of ${String(PRICES.length)} current`,
+			prices: this.#empty ? [] : l.prices,
+			pricesHead: this.#empty ? 'none yet' : `${String(l.prices.length)} of ${String(l.prices.length)} current`,
 			pricesNote: this.#empty
 				? ['No holding with a market price is recorded yet. Prices are read at 07:00 and 21:00.']
 				: [
 						'Read today at 07:00; next today at 21:00. A price older than its last session is marked {stale} with its date, and raises an alarm after two days.',
-						`The other ${String(RECORDS.length - PRICES.length)} records have no market price: they are valued by hand or by their contract.`
+						`The other ${String(l.records.length - l.prices.length)} records are not priced by these runs: they are valued by hand, by their contract or from a statement.`
 					]
 		};
 	}
@@ -791,10 +806,10 @@ export class StubAuditSource implements AuditSource {
 
 	#run(id: string): RunDetail {
 		const today = this.#runs().find((r) => r.id === id);
-		const drawn = RUN_DETAILS[id];
+		const drawn = this.#l.runDetails[id];
 		const rows = this.#rows().filter((r) => 'id' in r.run && r.run.id === id);
 		if (!today && rows.length === 0) {
-			if (ROWS.some((r) => 'id' in r.run && r.run.id === id && this.#here(r)) || drawn) throw new NotYours();
+			if (this.#l.rows.some((r) => 'id' in r.run && r.run.id === id && this.#here(r)) || drawn) throw new NotYours();
 			throw new Error(NOT_FOUND);
 		}
 		if (drawn && (today?.by === undefined || today.by === this.#me.id || !today.words)) return drawn;
@@ -841,7 +856,7 @@ export class StubAuditSource implements AuditSource {
 
 	#noRows(r: LedgerRun): string {
 		if (r.by === undefined) return 'No audit row: a job rebuilds views and reads prices; it changes no record.';
-		const hidden = ROWS.some((x) => this.#here(x) && 'id' in x.run && x.run.id === r.id);
+		const hidden = this.#l.rows.some((x) => this.#here(x) && 'id' in x.run && x.run.id === r.id);
 		return hidden
 			? 'Its rows are for another member’s own records, so they are not listed here.'
 			: 'No audit row: nothing in the records changed.';

@@ -158,7 +158,7 @@ export function fromSpec(s: EditSpec): FigureEdit {
 }
 
 /** The one audit line a correction in place writes, whichever page it came from, as the Audit row reads: "Audit ·
- * Home, Reading · value £415,000 → £428,000, your estimate · Arun · Mon 26 Oct 09:52 · in place". From the chat the
+ * Home, Reading · value £415,000 → £428,000, your estimate · <who> · <day> 09:52 · in place". From the chat the
  * same change ends "in the chat". */
 export function auditLine(a: {
 	record: string;

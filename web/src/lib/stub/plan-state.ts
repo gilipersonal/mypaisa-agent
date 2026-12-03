@@ -1,4 +1,5 @@
-/** The stub household's plan items as they stand (MA-222): the three of the figure set, the ones the chat added, and
+/** The stub household's plan items as they stand (MA-222): the three of the future plans' set (`plan_items` of
+ * `future-plans-v5.json`, through `h.plansSet`), the ones the chat added, and
  * every change made to them in place, put together in order. Both Projection views read plans through here, so the
  * Plans view and the Net worth view's plan items always agree. Nothing here is an engine: a plan's figures are the
  * ones the chat settled or an admin typed, and the only engine figures are the set's stored ones, said where used. */
@@ -8,8 +9,8 @@ import { monthLabel, parseAmount, parseMonth, parseRate } from '#lib/wealth/corr
 import type { PlanField, PlanItem, ProjectionCorrection } from '#lib/wealth/projection.ts';
 import type { PlanChange } from '#lib/wealth/plans.ts';
 import { dayLabel } from './dates.ts';
+import type { SetPlan } from './figures-v5.ts';
 import type { RecordCurrency, StubHousehold, StubPlan, StubPlanItem } from './household.ts';
-import figures from './plan-figures.json';
 
 /** How a plan runs: once, each year, each month, a change to a flow from a date, or an event on a record. */
 export type PlanKind = 'one_off' | 'yearly' | 'monthly' | 'change_flow' | 'record_event';
@@ -29,10 +30,10 @@ export interface Standing {
 	end?: string;
 	growth?: string;
 	paidFrom?: string;
-	/** "A new flow · money out · Education · for your kid". */
+	/** "A new flow · money out · Education · for Rishi (a dependant, not a member)". */
 	effect: string;
 	words: string;
-	/** Who said it and when: "Arun · Sun 25 Oct 20:09 · in the chat". */
+	/** Who said it and when: "<admin> · Sun 29 Nov 20:09 · in the chat". */
 	said: string;
 	status: PlanStatus;
 	version: number;
@@ -44,7 +45,7 @@ export interface Standing {
 	fromSet: boolean;
 	/** Its figures are still exactly the figure set's, so the set's stored impact speaks for it. */
 	asSet: boolean;
-	/** When it was ended, in words: "ended by Arun, Mon 26 Oct 10:12". */
+	/** When it was ended, in words: "ended by <admin>, Wed 2 Dec 10:12". */
 	ended?: string;
 	/** The day of its month a mark sits on: the FD matures on the 10th. */
 	day: number;
@@ -57,13 +58,9 @@ const curly = (text: string) => text.replace(/'/g, '’');
 const whole = (n: number): Decimal => String(Math.round(Math.abs(n)));
 const strip = (audit: string) => audit.replace(/^Audit · /, '');
 
-interface Existing {
-	id: string;
-	category: string;
-	source_text: string;
-	created: string;
-}
-const EXISTING = new Map<string, Existing>(figures.plans.existing.map((p) => [p.id, p]));
+/** The set's own words for one of its plan items: its category, the sentence it was said in, and when. */
+const existingOf = (h: StubHousehold, id: string): SetPlan | undefined =>
+	h.plansSet.plans.existing.find((p) => p.id === id);
 
 /** The admin who keeps the plans: the household's first. */
 export function adminOf(h: StubHousehold): string {
@@ -74,7 +71,7 @@ const nameOf = (h: StubHousehold, id: string) => h.member(id)?.name ?? id;
 const when = (h: StubHousehold, at: Date) => `${dayLabel(h.today)} ${timeOf(at)}`;
 
 function fromSetItem(h: StubHousehold, p: StubPlanItem): Standing {
-	const ex = EXISTING.get(p.id);
+	const ex = existingOf(h, p.id);
 	const type = p.amount < 0 ? 'spend' : 'income';
 	const kind: PlanKind = p.repeat ? 'yearly' : 'one_off';
 	const said = `${adminOf(h)} · ${ex?.created ?? ''} · in the chat`;
@@ -107,17 +104,19 @@ const ADDED: Record<StubPlan['effect'], { icon: string; kind: PlanKind }> = {
 	record_event: { icon: 'house-plus', kind: 'record_event' }
 };
 
-/** The words a chat-made plan's sheet says of it, from the figure set's own plan. */
-const EFFECT: Record<StubPlan['effect'], string> = {
-	new_flow: 'A new flow · money out · Education · for your kid',
-	change_flow: 'A change to a flow · money in · Salary · Arun',
-	record_event: 'An event on a record · Home loan · HDFC (Pune flat) · prepay the balance'
-};
-const NAME: Record<StubPlan['effect'], string> = {
-	new_flow: 'School fees',
-	change_flow: 'Arun’s salary',
-	record_event: 'Close the HDFC home loan'
-};
+/** The set's own plan a chat-made plan of each kind is: the schooling, the salary step, the HDFC closure. */
+function setPlanOf(h: StubHousehold, effect: StubPlan['effect']): SetPlan {
+	const { schooling, salary_step, hdfc_close } = h.plansSet.plans;
+	return { new_flow: schooling, change_flow: salary_step, record_event: hdfc_close }[effect];
+}
+
+/** The words a chat-made plan's sheet says of it, from the set's own plan: what it does, to what, for whom. */
+function effectOf(h: StubHousehold, effect: StubPlan['effect']): string {
+	const p = setPlanOf(h, effect);
+	if (effect === 'new_flow') return `A new flow · money out · ${p.category} · for ${p.for_note ?? 'the household'}`;
+	if (effect === 'change_flow') return `A change to a flow · money in · Salary · ${nameOf(h, p.member_id)}`;
+	return `An event on a record · ${p.target_ref?.record ?? ''} · ${p.target_ref?.how ?? ''}`;
+}
 
 function fromAdded(h: StubHousehold, p: StubPlan): Standing {
 	const said = `${nameOf(h, p.by)} · ${when(h, p.at)} · in the chat`;
@@ -126,7 +125,7 @@ function fromAdded(h: StubHousehold, p: StubPlan): Standing {
 	return {
 		id: p.id,
 		icon: once ? 'celebration' : ADDED[p.effect].icon,
-		name: once ? curly(p.what) : NAME[p.effect],
+		name: once ? curly(p.what) : curly(setPlanOf(h, p.effect).what),
 		kind: once ? 'one_off' : ADDED[p.effect].kind,
 		type: p.type,
 		ccy: p.ccy,
@@ -135,7 +134,7 @@ function fromAdded(h: StubHousehold, p: StubPlan): Standing {
 		...(p.end ? { end: p.end } : {}),
 		...(p.growth !== undefined ? { growth: p.growth } : {}),
 		...(p.paidFrom ? { paidFrom: p.paidFrom } : {}),
-		effect: once ? `Once · money ${p.type === 'spend' ? 'out' : 'in'} · ${once.category}` : EFFECT[p.effect],
+		effect: once ? `Once · money ${p.type === 'spend' ? 'out' : 'in'} · ${once.category}` : effectOf(h, p.effect),
 		words: curly(p.words),
 		said,
 		status: 'active',
@@ -173,7 +172,7 @@ const PART_WORD: Record<PlanField, string> = { amount: 'amount', start: 'starts'
 
 /** Every plan item as it stands, in the order it starts. Changes are applied in the order they were made. */
 export function standingPlans(h: StubHousehold): Standing[] {
-	const plans = [...h.projection.plan_items.map((p) => fromSetItem(h, p)), ...h.plans.map((p) => fromAdded(h, p))];
+	const plans = [...h.plansSet.plan_items.map((p) => fromSetItem(h, p)), ...h.plans.map((p) => fromAdded(h, p))];
 	const byId = new Map(plans.map((p) => [p.id, p]));
 	interface Step {
 		at: Date;
@@ -243,7 +242,7 @@ export function addedPlanItems(h: StubHousehold): PlanItem[] {
 					: p.kind === 'change_flow'
 						? `From ${from}`
 						: `Every month, ${from}${p.end ? ` to ${monthLabel(p.end)}` : ''}`;
-			const amount = p.amount ?? whole(figures.later.hdfc_close.balance_mar_2029_inr);
+			const amount = p.amount ?? whole(h.plansSet.later.hdfc_close.balance_mar_2029_inr);
 			return {
 				id: p.id,
 				icon: p.icon,
@@ -311,7 +310,7 @@ export function setPlanStatus(h: StubHousehold, change: PlanChange, at: Date): v
 	const done = DONE[change.action];
 	if (!p || !done.from.includes(p.status)) throw new Error('That plan item cannot be changed that way now.');
 	const word = change.word?.trim();
-	const said = word ? ` · his words “${curly(word)}”` : '';
+	const said = word ? ` · their words “${curly(word)}”` : '';
 	h.changePlan({
 		id: p.id,
 		field: 'status',

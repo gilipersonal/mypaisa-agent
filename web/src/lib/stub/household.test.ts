@@ -1,57 +1,73 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { dayLabel } from './dates.ts';
+import { PLANS, SCENES } from './figures-v5.ts';
 import {
 	ASSET_KINDS_V5,
 	DEBT_KINDS_V5,
+	DEFAULT_MEMBER,
+	DEFAULT_MEMBERS,
 	LOCAL_FIGURES,
 	LOCAL_TITLE,
 	StubHousehold,
 	assertV5,
 	localTitle,
 	overlayRecords,
-	type FigureSet,
-	type HouseholdV5,
-	type StubAsset
+	ownerOf,
+	v5Figures,
+	type HouseholdV5
 } from './household.ts';
-
-const read = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8');
-
-const monzo: StubAsset = {
-	id: 'monzo_savings',
-	kind: 'savings_account',
-	name: 'Instant access savings · Monzo',
-	country: 'UK',
-	ccy: 'GBP',
-	owners: [['arun', 100]],
-	value: 5000,
-	liquidity: 'liquid'
-};
+import { V5, adminOf, nonAdmins, plansWith, scenesWith } from './oracle.ts';
 
 describe('the stub household', () => {
-	it('is the design figure set, byte for byte', () => {
-		expect(read('./household.json')).toBe(read('../../../../docs/design/figures/household-v4.json'));
-	});
-
-	it('starts as the boards do before the first record: 16 assets, 4 debts, two members', () => {
+	it('MA-380 AC1: starts on household-v5 before the first record: its counted records, its members, its clock', () => {
 		const h = new StubHousehold();
-		expect(h.assets).toHaveLength(16);
-		expect(h.debts).toHaveLength(4);
+		const counted = new Set(V5.totals.counted_ids);
+		expect(h.assets.map((a) => a.id)).toEqual(V5.assets.filter((a) => counted.has(a.id)).map((a) => a.id));
+		expect(h.debts.map((d) => d.id)).toEqual(V5.debts.filter((d) => counted.has(d.id)).map((d) => d.id));
 		expect(h.empty).toBe(false);
-		expect(h.member('asha')?.name).toBe('Asha');
+		expect(h.members).toEqual(V5.members);
+		for (const m of V5.members) expect(h.member(m.id)?.name).toBe(m.name);
 		expect(h.member('nobody')).toBeUndefined();
-		expect(h.fx).toBe(112.5);
-		expect(h.today).toBe('2026-10-26');
+		expect(h.fx).toBe(V5.fx.rates.GBPINR);
+		expect(h.today).toBe(V5.clock.today);
 		expect(h.lastChange).toBeUndefined();
 	});
 
-	it('MA-213 AC2: converts at the figure set’s rupee rate and the boards’ dollar and euro rates, all of Fri 23 Oct', () => {
+	it('MA-380 AC1: converts at the scenes’ rates, all of one day, which are household-v5’s own', () => {
 		const h = new StubHousehold();
-		const set = JSON.parse(read('./household.json')) as { clock: { fx: { gbp_inr: number; source: string } } };
-		expect(h.rates.perPound.INR).toBe(String(set.clock.fx.gbp_inr));
-		expect(set.clock.fx.source).toContain(dayLabel(h.rates.day));
-		expect([h.rates.perPound.USD, h.rates.perPound.EUR]).toEqual(['1.30', '1.17']);
+		const { clock } = SCENES;
+		expect(h.rates).toEqual({
+			day: clock.rate_day,
+			perPound: {
+				GBP: '1',
+				INR: String(clock.gbp_inr),
+				USD: String(clock.usd_per_gbp),
+				EUR: String(clock.eur_per_gbp)
+			}
+		});
+		expect([clock.gbp_inr, clock.usd_per_gbp, clock.rate_day]).toEqual([
+			V5.fx.rates.GBPINR,
+			V5.fx.rates.GBPUSD,
+			V5.fx.as_of
+		]);
+		expect([clock.today, clock.prices_as_of]).toEqual([V5.clock.today, V5.clock.prices_as_of]);
+	});
+
+	it('MA-380 AC1: carries the scenes and the future plans, or the ones it is given', () => {
+		const h = new StubHousehold();
+		expect(h.scenes).toBe(SCENES);
+		expect(h.plansSet).toBe(PLANS);
+		const scenes = scenesWith((s) => {
+			s.clock.eur_per_gbp = 1.2;
+		});
+		const plans = plansWith((p) => {
+			p.base.start = 1;
+		});
+		const given = new StubHousehold({ scenes, plans });
+		expect(given.scenes).toBe(scenes);
+		expect(given.plansSet).toBe(plans);
+		expect(given.rates.perPound.EUR).toBe('1.2');
+		expect('projection' in h).toBe(false);
+		expect('projectionStartInr' in h).toBe(false);
 	});
 
 	it('can start with nothing', () => {
@@ -62,12 +78,24 @@ describe('the stub household', () => {
 
 	it('takes a record once, however often it is confirmed, and remembers it as the last change', () => {
 		const h = new StubHousehold();
-		const at = new Date('2026-10-26T09:41:00');
-		h.add(monzo, at, 'added in the chat');
-		h.add({ ...monzo, value: 6000 }, at, 'added in the chat');
-		expect(h.assets).toHaveLength(17);
-		expect(h.assets.at(-1)?.value).toBe(6000);
-		expect(h.lastChange).toEqual({ recordId: 'monzo_savings', at, how: 'added in the chat' });
+		const { record } = SCENES.first_record;
+		const at = new Date(SCENES.first_record.registered);
+		const before = h.assets.length;
+		h.add(record, at, 'added in the chat');
+		h.add({ ...record, value: record.value + 1000 }, at, 'added in the chat');
+		expect(h.assets).toHaveLength(before + 1);
+		expect(h.assets.at(-1)?.value).toBe(record.value + 1000);
+		expect(h.lastChange).toEqual({ recordId: record.id, at, how: 'added in the chat' });
+	});
+
+	it('MA-380 AC1: signs in as the set’s admin when no one is named, and as a member of the set when one is', () => {
+		const admin = adminOf();
+		expect(new StubHousehold().me).toBe(admin.id);
+		expect(DEFAULT_MEMBER).toBe(admin.id);
+		expect(DEFAULT_MEMBERS).toEqual(V5.members);
+		for (const m of nonAdmins()) expect(new StubHousehold({ me: m.id }).me).toBe(m.id);
+		expect(new StubHousehold({ me: 'nobody' }).me).toBe(admin.id);
+		expect(ownerOf([])).toBe('');
 	});
 });
 
@@ -196,20 +224,19 @@ const v5: HouseholdV5 = {
 	}
 };
 
-const v4 = () => JSON.parse(read('./household.json')) as FigureSet;
+const base = () => v5Figures(V5);
 
 describe('MA-378: the stub reads any household', () => {
-	it('MA-378 AC3: the default stays household-v4; no local figures in a test run', () => {
+	it('MA-380 AC1: the default is household-v5; no local figures in a test run', () => {
 		expect(LOCAL_FIGURES).toBe(false);
 		const h = new StubHousehold();
-		expect(h.figures.clock.today).toBe('2026-10-26');
-		expect(h.figures.fx).toBeUndefined();
-		expect(h.me).toBe('arun');
+		expect(h.figures).toEqual(v5Figures(V5));
+		expect(h.figures.fx?.rates.GBPINR).toBe(V5.fx.rates.GBPINR);
 	});
 
-	it('MA-378 AC3: lays the v5 record blocks and rates over the base, and keeps the rest of the base', () => {
-		const base = v4();
-		const set = overlayRecords(base, v5);
+	it('MA-378 AC3: lays the v5 record blocks and rates over the base, and keeps the base’s clock fields v5 lacks', () => {
+		const start = base();
+		const set = overlayRecords(start, v5);
 		expect(set.members).toBe(v5.members);
 		expect(set.assets).toBe(v5.assets);
 		expect(set.debts).toBe(v5.debts);
@@ -223,40 +250,84 @@ describe('MA-378: the stub reads any household', () => {
 		expect(set.totals).toBe(v5.totals);
 		expect(set.fx).toBe(v5.fx);
 		// the clock: v5's day and label, the base's for the fields v5 lacks
-		expect(set.clock).toEqual({ ...base.clock, today: '2027-01-04', today_label: 'Mon 4 Jan' });
-		expect(set.projection).toBe(base.projection);
-		expect(set.totals_after_correction).toBe(base.totals_after_correction);
+		expect(set.clock).toEqual({ ...start.clock, today: '2027-01-04', today_label: 'Mon 4 Jan' });
 		// the base is not changed
-		expect(base.clock.today).toBe('2026-10-26');
-		expect(overlayRecords(base, { ...v5, clock: { today: 'x', prices_as_of: 'y', prices_label: 'z' } }).clock).toEqual({
-			...base.clock,
-			today: 'x',
-			prices_as_of: 'y',
-			prices_label: 'z'
-		});
+		expect(start.clock.today).toBe(V5.clock.today);
+		expect(overlayRecords(start, { ...v5, clock: { today: 'x', prices_as_of: 'y', prices_label: 'z' } }).clock).toEqual(
+			{
+				...start.clock,
+				today: 'x',
+				prices_as_of: 'y',
+				prices_label: 'z'
+			}
+		);
 	});
 
 	it('MA-378 AC3: a household on a v5 set reads its members, records and rates', () => {
-		const h = new StubHousehold({ figures: overlayRecords(v4(), v5) });
+		const h = new StubHousehold({ figures: overlayRecords(base(), v5) });
 		expect(h.assets.map((a) => a.id)).toEqual(['td_1', 'flat_1']);
 		expect(h.staleAssets.map((a) => a.id)).toEqual(['old_1']);
 		expect(h.debts.map((d) => d.id)).toEqual(['loan_1']);
 		expect(h.fx).toBe(101.25);
 		expect(h.rates.perPound.INR).toBe('101.25');
 		expect(h.today).toBe('2027-01-04');
-		// the owner is the set's admin, not household-v4's arun
+		// the owner is the laid set's admin, not household-v5's
 		expect(h.me).toBe('kim');
-		expect(new StubHousehold({ figures: overlayRecords(v4(), v5), me: 'lee' }).me).toBe('lee');
-		expect(new StubHousehold({ figures: overlayRecords(v4(), v5), me: 'arun' }).me).toBe('kim');
+		expect(new StubHousehold({ figures: overlayRecords(base(), v5), me: 'lee' }).me).toBe('lee');
+		expect(new StubHousehold({ figures: overlayRecords(base(), v5), me: adminOf().id }).me).toBe('kim');
 		expect(h.member('lee')?.called).toBe('Mum');
 		expect(h.figures.dependants?.[0]?.of).toEqual(['kim', 'pat']);
-		expect(new StubHousehold({ figures: overlayRecords(v4(), v5), empty: true }).empty).toBe(true);
+		expect(new StubHousehold({ figures: overlayRecords(base(), v5), empty: true }).empty).toBe(true);
 	});
 
-	it('MA-378 AC3: with no admin the first member is the owner; with no member, arun', () => {
+	it('MA-380 AC2: a record corrected in place lands in the list its own stale names, keeping its place if it stays', () => {
+		const h = new StubHousehold({ figures: overlayRecords(base(), v5) });
+		const fix = (recordId: string) => ({ recordId, field: 'value', value: '1', was: '0', by: h.me, at: new Date(0) });
+		const [td, flat] = h.assets;
+		const [old] = h.staleAssets;
+		const [loan] = h.debts;
+		if (!td || !flat || !old || !loan) throw new Error('The test household lacks a record.');
+		// a counted record stays counted, in its place
+		h.correctRecord(fix(td.id), { ...td, value: 1 });
+		expect(h.assets.map((a) => [a.id, a.value])).toEqual([
+			[td.id, 1],
+			[flat.id, flat.value]
+		]);
+		// a stale record corrected on a figure that leaves it stale stays stale, in its place
+		h.correctRecord(fix(old.id), { ...old, value: 2 });
+		expect(h.staleAssets.map((a) => [a.id, a.value])).toEqual([[old.id, 2]]);
+		// a record that turns stale leaves the counted list; one that is current again joins it, last
+		h.correctRecord(fix(td.id), { ...td, stale: true });
+		expect([h.assets.map((a) => a.id), h.staleAssets.map((a) => a.id)]).toEqual([[flat.id], [old.id, td.id]]);
+		const { stale: _stale, ...current } = old;
+		h.correctRecord(fix(old.id), current);
+		expect([h.assets.map((a) => a.id), h.staleAssets.map((a) => a.id)]).toEqual([[flat.id, old.id], [td.id]]);
+		// debts the same way
+		h.correctRecord(fix(loan.id), { ...loan, stale: true });
+		expect([h.debts.map((d) => d.id), h.staleDebts.map((d) => d.id)]).toEqual([[], [loan.id]]);
+		h.correctRecord(fix(loan.id), { ...loan, balance: 1 });
+		expect([h.debts.map((d) => [d.id, d.balance]), h.staleDebts]).toEqual([[[loan.id, 1]], []]);
+		expect(h.recordCorrections).toHaveLength(6);
+	});
+
+	it('refuses a way applied twice and an Undo with nothing standing, and closes no debt it does not hold', () => {
+		const h = new StubHousehold();
+		const at = new Date(0);
+		const way = { id: 'pot', gap: 'floor' as const, by: h.me, at, audit: [] };
+		h.rearrange(way);
+		expect(() => {
+			h.rearrange(way);
+		}).toThrow('That way is applied already.');
+		expect(() => h.undoBudgetEdit('b1', { by: h.me, at, audit: '' })).toThrow('Nothing standing to undo.');
+		const debts = h.debts.length;
+		h.closeDebt('nowhere');
+		expect([h.debts.length, h.closed]).toEqual([debts, []]);
+	});
+
+	it('MA-378 AC3: with no admin the first member is the owner; with no member, nobody', () => {
 		const noAdmin = { ...v5, members: v5.members.map((m) => ({ ...m, admin: false })) };
-		expect(new StubHousehold({ figures: overlayRecords(v4(), noAdmin) }).me).toBe('pat');
-		expect(new StubHousehold({ figures: overlayRecords(v4(), { ...v5, members: [] }) }).me).toBe('arun');
+		expect(new StubHousehold({ figures: overlayRecords(base(), noAdmin) }).me).toBe('pat');
+		expect(new StubHousehold({ figures: overlayRecords(base(), { ...v5, members: [] }) }).me).toBe('');
 	});
 
 	it('MA-378 AC3: reads a v5 set and refuses anything else, naming the block, never a value', () => {
@@ -264,7 +335,7 @@ describe('MA-378: the stub reads any household', () => {
 		const without = (key: string) => Object.fromEntries(Object.entries(v5).filter(([k]) => k !== key));
 		expect(() => assertV5(null)).toThrow('not an object');
 		expect(() => assertV5([])).toThrow('not an object');
-		expect(() => assertV5(v4())).toThrow('schema is not household-v5');
+		expect(() => assertV5({ schema: 'household-v4' })).toThrow('schema is not household-v5');
 		expect(() => assertV5({ ...v5, schema: 'household-v4' })).toThrow('schema is not household-v5');
 		expect(() => assertV5(without('clock'))).toThrow('clock.today is missing');
 		expect(() => assertV5({ ...v5, fx: { rates: {} } })).toThrow('fx.rates.GBPINR is missing');
@@ -276,8 +347,8 @@ describe('MA-378: the stub reads any household', () => {
 		}
 	});
 
-	it('MA-378 AC3: every kind household-v4 holds is a v5 kind', () => {
-		const set = v4();
+	it('MA-378 AC3: every kind household-v5 holds is a listed v5 kind', () => {
+		const set: HouseholdV5 = V5;
 		const assetKinds: readonly string[] = ASSET_KINDS_V5;
 		const debtKinds: readonly string[] = DEBT_KINDS_V5;
 		expect(set.assets.filter((a) => !assetKinds.includes(a.kind))).toEqual([]);

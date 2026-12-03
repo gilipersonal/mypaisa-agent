@@ -1977,8 +1977,12 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   the ETF, OEIC, ETC, SIPP, PPF and the others v4's scenes hang on) are kept
   in v5 as made-up extras, with their v4 ids and figures; v4's scene blocks
   (the check-ins, statements, what-ifs and the totals after each) are not.
-  The stub's types read any household of v5's shape. **household-v4 stays the
-  web app's default until MA-380** makes v5 the default; the boards move to
+  The stub's types read any household of v5's shape. **household-v5 is the
+  web app's default since MA-380**, with its scenes (`scenes-v5.json`: today
+  Wed 2 Dec, the check-ins, the first record, the correction, the EMI, the
+  card bill and November's close) and its future plans (`future-plans-v5.json`,
+  run by the growth rules), each made by its own generator from household-v5;
+  the Projection's start is Home's net worth (MA-365). The boards move to
   v5's figures with MA-379; Prototype v5 stays on household-v4 (plan-sync
   rule 5).
 - **The owner's real figures, on the laptop only** (MA-378): the real figures

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { KeyValue } from '#lib/chat/outbox.ts';
+import { adminOf } from '#lib/stub/oracle.ts';
 import { CorrectionOutbox, type PendingCorrection } from './correct-outbox.ts';
+
+/** The member who saved each correction: the household's admin. */
+const ADMIN = adminOf().id;
 
 function memory(): KeyValue & { data: Map<string, string> } {
 	const data = new Map<string, string>();
@@ -24,7 +28,7 @@ const blocked: KeyValue = {
 	}
 };
 
-const plan = (id: string, value = '220', at = '2026-10-26T10:05:00.000Z', member = 'arun'): PendingCorrection => ({
+const plan = (id: string, value = '220', at = '2026-10-26T10:05:00.000Z', member = ADMIN): PendingCorrection => ({
 	id,
 	member,
 	key: 'budget:plan:Eating out',
@@ -36,7 +40,7 @@ const plan = (id: string, value = '220', at = '2026-10-26T10:05:00.000Z', member
 
 const value = (id: string): PendingCorrection => ({
 	id,
-	member: 'arun',
+	member: ADMIN,
 	key: 'record:home:value',
 	at: '2026-10-26T10:06:00.000Z',
 	words: '£415,000 → £428,000',
@@ -67,7 +71,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		let release: () => void = () => undefined;
 		const slow = new Promise<void>((r) => (release = r));
 		const first = box.flush(
-			'arun',
+			ADMIN,
 			async (p) => {
 				sent.push(p.id);
 				if (p.id === 'a') await slow;
@@ -76,7 +80,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		);
 		expect(
 			await box.flush(
-				'arun',
+				ADMIN,
 				() => Promise.resolve(),
 				() => false
 			)
@@ -88,7 +92,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		expect(box.list()).toEqual([]);
 		expect(
 			await box.flush(
-				'arun',
+				ADMIN,
 				() => Promise.reject(new Error('never')),
 				() => false
 			)
@@ -100,7 +104,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		box.add(plan('a'));
 		box.add(value('b'));
 		const done = await box.flush(
-			'arun',
+			ADMIN,
 			(p) =>
 				p.id === 'a'
 					? Promise.reject(new Error('the figure changed while this waited. It is £200 a month now.'))
@@ -116,7 +120,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		odd.add(plan('x'));
 		expect(
 			await odd.flush(
-				'arun',
+				ADMIN,
 				() => Promise.reject(new Error('plain')),
 				() => false
 			)
@@ -124,7 +128,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		odd.add(plan('y'));
 		expect(
 			await odd.flush(
-				'arun',
+				ADMIN,
 				// eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- a reason that is not an Error
 				() => Promise.reject('a bare reason'),
 				() => false
@@ -137,7 +141,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		box.add(plan('a'));
 		box.add(value('b'));
 		const done = await box.flush(
-			'arun',
+			ADMIN,
 			() => Promise.reject(new TypeError('Failed to fetch')),
 			() => true
 		);
@@ -166,7 +170,7 @@ describe('MA-201 AC3: a correction saved offline waits in this browser and is se
 		expect(done).toHaveLength(1);
 		expect(box.list().map((p) => p.id)).toEqual(['a']);
 		box.add(plan('c', '260', '2026-10-26T10:08:00.000Z', 'priya'));
-		box.discard('arun');
+		box.discard(ADMIN);
 		expect(box.list().map((p) => p.id)).toEqual(['c']);
 		box.discard('priya');
 		expect(store.data.size).toBe(0);

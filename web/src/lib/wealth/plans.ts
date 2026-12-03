@@ -40,7 +40,7 @@ export interface PlanSheet {
 	effect: string;
 	status: 'Active' | 'Paused';
 	words: string;
-	/** "Arun · Mon 26 Oct 10:05 · in the chat · version 1". */
+	/** "<admin> · Wed 2 Dec 10:05 · in the chat · version 1". */
 	wordsMeta: string;
 	figures: PlanFigure[];
 	/** What the figure set's stored run says of it, in words; empty when it holds nothing for this plan as it stands. */
@@ -75,7 +75,7 @@ export interface EndedRow {
 	id: string;
 	icon: string;
 	name: string;
-	/** "−£25,000 once, Jun 2031 · ended by Arun, Mon 26 Oct 10:12". */
+	/** "−£25,000 once, Jun 2031 · ended by <admin>, Wed 2 Dec 10:12". */
 	sub: string;
 }
 
@@ -91,7 +91,7 @@ export interface Plans {
 	empty: boolean;
 	/** Under the title: how many plans, whose, and which stored run they stand on. */
 	head: string;
-	/** "3 plans · yours to change, as an admin", "4 plans · 1 paused", "3 plans · Arun’s, the admin’s". */
+	/** "3 plans · yours to change, as an admin", "4 plans · 1 paused", "3 plans · <admin>’s, the admin’s". */
 	title: string;
 	/** The run they make, in words with its amounts; or why the preview has none. */
 	summary: string;

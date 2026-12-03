@@ -44,7 +44,6 @@
 		detail,
 		admin,
 		adminName,
-		month,
 		compact,
 		error,
 		onSave,
@@ -55,7 +54,6 @@
 		detail: BudgetDetail;
 		admin: boolean;
 		adminName: string;
-		month: string;
 		compact: boolean;
 		error: string | undefined;
 		/** Keeps a correction, or, given the words of its change, keeps it in this browser while offline. */
@@ -123,7 +121,6 @@
 		{busy}
 		{compact}
 		{limit}
-		{month}
 		onToggle={() => {
 			editing = undefined;
 			onReset();

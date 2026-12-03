@@ -1527,7 +1527,7 @@
     "from": "2025-01-06",
     "to": "2026-09-02",
     "flows": [],
-    "note": "two dated valuations, but no reliable history: their XIRR is not used, and it grows at the default 6% a year (Arun, 2 Dec 2026)",
+    "note": "two dated valuations, but no reliable history: their XIRR is not used, and it grows at the default 6% a year (the owner, 2 Dec 2026)",
     "cashflows": [
      [
       "2025-01-06",

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Ways to sign in (MA-77; Members and invites 1a, Browser · You and its states): Apple, Google and a passkey, each
-	// linked or not. Adding one is the new way's own window and nothing else (no second check, Arun, 29 Oct 2026), then an
+	// linked or not. Adding one is the new way's own window and nothing else (no second check, the owner, 29 Oct 2026), then an
 	// audit row; the last way in has no Remove. A refusal sits under the heading and says nothing changed. While one way
 	// is being added the other Adds stay in their place and in the tab order but do nothing (aria-disabled), so the focus
 	// stays put; Remove stays live, as the board draws it.

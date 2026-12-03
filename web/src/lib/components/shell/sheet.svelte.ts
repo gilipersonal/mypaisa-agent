@@ -1,6 +1,6 @@
 /** The chat as a sheet over the page (MA-357, Web v4 · Chat sheet, picked in MA-355 a 1a): from 600 px the chat is
  * always this sheet, a window centred in the browser window over a dimmed page, never a column beside it and never a
- * drawer; under 600 px it is the Chat tab, a page of its own (Arun, 25 Nov 2026: "I need the chat window to be
+ * drawer; under 600 px it is the Chat tab, a page of its own (the owner, 25 Nov 2026: "I need the chat window to be
  * centered for web and ipad/tablet layout"). It opens from the sidebar's Chat (from 1024 px), the tab bar's Chat (600
  * to 1023 px), ⌘J on a Mac (Windows has no shortcut: Ctrl and J is the browser's Downloads), a page's Ask or Update,
  * or a question typed into ⌘K; it closes on Esc, its close button, a click on the dimmed page, its grabber, and ⌘J
@@ -38,7 +38,7 @@ export interface SheetFrame {
 }
 
 /** Where the sheet sits in a window `width` × `height` px, centred across and down: from 1024 px, with the sidebar in
- * view, in the page area beside the sidebar, never over it (Arun, 25 Nov 2026: "Chat needs to centered inside the
+ * view, in the page area beside the sidebar, never over it (the owner, 25 Nov 2026: "Chat needs to centered inside the
  * area apart from sidebar"); under 1024 px, with the tab bar, in the window. 600 px wide, or the area less 16 px a
  * side; as tall as the smaller of 760 px and the window less 40 px above and below, so the margin above equals the
  * margin below. */

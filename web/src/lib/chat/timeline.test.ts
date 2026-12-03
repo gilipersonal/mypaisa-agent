@@ -87,14 +87,14 @@ describe('the timeline', () => {
 				text: 'Whose is it?',
 				at: '2026-10-26T09:41:00Z',
 				meta: 'From the registry',
-				chips: [{ id: 'arun', label: 'Arun' }, { id: 'x' }, 'junk'],
+				chips: [{ id: 'joint', label: 'Joint' }, { id: 'x' }, 'junk'],
 				file: { name: 'a.pdf', meta: 'PDF · 1 KB' }
 			})
 		);
 		expect(t.messages[0]).toMatchObject({
 			at: '2026-10-26T09:41:00Z',
 			meta: 'From the registry',
-			chips: [{ id: 'arun', label: 'Arun' }],
+			chips: [{ id: 'joint', label: 'Joint' }],
 			file: { name: 'a.pdf', meta: 'PDF · 1 KB' }
 		});
 	});
@@ -116,9 +116,9 @@ describe('the timeline', () => {
 			frame('message', { id: 'a', role: 'agent', text: '', cards: [card('c1')] }),
 			frame('message', { id: 'b', role: 'agent', text: 'other' })
 		);
-		t = apply(t, frame('card', { card: card('c1', 'saved') }), frame('chosen', { message_id: 'a', chip_id: 'arun' }));
+		t = apply(t, frame('card', { card: card('c1', 'saved') }), frame('chosen', { message_id: 'a', chip_id: 'joint' }));
 		expect((t.messages[0]?.cards?.[0]?.body as { state: string }).state).toBe('saved');
-		expect(t.messages[0]?.chosen).toBe('arun');
+		expect(t.messages[0]?.chosen).toBe('joint');
 		expect(t.messages[1]?.chosen).toBeUndefined();
 	});
 

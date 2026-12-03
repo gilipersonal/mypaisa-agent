@@ -20,6 +20,7 @@ import {
 	stepsValid
 } from './admin.ts';
 import { StubAdminSource } from '../stub/admin.ts';
+import { nonAdmins } from '../stub/oracle.ts';
 
 const STEPS = { heads: 70, savers: 85, essentials: 95 };
 
@@ -120,7 +121,7 @@ describe('the Admin center’s queries', () => {
 		const qs = [
 			accessQuery(s),
 			peopleQuery(s),
-			devicesQuery(s, 'asha'),
+			devicesQuery(s, nonAdmins()[0]?.id ?? ''),
 			spendQuery(s),
 			alertsQuery(s),
 			checkWaysQuery(s)

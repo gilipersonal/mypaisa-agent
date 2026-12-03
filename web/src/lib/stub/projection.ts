@@ -1,12 +1,14 @@
 /** The Projection's Net worth view from the stub household (board Web v4 · Projection, 1a the fan first): the fan of
- * the engine's illustrative run of Mon 26 Oct 09:53 (`R26` in the figure set's future plans, run month by month under
- * "All to cash"), the milestones and plan items of the figure set, and the assumptions with the board's own words.
+ * the base run of household-v5's future plans (`base` in `future-plans-v5.json`, the records as the set holds them at
+ * its clock, each run month by month by its own growth method), the milestones and plan items of the same set, and its
+ * assumptions, one row per growth class and one for the UK pot, each with its source.
  *
- * Nothing here is an engine. The fan is the stored run, cut to the horizon; today's money and rupees are derived from
- * it as board P3 derives them (each year's figure over UK inflation from today, at the set's one rate, rupees rounded
- * to the lakh). So when an admin corrects an assumption or a plan item, the correction is kept with its audit line and
- * the row shows it, but **the fan does not move**: the stub cannot run the Projection again, and no new figure is made
- * up for it. MA-219's engine behind the same seam is what moves it. */
+ * Nothing here is an engine. Year 0 is Home's own net worth (`netWorth`, MA-365), so the two pages always agree; each
+ * year after is the stored run, cut to the horizon; today's money and rupees are derived from it as board P3 derives
+ * them (each year's figure over UK inflation from today, at the set's one rate, rupees rounded to the lakh). So when an
+ * admin corrects an assumption or a plan item, the correction is kept with its audit line and the row shows it, but
+ * **the fan does not move**: the stub cannot run the Projection again, and no new figure is made up for it. MA-219's
+ * engine behind the same seam is what moves it. */
 import { rateText } from '#lib/formatting/fx.ts';
 import { currencySymbol, formatMoney, type Decimal } from '#lib/formatting/money.ts';
 import { parseTyped } from '#lib/wealth/correct.ts';
@@ -30,15 +32,15 @@ import type {
 	Source
 } from '#lib/wealth/projection.ts';
 import { dayLabel, dayParts, shortDay } from './dates.ts';
-import plans from './future-plans.json';
-import type { RecordCurrency, StubCorrection, StubHousehold, StubPlanItem } from './household.ts';
+import type { Assumption as SetAssumption, FuturePlans } from './figures-v5.ts';
+import type { RecordCurrency, StubCorrection, StubHousehold, StubMilestone, StubPlanItem } from './household.ts';
 import { addedPlanItems, correctPlan, isPlanPart, movedSetItem, standingPlans, statusOf } from './plan-state.ts';
 import { inCurrency, MONEY_WORDS } from './rates.ts';
+import { netWorth } from './sums.ts';
 
-const RUN = plans.R26;
 const CHIPS = ['What if we buy a second flat?', 'What if the plan items fall away?', 'What moves the line most?'];
 const FOOT =
-	'Illustrative figures from the v4 figure set. A projection, not a promise: the engine’s middle path is no more likely than the band around it.';
+	'Illustrative figures from household-v5. A projection, not a promise: the engine’s middle path is no more likely than the band around it.';
 const FOLLOW = 'The Projection runs again with it.';
 const MONTHS = [
 	'January',
@@ -63,158 +65,74 @@ export const AXIS: Record<Horizon, { at: number[]; minor: number[] }> = {
 	30: { at: [0, 5, 10, 15, 20, 25, 30], minor: [5, 15, 25] }
 };
 
-/** The board's icon, shape and words for each of the figure set's milestones, by its day. */
-const MILESTONES: Record<string, { icon: string; shape: MarkShape; note?: string; label?: string }> = {
-	'2026-12-14': { icon: 'piggy-bank', shape: 'tick' },
-	'2028-06-30': { icon: 'percent', shape: 'tick', note: 'then a variable rate' },
-	'2029-02-20': { icon: 'car', shape: 'dot' },
-	'2029-03-10': { icon: 'landmark', shape: 'tick' },
-	'2030-07-05': { icon: 'house-plus', shape: 'dot', label: 'HDFC loan ends' },
-	'2031-03-28': { icon: 'shield', shape: 'tick' },
-	'2045-10-01': { icon: 'house', shape: 'dot', label: 'Mortgage paid off' },
-	'2051-01-01': { icon: 'tree-palm', shape: 'dot', label: 'Arun retires' }
-};
+/** How a milestone looks on the line and in the list, read from its own words: a dot where a loan ends or someone
+ * retires, a tick for a maturity or a rate change. `key` names the few that may carry words on the line. */
+interface Look {
+	icon: string;
+	shape: MarkShape;
+	note?: string;
+	label?: string;
+	key?: 'hdfc' | 'mortgage' | 'retire';
+}
 
-/** The marks that carry their words on the line, as the board draws them: one at 20 years or less and none in rupees,
- * where the figures are wider; the two late ones at 30. */
-const LABELLED: Record<'near' | 'far', string[]> = { near: ['2030-07-05'], far: ['2045-10-01', '2051-01-01'] };
+function lookOf(m: StubMilestone): Look {
+	const what = curly(m.what);
+	if (/\bretires\b/.test(what)) {
+		return { icon: 'tree-palm', shape: 'dot', label: what.replace(/ \(made up\)$/, ''), key: 'retire' };
+	}
+	if (what.endsWith('rate ends')) return { icon: 'percent', shape: 'tick', note: 'then a variable rate' };
+	if (what.endsWith('paid off')) {
+		if (/^Mortgage\b/.test(what)) return { icon: 'house', shape: 'dot', label: 'Mortgage paid off', key: 'mortgage' };
+		if (/^Home loan · HDFC\b/.test(what))
+			return { icon: 'house-plus', shape: 'dot', label: 'HDFC loan ends', key: 'hdfc' };
+		if (/^Home loan\b/.test(what)) return { icon: 'house-plus', shape: 'dot' };
+		if (/^Car\b/.test(what)) return { icon: 'car', shape: 'dot' };
+		return { icon: 'landmark', shape: 'dot' };
+	}
+	if (/\b(?:LIC|ULIP)\b/.test(what)) return { icon: 'shield', shape: 'tick' };
+	if (/\bmatures?$/.test(what)) return { icon: 'piggy-bank', shape: 'tick' };
+	return { icon: 'calendar', shape: 'tick' };
+}
 
-/** A milestone the board gives no look to is a tick with a calendar. */
-const UNMARKED: { icon: string; shape: MarkShape; note?: string; label?: string } = { icon: 'calendar', shape: 'tick' };
+/** The marks that carry their words on the line, as the board draws them: the HDFC loan's end at 20 years or less and
+ * none in rupees, where the figures are wider; at 30, the mortgage's end and the first to retire. */
+function labelled(looks: Look[], horizon: Horizon, currency: DisplayCurrency): Set<Look> {
+	if (horizon === 30) {
+		const firstRetire = looks.find((l) => l.key === 'retire');
+		return new Set(looks.filter((l) => l.key === 'mortgage' || l === firstRetire));
+	}
+	return new Set(currency === 'INR' ? [] : looks.filter((l) => l.key === 'hdfc'));
+}
+
+/** A milestone's id: its day, and its place among the milestones of that day after the first ("2027-09-01-2"). */
+function milestoneIds(milestones: readonly StubMilestone[]): string[] {
+	const seen = new Map<string, number>();
+	return milestones.map((m) => {
+		const n = (seen.get(m.when) ?? 0) + 1;
+		seen.set(m.when, n);
+		return n === 1 ? m.when : `${m.when}-${String(n)}`;
+	});
+}
 
 const PLAN_ICON: Record<string, string> = { extension: 'construction', bonus: 'gift', car2: 'car' };
 
-interface AssumptionRow {
-	id: string;
-	name: string;
-	read: (h: StubHousehold) => number;
-	source: Source;
-	why: string;
-	/** Where the figure comes from, in the words an edit and its audit use. */
-	origin: string;
-	was: string;
-	hint?: string;
+/** A source, as the set words it, in the kinds the door draws: a contract, a history, or a prior. */
+function sourceOf(a: SetAssumption): Source {
+	const kind = /^Contract|projection$/i.test(a.source)
+		? 'contract'
+		: /^(?:History|Valuations)/.test(a.source)
+			? 'history'
+			: 'prior';
+	return { kind, label: a.source };
 }
 
-const PRIOR: Source = { kind: 'prior', label: 'Prior' };
-const CONTRACT: Source = { kind: 'contract', label: 'Contract' };
-const A_PRIOR = { origin: 'a long-run prior', was: 'a long-run prior' };
-const ITS_CONTRACT = { origin: 'its contract', was: 'its contract' };
-const assumed = (key: string) => (h: StubHousehold) => h.projection.assumptions[key] ?? 0;
-
-const PAY_ASHA: AssumptionRow = {
-	id: 'pay_asha',
-	name: 'Asha’s salary growth',
-	read: assumed('salary growth Asha'),
-	source: { kind: 'history', label: 'History and prior' },
-	why: 'Her 3.5% a year since 2023, blended with the UK’s 3.5%.',
-	origin: 'her history blended with a prior',
-	was: 'her history and prior',
-	hint: 'Her own 3.5% a year since 2023, without the UK’s 3.5% blended in.'
-};
-
-/** The board's eleven figures, each read from the figure set and given the board's source and reason. */
-const ASSUMPTIONS: { title: string; rows: AssumptionRow[] }[] = [
-	{
-		title: 'Returns',
-		rows: [
-			{
-				id: 'equity_in',
-				name: 'Parag Parikh Flexi Cap',
-				read: assumed('equity_in (Parag Parikh)'),
-				source: { kind: 'history', label: 'History, shrunk to a prior' },
-				why: 'Its own 10.7% XIRR, toward India shares’ 9%: 3.8 years of history moves the long-run prior only a little.',
-				origin: 'its history, shrunk to a prior',
-				was: 'its history, shrunk to a prior'
-			},
-			{
-				id: 'equity_uk',
-				name: 'Balanced and the ETFs',
-				read: assumed('equity_uk (Balanced and ETFs)'),
-				source: PRIOR,
-				why: 'Long-run UK shares.',
-				...A_PRIOR
-			},
-			{
-				id: 'property_uk',
-				name: 'Home, Reading',
-				read: assumed('property_uk'),
-				source: PRIOR,
-				why: 'Long-run UK property.',
-				...A_PRIOR
-			},
-			{
-				id: 'property_in',
-				name: 'Flat, Pune',
-				read: assumed('property_in'),
-				source: PRIOR,
-				why: 'Long-run India property.',
-				...A_PRIOR
-			},
-			{
-				id: 'fixed_deposit',
-				name: 'SBI fixed deposit',
-				read: assumed('fixed deposit (contract)'),
-				source: CONTRACT,
-				why: 'Its own rate, to 10 Mar 2029.',
-				...ITS_CONTRACT
-			},
-			{
-				id: 'ppf',
-				name: 'PPF',
-				read: assumed('PPF (contract)'),
-				source: CONTRACT,
-				why: 'The account’s own rate.',
-				...ITS_CONTRACT
-			},
-			{
-				id: 'cash',
-				name: 'Cash',
-				read: () => plans.settings.cash_rate,
-				source: PRIOR,
-				why: 'Long-run UK savings rates. Each month’s surplus stays as cash.',
-				...A_PRIOR
-			}
-		]
-	},
-	{
-		title: 'Pay, a year',
-		rows: [
-			{
-				id: 'pay_arun',
-				name: 'Arun’s salary growth',
-				read: assumed('salary growth Arun'),
-				source: { kind: 'history', label: 'History and prior' },
-				why: 'His 4.8% a year since 2022, blended with the UK’s 3.5%.',
-				origin: 'his history blended with a prior',
-				was: 'his history and prior',
-				hint: 'His own 4.8% a year since 2022, without the UK’s 3.5% blended in.'
-			},
-			PAY_ASHA
-		]
-	},
-	{
-		title: 'Prices, a year',
-		rows: [
-			{
-				id: 'inflation_uk',
-				name: 'UK inflation',
-				read: (h) => h.projection.inflation.UK,
-				source: PRIOR,
-				why: 'Long-run UK consumer prices.',
-				...A_PRIOR
-			},
-			{
-				id: 'inflation_in',
-				name: 'India inflation',
-				read: (h) => h.projection.inflation.IN,
-				source: PRIOR,
-				why: 'Long-run India prices; the gap also drifts the rupee.',
-				...A_PRIOR
-			}
-		]
-	}
-];
+/** The set's assumptions in their two groups: the growth classes, then the UK pot each month's surplus goes into. */
+function assumptionGroups(set: FuturePlans): { title: string; rows: SetAssumption[] }[] {
+	return [
+		{ title: 'Growth, a year', rows: set.assumptions.filter((a) => a.id !== 'pot') },
+		{ title: 'Each month’s surplus', rows: set.assumptions.filter((a) => a.id === 'pot') }
+	];
+}
 
 const whole = (n: number): Decimal => String(Math.round(n));
 const rate = (r: number) => `${String(Number((r * 100).toFixed(2)))}%`;
@@ -234,16 +152,17 @@ function writtenFig(text: string, pre?: string): Fig {
 	};
 }
 
-/** Years from today to the first of a month, as the board places a mark: today is its month and its days over 365. */
+/** Years from today to a day, or to the first of a month, as the board places a mark: each is its month and its days
+ * over 365, so a milestone later in today's month still lies ahead. */
 export function yearsTo(today: string, when: string): number {
 	const [ty = 0, tm = 1, td = 1] = today.split('-').map(Number);
-	const [y = 0, m = 1] = when.split('-').map(Number);
-	return y + (m - 1) / 12 - (ty + (tm - 1) / 12 + (td - 1) / 365);
+	const [y = 0, m = 1, d = 1] = when.split('-').map(Number);
+	return y + (m - 1) / 12 + (d - 1) / 365 - (ty + (tm - 1) / 12 + (td - 1) / 365);
 }
 
 /** The top of the plot and its lines for a fan that peaks at `peak`: the peak at about nine tenths of the height, at
- * most four lines on round amounts, and room above the top line for its label. It gives the four scales Arun set for
- * the board on 25 Nov 2026 (£4.5m with £1m to £4m, £7m with £2m to £6m, ₹34 and ₹38 crore with ₹10 to ₹30 crore), and
+ * most four lines on round amounts, and room above the top line for its label. It gives the four scales the owner set
+ * for the board on 25 Nov 2026 (£4.5m with £1m to £4m, £7m with £2m to £6m, ₹34 and ₹38 crore with ₹10 to ₹30 crore), and
  * the same rule for the horizons and money the board does not draw. */
 export function fanScale(peak: number): { max: number; lines: number[] } {
 	const room = peak / 0.9;
@@ -270,7 +189,7 @@ export function converter(
 	money: MoneyBasis,
 	currency: DisplayCurrency
 ): (v: number, n: number) => number {
-	const { UK, IN } = h.projection.inflation;
+	const { UK = 0, India: IN = 0 } = h.plansSet.settings.inflation_keys;
 	if (currency === 'GBP') return money === 'nominal' ? (v) => v : (v, n) => roundTo(v / (1 + UK) ** n, 1000);
 	if (currency === 'INR') {
 		// The engine drifts the rate by the inflation gap, so at today's prices the rupee figure is the pound figure at
@@ -286,7 +205,7 @@ export function converter(
 }
 
 function head(h: StubHousehold, years: Horizon, money: MoneyBasis, currency: DisplayCurrency): string {
-	const run = `the engine’s run, ${RUN.when}`;
+	const run = `the engine’s run, ${h.plansSet.base.when}`;
 	const year = h.today.slice(0, 4);
 	const rate = `${rateText(currency, h.rates)} to the pound`;
 	const ecb = `(ECB, ${dayLabel(h.rates.day)})`;
@@ -318,10 +237,16 @@ interface Standing {
 	audit: (value: string) => { record: string; field?: string; before: string; after: string };
 }
 
-function assumption(h: StubHousehold, row: AssumptionRow): { view: Assumption; standing: Standing } {
+function assumption(h: StubHousehold, row: SetAssumption): { view: Assumption; standing?: Standing } {
 	const c = latest(h, 'assumption', row.id);
-	const value = c ? `${c.value}%` : rate(row.read(h));
-	const origin = c ? `set by ${nameOf(h, c.by)}` : row.origin;
+	const source = sourceOf(row);
+	// A class with no one rate (each deposit and policy at its own contract) is said in words and not corrected here.
+	if (row.rate === null && !c) {
+		return { view: { id: row.id, name: row.name, value: 'Each its own', source, why: curly(row.why) } };
+	}
+	const value = c ? `${c.value}%` : rate(row.rate ?? 0);
+	const own = lowerFirst(source.label);
+	const origin = c ? `set by ${nameOf(h, c.by)}` : own;
 	const spec: EditSpec = {
 		target: 'assumption',
 		id: row.id,
@@ -330,20 +255,19 @@ function assumption(h: StubHousehold, row: AssumptionRow): { view: Assumption; s
 		field: `A year · now ${value}, ${origin}`,
 		unit: '%',
 		current: value.slice(0, -1),
-		before: { text: value },
-		...(row.hint ? { hint: row.hint } : {})
+		before: { text: value }
 	};
 	return {
 		view: {
 			id: row.id,
 			name: row.name,
 			value,
-			source: c ? { kind: 'member', label: `Set by ${nameOf(h, c.by)}` } : row.source,
-			why: c ? c.was : row.why
+			source: c ? { kind: 'member', label: `Set by ${nameOf(h, c.by)}` } : source,
+			why: c ? c.was : curly(row.why)
 		},
 		standing: {
 			spec,
-			was: `was ${value}, ${c ? origin : row.was}`,
+			was: `was ${value}, ${origin}`,
 			audit: (v) => ({ record: row.name, before: value, after: `${v}% a year` })
 		}
 	};
@@ -370,8 +294,8 @@ function planItem(h: StubHousehold, p: StubPlanItem): { view: PlanItem; standing
 		const amount = whole(Math.abs(p.amount));
 		const every = `Every ${MONTHS[Number(month) - 1] ?? ''}, ${year} to ${(p.until ?? '').slice(0, 4)}`;
 		const grows = c ? `${c.value}% a year` : undefined;
-		// The board's hint for the bonus is Asha's own salary growth, as the assumptions hold it now.
-		const pay = assumption(h, PAY_ASHA).view;
+		// The hint for a yearly item is the run's own salary growth, from the set's settings.
+		const pay = rate(h.plansSet.settings.salary_growth);
 		return {
 			view: {
 				...shared,
@@ -389,7 +313,7 @@ function planItem(h: StubHousehold, p: StubPlanItem): { view: PlanItem; standing
 					unit: '% a year',
 					...(c ? { current: c.value } : {}),
 					before: { text: grows ?? 'No growth' },
-					hint: `${pay.name} is ${pay.value} a year, from the assumptions.`
+					hint: `Salaries grow ${pay} a year in the run.`
 				},
 				was: grows ? `was ${grows}` : 'was no growth',
 				audit: (v) => ({ record: title, field: 'growth', before: grows ?? 'none', after: `${v}% a year` })
@@ -432,13 +356,12 @@ function planItem(h: StubHousehold, p: StubPlanItem): { view: PlanItem; standing
 function fan(h: StubHousehold, years: Horizon, money: MoneyBasis, currency: DisplayCurrency, marks: FanMark[]): Fan {
 	const base = Number(h.today.slice(0, 4));
 	const to = converter(h, money, currency);
-	// Today is the figure set's own total, in pounds and in rupees, and the pounds at the day's rate in dollars and euros;
-	// each year after is the run's.
-	const start =
-		currency === 'INR' ? h.projectionStartInr : inCurrency(h.projection.start_net_gbp, 'GBP', currency, h.rates);
+	// Today is Home's own hero, in the currency shown (MA-365): the household's net worth as it stands now, records the
+	// chat added and corrections included. Each year after is the stored run's.
+	const start = netWorth(h, currency);
 	const rows = [
 		{ year: base, low: start, mid: start, high: start },
-		...RUN.fan
+		...h.plansSet.base.fan
 			.map((r) => ({ r, n: r.year - base }))
 			.filter(({ n }) => n >= 1 && n <= years)
 			.map(({ r, n }) => ({ year: r.year, low: to(r.p10, n), mid: to(r.p50, n), high: to(r.p90, n) }))
@@ -484,16 +407,21 @@ export function buildProjection(
 	const admin = h.members.find((m) => m.admin)?.name ?? '';
 	const canEdit = me?.admin === true;
 	// The set's plan items as they stand on the Plans view (MA-222): moved, paused or ended there; an ended one is gone.
-	const setItems = h.projection.plan_items.filter((p) => statusOf(h, p.id) !== 'ended').map((p) => movedSetItem(h, p));
-	const labelled = horizon === 30 ? LABELLED.far : currency === 'INR' ? [] : LABELLED.near;
-	const editable = <T extends object>(x: { view: T; standing: Standing }): T =>
-		canEdit ? { ...x.view, edit: x.standing.spec } : x.view;
+	const setItems = h.plansSet.plan_items.filter((p) => statusOf(h, p.id) !== 'ended').map((p) => movedSetItem(h, p));
+	const editable = <T extends object>(x: { view: T; standing?: Standing }): T =>
+		canEdit && x.standing ? { ...x.view, edit: x.standing.spec } : x.view;
 
-	const dated = h.projection.milestones
-		.map((m) => ({ m, at: yearsTo(h.today, m.when), look: MILESTONES[m.when] ?? UNMARKED }))
+	const ids = milestoneIds(h.plansSet.milestones);
+	const dated = h.plansSet.milestones
+		.map((m, i) => ({ m, id: ids[i] ?? m.when, at: yearsTo(h.today, m.when), look: lookOf(m) }))
 		.filter(({ at }) => at <= horizon);
-	const milestones: Milestone[] = dated.map(({ m, look }) => ({
-		id: m.when,
+	const words = labelled(
+		dated.map((d) => d.look),
+		horizon,
+		currency
+	);
+	const milestones: Milestone[] = dated.map(({ m, id, look }) => ({
+		id,
 		icon: look.icon,
 		title: curly(m.what),
 		shape: look.shape,
@@ -503,11 +431,11 @@ export function buildProjection(
 		...(m.amount ? { fig: writtenFig(m.amount) } : {})
 	}));
 	const marks: FanMark[] = [
-		...dated.map(({ m, at, look }) => ({
-			id: m.when,
+		...dated.map(({ id, at, look }) => ({
+			id,
 			shape: look.shape,
 			at,
-			...(look.label && labelled.includes(m.when) ? { label: look.label } : {})
+			...(look.label && words.has(look) ? { label: look.label } : {})
 		})),
 		// A one-off plan item is a square on the line at its month; a recurring one has no single place.
 		...setItems
@@ -526,7 +454,7 @@ export function buildProjection(
 	const from = drawn.points[0];
 	const amount = (value: Decimal | undefined): Fig => ({ amount: value ?? '0', currency });
 	const last = String(Number(h.today.slice(0, 4)) + horizon);
-	const groups: AssumptionGroup[] = ASSUMPTIONS.map((g) => ({
+	const groups: AssumptionGroup[] = assumptionGroups(h.plansSet).map((g) => ({
 		title: g.title,
 		rows: g.rows.map((row) => editable(assumption(h, row)))
 	}));
@@ -590,10 +518,8 @@ export function correctProjection(h: StubHousehold, correction: ProjectionCorrec
 	if (who?.admin !== true) throw new Error('Only an admin corrects a figure of the Projection.');
 	const standing =
 		correction.target === 'assumption'
-			? ASSUMPTIONS.flatMap((g) => g.rows)
-					.filter((row) => row.id === correction.id)
-					.map((row) => assumption(h, row).standing)[0]
-			: h.projection.plan_items.filter((p) => p.id === correction.id).map((p) => planItem(h, p).standing)[0];
+			? h.plansSet.assumptions.filter((row) => row.id === correction.id).map((row) => assumption(h, row).standing)[0]
+			: h.plansSet.plan_items.filter((p) => p.id === correction.id).map((p) => planItem(h, p).standing)[0];
 	if (!standing) throw new Error('The Projection has no such figure.');
 	// A correction that waited offline carries the figure the screen showed; one whose figure moved meanwhile is refused
 	// with the figure it has now (MA-201).
