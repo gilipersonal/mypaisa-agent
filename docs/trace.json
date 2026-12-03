@@ -13853,7 +13853,8 @@
         "web/src/lib/wealth/prefs.test.ts",
         "web/src/lib/wealth/projection.ts",
         "web/src/lib/wealth/records.ts",
-        "web/src/routes/join/[token]/+page.svelte",
+        "web/src/routes/join/*/+page.svelte",
+        "web/src/lib/stub/**",
         "web/src/routes/more/+page.svelte"
       ],
       "arch": [
