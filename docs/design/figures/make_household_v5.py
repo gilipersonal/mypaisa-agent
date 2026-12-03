@@ -295,8 +295,11 @@ _pension = amount(42000, 88000, 1)
 _earlier = round(_pension * rng.uniform(0.70, 0.85))
 _cfs = [(_earlier_day, -_earlier), (_valued, _pension)]
 asset('workplace_pension', 'Workplace pension · Aviva', 'GBP', [[A, 100]], _pension, 'locked until 57',
-      {'method': 'valuation_xirr', 'rate': xirr(_cfs), 'from': _earlier_day.isoformat(), 'to': _valued.isoformat(),
-       'flows': [], 'note': 'from the dated valuations: XIRR over two valuations', 'cashflows': flows_note(_cfs),
+      # Arun, 2 Dec 2026 (MA-380): the made-up XIRR over its two valuations compounded to millions, so its rate is
+      # null and it grows at the default 6%, as a pension with no reliable history does; its valuations stay.
+      {'method': 'valuation_xirr', 'rate': None, 'from': _earlier_day.isoformat(), 'to': _valued.isoformat(),
+       'flows': [], 'note': 'two dated valuations, but no reliable history: their XIRR is not used, and it grows at '
+                            'the default 6% a year (the owner, 2 Dec 2026)', 'cashflows': flows_note(_cfs),
        'valuations': 2},
       value_note='the newest statement', unlocks_at=57,
       earlier_values=[{'what': 'an earlier statement', 'value': float(_earlier), 'as_of': _earlier_day.isoformat()},
@@ -499,10 +502,21 @@ def v4_growth(a: dict) -> dict:
     return g
 
 
+V4_TODAY = date.fromisoformat(v4['clock']['today'])
+
+
+def rolled_valuation_due(a: dict) -> str:
+    """Home's valuation (MA-380, Arun's Q1): due after v5's today, the same days after it as v4's was after v4's today
+    (30 Oct after Mon 26 Oct, so Sun 6 Dec after Wed 2 Dec). An overdue one (the Pune flat's) stays overdue."""
+    return (TODAY + (date.fromisoformat(a['valuation_due']) - V4_TODAY)).isoformat()
+
+
 for a in v4['assets']:
     a = json.loads(json.dumps(a))
     a['owners'] = [[REMAP[o], p] for o, p in a['owners']]
     a['growth'] = v4_growth(a)
+    if a['id'] == 'home':
+        a['valuation_due'] = rolled_valuation_due(a)
     assets.append(a)
 
 # --- Debts -----------------------------------------------------------------------------------------------------------
@@ -547,9 +561,49 @@ loan_b = debt('personal_loan', 'Personal loan · HSBC', 'GBP', [[M, 100]], amoun
 loan_a = debt('personal_loan', 'Personal loan · Monzo', 'GBP', [[A, 100]], amount(3000, 9000, 1), estimate=True,
               estimate_basis='the app\'s balance, rounded', planned_payoff='2027-09')
 
+V4_EMI_DEBTS = ('mortgage', 'car', 'hdfc')  # rolled forward to v5's clock (MA-380, Arun's Q1)
+
+
+def payments_due(d: dict) -> list[date]:
+    """Each payment day after v4's balance date (`balance_after`) up to and including v5's today (the lead, 2 Dec
+    2026): the mortgage's 1 Nov and 1 Dec, the car's 20 Nov, HDFC's 5 Nov (its 5 Dec EMI is the scenes' pending one)."""
+    days, d_ = [], add_months(date.fromisoformat(d['balance_after']), 1)
+    while d_ <= TODAY:
+        days.append(d_)
+        d_ = add_months(d_, 1)
+    return days
+
+
+def emis_to_today(d: dict) -> None:
+    """Every EMI due on a v4 loan up to today, by v4's own method: a month's interest on the balance, less the payment,
+    to the penny. HDFC's comes out at v4's own `balance_after_nov_emi`, which the generator holds it to."""
+    for _ in payments_due(d):
+        interest = round(d['balance'] * d['rate'] / 12, 2)
+        d['balance'] = round(d['balance'] + interest - d['payment'], 2)
+        d['payments_made'] += 1
+
+
+def card_statement_paid(d: dict) -> None:
+    """The card's Sun 1 Nov statement (v4's `statements_oct`, £1,458) shown paid in full on its due day; the next
+    statement is Tue 1 Dec's, which the scenes confirm (`scenes-v5.json`, `card_bill`)."""
+    bill = v4['statements_oct']['barclaycard_nov']
+    d['statement'] = {'date': bill['statement'], 'balance': float(bill['balance']), 'minimum': float(bill['minimum']),
+                      'due': bill['due'], 'paid': 'in full'}
+    nxt = date.fromisoformat(d['next_statement']['date'])
+    d['next_statement'] = {'date': add_months(nxt, 1).isoformat(),
+                           'due': add_months(date.fromisoformat(d['next_statement']['due']), 1).isoformat()}
+    d['balance'] = 0.0
+
+
 for d in v4['debts']:
     d = json.loads(json.dumps(d))
     d['owners'] = [[REMAP[o], p] for o, p in d['owners']]
+    if d['id'] in V4_EMI_DEBTS:
+        emis_to_today(d)
+        if 'balance_after_nov_emi' in d and d['balance'] != d['balance_after_nov_emi']:
+            raise SystemExit(f'{d["id"]}: the EMIs due to today do not give v4\'s own balance after November')
+    if d['id'] == 'card':
+        card_statement_paid(d)
     for k in V4_DEBT_KEYS_DROPPED:
         d.pop(k, None)
     debts.append(d)
@@ -665,8 +719,29 @@ for what_tpl, lo, hi, when, until in (('Add {f} a month for subscriptions, the M
     change_flows.append(plan('change_flow', what, 'GBP', amt, when, repeat='monthly', until=until,
                              said=said(what, amt, 'GBP', when)))
 
+# v4's three plan items, carried with their v4 ids and figures as the records were (MA-380, Arun's Q2): a spend or an
+# income with a positive amount, as v5's plans are. The bonus was Asha's, so it is Mashu's. No random draw here, so
+# every figure above stays as it was.
+V4_PLAN = {'extension': ('spend', A), 'bonus': ('income', M), 'car2': ('spend', A)}
+for item in v4['projection']['plan_items']:
+    type_, member = V4_PLAN[item['id']]
+    p = {'id': item['id'], 'what': item['what'].replace('Asha', 'Mashu'), 'member_id': member, 'type': type_,
+         'ccy': item['ccy'], 'amount': float(abs(item['amount'])), 'when': item['when'], 'repeat': item['repeat']}
+    if item.get('until'):
+        p['until'] = item['until']
+    if item['id'] == 'bonus':
+        p['growth_note'] = 'the bonus grows 3.5% a year'
+    plans.append(p)
+
+# The chat's schooling (Arun's Q3): a fourth plan for Rishi, beside his three school-fee
+# plans, with v4's evening's answers (from Jan 2029 to Jul 2041, fees growing 4.5% a year).
+# Arun, 2 Dec 2026: £1,500 a month, not v4's £4,000, which drove the UK pot below zero with no way to cover it.
+schooling = plan('spend', 'Schooling, a month', 'GBP', 1500.0, '2029-01', repeat='monthly', until='2041-07',
+                 dependant='rishi', growth_note='fees rise 4.5% a year',
+                 said='Add £1,500 a month for my kid\'s schooling')
+
 dependants = [{'id': 'rishi', 'name': 'Rishi', 'relation': 'son', 'of': [A, M], 'school_year': 'P1 (Spring term)',
-               'plans': school}]
+               'plans': school + [schooling['id']]}]
 
 # --- Budget: seven months from December ------------------------------------------------------------------------------
 

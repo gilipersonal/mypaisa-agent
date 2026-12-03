@@ -1,4 +1,4 @@
-/** The e2e suite's one `test` (MA-304): Playwright's, with a member signed in on the stub data, and `checkpoint`, which
+/** The e2e suite's one `test` (MA-304): Playwright's, with the household's admin signed in on the stub data, and `checkpoint`, which
  * every spec calls at each screen worth capturing. On the laptop a checkpoint is a plain screenshot in test-results; in
  * GitHub's QA run (`pnpm test:qa`) it runs axe and takes Argos's capture, from qa.ci.ts, the one file that imports axe
  * (MA-362: no axe on the laptop; scripts/web_gates.sh counts its importers). */
@@ -23,7 +23,7 @@ export function signedInStorage(): Record<string, string> {
 			map.delete(k);
 		}
 	};
-	new StubSession(store).signIn('google', 'arun', SIGNED_IN_AT);
+	new StubSession(store).signIn('google', undefined, SIGNED_IN_AT);
 	return Object.fromEntries(map);
 }
 

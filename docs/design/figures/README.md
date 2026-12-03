@@ -280,7 +280,7 @@ made up too. **Every figure and every person here is made up.**
   `members`, `dependants`, `assets`, `debts`, `income`, `budget` (December to June), `payment_schedules` (the two
   flats), `plans`, `pot_projection`, `growth_policy` and `totals`.
 - **Growth.** Policies, the ULIP and every deposit are `fixed_maturity`. Shares and mutual funds are `default` at 6%,
-  or `xirr` where their flows are dated. Pensions and NPS are `valuation_xirr`. Property is `valuation_cagr` at 6%.
+  or `xirr` where their flows are dated. Pensions and NPS are `valuation_xirr` (the Aviva pension at the default, see below). Property is `valuation_cagr` at 6%.
   Cash, savings and the rent deposit are `none`. The UK pot is projected at 3% a year simple interest, credited monthly
   on the principal at the end of the month before, never on interest.
 - **v4's records are kept** as made-up extras, so the pages built on v4 still find them:
@@ -290,8 +290,28 @@ made up too. **Every figure and every person here is made up.**
   - three v4 debt keys the v5 schema does not name are left out: `balance_after`, `balance_after_nov_emi` and
     `balance_note`.
 
-  v4's scene blocks (check-ins, statements, the what-if and the totals after each frame) are not in v5.
-  `household-v4.json` and `make_household.py` are unchanged.
+  v4's scene blocks (check-ins, statements, the what-if and the totals after each frame) are not in v5; MA-380 rebuilds
+  them in `scenes-v5.json` (below). `household-v4.json` and `make_household.py` are unchanged.
+- **Rolled forward to v5's clock** (MA-380, Arun's Q1, 2 Dec 2026). v4's extras stood at Mon 26 Oct; v5's day is
+  Wed 2 Dec. No random figure is drawn for this, so every other figure stays as MA-378 drew it:
+  - each v4 loan takes every payment due after v4's balance date up to and including today, by v4's own method (a
+    month's interest on the balance, less the payment, to the penny; the lead, 2 Dec 2026): the mortgage two (1 Nov
+    and 1 Dec), £224,353.48 → £223,079.75; the car one (20 Nov), £8,938.81 → £8,643.66; HDFC one (5 Nov),
+    ₹15,13,257.40 → ₹14,84,586.73, v4's own balance after November, which the generator holds it to. HDFC's 5 Dec
+    EMI is the scenes' pending one. Each `payments_made` goes up by the payments taken;
+  - the card's Sun 1 Nov statement (£1,458) is shown paid in full on Fri 20 Nov; the next statement is Tue 1 Dec's,
+    due Sun 20 Dec, and nothing is owed on the card today;
+  - Home's valuation is due Sun 6 Dec, the same four days after today as v4's 30 Oct was after 26 Oct. The Pune
+    flat's stays overdue since 15 Jul.
+- **Plans carried and added** (MA-380, Arun's Q2 and Q3). v4's three plan items keep their v4 ids and figures, as
+  v5's plans hold them, with a positive amount and a type: `extension` (Home extension, £35,000 in Jun 2027),
+  `bonus` (Mashu's annual bonus, £3,000 each March to Mar 2052, growing 3.5% a year; it was Asha's) and `car2`
+  (Replace the car, £25,000 in Jun 2031). The chat's schooling is Rishi's fourth plan, `plan_spend_19`: "Add £1,500 a
+  month for my kid's schooling", Jan 2029 to Jul 2041, fees rising 4.5% a year (v4's evening's answers). Arun cut it
+  from v4's £4,000 on 2 Dec 2026: £4,000 drove the UK pot below zero, and no way could cover it.
+- **Workplace pension · Aviva** (`workplace_pension_1`, Arun, 2 Dec 2026): its rate is null, so it grows at the 6%
+  default, as a pension with no reliable history does. Its made-up XIRR over two valuations (18.79%) compounded to
+  about £11M; the valuations and their cash flows stay, as information.
 - **Totals** count every non-stale record, v4's extras included, per member and per currency, in each record's own
   currency. Six matured deposits are stale and left out.
 
@@ -336,3 +356,117 @@ The owner's real file stays on his laptop, in `.local/`, which git ignores. The 
   exits 2 before the real file is read.
 
 The fixture `fixtures/real-shaped-household.json` is a made-up file in the real file's shape, for the adapter's tests.
+
+# The scenes on household-v5 (MA-380): `scenes-v5.json`
+
+`make_scenes_v5.py` reads `household-v5.json` beside it (it never changes it) and writes the scenes the pages play:
+`python3 -I make_scenes_v5.py > scenes-v5.json`. `test_scenes_v5.py` (stdlib, `python3 -I`) holds the cases. The web
+stub's copy, `web/src/lib/stub/scenes-v5.json`, is the file byte for byte. Each scene is rebuilt from its host record,
+found by id, at v5's clock: a figure is the host's, v4's extras keep v4's figures, members are v5's, and rupees are
+at the set's own £1 = ₹110.18. A host that is missing stops the generator, naming it. **Every figure and every person
+here is made up.**
+
+- **`clock`:** Wed 2 Dec 2026; prices at the Tue 1 Dec close; `rate_day` the rates' day; £1 = ₹110.18 and $1.2485
+  from v5; €1.17 kept from the boards (Arun's Q9).
+- **`first_record`:** £5,000 of Monzo savings, Akash's, registered at 09:41 today (v4's record, `monzo_savings`).
+- **`correction`:** Home's value corrected in place at 09:52, £415,000 (the host's) → £428,000, "your estimate".
+- **`check_ins`:** v4's seven, each `{id, when, what, record, amount, asks}`, dated from its host's own day field
+  and sorted by `when`. The id is `<record>:<YYYY-MM>`, the month its `when` falls in; closing the budget has no
+  record and is `budget:<the month it closes>`.
+  - A valuation is asked from the week before it is due, and today when it is overdue (v4's Home: due 30 Oct, asked
+    26 Oct). So Home (due Sun 6 Dec) and the Pune flat (overdue since 15 Jul) are both today at 09:00.
+  - Close November's budget: Tue 1 Dec, the 1st of the month after.
+  - The HDFC EMI on its payment day (Sat 5 Dec), the Parag Parikh SIP on its day (Thu 10 Dec), the saver on its
+    maturity (Mon 14 Dec, £10,460), and the card bill on its next statement's due day (Sun 20 Dec).
+- **`emi`:** December's HDFC EMI, as `checkins.ts` works it: `before` is the host's balance, `interest` a month's on
+  it, `after` the EMI taken from both, `payoff` the balance with the interest; `next` a month on. It replaces v4's
+  `balance_after_nov_emi`, which v5 does not hold.
+- **`card_bill`:** the card's Tue 1 Dec statement, due Sun 20 Dec, with November's card lines; its balance is its
+  lines' sum (£1,394) and its minimum the last statement's (£25).
+- **`budget_close`:** November's close, made up (Arun's Q4), in v4's `budget_oct` shape plus `month`, `closes` and
+  `current_statement` (`recognised` and `spend_lines`):
+  - each category's plan is December's spend lines in that category, or a living-cost item, rounded to the pound
+    (Bills and council tax, Subscriptions, and the seven living costs: nine categories, £1,742);
+  - each actual is seeded (`random.Random(380)`, never from a figure): Subscriptions, Contents insurance and Mobile at
+    their plan, the rest between 70% and 120% of it (£1,718 in all);
+  - the two statements sum, category by category, to the actuals: the card's (food, travel, fuel, eating out, the
+    house, the Mac) and the Monzo current account's (energy, insurance, phone, Monzo Max);
+  - income is December's pay (£8,000); the EMIs are December's debt lines and v4's three loans' payments, HDFC's
+    at the day's rate (£2,922); the SIP is ₹10,000 at the day's rate (£91);
+  - the surplus is income less spending, the EMIs and the SIP: £3,245 planned, £3,269 actual, a savings rate of 40.9%;
+  - `recognised` holds what is not spending: the EMIs, the 1 Nov card statement's £1,458 paid on 20 Nov (a transfer),
+    the two salaries and the two Future pot moves.
+- **`expect`:** the tests' oracle, the household's totals at `start` and after each scene in turn (`after_first_record`,
+  `after_correction`, `after_emi`, `after_card_statement`, each on top of the ones before): `own_gbp`, `owe_gbp`,
+  `net_gbp`, `net_inr`, `by_country_gbp`, `by_member_gbp` and `liquid_gbp`. They are worked out as the stub's
+  `sums.ts` works them: stale records left out, every rupee through the pound at ₹110.18, own and owe each rounded
+  once, net their difference, the member and country splits by largest remainder, and the rupee net converted as
+  `fx.ts` converts (rounded once, half away from zero). Start: £859,224 (₹9,46,69,300); after the card statement:
+  £876,092. Run on v4's records at ₹112.50, the same code gives v4's own totals before and after the first record and
+  the correction exactly; after v4's statement and EMI it differs only where `make_household.py` rounded otherwise
+  (the rupees half to even, and one member absorbing the pound).
+- v4's `what_if` and `autopay_digest_week` are not carried: nothing reads them.
+
+# The future plans on household-v5 (MA-380): `future-plans-v5.json`
+
+`make_future_plans_v5.py` reads `household-v5.json` from its own folder (it never changes it) and runs the household
+forward month by month from Dec 2026, the clock's month, to Dec 2056. Run: `python3 -I make_future_plans_v5.py >
+future-plans-v5.json` (about 2 seconds, 300 seeded paths a run; compact JSON, about 178 KB). The web stub's
+`future-plans-v5.json` is the same bytes, and `scripts/privacy_gate.py ci` holds both. `make_future_plans.py` and
+`future-plans-v4.json` stay, for Prototype v5. A design aid, not MA-219's engine. **Every figure and every person is
+made up.**
+
+## The rules
+
+- **Each record by its `growth.method`:**
+  - fixed_maturity stays at `value_until_maturity` to its month, pays `at_maturity` (its value when that is unknown)
+    into the UK pot then, and holds nothing after; one with no maturity day stays flat;
+  - xirr and default compound at `growth.rate`, or the 6% default when it is null;
+  - valuation_xirr the same, so a pension or NPS with no rate grows at 6% (the Aviva pension too, since Arun's call
+    of 2 Dec 2026);
+  - valuation_cagr at `property_cagr` (6%), the flat under construction included;
+  - none is flat: cash stays flat.
+- **The UK pot:** its planned path is `pot_projection.months` to Dec 2040, then 3% a year simple interest with no
+  planned additions. Each month's surplus beyond the planned addition goes in too (or comes out, when the month
+  leaves less), at the same 3% simple, credited monthly on the principal, never on interest. Its opening is taken
+  as already in the cash records, so the path starts at today's net worth.
+- **Debts:** by payment and rate (no rate is 0%; the budget's debt lines pay the debts they name; a loan clears its
+  residue in its end month); by planned payoff (held, with any draws, then cleared at its balance, so its payoff
+  plan is not counted twice); or by the pre-EMI schedule (each stage's pre-EMI, the balance held, then cleared).
+- **The ledger:** take-home pay rising 3.5% each April to the made-up retirements (Akash Jan 2051, Mashu Jan 2053; a
+  pension then pays 4% a year); the other income lines and rents; the budget's months, then its steady month, plus
+  the living costs, rising 2.5% each January; the SIP and the dated premiums; and every dated plan with an amount
+  (`settings.plans_left_out` lists the rest and why). Every month: the pot at the start + the month's flows = the pot
+  at the end; every year's rounded lines add up to its surplus.
+- **The fan:** `random.Random(380)` shocks each market class's year (UK and India shares and pensions, UK and India
+  property) around each record's own rate; deposits, policies, cash, the PPF and the pot are never shocked.
+- **The ways:** a way tops up only the months the school fees push under the £500 floor, never a month the
+  household was already under without them (a term's fees, January's tax).
+
+## The blocks
+
+The v4 web extract's blocks and shapes (`settings`, `clock`, `runs`, `forecast`, `plans`, `rearrange`, `evening2`,
+`home_charts`), plus `plan-figures.json`'s `conversation`, `impact` and `later`. v4's `R26` is now `base`. New:
+`assumptions` (one per growth class and the pot), `plan_items` (the three hosts: `extension`, `bonus`, `car2`) and
+`milestones` (maturities, loans ending, the mortgage's fixed rate ending, the retirements). The evening is Wed 2 Dec,
+20:41 to 21:22, and Akash speaks; the school fees are Rishi's fourth plan, `plan_spend_19` (£1,500 a month from Jan
+2029 to Jul 2041, rising 4.5% a year).
+
+## What the figures say
+
+- `base.start` is £859,224, Home's hero at the clock. Dec 2040: the pot £611,414 (planned path £569,836), net worth
+  £2,716,000 on the plan path. 2056's middle path is £7,032,000, with 8 in 10 runs between £5,352,000 and
+  £9,394,000.
+- The base run's pot dips £1,271 below zero in Jan 2030, the one month the SBI loans are cleared at their balances;
+  it is shown as it is.
+- The school fees take 2046's middle path from £4,308,000 to £3,914,000 and open a £1,710 gap under the floor in
+  4 months, Feb 2029 to Jan 2040. Each way covers it: a School fees pot of £60 a month from this month to Dec 2028;
+  the trims with £389 from Balanced; or £1,710 from Balanced. With the fees the pot is below zero from Jan 2030,
+  lowest −£21,131.
+- The wedding (£20,000 in Mar 2027) takes the pot below zero from Apr 2027, lowest −£16,424 in Feb 2028. Taking it
+  from Balanced (£16,368), or pausing the School fees pot and taking the rest from Balanced (£15,946), keeps the pot
+  at zero or above before Jan 2030; moving the extension does not.
+
+`test_future_plans_v5.py` (stdlib, `python3 -I`) holds a hand-worked case per rule, mutating a copy of household-v5
+for each, and checks the start, the shapes, the hosts, that every way covers the gap, the size, the run time and the
+byte copies.

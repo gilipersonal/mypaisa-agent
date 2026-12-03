@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Where alerts go, being changed (MA-137; Web v4 · Admin center 1a section 7). One check covers the whole change.
 	// "Include holding values in email" is off by default; on, it says why: an email leaves MyPaisa's Face ID and Hide
-	// amounts behind. The alert address stays read-only (MA-137's open question, Arun's to settle).
+	// amounts behind. The alert address stays read-only (MA-137's open question, the owner's to settle).
 	import { untrack } from 'svelte';
 	import Bell from '@lucide/svelte/icons/bell';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';

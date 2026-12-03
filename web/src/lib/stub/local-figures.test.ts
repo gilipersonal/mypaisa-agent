@@ -84,7 +84,7 @@ describe('MA-378: the local figures are dev-only', () => {
 		expect(code).toBe(NONE);
 		expect(warnings).toHaveLength(1);
 		expect(warnings[0]).toContain('no file at');
-		expect(warnings[0]).toContain('household-v4');
+		expect(warnings[0]).toContain('household-v5');
 	});
 
 	it('MA-378 AC4: dev:local refuses a file that is not a household-v5 set', () => {

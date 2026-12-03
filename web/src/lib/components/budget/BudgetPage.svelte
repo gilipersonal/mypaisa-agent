@@ -224,7 +224,6 @@
 							{detail}
 							admin={data.admin}
 							adminName={data.adminName}
-							month={data.month.id}
 							compact={phone.current}
 							error={correct.error?.message}
 							busy={correct.isPending}

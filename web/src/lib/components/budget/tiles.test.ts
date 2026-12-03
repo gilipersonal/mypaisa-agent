@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBudget } from '#lib/stub/budget-page.ts';
-import { addCategory } from '#lib/stub/budget-plan.ts';
+import { BUDGET_DAY, FIRST_MONTH, addCategory } from '#lib/stub/budget-plan.ts';
+import { SCENES } from '#lib/stub/figures-v5.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
 import type { BudgetCategory, BudgetView, SpendingDetail } from '#lib/wealth/budget.ts';
 import { maskedMoney } from '#lib/privacy/mask.ts';
@@ -19,7 +20,10 @@ import {
 	tileTone
 } from './tiles.ts';
 
-const at = (hm: string) => new Date(`2026-11-06T${hm}:00`);
+const at = (hm: string) => new Date(`${BUDGET_DAY}T${hm}:00`);
+const CLOSE = SCENES.budget_close;
+/** The categories by plan, largest first, as the page orders them (a stable sort: ties keep the plan's order). */
+const byPlan = (rows: readonly { category: string; plan: number }[]) => [...rows].sort((a, b) => b.plan - a.plan);
 const view = (h: StubHousehold, month?: string): BudgetView =>
 	buildBudget(h, { month, view: 'household', currency: 'GBP' }, at('08:10'));
 const spending = (v: BudgetView) =>
@@ -32,35 +36,31 @@ function named(rows: readonly BudgetCategory[], id: string): BudgetCategory {
 	return row;
 }
 
-/** A household with thirteen categories, as board 4 draws them. */
-function thirteen() {
+/** A household with one category more than household-v5's, as board 4 draws a category the chat added. */
+function withKids() {
 	const h = new StubHousehold();
 	addCategory(h, 'Kids’ activities', '60', 'UK', at('08:17'));
 	return h;
 }
 
 describe('MA-381 AC4: the spending plan as tiles, largest plan first, the small ones as “Other N”', () => {
-	it('folds thirteen lines into eight tiles: the seven largest plans and Other 6', () => {
-		const rows = spending(view(thirteen())).rows;
-		expect(rows).toHaveLength(13);
+	it('folds the lines past seven into “Other N”: the seven largest plans as tiles', () => {
+		const rows = spending(view(withKids())).rows;
+		const plans = byPlan([...CLOSE.plan, { category: 'Kids’ activities', plan: 60 }]);
+		expect(rows).toHaveLength(plans.length);
+		expect(plans.length).toBeGreaterThan(MAX_TILES);
 		const { tiles, other } = spendTiles(rows);
 		expect(tiles).toHaveLength(MAX_TILES - 1);
-		expect(tiles.map((r) => r.id)).toEqual([
-			'Groceries',
-			'Bills and council tax',
-			'Holidays',
-			'Shopping',
-			'Family support, India',
-			'Transport',
-			'Eating out'
-		]);
-		expect(other).toHaveLength(6);
+		expect(tiles.map((r) => r.id)).toEqual(plans.slice(0, MAX_TILES - 1).map((p) => p.category));
+		const folded = plans.slice(MAX_TILES - 1);
+		expect(other).toHaveLength(folded.length);
 		const o = otherTile(other);
-		expect(o.title).toBe('Other 6');
-		expect(o.names).toBe('Other, Insurance, Health, Kids’ activities, Giving, Subscriptions');
+		expect(o.title).toBe(`Other ${String(folded.length)}`);
+		expect(o.names).toBe(folded.map((p) => p.category).join(', '));
 		// The open month: the plan, added up; each small line keeps its own plan and stays whole when opened.
-		expect(o.plan).toEqual([gbp('400')]);
-		expect(o.fig).toEqual([gbp('400')]);
+		const sum = String(folded.reduce((t, p) => t + p.plan, 0));
+		expect(o.plan).toEqual([gbp(sum)]);
+		expect(o.fig).toEqual([gbp(sum)]);
 		expect(o.share).toBeUndefined();
 	});
 
@@ -71,24 +71,24 @@ describe('MA-381 AC4: the spending plan as tiles, largest plan first, the small 
 	});
 
 	it('in a closed month fills each bar to what was spent against its plan, amber and “▲ over” past it', () => {
-		const rows = spending(view(new StubHousehold(), '2026-10')).rows;
-		expect(rows.map((r) => r.id).slice(0, 3)).toEqual(['Groceries', 'Bills and council tax', 'Holidays']);
-		const groceries = named(rows, 'Groceries');
-		expect(tileTone(groceries)).toBe('over');
-		expect(tileShare(groceries.meter)).toBe(100);
-		const transport = named(rows, 'Transport');
-		expect(tileTone(transport)).toBe('under');
-		expect(tileShare(transport.meter)).toBe(90);
-		const holidays = named(rows, 'Holidays');
-		expect(tileShare(holidays.meter)).toBe(0);
-		expect(tileTone(holidays)).toBe('under');
+		const rows = spending(view(new StubHousehold(), FIRST_MONTH)).rows;
+		const plans = byPlan(CLOSE.plan);
+		expect(rows.map((r) => r.id)).toEqual(plans.map((p) => p.category));
+		for (const p of CLOSE.plan) {
+			const row = named(rows, p.category);
+			expect(tileTone(row)).toBe(p.actual > p.plan ? 'over' : p.actual < p.plan ? 'under' : 'plain');
+			expect(tileShare(row.meter)).toBe(Math.min(100, Math.round((p.actual / p.plan) * 1000) / 10));
+		}
 		expect(tileTone({ right: [{ text: 'on plan' }] })).toBe('plain');
-		// Twelve lines: seven tiles and Other 5, its bar what the five spent against their plans.
+		// The lines past seven fold into Other, its bar what they spent against their plans.
+		const folded = plans.slice(MAX_TILES - 1);
 		const o = otherTile(spendTiles(rows).other);
-		expect(o.title).toBe('Other 5');
-		expect(o.plan).toEqual([gbp('340')]);
-		expect(o.fig).toEqual([gbp('268')]);
-		expect(o.share).toBe(78.8);
+		expect(o.title).toBe(`Other ${String(folded.length)}`);
+		const plan = folded.reduce((t, p) => t + p.plan, 0);
+		const spent = CLOSE.plan.filter((p) => folded.includes(p)).reduce((t, p) => t + p.actual, 0);
+		expect(o.plan).toEqual([gbp(String(plan))]);
+		expect(o.fig).toEqual([gbp(String(spent))]);
+		expect(o.share).toBe(Math.min(100, Math.floor((spent * 1000) / plan) / 10));
 	});
 
 	it('says how a month still open stands: its plan, with no bar', () => {
@@ -136,7 +136,7 @@ describe('MA-381 AC4: the spending plan as tiles, largest plan first, the small 
 				right: [],
 				fig: gbp('10'),
 				plan: { fig: { amount: '900', currency: 'INR' } },
-				rises: { key: '', label: '' },
+				rises: { key: '', label: '', from: '' },
 				meter: { fill: 1, tick: 1, aria: '' }
 			},
 			{
@@ -145,7 +145,7 @@ describe('MA-381 AC4: the spending plan as tiles, largest plan first, the small 
 				right: [],
 				fig: gbp('5'),
 				plan: { fig: gbp('5') },
-				rises: { key: '', label: '' },
+				rises: { key: '', label: '', from: '' },
 				meter: { fill: 1, tick: 1, aria: '' }
 			}
 		]);
@@ -158,7 +158,7 @@ describe('MA-381 AC4: the spending plan as tiles, largest plan first, the small 
 				right: [],
 				fig: gbp('3'),
 				plan: { fig: gbp('0') },
-				rises: { key: '', label: '' },
+				rises: { key: '', label: '', from: '' },
 				meter: { fill: 3, tick: 0, aria: '' }
 			}
 		]);
@@ -186,10 +186,11 @@ describe('MA-381 AC2: a list shows eight rows (five under 600 px), then the rest
 
 describe('MA-381 AC6: with amounts hidden the tiles keep their bars and their words', () => {
 	it('fills the same share and keeps “over” and “under”, while every amount reads as the mask', () => {
-		const rows = spending(view(new StubHousehold(), '2026-10')).rows;
-		const groceries = named(rows, 'Groceries');
-		expect(tileShare(groceries.meter)).toBe(100);
-		expect(groceries.right.filter((p) => p.text).map((p) => p.text)).toEqual(['▲ ', ' over']);
+		const rows = spending(view(new StubHousehold(), FIRST_MONTH)).rows;
+		const over = CLOSE.plan.find((p) => p.actual > p.plan);
+		const row = named(rows, over?.category ?? '');
+		expect(tileShare(row.meter)).toBe(100);
+		expect(row.right.filter((p) => p.text).map((p) => p.text)).toEqual(['▲ ', ' over']);
 		const [sum] = otherTile(spendTiles(rows).other).fig;
 		expect(sum && maskedMoney(sum.amount, sum.currency, true)).toBe('£••••');
 	});

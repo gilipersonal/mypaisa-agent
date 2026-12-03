@@ -1,5 +1,5 @@
 <script lang="ts">
-	// A file a member may not open (MA-184, board 11): she can only meet one through an address someone gave her, and the
+	// A file a member may not open (MA-184, board 11): they can only meet one through an address someone gave them, and the
 	// api refuses before any link is made. The page does not name the file, its record or its owner.
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Lock from '@lucide/svelte/icons/lock';

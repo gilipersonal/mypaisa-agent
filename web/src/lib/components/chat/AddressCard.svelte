@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The /web reply (MA-80 a1, board Browser · The /web reply a1): the web app's address, that the member is on it now,
-	// and a foot row, the saved Confirm card's, that copies it. Copying is the web app's answer (Arun, 1 Dec 2026); in
+	// and a foot row, the saved Confirm card's, that copies it. Copying is the web app's answer (the owner, 1 Dec 2026); in
 	// the app the same row opens it in Safari.
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';

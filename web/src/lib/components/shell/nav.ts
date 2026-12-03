@@ -1,5 +1,5 @@
 /** The shell's places (Shell 1a): the sidebar's pages from 1024 px, and the five tabs under it: Chat, Home, Assets,
- * Projection and More, with the other pages a tap away under More (Arun, 5 Nov 2026, MA-334). From 600 px the Chat tab
+ * Projection and More, with the other pages a tap away under More (the owner, 5 Nov 2026, MA-334). From 600 px the Chat tab
  * opens the chat as a sheet over the page it is on; under 600 px it is the chat's own page (MA-357). A page not built
  * yet opens the shell's "not here yet" page, so the shell is drawn whole from its first story (MA-199). */
 import type { PathnameWithSearchOrHash as Pathname } from '$app/types';

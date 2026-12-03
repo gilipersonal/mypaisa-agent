@@ -20,6 +20,7 @@
 	import { browserSession } from '#lib/auth/session.ts';
 	import { StubAdminSource, scenariosOf } from '#lib/stub/admin.ts';
 	import { StubSignIn, checkScriptOf } from '#lib/stub/admin-check.ts';
+	import { DEFAULT_MEMBER } from '#lib/stub/household.ts';
 	import { signedInAs } from '#lib/stub/source.ts';
 	import '#lib/styles/auth.css';
 	import '#lib/styles/admin.css';
@@ -30,7 +31,7 @@
 
 	const queries = useQueryClient();
 	const search = window.location.search;
-	const me = signedInAs(search) ?? browserSession().current()?.member ?? 'arun';
+	const me = signedInAs(search) ?? browserSession().current()?.member ?? DEFAULT_MEMBER;
 	const kit = kitFor(`${me}|${search}`, () => {
 		const source = new StubAdminSource({ me, scenarios: scenariosOf(search) });
 		return {

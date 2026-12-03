@@ -1,0 +1,482 @@
+{
+ "schema": "scenes-v5",
+ "about": "The prototype's scenes on household-v5 (MA-380): each rebuilt from its host record at v5's clock; November's close made up from a seeded generator. Every figure and person is made up.",
+ "clock": {
+  "today": "2026-12-02",
+  "today_label": "Wed 2 Dec",
+  "prices_as_of": "2026-12-01",
+  "prices_label": "Tue 1 Dec close",
+  "rate_day": "2026-12-01",
+  "gbp_inr": 110.18,
+  "usd_per_gbp": 1.2485,
+  "eur_per_gbp": 1.17
+ },
+ "first_record": {
+  "record": {
+   "id": "monzo_savings",
+   "kind": "savings_account",
+   "name": "Instant access savings · Monzo",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 5000,
+   "liquidity": "liquid"
+  },
+  "registered": "2026-12-02T09:41"
+ },
+ "correction": {
+  "record": "home",
+  "field": "value",
+  "from": 415000,
+  "to": 428000,
+  "at": "2026-12-02T09:52",
+  "via": "inline_edit",
+  "label": "your estimate"
+ },
+ "check_ins": [
+  {
+   "id": "budget:2026-11",
+   "when": "2026-12-01T09:00",
+   "what": "Close November's budget",
+   "asks": "Anything not on a statement?"
+  },
+  {
+   "id": "home:2026-12",
+   "when": "2026-12-02T09:00",
+   "what": "Valuation due: Home, Reading",
+   "record": "home",
+   "asks": "Is £415,000 still about right?"
+  },
+  {
+   "id": "pune:2026-12",
+   "when": "2026-12-02T09:00",
+   "what": "Valuation overdue since 15 Jul: Flat, Pune",
+   "record": "pune",
+   "asks": "Is ₹1,10,00,000 still about right?"
+  },
+  {
+   "id": "hdfc:2026-12",
+   "when": "2026-12-05T09:00",
+   "what": "HDFC home loan EMI",
+   "record": "hdfc",
+   "amount": "₹39,390",
+   "asks": "Was December's EMI paid?"
+  },
+  {
+   "id": "ppfas:2026-12",
+   "when": "2026-12-10T09:00",
+   "what": "Parag Parikh SIP",
+   "record": "ppfas",
+   "amount": "₹10,000",
+   "asks": "Did December's SIP go through?"
+  },
+  {
+   "id": "saver:2026-12",
+   "when": "2026-12-14T09:00",
+   "what": "Fixed-rate saver matures",
+   "record": "saver",
+   "amount": "£10,460",
+   "asks": "Renewed, paid out or moved?"
+  },
+  {
+   "id": "card:2026-12",
+   "when": "2026-12-20T09:00",
+   "what": "Barclaycard bill",
+   "record": "card",
+   "asks": "Paid in full, the minimum, or part?"
+  }
+ ],
+ "emi": {
+  "record": "hdfc",
+  "due": "2026-12-05",
+  "next": "2027-01-05",
+  "payment": 39389.58,
+  "before": 1484586.73,
+  "interest": 10515.82,
+  "after": 1455712.97,
+  "payoff": 1495102.55
+ },
+ "card_bill": {
+  "record": "card",
+  "statement": "2026-12-01",
+  "due": "2026-12-20",
+  "balance": 1394,
+  "minimum": 25.0,
+  "lines": [
+   {
+    "date": "2026-11-05",
+    "merchant": "Trainline",
+    "amount_gbp": 48,
+    "category": "Travel",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-07",
+    "merchant": "John Lewis",
+    "amount_gbp": 33,
+    "category": "Misc, house and insurance",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-08",
+    "merchant": "Lothian Buses",
+    "amount_gbp": 47,
+    "category": "Travel",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-13",
+    "merchant": "ScotRail",
+    "amount_gbp": 35,
+    "category": "Travel",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-20",
+    "merchant": "Sainsbury's",
+    "amount_gbp": 161,
+    "category": "Food",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-21",
+    "merchant": "Pret",
+    "amount_gbp": 64,
+    "category": "Eating out",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-22",
+    "merchant": "Aldi",
+    "amount_gbp": 166,
+    "category": "Food",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-22",
+    "merchant": "Boots",
+    "amount_gbp": 66,
+    "category": "Misc, house and insurance",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-23",
+    "merchant": "Pizza Express",
+    "amount_gbp": 106,
+    "category": "Eating out",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-24",
+    "merchant": "Lidl",
+    "amount_gbp": 248,
+    "category": "Food",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-25",
+    "merchant": "AMZN Mktp",
+    "amount_gbp": 57,
+    "category": "Misc, house and insurance",
+    "source": "card",
+    "sure": false
+   },
+   {
+    "date": "2026-11-25",
+    "merchant": "BP",
+    "amount_gbp": 52,
+    "category": "Fuel",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-26",
+    "merchant": "Claude and the Mac",
+    "amount_gbp": 170,
+    "category": "Subscriptions",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-27",
+    "merchant": "IKEA",
+    "amount_gbp": 65,
+    "category": "Misc, house and insurance",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-28",
+    "merchant": "Uber",
+    "amount_gbp": 44,
+    "category": "Travel",
+    "source": "card",
+    "sure": true
+   },
+   {
+    "date": "2026-11-29",
+    "merchant": "Shell",
+    "amount_gbp": 32,
+    "category": "Fuel",
+    "source": "card",
+    "sure": true
+   }
+  ]
+ },
+ "budget_close": {
+  "month": "2026-11",
+  "closes": "2026-12-01",
+  "income_gbp": 8000,
+  "emis_gbp": 2922,
+  "sip_gbp": 91,
+  "plan": [
+   {
+    "category": "Bills and council tax",
+    "plan": 168,
+    "actual": 195
+   },
+   {
+    "category": "Subscriptions",
+    "plan": 259,
+    "actual": 259
+   },
+   {
+    "category": "Food",
+    "plan": 590,
+    "actual": 575
+   },
+   {
+    "category": "Contents insurance",
+    "plan": 20,
+    "actual": 20
+   },
+   {
+    "category": "Travel",
+    "plan": 195,
+    "actual": 174
+   },
+   {
+    "category": "Fuel",
+    "plan": 115,
+    "actual": 84
+   },
+   {
+    "category": "Mobile",
+    "plan": 20,
+    "actual": 20
+   },
+   {
+    "category": "Misc, house and insurance",
+    "plan": 225,
+    "actual": 221
+   },
+   {
+    "category": "Eating out",
+    "plan": 150,
+    "actual": 170
+   }
+  ],
+  "spend_plan": 1742,
+  "spend_actual": 1718,
+  "surplus_plan": 3245,
+  "surplus_actual": 3269,
+  "savings_rate_actual": 0.409,
+  "current_statement": {
+   "recognised": [
+    {
+     "date": "2026-11-01",
+     "what": "Mortgage · Nationwide",
+     "amount_gbp": 1456.46,
+     "as": "EMI, matched to its commitment"
+    },
+    {
+     "date": "2026-11-01",
+     "what": "Car finance",
+     "amount_gbp": 331.0,
+     "as": "EMI, matched to its commitment"
+    },
+    {
+     "date": "2026-11-01",
+     "what": "Credit card",
+     "amount_gbp": 430.0,
+     "as": "EMI, matched to its commitment"
+    },
+    {
+     "date": "2026-11-20",
+     "what": "Car loan · Close Brothers",
+     "amount_gbp": 346.55,
+     "as": "EMI, matched to its commitment"
+    },
+    {
+     "date": "2026-11-20",
+     "what": "Barclaycard payment",
+     "amount_gbp": 1458.0,
+     "as": "card payment: a transfer, not spending"
+    },
+    {
+     "date": "2026-11-28",
+     "what": "Salary · Akash",
+     "amount_gbp": 4250.0,
+     "as": "income"
+    },
+    {
+     "date": "2026-11-28",
+     "what": "Salary · Mashu",
+     "amount_gbp": 3750.0,
+     "as": "income"
+    },
+    {
+     "date": "2026-11-28",
+     "what": "Future pot · Akash",
+     "amount_gbp": 1250.0,
+     "as": "a move between your own accounts"
+    },
+    {
+     "date": "2026-11-28",
+     "what": "Future pot · Mashu",
+     "amount_gbp": 300.0,
+     "as": "a move between your own accounts"
+    }
+   ],
+   "spend_lines": [
+    {
+     "date": "2026-11-09",
+     "merchant": "Home contents insurance",
+     "amount_gbp": 20,
+     "category": "Contents insurance",
+     "source": "monzo",
+     "sure": true
+    },
+    {
+     "date": "2026-11-10",
+     "merchant": "Mobile phone plan",
+     "amount_gbp": 20,
+     "category": "Mobile",
+     "source": "monzo",
+     "sure": true
+    },
+    {
+     "date": "2026-11-11",
+     "merchant": "Ovo Energy",
+     "amount_gbp": 195,
+     "category": "Bills and council tax",
+     "source": "monzo",
+     "sure": true
+    },
+    {
+     "date": "2026-11-14",
+     "merchant": "Monzo Max",
+     "amount_gbp": 17,
+     "category": "Subscriptions",
+     "source": "monzo",
+     "sure": true
+    },
+    {
+     "date": "2026-11-19",
+     "merchant": "Phone and internet",
+     "amount_gbp": 72,
+     "category": "Subscriptions",
+     "source": "monzo",
+     "sure": true
+    }
+   ]
+  }
+ },
+ "expect": {
+  "start": {
+   "own_gbp": 1178527,
+   "owe_gbp": 319303,
+   "net_gbp": 859224,
+   "net_inr": 94669300,
+   "by_country_gbp": {
+    "UK": 437950,
+    "IN": 421274
+   },
+   "by_member_gbp": {
+    "akash": 492880,
+    "mashu": 260030,
+    "mani": 106314
+   },
+   "liquid_gbp": 197766
+  },
+  "after_first_record": {
+   "own_gbp": 1183527,
+   "owe_gbp": 319303,
+   "net_gbp": 864224,
+   "net_inr": 95220200,
+   "by_country_gbp": {
+    "UK": 442950,
+    "IN": 421274
+   },
+   "by_member_gbp": {
+    "akash": 497880,
+    "mashu": 260030,
+    "mani": 106314
+   },
+   "liquid_gbp": 202766
+  },
+  "after_correction": {
+   "own_gbp": 1196527,
+   "owe_gbp": 319303,
+   "net_gbp": 877224,
+   "net_inr": 96652540,
+   "by_country_gbp": {
+    "UK": 455950,
+    "IN": 421274
+   },
+   "by_member_gbp": {
+    "akash": 504380,
+    "mashu": 266530,
+    "mani": 106314
+   },
+   "liquid_gbp": 202766
+  },
+  "after_emi": {
+   "own_gbp": 1196527,
+   "owe_gbp": 319041,
+   "net_gbp": 877486,
+   "net_inr": 96681407,
+   "by_country_gbp": {
+    "UK": 455950,
+    "IN": 421536
+   },
+   "by_member_gbp": {
+    "akash": 504642,
+    "mashu": 266530,
+    "mani": 106314
+   },
+   "liquid_gbp": 202766
+  },
+  "after_card_statement": {
+   "own_gbp": 1196527,
+   "owe_gbp": 320435,
+   "net_gbp": 876092,
+   "net_inr": 96527817,
+   "by_country_gbp": {
+    "UK": 454556,
+    "IN": 421536
+   },
+   "by_member_gbp": {
+    "akash": 503248,
+    "mashu": 266530,
+    "mani": 106314
+   },
+   "liquid_gbp": 202766
+  }
+ }
+}

@@ -36,9 +36,9 @@ Every figure on a board, a page or the prototype comes from a figure set in
 - **household-v5** (`figures/household-v5.json`, MA-378): the shape of the
   owner's own household with made-up figures and the test names Akash,
   Mashu, Mani and Rishi, keeping household-v4's scene records as made-up
-  extras. MA-379 brings the boards to its figures, and MA-380 makes it the
-  web app's default; until then household-v4 stays the default. Prototype v5
-  is not moved to it.
+  extras. It is the web app's default since MA-380, with `scenes-v5.json` and
+  `future-plans-v5.json` made from it; MA-379 brings the boards to its
+  figures. Prototype v5 is not moved to it.
 - **The owner's real figures** are no figure set here: the real figures load
   only in the dev server on the owner's laptop, from a file git ignores
   (`.local/household-local.json`, loaded by `pnpm dev:local`). Builds, the

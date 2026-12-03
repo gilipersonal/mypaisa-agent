@@ -26,7 +26,7 @@ import {
 	BONDS_WORDS,
 	bondsOwner,
 	CHECK_GROUPS,
-	FAILING,
+	failing as failingCases,
 	KIND,
 	expiredDay,
 	specFor,
@@ -401,8 +401,8 @@ export class RegisterScript {
 	#refuse(id: string, h: StubHousehold, bonds: boolean): void {
 		const admin = adminOf(h);
 		const text = bonds
-			? `Only an admin can add records here, and Premium Bonds aren’t a kind MyPaisa knows yet. ${admin} is the household’s admin: he can add the kind and register your bonds from his own chat.`
-			: `Only an admin can add records here. ${admin} is the household’s admin: he can register it from his own chat.`;
+			? `Only an admin can add records here, and Premium Bonds aren’t a kind MyPaisa knows yet. ${admin} is the household’s admin: they can add the kind and register your bonds from their own chat.`
+			: `Only an admin can add records here. ${admin} is the household’s admin: they can register it from their own chat.`;
 		this.#refusals.set(id, h);
 		this.host.later(() => {
 			this.host.emit('message', {
@@ -465,7 +465,7 @@ export class RegisterScript {
 	}
 
 	#checks(k: KindFlow): KindChecks {
-		const failing = k.run === 'fail' && k.attempt === 1 ? FAILING : [];
+		const failing = k.run === 'fail' && k.attempt === 1 ? failingCases({ h: k.h, now: this.host.now() }) : [];
 		const fails = failing.filter((x) => x.at < k.done);
 		let offset = 0;
 		const groups = CHECK_GROUPS.map((g) => {
@@ -497,7 +497,7 @@ export class RegisterScript {
 			change: KIND.change,
 			asked: k.asked,
 			...(k.checkedWith ? { checked_with: k.checkedWith } : {}),
-			...(approved && k.forOther ? { note: `Now you can register ${owner}’s bonds for her, with your Confirm.` } : {}),
+			...(approved && k.forOther ? { note: `Now you can register ${owner}’s bonds for them, with your Confirm.` } : {}),
 			...(approved || k.state === 'rejected' ? { at: this.host.now().toISOString() } : {}),
 			tech: KIND.tech.map((t) => ({ ...t }))
 		};

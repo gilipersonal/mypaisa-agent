@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { adminOf } from '#lib/stub/oracle.ts';
 import {
 	auditLine,
 	figureChanges,
@@ -16,6 +17,9 @@ import {
 } from './edit.ts';
 import type { EditSpec } from './projection.ts';
 import type { RecordEdit } from './records.ts';
+
+/** A name to write the audit lines with: the household's admin. */
+const NAME = adminOf().name;
 
 const homeValue: RecordEdit = {
 	recordId: 'home',
@@ -45,9 +49,9 @@ const eatingOut: EditSpec = {
 
 const salary: EditSpec = {
 	target: 'assumption',
-	id: 'pay_arun',
+	id: 'pay_growth',
 	kind: 'rate',
-	title: 'Arun’s salary growth',
+	title: `${NAME}’s salary growth`,
 	field: 'A year · now 4.17%, history and prior',
 	unit: '%',
 	current: '4.17',
@@ -127,22 +131,22 @@ describe('MA-201 AC1: one editor, every page', () => {
 				before: '£415,000',
 				after: '£428,000',
 				note: 'your estimate',
-				who: 'Arun',
+				who: NAME,
 				day: 'Mon 26 Oct',
 				at
 			})
-		).toBe('Audit · Home, Reading · value £415,000 → £428,000, your estimate · Arun · Mon 26 Oct 09:52 · in place');
+		).toBe(`Audit · Home, Reading · value £415,000 → £428,000, your estimate · ${NAME} · Mon 26 Oct 09:52 · in place`);
 		expect(
 			auditLine({
-				record: 'Arun’s salary growth',
+				record: `${NAME}’s salary growth`,
 				before: '4.17%',
 				after: '4.8% a year',
-				who: 'Arun',
+				who: NAME,
 				day: 'Mon 26 Oct',
 				at: new Date(2026, 9, 26, 10, 12),
 				how: 'in the chat'
 			})
-		).toBe('Audit · Arun’s salary growth · 4.17% → 4.8% a year · Arun · Mon 26 Oct 10:12 · in the chat');
+		).toBe(`Audit · ${NAME}’s salary growth · 4.17% → 4.8% a year · ${NAME} · Mon 26 Oct 10:12 · in the chat`);
 	});
 });
 

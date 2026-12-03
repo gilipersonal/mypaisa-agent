@@ -1,6 +1,6 @@
 /** MA-378 AC3: the stub runs on any household. Every record read the wealth seam answers (Home's overview and its two
- * chart cards, Assets, Debts and each record's sheet) runs on household-v5 alone, on household-v4 with v5's records laid
- * over it, and on household-v4 as it is, with nothing thrown. On v5 each view, the household's and each member's, in
+ * chart cards, Assets, Debts and each record's sheet) runs on household-v5, the default since MA-380, and on household-v5
+ * with a v5 set laid over it as `pnpm dev:local` lays the owner's, with nothing thrown. On v5 each view, the household's and each member's, in
  * pounds and in rupees, adds up to v5's own `totals`: shares followed, a joint holder weighing 0, thirds as thirds and
  * stale records left out. Each check is a function that returns what it misses, run on v5 (nothing) and on a mutated
  * copy (the miss it names), so a check that sees nothing fails (lessons 3 and 16). */
@@ -9,8 +9,6 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { NO_FILTERS } from '#lib/wealth/records.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
-import v4json from './household.json';
-import v5json from './household-v5.json';
 import {
 	ASSET_KINDS_V5,
 	DEBT_KINDS_V5,
@@ -22,17 +20,16 @@ import {
 	type FigureSet,
 	type HouseholdV5
 } from './household.ts';
+import { V5, expectAt, v5Copy as freshCopy } from './oracle.ts';
 import { KIND_WORD, kindWord } from './record-parts.ts';
 import { StubWealthSource } from './source.ts';
 import { HOUSEHOLD, liquidityOf, totals, weight } from './sums.ts';
 
-const V4 = v4json as unknown as FigureSet;
-const V5 = assertV5(v5json);
 const CURRENCIES: readonly DisplayCurrency[] = ['GBP', 'INR'];
 
 /** A copy of household-v5 to mutate, read as v5 again. */
 const v5Copy = (change: (raw: HouseholdV5) => void): HouseholdV5 => {
-	const raw = structuredClone(v5json) as unknown as HouseholdV5;
+	const raw = freshCopy();
 	change(raw);
 	return assertV5(raw);
 };
@@ -49,11 +46,19 @@ const debt = (set: HouseholdV5, id: string) => {
 	return found;
 };
 
-/** The three ways the stub must run. */
+/** The fields every record must hold; the rest a household's own file may leave out. */
+const ASSET_NEEDS = ['id', 'kind', 'name', 'country', 'ccy', 'owners', 'value', 'liquidity'] as const;
+const DEBT_NEEDS = ['id', 'kind', 'name', 'country', 'ccy', 'owners', 'balance', 'autopay'] as const;
+
+/** A record with only the named fields. */
+function pick<T extends object>(record: T, keys: readonly string[]): T {
+	return Object.fromEntries(Object.entries(record).filter(([k]) => keys.includes(k))) as T;
+}
+
+/** The two ways the stub must run. */
 const WAYS: readonly [string, () => FigureSet][] = [
-	['household-v5 alone', () => v5Figures(V5)],
-	['household-v4 with household-v5 laid over it', () => overlayRecords(V4, V5)],
-	['household-v4 as it is', () => V4]
+	['household-v5', () => v5Figures(V5)],
+	['household-v5 with a v5 set laid over it', () => overlayRecords(v5Figures(V5), V5)]
 ];
 
 /** Runs every record read on a figure set, every view in both currencies and every record's sheet, and returns what
@@ -169,24 +174,35 @@ describe('MA-378 AC3: every record read runs on any household', () => {
 		expect(fails.some((f) => f.startsWith('asset no_owners GBP:'))).toBe(true);
 	});
 
-	it('MA-378 AC3: household-v4 is the default and reads as it did', async () => {
+	it('MA-378 AC3: a household whose records hold only the fields every record must have reads too', async () => {
+		// The owner's own file (dev:local) may leave out any figure a record does not need: a bare record still reads.
+		const bare = v5Copy((raw) => {
+			raw.assets = raw.assets.map((a) => pick(a, ASSET_NEEDS));
+			raw.debts = raw.debts.map((d) => pick(d, DEBT_NEEDS));
+		});
+		expect(bare.assets.every((a) => Object.keys(a).length <= ASSET_NEEDS.length)).toBe(true);
+		expect(await readsThatFail(v5Figures(bare))).toEqual([]);
+	});
+
+	it('MA-380 AC1: household-v5 is the default, and Home reads the scenes’ net worth before the first record', async () => {
 		const h = new StubHousehold();
-		expect(h.figures).toBe(V4);
-		expect((await new StubWealthSource(h).overview(HOUSEHOLD, 'GBP')).hero.net?.amount).toBe('439951');
-		expect(h.staleAssets).toEqual([]);
-		expect(h.staleDebts).toEqual([]);
+		expect(h.figures).toEqual(v5Figures(V5));
+		expect((await new StubWealthSource(h).overview(HOUSEHOLD, 'GBP')).hero.net?.amount).toBe(
+			String(expectAt('start').net_gbp)
+		);
+		expect(h.staleAssets.map((a) => a.id)).toEqual(V5.assets.filter((a) => a.stale === true).map((a) => a.id));
 	});
 });
 
 describe('MA-378 AC3: the sums follow household-v5’s own totals', () => {
 	it('MA-378 AC3: each view, the household’s and each member’s, in pounds and rupees, adds up to v5’s totals', async () => {
 		expect(await missesTotals(V5, v5Figures(V5))).toEqual([]);
-		expect(await missesTotals(V5, overlayRecords(V4, V5))).toEqual([]);
+		expect(await missesTotals(V5, overlayRecords(v5Figures(V5), V5))).toEqual([]);
 	});
 
-	it('MA-378 AC3: the default owner of v5 is its admin, and v5 alone takes its own clock and rate', () => {
+	it('MA-378 AC3: the default owner of v5 is its admin, and v5 takes its own clock and rate', () => {
 		const h = new StubHousehold({ figures: v5Figures(V5) });
-		expect(h.me).toBe('akash');
+		expect(h.me).toBe(V5.members.find((m) => m.admin)?.id);
 		expect(h.today).toBe(V5.clock.today);
 		expect(h.fx).toBe(V5.fx.rates.GBPINR);
 		expect(h.rates.perPound.INR).toBe(String(V5.fx.rates.GBPINR));

@@ -4,25 +4,26 @@
  * household, and the Plans view and the Projection's plan items show it. A member who is not an admin is refused
  * politely. The words are the boards'.
  *
- * The impact card's figures are the figure set's stored runs, not a new calculation (the stub has no engine):
- * - the school fees: `impact` (R5N → R1: the middle path in 2031, 2036 and 2046, the surplus each year, the 50 months
- *   under the £500 floor) and `impact.new_milestones` (the £6,784 the fees' end frees);
- * - the salary step: `later.salary_step` (R2 → R3, and Aug 2028's £4,778);
- * - the HDFC closure: `later.hdfc_close` (the balance, the FD, what is left over, the EMIs not paid; R3 → R4).
+ * The impact card's figures are household-v5's future plans' stored runs (`future-plans-v5.json`, through `PLANS`),
+ * not a new calculation (the stub has no engine):
+ * - the schooling: `impact` (base → R1: the middle path in 2031, 2036 and 2046, the surplus each year, the months
+ *   under the floor) and `impact.new_milestones` (what the schooling's end frees);
+ * - the salary step: `later.salary_step` (and the member's take-home in Aug 2028);
+ * - the HDFC closure: `later.hdfc_close` (the balance, the FD, what is left over, the EMIs not paid).
  * They are shown only while the plans stand as the board had them before that step and the answers are the board's;
  * otherwise the card says the preview holds no run for it.
  *
- * MA-263 adds the sister's wedding (`evening2.wedding`: R7 → W, cash below zero in Jun 2027), and where a saved plan
- * leaves the household short, its reply carries the ways to cover it (`./ways.ts`). */
+ * MA-263 adds the sister's wedding (`evening2.wedding`, run W, cash below zero), and where a saved plan leaves the
+ * household short, its reply carries the ways to cover it (`./ways.ts`). */
 import { CARD_SCHEMA_VERSION } from '#lib/cards/types.ts';
 import type { PlanBars, PlanBlock, PlanBody, PlanCard, PlanChip } from '#lib/cards/plan.ts';
 import type { WaysCard } from '#lib/cards/ways.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import { dayLabel } from '#lib/stub/dates.ts';
-import type { StubHousehold, StubPlan } from '#lib/stub/household.ts';
-import figures from '#lib/stub/plan-figures.json';
+import { PLANS, type ByYear } from '#lib/stub/figures-v5.ts';
+import { DEFAULT_MEMBER, DEFAULT_MEMBERS, type StubHousehold, type StubPlan } from '#lib/stub/household.ts';
 import { adminOf, standingPlans } from '#lib/stub/plan-state.ts';
-import { GAPS, WEDDING_PLAN, weddingCash, weddingPlan, weddingReady } from '#lib/stub/ways.ts';
+import { GAPS, WEDDING_PLAN, pctOf, weddingCash, weddingPlan, weddingReady } from '#lib/stub/ways.ts';
 import { monthLabel, parseMonth, parseRate } from '#lib/wealth/correct.ts';
 import { timeOf } from './days.ts';
 import type { CardAction, Outgoing } from './transport.ts';
@@ -71,7 +72,7 @@ interface Draft {
 	rounds: number;
 }
 
-const SCHOOL = /^£\s?([\d,]+) a month from ([a-z]+\.? \d{4}) for my kid['’]s schooling/i;
+const SCHOOL = /^(?:add )?£\s?([\d,]+) a month(?: from ([a-z]+\.? \d{4}))? for my kid['’]s schooling/i;
 const SALARY = /^my salary goes to £\s?([\d,]+) a month from ([a-z]+\.? \d{4})/i;
 const HDFC = /^close my hdfc loan with the sbi fd when it matures/i;
 const WEDDING = /^£\s?([\d,]+) for my sister['’]s wedding in ([a-z]+\.? \d{4})/i;
@@ -81,31 +82,44 @@ const INFLATION = /^make uk inflation (\d+(?:\.\d+)?)%/i;
 const END = /\b(?:to|until) ([a-z]+\.? \d{4})/i;
 const RATE = /(\d+(?:\.\d+)?)\s*%/;
 
+/** The set's plans the chat makes as the boards settle them, and the questions the evening's conversation asks. */
+const FIGS = PLANS;
+const { schooling: SCHOOLING, salary_step: STEP, hdfc_close: CLOSE } = FIGS.plans;
+const ASKS = FIGS.conversation.flatMap((t) => t.asks ?? []);
+/** A chip's words from the conversation's question for a slot, or the given words where it has none. */
+const chipOf = (slot: string, i: number, or: string) => ASKS.find((a) => a.slot === slot)?.chips[i] ?? or;
+/** When the member whose salary steps up retires, as the set has it. */
+const RETIRE = FIGS.settings.retire[STEP.member_id] ?? '';
+const STEP_GROWTH = pctOf(STEP.growth?.pct);
+const SCHOOL_GROWTH = pctOf(SCHOOLING.growth?.pct);
+/** The schooling's end, and what it frees, as the set's impact has it. */
+const ENDS = FIGS.impact.new_milestones.find((m) => m.frees !== undefined);
+
 const SCHOOL_Q: Record<'end' | 'growth' | 'paid', Question> = {
 	end: {
 		slot: 'end',
 		q: 'Until when?',
 		chips: [
-			{ id: 'jul2041', label: 'Jul 2041' },
-			{ id: 'ten', label: 'For 10 years' },
-			{ id: 'none', label: 'No end date' }
+			{ id: 'jul2041', label: chipOf('until when', 0, monthLabel(SCHOOLING.end ?? '')) },
+			{ id: 'ten', label: chipOf('until when', 1, 'For 10 years') },
+			{ id: 'none', label: chipOf('until when', 2, 'No end date') }
 		]
 	},
 	growth: {
 		slot: 'growth',
 		q: 'How do the fees grow?',
 		chips: [
-			{ id: 'prior', label: '4.5% a year, UK school fees' },
-			{ id: 'none', label: 'No growth' },
-			{ id: 'other', label: 'Another rate' }
+			{ id: 'prior', label: chipOf('how it grows', 0, `${SCHOOL_GROWTH}% a year`) },
+			{ id: 'none', label: chipOf('how it grows', 1, 'No growth') },
+			{ id: 'other', label: chipOf('how it grows', 2, 'Another rate') }
 		]
 	},
 	paid: {
 		slot: 'paid',
 		q: 'Paid from where?',
 		chips: [
-			{ id: 'budget', label: 'The monthly budget' },
-			{ id: 'pool', label: 'A pool you name' }
+			{ id: 'budget', label: chipOf('paid from where', 0, 'The monthly budget') },
+			{ id: 'pool', label: chipOf('paid from where', 1, 'A pool you name') }
 		]
 	}
 };
@@ -114,7 +128,7 @@ const SALARY_Q: Record<'growth' | 'end', Question> = {
 		slot: 'growth',
 		q: 'How does it grow after that?',
 		chips: [
-			{ id: 'own', label: 'Your own 4.8% a year, from Apr 2029' },
+			{ id: 'own', label: `Your own ${STEP_GROWTH}% a year, from Apr 2029` },
 			{ id: 'none', label: 'No growth' },
 			{ id: 'other', label: 'Another rate' }
 		]
@@ -123,7 +137,7 @@ const SALARY_Q: Record<'growth' | 'end', Question> = {
 		slot: 'end',
 		q: 'Until when?',
 		chips: [
-			{ id: 'retire', label: 'Until you retire at 60, Jan 2051' },
+			{ id: 'retire', label: `Until you retire, ${monthLabel(RETIRE)}` },
 			{ id: 'years', label: 'For a number of years' }
 		]
 	}
@@ -153,13 +167,16 @@ const TYPE_NEXT: Record<string, string> = {
 	end: 'Type how many years, as “8 years”.'
 };
 
+/** The set's admin, for a chat with no household behind it. */
+const SET_ADMIN = DEFAULT_MEMBERS.find((m) => m.admin)?.name ?? '';
 const THINGS = ['', 'One thing', 'Two things', 'Three things'];
+const WAY_COUNT = ['no', 'one', 'two', 'three', 'four', 'five'];
 const NO_RUN =
 	'The preview’s figure set holds no engine run for this plan as it stands, so its impact is not shown; the engine works it out when it runs (MA-219).';
 const STORED = 'In this preview the figures are the figure set’s stored run, not a new calculation.';
-const OK_FLOOR = 'No month is flagged under your £500 floor. Cash stays above zero.';
-const RETIRE = '2051-01';
 
+/** A run's middle path in 2046, as the stored runs give it. */
+const at2046 = (b: ByYear) => b['2046'] ?? 0;
 const gbp = (n: number) => `${n < 0 ? '−' : ''}${formatMoney(String(Math.round(Math.abs(n))), 'GBP', { whole: true })}`;
 const inr = (n: number) => formatMoney(String(Math.round(n)), 'INR', { whole: true });
 const curly = (t: string) => t.replace(/'/g, '’');
@@ -186,32 +203,42 @@ function mp3(before: Record<string, number>, after: Record<string, number>): Pla
 	};
 }
 
-/** The surplus each year with the fees, against today's plan, as the 2a board charts it. */
+/** The surplus each year with the schooling, against today's plan, as the 2a board charts it. */
 function surplusBars(): PlanBars {
-	const before = Object.values(figures.impact.surplus_by_year_before);
-	const after = Object.entries(figures.impact.surplus_by_year_after);
-	const flagged = after.map(([year]) => year in figures.rearrange.gap_by_year);
-	const at = (y: number) => (y - 2027) / 19;
-	const value = (year: string) =>
-		figures.impact.surplus_by_year_after[year as keyof typeof figures.impact.surplus_by_year_after];
+	const { impact, rearrange } = FIGS;
+	const after = Object.entries(impact.surplus_by_year_after);
+	const before = Object.values(impact.surplus_by_year_before);
+	const years = after.map(([y]) => Number(y));
+	const first = years[0] ?? 0;
+	const last = years.at(-1) ?? first;
+	const flagged = after.map(([year]) => year in rearrange.gap_by_year);
+	const at = (y: number) => (y - first) / Math.max(last - first, 1);
+	const value = (year: number) => impact.surplus_by_year_after[String(year)] ?? 0;
+	const end = SCHOOLING.end ? Number(SCHOOLING.end.slice(0, 4)) : last;
+	const lowest = after.reduce((a, b) => (b[1] < a[1] ? b : a), after[0] ?? ['', 0]);
+	const top = Math.max(...after.map(([, v]) => v), ...before);
+	const max = Math.ceil((top * 1.3) / 10_000) * 10_000;
+	const step = Math.round(max / 20_000) * 10_000;
+	const k = (n: number) => `£${String(n / 1000)}k`;
+	const short = Object.keys(rearrange.gap_by_year);
 	return {
 		kind: 'bars',
-		aria: `Surplus each year, 2027 to 2046. With the fees it falls from ${gbp(value('2028'))} in 2028 to ${gbp(value('2029'))} in 2029, climbs to ${gbp(value('2040'))} by 2040, then ${gbp(value('2041'))} in 2041 when the fees end and ${gbp(value('2046'))} in 2046. Today’s plan, dashed, rises from ${gbp(before[0] ?? 0)} to ${gbp(before.at(-1) ?? 0)}. ${figures.rearrange.first.slice(-4)} to ${figures.rearrange.last.slice(-4)} each have a month under your £${String(figures.settings.floor_gbp_month)} floor.`,
+		aria: `Surplus each year, ${String(first)} to ${String(last)}. With the schooling it is lowest at ${gbp(lowest[1])} in ${lowest[0]}, then ${gbp(value(end))} in ${String(end)} when it ends and ${gbp(value(last))} in ${String(last)}. Today’s plan, dashed, runs from ${gbp(before[0] ?? 0)} to ${gbp(before.at(-1) ?? 0)}. ${short.join(', ')} each have a month under your £${String(FIGS.settings.floor_gbp_month)} floor.`,
 		values: after.map(([, v]) => String(v)),
 		before: before.map(String),
 		flagged,
-		max: '170000',
-		min: '-15000',
+		max: String(max),
+		min: String(-Math.ceil((Math.abs(Math.min(0, ...after.map(([, v]) => v))) * 1.5) / 5000) * 5000 || -5000),
 		grid: [
-			{ amount: '75000', label: '£75k' },
-			{ amount: '150000', label: '£150k' }
+			{ amount: String(step), label: k(step) },
+			{ amount: String(step * 2), label: k(step * 2) }
 		],
 		axis: [
-			{ label: '2027', at: 0 },
-			{ label: '2036', at: at(2036) },
-			{ label: '2046', at: 1 }
+			{ label: String(first), at: 0 },
+			{ label: String(Math.round((first + last) / 2)), at: at(Math.round((first + last) / 2)) },
+			{ label: String(last), at: 1 }
 		],
-		legend: { bar: 'Surplus, with the fees', line: 'Today’s plan' }
+		legend: { bar: 'Surplus, with the schooling', line: 'Today’s plan' }
 	};
 }
 
@@ -226,26 +253,32 @@ function cashBars(): PlanBars {
 		return (i + 0.5) * slot;
 	};
 	const first = months[0];
-	const wedding = months.find((m) => m.month === 'Mar 2027');
+	const paid = monthLabel(WEDDING_PLAN.start);
+	const wedding = months.find((m) => m.month === paid);
 	const last = months.at(-1);
+	const lowest = months.reduce((a, m) => (m.cash < a.cash ? m : a), first ?? { month: '', cash: 0 });
+	const below = months.filter((m) => m.cash < 0).length;
+	const top = Math.ceil((Math.max(0, ...months.map((m) => m.cash)) * 1.05) / 2000) * 2000;
+	const foot = -Math.ceil((Math.abs(lowest.cash) * 1.1) / 2000) * 2000;
+	const line = 10_000;
 	return {
 		kind: 'bars',
 		variant: 'cash',
-		aria: `Cash at each month’s end with the wedding, ${first?.month ?? ''} to ${last?.month ?? ''}: ${gbp(first?.cash ?? 0)} in January, ${gbp(wedding?.cash ?? 0)} after the wedding in March, then ${gbp(GAPS.cash.short)} below zero in June when the extension is paid, climbing back to ${gbp(Math.abs(last?.cash ?? 0))} below zero by February 2028 and above zero in March 2028.`,
+		aria: `Cash at each month’s end with the wedding, ${first?.month ?? ''} to ${last?.month ?? ''}: ${gbp(first?.cash ?? 0)} in ${first?.month ?? ''}, ${gbp(wedding?.cash ?? 0)} after the wedding in ${paid}, at its lowest ${gbp(lowest.cash)} in ${lowest.month}; below zero in ${String(below)} months, and ${gbp(last?.cash ?? 0)} in ${last?.month ?? ''}.`,
 		values: months.map((m) => String(m.cash)),
 		before: [],
 		flagged: months.map((m) => m.cash < 0),
-		max: '26000',
-		min: '-22000',
+		max: String(top),
+		min: String(foot),
 		span,
 		grid: [
-			{ amount: '20000', label: '£20k' },
+			{ amount: String(line), label: `£${String(line / 1000)}k` },
 			{ amount: '0', label: '£0' },
-			{ amount: '-20000', label: '−£20k' }
+			{ amount: String(-line), label: `−£${String(line / 1000)}k` }
 		],
 		axis: [
 			{ label: first?.month ?? '', at: 0 },
-			{ label: 'Jun', at: at('Jun 2027') },
+			{ label: lowest.month.slice(0, 3), at: at(lowest.month) },
 			{ label: last?.month ?? '', at: span }
 		],
 		legend: { bar: 'Cash at each month’s end', flag: 'Below zero' }
@@ -305,7 +338,7 @@ export class PlanScript {
 
 	#who(): string {
 		const h = this.host.household();
-		return h?.member(h.me)?.name ?? 'Arun';
+		return h?.member(h.me)?.name ?? SET_ADMIN;
 	}
 
 	#start(id: string, text: string): boolean {
@@ -314,8 +347,9 @@ export class PlanScript {
 		const wedding = WEDDING.exec(text);
 		let draft: Draft | undefined;
 		const base = { words: text, turn: id, cardId: `${id}.plan`, state: 'asking' as const, rounds: 0 };
-		if (school?.[1] && school[2]) {
-			const start = parseMonth(school[2]);
+		if (school?.[1]) {
+			// The set's sentence leaves the month out: the schooling starts when the set has it.
+			const start = school[2] ? parseMonth(school[2]) : SCHOOLING.start;
 			if (!start) return false;
 			const end = /no end date/i.test(text) ? null : parseMonth(END.exec(text)?.[1] ?? '');
 			const rate = RATE.exec(text)?.[1];
@@ -353,7 +387,7 @@ export class PlanScript {
 			if (!start) return false;
 			draft = { ...base, kind: 'wedding', amount: plain(wedding[1]), start, questions: [{ ...WEDDING_Q }] };
 		} else {
-			draft = { ...base, kind: 'hdfc', amount: '', start: '2029-03', questions: [{ ...HDFC_Q }] };
+			draft = { ...base, kind: 'hdfc', amount: '', start: CLOSE.start, questions: [{ ...HDFC_Q }] };
 		}
 		this.#drafts.push(draft);
 		if (draft.questions.length === 0) {
@@ -378,19 +412,20 @@ export class PlanScript {
 		if (d.kind === 'school') {
 			return {
 				over: 'New plan item',
-				title: 'School fees',
-				sub: `${amount} a month from ${monthLabel(d.start)}, for your kid (not a member)`
+				title: curly(SCHOOLING.what),
+				sub: `${amount} a month from ${monthLabel(d.start)}, for ${SCHOOLING.for_note ?? 'the household'}`
 			};
 		}
 		if (d.kind === 'wedding') {
 			return { over: 'New plan item', title: WEDDING_PLAN.what, sub: `${amount}, once, in ${monthLabel(d.start)}` };
 		}
 		if (d.kind === 'salary') {
-			const asSet = d.amount === String(figures.later.salary_step.set_to) && d.start === '2028-09';
-			const then = gbp(figures.later.salary_step.arun_take_home_aug_2028);
+			const step = FIGS.later.salary_step;
+			const asSet = d.amount === String(step.set_to) && d.start === STEP.start;
+			const then = gbp(step.take_home_aug_2028);
 			return {
 				over: 'Change to a flow',
-				title: 'Arun’s salary',
+				title: curly(STEP.what),
 				sub: asSet
 					? `Set to ${amount} a month from ${monthLabel(d.start)}; it would be ${then} by then. Take-home, as every amount is.`
 					: `Set to ${amount} a month from ${monthLabel(d.start)}. Take-home, as every amount is.`
@@ -449,9 +484,15 @@ export class PlanScript {
 		}
 		if (q.slot === 'end') {
 			d.end =
-				chip === 'none' ? null : chip === 'ten' ? addYears(d.start, 10, 1) : chip === 'retire' ? RETIRE : '2041-07';
+				chip === 'none'
+					? null
+					: chip === 'ten'
+						? addYears(d.start, 10, 1)
+						: chip === 'retire'
+							? RETIRE
+							: (SCHOOLING.end ?? null);
 		} else if (q.slot === 'growth') {
-			d.growth = chip === 'none' ? '0' : chip === 'own' ? '4.8' : '4.5';
+			d.growth = chip === 'none' ? '0' : chip === 'own' ? STEP_GROWTH : SCHOOL_GROWTH;
 		} else if (q.slot === 'paid') {
 			d.paid = d.kind === 'wedding' ? WEDDING_PAID : 'The monthly budget';
 		} else {
@@ -536,22 +577,23 @@ export class PlanScript {
 		const added = plans
 			.filter((p) => !p.fromSet && p.status !== 'ended')
 			.map((p) => (p.asSet && p.status === 'active' ? p.id : 'other'));
-		const before = { school: [], salary: ['schooling'], hdfc: ['schooling', 'salary_step'], wedding: [] }[d.kind];
+		const before = { school: [], salary: [SCHOOLING.id], hdfc: [SCHOOLING.id, STEP.id], wedding: [] }[d.kind];
 		return base && added.sort().join() === [...before].sort().join() && this.#draftAsSet(d);
 	}
 
 	#draftAsSet(d: Draft): boolean {
 		if (d.kind === 'school') {
 			return (
-				d.amount === '4000' &&
-				d.start === '2029-01' &&
-				d.end === '2041-07' &&
-				d.growth === '4.5' &&
+				d.amount === String(SCHOOLING.amount) &&
+				d.start === SCHOOLING.start &&
+				d.end === SCHOOLING.end &&
+				d.growth === SCHOOL_GROWTH &&
 				d.paid === 'The monthly budget'
 			);
 		}
-		if (d.kind === 'salary')
-			return d.amount === '5500' && d.start === '2028-09' && d.growth === '4.8' && d.end === RETIRE;
+		if (d.kind === 'salary') {
+			return d.amount === String(STEP.amount) && d.start === STEP.start && d.growth === STEP_GROWTH && d.end === RETIRE;
+		}
 		if (d.kind === 'wedding') {
 			return d.amount === WEDDING_PLAN.amount && d.start === WEDDING_PLAN.start && d.paid === WEDDING_PAID;
 		}
@@ -567,30 +609,30 @@ export class PlanScript {
 	#impactBody(d: Draft): PlanBody {
 		const asBoard = this.#asBoard(d);
 		const acts: PlanBody['acts'] = ['confirm', 'edit', 'cancel'];
-		const later = figures.later;
+		const later = FIGS.later;
 		if (d.kind === 'school') {
 			const blocks: PlanBlock[] = asBoard
 				? [
 						{ kind: 'sec', t: 'Middle path', r: 'with the fees' },
-						mp3(figures.impact.middle_path_before, figures.impact.middle_path_after),
+						mp3(FIGS.impact.middle_path_before, FIGS.impact.middle_path_after),
 						{
 							kind: 'foot',
-							t: `Was ${Object.values(figures.impact.middle_path_before).map(gbp).join(' · ')}`
+							t: `Was ${Object.values(FIGS.impact.middle_path_before).map(gbp).join(' · ')}`
 						},
 						surplusBars(),
 						{
 							kind: 'flag',
-							t: `▼ Under your £${String(figures.settings.floor_gbp_month)} floor in ${String(figures.impact.below_floor_months)} months, ${figures.rearrange.first} to ${figures.rearrange.last}`
+							t: `▼ Under your £${String(FIGS.settings.floor_gbp_month)} floor in ${String(FIGS.impact.below_floor_months)} months, ${FIGS.rearrange.first} to ${FIGS.rearrange.last}`
 						},
 						{
 							kind: 'foot',
-							t: `Cash stays above zero. The fees end in Jul 2041, freeing ${figures.impact.new_milestones[1]?.frees ?? ''}.`
+							t: `${FIGS.impact.cash_negative ? `Cash goes below zero in ${FIGS.impact.cash_negative}.` : 'Cash stays above zero.'} ${ENDS ? `It ends in ${monthLabel(ENDS.when)}, freeing ${ENDS.frees ?? ''}.` : ''}`.trim()
 						}
 					]
 				: [{ kind: 'foot', t: NO_RUN }];
 			return {
 				over: 'Not saved yet',
-				title: 'School fees',
+				title: curly(SCHOOLING.what),
 				sub: this.#span(d),
 				blocks,
 				acts,
@@ -598,8 +640,8 @@ export class PlanScript {
 					label: 'Details and technical',
 					open: false,
 					lines: [
-						'propose_plan_item → School fees · new_flow · spend · monthly',
-						`start ${monthLabel(d.start)} · end ${d.end ? monthLabel(d.end) : 'none'} · ${gbp(Number(d.amount))} · growth: ${d.growth === '4.5' ? 'prior, UK school fees 4.5%' : `${d.growth ?? '0'}%`}`,
+						`propose_plan_item → ${curly(SCHOOLING.what)} · new_flow · spend · monthly`,
+						`start ${monthLabel(d.start)} · end ${d.end ? monthLabel(d.end) : 'none'} · ${gbp(Number(d.amount))} · growth: ${d.growth === SCHOOL_GROWTH ? `prior, ${SCHOOLING.growth?.key ?? ''} ${SCHOOL_GROWTH}%` : `${d.growth ?? '0'}%`}`,
 						`Every figure is the engine’s. Your words: “${curly(d.words)}”.`,
 						...(asBoard ? [STORED] : [])
 					]
@@ -609,20 +651,19 @@ export class PlanScript {
 		if (d.kind === 'wedding') return this.#weddingImpact(d, asBoard);
 		if (d.kind === 'salary') {
 			const step = later.salary_step;
-			const end = d.end ? (d.end === RETIRE ? 'until Jan 2051' : `until ${monthLabel(d.end)}`) : 'with no end';
+			const end = d.end ? `until ${monthLabel(d.end)}` : 'with no end';
 			const grows = d.growth && d.growth !== '0' ? `then your own ${d.growth}% each April` : 'then no growth';
 			return {
 				over: 'Not saved yet',
-				title: `Arun’s salary, ${gbp(Number(d.amount))} a month from ${monthLabel(d.start)}`,
+				title: `${curly(STEP.what)}, ${gbp(Number(d.amount))} a month from ${monthLabel(d.start)}`,
 				sub: asBoard
-					? `+${gbp(step.set_to - step.arun_take_home_aug_2028)} a month on Aug 2028’s ${gbp(step.arun_take_home_aug_2028)}, ${grows}, ${end}`
+					? `+${gbp(step.set_to - step.take_home_aug_2028)} a month on Aug 2028’s ${gbp(step.take_home_aug_2028)}, ${grows}, ${end}`
 					: `${grows.charAt(0).toUpperCase()}${grows.slice(1)}, ${end}`,
 				blocks: asBoard
 					? [
 							{ kind: 'sec', t: 'Middle path', r: 'with the step' },
 							mp3(step.middle_path_before, step.middle_path_after),
-							{ kind: 'foot', t: `Was ${Object.values(step.middle_path_before).map(gbp).join(' · ')}` },
-							{ kind: 'ok', t: OK_FLOOR }
+							{ kind: 'foot', t: `Was ${Object.values(step.middle_path_before).map(gbp).join(' · ')}` }
 						]
 					: [{ kind: 'foot', t: NO_RUN }],
 				acts,
@@ -637,13 +678,12 @@ export class PlanScript {
 			sub: `The SBI FD’s ${inr(close.fd_inr)} clears the ${inr(close.balance_mar_2029_inr)} left then`,
 			blocks: [
 				{ kind: 'kv', k: `Left over, ${into}`, v: inr(close.left_over_inr) },
-				{ kind: 'kv', k: 'The EMI stops after', v: 'Mar 2029, not Jul 2030' },
+				{ kind: 'kv', k: 'The EMI stops after', v: monthLabel(d.start) },
 				{ kind: 'kv', k: 'EMIs not paid', v: `${String(close.emis_saved)} × ${inr(close.frees_inr_a_month)}` },
 				...(asBoard
 					? ([
 							{ kind: 'sec', t: 'Middle path', r: 'with the closure' },
-							mp3(close.middle_path_before, close.middle_path_after),
-							{ kind: 'ok', t: OK_FLOOR }
+							mp3(close.middle_path_before, close.middle_path_after)
 						] as PlanBlock[])
 					: [{ kind: 'foot', t: NO_RUN } as PlanBlock])
 			],
@@ -668,11 +708,7 @@ export class PlanScript {
 						cashBars(),
 						{
 							kind: 'flag',
-							t: `▼ Cash goes ${gbp(GAPS.cash.short)} below zero in ${GAPS.cash.month}, when the extension is paid; back above zero in ${GAPS.cash.back}`
-						},
-						{
-							kind: 'foot',
-							t: `No month is flagged under your £${String(figures.settings.floor_gbp_month)} floor; it is cash that runs short.`
+							t: `▼ Cash goes ${gbp(GAPS.cash.short)} below zero by ${GAPS.cash.last}, from ${GAPS.cash.month}; back above zero in ${GAPS.cash.back}`
 						}
 					]
 				: [{ kind: 'foot', t: NO_RUN }],
@@ -686,7 +722,7 @@ export class PlanScript {
 					`Every figure is the engine’s. Your words: “${curly(d.words)}”.`,
 					...(asBoard
 						? [
-								`Projection run R7 → W · 2046 middle path ${gbp(WEDDING_PLAN.before['2046'])} → ${gbp(WEDDING_PLAN.after['2046'])}`,
+								`Projection run R7 → W · 2046 middle path ${gbp(at2046(WEDDING_PLAN.before))} → ${gbp(at2046(WEDDING_PLAN.after))}`,
 								STORED
 							]
 						: [])
@@ -696,17 +732,17 @@ export class PlanScript {
 	}
 
 	#salaryTech(d: Draft, asBoard: boolean): string[] {
-		const step = figures.later.salary_step;
-		const gain = step.middle_path_after['2046'] - step.middle_path_before['2046'];
+		const step = FIGS.later.salary_step;
+		const gain = at2046(step.middle_path_after) - at2046(step.middle_path_before);
 		return [
-			'propose_plan_item → Arun’s salary · change_flow · income',
-			`target: commitment Salary · Arun · set to ${gbp(Number(d.amount))} a month · from ${monthLabel(d.start)}`,
-			`growth: member, ${d.growth ?? '0'}% a year from Apr 2029 · ${d.end === RETIRE ? 'until Jan 2051 (60)' : d.end ? `until ${monthLabel(d.end)}` : 'no end'}`,
+			`propose_plan_item → ${curly(STEP.what)} · change_flow · income`,
+			`target: commitment ${STEP.target_ref?.commitment ?? ''} · set to ${gbp(Number(d.amount))} a month · from ${monthLabel(d.start)}`,
+			`growth: member, ${d.growth ?? '0'}% a year from Apr 2029 · ${d.end ? `until ${monthLabel(d.end)}` : 'no end'}`,
 			'version: none → 1',
 			`source_text: “${curly(d.words)}”`,
 			...(asBoard
 				? [
-						`Projection run R2 → R3 · 2046 middle path ${gbp(step.middle_path_before['2046'])} → ${gbp(step.middle_path_after['2046'])} (+${gbp(gain)})`,
+						`Projection run R2 → R3 · 2046 middle path ${gbp(at2046(step.middle_path_before))} → ${gbp(at2046(step.middle_path_after))} (+${gbp(gain)})`,
 						'Every figure is the engine’s.',
 						STORED
 					]
@@ -715,7 +751,7 @@ export class PlanScript {
 	}
 
 	#hdfcTech(d: Draft, asBoard: boolean): string[] {
-		const close = figures.later.hdfc_close;
+		const close = FIGS.later.hdfc_close;
 		return [
 			'propose_plan_item → Close the HDFC home loan · record_event',
 			'target: record Home loan · HDFC (Pune flat) · prepay the balance',
@@ -725,7 +761,7 @@ export class PlanScript {
 			`source_text: “${curly(d.words)}”`,
 			...(asBoard
 				? [
-						`Projection run R3 → R4 · 2046 middle path ${gbp(close.middle_path_after['2046'])}, unchanged`,
+						`Projection run R3 → R4 · 2046 middle path ${gbp(at2046(close.middle_path_after))}, unchanged`,
 						'Every figure is the engine’s.',
 						STORED
 					]
@@ -786,7 +822,7 @@ export class PlanScript {
 
 	#plan(d: Draft): StubPlan {
 		const asSet = this.#draftAsSet(d);
-		const common = { words: d.words, by: this.host.household()?.me ?? 'arun', at: this.host.now(), asSet };
+		const common = { words: d.words, by: this.host.household()?.me ?? DEFAULT_MEMBER, at: this.host.now(), asSet };
 		if (d.kind === 'wedding') {
 			return {
 				...weddingPlan(common.by, common.at, asSet, d.amount, d.start),
@@ -796,9 +832,9 @@ export class PlanScript {
 		}
 		if (d.kind === 'school') {
 			return {
-				id: 'schooling',
+				id: SCHOOLING.id,
 				effect: 'new_flow',
-				what: 'School fees',
+				what: curly(SCHOOLING.what),
 				type: 'spend',
 				ccy: 'GBP',
 				amount: d.amount,
@@ -811,9 +847,9 @@ export class PlanScript {
 		}
 		if (d.kind === 'salary') {
 			return {
-				id: 'salary_step',
+				id: STEP.id,
 				effect: 'change_flow',
-				what: 'Arun’s salary',
+				what: curly(STEP.what),
 				type: 'income',
 				ccy: 'GBP',
 				amount: d.amount,
@@ -824,7 +860,7 @@ export class PlanScript {
 			};
 		}
 		return {
-			id: 'hdfc_close',
+			id: CLOSE.id,
 			effect: 'record_event',
 			what: 'Close the HDFC home loan',
 			type: 'spend',
@@ -844,27 +880,27 @@ export class PlanScript {
 		const who = this.#who();
 		const when = this.#when();
 		d.state = 'done';
-		const later = figures.later;
+		const later = FIGS.later;
 		let body: PlanBody;
 		let reply: string;
 		/** MA-263: the gap a saved plan leaves, whose ways its reply carries. */
 		let short: 'floor' | 'cash' | undefined;
 		if (d.kind === 'school') {
-			const change = figures.impact.change['2046'];
+			const change = at2046(FIGS.impact.change);
 			body = {
 				over: 'Added to the plan',
 				done: true,
-				title: 'School fees',
+				title: curly(SCHOOLING.what),
 				sub: `${gbp(Number(d.amount))} a month, ${monthLabel(d.start)}${d.end ? ` to ${monthLabel(d.end)}` : ', no end date'}, ${d.growth && d.growth !== '0' ? `${d.growth}% a year` : 'no growth'}${asBoard ? ` · 2046 middle path ▼ ${gbp(Math.abs(change))}` : ''}`,
 				blocks: [],
 				audit: `Audit · Plan item added · ${who} · ${when} · in the chat`
 			};
 			reply = asBoard
-				? `Saved, with its audit row. It leaves you ${gbp(figures.rearrange.gap_total)} short over ${String(figures.rearrange.months)} months`
+				? `Saved, with its audit row. It leaves you ${gbp(FIGS.rearrange.gap_total)} short over ${String(FIGS.rearrange.months)} months`
 				: 'Saved, with its audit row.';
 			if (asBoard) short = 'floor';
 		} else if (d.kind === 'wedding') {
-			const drop = WEDDING_PLAN.before['2046'] - WEDDING_PLAN.after['2046'];
+			const drop = at2046(WEDDING_PLAN.before) - at2046(WEDDING_PLAN.after);
 			const title = `${WEDDING_PLAN.what}, ${gbp(Number(d.amount))} in ${monthLabel(d.start)}`;
 			body = {
 				over: 'Added to the plan',
@@ -876,12 +912,12 @@ export class PlanScript {
 				blocks: [{ kind: 'aud', t: `Audit · Plan item added · ${title} · ${who} · ${when} · in the chat` }]
 			};
 			reply = asBoard
-				? `Saved, with its audit row. It leaves cash ${gbp(GAPS.cash.short)} short in ${GAPS.cash.month}, when the extension is paid`
+				? `Saved, with its audit row. It leaves cash ${gbp(GAPS.cash.short)} short by ${GAPS.cash.last}`
 				: 'Saved, with its audit row.';
 			if (asBoard) short = 'cash';
 		} else if (d.kind === 'salary') {
-			const gain = later.salary_step.middle_path_after['2046'] - later.salary_step.middle_path_before['2046'];
-			const until = d.end === RETIRE ? 'until you retire at 60' : d.end ? `until ${monthLabel(d.end)}` : 'with no end';
+			const gain = at2046(later.salary_step.middle_path_after) - at2046(later.salary_step.middle_path_before);
+			const until = d.end === RETIRE ? 'until you retire' : d.end ? `until ${monthLabel(d.end)}` : 'with no end';
 			body = {
 				over: 'Added to the plan',
 				done: true,
@@ -890,7 +926,7 @@ export class PlanScript {
 				blocks: [
 					{
 						kind: 'aud',
-						t: `Audit · Plan item added · Arun’s salary set to ${gbp(Number(d.amount))} a month from ${monthLabel(d.start)} · ${who} · ${when} · in the chat`
+						t: `Audit · Plan item added · ${curly(STEP.what)}: set to ${gbp(Number(d.amount))} a month from ${monthLabel(d.start)} · ${who} · ${when} · in the chat`
 					}
 				],
 				tech: { label: 'Technical', open: true, lines: this.#salaryTech(d, asBoard) }
@@ -921,19 +957,22 @@ export class PlanScript {
 		this.host.after(done, () => {
 			// The plan is kept by now, so the ways see it (MA-263); with none, the reply ends where it is.
 			const ways = short ? this.host.ways?.(done, short) : undefined;
-			const text = short ? `${reply}${ways ? '; code found three ways to cover it.' : '.'}` : reply;
+			const found = ways?.body.ways.length ?? 0;
+			const text = short
+				? `${reply}${ways ? `; code found ${WAY_COUNT[found] ?? String(found)} ways to cover it.` : '.'}`
+				: reply;
 			this.host.emit('message', { id: done, role: 'agent', text, ...(ways ? { cards: [ways] } : {}) });
 		});
 	}
 
-	/** A member who is not an admin: nothing saved, said plainly, as the 2a states board's Asha asks. */
+	/** A member who is not an admin: nothing saved, said plainly, as the 2a states board's other member asks. */
 	#refuse(id: string, text: string): void {
 		const h = this.host.household();
-		const admin = h ? adminOf(h) : 'Arun';
+		const admin = h ? adminOf(h) : SET_ADMIN;
 		const inflation = INFLATION.exec(text);
 		let body: PlanBody;
 		if (inflation?.[1]) {
-			const uk = h ? String(Number((h.projection.inflation.UK * 100).toFixed(2))) : '2.5';
+			const uk = pctOf((h?.plansSet ?? FIGS).settings.inflation_keys.UK);
 			body = {
 				over: 'Not saved',
 				title: `The saved assumptions are ${admin}’s`,

@@ -36,16 +36,23 @@ export function fieldValue(r: StubAsset | StubDebt, field: string): string | und
 	return undefined;
 }
 
-/** A deposit after a change to its terms: its value today and at maturity worked out again. */
+/** A deposit after a change to its terms: its value today and at maturity worked out again, in its growth too (MA-380:
+ * the sheet's At maturity reads the growth). Only a deposit that says how it compounds is worked out so. */
 function withTerms(a: StubAsset, today: string): StubAsset {
-	if (a.kind !== 'fixed_deposit' || a.opened === undefined || a.matures === undefined) return a;
+	if (a.kind !== 'fixed_deposit' || a.compounding === undefined || a.opened === undefined || a.matures === undefined)
+		return a;
 	const principal = a.principal ?? a.value;
 	const r = a.rate ?? 0;
 	const qs = quarters(principal, r, a.opened, a.matures);
+	const value = Math.round(depositValue(principal, r, a.opened, a.matures, today));
+	const atMaturity = Math.round(qs.at(-1)?.value ?? principal);
 	return {
 		...a,
-		value: Math.round(depositValue(principal, r, a.opened, a.matures, today)),
-		at_maturity: Math.round(qs.at(-1)?.value ?? principal)
+		value,
+		at_maturity: atMaturity,
+		...(a.growth
+			? { growth: { ...a.growth, value_until_maturity: value, at_maturity: atMaturity, to: a.matures } }
+			: {})
 	};
 }
 
@@ -55,8 +62,11 @@ function apply(r: StubAsset | StubDebt, field: string, value: string, today: str
 		return 'value' in next ? withTerms(next, today) : next;
 	}
 	const a = r as StubAsset;
-	if (field === 'value')
-		return { ...a, value: Number(value), ...(a.valued ? { valued_was: a.valued } : {}), valued: today };
+	if (field === 'value') {
+		// A value corrected in place is today's: a stale record's is current again (MA-380), and counts.
+		const { stale: _stale, ...rest } = a;
+		return { ...rest, value: Number(value), ...(a.valued ? { valued_was: a.valued } : {}), valued: today };
+	}
 	if (field === 'bought') return { ...a, bought: [a.bought?.[0] ?? today, Number(value)] as const };
 	if (field === 'principal') return withTerms({ ...a, principal: Number(value) }, today);
 	if (field === 'opened') {
@@ -72,7 +82,8 @@ function apply(r: StubAsset | StubDebt, field: string, value: string, today: str
 /** Keeps the correction, or throws the reason it is refused, in the words the sheet shows after "Not saved:". */
 export function correctRecord(h: StubHousehold, c: RecordCorrection, at: Date): void {
 	if (!h.member(h.me)?.admin) throw new Error('only an admin can correct a figure.');
-	const record = [...h.assets, ...h.debts].find((r) => r.id === c.recordId);
+	// The records counted and the stale ones (MA-380): a stale record's sheet opens, and its figures correct in place.
+	const record = [...h.assets, ...h.debts, ...h.staleAssets, ...h.staleDebts].find((r) => r.id === c.recordId);
 	const kind = FIELDS[c.field];
 	const current = record ? fieldValue(record, c.field) : undefined;
 	if (!record || !kind || current === undefined) throw new Error('this figure cannot be corrected here.');

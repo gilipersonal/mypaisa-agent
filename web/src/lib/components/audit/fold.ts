@@ -53,7 +53,7 @@ export function capped<T>(all: readonly T[], cap: number, showAll: boolean): { s
 	return { shown: all.slice(0, cap), rest: all.length - cap };
 }
 
-/** "Arun 2 · Asha 1 · the schedule 3": who wrote a day's rows, the members in the order they first appear, then the
+/** "Akash 2 · Mashu 1 · the schedule 3": who wrote a day's rows, the members in the order they first appear, then the
  * schedule, which is never a member. */
 export function tally(names: readonly string[], last = 'the schedule'): string {
 	const counts = new Map<string, number>();
@@ -73,7 +73,7 @@ export function whoOf(row: Pick<RowItem, 'who' | 'how'>): string {
 }
 
 /** A folded day's one line in Audit: who wrote its rows, and each statement read as one run:
- * "Arun 3 · 2 from CAS-Oct-2026.pdf". */
+ * "Akash 3 · 2 from CAS-Oct-2026.pdf". */
 export function changesLine(day: DayGroup<RowItem>): string {
 	const runs = piecesOf(day.items, (r) => r.run).flatMap((p) =>
 		p.kind === 'run' ? [`${String(p.items.length)} from ${p.title}`] : []

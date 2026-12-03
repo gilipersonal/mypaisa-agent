@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { TestIDs } from '#lib/test-ids.ts';
 import type { FigureEdit } from '#lib/wealth/edit.ts';
 import type { Saved } from '#lib/wealth/projection.ts';
+import { adminOf } from '#lib/stub/oracle.ts';
 import EditorCases from './EditorCases.svelte';
+
+/** A name to write the audit lines with: the household's admin. */
+const NAME = adminOf().name;
 
 /** Removes every match, again and again until none is left. */
 function stripAll(s: string, pattern: RegExp): string {
@@ -39,7 +43,7 @@ const home: FigureEdit = {
 };
 const rate: FigureEdit = {
 	kind: 'rate',
-	title: 'Arun’s salary growth',
+	title: `${NAME}’s salary growth`,
 	sub: 'A year · now 4.17%',
 	current: '4.17',
 	before: '4.17%',
@@ -72,12 +76,12 @@ describe('MA-201 AC1: one editor, the same on every page', () => {
 			on: false,
 			edit: rate,
 			saved: {
-				audit: 'Audit · Arun’s salary growth · 4.17% → 4.8% a year · Arun · Mon 26 Oct 10:12 · in place',
+				audit: `Audit · ${NAME}’s salary growth · 4.17% → 4.8% a year · ${NAME} · Mon 26 Oct 10:12 · in place`,
 				follow: 'The Projection runs again with it.'
 			}
 		});
 		expect(text(m)).toContain(
-			'Saved Audit · Arun’s salary growth · 4.17% → 4.8% a year · Arun · Mon 26 Oct 10:12 · in place. The Projection runs again with it. Open in Audit'
+			`Saved Audit · ${NAME}’s salary growth · 4.17% → 4.8% a year · ${NAME} · Mon 26 Oct 10:12 · in place. The Projection runs again with it. Open in Audit`
 		);
 		expect(m).toContain('href="/audit"');
 	});
@@ -118,9 +122,9 @@ describe('MA-201 AC4: Hide amounts never puts the figure in the field', () => {
 		const m = html({
 			on: true,
 			edit: rate,
-			saved: { audit: 'Audit · Home, Reading · value £415,000 → £428,000 · Arun · Mon 26 Oct 09:52 · in place' }
+			saved: { audit: `Audit · Home, Reading · value £415,000 → £428,000 · ${NAME} · Mon 26 Oct 09:52 · in place` }
 		});
-		expect(text(m)).toContain('value £•••• → £•••• · Arun');
+		expect(text(m)).toContain(`value £•••• → £•••• · ${NAME}`);
 		expect(m).not.toMatch(/415,000|428,000/);
 	});
 });

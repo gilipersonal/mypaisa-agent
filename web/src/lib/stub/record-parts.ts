@@ -1,15 +1,18 @@
 /** What the Assets and Debts builders share (MA-217, MA-214): each record's name and words as the board writes them, an
  * amount in the head's currency, and the holdings' prices. The prices are `docs/design/figures/prices-v5.json`'s own
- * (units, price, the Fri 23 Oct close and Friday's move), copied here; the household's values are the figure set's. */
+ * (units, price, the close and the day's move), copied here; the household's values are the figure set's. MA-380: the
+ * close is the scenes' (`scenes-v5.json`, prices at the Tue 1 Dec close). */
 import type { Rates } from '#lib/formatting/fx.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
-import type { RecordCurrency, Share, StubAsset, StubDebt, StubHousehold } from './household.ts';
+import type { RecordCurrency, StubAsset, StubDebt, StubHousehold } from './household.ts';
+import { closeBefore } from './dates.ts';
+import { SCENES } from './figures-v5.ts';
 import { inCurrency } from './rates.ts';
 import { HOUSEHOLD, toGbp, type View } from './sums.ts';
 
-/** The holdings priced each day (prices-v5.json): their full names, units, the Fri 23 Oct close and Friday's move in
- * pounds, so the Thu 22 Oct close is the value less the move. Only the London-listed three can be a close behind. */
+/** The holdings priced each day (prices-v5.json): their full names, units, the close and the day's move in pounds, so
+ * the close before is the value less the move. Only the London-listed three can be a close behind. */
 export const HOLDINGS: Readonly<
 	Record<
 		string,
@@ -50,8 +53,9 @@ export const HOLDINGS: Readonly<
 	}
 };
 
-export const PRICE_DAY = '2026-10-23';
-export const BEHIND_DAY = '2026-10-22';
+/** The close the prices are at (MA-380: the scenes' clock), and the one before it, where a price a close behind is. */
+export const PRICE_DAY = SCENES.clock.prices_as_of;
+export const BEHIND_DAY = closeBefore(PRICE_DAY);
 
 /** The two letters a record goes by until it has an icon (MA-241), as the board writes them. */
 const LEADS: Record<string, string> = {
@@ -136,15 +140,6 @@ export function kindWord(kind: string): string {
 	return KIND_WORD[kind] ?? kind.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 }
 
-/** "Arun’s", "Arun and Asha, half each", "Your half". */
-export function whoseWords(h: StubHousehold, owners: readonly Share[]): string {
-	if (owners.length > 1) {
-		const names = owners.map(([id]) => h.member(id)?.name ?? id).join(' and ');
-		return owners.every(([, pc]) => pc === 50) ? `${names}, half each` : names;
-	}
-	return `${h.member(owners[0]?.[0] ?? '')?.name ?? 'Someone'}’s`;
-}
-
 export const whole = (n: number): string => String(Math.round(n));
 
 export function fig(n: number, currency: RecordCurrency, pre?: string, post?: string): Fig {
@@ -192,11 +187,10 @@ export function listWords(items: readonly string[]): string {
 
 /** Whose view it is in words: the household's, mine or a member's. */
 export function viewWords(h: StubHousehold, view: View) {
-	if (view === HOUSEHOLD) return { who: 'Household', own: 'What we own', owe: 'What we owe', half: '' };
-	if (view === h.me) return { who: 'Me', own: 'What I own', owe: 'What I owe', half: 'your half' };
+	if (view === HOUSEHOLD) return { who: 'Household', own: 'What we own', owe: 'What we owe' };
+	if (view === h.me) return { who: 'Me', own: 'What I own', owe: 'What I owe' };
 	const name = h.member(view)?.name ?? view;
-	const her = name === 'Asha' ? 'her' : 'their';
-	return { who: name, own: `What ${name} owns`, owe: `What ${name} owes`, half: `${her} half` };
+	return { who: name, own: `What ${name} owns`, owe: `What ${name} owes` };
 }
 
 /** The view this household knows: a member's id it does not know is answered for the household. */

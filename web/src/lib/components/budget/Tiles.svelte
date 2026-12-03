@@ -23,7 +23,6 @@
 		busy = false,
 		compact,
 		limit,
-		month,
 		onToggle,
 		onEdit,
 		onCancel,
@@ -41,7 +40,6 @@
 		busy?: boolean;
 		compact: boolean;
 		limit: number;
-		month: string;
 		/** A tile or a line opened or closed: any correction open closes with it. */
 		onToggle: () => void;
 		onEdit: (spec: EditSpec) => void;
@@ -97,7 +95,6 @@
 		{busy}
 		{compact}
 		{limit}
-		{month}
 		inner={inOther}
 		{onEdit}
 		{onCancel}

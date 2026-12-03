@@ -16,7 +16,7 @@ import type {
 	Stat,
 	Working
 } from '#lib/wealth/records.ts';
-import { clock, maturesOf, valueOf } from './assets.ts';
+import { atMaturityOf, clock, maturesOf, shareNoun, valueOf, weekdayOf, whoseSplit, xirrOf } from './assets.ts';
 import { daysBetween, dot, points, xTicks, yTicks, type Axis } from './charts.ts';
 import { dayLabel, dayParts, shortDay } from './dates.ts';
 import { kindOf } from './home-charts.ts';
@@ -27,6 +27,7 @@ import {
 	COUNTRY_WORD,
 	HOLDINGS,
 	PRICE_DAY,
+	adminName,
 	besideFig,
 	count,
 	exact,
@@ -34,9 +35,9 @@ import {
 	grouped,
 	isAdmin,
 	kindWord,
+	listWords,
 	lockLine,
-	nameOf,
-	whoseWords
+	nameOf
 } from './record-parts.ts';
 import { HOUSEHOLD, totals } from './sums.ts';
 
@@ -50,7 +51,8 @@ const LONG: Record<string, { sub: string }> = {
 
 const rate = (r: number) => `${String(Number((r * 100).toFixed(2)))}%`;
 const money = (n: number, ccy: StubAsset['ccy']) => formatMoney(String(Math.round(n)), ccy, { whole: true });
-const pronoun = (h: StubHousehold, id: string) => (h.member(id)?.name === 'Asha' ? 'her' : 'his');
+/** Whose a record is, with its real split (MA-380). */
+const whoseWords = whoseSplit;
 
 function last(h: StubHousehold, id: string): StubRecordCorrection | undefined {
 	return [...h.recordCorrections].reverse().find((c) => c.recordId === id);
@@ -100,7 +102,7 @@ const FIELD_WORD: Record<string, string> = {
 /** What the sheet says once a correction to this record is kept (MA-201): the one audit line every page writes, and
  * what follows from it, the engine's. */
 function savedText(h: StubHousehold, a: StubAsset, c: StubRecordCorrection): Saved {
-	const whose = c.by === h.me ? 'your' : pronoun(h, c.by);
+	const whose = c.by === h.me ? 'your' : `${h.member(c.by)?.name ?? c.by}’s`;
 	const amount = (v: string) => money(Number(v), a.ccy);
 	const shown: Record<string, (v: string) => string> = {
 		value: amount,
@@ -134,12 +136,15 @@ function savedText(h: StubHousehold, a: StubAsset, c: StubRecordCorrection): Sav
 
 /* ---------- a mutual fund on a SIP: its value grown at its XIRR, and the working ---------- */
 
+/** A fund's SIPs and the day its value is at. MA-380: the dated flows its growth's XIRR was worked out from, from its
+ * first SIP to the day of the value on record; without them, the SIPs up to this month and the price day. */
 function sipFlows(a: StubAsset, today: string) {
 	const [amount = 0, day = 1] = a.sip ?? [];
 	const n = Math.round((a.invested ?? 0) / amount);
-	const first = `${addMonths(today.slice(0, 7), -(n - 1))}-${String(day).padStart(2, '0')}`;
+	const g = a.growth?.method === 'xirr' ? a.growth : undefined;
+	const first = g?.from ?? `${addMonths(today.slice(0, 7), -(n - 1))}-${String(day).padStart(2, '0')}`;
 	const days = Array.from({ length: n }, (_, i) => `${addMonths(first.slice(0, 7), i)}-${first.slice(8, 10)}`);
-	return { amount, day, n, days };
+	return { amount, day, n, days, valued: g?.to ?? PRICE_DAY };
 }
 
 function fundSections(
@@ -147,23 +152,24 @@ function fundSections(
 	a: StubAsset,
 	head: DisplayCurrency
 ): { sections: SheetSection[]; chips: RecChip[] } {
-	const { amount, day, n, days } = sipFlows(a, h.today);
-	const flows = [...days.map((d) => ({ day: d, amount: -amount })), { day: PRICE_DAY, amount: a.value }];
+	const { amount, day, n, days, valued } = sipFlows(a, h.today);
+	const flows = [...days.map((d) => ({ day: d, amount: -amount })), { day: valued, amount: a.value }];
 	const solved = xirr(flows);
-	const r = solved.rate;
+	// The rate shown is the record's growth's (MA-380); the working solves the same flows to it.
+	const r = xirrOf(a) ?? solved.rate;
 	const first = days[0] ?? h.today;
-	const axis: Axis = { from: first, to: PRICE_DAY, min: 0, max: 600_000 };
-	const months = monthsFrom(first, PRICE_DAY);
+	const axis: Axis = { from: first, to: valued, min: 0, max: 600_000 };
+	const months = monthsFrom(first, valued);
 	const valueAt = (t: string) =>
 		days.filter((d) => d <= t).reduce((s, d) => s + amount * Math.pow(1 + r, daysBetween(d, t) / 365.25), 0);
 	const series: [string, number][] = [];
 	const paid: [string, number][] = [];
 	for (let m = 0; m <= months; m++) {
-		const t = m === months ? PRICE_DAY : `${addMonths(first.slice(0, 7), m)}-${first.slice(8, 10)}`;
+		const t = m === months ? valued : `${addMonths(first.slice(0, 7), m)}-${first.slice(8, 10)}`;
 		series.push([t, valueAt(t)]);
 		paid.push([t, days.filter((d) => d <= t).length * amount]);
 	}
-	const end = dayParts(PRICE_DAY);
+	const end = dayParts(valued);
 	const startYear = Number(first.slice(0, 4));
 	const chart: LineChart = {
 		kind: 'line',
@@ -173,14 +179,14 @@ function fundSections(
 		xs: xTicks(axis, [
 			[first, `${dayParts(first).month} ${String(startYear)}`],
 			...[1, 2, 3].map((k) => [`${String(startYear + k)}-01-01`, String(startYear + k)] as const),
-			[PRICE_DAY, end.month]
+			[valued, end.month]
 		]),
-		dots: [{ ...dot(axis, PRICE_DAY, a.value, fig(a.value, a.ccy)) }],
+		dots: [{ ...dot(axis, valued, a.value, fig(a.value, a.ccy)) }],
 		legend: [
 			{ key: 'line', text: 'Value, each SIP grown at its XIRR' },
 			{ key: 'dash', text: `Paid in, ${money(amount, a.ccy)} a month` }
 		],
-		aria: `The value from ${dayLabel(first, true)} to ${dayLabel(PRICE_DAY, true)}, each SIP grown at its XIRR, above what was paid in`
+		aria: `The value from ${dayLabel(first, true)} to ${dayLabel(valued, true)}, each SIP grown at its XIRR, above what was paid in`
 	};
 	const invested = a.invested ?? 0;
 	const gain = a.value - invested;
@@ -236,9 +242,9 @@ function fundSections(
 			sip(days[n - 2] ?? first),
 			sip(days[n - 1] ?? first),
 			{
-				label: `${dayLabel(PRICE_DAY, true)} · value at the close`,
+				label: `${dayLabel(valued, true)} · value at the close`,
 				fig: fig(a.value, a.ccy, '+'),
-				years: years(PRICE_DAY),
+				years: years(valued),
 				strong: true
 			}
 		],
@@ -266,7 +272,7 @@ function fundSections(
 			id: 'sip-1',
 			icon: 'calendar-check',
 			title: `SIP · ${dayLabel(days[n - 1] ?? first, true)}`,
-			note: 'went through, Arun said so',
+			note: `went through, ${adminName(h)} said so`,
 			fig: fig(amount, a.ccy, '−')
 		},
 		{
@@ -505,7 +511,9 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	const mortgage = h.debts.find((d) => linkedIds(d.linked).includes(a.id) || (a.id === 'home' && d.id === 'mortgage'));
 	const owed = mortgage ? mortgage.balance : 0;
 	const gain = a.value - boughtFor;
-	const halves = a.owners.length === 2 && a.owners.every(([, pc]) => pc === 50);
+	// Each owner's equal share, where the owners hold it equally (MA-380: a half, a third), named from their percentages.
+	const nouns = a.owners.map(([, pc]) => shareNoun(pc));
+	const equal = a.owners.length > 1 && nouns.every((x) => x === nouns[0]) ? nouns[0] : undefined;
 	const c = last(h, a.id);
 	const due = a.valuation_due;
 	const ccySym = a.ccy === 'INR' ? '₹' : '£';
@@ -543,13 +551,13 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 		},
 		{ id: 'equity', label: 'Equity', fig: fig(a.value - owed, a.ccy), note: 'value less the mortgage' }
 	];
-	if (halves) {
-		const names = a.owners.map(([id]) => h.member(id)?.name ?? id);
+	if (equal) {
+		const names = a.owners.map(([id]) => `${h.member(id)?.name ?? id}’s`);
 		stats.push({
 			id: 'half',
-			label: 'Each half',
-			fig: fig(a.value / 2, a.ccy),
-			note: `${names[0] ?? ''}’s and ${names[1] ?? ''}’s`
+			label: `Each ${equal}`,
+			fig: fig(a.value / a.owners.length, a.ccy),
+			note: listWords(names)
 		});
 	}
 	stats.push(
@@ -593,7 +601,7 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 			id: 'valued',
 			icon: 'house',
 			title: `Valuation · ${dayLabel(valuedBefore(a, valueCorrection, h.today), true)}`,
-			note: 'Arun, in the chat',
+			note: `${adminName(h)}, in the chat`,
 			fig: fig(before, a.ccy)
 		},
 		{
@@ -644,6 +652,104 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 			{ kind: 'chart', chart },
 			{ kind: 'stats', title: 'The property', aside: aside(admin, c !== undefined), cols: 3, stats },
 			{ kind: 'events', title: 'Events', aside: count(events.length, 'event'), rows: events }
+		] satisfies SheetSection[]
+	};
+}
+
+/* ---------- a flat being built: what is paid so far against its price, and its payment stages ---------- */
+
+/** A property under construction (MA-380, following the property's sheet): its value is what is paid towards the price
+ * so far, its stages from the payment schedule the records hold, each paid by its year or still to come, the loan drawn
+ * against it, and what each owner's share is. Nothing on it is corrected in place: the stages are the builder's. */
+function buildingSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency) {
+	const plan = h.figures.payment_schedules?.[a.id];
+	const stages = plan?.stages ?? [];
+	const year = Number(h.today.slice(0, 4));
+	const paid = stages.filter((st) => st.year <= year);
+	const ahead = stages.filter((st) => st.year > year);
+	const price = a.at_completion ?? plan?.figures.total;
+	const loan = h.debts.find((d) => linkedIds(d.linked).includes(a.id));
+	const nouns = a.owners.map(([, pc]) => shareNoun(pc));
+	const equal = a.owners.length > 1 && nouns.every((x) => x === nouns[0]) ? nouns[0] : undefined;
+	const possession = a.expected_possession;
+	const stats: Stat[] = [
+		{
+			id: 'paid',
+			label: 'Paid so far',
+			fig: fig(a.value, a.ccy),
+			note: `${count(paid.length, 'stage')} of ${String(stages.length)}`
+		}
+	];
+	if (price !== undefined) {
+		const beside = besideFig(price, a.ccy, head, h.rates);
+		stats.push(
+			{
+				id: 'price',
+				label: 'At completion',
+				fig: fig(price, a.ccy),
+				note: beside
+					? `${formatMoney(beside.amount, head, { whole: true })} at today’s rate`
+					: 'the price with its charges'
+			},
+			{
+				id: 'left',
+				label: 'Still to pay',
+				fig: fig(Math.max(0, price - a.value), a.ccy),
+				note: possession ? `by possession, ${possession}` : 'by possession'
+			}
+		);
+	}
+	if (loan) {
+		stats.push({
+			id: 'loan',
+			label: 'Loan on it',
+			fig: fig(loan.balance, loan.ccy),
+			note:
+				loan.sanctioned !== undefined
+					? `drawn of ${money(loan.sanctioned, loan.ccy)} sanctioned`
+					: `${nameOf(loan)}, ${loan.owners.length > 1 ? 'joint' : whoseWords(h, loan.owners)}`
+		});
+	}
+	if (equal) {
+		stats.push({
+			id: 'half',
+			label: `Each ${equal}`,
+			fig: fig(a.value / a.owners.length, a.ccy),
+			note: listWords(a.owners.map(([id]) => `${h.member(id)?.name ?? id}’s`))
+		});
+	}
+	const next = ahead[0];
+	const rows: DatedRow[] = stages.map((st, i) => {
+		const due = st.year > year;
+		return {
+			id: `stage-${String(i + 1)}`,
+			icon: due ? 'calendar-clock' : 'calendar-check',
+			title: `${st.stage} · ${String(st.year)}`,
+			note: `${String(st.pct)}% of the price${st.pre_emi !== undefined ? ` · then a pre-EMI of ${money(st.pre_emi, a.ccy)} a month` : ''}`,
+			...(st === next ? { chip: { tone: 'info' as const, text: 'Next' } } : {}),
+			fig: fig(st.amount, a.ccy)
+		};
+	});
+	const chips: RecChip[] = [{ tone: 'neutral', icon: 'lock', text: 'Locked' }];
+	if (possession) chips.push({ tone: 'neutral', icon: 'calendar', text: `Possession ${possession}` });
+	if (a.estimate) chips.push({ tone: 'pause', icon: 'circle-question-mark', text: 'An estimate' });
+	const basis = a.estimate_basis ?? a.value_note;
+	return {
+		chips,
+		valueNote: 'paid so far',
+		sub: `Being built${possession ? ` · possession ${possession}` : ''}`,
+		line: `${money(a.value, a.ccy)} paid towards ${price !== undefined ? money(price, a.ccy) : 'the price'} so far${basis ? `: ${basis}` : ''}.`,
+		sections: [
+			single(),
+			{ kind: 'stats', title: 'The flat', aside: 'as recorded', cols: 3, stats },
+			{
+				kind: 'events',
+				title: 'Payment schedule',
+				aside: `${String(paid.length)} of ${count(stages.length, 'stage')} paid`,
+				rows,
+				...(next ? { foot: `Next stage: ${next.stage}, ${String(next.year)}.` } : {})
+			},
+			noFiles('A demand letter')
 		] satisfies SheetSection[]
 	};
 }
@@ -703,7 +809,7 @@ function holdingSections(h: StubHousehold, a: StubAsset, admin: boolean, behind:
 		sections.push({
 			kind: 'callout',
 			tone: 'warn',
-			title: 'Friday’s price has not arrived',
+			title: `${weekdayOf(PRICE_DAY)}’s price has not arrived`,
 			text: `The value is the ${dayLabel(BEHIND_DAY)} close, the last one on record, and is labelled so wherever it shows. It moves on its own when the ${dayLabel(PRICE_DAY)} price comes; nothing here needs doing.`
 		});
 	}
@@ -854,12 +960,13 @@ function cashSections(h: StubHousehold, a: StubAsset, admin: boolean) {
 
 function otherSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency) {
 	const stats: Stat[] = [];
-	if (a.at_maturity !== undefined) {
-		const beside = besideFig(a.at_maturity, a.ccy, head, h.rates);
+	const atMaturity = atMaturityOf(a);
+	if (atMaturity !== undefined) {
+		const beside = besideFig(atMaturity, a.ccy, head, h.rates);
 		stats.push({
 			id: 'at',
 			label: 'At maturity',
-			fig: fig(a.at_maturity, a.ccy),
+			fig: fig(atMaturity, a.ccy),
 			note: beside ? `${formatMoney(beside.amount, head, { whole: true })} at today’s rate` : 'the engine’s'
 		});
 	}
@@ -884,7 +991,12 @@ function otherSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency) {
 			id: 'matures',
 			label: 'Matures',
 			text: dayLabel(a.matures, true),
-			note: maturesOf(a, h.today) === 'year' ? 'within the year' : 'MyPaisa asks on the day'
+			note:
+				a.matures < h.today
+					? 'matured'
+					: maturesOf(a, h.today) === 'year'
+						? 'within the year'
+						: 'MyPaisa asks on the day'
 		});
 	if (a.value_note) stats.push({ id: 'value', label: 'Value', fig: fig(a.value, a.ccy), note: a.value_note });
 	if (typeof a.xirr !== 'number' && a.xirr_note)
@@ -911,11 +1023,13 @@ function otherSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency) {
 	return { chips: [liquidChip(a)], sections };
 }
 
-/** An asset's value as an admin corrects it in place (MA-217, MA-201): a property's, a pension's or cash's, typed in
+/** An asset's value as an admin corrects it in place (MA-217, MA-201): a property's (not one being built), a pension's or cash's, typed in
  * the record's own currency; a priced holding's value follows its units, so it has none. Nothing for a member who is
  * not an admin. */
 export function valueEditOf(h: StubHousehold, a: StubAsset, note = SAVE_NOTE): RecordEdit | undefined {
-	if (!isAdmin(h) || !['property', 'pensions', 'cash'].includes(kindOf(a))) return undefined;
+	// A flat being built is worth what is paid towards it, stage by stage: nothing to correct (MA-380).
+	if (!isAdmin(h) || a.kind === 'property_under_construction' || !['property', 'pensions', 'cash'].includes(kindOf(a)))
+		return undefined;
 	return {
 		recordId: a.id,
 		field: 'value',
@@ -931,7 +1045,7 @@ export function valueEditOf(h: StubHousehold, a: StubAsset, note = SAVE_NOTE): R
 
 /** What the last correction to this asset says once kept, for Home's rows (MA-201). */
 export function assetSaved(h: StubHousehold, id: string): Saved | undefined {
-	const a = h.assets.find((x) => x.id === id);
+	const a = h.assets.find((x) => x.id === id) ?? h.staleAssets.find((x) => x.id === id);
 	const c = last(h, id);
 	return a && c ? savedText(h, a, c) : undefined;
 }
@@ -971,8 +1085,9 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 		sub?: string;
 	};
 	if (a.sip) built = fundSections(h, a, head);
-	else if (a.kind === 'fixed_deposit') built = depositSections(h, a, head, admin);
+	else if (a.kind === 'fixed_deposit' && a.compounding !== undefined) built = depositSections(h, a, head, admin);
 	else if (a.kind === 'property') built = propertySections(h, a, admin);
+	else if (a.kind === 'property_under_construction') built = buildingSections(h, a, head);
 	else if (a.unlocks_at !== undefined) built = pensionSections(h, a, admin);
 	else if (['cash', 'savings_account', 'current_account'].includes(a.kind)) built = cashSections(h, a, admin);
 	else if (HOLDINGS[a.id] || a.units !== undefined) built = holdingSections(h, a, admin, behind);

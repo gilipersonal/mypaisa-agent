@@ -1,34 +1,50 @@
 import { describe, expect, it } from 'vitest';
+import { SCENES } from '#lib/stub/figures-v5.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { buildOwnOwe } from '#lib/stub/home-charts.ts';
+import { adminOf } from '#lib/stub/oracle.ts';
 import { monzoSavings } from '#lib/stub/records.ts';
 import type { RingPart } from '#lib/wealth/overview.ts';
 import { INNER, OUTER, dashOf, restingPart, stepRow } from './ring.ts';
 
 function board() {
 	const h = new StubHousehold();
-	h.add(monzoSavings('5000', 'arun'), new Date('2026-10-26T09:41:00'), 'added in the chat');
+	h.add(monzoSavings('5000', [adminOf().id]), new Date(SCENES.first_record.registered), 'added in the chat');
 	return buildOwnOwe(h, 'household', 'GBP');
 }
 
 describe('the ring’s segments', () => {
-	const o = board();
-	const [property, pensions, , deposits, cash] = o.kinds;
-	const [mortgage, hdfc] = o.loans;
-
 	it('draws each with a 1 px gap at its ends, as the board does', () => {
-		if (!property || !cash || !mortgage) throw new Error('missing parts');
-		expect(dashOf(property, OUTER.r)).toEqual({ dasharray: '737.36 1000', dashoffset: '-1.99' });
-		expect(dashOf(cash, OUTER.r)).toEqual({ dasharray: '6.27 1000', dashoffset: '-991.74' });
-		expect(dashOf(mortgage, INNER.r)).toEqual({ dasharray: '319.14 1000', dashoffset: '-2.61' });
-		expect(dashOf(mortgage, INNER.liftR).dasharray).toBe('319.30 1000');
+		expect(dashOf({ from: 0, arc: 0.5 }, OUTER.r)).toEqual({ dasharray: '496.02 1000', dashoffset: '-1.99' });
+		expect(dashOf({ from: 0.99, arc: 0.01 }, OUTER.r)).toEqual({ dasharray: '6.02 1000', dashoffset: '-991.99' });
+		expect(dashOf({ from: 0, arc: 0.3 }, INNER.r)).toEqual({ dasharray: '294.78 1000', dashoffset: '-2.61' });
+		expect(dashOf({ from: 0, arc: 0.3 }, INNER.liftR).dasharray).toBe('294.95 1000');
 	});
 
 	it('lifts a chosen segment and rings a focused one 1 px wider each side', () => {
-		if (!pensions || !deposits || !hdfc) throw new Error('missing parts');
-		expect(dashOf(pensions, OUTER.liftR).dasharray).toBe('166.25 1000');
-		expect(dashOf(deposits, OUTER.focusR, 1).dasharray).toBe('34.22 1000');
-		expect(dashOf(hdfc, INNER.focusR, 1).dasharray).toBe('19.45 1000');
+		expect(dashOf({ from: 0.5, arc: 0.2 }, OUTER.liftR)).toEqual({ dasharray: '196.16 1000', dashoffset: '-501.92' });
+		expect(dashOf({ from: 0.8, arc: 0.035 }, OUTER.focusR, 1)).toEqual({
+			dasharray: '35.00 1000',
+			dashoffset: '-800.00'
+		});
+		expect(dashOf({ from: 0.3, arc: 0.02 }, INNER.focusR, 1)).toEqual({
+			dasharray: '20.00 1000',
+			dashoffset: '-300.00'
+		});
+	});
+
+	it('MA-380 AC2: draws household-v5’s ring inside its circle, each segment where the last ends', () => {
+		const o = board();
+		for (const parts of [o.kinds, o.loans]) {
+			let end = 0;
+			for (const p of parts) {
+				const d = dashOf(p, OUTER.r);
+				const [len = 0] = d.dasharray.split(' ').map(Number);
+				expect(-Number(d.dashoffset)).toBeGreaterThanOrEqual(end * 1000 - 0.01);
+				expect(-Number(d.dashoffset) + len).toBeLessThanOrEqual((p.from + p.arc) * 1000 + 0.01);
+				end = p.from + p.arc;
+			}
+		}
 	});
 
 	it('never draws a thin segment wider than it is', () => {

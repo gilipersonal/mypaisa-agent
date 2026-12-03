@@ -1,7 +1,8 @@
-/** The stubbed sign-in (MA-185, option 1b "The navy door", picked by Arun on 25 Nov 2026): who is signed in on this
+/** The stubbed sign-in (MA-185, option 1b "The navy door", picked by the owner on 25 Nov 2026): who is signed in on this
  * browser, kept in its storage, with no network and no real sign-in. MA-109, MA-143 and MA-73 put the real one behind
  * the same calls. Storage may be blocked: the session then lasts as long as the page, and nothing throws. */
 import { Outbox, type KeyValue } from '#lib/chat/outbox.ts';
+import household from '#lib/stub/household-v5.json' with { type: 'json' };
 import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
 
 /** How a member signs in: Apple's or Google's account, or a passkey added after the first of those (§4.5). */
@@ -21,6 +22,10 @@ const OFFERED = 'mp.passkey.offered';
 
 const WAYS: readonly Way[] = ['apple', 'google', 'passkey'];
 
+/** Who signs in when no member is named: the stub household's admin (MA-380: household-v5's), read from the figure set
+ * itself so no name is written here, and so the e2e suite, which loads this file outside Vite, signs in the same way. */
+export const DEFAULT_MEMBER: string = (household.members.find((m) => m.admin) ?? household.members[0])?.id ?? '';
+
 function parse(raw: string | null | undefined): SignedIn | undefined {
 	if (!raw) return undefined;
 	try {
@@ -38,7 +43,7 @@ function parse(raw: string | null | undefined): SignedIn | undefined {
 export class StubSession {
 	/** What the page holds when storage is blocked, or as well as it: read when storage has nothing. */
 	private readonly memory = new Map<string, string>();
-	/** A dev switch in the address (`?as=asha`, `?stub=empty`, ...) counts as signed in for the life of this page. */
+	/** A dev switch in the address (`?as=mashu`, `?stub=empty`, ...) counts as signed in for the life of this page. */
 	private passed = false;
 
 	constructor(private readonly store?: KeyValue) {}
@@ -80,8 +85,9 @@ export class StubSession {
 	}
 
 	/** Signs in, and says whether to make the passkey offer: only after Apple or Google, and only the first time on this
-	 * browser. Making the offer is remembered at once, so a reload or a second sign-in never makes it again. */
-	signIn(way: Way, member = 'arun', now: Date = new Date()): { offer: boolean } {
+	 * browser. Making the offer is remembered at once, so a reload or a second sign-in never makes it again. With no
+	 * member named, the stub household's admin signs in (MA-380: household-v5's, `akash`). */
+	signIn(way: Way, member: string = DEFAULT_MEMBER, now: Date = new Date()): { offer: boolean } {
 		this.write(SESSION, JSON.stringify({ member, way, at: now.toISOString() } satisfies SignedIn));
 		const offer = way !== 'passkey' && !this.offered();
 		if (offer) this.markOffered();
@@ -126,7 +132,7 @@ export function browserSession(): StubSession {
 	return shared;
 }
 
-/** The line at the sidebar's foot (MA-185, Arun, 25 Nov 2026: Sign out lives there from 1024 px): who is signed in,
+/** The line at the sidebar's foot (MA-185, the owner, 25 Nov 2026: Sign out lives there from 1024 px): who is signed in,
  * by their name and their role in the household, beside Sign out. */
 export function signedInLine(member: { name: string; role: string } | undefined): { name: string; role: string } {
 	if (!member) return { name: 'Signed in', role: '' };

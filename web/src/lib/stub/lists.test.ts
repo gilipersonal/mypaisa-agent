@@ -1,19 +1,17 @@
 /** MA-381 (board Web v5 · Lists 1a, option a): long lists read at a glance, on the stub. The real household's shape is
- * household-v5's 93 assets and 10 debts with made-up figures; household-v4 is the boards' smaller one. A page opens on
+ * household-v5's 93 assets and 10 debts with made-up figures; the first twelve of its records stand for a smaller one. A page opens on
  * its kinds, each with its count, total, share and plain line; an opened kind shows 8 (5 on a phone) and the rest in one
  * line that keeps the figures adding up; a kind's page of its own groups its rows by when they mature. */
 import { describe, expect, it } from 'vitest';
 import { SHOW_NARROW as DOOR_NARROW, SHOW_WIDE as DOOR_WIDE } from '#lib/components/lists/paging.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
 import type { ListGroup } from '#lib/wealth/records.ts';
-import v4json from './household.json';
-import v5json from './household-v5.json';
 import { FEW, SHOW_NARROW, SHOW_WIDE, buildAssets, kindLine, periodOf } from './assets.ts';
 import { DEBT_FEW, DEBT_SHOW_NARROW, DEBT_SHOW_WIDE, buildDebts, debtLine } from './debts.ts';
-import { StubHousehold, assertV5, v5Figures, type FigureSet, type HouseholdV5 } from './household.ts';
+import { StubHousehold, v5Figures, type FigureSet, type StubAsset } from './household.ts';
+import { V5, v5Copy } from './oracle.ts';
 import { HOUSEHOLD } from './sums.ts';
 
-const V5 = assertV5(v5json);
 const v5 = () => new StubHousehold({ figures: v5Figures(V5) });
 const n = (f: Fig | undefined) => Number(f?.amount ?? NaN);
 const sumOf = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
@@ -89,11 +87,22 @@ describe('the kinds first, on the real household’s shape', () => {
 		expect(line('deposits')).toMatch(/mature(s)? this month|in 2027/);
 		expect(kindLine(h, 'cash', [])).toBe('Ready today');
 		expect(debtLine([])).toBe('All in the UK');
+		// a record or two of a kind, each as the line reads it
+		const held = (a: StubAsset) => ({ a, w: 1, value: a.value, gbp: a.value, shown: a.value });
+		const uk = V5.assets.find(
+			(a) => a.country === 'UK' && a.valuation_due === undefined && !a.matures && !a.unlocks_at
+		);
+		if (!uk) throw new Error('household-v5 has no plain UK record');
+		expect(kindLine(h, 'investments', [held({ ...uk, xirr: 0.1 })])).toBe('In the UK');
+		const late = { ...uk, xirr: 0.1, valuation_due: '2000-01-01' };
+		expect(kindLine(h, 'property', [held(late), held({ ...late, id: 'x' })])).toBe('2 valuations are overdue');
 	});
 
 	it('MA-381 AC2: 12 records or fewer list them all under their kinds; from 13 the page opens on its kinds', () => {
-		const v4 = structuredClone(v4json) as unknown as FigureSet;
-		const cut = (k: number): FigureSet => ({ ...v4, assets: v4.assets.slice(0, k) });
+		// household-v5's first records, counted ones only, with no debts.
+		const set = v5Figures(V5);
+		const counted = set.assets.filter((a) => a.stale !== true);
+		const cut = (k: number): FigureSet => ({ ...set, assets: counted.slice(0, k), debts: [] });
 		const five = buildAssets(new StubHousehold({ figures: cut(5) }), HOUSEHOLD, 'GBP');
 		expect(five.few).toEqual({
 			title: 'Five records, so no kinds to open',
@@ -181,11 +190,11 @@ describe('Debts by kind', () => {
 			p.groups.map((g) => [g.id, g.rows.length, g.id])
 		);
 		expect(Math.abs(sumOf(p.groups.map((g) => g.share ?? 0)) - 1)).toBeLessThan(1e-9);
-		const many = structuredClone(v5json) as unknown as HouseholdV5;
+		const many = v5Copy();
 		const loan = many.debts.find((d) => d.kind === 'home_loan');
 		if (!loan) throw new Error('household-v5 has no home loan');
-		for (let i = 0; i < DEBT_FEW; i++) many.debts.push({ ...structuredClone(loan), id: `copy_${String(i)}` });
-		const big = buildDebts(new StubHousehold({ figures: v5Figures(assertV5(many)) }), HOUSEHOLD, 'GBP');
+		for (let i = 0; i < DEBT_FEW; i++) many.debts.push({ ...loan, id: `copy_${String(i)}` });
+		const big = buildDebts(new StubHousehold({ figures: v5Figures(many) }), HOUSEHOLD, 'GBP');
 		const loans = big.groups.find((g) => g.id === 'loans');
 		expect(big.few).toBeUndefined();
 		expect(loans?.rest?.wide?.label).toBe(`The other ${String((loans?.rows.length ?? 0) - DEBT_SHOW_WIDE)} loans`);

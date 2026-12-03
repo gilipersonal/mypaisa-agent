@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { StubSession } from '#lib/auth/session.ts';
 import { Outbox, type KeyValue } from '#lib/chat/outbox.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
+import { SCENES } from '#lib/stub/figures-v5.ts';
+import { adminOf, nonAdmins } from '#lib/stub/oracle.ts';
 import { StubWealthSource } from '#lib/stub/source.ts';
 import { TestIDs } from '#lib/test-ids.ts';
 import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
@@ -38,7 +40,13 @@ function net(start: boolean) {
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
 const FIGURE = 'budget:plan:Eating out';
-const PLAN = { target: 'budget' as const, id: 'plan:Eating out', value: '220', seen: '180' };
+/** The household's admin and a member who is not one, from household-v5. */
+const ADMIN = adminOf().id;
+const MEMBER = nonAdmins()[0]?.id ?? '';
+/** Eating out's plan as the figure set holds it (the scenes' November close), and a correction to it. */
+const EATING = SCENES.budget_close.plan.find((r) => r.category === 'Eating out')?.plan ?? 0;
+const PLAN = { target: 'budget' as const, id: 'plan:Eating out', value: String(EATING + 40), seen: String(EATING) };
+const WORDS = `£${String(EATING)} → £${String(EATING + 40)} a month`;
 const LINE = `data-testid="${TestIDs.correctWaiting}"`;
 
 /** One browser's page for whoever is signed in: the shell's queue, started as the shell starts it. */
@@ -57,9 +65,9 @@ describe('MA-201 S1: an offline correction belongs to the member who saved it, n
 		const store = memory();
 		const h = new StubHousehold();
 		const session = new StubSession(store);
-		session.signIn('apple', 'arun');
-		const a = page(store, h, 'arun', false);
-		a.q.queue(FIGURE, { to: 'budget', correction: PLAN }, '£180 → £220 a month', 'the plan');
+		session.signIn('apple', ADMIN);
+		const a = page(store, h, ADMIN, false);
+		a.q.queue(FIGURE, { to: 'budget', correction: PLAN }, WORDS, 'the plan');
 		new Outbox(store).add({ id: 'm1', text: 'Paid the plumber £120', at: '2026-11-06T10:09:00.000Z' });
 		expect(seen(a.q, true)).toContain(LINE);
 		a.stop();
@@ -67,8 +75,8 @@ describe('MA-201 S1: an offline correction belongs to the member who saved it, n
 		// what A queued and did not send left with A: the corrections and the chat's outbox
 		expect(new CorrectionOutbox(store).list()).toEqual([]);
 		expect(new Outbox(store).list()).toEqual([]);
-		session.signIn('google', 'asha');
-		const b = page(store, h, 'asha', true);
+		session.signIn('google', MEMBER);
+		const b = page(store, h, MEMBER, true);
 		await settle();
 		expect(h.budgetEdits).toEqual([]);
 		expect(b.q.pending).toEqual([]);
@@ -80,8 +88,8 @@ describe('MA-201 S1: an offline correction belongs to the member who saved it, n
 	it('MA-201 S1: a correction left by a session that never signed out is never sent by the next member, nor shown to them', async () => {
 		const store = memory();
 		const h = new StubHousehold();
-		const a = page(store, h, 'arun', false);
-		a.q.queue(FIGURE, { to: 'budget', correction: PLAN }, '£180 → £220 a month', 'the plan');
+		const a = page(store, h, ADMIN, false);
+		a.q.queue(FIGURE, { to: 'budget', correction: PLAN }, WORDS, 'the plan');
 		a.stop();
 		// another admin on the same browser, online: A's correction stays A's, unsent, and B's own does not replace it
 		const b = page(store, h, 'priya', true);
@@ -90,16 +98,21 @@ describe('MA-201 S1: an offline correction belongs to the member who saved it, n
 		expect(b.q.pending).toEqual([]);
 		expect(seen(b.q, true)).not.toContain(LINE);
 		b.w.set(false);
-		b.q.queue(FIGURE, { to: 'budget', correction: { ...PLAN, value: '250' } }, '£180 → £250 a month', 'the plan');
-		expect(new CorrectionOutbox(store).list().map((p) => p.member)).toEqual(['arun', 'priya']);
+		b.q.queue(
+			FIGURE,
+			{ to: 'budget', correction: { ...PLAN, value: '250' } },
+			`£${String(EATING)} → £250 a month`,
+			'the plan'
+		);
+		expect(new CorrectionOutbox(store).list().map((p) => p.member)).toEqual([ADMIN, 'priya']);
 		b.w.set(true);
 		await settle();
 		expect(h.budgetEdits).toHaveLength(1);
-		expect(new CorrectionOutbox(store).list().map((p) => p.member)).toEqual(['arun']);
+		expect(new CorrectionOutbox(store).list().map((p) => p.member)).toEqual([ADMIN]);
 		b.stop();
 		// A signs in again: their own correction is theirs to see and send
-		const back = page(store, h, 'arun', false);
-		expect(back.q.waiting(FIGURE)?.words).toBe('£180 → £220 a month');
+		const back = page(store, h, ADMIN, false);
+		expect(back.q.waiting(FIGURE)?.words).toBe(WORDS);
 		expect(seen(back.q, true)).toContain(LINE);
 		back.stop();
 	});
@@ -109,9 +122,9 @@ describe('MA-201 S1: an offline correction belongs to the member who saved it, n
 		const h = new StubHousehold();
 		const source = new StubWealthSource(h);
 		const w = net(false);
-		const q = new CorrectionQueue(new CorrectionOutbox(store), source, () => undefined, w, 'asha');
+		const q = new CorrectionQueue(new CorrectionOutbox(store), source, () => undefined, w, MEMBER);
 		q.start();
-		q.queue(FIGURE, { to: 'budget', correction: PLAN }, '£180 → £220 a month', 'the plan');
+		q.queue(FIGURE, { to: 'budget', correction: PLAN }, WORDS, 'the plan');
 		expect(seen(q, true)).toContain('Don’t send');
 		const member = seen(q, false);
 		expect(member).not.toContain(LINE);

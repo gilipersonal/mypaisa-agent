@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { isPlanCard, type PlanBody } from './plan.ts';
 import type { CardEnvelope } from './types.ts';
 import { isWaysCard, type WaysBody } from './ways.ts';
+import { adminOf } from '#lib/stub/oracle.ts';
+
+/** A name from the figure set: its admin's. */
+const A = adminOf();
 
 const env = (type: string, body: unknown): CardEnvelope => ({ type, version: 1, id: 'c', fallback: 'x', body });
 const way = {
@@ -35,7 +39,7 @@ describe('MA-263 AC1: the ways card', () => {
 	it('reads the ways, best fit first, each with its changes, effects and why; two more folded', () => {
 		expect(isWaysCard(env('ways', body))).toBe(true);
 		expect(
-			isWaysCard(env('ways', { ...body, more: undefined, lock: 'Only Arun', apply: false, done: 'Applied' }))
+			isWaysCard(env('ways', { ...body, more: undefined, lock: `Only ${A.name}`, apply: false, done: 'Applied' }))
 		).toBe(true);
 	});
 

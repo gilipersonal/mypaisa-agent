@@ -7,7 +7,7 @@ import { listWords } from './words.ts';
 describe('amounts hidden on Assets and Debts', () => {
 	it('MA-217 AC4: each amount in a sentence is a block, while a rate, a unit price, a share and a date stay', () => {
 		const text =
-			'UK and India, in pounds at £1 = ₹112.50 (ECB, Fri 23 Oct). Paid in £4,089 and −₹10,000; ₹6 lakh, £400k.';
+			'UK and India, in pounds at £1 = ₹110.18 (ECB, Tue 1 Dec). Paid in £4,089 and −₹10,000; ₹6 lakh, £400k.';
 		expect(
 			pieces(text, true)
 				.filter((p) => p.hide)

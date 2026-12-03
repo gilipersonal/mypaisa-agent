@@ -1,10 +1,10 @@
 /** The scripted chat's budget flows (MA-96; board Web v4 · Budget 1a, 7 to 10, 16 and 21): an admin's sentence that
  * changes the budget, one card with the change and the month's sums before → after, its own Confirm, Change and
  * Cancel; Confirm keeps it in the stub household with its audit row, and the Budget page beside the chat shows it.
- * - "plan £700 a month for groceries": a category's plan, from the open month on (the closed month keeps its own);
+ * - "plan £700 a month for food": a category's plan, from the open month on (the closed month keeps its own);
  * - "plan £60 a month for the kid's swimming lessons": no category covers it, so a new one, with two questions in
  *   chips first: what it is called and what it rises with;
- * - "my salary is now £4,600 a month": the member's take-home from November's pay, the history kept as it was.
+ * - "my salary is now £4,600 a month": the member's take-home from the open month's pay, the history kept as it was.
  * A dated future change ("my salary goes to £5,500 a month from Sep 2028") is a plan item, MA-222's (`./plans.ts`).
  * A member who is not an admin is refused, nothing saved, with the two things the agent can do instead. A saved
  * card's Undo takes the change back, kept in the history with its own audit row. The words are the board's; every
@@ -13,19 +13,23 @@
 import { CARD_SCHEMA_VERSION } from '#lib/cards/types.ts';
 import type { PlanBlock, PlanBody, PlanCard, PlanChip } from '#lib/cards/plan.ts';
 import {
+	FIRST_MONTH,
+	FIRST_NAME,
 	KEYS,
 	NO_KEY,
+	OPEN_MONTH,
+	OPEN_NAME,
 	addCategory,
 	categoryOf,
 	changePlan,
 	changeSalary,
 	money,
-	november,
+	monthShort,
+	openMonth,
 	pay,
 	undoBudget
 } from '#lib/stub/budget-plan.ts';
 import { dayLabel } from '#lib/stub/dates.ts';
-import figures from '#lib/stub/household.json';
 import type { StubBudgetEdit, StubHousehold } from '#lib/stub/household.ts';
 import { adminOf, standingPlans } from '#lib/stub/plan-state.ts';
 import { monthLabel } from '#lib/wealth/correct.ts';
@@ -61,7 +65,7 @@ function keyChips(words: string): PlanChip[] {
 				: /india|pune|rupee/i.test(words)
 					? 'India'
 					: undefined;
-	const keys = ['UK', ...(guess ? [guess] : [])];
+	const keys = ['UK', ...(guess && KEYS[guess] !== undefined ? [guess] : [])];
 	return [
 		...keys.map((k) => ({ id: k, label: `${k} ${pct(KEYS[k] ?? 0)} a year` })),
 		{ id: NO_KEY, label: 'Nothing: it stays as it is' }
@@ -153,15 +157,15 @@ export class BudgetScript {
 				state: 'asking'
 			};
 			this.#drafts.push(d);
-			const line = figures.statements_oct.monzo_current_oct.recognised.find(
+			const line = h.scenes.budget_close.current_statement.recognised.find(
 				(r) => r.what === `Salary · ${pay(h, h.me)?.name ?? ''}`
 			);
 			this.#confirmCard(
 				d,
 				message.id,
 				line
-					? `October’s statement shows ${money(line.amount_gbp)} came in on ${dayLabel(line.date)}, so the change starts with November’s pay.`
-					: 'The change starts with November’s pay.'
+					? `${FIRST_NAME}’s statement shows ${money(line.amount_gbp)} came in on ${dayLabel(line.date)}, so the change starts with ${OPEN_NAME}’s pay.`
+					: `The change starts with ${OPEN_NAME}’s pay.`
 			);
 			return true;
 		}
@@ -268,7 +272,7 @@ export class BudgetScript {
 			{
 				over: 'New category',
 				title: `${d.name ?? d.target}, ${money(Number(d.amount))} a month`,
-				sub: 'From November. Take-home, as every amount is.',
+				sub: `From ${OPEN_NAME}. Take-home, as every amount is.`,
 				blocks
 			},
 			'A new category: what it is called and what it rises with.'
@@ -288,7 +292,7 @@ export class BudgetScript {
 				{
 					over: 'Answered',
 					title: name,
-					sub: `${money(Number(d.amount))} a month from November`,
+					sub: `${money(Number(d.amount))} a month from ${OPEN_NAME}`,
 					blocks: [
 						{ kind: 'kv', k: 'Called', v: name },
 						{
@@ -308,7 +312,7 @@ export class BudgetScript {
 	/** The change, with the month's sums before → after and its own Confirm, Change and Cancel. */
 	#confirmCard(d: Draft, turn: string, text: string): void {
 		const h = this.#h();
-		const nov = november(h);
+		const nov = openMonth(h);
 		const run = this.#lastRun(h);
 		let body: PlanBody;
 		if (d.kind === 'plan') {
@@ -317,24 +321,24 @@ export class BudgetScript {
 			const to = Number(d.amount);
 			const toGbp = c.ccy === 'INR' ? Math.round(to / h.fx) : to;
 			const spend = nov.spend - c.gbp + toGbp;
-			const oct = figures.budget_oct.plan.find((p) => p.category === c.name);
+			const closed = h.scenes.budget_close.plan.find((p) => p.category === c.name);
 			body = {
 				over: 'Not saved yet',
 				title: `${c.name}, ${money(to, c.ccy)} a month`,
-				sub: oct
-					? `From November, the open month. October is closed and keeps ${money(oct.plan)}.`
-					: 'From November, the open month.',
+				sub: closed
+					? `From ${OPEN_NAME}, the open month. ${FIRST_NAME} is closed and keeps ${money(closed.plan)}.`
+					: `From ${OPEN_NAME}, the open month.`,
 				blocks: [
 					{ kind: 'kv', k: 'Plan, a month', v: arrow(money(c.plan, c.ccy), money(to, c.ccy)) },
-					{ kind: 'kv', k: 'November’s spending plan', v: arrow(money(nov.spend), money(spend)) },
+					{ kind: 'kv', k: `${OPEN_NAME}’s spending plan`, v: arrow(money(nov.spend), money(spend)) },
 					{
 						kind: 'kv',
-						k: 'November’s planned surplus',
+						k: `${OPEN_NAME}’s planned surplus`,
 						v: arrow(money(nov.surplus), money(nov.surplus - (toGbp - c.gbp)))
 					},
 					{
 						kind: 'foot',
-						t: `It still rises with ${rises(c.key)}.${oct ? ` October’s ${c.name.toLowerCase()} came to ${money(oct.actual)}.` : ''}`
+						t: `It still rises with ${rises(c.key)}.${closed ? ` ${FIRST_NAME}’s ${c.name.toLowerCase()} came to ${money(closed.actual)}.` : ''}`
 					},
 					{ kind: 'foot', t: RUN_AGAIN }
 				],
@@ -344,7 +348,7 @@ export class BudgetScript {
 					open: false,
 					lines: [
 						`propose_change → Budget · ${c.name} · plan`,
-						`amount: ${arrow(money(c.plan, c.ccy), money(to, c.ccy))} a month · from Nov 2026`,
+						`amount: ${arrow(money(c.plan, c.ccy), money(to, c.ccy))} a month · from ${monthShort(OPEN_MONTH)}`,
 						`inflation_key: ${c.key === NO_KEY ? 'none' : c.key}, unchanged · take-home`,
 						`source_text: “${curly(d.words)}”`,
 						...(run ? [`Budget forecast and Projection last run ${run}`] : [])
@@ -358,11 +362,11 @@ export class BudgetScript {
 			body = {
 				over: 'Not saved yet',
 				title: `${name}, ${money(to)} a month`,
-				sub: `A new category, from November. ${key === NO_KEY ? 'It stays as it is: nothing raises it.' : `It rises with ${rises(key)}.`}`,
+				sub: `A new category, from ${OPEN_NAME}. ${key === NO_KEY ? 'It stays as it is: nothing raises it.' : `It rises with ${rises(key)}.`}`,
 				blocks: [
-					{ kind: 'kv', k: 'November’s spending plan', v: arrow(money(nov.spend), money(nov.spend + to)) },
+					{ kind: 'kv', k: `${OPEN_NAME}’s spending plan`, v: arrow(money(nov.spend), money(nov.spend + to)) },
 					{ kind: 'kv', k: 'Categories', v: arrow(String(nov.count), String(nov.count + 1)) },
-					{ kind: 'kv', k: 'November’s planned surplus', v: arrow(money(nov.surplus), money(nov.surplus - to)) },
+					{ kind: 'kv', k: `${OPEN_NAME}’s planned surplus`, v: arrow(money(nov.surplus), money(nov.surplus - to)) },
 					{ kind: 'foot', t: RUN_AGAIN }
 				],
 				acts: ['confirm', 'edit', 'cancel'],
@@ -371,7 +375,7 @@ export class BudgetScript {
 					open: false,
 					lines: [
 						`propose_change → Budget · new category · ${name}`,
-						`amount: ${money(to)} a month · from Nov 2026 · take-home`,
+						`amount: ${money(to)} a month · from ${monthShort(OPEN_MONTH)} · take-home`,
 						`inflation_key: ${key === NO_KEY ? 'none' : key}`,
 						`source_text: “${curly(d.words)}”`
 					]
@@ -385,18 +389,22 @@ export class BudgetScript {
 			body = {
 				over: 'Not saved yet',
 				title: `${now.name}’s salary, ${money(to)} a month`,
-				sub: 'From November’s pay. Take-home, as every amount is.',
+				sub: `From ${OPEN_NAME}’s pay. Take-home, as every amount is.`,
 				blocks: [
 					{ kind: 'kv', k: 'Take-home, a month', v: arrow(money(now.amount), money(to)) },
-					{ kind: 'kv', k: 'November’s income', v: arrow(money(nov.income), money(nov.income - now.amount + to)) },
 					{
 						kind: 'kv',
-						k: 'November’s planned surplus',
+						k: `${OPEN_NAME}’s income`,
+						v: arrow(money(nov.income), money(nov.income - now.amount + to))
+					},
+					{
+						kind: 'kv',
+						k: `${OPEN_NAME}’s planned surplus`,
 						v: arrow(money(nov.surplus), money(nov.surplus - now.amount + to))
 					},
 					{
 						kind: 'foot',
-						t: `Your history keeps ${money(now.amount)} to Oct 2026${step?.amount ? `, and the step to ${money(Number(step.amount))} in ${monthLabel(step.start)} stays` : ''}.`
+						t: `Your history keeps ${money(now.amount)} to ${monthShort(FIRST_MONTH)}${step?.amount ? `, and the step to ${money(Number(step.amount))} in ${monthLabel(step.start)} stays` : ''}.`
 					},
 					{ kind: 'foot', t: RUN_AGAIN }
 				],
@@ -423,11 +431,11 @@ export class BudgetScript {
 
 	#salaryTech(d: Draft, from: number, step?: string, start?: string): string[] {
 		const h = this.#h();
-		const name = pay(h, d.target)?.name ?? '';
+		const now = pay(h, d.target);
 		return [
-			`propose_change → commitment Salary · ${name} · amount`,
-			`amount: ${arrow(money(from), money(Number(d.amount)))} a month · from Nov 2026 · take-home`,
-			`history kept: 2025 to Oct 2026 ${money(from)}`,
+			`propose_change → commitment Salary · ${now?.name ?? ''} · amount`,
+			`amount: ${arrow(money(from), money(Number(d.amount)))} a month · from ${monthShort(OPEN_MONTH)} · take-home`,
+			`history kept: ${now?.since ?? ''} to ${monthShort(FIRST_MONTH)} ${money(from)}`,
 			...(step && start ? [`plan item kept: set to ${money(Number(step))} from ${monthLabel(start)}`] : []),
 			`source_text: “${curly(d.words)}”`
 		];
@@ -467,7 +475,7 @@ export class BudgetScript {
 		});
 		this.#say(`${confirm.cardId}.yes`, 'Confirm');
 		this.host.emit('records.changed', { record_id: edit.id, reason: 'budget' });
-		const nov = november(h);
+		const nov = openMonth(h);
 		const ran = `Budget forecast and Projection run ${run ? `${run} → ` : ''}${timeOf(now)}`;
 		let body: PlanBody;
 		let reply: string;
@@ -477,8 +485,8 @@ export class BudgetScript {
 			body = {
 				over: 'Budget changed',
 				done: true,
-				title: `${d.target}, ${money(Number(d.amount), c?.ccy)} a month from November`,
-				sub: `Still rising with ${rises(c?.key ?? 'UK')} · November’s planned surplus is now ${money(nov.surplus)}`,
+				title: `${d.target}, ${money(Number(d.amount), c?.ccy)} a month from ${OPEN_NAME}`,
+				sub: `Still rising with ${rises(c?.key ?? 'UK')} · ${OPEN_NAME}’s planned surplus is now ${money(nov.surplus)}`,
 				blocks: [aud],
 				tech: {
 					label: 'Technical',
@@ -492,8 +500,8 @@ export class BudgetScript {
 			body = {
 				over: 'Added to the budget',
 				done: true,
-				title: `${edit.target}, ${money(Number(d.amount))} a month from November`,
-				sub: `${key === NO_KEY ? 'It stays as it is' : `Rises with ${rises(key)}`} · November’s planned surplus is now ${money(nov.surplus)}`,
+				title: `${edit.target}, ${money(Number(d.amount))} a month from ${OPEN_NAME}`,
+				sub: `${key === NO_KEY ? 'It stays as it is' : `Rises with ${rises(key)}`} · ${OPEN_NAME}’s planned surplus is now ${money(nov.surplus)}`,
 				blocks: [aud],
 				tech: { label: 'Technical', open: false, lines: [...(confirm.body.tech?.lines ?? []), ran, ENGINE] }
 			};
@@ -504,8 +512,8 @@ export class BudgetScript {
 			body = {
 				over: 'Income changed',
 				done: true,
-				title: `${name}’s salary, ${money(Number(d.amount))} a month from November`,
-				sub: `November’s planned surplus is now ${money(nov.surplus)} · ${pct(rate)} of take-home`,
+				title: `${name}’s salary, ${money(Number(d.amount))} a month from ${OPEN_NAME}`,
+				sub: `${OPEN_NAME}’s planned surplus is now ${money(nov.surplus)} · ${pct(rate)} of take-home`,
 				blocks: [aud],
 				tech: { label: 'Technical', open: true, lines: [...(confirm.body.tech?.lines ?? []), ran, ENGINE] }
 			};
@@ -551,7 +559,7 @@ export class BudgetScript {
 		const d = this.#drafts.find((x) => x.saved?.edit.id === id);
 		const said = `${id}.undo.${String(h.budgetEdits.length)}`;
 		this.#say(said, 'Undo');
-		const before = november(h);
+		const before = openMonth(h);
 		let done: StubBudgetEdit;
 		try {
 			done = undoBudget(h, id, this.host.now(), 'in the chat');
@@ -573,7 +581,7 @@ export class BudgetScript {
 			});
 		}
 		this.host.emit('records.changed', { record_id: id, reason: 'budget' });
-		const after = november(h);
+		const after = openMonth(h);
 		const blocks: PlanBlock[] = [];
 		let title: string;
 		let sub: string;
@@ -582,7 +590,7 @@ export class BudgetScript {
 			const c = categoryOf(h, done.target);
 			const ccy = c?.ccy ?? 'GBP';
 			title = `${done.target}, ${money(Number(done.from), ccy)} a month again`;
-			sub = `From November. It still rises with ${rises(c?.key ?? 'UK')}.`;
+			sub = `From ${OPEN_NAME}. It still rises with ${rises(c?.key ?? 'UK')}.`;
 			blocks.push({
 				kind: 'kv',
 				k: 'Plan, a month',
@@ -591,26 +599,31 @@ export class BudgetScript {
 			text = `Undone. ${done.target} is ${money(Number(done.from), ccy)} a month again, and the Budget forecast has run again.`;
 		} else if (done.kind === 'add') {
 			title = `${done.target}, taken out of the budget`;
-			sub = 'From November. It was never in October.';
+			sub = `From ${OPEN_NAME}. It was never in ${FIRST_NAME}.`;
 			blocks.push({ kind: 'kv', k: 'Categories', v: arrow(String(before.count), String(after.count)) });
 			text = `Undone. ${done.target} is out of the budget, and the Budget forecast has run again.`;
 		} else if (done.kind === 'salary') {
 			const name = h.member(done.target)?.name ?? '';
 			title = `${name}’s salary, ${money(Number(done.from))} a month again`;
-			sub = 'From November’s pay. The history is as it was.';
+			sub = `From ${OPEN_NAME}’s pay. The history is as it was.`;
 			blocks.push({ kind: 'kv', k: 'Take-home, a month', v: arrow(money(Number(done.to)), money(Number(done.from))) });
 			text = `Undone. ${name}’s salary is ${money(Number(done.from))} a month again, and the Budget forecast has run again.`;
 		} else {
 			// A change made in place (a key, a figure of income): its own audit row says what it undid.
 			title = 'As it was';
-			sub = 'From November.';
+			sub = `From ${OPEN_NAME}.`;
 			text = 'Undone, and the Budget forecast has run again.';
 		}
 		if (done.kind === 'salary')
-			blocks.push({ kind: 'kv', k: 'November’s income', v: arrow(money(before.income), money(after.income)) });
-		else blocks.push({ kind: 'kv', k: 'November’s spending plan', v: arrow(money(before.spend), money(after.spend)) });
+			blocks.push({ kind: 'kv', k: `${OPEN_NAME}’s income`, v: arrow(money(before.income), money(after.income)) });
+		else
+			blocks.push({
+				kind: 'kv',
+				k: `${OPEN_NAME}’s spending plan`,
+				v: arrow(money(before.spend), money(after.spend))
+			});
 		blocks.push(
-			{ kind: 'kv', k: 'November’s planned surplus', v: arrow(money(before.surplus), money(after.surplus)) },
+			{ kind: 'kv', k: `${OPEN_NAME}’s planned surplus`, v: arrow(money(before.surplus), money(after.surplus)) },
 			{ kind: 'aud', t: done.undone?.audit ?? '' }
 		);
 		const body: PlanBody = {

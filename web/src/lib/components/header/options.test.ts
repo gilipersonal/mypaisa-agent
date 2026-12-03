@@ -14,12 +14,21 @@ import {
 	viewNote,
 	whoLabel
 } from './options.ts';
+import { dayLabel } from '#lib/stub/dates.ts';
+import { SCENES } from '#lib/stub/figures-v5.ts';
+import { adminOf, nonAdmins } from '#lib/stub/oracle.ts';
 
+const ME = adminOf();
+const [OTHER = ME] = nonAdmins();
 const views = [
 	{ id: 'household', label: 'Household' },
-	{ id: 'arun', label: 'Me' },
-	{ id: 'asha', label: 'Asha' }
+	{ id: ME.id, label: 'Me' },
+	{ id: OTHER.id, label: OTHER.name }
 ];
+/** The scenes' rate day and rates, as the hero's rate line writes them. */
+const DAY = dayLabel(SCENES.clock.rate_day);
+const RUPEE = `£1 = ₹${String(SCENES.clock.gbp_inr)}`;
+const DOLLAR = `£1 = $${String(SCENES.clock.usd_per_gbp)}`;
 
 describe('the currency pill', () => {
 	it('MA-213 AC1: names pounds, rupees, dollars and euros, and offers all four', () => {
@@ -45,15 +54,15 @@ describe('the currency pill', () => {
 	});
 
 	it('MA-213 AC2: gives the day’s rate under the menu when the rate line has it, and the plain note when not', () => {
-		const line = '£1 = ₹112.50 · ECB reference rate, Fri 23 Oct · prices at the Fri 23 Oct close';
+		const line = `${RUPEE} · ECB reference rate, ${DAY} · prices at the ${SCENES.clock.prices_label}`;
 		expect(currencyNote(line)).toBe(
-			'Totals convert at the ECB’s daily rate; each record keeps its own currency. £1 = ₹112.50, Fri 23 Oct.'
+			`Totals convert at the ECB’s daily rate; each record keeps its own currency. ${RUPEE}, ${DAY}.`
 		);
-		expect(currencyNote('£1 = ₹112.50')).toBe(
-			'Totals convert at the ECB’s daily rate; each record keeps its own currency. £1 = ₹112.50.'
+		expect(currencyNote(RUPEE)).toBe(
+			`Totals convert at the ECB’s daily rate; each record keeps its own currency. ${RUPEE}.`
 		);
-		expect(currencyNote('£1 = $1.30 · ECB reference rate, Fri 23 Oct · prices at the Fri 23 Oct close')).toBe(
-			'Totals convert at the ECB’s daily rate; each record keeps its own currency. £1 = $1.30, Fri 23 Oct.'
+		expect(currencyNote(`${DOLLAR} · ECB reference rate, ${DAY} · prices at the ${SCENES.clock.prices_label}`)).toBe(
+			`Totals convert at the ECB’s daily rate; each record keeps its own currency. ${DOLLAR}, ${DAY}.`
 		);
 		expect(currencyNote(undefined)).toBe('Totals convert at the ECB’s daily rate; each record keeps its own currency.');
 		expect(currencyNote('no rate today')).toBe(
@@ -64,10 +73,10 @@ describe('the currency pill', () => {
 
 describe('the whose-view pill', () => {
 	it('names the view in force, and stands in for it before the views are read', () => {
-		expect(viewLabel('asha', views)).toBe('Asha');
-		expect(viewLabel('arun', views)).toBe('Me');
+		expect(viewLabel(OTHER.id, views)).toBe(OTHER.name);
+		expect(viewLabel(ME.id, views)).toBe('Me');
 		expect(viewLabel('household', undefined)).toBe('Household');
-		expect(viewLabel('asha', undefined)).toBe('Me');
+		expect(viewLabel(OTHER.id, undefined)).toBe('Me');
 		expect(whoLabel('Ashalatha Lakshminarayanan')).toBe('Whose view: Ashalatha Lakshminarayanan. Change it');
 	});
 
@@ -75,10 +84,10 @@ describe('the whose-view pill', () => {
 		expect(views.map(viewNote)).toEqual([
 			'Everyone’s records, in full',
 			'Your own records and your joint half',
-			'Asha’s records and their joint half'
+			`${OTHER.name}’s records and their joint half`
 		]);
-		expect(viewNote({ id: 'asha', label: 'Asha', note: 'Her records and her joint half' })).toBe(
-			'Her records and her joint half'
+		expect(viewNote({ id: OTHER.id, label: OTHER.name, note: 'Their records and their joint half' })).toBe(
+			'Their records and their joint half'
 		);
 	});
 });

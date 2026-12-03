@@ -1,5 +1,5 @@
 /** How Home's month and what-moved cards write their amounts (MA-95): every amount through `maskedMoney`, so Hide
- * amounts shows the fixed `£••••` (Arun's pick, 1 Dec 2026) and a screen reader hears "hidden". The cards render
+ * amounts shows the fixed `£••••` (the owner's pick, 1 Dec 2026) and a screen reader hears "hidden". The cards render
  * through these, and the tests read every text the cards show through them. The web door's own; no framework. */
 import { hideAmounts, maskedMoney } from '#lib/privacy/mask.ts';
 import type { Said } from '#lib/wealth/forecast.ts';

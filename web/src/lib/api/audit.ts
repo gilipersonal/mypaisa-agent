@@ -1,5 +1,5 @@
 /** Where Audit, Files and Activity read from (MA-184, with MA-79, MA-149, MA-196 and MA-40). Today a stub of the round's
- * ledger stands behind it (`#lib/stub/audit.ts`; Arun, 1 Dec 2026: "complete the UI implementation end to end with stub
+ * ledger stands behind it (`#lib/stub/audit.ts`; the owner, 1 Dec 2026: "complete the UI implementation end to end with stub
  * data"); the api's audit, files and runs routes take its place behind the same seam, and no page changes. Every member
  * reads these pages; nothing is created, corrected or deleted through them, except that opening a file is itself a row
  * (ARCHITECTURE 4.6, 4.10). Shared by both doors: types and plain query definitions only, no framework import. */
@@ -74,7 +74,7 @@ export interface FilterMenus {
 	/** "Who made the change · rows in the last 7 days". */
 	whoHeading: string;
 	who: readonly MenuChoice[];
-	/** "Changed by Arun in the last 7 days". */
+	/** "Changed by Akash in the last 7 days". */
 	recordsHeading: string;
 	records: readonly MenuChoice[];
 	/** Every record and file the member may see, for the full list behind "All 21 records and 5 files". */
@@ -108,7 +108,7 @@ export interface ChainAlert {
 export interface ChangeList {
 	/** "Every change to the records, newest first · Mon 26 Oct, 10:05 · Illustrative". */
 	sub: string;
-	/** "9 rows · newest first", "7 rows by Arun · newest first", "No rows yet". */
+	/** "9 rows · newest first", "7 rows by Akash · newest first", "No rows yet". */
 	count: string;
 	/** Under 600 px, beside the Filters pill: "Last 7 days · 9 rows". */
 	short: string;
@@ -130,7 +130,7 @@ export interface FileCard {
 	picture: boolean;
 	/** "PDF · 4 pages · 212 KB". */
 	facts: string;
-	/** "Sent by Arun in the chat · Sun 25 Oct, 19:18". */
+	/** "Sent by Akash in the chat · Sun 25 Oct, 19:18". */
 	sent: string;
 }
 
@@ -157,7 +157,7 @@ export interface RowDetail {
 
 export interface FileItem extends FileCard {
 	time: string;
-	/** "PDF · 4 pages · 212 KB · sent by Arun, 19:18". */
+	/** "PDF · 4 pages · 212 KB · sent by Akash, 19:18". */
 	line: string;
 	/** "Fed: 46 SIP instalments added to Parag Parikh Flexi Cap", or "Fed nothing: its card was cancelled". */
 	fed: string;
@@ -201,9 +201,9 @@ export interface FileDetail extends FileCard {
 	openings: readonly { row: number; text: string }[];
 	openingsTitle: string;
 	read: ReadFromFile;
-	/** "Sent by Arun, Sun 25 Oct 19:18", for the viewer's head. */
+	/** "Sent by Akash, Sun 25 Oct 19:18", for the viewer's head. */
 	viewerFacts: string;
-	/** "Row #1842 · Sun 25 Oct, 19:20 · Parag Parikh Flexi Cap, Asha’s · confirmed by Arun". */
+	/** "Row #1842 · Sun 25 Oct, 19:20 · Parag Parikh Flexi Cap, Mashu’s · confirmed by Akash". */
 	fedLine?: string | undefined;
 	/** The second block of a file that fed nothing: "Kept all the same". */
 	kept?: { title: string; text: string } | undefined;

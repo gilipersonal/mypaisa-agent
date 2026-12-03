@@ -12,8 +12,12 @@ import {
 	sameRange,
 	setCount
 } from './view.ts';
+import { adminOf, nonAdmins } from '#lib/stub/oracle.ts';
 
 const q = (s: string) => new URLSearchParams(s);
+/** Member ids, as the address holds them: the household's admin and its first member who is not one. */
+const ADMIN = adminOf().id;
+const MEMBER = nonAdmins()[0]?.id ?? '';
 
 describe('MA-184 AC1: the address holds the view, the filters and the chosen row at every width', () => {
 	it('opens Changes on the last 7 days and Files on all time', () => {
@@ -28,9 +32,9 @@ describe('MA-184 AC1: the address holds the view, the filters and the chosen row
 	});
 
 	it('reads every filter, two dates, a row, a file and the open viewer, and refuses what is not one', () => {
-		const p = readPlace(q('who=arun&record=file:cas&range=dates&from=2026-10-20&to=2026-10-22&row=1842&open=cas'));
+		const p = readPlace(q(`who=${ADMIN}&record=file:cas&range=dates&from=2026-10-20&to=2026-10-22&row=1842&open=cas`));
 		expect(p.filters).toEqual({
-			who: 'arun',
+			who: ADMIN,
 			record: 'file:cas',
 			range: { kind: 'dates', from: '2026-10-20', to: '2026-10-22' }
 		});
@@ -47,7 +51,7 @@ describe('MA-184 AC1: the address holds the view, the filters and the chosen row
 		expect(placeQuery(base)).toBe('');
 		const place = {
 			...base,
-			filters: { who: 'asha', record: null, range: { kind: 'dates' as const, from: '2026-10-24', to: '2026-10-25' } },
+			filters: { who: MEMBER, record: null, range: { kind: 'dates' as const, from: '2026-11-30', to: '2026-12-01' } },
 			row: 1840
 		};
 		expect(readPlace(q(placeQuery(place)))).toEqual(place);
@@ -58,7 +62,7 @@ describe('MA-184 AC1: the address holds the view, the filters and the chosen row
 
 	it('counts the filters set, for the Filters pill under 600 px', () => {
 		expect(setCount({ who: null, record: null, range: { kind: 'week' } }, 'changes')).toBe(0);
-		expect(setCount({ who: 'asha', record: null, range: { kind: 'today' } }, 'changes')).toBe(2);
+		expect(setCount({ who: MEMBER, record: null, range: { kind: 'today' } }, 'changes')).toBe(2);
 		expect(setCount({ who: null, record: 'pune', range: { kind: 'all' } }, 'files')).toBe(1);
 	});
 

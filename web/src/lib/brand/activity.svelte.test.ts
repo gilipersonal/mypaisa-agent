@@ -7,6 +7,7 @@ import { Outbox, type KeyValue } from '#lib/chat/outbox.ts';
 import { ChatSession, type Connectivity } from '#lib/chat/session.svelte.ts';
 import { emptyTimeline, type ChatMessage, type Timeline } from '#lib/chat/timeline.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
+import { adminOf } from '#lib/stub/oracle.ts';
 import {
 	LASTS,
 	MarkPlayer,
@@ -314,7 +315,7 @@ describe('the mark watches the chat and the pages', () => {
 		expect(heard).toEqual([]); // sent; MyPaisa has not started on it yet
 		clock.run();
 		expect(heard).toEqual(['lap']);
-		await session.choose('m1', 'arun');
+		await session.choose('m1', adminOf().id);
 		clock.run();
 		// MA-197: a chip fills the draft card in place, so the answer starts no new message and no lap
 		expect(heard).toEqual(['lap']);

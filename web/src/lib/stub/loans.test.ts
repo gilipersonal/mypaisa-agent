@@ -7,6 +7,8 @@ import {
 	paymentFor,
 	paymentsLeft,
 	quarters,
+	repays,
+	schedule,
 	xirr
 } from './loans.ts';
 import { recordsMode } from './source.ts';
@@ -19,6 +21,20 @@ describe('the engine’s stand-in schedules', () => {
 		expect(paymentsLeft(8938.81, 0.069, 346.55)).toBe(28);
 		expect(Math.round(paymentFor(1269586.73, 0.085, 44))).toBe(33685);
 		expect(paymentFor(1200, 0, 12)).toBe(100);
+	});
+
+	it('MA-380 AC5: a payment that changes from a month, and a planned payoff that clears an interest-only loan', () => {
+		const changing = schedule(1000, 0, (m) => (m >= '2026-03' ? 200 : 100), '2026-01');
+		expect(changing.map((p) => Math.round(p.principal))).toEqual([100, 100, 200, 200, 200, 200]);
+		// 1% a month on 1,200 is 12: a payment of 12 pays the interest only, until the payoff clears the rest.
+		const preEmi = schedule(1200, 0.12, () => 12, '2026-01', new Map(), '2026-04');
+		expect(preEmi.map((p) => [p.month, Math.round(p.principal), Math.round(p.balance)])).toEqual([
+			['2026-01', 0, 1200],
+			['2026-02', 0, 1200],
+			['2026-03', 0, 1200],
+			['2026-04', 1200, 0]
+		]);
+		expect([repays(1200, 0.12, 12), repays(1200, 0.12, 13), repays(500, 0, 0)]).toEqual([false, true, false]);
 	});
 
 	it('MA-217 AC2: a deposit compounded each quarter, and XIRR by Newton’s method', () => {

@@ -16,14 +16,19 @@ import {
 	type DraftBody,
 	type DraftCard
 } from './draft.ts';
+import { adminOf, nonAdmins } from '#lib/stub/oracle.ts';
+
+/** Names from the figure set: its admin and its first member who is not. */
+const A = adminOf();
+const [B = A] = nonAdmins();
 
 const ASK = {
 	key: 'whose',
 	after: 'counts',
 	q: 'Whose is it?',
 	chips: [
-		{ id: 'arun', label: 'Arun' },
-		{ id: 'asha', label: 'Asha' }
+		{ id: A.id, label: A.name },
+		{ id: B.id, label: B.name }
 	],
 	hint: 'Or type it below.',
 	prompt: 'Or type whose',
@@ -134,8 +139,8 @@ describe('MA-197 AC2: the one question on its own line, answers filling the card
 		expect(openPrompt([])).toBeUndefined();
 	});
 
-	it('reads chips as a sentence: "Arun, Asha or Joint"', () => {
-		expect(orList(['Arun', 'Asha', 'Joint'])).toBe('Arun, Asha or Joint');
+	it(`reads chips as a sentence: "${A.name}, ${B.name} or Joint"`, () => {
+		expect(orList([A.name, B.name, 'Joint'])).toBe(`${A.name}, ${B.name} or Joint`);
 		expect(orList(['Skip for now'])).toBe('Skip for now');
 		expect(orList([])).toBe('');
 	});
@@ -156,7 +161,7 @@ describe('MA-197 AC3: Confirm once nothing needed is left', () => {
 describe('MA-197 AC4: Edit gives a pencil only to the lines that can change', () => {
 	it('never to a line the engine worked out or looked up, whatever the card says', () => {
 		expect(editable({ key: 'b', label: 'Balance', value: '£5,000', mark: 'said', edit: true })).toBe(true);
-		expect(editable({ key: 'w', label: 'Whose', value: 'Arun', mark: 'answer', edit: true })).toBe(true);
+		expect(editable({ key: 'w', label: 'Whose', value: A.name, mark: 'answer', edit: true })).toBe(true);
 		expect(editable({ key: 'c', label: 'Cost', value: '₹1', mark: 'estimate', edit: true })).toBe(true);
 		expect(editable({ key: 'a', label: 'As of', value: 'today', mark: 'worked', edit: true })).toBe(false);
 		expect(editable({ key: 'n', label: 'NAV', value: '₹87.30', mark: 'looked', edit: true })).toBe(false);

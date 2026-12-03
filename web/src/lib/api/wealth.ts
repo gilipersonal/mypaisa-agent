@@ -1,5 +1,5 @@
 /** Where the wealth pages read from (MA-208). Today a stub of the design figure set stands behind it
- * (`#lib/stub/source.ts`; Arun, 25 Nov 2026: the whole UX on stubbed data first); each phase's backend story puts the
+ * (`#lib/stub/source.ts`; the owner, 25 Nov 2026: the whole UX on stubbed data first); each phase's backend story puts the
  * api behind the same seam, and no page changes. Shared by both doors: types only. */
 import type { BudgetMonth, BudgetAsk, BudgetCorrection, BudgetView } from '../wealth/budget.ts';
 import type { Rates } from '../formatting/fx.ts';

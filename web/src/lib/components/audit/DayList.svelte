@@ -47,7 +47,7 @@
 		cap: number;
 		/** A day's one line: who wrote it and what it holds. */
 		line: (day: DayGroup<T>) => string;
-		/** A folded run's second line: "Arun · from a file · one run". */
+		/** A folded run's second line: "Akash · from a file · one run". */
 		runLine?: (items: readonly T[]) => string;
 		rowClass?: string;
 		row: Snippet<[T]>;

@@ -3,20 +3,22 @@ import { StubHousehold } from '#lib/stub/household.ts';
 import { buildInvestedOwed } from '#lib/stub/home-charts.ts';
 import { across, areaD, down, indexAt, lineD, stepIndex, xAt, yAt } from './line.ts';
 
+/** A point's place down the plot, as the line draws it: 0 at the top, 100 at the base. */
+const y = (amount: string, max: string) => (100 - (Number(amount) / Number(max)) * 100).toFixed(2);
+
 const io = buildInvestedOwed(new StubHousehold(), 'household', 'GBP');
 const five = io.horizons.find((h) => h.years === 5);
 const ten = io.horizons.find((h) => h.years === 10);
 
 describe('the plot’s places', () => {
 	it('puts the board’s marks where the board does', () => {
-		if (!five || !ten) throw new Error('no horizons');
-		expect(down('178916', ten.max)).toBe('82.11%');
-		expect(down('246743', ten.max)).toBe('75.33%');
-		expect(across(20, ten.points)).toBe('16.39%');
-		expect(down('226195', ten.max)).toBe('77.38%');
-		expect(across(29, five.points)).toBe('46.77%');
-		expect(down('267346', five.max)).toBe('44.30%');
-		expect(down('209932', five.max)).toBe('56.26%');
+		expect(down('178916', '1000000')).toBe('82.11%');
+		expect(down('246743', '1000000')).toBe('75.33%');
+		expect(across(20, 123)).toBe('16.39%');
+		expect(down('226195', '1000000')).toBe('77.38%');
+		expect(across(29, 63)).toBe('46.77%');
+		expect(down('267346', '480000')).toBe('44.30%');
+		expect(down('209932', '480000')).toBe('56.26%');
 	});
 
 	it('keeps a mark inside the plot, and a box with no top at its base', () => {
@@ -26,12 +28,16 @@ describe('the plot’s places', () => {
 		expect(xAt(0, 1)).toBe(0);
 	});
 
-	it('draws the lines through the drawn points only, and the wash down to the base', () => {
-		if (!ten) throw new Error('no horizons');
+	it('MA-380 AC2: draws household-v5’s lines through the drawn points only, and the wash down to the base', () => {
+		if (!five || !ten) throw new Error('no horizons');
+		const [today, next] = io.path;
 		const inv = lineD(io.path, ten, 'invested');
-		expect(inv.startsWith('M0.00 82.11 L0.82 81.75 L1.64 81.35')).toBe(true);
+		const step = (100 / (ten.points - 1)).toFixed(2);
+		expect(
+			inv.startsWith(`M0.00 ${y(today?.invested ?? '', ten.max)} L${step} ${y(next?.invested ?? '', ten.max)}`)
+		).toBe(true);
 		expect(inv.split(' L')).toHaveLength(ten.points);
-		expect(lineD(io.path, ten, 'owed').startsWith('M0.00 75.33 L0.82 75.44')).toBe(true);
+		expect(lineD(io.path, five, 'owed').startsWith(`M0.00 ${y(today?.owed ?? '', five.max)} `)).toBe(true);
 		expect(areaD(io.path, ten).endsWith('L100.00 100 L0.00 100 Z')).toBe(true);
 	});
 });

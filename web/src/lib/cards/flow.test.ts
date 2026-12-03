@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { isQuestionCard, monthDays, monthLabel, shiftMonth } from './flow.ts';
 import type { CardEnvelope } from './types.ts';
+import { adminOf } from '#lib/stub/oracle.ts';
+
+/** A name from the figure set: its admin's. */
+const A = adminOf();
 
 const env = (body: unknown, type = 'question'): CardEnvelope => ({ type, version: 1, id: 'q', fallback: 'x', body });
 const question = {
@@ -15,7 +19,7 @@ const question = {
 		{ id: 'more', label: 'More (3)', kind: 'more' },
 		{ id: 'type', label: 'Type the name', kind: 'type' }
 	],
-	more: { less: 'Fewer', items: [{ id: 'robotics', name: 'Robotics ETF', note: 'Arun · GIA', tile: '£' }] },
+	more: { less: 'Fewer', items: [{ id: 'robotics', name: 'Robotics ETF', note: `${A.name} · GIA`, tile: '£' }] },
 	date: { today: '2026-10-26' },
 	placeholder: 'Or type the holding’s name',
 	asked_at: '2026-10-25T20:41:00Z',
@@ -39,7 +43,7 @@ describe('MA-39 the question card', () => {
 		expect(isQuestionCard(env({ ...question, state: 'closed', closed: { text: 'a', foot: 'b' } }))).toBe(true);
 		expect(
 			isQuestionCard(
-				env({ ...question, state: 'cancelled', action: { id: 'tell', label: 'Tell Arun' }, lock: 'l', note: 'n' })
+				env({ ...question, state: 'cancelled', action: { id: 'tell', label: `Tell ${A.name}` }, lock: 'l', note: 'n' })
 			)
 		).toBe(true);
 	});

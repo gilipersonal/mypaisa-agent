@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """A stand-in for the real generator, for scripts/privacy_gate.py's selftest only (MA-378). Every name and figure
 here is made up. It prints a tiny household-v5 on stdout; the selftest edits one line of it to plant a fault."""
 

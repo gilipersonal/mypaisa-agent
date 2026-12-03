@@ -8,6 +8,7 @@ case fails on its own fault and never on the harness's (lessons 3 and 16).
 from __future__ import annotations
 
 import copy
+from datetime import date
 import importlib.util
 import itertools
 import json
@@ -33,6 +34,12 @@ _spec.loader.exec_module(hv5)
 V4_ASSET_IDS = ['balanced', 'nasdaq', 'robotics', 'silver', 'pot', 'home', 'saver', 'pension_arun', 'sipp_asha', 'pune',
                 'sbi_fd', 'ppf', 'lic', 'ppfas', 'infosys', 'nre']
 V4_DEBT_IDS = ['mortgage', 'car', 'hdfc', 'card']
+V4_PLAN_IDS = ['extension', 'bonus', 'car2']
+MA380_PLAN_IDS = ['plan_spend_19']
+# The v4 fields MA-380 rolls forward to v5's clock (Arun's Q1); every other v4 field is kept as it was.
+ROLLED_FORWARD = {('home', 'valuation_due'), ('mortgage', 'balance'), ('mortgage', 'payments_made'),
+                  ('car', 'balance'), ('car', 'payments_made'), ('hdfc', 'balance'), ('hdfc', 'payments_made'),
+                  ('card', 'statement'), ('card', 'next_statement')}
 
 
 def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
@@ -163,10 +170,11 @@ class FigureSet(unittest.TestCase):
             return '+'.join(f'{o}' if p == 100 else f'{o}:part' for o, p in r['owners']) + (
                 '/joint:' + ','.join(r['joint_holders']) if r.get('joint_holders') else '')
 
+        plans = [p for p in self.data['plans'] if p['id'] not in V4_PLAN_IDS + MA380_PLAN_IDS]
         self.assertEqual(len(mirror), 77)
         self.assertEqual(len(debts), 6)
         self.assertEqual(len(self.data['income']), 6)
-        self.assertEqual(len(self.data['plans']), 30)
+        self.assertEqual(len(plans), 30)
         self.assertEqual(len(self.data['budget']['months']), 7)
         self.assertEqual(sum(len(m['lines']) for m in self.data['budget']['months']), 86)
         self.assertEqual(Counter(a['kind'] for a in mirror), Counter({
@@ -179,7 +187,7 @@ class FigureSet(unittest.TestCase):
         self.assertEqual(sum(1 for a in mirror if a.get('stale')), 6)
         self.assertEqual(Counter(d['kind'] for d in debts),
                          Counter({'home_loan': 2, 'personal_loan': 2, 'car_loan': 1, 'bnpl': 1}))
-        self.assertEqual(Counter(p['type'] for p in self.data['plans']),
+        self.assertEqual(Counter(p['type'] for p in plans),
                          Counter({'spend': 18, 'income': 4, 'loan_draw': 3, 'change_flow': 4, 'event': 1}))
         self.assertEqual(Counter(i['every'] for i in self.data['income']), Counter({'month': 5, 'quarter': 1}))
         self.assertEqual(sum(len(p.get('terms', [])) for p in self.data['plans']), 32)
@@ -236,6 +244,8 @@ class FigureSet(unittest.TestCase):
             for k, v in old.items():
                 if k in ('owners', 'balance_after', 'balance_after_nov_emi', 'balance_note'):
                     continue
+                if (old['id'], k) in ROLLED_FORWARD:  # MA-380 rolls these to v5's clock; MA-380-AC3 tests them
+                    continue
                 self.assertEqual(new[k], v, f'{old["id"]}.{k}')
         self.assertEqual(self.v4['totals_after_correction']['net_gbp'], 457951)  # v4 itself left as it was
         self.assertNotIn('check_ins', self.data)
@@ -267,6 +277,113 @@ class FigureSet(unittest.TestCase):
         self.assertEqual(sorted(found), ['$.account', '$.account', '$.note', '$.ref_12345 (key)'])
         people = {m['name'] for m in self.data['members']} | {x['name'] for x in self.data['dependants']}
         self.assertEqual(people, {'Akash', 'Mashu', 'Mani', 'Rishi'})
+
+
+class RolledForward(unittest.TestCase):
+    """MA-380 AC3: v4's extras rolled forward to v5's clock (Wed 2 Dec), and v4's plan items carried (Arun's Q1 to Q3)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load(V5)
+        cls.v4 = load(V4)
+        cls.by_id = {r['id']: r for r in cls.data['assets'] + cls.data['debts'] + cls.data['plans']}
+        cls.old = {r['id']: r for r in cls.v4['assets'] + cls.v4['debts']}
+
+    def test_ac3_1_every_emi_due_to_today_on_each_v4_loan(self):
+        """MA-380 AC3-1: each v4 loan takes every payment due after v4's balance date up to and including v5's today,
+        by v4's method (a month's interest on the balance, less the payment): the mortgage two (1 Nov, 1 Dec), the
+        car one (20 Nov), HDFC one (5 Nov; its 5 Dec EMI is still to come), landing on v4's own balance after November."""
+        today = date.fromisoformat(self.data['clock']['today'])
+        counts = {}
+        for rid in ('mortgage', 'car', 'hdfc'):
+            old, new = self.old[rid], self.by_id[rid]
+            due, d = [], date.fromisoformat(old['balance_after'])
+            while True:  # the next payment day, a month on, counted while on or before today
+                d = date(d.year + d.month // 12, d.month % 12 + 1, int(old['payment_day']))
+                if d > today:
+                    break
+                due.append(d)
+            balance = old['balance']
+            for _ in due:
+                balance = round(balance + round(balance * old['rate'] / 12, 2) - old['payment'], 2)
+            self.assertEqual(new['balance'], balance, rid)
+            self.assertEqual(new['payments_made'], old['payments_made'] + len(due), rid)
+            self.assertEqual((new['payment'], new['rate'], new['ends']), (old['payment'], old['rate'], old['ends']))
+            counts[rid] = len(due)
+        self.assertEqual(counts, {'mortgage': 2, 'car': 1, 'hdfc': 1})
+        self.assertEqual(self.by_id['hdfc']['balance'], self.old['hdfc']['balance_after_nov_emi'])
+
+    def test_ac3_2_the_card_statement_of_1_nov_is_paid(self):
+        """MA-380 AC3-2: the card's Sun 1 Nov statement (v4's £1,458) is shown paid in full; the next is Tue 1 Dec's;
+        nothing is owed on the card today."""
+        card = self.by_id['card']
+        bill = self.v4['statements_oct']['barclaycard_nov']
+        self.assertEqual(card['statement'], {'date': '2026-11-01', 'balance': 1458.0, 'minimum': 25.0,
+                                             'due': '2026-11-20', 'paid': 'in full'})
+        self.assertEqual((card['statement']['balance'], card['statement']['due']), (bill['balance'], bill['due']))
+        self.assertEqual(card['next_statement'], {'date': '2026-12-01', 'due': '2026-12-20'})
+        self.assertEqual(card['balance'], 0)
+
+    def test_ac3_3_valuations_against_the_clock(self):
+        """MA-380 AC3-3: Home's valuation is due after today; the Pune flat's stays overdue."""
+        today = self.data['clock']['today']
+        self.assertEqual(today, '2026-12-02')
+        self.assertGreater(self.by_id['home']['valuation_due'], today)
+        self.assertEqual(self.by_id['home']['valuation_due'], '2026-12-06')
+        self.assertLess(self.by_id['pune']['valuation_due'], today)
+
+    def test_ac3_4_v4_plan_items_carried(self):
+        """MA-380 AC3-4: v4's three plan items keep their ids and figures, positive as v5's plans are; the bonus is
+        Mashu's; check passes them."""
+        old = {p['id']: p for p in self.v4['projection']['plan_items']}
+        self.assertEqual(sorted(old), sorted(V4_PLAN_IDS))
+        for pid, (type_, member) in {'extension': ('spend', 'akash'), 'bonus': ('income', 'mashu'),
+                                     'car2': ('spend', 'akash')}.items():
+            new = self.by_id[pid]
+            self.assertEqual((new['type'], new['member_id']), (type_, member), pid)
+            self.assertEqual(new['amount'], abs(old[pid]['amount']), pid)
+            self.assertEqual((new['when'], new['repeat'], new['ccy']),
+                             (old[pid]['when'], old[pid]['repeat'], old[pid]['ccy']), pid)
+            self.assertEqual(new.get('until'), old[pid].get('until'), pid)
+        self.assertEqual(self.by_id['bonus']['what'], "Mashu's annual bonus")
+        self.assertNotIn('Asha', json.dumps(self.data))
+
+    def test_ac3_5_rishis_schooling_is_a_fourth_plan(self):
+        """MA-380 AC3-5: the chat's £1,500 a month for schooling (Arun, 2 Dec 2026, cut from £4,000) is Rishi's fourth
+        plan, beside his three school fees."""
+        rishi = self.data['dependants'][0]
+        self.assertEqual(len(rishi['plans']), 4)
+        p = self.by_id[rishi['plans'][-1]]
+        self.assertEqual((p['amount'], p['ccy'], p['repeat'], p['when'], p['until'], p['dependant']),
+                         (1500.0, 'GBP', 'monthly', '2029-01', '2041-07', 'rishi'))
+        self.assertEqual((p['source_text'], p['growth_note']),
+                         ("Add £1,500 a month for my kid's schooling", 'fees rise 4.5% a year'))
+        self.assertEqual([self.by_id[x]['dependant'] for x in rishi['plans']], ['rishi'] * 4)
+
+    def test_ac3_7_aviva_pension_grows_at_the_default(self):
+        """MA-380 AC3-7 (Arun, 2 Dec 2026): Workplace pension · Aviva has no rate, so it grows at the 6% default; its
+        note says so and cites the owner; its two valuations stay; check refuses nothing about it."""
+        a = self.by_id['workplace_pension_1']
+        self.assertEqual(a['name'], 'Workplace pension · Aviva')
+        g = a['growth']
+        self.assertEqual((g['method'], g['rate'], g['valuations']), ('valuation_xirr', None, 2))
+        self.assertIn('default 6%', g['note'])
+        self.assertIn('the owner, 2 Dec 2026', g['note'])
+        self.assertEqual(self.data['growth_policy']['default_rate'], 0.06)
+        self.assertEqual(len(g['cashflows']), 2)
+        # no valuation_xirr record carries a rate above the default's reach (the 18.79% that compounded to millions)
+        for x in self.data['assets']:
+            if x['growth']['method'] == 'valuation_xirr' and x['growth']['rate'] is not None:
+                self.assertLess(x['growth']['rate'], 0.12, x['id'])
+
+    def test_ac3_6_the_roll_forward_draws_no_random_figure(self):
+        """MA-380 AC3-6: everything outside the rolled fields and the new plans is as MA-378 drew it: the records
+        that are not v4's, the budget and the pot (their first and last figures pinned)."""
+        months = self.data['budget']['months']
+        self.assertEqual(months[0]['household_left'], 5262.5)
+        self.assertEqual(self.data['fx']['rates']['GBPINR'], 110.18)
+        self.assertEqual(self.data['pot_projection']['years'][-1]['year'], 2040)
+        self.assertEqual(len([a for a in self.data['assets'] if a['id'] not in V4_ASSET_IDS]), 77)
 
 
 class Overlay(unittest.TestCase):

@@ -1,6 +1,6 @@
 /** The owner's own figures, on his laptop alone (MA-378). `pnpm dev:local` (`MYPAISA_FIGURES=local vite dev`) loads the
  * household-v5 overlay he made from his own file, `../.local/household-local.json` (git-ignored; MYPAISA_LOCAL_FIGURES
- * names another path), as the module `virtual:mypaisa/local-figures`, and the stub lays its records over household-v4
+ * names another path), as the module `virtual:mypaisa/local-figures`, and the stub lays its records over household-v5
  * (`#lib/stub/household.ts`). Everywhere else (a build, a preview, vitest, CI, plain `pnpm dev`) the module is
  * `export default null;`, made without touching the filesystem, so no build can carry the owner's figures;
  * `scripts/web_gates.sh` builds with the flag set and a canary file, and fails if the canary reaches the build. No agent
@@ -41,7 +41,7 @@ export function localFigures(opts: { path?: string; env?: NodeJS.ProcessEnv } = 
 				text = readFileSync(file, 'utf8');
 			} catch (e) {
 				if (!isMissing(e)) throw e;
-				this.warn(`MYPAISA_FIGURES=local: no file at ${file}; the stub keeps household-v4.`);
+				this.warn(`MYPAISA_FIGURES=local: no file at ${file}; the stub keeps household-v5.`);
 				return NONE;
 			}
 			let figures: unknown;

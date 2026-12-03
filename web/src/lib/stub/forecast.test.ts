@@ -1,71 +1,134 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+/** The stubbed Budget forecast on household-v5's future plans (MA-262, MA-380). Every figure is checked against the
+ * oracle (`forecastOf`, `forecastYear`, `PLANS`): each year's and month's lines as the generator wrote them, and the
+ * evening's runs R1, R2 and W. Words stay literals, with figures put in through `formatMoney`. */
 import { describe, expect, it } from 'vitest';
 import { budgetForecastQuery, wealthKeys } from '#lib/api/queries.ts';
+import { rateText } from '#lib/formatting/fx.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import type { BudgetForecast, ForecastLine, Said } from '#lib/wealth/forecast.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
 import { HORIZONS } from '#lib/wealth/projection.ts';
 import { FORECAST_RUNS, amountFig, buildBudgetForecast, forecastRunOf, type ForecastRun } from './forecast.ts';
-import extract from './future-plans.json';
+import { PLANS, type ForecastYear } from './figures-v5.ts';
 import { StubHousehold } from './household.ts';
+import { adminOf, forecastOf, forecastYear, nonAdmins, plansWith } from './oracle.ts';
 import { StubWealthSource } from './source.ts';
-
-const source = JSON.parse(
-	readFileSync(fileURLToPath(new URL('../../../../docs/design/figures/future-plans-v4.json', import.meta.url)), 'utf8')
-) as Record<string, Record<string, unknown>>;
 
 /** An amount as the door writes it, with the words that travel with it. */
 const shown = (f: Fig) => `${f.pre ?? ''}${formatMoney(f.amount, f.currency, { whole: true })}${f.post ?? ''}`;
 const words = (parts: Said[]) => parts.map((p) => p.text ?? (p.fig ? shown(p.fig) : '')).join('');
 const signed = (f: Fig) => Number(f.amount) * (f.pre?.includes('−') ? -1 : 1);
+const gbp = (n: number) => shown(amountFig(n, 'GBP'));
+const curly = (t: string) => t.replace(/'/g, '’');
 const line = (f: BudgetForecast, id: string): ForecastLine => {
 	const found = f.year.lines.find((l) => l.id === id);
 	if (!found) throw new Error(`no line ${id}`);
 	return found;
 };
-const arun = () => new StubHousehold();
-const r1 = (year?: number) => buildBudgetForecast(arun(), 'R1', 20, 'nominal', 'GBP', year);
+const ADMIN = adminOf();
+const OTHER = nonAdmins()[0]?.id ?? '';
+const FLOOR = PLANS.settings.floor_gbp_month;
+const R1_WHEN = PLANS.runs.R1.when;
+const admin = () => new StubHousehold();
+const r1 = (year?: number) => buildBudgetForecast(admin(), 'R1', 20, 'nominal', 'GBP', year);
+const years = (run: ForecastRun, from: number, to: number) =>
+	forecastOf(run).years.filter((y) => y.year >= from && y.year <= to);
+/** The last year anyone in the household earns a salary, read from the run: a member's name among its incomes. */
+const FLOOR_TO = Math.max(
+	...forecastOf('R1')
+		.years.filter((y) => ADMIN.name in y.income || nonAdmins().some((m) => m.name in y.income))
+		.map((y) => y.year)
+);
+/** The year the chart leads with: the first with cash below zero, else the leanest while the floor holds. */
+function leads(rows: readonly ForecastYear[]): number {
+	const short = rows.find((r) => r.cash_negative !== null);
+	if (short) return short.year;
+	const held = rows.filter((r) => r.year <= FLOOR_TO);
+	return held.reduce((a, r) => (r.lowest_surplus < a.lowest_surplus ? r : a)).year;
+}
+const FIRST = 2027;
+const LAST20 = FIRST + 19;
 
-describe('the figures the stubbed Budget forecast reads', () => {
-	it('are the figure set’s own, part for part', () => {
-		for (const run of ['R1', 'R2', 'W'] as const) expect(extract.forecast[run]).toEqual(source.forecast?.[run]);
-		const runs = source.runs as Record<string, Record<string, unknown>>;
-		for (const run of ['R1', 'R2'] as const) {
-			expect(extract.runs[run].when).toBe(runs[run]?.when);
-			expect(extract.runs[run].after).toBe(runs[run]?.after);
-		}
-		expect(extract.clock).toEqual(source.clock);
-		expect(extract.plans.schooling).toEqual(source.plans?.schooling);
-		expect(extract.rearrange).toEqual(source.rearrange);
-		expect(extract.evening2.wedding).toEqual(source.evening2?.wedding);
+/** What a forecast built on a household misses of the oracle's R1, year by year: none on v5. */
+function misses(h: StubHousehold): string[] {
+	const out: string[] = [];
+	for (const y of years('R1', FIRST, LAST20)) {
+		const f = buildBudgetForecast(h, 'R1', 20, 'nominal', 'GBP', y.year);
+		if (signed(f.year.surplus) !== y.surplus) out.push(`surplus ${String(y.year)}`);
+	}
+	return out;
+}
+
+describe('MA-380 AC2: the forecast reads the household’s own future plans', () => {
+	it('MA-380 AC2: adds each year up to the oracle’s surplus, and names a year that does not', () => {
+		expect(misses(admin())).toEqual([]);
+		const planted = plansWith((set) => {
+			const y = set.forecast.R1.years.find((r) => r.year === 2031);
+			if (y) y.income = { ...y.income, [ADMIN.name]: (y.income[ADMIN.name] ?? 0) + 1000 };
+		});
+		expect(misses(new StubHousehold({ plans: planted }))).toEqual(['surplus 2031']);
 	});
 });
 
-describe('the picked board’s state: the school fees just saved (R1, 20:43)', () => {
+describe('the picked board’s state: the schooling just saved (R1, 20:43)', () => {
 	const f = r1();
+	const rows = years('R1', FIRST, LAST20);
+	const sel = leads(rows);
 
-	it('leads with 2029, the year of the leanest month, at 20 years in pounds of each year', () => {
-		expect(f.selected).toBe(2029);
-		expect(f.years).toEqual(Array.from({ length: 20 }, (_, i) => 2027 + i));
-		expect(f.head).toBe('Each year to 2046, in pounds of each year · the engine’s run, Thu 5 Nov 20:43');
+	it('leads with the first year cash runs short, else the leanest, at 20 years in pounds of each year', () => {
+		expect(f.selected).toBe(sel);
+		expect(f.years).toEqual(Array.from({ length: 20 }, (_, i) => FIRST + i));
+		expect(f.head).toBe(`Each year to ${String(LAST20)}, in pounds of each year · the engine’s run, ${R1_WHEN}`);
 		expect(f.empty).toBe(false);
 		expect(f.pot).toBeUndefined();
 	});
 
-	it('draws each year’s leanest month against the £500 floor, the years below it flagged and the high ones broken', () => {
+	it('MA-380 AC2: in a run where cash never runs short and no month is under the floor, leads with the leanest year', () => {
+		const calm = plansWith((p) => {
+			for (const y of p.forecast.R1.years) {
+				y.cash_negative = null;
+				y.below_floor = 0;
+				y.below_floor_months = [];
+			}
+		});
+		const h = new StubHousehold({ plans: calm });
+		const f = buildBudgetForecast(h, 'R1', 20, 'nominal', 'GBP');
+		const salaried = f.years.filter((y) => y <= FLOOR_TO);
+		const rows = calm.forecast.R1.years.filter((y) => salaried.includes(y.year));
+		const leanest = rows.reduce((a, r) => (r.lowest_surplus < a.lowest_surplus ? r : a));
+		expect(f.selected).toBe(leanest.year);
+		expect(f.chart.aria).toContain('No year in view is below it.');
+		expect(f.chart.cashStrip).toBe(false);
+		const late = buildBudgetForecast(h, 'R1', 30, 'nominal', 'GBP');
+		expect(
+			late.chart.notes.some((n) => words(n.said).endsWith(`Cash stays above zero to ${String(late.years.at(-1))}.`))
+		).toBe(true);
+	});
+
+	it('draws each year’s leanest month against the floor, the years below it flagged and the far ones broken', () => {
 		const { chart } = f;
 		expect(chart.title).toBe('Your leanest month, each year');
-		expect(chart.sub).toBe('2027 to 2046 · against your floor');
+		expect(chart.sub).toBe(`${String(FIRST)} to ${String(LAST20)} · against your floor`);
 		expect(chart.bars).toHaveLength(20);
-		expect(chart.bars.filter((b) => b.tone === 'lo').map((b) => b.year)).toEqual([
-			2029, 2030, 2031, 2032, 2033, 2034, 2035
-		]);
-		expect(chart.bars.filter((b) => b.capTop).map((b) => b.year)).toEqual([2042, 2043, 2044, 2045, 2046]);
+		expect(chart.bars.filter((b) => b.tone === 'lo').map((b) => b.year)).toEqual(
+			rows.filter((r) => r.below_floor > 0).map((r) => r.year)
+		);
+		expect(chart.bars.filter((b) => b.capTop).map((b) => b.year)).toEqual(
+			rows.filter((r) => r.lowest_surplus > 4000).map((r) => r.year)
+		);
+		expect(chart.bars.filter((b) => b.capFoot).map((b) => b.year)).toEqual(
+			rows.filter((r) => r.lowest_surplus < -1000).map((r) => r.year)
+		);
+		expect(chart.bars.filter((b) => b.cashBelow).map((b) => b.year)).toEqual(
+			rows.filter((r) => r.cash_negative !== null).map((r) => r.year)
+		);
+		const y29 = forecastYear('R1', 2029);
 		const lean = chart.bars.find((b) => b.year === 2029);
-		expect(lean && shown(lean.fig)).toBe('−£903');
+		expect(lean && shown(lean.fig)).toBe(gbp(y29.lowest_surplus));
 		expect(lean?.floorAt).toBeUndefined();
-		expect(lean?.aria).toBe('2029: leanest month −£903, in Jan 2029; below your floor in 11 months');
+		expect(lean?.aria).toBe(
+			`2029: leanest month ${gbp(y29.lowest_surplus)}, in ${y29.lowest_month}; below your floor in ${String(y29.below_floor)} months`
+		);
 		expect(lean?.ariaPrivate).toContain('leanest month hidden');
 		expect(chart.grid.map((g) => [g.label, g.kind])).toEqual([
 			['£4k', 'line'],
@@ -74,117 +137,124 @@ describe('the picked board’s state: the school fees just saved (R1, 20:43)', (
 			['£0', 'zero'],
 			['−£1k', 'foot']
 		]);
-		expect(chart.axis.map((a) => a.label)).toEqual(['2027', '2031', '2036', '2041', '2046']);
+		expect(chart.axis.map((a) => a.label)).toEqual([0, 4, 9, 14, 19].map((n) => String(FIRST + n)));
+		const below = rows.flatMap((r) => r.below_floor_months);
 		expect(chart.flags.map((x) => `${x.text} ${words(x.said)}`)).toEqual([
-			'▼ Below your floor in 50 months, Jan 2029 to Feb 2035'
-		]);
-		expect(chart.notes.map((n) => words(n.said))).toEqual([
-			'2042 to 2046 run past £4,000 a month at their leanest, so they are drawn with a break.'
+			`▼ Below your floor in ${String(below.length)} months, ${below[0] ?? ''} to ${below.at(-1) ?? ''}`
 		]);
 		expect(chart.legend.map((l) => l.text)).toEqual([
 			'At or above your floor',
 			'▼ Below it',
-			'Your floor, £500 a month',
-			'2029, selected'
+			`Your floor, £${String(FLOOR)} a month`,
+			`${String(sel)}, selected`,
+			'Cash below zero in the year'
 		]);
-		expect(chart.cashStrip).toBe(false);
-		expect(chart.aria).toContain('Below it in 2029, −£903; 2030, −£453;');
+		expect(chart.cashStrip).toBe(true);
+		const y30 = forecastYear('R1', 2030);
+		expect(chart.aria).toContain(`Below it in 2027, ${gbp(forecastYear('R1', 2027).lowest_surplus)}; `);
+		expect(chart.aria).toContain(`2030, ${gbp(y30.lowest_surplus)}`);
 		expect(chart.ariaPrivate).not.toMatch(/£\d/);
 	});
 
-	it('gives 2029’s lines, which add up to its surplus, as the board does', () => {
-		const y = f.year;
+	it('gives 2029’s lines, which add up to its surplus', () => {
+		const f29 = r1(2029);
+		const y = f29.year;
+		const set = forecastYear('R1', 2029);
 		expect(y.title).toBe('2029');
-		expect(y.chip).toEqual({ text: '▼ 11 months below your floor', alert: true });
+		expect(y.chip).toEqual({ text: `▼ ${String(set.below_floor)} months below your floor`, alert: true });
 		expect(y.meta).toBe('Jan to Dec, in pounds of 2029 · tap a figure to see what makes it');
-		expect(y.lines.map((l) => [l.title, shown(l.fig)])).toEqual([
-			['Income', '£104,906'],
-			['Spending', '−£34,722'],
-			['EMIs', '−£22,115'],
-			['SIP and LIC’s premium', '−£1,354'],
-			['School fees', '−£48,000']
-		]);
-		expect(words(line(f, 'income').sub)).toBe('Arun £59,395 · Asha £40,236 · Pune rent £2,061 · Asha’s bonus £3,214');
-		expect(words(line(f, 'emis').sub)).toBe('Mortgage £17,478 · Car loan £693, its last in Feb · HDFC £3,944');
-		expect(words(line(f, 'sip').sub)).toBe('Parag Parikh £1,001 · LIC £353 in March');
-		expect(words(line(f, 'plan-School fees').sub)).toBe(
-			'Your plan, saved at 20:43 · £4,000 a month from Jan 2029, 4.5% a year'
+		const income = Object.entries(set.income);
+		expect(shown(line(f29, 'income').fig)).toBe(gbp(income.reduce((a, [, v]) => a + v, 0)));
+		expect(words(line(f29, 'income').sub)).toBe(income.map(([n, v]) => `${curly(n)} ${gbp(v)}`).join(' · '));
+		expect(shown(line(f29, 'spend').fig)).toBe(gbp(-Object.values(set.spend).reduce((a, v) => a + v, 0)));
+		expect(line(f29, 'spend').traced).toBe(true);
+		expect(line(f29, 'sip').title).toBe('SIP and premiums');
+		expect(words(line(f29, 'sip').sub)).toBe(
+			`Parag Parikh ${gbp(set.sip)} · the policies’ premiums ${gbp(set.premium)}`
 		);
-		expect(line(f, 'spend').traced).toBe(true);
-		expect(shown(y.surplus)).toBe('−£1,285');
-		expect(y.negative).toBe(true);
+		const school = PLANS.plans.schooling;
+		expect(words(line(f29, `plan-${school.what}`).sub)).toBe(
+			`Your plan, saved at ${R1_WHEN.slice(-5)} · ${gbp(school.amount ?? 0)} a month from Jan 2029, ${String((school.growth?.pct ?? 0) * 100)}% a year`
+		);
+		expect(shown(line(f29, `plan-${school.what}`).fig)).toBe(gbp(set.plans[school.what] ?? 0));
+		const other = Object.keys(set.plans).find((n) => n !== school.what) ?? '';
+		expect(words(line(f29, `plan-${other}`).sub)).toBe('A plan of the household');
+		expect(signed(y.surplus)).toBe(set.surplus);
+		expect(y.negative).toBe(set.surplus < 0);
 		expect(y.facts.map((x) => `${x.label}: ${words(x.said)}`)).toEqual([
-			'Savings rate: −1.2%',
-			'Cash, end of December: £70,406',
-			'Leanest month: Jan, −£903'
+			`Savings rate: ${set.savings_rate < 0 ? '−' : ''}${(Math.round(Math.abs(set.savings_rate) * 1000) / 10).toFixed(1)}%`,
+			`Cash, end of December: ${gbp(set.closing_cash)}`,
+			`Leanest month: ${set.lowest_month.slice(0, 3)}, ${gbp(set.lowest_surplus)}`
 		]);
-		expect(y.fromCash).toEqual([]);
 		expect(y.canCover).toBe(true);
 		expect(y.lock).toBeUndefined();
 	});
 
-	it('gives 2029’s months with the board’s notes, the flagged ones marked', () => {
-		const m = f.year.months;
+	it('gives 2029’s months, each flagged where the set has it under the floor, with the set’s events named', () => {
+		const m = r1(2029).year.months;
+		const set = forecastOf('R1').months_2029 ?? [];
 		expect(m?.title).toBe('2029, month by month');
 		expect(m?.sub).toBe('the surplus each month');
-		expect(m?.rows.map((r) => [r.label, words(r.note), shown(r.fig)])).toEqual([
-			['Jan', 'below your floor', '▼ −£903'],
-			['Feb', 'the car loan’s last EMI', '▼ −£903'],
-			['Mar', 'Asha’s bonus; the SBI FD pays £5,189 into cash', '£2,306'],
-			['Apr', 'pay rises', '▼ −£203'],
-			['May', 'below your floor', '▼ −£201'],
-			['Jun', 'below your floor', '▼ −£200'],
-			['Jul', 'below your floor', '▼ −£199'],
-			['Aug', 'below your floor', '▼ −£198'],
-			['Sep', 'below your floor', '▼ −£196'],
-			['Oct', 'below your floor', '▼ −£197'],
-			['Nov', 'below your floor', '▼ −£195'],
-			['Dec', 'below your floor', '▼ −£196']
-		]);
-	});
-
-	it('traces 2029’s spending to each category’s plan and its inflation key', () => {
-		const t = f.trace;
-		expect(t.title).toBe('2029’s spending');
-		expect(shown(t.total)).toBe('−£34,722');
-		expect(t.rows).toHaveLength(12);
-		expect(t.rows.map((r) => `${r.name}: ${words(r.sub)} = ${shown(r.fig)}`).slice(0, 2)).toEqual([
-			'Bills and council tax: £420 a month in 2026 · UK 2.5% a year = −£5,428',
-			'Groceries: £650 a month in 2026 · UK 2.5% a year = −£8,400'
-		]);
-		expect(words(t.rows.find((r) => r.name === 'Family support, India')?.sub ?? [])).toBe(
-			'₹25,000 a month in 2026 · India 5% a year, at each month’s rate'
+		expect(m?.rows.map((r) => [r.label, shown(r.fig), r.flagged])).toEqual(
+			set.map((s) => [s.month.slice(0, 3), `${s.below_floor > 0 ? '▼ ' : ''}${gbp(s.surplus)}`, s.below_floor > 0])
 		);
-		expect(words(t.rows.find((r) => r.name === 'Health')?.sub ?? [])).toBe('£60 a month in 2026 · UK health 4% a year');
-		expect(t.source).toBe('The engine’s trace, run Thu 5 Nov 20:43');
-		expect(t.totalLabel).toBe('Spending in 2029');
+		const fd = set.findIndex((s) => 'Fixed deposit · SBI' in s.maturities);
+		expect(words(m?.rows[fd]?.note ?? [])).toContain(
+			`the SBI FD pays ${gbp(set[fd]?.maturities['Fixed deposit · SBI'] ?? 0)} into cash`
+		);
+		const quiet = set.findIndex(
+			(s, i) =>
+				s.below_floor > 0 &&
+				Object.keys(s.one_offs).length === 0 &&
+				Object.keys(s.maturities).length === 0 &&
+				Object.keys(s.emis).every((n) => n in (set[i + 1]?.emis ?? {})) &&
+				i > 0
+		);
+		if (quiet >= 0) expect(words(m?.rows[quiet]?.note ?? [])).toMatch(/below your floor|pay rises/);
 	});
 
-	it('opens another year when asked, with its one-offs paid from cash', () => {
-		const y = r1(2027).year;
-		expect(r1(2027).selected).toBe(2027);
-		expect(y.chip).toEqual({ text: 'No month below your floor', alert: false });
-		expect(y.fromCash.map((x) => `${x.label}, ${x.sub}: ${words(x.said)}`)).toEqual([
-			'Home extension, June, from cash: −£35,000'
-		]);
+	it('traces a year’s spending to each category’s plan and its inflation key', () => {
+		const t = f.trace;
+		const set = forecastYear('R1', sel);
+		expect(t.title).toBe(`${String(sel)}’s spending`);
+		expect(signed(t.total)).toBe(-Object.values(set.spend).reduce((a, v) => a + v, 0));
+		expect(t.rows).toHaveLength(PLANS.settings.categories.length);
+		const [first] = PLANS.settings.categories;
+		expect(
+			`${t.rows[0]?.name ?? ''}: ${words(t.rows[0]?.sub ?? [])} = ${shown(t.rows[0]?.fig ?? amountFig(0, 'GBP'))}`
+		).toBe(
+			`${first?.category ?? ''}: ${gbp(first?.plan_today ?? 0)} a month in 2026 · UK 2.5% a year = ${gbp(-(set.spend[first?.category ?? ''] ?? 0))}`
+		);
+		expect(t.source).toBe(`The engine’s trace, run ${R1_WHEN}`);
+		expect(t.totalLabel).toBe(`Spending in ${String(sel)}`);
+	});
+
+	it('opens another year when asked, its one-offs paid from cash or into it', () => {
+		const f27 = r1(2027);
+		const y = f27.year;
+		const set = forecastYear('R1', 2027);
+		expect(f27.selected).toBe(2027);
+		expect(y.fromCash).toHaveLength(Object.keys(set.one_offs).length);
+		const ext = PLANS.plan_items.find((p) => p.id === 'extension');
+		expect(y.fromCash.find((x) => x.label === ext?.what)).toMatchObject({ sub: 'June, from cash' });
+		expect(words(y.fromCash.find((x) => x.label === ext?.what)?.said ?? [])).toBe(gbp(ext?.amount ?? 0));
+		const inflow = Object.entries(set.one_offs).find(([, n]) => n > 0);
+		expect(y.fromCash.find((x) => x.label === curly(inflow?.[0] ?? ''))?.sub).toBe('into cash');
 		expect(y.months).toBeUndefined();
-		expect(y.canCover).toBe(false);
-		expect(words(line(r1(2031), 'sip').sub)).toBe('Parag Parikh £954');
-		expect(line(r1(2031), 'sip').title).toBe('SIP');
-		expect(r1(2031).year.fromCash[0]?.sub).toBe('June, from cash');
 		// a year outside the horizon is not offered: the chart's own year instead
-		expect(buildBudgetForecast(arun(), 'R1', 5, 'nominal', 'GBP', 2040).selected).toBe(2029);
+		expect(buildBudgetForecast(admin(), 'R1', 5, 'nominal', 'GBP', 2040).selected).toBe(
+			leads(years('R1', FIRST, FIRST + 4))
+		);
 	});
 });
 
 describe('every run’s every year', () => {
 	it('adds its lines up to the figure set’s surplus, in pounds of each year', () => {
 		for (const run of FORECAST_RUNS) {
-			const all = buildBudgetForecast(arun(), run, 30, 'nominal', 'GBP');
+			const all = buildBudgetForecast(admin(), run, 30, 'nominal', 'GBP');
 			for (const year of all.years) {
-				const f = buildBudgetForecast(arun(), run, 30, 'nominal', 'GBP', year);
-				const fromSet = extract.forecast[run].years.find((y) => y.year === year)?.surplus;
-				expect(signed(f.year.surplus), `${run} ${String(year)}`).toBe(fromSet);
+				const f = buildBudgetForecast(admin(), run, 30, 'nominal', 'GBP', year);
+				expect(signed(f.year.surplus), `${run} ${String(year)}`).toBe(forecastYear(run, year).surplus);
 			}
 		}
 	});
@@ -200,7 +270,7 @@ describe('every run’s every year', () => {
 			['today', 'EUR']
 		] as const) {
 			for (const year of [2027, 2029, 2041, 2056]) {
-				const f = buildBudgetForecast(arun(), 'R2', 30, money, currency, year);
+				const f = buildBudgetForecast(admin(), 'R2', 30, money, currency, year);
 				const total = f.year.lines.reduce((a, l) => a + signed(l.fig), 0);
 				expect(signed(f.year.surplus)).toBe(total);
 				expect(f.year.surplus.currency).toBe(currency);
@@ -213,105 +283,114 @@ describe('every run’s every year', () => {
 describe('the horizons', () => {
 	it('names the years the board names at each', () => {
 		for (const h of HORIZONS) {
-			const f = buildBudgetForecast(arun(), 'R1', h, 'nominal', 'GBP');
+			const f = buildBudgetForecast(admin(), 'R1', h, 'nominal', 'GBP');
 			expect(f.chart.bars).toHaveLength(h);
-			expect(f.years[0]).toBe(2027);
+			expect(f.years[0]).toBe(FIRST);
 		}
-		expect(buildBudgetForecast(arun(), 'R1', 5, 'nominal', 'GBP').chart.axis.map((a) => a.label)).toEqual([
-			'2027',
-			'2028',
-			'2029',
-			'2030',
-			'2031'
-		]);
-		expect(buildBudgetForecast(arun(), 'R1', 10, 'nominal', 'GBP').chart.axis.map((a) => a.label)).toEqual([
-			'2027',
-			'2030',
-			'2033',
-			'2036'
-		]);
-		const five = buildBudgetForecast(arun(), 'R1', 5, 'nominal', 'GBP');
-		expect(words(five.chart.flags[0]?.said ?? [])).toBe('in 33 months, Jan 2029 to Dec 2031');
+		const axis = (h: 5 | 10) => buildBudgetForecast(admin(), 'R1', h, 'nominal', 'GBP').chart.axis.map((a) => a.label);
+		expect(axis(5)).toEqual([0, 1, 2, 3, 4].map((n) => String(FIRST + n)));
+		expect(axis(10)).toEqual([0, 3, 6, 9].map((n) => String(FIRST + n)));
+		const five = buildBudgetForecast(admin(), 'R1', 5, 'nominal', 'GBP');
+		const below = years('R1', FIRST, FIRST + 4).flatMap((r) => r.below_floor_months);
+		expect(words(five.chart.flags[0]?.said ?? [])).toBe(
+			`in ${String(below.length)} months, ${below[0] ?? ''} to ${below.at(-1) ?? ''}`
+		);
 	});
 
-	it('at 30 years reaches retirement: grey bars with no floor, broken at their foot, and the floor a dash', () => {
-		const f = buildBudgetForecast(arun(), 'R1', 30, 'nominal', 'GBP');
-		expect(f.head).toBe('Each year to 2056, in pounds of each year · the engine’s run, Thu 5 Nov 20:43');
-		expect(f.chart.axis.map((a) => a.label)).toEqual(['2027', '2036', '2046', '2056']);
-		expect(f.selected).toBe(2029);
+	it('at 30 years reaches retirement: grey bars with no floor, and the floor a dash', () => {
+		const f = buildBudgetForecast(admin(), 'R1', 30, 'nominal', 'GBP');
+		const last = FIRST + 29;
+		expect(f.head).toBe(`Each year to ${String(last)}, in pounds of each year · the engine’s run, ${R1_WHEN}`);
+		expect(f.chart.axis.map((a) => a.label)).toEqual([0, 9, 19, 29].map((n) => String(FIRST + n)));
 		const rt = f.chart.bars.filter((b) => b.tone === 'rt');
-		expect(rt.map((b) => b.year)).toEqual([2053, 2054, 2055, 2056]);
-		expect(rt.every((b) => b.capFoot && b.floorAt === undefined)).toBe(true);
-		expect(f.chart.bars.find((b) => b.year === 2029)?.floorAt).toBeCloseTo(0.3);
+		expect(rt.map((b) => b.year)).toEqual(years('R1', FLOOR_TO + 1, last).map((y) => y.year));
+		expect(rt.every((b) => b.floorAt === undefined)).toBe(true);
 		expect(f.chart.grid.some((g) => g.kind === 'floor')).toBe(false);
-		expect(f.chart.legend.map((l) => l.text)).toContain('Your floor, £500 a month, while anyone earns a salary');
-		expect(f.chart.legend.map((l) => l.text)).toContain('Both retired: no floor');
-		const notes = f.chart.notes.map((n) => words(n.said));
-		expect(notes).toContain(
-			'2053 to 2056 fall below −£1,000 a month at their leanest, so they are drawn with a break.'
+		expect(f.chart.legend.map((l) => l.text)).toContain(
+			`Your floor, £${String(FLOOR)} a month, while anyone earns a salary`
 		);
-		expect(notes.at(-1)).toBe(
-			'Arun retires in Jan 2051 and Asha retires in Jan 2053. Your floor holds while either of you earns a salary, to Dec 2052. From 2053 your pensions pay 4% of their pots a year and cash pays the rest of the budget, so the surplus is below £0: those years carry no floor, and only cash running out would be flagged. Cash stays above zero to 2056.'
+		expect(f.chart.legend.map((l) => l.text)).toContain('Everyone retired: no floor');
+		const retire = Object.entries(PLANS.settings.retire)
+			.sort(([, a], [, b]) => a.localeCompare(b))
+			.map(([id, ym]) => {
+				const name = id === ADMIN.id ? ADMIN.name : (nonAdmins().find((m) => m.id === id)?.name ?? id);
+				const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][
+					Number(ym.slice(5)) - 1
+				];
+				return `${name} retires in ${month ?? ''} ${ym.slice(0, 4)}`;
+			});
+		const short = years('R1', FLOOR_TO + 1, last).find((r) => r.cash_negative !== null);
+		expect(words(f.chart.notes.at(-1)?.said ?? [])).toBe(
+			`${retire.join(' and ')}. Your floor holds while anyone in the household earns a salary, to Dec ${String(FLOOR_TO)}. From ${String(FLOOR_TO + 1)} the pensions pay ${String(PLANS.settings.pension_draw * 100)}% of their pots a year and the UK pot pays the rest of the budget, so the surplus can fall below £0: those years carry no floor, and only cash running out would be flagged. ${short ? `Cash goes below zero in ${short.cash_negative ?? ''}.` : `Cash stays above zero to ${String(last)}.`}`
 		);
-		expect(f.chart.aria).toContain('From 2053, with everyone retired, there is no floor.');
-		const old = buildBudgetForecast(arun(), 'R1', 30, 'nominal', 'GBP', 2054).year;
+		expect(f.chart.aria).toContain(`From ${String(FLOOR_TO + 1)}, with everyone retired, there is no floor.`);
+		const old = buildBudgetForecast(admin(), 'R1', 30, 'nominal', 'GBP', FLOOR_TO + 2).year;
 		expect(old.chip).toEqual({ text: 'Retired: no floor', alert: false });
-		expect(old.lines.map((l) => l.id)).toEqual(['income', 'spend']);
-		expect(words(old.lines[0]?.sub ?? [])).toContain('Arun’s pension');
 	});
 });
 
 describe('rupees and today’s money', () => {
+	const sel = leads(years('R1', FIRST, LAST20));
+
 	it('in rupees: each line at the year’s rate, the floor a dash on each bar, the axis in lakh', () => {
-		const f = buildBudgetForecast(arun(), 'R1', 20, 'nominal', 'INR');
+		const f = buildBudgetForecast(admin(), 'R1', 20, 'nominal', 'INR', 2029);
+		const set = forecastYear('R1', 2029);
 		expect(f.head).toBe(
-			'Each year to 2046, in rupees at each year’s projected rate · the engine’s run, Thu 5 Nov 20:43'
+			`Each year to ${String(LAST20)}, in rupees at each year’s projected rate · the engine’s run, ${R1_WHEN}`
 		);
 		expect(f.chart.grid.map((g) => g.label)).toEqual(['₹6 lakh', '₹3 lakh', '₹0', '−₹1 lakh']);
 		expect(f.chart.wide).toBe(true);
 		expect(f.chart.bars.every((b) => b.floorAt !== undefined)).toBe(true);
 		expect(f.year.meta).toBe('Jan to Dec, in rupees, at 2029’s projected rate · tap a figure to see what makes it');
-		// each member's rupees rounded, the line their sum
-		expect(shown(line(f, 'income').fig)).toBe('₹1,25,72,985');
+		// each part's rupees rounded, the line their sum
+		const income = Object.values(set.income).reduce((a, v) => a + Math.round(v * set.fx_avg), 0);
+		expect(signed(line(f, 'income').fig)).toBe(income);
 		expect(words(f.chart.notes.at(-1)?.said ?? [])).toBe(
-			'In rupees, each year at its average projected rate (£1 = ₹112.50 today, drifting with the inflation gap), so the £500 floor is a dash on each bar: ₹59,925 in 2029.'
+			`In rupees, each year at its average projected rate (£1 = ₹${PLANS.clock.fx.toFixed(2)} today, drifting with the inflation gap), so the £${String(FLOOR)} floor is a dash on each bar: ${shown(amountFig(Math.round(FLOOR * set.fx_avg), 'INR'))} in 2029.`
 		);
-		expect(f.chart.legend[2]?.text).toBe('Your floor, £500 a month at each year’s rate');
+		expect(f.chart.legend[2]?.text).toBe(`Your floor, £${String(FLOOR)} a month at each year’s rate`);
 		expect(f.foot).toMatch(/rounded to the rupee/);
 	});
 
 	it('in today’s money: each line at the year’s deflator, the floor shrinking', () => {
-		const f = buildBudgetForecast(arun(), 'R1', 20, 'today', 'GBP');
-		expect(f.head).toBe('Each year to 2046, in today’s pounds · the engine’s run, Thu 5 Nov 20:43');
+		const f = buildBudgetForecast(admin(), 'R1', 20, 'today', 'GBP');
+		const at = (y: number) => gbp(Math.round(FLOOR * forecastYear('R1', y).deflator));
+		expect(f.head).toBe(`Each year to ${String(LAST20)}, in today’s pounds · the engine’s run, ${R1_WHEN}`);
 		expect(f.year.meta).toBe('Jan to Dec, in today’s pounds · tap a figure to see what makes it');
 		expect(words(f.chart.notes.at(-1)?.said ?? [])).toBe(
-			'In today’s money: each year’s pounds at UK prices of 2026 (2.5% a year), so your floor, £500 in pounds of each year, shrinks as prices rise: a dash on each bar, £464 in 2029 and £305 in 2046.'
+			`In today’s money: each year’s pounds at UK prices of 2026 (${String((PLANS.settings.inflation_keys.UK ?? 0) * 100)}% a year), so your floor, £${String(FLOOR)} in pounds of each year, shrinks as prices rise: a dash on each bar, ${at(sel)} in ${String(sel)} and ${at(LAST20)} in ${String(LAST20)}.`
 		);
-		expect(f.chart.legend[2]?.text).toBe('Your floor, £500, in today’s money');
+		expect(f.chart.legend[2]?.text).toBe(`Your floor, £${String(FLOOR)}, in today’s money`);
 		expect(f.foot).toMatch(/deflator/);
-		const inrToday = buildBudgetForecast(arun(), 'R1', 20, 'today', 'INR');
-		expect(inrToday.head).toContain('in today’s rupees, at ₹112.50 to the pound');
+		const inrToday = buildBudgetForecast(admin(), 'R1', 20, 'today', 'INR');
+		expect(inrToday.head).toContain(`in today’s rupees, at ₹${PLANS.clock.fx.toFixed(2)} to the pound`);
 		expect(inrToday.year.meta).toContain('in today’s rupees');
 	});
 });
 
 describe('dollars and euros (MA-213)', () => {
+	const h = admin();
+	const usd = Number(h.rates.perPound.USD);
+
 	it('MA-213 AC1: in dollars: each line at today’s rate, held and said so, the floor a dash, the axis in thousands', () => {
-		const f = buildBudgetForecast(arun(), 'R1', 20, 'nominal', 'USD');
+		const f = buildBudgetForecast(h, 'R1', 20, 'nominal', 'USD', 2029);
+		const set = forecastYear('R1', 2029);
 		expect(f.currency).toBe('USD');
 		expect(f.head).toBe(
-			'Each year to 2046, in dollars at today’s $1.30 to the pound · the engine’s run, Thu 5 Nov 20:43'
+			`Each year to ${String(LAST20)}, in dollars at today’s ${rateText('USD', h.rates)} to the pound · the engine’s run, ${R1_WHEN}`
 		);
 		expect(f.chart.grid.map((g) => g.label)).toEqual(['$6k', '$3k', '$0', '−$2k']);
 		expect(f.chart.wide).toBe(false);
 		expect(f.chart.bars.every((b) => b.floorAt !== undefined)).toBe(true);
-		// 2029's leanest month, −£903, is −$1,174, inside the axis; 2042 on runs past it
-		expect(f.chart.bars.find((b) => b.year === 2029)?.fig).toEqual({ amount: '1174', currency: 'USD', pre: '−' });
-		expect(f.chart.bars.filter((b) => b.capTop).map((b) => b.year)).toEqual([2042, 2043, 2044, 2045, 2046]);
-		expect(words(f.chart.notes.at(-1)?.said ?? [])).toBe(
-			'In dollars, each year at today’s rate, £1 = $1.30, held for every year, so the £500 floor is a dash on each bar: $650 in 2029.'
+		expect(f.chart.bars.find((b) => b.year === 2029)?.fig).toEqual(
+			amountFig(Math.round(set.lowest_surplus * usd), 'USD')
 		);
-		expect(f.chart.legend[2]?.text).toBe('Your floor, £500 a month at today’s $1.30 to the pound');
+		expect(words(f.chart.notes.at(-1)?.said ?? [])).toBe(
+			`In dollars, each year at today’s rate, £1 = ${rateText('USD', h.rates)}, held for every year, so the £${String(FLOOR)} floor is a dash on each bar: ${shown(amountFig(Math.round(FLOOR * usd), 'USD'))} in 2029.`
+		);
+		expect(f.chart.legend[2]?.text).toBe(
+			`Your floor, £${String(FLOOR)} a month at today’s ${rateText('USD', h.rates)} to the pound`
+		);
 		expect(f.year.meta).toBe('Jan to Dec, in dollars, at today’s rate · tap a figure to see what makes it');
 		expect(f.foot).toBe(
 			'Illustrative figures. Each line is the engine’s pounds at today’s rate, rounded to the dollar; the surplus is those lines added.'
@@ -319,95 +398,100 @@ describe('dollars and euros (MA-213)', () => {
 	});
 
 	it('MA-213 AC1: in today’s euros: each line at the year’s deflator and today’s rate', () => {
-		const f = buildBudgetForecast(arun(), 'R1', 20, 'today', 'EUR');
+		const f = buildBudgetForecast(h, 'R1', 20, 'today', 'EUR');
 		expect(f.head).toBe(
-			'Each year to 2046, in today’s euros, at €1.17 to the pound · the engine’s run, Thu 5 Nov 20:43'
+			`Each year to ${String(LAST20)}, in today’s euros, at ${rateText('EUR', h.rates)} to the pound · the engine’s run, ${R1_WHEN}`
 		);
 		expect(f.chart.grid.map((g) => g.label)).toEqual(['€6k', '€3k', '€0', '−€2k']);
 		expect(f.year.meta).toBe('Jan to Dec, in today’s euros · tap a figure to see what makes it');
-		expect(f.chart.legend[2]?.text).toBe('Your floor, £500, in today’s money');
+		expect(f.chart.legend[2]?.text).toBe(`Your floor, £${String(FLOOR)}, in today’s money`);
 		expect(f.foot).toMatch(/deflator at today’s rate, rounded to the euro/);
 	});
 });
 
 describe('the evening’s later states', () => {
-	it('after the pot (R2): no flags, the pot’s lines with the plans, its year by year', () => {
-		const f = buildBudgetForecast(arun(), 'R2', 20, 'nominal', 'GBP');
-		expect(f.run).toBe('Thu 5 Nov 20:46');
-		expect(f.selected).toBe(2029);
-		expect(f.chart.flags).toEqual([]);
-		expect(f.chart.bars.every((b) => b.tone !== 'lo')).toBe(true);
-		expect(f.year.chip).toEqual({ text: 'At your floor all year', alert: false });
-		expect(f.year.lines.map((l) => [l.title, shown(l.fig)]).slice(-2)).toEqual([
-			['School fees', '−£48,000'],
-			['From the School fees pot', '£9,090']
-		]);
-		expect(words(line(f, 'from-pot').sub)).toBe('tops the surplus up to your floor, Jan 2029 to Feb 2035');
-		expect(shown(f.year.surplus)).toBe('£7,805');
-		expect(f.year.canCover).toBe(false);
-		const y27 = buildBudgetForecast(arun(), 'R2', 20, 'nominal', 'GBP', 2027);
-		expect(words(line(y27, 'to-pot').sub)).toBe('£690 a month, Nov 2026 to Dec 2028');
-		expect(shown(line(y27, 'to-pot').fig)).toBe('−£8,280');
-		expect(words(f.chart.notes.at(-1)?.said ?? [])).toBe(
-			'The pot: £690 a month into it, Nov 2026 to Dec 2028 (−£1,380 in 2026, −£8,280 in 2027 and −£8,280 in 2028); out of it to the floor from Jan 2029 to Feb 2035.'
+	it('after the pot (R2): the pot’s lines with the plans, its year by year', () => {
+		const f = buildBudgetForecast(admin(), 'R2', 20, 'nominal', 'GBP');
+		const rows = years('R2', FIRST, LAST20);
+		expect(f.run).toBe(PLANS.runs.R2.when);
+		expect(f.selected).toBe(leads(rows));
+		expect(f.chart.bars.filter((b) => b.tone === 'lo').map((b) => b.year)).toEqual(
+			rows.filter((r) => r.below_floor > 0).map((r) => r.year)
 		);
-		const pot = f.pot;
-		expect(pot?.title).toBe('The School fees pot, year by year');
-		expect(pot?.rows.slice(0, 4).map((r) => [r.label, words(r.note), shown(r.fig)])).toEqual([
-			['2026', 'into it, Nov and Dec', '−£1,380'],
-			['2027', 'into it, £690 a month', '−£8,280'],
-			['2028', 'into it, £690 a month', '−£8,280'],
-			['2029', 'out of it, to your floor', '+£9,090']
-		]);
-		expect(pot?.totals.map((t) => `${t.label}: ${shown(t.fig)}`)[0]).toBe('Into the pot: £17,940');
-		const inr = buildBudgetForecast(arun(), 'R2', 20, 'nominal', 'INR');
+		const drawn = rows.find((r) => r.from_pot > 0);
+		if (!drawn) throw new Error('R2 draws nothing from the pot.');
+		const y = buildBudgetForecast(admin(), 'R2', 20, 'nominal', 'GBP', drawn.year);
+		expect(shown(line(y, 'from-pot').fig)).toBe(gbp(drawn.from_pot));
+		expect(line(y, 'from-pot').title).toBe('From the School fees pot');
+		expect(words(line(y, 'from-pot').sub)).toBe(
+			`tops the surplus up to your floor, ${PLANS.rearrange.first} to ${PLANS.rearrange.last}`
+		);
+		expect(signed(y.year.surplus)).toBe(drawn.surplus);
+		const y27 = buildBudgetForecast(admin(), 'R2', 20, 'nominal', 'GBP', 2027);
+		const into = forecastYear('R2', 2027).to_pot;
+		expect(words(line(y27, 'to-pot').sub)).toBe(`${gbp(into / 12)} a month, Dec 2026 to Dec 2028`);
+		expect(shown(line(y27, 'to-pot').fig)).toBe(gbp(-into));
+		const fills = forecastOf('R2').years.filter((r) => r.to_pot > 0);
+		expect(f.pot?.title).toBe('The School fees pot, year by year');
+		expect(f.pot?.rows.slice(0, fills.length).map((r) => [r.label, shown(r.fig)])).toEqual(
+			fills.map((r) => [String(r.year), gbp(-r.to_pot)])
+		);
+		expect(words(f.pot?.rows[0]?.note ?? [])).toBe('into it, Dec');
+		expect(f.pot?.totals.map((t) => `${t.label}: ${shown(t.fig)}`)[0]).toBe(
+			`Into the pot: ${gbp(fills.reduce((a, r) => a + r.to_pot, 0))}`
+		);
+		const inr = buildBudgetForecast(admin(), 'R2', 20, 'nominal', 'INR');
 		expect(inr.pot?.sub).toBe('Each year at its factor, as the lines beside it.');
 	});
 
-	it('as Asha sees the wedding’s evening (W): the cash flag, Arun’s floor, no ways to cover it', () => {
-		const asha = new StubHousehold({ me: 'asha' });
-		const f = buildBudgetForecast(asha, 'W', 20, 'nominal', 'GBP');
-		expect(f.run).toBe('Thu 5 Nov 21:18');
+	it('as another member sees the wedding’s evening (W): the cash flag, the admin’s floor, no ways to cover it', () => {
+		const f = buildBudgetForecast(new StubHousehold({ me: OTHER }), 'W', 20, 'nominal', 'GBP');
+		const wedding = PLANS.evening2.wedding;
+		const negative = wedding.negative_months;
+		const worst = negative.reduce((a, m) => (m[1] < a[1] ? m : a));
+		expect(f.run).toBe(`${PLANS.clock.day_label} ${wedding.undone.when}`);
 		expect(f.selected).toBe(2027);
-		expect(f.chart.sub).toBe('2027 to 2046 · against Arun’s floor');
-		expect(f.chart.flags.map((x) => `${x.text} ${words(x.said)}`)).toEqual([
-			'▼ Cash below zero Jun 2027 to Feb 2028, at worst −£19,871 in Jun 2027'
-		]);
+		expect(f.chart.sub).toBe(`${String(FIRST)} to ${String(LAST20)} · against ${ADMIN.name}’s floor`);
+		expect(f.chart.flags.map((x) => `${x.text} ${words(x.said)}`).at(-1)).toBe(
+			`▼ Cash below zero ${negative[0]?.[0] ?? ''} to ${negative.at(-1)?.[0] ?? ''}, at worst ${gbp(worst[1])} in ${worst[0]}`
+		);
 		expect(f.chart.cashStrip).toBe(true);
-		expect(f.chart.bars.filter((b) => b.cashBelow).map((b) => b.year)).toEqual([2027, 2028]);
-		expect(f.chart.legend.map((l) => l.text)).toEqual([
-			'At or above Arun’s floor',
+		expect(f.chart.legend.map((l) => l.text).slice(0, 3)).toEqual([
+			`At or above ${ADMIN.name}’s floor`,
 			'▼ Below it',
-			'Arun’s floor, £500 a month',
-			'2027, selected',
-			'Cash below zero in the year'
+			`${ADMIN.name}’s floor, £${String(FLOOR)} a month`
 		]);
+		const ext = PLANS.plan_items.find((p) => p.id === 'extension');
 		expect(words(f.chart.notes.at(-1)?.said ?? [])).toBe(
-			'The wedding, £20,000 in Mar 2027, and the extension, £35,000 in Jun 2027, are paid from cash, which runs out in Jun 2027 and is back above zero in Mar 2028.'
+			`The wedding, ${gbp(wedding.plan.amount ?? 0)} in Mar 2027, and the extension, ${gbp(-(ext?.amount ?? 0))} in Jun 2027, are paid from cash, which runs out in ${negative[0]?.[0] ?? ''} and is back above zero in ${wedding.cash_back_above_zero}.`
 		);
 		const y = f.year;
-		expect(y.chip).toEqual({ text: '▼ Cash below zero from Jun', alert: true });
-		expect(y.fromCash.map((x) => `${x.label}, ${x.sub}: ${words(x.said)}`)).toEqual([
-			'Sister’s wedding, March, from cash: −£20,000',
-			'Home extension, June, from cash: −£35,000',
-			'Cash, end of December, after the surplus and the one-offs: −£6,633'
-		]);
+		const set = forecastYear('W', 2027);
+		expect(y.chip).toEqual({ text: `▼ Cash below zero from ${(set.cash_negative ?? '').slice(0, 3)}`, alert: true });
+		expect(y.fromCash.find((x) => x.label === curly(wedding.plan.what))).toMatchObject({ sub: 'March, from cash' });
+		expect(y.fromCash.at(-1)).toMatchObject({
+			label: 'Cash, end of December',
+			sub: 'after the surplus and the one-offs',
+			alert: true
+		});
+		expect(words(y.fromCash.at(-1)?.said ?? [])).toBe(gbp(set.closing_cash));
 		expect(y.facts.map((x) => x.label)).toEqual(['Savings rate', 'Leanest month']);
 		expect(y.canCover).toBe(false);
-		expect(y.lock).toBe('Plans and the ways to cover them are Arun’s. You can ask about them in the chat.');
+		expect(y.lock).toBe(`Plans and the ways to cover them are ${ADMIN.name}’s. You can ask about them in the chat.`);
 		expect(y.months?.sub).toBe('cash at the end of each month');
-		expect(y.months?.rows.map((r) => `${r.label} ${words(r.note)} ${shown(r.fig)}`).slice(2, 6)).toEqual([
-			'Mar Wedding paid £1,906'.replace('£1,906', shown(y.months?.rows[2]?.fig ?? amountFig(0, 'GBP'))),
-			`Apr  ${shown(y.months?.rows[3]?.fig ?? amountFig(0, 'GBP'))}`,
-			`May  ${shown(y.months?.rows[4]?.fig ?? amountFig(0, 'GBP'))}`,
-			'Jun Extension paid ▼ −£19,871'
-		]);
-		expect(y.months?.rows.at(-1)?.flagged).toBe(true);
-		expect(words(y.months?.rows.at(-1)?.note ?? [])).toBe('below zero');
+		const months = forecastOf('W').months_2027 ?? [];
+		expect(y.months?.rows.map((r) => [r.label, shown(r.fig), r.flagged])).toEqual(
+			months.map((m) => [
+				m.month.slice(0, 3),
+				`${m.closing_cash < 0 ? '▼ ' : ''}${gbp(m.closing_cash)}`,
+				m.closing_cash < 0
+			])
+		);
+		expect(words(y.months?.rows[2]?.note ?? [])).toContain('Wedding paid');
 	});
 
 	it('an admin is offered the ways to cover a year flagged for cash', () => {
-		const f = buildBudgetForecast(arun(), 'W', 20, 'nominal', 'GBP');
+		const f = buildBudgetForecast(admin(), 'W', 20, 'nominal', 'GBP');
 		expect(f.year.canCover).toBe(true);
 		expect(f.year.lock).toBeUndefined();
 	});
@@ -425,7 +509,7 @@ describe('which run the stub opens on', () => {
 	it('reads it from the address', () => {
 		const runs: [string, ForecastRun][] = [
 			['?forecast=pot', 'R2'],
-			['?as=asha&forecast=wedding', 'W'],
+			[`?as=${OTHER}&forecast=wedding`, 'W'],
 			['', 'R1'],
 			['?forecast=other', 'R1']
 		];
@@ -441,7 +525,7 @@ describe('which run the stub opens on', () => {
 
 describe('the Budget forecast behind the seam', () => {
 	it('is read through its query, one entry for each horizon, money, currency and year', async () => {
-		const query = budgetForecastQuery(new StubWealthSource(arun()), 10, 'today', 'INR');
+		const query = budgetForecastQuery(new StubWealthSource(admin()), 10, 'today', 'INR');
 		expect(query.queryKey).toEqual(['wealth', 'forecast', 10, 'today', 'INR', 'first']);
 		expect(query.queryKey.slice(0, 1)).toEqual(wealthKeys.all);
 		const f = await query.queryFn();
@@ -458,8 +542,8 @@ describe('the Budget forecast behind the seam', () => {
 	});
 
 	it('shows the run the session opened on', async () => {
-		const pot = new StubWealthSource(arun(), undefined, 'R2');
-		expect((await pot.budgetForecast(20, 'nominal', 'GBP')).run).toBe('Thu 5 Nov 20:46');
-		expect((await new StubWealthSource(arun()).budgetForecast(20, 'nominal', 'GBP', 2033)).selected).toBe(2033);
+		const pot = new StubWealthSource(admin(), undefined, 'R2');
+		expect((await pot.budgetForecast(20, 'nominal', 'GBP')).run).toBe(PLANS.runs.R2.when);
+		expect((await new StubWealthSource(admin()).budgetForecast(20, 'nominal', 'GBP', 2033)).selected).toBe(2033);
 	});
 });

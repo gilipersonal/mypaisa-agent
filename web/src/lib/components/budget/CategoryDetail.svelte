@@ -32,7 +32,6 @@
 		busy = false,
 		compact,
 		limit,
-		month,
 		inner = false,
 		onEdit,
 		onCancel,
@@ -50,7 +49,6 @@
 		compact: boolean;
 		/** The rows a list shows before "Show all". */
 		limit: number;
-		month: string;
 		/** Opened inside "Other N", under its own line: its name is already said there. */
 		inner?: boolean;
 		onEdit: (spec: EditSpec) => void;
@@ -187,8 +185,7 @@
 			<b>{pending.title} {pending.sub}</b>
 		</div>
 		<span class="mp-foot mp-ink2">
-			From {month === '2026-11' ? 'November' : 'November, the open month; October keeps its own'}. The Budget forecast
-			runs again when you save.
+			{row.rises.from}. The Budget forecast runs again when you save.
 		</span>
 		{#if error}<span class="mp-foot c-alert" role="alert">Not saved: {error}</span>{/if}
 		<div class="flex gap-2">

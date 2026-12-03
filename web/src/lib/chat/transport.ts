@@ -32,7 +32,7 @@ export type CardAction =
 	| `draft.${string}`
 	| `kind.${string}`
 	| `flow.${string}`
-	/** MA-96: what the agent offers instead of a change it refused ("Tell Arun", "Show it as a what-if"). */
+	/** MA-96: what the agent offers instead of a change it refused ("Tell" and the admin's name, "Show it as a what-if"). */
 	| `ask.${string}`;
 
 export interface ChatTransport {
