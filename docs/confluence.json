@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 116,
-   "sha256": "4a162a8f133d87286a5d4a085b513dd2534464b22aac9434752e2f1af0ccc197",
-   "source_sha256": "4a162a8f133d87286a5d4a085b513dd2534464b22aac9434752e2f1af0ccc197",
+   "version": 117,
+   "sha256": "755daacc3bb49764bd57800925d2d60bd8b0a91e747eaf630a3c4dea6e3f6803",
+   "source_sha256": "755daacc3bb49764bd57800925d2d60bd8b0a91e747eaf630a3c4dea6e3f6803",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -42,9 +42,9 @@
   "screens": {
    "id": "197153",
    "title": "Screens, area by area",
-   "version": 32,
-   "sha256": "b4aa09aadf151b64534748eb284fad2c982c5998c41e6f19f70ea4cd4e4ffab1",
-   "source_sha256": "b4aa09aadf151b64534748eb284fad2c982c5998c41e6f19f70ea4cd4e4ffab1",
+   "version": 33,
+   "sha256": "73e4622b43b9f08a17b2e2cea00ac9fcea5d5bfae975d69f3b8ff1ec71bde8dd",
+   "source_sha256": "73e4622b43b9f08a17b2e2cea00ac9fcea5d5bfae975d69f3b8ff1ec71bde8dd",
    "readback_sha256": "146f2dc41deff3461f57643b3587e1088e0adb78465ebf5423cc22cb7605c224",
    "readback_source_sha256": "c257d1862fdca7d8a14058e348c6fceccc4093a9e6f66ea40e6c7b894b33bff6",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 41,
-   "sha256": "d400423d318d559d21df3c9d402b60f5cb3ec0cedce14dd252d287319698e89e",
-   "source_sha256": "d400423d318d559d21df3c9d402b60f5cb3ec0cedce14dd252d287319698e89e",
+   "version": 42,
+   "sha256": "bcd13a1ab0e9fe1262659dacf0b9949d4c8b9f34255aa4b18878aca0516ed914",
+   "source_sha256": "bcd13a1ab0e9fe1262659dacf0b9949d4c8b9f34255aa4b18878aca0516ed914",
    "readback_sha256": "73b8abc299fb30cce00e74982ceea514422832ed1bda3f7a84ddc18c6720f924",
    "readback_source_sha256": "3b6b3147fd8a0da70c79ae9aa091b134b75645ed70e23569662a69296688ad8a",
    "readback_ok": true,
@@ -297,9 +297,9 @@
   "screens-shell": {
    "id": "295002",
    "title": "Screens · Shell, chat and sign-in",
-   "version": 21,
-   "sha256": "3faf9838d16fcfc12ac3d69a72842fe6e8c7c71abdaa3778f7420712102bd68c",
-   "source_sha256": "3faf9838d16fcfc12ac3d69a72842fe6e8c7c71abdaa3778f7420712102bd68c",
+   "version": 22,
+   "sha256": "ade69ecb669229cf76db939b04cd12829fdad3cc7f13befadbfb4b96bd787eea",
+   "source_sha256": "ade69ecb669229cf76db939b04cd12829fdad3cc7f13befadbfb4b96bd787eea",
    "readback_sha256": "e0ff1dec154b89f229d593737724464c09e432b18987c04d5879d69f69ed67a8",
    "readback_source_sha256": "bf395763baff98c2203150b66b609162aef967791faa17704ed7acb72a077deb",
    "readback_ok": true,
@@ -451,9 +451,9 @@
   "rec-a-rules": {
    "id": "1671190",
    "title": "🧭 §1 to §3 · The rules, what MyPaisa does, and the system around it",
-   "version": 22,
-   "sha256": "e51d27b4c749af3bc51abde0e8d4b52ea38318fe0f47b80c65901eb94874ae1a",
-   "source_sha256": "e51d27b4c749af3bc51abde0e8d4b52ea38318fe0f47b80c65901eb94874ae1a",
+   "version": 23,
+   "sha256": "80be2958cf64d1094984ac9c82eef31102ecc2daa9c117cb76ee4161f337f24a",
+   "source_sha256": "80be2958cf64d1094984ac9c82eef31102ecc2daa9c117cb76ee4161f337f24a",
    "readback_sha256": "f980d074041279b1e404857211522be60248e55ed06fba16ddb47dd5ff65cc49",
    "readback_source_sha256": "e51d27b4c749af3bc51abde0e8d4b52ea38318fe0f47b80c65901eb94874ae1a",
    "readback_ok": true,
@@ -528,9 +528,9 @@
   "rec-a-agent": {
    "id": "1671210",
    "title": "🤖 §7 · The agent: one tool loop, its tools and its models",
-   "version": 28,
-   "sha256": "31f7f5ad214aed7644617529985d8c51b26afa8fc8ced9d73ac6abd4e4b80f37",
-   "source_sha256": "31f7f5ad214aed7644617529985d8c51b26afa8fc8ced9d73ac6abd4e4b80f37",
+   "version": 29,
+   "sha256": "4c5deaa19e2d7d8a08989735c2bfce9377c5333bf64100fe167719ce14ed4637",
+   "source_sha256": "4c5deaa19e2d7d8a08989735c2bfce9377c5333bf64100fe167719ce14ed4637",
    "readback_sha256": "fcc35ba35f672d62fb110b07db70f0ac6923c8d642a2abf67ae6be78bf4c2ea3",
    "readback_source_sha256": "31f7f5ad214aed7644617529985d8c51b26afa8fc8ced9d73ac6abd4e4b80f37",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 77,
-   "sha256": "a5eb6308ce157e0b72219f6612f8492472702cf6afa68fba7ba36178e2f03be9",
-   "source_sha256": "a5eb6308ce157e0b72219f6612f8492472702cf6afa68fba7ba36178e2f03be9",
+   "version": 78,
+   "sha256": "d89b72738995ed109c4e4a6cd902d4b435235a4f82c0902d4131a4f9d819100f",
+   "source_sha256": "d89b72738995ed109c4e4a6cd902d4b435235a4f82c0902d4131a4f9d819100f",
    "readback_sha256": "2e347981cafca446e734b871aefd3c3403910dfdfa0d6ebd0b6de2e94ac72797",
    "readback_source_sha256": "dc93201ab3a0f316ebaa72998ac07d4e01c5c1a0de2716493aec678cb0b37126",
    "readback_ok": true,
@@ -925,9 +925,9 @@
   },
   "phase-02-web.jpg": {
    "page": "phase-02",
-   "media": "711b0cd8-5cfa-46f7-9f0f-8efc97a8f72e",
+   "media": "55c692ea-b92c-4118-b1f6-bd3082f84a8e",
    "collection": "contentId-197173",
-   "source": "197e244f193b7398dbd59b17c5d87efa4398652483752f8d752db4b0ea60e355"
+   "source": "8eecdc3f01a53c601664afde79a849b8c1c600bfa3d7b5a46502e85665368c6e"
   },
   "phase-02-ios.jpg": {
    "page": "phase-02",
@@ -2815,9 +2815,9 @@
   },
   "screens-shell-web-v4-chat-basics.jpg": {
    "page": "screens-shell",
-   "media": "e1fe079d-c014-4b91-8904-4d4bd0da06da",
+   "media": "fc61d313-cef7-4568-8f72-445a245f25d0",
    "collection": "contentId-295002",
-   "source": "1fb03835ac76587572c0a319f2afce3b7832683e8c6040d6934765a021822f2f"
+   "source": "79338deb9c265df93046035ada5d499c1c2c60561ef6635f054a8f19aac9d547"
   },
   "screens-shell-web-v4-what-changed-this-week.jpg": {
    "page": "screens-shell",
@@ -2872,7 +2872,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "c993d58f50b8ef0cc236577d63ad609f1bd30010746566c5748002e5480fc434"
+   "sha256": "9e37ec99174abccdea7a42c26c5e81ee67740148ec8b271ab917c696b46e19dc"
   }
  }
 }
