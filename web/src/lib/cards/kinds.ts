@@ -46,6 +46,9 @@ export interface ConfirmBody {
 	/** After Undo: when (ISO 8601), and what it wrote: "The purchase is reversed by a new event; both stay in the audit
 	 * log." */
 	undone?: { at: string; text: string };
+	/** MA-35 (b1): while the card is open, what the composer says beside it, and the suggestions step aside (the setup's
+	 * holding: "Or say what to change"). */
+	placeholder?: string;
 }
 
 export interface Money {
@@ -112,6 +115,7 @@ const optional = (v: unknown, test: (x: unknown) => boolean) => v === undefined 
 function guidedParts(b: Record<string, unknown>): boolean {
 	return (
 		optional(b.guided, (g) => typeof g === 'boolean') &&
+		optional(b.placeholder, (p) => typeof p === 'string') &&
 		optional(b.dimmed, (d) => typeof d === 'boolean') &&
 		optional(b.tech, (t) => isObject(t) && typeof t.open === 'boolean' && isRows(t.rows)) &&
 		optional(b.link, isLink) &&

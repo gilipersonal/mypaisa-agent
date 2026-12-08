@@ -6,6 +6,7 @@ import type { QueryClient } from '@tanstack/query-core';
 import { getContext, setContext } from 'svelte';
 import { auditKeys } from '#lib/api/audit.ts';
 import { chatKeys, wealthKeys } from '#lib/api/queries.ts';
+import { privacyOf } from './basics.ts';
 import { timeOf } from './days.ts';
 import type { Outbox } from './outbox.ts';
 import {
@@ -40,7 +41,13 @@ export interface SessionOptions {
 	/** How long the "Back online" line stays. */
 	backMs?: number;
 	later?: (fn: () => void, ms: number) => () => void;
+	/** MA-35: what the door acts on beside the conversation: `privacy` (Hide amounts at once), `household.paused`,
+	 * `settings.currency` (the setup's base currency) and `open` (the owner's /invite and /members). */
+	signal?: (event: string, data: Record<string, unknown>) => void;
 }
+
+/** The frames the door acts on beside the conversation (MA-35). */
+const SIGNALS = new Set(['privacy', 'household.paused', 'settings.currency', 'open']);
 
 export class ChatSession {
 	online = $state(true);
@@ -52,6 +59,7 @@ export class ChatSession {
 	readonly #newId: () => string;
 	readonly #backMs: number;
 	readonly #later: (fn: () => void, ms: number) => () => void;
+	readonly #signal: ((event: string, data: Record<string, unknown>) => void) | undefined;
 	#stops: (() => void)[] = [];
 	#clearBack: (() => void) | undefined;
 
@@ -66,6 +74,7 @@ export class ChatSession {
 		this.#now = options.now ?? (() => new Date());
 		this.#newId = options.newId ?? (() => crypto.randomUUID());
 		this.#backMs = options.backMs ?? 12_000;
+		this.#signal = options.signal;
 		this.#later =
 			options.later ??
 			((fn, ms) => {
@@ -95,6 +104,9 @@ export class ChatSession {
 				if (frame.event === 'records.changed') {
 					void this.queries.invalidateQueries({ queryKey: wealthKeys.all });
 					void this.queries.invalidateQueries({ queryKey: auditKeys.all });
+				}
+				if (SIGNALS.has(frame.event) && typeof frame.data === 'object' && frame.data !== null) {
+					this.#signal?.(frame.event, frame.data as Record<string, unknown>);
 				}
 			})
 		);
@@ -126,6 +138,10 @@ export class ChatSession {
 		const file = this.attachment;
 		if (!body && !file) return;
 		this.attachment = undefined;
+		// MA-35: Hide amounts is this browser's own setting: it acts here at once, online or offline, and the words still
+		// go to the chat, which answers them once it has them.
+		const hide = file ? undefined : privacyOf(body);
+		if (hide !== undefined) this.#signal?.('privacy', { on: hide });
 		const message = {
 			id: this.#newId(),
 			text: body,
@@ -145,6 +161,24 @@ export class ChatSession {
 			this.outbox.add(message);
 			this.#update((t) => markOwn(t, message.id, 'waiting'));
 		}
+	}
+
+	/** MA-35: a command a button sends as typed words (the pause's Resume, a pause's Try again). It goes once: while one
+	 * like it waits offline, is sending, or was just sent and has no answer yet, another tap sends nothing, online too
+	 * (R2-f53: a double-click on Resume sends one "resume"); the button stays enabled. Returns whether it was sent or
+	 * queued. */
+	async command(text: string, same: RegExp): Promise<boolean> {
+		const messages = this.timeline.messages;
+		const now = this.#now().getTime();
+		const pending = messages.some((m, i) => {
+			if (m.role !== 'member' || !same.test(m.text.trim())) return false;
+			if (m.delivery === 'waiting' || m.delivery === 'sending') return true;
+			const answered = messages.slice(i + 1).some((a) => a.role === 'agent');
+			return !answered && now - Date.parse(m.at) < UNANSWERED_MS;
+		});
+		if (pending) return false;
+		await this.send(text);
+		return true;
 	}
 
 	/** Sends what waited, once each, and says so in the "Back online" line. */
@@ -200,6 +234,9 @@ export class ChatSession {
 		this.queries.setQueryData<Timeline>(chatKeys.timeline, (t) => fn(t ?? emptyTimeline()));
 	}
 }
+
+/** How long a command just sent, with no answer yet, holds back the same command (R2-f53). */
+const UNANSWERED_MS = 10_000;
 
 const KEY = Symbol('mp.chat');
 

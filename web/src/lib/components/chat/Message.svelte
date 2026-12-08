@@ -6,6 +6,7 @@
 	import Clock from '@lucide/svelte/icons/clock';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import Smartphone from '@lucide/svelte/icons/smartphone';
+	import { isHelpCard, isNoticeCard } from '#lib/cards/basics.ts';
 	import { isCheckInCard } from '#lib/cards/checkin.ts';
 	import { isDraftCard } from '#lib/cards/draft.ts';
 	import { isKindCard } from '#lib/cards/kind-approval.ts';
@@ -25,6 +26,8 @@
 	import ConfirmCard from './ConfirmCard.svelte';
 	import DraftCard from './DraftCard.svelte';
 	import FigureCard from './FigureCard.svelte';
+	import HelpCard from './HelpCard.svelte';
+	import NoticeCard from './NoticeCard.svelte';
 	import KindApprovalCard from './KindApprovalCard.svelte';
 	import PlanCard from './PlanCard.svelte';
 	import PortfolioCard from './PortfolioCard.svelte';
@@ -43,6 +46,9 @@
 	// Privacy mode hides the amounts in the conversation too (board Browser · Dashboard, privacy on).
 	const privacy = usePrivacy();
 	const text = $derived(maskAmounts(message.text, privacy.on));
+	/** MA-35 (b1): the opening words drawn in bold, and the rest after them. */
+	const lead = $derived(message.lead && message.text.startsWith(message.lead) ? message.lead : undefined);
+	const rest = $derived(lead ? maskAmounts(message.text.slice(lead.length), privacy.on) : text);
 </script>
 
 {#if message.role === 'member'}
@@ -82,7 +88,8 @@
 				</div>
 			{:else if message.text}
 				<div class="ait">
-					{text}{#if message.phase === 'streaming'}<span class="caret" aria-hidden="true"></span>{/if}
+					{#if lead}<b>{lead}</b>{/if}{rest}{#if message.phase === 'streaming'}<span class="caret" aria-hidden="true"
+						></span>{/if}
 				</div>
 			{/if}
 			{#if message.chips}
@@ -170,6 +177,21 @@
 					<CheckInCard
 						{card}
 						privacy={privacy.on}
+						onTap={(action: CardAction) => {
+							onTap(card.id, action);
+						}}
+					/>
+				{:else if canRender(card) && isHelpCard(card)}
+					<!-- MA-35: Help; a row runs its command as if typed (`chat.run:`), or the door's own -->
+					<HelpCard
+						{card}
+						onRun={(run: string) => {
+							onTap(card.id, `chat.run:${run}`);
+						}}
+					/>
+				{:else if canRender(card) && isNoticeCard(card)}
+					<NoticeCard
+						{card}
 						onTap={(action: CardAction) => {
 							onTap(card.id, action);
 						}}

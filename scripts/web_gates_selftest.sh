@@ -125,5 +125,11 @@ d=$(build local-blind)
 printf '<meta http-equiv="content-security-policy" content="script-src %s">\n' "'self'" >"$d/index.html"
 expect_local "an index.html with no known string" "$d" "read nothing"
 
+# The second clock's canary (MA-35 review round 2, R2-a1): the canary passes when the suite runs on the clock the gate
+# names, and fails when the tests run on another (as a config pinning them to London would make them).
+canary() { (cd "$web" && TZ="$1" MP_GATE_CLOCK="$2" corepack pnpm@12.16.1 --silent exec vitest run src/lib/stub/gate-clock.test.ts >/dev/null 2>&1); }
+if canary Asia/Kolkata Asia/Kolkata; then passed=$((passed + 1)); else failed=$((failed + 1)); printf 'FAIL the clock canary on its own clock: expected a pass\n'; fi
+if canary Europe/London Asia/Kolkata; then failed=$((failed + 1)); printf 'FAIL the clock canary with the tests on London: expected a failure\n'; else passed=$((passed + 1)); fi
+
 printf 'web gates selftest: %s passed, %s failed\n' "$passed" "$failed"
 (( failed == 0 ))

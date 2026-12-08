@@ -40,6 +40,7 @@ import {
 	type LedgerRun,
 	type Moment
 } from './audit-ledger.ts';
+import type { HouseholdClock } from './clock.ts';
 import { StubHousehold, ownerOf } from './household.ts';
 
 export interface AuditScenario {
@@ -203,18 +204,25 @@ function byDay<T>(items: readonly T[], at: (t: T) => string, today: string, unit
 }
 
 const NOT_FOUND = 'not_found';
+/** MA-35: the record a pause's rows are about: the household's own switch, no record of the figure set's. */
+const PAUSE_RECORD = 'household:pause';
 
 export class StubAuditSource implements AuditSource {
 	readonly moment: Moment;
 	readonly #household: StubHousehold;
 	readonly #meId: string;
 	readonly #clocks: Readonly<Record<Moment, string>>;
+	/** MA-35 R2-f2: the household's clock the chat writes pauses on, and the time now; the lists' today moves with it. */
+	readonly #days: HouseholdClock | undefined;
+	readonly #now: () => Date;
 	/** The ledger, built when it is first read, so a set it cannot be built from fails the read, not the page. */
 	#built: Ledger | undefined;
 	readonly #empty: boolean;
 	readonly #scenario: AuditScenario;
 	/** Rows written while the page is open: each file opened through Audit. */
 	readonly #opened: LedgerRow[] = [];
+	/** MA-35: rows the chat writes while the page is open: the household's pause and its resume. */
+	readonly #written: LedgerRow[] = [];
 	/** The board's own openings, given out once each: the 10:02 link to the CAS, and the 10:06 one to the spreadsheet. */
 	readonly #scripted = new Map<string, { row: number; at: string; until: string; ended: boolean }>();
 	#failed = false;
@@ -226,12 +234,17 @@ export class StubAuditSource implements AuditSource {
 			scenario?: AuditScenario;
 			/** The household whose ledger this is: the stub's own unless one is given. */
 			household?: StubHousehold;
+			/** The household's clock shared with the chat (MA-35): past its midnight, the lists' today is the next day. */
+			days?: HouseholdClock;
+			now?: () => Date;
 		} = {}
 	) {
 		this.#household = options.household ?? new StubHousehold();
 		const { members } = this.#household;
 		this.#meId = members.find((m) => m.id === options.me)?.id ?? ownerOf(members);
 		this.#clocks = momentClock(this.#household.scenes.clock.today);
+		this.#days = options.days;
+		this.#now = options.now ?? (() => new Date());
 		this.#empty = options.empty ?? false;
 		this.#scenario = options.scenario ?? { moment: 'now', loading: false, failOnce: null };
 		this.moment = this.#scenario.moment;
@@ -259,6 +272,13 @@ export class StubAuditSource implements AuditSource {
 		return this.clock.slice(0, 10);
 	}
 
+	/** The day the lists and their ranges end on: the moment's day, or the household's clock's once it has moved past it
+	 * (R2-f2: a resume after midnight, "Thu 3 Dec 00:10", is in Today and the last 7 days). */
+	get #listDay(): string {
+		const day = this.#days?.wall(this.#now()).date;
+		return day !== undefined && day > this.today ? day : this.today;
+	}
+
 	// ---------- what the member may see ----------
 
 	#sees(owners: readonly string[]): boolean {
@@ -271,10 +291,76 @@ export class StubAuditSource implements AuditSource {
 
 	/** Every row the member may see at this moment, newest first. */
 	#rows(): LedgerRow[] {
-		if (this.#empty) return [];
-		return [...this.#opened, ...this.#l.rows.filter((r) => this.#here(r) && this.#sees(r.owners))].sort(
+		const written = this.#written.filter((r) => this.#sees(r.owners));
+		if (this.#empty) return [...written].sort((a, b) => b.id - a.id);
+		return [...this.#opened, ...written, ...this.#l.rows.filter((r) => this.#here(r) && this.#sees(r.owners))].sort(
 			(a, b) => b.id - a.id
 		);
+	}
+
+	/** The next row's number, after every row there is: the ledger's, the files opened and the pauses written (R2-f1:
+	 * one counter for both lists, so a pause and an opening never share a number). A ledger that cannot be built leaves
+	 * its own rows out here: its read fails on its own, and the row written now is kept (R2-f11). */
+	#nextRow(): number {
+		const ids = [...this.#ledgerIds(), ...this.#opened.map((r) => r.id), ...this.#written.map((r) => r.id)];
+		return Math.max(0, ...ids) + 1;
+	}
+
+	#ledgerIds(): number[] {
+		try {
+			return this.#l.rows.filter((r) => this.#here(r)).map((r) => r.id);
+		} catch {
+			return [];
+		}
+	}
+
+	/** The next run's number, after every run there is: the ledger's (today's runs, the drawn ones, the rows' runs), the
+	 * files opened and the pauses written, one count for both lists, as the rows' numbers are (R2-f1). */
+	#nextRun(): string {
+		const runs = [...this.#opened, ...this.#written].map((r) => ('id' in r.run ? r.run.id : ''));
+		try {
+			runs.push(
+				...this.#l.runsToday.map((r) => r.id),
+				...Object.keys(this.#l.runDetails),
+				...this.#l.rows.map((r) => ('id' in r.run ? r.run.id : ''))
+			);
+		} catch {
+			// a ledger that cannot be built fails its own read (R2-f11)
+		}
+		const n = runs.map((id) => Number(/^r-(\d+)$/.exec(id)?.[1] ?? 0));
+		return `r-${String(Math.max(1244, ...n) + 1)}`;
+	}
+
+	/** MA-35 (b1: "pause and resume keep theirs"): the household's pause, or its resume, as the chat made it: one row,
+	 * the household's, made by `who` at `at` (the household's day and time, "2026-12-02T21:10"). Hide amounts writes none:
+	 * it is a browser's own setting. */
+	paused(what: 'paused' | 'resumed', who: string, at: string): void {
+		const id = this.#nextRow();
+		const [before, after] = what === 'paused' ? ['On', 'Paused'] : ['Paused', 'On'];
+		const run = this.#nextRun();
+		// the household's own name for who did it: a ledger that cannot be built must not fail the pause (R2-f11)
+		const name = this.#household.member(who)?.name ?? who;
+		this.#written.push({
+			id,
+			at,
+			who,
+			how: 'chat',
+			title: `MyPaisa ${what} for the household`,
+			change: { label: 'Scheduled runs', before, after },
+			record: PAUSE_RECORD,
+			owners: this.#household.members.map((m) => m.id),
+			heading: what === 'paused' ? 'Paused' : 'Resumed',
+			about: 'The household’s scheduled runs · check-ins, alerts, the digest, the nightly prices and Projection run',
+			fields: [{ field: 'Scheduled runs', before, after }],
+			through: `“${what === 'paused' ? 'pause' : 'resume'}” in the chat, at once, with no Confirm`,
+			run: {
+				id: run,
+				title: `Run ${run} · Chat · ${name}`,
+				line: [`No model was involved. The api checked ${name}’s role, then set the flag.`]
+			},
+			noFile: 'No file is behind this change: it was asked for in the chat.',
+			gist: `MyPaisa ${what}`
+		});
 	}
 
 	#files(): LedgerFile[] {
@@ -291,6 +377,7 @@ export class StubAuditSource implements AuditSource {
 	}
 
 	#recordName(id: string): string {
+		if (id === PAUSE_RECORD) return 'The household’s pause';
 		if (id.startsWith('file:')) return this.#l.files.find((f) => `file:${f.id}` === id)?.name ?? id;
 		return [...this.#l.records, ...this.#l.preferences].find((r) => r.id === id)?.name ?? id;
 	}
@@ -321,7 +408,7 @@ export class StubAuditSource implements AuditSource {
 	}
 
 	#changes(view: string, filters: AuditFilters): ChangeList {
-		const today = this.today;
+		const today = this.#listDay;
 		const all = this.#rows();
 		const viewed = all.filter((r) => this.#inView(r.owners, view));
 		const ranged = viewed.filter((r) => inRange(r.at, filters.range, today));
@@ -410,7 +497,7 @@ export class StubAuditSource implements AuditSource {
 						clear: false,
 						chat
 					};
-		const today = this.today;
+		const today = this.#listDay;
 		const set = [filters.who, filters.record, filters.range.kind === 'week' ? null : filters.range].filter(
 			(f) => f !== null
 		).length;
@@ -463,7 +550,7 @@ export class StubAuditSource implements AuditSource {
 		filters: AuditFilters,
 		unit: 'row' | 'file'
 	): FilterMenus {
-		const today = this.today;
+		const today = this.#listDay;
 		const heading = rangeHeading(filters.range, today);
 		const people = this.#l.members.filter((m) => unit === 'row' || m.id !== MYPAISA.id);
 		const who: MenuChoice[] = [
@@ -578,7 +665,7 @@ export class StubAuditSource implements AuditSource {
 	}
 
 	#filesList(view: string, filters: AuditFilters): FileList {
-		const today = this.today;
+		const today = this.#listDay;
 		const all = this.#files();
 		const viewed = all.filter((f) => this.#inView(f.owners, view));
 		const ranged = viewed.filter((f) => inRange(f.at, filters.range, today));
@@ -698,8 +785,8 @@ export class StubAuditSource implements AuditSource {
 				});
 				return;
 			}
-			const ids = [...this.#l.rows.filter((r) => this.#here(r)).map((r) => r.id), ...this.#opened.map((r) => r.id)];
-			const row = Math.max(...ids) + 1;
+			const row = this.#nextRow();
+			const run = this.#nextRun();
 			const at = this.clock;
 			const [h = 0, m = 0] = time(at).split(':').map(Number);
 			const end = h * 60 + m + 5;
@@ -718,8 +805,8 @@ export class StubAuditSource implements AuditSource {
 				about: `${f.name} · ${this.#facts(f)}`,
 				through: `Audit, through a five-minute link (to ${until})`,
 				run: {
-					id: `r-${String(1244 + this.#opened.length)}`,
-					title: `Run r-${String(1244 + this.#opened.length)} · a file link`,
+					id: run,
+					title: `Run ${run} · a file link`,
 					line: [`No model was involved. The api checked ${this.#me.name}’s role, then made the link.`]
 				},
 				file: f.id,

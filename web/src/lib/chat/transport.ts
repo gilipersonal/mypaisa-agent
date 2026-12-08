@@ -36,8 +36,11 @@ export type CardAction =
 	| `ask.${string}`
 	/** MA-34: `confirm.undo`, a saved Confirm card's Undo, an admin's until the record next changes. */
 	| `confirm.${string}`
-	/** MA-36: `chat.add`, the empty Portfolio card's Add anything: the chat asks for the sentence, as the suggestion does. */
-	| `chat.${string}`;
+	/** MA-36: `chat.add`, the empty Portfolio card's Add anything: the chat asks for the sentence, as the suggestion does.
+	 * MA-35: `chat.file` opens the file picker (Help's Send a statement, the setup's Send a file). */
+	| `chat.${string}`
+	/** MA-35: a notice's buttons (`basics.resume`, `basics.tell`, `basics.quiet`, `basics.again`, `basics.show`). */
+	| `basics.${string}`;
 
 export interface ChatTransport {
 	/** Starts delivering frames, in order; returns a function that stops. */

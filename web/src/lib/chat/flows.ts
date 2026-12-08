@@ -97,6 +97,8 @@ const WEEKDAY: Record<string, string> = {
 const LOG = /^(?:i want to )?log (?:a )?(?:transaction|money)\b/i;
 const PUT =
 	/^i (put|invested|bought|sold|paid in)\s+([£₹]\s?[\d,]+(?:\.\d+)?|[\d,]+(?:\.\d+)?\s?(?:rupees|rs\.?|pounds))\s+(?:into|in|of|from)\s+(?:the\s+)?(.+?)(?:\s+(today|yesterday))?\.?$/i;
+/** MA-35: "Log money into Balanced", the chip that follows a holding named in a reply. */
+const LOG_INTO = /^log money (?:into|in) (.+?)\.?$/i;
 const UPDATE = /^update (?:a )?value\b/i;
 const UPDATE_OF = /^update (.+?)['’]s value\.?$/i;
 const PINGS = /\bno (?:pings|notifications|alerts|pushes)(?: after (\d{1,2})(?::(\d\d))?\s?(am|pm)?)?/i;
@@ -252,6 +254,9 @@ export class FlowScript {
 				return true;
 			}
 			if (put) this.#givenPut(flow, put);
+			// MA-35 (b1): "Log money into Balanced", the chip after a holding is named: the holding is given.
+			const into = put ? undefined : holdingNamed(LOG_INTO.exec(text)?.[1] ?? '');
+			if (into) this.#give(flow, 'holding', into.id);
 		} else if (kind === 'value' && updateOf?.[1]) {
 			const asset = valuedNamed(h, updateOf[1]);
 			if (asset) this.#give(flow, 'which', asset.id);

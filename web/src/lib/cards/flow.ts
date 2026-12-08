@@ -9,11 +9,12 @@ import type { CardRow } from './kinds.ts';
 import type { CardEnvelope } from './types.ts';
 
 /** An answer on the card. A tap sends `flow.<id>`. `more` opens the long list in place, `date` the month, `time` a
- * time; `type` puts the caret in the composer. They are drawn outlined, the plain answers filled. */
+ * time; `type` puts the caret in the composer; `file` opens the file picker (MA-35: the setup's Send a file). They are
+ * drawn outlined, the plain answers filled. */
 export interface FlowAnswer {
 	id: string;
 	label: string;
-	kind?: 'more' | 'type' | 'date' | 'time';
+	kind?: 'more' | 'type' | 'date' | 'time' | 'file';
 }
 
 /** A row of the long list: its currency's tile, its name, and whose it is. `new` is Something new, at the foot. */
@@ -28,6 +29,11 @@ export interface FlowFold {
 	/** Over the first fold of a flow: "Log a transaction", or "… · from your message". */
 	head?: string;
 	rows: CardRow[];
+	/** MA-35: the last answer is being saved: a spinner in place of its tick, and the next question a skeleton. */
+	saving?: boolean;
+	/** MA-35: the line cannot be tapped to change it (the owner's setup has ended; a holding's line is its card's): drawn
+	 * with no button and no "Change". */
+	fixed?: boolean;
 }
 
 export interface QuestionBody {
@@ -51,6 +57,8 @@ export interface QuestionBody {
 	placeholder?: string;
 	/** Amber, under the answers: why a typed answer could not be used. */
 	note?: string;
+	/** MA-35: the answer tapped and not saved, ringed, with the note above the answers saying nothing changed. */
+	ring?: string;
 	/** A locked line, for a member refused before any question. */
 	lock?: string;
 	/** The locked line's first words, in bold before it (MA-34, e1): "Only an admin confirms." */
@@ -76,7 +84,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const isString = (v: unknown): v is string => typeof v === 'string';
 const optional = (v: unknown, test: (x: unknown) => boolean) => v === undefined || test(v);
 const listOf = (test: (x: unknown) => boolean) => (v: unknown) => Array.isArray(v) && v.every(test);
-const KINDS = ['more', 'type', 'date', 'time'];
+const KINDS = ['more', 'type', 'date', 'time', 'file'];
 const TILES = ['£', '₹', '$', '€', '+'];
 const STATES = ['open', 'folded', 'closed', 'cancelled'];
 
@@ -85,13 +93,27 @@ const isAnswer = (v: unknown) =>
 	isObject(v) && isString(v.id) && isString(v.label) && optional(v.kind, (k) => KINDS.includes(k as string));
 const isItem = (v: unknown) =>
 	isObject(v) && isString(v.id) && isString(v.name) && isString(v.note) && TILES.includes(v.tile as string);
-const isFold = (v: unknown) => isObject(v) && optional(v.head, isString) && listOf(isRow)(v.rows);
+const isFold = (v: unknown) =>
+	isObject(v) &&
+	optional(v.head, isString) &&
+	listOf(isRow)(v.rows) &&
+	optional(v.saving, (x) => typeof x === 'boolean');
 const isStrings = (v: unknown) => isObject(v) && Object.values(v).every(isString);
 
 export function isQuestionCard(card: CardEnvelope): card is QuestionCard {
 	const b = card.body;
 	if (card.type !== 'question' || !isObject(b)) return false;
-	const strings = ['label', 'text', 'placeholder', 'note', 'lock', 'lock_head', 'asked_at', 'expires_at'] as const;
+	const strings = [
+		'label',
+		'text',
+		'placeholder',
+		'note',
+		'ring',
+		'lock',
+		'lock_head',
+		'asked_at',
+		'expires_at'
+	] as const;
 	return (
 		isString(b.over) &&
 		isString(b.title) &&

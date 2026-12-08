@@ -18,6 +18,7 @@
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { PAGE_ASKS, assetAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
+	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import { NARROW_UNDER } from '#lib/components/lists/paging.ts';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
@@ -267,6 +268,8 @@
 			ask={id && record.data && !record.data.missing ? assetAsk(record.data.title) : PAGE_ASKS.assets}
 		/>
 	</header>
+	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
+	<PauseBanner />
 
 	{#if !data && page.isError}
 		<div class="solo">

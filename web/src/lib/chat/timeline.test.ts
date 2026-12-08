@@ -151,4 +151,13 @@ describe('the timeline', () => {
 		expect(t.messages[0]).toMatchObject({ delivery: 'sent', sentLate: 'Sent at 18:24, when the connection came back' });
 		expect(markOwn(t, 'other', 'sent').messages).toEqual(t.messages);
 	});
+
+	it('MA-35 AC1: a reply’s opening words drawn in bold, only when its words open with them', () => {
+		const t = apply(
+			emptyTimeline(),
+			frame('message', { id: 'w', role: 'agent', text: 'Welcome to MyPaisa. Hello.', lead: 'Welcome to MyPaisa.' }),
+			frame('message', { id: 'x', role: 'agent', text: 'Hello.', lead: 'Welcome' })
+		);
+		expect(t.messages.map((m) => m.lead)).toEqual(['Welcome to MyPaisa.', undefined]);
+	});
 });

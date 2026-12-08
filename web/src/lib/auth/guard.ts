@@ -1,6 +1,7 @@
 /** Who may open which page (MA-185): signed out, every page of the app goes to the sign-in page; the sign-in page and an
  * invite link open for anyone. The dev switches that open the stub in a state (`?as=asha`, `?stub=empty`,
- * `?checkin=emi|several`, `?forecast=pot|wedding`, `?evening=pot|wedding`, `?local`) count as signed in, so every earlier
+ * `?checkin=emi|several`, `?forecast=pot|wedding`, `?evening=pot|wedding`, `?local`, MA-35's `?setup=owner|invited`
+ * and `?pause=fail`) count as signed in, so every earlier
  * review link still opens its page. */
 
 export const SIGN_IN = '/sign-in' as const;
@@ -18,7 +19,9 @@ export const DEV_SWITCHES: readonly string[] = [
 	'audit',
 	'admin',
 	'check',
-	'local'
+	'local',
+	'setup',
+	'pause'
 ];
 
 /** The sign-in page and an invite link (`/join/<token>`): the pages drawn without the app's shell. */

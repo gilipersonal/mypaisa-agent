@@ -15,6 +15,7 @@
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { PAGE_ASKS, debtAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
+	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import type { Overview } from '#lib/wealth/overview.ts';
@@ -81,6 +82,8 @@
 			ask={id && record.data && !record.data.missing ? debtAsk(record.data.title) : PAGE_ASKS.debts}
 		/>
 	</header>
+	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
+	<PauseBanner />
 
 	{#if !data && page.isError}
 		<div class="solo">

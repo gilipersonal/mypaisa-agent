@@ -682,6 +682,7 @@ export class StubHousehold {
 	#closed: StubDebt[] = [];
 	#added = new Map<string, Date>();
 	#recordCorrections: StubRecordCorrection[] = [];
+	#told = new Map<string, string>();
 
 	constructor(
 		options: { figures?: FigureSet; scenes?: Scenes; plans?: FuturePlans; empty?: boolean; me?: string } = {}
@@ -733,6 +734,16 @@ export class StubHousehold {
 
 	member(id: string): StubMember | undefined {
 		return this.members.find((m) => m.id === id);
+	}
+
+	/** MA-35: how often a member is told things, as their first-run setup saved it: their own preference, with no audit
+	 * row. Unset until they answer, and until then they are told nothing unasked. */
+	toldHow(member: string): string | undefined {
+		return this.#told.get(member);
+	}
+
+	setToldHow(member: string, how: string): void {
+		this.#told.set(member, how);
 	}
 
 	/** The Projection's corrections, oldest first. */

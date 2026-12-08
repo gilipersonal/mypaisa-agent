@@ -198,7 +198,7 @@ preferences (§1, rule 4).
 
 | You | MyPaisa |
 | --- | --- |
-| Open the app for the first time and sign in with Apple or Google | A three-step setup in the chat: base currency, what you hold (send a factsheet or a screenshot, or type it), how often to be told things; each answer is saved as it is given, with no card or Confirm (Arun, 1 Dec 2026, MA-35). You become the household's owner, and its first admin. |
+| Open the app for the first time and sign in with Apple or Google | A three-step setup in the chat: base currency, what you hold (send a factsheet or a screenshot, or type it), how often to be told things; each answer is saved as it is given, with no card or Confirm, and a holding named there gets its own card and Confirm (Arun, 1 Dec 2026, MA-35 b1). You become the household's owner, and its first admin. |
 | Tap **Invite** in the Admin center (or type `/invite`) | A one-time link, sent with iOS's share sheet. Your wife opens it on her iPhone and signs in with her own Apple or Google account; she is a member of the same household, with her own chat, her own accounts and her own preferences; she views, unless you make her an admin in the chat (MA-308) |
 | Tap **Household** or **Me** on Home or the Portfolio card | The household overview across every member and account, or your own accounts in detail. An admin can open any member's detail; a member sees their own and the household totals |
 | Send a factsheet PDF (the camera, a scan, Photos or Files) | Reads it, shows a card: name, ISIN, cost, what it holds, where it invests; you tap Confirm |
@@ -224,7 +224,7 @@ preferences (§1, rule 4).
 | As an admin, say "£40,000 for a car deposit by Sep 2028", then ask "what would it take?" | A goal card from the solver: where the goal stands, the date it is reached at today's saving, the monthly saving that reaches it on time, and from the fan the chance; saved on Confirm, and every member sees it (§6.1, MA-314) |
 | Say "compare: a house in 2028, a house in 2030, no house" | Three scenarios side by side at 5, 10 and 20 years, with the leanest month and each goal's date, from one run of the engine; an admin keeps one by name or turns it into plan items with one Confirm (§6.3, MA-317) |
 | As an admin, open the chat on a Monday | One quiet digest card: what changed last week and why, what is coming (a maturity, a fixed rate ending, a tax year's end), and anything worth a look, all as facts; at most one timely nudge in the week besides (§10.1, MA-316) |
-| Pause MyPaisa in You, or type `/pause` | Everything scheduled stops until any admin resumes it (Resume in You, or `/resume`); the kill switch. Pause and privacy mode act at once from You, the two exceptions to the card-and-Confirm rule for a preference: privacy is the device's own, and pause is the kill switch (Arun, 1 Dec 2026, MA-35) |
+| Pause MyPaisa in You, or type `/pause` | Everything scheduled stops until any admin resumes it (Resume in You, or `/resume`); the kill switch. Pause and privacy mode act at once from You, the two exceptions there to the card-and-Confirm rule for a preference: privacy is the device's own, and pause is the kill switch (Arun, 1 Dec 2026, MA-35); the chat's own cases are in §8.4 |
 
 Silence is a feature: about ten notifications a week, two with sound at most.
 
@@ -283,7 +283,7 @@ beside it, and say where a v3 entity now lives inside that structure.
 | Entity | Key fields | Notes |
 | --- | --- | --- |
 | **Portfolio** (household) | `id`, `name`, `base_ccy`, `created_by`, `budget_tokens_per_day` | The tenant. Every other item's partition key starts with the portfolio id. |
-| **Member** | `portfolio_id`, `member_id`, `cognito_sub`, `display_name`, `role` (`owner` · `admin` · `member` · `viewer`; the owner is always an admin, MA-308), `share_detail` (let other members see my accounts), `prefs` (thresholds, quiet hours, ping budget, privacy mode, simple/technical), `joined_at`, `invited_by`, `apple_sub?`, `google_sub?`, `google_email?`, `linked_at{}`, `status` (`active` · `paused` · `left`), `session_epoch` | A person, identified by their Apple or Google account (one or both, and passkeys), linked to one Cognito user (§4.5). One conversation with MyPaisa per member. |
+| **Member** | `portfolio_id`, `member_id`, `cognito_sub`, `display_name`, `role` (`owner` · `admin` · `member` · `viewer`; the owner is always an admin, MA-308), `share_detail` (let other members see my accounts), `prefs` (thresholds, quiet hours, ping budget, how often to be told things (MA-35), simple/technical; privacy mode is each device's own, not a pref, §2), `joined_at`, `invited_by`, `apple_sub?`, `google_sub?`, `google_email?`, `linked_at{}`, `status` (`active` · `paused` · `left`), `session_epoch` | A person, identified by their Apple or Google account (one or both, and passkeys), linked to one Cognito user (§4.5). One conversation with MyPaisa per member. |
 | **Invite** | `portfolio_id`, `token`, `role`, `created_by`, `expires_at`, `used_by?` | Single use, 24-hour expiry, bound to one portfolio and role; opened as `https://dashboard.mypaisapp.com/join/<token>` (`dashboard-dev` for dev). |
 | **Device** | `member_id`, `device_id`, `name`, `model`, `os`, `push_token?`, `push_env` (`sandbox` · `production`), `web_push?` (an installed web app's push subscription), `signed_in_at`, `last_seen_at` | One per signed-in iPhone, iPad or browser: the sender pushes to its token or its Web Push subscription when it has no fresh `Presence` (MA-170, §10); the owner signs it out (MA-102); the member signs it out from You (MA-172). |
 | **Presence** | `member_id`, `device_id`, `door` (`ios` · `web`), `stream_id`, `seen_at`, `expires_at` | One per open stream (§19.5), refreshed while it is open; push goes only to a device with no fresh presence. A TTL clears it. Replaces v3's `Connection`, which held a WebSocket connection. |
@@ -458,7 +458,8 @@ optionally `/invite viewer`). The api makes a one-time link,
 with iOS's share sheet. The invitee opens it on their own iPhone: the link
 opens MyPaisa, shows the invite ("Arun invited you to the Dutta household"),
 and their Sign in with Apple or Google creates their member and Cognito user;
-then the three setup questions. Opened in a browser instead (a laptop, a phone
+then their setup of one question, how often to be told things (§8.4; the
+three-step setup is the owner's alone, MA-35 b1). Opened in a browser instead (a laptop, a phone
 without the app), the link is the web app's join page: the same invite, what a
 member can do, how long the link lasts, and Continue with Apple and Continue
 with Google, both live; either creates the member the same way, through the
@@ -506,7 +507,10 @@ sees a further tab per member; a member sees those whose detail is shared.
 A check-in goes to the admins and is answered by admins only; a member who
 is not an admin sees it pending, with no buttons (§4.9). A budget alert goes to the admins
 (§14.2). An alert about a record goes to the admins and to the members who
-own it.
+own it. A member who is not an admin is also told what an admin adds or
+changes in what she may see, and how the household's total moves, as it
+happens or in a daily or weekly summary, as she chose at her setup, or only
+when she asks (§8.4, §10; MA-35, Arun, 8 Dec 2026).
 
 **Isolation.** Every item is keyed by the household, every tool call carries
 the calling member as a principal, and the registry layer refuses a read or
@@ -537,7 +541,9 @@ What counts as a change: records and their events, holdings, positions,
 transactions, accounts, corrections in place (`via: inline_edit`), check-in
 answers, kinds, commitments, plan items and saved assumptions, a record
 deleted or restored (MA-309), members, invites and the admin role (MA-308),
-preferences, and every valuation a person supplied. The
+preferences (except two that write none: a member's how-often answer at her
+setup, and privacy mode, each device's own setting; MA-35), and every
+valuation a person supplied. The
 nightly computed valuations are a time series, not audit rows;
 they are already dated and sourced, and logging each one would bury the rows
 that matter.
@@ -1500,7 +1506,7 @@ out to cover a shortfall, each applied only on an admin's Confirm, §6).
 **Guardrails in code, not prompt:** no tool can trade, spend beyond a search
 query, erase data, or message anyone but the member it is answering. A draft
 tool writes nothing: only an admin's Confirm, a check-in's tap or a Save in
-place commits, through the write service (§4.10). The monthly Claude ceiling with its
+place commits a record, through the write service (§4.10). The monthly Claude ceiling with its
 ladder and guards (§14.1), the weekly red budget and quiet hours are enforced
 by the agent Lambda. `/pause` sets a flag
 every scheduled run checks first. These are the first layer of §21.2: every
@@ -1939,8 +1945,18 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   unasked; every card about a record carries an "Open it on …" row that opens
   the page at that record (MA-80 a1, Arun, 1 Dec 2026). The chat's chips
   follow the conversation, at most four, Help last; the first-run setup is a
-  card per step, and an invited member gets a short setup of her own, how
-  often to be told things (MA-35 b1). A file sent in the chat registers on
+  card per step, a holding the owner names there getting its own card and
+  Confirm, and an invited member gets a short setup of her own, how often to
+  be told things (MA-35 b1): as it happens, a daily or a weekly summary, or
+  only when she asks; her answer is saved to her own preferences
+  with no Confirm and no audit row, she is told what an admin adds or changes
+  in what she may see and how the household's total moves, and nothing
+  reaches her unasked until she answers (Arun, 8 Dec 2026). Pause and Hide
+  amounts typed in the chat act at once with no Confirm: pause and resume
+  keep their audit rows and any admin may resume, a member who is not an
+  admin is offered her own quiet hours instead, and a pause typed offline
+  waits until it is sent; Hide amounts writes no audit row, being each
+  device's own setting (MA-35 b1, Arun, 1 Dec 2026). A file sent in the chat registers on
   the same card as a sentence, with a "What the file says" fold (MA-37 c2);
   "What changed this week?" lists the last seven days' changes by day, as
   Audit shows them, only those the asker may see (MA-40 d1).
@@ -2522,7 +2538,10 @@ presence on the stream (§19.5) and with no amounts on the lock screen unless
 the member chooses. The Web Push key (VAPID) is a write-only SSM parameter
 (§13). Alerts are about the household's own money and the system: a budget
 category past its plan, a check-in overdue, a job that failed, a spend step
-reached (MA-55, MA-61). They are tiered (red with sound, at most two a week
+reached (MA-55, MA-61). A member who is not an admin is also told what an
+admin adds or changes in what she may see and how the total moves, as she
+chose at her setup (§4.5, §8.4, MA-35); those notices count inside the ten a
+week. They are tiered (red with sound, at most two a week
 per member; amber silent; a digest), with cooldowns, quiet hours and a Haiku
 repeat filter, all per member.
 
@@ -2581,7 +2600,9 @@ self-audit's list, §7) × the admin's past engagement with that kind (E10,
   Nothing else changes without that admin's Confirm.
 
 **Admins only,** as budget alerts and check-ins are (§14.2): a finding is
-about the household's records, which only an admin writes. A member who is
+about the household's records, which only an admin writes. A member's own
+weekly summary, if she chose one at her setup (§8.4), is not this digest: it
+lists only the changes she may see and how the total moved. A member who is
 not an admin asks "what changed this week?" in the chat and gets the same
 facts from `explain_change` and `get_calendar`.
 
