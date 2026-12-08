@@ -144,6 +144,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-379 | The boards draw household-v5's figures, the same screens with the new figure set | To Do | §8.3 | none |  |
 | MA-380 | The web app runs on household-v5 by default, every page and test on its figures | In Progress | §8.4 | none |  |
 | MA-381 | Long lists read at a glance: no scroll box inside a card, and no list that runs on without end | In Progress | §8.4 | picked | Web v5 · Lists 1a.dc.html: Assets: the kinds first, one opened in the page; Web v5 · Lists 1a.dc.html: All of one kind, a page of its own; Web v5 · Lists 1a.dc.html: Assets in the phone’s browser, 390; Web v5 · Lists 1a.dc.html: Budget: the spending plan as tiles, largest first; Web v5 · Lists 1a.dc.html: Budget in the phone’s browser, 390; Web v5 · Lists 1a.dc.html: Audit: today open, every day before it one line; Web v5 · Lists 1a.dc.html: The smallest household: five records; iPhone v5 · Lists 1a.dc.html: Assets on iPhone: overview first, open a group |
+| MA-385 | CI's Backend and Security scans jobs fail every pull request: filelock 4.2.7's new advisories and glob's GHSA-c6wh-w8c3-cv3g | In Progress | §13, §17.4 | none |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 
