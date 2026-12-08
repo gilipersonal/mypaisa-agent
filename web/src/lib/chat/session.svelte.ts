@@ -6,6 +6,7 @@ import type { QueryClient } from '@tanstack/query-core';
 import { getContext, setContext } from 'svelte';
 import { auditKeys } from '#lib/api/audit.ts';
 import { chatKeys, wealthKeys } from '#lib/api/queries.ts';
+import { privacyOf } from './basics.ts';
 import { timeOf } from './days.ts';
 import type { Outbox } from './outbox.ts';
 import {
@@ -137,6 +138,10 @@ export class ChatSession {
 		const file = this.attachment;
 		if (!body && !file) return;
 		this.attachment = undefined;
+		// MA-35: Hide amounts is this browser's own setting: it acts here at once, online or offline, and the words still
+		// go to the chat, which answers them once it has them.
+		const hide = file ? undefined : privacyOf(body);
+		if (hide !== undefined) this.#signal?.('privacy', { on: hide });
 		const message = {
 			id: this.#newId(),
 			text: body,
@@ -156,6 +161,17 @@ export class ChatSession {
 			this.outbox.add(message);
 			this.#update((t) => markOwn(t, message.id, 'waiting'));
 		}
+	}
+
+	/** MA-35: a command a button sends as typed words (the pause's Resume, a pause's Try again). Offline it waits like
+	 * any message, once: while one like it waits, another tap queues nothing. Returns whether it was sent or queued. */
+	async command(text: string, same: RegExp): Promise<boolean> {
+		const waits = this.timeline.messages.some(
+			(m) => m.role === 'member' && m.delivery === 'waiting' && same.test(m.text.trim())
+		);
+		if (!this.online && waits) return false;
+		await this.send(text);
+		return true;
 	}
 
 	/** Sends what waited, once each, and says so in the "Back online" line. */

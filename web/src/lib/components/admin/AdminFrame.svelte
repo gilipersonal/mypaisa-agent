@@ -22,6 +22,7 @@
 	import { StubSignIn, checkScriptOf } from '#lib/stub/admin-check.ts';
 	import { DEFAULT_MEMBER } from '#lib/stub/household.ts';
 	import { signedInAs } from '#lib/stub/source.ts';
+	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import '#lib/styles/auth.css';
 	import '#lib/styles/admin.css';
 	import { provideAdmin, type AdminKit } from './context.ts';
@@ -80,6 +81,8 @@
 					</p>
 				</div>
 			</div>
+			<!-- MA-35: while the household is paused, its banner sits under the head, as on every page -->
+			<PauseBanner />
 			<a class="mp-btn mp-btn-tinted self-start" href={resolve('/')}>Go to Home</a>
 		</div>
 	{:else if on && access.data.pages.includes(on)}

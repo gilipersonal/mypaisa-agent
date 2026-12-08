@@ -21,7 +21,7 @@
 			{#each body.actions as a (a.id)}
 				<button
 					type="button"
-					class="mp-btn mp-btn-tinted mp-btn-small"
+					class={a.plain ? 'mp-btn mp-btn-plain' : 'mp-btn mp-btn-tinted mp-btn-small'}
 					data-testid={TestIDs.chatNoticeAction}
 					data-action={a.id}
 					onclick={() => {

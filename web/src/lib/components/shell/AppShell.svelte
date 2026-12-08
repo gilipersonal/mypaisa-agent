@@ -13,12 +13,15 @@
 	import { page } from '$app/state';
 	import { useQueryClient } from '@tanstack/svelte-query';
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
+	import { auditKeys } from '#lib/api/audit.ts';
 	import { chatKeys, wealthKeys } from '#lib/api/queries.ts';
 	import { CheckInScript, checkInScenario } from '#lib/chat/checkins.ts';
 	import { askAboutOf } from '#lib/chat/chips.ts';
 	import { FakeTransport, basicsOptionsOf } from '#lib/chat/fake.ts';
-	import { INVITED_MEMBER, setupScenarioOf } from '#lib/chat/setup.ts';
+	import { RESUME } from '#lib/chat/basics.ts';
+	import { setupMember, setupScenarioOf } from '#lib/chat/setup.ts';
 	import { isDisplayCurrency } from '#lib/components/header/options.ts';
+	import { HouseholdClock } from '#lib/stub/clock.ts';
 	import { StubPause } from '#lib/stub/pause.ts';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import LogOut from '@lucide/svelte/icons/log-out';
@@ -37,7 +40,7 @@
 	import { provideWealth } from '#lib/components/wealth/context.ts';
 	import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
-	import { LOCAL_FIGURES, StubHousehold, localTitle } from '#lib/stub/household.ts';
+	import { DEFAULT_MEMBERS, LOCAL_FIGURES, StubHousehold, localTitle } from '#lib/stub/household.ts';
 	import { StubAuditSource, auditScenarioOf } from '#lib/stub/audit.ts';
 	import {
 		recordsMode,
@@ -88,12 +91,12 @@
 	// member who is not an admin. Each phase's backend story puts the api behind provideWealth, and the pages do not
 	// change.
 	// ?as= first (a dev switch), else whoever the stub session signed in on this browser (MA-185: the member who joined, after their join)
-	// MA-35: ?setup=owner opens as a new owner's first sign-in, on an empty household; ?setup=invited as an invited
-	// member's (?as= names which, else the stub's first member who is not an admin).
+	// MA-35: ?setup=owner opens as a new owner's first sign-in, on an empty household, always as the household's owner;
+	// ?setup=invited as an invited member's (?as= names which, else the household's first member who is not an admin).
 	const setup = setupScenarioOf(window.location.search);
-	const signedIn =
-		signedInAs(window.location.search) ??
-		(setup?.kind === 'invited' ? INVITED_MEMBER : browserSession().current()?.member);
+	const signedIn = setup
+		? setupMember(setup.kind, DEFAULT_MEMBERS, signedInAs(window.location.search))
+		: (signedInAs(window.location.search) ?? browserSession().current()?.member);
 	const household = new StubHousehold({
 		empty: startsEmpty(window.location.search) || setup?.kind === 'owner',
 		...(signedIn ? { me: signedIn } : {})
@@ -116,13 +119,14 @@
 	);
 	provideWealth(wealth);
 	// Audit, Files and Activity read the same member's ledger (MA-184), so ?as= set on Home carries over to them.
-	provideAudit(
-		new StubAuditSource({
-			me: household.me,
-			empty: startsEmpty(window.location.search) || setup?.kind === 'owner',
-			scenario: auditScenarioOf(window.location.search)
-		})
-	);
+	const audit = new StubAuditSource({
+		me: household.me,
+		empty: startsEmpty(window.location.search) || setup?.kind === 'owner',
+		scenario: auditScenarioOf(window.location.search)
+	});
+	provideAudit(audit);
+	/** MA-35: the household's clock (London's time on the figure set's day), shared by the chat and the pause's words. */
+	const days = new HouseholdClock(household.today, new Date());
 	const privacy = new PrivacyMode(storage());
 	providePrivacy(privacy);
 	const headerChoice = provideHeaderChoice(new HeaderChoice(storage()));
@@ -138,7 +142,17 @@
 		household,
 		scenario ? new CheckInScript(household, scenario) : undefined,
 		undefined,
-		{ ...basicsOptionsOf(window.location.search), pause: new StubPause(storage()) }
+		{
+			...basicsOptionsOf(window.location.search),
+			pause: new StubPause(storage()),
+			days,
+			// MA-35: the pause and the resume each write their row to the ledger Audit reads
+			audit: (what: 'paused' | 'resumed', by: string, at: Date) => {
+				const w = days.wall(at);
+				audit.paused(what, by, `${w.date}T${w.time}`);
+				void queries.invalidateQueries({ queryKey: auditKeys.all });
+			}
+		}
 	);
 	const queries = useQueryClient();
 	const chat = new ChatSession(
@@ -209,10 +223,21 @@
 	const chatKey = chatKeyLabel(navigator.platform);
 	const admin = household.members.find((m) => m.id === household.me)?.admin ?? true;
 	provideAdminFlag(admin);
-	// MA-35: the household's pause, shown in the chat and under every page's head; Resume says it in the chat.
-	const pause = new PauseState(admin, () => {
-		void chat.send('resume');
-	});
+	// MA-35: the household's pause, shown in the chat and under every page's head; Resume says it in the chat. The focus
+	// goes somewhere that stays (the composer in the chat, the page's main on a page), as the Resume leaves. Offline, a
+	// page's Resume opens the chat, where the waiting "resume" and the offline line say nothing is resumed yet; a second
+	// tap while it waits queues nothing.
+	const pause = new PauseState(
+		admin,
+		(from) => {
+			const offline = !chat.online;
+			void chat.command('resume', RESUME);
+			if (from === 'chat') field?.focus({ preventScroll: true });
+			else if (offline) void showChat(false);
+			else document.getElementById('main')?.focus({ preventScroll: true });
+		},
+		days
+	);
 	providePause(pause);
 	/** MA-35: a member's everyday chip, about one of the household's holdings. */
 	const askAbout = admin ? undefined : askAboutOf(household);

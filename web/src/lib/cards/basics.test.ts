@@ -52,6 +52,11 @@ describe('MA-35 AC5: the notice', () => {
 		expect(isNoticeCard(env('notice', { ...notice, icon: 'nope' }))).toBe(false);
 		expect(isNoticeCard(env('notice', { ...notice, actions: [{ id: 1 }] }))).toBe(false);
 		expect(isNoticeCard(env('notice', { ...notice, bare: 'yes' }))).toBe(false);
+		// b1: a plain text button, and the rotate and trending glyphs
+		expect(isNoticeCard(env('notice', { ...notice, actions: [{ id: 'q', label: 'Q', plain: true }] }))).toBe(true);
+		expect(isNoticeCard(env('notice', { ...notice, actions: [{ id: 'q', label: 'Q', plain: 'yes' }] }))).toBe(false);
+		expect(isNoticeCard(env('notice', { ...notice, actions: [{ id: 'a', label: 'A', icon: 'rotate' }] }))).toBe(true);
+		expect(isNoticeCard(env('notice', { ...notice, icon: 'trending' }))).toBe(true);
 		expect(isNoticeCard(env('notice', { ...notice, lines: [{ icon: 'pause' }] }))).toBe(false);
 	});
 });

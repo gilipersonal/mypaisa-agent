@@ -8,11 +8,10 @@
 import type { BasicsIcon, HelpCard, HelpGroup, NoticeAction, NoticeBody, NoticeCard } from '#lib/cards/basics.ts';
 import { CARD_SCHEMA_VERSION } from '#lib/cards/types.ts';
 import { MASK } from '#lib/privacy/mask.ts';
-import { dayLabel } from '#lib/stub/dates.ts';
 import type { StubHousehold } from '#lib/stub/household.ts';
+import type { HouseholdClock } from '#lib/stub/clock.ts';
 import { missedRuns, type PauseFlag, type StubPause } from '#lib/stub/pause.ts';
 import { listWords } from '#lib/stub/record-parts.ts';
-import { timeOf } from './days.ts';
 import type { CardAction, Outgoing } from './transport.ts';
 
 /** A chip that follows a reply (b1): its words, what it sends, its glyph, and whether it leads, tinted. */
@@ -28,6 +27,8 @@ export interface BasicsHost {
 	emit(event: string, data: Record<string, unknown>): void;
 	after(key: string, fn: () => void, ms?: number): void;
 	now(): Date;
+	/** The household's clock (London's time on the household's day): an audit line's day and time come from it. */
+	days: HouseholdClock;
 	household(): StubHousehold | undefined;
 	/** The household's pause flag. */
 	pause: StubPause;
@@ -35,11 +36,14 @@ export interface BasicsHost {
 	ask(id: string, text: string): void;
 	/** `?pause=fail`: the first pause does not go through (the board's error frame). */
 	pauseFails?: boolean;
+	/** The audit ledger the pause and the resume are written to, each a row, as the card's audit line says. */
+	audit?: (what: 'paused' | 'resumed', by: string, at: Date) => void;
 }
 
 export const HELP = /^\/?help\.?$|^what can you do\??$/i;
-const PAUSE = /^\/?pause\.?$/i;
-const RESUME = /^\/?resume\.?$/i;
+/** "pause" and "resume", typed or as a command: the door reads them too, so a second one never waits offline. */
+export const PAUSE = /^\/?pause\.?$/i;
+export const RESUME = /^\/?resume\.?$/i;
 const HIDE = /^\/privacy$|^hide (?:the )?amounts\.?$/i;
 const SHOW = /^show (?:the )?amounts\.?$/i;
 const PEOPLE = /^\/(invite|members)$|^invite someone\.?$/i;
@@ -53,6 +57,14 @@ const ALIASES: readonly (readonly [RegExp, string])[] = [
 	[/^add a holding\.?$/i, 'Add anything'],
 	[/^\/update$/i, 'Update a value']
 ];
+
+/** "hide amounts" or /privacy (true), "show amounts" (false): this browser's own setting, which the door sets at once,
+ * online or offline, before the words go to the chat (b1: "it acts at once on this browser"). */
+export function privacyOf(text: string): boolean | undefined {
+	const t = text.trim();
+	if (HIDE.test(t)) return true;
+	return SHOW.test(t) ? false : undefined;
+}
 
 export function aliasOf(text: string): string | undefined {
 	return ALIASES.find(([re]) => re.test(text.trim()))?.[1];
@@ -149,7 +161,7 @@ export class BasicsScript {
 				head: 'Ask · everyone',
 				rows: [
 					{ id: 'networth', label: 'Net worth', icon: 'chart', run: NET_WORTH.run },
-					{ id: 'due', label: 'What’s due', note: 'the next 30 days', icon: 'calendar', run: WHATS_DUE.run },
+					{ id: 'due', label: 'What’s due', note: 'this week', icon: 'calendar', run: WHATS_DUE.run },
 					{
 						id: 'whatif',
 						label: 'What if…',
@@ -235,7 +247,9 @@ export class BasicsScript {
 		const flag = this.host.pause.get();
 		if (!isAdmin(h)) {
 			if (flag) {
-				this.#later(id, () => [{ text: `MyPaisa is paused already: ${nameIn(h, flag.by)} paused it at ${at(flag)}.` }]);
+				this.#later(id, () => [
+					{ text: `MyPaisa is paused already: ${nameIn(h, flag.by)} paused it at ${this.#at(flag)}.` }
+				]);
 				return;
 			}
 			this.#later(id, () => [
@@ -247,7 +261,7 @@ export class BasicsScript {
 							text: `Pausing stops check-ins and alerts for the whole household, so an admin decides it. ${adminLine(h)} Nothing changed.`,
 							actions: [
 								{ id: 'tell', label: `Tell ${adminsOf(h)}`, icon: 'message' },
-								{ id: 'quiet', label: 'Quiet hours for me', icon: 'bell-off' }
+								{ id: 'quiet', label: 'Quiet hours for me', plain: true }
 							]
 						})
 					]
@@ -256,7 +270,9 @@ export class BasicsScript {
 			return;
 		}
 		if (flag) {
-			this.#later(id, () => [{ text: `MyPaisa is paused already: ${nameIn(h, flag.by)} paused it at ${at(flag)}.` }]);
+			this.#later(id, () => [
+				{ text: `MyPaisa is paused already: ${nameIn(h, flag.by)} paused it at ${this.#at(flag)}.` }
+			]);
 			return;
 		}
 		if (this.host.pauseFails && !this.#failed) {
@@ -268,7 +284,7 @@ export class BasicsScript {
 							over: 'Not paused',
 							icon: 'alert',
 							text: 'MyPaisa did not answer, so nothing changed: check-ins, alerts and the nightly runs are still on.',
-							actions: [{ id: 'again', label: 'Try again', icon: 'pause' }]
+							actions: [{ id: 'again', label: 'Try again', icon: 'rotate' }]
 						})
 					]
 				}
@@ -279,6 +295,7 @@ export class BasicsScript {
 		const now = this.host.now();
 		const made: PauseFlag = { by: h.me, at: now.toISOString() };
 		this.host.pause.pause(made);
+		this.host.audit?.('paused', h.me, now);
 		this.#signal(made);
 		const others = h.members.filter((m) => m.id !== h.me).map((m) => m.name);
 		this.#later(id, () => [
@@ -300,7 +317,7 @@ export class BasicsScript {
 								: [])
 						],
 						actions: [{ id: 'resume', label: 'Resume', icon: 'play' }],
-						audit: `Audit · Paused · ${nameIn(h, h.me)} · ${dayLabel(h.today)} ${timeOf(now)}`
+						audit: `Audit · Paused · ${nameIn(h, h.me)} · ${this.host.days.stamp(now)}`
 					})
 				]
 			}
@@ -336,8 +353,9 @@ export class BasicsScript {
 		// Any admin may resume, the owner's pause too (the owner, 1 Dec 2026).
 		const now = this.host.now();
 		this.host.pause.resume();
+		this.host.audit?.('resumed', h.me, now);
 		this.#signal(undefined);
-		const missed = missedRuns(new Date(flag.at), now);
+		const missed = missedRuns(new Date(flag.at), now, this.host.days);
 		const by = flag.by === h.me ? undefined : nameIn(h, flag.by);
 		this.#later(id, () => [
 			{
@@ -356,7 +374,7 @@ export class BasicsScript {
 							{ icon: 'check', text: 'Check-ins and alerts are on again.' },
 							...(by ? [{ icon: 'message' as const, text: `${by} is told in their chat.` }] : [])
 						],
-						audit: `Audit · Resumed · ${nameIn(h, h.me)} · ${dayLabel(h.today)} ${timeOf(now)}`
+						audit: `Audit · Resumed · ${nameIn(h, h.me)} · ${this.host.days.stamp(now)}`
 					})
 				]
 			}
@@ -367,7 +385,7 @@ export class BasicsScript {
 	#told(id: string, h: StubHousehold, flag: PauseFlag): NoticeCard {
 		const admin = isAdmin(h);
 		const admins = h.members.filter((m) => m.admin).map((m) => m.name);
-		return this.#notice(id, 'told', `${nameIn(h, flag.by)} paused MyPaisa at ${at(flag)}`, {
+		return this.#notice(id, 'told', `${nameIn(h, flag.by)} paused MyPaisa at ${this.#at(flag)}`, {
 			over: 'Paused',
 			icon: 'pause',
 			text: `No check-ins, alerts or digest for anyone until an admin resumes it. The chat still answers, with the ${prices(h)}.`,
@@ -430,6 +448,11 @@ export class BasicsScript {
 	}
 
 	/* ---------- parts ---------- */
+
+	/** "21:10": when a pause was made, on the household's clock. */
+	#at(flag: PauseFlag): string {
+		return this.host.days.time(new Date(flag.at));
+	}
 
 	#signal(flag: PauseFlag | undefined): void {
 		const h = this.host.household();
@@ -498,8 +521,4 @@ function adminLine(h: StubHousehold): string {
 /** "Tue 1 Dec close": the prices the pages stay at while paused. */
 function prices(h: StubHousehold): string {
 	return h.scenes.clock.prices_label;
-}
-
-function at(flag: PauseFlag): string {
-	return timeOf(new Date(flag.at));
 }

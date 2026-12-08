@@ -57,6 +57,8 @@ export interface ChatMessage {
 	waiting?: Record<string, string>;
 	/** MA-35: the chips that follow this reply, while it is the last. */
 	follow?: FollowChip[];
+	/** MA-35 (b1): the words `text` opens with, drawn in bold ("Welcome to MyPaisa.", "You’re set up."). */
+	lead?: string;
 }
 
 export interface Timeline {
@@ -180,6 +182,8 @@ export function applyFrame(timeline: Timeline, frame: StreamFrame, now: () => Da
 			if (follow) next.follow = follow;
 			const file = fileOf(data.file);
 			if (file) next.file = file;
+			const lead = str(data.lead);
+			if (lead && next.text.startsWith(lead)) next.lead = lead;
 			return { messages: upsert(messages, next), lastEventId };
 		}
 		case 'card': {

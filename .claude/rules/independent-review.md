@@ -356,6 +356,12 @@ number, so a reference to it holds wherever it now sits.
     A chain of descendant selectors loses at some nesting depth, and two rounds of narrowing it
     each left a depth wrong; a nesting test runs every shape to three frames deep (MA-329 round 2).
 
+57. **A pick's answers, and every call made in the owner's place, reach the row the day they are
+    made:** the trace notes, ARCHITECTURE and the Jira story, and an undrawn item drawn from a pick
+    records what it decided (MA-35 round 1: b1's no audit row for Hide amounts and four setup calls
+    sat in no record). A schedule's day and time are worked out on its own clock (Europe/London);
+    the web gate runs the suite on a second clock to prove it.
+
 ## The lessons from the design-board era
 
 Lessons 1 (its board half), 9 to 11, 13, 19, 21 (its board half), 24 to 31

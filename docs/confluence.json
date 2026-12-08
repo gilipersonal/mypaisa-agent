@@ -297,13 +297,13 @@
   "screens-shell": {
    "id": "295002",
    "title": "Screens · Shell, chat and sign-in",
-   "version": 22,
+   "version": 23,
    "sha256": "ade69ecb669229cf76db939b04cd12829fdad3cc7f13befadbfb4b96bd787eea",
    "source_sha256": "ade69ecb669229cf76db939b04cd12829fdad3cc7f13befadbfb4b96bd787eea",
-   "readback_sha256": "e0ff1dec154b89f229d593737724464c09e432b18987c04d5879d69f69ed67a8",
-   "readback_source_sha256": "bf395763baff98c2203150b66b609162aef967791faa17704ed7acb72a077deb",
+   "readback_sha256": "32e8978fe23a13e8b6dca04156f3e121a9076489ee63b40e041c5a0a2331c5f3",
+   "readback_source_sha256": "ade69ecb669229cf76db939b04cd12829fdad3cc7f13befadbfb4b96bd787eea",
    "readback_ok": true,
-   "readback_at": "2026-12-02T09:03:47Z"
+   "readback_at": "2026-12-08T21:16:33Z"
   },
   "screens-home": {
    "id": "66165",

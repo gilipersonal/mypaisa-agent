@@ -17,6 +17,7 @@
 	import Lock from '@lucide/svelte/icons/lock';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import Pencil from '@lucide/svelte/icons/pencil';
+	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -47,7 +48,8 @@
 		alert: TriangleAlert,
 		clock: Clock,
 		check: CircleCheck,
-		trending: TrendingUp
+		trending: TrendingUp,
+		rotate: RotateCcw
 	} as const;
 	const Icon = $derived(name in ICONS ? ICONS[name as keyof typeof ICONS] : MessageCircle);
 </script>

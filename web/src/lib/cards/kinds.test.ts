@@ -26,6 +26,9 @@ describe('the chat boards’ cards', () => {
 		expect(isConfirmCard(env('confirm', confirm))).toBe(true);
 		expect(isConfirmCard(env('confirm', { ...confirm, state: 'saved', saved_at: '2026-10-26T09:41:00Z' }))).toBe(true);
 		expect(isConfirmCard(env('confirm', { ...confirm, state: 'cancelled', hint: undefined }))).toBe(true);
+		// MA-35 (b1): the composer's words beside an open Confirm
+		expect(isConfirmCard(env('confirm', { ...confirm, placeholder: 'Or say what to change' }))).toBe(true);
+		expect(isConfirmCard(env('confirm', { ...confirm, placeholder: 3 }))).toBe(false);
 	});
 
 	it('MA-39 AC7: reads a guided flow’s Confirm: working, closed, its Technical fold, Open, privacy’s words, dimmed', () => {

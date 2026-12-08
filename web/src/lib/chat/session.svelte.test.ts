@@ -219,3 +219,60 @@ describe('the chat session', () => {
 		expect(session.timeline.messages[0]?.id).toMatch(/^[0-9a-f-]{36}$/);
 	});
 });
+
+/** A session with the door's signals recorded, on a window whose connection the test turns off and on. */
+function signalled(up: boolean) {
+	const r = rig(up);
+	const signals: [string, Record<string, unknown>][] = [];
+	let n = 0;
+	const session = new ChatSession(r.queries, r.transport, new Outbox(r.store), r.net, {
+		now: () => new Date('2026-12-02T21:10:00Z'),
+		newId: () => `s${String((n += 1))}`,
+		later: () => () => undefined,
+		signal: (event, data) => signals.push([event, data])
+	});
+	return { ...r, session, signals };
+}
+
+describe('MA-35 AC4: Hide amounts acts at once on this browser, online or offline', () => {
+	it('MA-35 AC4: with the network off, /privacy and “hide amounts” hide at once; the words still wait for the chat', async () => {
+		const r = signalled(false);
+		const stop = r.session.start();
+		await r.session.send('/privacy');
+		expect(r.signals).toEqual([['privacy', { on: true }]]);
+		expect(r.transport.sent).toEqual([]);
+		expect(r.session.timeline.messages.map((m) => [m.text, m.delivery])).toEqual([['/privacy', 'waiting']]);
+		await r.session.send('show amounts');
+		await r.session.send('hide the amounts');
+		expect(r.signals.map(([, d]) => d.on)).toEqual([true, false, true]);
+		// online, the browser acts at once too, before the chat answers
+		r.net.go(true);
+		await r.session.send('Show amounts.');
+		expect(r.signals.at(-1)).toEqual(['privacy', { on: false }]);
+		// a file sent with words is not a setting
+		r.session.attachment = { name: 'a.pdf', meta: 'PDF' };
+		await r.session.send('hide amounts');
+		expect(r.signals).toHaveLength(4);
+		stop();
+	});
+});
+
+describe('MA-35 AC5: a Resume tapped offline waits once, as “resume” typed', () => {
+	it('MA-35 AC5: offline, a second tap queues nothing while one waits; it goes once when back', async () => {
+		const r = signalled(false);
+		const stop = r.session.start();
+		const resume = /^\/?resume\.?$/i;
+		expect(await r.session.command('resume', resume)).toBe(true);
+		expect(await r.session.command('resume', resume)).toBe(false);
+		expect(await r.session.command('Resume', resume)).toBe(false);
+		expect(r.session.timeline.messages.filter((m) => m.delivery === 'waiting').map((m) => m.text)).toEqual(['resume']);
+		r.net.go(true);
+		await vi.waitFor(() => {
+			expect(r.transport.sent.map((m) => m.text)).toEqual(['resume']);
+		});
+		// online it is sent each time it is tapped
+		expect(await r.session.command('resume', resume)).toBe(true);
+		expect(r.transport.sent).toHaveLength(2);
+		stop();
+	});
+});

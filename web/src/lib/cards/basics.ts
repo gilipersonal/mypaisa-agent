@@ -27,7 +27,9 @@ export const BASICS_ICONS = [
 	'lock',
 	'alert',
 	'clock',
-	'check'
+	'check',
+	'trending',
+	'rotate'
 ] as const;
 export type BasicsIcon = (typeof BASICS_ICONS)[number];
 
@@ -66,6 +68,8 @@ export interface NoticeAction {
 	id: string;
 	label: string;
 	icon?: BasicsIcon;
+	/** Drawn as a plain text button beside the tinted ones (b1: "Quiet hours for me"). */
+	plain?: boolean;
 }
 
 export interface NoticeBody {
@@ -118,7 +122,12 @@ export function isHelpCard(card: CardEnvelope): card is HelpCard {
 	);
 }
 
-const isAction = (v: unknown) => isObject(v) && isString(v.id) && isString(v.label) && optional(v.icon, isIcon);
+const isAction = (v: unknown) =>
+	isObject(v) &&
+	isString(v.id) &&
+	isString(v.label) &&
+	optional(v.icon, isIcon) &&
+	optional(v.plain, (x) => typeof x === 'boolean');
 const isLine = (v: unknown) => isObject(v) && isIcon(v.icon) && isString(v.text);
 
 export function isNoticeCard(card: CardEnvelope): card is NoticeCard {

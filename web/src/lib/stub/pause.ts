@@ -4,6 +4,7 @@
  * member opened with `?as=` sees the pause the owner made, as the api will keep it for every door. Any admin may resume
  * it (the owner, 1 Dec 2026). Storage may be blocked: the flag then lasts as long as the page. */
 import type { KeyValue } from '#lib/chat/outbox.ts';
+import { HouseholdClock, shiftDay } from './clock.ts';
 
 export interface PauseFlag {
 	/** The member who paused it. */
@@ -62,20 +63,23 @@ export class StubPause {
 }
 
 /** The runs a pause skipped, from `from` to `to`, in the member's words: each night's prices at 22:00 and each morning's
- * Projection run at 06:00 (ARCHITECTURE §7's nightly jobs). "Monday night’s prices", "this morning’s Projection run". */
-export function missedRuns(from: Date, to: Date): string[] {
+ * Projection run at 06:00 (ARCHITECTURE §7's nightly jobs), on the household's clock, which keeps London's time
+ * (§5.3), so the runs and their day names are the same whatever zone the browser is in. "Monday night’s prices",
+ * "this morning’s Projection run". */
+export function missedRuns(from: Date, to: Date, clock: HouseholdClock = new HouseholdClock()): string[] {
 	const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-	const missed: { at: number; words: string }[] = [];
-	const day = new Date(from.getFullYear(), from.getMonth(), from.getDate());
-	for (let d = new Date(day); d.getTime() <= to.getTime(); d.setDate(d.getDate() + 1)) {
-		const prices = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 22);
-		const projection = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 6);
-		const today = d.toDateString() === to.toDateString();
-		const name = names[d.getDay()] ?? '';
-		if (projection > from && projection <= to)
-			missed.push({ at: projection.getTime(), words: `${today ? 'this' : name} morning’s Projection run` });
-		if (prices > from && prices <= to)
-			missed.push({ at: prices.getTime(), words: `${today ? 'tonight’s' : `${name} night’s`} prices` });
+	const a = clock.wall(from);
+	const b = clock.wall(to);
+	const start = `${a.date} ${a.time}`;
+	const end = `${b.date} ${b.time}`;
+	const missed: string[] = [];
+	for (let d = a.date; d <= b.date; d = shiftDay(d, 1)) {
+		const today = d === b.date;
+		const name = names[new Date(`${d}T12:00:00Z`).getUTCDay()] ?? '';
+		const projection = `${d} 06:00`;
+		const prices = `${d} 22:00`;
+		if (projection > start && projection <= end) missed.push(`${today ? 'this' : name} morning’s Projection run`);
+		if (prices > start && prices <= end) missed.push(`${today ? 'tonight’s' : `${name} night’s`} prices`);
 	}
-	return missed.sort((a, b) => a.at - b.at).map((m) => m.words);
+	return missed;
 }

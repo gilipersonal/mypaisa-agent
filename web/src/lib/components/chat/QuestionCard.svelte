@@ -22,6 +22,7 @@
 	import { timeOf } from '#lib/chat/days.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
+	import { foldLabel } from './fold.ts';
 	import '#lib/styles/flows.css';
 
 	let {
@@ -88,7 +89,7 @@
 		class="cc gf-fold"
 		class:gf-dim={body.dim}
 		class:gf-headed={body.fold.head}
-		aria-label="{body.fold.rows.map((r) => `${r.label} ${m(r.value)}`).join(', ')}. Change"
+		aria-label={foldLabel(body.fold, m)}
 		onclick={() => {
 			onTap('flow.reopen');
 		}}
@@ -105,7 +106,6 @@
 				{/if}
 			</span>
 		{/each}
-		{#if body.fold.saving}<span class="sr-only">Saving your answer…</span>{/if}
 	</button>
 	{#if body.fold.saving}
 		<!-- MA-35: the next question is a skeleton until the answer is saved -->
@@ -118,6 +118,7 @@
 	<div
 		class="cc gf-q"
 		class:gf-shut={body.state === 'closed'}
+		data-question={card.id}
 		role="group"
 		aria-label={body.state === 'closed' ? `${title}, closed` : title}
 	>

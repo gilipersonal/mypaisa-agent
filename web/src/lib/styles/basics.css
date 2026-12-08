@@ -223,6 +223,15 @@
 	.pgb .mp-btn {
 		margin-left: 34px;
 	}
+	/* the phone's banner draws its Resume tinted, not filled (board: pgb-p) */
+	.pgb .mp-btn-primary {
+		background: var(--mp-surface-2);
+		color: var(--mp-ink);
+	}
+	.pgb .mp-btn-primary:hover {
+		color: var(--mp-ink);
+		filter: brightness(0.97);
+	}
 }
 
 /* the chip that leads is the one tinted coral (the group's primary action) */

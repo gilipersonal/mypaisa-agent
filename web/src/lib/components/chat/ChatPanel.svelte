@@ -5,6 +5,7 @@
 	// for. The shell decides which, by the window's width, and keeps one panel for both, so a half-typed message, the
 	// scroll position and the conversation stay as they were.
 	import { createQuery } from '@tanstack/svelte-query';
+	import { tick, untrack } from 'svelte';
 	import CirclePause from '@lucide/svelte/icons/circle-pause';
 	import CirclePlay from '@lucide/svelte/icons/circle-play';
 	import CloudCheck from '@lucide/svelte/icons/cloud-check';
@@ -22,9 +23,9 @@
 	import Composer from './Composer.svelte';
 	import type { ChatDraft } from './draft.svelte.ts';
 	import Timeline from './Timeline.svelte';
-	import { holdsOffline } from './thread.ts';
-	import { isQuestionCard } from '#lib/cards/flow.ts';
+	import { holdsOffline, openQuestion, typedOffline, waitingFor } from './thread.ts';
 	import { isConfirmCard } from '#lib/cards/kinds.ts';
+	import { RESUME } from '#lib/chat/basics.ts';
 	import { chatLine, usePause } from '#lib/components/shell/pause.svelte.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { hideAmounts } from '#lib/privacy/mask.ts';
@@ -94,43 +95,62 @@
 	// MA-197: while a draft card's question is open, the composer says what typing answers ("Or type whose").
 	const asked = $derived(openPrompt(messages));
 	/** MA-39: the guided flow question waiting for an answer, if any: the composer says what it waits for, and the
-	 * suggestions step aside while it waits (Web v4 · Guided flows 1a). */
-	const asking = $derived(
-		messages
-			.flatMap((m) => m.cards ?? [])
-			.findLast((c) => isQuestionCard(c) && c.body.state === 'open' && c.body.placeholder !== undefined)
-	);
+	 * suggestions step aside while it waits (Web v4 · Guided flows 1a). MA-35 (b1): an answer saving waits too ("Saving
+	 * your answer…"), and so does the setup's holding beside its open Confirm ("Or say what to change"). */
+	const waits = $derived(waitingFor(messages));
 	const placeholder = $derived(
 		!chat.online
 			? 'Offline · what you type waits here'
 			: streaming
 				? 'MyPaisa is writing…'
 				: (asked ??
-					(asking && isQuestionCard(asking) && asking.body.placeholder
-						? asking.body.placeholder
-						: !admin
-							? 'Ask MyPaisa anything' // MA-35 (b1): a member who is not an admin only asks
-							: context
-								? `Ask about ${context}, or tell MyPaisa something new`
-								: 'Ask MyPaisa, or tell it something new'))
+					waits ??
+					(!admin
+						? 'Ask MyPaisa anything' // MA-35 (b1): a member who is not an admin only asks
+						: context
+							? `Ask about ${context}, or tell MyPaisa something new`
+							: 'Ask MyPaisa, or tell it something new'))
 	);
 	const suggest = $derived(
-		chat.online && !busy && !chat.attachment && !chat.back && draft.text.trim() === '' && asking === undefined
+		chat.online && !busy && !chat.attachment && !chat.back && draft.text.trim() === '' && waits === undefined
 	);
+
+	/** MA-35: an answer tapped folds, and its button goes; the next question's first answer takes the focus when it
+	 * arrives, unless the member has moved it somewhere of their own (the composer, another control). */
+	const nextQuestion = $derived(openQuestion(messages));
+	let focusedFor: string | undefined;
+	$effect(() => {
+		const id = nextQuestion;
+		if (id === focusedFor) return;
+		focusedFor = id;
+		if (!id) return;
+		untrack(() => {
+			const lost = (el: Element | null) => !el || el === document.body || el.classList.contains('gf-fold');
+			if (!lost(document.activeElement)) return;
+			void tick().then(() => {
+				if (!lost(document.activeElement)) return;
+				const card = [...document.querySelectorAll<HTMLElement>('[data-question]')].find(
+					(el) => el.dataset.question === id
+				);
+				card?.querySelector<HTMLButtonElement>('.gf-ans')?.focus({ preventScroll: true });
+			});
+		});
+	});
 
 	const privacy = usePrivacy();
 	/** MA-35: the household's pause, a line at the top of the chat until it is resumed. */
 	const pause = usePause();
 	const paused = $derived(pause?.flag);
-	const line = $derived(paused ? chatLine(paused, admin) : undefined);
+	const line = $derived(paused ? chatLine(paused, admin, undefined, pause?.clock) : undefined);
 	/** MA-35 (b1): four chips at most, following the conversation, Help last. */
 	const chips = $derived(suggestionsFor(messages, { admin, paused: paused !== undefined, askAbout }));
 	/** MA-35: what waits offline says what it waits for: a typed pause, or a setup answer. */
 	const offlineWords = $derived.by(() => {
-		const pauseWaits = messages.some(
-			(m) => m.role === 'member' && m.delivery === 'waiting' && /^\/?pause\.?$/i.test(m.text.trim())
-		);
-		if (pauseWaits)
+		const waiting = (re: RegExp) =>
+			messages.some((m) => m.role === 'member' && m.delivery === 'waiting' && re.test(m.text.trim()));
+		if (waiting(RESUME))
+			return 'You’re offline. “resume” waits here and goes once you’re back; nothing is resumed until then.';
+		if (waiting(/^\/?pause\.?$/i))
 			return 'You’re offline. “pause” waits here and goes once you’re back; nothing is paused until then.';
 		const setupWaits = messages.some((m) => Object.keys(m.waiting ?? {}).some((card) => card.startsWith('setup.')));
 		if (setupWaits) return 'You’re offline. Your answer waits here and is saved once you’re back.';
@@ -232,9 +252,13 @@
 	</div>
 {/if}
 
+{#if pause}
+	<!-- MA-35: one status region stays in place, so the pause and its resume are heard although the line leaves -->
+	<p class="sr-only" role="status">{pause.status(line ? `${line.head} ${line.rest}` : undefined)}</p>
+{/if}
 {#if line}
 	<!-- MA-35 (b1): the household is paused; the line stays at the top of the chat until it is resumed -->
-	<div class="pzb" class:pz-m={!pause?.admin} role="status" data-testid={TestIDs.chatPauseLine}>
+	<div class="pzb" class:pz-m={!pause?.admin} data-testid={TestIDs.chatPauseLine}>
 		<CirclePause class="pz-i" aria-hidden="true" />
 		<span class="pz-t"><b>{line.head}</b> <span class="pz-s">{line.rest}</span></span>
 		{#if pause?.admin}
@@ -243,7 +267,7 @@
 				class="mp-btn mp-btn-tinted mp-btn-small"
 				data-testid={TestIDs.chatPauseResume}
 				onclick={() => {
-					pause.resume();
+					pause.resume('chat');
 				}}
 			>
 				<CirclePlay class="lc" aria-hidden="true" />Resume
@@ -313,6 +337,12 @@
 			}
 			if (holdsOffline(action, chat.online)) {
 				held = true;
+				return;
+			}
+			// MA-35: offline, the pause card's Resume and Try again wait in the outbox as their words, once
+			const typed = typedOffline(action, chat.online);
+			if (typed) {
+				void chat.command(typed.text, typed.same);
 				return;
 			}
 			void chat.tap(card, action);

@@ -112,6 +112,8 @@ describe('MA-35 AC6: /help lists what the member may do', () => {
 		]);
 		const rows = card.body.groups.flatMap((g) => g.rows);
 		expect(rows).toHaveLength(13);
+		// What's due asks for this week, so its note says this week, not the next 30 days
+		expect(rows.find((x) => x.id === 'due')).toMatchObject({ note: 'this week', run: 'What’s due this week?' });
 		expect(rows.map((x) => x.command).filter(Boolean)).toEqual([
 			'/whatif',
 			'/privacy',
@@ -215,7 +217,10 @@ describe('MA-35 AC3: /add and /update start the right guided flow', () => {
 	it('MA-35 AC3: a member who is not an admin is refused /add before any question', async () => {
 		const r = rig(MEMBER.id);
 		await r.say('/add');
-		expect(r.last()?.text).not.toBe(ADD_ANYTHING_REPLY);
+		expect(r.last()?.text).toBe(
+			`Only an admin can add records here. ${ADMIN.name} is the household’s admin: they can register it from their own chat.`
+		);
+		expect(r.last()?.cards ?? []).toEqual([]);
 	});
 });
 
@@ -230,6 +235,7 @@ describe('MA-35 AC4: /privacy turns Hide amounts on at once, no Confirm, no audi
 			expect(card.body.text).toContain(`Your phone, ${OTHERS.map((n) => `${n}’s`).join(' and ')} screens`);
 			expect(card.body.audit).toBeUndefined();
 			expect(card.body.actions?.map((a) => a.id)).toEqual(['show']);
+			// no row in the ledger: it is this browser's own setting
 			expect(r.last()?.follow?.[0]).toMatchObject({ label: 'Show amounts', run: 'Show amounts' });
 			expect(r.frames.some((f) => f.event === 'records.changed')).toBe(false);
 		}
@@ -265,7 +271,37 @@ describe('MA-35 AC5: /pause and /resume set the household’s flag at once', () 
 			`${OTHERS.join(' and ')} are told in their chats.`
 		]);
 		expect(card.body.actions?.map((a) => a.id)).toEqual(['resume']);
-		expect(card.body.audit).toMatch(new RegExp(`^Audit · Paused · ${ADMIN.name} · Wed 2 Dec \\d\\d:\\d\\d$`));
+		expect(card.body.audit).toBe(`Audit · Paused · ${ADMIN.name} · Wed 2 Dec 21:10`);
+	});
+
+	it('MA-35 AC5: the pause and the resume take day and time from one clock, so a resume never reads before its pause', async () => {
+		// the figure set's day is Wed 2 Dec; the browser's real day is a week on, paused at 23:50 and resumed at 00:10
+		const clock = manual('2026-12-09T23:50:00Z');
+		const h = new StubHousehold();
+		const written: string[] = [];
+		const fake = new FakeTransport(clock, 1, 1, h, undefined, undefined, {
+			pause: new StubPause(store()),
+			audit: (what, by, at) => written.push(`${what} ${by} ${at.toISOString()}`)
+		});
+		let timeline: Timeline = emptyTimeline();
+		fake.connect((f) => (timeline = applyFrame(timeline, f, () => clock.now())));
+		await fake.send({ id: 'p', text: 'pause' });
+		clock.run();
+		clock.set('2026-12-10T00:10:00Z');
+		await fake.send({ id: 'r', text: 'resume' });
+		clock.run();
+		const audits = timeline.messages
+			.flatMap((m) => m.cards ?? [])
+			.flatMap((c) => (isNoticeCard(c) ? [c.body.audit] : []));
+		expect(audits).toEqual([
+			`Audit · Paused · ${ADMIN.name} · Wed 2 Dec 23:50`,
+			`Audit · Resumed · ${ADMIN.name} · Thu 3 Dec 00:10`
+		]);
+		// each is a row in the ledger Audit reads
+		expect(written).toEqual([
+			`paused ${ADMIN.id} 2026-12-09T23:50:00.000Z`,
+			`resumed ${ADMIN.id} 2026-12-10T00:10:00.000Z`
+		]);
 	});
 
 	it('MA-35 AC5: /pause works typed, and a second pause says it is paused already', async () => {
@@ -286,8 +322,11 @@ describe('MA-35 AC5: /pause and /resume set the household’s flag at once', () 
 		expect(r.signals('household.paused').at(-1)).toEqual({ paused: false });
 		const card = notice(r.last());
 		expect(card.body.over).toBe('Resumed · at once');
-		expect(card.body.lines?.[0]?.text).toMatch(/^Missed while paused: .*prices.* and .*Projection run\./);
-		expect(card.body.audit).toMatch(new RegExp(`^Audit · Resumed · ${ADMIN.name}`));
+		// the runs are London's (ARCHITECTURE §5.3), whatever zone the browser is in
+		expect(card.body.lines?.[0]?.text).toBe(
+			'Missed while paused: Wednesday night’s prices and this morning’s Projection run. Figures stay at the Tue 1 Dec close until the next run.'
+		);
+		expect(card.body.audit).toBe(`Audit · Resumed · ${ADMIN.name} · Thu 3 Dec 08:05`);
 		await r.say('resume');
 		expect(r.last()?.text).toBe('MyPaisa isn’t paused: check-ins, alerts and the nightly runs are on.');
 	});
@@ -341,6 +380,8 @@ describe('MA-35 AC5: /pause and /resume set the household’s flag at once', () 
 			`Pausing stops check-ins and alerts for the whole household, so an admin decides it. ${ADMIN.name} is the household’s admin. Nothing changed.`
 		);
 		expect(card.body.actions?.map((a) => a.label)).toEqual([`Tell ${ADMIN.name}`, 'Quiet hours for me']);
+		// board: Tell is tinted, Quiet hours for me a plain text button
+		expect(card.body.actions?.map((a) => a.plain ?? false)).toEqual([false, true]);
 		await r.fake.tap(card.id, 'basics.tell');
 		r.clock.run();
 		expect(r.last()?.text).toMatch(new RegExp(`^${ADMIN.name} will see it in their chat`));
@@ -374,6 +415,7 @@ describe('MA-35 AC5: /pause and /resume set the household’s flag at once', () 
 		const card = notice(r.last());
 		expect(card.body.title).toBe('The pause did not go through');
 		expect(card.body.text).toMatch(/nothing changed/);
+		expect(card.body.actions).toEqual([{ id: 'again', label: 'Try again', icon: 'rotate' }]);
 		await r.fake.tap(card.id, 'basics.again');
 		r.clock.run();
 		expect(r.pause.get()?.by).toBe(ADMIN.id);

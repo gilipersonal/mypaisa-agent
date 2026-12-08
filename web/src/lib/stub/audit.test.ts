@@ -625,3 +625,37 @@ describe('the ledger holds the sums the boards state', () => {
 		).toBe('0.35');
 	});
 });
+
+describe('MA-35 AC5: the household’s pause and its resume keep their audit rows', () => {
+	it('MA-35 AC5: each is a row, newest first, the household’s, that every member sees, with its story', async () => {
+		const s = admin();
+		const before = (await s.changes('household', WEEK)).first ?? 0;
+		s.paused('paused', ADMIN.id, `${TODAY}T21:10`);
+		s.paused('resumed', ADMIN.id, `${TODAY}T21:40`);
+		const list = await s.changes('household', { ...WEEK, range: { kind: 'today' } });
+		const [resumed, paused] = list.days[0]?.items ?? [];
+		expect(paused).toMatchObject({
+			id: before + 1,
+			time: '21:10',
+			title: 'MyPaisa paused for the household',
+			how: 'chat',
+			who: ADMIN.name,
+			change: { label: 'Scheduled runs', before: 'On', after: 'Paused' }
+		});
+		expect(resumed).toMatchObject({ id: before + 2, time: '21:40', title: 'MyPaisa resumed for the household' });
+		const story = await s.row(before + 2);
+		expect(story.heading).toBe('Resumed');
+		expect(story.facts.find((f) => f.label === 'Through')?.value).toBe(
+			'“resume” in the chat, at once, with no Confirm'
+		);
+		expect(list.menus.records.some((r) => r.label === 'The household’s pause')).toBe(true);
+		// a member who is not an admin sees the household's switch too
+		const m = new StubAuditSource({ me: MEMBER.id });
+		m.paused('paused', ADMIN.id, `${TODAY}T21:10`);
+		expect(ids((await m.changes('household', WEEK)).days)[0]).toBeGreaterThan(before);
+		// a household that starts empty still keeps them
+		const empty = new StubAuditSource({ me: ADMIN.id, empty: true });
+		empty.paused('paused', ADMIN.id, `${TODAY}T21:10`);
+		expect((await empty.changes('household', WEEK)).total).toBe(1);
+	});
+});

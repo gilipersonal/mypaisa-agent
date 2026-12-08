@@ -203,6 +203,8 @@ function byDay<T>(items: readonly T[], at: (t: T) => string, today: string, unit
 }
 
 const NOT_FOUND = 'not_found';
+/** MA-35: the record a pause's rows are about: the household's own switch, no record of the figure set's. */
+const PAUSE_RECORD = 'household:pause';
 
 export class StubAuditSource implements AuditSource {
 	readonly moment: Moment;
@@ -215,6 +217,8 @@ export class StubAuditSource implements AuditSource {
 	readonly #scenario: AuditScenario;
 	/** Rows written while the page is open: each file opened through Audit. */
 	readonly #opened: LedgerRow[] = [];
+	/** MA-35: rows the chat writes while the page is open: the household's pause and its resume. */
+	readonly #written: LedgerRow[] = [];
 	/** The board's own openings, given out once each: the 10:02 link to the CAS, and the 10:06 one to the spreadsheet. */
 	readonly #scripted = new Map<string, { row: number; at: string; until: string; ended: boolean }>();
 	#failed = false;
@@ -271,10 +275,51 @@ export class StubAuditSource implements AuditSource {
 
 	/** Every row the member may see at this moment, newest first. */
 	#rows(): LedgerRow[] {
-		if (this.#empty) return [];
-		return [...this.#opened, ...this.#l.rows.filter((r) => this.#here(r) && this.#sees(r.owners))].sort(
+		const written = this.#written.filter((r) => this.#sees(r.owners));
+		if (this.#empty) return [...written].sort((a, b) => b.id - a.id);
+		return [...this.#opened, ...written, ...this.#l.rows.filter((r) => this.#here(r) && this.#sees(r.owners))].sort(
 			(a, b) => b.id - a.id
 		);
+	}
+
+	/** The next row's number, after every row there is. */
+	#nextRow(): number {
+		const ids = [
+			...this.#l.rows.filter((r) => this.#here(r)).map((r) => r.id),
+			...this.#opened.map((r) => r.id),
+			...this.#written.map((r) => r.id)
+		];
+		return Math.max(0, ...ids) + 1;
+	}
+
+	/** MA-35 (b1: "pause and resume keep theirs"): the household's pause, or its resume, as the chat made it: one row,
+	 * the household's, made by `who` at `at` (the household's day and time, "2026-12-02T21:10"). Hide amounts writes none:
+	 * it is a browser's own setting. */
+	paused(what: 'paused' | 'resumed', who: string, at: string): void {
+		const id = this.#nextRow();
+		const [before, after] = what === 'paused' ? ['On', 'Paused'] : ['Paused', 'On'];
+		const run = `r-${String(1244 + this.#opened.length + this.#written.length)}`;
+		this.#written.push({
+			id,
+			at,
+			who,
+			how: 'chat',
+			title: `MyPaisa ${what} for the household`,
+			change: { label: 'Scheduled runs', before, after },
+			record: PAUSE_RECORD,
+			owners: this.#household.members.map((m) => m.id),
+			heading: what === 'paused' ? 'Paused' : 'Resumed',
+			about: 'The household’s scheduled runs · check-ins, alerts, the digest, the nightly prices and Projection run',
+			fields: [{ field: 'Scheduled runs', before, after }],
+			through: `“${what === 'paused' ? 'pause' : 'resume'}” in the chat, at once, with no Confirm`,
+			run: {
+				id: run,
+				title: `Run ${run} · Chat · ${this.#name(who)}`,
+				line: [`No model was involved. The api checked ${this.#name(who)}’s role, then set the flag.`]
+			},
+			noFile: 'No file is behind this change: it was asked for in the chat.',
+			gist: `MyPaisa ${what}`
+		});
 	}
 
 	#files(): LedgerFile[] {
@@ -291,6 +336,7 @@ export class StubAuditSource implements AuditSource {
 	}
 
 	#recordName(id: string): string {
+		if (id === PAUSE_RECORD) return 'The household’s pause';
 		if (id.startsWith('file:')) return this.#l.files.find((f) => `file:${f.id}` === id)?.name ?? id;
 		return [...this.#l.records, ...this.#l.preferences].find((r) => r.id === id)?.name ?? id;
 	}

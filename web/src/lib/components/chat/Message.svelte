@@ -46,6 +46,9 @@
 	// Privacy mode hides the amounts in the conversation too (board Browser · Dashboard, privacy on).
 	const privacy = usePrivacy();
 	const text = $derived(maskAmounts(message.text, privacy.on));
+	/** MA-35 (b1): the opening words drawn in bold, and the rest after them. */
+	const lead = $derived(message.lead && message.text.startsWith(message.lead) ? message.lead : undefined);
+	const rest = $derived(lead ? maskAmounts(message.text.slice(lead.length), privacy.on) : text);
 </script>
 
 {#if message.role === 'member'}
@@ -85,7 +88,8 @@
 				</div>
 			{:else if message.text}
 				<div class="ait">
-					{text}{#if message.phase === 'streaming'}<span class="caret" aria-hidden="true"></span>{/if}
+					{#if lead}<b>{lead}</b>{/if}{rest}{#if message.phase === 'streaming'}<span class="caret" aria-hidden="true"
+						></span>{/if}
 				</div>
 			{/if}
 			{#if message.chips}

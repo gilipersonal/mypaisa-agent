@@ -1,0 +1,47 @@
+[
+ {
+  "id": "r1-b2",
+  "finding": "MA-35's notes said Hide amounts from the chat was audited and did not record the b1 pick's answers.",
+  "fix": "The notes record the pick's answers: a holding at step 2 has its Confirm, a member is offered quiet hours, Hide amounts from the chat has no audit row while pause and resume keep theirs, pause offline waits.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-35'];n=r['notes'];assert 'Hide amounts from the chat has no audit row' in n and 'pause and resume keep theirs' in n and '(both audited)' not in n and 'quiet hours' in n\""
+  }
+ },
+ {
+  "id": "r1-b3",
+  "finding": "Arun's four calls on the invited member's setup were in no record, and ARCHITECTURE had no line on what a member is told.",
+  "fix": "MA-35's notes carry Arun's 8 Dec yes and the four calls; ARCHITECTURE 8.4 says what the invited member is told and that her answer has no audit row; the row cites 4.5 and 8.4.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-35'];assert 'Arun, 8 Dec 2026 (yes on PR #194' in r['notes'] and 'Only when I ask' in r['notes'] and '8.4' in r['arch'] and '4.5' in r['arch'];a=' '.join(open('ARCHITECTURE.md').read().split());assert 'she is told what an admin adds or changes in what she may see' in a and 'with no Confirm and no audit row' in a\""
+  }
+ },
+ {
+  "id": "r1-b4",
+  "finding": "The build's differences from the board (no pause banner on the Admin center, pause and resume audit lines on the card only, and the rest) were recorded nowhere.",
+  "fix": "The banner is on the Admin center (AdminHead, AdminFrame); pause and resume write rows to the stub's audit ledger; the remaining differences are recorded in MA-35's notes.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-35'];assert 'as drawn except' in r['notes'];assert 'PauseBanner' in open('web/src/lib/components/admin/AdminHead.svelte').read() and 'PauseBanner' in open('web/src/lib/components/admin/AdminFrame.svelte').read()\" && corepack pnpm@12.16.1 --dir web exec vitest run src/lib/stub/audit.test.ts -t 'each is a row, newest first'"
+  }
+ },
+ {
+  "id": "r1-b5",
+  "finding": "screens-shell was recorded as published while its live caption still read 3 boards.",
+  "fix": "The page sent whole (v23) and read back: the receipt matches what was sent.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;e=json.load(open('docs/confluence.json'))['pages']['screens-shell'];assert e['version']>=23 and e.get('readback_ok') is True and e['readback_source_sha256']==e['source_sha256']\""
+  }
+ },
+ {
+  "id": "r1-f1",
+  "finding": "The setup's folded line could not be tapped to change it once the setup ended (an invited member) or once the next question sat in another turn (the owner after a typed holding).",
+  "fix": "#reopen takes the tapped card and reopens its own turn, after the end too for an invited member.",
+  "check": {
+   "type": "cmd",
+   "run": "corepack pnpm@12.16.1 --dir web exec vitest run src/lib/chat/setup.test.ts -t 'tapped after her setup ends|folded currency asks again'"
+  }
+ }
+]

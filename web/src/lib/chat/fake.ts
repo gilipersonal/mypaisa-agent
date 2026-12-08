@@ -23,6 +23,7 @@ import {
 	type FlowScenario
 } from '#lib/stub/flows.ts';
 import { HOUSEHOLD, liquidityOf, totals, type Totals } from '#lib/stub/sums.ts';
+import { HouseholdClock } from '#lib/stub/clock.ts';
 import { StubPause } from '#lib/stub/pause.ts';
 import { BasicsScript, NET_WORTH, aliasOf, type Follow } from './basics.ts';
 import type { CheckInScript } from './checkins.ts';
@@ -129,6 +130,10 @@ function ownerWords(h: StubHousehold, chip: string | undefined): string {
 /** MA-35: the chat basics' stub state: the household's pause flag, a first-run setup, and `?pause=fail`. */
 export interface BasicsOptions {
 	pause?: StubPause;
+	/** The household's clock, which the door shares; by default one made on the household's day when the chat is. */
+	days?: HouseholdClock;
+	/** The audit ledger the pause and the resume write their rows to (the stub's, which Audit reads). */
+	audit?: (what: 'paused' | 'resumed', by: string, at: Date) => void;
 	setup?: SetupScenario | undefined;
 	pauseFails?: boolean;
 }
@@ -227,6 +232,7 @@ export class FakeTransport implements ChatTransport {
 		/** MA-35: the household's pause flag and a first-run setup; by default the address's own. */
 		basics: BasicsOptions = basicsOptionsOf(typeof location === 'undefined' ? '' : location.search)
 	) {
+		const days = basics.days ?? new HouseholdClock(this.#h().today, clock.now());
 		this.#basics = new BasicsScript({
 			emit: (event, data) => {
 				this.#emit(event, data);
@@ -235,12 +241,14 @@ export class FakeTransport implements ChatTransport {
 				this.#after(key, fn, ms);
 			},
 			now: () => this.clock.now(),
+			days,
 			household: () => this.#h(),
 			pause: basics.pause ?? new StubPause(),
 			ask: (id, text) => {
 				this.#answer({ id, text });
 			},
-			...(basics.pauseFails ? { pauseFails: true } : {})
+			...(basics.pauseFails ? { pauseFails: true } : {}),
+			...(basics.audit ? { audit: basics.audit } : {})
 		});
 		this.#setup = new SetupScript(
 			{
@@ -251,6 +259,7 @@ export class FakeTransport implements ChatTransport {
 					this.#after(key, fn, ms);
 				},
 				now: () => this.clock.now(),
+				days,
 				household: () => this.#h()
 			},
 			basics.setup
@@ -411,20 +420,22 @@ export class FakeTransport implements ChatTransport {
 		this.#cancels.set(key, cancel);
 	}
 
-	#answer(message: Outgoing): void {
+	/** `command`: the words stand for a command typed (/add, /update), so a setup question waiting does not take them. */
+	#answer(message: Outgoing, command = false): void {
 		const id = message.id;
 		if (message.file) {
 			this.#emit('reading', { turn_id: id, text: 'Reading it…', meta: READING_META });
 			return;
 		}
 		// MA-35: a command typed as another script's words (/add, /update), Help, pause, Hide amounts, the setup's answers.
+		// A command goes to the rest of the chat even while a setup question waits.
 		const alias = aliasOf(message.text);
 		if (alias) {
-			this.#answer({ ...message, text: alias });
+			this.#answer({ ...message, text: alias }, true);
 			return;
 		}
 		if (this.#basics.answer(message)) return;
-		if (this.#setup.answer(message)) return;
+		if (!command && this.#setup.answer(message)) return;
 		// MA-36: the Portfolio card; the door reads its figures.
 		if (PORTFOLIO_ASK.test(message.text)) {
 			this.#emit('message', { id, role: 'agent', text: '', cards: [portfolioCard(id, this.household)] });

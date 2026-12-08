@@ -1940,7 +1940,16 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   the page at that record (MA-80 a1, Arun, 1 Dec 2026). The chat's chips
   follow the conversation, at most four, Help last; the first-run setup is a
   card per step, and an invited member gets a short setup of her own, how
-  often to be told things (MA-35 b1). A file sent in the chat registers on
+  often to be told things (MA-35 b1): as it happens, a daily or a weekly
+  summary, or only when she asks; her answer is saved to her own preferences
+  with no Confirm and no audit row, she is told what an admin adds or changes
+  in what she may see and how the household's total moves, and nothing
+  reaches her unasked until she answers (Arun, 8 Dec 2026). Pause and Hide
+  amounts typed in the chat act at once with no Confirm: pause and resume
+  keep their audit rows and any admin may resume, a member who is not an
+  admin is offered her own quiet hours instead, and a pause typed offline
+  waits until it is sent; Hide amounts from the chat writes no audit row
+  (MA-35 b1, Arun, 1 Dec 2026). A file sent in the chat registers on
   the same card as a sentence, with a "What the file says" fold (MA-37 c2);
   "What changed this week?" lists the last seven days' changes by day, as
   Audit shows them, only those the asker may see (MA-40 d1).

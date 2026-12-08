@@ -6,21 +6,19 @@
  * is the household's and only an admin adds what is held. Until that answer is saved she is told nothing unasked, and
  * it is her own preference, with no audit row.
  *
- * In the stub, `?setup=owner` opens as a new owner on an empty household, `?setup=invited` as an invited member who is
- * not an admin (`?as=` names which); `?save=fail` makes the first answer not save, `?save=slow` holds each save for four
- * seconds. Every name is the stub household's, never written here. */
+ * In the stub, `?setup=owner` opens as the household's owner on an empty household (whoever else `?as=` names), and
+ * `?setup=invited` as an invited member who is not an admin (`?as=` names which); `?save=fail` makes the first answer not
+ * save, `?save=slow` holds each save for four seconds. Every name is the stub household's, never written here. */
 import type { CardRow, ConfirmCard } from '#lib/cards/kinds.ts';
 import type { FlowAnswer, QuestionBody, QuestionCard } from '#lib/cards/flow.ts';
 import { CARD_SCHEMA_VERSION, type CardEnvelope } from '#lib/cards/types.ts';
 import { formatMoney, type Currency } from '#lib/formatting/money.ts';
 import { maskAmounts } from '#lib/privacy/mask.ts';
-import household from '#lib/stub/household-v5.json' with { type: 'json' };
-import { holdingNamed } from '#lib/stub/flows.ts';
-import type { StubAsset, StubHousehold } from '#lib/stub/household.ts';
+import type { HouseholdClock } from '#lib/stub/clock.ts';
+import { HOLDINGS, holdingNamed, money as moneyIn, type FlowHolding } from '#lib/stub/flows.ts';
+import { ownerOf, type StubAsset, type StubHousehold, type StubMember } from '#lib/stub/household.ts';
 import { COUNTRY_WORD, kindWord, listWords } from '#lib/stub/record-parts.ts';
-import { HOUSEHOLD, totals } from '#lib/stub/sums.ts';
-import { dayLabel } from '#lib/stub/dates.ts';
-import { timeOf } from './days.ts';
+import { HOUSEHOLD, toGbp, totals } from '#lib/stub/sums.ts';
 import { amountOf } from './flows.ts';
 import type { Follow } from './basics.ts';
 import type { CardAction, Outgoing } from './transport.ts';
@@ -42,14 +40,21 @@ export function setupScenarioOf(search: string): SetupScenario | undefined {
 	return { kind, ...(save === 'fail' || save === 'slow' ? { save } : {}) };
 }
 
-/** Who an invited member's setup opens as, unless `?as=` names one: the stub household's first member who is not an
- * admin, read from the figure set so no name is written here. */
-export const INVITED_MEMBER: string = household.members.find((m) => !m.admin)?.id ?? '';
+/** Who a setup opens as, from the members of the household in use, so no name is written here: the owner's setup is
+ * always the household's owner (a member is never told she owns it); an invited member's is the member `named` (`?as=`)
+ * when she is not an admin, else the household's first member who is not one. */
+export function setupMember(kind: SetupKind, members: readonly StubMember[], named?: string): string | undefined {
+	if (kind === 'owner') return members.find((m) => m.role === 'owner')?.id ?? (ownerOf(members) || undefined);
+	const them = members.filter((m) => !m.admin);
+	return (them.find((m) => m.id === named) ?? them[0])?.id;
+}
 
 export interface SetupHost {
 	emit(event: string, data: Record<string, unknown>): void;
 	after(key: string, fn: () => void, ms?: number): void;
 	now(): Date;
+	/** The household's clock: the audit line's day and time come from it. */
+	days: HouseholdClock;
 	household(): StubHousehold | undefined;
 }
 
@@ -62,6 +67,8 @@ interface Asking {
 }
 
 const SLOW_MS = 4000;
+/** A typed answer that says no to something is asked again, never read as the thing it names ("not every day"). */
+const NOT = /\b(?:not|no|don['’]?t|dont|won['’]?t)\b/i;
 const CURRENCIES: readonly { id: Currency; label: string; words: string; typed: RegExp }[] = [
 	{ id: 'GBP', label: 'Pounds (GBP)', words: 'pounds', typed: /\b(?:pounds?|gbp|sterling)\b|£/i },
 	{ id: 'INR', label: 'Rupees (INR)', words: 'rupees', typed: /\b(?:rupees?|inr)\b|₹/i },
@@ -73,9 +80,14 @@ const OFTEN: readonly { id: string; label: string; fold: string; typed: RegExp }
 		id: 'all',
 		label: 'Alerts, check-ins and the Monday digest',
 		fold: 'Alerts, check-ins and the digest',
-		typed: /digest|everything|all/i
+		typed: /\b(?:digest|everything|all)\b/i
 	},
-	{ id: 'alerts', label: 'Only alerts and check-ins', fold: 'Only alerts and check-ins', typed: /only|alerts/i }
+	{
+		id: 'alerts',
+		label: 'Only alerts and check-ins',
+		fold: 'Only alerts and check-ins',
+		typed: /\b(?:only|alerts?)\b/i
+	}
 ];
 /** An invited member's answers: check-ins and the Monday digest go to the admins (ARCHITECTURE §10.1, §14.2). */
 const TOLD: readonly { id: string; label: string; done: string; typed: RegExp }[] = [
@@ -83,21 +95,21 @@ const TOLD: readonly { id: string; label: string; done: string; typed: RegExp }[
 		id: 'happens',
 		label: 'As it happens',
 		done: 'You’re told as things happen, and nothing more unless you ask.',
-		typed: /happens|always|every/i
+		typed: /\b(?:as it happens|happens|always|everything|right away|straight away|at once)\b/i
 	},
 	{
 		id: 'daily',
 		label: 'A daily summary',
 		done: 'One summary a day, and nothing more unless you ask.',
-		typed: /dai|day/i
+		typed: /\b(?:daily|day)\b/i
 	},
 	{
 		id: 'weekly',
 		label: 'A weekly summary',
 		done: 'One summary a week, and nothing more unless you ask.',
-		typed: /week/i
+		typed: /\b(?:weekly|week)\b/i
 	},
-	{ id: 'ask', label: 'Only when I ask', done: 'Nothing comes unless you ask.', typed: /ask|never|nothing/i }
+	{ id: 'ask', label: 'Only when I ask', done: 'Nothing comes unless you ask.', typed: /\b(?:ask|never|nothing)\b/i }
 ];
 const LABEL: Record<Step, string> = {
 	currency: 'Base currency',
@@ -119,8 +131,18 @@ export class SetupScript {
 	#askedIn = new Map<Step, string>();
 	#failed = false;
 	#done = false;
-	/** A holding named at step 2, waiting on its own Confirm. */
-	#holding: { card: string; turn: string; asset: StubAsset; before: number | undefined } | undefined;
+	/** An answer is being saved: a folded line tapped then reopens nothing. */
+	#saving = false;
+	/** A holding named at step 2, on its own card: open until Confirm, Cancel or Edit is tapped, and only then. */
+	#holding:
+		| {
+				card: string;
+				turn: string;
+				asset: StubAsset;
+				before: number | undefined;
+				state: 'open' | 'saved' | 'cancelled';
+		  }
+		| undefined;
 
 	constructor(
 		private readonly host: SetupHost,
@@ -129,7 +151,16 @@ export class SetupScript {
 
 	/** Whether a setup is still waiting: until it ends nothing is told unasked (the check-ins wait). */
 	get pending(): boolean {
-		return this.scenario !== undefined && !this.#done;
+		return this.#mine() && !this.#done;
+	}
+
+	/** Whether the setup is the signed-in member's: the owner's for the household's owner, an invited member's for a
+	 * member who is not an admin. The shell opens each as its member (`setupMember`); any other opens nothing. */
+	#mine(): boolean {
+		const h = this.host.household();
+		const me = h?.member(h.me);
+		if (!this.scenario || !me) return false;
+		return this.scenario.kind === 'owner' ? me.role === 'owner' : !me.admin;
 	}
 
 	owns(cardId: string): boolean {
@@ -139,7 +170,7 @@ export class SetupScript {
 	/** The chat connected on a first sign-in: the welcome and the first question. */
 	arrive(): void {
 		const h = this.host.household();
-		if (!this.scenario || !h || this.#done || this.#asking) return;
+		if (!this.scenario || !h || !this.#mine() || this.#done || this.#asking) return;
 		this.host.after('setup.arrive', () => {
 			this.#ask(this.scenario?.kind === 'invited' ? 'told' : 'currency', this.#fold.turn, this.#welcome(h));
 		});
@@ -171,7 +202,7 @@ export class SetupScript {
 			return;
 		}
 		if (id === 'reopen') {
-			this.#reopen();
+			this.#reopen(cardId);
 			return;
 		}
 		const asking = this.#asking;
@@ -184,18 +215,24 @@ export class SetupScript {
 
 	/* ---------- the questions ---------- */
 
+	/** The welcome's opening words, drawn in bold (boards 3 and 13). */
+	#lead(h: StubHousehold): string {
+		return this.scenario?.kind === 'invited'
+			? `Welcome to MyPaisa, ${h.member(h.me)?.name ?? ''}.`
+			: 'Welcome to MyPaisa.';
+	}
+
 	#welcome(h: StubHousehold): string {
-		const me = h.member(h.me);
 		if (this.scenario?.kind === 'invited') {
 			const owner = h.members.find((m) => m.role === 'owner')?.name ?? 'The owner';
 			return [
-				`Welcome to MyPaisa, ${me?.name ?? ''}. ${owner} invited you to the household. You’re a member: you see the household’s figures and ask about them, and an admin adds and changes them.`,
+				`${this.#lead(h)} ${owner} invited you to the household. You’re a member: you see the household’s figures and ask about them, and an admin adds and changes them.`,
 				'One question to set up. Your answer is saved as you give it, and you can change it later in You.',
 				NEVER
 			].join('\n\n');
 		}
 		return [
-			'Welcome to MyPaisa. You’re the first one here, so this household is yours: you’re its owner and its first admin.',
+			`${this.#lead(h)} You’re the first one here, so this household is yours: you’re its owner and its first admin.`,
 			'Three questions to set up. Each answer is saved as you give it, and you can change any of them later in You.',
 			NEVER
 		].join('\n\n');
@@ -213,12 +250,13 @@ export class SetupScript {
 					answers: CURRENCIES.map((c) => ({ id: c.id, label: c.label })),
 					placeholder: 'Or type a currency'
 				};
-			case 'hold':
+			case 'hold': {
+				const example = this.#example();
 				return {
 					...base,
 					over: 'Setup · 2 of 3',
 					title: 'What do you hold?',
-					text: 'Send a factsheet or a screenshot of your valuations, or type it, such as “Balanced in my Monzo ISA, £22,925”. Each holding gets its own card to confirm.',
+					text: `Send a factsheet or a screenshot of your valuations, or type it${example ? `, such as “${example}”` : ''}. Each holding gets its own card to confirm.`,
 					answers: [
 						{ id: 'file', label: 'Send a file', kind: 'file' },
 						{ id: 'type', label: 'Type it', kind: 'type' },
@@ -226,6 +264,7 @@ export class SetupScript {
 					],
 					placeholder: 'Or type what you hold'
 				};
+			}
 			case 'often':
 				return {
 					...base,
@@ -275,6 +314,7 @@ export class SetupScript {
 		}
 		this.#answers.set(step, { id, value });
 		this.#asking = undefined;
+		this.#saving = true;
 		this.#send(asking.turn, this.#turnText(asking.turn), [], true);
 		this.host.after(
 			`${asking.card}.saved`,
@@ -288,10 +328,16 @@ export class SetupScript {
 	/** Saved: the door is told (the currency pill moves at once), and the next question comes, or the setup ends. */
 	#saved(step: Step, id: string, turn: string): void {
 		const h = this.host.household();
+		this.#saving = false;
 		if (!h) return;
 		if (step === 'currency') this.host.emit('settings.currency', { currency: id });
 		if (step === 'told' || step === 'often') h.setToldHow(h.me, id);
 		const next = this.#next();
+		// A holding's card still open: the last question comes after it, as its hint says.
+		if (next && this.#holding?.state === 'open') {
+			this.#send(turn, this.#turnText(turn), []);
+			return;
+		}
 		if (next) {
 			this.#ask(next, turn, this.#turnText(turn));
 			return;
@@ -305,35 +351,62 @@ export class SetupScript {
 		return (['currency', 'hold', 'often'] as const).find((s) => !this.#answers.has(s));
 	}
 
-	/** A folded line tapped while the setup is still going: its question is asked again in place of the one waiting. */
-	#reopen(): void {
-		const asking = this.#asking;
-		if (this.#done || !asking) return;
-		if (asking.turn !== this.#fold.turn) return;
+	/** A folded line tapped (b1: "can be tapped to change it"): the last answer folded on that card is asked again in
+	 * its own turn, and a question waiting in another turn leaves it, to come again once the answer is saved. The
+	 * owner's lines change until the setup ends; an invited member's one line changes after it too, and her answer is
+	 * saved again. A holding's line is its card's, and a line tapped while an answer saves changes nothing. */
+	#reopen(cardId: string): void {
+		if (this.#saving || (this.#done && this.scenario?.kind !== 'invited')) return;
+		const turn =
+			cardId === this.#fold.card ? this.#fold.turn : cardId.endsWith('.fold') ? cardId.slice(0, -5) : undefined;
+		if (turn === undefined) return;
 		const step = [...this.#answers.keys()]
-			.filter((s) => this.#askedIn.get(s) === asking.turn && this.#answers.get(s)?.id !== 'holding')
+			.filter((s) => this.#askedIn.get(s) === turn && this.#answers.get(s)?.id !== 'holding')
 			.at(-1);
 		if (!step) return;
+		const waiting = this.#asking;
 		this.#answers.delete(step);
-		this.#ask(step, asking.turn, this.#turnText(asking.turn));
+		if (waiting && waiting.turn !== turn) this.#send(waiting.turn, this.#turnText(waiting.turn), []);
+		this.#ask(step, turn, this.#turnText(turn));
 	}
 
 	/* ---------- a holding named at step 2 ---------- */
 
-	/** "Balanced in my Monzo ISA, £22,925": the fund and its value, on its own card with Confirm (rule 4). */
+	/** "Balanced in my Monzo ISA, £22,925", the example built from the stub's own record. */
+	#example(x?: FlowHolding): string {
+		const h = this.host.household();
+		const named = x ?? HOLDINGS.find((k) => h?.figures.assets.some((a) => a.id === k.id));
+		const a = h?.figures.assets.find((r) => r.id === named?.id);
+		if (!named || !a) return '';
+		const [kind, provider] = (a.account ?? '').split(' · ');
+		const where = kind && provider ? ` in my ${provider} ${kind}` : '';
+		return `${named.short}${where}, ${moneyIn(a.value, a.ccy)}`;
+	}
+
+	/** "Balanced in my Monzo ISA, £22,925": the fund and its value, on its own card with Confirm (rule 4). The value
+	 * keeps the currency it was typed in: one typed in another than the holding's is asked again in the holding's. */
 	#typedHolding(turn: string, text: string): void {
 		const h = this.host.household();
 		const asking = this.#asking;
 		if (!h || !asking) return;
 		const x = holdingNamed(text);
-		const written = /[£₹$€]\s?\d[\d,]*(?:\.\d{1,2})?/.exec(text)?.[0];
-		const typed = written ? amountOf(written) : undefined;
 		const record = x ? h.figures.assets.find((a) => a.id === x.id) : undefined;
+		const written = /[£₹$€]\s?\d[\d,]*(?:\.\d{1,2})?/.exec(text)?.[0];
+		const typed = written ? amountOf(written, record?.ccy) : undefined;
 		if (!x || !typed || !record) {
+			const example = this.#example();
 			this.#reask(
 				asking,
 				undefined,
-				'I couldn’t tell the holding and its value from that. Type it like “Balanced in my Monzo ISA, £22,925”, or send a file.'
+				`I couldn’t tell the holding and its value from that. Type it${example ? ` like “${example}”` : ''}, or send a file.`
+			);
+			return;
+		}
+		if (typed.ccy !== record.ccy) {
+			this.#reask(
+				asking,
+				undefined,
+				`${x.short} is held in ${CCY_WORD[record.ccy]}, and you typed ${CCY_WORD[typed.ccy]}. Type its value in ${CCY_WORD[record.ccy]}, like “${this.#example(x)}”, or send a file.`
 			);
 			return;
 		}
@@ -344,7 +417,7 @@ export class SetupScript {
 		// The question leaves the setup's turn; its answer folds under the member's words, with the card to confirm.
 		this.#send(this.#fold.turn, this.#turnText(this.#fold.turn), []);
 		const card = `${turn}.holding`;
-		this.#holding = { card, turn, asset, before };
+		this.#holding = { card, turn, asset, before, state: 'open' };
 		this.host.after(card, () => {
 			this.host.emit('message', {
 				id: turn,
@@ -355,19 +428,31 @@ export class SetupScript {
 		});
 	}
 
+	/** Confirm, Cancel or Edit on the holding's card: taken while it is open, and once; only an admin's Confirm saves. */
 	#confirmTap(id: string): void {
 		const held = this.#holding;
 		const h = this.host.household();
-		if (!held || !h) return;
-		if (id === 'confirm') {
+		if (held?.state !== 'open' || !h) return;
+		const admin = h.member(h.me)?.admin === true;
+		if (id === 'confirm' && admin) {
+			held.state = 'saved';
 			this.host.emit('card', { card: this.#confirm('saved') });
 			h.add(held.asset, this.host.now(), 'added in the chat');
 			this.host.emit('records.changed', { record_id: held.asset.id, reason: 'added' });
-		} else if (id === 'cancel') {
+		} else if (id === 'confirm' || id === 'cancel') {
+			held.state = 'cancelled';
 			this.host.emit('card', { card: this.#confirm('cancelled') });
 			this.#answers.set('hold', { id: 'later', value: 'Later' });
+			if (!admin) {
+				this.host.emit('message', {
+					id: `${held.card}.refused`,
+					role: 'agent',
+					text: 'Adding a record is for an admin, so nothing was saved.'
+				});
+			}
 		} else {
 			// Edit: the card goes, and step 2 is asked again with what was typed in mind.
+			held.state = 'cancelled';
 			this.host.emit('card', { card: this.#confirm('cancelled') });
 			this.#answers.delete('hold');
 			this.host.after(`${held.card}.again`, () => {
@@ -377,7 +462,9 @@ export class SetupScript {
 			return;
 		}
 		this.host.after(`${held.card}.next`, () => {
-			this.#ask('often', `${held.turn}.often`);
+			// A folded line reopened meanwhile asks first; the last question follows it.
+			const next = this.#asking || this.#saving ? undefined : this.#next();
+			if (next) this.#ask(next, `${held.turn}.often`);
 		});
 	}
 
@@ -385,10 +472,13 @@ export class SetupScript {
 		const h = this.host.household();
 		const held = this.#holding;
 		const a = held?.asset;
-		const money = (n: number) => formatMoney(String(n), a?.ccy ?? 'GBP', { whole: Number.isInteger(n) });
+		const money = (n: number, ccy: Currency = a?.ccy ?? 'GBP') =>
+			formatMoney(String(n), ccy, { whole: Number.isInteger(n) });
 		const value = a ? money(a.value) : '';
-		const after = held?.before === undefined ? (a?.value ?? 0) : held.before + (a?.value ?? 0);
-		const was = held?.before === undefined ? 'nothing yet' : money(held.before);
+		// Net worth is the household's, in pounds: a holding in another currency counts at the day's rate.
+		const counted = a && h ? Math.round(toGbp(a.value, a.ccy, h.rates)) : 0;
+		const after = (held?.before ?? 0) + counted;
+		const was = held?.before === undefined ? 'nothing yet' : money(held.before, 'GBP');
 		const kind = a ? kindWord(a.kind).toLowerCase() : 'holding';
 		const open = state === 'open';
 		const rows: CardRow[] = [
@@ -396,7 +486,7 @@ export class SetupScript {
 			{ label: 'Account', value: a?.account ?? '' },
 			{ label: 'Value', value: open ? `${value}, from your message` : value },
 			{ label: 'Where', value: a ? `${COUNTRY_WORD[a.country]} · ${CCY_WORD[a.ccy]}` : '' },
-			{ label: 'Net worth', value: `${was} → ${money(after)}` }
+			{ label: 'Net worth', value: `${was} → ${money(after, 'GBP')}` }
 		];
 		return {
 			type: 'confirm',
@@ -409,7 +499,10 @@ export class SetupScript {
 				rows,
 				state,
 				...(open
-					? { hint: 'Nothing is saved until you tap Confirm. The setup’s last question comes after this card.' }
+					? {
+							hint: 'Nothing is saved until you tap Confirm. The setup’s last question comes after this card.',
+							placeholder: 'Or say what to change'
+						}
 					: {}),
 				...(state === 'saved' ? { saved_at: this.host.now().toISOString() } : {}),
 				masked: {
@@ -433,15 +526,16 @@ export class SetupScript {
 			const told = TOLD.find((t) => t.id === this.#answers.get('told')?.id);
 			const admins = h.members.filter((m) => m.admin).map((m) => m.name);
 			const follow: Follow[] = [
-				{ label: 'Portfolio', run: 'Portfolio', icon: 'chart', lead: true },
+				{ label: 'Portfolio', run: 'Portfolio', icon: 'trending', lead: true },
 				{ label: 'Quiet hours', run: 'Quiet hours', icon: 'bell-off' }
 			];
 			this.host.after(id, () => {
 				this.host.emit('message', {
 					id,
 					role: 'agent',
+					lead: SET_UP,
 					text: [
-						`You’re set up. ${told?.done ?? ''} Change it any time in You.`,
+						`${SET_UP} ${told?.done ?? ''} Change it any time in You.`,
 						'Ask me anything about the household’s money, in your own words. Portfolio shows every holding, the household’s or just yours. And your quiet hours are yours: say “no pings after 9 pm”.',
 						`Adding and changing records is for an admin. ${listWords(admins)} ${admins.length === 1 ? 'is the household’s admin' : 'are the household’s admins'}.`
 					].join('\n\n'),
@@ -465,8 +559,9 @@ export class SetupScript {
 			this.host.emit('message', {
 				id,
 				role: 'agent',
-				text: `You’re set up. Totals are in ${ccy?.words ?? 'pounds'}.${first}`,
-				meta: `Audit · Household made · ${me?.name ?? ''}, ${me?.role ?? 'owner'} · ${dayLabel(h.today)} ${timeOf(this.host.now())}`,
+				lead: SET_UP,
+				text: `${SET_UP} Totals are in ${ccy?.words ?? 'pounds'}.${first}`,
+				meta: `Audit · Household made · ${me?.name ?? ''}, ${me?.role ?? 'owner'} · ${this.host.days.stamp(this.host.now())}`,
 				follow
 			});
 		});
@@ -483,6 +578,8 @@ export class SetupScript {
 	/** Sends `turn` again: the folded answers made in it, then `cards`. `saving` puts the spinner on the last fold. */
 	#send(turn: string, text: string, cards: CardEnvelope[], saving = false): void {
 		const rows = this.#rowsIn(turn);
+		const h = this.host.household();
+		const lead = text && turn === this.#fold.turn && h ? this.#lead(h) : undefined;
 		const fold =
 			rows.length > 0
 				? [this.#foldCard(turn === this.#fold.turn ? this.#fold.card : `${turn}.fold`, rows, saving)]
@@ -491,6 +588,7 @@ export class SetupScript {
 			id: turn,
 			role: 'agent',
 			text,
+			...(lead ? { lead } : {}),
 			at: this.host.now().toISOString(),
 			cards: [...fold, ...cards]
 		});
@@ -522,7 +620,7 @@ export class SetupScript {
 		const plain = (a: FlowAnswer) => a.label;
 		const fallback =
 			body.state === 'folded'
-				? `${body.fold?.rows.map((r) => `${r.label}: ${r.value}`).join('. ') ?? ''}.`
+				? `${body.fold?.rows.map((r) => `${r.label}: ${r.value}`).join('. ') ?? ''}.${body.fold?.saving ? ` ${SAVING}` : ''}`
 				: `${body.over}: ${body.title} ${body.answers
 						.filter((a) => !a.kind)
 						.map(plain)
@@ -530,14 +628,26 @@ export class SetupScript {
 		return { type: 'question', version: CARD_SCHEMA_VERSION, id, fallback, body };
 	}
 
-	/** A typed answer to the currency or how-often question (a holding is read by `#typedHolding`). */
+	/** A typed answer to the currency or how-often question (a holding is read by `#typedHolding`): an answer's own
+	 * label, or words that fit exactly one answer and say no to none; anything else is asked again. */
 	#typedAnswer(step: Exclude<Step, 'hold'>, text: string): string | undefined {
 		const answers = step === 'currency' ? CURRENCIES : step === 'often' ? OFTEN : TOLD;
-		return answers.find((a) => a.typed.test(text))?.id;
+		const plain = text
+			.replace(/[.!]+$/, '')
+			.trim()
+			.toLowerCase();
+		const exact = answers.find((a) => a.label.toLowerCase() === plain);
+		if (exact) return exact.id;
+		if (NOT.test(text)) return undefined;
+		const hits = answers.filter((a) => a.typed.test(text));
+		return hits.length === 1 ? hits[0]?.id : undefined;
 	}
 }
 
 const CCY_WORD: Record<Currency, string> = { GBP: 'pounds', INR: 'rupees', EUR: 'euros', USD: 'dollars' };
+const SET_UP = 'You’re set up.';
+/** The words a folded line says while its answer saves (board: "an answer saving"). */
+export const SAVING = 'Saving your answer…';
 
 function valueOf(step: Step, id: string): string | undefined {
 	if (step === 'currency') return CURRENCIES.find((c) => c.id === id)?.label;

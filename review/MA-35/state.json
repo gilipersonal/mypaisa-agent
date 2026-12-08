@@ -1,0 +1,292 @@
+{
+ "story": "MA-35",
+ "rounds": 1,
+ "reviewed_sha": "1284065dbe91d5d6a8be52e1cd942dbd1ed03315",
+ "status": "round 1 fixed; round 2 waits for Arun's yes",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "1284065dbe91d5d6a8be52e1cd942dbd1ed03315",
+   "range": "5c088a1..1284065 (everything)",
+   "review_approval": "Yes (Arun, 8 Dec 2026, to: Sync, scan, raise the PR and merge MA-35 on green, keeping the four setup calls as drawn? A bare yes reviews first, MA-157)",
+   "gate_results": [
+    {
+     "command": "scripts/web_gates.sh --offline",
+     "result": "PASS: 127 files, 1,322 tests, branches 90.13%"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py selftest && check && pr-files",
+     "result": "PASS: 0 drift; 44 product files, all MA-35's"
+    },
+    {
+     "command": "python3 scripts/review_regress.py --every",
+     "result": "202 passed, 3 failed on the unpublished pages only (published after)"
+    },
+    {
+     "command": "scripts/security_scan.sh secrets",
+     "result": "PASS: 524 commits, no leaks"
+    },
+    {
+     "command": "scripts/security_scan.sh sast",
+     "result": "PASS: no findings; P3 notes filed on MA-352 and MA-375"
+    },
+    {
+     "command": "python3 scripts/review_regress.py MA-35",
+     "result": "PASS: no ledger yet"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "ios gates",
+     "reason": "Only TestIDs.swift changed under ios/, checked to match test-ids.ts; CI's iOS shell job runs"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-b1",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:788",
+     "evidence": "The row said To Do while Jira had MA-35 In Review.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:892",
+     "evidence": "The notes said both pause and privacy were audited; b1 says Hide amounts from the chat has no audit row, and the pick's other answers were unrecorded.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:892",
+     "evidence": "Arun's four calls on the invited member's setup were in no record; ARCHITECTURE had no line on what a member is told.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b4",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:892",
+     "evidence": "The build's differences from the board were recorded nowhere; two contradicted the board (no banner on Admin center; audit lines on the card only).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b5",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/confluence.json:300",
+     "evidence": "screens-shell recorded as published while its live caption read 3 boards.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/security/threat-model.md:92",
+     "evidence": "The dev-switch list and its anchor did not match guard.ts.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:838",
+     "evidence": "arch cited 8.1 (iOS) but not 8.4 (web) or 4.5.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/setup.ts:309",
+     "evidence": "A folded setup line could not be changed after the setup ended or across turns; the test asserted it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/fake.ts:421",
+     "evidence": "/add and /update typed mid-setup were taken as setup answers.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/session.svelte.ts:147",
+     "evidence": "/privacy offline left amounts visible until back online.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/stub/pause.ts:66",
+     "evidence": "Missed runs on the viewer's clock, not London's; failed under TZ=Asia/Kolkata. The web gate now runs the suite on a second clock.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/setup.ts:329",
+     "evidence": "A typed currency was dropped.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/shell/AppShell.svelte:91",
+     "evidence": "The setup opens only with ?setup=, not on a join's first sign-in; recorded in the row's notes.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/setup.ts:76",
+     "evidence": "Loose typed-answer patterns.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/setup.ts:358",
+     "evidence": "The holding card took Confirm after Cancel and twice.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/shell/AppShell.svelte:94",
+     "evidence": "?setup=owner ran as a member, who could Confirm.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/basics.ts:303",
+     "evidence": "Audit day from the stub, time from the real clock.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/setup.ts:221",
+     "evidence": "Literal example and raw-JSON invited member.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f12",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/basics.ts:152",
+     "evidence": "Help's What's due said 30 days for a 7-day answer; now this week, recorded against the board in the notes.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f13",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/basics.test.ts:215",
+     "evidence": "The /add refusal test asserted only a negative.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f50",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/shell/PauseBanner.svelte:19",
+     "evidence": "Resume dropped focus and announced nothing.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f51",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/chat/QuestionCard.svelte:86",
+     "evidence": "Each setup answer dropped focus; saving state unannounced.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f52",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/chat/ChatPanel.svelte:103",
+     "evidence": "Chips and placeholder shown while an answer saved, unlike the board.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f53",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/shell/PauseBanner.svelte:19",
+     "evidence": "Offline banner Resume queued silently, again on each tap.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f54",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/chat/ChatPanel.svelte:314",
+     "evidence": "Card Resume and Try again skipped the offline path.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f55",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/shell/pause-words.ts:35",
+     "evidence": "The chat line omitted the day the banner named.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f56",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/chat/NoticeCard.svelte:52",
+     "evidence": "Small departures from the board (tinted phone Resume, plain quiet-hours button, glyphs, bold openings).",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 2 on round 1's fixes only: git diff 1284065..HEAD and its joins (lanes b and f), on Arun's yes."
+  }
+ ]
+}
