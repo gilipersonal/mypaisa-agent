@@ -13689,6 +13689,59 @@
       "notes": "Arun, 2 Dec 2026, options 2 and 3 of the Review tooling question (\"lets do this\"): MA-194's ledger reuses the Web job's install and build, a PR runs only the ledgers whose watched paths it changes, and --every still runs on main and nightly. Follows MA-370. CI only, no screen; estimate 0, moving no date. Traced 8 Dec 2026 on MA-36's branch."
     },
     {
+      "key": "MA-382",
+      "type": "Bug",
+      "epic": "MA-189",
+      "phase": 5,
+      "summary": "The chat's Portfolio card opens every holding in place, 32 rows on household-v5, and a member's tab with no holdings shows £0 instead of the empty state",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "design"
+      ],
+      "arch": [
+        "8.2"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "notes": "Found bringing MA-36 onto household-v5 (8 Dec 2026): More opens all 32 rows in the chat card, against MA-381's pick a (no list more than eight rows before the reader asks; none runs on without end); Mani's tab shows £0 across 0 holdings. The Portfolio card's boards (Web v4 · Portfolio and Confirm cards, e1, drawn for six holdings) are carried to MA-381's pick before the fix (rule 4). Estimate 0."
+    },
+    {
+      "key": "MA-383",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A tenancy deposit and a fixed deposit are counted as investments, on Home's Investments kind and on the Portfolio card",
+      "status": "To Do",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "8.3"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Found bringing MA-36 onto household-v5 (8 Dec 2026): kindOf (web/src/lib/stub/home-charts.ts) puts rent_deposit_1 and fixed_deposit_21 in Investments, as neither has unlocks_at or matures. No new screen; the fix moves Home's Investments figure and the Portfolio card's pinned figures. Estimate 0."
+    },
+    {
+      "key": "MA-384",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The household-v5 stub prices four holdings of 32, has no buy history for 27, and values UJAAS at nothing",
+      "status": "To Do",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "8.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Found bringing MA-36 onto household-v5 (8 Dec 2026): record-parts.ts HOLDINGS prices only balanced, nasdaq, robotics and silver; 27 of 32 holdings show No buy history; UJAAS (share_12) is ₹0. A figure-set fix under MA-380's generators, the privacy gate kept green. No new screen; estimate 0."
+    },
+    {
       "key": "MA-378",
       "type": "Story",
       "epic": "MA-9",

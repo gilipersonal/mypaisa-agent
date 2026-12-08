@@ -931,6 +931,9 @@ Claude's:
   runs only the ledgers whose watched paths it changes; every ledger still runs
   on each push to `main` and nightly, and the job says which ledgers it skipped
   and why.
+- **The stub's prices and histories on household-v5 (MA-384):** only four
+  holdings of 32 have a price and a day's move, 27 show no buy history, and
+  UJAAS is valued at nothing; found bringing MA-36 onto household-v5.
 - **Two picked boards whose figures disagree (MA-373):** Assets and debts
   1a's Parag Parikh sheet and Overview cards' phone Home show figures that
   disagree with their own lists and the figure set; found on MA-371's round.
@@ -1492,6 +1495,9 @@ maths arrives.
 - **Card lines outside the mask (MA-376):** the Confirm card's new lines and
   the Portfolio card's notes are drawn without the Hide amounts mask; found
   on MA-36's security read.
+- **Deposits counted as investments (MA-383):** a tenancy deposit and a
+  fixed deposit sit in Home's Investments kind and on the Portfolio card;
+  found bringing MA-36 onto household-v5.
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the
@@ -1707,6 +1713,10 @@ the dated ledger. Prices exist only to value what the household holds.
 - **The Portfolio card (MA-36):** the household's and each member's holdings
   as a card at both doors, valued from the day's prices, with the Household /
   Me switch and, for an admin, a tab per member.
+- **The Portfolio card's long list (MA-382):** on household-v5 the card's
+  More opens all 32 holdings in place, past MA-381's eight rows, and a
+  member with no holdings shows £0 instead of the empty state; its board is
+  carried to MA-381's pick first.
 - **The Assets and one-asset screens (MA-217, `ARCHITECTURE.md` §8.3, §11):**
   Assets filtered by kind, member, country and maturity window; one asset
   with its value series, XIRR with its working, its events and files, and
