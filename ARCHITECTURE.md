@@ -93,7 +93,8 @@ The design is drawn and explained in these places (24 Oct 2026, MA-141; redrawn 
   Projection, the admin's plan items and Activity, as browser boards at
   desktop and at 390 (the phone-web door) in MyPaisa app v1 and for iPhone and
   iPad in MyPaisa iOS v1, from one illustrative figure set
-  (`docs/design/figures/household-v4.json`), with a clickable Prototype v4 at
+  (`docs/design/figures/household-v4.json`; MA-379 moves the boards to
+  household-v5's figures, §8.4), with a clickable Prototype v4 at
   all three doors for Arun to walk through and pick from.
 - **[MyPaisa Agent Journey](https://claude.ai/artifact/KJrjzJenvcQFSronBNY4D6)**:
   the twenty-three flows end to end (invite, sign-in, adding a holding,
@@ -1958,6 +1959,60 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   MA-184, MA-185; the whole-wealth screens drawn by MA-193), in Warm
   ledger, with the motion of §8.1. Two columns at laptop width; the adaptive
   shell of MyPaisa DS v1 below it.
+- **The stub household** (MA-378, 2 Dec 2026): until each phase's backend
+  story brings the api, the pages run on a stub household in
+  `web/src/lib/stub/`, its records copied from a design figure set and held
+  equal to it by a test. Two figure sets sit in `docs/design/figures/`:
+  household-v4 (`household-v4.json`, the boards' and Prototype v5's) and
+  household-v5 (`household-v5.json`, written by `make_household_v5.py`).
+  household-v5 has the shape of the owner's own household with made-up
+  figures: the owner, his wife and his mother as the members Akash (the
+  admin), Mashu and Mani, and their son Rishi as a dependant; the same
+  records by kind and by owner as the real household, with its income lines,
+  plans, budget months, payment schedules and each record's growth rule; the
+  names of its banks, insurers and holdings kept. Every figure is made up by
+  a seeded generator, never derived from a real one, and no account, policy
+  or folio number, address or other person's name is copied. v4's scene
+  records (the UK home and its mortgage, the credit card, the fixed saver,
+  the ETF, OEIC, ETC, SIPP, PPF and the others v4's scenes hang on) are kept
+  in v5 as made-up extras, with their v4 ids and figures; v4's scene blocks
+  (the check-ins, statements, what-ifs and the totals after each) are not.
+  The stub's types read any household of v5's shape. **household-v5 is the
+  web app's default since MA-380**, with its scenes (`scenes-v5.json`: today
+  Wed 2 Dec, the check-ins, the first record, the correction, the EMI, the
+  card bill and November's close) and its future plans (`future-plans-v5.json`,
+  run by the growth rules), each made by its own generator from household-v5;
+  the Projection's start is Home's net worth (MA-365). The boards move to
+  v5's figures with MA-379; Prototype v5 stays on household-v4 (plan-sync
+  rule 5).
+- **The owner's real figures, on the laptop only** (MA-378): the real figures
+  load only in the dev server on the owner's laptop, from a file git ignores.
+  `python3 -I docs/design/figures/household_v5.py overlay` turns the owner's
+  file into `.local/household-local.json` (`.local/` is git-ignored; the
+  adapter refuses any key v5's schema does not name, and writes only to a
+  path git ignores). `pnpm dev:local` (`MYPAISA_FIGURES=local vite dev`)
+  loads it through a Vite plugin, `web/local-figures.ts`, as the virtual
+  module `virtual:mypaisa/local-figures`; the stub takes its records and
+  rates over the default set's (`overlayRecords`), and the page title starts
+  `Local figures`. `MYPAISA_LOCAL_FIGURES` names another path. The plugin is
+  on only in the dev server, in development mode, with that flag: a build,
+  `pnpm preview`, Vitest and CI get `null` and never read the file, and
+  plain `pnpm dev` stays on the default set. The web gate proves it with a
+  canary: its one build runs with the flag on and a canary file holding a
+  random marker, and fails if the marker, or a file named
+  `household-local*`, is in the build (`scripts/web_gates.sh`, its selftest
+  cases in `scripts/web_gates_selftest.sh`; the plugin's own cases in
+  `web/src/lib/stub/local-figures.test.ts`). In CI, `scripts/privacy_gate.py
+  ci` runs in the Security job after its `selftest`: it refuses a tracked
+  file under `.local/` or named `household-real*`, `household-local*` or
+  `privacy-terms*`; a `household-v5.json` that differs from its generator's
+  output; an account field with more than four digits; a string in v5 with
+  five or more digits in a row; and a string of nine or more digits in
+  `docs/design/figures/*.json` or `web/src/lib/stub/*.json`. By the owner's
+  decision (2 Dec 2026) there is no pre-commit block, no settings deny on
+  `.local/` for agents and no sweep of the whole repo; a screenshot taken
+  under `dev:local` shows real figures (`docs/security/threat-model.md`,
+  "Accepted, by the owner's decision").
 - **The stack** (MA-229, the one Smart Clearance's frontend runs, at its
   latest): SvelteKit 3.1, Svelte 5.57 and Vite 8.3 in TypeScript 6.0, a pnpm 12
   workspace; Tailwind CSS 4.3 with its theme mapped onto the Warm ledger
@@ -3153,7 +3208,10 @@ from `localhost` against `api-dev`, and the dev Cognito pool for sign-in.
 household of every kind, in the UK and India, with years of events (salary
 history, EMIs paid, valuations, SIPs, statements), from the design figure set
 (`docs/design/figures/household-v4.json`) that the boards and the prototype
-also use. A generator writes it through the write service, and
+also use. Since MA-378 a second set, household-v5, has the shape of the
+owner's own household with made-up figures (§8.4); the real figures load only
+in the dev server on the owner's laptop, from a file git ignores, and are
+never seed data. A generator writes it through the write service, and
 `scripts/seed.sh local|dev` loads it and can wipe and reseed (MA-110); that is
 the only way dev data is written. Arun's samples (statements, a CAS, a broker
 export, payslips, an LIC statement) stay outside the repo and shape the
@@ -3913,8 +3971,8 @@ OWASP Top 10 for Agentic Applications (2026):
 
 ### 21.3 Offline evals: gated on change, never on a calendar
 
-**A case** is a task on the synthetic household (the one figure set the dev
-seed and the boards use, MA-110): a conversation or an event, the records it
+**A case** is a task on the synthetic household (the figure set the dev
+seed and the boards use, MA-110; never the owner's real figures, §8.4): a conversation or an event, the records it
 starts from, and what must be true afterwards. A case of several turns has its
 member's side scripted by slot (whose, how much, when), so the agent may ask in
 any order and still get the same answers. Its graders come in order of trust:

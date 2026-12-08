@@ -1,81 +1,168 @@
 import { describe, expect, it } from 'vitest';
-import { StubHousehold, type StubAsset } from './household.ts';
-import { HOUSEHOLD, largestRemainder, liquidityOf, toGbp, totals, weight } from './sums.ts';
+import type { ExpectFigures } from './figures-v5.ts';
+import { SCENES } from './figures-v5.ts';
+import { StubHousehold, type StubAsset, type StubDebt } from './household.ts';
+import { expectAt, figuresWith, MEMBERS, V5 } from './oracle.ts';
+import { HOUSEHOLD, largestRemainder, liquidityOf, netWorth, toGbp, totals, weight } from './sums.ts';
 
-const MONZO: StubAsset = {
-	id: 'monzo_savings',
-	kind: 'savings_account',
-	name: 'Instant access savings · Monzo',
-	country: 'UK',
-	ccy: 'GBP',
-	owners: [['arun', 100]],
-	value: 5000,
-	liquidity: 'liquid'
+const FIRST: StubAsset = SCENES.first_record.record;
+
+/** What the household's sums show against the scenes' oracle at one step of the day: every figure that differs. */
+function misses(h: StubHousehold, want: ExpectFigures): string[] {
+	const t = totals(h, HOUSEHOLD);
+	const got: Record<string, number> = {
+		own: t.own,
+		owe: t.owe,
+		net: t.net,
+		'net in rupees': netWorth(h, 'INR'),
+		'net worth': netWorth(h, 'GBP'),
+		UK: t.uk,
+		India: t.ind,
+		liquid: t.liquid,
+		...Object.fromEntries(t.members.map((m) => [m.id, m.net]))
+	};
+	const expected: Record<string, number> = {
+		own: want.own_gbp,
+		owe: want.owe_gbp,
+		net: want.net_gbp,
+		'net in rupees': want.net_inr,
+		'net worth': want.net_gbp,
+		UK: want.by_country_gbp.UK,
+		India: want.by_country_gbp.IN,
+		liquid: want.liquid_gbp,
+		...want.by_member_gbp
+	};
+	return Object.keys({ ...got, ...expected })
+		.filter((k) => got[k] !== expected[k])
+		.map((k) => `${k}: ${String(got[k])}, the oracle says ${String(expected[k])}`);
+}
+
+const debt = (h: StubHousehold, id: string): StubDebt => {
+	const found = h.debts.find((d) => d.id === id);
+	if (!found) throw new Error(`No debt ${id}.`);
+	return found;
 };
 
-describe('the stub household’s sums match the figure set', () => {
-	it('before the first record: £439,951 across 20 records', () => {
-		const t = totals(new StubHousehold(), HOUSEHOLD);
-		expect(t).toMatchObject({ own: 686694, owe: 246743, net: 439951, uk: 333468, ind: 106483 });
-		expect(t.members.map((m) => [m.name, m.net])).toEqual([
-			['Arun', 245868],
-			['Asha', 194083]
-		]);
-		expect(t).toMatchObject({ liquid: 32596, fixed: 23670, locked: 630428, nLiquid: 8, nFixed: 4 });
-		expect(t.nAssets + t.nDebts).toBe(20);
-		expect(t.indInr).toBe(11979306);
+/** The day's steps, each on the household as the last left it (the scenes' order). */
+function day(): [StubHousehold, Record<'first' | 'correction' | 'emi' | 'card', () => void>] {
+	const h = new StubHousehold();
+	const { correction, emi, card_bill } = SCENES;
+	return [
+		h,
+		{
+			first: () => {
+				h.add(FIRST, new Date(SCENES.first_record.registered), 'added in the chat');
+			},
+			correction: () => {
+				const home = h.assets.find((a) => a.id === correction.record);
+				if (!home) throw new Error('No home.');
+				h.correctRecord(
+					{
+						recordId: home.id,
+						field: correction.field,
+						value: String(correction.to),
+						was: String(correction.from),
+						by: h.me,
+						at: new Date(correction.at)
+					},
+					{ ...home, value: correction.to }
+				);
+			},
+			emi: () => {
+				h.setDebt({ ...debt(h, emi.record), balance: emi.after });
+			},
+			card: () => {
+				h.setDebt({ ...debt(h, card_bill.record), balance: card_bill.balance });
+			}
+		}
+	];
+}
+
+describe('MA-380 AC2: the stub household’s sums match the scenes’ oracle, step by step', () => {
+	it('MA-380 AC2: before the first record', () => {
+		const [h] = day();
+		expect(misses(h, expectAt('start'))).toEqual([]);
+		expect(totals(h, HOUSEHOLD).nAssets + totals(h, HOUSEHOLD).nDebts).toBe(V5.totals.counted_ids.length);
 	});
 
-	it('after it: £444,951, and every card’s figure has moved', () => {
+	it('MA-380 AC2: after the first record, the correction, the EMI and the card’s statement', () => {
+		const [h, step] = day();
+		step.first();
+		expect(misses(h, expectAt('after_first_record'))).toEqual([]);
+		step.correction();
+		expect(misses(h, expectAt('after_correction'))).toEqual([]);
+		step.emi();
+		expect(misses(h, expectAt('after_emi'))).toEqual([]);
+		step.card();
+		expect(misses(h, expectAt('after_card_statement'))).toEqual([]);
+	});
+
+	it('MA-380 AC2: the check bites on a record’s value planted wrong', () => {
+		const h = new StubHousehold({
+			figures: figuresWith((set) => {
+				const home = set.assets.find((a) => a.id === SCENES.correction.record);
+				if (home) home.value += 1000;
+			})
+		});
+		const missed = misses(h, expectAt('start'));
+		expect(missed.some((m) => m.startsWith('own:'))).toBe(true);
+		expect(missed.some((m) => m.startsWith('net worth:'))).toBe(true);
+	});
+
+	it('MA-380 AC4: net worth in any currency is the pound total at the day’s rate, rounded once', () => {
 		const h = new StubHousehold();
-		h.add(MONZO, new Date(), 'added in the chat');
-		const t = totals(h, HOUSEHOLD);
-		expect(t).toMatchObject({ own: 691694, owe: 246743, net: 444951, uk: 338468, ind: 106483 });
-		expect(t.members.map((m) => m.net)).toEqual([250868, 194083]);
-		expect(t).toMatchObject({ liquid: 37596, fixed: 23670, locked: 630428, nLiquid: 9 });
+		const net = expectAt('start').net_gbp;
+		expect(netWorth(h, 'GBP')).toBe(net);
+		expect(netWorth(h, 'INR')).toBe(expectAt('start').net_inr);
+		expect(netWorth(h, 'USD')).toBe(Math.round(net * SCENES.clock.usd_per_gbp));
+		expect(netWorth(h, 'EUR')).toBe(Math.round(net * SCENES.clock.eur_per_gbp));
+		for (const m of MEMBERS) expect(netWorth(h, 'GBP', m.id)).toBe(expectAt('start').by_member_gbp[m.id]);
 	});
 
 	it('a member’s view takes their share of each record, and agrees with the household’s split', () => {
 		const h = new StubHousehold();
-		const arun = totals(h, 'arun');
-		const asha = totals(h, 'asha');
-		expect(arun.net).toBe(245868);
-		expect(asha.net).toBe(194083);
-		expect(asha.own - asha.owe).toBe(asha.net);
-		expect(arun.members).toEqual([]);
-		expect(arun.uk + arun.ind).toBe(arun.net);
-		expect(asha.liquid + asha.fixed + asha.locked).toBe(asha.own);
-		expect(asha.nDebts).toBe(1);
+		for (const m of MEMBERS) {
+			const mine = totals(h, m.id);
+			expect(mine.net).toBe(expectAt('start').by_member_gbp[m.id]);
+			expect(mine.own - mine.owe).toBe(mine.net);
+			expect(mine.members).toEqual([]);
+			expect(mine.uk + mine.ind).toBe(mine.net);
+			expect(mine.liquid + mine.fixed + mine.locked).toBe(mine.own);
+		}
+		expect(totals(h, HOUSEHOLD).members.map((m) => m.name)).toEqual(MEMBERS.map((m) => m.name));
 	});
 
 	it('an empty household sums to nothing', () => {
 		expect(totals(new StubHousehold({ empty: true }), HOUSEHOLD)).toMatchObject({ own: 0, owe: 0, net: 0, nAssets: 0 });
+		expect(netWorth(new StubHousehold({ empty: true }), 'INR')).toBe(0);
 	});
 });
 
 describe('the helpers', () => {
 	it('converts rupees at the one rate and leaves pounds alone', () => {
 		const { rates } = new StubHousehold();
-		expect(toGbp(11000000, 'INR', rates)).toBeCloseTo(97777.78, 2);
+		expect(toGbp(V5.fx.rates.GBPINR * 1000, 'INR', rates)).toBeCloseTo(1000, 9);
 		expect(toGbp(415000, 'GBP', rates)).toBe(415000);
 	});
 
 	it('MA-213 AC5: converts a dollar or a euro record at the day’s rate, as data, with no code for its currency', () => {
 		const h = new StubHousehold();
-		expect(toGbp(1300, 'USD', h.rates)).toBeCloseTo(1000, 9);
-		expect(toGbp(1170, 'EUR', h.rates)).toBeCloseTo(1000, 9);
+		const usd = Number(h.rates.perPound.USD) * 10000;
+		const eur = Number(h.rates.perPound.EUR) * 10000;
+		expect(toGbp(usd, 'USD', h.rates)).toBeCloseTo(10000, 9);
+		expect(toGbp(eur, 'EUR', h.rates)).toBeCloseTo(10000, 9);
 		const before = totals(h, HOUSEHOLD);
-		h.add({ ...MONZO, id: 'brokerage_us', name: 'Brokerage · Schwab', ccy: 'USD', value: 13000 }, new Date(), 'x');
-		h.add({ ...MONZO, id: 'savings_eu', name: 'Savings · N26', ccy: 'EUR', value: 11700 }, new Date(), 'x');
+		h.add({ ...FIRST, id: 'brokerage_us', name: 'Brokerage · Schwab', ccy: 'USD', value: usd }, new Date(), 'x');
+		h.add({ ...FIRST, id: 'savings_eu', name: 'Savings · N26', ccy: 'EUR', value: eur }, new Date(), 'x');
 		const after = totals(h, HOUSEHOLD);
 		expect(after.own - before.own).toBe(20000);
 		expect(after.net - before.net).toBe(20000);
 	});
 
 	it('weighs a record by the view', () => {
-		expect(weight([['arun', 50]], HOUSEHOLD)).toBe(1);
-		expect(weight([['arun', 50]], 'arun')).toBe(0.5);
-		expect(weight([['arun', 50]], 'asha')).toBe(0);
+		expect(weight([['m1', 50]], HOUSEHOLD)).toBe(1);
+		expect(weight([['m1', 50]], 'm1')).toBe(0.5);
+		expect(weight([['m1', 50]], 'm2')).toBe(0);
 	});
 
 	it('rounds a split so it adds up, the largest remainders first', () => {
@@ -87,10 +174,10 @@ describe('the helpers', () => {
 
 	it('sorts an asset into liquid, fixed term or locked', () => {
 		const h = new StubHousehold();
-		const by = (id: string) => h.assets.find((a) => a.id === id);
-		expect(liquidityOf(by('balanced') ?? MONZO)).toBe('liquid');
-		expect(by('saver') && liquidityOf(by('saver') ?? MONZO)).toBe('fixed');
-		expect(by('home') && liquidityOf(by('home') ?? MONZO)).toBe('locked');
-		expect(by('pension_arun') && liquidityOf(by('pension_arun') ?? MONZO)).toBe('locked');
+		const by = (id: string) => h.assets.find((a) => a.id === id) ?? FIRST;
+		expect(liquidityOf(by('balanced'))).toBe('liquid');
+		expect(liquidityOf(by('saver'))).toBe('fixed');
+		expect(liquidityOf(by('home'))).toBe('locked');
+		expect(liquidityOf(by('pension_arun'))).toBe('locked');
 	});
 });

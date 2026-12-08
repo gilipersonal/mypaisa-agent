@@ -213,6 +213,7 @@
 					months={data.months}
 					current={data.month.id}
 					note={data.historyNote}
+					compact={phone.current}
 					onPick={(id: string) => (month = id)}
 				/>
 			</div>
@@ -223,7 +224,6 @@
 							{detail}
 							admin={data.admin}
 							adminName={data.adminName}
-							month={data.month.id}
 							compact={phone.current}
 							error={correct.error?.message}
 							busy={correct.isPending}

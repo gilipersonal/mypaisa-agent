@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The sign-in page (MA-185, option 1b "The navy door", picked by Arun on 25 Nov 2026), on the stubbed session: Apple,
+	// The sign-in page (MA-185, option 1b "The navy door", picked by the owner on 25 Nov 2026), on the stubbed session: Apple,
 	// Google or a passkey signs in with no network, then the passkey offer (after a first Apple or Google sign-in on this
 	// browser) or Home. MA-109, MA-143 and MA-73 bring the real sign-in behind the same page. `?state=<moment>` shows
 	// each moment for review (./door.ts).

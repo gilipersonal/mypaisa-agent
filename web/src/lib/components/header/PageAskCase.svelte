@@ -14,6 +14,7 @@
 	import { provideWealth } from '#lib/components/wealth/context.ts';
 	import type { WealthSource } from '#lib/api/wealth.ts';
 	import { CorrectionQueue, provideCorrections } from '#lib/components/correct/queue.svelte.ts';
+	import { DEFAULT_MEMBER } from '#lib/stub/household.ts';
 	import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
 	import { HeaderChoice, provideHeaderChoice } from './choice.svelte.ts';
 
@@ -49,7 +50,7 @@
 			source,
 			() => undefined,
 			{ online: () => true, addEventListener: () => undefined, removeEventListener: () => undefined },
-			'arun'
+			DEFAULT_MEMBER
 		)
 	);
 	providePrivacy(

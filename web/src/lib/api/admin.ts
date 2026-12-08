@@ -1,5 +1,5 @@
 /** Where the Admin center reads and changes from (MA-184, picked 1a: People, Spend and Alerts under one head; People is
- * MA-32's Members and devices). Today a stub of the design figure set stands behind it (`#lib/stub/admin.ts`; Arun,
+ * MA-32's Members and devices). Today a stub of the design figure set stands behind it (`#lib/stub/admin.ts`; the owner,
  * 1 Dec 2026: "complete the UI implementation end to end with stub data"); the backend stories put the api behind the
  * same seam, and no page changes. Shared by both doors: types and plain query definitions only, no framework import.
  *

@@ -1,21 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { MASK } from '#lib/privacy/mask.ts';
+import { formatMoney } from '#lib/formatting/money.ts';
 import { buildMoved, type MovedScenario } from '#lib/stub/attribution.ts';
+import { FIRST_MONTH } from '#lib/stub/budget-plan.ts';
+import { monthOf } from '#lib/stub/checkins.ts';
+import { dayLabel } from '#lib/stub/dates.ts';
+import { SCENES } from '#lib/stub/figures-v5.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
+import { MEMBERS, adminOf } from '#lib/stub/oracle.ts';
 import { monzoSavings } from '#lib/stub/records.ts';
 import { buildCashFlow, type HomeDay } from '#lib/stub/overview.ts';
 import type { DisplayCurrency, Fig, Part } from '#lib/wealth/overview.ts';
 import { cardTexts, figText, footText, pc, saidText, spokenText } from './text.ts';
 
-/** An amount written out: a currency symbol and digits. A rate ("£1 = ₹112.50", "₹112.02") is not money, and stays. */
+/** An amount written out: a currency symbol and digits. A rate ("£1 = ₹110.18", "₹109.95") is not money, and stays. */
 const AMOUNT = /[£₹$€]\s?\d/;
 const withoutRates = (s: string) => s.replace(/£1 = [₹$€][\d.,]+/g, '').replace(/[₹$€]\d+\.\d{2}\b/g, '');
 
-const VIEWS = [
+/** Every view the pill offers, from the set's members. */
+const VIEWS: readonly (readonly [string, string])[] = [
 	['household', 'Household'],
-	['arun', 'Me'],
-	['asha', 'Asha']
-] as const;
+	...MEMBERS.map((m) => [m.id, m.admin ? 'Me' : m.name] as const)
+];
 const CURRENCIES: DisplayCurrency[] = ['GBP', 'INR', 'USD', 'EUR'];
 const SCENARIOS: MovedScenario[] = ['october', 'markets-fell', 'net-fell', 'no-prices', 'first-day'];
 const DAYS: HomeDay[] = ['so-far', 'first-day'];
@@ -24,7 +30,7 @@ const DAYS: HomeDay[] = ['so-far', 'first-day'];
 function everyPart(): Part[] {
 	const parts: Part[] = [];
 	const changed = new StubHousehold();
-	changed.add(monzoSavings('5000', 'arun'), new Date('2026-10-26T09:41:00'), 'added in the chat');
+	changed.add(monzoSavings('5000', [adminOf().id]), new Date(SCENES.first_record.registered), 'added in the chat');
 	for (const h of [new StubHousehold(), changed, new StubHousehold({ empty: true })])
 		for (const [view, label] of VIEWS)
 			for (const currency of CURRENCIES) {
@@ -98,12 +104,15 @@ describe('MA-95 AC3: Hide amounts hides every figure on both cards', () => {
 
 	it('MA-95 AC3: the cash flow’s words under its rows keep the names and drop the amounts, as the board writes them', () => {
 		const flow = buildCashFlow(new StubHousehold(), 'household', 'GBP');
-		expect(footText(flow, false)).toBe(
-			'Take-home: Arun £4,350, Asha £3,050 and the Pune rent £160. October closes on Sun 1 Nov, when its statements are in.'
+		const year = FIRST_MONTH.slice(0, 4);
+		const earners = MEMBERS.filter((m) => m.salary_net_month_gbp?.[year] !== undefined);
+		const closed = `${monthOf(`${FIRST_MONTH}-01`)} closed on ${dayLabel(SCENES.budget_close.closes)}, with its statements in.`;
+		const pay = earners.map(
+			(m) => `${m.name} ${formatMoney(String(m.salary_net_month_gbp?.[year]), 'GBP', { whole: true })}`
 		);
-		expect(footText(flow, true)).toBe(
-			'Take-home: Arun’s and Asha’s pay and the Pune rent. October closes on Sun 1 Nov, when its statements are in.'
-		);
+		expect(earners).toHaveLength(2);
+		expect(footText(flow, false)).toBe(`Take-home: ${pay.join(' and ')}. ${closed}`);
+		expect(footText(flow, true)).toBe(`Take-home: ${earners.map((m) => `${m.name}’s`).join(' and ')} pay. ${closed}`);
 	});
 
 	it('places bars as percentages of their track, held to the track', () => {

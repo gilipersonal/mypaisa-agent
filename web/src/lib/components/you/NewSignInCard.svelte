@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The new-device message (§4.5; Members and invites 1a, Browser · You, a new sign-in, states): the first sign-in with
 	// a way just added, on a browser the member has not used, asks whether it was them. No, sign it out signs that browser
-	// out. Drawn as a what-if for Meera, in her chat and as a push; on You only behind `?state=newsignin`.
+	// out. Drawn as a what-if for Meera, in their chat and as a push; on You only behind `?state=newsignin`.
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import { newSignInAnswer, type NewSignIn } from '#lib/stub/you.ts';
 

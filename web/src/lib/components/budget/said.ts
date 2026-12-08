@@ -1,5 +1,5 @@
 /** Words with amounts in them on the Budget page (MA-96). In privacy mode the board keeps the words and drops the
- * amounts ("Arun · Asha · Pune rent", "Parag Parikh Flexi Cap", "▲ above plan"), so a separator left dangling by a
+ * amounts (each member's name, "Parag Parikh Flexi Cap", "▲ above plan"), so a separator left dangling by a
  * dropped amount goes with it. The web door's own; no framework. */
 import { maskedMoney } from '#lib/privacy/mask.ts';
 import type { Said } from '#lib/wealth/forecast.ts';

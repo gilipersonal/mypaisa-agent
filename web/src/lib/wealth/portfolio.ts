@@ -24,7 +24,7 @@ export interface PortfolioRow {
 	id: string;
 	/** As the list writes it: "Balanced", "Parag Parikh Flexi Cap". */
 	name: string;
-	/** Whose, where and the XIRR where it is known: "Arun · ISA · Monzo", "Asha · India · XIRR 10.7%". */
+	/** Whose, where and the XIRR where it is known: "Akash · ISA · Monzo", "Mashu · India · XIRR 10.7%". */
 	note: string;
 	/** "No buy history", amber. */
 	chip?: RecChip;
@@ -34,7 +34,7 @@ export interface PortfolioRow {
 	own?: Fig;
 	/** The day's move in per cent; none when the figures hold no move for it ("—"). */
 	move?: PortfolioMove;
-	/** Priced at an older close while the day's has not arrived: "Thu 22 Oct close", in place of the move. */
+	/** Priced at an older close while the day's has not arrived: "Mon 30 Nov close", in place of the move. */
 	behind?: string;
 }
 
@@ -45,13 +45,13 @@ export interface Portfolio {
 	currency: DisplayCurrency;
 	/** No holdings in the records at all: the card says so and offers to add one. */
 	empty: boolean;
-	/** "Portfolio · Fri 23 Oct close". */
+	/** "Portfolio · Tue 1 Dec close". */
 	over: string;
 	total: Fig;
-	/** The day's move of the total: "▼ £7" with "on Friday" after it. */
+	/** The day's move of the total: "▼ £7" with "on Tuesday" after it. */
 	day: PortfolioMove;
 	dayWord: string;
-	/** "6 holdings · funds, shares and ETFs" for the household, "2 holdings" for a member. */
+	/** "32 holdings · funds, shares and ETFs" for the household, "9 holdings" for a member. */
 	count: string;
 	/** Why some holdings are priced a close behind, when they are. */
 	behindNote?: string;

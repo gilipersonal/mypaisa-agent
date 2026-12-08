@@ -1,12 +1,25 @@
-/** The Assets filters and the kinds opened under More (MA-217): kept for the visit, so going from the list to a record
- * and back, or to another page and back, keeps them. They change the view only, never a record. */
-import { SvelteSet } from 'svelte/reactivity';
+/** What Assets and Debts keep for the visit (MA-217, MA-381): the kind opened (one at a time), the order its first rows
+ * take, and the filters of a kind's page of its own. Going to a record or to a kind's page and back keeps them, so
+ * Back returns to Assets with Deposits still open. They change the view only, never a record. */
 import { NO_FILTERS, type AssetFilters } from '#lib/wealth/records.ts';
+import type { RowOrder } from './kinds.ts';
 
-class AssetsView {
+class ListView {
+	/** The kind opened in the page; one at a time. */
+	open = $state<string | undefined>(undefined);
+	/** The order of the opened kind's first rows: it only reorders them, never adds any. */
+	order = $state<RowOrder>('largest');
+
+	/** Opens a kind, closing the one open, or closes it when it is the one open. */
+	toggle(kind: string): void {
+		this.open = this.open === kind ? undefined : kind;
+		this.order = 'largest';
+	}
+}
+
+class AssetsView extends ListView {
+	/** A kind's page's filters: the kind is the page's own; Country narrows it. */
 	filters = $state<AssetFilters>({ ...NO_FILTERS });
-	/** The kinds whose folded rows are shown. */
-	readonly opened = new SvelteSet<string>();
 
 	set(next: Partial<AssetFilters>): void {
 		this.filters = { ...this.filters, ...next };
@@ -17,13 +30,9 @@ class AssetsView {
 	}
 
 	get filtered(): boolean {
-		return this.filters.kind !== 'all' || this.filters.country !== 'all' || this.filters.matures !== 'any';
-	}
-
-	toggle(kind: string): void {
-		if (this.opened.has(kind)) this.opened.delete(kind);
-		else this.opened.add(kind);
+		return this.filters.country !== 'all' || this.filters.matures !== 'any';
 	}
 }
 
 export const assetsView = new AssetsView();
+export const debtsView = new ListView();

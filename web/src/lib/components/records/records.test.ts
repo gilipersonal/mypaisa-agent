@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { areaPath, labelSide, linePath } from './chart.ts';
-import { assetsView } from './filters.svelte.ts';
+import { assetsView, debtsView } from './filters.svelte.ts';
 import { pieces, spoken } from './mask.ts';
 import { listWords } from './words.ts';
 
 describe('amounts hidden on Assets and Debts', () => {
 	it('MA-217 AC4: each amount in a sentence is a block, while a rate, a unit price, a share and a date stay', () => {
 		const text =
-			'UK and India, in pounds at £1 = ₹112.50 (ECB, Fri 23 Oct). Paid in £4,089 and −₹10,000; ₹6 lakh, £400k.';
+			'UK and India, in pounds at £1 = ₹110.18 (ECB, Tue 1 Dec). Paid in £4,089 and −₹10,000; ₹6 lakh, £400k.';
 		expect(
 			pieces(text, true)
 				.filter((p) => p.hide)
@@ -68,15 +68,22 @@ describe('the record charts', () => {
 });
 
 describe('the Assets filters, kept for the visit', () => {
-	it('MA-217 AC1: set, cleared, and a kind opened under More', () => {
+	it('MA-381 AC2: one kind open at a time, a kind page’s Country set and cleared, kept for the visit', () => {
 		assetsView.set({ country: 'IN' });
 		expect([assetsView.filters.country, assetsView.filtered]).toEqual(['IN', true]);
 		assetsView.clear();
 		expect(assetsView.filtered).toBe(false);
 		assetsView.toggle('investments');
-		expect(assetsView.opened.has('investments')).toBe(true);
-		assetsView.toggle('investments');
-		expect(assetsView.opened.has('investments')).toBe(false);
+		assetsView.order = 'soonest';
+		expect([assetsView.open, assetsView.order]).toEqual(['investments', 'soonest']);
+		// Opening another kind closes the one open, and its order starts again at Largest first.
+		assetsView.toggle('deposits');
+		expect([assetsView.open, assetsView.order]).toEqual(['deposits', 'largest']);
+		assetsView.toggle('deposits');
+		expect(assetsView.open).toBeUndefined();
+		debtsView.toggle('loans');
+		expect([debtsView.open, assetsView.open]).toEqual(['loans', undefined]);
+		debtsView.toggle('loans');
 		expect([listWords([]), listWords(['A']), listWords(['A', 'B', 'C'])]).toEqual(['', 'A', 'A, B and C']);
 	});
 });

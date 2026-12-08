@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayLabel, dayParts, monthsBetween, shortDay } from './dates.ts';
+import { closeBefore, dayLabel, dayParts, monthsBetween, shortDay } from './dates.ts';
 
 describe('dates as the boards write them', () => {
 	it('names a calendar day', () => {
@@ -19,5 +19,12 @@ describe('dates as the boards write them', () => {
 	it('gives empty words for a date that is not one', () => {
 		expect(dayParts('')).toMatchObject({ month: 'Jan', day: '1' });
 		expect(dayParts('2026-13-40').month).toBe('');
+	});
+
+	it('MA-380: finds the close before a day, over a weekend', () => {
+		expect(closeBefore('2026-12-01')).toBe('2026-11-30');
+		expect(closeBefore('2026-11-30')).toBe('2026-11-27');
+		expect(closeBefore('2026-11-29')).toBe('2026-11-27');
+		expect(closeBefore('2027-01-01')).toBe('2026-12-31');
 	});
 });

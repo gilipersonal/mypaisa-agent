@@ -1,27 +1,59 @@
-/** The budget as it stands on stub data (MA-96; board Web v4 · Budget 1a): each category's plan and inflation key, each
- * member's pay and the rent, and the changes an admin makes to them, in place on the Budget page or in the chat. The
- * figures start as the design figure set has them (`household.json`'s `budget_oct` and members, `future-plans.json`'s
- * categories, keys and November) and every change is kept on the stub household with its audit row, as the write
- * service would, so the page and the chat read the same budget. Nothing here is an engine: a sum is the lines added.
- * Only an admin changes the budget (ARCHITECTURE §4.10); a new category is made only in the chat. */
+/** The budget as it stands on stub data (MA-96; board Web v4 · Budget 1a; MA-380 on household-v5): each category's plan
+ * and inflation key, each member's pay, and the changes an admin makes to them, in place on the Budget page or in the
+ * chat. The open month's figures start as household-v5's budget has them (its month's lines by member, and the living
+ * costs), the closed month's as the scenes' close has them (`scenes-v5.json`'s `budget_close`), and the keys are the
+ * future plans' (`future-plans-v5.json`'s settings). Every change is kept on the stub household with its audit row, as
+ * the write service would, so the page and the chat read the same budget. Nothing here is an engine: a sum is the lines
+ * added. Only an admin changes the budget (ARCHITECTURE §4.10); a new category is made only in the chat. */
 import { timeOf } from '#lib/chat/days.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import { auditLine } from '#lib/wealth/edit.ts';
 import { dayLabel } from './dates.ts';
-import plansSet from './future-plans.json';
-import figures from './household.json';
-import type { StubBudgetEdit, StubHousehold } from './household.ts';
-import { NOVEMBER, novemberPot } from './ways.ts';
+import { PLANS, SCENES } from './figures-v5.ts';
+import { linkedIds, type StubBudgetEdit, type StubBudgetLine, type StubHousehold } from './household.ts';
+import { novemberPot } from './ways.ts';
 
-/** The morning the Budget page is drawn on: Arun opens it on Fri 6 Nov (the round's own day, decision.md). */
-export const BUDGET_DAY = '2026-11-06';
-/** The open month, and the closed one before it: the budget starts in October 2026. */
-export const OPEN_MONTH = '2026-11';
-export const FIRST_MONTH = '2026-10';
+/** The morning the Budget page is drawn on: the scenes' today (Wed 2 Dec). */
+export const BUDGET_DAY = SCENES.clock.today;
+/** The open month, today's, and the closed one before it: the budget starts with the month the scenes close. */
+export const OPEN_MONTH = BUDGET_DAY.slice(0, 7);
+export const FIRST_MONTH = SCENES.budget_close.month;
 /** The household's inflation keys, each a rate a year (one of the Projection's assumptions). */
-export const KEYS: Readonly<Record<string, number>> = plansSet.settings.inflation_keys;
+export const KEYS: Readonly<Record<string, number>> = PLANS.settings.inflation_keys;
 /** A category with no key: it stays as it is. */
 export const NO_KEY = 'none';
+/** The key a category rises with when the settings name none for it. */
+const DEFAULT_KEY = 'UK';
+
+const MONTH_NAMES = [
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December'
+];
+
+/** "2026-12" as "December 2026", or "December" alone. */
+export function monthName(id: string, withYear = true): string {
+	const name = MONTH_NAMES[Number(id.slice(5, 7)) - 1] ?? '';
+	return withYear ? `${name} ${id.slice(0, 4)}` : name;
+}
+
+/** "2026-12" as "Dec 2026". */
+export function monthShort(id: string): string {
+	return `${monthName(id, false).slice(0, 3)} ${id.slice(0, 4)}`;
+}
+
+/** The open month's name and the closed month's, as the words say them: "December", "November". */
+export const OPEN_NAME = monthName(OPEN_MONTH, false);
+export const FIRST_NAME = monthName(FIRST_MONTH, false);
 
 const curly = (t: string) => t.replace(/'/g, '’');
 const pct = (r: number) => `${String(Math.round(r * 1000) / 10)}%`;
@@ -31,7 +63,7 @@ export function keyWords(key: string): string {
 	return key === NO_KEY ? 'no inflation key' : `${key} ${pct(KEYS[key] ?? 0)} a year`;
 }
 
-/** An amount in its own currency, as the boards write it: "£4,350", "₹25,000". */
+/** An amount in its own currency, as the boards write it: "£4,250", "₹25,000". */
 export function money(n: number, ccy: 'GBP' | 'INR' = 'GBP'): string {
 	return `${n < 0 ? '−' : ''}${formatMoney(String(Math.round(Math.abs(n))), ccy, { whole: true })}`;
 }
@@ -51,21 +83,25 @@ function inPlace(who: string, record: string, field: string, before: string, aft
 	return auditLine({ record, field, before, after, ...(note ? { note } : {}), who, day: dayLabel(BUDGET_DAY), at });
 }
 
-interface SetMember {
-	id: string;
-	name: string;
-	salary_net_month_gbp: Record<string, number>;
-}
-const MEMBERS = figures.members as SetMember[];
 /** The year the figure set's "now" is in; the years before it are each member's history. */
-const THIS_YEAR = '2026';
+const THIS_YEAR = BUDGET_DAY.slice(0, 4);
+
+/** household-v5's budget for a month ("2026-12"), if the set holds it. */
+export function budgetMonth(h: StubHousehold, month: string = OPEN_MONTH) {
+	return h.figures.budget?.months.find((m) => m.month === month);
+}
+
+/** The open month's lines of one flow: spending, a debt's payment or a saving. */
+export function linesOf(h: StubHousehold, flow: StubBudgetLine['flow']): readonly StubBudgetLine[] {
+	return (budgetMonth(h)?.lines ?? []).filter((l) => l.flow === flow);
+}
 
 export interface CategoryNow {
 	name: string;
 	ccy: 'GBP' | 'INR';
 	/** The plan a month, in its own currency. */
 	plan: number;
-	/** The same in pounds, as November's sums add it. */
+	/** The same in pounds, as the month's sums add it. */
 	gbp: number;
 	key: string;
 	/** Its plan and key are the figure set's own, so the set's long-range figures speak for it. */
@@ -80,18 +116,36 @@ export interface CategoryNow {
 
 const standing = (h: StubHousehold) => h.budgetEdits.filter((e) => !e.undone);
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const asCcy = (ccy: string): 'GBP' | 'INR' => (ccy === 'INR' ? 'INR' : 'GBP');
 
-/** The categories as they stand: the figure set's twelve, then those the chat added, each with its changes. */
+/** What a category rises with, as the future plans' settings say; the UK key where they name none. */
+export function keyOf(h: StubHousehold, name: string): string {
+	return h.plansSet.settings.categories.find((c) => c.category === name)?.inflation_key ?? DEFAULT_KEY;
+}
+
+/** The open month's categories as household-v5's budget plans them: its spending lines, then the living costs, each
+ * category's lines added in the order they first come, its plan rounded once; what it rises with is the settings'. */
+function setCategories(h: StubHousehold): CategoryNow[] {
+	const budget = h.figures.budget;
+	const sums = new Map<string, { ccy: 'GBP' | 'INR'; amount: number }>();
+	const add = (name: string, ccy: 'GBP' | 'INR', amount: number) => {
+		const was = sums.get(name);
+		if (!was) sums.set(name, { ccy, amount });
+		else was.amount += was.ccy === ccy ? amount : ccy === 'INR' ? amount / h.fx : amount * h.fx;
+	};
+	for (const l of linesOf(h, 'spend')) add(l.category, asCcy(l.ccy), l.amount);
+	for (const [name, amount] of Object.entries(budget?.living_costs.items ?? {}))
+		add(name, asCcy(budget?.ccy ?? 'GBP'), amount);
+	return [...sums].map(([name, { ccy, amount }]) => {
+		const plan = Math.round(amount);
+		const key = keyOf(h, name);
+		return { name, ccy, plan, gbp: 0, key, asSet: true, base: { plan, key } };
+	});
+}
+
+/** The categories as they stand: the open month's, then those the chat added, each with its changes. */
 export function categories(h: StubHousehold): CategoryNow[] {
-	const base: CategoryNow[] = plansSet.settings.categories.map((c) => ({
-		name: c.category,
-		ccy: c.ccy === 'INR' ? 'INR' : 'GBP',
-		plan: c.plan_today,
-		gbp: 0,
-		key: c.inflation_key,
-		asSet: true,
-		base: { plan: c.plan_today, key: c.inflation_key }
-	}));
+	const base = setCategories(h);
 	const added: CategoryNow[] = standing(h)
 		.filter((e) => e.kind === 'add')
 		.map((e) => ({ name: e.target, ccy: 'GBP', plan: Number(e.to), gbp: 0, key: e.key ?? NO_KEY, asSet: false }));
@@ -139,12 +193,21 @@ export interface PayNow {
 	firstYear: string;
 }
 
-/** Each member's take-home pay as it stands (MA-96), with its history. */
+/** A member's take-home a month by year: their own record's, else the open month's budget's for them. */
+function salaryOf(h: StubHousehold, member: string): Readonly<Record<string, number>> | undefined {
+	const own = h.member(member)?.salary_net_month_gbp;
+	if (own && Object.keys(own).length > 0) return own;
+	const planned = budgetMonth(h)?.income[member];
+	return planned === undefined ? undefined : { [THIS_YEAR]: planned };
+}
+
+/** Each member's take-home pay as it stands (MA-96), with its history; none for a member with no pay. */
 export function pay(h: StubHousehold, member: string): PayNow | undefined {
-	const set = MEMBERS.find((m) => m.id === member);
-	if (!set) return undefined;
-	const years = Object.keys(set.salary_net_month_gbp).sort();
-	let amount = set.salary_net_month_gbp[THIS_YEAR] ?? 0;
+	const who = h.member(member);
+	const set = salaryOf(h, member);
+	if (!who || !set) return undefined;
+	const years = Object.keys(set).sort();
+	let amount = set[THIS_YEAR] ?? set[years.at(-1) ?? ''] ?? 0;
 	let change: StubBudgetEdit | undefined;
 	let corrected: StubBudgetEdit | undefined;
 	for (const e of standing(h)) {
@@ -163,7 +226,7 @@ export function pay(h: StubHousehold, member: string): PayNow | undefined {
 			const fix = standing(h).findLast((e) => e.kind === 'income' && e.target === `${member}:${year}`);
 			return {
 				year,
-				amount: fix ? Number(fix.to) : (set.salary_net_month_gbp[year] ?? 0),
+				amount: fix ? Number(fix.to) : (set[year] ?? 0),
 				...(fix ? { corrected: fix } : {})
 			};
 		});
@@ -180,7 +243,7 @@ export function pay(h: StubHousehold, member: string): PayNow | undefined {
 	const growth = span > 0 && first > 0 ? (amount / first) ** (1 / span) - 1 : 0;
 	return {
 		member,
-		name: h.member(member)?.name ?? set.name,
+		name: who.name,
 		amount,
 		...(change ? { change } : {}),
 		...(corrected ? { corrected } : {}),
@@ -191,34 +254,104 @@ export function pay(h: StubHousehold, member: string): PayNow | undefined {
 	};
 }
 
-/** The Pune flat's rent a month, in rupees, as it stands, and its correction in place if any. */
-export function rent(h: StubHousehold): { inr: number; gbp: number; corrected?: StubBudgetEdit } {
-	const flat = h.assets.find((a) => a.id === 'pune') as { rent_month?: number } | undefined;
-	const fix = standing(h).findLast((e) => e.kind === 'income' && e.target === 'rent');
-	const inr = fix ? Number(fix.to) : (flat?.rent_month ?? 0);
-	return { inr, gbp: Math.round(inr / h.fx), ...(fix ? { corrected: fix } : {}) };
+/** An EMI the month pays: a debt line of household-v5's budget (its member's), or a loan the budget has no line for
+ * that is taken on its own day (`payment_day`), as the close's statement shows them. Keyed by its debt ids, never by a
+ * name cut short, so two loans from one lender stay two. */
+export interface EmiNow {
+	/** The debt ids it pays, joined: "car_loan_1", "personal_loan_1+personal_loan_2". */
+	id: string;
+	/** The budget line's label, or the loan's name: "Credit card", "Mortgage · Nationwide". */
+	name: string;
+	ccy: 'GBP' | 'INR';
+	/** A month's payment in its own currency, and in pounds, rounded once. */
+	amount: number;
+	gbp: number;
+	/** Who pays it, each with their share in per cent. */
+	owners: readonly (readonly [string, number])[];
+	kind: string;
+	/** The day of the month it is taken, if known. */
+	day?: number;
+	autopay: boolean;
+	/** True for a loan of its own, false for a budget line. */
+	loan: boolean;
 }
 
-/** November as it stands for the household, in pounds: each line, and the surplus they add up to. */
-export function november(h: StubHousehold) {
-	const people = h.members.map((m) => ({ id: m.id, name: m.name, amount: pay(h, m.id)?.amount ?? 0 }));
-	const flat = rent(h);
-	const cats = categories(h);
-	const income = people.reduce((s, p) => s + p.amount, 0) + flat.gbp;
-	const spend = cats.reduce((s, c) => s + c.gbp, 0);
-	const pot = novemberPot(h);
-	const surplus = income - spend - NOVEMBER.emis_total - NOVEMBER.sip - pot.amount;
+/** The EMIs a month pays (MA-380): the open month's debt lines, then each loan with a payment day that no line of the
+ * budget pays. The closed month paid the same (the close's statement matches each to its commitment). */
+export function emis(h: StubHousehold): EmiNow[] {
+	const all = h.figures.budget?.months.flatMap((m) => m.lines.filter((l) => l.flow === 'debt')) ?? [];
+	const covered = new Set(all.flatMap((l) => linkedIds(l.linked)));
+	const recognised = h.scenes.budget_close.current_statement.recognised;
+	const lines: EmiNow[] = linesOf(h, 'debt').map((l) => {
+		const ids = linkedIds(l.linked);
+		const debts = h.debts.filter((d) => ids.includes(d.id));
+		const ccy = asCcy(l.ccy);
+		const seen = recognised.find((r) => r.what === l.label);
+		return {
+			id: ids.length > 0 ? ids.join('+') : l.id,
+			name: l.label,
+			ccy,
+			amount: l.amount,
+			gbp: Math.round(ccy === 'INR' ? l.amount / h.fx : l.amount),
+			owners: [[l.member_id, 100]],
+			kind: debts[0]?.kind ?? 'debt',
+			...(seen ? { day: Number(seen.date.slice(8, 10)) } : {}),
+			autopay: debts.length > 0 && debts.every((d) => d.autopay),
+			loan: false
+		};
+	});
+	const loans: EmiNow[] = h.debts
+		.filter((d) => (d.payment ?? 0) > 0 && d.payment_day !== undefined && !covered.has(d.id))
+		.map((d) => {
+			const ccy = asCcy(d.ccy);
+			const amount = d.payment ?? 0;
+			return {
+				id: d.id,
+				name: d.name,
+				ccy,
+				amount,
+				gbp: Math.round(ccy === 'INR' ? amount / h.fx : amount),
+				owners: d.owners,
+				kind: d.kind,
+				...(d.payment_day === undefined ? {} : { day: d.payment_day }),
+				autopay: d.autopay,
+				loan: true
+			};
+		});
+	return [...lines, ...loans];
+}
+
+/** The SIP the month pays: the fund with a standing instruction, its rupees and its pounds at the day's rate. */
+export function sipOf(h: StubHousehold) {
+	const fund = h.assets.find((a) => a.sip !== undefined && a.sip[0] > 0);
+	if (!fund?.sip) return undefined;
+	const [amount, day] = fund.sip;
+	const ccy = asCcy(fund.ccy);
 	return {
-		people,
-		rent: flat,
-		income,
-		spend,
-		count: cats.length,
-		emis: NOVEMBER.emis_total,
-		sip: NOVEMBER.sip,
-		pot,
-		surplus
+		id: fund.id,
+		name: fund.name.split(' · ')[0] ?? fund.name,
+		owners: fund.owners,
+		ccy,
+		amount,
+		day,
+		gbp: Math.round(ccy === 'INR' ? amount / h.fx : amount)
 	};
+}
+
+/** The open month as it stands for the household, in pounds: each line, and the surplus they add up to. */
+export function openMonth(h: StubHousehold) {
+	const people = h.members.flatMap((m) => {
+		const p = pay(h, m.id);
+		return p ? [{ id: m.id, name: m.name, amount: p.amount }] : [];
+	});
+	const cats = categories(h);
+	const income = people.reduce((s, p) => s + p.amount, 0);
+	const spend = cats.reduce((s, c) => s + c.gbp, 0);
+	const emi = emis(h).reduce((s, e) => s + e.gbp, 0);
+	const sip = sipOf(h)?.gbp ?? 0;
+	const pot = novemberPot(h);
+	const surplus = income - spend - emi - sip - pot.amount;
+	return { people, income, spend, count: cats.length, emis: emi, sip, pot, surplus };
 }
 
 const whoOf = (h: StubHousehold) => h.member(h.me);
@@ -248,10 +381,10 @@ export function changePlan(h: StubHousehold, name: string, value: string, how: S
 	if (!c) throw new Error('There is no such category; a new one is made in the chat.');
 	const to = amountOf(value);
 	if (to === c.plan) throw new Error('That is its plan already.');
-	const words = `${money(c.plan, c.ccy)} → ${money(to, c.ccy)} a month from November`;
+	const words = `${money(c.plan, c.ccy)} → ${money(to, c.ccy)} a month from ${OPEN_NAME}`;
 	const audit =
 		how === 'in place'
-			? inPlace(who, c.name, 'plan', money(c.plan, c.ccy), `${money(to, c.ccy)} a month`, at, 'from November')
+			? inPlace(who, c.name, 'plan', money(c.plan, c.ccy), `${money(to, c.ccy)} a month`, at, `from ${OPEN_NAME}`)
 			: `Audit · Budget plan changed · ${c.name} ${words} · ${who} · ${stamp(at)} · in the chat`;
 	return keep(h, { kind: 'plan', target: c.name, from: String(c.plan), to: String(to), how, at, audit });
 }
@@ -283,7 +416,7 @@ export function addCategory(h: StubHousehold, name: string, value: string, key: 
 	if (key !== NO_KEY && KEYS[key] === undefined) throw new Error('There is no such key.');
 	const to = amountOf(value);
 	const keyed = key === NO_KEY ? 'no inflation key' : `inflation key ${key}`;
-	const audit = `Audit · Budget category added · ${title} ${money(to)} a month from November, ${keyed} · ${who} · ${stamp(at)} · in the chat`;
+	const audit = `Audit · Budget category added · ${title} ${money(to)} a month from ${OPEN_NAME}, ${keyed} · ${who} · ${stamp(at)} · in the chat`;
 	return keep(h, { kind: 'add', target: title, from: '0', to: String(to), key, how: 'in the chat', at, audit });
 }
 
@@ -294,7 +427,7 @@ export function changeSalary(h: StubHousehold, member: string, value: string, at
 	if (!now) throw new Error('There is no such member.');
 	const to = amountOf(value);
 	if (to === now.amount) throw new Error('That is the pay already.');
-	const audit = `Audit · Income changed · Salary · ${now.name} ${money(now.amount)} → ${money(to)} a month from Nov 2026 · ${who} · ${stamp(at)} · in the chat`;
+	const audit = `Audit · Income changed · Salary · ${now.name} ${money(now.amount)} → ${money(to)} a month from ${monthShort(OPEN_MONTH)} · ${who} · ${stamp(at)} · in the chat`;
 	return keep(h, {
 		kind: 'salary',
 		target: member,
@@ -306,12 +439,11 @@ export function changeSalary(h: StubHousehold, member: string, value: string, at
 	});
 }
 
-/** A figure of income as it stands (`<member>:now`, `<member>:<year>`, `rent`): its amount, and whose and which. */
+/** A figure of income as it stands (`<member>:now`, `<member>:<year>`): its amount, and whose and which. */
 function incomeNow(
 	h: StubHousehold,
 	target: string
 ): { from: number; record: string; field: string; ccy: 'GBP' | 'INR' } | undefined {
-	if (target === 'rent') return { from: rent(h).inr, record: 'Flat, Pune', field: 'rent', ccy: 'INR' };
 	const [member = '', year = ''] = target.split(':');
 	const now = pay(h, member);
 	const row = now?.history.find((r) => r.year === year);
@@ -324,8 +456,7 @@ function incomeNow(
 	};
 }
 
-/** A figure of income corrected in place: a member's pay now or in a year, or the rent (`<member>:now`,
- * `<member>:<year>`, `rent`). */
+/** A figure of income corrected in place: a member's pay now or in a year (`<member>:now`, `<member>:<year>`). */
 export function correctIncome(h: StubHousehold, target: string, value: string, at: Date) {
 	const who = mustAdmin(h);
 	const to = amountOf(value);
@@ -342,14 +473,14 @@ function undoneWords(h: StubHousehold, e: StubBudgetEdit): string {
 	switch (e.kind) {
 		case 'plan': {
 			const ccy = categoryOf(h, e.target)?.ccy ?? 'GBP';
-			return `${e.target} plan ${money(Number(e.to), ccy)} → ${money(Number(e.from), ccy)} a month from November`;
+			return `${e.target} plan ${money(Number(e.to), ccy)} → ${money(Number(e.from), ccy)} a month from ${OPEN_NAME}`;
 		}
 		case 'key':
 			return `${e.target} rises with ${keyWords(e.from)} again`;
 		case 'add':
 			return `${e.target} taken out of the budget`;
 		case 'salary':
-			return `${h.member(e.target)?.name ?? e.target}’s salary ${money(Number(e.to))} → ${money(Number(e.from))} a month from Nov 2026`;
+			return `${h.member(e.target)?.name ?? e.target}’s salary ${money(Number(e.to))} → ${money(Number(e.from))} a month from ${monthShort(OPEN_MONTH)}`;
 		default:
 			return `${e.target} back to ${e.from}`;
 	}

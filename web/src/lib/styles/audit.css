@@ -130,12 +130,11 @@
 .au-rcl {
 	display: flex;
 	flex-direction: column;
-	max-height: min(420px, 60dvh);
-	overflow-y: auto;
 	outline: none;
 }
-.au-rc.sheet .au-rcl {
-	max-height: none;
+/* MA-381: the list is bounded at eight choices, never a box that scrolls on its own; the search finds the rest */
+.au-rcmore {
+	max-width: 32ch;
 }
 .au-rc.sheet .vm-i {
 	min-height: 52px;
@@ -321,12 +320,6 @@
 	display: flex;
 	flex-direction: column;
 }
-.au-lbox {
-	display: flex;
-	flex-direction: column;
-	outline: none;
-	padding-bottom: 6px;
-}
 .au-lhead {
 	display: flex;
 	justify-content: space-between;
@@ -334,6 +327,119 @@
 	gap: 4px 12px;
 	padding: 16px 20px 2px;
 	flex-wrap: wrap;
+}
+/* ---------- MA-381, option a (Web v5 · Lists 1a board 6): a day is a card; today open, every day before it one line,
+   a statement's rows one run; an opened day shows eight lines, then the rest as one line and "Show all" ---------- */
+.au-days {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	outline: none;
+}
+.au-dhw {
+	margin: 0;
+	font: inherit;
+}
+.au-dh {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	box-sizing: border-box;
+	min-height: 64px;
+	margin: 0;
+	padding: 10px 18px 10px 20px;
+	border: 0;
+	background: none;
+	text-align: left;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+.au-dh > .au-mn {
+	flex: 1;
+}
+.au-dh > .chv,
+.au-run .chv {
+	width: 20px;
+	height: 20px;
+	color: var(--mp-ink-2);
+}
+@media (hover: hover) {
+	.au-dh:hover {
+		background: color-mix(in srgb, var(--mp-surface-2) 60%, transparent);
+	}
+}
+.mp .au-dh:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: -3px;
+	border-radius: var(--mp-r-card);
+}
+.au-dbody {
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 6px;
+	border-top: 1px solid var(--mp-line);
+}
+.au-lhead + .au-dbody {
+	border-top: 0;
+}
+.au-dbody > :first-child::before {
+	display: none;
+}
+/* the soft spring as a day, a run or the rest opens; a cross-fade under Reduce Motion */
+@media (prefers-reduced-motion: no-preference) {
+	.au-day > .au-dbody,
+	.au-runrows {
+		animation: mo-rise var(--mo-base) var(--mo-smooth) both;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.au-day > .au-dbody,
+	.au-runrows {
+		animation: mo-fade var(--mo-fast) linear both;
+	}
+}
+/* a statement's rows as one run, and its rows once opened, set in under it */
+.au-run.open {
+	background: color-mix(in srgb, var(--mp-surface-2) 55%, var(--mp-surface));
+}
+.au-run > .au-rt {
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+}
+.au-runrows {
+	display: flex;
+	flex-direction: column;
+	background: color-mix(in srgb, var(--mp-surface-2) 30%, var(--mp-surface));
+}
+.au-arow.au-inrun {
+	padding-left: 36px;
+}
+.au-arow.au-inrun::before {
+	left: 92px;
+}
+/* the line under an opened day, or a card's list, that holds more than it shows */
+.au-moreline {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 12px;
+	flex-wrap: wrap;
+	padding: 6px 12px 4px 20px;
+	border-top: 1px solid var(--mp-line);
+}
+.au-moreline > .mp-btn {
+	gap: 6px;
+	margin-left: auto;
+}
+.au-moreline > .mp-btn > .lc {
+	width: 18px;
+	height: 18px;
+}
+.au-moreline.au-moreline-in {
+	padding: 6px 0 0;
 }
 .au-aday {
 	display: flex;
@@ -1110,7 +1216,8 @@
 	padding: 6px 0;
 }
 
-/* ---------- the two columns: side by side from a page of 900 px, the detail staying put as the list scrolls ---------- */
+/* ---------- the two columns: side by side from a page of 900 px, both in the page's own flow (MA-381: the detail
+   column no longer scrolls on its own; the page scrolls) ---------- */
 .mp-cols.au-cols {
 	grid-template-columns: minmax(0, 1fr);
 }
@@ -1118,14 +1225,7 @@
 	.mp-cols.au-cols.au-split {
 		grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr);
 		gap: 24px;
-	}
-	.au-detcol {
-		position: sticky;
-		top: 16px;
-		max-height: calc(100dvh - 32px);
-		overflow-y: auto;
-		scrollbar-width: thin;
-		border-radius: var(--mp-r-card);
+		align-items: start;
 	}
 }
 /* a row's own page: the detail keeps a reading measure from 600 px up */
@@ -1213,6 +1313,26 @@
 	.au-lhead {
 		padding-left: 16px;
 		padding-right: 16px;
+	}
+	.au-dh {
+		padding: 10px 14px 10px 16px;
+	}
+	.au-moreline {
+		padding-left: 16px;
+		padding-right: 8px;
+	}
+	.au-arow.au-inrun {
+		padding-left: 28px;
+	}
+	.au-arow.au-inrun::before {
+		left: 78px;
+	}
+	/* a folded run keeps its count and its chevron on a phone */
+	.au-arow.au-run {
+		grid-template-columns: 40px minmax(0, 1fr) auto;
+	}
+	.au-arow.au-run > .au-rt {
+		display: flex;
 	}
 	.au-insp > section {
 		padding: 14px 16px;

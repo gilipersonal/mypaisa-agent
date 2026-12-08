@@ -10,7 +10,7 @@ import { applyFrame, emptyTimeline, type Timeline } from './timeline.ts';
 function manual(): Clock & { run(): void } {
 	let queue: (() => void)[] = [];
 	return {
-		now: () => new Date('2026-10-26T09:40:00Z'),
+		now: () => new Date('2026-12-02T09:40:00Z'),
 		later(fn) {
 			queue.push(fn);
 			return () => undefined;
@@ -50,7 +50,7 @@ describe('MA-36 AC5: the Portfolio card in the chat', () => {
 		const card = reply?.cards?.[0];
 		expect(card && isPortfolioCard(card)).toBe(true);
 		expect(card?.fallback).toBe(
-			'Portfolio, Fri 23 Oct close: £30,504 across 6 holdings, down £7 on Friday. Open Assets for each one.'
+			'Portfolio, Tue 1 Dec close: £181,267 across 32 holdings, down £7 on Tuesday. Open Assets for each one.'
 		);
 		// Open Assets is the door's (MA-80): the conversation says nothing
 		await fake.tap(card?.id ?? '', 'go.assets');

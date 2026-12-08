@@ -24,6 +24,28 @@ the account; share from each page's menu):
 
 All figures on these pages are illustrative. Nothing is built; see `PLAN.md`.
 
+## The figure sets
+
+Every figure on a board, a page or the prototype comes from a figure set in
+`figures/`, written by its generator and described in `figures/README.md`:
+
+- **household-v4** (`figures/household-v4.json`, MA-193): the illustrative
+  household behind the boards, the explainer pages and the web app's stub
+  (`ARCHITECTURE.md` §8.4). Prototype v5 joins it with the `-v5` files beside
+  it and stays on it (MA-301).
+- **household-v5** (`figures/household-v5.json`, MA-378): the shape of the
+  owner's own household with made-up figures and the test names Akash,
+  Mashu, Mani and Rishi, keeping household-v4's scene records as made-up
+  extras. It is the web app's default since MA-380, with `scenes-v5.json` and
+  `future-plans-v5.json` made from it; MA-379 brings the boards to its
+  figures. Prototype v5 is not moved to it.
+- **The owner's real figures** are no figure set here: the real figures load
+  only in the dev server on the owner's laptop, from a file git ignores
+  (`.local/household-local.json`, loaded by `pnpm dev:local`). Builds, the
+  preview, the tests and CI never read it; the web gate proves it with a
+  canary, and `scripts/privacy_gate.py ci` in CI refuses a tracked `.local/`
+  file and long digit runs in the figure sets (`ARCHITECTURE.md` §8.4).
+
 The pages use Google Fonts (Inter, JetBrains Mono, and for Inside MyPaisa
 and Architecture v4 Nunito, the design system's rounded face) and nothing else from the network.
 The standalone pages follow the viewer's light or dark theme.

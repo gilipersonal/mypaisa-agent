@@ -1,9 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { inCurrency, MONEY_WORDS, plain, stubRates } from './rates.ts';
+import { SCENES } from './figures-v5.ts';
+import { inCurrency, MONEY_WORDS, plain, RATE_DAY, stubRates } from './rates.ts';
 
 describe('the stub’s rates', () => {
+	it('MA-380 AC1: are the scenes’ clock: four rates as decimal strings, and their day', () => {
+		const { clock } = SCENES;
+		expect(stubRates(clock)).toEqual({
+			day: clock.rate_day,
+			perPound: {
+				GBP: '1',
+				INR: String(clock.gbp_inr),
+				USD: String(clock.usd_per_gbp),
+				EUR: String(clock.eur_per_gbp)
+			}
+		});
+		expect(RATE_DAY).toBe(clock.rate_day);
+		expect(stubRates({ ...clock, gbp_inr: 101.25, rate_day: '2027-01-01' })).toMatchObject({
+			day: '2027-01-01',
+			perPound: { INR: '101.25' }
+		});
+	});
+
 	it('MA-213 AC4: converts an engine total once, exactly, from a number the stub summed', () => {
-		const rates = stubRates(112.5);
+		const rates = stubRates({ ...SCENES.clock, gbp_inr: 112.5, usd_per_gbp: 1.3, eur_per_gbp: 1.17 });
 		expect(inCurrency(444951, 'GBP', 'EUR', rates)).toBe(520593);
 		expect(inCurrency(444951, 'GBP', 'USD', rates)).toBe(578436);
 		expect(inCurrency(444951, 'GBP', 'INR', rates)).toBe(50056988);

@@ -1,0 +1,11 @@
+{
+  "schema": "scenes-v5",
+  "clock": {
+    "today": "2026-01-15"
+  },
+  "emi": {
+    "record": "loan_a",
+    "payment": 1200,
+    "note": "made up, ref 0042"
+  }
+}

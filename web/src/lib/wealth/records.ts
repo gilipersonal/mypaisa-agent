@@ -44,6 +44,39 @@ export interface ListRow {
 	alt?: Fig;
 	/** A loan's progress: how much of what was borrowed is repaid. */
 	repaid?: { share: number; text: string };
+	/** MA-381: the ISO day it matures, for the order "Matures soonest". */
+	when?: string;
+	/** MA-381: the id of the period it matures in, on its kind's page of its own (`KindPeriod`). */
+	period?: string;
+}
+
+/** MA-381: an opened group's line for the rows after its first ones: "The other 26 deposits" and what they hold. */
+export interface GroupRest {
+	label: string;
+	total: Fig;
+}
+
+/** MA-381: one period a kind's records mature in ("Jan to Mar 2027"), on the kind's page of its own. */
+export interface KindPeriod {
+	id: string;
+	/** The group card's heading: "This month, December 2026". */
+	label: string;
+	/** The summary's line: "Dec 2026". */
+	short: string;
+	count: number;
+	total: Fig;
+	/** Of the kind's total, 0 to 1. */
+	share: number;
+}
+
+/** MA-381: a line of Needs a look: what to look at first, and the way to it. */
+export interface LookRow {
+	id: string;
+	icon: string;
+	title: string;
+	note: string;
+	/** Where it leads: a record's own page, or a kind's page of its own. */
+	to: { record: string } | { kind: string };
 }
 
 export interface ListGroup {
@@ -57,6 +90,20 @@ export interface ListGroup {
 	fold?: number;
 	/** "2 more", and what the folded rows hold together. */
 	more?: { label: string; total: Fig };
+	/** MA-381 (board Web v5 · Lists 1a): the kind's name alone ("Deposits"), and what one and many of it are called. */
+	name?: string;
+	noun?: { one: string; many: string };
+	/** How many records it holds, its share of the page's whole (0 to 1, shown with amounts hidden too) and that share
+	 * in words, and one plain line, what needs a look first: "3 mature this month · 18 in 2027". */
+	count?: number;
+	share?: number;
+	shareText?: string;
+	line?: string;
+	/** Opened, it shows its 8 largest (`wide`) or 5 under 600 px (`narrow`), then this line for the rest; absent where
+	 * nothing is left over. */
+	rest?: { wide?: GroupRest; narrow?: GroupRest };
+	/** "Show all 34 deposits": the kind's page of its own. */
+	all?: { label: string; href: string };
 }
 
 /** One choice of a filter's menu, with how many records it holds. */
@@ -147,6 +194,8 @@ export interface AssetsSummary {
 	whose?: { title: string; members: Split[]; places: Split[]; foot?: string };
 	/** Under the summary while filtered. */
 	foot?: string;
+	/** MA-381: Needs a look, the few things to look at first. */
+	look?: LookRow[];
 }
 
 export interface AssetsPage {
@@ -155,7 +204,7 @@ export interface AssetsPage {
 	/** Under the title: "17 assets in the UK and India · Illustrative figures". */
 	head: string;
 	admin: boolean;
-	/** "Arun", the household's admin, named to a member on the empty page. */
+	/** The household's admin, by name, named to a member on the empty page. */
 	adminName: string;
 	filters: AssetFilters;
 	menus: FilterMenu[];
@@ -166,6 +215,10 @@ export interface AssetsPage {
 	groups: ListGroup[];
 	summary: AssetsSummary;
 	currency: DisplayCurrency;
+	/** MA-381: 12 records or fewer, so nothing folds: the page lists them all under their kinds, and says why. */
+	few?: { title: string; text: string };
+	/** MA-381: while the Kind filter is set and the kind's records have dates, the periods they mature in. */
+	periods?: KindPeriod[];
 }
 
 /** A row of By member on Debts. */
@@ -195,6 +248,8 @@ export interface DebtsPage {
 	comingUp: DatedRow[];
 	summary: DebtsSummary;
 	currency: DisplayCurrency;
+	/** MA-381: 12 debts or fewer, so nothing folds: the page lists them all under their kinds. */
+	few?: boolean;
 }
 
 /* ---------- one record's sheet ---------- */
@@ -330,7 +385,7 @@ export interface RecordSheet {
 	saved?: SavedNote;
 	sections: SheetSection[];
 	admin: boolean;
-	/** For a member who is not an admin: who corrects a figure (MA-201), "Only an admin corrects a figure; Arun is one.
+	/** For a member who is not an admin: who corrects a figure (MA-201), "Only an admin corrects a figure; <the admin> is one.
 	 * Ask about any figure in the chat." */
 	lock?: string;
 	/** What Ask and Update say in the chat. */

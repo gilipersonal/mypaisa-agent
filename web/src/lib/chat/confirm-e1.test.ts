@@ -4,15 +4,20 @@ import { isQuestionCard } from '#lib/cards/flow.ts';
 import { isConfirmCard, type ConfirmCard } from '#lib/cards/kinds.ts';
 import type { CardEnvelope } from '#lib/cards/types.ts';
 import { holdsOffline } from '#lib/components/chat/thread.ts';
+import { SCENES } from '#lib/stub/figures-v5.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { FlowScript } from './flows.ts';
 import { applyFrame, emptyTimeline, type Timeline } from './timeline.ts';
 import type { CardAction } from './transport.ts';
 
+/** The scenes' today (household-v5's clock, Wed 2 Dec), at a time of day. */
+const [Y = 0, M = 1, D = 1] = SCENES.clock.today.split('-').map(Number);
+const clockAt = (h: number, m: number) => new Date(Y, M - 1, D, h, m);
+
 /** The guided flows on a manual clock, folded into a timeline as the chat does (MA-34, e1's additions). */
 function rig(options: { household?: StubHousehold; member?: string } = {}) {
 	const household = options.household ?? new StubHousehold();
-	let now = new Date(2026, 9, 26, 9, 31);
+	let now = clockAt(9, 31);
 	let queue: (() => void)[] = [];
 	let timeline: Timeline = emptyTimeline();
 	const frames: StreamFrame[] = [];
@@ -50,7 +55,7 @@ function rig(options: { household?: StubHousehold; member?: string } = {}) {
 			return timeline;
 		},
 		at(h: number, m: number) {
-			now = new Date(2026, 9, 26, h, m);
+			now = clockAt(h, m);
 		},
 		say(text: string) {
 			n += 1;
@@ -81,7 +86,7 @@ describe('MA-34 AC1: a transaction to check, e1', () => {
 		const units = card?.body.rows.find((row) => row.label === 'Units');
 		expect(units).toEqual({
 			label: 'Units',
-			value: 'about 10.8, at Friday’s NAV of 18.57',
+			value: 'about 10.8, at Tuesday’s NAV of 18.57',
 			unsure: { mark: 'not exact yet', reason: 'Exact with Monzo’s contract note' }
 		});
 		// exactly one field is unsure, and only where a contract note will bring the exact figure
@@ -121,7 +126,7 @@ describe('MA-34 AC2: saved with Undo, an admin’s until the record next changes
 			undone: { text: 'The purchase is reversed by a new event; both stay in the audit log.' }
 		});
 		expect(undone?.body.undo).toBeUndefined();
-		expect(undone?.body.undone?.at).toBe(new Date(2026, 9, 26, 9, 33).toISOString());
+		expect(undone?.body.undone?.at).toBe(clockAt(9, 33).toISOString());
 		expect(undone?.fallback).toBe('Bought £200 of Balanced: undone, reversed by a new event.');
 		// a second Undo does nothing
 		r.tap(id, 'confirm.undo');
@@ -154,7 +159,7 @@ describe('MA-34 AC2: saved with Undo, an admin’s until the record next changes
 		r.tap(id, 'confirm');
 		const asset = r.household.assets.find((a) => a.id === 'balanced');
 		if (!asset) throw new Error('no Balanced');
-		r.household.add({ ...asset, value: 23300 }, new Date(2026, 9, 26, 9, 40), 'corrected in place');
+		r.household.add({ ...asset, value: 23300 }, clockAt(9, 40), 'corrected in place');
 		r.tap(id, 'confirm.undo');
 		expect(balanced(r.household)).toBe(23300);
 		expect(r.confirm()?.body.undo).toBeUndefined();
@@ -196,7 +201,11 @@ describe('MA-34 AC2: saved with Undo, an admin’s until the record next changes
 
 describe('MA-34 AC3: a member who is not an admin never sees a Confirm card', () => {
 	it('MA-34 AC3: her write is refused before anything is asked, “Only an admin confirms.” first', () => {
-		const r = rig({ household: new StubHousehold({ me: 'asha' }) });
+		// Mashu: household-v5's first member who is not its admin (Akash is), and the NASDAQ ETF's holder.
+		const r = rig({ household: new StubHousehold({ me: 'mashu' }) });
+		expect(r.household.me).toBe('mashu');
+		expect(r.household.member('mashu')?.admin).toBe(false);
+		expect(r.household.members.filter((m) => m.admin).map((m) => m.name)).toEqual(['Akash']);
 		r.say('I put £200 into the NASDAQ ETF');
 		expect(r.confirms()).toEqual([]);
 		const refused = r.cards().filter(isQuestionCard).at(-1);
@@ -205,8 +214,8 @@ describe('MA-34 AC3: a member who is not an admin never sees a Confirm card', ()
 			title: 'Records are an admin’s to change',
 			text: '£200 into NASDAQ 100 ETF, your words.',
 			lock_head: 'Only an admin confirms.',
-			lock: 'Arun is the household’s admin. Nothing is saved, and nothing is asked.',
-			action: { id: 'tell', label: 'Tell Arun' }
+			lock: 'Akash is the household’s admin. Nothing is saved, and nothing is asked.',
+			action: { id: 'tell', label: 'Tell Akash' }
 		});
 		// nothing she taps reaches a Confirm, and an Undo she could not see does nothing
 		r.tap(refused?.id ?? '', 'confirm.undo');

@@ -1,10 +1,10 @@
 <script lang="ts">
 	// The web app's shell (MA-199, picked on MA-193; the chat as a sheet, MA-357, picked in MA-355 a 1a): the sidebar
 	// from 1024 px, the page, and the chat. From 600 px the chat is a sheet over the page, a window centred in the
-	// browser window (Arun, 25 Nov 2026), 600 px wide, the page dimmed and the sidebar not; it opens from the sidebar's
+	// browser window (the owner, 25 Nov 2026), 600 px wide, the page dimmed and the sidebar not; it opens from the sidebar's
 	// Chat, the tab bar's Chat under 1024 px, ⌘J on a Mac, a page's Ask or Update, or ⌘K, and closes on Esc, Close, a
 	// click on the dimmed page, its grabber, or ⌘J again, giving the focus back to what opened it. Under 600 px the Chat
-	// tab is the chat's page. Under 1024 px the tab bar holds Chat, Home, Assets, Projection and More (Arun, 5 Nov 2026,
+	// tab is the chat's page. Under 1024 px the tab bar holds Chat, Home, Assets, Projection and More (the owner, 5 Nov 2026,
 	// MA-334). The wealth
 	// pages read a stub of the design figure set (MA-208), which the scripted chat's Confirm writes to, and privacy mode
 	// is one switch for every page and the chat. ⌘K, or Search at the top of the sidebar, opens the palette (MA-353).
@@ -33,7 +33,7 @@
 	import { provideWealth } from '#lib/components/wealth/context.ts';
 	import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
-	import { StubHousehold } from '#lib/stub/household.ts';
+	import { LOCAL_FIGURES, StubHousehold, localTitle } from '#lib/stub/household.ts';
 	import { StubAuditSource, auditScenarioOf } from '#lib/stub/audit.ts';
 	import {
 		recordsMode,
@@ -79,10 +79,10 @@
 		}
 	}
 
-	// The stubbed household: the design figure set, or nothing with ?stub=empty, as the owner or with ?as=asha as a
+	// The stubbed household: the design figure set, or nothing with ?stub=empty, as its admin or with ?as=mashu as a
 	// member who is not an admin. Each phase's backend story puts the api behind provideWealth, and the pages do not
 	// change.
-	// ?as= first (a dev switch), else whoever the stub session signed in on this browser (MA-185: Asha after her join)
+	// ?as= first (a dev switch), else whoever the stub session signed in on this browser (MA-185: the member who joined, after their join)
 	const signedIn = signedInAs(window.location.search) ?? browserSession().current()?.member;
 	const household = new StubHousehold({
 		empty: startsEmpty(window.location.search),
@@ -188,7 +188,7 @@
 	// Who is signed in, for the pages that show the member themself (MA-32: You, the viewer Meera too).
 	const me = youId(signedIn);
 	provideMember(me);
-	// Sign out at the sidebar's foot (MA-185, Arun, 25 Nov 2026), from 1024 px; under it, on More.
+	// Sign out at the sidebar's foot (MA-185, the owner, 25 Nov 2026), from 1024 px; under it, on More.
 	const who = signedInLine(personOf(me));
 	async function signOut() {
 		browserSession().signOut();
@@ -203,6 +203,22 @@
 	const path = $derived(page.url.pathname);
 	const onChat = $derived(path === '/chat');
 	const place = $derived(placeOf(path));
+
+	// MA-378: under `pnpm dev:local` with the owner's own figures, every page's title reads "Local figures · …", so a
+	// tab of his real figures is never taken for the stub's. Pages set their titles from <svelte:head>; this marks each.
+	onMount(() => {
+		if (!LOCAL_FIGURES) return;
+		const mark = () => {
+			const marked = localTitle(document.title);
+			if (marked !== document.title) document.title = marked;
+		};
+		mark();
+		const watch = new MutationObserver(mark);
+		watch.observe(document.head, { childList: true, characterData: true, subtree: true });
+		return () => {
+			watch.disconnect();
+		};
+	});
 
 	// The pill back to the page lasts as long as the Chat tab it was put on.
 	$effect(() => {

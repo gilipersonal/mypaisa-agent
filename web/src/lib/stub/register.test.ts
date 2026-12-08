@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { dayLabel } from './dates.ts';
+import { SCENES } from './figures-v5.ts';
 import { StubHousehold } from './household.ts';
+import { MEMBERS, adminOf, assetOf, figuresWith, nameOf, nonAdmins } from './oracle.ts';
 import {
 	amountIn,
 	BONDS_SPEC,
 	bondsOwner,
 	CHECK_GROUPS,
-	FAILING,
+	failing,
+	jointIds,
 	kindRunOf,
 	nextOnDay,
 	ownersOf,
@@ -18,14 +22,19 @@ import {
 	type Ctx
 } from './register.ts';
 
-const ctx = (me?: string): Ctx => ({ h: new StubHousehold(me ? { me } : {}), now: new Date('2026-10-26T09:40:00Z') });
+const ctx = (me?: string): Ctx => ({ h: new StubHousehold(me ? { me } : {}), now: new Date('2026-12-02T09:40:00Z') });
+/** The set's admin, its first member who is not, and Joint: the owners of the household's shared home. */
+const ADMIN = adminOf();
+const [OTHER = ADMIN, THIRD = ADMIN] = nonAdmins();
+const JOINT = assetOf('home').owners.map(([id]) => id);
+const jointNames = JOINT.map((id) => nameOf(id));
 
 describe('MA-197 AC1: the stub’s kind specs, over the design figure set', () => {
 	it('starts the record its words name, and nothing for other words', () => {
 		expect(specFor('£5,000 in Monzo savings')?.id).toBe('monzo_savings');
 		expect(specFor('our flat in Pune, half each')?.id).toBe('pune');
 		expect(specFor('SBI fixed deposit of 5 lakh')?.id).toBe('sbi_fd');
-		expect(specFor('Parag Parikh flexi cap for Asha')?.id).toBe('ppfas');
+		expect(specFor(`Parag Parikh flexi cap for ${OTHER.name}`)?.id).toBe('ppfas');
 		expect(specFor('My 120 Infosys shares')?.id).toBe('infosys');
 		expect(specFor('My euros account at Wise')?.id).toBe('wise');
 		expect(specFor('What is due this week?')).toBeUndefined();
@@ -50,38 +59,60 @@ describe('MA-197 AC1: the stub’s kind specs, over the design figure set', () =
 		expect(nextOnDay('2026-12-26', 10)).toBe('2027-01-10');
 		expect(unitsText(6437.512)).toBe('6,437.512');
 		expect(unitsText(120)).toBe('120.000');
-		expect(rateNote('INR', ctx())).toBe('at ₹112.50 per £, ECB, Fri 23 Oct');
-		expect(rateNote('EUR', ctx())).toBe('at €1.17 per £, ECB, Fri 23 Oct');
+		const day = dayLabel(SCENES.clock.rate_day);
+		expect(rateNote('INR', ctx())).toBe(`at ₹${SCENES.clock.gbp_inr.toFixed(2)} per £, ECB, ${day}`);
+		expect(rateNote('EUR', ctx())).toBe(`at €${SCENES.clock.eur_per_gbp.toFixed(2)} per £, ECB, ${day}`);
 	});
 });
 
 describe('MA-197 AC2: whose, and how a joint record is shared', () => {
 	it('says one owner, Joint while the shares are asked, half each, or the split typed', () => {
 		const c = ctx();
-		expect(whoseText({}, c)).toBe('Arun, all of it');
-		expect(whoseText({ whose: 'asha' }, c)).toBe('Asha, all of it');
-		expect(whoseText({ whose: 'joint' }, c)).toBe('Joint, Arun and Asha');
-		expect(whoseText({ whose: 'joint', shares: 'half' }, c)).toBe('Arun and Asha, half each');
-		expect(whoseText({ whose: 'joint', shares: '60' }, c)).toBe('Arun 60% · Asha 40%');
-		expect(ownersOf({ whose: 'joint' }, c)).toEqual([
-			['arun', 50],
-			['asha', 50]
-		]);
+		expect(whoseText({}, c)).toBe(`${ADMIN.name}, all of it`);
+		expect(whoseText({ whose: OTHER.id }, c)).toBe(`${OTHER.name}, all of it`);
+		expect(whoseText({ whose: THIRD.id }, c)).toBe(`${THIRD.name}, all of it`);
+		expect(whoseText({ whose: 'joint' }, c)).toBe(`Joint, ${jointNames.join(' and ')}`);
+		expect(whoseText({ whose: 'joint', shares: 'half' }, c)).toBe(`${jointNames.join(' and ')}, half each`);
+		expect(whoseText({ whose: 'joint', shares: '60' }, c)).toBe(
+			`${jointNames[0] ?? ''} 60% · ${jointNames[1] ?? ''} 40%`
+		);
+		expect(ownersOf({ whose: 'joint' }, c)).toEqual(JOINT.map((id) => [id, 50]));
 		expect(ownersOf({ whose: 'zed' }, c)).toEqual([['zed', 100]]);
 		expect(whoseText({ whose: 'zed' }, c)).toBe('zed, all of it');
 	});
 
 	it('reads whose in words: a name, Joint, or the member’s own', () => {
-		const c = ctx('asha');
+		const c = ctx(OTHER.id);
 		const whose = SPECS[0]?.slots({}, c)[0];
+		expect(whose?.chips.map((x) => x.id)).toEqual([...MEMBERS.map((m) => m.id), 'joint']);
 		expect(whose?.read('both of us')).toBe('joint');
-		expect(whose?.read('Arun')).toBe('arun');
-		expect(whose?.read('mine')).toBe('asha');
+		expect(whose?.read(ADMIN.name)).toBe(ADMIN.id);
+		expect(whose?.read(`it is ${THIRD.name}’s`)).toBe(THIRD.id);
+		expect(whose?.read('mine')).toBe(OTHER.id);
 		expect(whose?.read('the dog')).toBeUndefined();
 		const shares = SPECS[0]?.slots({ whose: 'joint' }, c)[1];
 		expect(shares?.read('50/50')).toBe('half');
 		expect(shares?.read('just one number 70')).toBeUndefined();
-		expect(shares?.read('Arun 55, Asha 45')).toBe('55');
+		expect(shares?.read(`${jointNames[0] ?? ''} 55, ${jointNames[1] ?? ''} 45`)).toBe('55');
+		expect(shares?.read(`${jointNames[1] ?? ''} 55, ${jointNames[0] ?? ''} 45`)).toBe('45');
+	});
+
+	it('MA-380 AC2: Joint is the members who share the household’s records, read from them', () => {
+		expect(jointIds(new StubHousehold())).toEqual(JOINT);
+		// A planted fault: the shared records moved to another pair, and Joint follows them.
+		const moved = new StubHousehold({
+			figures: figuresWith((set) => {
+				for (const r of [...set.assets, ...set.debts])
+					if (r.owners.length > 1)
+						r.owners = [
+							[ADMIN.id, 50],
+							[THIRD.id, 50]
+						];
+			})
+		});
+		expect(jointIds(moved)).toEqual(MEMBERS.map((m) => m.id).filter((id) => id === ADMIN.id || id === THIRD.id));
+		// Nothing shared: the first two members.
+		expect(jointIds(new StubHousehold({ empty: true }))).toEqual(MEMBERS.slice(0, 2).map((m) => m.id));
 	});
 });
 
@@ -89,8 +120,16 @@ const [MONZO, PUNE, SBI, PPFAS, INFOSYS, WISE] = SPECS;
 /** A household with nobody in it: every name a spec reads falls back to the id it has. */
 const lone = (): Ctx =>
 	({
-		h: { members: [], member: () => undefined, me: 'x', today: '2026-10-26', rates: new StubHousehold().rates },
-		now: new Date('2026-10-26T09:40:00Z')
+		h: {
+			members: [],
+			member: () => undefined,
+			me: 'x',
+			today: SCENES.clock.today,
+			rates: new StubHousehold().rates,
+			assets: [],
+			debts: []
+		},
+		now: new Date('2026-12-02T09:40:00Z')
 	}) as unknown as Ctx;
 
 describe('MA-197 AC1: every spec draws a card before anything is answered', () => {
@@ -110,7 +149,7 @@ describe('MA-197 AC1: every spec draws a card before anything is answered', () =
 			}
 		}
 		expect(MONZO?.start('no amount here')).toEqual({ balance: '0', said: '' });
-		expect(PPFAS?.over(lone())).toBe('New mutual fund · for asha');
+		expect(PPFAS?.over(lone())).toBe(`New mutual fund · for ${assetOf('ppfas').owners[0]?.[0] ?? ''}`);
 		expect(bondsOwner(lone())).toBe('');
 		expect(whoseText({ whose: 'joint' }, lone())).toBe('x, all of it');
 		expect(SBI?.lines({ interest: 'weird' }, ctx()).find((l) => l.key === 'interest')?.value).toBe('');
@@ -119,8 +158,9 @@ describe('MA-197 AC1: every spec draws a card before anything is answered', () =
 	it('keeps a rent day typed, and saves a deposit paid out at its principal', () => {
 		expect(PUNE?.asset({ rentday: '5' }, ctx())).toMatchObject({ id: 'pune', rent_day: 5 });
 		expect(PUNE?.asset({ rentday: 'skip' }, ctx())).not.toHaveProperty('rent_day');
-		expect(SBI?.asset({ interest: 'paid' }, ctx())).toMatchObject({ value: 500000, at_maturity: 500000 });
-		expect(SBI?.asset({ interest: 'added' }, ctx())).toMatchObject({ value: 517908, at_maturity: 617538 });
+		const fd = assetOf('sbi_fd');
+		expect(SBI?.asset({ interest: 'paid' }, ctx())).toMatchObject({ value: fd.principal, at_maturity: fd.principal });
+		expect(SBI?.asset({ interest: 'added' }, ctx())).toMatchObject({ value: fd.value, at_maturity: fd.at_maturity });
 		expect(PPFAS?.saved({}, ctx()).find((l) => l.key === 'sip')?.value).toBe('₹10,000 on the 10th, monthly');
 		expect(INFOSYS?.tech({ cost: 'estimate:120000' }, ctx()).at(-1)?.value).toBe('estimate · your answer');
 	});
@@ -131,7 +171,7 @@ describe('MA-197 AC1: every spec draws a card before anything is answered', () =
 		expect(balance?.read('a lot')).toBeUndefined();
 		expect(bank?.read('   ')).toBeUndefined();
 		expect(PUNE?.slots({}, c)[0]?.read('none')).toBeUndefined();
-		expect(SBI?.slots({ whose: 'arun' }, c)[1]?.read('hmm')).toBeUndefined();
+		expect(SBI?.slots({ whose: ADMIN.id }, c)[1]?.read('hmm')).toBeUndefined();
 		const cost = INFOSYS?.slots({}, c)[0];
 		expect(cost?.read('   ', 'buys')).toBeUndefined();
 		expect(cost?.read('lots', 'estimate')).toBeUndefined();
@@ -153,7 +193,10 @@ describe('MA-197 AC7: the kind’s generated cases', () => {
 			}
 			return [0, 0];
 		};
-		for (const f of FAILING) {
+		const cases = failing(ctx());
+		expect(cases.at(-1)?.words).toBe(`“Premium Bonds for ${bondsOwner(ctx())}”`);
+		expect(bondsOwner(ctx())).toBe(OTHER.name);
+		for (const f of cases) {
 			const [from = 0, to = 0] = start(f.group);
 			expect(f.at).toBeGreaterThanOrEqual(from);
 			expect(f.at).toBeLessThan(to);

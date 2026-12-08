@@ -1,12 +1,19 @@
-/** The illustrative household behind the stubbed pages (Arun, 25 Nov 2026: "complete all the UX implementation work that
- * we designed using stubbed data"). Its records are the design figure set's own, `docs/design/figures/household-v4.json`,
- * copied to `household.json` and held equal by a test, so a stubbed page and its board show the same figures. The
- * household starts as the boards do before the first record (£439,951 across 20 records) and takes the records the
- * chat's Confirm adds. Each phase's backend story replaces what reads this with the api; nothing here is the product's
- * engine. Every name, balance and account is illustrative. */
+/** The illustrative household behind the stubbed pages (the owner, 25 Nov 2026: "complete all the UX implementation work
+ * that we designed using stubbed data"). MA-380: its records are household-v5's (`docs/design/figures/household-v5.json`,
+ * the shape of a real household with every figure made up), copied to `household-v5.json` and held equal by a test, with
+ * its scenes (`scenes-v5.json`) and its future plans (`future-plans-v5.json`, `./figures-v5.ts`). The household starts as
+ * the day does before the first record and takes the records the chat's Confirm adds. Each phase's backend story
+ * replaces what reads this with the api; nothing here is the product's engine. Every name, balance and account is made
+ * up.
+ *
+ * MA-378: on the owner's laptop alone, `pnpm dev:local` lays his own figures over the records through the dev-only
+ * `virtual:mypaisa/local-figures` (`web/local-figures.ts`); every build, preview, test and CI run gets null there, and
+ * the household is household-v5's. */
 import type { Rates } from '#lib/formatting/fx.ts';
 import type { Currency } from '#lib/formatting/money.ts';
-import figures from './household.json';
+import local from 'virtual:mypaisa/local-figures';
+import { PLANS, SCENES, type FuturePlans, type Scenes } from './figures-v5.ts';
+import v5json from './household-v5.json';
 import { stubRates } from './rates.ts';
 
 export type Country = 'UK' | 'IN';
@@ -21,6 +28,90 @@ export interface StubMember {
 	name: string;
 	role: string;
 	admin: boolean;
+	/** MA-378: what the member may do; one admin per household. */
+	access?: 'admin' | 'standard';
+	/** What the household calls them, when it is not their name. */
+	called?: string;
+	/** Take-home pay a month in pounds, by year ("2026"). */
+	salary_net_month_gbp?: Readonly<Record<string, number>>;
+}
+
+/** How a record's growth is worked out (MA-378): to its maturity, from its dated flows, at the default rate, from its
+ * valuations, at a property's rate, or not at all. */
+export type GrowthMethod = 'fixed_maturity' | 'xirr' | 'default' | 'valuation_xirr' | 'valuation_cagr' | 'none';
+
+/** The asset kinds household-v5 holds: the real household's, then the ones kept from household-v4's scenes. `kind` stays a
+ * string, so a record of a kind not listed here still reads. */
+export const ASSET_KINDS_V5 = [
+	'cash',
+	'savings_account',
+	'share',
+	'fixed_deposit',
+	'endowment',
+	'mutual_fund',
+	'property',
+	'workplace_pension',
+	'mis',
+	'kvp',
+	'nps',
+	'ulip',
+	'property_under_construction',
+	'rent_deposit',
+	/* v4 extras */ 'oeic',
+	'etf',
+	'commodity_etc',
+	'fixed_saver',
+	'sipp',
+	'ppf'
+] as const;
+
+/** The debt kinds household-v5 holds, then household-v4's extras. */
+export const DEBT_KINDS_V5 = [
+	'home_loan',
+	'car_loan',
+	'personal_loan',
+	'bnpl',
+	/* v4 extras */ 'mortgage',
+	'credit_card'
+] as const;
+
+/** Dated amounts: a day and what went in (negative) or came out. */
+type Flows = readonly (readonly [day: string, amount: number])[];
+
+/** A record's growth and the evidence behind its rate (MA-378). */
+export interface StubGrowth {
+	method: GrowthMethod;
+	rate: number | null;
+	from?: string | null;
+	to?: string | null;
+	note?: string;
+	flows?: readonly string[];
+	/** fixed_maturity */
+	value_until_maturity?: number;
+	at_maturity?: number | null;
+	contract_rate?: number | null;
+	maturity_irr?: { rate: number; cashflows: Flows; flows?: readonly string[]; note?: string };
+	/** valuation_xirr, xirr */
+	valuations?: number;
+	cashflows?: Flows;
+	/** default */
+	observed_cagr?: {
+		rate: number;
+		from: string;
+		to: string;
+		start_value: number;
+		alternative_rate?: number;
+		flows?: readonly string[];
+		note?: string;
+	};
+	payments_xirr?: {
+		rate: number;
+		from: string;
+		to: string;
+		cashflows: Flows;
+		flows?: readonly string[];
+		note?: string;
+	};
 }
 
 export interface StubAsset {
@@ -50,7 +141,8 @@ export interface StubAsset {
 	ccy: RecordCurrency;
 	owners: readonly Share[];
 	value: number;
-	/** `liquid`, `locked`, `locked until 57`, or `locked until <the day it matures>`. */
+	/** `liquid`, `matured` (MA-378: counts as liquid), `locked`, `locked until 57`, or `locked until <the day it
+	 * matures>`. */
 	liquidity: string;
 	valued?: string;
 	/** The day of the valuation a correction in place replaced. */
@@ -61,6 +153,26 @@ export interface StubAsset {
 	at_maturity?: number;
 	sum_assured?: number;
 	unlocks_at?: number;
+	/** MA-378, household-v5: member ids that hold it jointly and own 0% of it. */
+	joint_holders?: readonly string[];
+	/** Its value is old and it is left out of the totals. */
+	stale?: boolean;
+	estimate?: boolean;
+	estimate_basis?: string;
+	growth?: StubGrowth;
+	earlier_values?: readonly { what?: string; value: number; as_of: string | null }[];
+	avg_cost?: number;
+	cost_total?: number;
+	owner_estimate?: number;
+	premium_years?: number;
+	monthly_payout?: number;
+	rate_implied_by_maturity?: number;
+	at_completion?: number;
+	premium_frequency?: string;
+	premiums_until?: string;
+	payout_text?: string;
+	expected_possession?: string;
+	area_sqft?: { rera_carpet?: number; super_built_up?: number };
 }
 
 export interface StubDebt {
@@ -85,6 +197,180 @@ export interface StubDebt {
 	autopay: boolean;
 	statement?: { date?: string; balance: number; minimum?: number; due: string; paid: string };
 	next_statement?: { date: string; due: string };
+	/** MA-378, household-v5: the member whose account pays it. */
+	paid_from?: string;
+	/** Its balance is old and it is left out of the totals. */
+	stale?: boolean;
+	estimate?: boolean;
+	estimate_basis?: string;
+	planned_payoff?: string;
+	sanctioned?: number;
+	sanction_after_top_up?: number;
+	pre_emi_schedule?: readonly { stage: string; year: number; payment: number }[];
+	/** The payment from a month ("YYYY-MM") on. */
+	payment_change?: { from: string; amount: number };
+	value_note?: string;
+}
+
+/** A child or another person the household plans for, who is not a member (MA-378). */
+export interface StubDependant {
+	id: string;
+	name: string;
+	relation: string;
+	/** The members they are a dependant of. */
+	of: readonly string[];
+	school_year?: string;
+	/** The plan records for them. */
+	plans: readonly string[];
+}
+
+/** A line of income: pay, rent, interest or a payout, each month, quarter or year (MA-378). */
+export interface StubIncome {
+	id: string;
+	what: string;
+	member_id: string;
+	ccy: RecordCurrency;
+	amount: number;
+	every: 'month' | 'quarter' | 'year';
+	until?: string;
+	linked?: string;
+	joint_holders?: readonly string[];
+}
+
+/** A plan record of household-v5 (MA-378): a spend, an income, a change to a flow, a loan's draw or an event. */
+export interface StubPlanRecord {
+	id: string;
+	what: string;
+	member_id: string;
+	type: 'spend' | 'income' | 'change_flow' | 'loan_draw' | 'event';
+	ccy: RecordCurrency;
+	amount: number | null;
+	amount_known?: boolean;
+	when: string | null;
+	undated?: boolean;
+	repeat: 'monthly' | 'termly' | 'yearly' | null;
+	until?: string;
+	terms?: readonly { when: string; amount: number; growth_steps?: number }[];
+	breakdown?: Readonly<Record<string, number>>;
+	breakdown_sum?: number;
+	dependant?: string;
+	linked?: string;
+	amount_if_applied?: number;
+	alternative_per_term?: number;
+	growth_note?: string;
+	source_text?: string;
+}
+
+/** A line of a month's budget (MA-378). */
+export interface StubBudgetLine {
+	id: string;
+	month: string;
+	member_id: string;
+	label: string;
+	category: string;
+	flow: 'spend' | 'debt' | 'saving';
+	ccy: RecordCurrency;
+	amount: number;
+	linked?: string;
+}
+
+/** The household's budget by month, each member's and the household's (MA-378). */
+export interface StubBudget {
+	ccy: RecordCurrency;
+	what: string;
+	steady_month: string;
+	steady_why?: string;
+	months: readonly {
+		month: string;
+		label: string;
+		income: Readonly<Record<string, number>>;
+		lines: readonly StubBudgetLine[];
+		household_left: number;
+		totals: Readonly<Record<string, { income: number; spend: number; debt: number; saving: number; left: number }>>;
+	}[];
+	living_costs: {
+		items: Readonly<Record<string, number>>;
+		stated_total: number;
+		sum_of_items: number;
+		note?: string;
+	};
+	months_before_today_skipped?: readonly string[];
+}
+
+/** A property under construction's payment stages (MA-378). */
+export interface StubPaymentSchedule {
+	/** The asset's id; the schedule's key is the same id. */
+	property: string;
+	ccy: RecordCurrency;
+	stages: readonly {
+		stage: string;
+		pct: number;
+		amount: number;
+		year: number;
+		tds?: number;
+		stamp_duty?: number;
+		registration?: number;
+		reg_fees?: number;
+		reg_fees_others?: number;
+		pre_emi?: number;
+	}[];
+	figures: Readonly<Record<string, number>>;
+	notes?: Readonly<Record<string, string>>;
+}
+
+/** The UK pot's projection (MA-378): simple interest a year, credited monthly pro rata on principal, never on interest. */
+export interface StubPotProjection {
+	what: string;
+	start: { month: string; pot_inr: number; pot_gbp: number };
+	growth: { method: 'simple_interest'; annual: number; crediting: string };
+	monthly_additions: readonly { from: string; to: string; gbp: number; note?: string; ref?: string }[];
+	months: readonly { month: string; principal_inr: number; interest_to_date_inr: number; pot_inr: number }[];
+	years: readonly { year: number; principal_inr: number; interest_inr: number; pot_inr: number; pot_gbp: number }[];
+}
+
+/** Which growth method each class of record takes, and the default rates (MA-378). */
+export interface StubGrowthPolicy {
+	default_rate: number;
+	property_cagr: number;
+	pot_simple_rate: number;
+	classes: Record<
+		'fixed_maturity' | 'xirr_or_default' | 'valuation_xirr' | 'valuation_cagr' | 'none',
+		readonly string[]
+	>;
+	note?: string;
+}
+
+interface Own {
+	own: number;
+	owe: number;
+	net: number;
+}
+
+/** household-v5's totals: every record that is not stale, by member and by currency (MA-378). */
+export interface StubTotals {
+	by_member: Record<string, { GBP: Own; INR: Own }>;
+	by_ccy: { GBP: Own; INR: Own };
+	counted_ids: readonly string[];
+	stale_ids: readonly string[];
+}
+
+/** The household-v5 figure set (MA-378), and the shape of the owner's local overlay. */
+export interface HouseholdV5 {
+	schema: 'household-v5';
+	about: string;
+	clock: { today: string; today_label?: string; prices_as_of?: string; prices_label?: string };
+	fx: { as_of: string; source: string; rates: { GBPINR: number; USDINR?: number; GBPUSD?: number; USDPLN?: number } };
+	members: StubMember[];
+	dependants: StubDependant[];
+	assets: StubAsset[];
+	debts: StubDebt[];
+	income: StubIncome[];
+	budget: StubBudget;
+	payment_schedules: Record<string, StubPaymentSchedule>;
+	plans: StubPlanRecord[];
+	pot_projection: StubPotProjection;
+	growth_policy: StubGrowthPolicy;
+	totals: StubTotals;
 }
 
 /** A figure of an asset or a debt an admin corrected in place on its sheet (MA-217, MA-214): kept with what it was, as
@@ -118,22 +404,114 @@ export interface StubMilestone {
 	frees?: string;
 }
 
-/** The Projection's inputs in the figure set: where it starts, its rates, its plan items and its milestones. */
-export interface ProjectionFigures {
-	start_net_gbp: number;
-	assumptions: Record<string, number>;
-	inflation: { UK: number; IN: number };
-	plan_items: StubPlanItem[];
-	milestones: StubMilestone[];
-}
-
-interface FigureSet {
-	clock: { today: string; today_label: string; prices_label: string; fx: { gbp_inr: number; source: string } };
+/** A figure set the stub runs on: a clock, the members and the records, and household-v5's other blocks (MA-380: the
+ * Projection's inputs and the scenes' totals are no longer here; they are the future plans' and the scenes'). */
+export interface FigureSet {
+	clock: {
+		today: string;
+		today_label: string;
+		prices_as_of?: string;
+		prices_label: string;
+		fx: { gbp_inr: number; source: string };
+	};
 	members: StubMember[];
 	assets: StubAsset[];
 	debts: StubDebt[];
-	totals_after_correction: { net_gbp: number; net_inr: number };
-	projection: ProjectionFigures;
+	/** MA-378: household-v5's blocks, present on every v5 set (`v5Figures`, `overlayRecords`). */
+	fx?: HouseholdV5['fx'];
+	dependants?: StubDependant[];
+	income?: StubIncome[];
+	budget?: StubBudget;
+	payment_schedules?: Record<string, StubPaymentSchedule>;
+	plans?: StubPlanRecord[];
+	pot_projection?: StubPotProjection;
+	growth_policy?: StubGrowthPolicy;
+	totals?: StubTotals;
+}
+
+/** Lays a household-v5 set's record blocks and rates over a figure set (MA-378): `pnpm dev:local` lays the owner's over
+ * household-v5. The clock takes v5's day and every clock field v5 holds, and keeps the base's for the rest. */
+export function overlayRecords(base: FigureSet, local: HouseholdV5): FigureSet {
+	const { clock } = local;
+	return {
+		...base,
+		clock: {
+			...base.clock,
+			today: clock.today,
+			today_label: clock.today_label ?? base.clock.today_label,
+			prices_label: clock.prices_label ?? base.clock.prices_label,
+			...(clock.prices_as_of === undefined ? {} : { prices_as_of: clock.prices_as_of })
+		},
+		fx: local.fx,
+		members: local.members,
+		dependants: local.dependants,
+		assets: local.assets,
+		debts: local.debts,
+		income: local.income,
+		budget: local.budget,
+		payment_schedules: local.payment_schedules,
+		plans: local.plans,
+		pot_projection: local.pot_projection,
+		growth_policy: local.growth_policy,
+		totals: local.totals
+	};
+}
+
+/** A household-v5 set as a figure set the stub runs on (MA-378 AC3, MA-380 AC1): its records, clock and rates. The
+ * clock's rate is v5's GBPINR. */
+export function v5Figures(v5: HouseholdV5): FigureSet {
+	const base: FigureSet = {
+		clock: {
+			today: v5.clock.today,
+			today_label: v5.clock.today_label ?? v5.clock.today,
+			prices_label: v5.clock.prices_label ?? v5.clock.prices_as_of ?? v5.clock.today,
+			fx: { gbp_inr: v5.fx.rates.GBPINR, source: v5.fx.source }
+		},
+		members: [],
+		assets: [],
+		debts: []
+	};
+	return overlayRecords(base, v5);
+}
+
+/** The ids a record's `linked` names: one id, or several separated by commas (household-v5's budget lines and plans:
+ * "personal_loan_1, personal_loan_2"). */
+export function linkedIds(linked: string | undefined): string[] {
+	return (linked ?? '')
+		.split(',')
+		.map((id) => id.trim())
+		.filter((id) => id !== '');
+}
+
+const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** Reads a value as a household-v5 set, or throws naming the first block that is missing or of the wrong shape. It
+ * checks the blocks the stub reads, never prints a value, and fails closed. */
+export function assertV5(value: unknown): HouseholdV5 {
+	const fail = (what: string): never => {
+		throw new Error(`Not a household-v5 figure set: ${what}.`);
+	};
+	if (!isObject(value)) return fail('not an object');
+	if (value.schema !== 'household-v5') fail('schema is not household-v5');
+	const { clock, fx } = value;
+	if (!isObject(clock) || typeof clock.today !== 'string') fail('clock.today is missing');
+	if (!isObject(fx) || !isObject(fx.rates) || typeof fx.rates.GBPINR !== 'number') fail('fx.rates.GBPINR is missing');
+	for (const block of ['members', 'dependants', 'assets', 'debts', 'income', 'plans']) {
+		if (!Array.isArray(value[block])) fail(`${block} is not a list`);
+	}
+	for (const block of ['budget', 'payment_schedules', 'pot_projection', 'growth_policy', 'totals']) {
+		if (!isObject(value[block])) fail(`${block} is missing`);
+	}
+	return value as unknown as HouseholdV5;
+}
+
+/** What the shell puts before every page's title while the owner's local figures are on, so they are never mistaken
+ * for the stub's. */
+export const LOCAL_TITLE = 'Local figures · ';
+
+/** A page's title, marked as the local figures' once. */
+export function localTitle(title: string): string {
+	return title.startsWith(LOCAL_TITLE) ? title : LOCAL_TITLE + title;
 }
 
 /** The last record the household took: which, when and how, so Home can say what moved the total. */
@@ -240,24 +618,61 @@ export interface StubBudgetEdit {
 	undone?: { by: string; at: Date; audit: string };
 }
 
-const SET = figures as unknown as FigureSet;
+/** household-v5, the stub's figure set (MA-380 AC1). */
+const V5 = v5Figures(assertV5(v5json));
+
+/** True only under `pnpm dev:local` with the owner's file in place: the dev-only plugin gives null everywhere else. */
+export const LOCAL_FIGURES = local !== null;
+
+/** The figure set a household starts from: household-v5, with the owner's own records laid over it under
+ * `pnpm dev:local` alone. */
+const SET: FigureSet = local === null ? V5 : overlayRecords(V5, assertV5(local));
+
+/** The member a household signs in as when no one is named: the set's admin, else its first member, else nobody. */
+export function ownerOf(members: readonly StubMember[]): string {
+	return (members.find((m) => m.admin) ?? members[0])?.id ?? '';
+}
+
+/** Who the stub's default household signs in as when no one is named (MA-380: household-v5's admin). */
+export const DEFAULT_MEMBER = ownerOf(SET.members);
+
+/** The stub's default household's members, for what is drawn before a household is made (the sign-in, an invite). */
+export const DEFAULT_MEMBERS: readonly StubMember[] = SET.members;
+
+/** A record put back into the live or the stale list, as its own `stale` says: mapped in place where it stays in the
+ * same list, appended where it moves (MA-380). */
+function move<T extends { id: string }>(live: T[], old: T[], record: T, stale: boolean): [T[], T[]] {
+	const into = stale ? old : live;
+	const from = stale ? live : old;
+	const kept = into.some((r) => r.id === record.id)
+		? into.map((r) => (r.id === record.id ? record : r))
+		: [...into, record];
+	const left = from.filter((r) => r.id !== record.id);
+	return stale ? [left, kept] : [kept, left];
+}
 
 export class StubHousehold {
-	readonly members: readonly StubMember[] = SET.members;
+	/** The figure set this household runs on. */
+	readonly figures: FigureSet;
+	readonly members: readonly StubMember[];
 	/** Rupees to the pound, the figure set's ECB reference rate. */
-	readonly fx = SET.clock.fx.gbp_inr;
+	readonly fx: number;
 	/** The day's rates for all four currencies (MA-213), the rupee's the figure set's own (`./rates.ts`). */
-	readonly rates: Rates = stubRates(SET.clock.fx.gbp_inr);
+	readonly rates: Rates;
 	/** The figure set's own clock: the boards' "today", an ISO date. */
-	readonly today = SET.clock.today;
-	/** The signed-in member of the stubbed session: the owner, unless the session opens as another member. */
+	readonly today: string;
+	/** The signed-in member of the stubbed session: the set's admin, unless the session opens as another member. */
 	readonly me: string;
-	/** The Projection's inputs, and the rupee total the figure set gives for its start. */
-	readonly projection = SET.projection;
-	readonly projectionStartInr = SET.totals_after_correction.net_inr;
+	/** household-v5's scenes (MA-380): the clock, the day's records, the check-ins and the oracle's totals. */
+	readonly scenes: Scenes;
+	/** household-v5's future plans (MA-380): the runs, the plans, the forecast and Home's chart figures. */
+	readonly plansSet: FuturePlans;
 	lastChange: Change | undefined;
 	#assets: StubAsset[];
 	#debts: StubDebt[];
+	/** MA-378: records whose value is old (`stale`), left out of every list and total; their sheets still open. */
+	#staleAssets: StubAsset[];
+	#staleDebts: StubDebt[];
 	#corrections: StubCorrection[] = [];
 	#plans: StubPlan[] = [];
 	#planChanges: StubPlanChange[] = [];
@@ -268,18 +683,48 @@ export class StubHousehold {
 	#added = new Map<string, Date>();
 	#recordCorrections: StubRecordCorrection[] = [];
 
-	constructor(options: { empty?: boolean; me?: string } = {}) {
-		this.#assets = options.empty ? [] : [...SET.assets];
-		this.#debts = options.empty ? [] : [...SET.debts];
-		this.me = this.members.find((m) => m.id === options.me)?.id ?? 'arun';
+	constructor(
+		options: { figures?: FigureSet; scenes?: Scenes; plans?: FuturePlans; empty?: boolean; me?: string } = {}
+	) {
+		const set = options.figures ?? SET;
+		this.figures = set;
+		this.scenes = options.scenes ?? SCENES;
+		this.plansSet = options.plans ?? PLANS;
+		this.members = set.members;
+		this.fx = set.fx?.rates.GBPINR ?? set.clock.fx.gbp_inr;
+		// The scenes' rates, with the set's own rupee rate, and its dollar rate and day where it holds them.
+		const { clock } = this.scenes;
+		this.rates = stubRates({
+			...clock,
+			gbp_inr: this.fx,
+			usd_per_gbp: set.fx?.rates.GBPUSD ?? clock.usd_per_gbp,
+			rate_day: set.fx?.as_of ?? clock.rate_day
+		});
+		this.today = set.clock.today;
+		this.#assets = options.empty ? [] : set.assets.filter((a) => a.stale !== true);
+		this.#debts = options.empty ? [] : set.debts.filter((d) => d.stale !== true);
+		this.#staleAssets = options.empty ? [] : set.assets.filter((a) => a.stale === true);
+		this.#staleDebts = options.empty ? [] : set.debts.filter((d) => d.stale === true);
+		// The set's admin, unless the session opens as another member of it; never a name written here.
+		this.me = this.members.find((m) => m.id === options.me)?.id ?? ownerOf(this.members);
 	}
 
+	/** The records counted: every one but the stale. */
 	get assets(): readonly StubAsset[] {
 		return this.#assets;
 	}
 
 	get debts(): readonly StubDebt[] {
 		return this.#debts;
+	}
+
+	/** The stale records (MA-378): left out of every list and total; their sheets still open. */
+	get staleAssets(): readonly StubAsset[] {
+		return this.#staleAssets;
+	}
+
+	get staleDebts(): readonly StubDebt[] {
+		return this.#staleDebts;
 	}
 
 	get empty(): boolean {
@@ -383,10 +828,17 @@ export class StubHousehold {
 	/** Keeps a correction to a record's figure and the record as it now stands; the figure set's file never changes. */
 	correctRecord(correction: StubRecordCorrection, record: StubAsset | StubDebt): void {
 		this.#recordCorrections = [...this.#recordCorrections, correction];
-		if (this.#assets.some((a) => a.id === record.id)) {
-			this.#assets = this.#assets.map((a) => (a.id === record.id ? (record as StubAsset) : a));
+		// The record lands in the list its own `stale` names (MA-380): a stale record whose value is corrected counts
+		// again. Where it stays in the same list it keeps its place.
+		const stale = record.stale === true;
+		if ([...this.#assets, ...this.#staleAssets].some((a) => a.id === record.id)) {
+			const [live, old] = move(this.#assets, this.#staleAssets, record as StubAsset, stale);
+			this.#assets = live;
+			this.#staleAssets = old;
 		} else {
-			this.#debts = this.#debts.map((d) => (d.id === record.id ? (record as StubDebt) : d));
+			const [live, old] = move(this.#debts, this.#staleDebts, record as StubDebt, stale);
+			this.#debts = live;
+			this.#staleDebts = old;
 		}
 	}
 

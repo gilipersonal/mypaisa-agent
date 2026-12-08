@@ -5,7 +5,15 @@ import { buildAssetSheet } from './asset-sheet.ts';
 import { buildAssets } from './assets.ts';
 import { buildDebts, buildDebtSheet } from './debts.ts';
 import { StubHousehold, type StubAsset, type StubDebt } from './household.ts';
+import { dayLabel } from './dates.ts';
+import { SCENES } from './figures-v5.ts';
+import { adminOf, nonAdmins } from './oracle.ts';
 import { HOUSEHOLD } from './sums.ts';
+
+const ADMIN = adminOf();
+const OTHERS = nonAdmins();
+const MEMBER = OTHERS[0] ?? ADMIN;
+const TODAY = SCENES.clock.today;
 
 /** A household of records shaped unlike the figure set's: the pages must say what they hold, and no more. */
 class Shapes extends StubHousehold {
@@ -51,7 +59,7 @@ const loan = (over: Partial<StubDebt> & { id: string }): StubDebt => ({
 	name: 'Personal loan · Lender',
 	country: 'UK',
 	ccy: 'GBP',
-	owners: [['asha', 100]],
+	owners: [[MEMBER.id, 100]],
 	principal: 12000,
 	rate: 0.06,
 	term_months: 24,
@@ -83,27 +91,31 @@ describe('loans and cards shaped unlike the figure set’s', () => {
 			'on the 11th · not autopay'
 		]);
 		const page = buildDebts(h, HOUSEHOLD, 'GBP');
-		expect(page.groups[0]?.rows.find((r) => r.id === 'none')?.note).toBe('Asha');
+		expect(page.groups[0]?.rows.find((r) => r.id === 'none')?.note).toBe(MEMBER.name);
 		expect(page.comingUp.map((r) => r.id)).toEqual(['two', 'three', 'eleven']);
-		expect(page.comingUp[2]?.note).toBe('MyPaisa asks Asha: was November’s EMI paid?');
+		expect(page.comingUp[2]?.note).toBe(`MyPaisa asks ${MEMBER.name}: was November’s EMI paid?`);
 	});
 
 	it('MA-214 AC1: a joint loan that is not a mortgage reads as “the loan” in a member’s view and By member', () => {
 		const joint = loan({
 			id: 'joint',
 			owners: [
-				['arun', 50],
-				['asha', 50]
+				[ADMIN.id, 50],
+				[MEMBER.id, 50]
 			]
 		});
-		const mine = buildDebts(new Shapes([], [joint], 'asha'), 'asha', 'GBP');
+		const mine = buildDebts(new Shapes([], [joint], MEMBER.id), MEMBER.id, 'GBP');
 		expect(mine.summary.joint?.title).toBe('The joint loan');
 		expect(mine.summary.hero.line).toBe('After the loan’s last payment, at your half. No other debt is yours.');
-		const hers = buildDebts(new Shapes([], [joint]), 'asha', 'GBP');
-		expect(hers.summary.hero.line).toBe('After the loan’s last payment, at her half. No other debt is hers.');
-		const house = buildDebts(new Shapes([], [joint, loan({ id: 'own', owners: [['arun', 100]] })]), HOUSEHOLD, 'GBP');
+		// "their" and the member's name, never a pronoun picked by a name (MA-380).
+		const theirs = buildDebts(new Shapes([], [joint]), MEMBER.id, 'GBP');
+		expect(theirs.summary.hero.line).toBe(
+			`After the loan’s last payment, at ${MEMBER.name}’s half. No other debt is theirs.`
+		);
+		const house = buildDebts(new Shapes([], [joint, loan({ id: 'own', owners: [[ADMIN.id, 100]] })]), HOUSEHOLD, 'GBP');
+		const none = OTHERS.slice(1).map((m) => `; ${m.name} has none`);
 		expect(house.summary.byMember?.note).toBe(
-			'Arun’s are his Personal loan · Lender and half the loan; Asha’s are her half of the loan. Each figure is rounded so the two members add to the household.'
+			`${ADMIN.name}’s are their Personal loan · Lender and half of the loan; ${MEMBER.name}’s are their half of the loan${none.join('')}. Each figure is rounded so the three members add to the household.`
 		);
 		expect(house.summary.hero.parts[2]?.note).toBe('the Personal loan · Lender ends');
 	});
@@ -115,13 +127,13 @@ describe('loans and cards shaped unlike the figure set’s', () => {
 			name: `Card ${id}`,
 			country: 'UK',
 			ccy: 'GBP',
-			owners: [['arun', 100]],
+			owners: [[ADMIN.id, 100]],
 			balance: 0,
 			autopay: false
 		});
 		const h = new Shapes([], [card('a'), card('b')]);
 		const p = buildDebts(h, HOUSEHOLD, 'GBP');
-		expect(p.head).toBe('2 cards · Mon 26 Oct · Illustrative figures');
+		expect(p.head).toBe(`2 cards · ${dayLabel(TODAY)} · Illustrative figures`);
 		expect(p.comingUp).toEqual([]);
 		expect([p.summary.card?.rows, p.summary.card?.text]).toEqual([[], '£0 is on the statement.']);
 		const s = buildDebtSheet(h, 'a', 'GBP');
@@ -130,7 +142,7 @@ describe('loans and cards shaped unlike the figure set’s', () => {
 			['Paid in full'],
 			[]
 		]);
-		expect(p.groups[0]?.rows[0]?.note).toBe('Arun · paid in full');
+		expect(p.groups[0]?.rows[0]?.note).toBe(`${ADMIN.name} · paid in full`);
 	});
 
 	it('MA-214 AC2: the HDFC loan with no savings or deposit to put in has no what-ifs to offer from them', () => {
@@ -148,8 +160,8 @@ describe('assets shaped unlike the figure set’s', () => {
 				name: 'Flat, Leeds',
 				ccy: 'USD',
 				owners: [
-					['arun', 70],
-					['asha', 30]
+					[ADMIN.id, 70],
+					[MEMBER.id, 30]
 				]
 			},
 			'bought',
@@ -160,28 +172,31 @@ describe('assets shaped unlike the figure set’s', () => {
 		const s = buildAssetSheet(h, 'flat', 'GBP');
 		expect([s.chips.map((c) => c.text), s.valueEdit?.lead]).toEqual([['Locked'], '$']);
 		expect(stats(s)).toEqual([
-			['Bought', 'USD 415000', 'Mon 26 Oct 2026'],
+			['Bought', 'USD 415000', dayLabel(TODAY, true)],
 			['Gain on paper', 'USD 0', '▲ 0.0% on the price'],
 			['Mortgage on it', 'USD 0', 'none on record'],
 			['Equity', 'USD 415000', 'value less the mortgage'],
-			['Last valued', 'Mon 26 Oct', 'the one valuation on record']
+			['Last valued', dayLabel(TODAY), 'the one valuation on record']
 		]);
 		expect(section(s, 'events')?.rows.map((r) => r.title)).toEqual([
-			'Valuation · Mon 26 Oct 2026',
-			'Bought · Mon 26 Oct 2026'
+			`Valuation · ${dayLabel(TODAY, true)}`,
+			`Bought · ${dayLabel(TODAY, true)}`
 		]);
+		// No owner holds an equal share, so there is no "Each" figure.
+		expect(stats(s)?.some((x) => String(x[0]).startsWith('Each'))).toBe(false);
 		expect(buildAssetSheet(new Shapes([{ ...flat, ccy: 'EUR' }], []), 'flat', 'GBP').valueEdit?.lead).toBe('€');
 	});
 
 	it('MA-217 AC2: a deposit in pounds before its first quarter, and one past its fifth, and one that has matured', () => {
 		const fd = asset('sbi_fd');
-		const fresh = without(
-			{ ...fd, id: 'fresh', ccy: 'GBP' as const, opened: '2026-10-01', matures: '2027-10-01' },
-			'compounding'
-		);
+		const fresh = { ...fd, id: 'fresh', ccy: 'GBP' as const, opened: '2026-10-01', matures: '2027-10-01' };
 		const old = { ...fd, id: 'old', opened: '2025-01-10', matures: '2028-01-10' };
+		// A deposit that does not say how it compounds is held at its principal to maturity (MA-380): no quarters.
+		const flat = without({ ...fd, id: 'flat' }, 'compounding');
 		const done = { ...fd, id: 'done', opened: '2023-01-10', matures: '2026-01-10' };
-		const h = new Shapes([fresh, old, done], []);
+		const h = new Shapes([fresh, old, done, flat], []);
+		expect(section(buildAssetSheet(h, 'flat', 'GBP'), 'working')).toBeUndefined();
+		expect(stats(buildAssetSheet(h, 'flat', 'GBP'))?.[0]?.[0]).toBe('At maturity');
 		const f = buildAssetSheet(h, 'fresh', 'GBP');
 		expect(f.line).toBe('£500,000 at 7.1%, compounded each quarter since Thu 1 Oct 2026.');
 		expect(section(f, 'events')?.rows.map((r) => r.title)).toEqual(['Opened · Thu 1 Oct 2026']);
@@ -204,8 +219,8 @@ describe('assets shaped unlike the figure set’s', () => {
 				...asset('balanced'),
 				id: 'units',
 				owners: [
-					['arun', 50],
-					['asha', 50]
+					[ADMIN.id, 50],
+					[MEMBER.id, 50]
 				],
 				units: 10,
 				nav: 2.5
@@ -215,7 +230,11 @@ describe('assets shaped unlike the figure set’s', () => {
 		const h = new Shapes([pension, held], []);
 		expect(stats(buildAssetSheet(h, 'p2', 'GBP'))?.[0]).toEqual(['Unlocks', 'At 57', 'at the age the scheme sets']);
 		const u = buildAssetSheet(h, 'units', 'GBP');
-		expect(stats(u)?.map((x) => x[2])).toEqual(['in the account', 'the Fri 23 Oct close', 'shared']);
+		expect(stats(u)?.map((x) => x[2])).toEqual([
+			'in the account',
+			`the ${dayLabel(SCENES.clock.prices_as_of)} close`,
+			'shared'
+		]);
 		expect(stats(u)?.[1]?.[1]).toBe('GBP 2.50');
 	});
 
@@ -227,7 +246,7 @@ describe('assets shaped unlike the figure set’s', () => {
 			name: 'Bond',
 			country: 'UK',
 			ccy: 'GBP',
-			owners: [['asha', 100]],
+			owners: [[MEMBER.id, 100]],
 			value: 500,
 			liquidity: 'locked until 1 Jun 2027',
 			matures: '2027-06-01'
@@ -237,18 +256,20 @@ describe('assets shaped unlike the figure set’s', () => {
 		const p = buildAssets(h, HOUSEHOLD, 'GBP');
 		expect(p.summary.maturing.rows.find((r) => r.id === 'bond')).toMatchObject({
 			icon: 'calendar',
-			note: 'Tue 1 Jun · Asha',
+			note: `Tue 1 Jun · ${MEMBER.name}`,
 			subText: 'today'
 		});
 	});
 
-	it('MA-217 AC1: a record of Asha’s with nothing else to say reads “Asha’s” in her view, and one home is “the home”', () => {
-		const cash: StubAsset = { ...asset('nre'), id: 'c', country: 'UK', ccy: 'GBP', owners: [['asha', 100]] };
+	it('MA-217 AC1: a member’s record with nothing else to say reads as theirs in their view, and one home is “the home”', () => {
+		const cash: StubAsset = { ...asset('nre'), id: 'c', country: 'UK', ccy: 'GBP', owners: [[MEMBER.id, 100]] };
 		const home = { ...asset('home'), id: 'h1' };
-		const h = new Shapes([cash, home], [], 'arun');
-		expect(buildAssets(h, 'asha', 'GBP').groups.find((g) => g.id === 'cash')?.rows[0]?.note).toBe('Asha’s');
-		expect(buildAssets(h, 'asha', 'GBP').summary.whose?.foot).toBe(
-			'A joint record counts at this member’s share: the home is half each. The household’s view shows them whole.'
+		const h = new Shapes([cash, home], [], ADMIN.id);
+		expect(buildAssets(h, MEMBER.id, 'GBP').groups.find((g) => g.id === 'cash')?.rows[0]?.note).toBe(
+			`${MEMBER.name}’s`
+		);
+		expect(buildAssets(h, MEMBER.id, 'GBP').summary.whose?.foot).toBe(
+			'A joint record counts at this member’s share: the home is half theirs. The household’s view shows them whole.'
 		);
 		const uk = buildAssets(h, HOUSEHOLD, 'GBP', { kind: 'all', country: 'UK', matures: 'year' });
 		expect(uk.noMatch).toEqual({

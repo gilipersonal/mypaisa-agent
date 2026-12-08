@@ -31,6 +31,7 @@ How the standards map onto this file is `docs/security/standards-map.md`; what t
 | A9 | Keys on the laptop: the developer role's session, the identity under it, the `gh` token, the App Store Connect key, the signing certificate, the dev Claude key in a process | the laptop |
 | A10 | The domain: the `mypaisapp.com` zone, the wildcard certificate, the dashboard origin (the web code's origin and the passkeys' relying party), the association file | Route 53, ACM, CloudFront (planned) |
 | A11 | The app staying up, and a TestFlight build that has not expired | all of it |
+| A12 | The owner's real household figures (MA-378): the real file and the overlay made from it | the laptop only, in a git-ignored `.local/` (`.local/dataset/household-real.json`, `.local/household-local.json`); the Vite dev server under `pnpm dev:local` |
 
 ## Actors
 
@@ -212,6 +213,23 @@ All planned (ARCHITECTURE §21.2, §22.3, §11.1) but the last row. Nothing here
 | E | A plugin, MCP server or hook runs with the owner's rights | | | No inventory, no pinning. The agent supply chain (ASI04) is widest here | P2 |
 | R | An act on AWS with no name | `roles.tf:12` | `sts:SetSourceIdentity` is allowed | Not required | P3 |
 
+## Boundary 10: the owner's real figures on the laptop
+
+Added 2 Dec 2026 (MA-378). The web app's stub runs on made-up figures: household-v5 by default since MA-380,
+with the shape of the owner's own household (`ARCHITECTURE.md` §8.4). The real figures load only in the
+dev server on the owner's laptop, from a file git ignores (A12). The new entry point is the Vite dev server's virtual
+module `virtual:mypaisa/local-figures` under `pnpm dev:local`. The repo is public, so a real figure committed or built
+is exposed at once.
+
+| | Threat | Where | Control today | Gap | Sev |
+| --- | --- | --- | --- | --- | --- |
+| I | The real file or the overlay is committed to the public repo | `.gitignore` (`/.local/`, `**/household-real*.json`, `**/household-local*.json`) | Built: git-ignore, and (MA-378) `scripts/privacy_gate.py ci`, one step in `.github/workflows/ci.yml`'s Security job after its `selftest` (fixtures in `scripts/privacy/fixtures/`), refuses a tracked path under `.local/` or named `household-real*`, `household-local*` or `privacy-terms*`, and fails closed on a file it cannot read; its `selftest` (24 cases, MA-378-AC5) plants each fault | `git add -f` or a copy under another name is caught only by CI, after the push, when the branch is already public; no pre-commit block (accepted) | P2 |
+| I | A real figure typed into a tracked figure set or the stub's JSON | `docs/design/figures/household-v5.json`, `docs/design/figures/*.json`, `web/src/lib/stub/*.json` | Built (MA-378): `scripts/privacy_gate.py ci` refuses a `household-v5.json` that differs from `make_household_v5.py`'s output, a failing `household_v5.py check`, an account field with more than four digits, a v5 string with five or more digits in a row, and any string of nine or more digits in those JSON files. v5's figures come from a seeded generator (`random.Random(378)`), never from a real figure | A real figure under five digits, or a real name, in a file the check does not read is not caught; no sweep of the whole repo (accepted) | P3 |
+| I | The real figures reach the built site | `web/local-figures.ts`, `web/src/virtual-modules.d.ts` | Built (MA-378): the plugin is on only for the dev server, in development mode, with `MYPAISA_FIGURES=local`; a build, `pnpm preview`, Vitest and CI get `null` and never read the path. `web/src/lib/stub/local-figures.test.ts` holds six cases (a build pointed at a path that throws still returns `null`). `scripts/web_gates.sh` runs its one build with the flag on and a canary file holding a random marker, reads a known string first (lesson 49), then fails on the marker or a file named `household-local*` in `build/`; `scripts/web_gates_selftest.sh` plants each failure | | P3 |
+| I | The dev server shows or serves the real figures | the Vite dev server under `pnpm dev:local`, `virtual:mypaisa/local-figures` | Built (MA-378): off unless the flag is set; when on, the page title starts `Local figures` | Any process or page that reaches the dev server reads the module; a screenshot or capture taken under `dev:local` shows real figures (accepted) | P2 |
+| T | The overlay carries a field the schema does not know, or is written where git tracks it | `docs/design/figures/household_v5.py overlay` | Built (MA-378): the adapter drops the source's cell references and notes, refuses any key the schema does not name (the key path printed to the local terminal only), and exits 2 unless the output path passes `git check-ignore`; the plugin refuses a file whose `schema` is not `household-v5`; `docs/design/figures/test_household_v5.py` (MA-378-AC2) proves each refusal | | P3 |
+| I | An agent session reads `.local/` and carries a figure into a log, a Jira comment, a commit or a report | `.local/` | Rule only: a crew brief says never read `.local/` | No settings deny on `.local/` for agents (accepted) | P2 |
+
 ## Accepted, by the owner's decision
 
 - One AWS account for dev and prod, kept apart by IAM (§17.1).
@@ -222,6 +240,10 @@ All planned (ARCHITECTURE §21.2, §22.3, §11.1) but the last row. Nothing here
 - Linking a sign-in needs no second check (Arun, 29 Oct 2026, MA-77). F8 asks him again.
 - No VPC until after phase 15 (MA-283).
 - No Swift analysis on GitHub; it runs on the laptop (Arun, 26 Nov 2026, MA-166).
+- The owner's real figures are kept out of the public repo by three safeguards only: the git-ignored `.local/`, the
+  dev-only overlay with its canary in the web gate, and one CI step, `scripts/privacy_gate.py ci`. No pre-commit
+  block, no settings deny on `.local/` for agents, and no sweep of the whole repo (Arun, 2 Dec 2026, MA-378).
+- A screenshot taken under `pnpm dev:local` shows the owner's real figures (MA-378).
 
 ## Keeping this file current
 
@@ -235,7 +257,8 @@ Update it in the same pull request when a change:
 
 A row is "built" only with a file and, where one exists, the check that fails without it. The stories that will
 change the most rows: MA-109, MA-143, MA-76, MA-102 (boundary 4), MA-30, MA-266, MA-27 (3 and 5), MA-148, MA-149
-(6), MA-271, MA-247, MA-253 (7), MA-107, MA-347, MA-108 (8), MA-167 (9), MA-73 (1), MA-165 and its sign-in (2).
+(6), MA-271, MA-247, MA-253 (7), MA-107, MA-347, MA-108 (8), MA-167 (9), MA-73 (1), MA-165 and its sign-in (2),
+MA-378 and MA-380 (10).
 
 A phase exit refreshes the whole file (`crew:security`, `/sec-check --phase`), and the first prod release adds a
 deep audit (`claude-security:attack-surface-analysis`). See `docs/security/README.md`.

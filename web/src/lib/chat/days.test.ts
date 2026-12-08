@@ -16,7 +16,7 @@ describe('the day lines', () => {
 		expect(timeOf(at('2026-10-26T09:40:00'))).toBe('09:40');
 		expect(dayLabel(at('2026-10-26T09:40:00'), now)).toBe('Today 09:40');
 		expect(dayLabel(at('2026-10-25T21:05:00'), now)).toBe('Yesterday 21:05');
-		expect(dayLabel(at('2026-10-23T12:00:00'), now)).toBe('Fri 23 Oct');
+		expect(dayLabel(at('2026-10-22T12:00:00'), now)).toBe('Thu 22 Oct');
 	});
 
 	it('draws one before the first message, on a new day, and after half an hour of quiet', () => {

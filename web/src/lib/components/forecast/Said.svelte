@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Words with amounts in them (MA-262). Each amount is formatted at the door and masked in privacy mode; where the
-	// board keeps only the names in privacy mode ("Arun · Asha · Pune rent"), `drop` leaves the amounts out instead.
+	// board keeps only the names in privacy mode ("<member> · <member> · Pune rent"), `drop` leaves the amounts out instead.
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import type { Said } from '#lib/wealth/forecast.ts';

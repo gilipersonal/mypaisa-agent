@@ -9,6 +9,11 @@ import { cellWord, nextReach, routingPreview } from './routing.ts';
 import { StubSignIn } from '#lib/stub/admin-check.ts';
 import { provideAdmin, useAdmin } from './context.ts';
 import { provideNotice, useNotice } from './notice.svelte.ts';
+import { nonAdmins } from '#lib/stub/oracle.ts';
+
+/** The household's first member who is not the admin (the member the boards draw), and the third. */
+const [MEMBER, THIRD] = nonAdmins();
+if (!MEMBER || !THIRD) throw new Error('household-v5 has two members who are not the admin');
 
 describe('MA-76 AC4: the check says what happened, and that nothing changed', () => {
 	it('leads with the change, and waits for the window it opened', () => {
@@ -58,31 +63,34 @@ describe('MA-76 AC4: the check says what happened, and that nothing changed', ()
 });
 
 describe('MA-102 AC2: each member action says what it does first', () => {
-	it('pause, restore, remove and sign out everywhere, for Asha', async () => {
-		const d = await new StubAdminSource().devices('asha');
+	it('pause, restore, remove and sign out everywhere, for a member', async () => {
+		const d = await new StubAdminSource().devices(MEMBER.id);
 		const pause = actWords('pause', d, 'member');
-		expect(pause.title).toBe('Pause Asha?');
-		expect(plain(pause.cons[1]?.words ?? [], false)).toBe('Asha’s iPhone and Asha’s iPad sign out at once.');
-		expect(pause.what).toBe('pause Asha');
+		expect(pause.title).toBe(`Pause ${MEMBER.name}?`);
+		expect(plain(pause.cons[1]?.words ?? [], false)).toBe(
+			`${MEMBER.name}’s iPhone and ${MEMBER.name}’s iPad sign out at once.`
+		);
+		expect(pause.what).toBe(`pause ${MEMBER.name}`);
 		expect(plain(actWords('restore', d, 'member').cons[0]?.words ?? [], false)).toBe(
-			'She signs in as before, with Apple or Google.'
+			`${MEMBER.name} signs in as before, with Apple or Google.`
 		);
 		const remove = actWords('remove', d, 'member');
 		expect(plain(remove.cons[0]?.words ?? [], false)).toBe(
-			'Her sign-ins with Apple and Google end at once, on her iPhone and iPad. She can’t sign in again unless you invite her again.'
+			'Their sign-ins with Apple and Google end at once, on their iPhone and iPad. They can’t sign in again unless you invite them again.'
 		);
-		expect(plain(remove.cons[1]?.words ?? [], false)).toMatch(/still marked as hers/);
-		expect(actWords('sign-out-everywhere', d, 'member').title).toBe('Sign Asha out everywhere?');
+		expect(plain(remove.cons[1]?.words ?? [], false)).toMatch(/still marked as theirs/);
+		expect(actWords('sign-out-everywhere', d, 'member').title).toBe(`Sign ${MEMBER.name} out everywhere?`);
 	});
 
-	it('signs out Asha’s iPad: her iPhone stays signed in', async () => {
-		const d = await new StubAdminSource().devices('asha');
-		const w = actWords('sign-out-device', d, 'member', { device: 'asha_ipad' });
-		expect(w.title).toBe('Sign out Asha’s iPad?');
+	it('signs out a member’s iPad: their iPhone stays signed in', async () => {
+		const d = await new StubAdminSource().devices(MEMBER.id);
+		const tablet = d.devices.find((x) => x.kind === 'tablet')?.id;
+		const w = actWords('sign-out-device', d, 'member', { device: tablet });
+		expect(w.title).toBe(`Sign out ${MEMBER.name}’s iPad?`);
 		expect(w.cons.map((c) => plain(c.words, false))).toEqual([
-			'Asha’s iPad signs out at once. It was last seen Tue 20 Oct.',
-			'Her iPhone stays signed in.',
-			'She can sign in on it again as before: this takes access away, nothing else.'
+			`${MEMBER.name}’s iPad signs out at once. It was last seen Thu 26 Nov.`,
+			'Their iPhone stays signed in.',
+			'They can sign in on it again as before: this takes access away, nothing else.'
 		]);
 		expect(actWords('sign-out-device', d, 'member', { device: 'gone' }).title).toBe('Sign out This device?');
 	});
@@ -91,9 +99,9 @@ describe('MA-102 AC2: each member action says what it does first', () => {
 		const d = await new StubAdminSource().devices('meera');
 		const w = actWords('remove', d, 'viewer');
 		expect(w.cons.map((c) => plain(c.words, false))).toEqual([
-			'Her sign-in with Google ends at once, in every browser she uses. She can’t sign in again unless you invite her again.',
+			'Their sign-in with Google ends at once, in every browser they use. They can’t sign in again unless you invite them again.',
 			'Nothing in the household changes: a viewer adds no records.',
-			'If she signs in, she is told her Google account isn’t linked to MyPaisa.',
+			'If they sign in, they are told their Google account isn’t linked to MyPaisa.',
 			'An audit row, and a line in your chat.'
 		]);
 	});
@@ -102,23 +110,26 @@ describe('MA-102 AC2: each member action says what it does first', () => {
 		const s = new StubAdminSource();
 		const meera = await s.devices('meera');
 		expect(lastWayIn(meera, 'google')).toBe(
-			'Google is Meera’s only way in, so it can’t be unlinked: she would be locked out. To end her access, pause or remove her from the members list.'
+			'Google is Meera’s only way in, so it can’t be unlinked: they would be locked out. To end their access, pause or remove them from the members list.'
 		);
-		const asha = await s.devices('asha');
-		expect(lastWayIn(asha, 'apple')).toBeUndefined();
-		expect(actWords('unlink', asha, 'member', { way: 'apple' }).cons.map((c) => plain(c.words, false))[0]).toBe(
-			'Apple no longer signs Asha in; she signs in with Google.'
+		expect(lastWayIn(await s.devices(THIRD.id), 'google')).toMatch(
+			new RegExp(`^Google is ${THIRD.name}’s only way in`)
+		);
+		const member = await s.devices(MEMBER.id);
+		expect(lastWayIn(member, 'apple')).toBeUndefined();
+		expect(actWords('unlink', member, 'member', { way: 'apple' }).cons.map((c) => plain(c.words, false))[0]).toBe(
+			`Apple no longer signs ${MEMBER.name} in; they sign in with Google.`
 		);
 	});
 
 	it('says plainly when nothing is signed in', async () => {
 		const s = new StubAdminSource({ scenarios: ['early'] });
-		const c = await s.challenge({ kind: 'sign-out-everywhere', member: 'asha' });
+		const c = await s.challenge({ kind: 'sign-out-everywhere', member: MEMBER.id });
 		await s.confirm(
-			{ kind: 'sign-out-everywhere', member: 'asha' },
-			{ way: 'apple', account: 'apple:arun', nonce: c.nonce, at: s.now() }
+			{ kind: 'sign-out-everywhere', member: MEMBER.id },
+			{ way: 'apple', account: s.accounts().apple ?? '', nonce: c.nonce, at: s.now() }
 		);
-		const d = await s.devices('asha');
+		const d = await s.devices(MEMBER.id);
 		expect(plain(actWords('pause', d, 'member').cons[1]?.words ?? [], false)).toBe('Nothing is signed in to sign out.');
 		expect(plain(actWords('sign-out-everywhere', d, 'member').cons[0]?.words ?? [], false)).toBe(
 			'Nothing is signed in now.'
@@ -180,8 +191,8 @@ describe('the words and the notice', () => {
 		n.tell({ toast: 'Again.', said: 'Again.' });
 		vi.advanceTimersByTime(TOAST_MS);
 		expect(n.toast).toBe('');
-		n.tell({ said: 'Asha paused.' });
-		expect([n.toast, n.said]).toEqual(['', 'Asha paused.']);
+		n.tell({ said: 'Meera paused.' });
+		expect([n.toast, n.said]).toEqual(['', 'Meera paused.']);
 	});
 
 	it('is provided only inside the Admin center', () => {

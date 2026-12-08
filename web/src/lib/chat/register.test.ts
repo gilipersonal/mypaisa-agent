@@ -2,13 +2,34 @@ import { describe, expect, it } from 'vitest';
 import type { DraftBody, DraftCard } from '#lib/cards/draft.ts';
 import type { KindBody } from '#lib/cards/kind-approval.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
+import { formatMoney } from '#lib/formatting/money.ts';
+import { dayLabel } from '#lib/stub/dates.ts';
+import { SCENES } from '#lib/stub/figures-v5.ts';
+import { MEMBERS, V5, adminOf, assetOf, expectAt, nonAdmins } from '#lib/stub/oracle.ts';
 import { FakeTransport, PREVIEW_REPLY, type Clock } from './fake.ts';
 import { ADD_ANYTHING_REPLY, DRAFT_TTL_MS, KIND_INTRO, NOTHING_SAVED, RegisterScript } from './register.ts';
 import { applyFrame, emptyTimeline, type ChatMessage, type Timeline } from './timeline.ts';
 import type { CardAction } from './transport.ts';
 
+/** The set's admin, signed in by default, and its first member who is not: Joint is the two of them, the owners of the
+ * household's shared home (held so in the first test). */
+const A = adminOf();
+const [B = A] = nonAdmins();
+/** Today and tomorrow as the cards write them, the rates' and the prices' days, and the records counted at the start. */
+const TODAY = dayLabel(SCENES.clock.today);
+const TOMORROW = dayLabel(new Date(Date.parse(SCENES.clock.today) + 86_400_000).toISOString().slice(0, 10));
+const RATE_DAY = dayLabel(SCENES.clock.rate_day);
+const PRICE_DAY = dayLabel(SCENES.clock.prices_as_of);
+const START = V5.assets.filter((a) => a.stale !== true).length;
+/** An amount in pounds as a card writes it, whole. */
+const pounds = (n: number) => formatMoney(String(n), 'GBP', { whole: true });
+/** A rupee figure of the set in pounds at the scenes' rate, rounded once. */
+const inPounds = (inr: number) => pounds(Math.round(inr / SCENES.clock.gbp_inr));
+/** When the SIP's check-in asks next: the scenes' own check-in for the fund. */
+const NEXT_SIP = dayLabel(SCENES.check_ins.find((c) => c.record === 'ppfas')?.when ?? '');
+
 /** A clock that moves only when told: `flush` lets the short waits pass (a read, a step of the checks), never a day. */
-function clock(start = '2026-10-26T09:40:00Z'): Clock & { flush(): void; advance(ms: number): void } {
+function clock(start = `${SCENES.clock.today}T09:40:00Z`): Clock & { flush(): void; advance(ms: number): void } {
 	let now = Date.parse(start);
 	let jobs: { at: number; fn: () => void; live: boolean }[] = [];
 	const runDue = (until: number, move: boolean) => {
@@ -86,9 +107,8 @@ const MONZO = '£5,000 in Monzo savings';
 const PUNE =
 	'Our flat in Pune, half each. Valued at 1.1 crore in January, bought July 2015 for 65 lakh, rented at 18k a month.';
 const SBI = 'SBI FD, 5 lakh at 7.1% for 3 years from 10 March';
-const FUND =
-	'Asha’s Parag Parikh Flexi Cap, direct growth: 6,437.512 units in her CAMS folio, with a SIP of 10k on the 10th';
-const BONDS = 'Asha has NS&I Premium Bonds. Add them for her';
+const FUND = `${B.name}’s Parag Parikh Flexi Cap, direct growth: 6,437.512 units in their CAMS folio, with a SIP of 10k on the 10th`;
+const BONDS = `${B.name} has NS&I Premium Bonds. Add them for them`;
 
 describe('MA-197 AC1: the first reply is the draft, every line marked where it came from', () => {
 	it('arrives as the kind’s lines while the engine reads, then fills in place (board: loading, the draft asks whose)', async () => {
@@ -105,12 +125,12 @@ describe('MA-197 AC1: the first reply is the draft, every line marked where it c
 		expect(values(b)).toEqual({
 			balance: '£5,000 [said]',
 			bank: 'Monzo [said]',
-			asof: 'today, Mon 26 Oct [worked]',
+			asof: `today, ${TODAY} [worked]`,
 			where: 'UK, in pounds [worked]',
 			counts: 'liquid: you can take it out any time [worked]'
 		});
 		expect(draftOf(r, turn).fallback).toBe(
-			'Not saved yet: instant access savings at Monzo, £5,000, as of today. Whose is it? Arun, Asha or Joint.'
+			`Not saved yet: instant access savings at Monzo, £5,000, as of today. Whose is it? ${MEMBERS.map((m) => m.name).join(', ')} or Joint.`
 		);
 	});
 
@@ -123,7 +143,7 @@ describe('MA-197 AC1: the first reply is the draft, every line marked where it c
 			Tool: 'draft_record',
 			'“£5,000”': '5000.00 GBP · parsed',
 			'“Monzo”': 'institution monzo · parsed',
-			'As of': '2026-10-26 · default: today',
+			'As of': `${SCENES.clock.today} · default: today`,
 			Owner: 'not given yet'
 		});
 		expect(tech.Draft).toMatch(/^flow f-[0-9a-f]{4} · hash [0-9a-f]{4}…[0-9a-f]{4}$/);
@@ -138,15 +158,15 @@ describe('MA-197 AC2: one question at a time, on its own line with chips, answer
 			key: 'whose',
 			after: 'counts',
 			q: 'Whose is it?',
-			chips: [{ label: 'Arun' }, { label: 'Asha' }, { label: 'Joint' }],
+			chips: [...MEMBERS.map((m) => ({ id: m.id, label: m.name })), { id: 'joint', label: 'Joint' }],
 			prompt: 'Or type whose',
 			optional: false
 		});
-		await r.chip(turn, 'arun');
+		await r.chip(turn, A.id);
 		const b = draft(r, turn);
 		expect(b.state).toBe('ready');
 		expect(b.question).toBeUndefined();
-		expect(line(b, 'whose')).toMatchObject({ value: 'Arun, all of it', mark: 'answer' });
+		expect(line(b, 'whose')).toMatchObject({ value: `${A.name}, all of it`, mark: 'answer' });
 		expect(b.hint).toBe('Nothing is saved until you tap Confirm. Confirm saves exactly these lines.');
 		expect(agent(r.timeline)).toHaveLength(1);
 	});
@@ -154,22 +174,24 @@ describe('MA-197 AC2: one question at a time, on its own line with chips, answer
 	it('Joint asks the shares next; Half each, or another split typed that must add up to 100%', async () => {
 		const r = rig();
 		const turn = await r.say(MONZO);
+		// Joint is the two who share the household's home: the admin and the first member who is not.
+		expect(assetOf('home').owners.map(([id]) => id)).toEqual([A.id, B.id]);
 		await r.chip(turn, 'joint');
-		expect(line(draft(r, turn), 'whose')).toMatchObject({ value: 'Joint, Arun and Asha', mark: 'answer' });
+		expect(line(draft(r, turn), 'whose')).toMatchObject({ value: `Joint, ${A.name} and ${B.name}`, mark: 'answer' });
 		expect(draft(r, turn).question).toMatchObject({ key: 'shares', after: 'whose', prompt: 'Or type the shares' });
 		await r.chip(turn, 'split');
 		expect(draft(r, turn).question).toMatchObject({ chips: [], prompt: 'Type the shares' });
-		await r.say('Arun 60, Asha 30');
+		await r.say(`${A.name} 60, ${B.name} 30`);
 		expect(draft(r, turn).question?.hint).toBe('Those add up to 90%. They must add up to 100%: type them again.');
-		await r.say('Asha 30, Arun 70');
-		expect(line(draft(r, turn), 'whose')?.value).toBe('Arun 70% · Asha 30%');
+		await r.say(`${B.name} 30, ${A.name} 70`);
+		expect(line(draft(r, turn), 'whose')?.value).toBe(`${A.name} 70% · ${B.name} 30%`);
 		expect(draft(r, turn).state).toBe('ready');
 
 		const half = rig();
 		const t2 = await half.say(MONZO);
 		await half.chip(t2, 'joint');
 		await half.chip(t2, 'half');
-		expect(line(draft(half, t2), 'whose')?.value).toBe('Arun and Asha, half each');
+		expect(line(draft(half, t2), 'whose')?.value).toBe(`${A.name} and ${B.name}, half each`);
 	});
 
 	it('takes a typed answer when it reads as one, and leaves other words to the rest of the chat', async () => {
@@ -178,11 +200,11 @@ describe('MA-197 AC2: one question at a time, on its own line with chips, answer
 		await r.say('something else entirely');
 		expect(agent(r.timeline).at(-1)?.text).toBe(PREVIEW_REPLY);
 		await r.say('it is mine');
-		expect(line(draft(r, turn), 'whose')?.value).toBe('Arun, all of it');
+		expect(line(draft(r, turn), 'whose')?.value).toBe(`${A.name}, all of it`);
 		const s = rig();
 		const t2 = await s.say(MONZO);
-		await s.say('Asha’s');
-		expect(line(draft(s, t2), 'whose')?.value).toBe('Asha, all of it');
+		await s.say(`${B.name}’s`);
+		expect(line(draft(s, t2), 'whose')?.value).toBe(`${B.name}, all of it`);
 		await s.say('£5 extra'); // nothing is asked now
 		expect(agent(s.timeline).at(-1)?.text).toBe(PREVIEW_REPLY);
 	});
@@ -191,7 +213,7 @@ describe('MA-197 AC2: one question at a time, on its own line with chips, answer
 		const r = rig();
 		const turn = await r.say(MONZO);
 		await r.chip(turn, 'half');
-		await r.chip('nope', 'arun');
+		await r.chip('nope', A.id);
 		expect(draft(r, turn).state).toBe('asking');
 	});
 
@@ -207,7 +229,7 @@ describe('MA-197 AC2: one question at a time, on its own line with chips, answer
 			interest: 'not given [needed]',
 			worth: 'once the interest is known [worked]'
 		});
-		await r.chip(turn, 'arun');
+		await r.chip(turn, A.id);
 		expect(draft(r, turn).question).toMatchObject({
 			key: 'interest',
 			after: 'interest',
@@ -222,7 +244,7 @@ describe('MA-197 AC2: one question at a time, on its own line with chips, answer
 		expect(values(draft(r, turn))).toMatchObject({
 			interest: 'added to it, every quarter [answer]',
 			worth: '₹5,17,908 [worked]',
-			gbp: '£4,604 [worked]',
+			gbp: `${inPounds(assetOf('sbi_fd').value)} [worked]`,
 			maturity: '₹6,17,538 [worked]'
 		});
 		expect(
@@ -240,7 +262,7 @@ describe('MA-197 AC2: one question at a time, on its own line with chips, answer
 		] as const) {
 			const r = rig();
 			const turn = await r.say(SBI);
-			await r.say('Arun');
+			await r.say(A.name);
 			await r.say(words);
 			expect(line(draft(r, turn), 'worth')?.value).toBe(worth);
 		}
@@ -252,8 +274,8 @@ describe('MA-197 AC3: the foot turns to Confirm, and Confirm saves exactly the d
 		const r = rig();
 		const turn = await r.say(MONZO);
 		await r.tap(draftOf(r, turn).id, 'confirm'); // nothing to confirm yet
-		expect(r.household.assets).toHaveLength(16);
-		await r.chip(turn, 'arun');
+		expect(r.household.assets).toHaveLength(START);
+		await r.chip(turn, A.id);
 		const ready = draft(r, turn);
 		await r.tap(draftOf(r, turn).id, 'confirm');
 		const saved = draft(r, turn);
@@ -264,18 +286,20 @@ describe('MA-197 AC3: the foot turns to Confirm, and Confirm saves exactly the d
 			id: 'monzo_savings',
 			value: 5000,
 			ccy: 'GBP',
-			owners: [['arun', 100]],
+			owners: [[A.id, 100]],
 			liquidity: 'liquid'
 		});
 		expect(values(saved)).toEqual({
 			balance: '£5,000 [said]',
 			bank: 'Monzo [said]',
-			asof: 'Mon 26 Oct [said]',
+			asof: `${TODAY} [said]`,
 			where: 'UK, in pounds [said]',
 			counts: 'liquid [said]',
-			whose: 'Arun, all of it [said]'
+			whose: `${A.name}, all of it [said]`
 		});
-		expect(saved.note).toBe('Net worth £439,951 → £444,951, on every open door.');
+		expect(saved.note).toBe(
+			`Net worth ${pounds(expectAt('start').net_gbp)} → ${pounds(expectAt('after_first_record').net_gbp)}, on every open door.`
+		);
 		expect(saved.at).toBe(r.clock.now().toISOString());
 		expect(draftOf(r, turn).fallback).toBe('Saved: instant access savings at Monzo, £5,000, as of today.');
 		await r.tap(draftOf(r, turn).id, 'confirm');
@@ -286,13 +310,13 @@ describe('MA-197 AC3: the foot turns to Confirm, and Confirm saves exactly the d
 		const r = rig();
 		const turn = await r.say(MONZO);
 		await r.chip(turn, 'joint');
-		await r.say('Arun 70');
+		await r.say(`${A.name} 70`);
 		expect(draft(r, turn).question?.key).toBe('shares');
-		await r.say('Arun 70, Asha 30');
+		await r.say(`${A.name} 70, ${B.name} 30`);
 		await r.tap(draftOf(r, turn).id, 'confirm');
 		expect(r.household.assets.at(-1)?.owners).toEqual([
-			['arun', 70],
-			['asha', 30]
+			[A.id, 70],
+			[B.id, 30]
 		]);
 	});
 
@@ -300,7 +324,7 @@ describe('MA-197 AC3: the foot turns to Confirm, and Confirm saves exactly the d
 		const r = rig();
 		const turn = await r.say(PUNE);
 		await r.tap(draftOf(r, turn).id, 'confirm');
-		expect(r.household.assets).toHaveLength(16);
+		expect(r.household.assets).toHaveLength(START);
 		expect(draft(r, turn).note).toBeUndefined();
 	});
 });
@@ -309,7 +333,7 @@ describe('MA-197 AC4: Edit, Cancel, a day of silence, and the error at Confirm',
 	it('Edit makes the lines that can change buttons, never a worked-out one; Done goes back (board: Edit tapped)', async () => {
 		const r = rig();
 		const turn = await r.say(MONZO);
-		await r.chip(turn, 'arun');
+		await r.chip(turn, A.id);
 		const id = draftOf(r, turn).id;
 		await r.tap(id, 'edit');
 		const b = draft(r, turn);
@@ -322,7 +346,7 @@ describe('MA-197 AC4: Edit, Cancel, a day of silence, and the error at Confirm',
 	it('a line reopened asks again with the old answer chosen, and nothing else changes (board: a line reopened)', async () => {
 		const r = rig();
 		const turn = await r.say(MONZO);
-		await r.chip(turn, 'arun');
+		await r.chip(turn, A.id);
 		const id = draftOf(r, turn).id;
 		await r.tap(id, 'edit');
 		await r.tap(id, 'draft.line.whose');
@@ -332,11 +356,11 @@ describe('MA-197 AC4: Edit, Cancel, a day of silence, and the error at Confirm',
 		expect(b.question).toMatchObject({
 			key: 'whose',
 			again: true,
-			chosen: 'arun',
-			hint: 'It was Arun, all of it. Pick again or type it below; nothing else changes.'
+			chosen: A.id,
+			hint: `It was ${A.name}, all of it. Pick again or type it below; nothing else changes.`
 		});
-		await r.chip(turn, 'asha');
-		expect(line(draft(r, turn), 'whose')?.value).toBe('Asha, all of it');
+		await r.chip(turn, B.id);
+		expect(line(draft(r, turn), 'whose')?.value).toBe(`${B.name}, all of it`);
 		expect(draft(r, turn).state).toBe('ready');
 		await r.tap(id, 'draft.line.whose'); // only in Edit
 		expect(draft(r, turn).state).toBe('ready');
@@ -345,7 +369,7 @@ describe('MA-197 AC4: Edit, Cancel, a day of silence, and the error at Confirm',
 	it('edits the balance and the bank the message gave, typed under their own lines', async () => {
 		const r = rig();
 		const turn = await r.say(MONZO);
-		await r.chip(turn, 'arun');
+		await r.chip(turn, A.id);
 		const id = draftOf(r, turn).id;
 		await r.tap(id, 'edit');
 		await r.tap(id, 'draft.line.balance');
@@ -374,7 +398,7 @@ describe('MA-197 AC4: Edit, Cancel, a day of silence, and the error at Confirm',
 	it('Cancel in Edit leaves nothing saved too', async () => {
 		const r = rig();
 		const turn = await r.say(MONZO);
-		await r.chip(turn, 'arun');
+		await r.chip(turn, A.id);
 		await r.tap(draftOf(r, turn).id, 'edit');
 		await r.tap(draftOf(r, turn).id, 'cancel');
 		expect(draft(r, turn).state).toBe('cancelled');
@@ -386,7 +410,7 @@ describe('MA-197 AC4: Edit, Cancel, a day of silence, and the error at Confirm',
 		await r.tap(draftOf(r, turn).id, 'cancel');
 		expect(draft(r, turn).state).toBe('cancelled');
 		expect(draftOf(r, turn).fallback).toMatch(/^Cancelled, nothing was saved/);
-		expect(r.household.assets).toHaveLength(16);
+		expect(r.household.assets).toHaveLength(START);
 		await r.tap(draftOf(r, turn).id, 'edit');
 		expect(draft(r, turn).state).toBe('cancelled');
 	});
@@ -403,8 +427,8 @@ describe('MA-197 AC4: Edit, Cancel, a day of silence, and the error at Confirm',
 		expect(b.note).toBe(
 			'This draft waited a day with no answer, so it was cleared. Nothing was saved, and nothing else changed.'
 		);
-		expect(b.day).toBe('Tue 27 Oct');
-		await r.chip(turn, 'arun');
+		expect(b.day).toBe(TOMORROW);
+		await r.chip(turn, A.id);
 		expect(draft(r, turn).state).toBe('expired');
 		await r.tap(draftOf(r, turn).id, 'draft.again');
 		const again = agent(r.timeline).at(-1);
@@ -416,7 +440,7 @@ describe('MA-197 AC4: Edit, Cancel, a day of silence, and the error at Confirm',
 		const r = rig();
 		const turn = await r.say(MONZO);
 		r.clock.advance(DRAFT_TTL_MS / 2);
-		await r.chip(turn, 'arun');
+		await r.chip(turn, A.id);
 		r.clock.advance(DRAFT_TTL_MS / 2 + 1000);
 		expect(draft(r, turn).state).toBe('ready');
 		r.clock.advance(DRAFT_TTL_MS);
@@ -425,29 +449,29 @@ describe('MA-197 AC4: Edit, Cancel, a day of silence, and the error at Confirm',
 });
 
 describe('MA-197 AC5: registering for another member, a looked-up value, and a SIP as a commitment', () => {
-	it('names the owner twice, the NAV looked up with its day, the worth worked out (board: Asha’s fund)', async () => {
+	it(`names the owner twice, the NAV looked up with its day, the worth worked out (board: ${B.name}’s fund)`, async () => {
 		const r = rig();
 		const turn = await r.say(FUND);
 		const b = draft(r, turn);
-		expect(b.over).toBe('New mutual fund · for Asha');
+		expect(b.over).toBe(`New mutual fund · for ${B.name}`);
 		expect(b.state).toBe('ready');
 		expect(values(b)).toEqual({
-			whose: 'Asha, all of it [said]',
+			whose: `${B.name}, all of it [said]`,
 			folio: 'MF folio · CAMS [said]',
 			units: '6,437.512 [said]',
 			nav: '₹87.30 [looked]',
 			worth: '₹5,61,995 [worked]',
-			gbp: '£4,996 [worked]',
+			gbp: `${inPounds(assetOf('ppfas').value)} [worked]`,
 			counts: 'India, in rupees; liquid [worked]',
 			sip: '₹10,000 on the 10th, monthly [said]',
-			nextsip: 'Tue 10 Nov [worked]',
+			nextsip: `${NEXT_SIP} [worked]`,
 			stepup: 'not given [optional]'
 		});
-		expect(line(b, 'nav')?.note).toBe('AMFI, Fri 23 Oct');
+		expect(line(b, 'nav')?.note).toBe(`AMFI, ${PRICE_DAY}`);
 		expect(line(b, 'worth')?.note).toBe('6,437.512 units × ₹87.30');
 		expect(line(b, 'nextsip')?.note).toBe('a commitment: each buy is recorded when you say it went through');
 		expect(b.hint).toBe(
-			'Confirm saves it as Asha’s, registered by you, Arun. She sees it in her view; only an admin can change it.'
+			`Confirm saves it as ${B.name}’s, registered by you, ${A.name}. ${B.name} sees it in their view; only an admin can change it.`
 		);
 		expect(b.question).toMatchObject({ key: 'stepup', optional: true });
 		expect(b.legend).toEqual(['looked']);
@@ -461,18 +485,18 @@ describe('MA-197 AC5: registering for another member, a looked-up value, and a S
 		await r.tap(draftOf(r, turn).id, 'confirm');
 		const b = draft(r, turn);
 		expect(values(b)).toEqual({
-			whose: 'Asha, all of it [said]',
+			whose: `${B.name}, all of it [said]`,
 			folio: 'MF folio · CAMS [said]',
 			units: '6,437.512 [said]',
-			nav: '₹87.30, Fri 23 Oct [said]',
+			nav: `₹87.30, ${PRICE_DAY} [said]`,
 			worth: '₹5,61,995 [said]',
 			sip: '₹10,000 on the 10th, monthly, no step-up [said]',
-			nextsip: 'Tue 10 Nov [said]'
+			nextsip: `${NEXT_SIP} [said]`
 		});
 		expect(b.note).toBe(
-			'Asha’s now, registered by you. On Tue 10 Nov the SIP asks whether it went through, and its buy is recorded at that day’s NAV.'
+			`${B.name}’s now, registered by you. On ${NEXT_SIP} the SIP asks whether it went through, and its buy is recorded at that day’s NAV.`
 		);
-		expect(r.household.assets.find((a) => a.id === 'ppfas')?.owners).toEqual([['asha', 100]]);
+		expect(r.household.assets.find((a) => a.id === 'ppfas')?.owners).toEqual([[B.id, 100]]);
 	});
 
 	it('takes a step-up by an amount or a percentage, typed after its chip', async () => {
@@ -508,17 +532,17 @@ describe('MA-197 AC5: registering for another member, a looked-up value, and a S
 		const b = draft(r, turn);
 		expect(b.state).toBe('ready');
 		expect(values(b)).toMatchObject({
-			owners: 'Arun 50% · Asha 50% [said]',
+			owners: `${A.name} 50% · ${B.name} 50% [said]`,
 			valued: '₹1,10,00,000, Jan 2026 [said]',
 			bought: '₹65,00,000, Jul 2015 [said]',
 			rent: '₹18,000 a month, shared [said]',
-			gbp: '£97,778 [worked]',
+			gbp: `${inPounds(assetOf('pune').value)} [worked]`,
 			counts: 'India, in rupees; locked [worked]',
 			nextval: 'was due Jul 2026 [worked]',
 			rentday: 'not given [optional]'
 		});
-		expect(line(b, 'gbp')?.note).toBe('at ₹112.50 per £, ECB, Fri 23 Oct');
-		expect(line(b, 'nextval')?.note).toBe('six months on, so it asks you Mon 26 Oct');
+		expect(line(b, 'gbp')?.note).toBe(`at ₹${SCENES.clock.gbp_inr.toFixed(2)} per £, ECB, ${RATE_DAY}`);
+		expect(line(b, 'nextval')?.note).toBe(`six months on, so it asks you ${TODAY}`);
 		expect(b.question).toMatchObject({ q: 'Which day of the month does the rent arrive?', optional: true });
 		await r.chip(turn, 'skip');
 		expect(draft(r, turn).question).toBeUndefined();
@@ -548,10 +572,10 @@ describe('MA-197 AC6: a member’s own estimate, and a record held in dollars', 
 		const b = draft(r, turn);
 		expect(values(b)).toMatchObject({
 			shares: '120 [said]',
-			whose: 'Arun, all of it [said]',
+			whose: `${A.name}, all of it [said]`,
 			price: '₹1,480.50 [looked]',
 			worth: '₹1,77,660 [worked]',
-			gbp: '£1,579 [worked]',
+			gbp: `${inPounds(assetOf('infosys').value)} [worked]`,
 			cost: 'no history yet [optional]'
 		});
 		expect(b.legend).toEqual(['looked', 'estimate']);
@@ -562,7 +586,7 @@ describe('MA-197 AC6: a member’s own estimate, and a record held in dollars', 
 		expect(draft(r, turn).legend).toBeUndefined();
 		await r.tap(draftOf(r, turn).id, 'confirm');
 		expect(values(draft(r, turn))).toMatchObject({
-			price: '₹1,480.50, Fri 23 Oct [said]',
+			price: `₹1,480.50, ${PRICE_DAY} [said]`,
 			cost: '₹1,20,000 [estimate]'
 		});
 	});
@@ -596,12 +620,12 @@ describe('MA-197 AC6: a member’s own estimate, and a record held in dollars', 
 		expect(b.title).toBe('Dollar account · Wise');
 		expect(values(b)).toMatchObject({
 			held: 'US dollars [said]',
-			whose: 'Arun, all of it [said]',
+			whose: `${A.name}, all of it [said]`,
 			where: 'UK [worked]',
 			balance: 'not given [needed]',
 			gbp: 'once the balance is given [worked]'
 		});
-		expect(line(b, 'gbp')?.note).toBe('at $1.30 per £, ECB, Fri 23 Oct');
+		expect(line(b, 'gbp')?.note).toBe(`at $${String(SCENES.clock.usd_per_gbp)} per £, ECB, ${RATE_DAY}`);
 		expect(b.question).toMatchObject({
 			q: 'How much is in it, in dollars?',
 			chips: [],
@@ -611,10 +635,18 @@ describe('MA-197 AC6: a member’s own estimate, and a record held in dollars', 
 		await r.say('£500');
 		expect(draft(r, turn).question?.hint).toBe('It is held in dollars: type the balance in dollars, like “$2,600”.');
 		await r.say('$2,600');
-		expect(values(draft(r, turn))).toMatchObject({ balance: '$2,600 [answer]', gbp: '£2,000 [worked]' });
+		expect(values(draft(r, turn))).toMatchObject({
+			balance: '$2,600 [answer]',
+			gbp: `${pounds(Math.round(2600 / SCENES.clock.usd_per_gbp))} [worked]`
+		});
 		await r.tap(draftOf(r, turn).id, 'confirm');
 		expect(r.household.assets.at(-1)).toMatchObject({ id: 'wise_usd', ccy: 'USD', value: 2600 });
-		expect(draft(r, turn).note).toBe('Net worth £439,951 → £441,951, on every open door.');
+		const start = expectAt('start').net_gbp;
+		// The dollars at the day's rate, added before the total is rounded once: within a pound of it.
+		const note = /^Net worth (£[\d,]+) → £([\d,]+), on every open door\.$/.exec(draft(r, turn).note ?? '');
+		expect(note?.[1]).toBe(pounds(start));
+		const after = Number((note?.[2] ?? '').replaceAll(',', ''));
+		expect(Math.abs(after - start - 2600 / SCENES.clock.usd_per_gbp)).toBeLessThan(1);
 	});
 
 	it('a euro account is the same card at the euro’s rate', async () => {
@@ -644,7 +676,7 @@ describe('MA-197 AC7: a new kind is approved on its card, its checks first, then
 		expect(cardIn(agent(r.timeline).at(-1))?.fallback).toBe('New kind, NS&I Premium Bonds: its checks passed.');
 	});
 
-	it('approved in place, says how it was checked, then drafts her bonds with the one question (board: approved)', async () => {
+	it('approved in place, says how it was checked, then drafts their bonds with the one question (board: approved)', async () => {
 		const r = rig();
 		const turn = await r.say(BONDS);
 		await r.tap(`${turn}.kind`, 'kind.approve.passkey');
@@ -652,13 +684,13 @@ describe('MA-197 AC7: a new kind is approved on its card, its checks first, then
 			state: 'approved',
 			title: 'NS&I Premium Bonds is a kind now',
 			checked_with: 'your passkey, Face ID',
-			note: 'Now you can register Asha’s bonds for her, with your Confirm.'
+			note: `Now you can register ${B.name}’s bonds for them, with your Confirm.`
 		});
 		const bonds = `${turn}.bonds`;
-		expect(draft(r, bonds)).toMatchObject({ over: 'New Premium Bonds · for Asha', state: 'asking' });
+		expect(draft(r, bonds)).toMatchObject({ over: `New Premium Bonds · for ${B.name}`, state: 'asking' });
 		expect(draft(r, bonds).question).toMatchObject({
-			q: 'How much does Asha hold?',
-			prompt: 'Type how much Asha holds'
+			q: `How much does ${B.name} hold?`,
+			prompt: `Type how much ${B.name} holds`
 		});
 		await r.say('$1,300');
 		expect(draft(r, bonds).question?.hint).toBe(
@@ -666,10 +698,10 @@ describe('MA-197 AC7: a new kind is approved on its card, its checks first, then
 		);
 		await r.say('£2,000');
 		await r.tap(draftOf(r, bonds).id, 'confirm');
-		expect(r.household.assets.at(-1)).toMatchObject({ id: 'premium_bonds', owners: [['asha', 100]], value: 2000 });
+		expect(r.household.assets.at(-1)).toMatchObject({ id: 'premium_bonds', owners: [[B.id, 100]], value: 2000 });
 		await r.tap(`${turn}.kind`, 'kind.reject'); // approved stays approved
 		expect(kind(r, turn).state).toBe('approved');
-		const next = await r.say('Premium Bonds for Asha');
+		const next = await r.say(`Premium Bonds for ${B.name}`);
 		expect(draft(r, next).title).toBe('NS&I Premium Bonds');
 	});
 
@@ -737,13 +769,13 @@ describe('MA-197 AC7: a new kind is approved on its card, its checks first, then
 });
 
 describe('MA-197 AC8: a member who is not an admin is refused politely, and nothing is drafted', () => {
-	it('names the admin, claims nothing was sent, and offers what is registered for her (board: Asha)', async () => {
-		const r = rig('asha');
+	it(`names the admin, claims nothing was sent, and offers what is registered for them (board: ${B.name})`, async () => {
+		const r = rig(B.id);
 		const turn = await r.say('Add my NS&I Premium Bonds');
 		const reply = agent(r.timeline).at(-1);
 		expect(reply).toMatchObject({
 			id: turn,
-			text: 'Only an admin can add records here, and Premium Bonds aren’t a kind MyPaisa knows yet. Arun is the household’s admin: he can add the kind and register your bonds from his own chat.',
+			text: `Only an admin can add records here, and Premium Bonds aren’t a kind MyPaisa knows yet. ${A.name} is the household’s admin: they can add the kind and register your bonds from their own chat.`,
 			meta: NOTHING_SAVED,
 			chips: [{ id: 'mine', label: 'What’s registered for me' }]
 		});
@@ -757,20 +789,20 @@ describe('MA-197 AC8: a member who is not an admin is refused politely, and noth
 	});
 
 	it('refuses a record of a known kind, and Add anything, the same way', async () => {
-		const r = rig('asha');
+		const r = rig(B.id);
 		await r.say(MONZO);
 		expect(agent(r.timeline).at(-1)?.text).toBe(
-			'Only an admin can add records here. Arun is the household’s admin: he can register it from his own chat.'
+			`Only an admin can add records here. ${A.name} is the household’s admin: they can register it from their own chat.`
 		);
 		await r.say('Add anything');
 		expect(agent(r.timeline).at(-1)?.meta).toBe(NOTHING_SAVED);
-		expect(r.household.assets).toHaveLength(16);
+		expect(r.household.assets).toHaveLength(START);
 		await r.chip('m1', 'other');
 		expect(agent(r.timeline)).toHaveLength(2);
 	});
 
-	it('an empty household has nothing registered for her yet', async () => {
-		const household = new StubHousehold({ empty: true, me: 'asha' });
+	it('an empty household has nothing registered for them yet', async () => {
+		const household = new StubHousehold({ empty: true, me: B.id });
 		const c = clock();
 		const fake = new FakeTransport(c, 1, 1, household);
 		let t: Timeline = emptyTimeline();
@@ -798,6 +830,6 @@ describe('MA-197 AC9: Add anything, and the chat without a household', () => {
 			household: () => undefined
 		});
 		expect(script.answer({ id: 'x', text: MONZO })).toBe(false);
-		expect(script.choose('x', 'arun')).toBe(false);
+		expect(script.choose('x', A.id)).toBe(false);
 	});
 });

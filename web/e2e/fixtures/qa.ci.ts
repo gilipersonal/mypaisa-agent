@@ -1,6 +1,6 @@
 /** GitHub's QA run only (MA-304, MA-362): axe at WCAG 2.2 AA, then Argos's screenshot with its ARIA snapshot. This is
  * the one file that imports axe (scripts/web_gates.sh fails otherwise), and it refuses to load off GitHub Actions:
- * "No AXE testing should be done on local" (Arun, 26 Nov 2026). It is reached only through checkpoint() in test.ts. */
+ * "No AXE testing should be done on local" (the owner, 26 Nov 2026). It is reached only through checkpoint() in test.ts. */
 import { expect, test, type Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 

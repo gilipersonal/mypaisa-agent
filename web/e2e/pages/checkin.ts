@@ -1,5 +1,5 @@
 /** A check-in card in the chat (MA-205, card 1b): selected by its test ids (web/src/lib/test-ids.ts). The app's
- * `?checkin=emi` switch has the scripted chat put November's EMI check-in in the chat; the switch is read in the build
+ * `?checkin=emi` switch has the scripted chat put the scenes' HDFC EMI check-in in the chat; the switch is read in the build
  * as served (AppShell.svelte, checkInScenario), not only in dev. */
 import type { Locator, Page } from '@playwright/test';
 import { TestIDs } from '#lib/test-ids.ts';

@@ -5,6 +5,7 @@ import { APP_HOSTS, isAddressCard, isAppAddress, isConfirmCard, isFigureCard } f
 import type { CardEnvelope } from '#lib/cards/types.ts';
 import { cardTarget } from '#lib/components/shell/nav.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
+import { adminOf, assetOf, nameOf } from '#lib/stub/oracle.ts';
 import { FakeTransport, PREVIEW_REPLY, RECORD_REPLY, WEB_ADDRESS, WEB_REPLY, type Clock } from './fake.ts';
 import { applyFrame, emptyTimeline, type Timeline } from './timeline.ts';
 
@@ -12,7 +13,7 @@ import { applyFrame, emptyTimeline, type Timeline } from './timeline.ts';
 function manual(): Clock & { run(): void } {
 	let queue: { fn: () => void; live: boolean }[] = [];
 	return {
-		now: () => new Date('2026-10-26T09:40:00Z'),
+		now: () => new Date('2026-12-02T09:40:00Z'),
 		later(fn) {
 			const job = { fn, live: true };
 			queue.push(job);
@@ -55,7 +56,7 @@ describe('MA-80 AC2: a card about a record opens its page at that record', () =>
 		const h = new StubHousehold();
 		const r = rig(h);
 		await r.ask('£5,000 in Monzo savings');
-		await r.fake.choose('m0', 'arun');
+		await r.fake.choose('m0', adminOf().id);
 		r.clock.run();
 		const draft = () =>
 			r
@@ -73,7 +74,7 @@ describe('MA-80 AC2: a card about a record opens its page at that record', () =>
 	it('so does the bare transport’s Confirm card, once saved', async () => {
 		const r = rig(null);
 		await r.ask('£5,000 in Monzo savings');
-		await r.fake.choose('m0', 'arun');
+		await r.fake.choose('m0', adminOf().id);
 		r.clock.run();
 		const open = r.timeline().messages.at(-1)?.cards?.[0];
 		expect(goesTo(open)).toBeUndefined();
@@ -89,7 +90,7 @@ describe('MA-80 AC2: a card about a record opens its page at that record', () =>
 		expect(fund?.text).toBe(RECORD_REPLY);
 		const card = fund?.cards?.[0];
 		expect(card && isFigureCard(card) ? card.body : undefined).toMatchObject({
-			over: 'Mutual fund · India · Asha’s',
+			over: `Mutual fund · India · ${nameOf(assetOf('ppfas').owners[0]?.[0] ?? '')}’s`,
 			title: 'Parag Parikh Flexi Cap',
 			value: { currency: 'INR' }
 		});
@@ -97,6 +98,16 @@ describe('MA-80 AC2: a card about a record opens its page at that record', () =>
 
 		const loan = await r.ask('How much is left on Home loan · HDFC, and when does it end?');
 		expect(goesTo(loan?.cards?.[0])).toEqual({ label: 'Open it on Debts', to: { page: 'debts', id: 'hdfc' } });
+	});
+
+	it('MA-380 AC2: a record three members hold reads with all three names, a third each, never as halves', async () => {
+		const flat = assetOf('property_1');
+		expect(flat.owners).toHaveLength(3);
+		const card = (await rig().ask(`How is ${flat.name} doing?`))?.cards?.[0];
+		const names = flat.owners.map(([id]) => nameOf(id));
+		const over = card && isFigureCard(card) ? card.body.over : '';
+		expect(over.endsWith(` · ${names[0] ?? ''}, ${names[1] ?? ''} and ${names[2] ?? ''}, a third each`)).toBe(true);
+		expect(over).not.toContain('half');
 	});
 
 	it('a figure about a page opens that page: net worth and what is liquid are Home’s', async () => {

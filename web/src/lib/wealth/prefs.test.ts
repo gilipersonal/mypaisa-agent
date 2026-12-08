@@ -58,8 +58,8 @@ describe('whose view a member reads', () => {
 	it('is the household until they choose a member, and is remembered', () => {
 		const store = memory();
 		expect(readView(store)).toBe(HOUSEHOLD_VIEW);
-		saveView(store, 'asha');
-		expect(readView(store)).toBe('asha');
+		saveView(store, 'm2');
+		expect(readView(store)).toBe('m2');
 		saveView(store, HOUSEHOLD_VIEW);
 		expect(readView(store)).toBe(HOUSEHOLD_VIEW);
 		expect(store.getItem('mp.view')).toBeNull();
@@ -71,8 +71,8 @@ describe('whose view a member reads', () => {
 		expect(readView(undefined)).toBe(HOUSEHOLD_VIEW);
 		expect(readView(blocked)).toBe(HOUSEHOLD_VIEW);
 		expect(() => {
-			saveView(blocked, 'asha');
-			saveView(undefined, 'asha');
+			saveView(blocked, 'm2');
+			saveView(undefined, 'm2');
 		}).not.toThrow();
 	});
 });

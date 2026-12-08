@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Devices and sign-ins… (MA-102; Web v4 · Admin center 1a section 6): one member's devices, each with Sign out, and
-	// her ways in, each with Unlink. Unlinking her last way in is refused here, before any check, with the way round:
-	// pause or remove her. Every other sign-out or unlink opens its own dialog and check.
+	// their ways in, each with Unlink. Unlinking their last way in is refused here, before any check, with the way round:
+	// pause or remove them. Every other sign-out or unlink opens its own dialog and check.
 	import { createQuery } from '@tanstack/svelte-query';
 	import Laptop from '@lucide/svelte/icons/laptop';
 	import LogOut from '@lucide/svelte/icons/log-out';

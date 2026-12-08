@@ -1,6 +1,9 @@
 <script lang="ts">
 	// What makes a line of the ledger (MA-96, boards 1 to 6, 11, 12 and 19): the categories with their plan, key and
-	// lines; each member's pay with its history and what is planned ahead; the loans; the fund; or the pot. An admin
+	// lines; each member's pay with its history and what is planned ahead; the loans; the fund; or the pot. Since MA-381
+	// (option a, Web v5 · Lists 1a boards 4 and 5) the categories are tiles, largest plan first, the small ones folded
+	// into "Other N", each opening in place; and no list runs on: eight rows (five on a phone), then the rest as one
+	// line and "Show all", in the page's own flow. An admin
 	// corrects a plan, a key or a figure of income in place, one at a time, the one way every page does (MA-201, f1):
 	// the figure's row opens into the editor, before → after shows, and Save keeps it with its audit line; saved offline,
 	// it waits in this browser. The EMIs, the SIP and the pot are read-only here, each a way to its own record. A member
@@ -21,18 +24,26 @@
 	import Waiting from '#lib/components/correct/Waiting.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
-	import type { BudgetAudit, BudgetCorrection, BudgetDetail } from '#lib/wealth/budget.ts';
+	import type {
+		BudgetAudit,
+		BudgetCategory,
+		BudgetCorrection,
+		BudgetDetail,
+		IncomeRow,
+		RecordsDetail
+	} from '#lib/wealth/budget.ts';
 	import { figureText, fromSpec } from '#lib/wealth/edit.ts';
 	import type { EditSpec } from '#lib/wealth/projection.ts';
 	import BudgetSaid from './BudgetSaid.svelte';
-	import CategoryRow from './CategoryRow.svelte';
+	import Fold from './Fold.svelte';
 	import { figId, figText } from './said.ts';
+	import Tiles from './Tiles.svelte';
+	import { limitFor } from './tiles.ts';
 
 	let {
 		detail,
 		admin,
 		adminName,
-		month,
 		compact,
 		error,
 		onSave,
@@ -43,7 +54,6 @@
 		detail: BudgetDetail;
 		admin: boolean;
 		adminName: string;
-		month: string;
 		compact: boolean;
 		error: string | undefined;
 		/** Keeps a correction, or, given the words of its change, keeps it in this browser while offline. */
@@ -58,8 +68,9 @@
 	const privacy = usePrivacy();
 	/** The figure being corrected, by its correction's id; one at a time on the page. */
 	let editing = $state<string | undefined>();
-	/** The category opened, by its name. */
-	let opened = $state<string | undefined>();
+	/** The rows a list shows before "Show all": eight, five on a phone. */
+	const limit = $derived(limitFor(compact));
+	type RecordRow = RecordsDetail['rows'][number];
 
 	function edit(spec: EditSpec) {
 		onReset();
@@ -102,31 +113,25 @@
 <span class="mp-foot mp-ink2">{detail.note}</span>
 
 {#if detail.kind === 'spending'}
-	<div>
-		{#each detail.rows as row (row.id)}
-			<CategoryRow
-				{row}
-				keys={detail.keys}
-				open={opened === row.id}
-				editing={row.plan.edit && editing === row.plan.edit.id ? row.plan.edit : undefined}
-				{error}
-				{busy}
-				{compact}
-				{month}
-				onToggle={() => {
-					opened = opened === row.id ? undefined : row.id;
-					editing = undefined;
-					onReset();
-				}}
-				onEdit={edit}
-				onCancel={cancel}
-				onSave={(spec: EditSpec, value: string) => void save(spec, value)}
-				onKey={(key: string) => onSave({ target: 'budget', id: `key:${row.id}`, value: key })}
-				{onReset}
-				{onUndo}
-			/>
-		{/each}
-	</div>
+	<Tiles
+		rows={detail.rows}
+		keys={detail.keys}
+		editingId={editing}
+		{error}
+		{busy}
+		{compact}
+		{limit}
+		onToggle={() => {
+			editing = undefined;
+			onReset();
+		}}
+		onEdit={edit}
+		onCancel={cancel}
+		onSave={(spec: EditSpec, value: string) => void save(spec, value)}
+		onKey={(row: BudgetCategory, key: string) => onSave({ target: 'budget', id: `key:${row.id}`, value: key })}
+		{onReset}
+		{onUndo}
+	/>
 	{#if detail.source}<p class="mp-foot mp-ink2 pp">{detail.source}</p>{/if}
 	<div class="note">
 		{#if admin}
@@ -150,56 +155,64 @@
 				<h3 class="mp-hl pp">{group.name}</h3>
 				{#if group.growth}<span class="mp-chip chip-s mp-add">{group.growth}</span>{/if}
 			</div>
-			{#each group.rows as row (row.id)}
-				<div class="hrow">
-					<span class="grow1">
-						<span class="mp-sub mp-w6">{row.title}</span>
-						<span class="mp-foot mp-ink2">{row.sub}</span>
-					</span>
-					<span class="rv">
-						{#if row.edit}
-							{@const spec = row.edit}
-							<span class="fig">
-								<EditFigure
-									id={figId(spec.id)}
-									label="Correct {spec.title}, {spec.field}: {figText(row.fig, privacy.on)}"
-									open={editing === spec.id}
-									onclick={() => {
-										edit(spec);
-									}}
-								>
-									<Amount fig={row.fig} />
-								</EditFigure>
-							</span>
-						{:else}
-							<span class="fig"><Amount fig={row.fig} /></span>
-						{/if}
-						{#if row.plan}<span class="mp-chip chip-s mp-neutral">Plan item</span>{/if}
-						{#if row.inr}<span class="mp-foot mp-ink2"><Amount fig={row.inr} /></span>{/if}
-					</span>
-				</div>
-				{#if row.edit && editing === row.edit.id}
-					{@const spec = row.edit}
-					<Editor
-						edit={fromSpec(spec)}
-						{error}
-						{busy}
-						onSave={(value: string) => void save(spec, value)}
-						onCancel={cancel}
-					/>
-				{/if}
-				{#if row.edit}<Waiting key="budget:{row.edit.id}" />{/if}
-				{#if row.saved && !(row.edit && editing === row.edit.id)}<SavedLine
-						saved={row.saved}
-						head={row.edit ? corrections.head(`budget:${row.edit.id}`) : 'Saved'}
-					/>{/if}
-			{/each}
+			<Fold rows={group.rows} {limit} noun="lines" key={(row: IncomeRow) => row.id}>
+				{#snippet item(row: IncomeRow)}
+					<div class="hrow">
+						<span class="grow1">
+							<span class="mp-sub mp-w6">{row.title}</span>
+							<span class="mp-foot mp-ink2">{row.sub}</span>
+						</span>
+						<span class="rv">
+							{#if row.edit}
+								{@const spec = row.edit}
+								<span class="fig">
+									<EditFigure
+										id={figId(spec.id)}
+										label="Correct {spec.title}, {spec.field}: {figText(row.fig, privacy.on)}"
+										open={editing === spec.id}
+										onclick={() => {
+											edit(spec);
+										}}
+									>
+										<Amount fig={row.fig} />
+									</EditFigure>
+								</span>
+							{:else}
+								<span class="fig"><Amount fig={row.fig} /></span>
+							{/if}
+							{#if row.plan}<span class="mp-chip chip-s mp-neutral">Plan item</span>{/if}
+							{#if row.inr}<span class="mp-foot mp-ink2"><Amount fig={row.inr} /></span>{/if}
+						</span>
+					</div>
+					{#if row.edit && editing === row.edit.id}
+						{@const spec = row.edit}
+						<Editor
+							edit={fromSpec(spec)}
+							{error}
+							{busy}
+							onSave={(value: string) => void save(spec, value)}
+							onCancel={cancel}
+						/>
+					{/if}
+					{#if row.edit}<Waiting key="budget:{row.edit.id}" />{/if}
+					{#if row.saved && !(row.edit && editing === row.edit.id)}<SavedLine
+							saved={row.saved}
+							head={row.edit ? corrections.head(`budget:${row.edit.id}`) : 'Saved'}
+						/>{/if}
+				{/snippet}
+			</Fold>
 		</div>
 	{/each}
 	<p class="mp-foot mp-ink2 pp">{detail.foot}</p>
 {:else if detail.kind === 'records'}
-	<div>
-		{#each detail.rows as row (row.id)}
+	<Fold
+		rows={detail.rows}
+		{limit}
+		noun={detail.line === 'emis' ? 'loans' : 'holdings'}
+		key={(row: RecordRow) => row.id}
+		amount={(row: RecordRow) => row.fig}
+	>
+		{#snippet item(row: RecordRow)}
 			<a class="hrow" href={resolve(row.href as Pathname)}>
 				<span class="grow1">
 					<span class="mp-sub mp-w6">{row.title}</span>
@@ -211,8 +224,8 @@
 				</span>
 				<ChevronRight class="lc chv" aria-hidden="true" />
 			</a>
-		{/each}
-	</div>
+		{/snippet}
+	</Fold>
 	<div class="note">
 		<Lock class="lc" aria-hidden="true" />
 		<span class="mp-foot grow1"><b class="mp-w6">Not corrected here.</b> {detail.lock}</span>

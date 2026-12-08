@@ -1,0 +1,625 @@
+{
+ "about": "A made-up file shaped like the owner's real household, for the adapter's tests. Every name and figure is made up.",
+ "clock": {
+  "today": "2026-12-02"
+ },
+ "members": [
+  {
+   "id": "ravi",
+   "name": "Ravi",
+   "role": "owner",
+   "admin": true,
+   "access": "admin",
+   "salary_net_month_gbp": {
+    "2026": 4000
+   },
+   "src": {
+    "sheet": "Made-up sheet",
+    "cell": "B2"
+   }
+  },
+  {
+   "id": "leela",
+   "name": "Leela",
+   "role": "member",
+   "admin": false,
+   "access": "standard"
+  },
+  {
+   "id": "kamala",
+   "name": "Kamala",
+   "role": "member",
+   "admin": false,
+   "access": "standard",
+   "called": "Amma"
+  }
+ ],
+ "dependants": [
+  {
+   "id": "kid",
+   "name": "Kid",
+   "relation": "son",
+   "of": [
+    "ravi",
+    "leela"
+   ],
+   "school_year_jan_2027": "P1",
+   "plans": [
+    "school"
+   ],
+   "src": {
+    "sheet": "Made-up sheet",
+    "cell": "B2"
+   }
+  }
+ ],
+ "assets": [
+  {
+   "id": "deposit_one",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit @7% · BOI",
+   "account": "BOI deposit",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "kamala",
+     100
+    ]
+   ],
+   "joint_holders": [
+    "ravi"
+   ],
+   "principal": 200000.0,
+   "value": 200000.0,
+   "at_maturity": 245000.0,
+   "matures": "2029-04-01",
+   "rate": 0.07,
+   "liquidity": "locked until 1 Apr 2029",
+   "src": {
+    "sheet": "Made-up sheet",
+    "cell": "B2"
+   },
+   "also_src": [
+    {
+     "sheet": "Made-up sheet",
+     "cell": "B2"
+    }
+   ],
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-12-02",
+    "to": "2029-04-01",
+    "flows": [],
+    "note": "made up",
+    "value_until_maturity": 200000.0,
+    "at_maturity": 245000.0,
+    "contract_rate": 0.07,
+    "src": {
+     "sheet": "Made-up sheet",
+     "cell": "B2"
+    }
+   }
+  },
+  {
+   "id": "deposit_old",
+   "kind": "kvp",
+   "ext": true,
+   "name": "Kisan Vikas · Post Office",
+   "account": "Post Office deposit",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "kamala",
+     100
+    ]
+   ],
+   "principal": 50000.0,
+   "value": 100000.0,
+   "stale": true,
+   "liquidity": "matured",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2015-01-01",
+    "to": "2025-01-01",
+    "flows": [],
+    "note": "made up",
+    "value_until_maturity": 50000.0,
+    "at_maturity": 100000.0,
+    "contract_rate": null
+   }
+  },
+  {
+   "id": "isa_one",
+   "kind": "share",
+   "name": "Stocks and shares ISA",
+   "account": "ISA",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "ravi",
+     100
+    ]
+   ],
+   "value": 12000.0,
+   "invested": 10000.0,
+   "price": null,
+   "liquidity": "liquid",
+   "xirr": null,
+   "earlier_values": [
+    {
+     "what": "an old statement",
+     "value": 9000.0,
+     "as_of": null,
+     "src": {
+      "sheet": "Made-up sheet",
+      "cell": "B2"
+     }
+    }
+   ],
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "made up",
+    "observed_cagr": {
+     "rate": 0.05,
+     "from": "2022-01-01",
+     "to": "2026-12-02",
+     "start_value": 10000.0,
+     "alternative_from_2024_broker": 0.061,
+     "flows": [
+      "Made-up sheet!C3"
+     ],
+     "note": "made up"
+    }
+   }
+  },
+  {
+   "id": "flat_one",
+   "kind": "property_under_construction",
+   "ext": true,
+   "name": "Flat, Made-up Towers",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "ravi",
+     33.34
+    ],
+    [
+     "leela",
+     33.33
+    ],
+    [
+     "kamala",
+     33.33
+    ]
+   ],
+   "value": 3000000.0,
+   "at_completion": 9000000.0,
+   "at_completion_sheet": 8900000.0,
+   "liquidity": "locked",
+   "growth": {
+    "method": "valuation_cagr",
+    "rate": 0.06,
+    "from": "2026-12-02",
+    "to": null,
+    "flows": [],
+    "note": "made up"
+   }
+  }
+ ],
+ "debts": [
+  {
+   "id": "flat_loan",
+   "kind": "home_loan",
+   "name": "Home loan · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "ravi",
+     100
+    ]
+   ],
+   "paid_from": "ravi",
+   "linked": "flat_one",
+   "balance": 1500000.0,
+   "autopay": true,
+   "src": {
+    "sheet": "Made-up sheet",
+    "cell": "B2"
+   },
+   "pre_emi_schedule": [
+    {
+     "stage": "Piling",
+     "year": 2026,
+     "payment": 9000.0,
+     "src": {
+      "sheet": "Made-up sheet",
+      "cell": "B2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "car_one",
+   "kind": "car_loan",
+   "name": "Car finance",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "leela",
+     100
+    ]
+   ],
+   "balance": 6000.0,
+   "payment": 300.0,
+   "payment_dec_2026": 320.0,
+   "autopay": true,
+   "ext": true
+  }
+ ],
+ "income": [
+  {
+   "id": "pay",
+   "what": "Ravi's salary, net",
+   "member_id": "ravi",
+   "ccy": "GBP",
+   "amount": 4000.0,
+   "every": "month",
+   "src": {
+    "sheet": "Made-up sheet",
+    "cell": "B2"
+   }
+  },
+  {
+   "id": "fd_interest",
+   "what": "FD interest",
+   "member_id": "kamala",
+   "ccy": "INR",
+   "amount": 3500.0,
+   "every": "quarter",
+   "until": "2029-04-01",
+   "linked": "deposit_one",
+   "joint_holders": [
+    "ravi"
+   ]
+  }
+ ],
+ "budget": {
+  "ext": true,
+  "ccy": "GBP",
+  "what": "made up",
+  "steady_month": "2027-01",
+  "steady_why": "made up",
+  "months": [
+   {
+    "month": "2027-01",
+    "label": "Jan 1-31",
+    "income": {
+     "ravi": 4000.0,
+     "leela": 0.0
+    },
+    "lines": [
+     {
+      "id": "l1",
+      "month": "2027-01",
+      "member_id": "ravi",
+      "label": "Rent",
+      "category": "Rent",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 1200.0,
+      "src": {
+       "sheet": "Made-up sheet",
+       "cell": "B2"
+      }
+     },
+     {
+      "id": "l2",
+      "month": "2027-01",
+      "member_id": "leela",
+      "label": "Car finance",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 300.0,
+      "linked": "car_one"
+     }
+    ],
+    "household_left": 2500.0,
+    "totals": {
+     "ravi": {
+      "income": 4000.0,
+      "spend": 1200.0,
+      "debt": 0.0,
+      "saving": 0.0,
+      "left": 2800.0
+     },
+     "leela": {
+      "income": 0.0,
+      "spend": 0.0,
+      "debt": 300.0,
+      "saving": 0.0,
+      "left": -300.0
+     }
+    }
+   }
+  ],
+  "living_costs": {
+   "items": {
+    "Food": 400.0,
+    "Fuel": 100.0
+   },
+   "stated_total": 520.0,
+   "sum_of_items": 500.0,
+   "note": "made up",
+   "src": {
+    "sheet": "Made-up sheet",
+    "cell": "B2"
+   }
+  },
+  "months_before_today_skipped": [
+   "2026-11"
+  ]
+ },
+ "payment_schedules": {
+  "flat_one": {
+   "ext": true,
+   "property": "flat_one",
+   "ccy": "INR",
+   "price": 9000000.0,
+   "gst": 450000.0,
+   "total_working": "price and GST",
+   "settled": "made up",
+   "stages": [
+    {
+     "stage": "Booking",
+     "pct": 10.0,
+     "amount": 900000.0,
+     "year": 2026,
+     "tds": 9000.0,
+     "src": {
+      "sheet": "Made-up sheet",
+      "cell": "B2"
+     }
+    },
+    {
+     "stage": "Possession",
+     "pct": 90.0,
+     "amount": 8100000.0,
+     "year": 2029,
+     "tds": 81000.0,
+     "pre_emi": 9000.0
+    }
+   ],
+   "stages_sheet": [
+    {
+     "stage": "Booking",
+     "pct": 10.0
+    }
+   ],
+   "total_sheet": 9000000.0
+  }
+ },
+ "plans": [
+  {
+   "id": "school",
+   "what": "School fees, a term",
+   "member_id": "ravi",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 4000.0,
+   "when": "2027-01",
+   "repeat": "termly",
+   "until": "2027-04",
+   "dependant": "kid",
+   "made_up_school_alternative_per_term": 4500.0,
+   "terms": [
+    {
+     "when": "2027-01",
+     "amount": 4000.0,
+     "cell": "D4",
+     "growth_steps": 0
+    },
+    {
+     "when": "2027-04",
+     "amount": 4000.0,
+     "cell": "D5",
+     "growth_steps": 0
+    }
+   ],
+   "src": {
+    "sheet": "Made-up sheet",
+    "cell": "B2"
+   }
+  },
+  {
+   "id": "trip",
+   "what": "A made-up trip",
+   "member_id": "leela",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": null,
+   "amount_known": false,
+   "when": null,
+   "undated": true,
+   "repeat": null,
+   "until": null,
+   "linked": "car_one, flat_loan"
+  }
+ ],
+ "projection": {
+  "ext": true,
+  "what": "made up",
+  "settled": "made up",
+  "start": {
+   "month": "2026-11",
+   "pot_inr": 100000.0,
+   "pot_gbp": 900.0
+  },
+  "growth": {
+   "method": "simple_interest",
+   "annual": 0.03,
+   "crediting": "made up"
+  },
+  "monthly_additions": [
+   {
+    "from": "2026-12",
+    "to": "2026-12",
+    "gbp": 100.0,
+    "gbp_cell": "J9",
+    "note": null,
+    "ref": "J9"
+   }
+  ],
+  "months": [
+   {
+    "month": "2026-11",
+    "principal_inr": 100000.0,
+    "interest_to_date_inr": 0.0,
+    "pot_inr": 100000.0
+   },
+   {
+    "month": "2026-12",
+    "principal_inr": 111000.0,
+    "interest_to_date_inr": 250.0,
+    "pot_inr": 111250.0
+   }
+  ],
+  "years": [
+   {
+    "year": 2026,
+    "principal_inr": 111000.0,
+    "interest_inr": 250.0,
+    "pot_inr": 111250.0,
+    "pot_gbp": 1011.36
+   }
+  ]
+ },
+ "projection_sheet": {
+  "what": "made up",
+  "years": []
+ },
+ "settled": [
+  "made up"
+ ],
+ "fx": {
+  "as_of": "2026-12-01",
+  "source": "made up",
+  "rates": {
+   "GBPINR": 110.0,
+   "USDINR": 88.0,
+   "GBPUSD": 1.25,
+   "USDPLN": 4.0
+  },
+  "cells": {
+   "GBPINR": "Z1"
+  },
+  "fallbacks_in_formulas": {
+   "GBPINR": 100
+  },
+  "note": "made up"
+ },
+ "totals": {
+  "by_member": {
+   "ravi": {
+    "GBP": {
+     "own": 12000.0,
+     "owe": 0.0,
+     "net": 12000.0
+    },
+    "INR": {
+     "own": 1000200.0,
+     "owe": 1500000.0,
+     "net": -499800.0
+    }
+   },
+   "leela": {
+    "GBP": {
+     "own": 0.0,
+     "owe": 6000.0,
+     "net": -6000.0
+    },
+    "INR": {
+     "own": 999900.0,
+     "owe": 0.0,
+     "net": 999900.0
+    }
+   },
+   "kamala": {
+    "INR": {
+     "own": 1199900.0,
+     "owe": 0.0,
+     "net": 1199900.0
+    }
+   }
+  },
+  "by_ccy": {
+   "GBP": {
+    "own": 12000.0,
+    "owe": 6000.0,
+    "net": 6000.0
+   },
+   "INR": {
+    "own": 3200000.0,
+    "owe": 1500000.0,
+    "net": 1700000.0
+   }
+  },
+  "counted_ids": [
+   "deposit_one",
+   "isa_one",
+   "flat_one",
+   "flat_loan",
+   "car_one"
+  ],
+  "stale_ids": [
+   "deposit_old"
+  ],
+  "excluding_synthetic_balances": {
+   "note": "made up"
+  },
+  "note": "made up"
+ },
+ "reconciliations": [
+  {
+   "what": "made up"
+  }
+ ],
+ "extensions": [
+  {
+   "what": "made up"
+  }
+ ],
+ "growth_policy": {
+  "settled": "made up",
+  "default_rate": 0.06,
+  "property_cagr": 0.06,
+  "pot_simple_rate": 0.03,
+  "classes": {
+   "fixed_maturity": [
+    "fixed_deposit",
+    "kvp"
+   ],
+   "xirr_or_default": [
+    "share"
+   ],
+   "valuation_xirr": [],
+   "valuation_cagr": [
+    "property_under_construction"
+   ],
+   "none": []
+  },
+  "note": "made up"
+ }
+}

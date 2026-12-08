@@ -1,10 +1,6 @@
 /* Assets and Debts (MA-217, MA-214; board Web v4 · Assets and debts 1a): the list, and the record beside it. The
    sizes are the board's own; every colour is a token. Scoped to the pages' root, .adp, so nothing leaks. */
 
-.adp {
-	--stuck: 16px;
-}
-
 /* the head: a record's crumb on a phone */
 .adp .crumb {
 	display: inline-flex;
@@ -47,17 +43,13 @@
 	flex-direction: column;
 	gap: 20px;
 	min-width: 0;
-	position: sticky;
-	top: var(--stuck);
-	max-height: calc(100dvh - 2 * var(--stuck));
 }
 @container page (max-width: 699px) {
 	.adp .lcol {
-		position: static;
-		max-height: none;
 		gap: 16px;
 	}
 }
+/* the list is a card in the page's own flow: the page scrolls, never the list (MA-381) */
 .adp .lp {
 	background: var(--mp-surface);
 	border-radius: var(--mp-r-card);
@@ -67,14 +59,9 @@
 	flex-direction: column;
 	padding-bottom: 6px;
 	container: lst / inline-size;
-	overflow: auto;
-	overscroll-behavior: contain;
-	min-height: 0;
-	flex: 0 1 auto;
 }
 @container page (max-width: 699px) {
 	.adp .lp {
-		overflow: visible;
 		border-radius: var(--mp-r-row);
 	}
 }
@@ -706,7 +693,8 @@
 	padding: 14px 20px;
 }
 .adp .rp > .note4.warn,
-.adp .lcol > .note4.warn {
+.adp .lcol > .note4.warn,
+.adp .l5-colm > .note4.warn {
 	background: var(--mp-pause-bg);
 	box-shadow: none;
 	border-radius: var(--mp-r-card);
@@ -1204,4 +1192,346 @@
 	.adp .rec .rech .ttl {
 		display: none;
 	}
+}
+
+/* ---------- MA-381 (board Web v5 · Lists 1a, option a): long lists read at a glance ----------
+   The page opens on its groups; an opened group shows its first rows in the page's own flow, then one line for the
+   rest and "Show all", a page of its own. Nothing here scrolls on its own. */
+
+/* the page beside its summary: the kinds at the left, wider than the summary; one column under 700 px of page */
+.adp .l5-ovw {
+	display: grid;
+	grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+	gap: 24px;
+	align-items: start;
+}
+.adp .l5-colm,
+.adp .l5-cols {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+@container page (max-width: 699px) {
+	.adp .l5-ovw {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+	}
+	.adp .l5-colm,
+	.adp .l5-cols {
+		gap: 16px;
+	}
+}
+.adp .l5-card {
+	background: var(--mp-surface);
+	border-radius: var(--mp-r-card);
+	box-shadow: var(--mp-shadow);
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	container: lst / inline-size;
+}
+.adp .l5-ch {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px 12px;
+	flex-wrap: wrap;
+	padding: 16px 20px 10px;
+}
+.adp .l5-pad {
+	padding: 0 20px 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+@container page (max-width: 699px) {
+	.adp .l5-ch {
+		padding: 14px 16px 8px;
+	}
+	.adp .l5-pad {
+		padding: 0 16px 16px;
+	}
+}
+.adp .l5-big {
+	font: 800 28px/34px var(--mp-font-round);
+	letter-spacing: -0.01em;
+	font-variant-numeric: tabular-nums;
+}
+.adp .l5-bar {
+	display: block;
+	height: 8px;
+}
+.adp .l5-bar.thin {
+	height: 6px;
+}
+.adp .l5-bar > span {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+}
+
+/* By kind: each kind one line that opens in place */
+.adp .l5-kinds {
+	padding-bottom: 6px;
+}
+.adp .l5-kt {
+	border-top: 1px solid var(--mp-line);
+}
+.adp .l5-kth {
+	width: 100%;
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: 12px minmax(0, 1fr) auto 22px;
+	align-items: center;
+	column-gap: 12px;
+	min-height: 72px;
+	padding: 12px 18px 4px 20px;
+	text-align: left;
+	color: inherit;
+}
+.adp .l5-kth:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: -3px;
+	border-radius: 12px;
+}
+.adp .l5-kth .chv {
+	width: 20px;
+	height: 20px;
+	color: var(--mp-ink-2);
+}
+.adp .l5-kt.open .l5-kth .chv {
+	transform: rotate(180deg);
+}
+.adp .l5-kth .sw {
+	width: 12px;
+	height: 12px;
+	border-radius: 3px;
+}
+.adp .l5-ktn {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.adp .l5-ktv {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	text-align: right;
+}
+.adp .l5-kt > .l5-bar {
+	margin: 4px 60px 14px 44px;
+}
+.adp .l5-kt.open {
+	background: color-mix(in srgb, var(--mp-surface-2) 55%, var(--mp-surface));
+}
+.adp .l5-kt.open > .l5-bar {
+	margin-bottom: 8px;
+}
+.adp .l5-kbody {
+	background: var(--mp-surface);
+	border-top: 1px solid var(--mp-line);
+}
+.adp .l5-kbody .rr {
+	padding-left: 20px;
+}
+.adp .l5-ktools {
+	padding: 12px 16px 6px 20px;
+}
+.adp .l5-ktools .mp-seg {
+	max-width: 340px;
+}
+.adp .l5-ktools .mp-seg-i {
+	min-height: 44px;
+	padding: 0 12px;
+	text-align: center;
+}
+@container lst (max-width: 339px) {
+	.adp .l5-kth {
+		padding-left: 14px;
+		padding-right: 12px;
+		column-gap: 10px;
+	}
+	.adp .l5-kt > .l5-bar {
+		margin: 4px 44px 14px 36px;
+	}
+	.adp .l5-kbody .rr {
+		padding-left: 12px;
+	}
+}
+
+/* an opened kind's rows rise into place, 45 ms apart, eight at most; under Reduce Motion they cross-fade */
+@media (prefers-reduced-motion: no-preference) {
+	.adp .l5-kbody > .rr,
+	.adp .l5-kbody > .l5-more {
+		animation: mo-rise var(--mo-base) var(--mo-smooth) both;
+		animation-delay: calc(var(--i, 7) * var(--mo-step));
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.adp .l5-kbody > .rr,
+	.adp .l5-kbody > .l5-more {
+		animation: mo-fade 150ms linear both !important;
+	}
+}
+
+/* Needs a look */
+.adp .l5-att {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 60px;
+	padding: 8px 16px 8px 20px;
+	border-top: 1px solid var(--mp-line);
+	text-decoration: none;
+	color: inherit;
+}
+.adp .l5-att:last-child {
+	border-radius: 0 0 var(--mp-r-card) var(--mp-r-card);
+}
+.adp .l5-att:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: -3px;
+	border-radius: 12px;
+}
+.adp .l5-att .mp-icontile {
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	flex: none;
+}
+.adp .l5-att .chv2 {
+	width: 18px;
+	height: 18px;
+	color: var(--mp-ink-2);
+	flex: none;
+}
+.adp .note4 > svg.lc {
+	width: 18px;
+	height: 18px;
+	margin-top: 1px;
+	color: var(--mp-ink-2);
+	flex: none;
+}
+
+/* a kind's page of its own: the search, the order and the filter, then the rows under their periods */
+.adp .l5-tools {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.adp .l5-search {
+	flex: 1 1 220px;
+	min-width: 0;
+	max-width: 360px;
+	min-height: 44px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 6px 0 14px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background: var(--mp-surface);
+	box-shadow: inset 0 0 0 1px var(--mp-line);
+}
+.adp .l5-search:focus-within {
+	box-shadow: inset 0 0 0 2px var(--mp-focus);
+}
+.adp .l5-search > .lc {
+	width: 18px;
+	height: 18px;
+	color: var(--mp-ink-2);
+	flex: none;
+}
+.adp .l5-q {
+	flex: 1;
+	min-width: 0;
+	border: 0;
+	background: transparent;
+	color: var(--mp-ink);
+	padding: 0;
+	outline: none;
+	min-height: 40px;
+}
+.adp .l5-q::placeholder {
+	color: var(--mp-ink-2);
+}
+.adp .l5-q::-webkit-search-cancel-button {
+	display: none;
+}
+.adp .l5-x {
+	width: 44px;
+	height: 44px;
+	display: inline-grid;
+	place-items: center;
+	color: var(--mp-ink-2);
+	border-radius: 999px;
+	flex: none;
+}
+.adp .l5-x .lc {
+	width: 18px;
+	height: 18px;
+}
+.adp .l5-x:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: -3px;
+}
+.adp .l5-tools .ord {
+	color: var(--mp-accent);
+}
+.adp .vpill.sm.fp.on {
+	background: var(--mp-hold-bg);
+	color: var(--mp-hold);
+	box-shadow: none;
+}
+.adp .l5-grp {
+	padding-bottom: 6px;
+}
+.adp .l5-gh {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+	padding: 14px 20px 6px;
+}
+.adp .l5-grp > .l5-gh + .rr::before {
+	display: none;
+}
+.adp .l5-pr {
+	display: grid;
+	grid-template-columns: minmax(80px, 128px) minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	min-height: 32px;
+}
+
+/* shared by every list page (components/lists/): the rest of an opened group and "Show all"; "Show the next 20" */
+.l5-more {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 12px;
+	flex-wrap: wrap;
+	padding: 10px 16px 12px 20px;
+	border-top: 1px solid var(--mp-line);
+}
+.l5-more .l5-all {
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+.l5-more .l5-all .lc {
+	width: 18px;
+	height: 18px;
+}
+.l5-next {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 0 8px;
+	text-align: center;
 }

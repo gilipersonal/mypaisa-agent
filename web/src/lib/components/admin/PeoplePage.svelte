@@ -1,11 +1,15 @@
 <script lang="ts">
 	// People (MA-32's pick 1a, Members and devices, under MA-184 1a's head): the members with one menu each, the invites
 	// waiting and the security log, newest first. The owner's alone (ARCHITECTURE §4.5: the owner alone invites and
-	// removes); the owner's own row has no menu, since he can neither pause nor remove himself, and his own sign-outs are
+	// removes); the owner's own row has no menu, since they can neither pause nor remove themself, and their own sign-outs are
 	// in You. Every action opens one dialog over the page, its second check inside it. With only the owner so far, the
-	// list holds the first-run row: who to invite and how the link works.
+	// list holds the first-run row: who to invite and how the link works. The security log opens on today; every day
+	// before it is one line saying how many entries and what came first, opened in the page on request (MA-381, option a).
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { DropdownMenu } from 'bits-ui';
+	import { MediaQuery, SvelteMap } from 'svelte/reactivity';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import CirclePause from '@lucide/svelte/icons/circle-pause';
 	import CirclePlay from '@lucide/svelte/icons/circle-play';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
@@ -24,6 +28,9 @@
 		type Outcome,
 		type WayIn
 	} from '#lib/api/admin.ts';
+	import MoreLine from '#lib/components/audit/MoreLine.svelte';
+	import { OPEN_ROWS, OPEN_ROWS_PHONE, capped, isOpen, moreWords, namesLine } from '#lib/components/audit/fold.ts';
+	import { TestIDs } from '#lib/test-ids.ts';
 	import AdminHead from './AdminHead.svelte';
 	import CancelInviteDialog from './CancelInviteDialog.svelte';
 	import { useAdmin } from './context.ts';
@@ -58,6 +65,13 @@
 		open = undefined;
 	};
 	const first = (m: AdminMember) => m.name.split(' ')[0] ?? m.name;
+
+	const phone = new MediaQuery('(max-width: 599px)', false);
+	const cap = $derived(phone.current ? OPEN_ROWS_PHONE : OPEN_ROWS);
+	/** The member's own choices: a day of the log opened or folded, a day shown whole. */
+	const logOpen = new SvelteMap<string, boolean>();
+	const logWhole = new SvelteMap<string, boolean>();
+	const entries = (n: number) => `${String(n)} ${n === 1 ? 'entry' : 'entries'}`;
 	const CHIP = {
 		owner: ['Owner', 'mp-hold'],
 		member: ['Member', 'mp-neutral'],
@@ -168,8 +182,8 @@
 							<div class="rtx">
 								<span class="mp-sub mp-w6">Invite the people you share money with</span>
 								<span class="mp-foot mp-ink2">
-									Asha, or anyone else in the household. Each gets a link that works once, for 24 hours, as a member or
-									a viewer.
+									A partner, a parent, or anyone else in the household. Each gets a link that works once, for 24 hours,
+									as a member or a viewer.
 								</span>
 							</div>
 							<button
@@ -241,17 +255,60 @@
 					<span class="mp-foot mp-ink2">newest first</span>
 				</div>
 				<div class="ad-log">
-					{#each d.log as day (day.day)}
-						<h3 class="ad-logday">{day.day}</h3>
-						{#each day.rows as r (r.id)}
-							<div class="ad-logi" class:new={r.fresh}>
-								<span class="ad-logt">{r.time}</span>
-								<div class="rtx">
-									<span class="mp-sub">{r.what}</span>
-									<span class="mp-foot mp-ink2">{r.detail}</span>
-								</div>
+					{#each d.log as day, i (day.day)}
+						{@const dayOpen = isOpen(
+							logOpen.get(day.day),
+							day.day === 'Today',
+							day.rows.some((r) => r.fresh)
+						)}
+						{@const all = logWhole.get(day.day) ?? false}
+						{@const part = capped(day.rows, cap, all)}
+						<h3 class="ad-logday">
+							<button
+								type="button"
+								class="ad-logdh"
+								aria-expanded={dayOpen}
+								aria-controls="ad-logd-{i}"
+								data-testid={TestIDs.foldDay}
+								onclick={() => {
+									logOpen.set(day.day, !dayOpen);
+								}}
+							>
+								<span class="rtx">
+									<span class="mp-sub mp-w6">{day.day} · {entries(day.rows.length)}</span>
+									<span class="mp-foot mp-ink2">{namesLine(day.rows.map((r) => r.what))}</span>
+								</span>
+								{#if dayOpen}<ChevronUp class="lc chv" aria-hidden="true" />{:else}<ChevronDown
+										class="lc chv"
+										aria-hidden="true"
+									/>{/if}
+							</button>
+						</h3>
+						{#if dayOpen}
+							<div class="ad-logd" id="ad-logd-{i}">
+								{#each part.shown as r (r.id)}
+									<div class="ad-logi" class:new={r.fresh}>
+										<span class="ad-logt">{r.time}</span>
+										<div class="rtx">
+											<span class="mp-sub">{r.what}</span>
+											<span class="mp-foot mp-ink2">{r.detail}</span>
+										</div>
+									</div>
+								{/each}
+								{#if day.rows.length > cap}
+									<MoreLine
+										cls="ad-more"
+										words={moreWords(part.rest, entries(day.rows.length))}
+										all={`Show all ${entries(day.rows.length)}`}
+										expanded={all}
+										of={day.day}
+										onToggle={() => {
+											logWhole.set(day.day, !all);
+										}}
+									/>
+								{/if}
 							</div>
-						{/each}
+						{/if}
 					{/each}
 				</div>
 				<p class="mp-foot mp-ink2 pp">Sign-ins, links, invites and removals. Changes to the records are in Audit.</p>

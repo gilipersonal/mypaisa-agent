@@ -15,6 +15,11 @@ import {
 	type KindCard,
 	type KindChecks
 } from './kind-approval.ts';
+import { adminOf, nonAdmins } from '#lib/stub/oracle.ts';
+
+/** Names from the figure set: its admin and its first member who is not. */
+const A = adminOf();
+const [B = A] = nonAdmins();
 
 const running: KindChecks = {
 	state: 'running',
@@ -42,7 +47,7 @@ const failed: KindChecks = {
 	fails: [
 		{ group: 'Currencies', words: '“$1,300 in Premium Bonds”', did: 'drafted in dollars' },
 		{ group: 'Dates', words: '“£2,000 as of 03/04/26”', did: 'read as Wed 4 Mar 2026' },
-		{ group: 'A missing field', words: '“Premium Bonds for Asha”', did: 'drafted at £0' }
+		{ group: 'A missing field', words: `“Premium Bonds for ${B.name}”`, did: 'drafted at £0' }
 	]
 };
 

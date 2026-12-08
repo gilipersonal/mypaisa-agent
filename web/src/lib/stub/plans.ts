@@ -2,12 +2,10 @@
  * Web v4 · Plans tab 3a states): each plan item on a lane across the horizon, opened into its sheet, with what an
  * admin may correct, pause or end in place.
  *
- * Nothing here is an engine. The middle path the summary names is a run the figure set stored, and only where the
- * plans stand exactly as that run had them:
- * - the three plans the household starts with: `R26` (Mon 26 Oct 09:53), the run the Net worth fan draws;
- * - those and the school fees as the chat's 2a board settles them: `R1` (Thu 5 Nov 20:43), the set's run with the fees
- *   saved. R1 was run on the set's Thu 5 Nov evening, from £456,747 and with Asha's bonus growing 3.5%, so it is the
- *   board's figure, not a run of this household as it stands.
+ * Nothing here is an engine. The middle path the summary names is a run household-v5's future plans stored
+ * (`future-plans-v5.json`, through `h.plansSet`), and only where the plans stand exactly as that run had them:
+ * - the three plans the household starts with: `base`, the run the Net worth fan draws;
+ * - those and the schooling as the chat's 2a board settles them: `R1`, the set's run with the schooling saved.
  * For any other plans the summary says plainly that the preview holds no run. MA-219's engine behind the same seam
  * runs every one. */
 import { currencySymbol, formatMoney } from '#lib/formatting/money.ts';
@@ -25,9 +23,8 @@ import type {
 	Plans
 } from '#lib/wealth/plans.ts';
 import { dayLabel } from './dates.ts';
-import plansSet from './future-plans.json';
+import type { FanYear } from './figures-v5.ts';
 import type { StubHousehold } from './household.ts';
-import figures from './plan-figures.json';
 import { adminOf, figureText, legacyPart, standingPlans, type Standing } from './plan-state.ts';
 import { AXIS, converter, yearsTo } from './projection.ts';
 
@@ -61,6 +58,8 @@ const countWord = (n: number) => COUNT[n] ?? String(n);
 const fullMonth = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1] ?? ''} ${ym.slice(0, 4)}`;
 const money = (p: Standing) => formatMoney(p.amount ?? '0', p.ccy, { whole: true });
 const sign = (p: Standing) => (p.type === 'spend' ? '−' : '+');
+/** A rate a year as the plans hold it, in per cent as typed: 0.045 is "4.5". */
+const pctOf = (pct: number | undefined) => (pct === undefined ? undefined : String(Number((pct * 100).toFixed(2))));
 const growing = (p: Standing) => (p.growth && p.growth !== '0' ? `, growing ${p.growth}% a year` : '');
 
 /** The plan in a few words, as its row on the board says it. */
@@ -80,9 +79,10 @@ function subOf(p: Standing): string {
 }
 
 /** What a screen reader hears for the lane; the set's own figures only while the plan is as the set holds it. */
-function ariaOf(p: Standing): string {
+function ariaOf(h: StubHousehold, p: Standing): string {
 	const paused = p.status === 'paused' ? 'Paused, not counted. ' : '';
-	const later = figures.later;
+	const later = h.plansSet.later;
+	const inr = (n: number) => formatMoney(String(n), 'INR', { whole: true });
 	const said = (() => {
 		switch (p.kind) {
 			case 'one_off':
@@ -93,11 +93,11 @@ function ariaOf(p: Standing): string {
 				return `${p.name}: ${money(p)} a month from ${fullMonth(p.start)}${p.end ? ` to ${fullMonth(p.end)}` : ''}${growing(p)}.`;
 			case 'change_flow':
 				return p.asSet
-					? `${p.name}: set to ${money(p)} a month from ${fullMonth(p.start)}, from ${formatMoney(String(later.salary_step.arun_take_home_aug_2028), 'GBP', { whole: true })}, then growing ${p.growth ?? '0'}% a year from April 2029.`
+					? `${p.name}: set to ${money(p)} a month from ${fullMonth(p.start)}, from ${formatMoney(String(later.salary_step.take_home_aug_2028), 'GBP', { whole: true })}, then growing ${p.growth ?? '0'}% a year from April 2029.`
 					: `${p.name}: set to ${money(p)} a month from ${fullMonth(p.start)}${growing(p)}.`;
 			case 'record_event':
 				return p.asSet
-					? `${p.name} in ${fullMonth(p.start)} with the SBI fixed deposit: ₹5,93,849 cleared and the ₹39,390 EMI stops.`
+					? `${p.name} in ${fullMonth(p.start)} with the SBI fixed deposit: ${inr(later.hdfc_close.balance_mar_2029_inr)} cleared and the ${inr(later.hdfc_close.frees_inr_a_month)} EMI stops.`
 					: `${p.name} in ${fullMonth(p.start)} with the SBI fixed deposit.`;
 		}
 	})();
@@ -195,7 +195,10 @@ function figure(
 	};
 }
 
-function figuresOf(p: Standing, canEdit: boolean): PlanFigure[] {
+function figuresOf(h: StubHousehold, p: Standing, canEdit: boolean): PlanFigure[] {
+	const { schooling } = h.plansSet.plans;
+	const close = h.plansSet.later.hdfc_close;
+	const prior = schooling.growth?.key;
 	const rw = (part: PlanField, label: string, source?: PlanFigure['source']) => figure(p, part, label, canEdit, source);
 	const ro = (label: string, value: string, source?: PlanFigure['source']): PlanFigure => ({
 		label,
@@ -212,7 +215,11 @@ function figuresOf(p: Standing, canEdit: boolean): PlanFigure[] {
 				rw('amount', 'Amount'),
 				rw('start', 'Starts'),
 				rw('end', 'Ends'),
-				rw('growth', 'Grows', p.growth === '4.5' ? { icon: 'prior', label: 'Prior · UK school fees' } : undefined),
+				rw(
+					'growth',
+					'Grows',
+					prior && p.growth === pctOf(schooling.growth?.pct) ? { icon: 'prior', label: `Prior · ${prior}` } : undefined
+				),
 				ro('Paid from', p.paidFrom ?? 'The monthly budget')
 			];
 		case 'change_flow':
@@ -221,37 +228,53 @@ function figuresOf(p: Standing, canEdit: boolean): PlanFigure[] {
 			return [
 				rw('start', 'When', p.start === '2029-03' ? { icon: 'calendar', label: 'The FD matures 10 Mar' } : undefined),
 				ro('Paid from', p.paidFrom ?? 'Fixed deposit · SBI'),
-				ro('It pays', p.asSet ? '₹5,93,849, the balance then' : 'The balance then', {
-					icon: 'calculator',
-					label: 'Engine'
-				})
+				ro(
+					'It pays',
+					p.asSet
+						? `${formatMoney(String(close.balance_mar_2029_inr), 'INR', { whole: true })}, the balance then`
+						: 'The balance then',
+					{
+						icon: 'calculator',
+						label: 'Engine'
+					}
+				)
 			];
 	}
 }
 
 /** The engine's words for a plan, from the figure set's stored run, only while the plan is as the set holds it. */
-function engineOf(p: Standing): { lines: string[]; foot: string } {
-	const later = figures.later;
+function engineOf(h: StubHousehold, p: Standing): { lines: string[]; foot: string } {
+	const { later, impact } = h.plansSet;
 	const none = {
 		lines: [],
 		foot: 'The engine works this plan out when it runs (MA-219); the preview’s figure set holds no run for it as it stands.'
 	};
 	if (!p.asSet || p.fromSet) return none;
 	const stored = 'From the figure set’s stored run, not a new calculation';
+	const gbp = (n: number) => formatMoney(String(n), 'GBP', { whole: true });
+	const inr = (n: number) => formatMoney(String(n), 'INR', { whole: true });
 	if (p.kind === 'monthly') {
-		return { lines: ['The fees end in Jul 2041, freeing £6,784 a month.'], foot: stored };
-	}
-	if (p.kind === 'change_flow') {
-		const step = later.salary_step.set_to - later.salary_step.arun_take_home_aug_2028;
+		const ends = impact.new_milestones.find((m) => m.frees !== undefined);
 		return {
-			lines: [`+£${String(step)} a month on Aug 2028’s £4,778, then your own 4.8% each April, until Jan 2051.`],
+			lines: ends?.frees ? [`It ends in ${monthLabel(ends.when)}, freeing ${ends.frees}.`] : [],
 			foot: stored
 		};
 	}
+	if (p.kind === 'change_flow') {
+		const step = later.salary_step;
+		const growth = pctOf(h.plansSet.plans.salary_step.growth?.pct) ?? '0';
+		return {
+			lines: [
+				`+${gbp(step.set_to - step.take_home_aug_2028)} a month on Aug 2028’s ${gbp(step.take_home_aug_2028)}, then their own ${growth}% each April.`
+			],
+			foot: stored
+		};
+	}
+	const close = later.hdfc_close;
 	return {
 		lines: [
-			'The FD’s ₹6,17,538 clears ₹5,93,849; ₹23,689 is left over, to cash.',
-			`The ₹39,390 EMI stops after March: ${String(later.hdfc_close.emis_saved)} EMIs fewer, Apr 2029 to Jul 2030.`
+			`The FD’s ${inr(close.fd_inr)} clears ${inr(close.balance_mar_2029_inr)}; ${inr(close.left_over_inr)} is left over, to cash.`,
+			`The ${inr(close.frees_inr_a_month)} EMI stops after ${monthLabel(p.start)}: ${String(close.emis_saved)} EMIs fewer.`
 		],
 		foot: stored
 	};
@@ -266,16 +289,19 @@ function eachOf(plans: Standing[]): string {
 
 interface Run {
 	when: string;
-	fan: { year: number; p10: number; p50: number; p90: number }[];
+	fan: readonly FanYear[];
 }
 
 /** The stored run the plans stand on, if the figure set holds one for them exactly as they are (see the top). */
-function runFor(plans: Standing[]): Run | undefined {
+function runFor(h: StubHousehold, plans: Standing[]): Run | undefined {
 	const untouched = plans.every((p) => p.status === 'active' && p.asSet);
 	if (!untouched) return undefined;
-	const added = plans.filter((p) => !p.fromSet).map((p) => p.kind);
-	if (added.length === 0) return plansSet.R26;
-	if (added.length === 1 && added[0] === 'monthly') return figures.runs.R1;
+	const added = plans.filter((p) => !p.fromSet);
+	const { base, runs, plans: set } = h.plansSet;
+	if (added.length === 0) return base;
+	if (added.length === 1 && added[0]?.id === set.schooling.id && runs.R1.fan) {
+		return { when: runs.R1.when, fan: runs.R1.fan };
+	}
 	return undefined;
 }
 
@@ -304,7 +330,7 @@ export function buildPlans(h: StubHousehold, horizon: Horizon, basis: MoneyBasis
 	const live = all.filter((p) => p.status !== 'ended');
 	const ended = all.filter((p) => p.status === 'ended');
 	const paused = live.filter((p) => p.status === 'paused').length;
-	const run = runFor(all);
+	const run = runFor(h, all);
 	const base = Number(h.today.slice(0, 4));
 	const last = String(base + horizon);
 
@@ -319,7 +345,7 @@ export function buildPlans(h: StubHousehold, horizon: Horizon, basis: MoneyBasis
 				: undefined;
 
 	const sheetOf = (p: Standing): PlanSheet => {
-		const engine = engineOf(p);
+		const engine = engineOf(h, p);
 		return {
 			title: p.name,
 			icon: p.icon,
@@ -327,7 +353,7 @@ export function buildPlans(h: StubHousehold, horizon: Horizon, basis: MoneyBasis
 			status: p.status === 'paused' ? 'Paused' : 'Active',
 			words: p.words,
 			wordsMeta: `${p.said} · version ${String(p.version)}`,
-			figures: figuresOf(p, canEdit),
+			figures: figuresOf(h, p, canEdit),
 			engine: engine.lines,
 			engineFoot: engine.foot,
 			history: p.history,
@@ -342,8 +368,9 @@ export function buildPlans(h: StubHousehold, horizon: Horizon, basis: MoneyBasis
 		sub: subOf(p),
 		...lane(h, p, horizon),
 		paused: p.status === 'paused',
-		aria: ariaOf(p),
-		sheet: sheetOf(p)
+		aria: ariaOf(h, p),
+		sheet: sheetOf(p),
+		year: String(Math.max(Number(p.start.slice(0, 4)), base))
 	}));
 	const endedRows: EndedRow[] = ended.map((p) => ({
 		id: p.id,

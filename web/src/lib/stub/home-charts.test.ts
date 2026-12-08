@@ -1,9 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { investedOwedQuery, ownOweQuery, wealthKeys } from '#lib/api/queries.ts';
+import { convert } from '#lib/formatting/fx.ts';
 import type { InvestedHorizon, InvestedOwed, RingPart } from '#lib/wealth/overview.ts';
-import extract from './future-plans.json';
+import { dayLabel } from './dates.ts';
+import { PLANS, SCENES } from './figures-v5.ts';
 import { StubHousehold, type StubAsset } from './household.ts';
 import {
 	buildInvestedOwed,
@@ -16,40 +16,34 @@ import {
 	ratio,
 	shareText
 } from './home-charts.ts';
+import { MEMBERS, V5, adminOf, debtOf, expectAt, nonAdmins, plansWith, totalsOf } from './oracle.ts';
 import { monzoSavings } from './records.ts';
 import { StubWealthSource } from './source.ts';
 import { HOUSEHOLD } from './sums.ts';
 
-interface SetHorizon {
-	to: string;
-	invested: number;
-	owed: number;
-	held_today: number;
-	saved_from_income: number;
-	growth_and_interest: number;
-}
-const source = JSON.parse(
-	readFileSync(fileURLToPath(new URL('../../../../docs/design/figures/future-plans-v4.json', import.meta.url)), 'utf8')
-) as {
-	home_charts: {
-		today: { invested: number; owed: number };
-		months: { month: string; invested: number; owed: number }[];
-		crossing: { month: string; invested: number; owed: number };
-		horizons: Record<string, SetHorizon>;
-	};
-};
-const SET = source.home_charts;
-const AT = new Date('2026-10-26T09:41:00');
+/** household-v5's base run, as the generator wrote Home's chart figures (MA-380: `future-plans-v5.json`). */
+const SET = PLANS.home_charts;
+const ADMIN = adminOf();
+const OTHER = nonAdmins()[0] ?? ADMIN;
+const AT = new Date(SCENES.first_record.registered);
+const FX = SCENES.clock.gbp_inr;
+const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
+const pct = (a: number, b: number) => `${String(Math.round((a / b) * 100))}%`;
+/** The kinds round the ring, in the board's order. */
+const KINDS = ['Property', 'Pensions', 'Investments', 'Deposits', 'Cash'];
 
-/** The household as the board draws it: after the first record, the Monzo savings. */
+/** The household as the board draws it: after the first record, the scenes' savings account. */
 function after(): StubHousehold {
 	const h = new StubHousehold();
-	h.add(monzoSavings('5000', 'arun'), AT, 'added in the chat');
+	h.add(monzoSavings('5000', [ADMIN.id]), AT, 'added in the chat');
 	return h;
 }
 
-const rows = (parts: readonly RingPart[]) =>
-	parts.map((p) => [p.label, p.fig.amount, p.fig.currency, p.note, p.shareText, p.alt?.amount]);
+/** A member's own and owe in pounds from household-v5's own totals: each currency's at the set's one rate. */
+function ownOweOf(view: string): { own: number; owe: number } {
+	const t = totalsOf(view);
+	return { own: Math.round(t.GBP.own + t.INR.own / FX), owe: Math.round(t.GBP.owe + t.INR.owe / FX) };
+}
 
 function horizon(io: InvestedOwed, years: number): InvestedHorizon {
 	const found = io.horizons.find((x) => x.years === years);
@@ -57,164 +51,148 @@ function horizon(io: InvestedOwed, years: number): InvestedHorizon {
 	return found;
 }
 
-describe('the figures the home charts read', () => {
-	it('are the figure set’s home_charts, part for part', () => {
-		expect(extract.home_charts).toEqual(source.home_charts);
-	});
-});
+const amounts = (parts: readonly RingPart[]) => sum(parts.map((p) => Number(p.fig.amount)));
 
 describe('What we own and owe, as the board draws it', () => {
-	it('the household in pounds: five kinds outside, three loans and a paid card inside', () => {
-		const o = buildOwnOwe(after(), HOUSEHOLD, 'GBP');
+	it('MA-380 AC2: the household in pounds: what the scenes say is owned and owed, by kind and by loan', () => {
+		const o = buildOwnOwe(new StubHousehold(), HOUSEHOLD, 'GBP');
+		const { own_gbp: own, owe_gbp: owe } = expectAt('start');
 		expect(o.state).toBe('ready');
 		expect([o.aside, o.ownLabel, o.oweLabel, o.own.amount, o.owe.amount]).toEqual([
-			'36% of what we own is owed',
+			`${pct(owe, own)} of what we own is owed`,
 			'We own',
 			'We owe',
-			'691694',
-			'246743'
+			String(own),
+			String(owe)
 		]);
-		expect(rows(o.kinds)).toEqual([
-			['Property', '512778', 'GBP', '2 homes', '74.1%', undefined],
-			['Pensions', '117650', 'GBP', '2, locked until 57', '17.0%', undefined],
-			['Investments', '30504', 'GBP', '6 funds and shares', '4.4%', undefined],
-			['Deposits', '23670', 'GBP', '4 fixed terms', '3.4%', undefined],
-			['Cash', '7092', 'GBP', '3 accounts and pots', '1.0%', undefined]
-		]);
-		expect(rows(o.loans)).toEqual([
-			['Mortgage', '224353', 'GBP', 'Ends Oct 2045', '90.9%', undefined],
-			['HDFC loan', '1513257', 'INR', 'Ends Jul 2030', '5.5%', '13451'],
-			['Car loan', '8939', 'GBP', 'Ends Feb 2029', '3.6%', undefined]
-		]);
-		expect(o.paid).toEqual([
-			{ id: 'card', label: 'Barclaycard', note: 'Paid in full on Tue 20 Oct', fig: { amount: '0', currency: 'GBP' } }
-		]);
+		expect(o.kinds.map((k) => k.label)).toEqual(KINDS);
+		expect(amounts(o.kinds)).toBe(own);
 		expect(o.kinds.map((k) => k.tone)).toEqual(['c1', 'c2', 'c4', 'c5', 'c3']);
-		expect(o.kinds.map((k) => k.href)).toEqual(Array(5).fill('/assets'));
-		expect(o.loans.map((k) => k.href)).toEqual(Array(3).fill('/debts'));
-		expect(o.aria).toBe(
-			'What we own, by kind: Property 74.1%, Pensions 17.0%, Investments 4.4%, Deposits 3.4%, Cash 1.0%. What we owe is 36% of what we own: Mortgage 90.9% of it, HDFC loan 5.5% of it, Car loan 3.6% of it.'
-		);
+		expect(o.kinds.every((k) => k.href === '/assets')).toBe(true);
+		// every live loan once, the largest first, each named apart from the rest
+		const live = V5.debts.filter((d) => d.stale !== true && d.balance > 0);
+		expect(o.loans).toHaveLength(live.length);
+		expect(new Set(o.loans.map((l) => l.label)).size).toBe(live.length);
+		expect(o.loans.every((l) => l.href === '/debts')).toBe(true);
+		const loan = o.loans.find((l) => l.id === SCENES.emi.record);
+		expect(loan).toMatchObject({ label: 'HDFC loan', fig: { amount: String(Math.round(SCENES.emi.before)) } });
+		expect(loan?.alt?.amount).toBe(String(Math.round(SCENES.emi.before / FX)));
+		const card = debtOf(SCENES.card_bill.record);
+		expect(o.paid).toEqual([
+			{
+				id: card.id,
+				label: card.name,
+				note: `Paid ${card.statement?.paid ?? ''} on ${dayLabel(card.statement?.due ?? '')}`,
+				fig: { amount: '0', currency: 'GBP' }
+			}
+		]);
+		expect(o.aria).toMatch(/^What we own, by kind: Property \d+\.\d%, .+\. What we owe is \d+% of what we own: /);
 		expect(o.key).toBe('Outer ring: what is owned, by kind. Inner ring: what is owed, on the same scale.');
 		expect(o.ofOwn).toBe('of what we own');
 	});
 
-	it('both rings on one scale: the outer ring whole, the inner what is owed of it, each from where the last ends', () => {
+	it('MA-380 AC3: after the scenes’ first record, what is owned is the scenes’ own', () => {
 		const o = buildOwnOwe(after(), HOUSEHOLD, 'GBP');
+		expect([o.own.amount, o.owe.amount]).toEqual([
+			String(expectAt('after_first_record').own_gbp),
+			String(expectAt('after_first_record').owe_gbp)
+		]);
+	});
+
+	it('MA-380 AC2: a flat being built is property, and is not what is invested', () => {
+		const building = V5.assets.find((a) => a.kind === 'property_under_construction');
+		if (!building) throw new Error('no flat being built in the set');
+		expect(kindOf(building)).toBe('property');
+	});
+
+	it('both rings on one scale: the outer ring whole, the inner what is owed of it, each from where the last ends', () => {
+		const o = buildOwnOwe(new StubHousehold(), HOUSEHOLD, 'GBP');
 		const outer = o.kinds.reduce((a, k) => a + k.arc, 0);
 		const inner = o.loans.reduce((a, k) => a + k.arc, 0);
 		expect(outer).toBeCloseTo(1, 9);
-		expect(inner).toBeCloseTo(246743 / 691694, 4);
+		expect(inner).toBeCloseTo(expectAt('start').owe_gbp / expectAt('start').own_gbp, 4);
 		expect(o.kinds[1]?.from).toBeCloseTo(o.kinds[0]?.arc ?? 0, 9);
 		expect(o.loans[2]?.from).toBeCloseTo((o.loans[0]?.arc ?? 0) + (o.loans[1]?.arc ?? 0), 9);
-		expect(o.kinds[0]?.arc).toBeCloseTo(0.74133, 4);
 	});
 
-	it('in rupees: each record at the set’s one rate, every loan in rupees', () => {
-		const o = buildOwnOwe(after(), HOUSEHOLD, 'INR');
+	it('in rupees: each record at the set’s one rate, every loan in rupees, the totals household-v5’s own', () => {
+		const o = buildOwnOwe(new StubHousehold(), HOUSEHOLD, 'INR');
+		const t = totalsOf(HOUSEHOLD);
 		expect([o.own, o.owe]).toEqual([
-			{ amount: '77815563', currency: 'INR' },
-			{ amount: '27758640', currency: 'INR' }
+			{ amount: String(Math.round(t.INR.own + t.GBP.own * FX)), currency: 'INR' },
+			{ amount: String(Math.round(t.INR.owe + t.GBP.owe * FX)), currency: 'INR' }
 		]);
-		expect(o.kinds.map((k) => k.fig.amount)).toEqual(['57687500', '13235625', '3431668', '2662908', '797862']);
-		expect(rows(o.loans).map((r) => [r[1], r[2], r[5]])).toEqual([
-			['25239767', 'INR', undefined],
-			['1513257', 'INR', undefined],
-			['1005616', 'INR', undefined]
-		]);
+		expect(amounts(o.kinds)).toBe(Number(o.own.amount));
+		expect(o.loans.every((l) => l.fig.currency === 'INR' && l.alt === undefined)).toBe(true);
 		expect(o.paid[0]?.fig).toEqual({ amount: '0', currency: 'INR' });
 	});
 
 	it('MA-213 AC1: in dollars and euros, every kind and loan at the day’s rate, the totals Home’s own', () => {
-		const h = after();
-		const eur = buildOwnOwe(h, HOUSEHOLD, 'EUR');
-		expect([eur.own, eur.owe]).toEqual([
-			{ amount: '809282', currency: 'EUR' },
-			{ amount: '288689', currency: 'EUR' }
-		]);
-		expect(eur.kinds.reduce((a, k) => a + Number(k.fig.amount), 0)).toBe(809282);
-		expect(eur.kinds.map((k) => k.fig.currency)).toEqual(['EUR', 'EUR', 'EUR', 'EUR', 'EUR']);
-		expect(rows(eur.loans).map((r) => [r[0], r[2], r[5]])).toEqual([
-			['Mortgage', 'EUR', undefined],
-			['HDFC loan', 'EUR', undefined],
-			['Car loan', 'EUR', undefined]
-		]);
-		// the HDFC loan's ₹15,13,257 at ₹112.50 and €1.17 to the pound
-		expect(eur.loans[1]?.fig.amount).toBe('15738');
-		expect(eur.paid[0]?.fig).toEqual({ amount: '0', currency: 'EUR' });
-		const usd = buildOwnOwe(h, HOUSEHOLD, 'USD');
-		expect([usd.own.amount, usd.owe.amount]).toEqual(['899202', '320766']);
-		// shares and arcs are the same in every currency
+		const h = new StubHousehold();
+		const { own_gbp: own, owe_gbp: owe } = expectAt('start');
 		const gbp = buildOwnOwe(h, HOUSEHOLD, 'GBP');
-		expect(usd.kinds.map((k) => k.shareText)).toEqual(gbp.kinds.map((k) => k.shareText));
-		expect(usd.oweShareText).toBe(gbp.oweShareText);
+		for (const c of ['EUR', 'USD'] as const) {
+			const o = buildOwnOwe(h, HOUSEHOLD, c);
+			expect([o.own.amount, o.owe.amount]).toEqual([
+				convert(String(own), 'GBP', c, h.rates),
+				convert(String(owe), 'GBP', c, h.rates)
+			]);
+			expect(amounts(o.kinds)).toBe(Number(o.own.amount));
+			expect(o.kinds.every((k) => k.fig.currency === c)).toBe(true);
+			expect(o.loans.every((l) => l.fig.currency === c && l.alt === undefined)).toBe(true);
+			// shares and arcs are the same in every currency
+			expect(o.kinds.map((k) => k.shareText)).toEqual(gbp.kinds.map((k) => k.shareText));
+			expect(o.oweShareText).toBe(gbp.oweShareText);
+		}
 	});
 
-	it('Me: my share of each record, the joint ones half each', () => {
-		const o = buildOwnOwe(after(), 'arun', 'GBP');
-		expect([o.aside, o.ownLabel, o.oweLabel, o.own.amount, o.owe.amount]).toEqual([
-			'35% of what I own is owed',
-			'I own',
-			'I owe',
-			'385435',
-			'134567'
-		]);
-		expect(rows(o.kinds)).toEqual([
-			['Property', '256389', 'GBP', '2 homes, half each', '66.5%', undefined],
-			['Pensions', '86400', 'GBP', '1, locked until 57', '22.4%', undefined],
-			['Investments', '24996', 'GBP', '4 funds and shares', '6.5%', undefined],
-			['Deposits', '10648', 'GBP', '2 fixed terms', '2.8%', undefined],
-			['Cash', '7002', 'GBP', '3 accounts and pots', '1.8%', undefined]
-		]);
-		expect(rows(o.loans)).toEqual([
-			['Mortgage', '112177', 'GBP', 'Half · ends Oct 2045', '83.4%', undefined],
-			['HDFC loan', '1513257', 'INR', 'Ends Jul 2030', '10.0%', '13451'],
-			['Car loan', '8939', 'GBP', 'Ends Feb 2029', '6.6%', undefined]
-		]);
-		expect(o.paid.map((p) => p.label)).toEqual(['Barclaycard']);
-	});
-
-	it('Asha: her one loan, her pot under 0.1%, no card of Arun’s', () => {
-		const o = buildOwnOwe(after(), 'asha', 'GBP');
-		expect([o.aside, o.ownLabel, o.oweLabel, o.own.amount, o.owe.amount]).toEqual([
-			'37% of what Asha owns is owed',
-			'Asha owns',
-			'Asha owes',
-			'306259',
-			'112177'
-		]);
-		expect(rows(o.kinds)).toEqual([
-			['Property', '256389', 'GBP', '2 homes, half each', '83.7%', undefined],
-			['Pensions', '31250', 'GBP', '1, locked until 57', '10.2%', undefined],
-			['Investments', '5508', 'GBP', '2 funds and shares', '1.8%', undefined],
-			['Deposits', '13022', 'GBP', '2 fixed terms', '4.3%', undefined],
-			['Cash', '90', 'GBP', '1 account or pot', 'under 0.1%', undefined]
-		]);
-		expect(rows(o.loans)).toEqual([['Mortgage', '112177', 'GBP', 'Half · ends Oct 2045', '100.0%', undefined]]);
-		expect(o.paid).toEqual([]);
-		expect(o.aria).toContain('What Asha owes is 37% of what Asha owns: Mortgage 100.0% of it.');
+	it('MA-380 AC2: Me, and each member by name: their share of each record, household-v5’s own totals', () => {
+		const h = new StubHousehold();
+		for (const m of MEMBERS) {
+			const o = buildOwnOwe(h, m.id, 'GBP');
+			const me = m.id === h.me;
+			const { own, owe } = ownOweOf(m.id);
+			expect([o.ownLabel, o.oweLabel, o.own.amount, o.owe.amount]).toEqual([
+				me ? 'I own' : `${m.name} owns`,
+				me ? 'I owe' : `${m.name} owes`,
+				String(own),
+				String(owe)
+			]);
+			expect(amounts(o.kinds)).toBe(own);
+			expect(o.aside).toBe(
+				owe === 0 ? 'Nothing is owed' : `${pct(owe, own)} of what ${me ? 'I own' : `${m.name} owns`} is owed`
+			);
+		}
+		// a record held half each says so; one held three ways does not
+		const joint = buildOwnOwe(h, OTHER.id, 'GBP').loans.find((l) => l.id === 'mortgage');
+		expect(joint?.note).toMatch(/^Half · ends /);
+		const thirds = MEMBERS.find((m) => !V5.debts.some((d) => d.owners.some(([id]) => id === m.id)));
+		if (!thirds) throw new Error('no member who owes nothing');
+		const property = buildOwnOwe(h, thirds.id, 'GBP').kinds.find((k) => k.id === 'property');
+		expect(property?.note).toMatch(/^\d+ homes?$/);
+		expect(buildOwnOwe(h, thirds.id, 'GBP')).toMatchObject({ nothingOwed: true, aside: 'Nothing is owed' });
 	});
 
 	it('a loan with no end day or an uneven share, and a card with no statement, still read', () => {
 		const h = after();
 		const car = h.debts.find((d) => d.id === 'car');
-		const card = h.debts.find((d) => d.id === 'card');
+		const card = h.debts.find((d) => d.id === SCENES.card_bill.record);
 		if (!car || !card) throw new Error('no car or card');
 		const { ends: _ends, ...open } = car;
 		h.setDebt({
 			...open,
 			owners: [
-				['arun', 70],
-				['asha', 30]
+				[ADMIN.id, 70],
+				[OTHER.id, 30]
 			]
 		});
 		const { statement: _statement, ...bare } = card;
 		h.setDebt(bare);
-		const o = buildOwnOwe(h, 'arun', 'GBP');
+		const o = buildOwnOwe(h, ADMIN.id, 'GBP');
 		expect(o.loans.find((l) => l.id === 'car')?.note).toBe('70% · no end date');
 		expect(buildOwnOwe(h, HOUSEHOLD, 'GBP').loans.find((l) => l.id === 'car')?.note).toBe('No end date');
 		expect(o.paid).toEqual([
-			{ id: 'card', label: 'Barclaycard', note: 'Nothing owed', fig: { amount: '0', currency: 'GBP' } }
+			{ id: card.id, label: card.name, note: 'Nothing owed', fig: { amount: '0', currency: 'GBP' } }
 		]);
 		expect([ratio(1, 0), ratio(1, 4)]).toEqual([0, 0.25]);
 	});
@@ -225,12 +203,12 @@ describe('What we own and owe, as the board draws it', () => {
 
 	it('nothing owed: the inner ring is its empty track, and the card says so', () => {
 		const h = after();
-		for (const id of ['mortgage', 'hdfc', 'car', 'card']) h.closeDebt(id);
+		for (const d of [...h.debts]) h.closeDebt(d.id);
 		const o = buildOwnOwe(h, HOUSEHOLD, 'GBP');
 		expect(o).toMatchObject({ state: 'ready', nothingOwed: true, aside: 'Nothing is owed', loans: [], paid: [] });
 		expect(o.owe.amount).toBe('0');
 		expect(o.key).toBe('Outer ring: what is owned, by kind. Nothing is owed, so the inner ring is empty.');
-		expect(o.aria).toMatch(/Cash 1\.0%\. Nothing is owed\.$/);
+		expect(o.aria).toMatch(/Cash \d+\.\d%\. Nothing is owed\.$/);
 	});
 
 	it('no records: an empty ring, and nothing worked out', () => {
@@ -247,17 +225,17 @@ describe('What we own and owe, as the board draws it', () => {
 			name: 'Fund',
 			country: 'UK',
 			ccy: 'GBP',
-			owners: [['arun', 100]],
+			owners: [[ADMIN.id, 100]],
 			value: 100,
 			liquidity: 'liquid'
 		};
 		h.add({ ...base, id: 'f' }, AT, 'x');
 		h.add({ ...base, id: 'd', kind: 'fixed_saver', matures: '2030-01-01' }, AT, 'x');
 		h.add({ ...base, id: 'c', kind: 'current_account' }, AT, 'x');
-		h.add({ ...base, id: 'h', kind: 'property', owners: [['arun', 70]] }, AT, 'x');
+		h.add({ ...base, id: 'h', kind: 'property', owners: [[ADMIN.id, 70]] }, AT, 'x');
 		h.add({ ...base, id: 'p1', unlocks_at: 57 }, AT, 'x');
 		h.add({ ...base, id: 'p2', unlocks_at: 60 }, AT, 'x');
-		const o = buildOwnOwe(h, 'arun', 'GBP');
+		const o = buildOwnOwe(h, ADMIN.id, 'GBP');
 		expect(o.kinds.map((k) => k.note)).toEqual([
 			'1 home',
 			'2 pensions',
@@ -291,10 +269,15 @@ describe('shares and months in words', () => {
 	});
 });
 
-describe('Invested against owed, from the figure set', () => {
+describe('Invested against owed, from the figure set’s run', () => {
 	const io = buildInvestedOwed(after(), HOUSEHOLD, 'GBP');
 
-	it('today, then every month of the run, each the set’s own', () => {
+	it('MA-380 AC2: what the records hold today is the run’s today: invested, everything but property, and owed', () => {
+		expect(investedToday(new StubHousehold())).toEqual({ invested: SET.today.invested, owed: SET.today.owed });
+		expect(SET.today.owed).toBe(expectAt('start').owe_gbp);
+	});
+
+	it('today, then every month of the run, each the run’s own', () => {
 		expect(io.state).toBe('ready');
 		expect(io.currency).toBe('GBP');
 		expect(io.path).toHaveLength(SET.months.length + 1);
@@ -303,138 +286,118 @@ describe('Invested against owed, from the figure set', () => {
 			long: 'Today',
 			invested: String(SET.today.invested),
 			owed: String(SET.today.owed),
-			gap: '67827',
-			ahead: false
+			gap: String(Math.abs(SET.today.invested - SET.today.owed)),
+			ahead: SET.today.invested >= SET.today.owed
 		});
 		io.path.slice(1).forEach((p, i) => {
 			const m = SET.months[i];
 			expect([p.label, p.invested, p.owed]).toEqual([m?.month, String(m?.invested), String(m?.owed)]);
-		});
-		expect(io.path.find((p) => p.label === 'Mar 2029')).toMatchObject({
-			long: 'March 2029',
-			invested: '267346',
-			owed: '209932',
-			gap: '57414',
-			ahead: true
+			expect(p.long).toBe(longMonth(m?.month ?? ''));
 		});
 	});
 
-	it('names the crossing, Jun 2028, and how far behind today is', () => {
-		expect(io.crossing).toEqual({ index: 20, label: SET.crossing.month, long: 'June 2028' });
-		expect(io.path[20]).toMatchObject({ invested: String(SET.crossing.invested), owed: String(SET.crossing.owed) });
+	it('MA-380 AC2: invested is ahead already, so there is no crossing: the headline says so, and by how much', () => {
+		expect(SET.crossing).toBeNull();
+		expect(io.crossing).toBeUndefined();
 		expect(io.headline).toEqual({
-			text: 'when what we have invested passes what we owe. Today it is',
-			fig: { amount: '67827', currency: 'GBP' },
-			after: 'behind.'
+			already: 'Ahead today',
+			text: 'what we have invested stays ahead of what we owe on the plan’s path. Today it is',
+			fig: { amount: String(SET.today.invested - SET.today.owed), currency: 'GBP' },
+			after: 'ahead.'
 		});
 		expect(io.foot).toBe(
 			'On the Projection’s plan path: your records, plans and assumptions, with no market swings. Future pounds, not today’s money.'
 		);
-	});
-
-	it('each horizon’s split is the set’s, to the pound', () => {
 		for (const years of [5, 10, 20, 30]) {
-			const h = horizon(io, years);
-			const s = SET.horizons[String(years)];
-			expect(h.to).toBe(s?.to);
-			expect(h.invested.amount).toBe(String(s?.invested));
-			expect(h.parts.map((p) => p.fig.amount)).toEqual([
-				String(s?.held_today),
-				String(s?.saved_from_income),
-				String(s?.growth_and_interest)
-			]);
-			expect(io.path[h.points - 1]).toMatchObject({
-				label: s?.to,
-				invested: String(s?.invested),
-				owed: String(s?.owed)
-			});
+			expect(horizon(io, years).crossingLabel).toBe(false);
+			expect(horizon(io, years).aria).not.toContain('passes owed');
 		}
 	});
 
-	it('5 years: the board’s scale, axis, shares and table', () => {
-		const h = horizon(io, 5);
-		expect([h.points, h.max, h.lines.map((l) => l.label), h.crossingLabel, h.growthShare]).toEqual([
-			63,
-			'480000',
-			['£200k', '£400k'],
-			true,
-			'17%'
-		]);
-		expect(h.axis.map((a) => [a.label, Number(a.at.toFixed(4))])).toEqual([
-			['Today', 0],
-			['2029', 0.4194],
-			['Dec 2031', 1]
-		]);
-		expect(h.parts.map((p) => [p.label, p.shareText, p.tone])).toEqual([
-			['Held today', '42%', 'g0'],
-			['Saved from income', '42%', 'g1'],
-			['Growth and interest', '17%', 'g2']
-		]);
-		expect(h.partsAria).toBe(
-			'Where the growth comes from, by Dec 2031: Held today 42%, Saved from income 42%, Growth and interest 17%.'
-		);
-		expect(h.rows.map((r) => [r.label, r.invested.amount, r.owed.amount, r.ahead ? '▲' : '▼', r.gap.amount])).toEqual([
-			['Today', '178916', '246743', '▼', '67827'],
-			['Dec 2026', '186486', '244340', '▼', '57854'],
-			['Dec 2027', '199385', '229351', '▼', '29966'],
-			['Dec 2028', '251430', '213634', '▲', '37796'],
-			['Dec 2029', '311859', '200700', '▲', '111159'],
-			['Dec 2030', '379919', '189545', '▲', '190374'],
-			['Dec 2031', '430362', '180202', '▲', '250160']
-		]);
+	it('names the crossing when the run has one, and how far behind today is', () => {
+		const month = SET.months[20];
+		if (!month) throw new Error('a short run');
+		const plans = plansWith((p) => {
+			p.home_charts.today.owed = p.home_charts.today.invested + 1000;
+			p.home_charts.crossing = { ...month, month_before: month };
+		});
+		const crossed = buildInvestedOwed(new StubHousehold({ plans }), HOUSEHOLD, 'GBP');
+		expect(crossed.crossing).toEqual({ index: 21, label: month.month, long: longMonth(month.month) });
+		expect(crossed.headline).toEqual({
+			text: 'when what we have invested passes what we owe. Today it is',
+			fig: { amount: '1000', currency: 'GBP' },
+			after: 'behind.'
+		});
+		expect(horizon(crossed, 5).aria).toContain(`Invested passes owed in ${longMonth(month.month)}.`);
 	});
 
-	it('10, 20 and 30 years: the board’s scales; the crossing’s label gives way from 20', () => {
-		const ten = horizon(io, 10);
-		expect([ten.max, ten.lines.map((l) => l.label), ten.crossingLabel, ten.growthShare]).toEqual([
-			'1000000',
-			['£300k', '£600k', '£900k'],
-			true,
-			'23%'
-		]);
-		expect(ten.parts.map((p) => p.shareText)).toEqual(['20%', '58%', '23%']);
-		expect(ten.axis[1]).toEqual({ label: '2031', at: 50 / 122 });
-		expect(ten.aria).toBe(
-			'Invested against owed, today to Dec 2036. Invested, everything we own except property, goes from £178,916 to £903,011. What we owe goes from £246,743 to £126,822. Invested passes owed in June 2028.'
-		);
-		const twenty = horizon(io, 20);
-		expect([twenty.max, twenty.lines.map((l) => l.label), twenty.crossingLabel, twenty.growthShare]).toEqual([
-			'2800000',
-			['£1m', '£2m'],
-			false,
-			'32%'
-		]);
-		expect(twenty.axis[1]?.label).toBe('2036');
-		expect(twenty.rows).toHaveLength(22);
-		const thirty = horizon(io, 30);
-		expect([thirty.max, thirty.lines.map((l) => l.label), thirty.crossingLabel, thirty.growthShare]).toEqual([
-			'4700000',
-			['£2m', '£4m'],
-			false,
-			'49%'
-		]);
-		expect(thirty.axis[1]).toEqual({ label: '2041', at: 170 / 362 });
-		expect(thirty.parts.map((p) => p.shareText)).toEqual(['4%', '47%', '49%']);
-		expect(thirty.rows).toHaveLength(32);
-		expect(thirty.rows.at(-1)?.label).toBe('Dec 2056');
+	it('each horizon’s split is the run’s, to the pound; a part that took away is drawn as none and said with −', () => {
+		for (const years of [5, 10, 20, 30]) {
+			const h = horizon(io, years);
+			const s = SET.horizons[String(years)];
+			if (!s) throw new Error(`no ${String(years)}-year horizon in the run`);
+			expect(h.to).toBe(s.to);
+			expect(h.invested.amount).toBe(String(s.invested));
+			expect(h.parts.map((p) => [p.fig.pre === '−' ? -Number(p.fig.amount) : Number(p.fig.amount)])).toEqual([
+				[s.held_today],
+				[s.saved_from_income],
+				[s.growth_and_interest]
+			]);
+			expect(h.parts.map((p) => p.shareText)).toEqual(
+				[s.held_today, s.saved_from_income, s.growth_and_interest].map(
+					(n) => `${n < 0 ? '−' : ''}${String(Math.abs(Math.round((n / s.invested) * 100)))}%`
+				)
+			);
+			for (const p of h.parts) expect(p.bar).toBe(p.fig.pre === '−' ? 0 : p.bar);
+			expect(sum(h.parts.map((p) => p.bar))).toBeCloseTo(1, 9);
+			expect(h.growthShare).toBe(h.parts[2]?.shareText);
+			expect(h.points).toBe(io.path.findIndex((p) => p.label === s.to) + 1);
+			expect(io.path[h.points - 1]).toMatchObject({ label: s.to, invested: String(s.invested), owed: String(s.owed) });
+			expect(h.rows.map((r) => r.label)).toEqual(
+				io.path
+					.slice(0, h.points)
+					.filter((p, i) => i === 0 || p.label.startsWith('Dec '))
+					.map((p) => p.label)
+			);
+		}
+		// the run's five years: saved from income took away, as the generator says it may
+		const five = horizon(io, 5);
+		expect(SET.horizons['5']?.saved_from_income).toBeLessThan(0);
+		expect(five.parts[1]).toMatchObject({ fig: { pre: '−' }, bar: 0 });
+	});
+
+	it('scales each horizon a little over its highest month, with its middle year on the axis', () => {
+		for (const years of [5, 10, 20, 30]) {
+			const h = horizon(io, years);
+			const drawn = io.path.slice(0, h.points);
+			const high = Math.max(...drawn.map((p) => Math.max(Number(p.invested), Number(p.owed))));
+			expect(h.max).toBe(String(plotMax(high)));
+			expect(h.lines.map((l) => Number(l.amount))).toEqual(gridSteps(plotMax(high)));
+			const middle = Number(SET.months[0]?.month.slice(-4)) + Math.ceil(years / 2);
+			const at = io.path.findIndex((p) => p.label === `Dec ${String(middle - 1)}`) / (h.points - 1);
+			expect(h.axis).toEqual([
+				{ label: 'Today', at: 0 },
+				{ label: String(middle), at },
+				{ label: h.to, at: 1 }
+			]);
+		}
 	});
 });
 
 describe('Invested against owed, in the states the board leaves to the build', () => {
 	it('carries no notes for the household in pounds, nor before the first change', () => {
 		expect(buildInvestedOwed(after(), HOUSEHOLD, 'GBP').notes).toEqual([]);
-		expect(buildInvestedOwed(after(), HOUSEHOLD, 'GBP').stale).toBeUndefined();
 		expect(buildInvestedOwed(new StubHousehold(), HOUSEHOLD, 'GBP').stale).toBeUndefined();
 	});
 
 	it('a member’s view and rupees: the household’s run, in pounds, saying so', () => {
-		const io = buildInvestedOwed(after(), 'asha', 'INR');
+		const io = buildInvestedOwed(after(), OTHER.id, 'INR');
 		expect(io.currency).toBe('GBP');
 		expect(io.notes).toEqual([
 			'The household’s figures: the plan’s run keeps one cash figure for the whole household, so this card is not split by member.',
 			'In pounds: the run holds no rupee rate for each month ahead, so its lines are not shown in rupees.'
 		]);
-		expect(horizon(io, 5).invested.amount).toBe('430362');
+		expect(horizon(io, 5).invested.amount).toBe(String(SET.horizons['5']?.invested));
 		expect(buildInvestedOwed(after(), 'nobody', 'GBP').notes).toEqual([]);
 	});
 
@@ -451,21 +414,20 @@ describe('Invested against owed, in the states the board leaves to the build', (
 
 	it('stale once the records move past the run: what they hold now, and the run’s day', () => {
 		const h = after();
-		const hdfc = h.debts.find((d) => d.id === 'hdfc');
-		if (!hdfc) throw new Error('no hdfc');
-		h.setDebt({ ...hdfc, balance: hdfc.balance - 39390 }, { recordId: 'hdfc', at: AT, how: 'paid' });
 		const io = buildInvestedOwed(h, HOUSEHOLD, 'GBP');
-		expect(investedToday(h)).toEqual({ invested: 178916, owed: 246393 });
+		const now = investedToday(h);
+		expect(now).toEqual({ invested: SET.today.invested + 5000, owed: SET.today.owed });
+		const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 		expect(io.stale).toEqual({
 			title: 'Before the latest change',
-			text: 'These lines are the plan’s run of Mon 26 Oct 09:53. The records have changed since: £178,916 invested and £246,393 owed today. The next run brings the lines up to date.'
+			text: `These lines are the plan’s run of ${SET.when}. The records have changed since: ${pounds(now.invested)} invested and ${pounds(now.owed)} owed today. The next run brings the lines up to date.`
 		});
 		expect(io.state).toBe('ready');
 	});
 
 	it('nothing owed, and no records', () => {
 		const h = after();
-		for (const id of ['mortgage', 'hdfc', 'car', 'card']) h.closeDebt(id);
+		for (const d of [...h.debts]) h.closeDebt(d.id);
 		expect(buildInvestedOwed(h, HOUSEHOLD, 'GBP').state).toBe('nothing-owed');
 		expect(buildInvestedOwed(new StubHousehold({ empty: true }), HOUSEHOLD, 'GBP').state).toBe('empty');
 	});
@@ -478,11 +440,11 @@ describe('the cards’ queries', () => {
 		const own = ownOweQuery(stub, 'household', 'GBP');
 		expect(own.queryKey).toEqual(['wealth', 'own-owe', 'household', 'GBP']);
 		expect(own.queryKey.slice(0, 1)).toEqual([...wealthKeys.all]);
-		expect((await own.queryFn()).own.amount).toBe('686694');
-		h.add(monzoSavings('5000', 'arun'), AT, 'added in the chat');
-		expect((await own.queryFn()).own.amount).toBe('691694');
-		const inv = investedOwedQuery(stub, 'asha', 'INR');
-		expect(inv.queryKey).toEqual(['wealth', 'invested-owed', 'asha', 'INR']);
+		expect((await own.queryFn()).own.amount).toBe(String(expectAt('start').own_gbp));
+		h.add(monzoSavings('5000', [ADMIN.id]), AT, 'added in the chat');
+		expect((await own.queryFn()).own.amount).toBe(String(expectAt('after_first_record').own_gbp));
+		const inv = investedOwedQuery(stub, OTHER.id, 'INR');
+		expect(inv.queryKey).toEqual(['wealth', 'invested-owed', OTHER.id, 'INR']);
 		expect((await inv.queryFn()).notes).toHaveLength(2);
 	});
 });

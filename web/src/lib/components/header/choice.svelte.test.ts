@@ -34,12 +34,12 @@ describe('whose view and the currency in the head', () => {
 	it('are remembered in this browser, so they carry from page to page and past a reload', () => {
 		const store = memory();
 		const choice = new HeaderChoice(store);
-		choice.setView('asha');
+		choice.setView('m2');
 		choice.setCurrency('INR');
-		expect(choice.view).toBe('asha');
+		expect(choice.view).toBe('m2');
 		expect(choice.currency).toBe('INR');
 		const again = new HeaderChoice(store);
-		expect(again.view).toBe('asha');
+		expect(again.view).toBe('m2');
 		expect(again.currency).toBe('INR');
 		again.setView('household');
 		again.setCurrency('GBP');

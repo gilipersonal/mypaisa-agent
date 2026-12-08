@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { isConfirmCard, isFigureCard } from './kinds.ts';
 import type { CardEnvelope } from './types.ts';
+import { adminOf } from '#lib/stub/oracle.ts';
+
+/** A name from the figure set: its admin's. */
+const A = adminOf();
 
 const env = (type: string, body: unknown): CardEnvelope => ({ type, version: 1, id: 'c', fallback: 'x', body });
 const confirm = {
 	over: 'New savings account · check it',
 	title: 'Instant access savings · Monzo',
-	rows: [{ label: 'Whose', value: 'Arun, all of it' }],
+	rows: [{ label: 'Whose', value: `${A.name}, all of it` }],
 	hint: 'Nothing is saved until you tap Confirm.',
 	state: 'open'
 };

@@ -1,21 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { ARUN_INVITE, CANCELLED_INVITE, VIEWER_INVITE, inviteOf } from './invite.ts';
+import { adminOf, nonAdmins } from '#lib/stub/oracle.ts';
+import { CANCELLED_INVITE, MEMBER_INVITE, VIEWER_INVITE, inviteOf } from './invite.ts';
+
+const FROM = adminOf().name;
+const [JOINER] = nonAdmins();
 
 describe('the invite link', () => {
-	it("opens Arun's invite to the Dutta household for any token", () => {
-		expect(inviteOf('8Kq2Xw')).toEqual({ kind: 'open', invite: ARUN_INVITE });
-		expect(ARUN_INVITE).toMatchObject({
-			from: 'Arun',
+	it('MA-380 AC2: opens the admin’s invite to the Dutta household for any token, for a member of the household', () => {
+		expect(inviteOf('8Kq2Xw')).toEqual({ kind: 'open', invite: MEMBER_INVITE });
+		expect(MEMBER_INVITE).toMatchObject({
+			from: FROM,
 			household: 'Dutta',
 			until: 'Sun 6 Sep 18:00',
-			joiner: 'asha',
+			joiner: JOINER?.id,
 			role: 'member'
 		});
 	});
 
 	it('says when a used link was used, and when an expired one ended', () => {
-		expect(inviteOf('used')).toEqual({ kind: 'used', invite: ARUN_INVITE, usedAt: 'Sun 6 Sep at 10:12' });
-		expect(inviteOf('expired')).toEqual({ kind: 'expired', invite: ARUN_INVITE, endedAt: 'Sun 6 Sep at 18:00' });
+		expect(inviteOf('used')).toEqual({ kind: 'used', invite: MEMBER_INVITE, usedAt: 'Sun 6 Sep at 10:12' });
+		expect(inviteOf('expired')).toEqual({ kind: 'expired', invite: MEMBER_INVITE, endedAt: 'Sun 6 Sep at 18:00' });
 	});
 });
 
@@ -25,7 +29,7 @@ describe('MA-32 AC3: a viewer’s invite and a cancelled link', () => {
 			expect(inviteOf(token)).toEqual({ kind: 'open', invite: VIEWER_INVITE });
 		}
 		expect(VIEWER_INVITE).toEqual({
-			from: 'Arun',
+			from: FROM,
 			household: 'Dutta',
 			until: 'Sun 18 Oct 18:30',
 			joiner: 'meera',
@@ -41,7 +45,7 @@ describe('MA-32 AC3: a viewer’s invite and a cancelled link', () => {
 				cancelledAt: 'Mon 26 Oct at 10:24'
 			});
 		}
-		expect(CANCELLED_INVITE).toMatchObject({ from: 'Arun', household: 'Dutta', joiner: '', role: 'member' });
+		expect(CANCELLED_INVITE).toMatchObject({ from: FROM, household: 'Dutta', joiner: '', role: 'member' });
 	});
 
 	it('MA-32 AC3: a member invite still says member', () => {

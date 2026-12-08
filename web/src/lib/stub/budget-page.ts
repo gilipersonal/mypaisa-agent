@@ -1,11 +1,12 @@
-/** The Budget page on stub data (MA-96; board Web v4 · Budget 1a, one ledger that adds up): a month as a short ledger
- * whose lines (income, spending, the EMIs, the SIP, a pot) add up to its surplus, each opening what makes it; the
- * months so far; and the month's menu. November is open, as Arun finds it on Fri 6 Nov; October closed on Sun 1 Nov at
- * 09:02 (`budget_oct`, `statements_oct`). The review links put October back before it closed, its statements waiting,
- * partly in, or in (`?statements=`). The budget's figures are worked out from the stub household as it stands
- * (`./budget-plan.ts`), so a change made in place or in the chat is on the next read. In another currency each ledger
- * line is its pounds at the day's rate, rounded, and the surplus is the lines shown, added, as the board does; a
- * record's own figures keep their own currency. Nothing here is an engine. */
+/** The Budget page on stub data (MA-96; board Web v4 · Budget 1a, one ledger that adds up; MA-380 on household-v5): a
+ * month as a short ledger whose lines (income, spending, the EMIs, the SIP, a pot) add up to its surplus, each opening
+ * what makes it; the months so far; and the month's menu. The open month is today's, as household-v5's budget plans it
+ * (its lines by member and the living costs, `./budget-plan.ts`); the month before closed on the 1st as the scenes'
+ * close has it (`scenes-v5.json`'s `budget_close`, its two statements: the card's and Monzo's). The review links put
+ * the closed month back before it closed, its statements waiting, partly in, or in (`?statements=`). The figures are
+ * worked out from the stub household as it stands, so a change made in place or in the chat is on the next read. In
+ * another currency each ledger line is its pounds at the day's rate, rounded, and the surplus is the lines shown, added,
+ * as the board does; a record's own figures keep their own currency. Nothing here is an engine. */
 import { formatMoney } from '#lib/formatting/money.ts';
 import type {
 	BudgetAsk,
@@ -25,36 +26,39 @@ import { HOUSEHOLD_VIEW } from '#lib/wealth/prefs.ts';
 import {
 	BUDGET_DAY,
 	FIRST_MONTH,
+	FIRST_NAME,
 	KEYS,
 	OPEN_MONTH,
+	OPEN_NAME,
 	categories,
+	emis,
 	isoDay,
+	keyOf,
 	keyWords,
 	money,
-	november,
+	monthName,
+	monthShort,
+	openMonth,
 	pay,
-	rent,
+	sipOf,
 	type CategoryNow
 } from './budget-plan.ts';
 import { dayLabel, monthsBetween } from './dates.ts';
+import type { StatementLine } from './figures-v5.ts';
 import { amountFig } from './forecast.ts';
-import plansSet from './future-plans.json';
-import figures from './household.json';
 import type { StubHousehold } from './household.ts';
-import { GAPS, NOVEMBER, novemberPot } from './ways.ts';
+import { GAPS, novemberPot } from './ways.ts';
 
-/** October before it closed, for the review links: its statements waiting for the admin's Confirm, one of the two in,
- * or both in and the month not closed yet (board 14). */
+/** The closed month before it closed, for the review links: its statements waiting for the admin's Confirm, one of
+ * the two in, or both in and the month not closed yet (board 14). */
 export type StatementStage = 'waiting' | 'partly' | 'in';
 
-const OCT = figures.budget_oct;
-const STATEMENTS = figures.statements_oct;
-const [JAN_2029] = plansSet.forecast.R2.months_2029;
-const POT_YEARS = plansSet.forecast.R2.years as { to_pot?: number; from_pot?: number }[];
-const SOURCE: Record<string, string> = { card: 'Barclaycard', monzo: 'Monzo' };
-/** The day each EMI is taken, as October's statement shows them and the HDFC check-in (`statements_oct.recognised`). */
-const EMI_DAY: Record<string, number> = { mortgage: 1, car: 20, hdfc: 5 };
-const SIP_DAY = 10;
+/** Where a bank statement's lines come from, beside the card's own record. */
+const BANK = 'Monzo';
+/** The times of the close's morning, as board 14 draws them: the statements waiting, both in, the month closed. */
+const WAITING_AT = '08:43';
+const IN_AT = '08:45';
+const CLOSED_AT = '09:02';
 const NUMBERS = [
 	'No',
 	'One',
@@ -70,51 +74,39 @@ const NUMBERS = [
 	'Eleven',
 	'Twelve'
 ];
-const MONTH_NAMES = [
-	'January',
-	'February',
-	'March',
-	'April',
-	'May',
-	'June',
-	'July',
-	'August',
-	'September',
-	'October',
-	'November',
-	'December'
-];
 
 const t = (text: string): Said => ({ text });
 const f = (fig: Fig): Said => ({ fig });
 const curly = (s: string) => s.replace(/'/g, '’');
 const pct = (r: number) => `${(Math.round(r * 1000) / 10).toFixed(1)}%`;
 const own = (n: number, ccy: 'GBP' | 'INR' = 'GBP', pre = ''): Fig => amountFig(n, ccy, pre);
-
-/** "2026-11" as "November 2026", or "November" alone. */
-function monthName(id: string, withYear = true): string {
-	const name = MONTH_NAMES[Number(id.slice(5, 7)) - 1] ?? '';
-	return withYear ? `${name} ${id.slice(0, 4)}` : name;
-}
+const sum = (ns: readonly number[]) => ns.reduce((s, n) => s + n, 0);
 
 const nextMonth = (id: string) => {
 	const [y = 0, m = 1] = id.split('-').map(Number);
 	return m === 12 ? `${String(y + 1)}-01` : `${String(y)}-${String(m + 1).padStart(2, '0')}`;
 };
 
-interface Statement {
-	date: string;
-	merchant: string;
-	amount_gbp: number;
-	category: string;
-	source: string;
+/** The close's two statements: the card's (its record's name, its lines) and the bank's (its spending lines and the
+ * lines that are not spending). */
+function statements(h: StubHousehold) {
+	const card = h.scenes.card_bill;
+	const bank = h.scenes.budget_close.current_statement;
+	return {
+		cardName: h.debts.find((d) => d.id === card.record)?.name ?? 'card',
+		card,
+		bank,
+		bankSpend: sum(bank.spend_lines.map((l) => l.amount_gbp)),
+		all: card.lines.length + bank.spend_lines.length
+	};
 }
 
-/** October's spending lines as the stage has them in: Monzo's alone while one statement is in, both once in. */
-function linesIn(stage: StatementStage | undefined): Statement[] {
+/** The closed month's spending lines as the stage has them in: the bank's alone while one statement is in, both once
+ * in. */
+function linesIn(h: StubHousehold, stage: StatementStage | undefined): StatementLine[] {
 	if (stage === 'waiting') return [];
-	const monzo = STATEMENTS.monzo_current_oct.spend_lines;
-	return stage === 'partly' ? monzo : [...STATEMENTS.barclaycard_nov.lines, ...monzo];
+	const { card, bank } = statements(h);
+	return stage === 'partly' ? bank.spend_lines : [...card.lines, ...bank.spend_lines];
 }
 
 /** How the page reads money in the currency asked for. */
@@ -127,9 +119,9 @@ function display(h: StubHousehold, currency: DisplayCurrency) {
 		/** A ledger line's pounds in the currency asked for, rounded once. */
 		line: (gbp: number) => Math.round(gbp * rate),
 		fig: (n: number, pre = '') => amountFig(n, currency, pre),
-		/** "in pounds", "in rupees at £1 = ₹112.50". */
+		/** "in pounds", "in rupees at £1 = ₹110.18". */
 		words: currency === 'GBP' ? 'in pounds' : `in ${word} at ${at}`,
-		/** For the head: "£1 = ₹112.50, Fri 23 Oct". */
+		/** For the head: "£1 = ₹110.18, Tue 1 Dec". */
 		head: currency === 'GBP' ? '' : `${at}, ${dayLabel(h.rates.day)}`,
 		gbp: currency === 'GBP'
 	};
@@ -138,7 +130,7 @@ function display(h: StubHousehold, currency: DisplayCurrency) {
 /** Whose lines the view shows: the household's, or one member's own and their share of the joint ones. */
 function whose(h: StubHousehold, view: string) {
 	const member = view !== HOUSEHOLD_VIEW ? h.member(view) : undefined;
-	/** The spending plan, the statements and the pot are kept under the first admin, who set them. */
+	/** The spending plan and the statements are kept under the first admin, who set them. */
 	const holder = h.members.find((m) => m.admin)?.id ?? h.me;
 	const share = (owners: readonly (readonly [string, number])[]) =>
 		member ? (owners.find(([id]) => id === member.id)?.[1] ?? 0) / 100 : 1;
@@ -159,93 +151,86 @@ interface MonthFigures {
 	open: boolean;
 	/** The lines in pounds, for the view; `spend` is what is in, `plan` the spending plan. */
 	income: { name: string; amount: number }[];
-	rentGbp: number;
-	rentInr: number;
 	plan: number;
 	spend: number;
-	spendIn: boolean;
 	emis: { id: string; label: string; amount: number; inr?: number }[];
 	sip: number;
 	pot: number;
 	count: number;
 }
 
-/** A month's figures for the view, in pounds: November as it stands, October as it closed (or as the stage has it). */
+/** An EMI's short name on the ledger: a budget line's own label, a loan's kind, or its lender. */
+function emiLabel(e: ReturnType<typeof emis>[number]): string {
+	if (!e.loan) return e.name;
+	if (e.kind === 'mortgage') return 'Mortgage';
+	if (e.kind === 'car_loan') return 'Car loan';
+	return e.name.split(' · ')[1]?.replace(/ \(.+\)$/, '') ?? e.name;
+}
+
+/** A month's figures for the view, in pounds: the open month as it stands, the closed one as it closed (or as the
+ * stage has it). */
 function figuresOf(h: StubHousehold, id: string, view: string, stage: StatementStage | undefined): MonthFigures {
 	const who = whose(h, view);
-	const nov = november(h);
-	const rentShare = who.member ? 0.5 : 1;
-	// October's pay is the figure set's own: the pay before any change said for November.
+	const now = openMonth(h);
+	const close = h.scenes.budget_close;
+	// The closed month's pay is the pay before any change said for the open month.
 	const income = h.members
 		.filter((p) => !who.member || p.id === who.member.id)
-		.map((p) => {
-			const now = pay(h, p.id);
-			const amount = id === OPEN_MONTH || !now?.change ? (now?.amount ?? 0) : Number(now.change.from);
-			return { name: p.name, amount };
+		.flatMap((p) => {
+			const paid = pay(h, p.id);
+			if (!paid) return [];
+			const amount = id === OPEN_MONTH || !paid.change ? paid.amount : Number(paid.change.from);
+			return [{ name: p.name, amount }];
 		});
-	const emis = h.debts
-		.filter((d) => d.payment !== undefined && d.payment > 0)
-		.map((d) => {
-			const share = who.share(d.owners);
-			const gbp =
-				(NOVEMBER.emis as Record<string, number>)[d.name.replace(/ \(.+\)$/, '')] ?? Math.round(d.payment ?? 0);
+	const owed = emis(h)
+		.map((e) => {
+			const share = who.share(e.owners);
 			return {
-				id: d.id,
-				label:
-					d.kind === 'mortgage'
-						? 'Mortgage'
-						: d.kind === 'car_loan'
-							? 'Car loan'
-							: (d.name.split(' · ')[1]?.replace(/ \(.+\)$/, '') ?? d.name),
-				amount: Math.round(gbp * share),
-				...(d.ccy === 'INR' ? { inr: Math.round((d.payment ?? 0) * share) } : {}),
+				id: e.id,
+				label: emiLabel(e),
+				amount: Math.round(e.gbp * share),
+				...(e.ccy === 'INR' ? { inr: Math.round(e.amount * share) } : {}),
 				half: share > 0 && share < 1
 			};
 		})
 		.filter((e) => e.amount > 0);
-	const sipOwned = h.assets.find((a) => a.id === 'ppfas');
-	const sip = sipOwned ? Math.round(NOVEMBER.sip * who.share(sipOwned.owners)) : 0;
+	const fund = sipOf(h);
+	const sip = fund ? Math.round(fund.gbp * who.share(fund.owners)) : 0;
 	const open = id === OPEN_MONTH && stage === undefined;
-	const cats = categories(h);
-	const plan = !who.spends ? 0 : id === OPEN_MONTH ? nov.spend : OCT.spend_plan;
-	const lines = linesIn(stage);
-	const spendIn = id === FIRST_MONTH && stage !== 'waiting';
+	const plan = !who.spends ? 0 : id === OPEN_MONTH ? now.spend : close.spend_plan;
 	const spend = !who.spends
 		? 0
 		: id === OPEN_MONTH
-			? nov.spend
+			? now.spend
 			: stage === 'partly'
-				? lines.reduce((s, l) => s + l.amount_gbp, 0)
+				? sum(linesIn(h, stage).map((l) => l.amount_gbp))
 				: stage === 'waiting'
-					? OCT.spend_plan
-					: OCT.spend_actual;
+					? close.spend_plan
+					: close.spend_actual;
 	return {
 		id,
 		open: open || stage !== undefined,
 		income,
-		rentGbp: Math.round(nov.rent.gbp * rentShare),
-		rentInr: Math.round(nov.rent.inr * rentShare),
 		plan,
 		spend,
-		spendIn,
-		emis: emis.map(({ id: eid, label, amount, inr, half }) => ({
+		emis: owed.map(({ id: eid, label, amount, inr, half }) => ({
 			id: eid,
 			label: half ? `half the ${label.toLowerCase()}` : label,
 			amount,
 			...(inr !== undefined ? { inr } : {})
 		})),
 		sip,
-		pot: id === OPEN_MONTH && who.spends ? nov.pot.amount : 0,
-		count: id === OPEN_MONTH ? cats.length : OCT.plan.length
+		pot: id === OPEN_MONTH && who.spends ? now.pot.amount : 0,
+		count: id === OPEN_MONTH ? now.count : close.plan.length
 	};
 }
 
 /** The month's lines in the view's currency: each rounded once, and the surplus is the lines shown, added. */
 function sums(m: MonthFigures, d: ReturnType<typeof display>) {
-	const income = d.line(m.income.reduce((s, p) => s + p.amount, 0) + m.rentGbp);
+	const income = d.line(sum(m.income.map((p) => p.amount)));
 	const spend = m.plan > 0 || m.spend > 0 ? d.line(m.spend) : 0;
 	const plan = d.line(m.plan);
-	const emis = d.line(m.emis.reduce((s, e) => s + e.amount, 0));
+	const emis = d.line(sum(m.emis.map((e) => e.amount)));
 	const sip = d.line(m.sip);
 	const pot = d.line(m.pot);
 	return {
@@ -260,13 +245,12 @@ function sums(m: MonthFigures, d: ReturnType<typeof display>) {
 	};
 }
 
-function incomeSub(m: MonthFigures, d: ReturnType<typeof display>, expected: boolean, member: boolean): Said[] {
+function incomeSub(m: MonthFigures, expected: boolean): Said[] {
+	if (m.income.length === 0) return [t('no take-home pay')];
 	const parts: Said[] = expected ? [t('expected: ')] : [];
 	m.income.forEach((p, i) => {
 		parts.push(t(`${i > 0 ? ' · ' : ''}${p.name} `), f(own(p.amount)));
 	});
-	const rentFig = d.gbp || member ? own(m.rentGbp) : own(m.rentInr, 'INR');
-	parts.push(t(member ? ' · half the Pune rent ' : ' · Pune rent '), f(rentFig));
 	return parts;
 }
 
@@ -279,10 +263,29 @@ function emisSub(m: MonthFigures, d: ReturnType<typeof display>): Said[] {
 	return parts;
 }
 
+/** The School fees pot as the future plans' run R2 has it (MA-263): a month into it, the last year it is paid into,
+ * and what goes in and comes out in all. */
+function potPlan(h: StubHousehold) {
+	const run = h.plansSet.forecast.R2;
+	const monthly = run.months_2026?.[0]?.to_pot ?? 0;
+	const paidIn = run.years.filter((y) => y.to_pot > 0);
+	// The wedding's way pauses it to the month its title names: "Pause the School fees pot until Jun 2027, …".
+	const pause = h.plansSet.evening2.wedding.options.find((o) => o.id === 'pot')?.title;
+	return {
+		monthly,
+		pausedTo: /until (\w{3} \d{4})/.exec(pause ?? '')?.[1] ?? '',
+		until: `Dec ${String(paidIn.at(-1)?.year ?? OPEN_MONTH.slice(0, 4))}`,
+		into: sum(run.years.map((y) => y.to_pot)),
+		out: sum(run.years.map((y) => y.from_pot)),
+		lastYear: paidIn.at(-1)?.year
+	};
+}
+
 /** The pot's line and its audit row, while the way that put it in stands (MA-263). */
 function potLine(h: StubHousehold, amount: Fig, admin: boolean): LedgerLine | undefined {
 	const pot = novemberPot(h);
 	if (!pot.way) return undefined;
+	const plan = potPlan(h);
 	const row = pot.way.audit.find((a) => a.includes('budget changed'));
 	const way = h.standingWay('floor');
 	return {
@@ -291,13 +294,13 @@ function potLine(h: StubHousehold, amount: Fig, admin: boolean): LedgerLine | un
 		chip: { text: [t(`added ${dayLabel(isoDay(way?.at ?? pot.way.at))}`)], tone: 'add' },
 		sub: pot.paused
 			? [
-					t('Paused to Jun 2027 for the wedding, then '),
-					f(own(NOVEMBER.to_pot)),
-					t(' a month to Dec 2028; put in by a rearrangement')
+					t(`Paused to ${plan.pausedTo} for the wedding, then `),
+					f(own(plan.monthly)),
+					t(` a month to ${plan.until}; put in by a rearrangement`)
 				]
 			: [
-					f(own(NOVEMBER.to_pot)),
-					t(` a month to Dec 2028, drawn ${GAPS.floor.first} to ${GAPS.floor.last}; put in by a rearrangement`)
+					f(own(plan.monthly)),
+					t(` a month to ${plan.until}, drawn ${GAPS.floor.first} to ${GAPS.floor.last}; put in by a rearrangement`)
 				],
 		fig: amount,
 		...(row ? { audit: { text: row, ...(admin ? { undo: { kind: 'way' as const, id: pot.way.id } } : {}) } } : {})
@@ -361,7 +364,7 @@ function monthRows(h: StubHousehold, ask: BudgetAsk, stage: StatementStage | und
 	});
 }
 
-function planSpec(c: CategoryNow, open: boolean): EditSpec {
+function planSpec(c: CategoryNow, closedPlan: number | undefined): EditSpec {
 	const symbol = c.ccy === 'INR' ? '₹' : '£';
 	return {
 		target: 'plan',
@@ -374,15 +377,21 @@ function planSpec(c: CategoryNow, open: boolean): EditSpec {
 		currency: c.ccy,
 		current: String(c.plan),
 		before: { fig: own(c.plan, c.ccy) },
-		hint: open
-			? 'From November, the open month, on. The plan and the forecast run again when you save.'
-			: `From November, the open month, on; October is closed and keeps ${money(c.base?.plan ?? c.plan, c.ccy)}. The plan and the forecast run again when you save.`
+		hint:
+			closedPlan === undefined
+				? `From ${OPEN_NAME}, the open month, on. The plan and the forecast run again when you save.`
+				: `From ${OPEN_NAME}, the open month, on; ${FIRST_NAME} is closed and keeps ${money(closedPlan)}. The plan and the forecast run again when you save.`
 	};
 }
 
 const timeIn = (at: Date) => `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
 
-/** The spending's categories in the month: the plan in an open month, what came in against the plan once lines are in. */
+/** Where a statement line came from: the card's record, or the bank. */
+const sourceOf = (h: StubHousehold, source: string) => (source === 'card' ? statements(h).cardName : BANK);
+
+/** The spending's categories in the month, largest plan in pounds first (MA-381: the page shows them as tiles, the
+ * smallest folded into "Other N"): the plan in an open month, what came in against the plan once lines are in. A closed
+ * month shows the categories it closed with, each at the plan it had. */
 function categoryRows(
 	h: StubHousehold,
 	month: string,
@@ -390,21 +399,44 @@ function categoryRows(
 	d: ReturnType<typeof display>,
 	admin: boolean
 ): BudgetCategory[] {
+	const open = month === OPEN_MONTH;
 	const cats = categories(h);
-	const shown = month === OPEN_MONTH ? cats : cats.filter((c) => c.base !== undefined);
+	const closed = h.scenes.budget_close.plan;
+	const closedPlan = (name: string) => closed.find((p) => p.category === name)?.plan;
+	// The closed month's categories, each as it stands now (for its editor) or, gone since, as the close had it.
+	const shown: CategoryNow[] = open
+		? cats
+		: closed.map((p) => {
+				const now = cats.find((c) => c.name === p.category);
+				if (now) return now;
+				const key = keyOf(h, p.category);
+				return {
+					name: p.category,
+					ccy: 'GBP',
+					plan: p.plan,
+					gbp: p.plan,
+					key,
+					asSet: true,
+					base: { plan: p.plan, key }
+				};
+			});
+	const planOf = (c: CategoryNow) => (open ? c.gbp : (closedPlan(c.name) ?? c.gbp));
+	shown.sort((a, b) => planOf(b) - planOf(a));
 	const closedLines = month === FIRST_MONTH && stage !== 'waiting';
-	const lines = closedLines ? linesIn(stage) : [];
+	const lines = closedLines ? linesIn(h, stage) : [];
+	const later = h.plansSet.forecast.R2.months_2029?.[0];
 	return shown.map((c) => {
-		const octPlan = OCT.plan.find((p) => p.category === c.name)?.plan ?? c.gbp;
+		const plan = planOf(c);
 		const mine = lines.filter((l) => l.category === c.name).sort((a, b) => b.amount_gbp - a.amount_gbp);
-		const actual = mine.reduce((s, l) => s + l.amount_gbp, 0);
-		const key = keyWords(month === OPEN_MONTH ? c.key : (c.base?.key ?? c.key));
+		const actual = sum(mine.map((l) => l.amount_gbp));
+		const keyId = open ? c.key : (c.base?.key ?? c.key);
+		const key = keyWords(keyId);
 		let fig: Fig;
 		let right: Said[];
 		let meter: BudgetCategory['meter'];
 		if (closedLines) {
-			const scale = Math.max(actual, octPlan, 1);
-			const gap = actual - octPlan;
+			const scale = Math.max(actual, plan, 1);
+			const gap = actual - plan;
 			fig = own(actual);
 			right =
 				stage === 'partly' && actual === 0
@@ -418,29 +450,32 @@ function categoryRows(
 								: [t('on plan')];
 			meter = {
 				fill: Math.round((actual / scale) * 1000) / 10,
-				tick: Math.round((octPlan / scale) * 1000) / 10,
-				aria: `${c.name}: ${String(Math.round((actual / Math.max(octPlan, 1)) * 100))} per cent of plan`
+				tick: Math.round((plan / scale) * 1000) / 10,
+				aria: `${c.name}: ${String(Math.round((actual / Math.max(plan, 1)) * 100))} per cent of plan`
 			};
+		} else if (open) {
+			fig = d.gbp || c.ccy === 'GBP' ? own(c.gbp) : own(c.plan, 'INR');
+			right = [t('plan')];
 		} else {
-			const plan = month === OPEN_MONTH ? c : { ...c, plan: c.base?.plan ?? c.plan, gbp: octPlan };
-			fig = d.gbp || plan.ccy === 'GBP' ? own(plan.gbp) : own(plan.plan, 'INR');
+			fig = own(plan);
 			right = [t('plan')];
 		}
-		const by = c.asSet ? (JAN_2029?.spend as Record<string, number> | undefined)?.[c.name] : undefined;
+		const by = c.asSet ? later?.spend[c.name] : undefined;
 		const chat = c.chat;
 		const chip: BudgetChip | undefined =
-			month !== OPEN_MONTH || !chat
+			!open || !chat
 				? undefined
 				: chat.undone
 					? { text: [t(`undone ${timeIn(chat.undone.at)}`)], tone: 'plain' }
 					: { text: [t(`${chat.kind === 'add' ? 'added' : 'changed'} ${timeIn(chat.at)}`)], tone: 'add' };
 		const audit: BudgetAudit | undefined =
-			month !== OPEN_MONTH || !chat
+			!open || !chat
 				? undefined
 				: chat.undone
 					? { text: chat.undone.audit }
 					: { text: chat.audit, ...(admin ? { undo: { kind: 'budget' as const, id: chat.id } } : {}) };
-		const planFig = own(month === OPEN_MONTH ? c.plan : (c.base?.plan ?? c.plan), c.ccy);
+		const planFig = open ? own(c.plan, c.ccy) : own(plan);
+		const editable = admin && cats.includes(c);
 		return {
 			id: c.name,
 			...(chip ? { chip } : {}),
@@ -448,28 +483,29 @@ function categoryRows(
 			fig,
 			right,
 			...(meter ? { meter } : {}),
-			plan: { fig: planFig, ...(admin ? { edit: planSpec(c, month === OPEN_MONTH) } : {}) },
+			plan: { fig: planFig, ...(editable ? { edit: planSpec(c, open ? undefined : closedPlan(c.name)) } : {}) },
 			rises: {
-				key: month === OPEN_MONTH ? c.key : (c.base?.key ?? c.key),
+				key: keyId,
 				label: key,
-				...(by !== undefined ? { by: [f(own(by)), t(' a month by Jan 2029')] } : {})
+				from: open ? `From ${OPEN_NAME}` : `From ${OPEN_NAME}, the open month; ${FIRST_NAME} keeps its own`,
+				...(by !== undefined && later ? { by: [f(own(by)), t(` a month by ${later.month}`)] } : {})
 			},
 			...(closedLines
 				? {
 						lines: {
-							title: `October’s lines · ${String(mine.length)}`,
+							title: `${FIRST_NAME}’s lines · ${String(mine.length)}`,
 							note: 'from the statements',
 							rows: mine.map((l) => ({
 								name: curly(l.merchant),
-								sub: `${dayLabel(l.date)} · ${SOURCE[l.source] ?? l.source}`,
+								sub: `${dayLabel(l.date)} · ${sourceOf(h, l.source)}`,
 								fig: own(l.amount_gbp)
 							})),
 							...(mine.length === 0
 								? {
 										empty:
 											stage === 'partly'
-												? 'No lines yet: the Barclaycard statement is waiting.'
-												: 'No lines in October.'
+												? `No lines yet: the ${statements(h).cardName} statement is waiting.`
+												: `No lines in ${FIRST_NAME}.`
 									}
 								: {})
 						}
@@ -494,11 +530,10 @@ function spendingDetail(
 	const rows = categoryRows(h, month, stage, d, admin);
 	const name = monthName(month, false);
 	const ownCurrency = d.gbp ? '' : ' Each category keeps its own currency.';
+	const st = statements(h);
 	if (month === FIRST_MONTH && stage !== 'waiting') {
 		const partly = stage === 'partly';
 		const zero = rows.filter((r) => r.lines?.rows.length === 0).length;
-		const barclay = STATEMENTS.barclaycard_nov.lines.length;
-		const monzo = STATEMENTS.monzo_current_oct.spend_lines.length;
 		return {
 			line: 'spending',
 			kind: 'spending',
@@ -510,12 +545,12 @@ function spendingDetail(
 				t(' planned')
 			],
 			note: partly
-				? `Each bar is what is in so far; the tick is the plan. ${NUMBERS[zero] ?? String(zero)} categories have no lines until the Barclaycard statement is confirmed.`
-				: 'Each bar is what was spent; the tick is the plan. Tap a category for its plan, what it rises with and its lines.',
+				? `Largest plan first; each bar fills to what is in so far against its plan. ${NUMBERS[zero] ?? String(zero)} ${zero === 1 ? 'category has' : 'categories have'} no lines until the ${st.cardName} statement is confirmed.`
+				: 'Largest plan first; each bar fills to what was spent against its plan. Open a tile for its plan, what it rises with and its lines.',
 			rows,
 			source: partly
-				? `From Monzo’s statement for October: ${String(monzo)} lines. The Barclaycard statement of ${dayLabel(STATEMENTS.barclaycard_nov.statement)} is waiting: ${String(barclay)} lines.`
-				: `From the Barclaycard statement of ${dayLabel(STATEMENTS.barclaycard_nov.statement)} and Monzo’s for October: ${String(barclay + monzo)} lines.`,
+				? `From ${BANK}’s statement for ${FIRST_NAME}: ${String(st.bank.spend_lines.length)} lines. The ${st.cardName} statement of ${dayLabel(st.card.statement)} is waiting: ${String(st.card.lines.length)} lines.`
+				: `From the ${st.cardName} statement of ${dayLabel(st.card.statement)} and ${BANK}’s for ${FIRST_NAME}: ${String(st.all)} lines.`,
 			...(admin ? { keys: keyOptions() } : {})
 		};
 	}
@@ -525,8 +560,8 @@ function spendingDetail(
 		title: [t('Spending plan, '), f(d.fig(s.plan)), t(' a month')],
 		note:
 			stage === 'waiting'
-				? `Actuals arrive when you confirm October’s statements in the chat. Tap a category for its plan and what it rises with.${ownCurrency}`
-				: `Actuals arrive when ${name}’s statements are confirmed in the chat. Tap a category for its plan and what it rises with.${ownCurrency}`,
+				? `Largest plan first. Actuals arrive when you confirm ${FIRST_NAME}’s statements in the chat. Open a tile for its plan and what it rises with.${ownCurrency}`
+				: `Largest plan first. Actuals arrive when ${name}’s statements are confirmed in the chat. Open a tile for its plan and what it rises with.${ownCurrency}`,
 		rows,
 		...(admin ? { keys: keyOptions() } : {})
 	};
@@ -540,7 +575,7 @@ function keyOptions() {
 	}));
 }
 
-function incomeSpec(id: string, title: string, field: string, amount: number, ccy: 'GBP' | 'INR' = 'GBP'): EditSpec {
+function incomeSpec(id: string, title: string, field: string, amount: number): EditSpec {
 	return {
 		target: 'plan',
 		id,
@@ -548,11 +583,21 @@ function incomeSpec(id: string, title: string, field: string, amount: number, cc
 		title,
 		field,
 		unit: '',
-		lead: ccy === 'INR' ? '₹' : '£',
-		currency: ccy,
+		lead: '£',
+		currency: 'GBP',
 		current: String(amount),
-		before: { fig: own(amount, ccy) }
+		before: { fig: own(amount) }
 	};
+}
+
+/** The plan items that pay a member: the figure set's, matched by the plan's member (the annual bonus). */
+function memberItems(h: StubHousehold, member: string) {
+	const plans = h.plansSet.plans.existing;
+	return h.plansSet.plan_items.flatMap((item) => {
+		const plan = plans.find((p) => p.id === item.id);
+		if (plan?.type !== 'income' || plan.member_id !== member || item.repeat !== 'yearly') return [];
+		return [{ item, growth: plan.growth?.pct ?? h.plansSet.settings.salary_growth }];
+	});
 }
 
 function incomeDetail(
@@ -576,7 +621,7 @@ function incomeDetail(
 		if (!p) continue;
 		const rows: IncomeRow[] = [];
 		const nowSub = p.change
-			? `take-home salary · from November, said in the chat ${dayLabel(BUDGET_DAY)} ${timeIn(p.change.at)}`
+			? `take-home salary · from ${OPEN_NAME}, said in the chat ${dayLabel(BUDGET_DAY)} ${timeIn(p.change.at)}`
 			: p.corrected
 				? 'take-home salary, corrected in place'
 				: `take-home salary, the same since ${p.since}`;
@@ -595,15 +640,13 @@ function incomeDetail(
 			if (plan.id !== 'salary_step' || plan.type !== 'income' || !plan.what.startsWith(p.name)) continue;
 			rows.push({
 				id: plan.id,
-				title: `From ${monthName(plan.start).replace(/^(\w{3})\w*/, '$1')}`,
+				title: `From ${monthShort(plan.start)}`,
 				sub: `planned in the chat, ${dayLabel(isoDay(plan.at))}${plan.growth ? ` · then ${plan.growth}% each April` : ''}`,
 				fig: own(Number(plan.amount ?? 0)),
 				plan: true
 			});
 		}
-		for (const item of h.projection.plan_items) {
-			if (item.id !== 'bonus' || !curly(item.what).startsWith(`${p.name}’s`)) continue;
-			const growth = h.projection.assumptions[`salary growth ${p.name}`] ?? 0;
+		for (const { item, growth } of memberItems(h, member.id)) {
 			rows.push({
 				id: item.id,
 				title: `Each ${monthName(item.when, false)} from ${item.when.slice(0, 4)}`,
@@ -616,7 +659,7 @@ function incomeDetail(
 			const was = Number(p.change.from);
 			rows.push({
 				id: `${member.id}:was`,
-				title: `${p.since} to Oct 2026`,
+				title: `${p.since} to ${monthShort(FIRST_MONTH)}`,
 				sub: 'kept as it was',
 				fig: own(was),
 				...inr(was)
@@ -642,28 +685,11 @@ function incomeDetail(
 				...savedOf(row.corrected)
 			});
 		}
-		groups.push({ name: p.name, growth: `▲ ${pct(p.growth).replace(/\.0%$/, '%')} a year since ${p.firstYear}`, rows });
+		const since =
+			p.history.length > 0 ? `▲ ${pct(p.growth).replace(/\.0%$/, '%')} a year since ${p.firstYear}` : undefined;
+		groups.push({ name: p.name, ...(since ? { growth: since } : {}), rows });
 	}
-	const flat = rent(h);
-	const yours = who.member ? (who.member.id === h.me ? 'your half of ' : `${who.member.name}’s half of `) : '';
-	groups.push({
-		name: 'Rent',
-		rows: [
-			{
-				id: 'rent',
-				title: 'Flat, Pune',
-				sub: who.member
-					? `rent · joint, ${yours}${money(flat.inr, 'INR')} · ${money(m.rentGbp)} in pounds`
-					: `rent · joint, half each${ask.currency === 'GBP' ? ` · ${money(flat.gbp)} in pounds` : ''}`,
-				fig: own(who.member ? m.rentInr : flat.inr, 'INR'),
-				...(admin && !who.member
-					? { edit: incomeSpec('income:rent', 'Flat, Pune', 'Rent, a month', flat.inr, 'INR') }
-					: {}),
-				...savedOf(flat.corrected)
-			}
-		]
-	});
-	const adminName = h.members.find((x) => x.admin)?.name ?? 'Arun';
+	const adminName = h.members.find((x) => x.admin)?.name ?? '';
 	return {
 		line: 'income',
 		kind: 'income',
@@ -680,23 +706,25 @@ function emisDetail(h: StubHousehold, ask: BudgetAsk, month: string, stage: Stat
 	const s = sums(m, d);
 	const open = month === OPEN_MONTH;
 	const who = whose(h, ask.view);
-	const rows = h.debts
-		.filter((debt) => (debt.payment ?? 0) > 0 && who.share(debt.owners) > 0)
-		.map((debt) => {
-			const share = who.share(debt.owners);
-			const [, where] = /\((.+)\)$/.exec(debt.name) ?? [];
-			const owners = debt.owners.length > 1 ? 'joint' : (h.member(debt.owners[0]?.[0] ?? '')?.name ?? '');
-			const day = `${month}-${String(EMI_DAY[debt.id] ?? 1).padStart(2, '0')}`;
-			const when = open ? (debt.autopay ? `${dayLabel(day)}, autopay` : `paid ${dayLabel(day)}`) : dayLabel(day);
-			const gbp = Math.round(
-				((NOVEMBER.emis as Record<string, number>)[debt.name.replace(/ \(.+\)$/, '')] ?? debt.payment ?? 0) * share
-			);
-			const inINR = debt.ccy === 'INR';
+	const rows = emis(h)
+		.filter((e) => who.share(e.owners) > 0)
+		.map((e) => {
+			const share = who.share(e.owners);
+			const [, where] = /\((.+)\)$/.exec(e.name) ?? [];
+			const owners = e.owners.length > 1 ? 'joint' : (h.member(e.owners[0]?.[0] ?? '')?.name ?? '');
+			const day = `${month}-${String(e.day ?? 1).padStart(2, '0')}`;
+			const when = !open
+				? dayLabel(day)
+				: e.autopay
+					? `${dayLabel(day)}, autopay`
+					: `${day <= BUDGET_DAY ? 'paid' : 'due'} ${dayLabel(day)}`;
+			const gbp = Math.round(e.gbp * share);
+			const inINR = e.ccy === 'INR';
 			return {
-				id: debt.id,
-				title: debt.name.replace(/ \(.+\)$/, ''),
+				id: e.id,
+				title: e.name.replace(/ \(.+\)$/, ''),
 				sub: [owners, where, when].filter(Boolean).join(' · '),
-				fig: inINR ? own(Math.round((debt.payment ?? 0) * share), 'INR') : own(gbp),
+				fig: inINR ? own(Math.round(e.amount * share), 'INR') : own(gbp),
 				...(inINR ? { second: own(gbp) } : {}),
 				href: '/debts' as const
 			};
@@ -714,11 +742,9 @@ function emisDetail(h: StubHousehold, ask: BudgetAsk, month: string, stage: Stat
 function sipDetail(h: StubHousehold, ask: BudgetAsk, month: string, stage: StatementStage | undefined): BudgetDetail {
 	const d = display(h, ask.currency);
 	const s = sums(figuresOf(h, month, ask.view, stage), d);
-	const fund = h.assets.find((a) => a.id === 'ppfas') as
-		{ name: string; owners: readonly (readonly [string, number])[]; sip?: number[] } | undefined;
-	const [amount = 0, day = SIP_DAY] = fund?.sip ?? [];
+	const fund = sipOf(h);
 	const owner = h.member(fund?.owners[0]?.[0] ?? '')?.name ?? '';
-	const date = dayLabel(`${month}-${String(day).padStart(2, '0')}`);
+	const date = dayLabel(`${month}-${String(fund?.day ?? 1).padStart(2, '0')}`);
 	return {
 		line: 'sip',
 		kind: 'records',
@@ -727,11 +753,11 @@ function sipDetail(h: StubHousehold, ask: BudgetAsk, month: string, stage: State
 		rows: fund
 			? [
 					{
-						id: 'ppfas',
-						title: fund.name.split(' · ')[0] ?? fund.name,
+						id: fund.id,
+						title: fund.name,
 						sub: `${owner} · ${month === OPEN_MONTH ? `due ${date}` : date}`,
-						fig: own(amount, 'INR'),
-						second: own(NOVEMBER.sip),
+						fig: own(fund.amount, fund.ccy),
+						...(fund.ccy === 'GBP' ? {} : { second: own(fund.gbp) }),
 						href: '/assets' as const
 					}
 				]
@@ -744,10 +770,10 @@ function potDetail(h: StubHousehold, ask: BudgetAsk): BudgetDetail | undefined {
 	const pot = novemberPot(h);
 	if (!pot.way) return undefined;
 	const d = display(h, ask.currency);
-	const into = POT_YEARS.reduce((s, y) => s + (y.to_pot ?? 0), 0);
-	const out = POT_YEARS.reduce((s, y) => s + (y.from_pot ?? 0), 0);
-	const months = monthsBetween(`${OPEN_MONTH}-01`, '2028-12-01') + 1;
+	const plan = potPlan(h);
+	const months = monthsBetween(`${OPEN_MONTH}-01`, `${String(plan.lastYear ?? OPEN_MONTH.slice(0, 4))}-12-01`) + 1;
 	const way = h.standingWay('floor') ?? pot.way;
+	const { settings } = h.plansSet;
 	return {
 		line: 'pot',
 		kind: 'pot',
@@ -760,23 +786,27 @@ function potDetail(h: StubHousehold, ask: BudgetAsk): BudgetDetail | undefined {
 				fig: own(pot.amount),
 				plan: true
 			},
-			{ title: 'Into the pot', sub: [f(own(NOVEMBER.to_pot)), t(' a month, Nov 2026 to Dec 2028')], fig: own(into) },
+			{
+				title: 'Into the pot',
+				sub: [f(own(plan.monthly)), t(` a month, ${monthShort(OPEN_MONTH)} to ${plan.until}`)],
+				fig: own(plan.into)
+			},
 			{
 				title: `Out of it, to ${GAPS.floor.last}`,
 				sub: [
 					t(`from ${GAPS.floor.first} it tops the surplus up to your `),
-					f(own(plansSet.settings.floor_gbp_month)),
+					f(own(settings.floor_gbp_month)),
 					t(' floor when the school fees push a month below')
 				],
-				fig: own(out)
+				fig: own(plan.out)
 			},
 			{
 				title: 'The difference',
-				sub: [t(`its interest at ${String(Math.round(plansSet.settings.cash_rate * 100))}%`)],
-				fig: own(out - into)
+				sub: [t(`its interest at ${String(Math.round(settings.cash_rate * 100))}%`)],
+				fig: own(plan.out - plan.into)
 			}
 		],
-		lock: 'The pot is a plan item: it is corrected or paused on Plans. Undo, on its audit row, takes it out of November’s budget and out of the plan.'
+		lock: `The pot is a plan item: it is corrected or paused on Plans. Undo, on its audit row, takes it out of ${OPEN_NAME}’s budget and out of the plan.`
 	};
 }
 
@@ -784,7 +814,7 @@ function potDetail(h: StubHousehold, ask: BudgetAsk): BudgetDetail | undefined {
  * yet either; once the api answers, a household with loans but no income lists them here (board 25). */
 function empty(h: StubHousehold, admin: boolean): BudgetView {
 	const known: NonNullable<BudgetView['empty']>['known'] = [];
-	const adminName = h.members.find((m) => m.admin)?.name ?? 'Arun';
+	const adminName = h.members.find((m) => m.admin)?.name ?? '';
 	return {
 		head: 'No budget yet · Illustrative',
 		read: '',
@@ -808,11 +838,32 @@ function empty(h: StubHousehold, admin: boolean): BudgetView {
 	};
 }
 
+/** Whose lines a member's view shows, and what it leaves to Household: the spending plan, kept under the admin, and
+ * the SIP, kept under the member whose fund it is. */
+function memberNote(h: StubHousehold, view: string): string | undefined {
+	const who = whose(h, view);
+	if (!who.member) return undefined;
+	const why: string[] = [];
+	if (!who.spends)
+		why.push(
+			`The spending plan and ${FIRST_NAME}’s statements are kept under ${h.member(who.holder)?.name ?? ''}, so Spending is not among these lines`
+		);
+	const fund = sipOf(h);
+	if (fund && who.share(fund.owners) === 0) {
+		const owner = h.member(fund.owners[0]?.[0] ?? '')?.name ?? '';
+		why.push(`The SIP is ${owner}’s, so it is not among these lines`);
+	}
+	const lead = `${who.member.name}’s own records and their share of the joint ones.`;
+	return why.length === 0
+		? `${lead} Household shows every line.`
+		: `${lead} ${why.join('. ')}; Household shows every line.`;
+}
+
 /** The Budget page for the month, view and currency asked for, as the household stands. */
 export function buildBudget(h: StubHousehold, ask: BudgetAsk, now: Date, stage?: StatementStage): BudgetView {
 	const admin = h.member(h.me)?.admin === true;
 	if (h.empty) return empty(h, admin);
-	const adminName = h.members.find((m) => m.admin)?.name ?? 'Arun';
+	const adminName = h.members.find((m) => m.admin)?.name ?? '';
 	const months = stage ? [FIRST_MONTH] : [OPEN_MONTH, FIRST_MONTH];
 	const month = ask.month && months.includes(ask.month) ? ask.month : (months[0] ?? OPEN_MONTH);
 	const open = month === OPEN_MONTH || stage !== undefined;
@@ -823,13 +874,15 @@ export function buildBudget(h: StubHousehold, ask: BudgetAsk, now: Date, stage?:
 	const name = monthName(month, false);
 	const label = monthName(month);
 	const read = `${dayLabel(BUDGET_DAY)} at ${timeIn(now)}`;
+	const st = statements(h);
+	const closes = dayLabel(h.scenes.budget_close.closes);
 
 	// The ledger's lines, in the order the board draws them; each a figure in the view's currency.
 	const lines: LedgerLine[] = [
 		{
 			id: 'income',
 			title: 'Income',
-			sub: incomeSub(m, d, month === OPEN_MONTH, who.member !== undefined),
+			sub: incomeSub(m, month === OPEN_MONTH),
 			fig: d.fig(s.income)
 		}
 	];
@@ -840,7 +893,7 @@ export function buildBudget(h: StubHousehold, ask: BudgetAsk, now: Date, stage?:
 				title: 'Spending plan',
 				sub: [
 					t(
-						`${String(m.count)} categories · ${stage === 'waiting' ? 'actuals arrive when you confirm October’s statements' : `actuals arrive with ${name}’s statements`}`
+						`${String(m.count)} categories · ${stage === 'waiting' ? `actuals arrive when you confirm ${FIRST_NAME}’s statements` : `actuals arrive with ${name}’s statements`}`
 					)
 				],
 				fig: d.fig(s.plan, '−')
@@ -852,7 +905,7 @@ export function buildBudget(h: StubHousehold, ask: BudgetAsk, now: Date, stage?:
 				chip: { text: [t('not final')], tone: 'watch' },
 				sub: [
 					t(
-						`${String(STATEMENTS.monzo_current_oct.spend_lines.length)} lines from Monzo’s statement · the Barclaycard statement is waiting`
+						`${String(st.bank.spend_lines.length)} lines from ${BANK}’s statement · the ${st.cardName} statement is waiting`
 					)
 				],
 				fig: d.fig(s.spend, '−')
@@ -873,11 +926,12 @@ export function buildBudget(h: StubHousehold, ask: BudgetAsk, now: Date, stage?:
 		}
 	}
 	if (m.emis.length > 0) lines.push({ id: 'emis', title: 'EMIs', sub: emisSub(m, d), fig: d.fig(s.emis, '−') });
-	if (m.sip > 0)
+	const fund = sipOf(h);
+	if (m.sip > 0 && fund)
 		lines.push({
 			id: 'sip',
 			title: 'SIP',
-			sub: [t('Parag Parikh Flexi Cap · '), f(own(10000, 'INR'))],
+			sub: [t(`${fund.name} · `), f(own(fund.amount, fund.ccy))],
 			fig: d.fig(s.sip, '−')
 		});
 	const pot = month === OPEN_MONTH && who.spends ? potLine(h, d.fig(s.pot, '−'), admin) : undefined;
@@ -902,12 +956,12 @@ export function buildBudget(h: StubHousehold, ask: BudgetAsk, now: Date, stage?:
 		month === OPEN_MONTH
 			? `Open, as planned on ${dayLabel(BUDGET_DAY)} · ${tail}`
 			: stage === 'waiting'
-				? `Open: October’s statements are not confirmed yet · ${tail}`
+				? `Open: ${FIRST_NAME}’s statements are not confirmed yet · ${tail}`
 				: stage === 'partly'
-					? `Open: one of October’s two statements is in · ${tail}`
+					? `Open: one of ${FIRST_NAME}’s two statements is in · ${tail}`
 					: stage === 'in'
-						? `Open: both statements are in, ${String(STATEMENTS.barclaycard_nov.lines.length + STATEMENTS.monzo_current_oct.spend_lines.length)} lines · closes at the check-in on the 1st · ${tail}`
-						: `Closed ${dayLabel('2026-11-01')} 09:02 · ${tail}`;
+						? `Open: both statements are in, ${String(st.all)} lines · closes at the check-in on the 1st · ${tail}`
+						: `Closed ${closes} ${CLOSED_AT} · ${tail}`;
 	const facts =
 		month === OPEN_MONTH || stage === 'waiting'
 			? [
@@ -922,12 +976,7 @@ export function buildBudget(h: StubHousehold, ask: BudgetAsk, now: Date, stage?:
 						{ label: 'Savings rate', value: pct(rate(s.surplus)) },
 						{ label: 'In the plan', value: pct(rate(s.planned)) }
 					];
-	const pron = who.member?.id === 'asha' ? 'her' : who.member?.id === 'arun' ? 'his' : 'their';
-	const note = who.member
-		? who.spends
-			? `${who.member.name}’s own records and ${pron} half of the joint ones. The SIP is ${h.member('asha')?.name ?? 'Asha'}’s, so it is not among these lines; Household shows every line.`
-			: `${who.member.name}’s own records and ${pron} half of the joint ones. The spending plan and October’s statements are kept under ${h.member(who.holder)?.name ?? adminName}, so Spending is not among these lines; Household shows every line.`
-		: undefined;
+	const note = memberNote(h, ask.view);
 
 	const details: BudgetDetail[] = [incomeDetail(h, ask, month, stage, admin)];
 	if (who.spends) details.push(spendingDetail(h, ask, month, stage, admin));
@@ -938,21 +987,19 @@ export function buildBudget(h: StubHousehold, ask: BudgetAsk, now: Date, stage?:
 
 	const headDay =
 		stage === 'waiting'
-			? `open · statements not confirmed yet · ${dayLabel('2026-11-01')} 08:43`
+			? `open · statements not confirmed yet · ${closes} ${WAITING_AT}`
 			: stage === 'partly'
-				? `open · one statement of two is in · ${dayLabel('2026-11-01')}`
+				? `open · one statement of two is in · ${closes}`
 				: stage === 'in'
-					? `open until the check-in on the 1st · ${dayLabel('2026-11-01')} 08:45`
+					? `open until the check-in on the 1st · ${closes} ${IN_AT}`
 					: month === OPEN_MONTH
 						? `open · ${dayLabel(BUDGET_DAY)}`
-						: `closed ${dayLabel('2026-11-01')} 09:02`;
+						: `closed ${closes} ${CLOSED_AT}`;
 	const at = months.indexOf(month);
 	const prevId = months[at + 1];
 	const nextId = months[at - 1];
 	const opens = nextMonth(stage ? FIRST_MONTH : OPEN_MONTH);
-	const waiting = STATEMENTS.monzo_current_oct;
-	const card = STATEMENTS.barclaycard_nov;
-	const others = waiting.recognised.length;
+	const lastYear = h.plansSet.forecast.R2.years.at(-1)?.year;
 	return {
 		head: [label, headDay, d.head, 'Illustrative'].filter(Boolean).join(' · '),
 		read,
@@ -968,26 +1015,26 @@ export function buildBudget(h: StubHousehold, ask: BudgetAsk, now: Date, stage?:
 			...(nextId
 				? { next: { id: nextId, label: monthName(nextId) } }
 				: {
-						nextNote: `${monthName(opens, false)} opens ${stage ? 'when October closes' : `on ${dayLabel(`${opens}-01`)}`}`
+						nextNote: `${monthName(opens, false)} opens ${stage ? `when ${FIRST_NAME} closes` : `on ${dayLabel(`${opens}-01`)}`}`
 					})
 		},
 		months: monthRows(h, ask, stage),
 		menuNote: `The budget starts in ${monthName(FIRST_MONTH)}. The months ahead are the Budget forecast.`,
 		historyNote: stage
-			? `The budget starts in ${monthName(FIRST_MONTH)}. November opens when October closes.`
-			: `The budget starts in ${monthName(FIRST_MONTH)}. Past the open month, the same lines run on to 2046.`,
+			? `The budget starts in ${monthName(FIRST_MONTH)}. ${OPEN_NAME} opens when ${FIRST_NAME} closes.`
+			: `The budget starts in ${monthName(FIRST_MONTH)}. Past the open month, the same lines run on${lastYear === undefined ? '' : ` to ${String(lastYear)}`}.`,
 		...(stage === 'waiting'
 			? {
 					banner: {
-						title: 'October’s statements are waiting for your Confirm',
-						text: `Barclaycard, ${String(card.lines.length)} lines, ${money(card.balance)}. Monzo, ${String(waiting.spend_lines.length)} spending lines, ${money(waiting.spend)}, and ${String(others)} that are not spending. Nothing is saved until you confirm in the chat.`
+						title: `${FIRST_NAME}’s statements are waiting for your Confirm`,
+						text: `${st.cardName}, ${String(st.card.lines.length)} lines, ${money(st.card.balance)}. ${BANK}, ${String(st.bank.spend_lines.length)} spending lines, ${money(st.bankSpend)}, and ${String(st.bank.recognised.length)} that are not spending. Nothing is saved until you confirm in the chat.`
 					}
 				}
 			: stage === 'partly'
 				? {
 						banner: {
 							title: 'One statement is waiting for your Confirm',
-							text: `Barclaycard, ${String(card.lines.length)} lines, ${money(card.balance)}. Monzo’s ${String(waiting.spend_lines.length)} spending lines, ${money(waiting.spend)}, are in.`
+							text: `${st.cardName}, ${String(st.card.lines.length)} lines, ${money(st.card.balance)}. ${BANK}’s ${String(st.bank.spend_lines.length)} spending lines, ${money(st.bankSpend)}, are in.`
 						}
 					}
 				: {}),

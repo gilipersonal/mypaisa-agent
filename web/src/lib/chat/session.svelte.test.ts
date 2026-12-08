@@ -153,13 +153,13 @@ describe('the chat session', () => {
 	it('passes choices and taps through, and Stop ends the streaming turn where it is', async () => {
 		const r = rig();
 		r.session.start();
-		await r.session.choose('m', 'arun');
+		await r.session.choose('m', 'joint');
 		await r.session.tap('c', 'confirm');
 		await r.session.stop();
 		expect(r.transport.stopped).toEqual([]);
 		r.transport.emit({ id: 1, event: 'delta', data: { turn_id: 't', text: 'half ' } });
 		await r.session.stop();
-		expect(r.transport.chosen).toEqual(['m:arun']);
+		expect(r.transport.chosen).toEqual(['m:joint']);
 		expect(r.transport.tapped).toEqual(['c:confirm']);
 		expect(r.transport.stopped).toEqual(['t']);
 		expect(r.session.timeline.messages[0]).toMatchObject({ text: 'half ', phase: 'done' });

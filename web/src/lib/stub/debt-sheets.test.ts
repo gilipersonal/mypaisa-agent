@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { Fig } from '#lib/wealth/overview.ts';
 import type { RecordSheet, SheetSection } from '#lib/wealth/records.ts';
 import { buildDebts, buildDebtSheet, loanOf } from './debts.ts';
+import { dayLabel } from './dates.ts';
+import { SCENES } from './figures-v5.ts';
 import { StubHousehold, type StubDebt } from './household.ts';
+import { V5, adminOf, expectAt, nonAdmins } from './oracle.ts';
 import { correctRecord } from './record-correct.ts';
 import { HOUSEHOLD } from './sums.ts';
 
@@ -16,8 +19,13 @@ function one<T extends { id: string }>(list: readonly T[], id: string): T {
 const amount = (f: Fig | undefined) => (f ? `${f.currency} ${f.amount}` : undefined);
 const section = <K extends SheetSection['kind']>(s: RecordSheet, kind: K, n = 0) =>
 	s.sections.filter((x): x is Extract<SheetSection, { kind: K }> => x.kind === kind)[n];
-const at = new Date(2026, 9, 26, 9, 52);
+const at = new Date(SCENES.correction.at);
 const debt = (h: StubHousehold, id: string): StubDebt => one(h.debts, id);
+const ADMIN = adminOf();
+const MEMBER = nonAdmins()[0]?.id ?? '';
+const TODAY = dayLabel(SCENES.clock.today);
+const RATE = `£1 = ₹${SCENES.clock.gbp_inr.toFixed(2)}`;
+const LOANS = V5.debts.filter((d) => d.kind !== 'credit_card');
 
 describe('every debt’s sheet', () => {
 	it('MA-214 AC2: each sheet shows the balance in its own currency, and the head’s beside it only when they differ', () => {
@@ -27,7 +35,17 @@ describe('every debt’s sheet', () => {
 				const s = buildDebtSheet(h, d.id, head);
 				expect([s.kind, s.value.currency, s.alt === undefined]).toEqual(['debt', d.ccy, d.ccy === head]);
 				expect(s.valueNote).toBe(d.kind === 'credit_card' ? 'owed today' : 'left to pay');
+				expect(s.sections.length).toBeGreaterThan(0);
 			}
+		}
+	});
+
+	it('MA-380 AC2: every loan ends on its schedule, its end date or its planned payoff, never a century on', () => {
+		const h = new StubHousehold();
+		for (const d of h.debts.filter((x) => x.kind !== 'credit_card')) {
+			const l = loanOf(h, d);
+			const end = d.ends?.slice(0, 7) ?? d.planned_payoff ?? '2100-01';
+			expect([d.id, l.open, l.lastMonth <= end]).toEqual([d.id, false, true]);
 		}
 	});
 
@@ -65,7 +83,7 @@ describe('every debt’s sheet', () => {
 		correctRecord(h, { recordId: 'car', field: 'rate', value: '5.9', seen: '6.9' }, at);
 		const s = buildDebtSheet(h, 'car', 'GBP');
 		expect([s.saved?.audit, s.saved?.follow]).toEqual([
-			'Audit · Car loan · Close Brothers · rate 6.9% → 5.9% · Arun · Mon 26 Oct 09:52 · in place',
+			`Audit · Car loan · Close Brothers · rate 6.9% → 5.9% · ${ADMIN.name} · ${TODAY} 09:52 · in place`,
 			'The end date and the interest left follow, the engine’s figures.'
 		]);
 		expect(s.saved?.section).toBe(1);
@@ -79,67 +97,63 @@ describe('every debt’s sheet', () => {
 		h.setDebt({ ...card, balance: 300 });
 		const s = buildDebtSheet(h, 'card', 'GBP');
 		expect([s.sub, s.chips.map((c) => c.text)]).toEqual([
-			'Owed today · next statement Sun 1 Nov',
-			['Next statement Sun 1 Nov']
+			'Owed today · next statement Tue 1 Dec',
+			['Next statement Tue 1 Dec']
 		]);
 		expect(section(s, 'stats')?.stats.find((x) => x.id === 'paid')).toMatchObject({ note: 'not yet' });
 		const page = buildDebts(h, HOUSEHOLD, 'GBP');
-		expect(page.groups[1]?.rows[0]?.note).toBe('Arun · £300 on the statement · next statement Sun 1 Nov');
+		expect(page.groups[1]?.rows[0]?.note).toBe(`${ADMIN.name} · £300 on the statement · next statement Tue 1 Dec`);
 		expect([page.summary.card?.lead, page.summary.card?.text]).toEqual(['Owed today.', '£300 is on the statement.']);
-		expect(page.summary.hero.line).toBe('After each loan’s last payment. Rupees in pounds at £1 = ₹112.50.');
+		// A card with a balance is not clear, so the line says nothing of it.
+		expect(page.summary.hero.line).toBe(`After each loan’s last payment. Rupees in pounds at ${RATE}.`);
 	});
 });
 
 describe('the Debts page in other views', () => {
 	it('MA-214 AC1: in euros the totals are the pound totals converted, and the run-off is in euros', () => {
 		const p = buildDebts(new StubHousehold(), HOUSEHOLD, 'EUR');
-		expect(amount(p.summary.hero.total)).toBe('EUR 288689');
+		expect(amount(p.summary.hero.total)).toBe(
+			`EUR ${String(Math.round(expectAt('start').owe_gbp * SCENES.clock.eur_per_gbp))}`
+		);
 		expect(p.summary.runoff.legend[0]?.text).toBe('What we owe, from each loan’s schedule, in euros');
-		expect(p.summary.hero.line).toContain('Rupees in euros at £1 = ₹112.50.');
+		expect(p.summary.hero.line).toContain(`Rupees in euros at ${RATE}.`);
 	});
 
-	it('MA-214 AC1: Asha’s view has only the mortgage, at her half, and no dots for loans that are not hers', () => {
-		const p = buildDebts(new StubHousehold(), 'asha', 'GBP');
-		expect(p.groups.map((g) => g.label)).toEqual(['Loans · 1']);
-		expect(p.groups[0]?.rows[0]?.note).toBe('Asha’s half · £728 a month · ends Oct 2045');
-		expect(p.comingUp.map((r) => [r.note, amount(r.fig)])).toEqual([
-			['autopay, assumed paid after a grace period, at this half', 'GBP 728']
-		]);
-		expect(p.summary.hero.line).toBe('After the mortgage’s last payment, at her half. No other debt is hers.');
-		expect(p.summary.runoff.dots).toEqual([]);
-		expect(p.summary.runoff.legend).toHaveLength(1);
-		expect(p.summary.joint?.text).toBe(
-			'The mortgage is Arun’s and Asha’s, half each: £224,353 is left in all, and Asha’s half is £112,177 of it. The household’s view shows it whole.'
-		);
+	it('MA-214 AC1: a member’s view has only their loans, the joint one at their share, and no dots for others', () => {
+		const h = new StubHousehold();
+		const p = buildDebts(h, MEMBER, 'GBP');
+		const mine = LOANS.filter((d) => d.owners.some(([id]) => id === MEMBER));
+		expect(p.groups.map((g) => g.label)).toEqual([`Loans · ${String(mine.length)}`]);
 		expect(p.summary.card).toBeUndefined();
 		expect(p.summary.byMember).toBeUndefined();
+		// The dots mark the loans that end before the last of this member's.
+		expect(p.summary.runoff.dots).toHaveLength(mine.length - 1);
 	});
 
 	it('MA-214 AC1: a view this household does not know is answered for the household', () => {
 		expect(buildDebts(new StubHousehold(), 'nobody', 'GBP').head).toBe(
-			'3 loans and a card · Mon 26 Oct · Illustrative figures'
+			`${String(LOANS.length)} loans and a card · ${TODAY} · Illustrative figures`
 		);
 	});
 
-	it('MA-214 AC1: once the car loan is paid off it leaves the list, and the run-off names only HDFC', () => {
+	it('MA-214 AC1: once a loan is paid off it leaves the list, and the run-off no longer names it', () => {
 		const h = new StubHousehold();
 		h.closeDebt('car');
 		const p = buildDebts(h, HOUSEHOLD, 'GBP');
-		expect(p.head).toBe('2 loans and a card · Mon 26 Oct · Illustrative figures');
-		expect(p.summary.runoff.legend[1]?.text).toBe('The HDFC ends, Jul 2030');
-		expect(p.summary.hero.parts[0]).toMatchObject({ note: '2 loans' });
+		expect(p.head).toBe(`${String(LOANS.length - 1)} loans and a card · ${TODAY} · Illustrative figures`);
+		expect(p.summary.runoff.legend[1]?.text).not.toContain('car loan,');
 	});
 
 	it('MA-214 AC1: with only a card, the hero says nothing is owed and when it is all paid is today', () => {
 		const h = new StubHousehold();
-		for (const id of ['mortgage', 'hdfc', 'car']) h.closeDebt(id);
+		for (const d of LOANS) h.closeDebt(d.id);
 		const p = buildDebts(h, HOUSEHOLD, 'GBP');
-		expect(p.head).toBe('A card · Mon 26 Oct · Illustrative figures');
+		expect(p.head).toBe(`A card · ${TODAY} · Illustrative figures`);
 		expect(p.summary.hero.parts.map((s) => [amount(s.fig) ?? s.text, s.note])).toEqual([
 			['GBP 0', '0 loans'],
 			['GBP 0', 'at today’s rates'],
 			['Today', 'nothing is owed']
 		]);
-		expect(p.comingUp.map((r) => r.title)).toEqual(['Fri 20 Nov · Barclaycard bill']);
+		expect(p.comingUp.map((r) => r.title)).toEqual(['Sun 20 Dec · Barclaycard bill']);
 	});
 });

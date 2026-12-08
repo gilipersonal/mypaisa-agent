@@ -1,9 +1,9 @@
 /** Home's two chart cards from the stub household (MA-359; board Web v4 · Home charts, MA-355 c 1a). What we own and
  * owe is worked out from the records, as the Overview's sums are (`sums.ts`): each kind and each loan at the set's one
  * rate, the kinds rounded by largest remainder so they add up to what is owned. Invested against owed is the figure
- * set's own `home_charts` (the 26 Oct run, the plan's path), copied to `future-plans.json` and held equal by a test:
- * nothing on it is worked out here but its scale, its shares and its words. The api replaces this; the cards do not
- * change. */
+ * set's own `home_charts` (MA-380: household-v5's base run of Wed 2 Dec, the plan's path, in `future-plans-v5.json`,
+ * read through the household's `plansSet`): nothing on it is worked out here but its scale, its shares and its words. The
+ * api replaces this; the cards do not change. */
 import { formatMoney } from '#lib/formatting/money.ts';
 import type {
 	AxisTick,
@@ -21,12 +21,10 @@ import type {
 	YearRow
 } from '#lib/wealth/overview.ts';
 import { dayLabel, dayParts } from './dates.ts';
-import plans from './future-plans.json';
+import type { HomeCharts } from './figures-v5.ts';
 import type { RecordCurrency, StubAsset, StubDebt, StubHousehold } from './household.ts';
 import { inCurrency, MONEY_WORDS } from './rates.ts';
 import { HOUSEHOLD, largestRemainder, toGbp, weight, type View } from './sums.ts';
-
-const SET = plans.home_charts;
 
 type KindId = 'property' | 'pensions' | 'investments' | 'deposits' | 'cash';
 /** The kinds round the ring, in the board's order, each with its chart colour. */
@@ -57,11 +55,9 @@ const MONTHS: Record<string, string> = {
 const HORIZONS = [5, 10, 20, 30] as const;
 const FOOT =
 	'On the Projection’s plan path: your records, plans and assumptions, with no market swings. Future pounds, not today’s money.';
-const PART_WORDS = {
-	held: { label: 'Held today', about: 'What is invested today: cash, deposits, investments and pensions' },
-	saved: { label: 'Saved from income', about: 'Surplus kept as cash, the SIP and LIC, less plans paid from cash' },
-	growth: { label: 'Growth and interest', about: 'Markets, deposit and cash interest, less the rupee’s drift' }
-} as const;
+/** Each part's name, and the run's own words for what it holds. */
+const PART_LABEL = { held: 'Held today', saved: 'Saved from income', growth: 'Growth and interest' } as const;
+const PART_KEY = { held: 'held_today', saved: 'saved_from_income', growth: 'growth_and_interest' } as const;
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 const whole = (n: number) => String(Math.round(n));
@@ -80,8 +76,11 @@ export function longMonth(label: string): string {
 	return `${MONTHS[month] ?? month} ${year}`;
 }
 
+/** The kinds that are property: a home, a flat, and a flat still being built (MA-380: household-v5's). */
+const PROPERTY = new Set(['property', 'property_under_construction']);
+
 export function kindOf(asset: StubAsset): KindId {
-	if (asset.kind === 'property') return 'property';
+	if (PROPERTY.has(asset.kind)) return 'property';
 	if (asset.unlocks_at !== undefined) return 'pensions';
 	if (asset.matures) return 'deposits';
 	if (CASH.has(asset.kind)) return 'cash';
@@ -196,6 +195,12 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 	});
 
 	at = 0;
+	// A loan goes by its name before its lender, unless another loan the view owes goes by the same: then its whole name.
+	const short = live.map((x) => SHORT_LOAN[x.d.id] ?? shortName(x.d.name));
+	const labelOf = (d: StubDebt) => {
+		const own = SHORT_LOAN[d.id] ?? shortName(d.name);
+		return short.filter((n) => n === own).length > 1 ? d.name : own;
+	};
 	const loans: RingPart[] = live
 		.map((x) => ({ ...x, gbp: toGbp(x.d.balance, x.d.ccy, h.rates) * x.w }))
 		.sort((a, b) => b.gbp - a.gbp)
@@ -205,7 +210,7 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 			const own = currency === 'GBP' && d.ccy !== 'GBP';
 			const part: RingPart = {
 				id: d.id,
-				label: SHORT_LOAN[d.id] ?? shortName(d.name),
+				label: labelOf(d),
 				note: loanNote(d, w),
 				fig: own ? fig(d.balance * w, d.ccy) : fig(inDisplay(d.balance, d.ccy) * w, currency),
 				...(own ? { alt: fig(gbp, 'GBP') } : {}),
@@ -286,10 +291,10 @@ function point(label: string, long: string, invested: number, owed: number): Pat
 	};
 }
 
-function pathOf(): PathPoint[] {
+function pathOf(set: HomeCharts): PathPoint[] {
 	return [
-		point('Today', 'Today', SET.today.invested, SET.today.owed),
-		...SET.months.map((m) => point(m.month, longMonth(m.month), m.invested, m.owed))
+		point('Today', 'Today', set.today.invested, set.today.owed),
+		...set.months.map((m) => point(m.month, longMonth(m.month), m.invested, m.owed))
 	];
 }
 
@@ -304,8 +309,35 @@ function gapRow(p: PathPoint): YearRow {
 	};
 }
 
-function horizon(path: readonly PathPoint[], years: (typeof HORIZONS)[number], crossing: number): InvestedHorizon {
-	const set = SET.horizons[String(years) as keyof typeof SET.horizons];
+/** A part's amount, its share of what is invested by the horizon ("−6%" for a part that took away), and its width on
+ * the bar: the parts that added, on one scale; a part that took away has none. */
+function growthParts(set: HomeCharts['horizons'][string], words: HomeCharts['parts']): GrowthPart[] {
+	const pc = (n: number) => `${n < 0 ? '−' : ''}${String(Math.abs(Math.round((n / set.invested) * 100)))}%`;
+	const adds = sum([set.held_today, set.saved_from_income, set.growth_and_interest].filter((n) => n > 0));
+	const part = (id: GrowthPart['id'], n: number, tone: GrowthPart['tone']): GrowthPart => ({
+		id,
+		label: PART_LABEL[id],
+		about: capital(words[PART_KEY[id]].replaceAll("'", '’')),
+		fig: { ...fig(Math.abs(n), 'GBP'), ...(n < 0 ? { pre: '−' } : {}) },
+		shareText: pc(n),
+		bar: n > 0 ? ratio(n, adds) : 0,
+		tone
+	});
+	return [
+		part('held', set.held_today, 'g0'),
+		part('saved', set.saved_from_income, 'g1'),
+		part('growth', set.growth_and_interest, 'g2')
+	];
+}
+
+function horizon(
+	charts: HomeCharts,
+	path: readonly PathPoint[],
+	years: (typeof HORIZONS)[number],
+	crossing: number
+): InvestedHorizon {
+	const set = charts.horizons[String(years)];
+	if (!set) throw new Error(`the run has no ${String(years)}-year horizon`);
 	const last = path.findIndex((p) => p.label === set.to);
 	const drawn = path.slice(0, last + 1);
 	const max = plotMax(Math.max(...drawn.map((p) => Math.max(Number(p.invested), Number(p.owed)))));
@@ -313,32 +345,16 @@ function horizon(path: readonly PathPoint[], years: (typeof HORIZONS)[number], c
 		amount: String(n),
 		label: formatMoney(String(n), 'GBP', { compact: true })
 	}));
-	const middle = 2026 + Math.ceil(years / 2);
+	const middle = Number(charts.months[0]?.month.slice(-4) ?? 0) + Math.ceil(years / 2);
 	const midIndex = path.findIndex((p) => p.label === `Dec ${String(middle - 1)}`);
 	const axis: AxisTick[] = [
 		{ label: 'Today', at: 0 },
 		{ label: String(middle), at: midIndex / last },
 		{ label: set.to, at: 1 }
 	];
-	const invested = set.invested;
-	const pc = (n: number) => `${String(Math.round((n / invested) * 100))}%`;
-	const parts: GrowthPart[] = [
-		{ id: 'held', ...PART_WORDS.held, fig: fig(set.held_today, 'GBP'), shareText: pc(set.held_today), tone: 'g0' },
-		{
-			id: 'saved',
-			...PART_WORDS.saved,
-			fig: fig(set.saved_from_income, 'GBP'),
-			shareText: pc(set.saved_from_income),
-			tone: 'g1'
-		},
-		{
-			id: 'growth',
-			...PART_WORDS.growth,
-			fig: fig(set.growth_and_interest, 'GBP'),
-			shareText: pc(set.growth_and_interest),
-			tone: 'g2'
-		}
-	];
+	const { invested } = set;
+	const parts = growthParts(set, charts.parts);
+	const growth = parts.find((p) => p.id === 'growth');
 	const first = drawn[0];
 	const end = drawn.at(-1);
 	const cross = path[crossing];
@@ -349,24 +365,25 @@ function horizon(path: readonly PathPoint[], years: (typeof HORIZONS)[number], c
 		max: String(max),
 		lines,
 		axis,
-		crossingLabel: crossing / last >= 0.12,
-		growthShare: pc(set.growth_and_interest),
+		crossingLabel: crossing > 0 && crossing / last >= 0.12,
+		growthShare: growth?.shareText ?? '0%',
 		invested: fig(invested, 'GBP'),
 		parts,
 		aria:
 			`Invested against owed, today to ${set.to}. Invested, everything we own except property, goes from ` +
 			`${pounds(Number(first?.invested))} to ${pounds(Number(end?.invested))}. What we owe goes from ` +
 			`${pounds(Number(first?.owed))} to ${pounds(Number(end?.owed))}.` +
-			(cross && crossing <= last ? ` Invested passes owed in ${cross.long}.` : ''),
+			(cross && crossing > 0 && crossing <= last ? ` Invested passes owed in ${cross.long}.` : ''),
 		partsAria: `Where the growth comes from, by ${set.to}: ${parts.map((p) => `${p.label} ${p.shareText}`).join(', ')}.`,
 		rows: drawn.filter((p, i) => i === 0 || p.label.startsWith('Dec ')).map(gapRow)
 	};
 }
 
-/** What is invested (everything owned but property) and what is owed today, in whole pounds, from the records. */
+/** What is invested (everything owned but property, a flat being built included) and what is owed today, in whole
+ * pounds, from the records. */
 export function investedToday(h: StubHousehold): { invested: number; owed: number } {
 	return {
-		invested: Math.round(sum(h.assets.filter((a) => a.kind !== 'property').map((a) => toGbp(a.value, a.ccy, h.rates)))),
+		invested: Math.round(sum(h.assets.filter((a) => !PROPERTY.has(a.kind)).map((a) => toGbp(a.value, a.ccy, h.rates)))),
 		owed: Math.round(sum(h.debts.map((d) => toGbp(d.balance, d.ccy, h.rates))))
 	};
 }
@@ -375,9 +392,13 @@ export function investedToday(h: StubHousehold): { invested: number; owed: numbe
  * pounds: a member's view, rupees, dollars and euros say so rather than split or convert what the run does not hold (the
  * board draws no time card in rupees: the set has no rate per month). */
 export function buildInvestedOwed(h: StubHousehold, view: View, currency: DisplayCurrency): InvestedOwed {
-	const path = pathOf();
-	const crossing = path.findIndex((p) => p.label === SET.crossing.month);
-	const gap = SET.today.invested - SET.today.owed;
+	const charts = h.plansSet.home_charts;
+	const path = pathOf(charts);
+	const crossing = charts.crossing ? path.findIndex((p) => p.label === charts.crossing?.month) : -1;
+	const gap = charts.today.invested - charts.today.owed;
+	const ahead = gap >= 0;
+	// Ahead today with no crossing: invested is past owed already, and stays so while every month of the path is ahead.
+	const stays = path.every((p) => p.ahead);
 	const notes: string[] = [];
 	if (view !== HOUSEHOLD && h.member(view) !== undefined) {
 		notes.push(
@@ -391,27 +412,37 @@ export function buildInvestedOwed(h: StubHousehold, view: View, currency: Displa
 		);
 	}
 	const now = investedToday(h);
-	const changed = now.invested !== SET.today.invested || now.owed !== SET.today.owed;
+	const changed = now.invested !== charts.today.invested || now.owed !== charts.today.owed;
 	const state = h.empty ? 'empty' : now.owed === 0 ? 'nothing-owed' : 'ready';
 	return {
 		state,
 		currency: 'GBP',
 		path,
-		...(crossing > 0
-			? { crossing: { index: crossing, label: SET.crossing.month, long: longMonth(SET.crossing.month) } }
+		...(crossing > 0 && charts.crossing
+			? { crossing: { index: crossing, label: charts.crossing.month, long: longMonth(charts.crossing.month) } }
 			: {}),
-		headline: {
-			text: 'when what we have invested passes what we owe. Today it is',
-			fig: fig(Math.abs(gap), 'GBP'),
-			after: gap < 0 ? 'behind.' : 'ahead.'
-		},
-		horizons: HORIZONS.map((y) => horizon(path, y, crossing)),
+		headline:
+			crossing <= 0 && ahead
+				? {
+						already: 'Ahead today',
+						text: stays
+							? 'what we have invested stays ahead of what we owe on the plan’s path. Today it is'
+							: 'what we have invested is ahead of what we owe. Today it is',
+						fig: fig(gap, 'GBP'),
+						after: 'ahead.'
+					}
+				: {
+						text: 'when what we have invested passes what we owe. Today it is',
+						fig: fig(Math.abs(gap), 'GBP'),
+						after: ahead ? 'ahead.' : 'behind.'
+					},
+		horizons: HORIZONS.map((y) => horizon(charts, path, y, crossing)),
 		notes,
 		...(h.lastChange && changed
 			? {
 					stale: {
 						title: 'Before the latest change',
-						text: `These lines are the plan’s run of ${SET.when}. The records have changed since: ${pounds(now.invested)} invested and ${pounds(now.owed)} owed today. The next run brings the lines up to date.`
+						text: `These lines are the plan’s run of ${charts.when}. The records have changed since: ${pounds(now.invested)} invested and ${pounds(now.owed)} owed today. The next run brings the lines up to date.`
 					}
 				}
 			: {}),

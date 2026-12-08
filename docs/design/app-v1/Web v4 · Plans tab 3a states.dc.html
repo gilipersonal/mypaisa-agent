@@ -90,6 +90,7 @@
           .tl-ax > .ax0 { transform: none; }
           .tl-ax > .ax1 { transform: translateX(-100%); }
           .tl-axis .mp-chartaxis { color: var(--mp-ink-2); }
+.tl-gh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 14px 0 4px; border-top: 1px solid var(--mp-line); } .tl-gh + .tl-row { border-top: 0; } /* MA-381: a year's heading over its lanes */
           .tl-row { position: relative; align-items: center; min-height: 64px; padding: 8px 0; border-top: 1px solid var(--mp-line); box-sizing: border-box; }
           .tl-n { grid-area: n; min-width: 0; display: flex; align-items: center; gap: 10px; }
           .tl-n .mp-icontile { background: var(--mp-surface-2); color: var(--mp-ink-2); }
@@ -323,7 +324,7 @@
                             <div class="tlh tlhb"><div class="rtx fx col gap2"><span class="mp-hl">Each plan, to 2046</span><span class="mp-foot mp-ink2">from today, Thu 5 Nov</span></div><button type="button" class="cornerbtn oncard" aria-haspopup="menu" aria-label="Money: Nominal. Change it">Nominal<svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
                             <div class="tl-axis" aria-hidden="true"><span class="tl-sp"></span><div class="mp-chartaxis tl-ax"><sc-for list="{{ axis }}" as="x" hint-placeholder-count="5"><span class="{{ x.c }}" style="left: {{ x.left }}">{{ x.l }}</span></sc-for></div><span class="tl-sp"></span></div>
                             <sc-for list="{{ f.rows }}" as="r" hint-placeholder-count="7">
-                              <div class="tl-row {{ r.cls }}">
+                              <sc-if value="{{ r.gh }}"><div class="tl-gh" role="heading" aria-level="3"><span class="mp-over mp-ink2">{{ r.gh.t }}</span><span class="mp-foot mp-ink2">{{ r.gh.n }}</span></div></sc-if><div class="tl-row {{ r.cls }}">
                                 <div class="tl-n"><span class="mp-icontile"><svg class="lc lc-s" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC[r.i] }}"></path></svg></span><span class="tl-t"><span class="mp-sub mp-w6">{{ r.name }}</span><span class="mp-foot mp-ink2"><sc-for list="{{ r.sub }}" as="s" hint-placeholder-count="2"><span class="sg {{ s.c }}">{{ s.t }}</span></sc-for></span><sc-if value="{{ r.chip }}"><span class="mp-chip rchip {{ r.chip.c }}">{{ r.chip.t }}</span></sc-if></span></div>
                                 <div class="tl-l" role="img" aria-label="{{ r.aria }}">
                                   <sc-for list="{{ grid }}" as="g" hint-placeholder-count="3"><span class="tl-g" style="left: {{ g }}"></span></sc-for>
@@ -477,11 +478,17 @@
               aria: 'Replace the car: £25,000 once, in June 2031.' }
           };
           // A frame's rows: which plans, in the order they start, and each one's state.
-          const rowsOf = (ids, o) => ids.map((id) => {
+          // MA-381: the lanes come under the year each plan starts, as Web v5 · Lists 1a picks for Plans (the years as lines).
+          // With 12 plans or fewer every year is open, as here; with more, each year is one line and the next one open, eight rows then “Show all”.
+          const YEAR = { pot: 2026, bonus: 2027, wed: 2027, ext: 2027, sal: 2028, fees: 2029, fees2: 2029, hdfc: 2029, car: 2031 };
+          const grouped = (rs, idOf) => { const n = {}; rs.forEach((r, i) => { const y = YEAR[idOf(r, i)]; n[y] = (n[y] || 0) + 1; }); let last = null;
+            return rs.map((r, i) => { const y = YEAR[idOf(r, i)]; const gh = y !== last ? { t: (y === 2026 ? 'Starting this year, 2026' : 'Starting in ' + y), n: n[y] + (n[y] === 1 ? ' plan' : ' plans') } : null; last = y; return Object.assign({}, r, { gh }); }); };
+          const rowsOf = (ids, o) => grouped(ids, (r, i) => r).map((g, i) => { const id = ids[i];
             const p = P[id], paused = (o.paused || []).includes(id);
             const chip = paused ? { t: 'Paused · not counted', c: 'mp-pause' } : (p.chip || null);
             return Object.assign({}, p, {
               sub: masked(p.sub, !!o.priv), chip,
+              gh: g.gh,
               cls: [o.sel === id ? 'tl-sel' : '', paused ? 'paused' : ''].join(' ').trim(),
               menuOn: o.menu === id, menu: 'More for ' + p.name + ': open, pause, end, ask in chat',
               aria: (paused ? 'Paused, not counted. ' + p.aria : p.aria).replace(/[−+-]?[£₹][\d,]+/g, (m) => (o.priv ? 'hidden' : m))
@@ -595,6 +602,7 @@
               frames: [fr(n6, D, T[0], st.asha), fr(n6, D, T[1], st.asha), fr(n6, PH, T[0], Object.assign({ off: '-119px' }, st.asha))],
               notes: [{ h: 'Read, ask, never save:', t: 'figures show plain, without pencils, and a plan opens read-only; her chat is her own, where she can ask about a plan, see the ways to cover the wedding, or try a what-if (Web v4 · Plans in the chat 2a states).' }, { h: 'The engine’s figures', t: 'are the run after Arun’s Undo (21:18): 2046’s middle path £2,862,000; 8 in 10 runs end between £2,464,000 and £3,538,000.' }, { h: 'Colour is never alone:', t: 'the wedding’s flag says ▼ and what is short; the Ended chip says Ended.' }] }
           ];
+          boards.forEach((b) => b.notes.push({ h: 'MA-381:', t: 'the lanes come under the year each plan starts, as Web v5 · Lists 1a picks for Plans; nothing scrolls inside the card. With twelve plans or fewer every year is open, as here; with more (the real household has about thirty), each year is one line saying how many and what they come to, the next one open, eight rows and then “Show all”, which adds the rest in the page.' }));
           return {
             boards, axis, grid: [pc(25), pc(50), pc(75)],
             meet: meetOf(true),

@@ -92,7 +92,7 @@ export interface RecordRow {
 	name: string;
 	/** Where it is held and in what: "UK · £". */
 	place: string;
-	/** Set for a joint record: "Arun 50% · Asha 50%". */
+	/** Set for a joint record: each owner's name and share, "<name> 50% · <name> 50%". */
 	joint?: string;
 	note: string;
 	fig: Fig;
@@ -165,7 +165,7 @@ export interface ViewOption {
 
 export interface Overview {
 	empty: boolean;
-	/** "Household · Mon 26 Oct · Illustrative figures". */
+	/** "Household · Wed 2 Dec · Illustrative figures". */
 	head: string;
 	view: string;
 	views: ViewOption[];
@@ -215,7 +215,7 @@ export interface OwnOwe {
 	state: 'ready' | 'empty';
 	/** "36% of what we own is owed", "Nothing is owed", "No records yet". */
 	aside: string;
-	/** The lists' heads: "We own", "I own", "Asha owns". */
+	/** The lists' heads: "We own", "I own", "<name> owns". */
 	ownLabel: string;
 	oweLabel: string;
 	/** "of what we own", under the share of what is owed in the ring's centre. */
@@ -236,7 +236,7 @@ export interface OwnOwe {
 }
 
 /** One month of the plan's path: what is invested and what is owed, in whole pounds. `label` is "Nov 2026" (or "Today"),
- * `long` "November 2026" for a screen reader. */
+ * `long` "December 2026" for a screen reader. */
 export interface PathPoint {
 	label: string;
 	long: string;
@@ -254,8 +254,10 @@ export interface GrowthPart {
 	/** What it holds, in words, shown when the part is chosen. */
 	about: string;
 	fig: Fig;
-	/** Of what is invested by the horizon, rounded: "58%". */
+	/** Of what is invested by the horizon, rounded: "58%"; "−6%" for a part that took away (its `fig` carries "−"). */
 	shareText: string;
+	/** Its width on the bar, 0 to 1: the parts that added, on one scale; a part that took away has none. */
+	bar: number;
 	tone: 'g0' | 'g1' | 'g2';
 }
 
@@ -307,8 +309,9 @@ export interface InvestedOwed {
 	path: PathPoint[];
 	/** The month invested passes owed, its index in `path`, and the words around it. */
 	crossing?: { index: number; label: string; long: string };
-	/** "when what we have invested passes what we owe. Today it is" £67,827 "behind." */
-	headline: { text: string; fig: Fig; after: string };
+	/** "when what we have invested passes what we owe. Today it is" £67,827 "behind."; `already` is the big words when
+	 * there is no crossing because invested is ahead today ("Ahead today"). */
+	headline: { text: string; fig: Fig; after: string; already?: string };
 	horizons: InvestedHorizon[];
 	/** Notes the card carries above its chart: whose figures these are, and in what money. */
 	notes: string[];
@@ -337,7 +340,7 @@ export interface FlowRow {
  * admin has told MyPaisa what comes in. */
 export interface CashFlow {
 	state: 'month' | 'first-day' | 'no-budget';
-	/** "October’s cash flow". */
+	/** "December’s cash flow". */
 	title: string;
 	href: string;
 	/** What is left over (or planned to be), and the words under it. */
@@ -399,7 +402,7 @@ export interface MovedPart {
 export interface Moved {
 	state: 'ready' | 'no-prices' | 'first-day';
 	title: string;
-	/** "October, to Mon 26 Oct", "Asha · October, to Mon 26 Oct". */
+	/** "November, to Tue 1 Dec", "<name> · November, to Tue 1 Dec". */
 	aside: string;
 	head?: { fig: Fig; up: boolean; line: Said[] };
 	wait?: { title: string; text: string };

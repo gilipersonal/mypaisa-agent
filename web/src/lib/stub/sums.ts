@@ -3,7 +3,9 @@
  * largest remainder so its parts always add up to the total shown. A stand-in for the engine (MA-191), kept honest by
  * the figure set's own totals in its test. */
 import type { Rates } from '#lib/formatting/fx.ts';
+import type { Currency } from '#lib/formatting/money.ts';
 import type { RecordCurrency, Share, StubAsset, StubHousehold } from './household.ts';
+import { inCurrency } from './rates.ts';
 
 /** `household`, or a member's id for that member's share of every record. */
 export type View = string;
@@ -60,9 +62,10 @@ export function largestRemainder(parts: readonly number[], total: number): numbe
 	return floors;
 }
 
-/** Liquid now, paying out on a day (a fixed term), or locked: a home, or a pension until an age. */
+/** Liquid now (a deposit that has matured is: MA-378), paying out on a day (a fixed term), or locked: a home, or a
+ * pension until an age. */
 export function liquidityOf(asset: StubAsset): Liquidity {
-	if (asset.liquidity === 'liquid') return 'liquid';
+	if (asset.liquidity === 'liquid' || asset.liquidity === 'matured') return 'liquid';
 	return asset.matures ? 'fixed' : 'locked';
 }
 
@@ -122,4 +125,11 @@ export function totals(h: StubHousehold, view: View): Totals {
 		nAssets: assets.length,
 		nDebts: debts.length
 	};
+}
+
+/** Net worth as Home's hero shows it (MA-380 AC4, MA-365): the view's pound total, rounded once, and in any other
+ * currency that total at the day's rate, rounded once. The Projection's year 0 is this same figure. */
+export function netWorth(h: StubHousehold, currency: Currency, view: View = HOUSEHOLD): number {
+	const { net } = totals(h, view);
+	return currency === 'GBP' ? net : inCurrency(net, 'GBP', currency, h.rates);
 }

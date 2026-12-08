@@ -5,7 +5,7 @@
  * last answer brings the Confirm card, held in place while the engine works it out. The currency check (MA-156, 1b)
  * asks again in the holding's currency. A question left for a day closes in place (§8.1), as does a Confirm, with Start
  * again. Each member's flows are their own; only an admin changes a record, and a member is refused before any
- * question, her own settings excepted. The words are the board's; every figure is the stub's (`#lib/stub/flows.ts`). */
+ * question, their own settings excepted. The words are the board's; every figure is the stub's (`#lib/stub/flows.ts`). */
 import type { CardRow, ConfirmBody, ConfirmCard } from '#lib/cards/kinds.ts';
 import type { FlowAnswer, QuestionBody, QuestionCard } from '#lib/cards/flow.ts';
 import { CARD_SCHEMA_VERSION, type CardEnvelope } from '#lib/cards/types.ts';
@@ -18,18 +18,23 @@ import {
 	VALUED,
 	dayFrom,
 	holdingNamed,
+	holdingNote,
 	holdingOf,
+	holdingPrice,
+	holdingWhere,
 	money,
 	netWorths,
 	nextValuation,
 	ownersOf,
 	rounded,
 	valuedNamed,
+	valuedNote,
 	whenLabel,
 	type FlowScenario
 } from '#lib/stub/flows.ts';
-import type { StubAsset, StubHousehold } from '#lib/stub/household.ts';
+import { DEFAULT_MEMBER, type StubAsset, type StubHousehold } from '#lib/stub/household.ts';
 import { monzoSavings } from '#lib/stub/records.ts';
+import { adminName } from '#lib/stub/record-parts.ts';
 import { timeOf } from './days.ts';
 import type { CardAction, Outgoing } from './transport.ts';
 
@@ -147,7 +152,7 @@ export class FlowScript {
 
 	/** The member whose conversation this is. */
 	get #me(): string {
-		return this.host.member?.() ?? this.host.household()?.me ?? 'arun';
+		return this.host.member?.() ?? this.host.household()?.me ?? DEFAULT_MEMBER;
 	}
 
 	#admin(): boolean {
@@ -235,7 +240,7 @@ export class FlowScript {
 							? 'holding'
 							: undefined;
 		if (!kind || !h) return false;
-		// Only an admin changes a record: a member is told at once, before any question (board 6). Her settings are hers.
+		// Only an admin changes a record: a member is told at once, before any question (board 6). Their settings are their own.
 		if (kind !== 'setting' && !this.#admin()) {
 			this.#refuse(message.id, text, put);
 			return true;
@@ -443,12 +448,10 @@ export class FlowScript {
 					more: {
 						less: 'Fewer',
 						items: [
-							...owned.map((x) => ({
-								id: x.id,
-								name: h?.assets.find((a) => a.id === x.id)?.name ?? x.short,
-								note: x.note,
-								tile: tileOf(h?.assets.find((a) => a.id === x.id)?.ccy ?? 'GBP')
-							})),
+							...owned.flatMap((x) => {
+								const a = h?.assets.find((r) => r.id === x.id);
+								return a && h ? [{ id: x.id, name: a.name, note: holdingNote(h, a), tile: tileOf(a.ccy) }] : [];
+							}),
 							{ id: 'new', name: 'Something new', note: 'add it first, then log the money', tile: '+' as const }
 						]
 					},
@@ -489,7 +492,12 @@ export class FlowScript {
 					more: {
 						less: 'Fewer',
 						items: [
-							...records.map(({ v, a }) => ({ id: a.id, name: a.name, note: v.note, tile: tileOf(a.ccy) })),
+							...records.map(({ a }) => ({
+								id: a.id,
+								name: a.name,
+								note: h ? valuedNote(h, a) : '',
+								tile: tileOf(a.ccy)
+							})),
 							{ id: 'new', name: 'Something new', note: 'add it first, then log the money', tile: '+' as const }
 						]
 					},
@@ -806,7 +814,7 @@ export class FlowScript {
 		}
 		if (field === 'when') {
 			const day = dateOf(text, h);
-			if (!day) return 'I need a day, like today, yesterday or 22 Oct.';
+			if (!day) return `I need a day, like today, yesterday or ${shortDay(dayFrom(h, -4))}.`;
 			if (day > h.today) return `Days after today can’t be picked: a day up to ${dayLabel(h.today)}.`;
 			flow.values.when = day;
 			return undefined;
@@ -929,9 +937,9 @@ export class FlowScript {
 		}
 		if (flow.kind === 'holding' && h) {
 			const amount = Number(v.balance ?? 0);
-			const record = monzoSavings(String(amount), v.whose === 'asha' ? 'asha' : 'arun');
+			const record = monzoSavings(String(amount), [v.whose ?? this.#me]);
 			const nw = netWorths(h, record);
-			const name = h.member(v.whose ?? '')?.name ?? 'Arun';
+			const name = h.member(v.whose ?? this.#me)?.name ?? '';
 			return {
 				over: 'New savings account',
 				title: 'Instant access savings · Monzo',
@@ -1021,7 +1029,8 @@ export class FlowScript {
 						: `Fee of ${m(amount)} on ${name}`;
 		const day = dayLabel(v.when ?? h?.today ?? '');
 		const trades = kind === 'bought' || kind === 'sold';
-		const units = trades && x?.price ? amount / x.price.value : undefined;
+		const price = x && asset && h ? holdingPrice(h, x, asset) : undefined;
+		const units = trades && price ? amount / price.value : undefined;
 		const about = units === undefined ? '' : rounded(units, 1).toFixed(1);
 		const before = asset?.value ?? 0;
 		const after = rounded(before + (kind === 'sold' ? -amount : amount), 2);
@@ -1035,10 +1044,10 @@ export class FlowScript {
 				label: 'Event',
 				value: `transaction · ${kind === 'bought' ? 'buy' : kind === 'sold' ? 'sell' : kind} · ${x?.id ?? ''}`
 			},
-			...(units !== undefined && x?.price
+			...(units !== undefined && price
 				? [
-						{ label: 'Units', value: `${m(amount)} ÷ ${x.price.value.toFixed(2)} = ${units.toFixed(2)}` },
-						{ label: priceLabel, value: x.price.source }
+						{ label: 'Units', value: `${m(amount)} ÷ ${price.value.toFixed(2)} = ${units.toFixed(2)}` },
+						{ label: priceLabel, value: price.source }
 					]
 				: []),
 			...(ecb && typedWords ? [{ label: 'Rate', value: `${typedWords.rate} · ${typedWords.sum}` }] : []),
@@ -1060,8 +1069,8 @@ export class FlowScript {
 					{ label: 'You typed', value: typedWords.typed },
 					{ label: 'Rate', value: typedWords.rate },
 					{ label: 'On', value: day },
-					...(units !== undefined && x?.price
-						? [{ label: 'Units', value: `about ${about}, at NAV ${x.price.value.toFixed(2)}` }]
+					...(units !== undefined && price
+						? [{ label: 'Units', value: `about ${about}, at NAV ${price.value.toFixed(2)}` }]
 						: [])
 				],
 				saved,
@@ -1073,7 +1082,7 @@ export class FlowScript {
 					rows: [
 						{ label: 'Recorded', value: 'in pounds, the ECB estimate' },
 						{ label: 'You typed', value: 'in rupees' },
-						{ label: 'Rate', value: 'ECB, Fri 23 Oct' },
+						{ label: 'Rate', value: `ECB, ${dayLabel(h?.rates.day ?? '')}` },
 						{ label: 'On', value: day },
 						...(units !== undefined ? [{ label: 'Units', value: 'hidden' }] : [])
 					],
@@ -1090,16 +1099,16 @@ export class FlowScript {
 			over: 'Log a transaction',
 			title,
 			rows: [
-				{ label: 'Holding', value: `${asset?.name ?? ''}, ${x?.where ?? ''}` },
+				{ label: 'Holding', value: `${asset?.name ?? ''}, ${asset && h ? holdingWhere(h, asset, x) : ''}` },
 				{ label: 'Amount', value: m(amount) },
 				{ label: 'On', value: day },
-				...(units !== undefined && x?.price
+				...(units !== undefined && price
 					? [
 							{
 								label: 'Units',
-								value: `about ${about}, at ${x.price.words}`,
+								value: `about ${about}, at ${price.words}`,
 								// MA-34 (e1): the one field the card is unsure of, with the draft card's amber mark
-								...(x.broker
+								...(x?.broker
 									? { unsure: { mark: 'not exact yet', reason: `Exact with ${x.broker}’s contract note` } }
 									: {})
 							}
@@ -1115,14 +1124,14 @@ export class FlowScript {
 		};
 	}
 
-	/** The typed amount and the rate a currency check recorded at: "₹20,000", "£1 = ₹112.50 · ECB, Fri 23 Oct". */
+	/** The typed amount and the rate a currency check recorded at: "₹20,000", "£1 = ₹110.18 · ECB, Tue 1 Dec". */
 	#typedWords(flow: Flow): { typed: string; rate: string; sum: string } | undefined {
 		const h = this.host.household();
 		const was = flow.typed;
 		if (!h || !was) return undefined;
 		return {
 			typed: money(was.amount, was.ccy),
-			rate: `£1 = ${money(h.fx, 'INR')} · ECB, Fri 23 Oct`,
+			rate: `£1 = ${money(h.fx, 'INR')} · ECB, ${dayLabel(h.rates.day)}`,
 			sum: `${money(was.amount, was.ccy)} ÷ ${String(h.fx)} = ${money(Number(flow.values.amount ?? 0), 'GBP')}`
 		};
 	}
@@ -1167,7 +1176,7 @@ export class FlowScript {
 			this.#keepUndo(flow, saved, asset, left);
 			this.host.emit('records.changed', { record_id: asset.id, reason: 'updated' });
 		} else if (h && flow.kind === 'holding') {
-			const record = monzoSavings(v.balance ?? '0', v.whose === 'asha' ? 'asha' : 'arun');
+			const record = monzoSavings(v.balance ?? '0', [v.whose ?? this.#me]);
 			h.add(record, now, 'added in the chat');
 			this.host.emit('records.changed', { record_id: record.id, reason: 'added' });
 		} else if (flow.kind === 'setting') {
@@ -1419,7 +1428,7 @@ export class FlowScript {
 	/** A member who is not an admin: refused at once, before any question; nothing is saved and nothing is asked. */
 	#refuse(id: string, text: string, put: RegExpExecArray | null): void {
 		const h = this.host.household();
-		const admin = h?.members.find((m) => m.admin)?.name ?? 'Arun';
+		const admin = h ? adminName(h) : 'An admin';
 		const holding = put?.[3] ? holdingNamed(put[3]) : undefined;
 		const amount = put?.[2] ? amountOf(put[2]) : undefined;
 		const said =
@@ -1453,7 +1462,7 @@ export class FlowScript {
 		this.#replace(flow, cardId, { ...card, body: rest });
 		this.#say(
 			`${cardId}.told`,
-			`${admin} will see it in his chat once MyPaisa is connected; in this preview nothing is sent. Nothing is saved.`
+			`${admin} will see it in their chat once MyPaisa is connected; in this preview nothing is sent. Nothing is saved.`
 		);
 	}
 

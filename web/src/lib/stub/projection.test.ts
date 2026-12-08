@@ -1,16 +1,33 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+/** The stubbed Projection on household-v5 (MA-224, MA-380). Every figure it shows is checked against the oracle: the
+ * future plans' base run (`fanOf('base')`), their assumptions, milestones and plan items, and Home's own net worth for
+ * year 0 (MA-365); never against a figure the code under test worked out. Words stay literals. */
 import { describe, expect, it } from 'vitest';
 import { timeOf } from '#lib/chat/days.ts';
+import { rateText } from '#lib/formatting/fx.ts';
+import { formatMoney } from '#lib/formatting/money.ts';
+import { monthLabel } from '#lib/wealth/correct.ts';
+import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 import type { Assumption, PlanItem, Projection } from '#lib/wealth/projection.ts';
-import extract from './future-plans.json';
+import { dayLabel, shortDay } from './dates.ts';
+import { PLANS, SCENES, type FuturePlans } from './figures-v5.ts';
 import { StubHousehold } from './household.ts';
+import { V5, adminOf, expectAt, fanYear, figuresWith, nonAdmins, plansWith } from './oracle.ts';
 import { buildProjection, correctProjection, fanScale, lineLabel, yearsTo } from './projection.ts';
+import { monzoSavings } from './records.ts';
+import { netWorth } from './sums.ts';
 
-const AT = new Date('2026-10-26T10:40:00');
-const source = JSON.parse(
-	readFileSync(fileURLToPath(new URL('../../../../docs/design/figures/future-plans-v4.json', import.meta.url)), 'utf8')
-) as { R26: unknown; settings: Record<string, unknown> };
+const TODAY = V5.clock.today;
+const AT = new Date(`${TODAY}T10:40:00`);
+const DAY = dayLabel(TODAY);
+const BASE = Number(TODAY.slice(0, 4));
+const RUN = PLANS.base.when;
+const ADMIN = adminOf();
+const [OTHER] = nonAdmins();
+const UK = PLANS.settings.inflation_keys.UK ?? 0;
+const INDIA = PLANS.settings.inflation_keys.India ?? 0;
+const FX = V5.fx.rates.GBPINR;
+const pounds = (n: number) => formatMoney(String(n), 'GBP', { whole: true });
+const pct = (r: number) => `${String(Number((r * 100).toFixed(2)))}%`;
 
 const rows = (p: Projection): Assumption[] => p.assumptions.groups.flatMap((g) => g.rows);
 function row(p: Projection, id: string): Assumption {
@@ -23,14 +40,34 @@ function plan(p: Projection, id: string): PlanItem {
 	if (!found) throw new Error(`no plan item ${id}`);
 	return found;
 }
+function setItem(id: string) {
+	const found = PLANS.plan_items.find((p) => p.id === id);
+	if (!found) throw new Error(`no plan item ${id} in the set`);
+	return found;
+}
+const within = (years: number) => PLANS.milestones.filter((m) => yearsTo(TODAY, m.when) <= years);
+const hdfcEnds = PLANS.milestones.find((m) => /^Home loan · HDFC\b.*paid off$/.test(m.what));
+const mortgageEnds = PLANS.milestones.find((m) => /^Mortgage\b.*paid off$/.test(m.what));
+const firstRetires = PLANS.milestones.find((m) => /\bretires\b/.test(m.what));
+/** The first growth class with one rate an admin may correct, and the class each deposit and policy keeps its own. */
+const RATED = PLANS.assumptions.find((a) => a.rate !== null && a.rate > 0 && a.id !== 'pot');
+const UNRATED = PLANS.assumptions.find((a) => a.rate === null);
 
-describe('the figures the stubbed Projection reads', () => {
-	it('are the figure set’s own: the 26 Oct run and the settings, part for part', () => {
-		expect(extract.R26).toEqual(source.R26);
-		for (const [key, value] of Object.entries(extract.settings)) expect(value).toEqual(source.settings[key]);
-		expect(extract.settings.surplus_rule).toMatch(/^All to cash/);
-	});
-});
+/** What a Projection built on a household misses of the oracle's base run, year 0 and assumptions: none on v5. */
+function misses(h: StubHousehold): string[] {
+	const p = buildProjection(h, 20, 'nominal', 'GBP');
+	const out: string[] = [];
+	if (p.hero.from.amount !== String(netWorth(h, 'GBP'))) out.push('year 0');
+	for (const point of p.fan.points.slice(1)) {
+		const want = fanYear('base', point.year);
+		if ([point.low, point.mid, point.high].join() !== [want.p10, want.p50, want.p90].join()) {
+			out.push(`fan ${String(point.year)}`);
+		}
+	}
+	const names = rows(p).map((r) => r.name);
+	if (names.join() !== PLANS.assumptions.map((a) => a.name).join()) out.push('assumptions');
+	return out;
+}
 
 describe('the fan’s scale', () => {
 	it('gives the four scales the board draws', () => {
@@ -60,145 +97,198 @@ describe('the fan’s scale', () => {
 		expect(lineLabel(1_500_000, 'EUR')).toBe('€1.5m');
 	});
 
-	it('places a month as the board does: years from Mon 26 Oct 2026', () => {
-		expect(yearsTo('2026-10-26', '2030-07-05')).toBeCloseTo(2030 + 6 / 12 - (2026 + 9 / 12 + 25 / 365), 10);
+	it('places a day or a month as the board does: years from today, a later day of today’s month ahead of it', () => {
+		expect(yearsTo('2026-10-26', '2030-07-05')).toBeCloseTo(2030 + 6 / 12 + 4 / 365 - (2026 + 9 / 12 + 25 / 365), 10);
 		expect(yearsTo('2026-10-26', '2027-06')).toBeCloseTo(0.5982, 3);
+		expect(yearsTo('2026-12-02', '2026-12-10')).toBeCloseTo(8 / 365, 10);
+	});
+});
+
+describe('MA-380 AC4: the Projection starts where Home’s hero stands', () => {
+	it('MA-380 AC4: the Projection starts at Home’s hero, in pounds and rupees, and moves with it (fixes MA-365)', () => {
+		// Home's hero is `netWorth(h, currency)` (sums.ts, MA-380): the start is read against it and against the oracle.
+		const both = (h: StubHousehold) => {
+			const at = (c: 'GBP' | 'INR') => ({
+				start: buildProjection(h, 20, 'today', c).hero.from.amount,
+				hero: String(netWorth(h, c))
+			});
+			return { GBP: at('GBP'), INR: at('INR') };
+		};
+		// on the default household: the start is Home's hero, the oracle's own net worth
+		const h = new StubHousehold();
+		const before = both(h);
+		expect(before.GBP.start).toBe(String(expectAt('start').net_gbp));
+		expect(before.INR.start).toBe(String(expectAt('start').net_inr));
+		for (const c of ['GBP', 'INR'] as const) expect(before[c].start).toBe(before[c].hero);
+		// still equal after the chat's first record
+		h.add(monzoSavings(String(SCENES.first_record.record.value), [h.me]), AT, 'added in the chat');
+		const added = both(h);
+		expect(added.GBP.start).toBe(String(expectAt('after_first_record').net_gbp));
+		for (const c of ['GBP', 'INR'] as const) expect(added[c].start).toBe(added[c].hero);
+		// one asset raised by £1,000 on a copy of the set: the hero and the start move by exactly £1,000
+		const raised = new StubHousehold({
+			figures: figuresWith((set) => {
+				const target = set.assets.find((a) => a.ccy === 'GBP' && a.stale !== true && typeof a.value === 'number');
+				if (!target) throw new Error('No pound asset to raise.');
+				target.value += 1000;
+			})
+		});
+		const moved = both(raised);
+		expect(Number(moved.GBP.start) - Number(before.GBP.start)).toBe(1000);
+		expect(Number(moved.GBP.hero) - Number(before.GBP.hero)).toBe(1000);
+		for (const c of ['GBP', 'INR'] as const) expect(moved[c].start).toBe(moved[c].hero);
+	});
+
+	it('MA-380 AC2: reads the run, year 0 and the assumptions from the household’s own future plans', () => {
+		expect(misses(new StubHousehold())).toEqual([]);
+		const planted = plansWith((set: FuturePlans) => {
+			const year = set.base.fan.find((r) => r.year === BASE + 20);
+			if (year) year.p50 += 1000;
+		});
+		expect(misses(new StubHousehold({ plans: planted }))).toEqual([`fan ${String(BASE + 20)}`]);
 	});
 });
 
 describe('the Projection in pounds of each year, to 20 years', () => {
 	const p = buildProjection(new StubHousehold(), 20, 'nominal', 'GBP');
+	const end = fanYear('base', BASE + 20);
+	const start = expectAt('start').net_gbp;
 
 	it('says what it is drawn in and which run it is', () => {
-		expect(p.head).toBe(
-			'Net worth over the next 20 years, in the pounds of each year · the engine’s run, Mon 26 Oct 09:53'
-		);
+		expect(p.head).toBe(`Net worth over the next 20 years, in the pounds of each year · the engine’s run, ${RUN}`);
 		expect(p.empty).toBe(false);
 		expect([p.horizon, p.money, p.currency]).toEqual([20, 'nominal', 'GBP']);
 	});
 
-	it('leads with the middle path in 2046 and where 8 in 10 runs end', () => {
+	it('leads with the middle path in twenty years and where 8 in 10 runs end', () => {
 		expect(p.hero).toEqual({
-			over: 'Middle path in 2046',
-			mid: { amount: '3378000', currency: 'GBP' },
-			from: { amount: '457951', currency: 'GBP' },
-			low: { amount: '2980000', currency: 'GBP' },
-			high: { amount: '4055000', currency: 'GBP' }
+			over: `Middle path in ${String(BASE + 20)}`,
+			mid: { amount: String(end.p50), currency: 'GBP' },
+			from: { amount: String(start), currency: 'GBP' },
+			low: { amount: String(end.p10), currency: 'GBP' },
+			high: { amount: String(end.p90), currency: 'GBP' }
 		});
 	});
 
-	it('draws the fan to £4.5m with lines at £1m to £4m', () => {
-		expect(p.fan.max).toBe('4500000');
-		expect(p.fan.lines.map((l) => l.label)).toEqual(['£1m', '£2m', '£3m', '£4m']);
+	it('draws the fan from today’s net worth through the run’s years, on a scale that holds it', () => {
 		expect(p.fan.points).toHaveLength(21);
-		expect(p.fan.points[0]).toEqual({ year: 2026, low: '457951', mid: '457951', high: '457951' });
-		expect(p.fan.points[10]).toEqual({ year: 2036, low: '1213000', mid: '1472000', high: '1710000' });
+		expect(p.fan.points[0]).toEqual({ year: BASE, low: String(start), mid: String(start), high: String(start) });
+		const ten = fanYear('base', BASE + 10);
+		expect(p.fan.points[10]).toEqual({
+			year: BASE + 10,
+			low: String(ten.p10),
+			mid: String(ten.p50),
+			high: String(ten.p90)
+		});
+		expect(Number(p.fan.max)).toBeGreaterThan(end.p90);
+		expect(p.fan.lines.length).toBeGreaterThanOrEqual(2);
+		expect(p.fan.lines.every((l) => l.label === lineLabel(Number(l.amount), 'GBP'))).toBe(true);
 		expect(p.fan.axis).toEqual([
 			{ label: 'Today', at: 0 },
-			{ label: '2031', at: 0.25, minor: true },
-			{ label: '2036', at: 0.5 },
-			{ label: '2041', at: 0.75, minor: true },
-			{ label: '2046', at: 1 }
+			{ label: String(BASE + 5), at: 0.25, minor: true },
+			{ label: String(BASE + 10), at: 0.5 },
+			{ label: String(BASE + 15), at: 0.75, minor: true },
+			{ label: String(BASE + 20), at: 1 }
 		]);
 	});
 
-	it('marks the milestones and the one-off plan items on the line, each by its shape', () => {
-		const by = (shape: string) => p.fan.marks.filter((m) => m.shape === shape).map((m) => m.id);
-		expect(by('dot')).toEqual(['2029-02-20', '2030-07-05', '2045-10-01']);
-		expect(by('tick')).toEqual(['2026-12-14', '2028-06-30', '2029-03-10', '2031-03-28']);
-		expect(by('square')).toEqual(['extension', 'car2']);
-		expect(p.fan.marks.filter((m) => m.label).map((m) => m.label)).toEqual(['HDFC loan ends']);
+	it('marks the milestones and the one-off plan items on the line, each by its shape, each once', () => {
+		const ids = p.fan.marks.map((m) => m.id);
+		expect(new Set(ids).size).toBe(ids.length);
+		expect(p.fan.marks).toHaveLength(within(20).length + 2);
+		expect(p.fan.marks.filter((m) => m.shape === 'square').map((m) => m.id)).toEqual(['extension', 'car2']);
+		expect(p.fan.marks.filter((m) => m.label).map((m) => [m.id, m.label])).toEqual([
+			[hdfcEnds?.when, 'HDFC loan ends']
+		]);
+		const dot = (what: RegExp) =>
+			p.fan.marks.find((m) => m.id === PLANS.milestones.find((x) => what.test(x.what))?.when);
+		expect(dot(/paid off$/)?.shape).toBe('dot');
+		expect(dot(/matures$/)?.shape).toBe('tick');
 		expect(p.fan.marks.every((m) => m.at > 0 && m.at <= 20)).toBe(true);
 	});
 
 	it('gives a screen reader the board’s sentence, and another while amounts are hidden', () => {
 		expect(p.fan.aria).toBe(
-			'Net worth to 2046: the middle path from £457,951 to £3,378,000, with 8 in 10 runs between £2,980,000 and £4,055,000; milestones listed below.'
+			`Net worth to ${String(BASE + 20)}: the middle path from ${pounds(start)} to ${pounds(end.p50)}, with 8 in 10 runs between ${pounds(end.p10)} and ${pounds(end.p90)}; milestones listed below.`
 		);
-		expect(p.fan.ariaPrivate).toBe('Net worth to 2046: amounts hidden in privacy mode; milestones listed below.');
+		expect(p.fan.ariaPrivate).toBe(
+			`Net worth to ${String(BASE + 20)}: amounts hidden in privacy mode; milestones listed below.`
+		);
 	});
 
-	it('lists the milestones within the horizon, with what each pays or frees', () => {
-		expect(p.milestones.map((m) => m.title)).toEqual([
-			'Asha’s fixed-rate saver matures',
-			'Mortgage fixed rate ends',
-			'Car loan paid off',
-			'SBI FD matures',
-			'HDFC home loan paid off',
-			'LIC policy matures',
-			'Mortgage paid off'
-		]);
-		expect(p.milestones[0]).toEqual({
-			id: '2026-12-14',
-			icon: 'piggy-bank',
-			title: 'Asha’s fixed-rate saver matures',
-			shape: 'tick',
-			when: '14 Dec 2026',
-			fig: { amount: '10460', currency: 'GBP' }
+	it('lists the milestones within the horizon in the set’s words, with what each pays or frees', () => {
+		const set = within(20);
+		expect(p.milestones.map((m) => m.title)).toEqual(set.map((m) => m.what.replace(/'/g, '’')));
+		expect(p.milestones.map((m) => m.when)).toEqual(set.map((m) => `${shortDay(m.when)} ${m.when.slice(0, 4)}`));
+		const paying = set.findIndex((m) => m.amount?.startsWith('£'));
+		expect(p.milestones[paying]?.fig).toEqual({
+			amount: set[paying]?.amount?.replace(/[£,]/g, ''),
+			currency: 'GBP'
 		});
-		expect(p.milestones[1]?.note).toBe('then a variable rate');
-		expect(p.milestones[3]?.fig).toEqual({ amount: '617538', currency: 'INR' });
-		expect(p.milestones[4]?.noteFig).toEqual({ amount: '39390', currency: 'INR', pre: 'frees ', post: ' a month' });
+		const freeing = set.findIndex((m) => m.frees?.startsWith('₹'));
+		expect(p.milestones[freeing]?.noteFig).toEqual({
+			amount: set[freeing]?.frees?.replace(/[₹,]|( a month)$/g, ''),
+			currency: 'INR',
+			pre: 'frees ',
+			post: ' a month'
+		});
+		expect(p.milestones.find((m) => m.title.endsWith('rate ends'))?.note).toBe('then a variable rate');
 	});
 
 	it('lists the plan items, an admin’s to correct', () => {
 		expect(p.plan.aside).toBe('yours to change, as an admin');
 		expect(p.plan.canAdd).toBe(true);
 		expect(p.plan.note).toBeUndefined();
+		const [extension, bonus, car] = [setItem('extension'), setItem('bonus'), setItem('car2')];
 		expect(p.plan.items.map((i) => [i.icon, i.title, i.when, `${i.fig.pre ?? ''}${i.fig.amount}`])).toEqual([
-			['construction', 'Home extension', 'Once, Jun 2027', '−35000'],
-			['gift', 'Asha’s annual bonus', 'Every March, 2027 to 2052', '+3000'],
-			['car', 'Replace the car', 'Once, Jun 2031', '−25000']
+			['construction', extension.what, `Once, ${monthLabel(extension.when)}`, `−${String(-extension.amount)}`],
+			[
+				'gift',
+				bonus.what.replace(/'/g, '’'),
+				`Every March, ${bonus.when.slice(0, 4)} to ${(bonus.until ?? '').slice(0, 4)}`,
+				`+${String(bonus.amount)}`
+			],
+			['car', car.what, `Once, ${monthLabel(car.when)}`, `−${String(-car.amount)}`]
 		]);
 		expect(plan(p, 'bonus').edit).toMatchObject({
 			kind: 'rate',
-			title: 'Asha’s annual bonus · +£3,000 every March, 2027 to 2052',
 			field: 'Grows each year',
 			unit: '% a year',
 			before: { text: 'No growth' },
-			hint: 'Asha’s salary growth is 3.5% a year, from the assumptions.'
+			hint: `Salaries grow ${pct(PLANS.settings.salary_growth)} a year in the run.`
 		});
 		expect(plan(p, 'bonus').edit?.current).toBeUndefined();
 		expect(plan(p, 'extension').edit).toMatchObject({
 			kind: 'amount',
-			title: 'Home extension · −£35,000 once, Jun 2027',
+			title: `${extension.what} · −${pounds(-extension.amount)} once, ${monthLabel(extension.when)}`,
 			lead: '−£',
 			sign: '−',
 			currency: 'GBP',
-			current: '35000'
+			current: String(-extension.amount)
 		});
 	});
 
-	it('gives the eleven assumptions, each with its source', () => {
-		expect(p.assumptions.groups.map((g) => g.title)).toEqual(['Returns', 'Pay, a year', 'Prices, a year']);
-		expect(rows(p).map((r) => [r.name, r.value, r.source.label])).toEqual([
-			['Parag Parikh Flexi Cap', '9.06%', 'History, shrunk to a prior'],
-			['Balanced and the ETFs', '6%', 'Prior'],
-			['Home, Reading', '3%', 'Prior'],
-			['Flat, Pune', '5%', 'Prior'],
-			['SBI fixed deposit', '7.1%', 'Contract'],
-			['PPF', '7.1%', 'Contract'],
-			['Cash', '3%', 'Prior'],
-			['Arun’s salary growth', '4.17%', 'History and prior'],
-			['Asha’s salary growth', '3.5%', 'History and prior'],
-			['UK inflation', '2.5%', 'Prior'],
-			['India inflation', '5%', 'Prior']
-		]);
-		expect(row(p, 'cash').why).toBe('Long-run UK savings rates. Each month’s surplus stays as cash.');
+	it('gives one assumption per growth class and one for the pot, each with its source, as the set holds them', () => {
+		expect(p.assumptions.groups.map((g) => g.title)).toEqual(['Growth, a year', 'Each month’s surplus']);
+		expect(rows(p).map((r) => [r.id, r.name, r.value, r.source.label])).toEqual(
+			PLANS.assumptions.map((a) => [a.id, a.name, a.rate === null ? 'Each its own' : pct(a.rate), a.source])
+		);
+		expect(p.assumptions.groups[1]?.rows.map((r) => r.id)).toEqual(['pot']);
 		expect(p.assumptions.locked).toBe(false);
 		expect(p.assumptions.note).toBe('Click a figure to correct it. Only an admin can; each change is audited.');
-		expect(row(p, 'pay_arun').edit).toEqual({
+		if (!RATED || !UNRATED) throw new Error('The set has no rated and unrated class.');
+		expect(row(p, RATED.id).edit).toEqual({
 			target: 'assumption',
-			id: 'pay_arun',
+			id: RATED.id,
 			kind: 'rate',
-			title: 'Arun’s salary growth',
-			field: 'A year · now 4.17%, his history blended with a prior',
+			title: RATED.name,
+			field: `A year · now ${pct(RATED.rate ?? 0)}, ${RATED.source.charAt(0).toLowerCase()}${RATED.source.slice(1)}`,
 			unit: '%',
-			current: '4.17',
-			before: { text: '4.17%' },
-			hint: 'His own 4.8% a year since 2022, without the UK’s 3.5% blended in.'
+			current: pct(RATED.rate ?? 0).slice(0, -1),
+			before: { text: pct(RATED.rate ?? 0) }
 		});
-		expect(row(p, 'ppf').edit?.hint).toBeUndefined();
+		// a class whose figures are each its own contract's is said, not corrected here
+		expect(row(p, UNRATED.id).edit).toBeUndefined();
 	});
 
 	it('offers the board’s three questions, and says the figures are illustrative', () => {
@@ -207,123 +297,125 @@ describe('the Projection in pounds of each year, to 20 years', () => {
 			'What if the plan items fall away?',
 			'What moves the line most?'
 		]);
-		expect(p.foot).toMatch(/^Illustrative figures from the v4 figure set\. A projection, not a promise/);
+		expect(p.foot).toMatch(/^Illustrative figures from household-v5\. A projection, not a promise/);
 	});
 });
 
 describe('the other horizons', () => {
-	it('30 years runs to £7m with lines at £2m, £4m and £6m, and names its two late milestones', () => {
+	it('30 years runs to the run’s last year, and names the mortgage’s end and the first to retire', () => {
 		const p = buildProjection(new StubHousehold(), 30, 'nominal', 'GBP');
-		expect(p.hero.over).toBe('Middle path in 2056');
-		expect([p.hero.low.amount, p.hero.mid.amount, p.hero.high.amount]).toEqual(['4597000', '5313000', '6356000']);
-		expect(p.fan.max).toBe('7000000');
-		expect(p.fan.lines.map((l) => l.label)).toEqual(['£2m', '£4m', '£6m']);
-		expect(p.fan.marks.filter((m) => m.label).map((m) => m.label)).toEqual(['Mortgage paid off', 'Arun retires']);
-		expect(p.milestones).toHaveLength(8);
-		expect(p.fan.axis.filter((t) => !t.minor).map((t) => t.label)).toEqual(['Today', '2036', '2046', '2056']);
+		const end = fanYear('base', BASE + 30);
+		expect(p.hero.over).toBe(`Middle path in ${String(BASE + 30)}`);
+		expect([p.hero.low.amount, p.hero.mid.amount, p.hero.high.amount]).toEqual([end.p10, end.p50, end.p90].map(String));
+		expect(Number(p.fan.max)).toBeGreaterThan(end.p90);
+		expect(p.fan.marks.filter((m) => m.label).map((m) => [m.id, m.label])).toEqual([
+			[mortgageEnds?.when, 'Mortgage paid off'],
+			[firstRetires?.when, firstRetires?.what.replace(/ \(made up\)$/, '')]
+		]);
+		expect(p.milestones).toHaveLength(within(30).length);
+		expect(p.fan.axis.filter((t) => !t.minor).map((t) => t.label)).toEqual(
+			['Today', BASE + 10, BASE + 20, BASE + 30].map(String)
+		);
 	});
 
 	it('5 and 10 years cut the same run short', () => {
 		const five = buildProjection(new StubHousehold(), 5, 'nominal', 'GBP');
-		expect(five.hero.mid.amount).toBe('850000');
+		expect(five.hero.mid.amount).toBe(String(fanYear('base', BASE + 5).p50));
 		expect(five.fan.points).toHaveLength(6);
-		expect(five.milestones).toHaveLength(6);
+		expect(five.milestones).toHaveLength(within(5).length);
 		expect(five.fan.marks.filter((m) => m.shape === 'square').map((m) => m.id)).toEqual(['extension', 'car2']);
-		expect(five.fan.axis.map((t) => t.label)).toEqual(['Today', '2027', '2028', '2029', '2030', '2031']);
+		expect(five.fan.axis.map((t) => t.label)).toEqual(['Today', ...[1, 2, 3, 4, 5].map((n) => String(BASE + n))]);
 		const ten = buildProjection(new StubHousehold(), 10, 'nominal', 'GBP');
-		expect(ten.hero.mid.amount).toBe('1472000');
-		expect(ten.fan.axis.map((t) => t.label)).toEqual(['Today', '2031', '2036']);
-		expect(ten.fan.lines.map((l) => l.label)).toEqual(['£500k', '£1m', '£1.5m']);
+		expect(ten.hero.mid.amount).toBe(String(fanYear('base', BASE + 10).p50));
+		expect(ten.fan.axis.map((t) => t.label)).toEqual(['Today', String(BASE + 5), String(BASE + 10)]);
 	});
 });
 
 describe('today’s money and rupees, derived as board P3 derives them', () => {
-	it('rupees at 2026 prices: the board’s figures, to ₹34 crore with lines at ₹10, ₹20 and ₹30 crore', () => {
-		const p = buildProjection(new StubHousehold(), 20, 'today', 'INR');
+	const h = new StubHousehold();
+	const end = fanYear('base', BASE + 20);
+	const ecb = `(ECB, ${dayLabel(h.rates.day)})`;
+
+	it('rupees at today’s prices: each year’s pounds over UK inflation, at today’s rate, to the lakh', () => {
+		const p = buildProjection(h, 20, 'today', 'INR');
 		expect(p.head).toBe(
-			'In rupees at 2026 prices: today’s money, at ₹112.50 to the pound (ECB, Fri 23 Oct) · the engine’s run, Mon 26 Oct 09:53'
+			`In rupees at ${String(BASE)} prices: today’s money, at ${rateText('INR', h.rates)} to the pound ${ecb} · the engine’s run, ${RUN}`
 		);
-		expect(p.hero.over).toBe('Middle path in 2046, in today’s money');
-		expect(p.hero.from).toEqual({ amount: '51519488', currency: 'INR' });
-		expect([p.hero.low.amount, p.hero.mid.amount, p.hero.high.amount]).toEqual(['204600000', '231900000', '278400000']);
-		expect(p.fan.points[10]).toEqual({ year: 2036, low: '106600000', mid: '129400000', high: '150300000' });
-		expect(p.fan.max).toBe('340000000');
-		expect(p.fan.lines.map((l) => l.label)).toEqual(['₹10 crore', '₹20 crore', '₹30 crore']);
+		expect(p.hero.over).toBe(`Middle path in ${String(BASE + 20)}, in today’s money`);
+		expect(p.hero.from).toEqual({ amount: String(expectAt('start').net_inr), currency: 'INR' });
+		const lakh = (v: number) => String(Math.round(((v / (1 + UK) ** 20) * FX) / 1e5) * 1e5);
+		expect([p.hero.low.amount, p.hero.mid.amount, p.hero.high.amount]).toEqual([end.p10, end.p50, end.p90].map(lakh));
+		expect(p.fan.lines.every((l) => /^₹[\d.]+ (?:crore|lakh)$/.test(l.label))).toBe(true);
 		expect(p.fan.marks.some((m) => m.label)).toBe(false);
-		expect(p.fan.aria).toContain('from ₹5,15,19,488 to ₹23,19,00,000');
 		// the milestones and plan items keep their own currency, as the records do
-		expect(p.milestones[0]?.fig).toEqual({ amount: '10460', currency: 'GBP' });
+		const first = within(20)[0];
+		expect(p.milestones[0]?.fig?.currency).toBe(first?.amount?.startsWith('₹') ? 'INR' : 'GBP');
 	});
 
-	it('rupees at 30 years run to ₹38 crore', () => {
-		const p = buildProjection(new StubHousehold(), 30, 'today', 'INR');
-		expect(p.fan.max).toBe('380000000');
-		expect(p.fan.lines.map((l) => l.label)).toEqual(['₹10 crore', '₹20 crore', '₹30 crore']);
-	});
-
-	it('pounds at 2026 prices take UK inflation out of each year', () => {
-		const p = buildProjection(new StubHousehold(), 20, 'today', 'GBP');
+	it('pounds at today’s prices take UK inflation out of each year', () => {
+		const p = buildProjection(h, 20, 'today', 'GBP');
 		expect(p.head).toBe(
-			'Net worth over the next 20 years, in pounds at 2026 prices: today’s money · the engine’s run, Mon 26 Oct 09:53'
+			`Net worth over the next 20 years, in pounds at ${String(BASE)} prices: today’s money · the engine’s run, ${RUN}`
 		);
-		expect(p.hero.over).toBe('Middle path in 2046, in today’s money');
-		expect(p.hero.mid.amount).toBe(String(Math.round(3_378_000 / 1.025 ** 20 / 1000) * 1000));
-		expect(p.hero.from.amount).toBe('457951');
+		expect(p.hero.mid.amount).toBe(String(Math.round(end.p50 / (1 + UK) ** 20 / 1000) * 1000));
+		expect(p.hero.from.amount).toBe(String(expectAt('start').net_gbp));
 	});
 
 	it('the rupees of each year carry India’s inflation in place of the UK’s', () => {
-		const p = buildProjection(new StubHousehold(), 20, 'nominal', 'INR');
+		const p = buildProjection(h, 20, 'nominal', 'INR');
 		expect(p.head).toBe(
-			'Net worth over the next 20 years, in the rupees of each year, from ₹112.50 to the pound today (ECB, Fri 23 Oct) · the engine’s run, Mon 26 Oct 09:53'
+			`Net worth over the next 20 years, in the rupees of each year, from ${rateText('INR', h.rates)} to the pound today ${ecb} · the engine’s run, ${RUN}`
 		);
-		expect(p.hero.over).toBe('Middle path in 2046');
-		expect(p.hero.mid.amount).toBe(String(Math.round((3_378_000 * 112.5 * (1.05 / 1.025) ** 20) / 1e5) * 1e5));
+		expect(p.hero.mid.amount).toBe(String(Math.round((end.p50 * FX * ((1 + INDIA) / (1 + UK)) ** 20) / 1e5) * 1e5));
 	});
 });
 
 describe('dollars and euros (MA-213)', () => {
-	it('MA-213 AC1: dollars at 2026 prices: the pound figure at today’s rate, starting from the pounds at it', () => {
-		const p = buildProjection(new StubHousehold(), 20, 'today', 'USD');
+	const h = new StubHousehold();
+	const end = fanYear('base', BASE + 20);
+	const ecb = `(ECB, ${dayLabel(h.rates.day)})`;
+	const per = (c: DisplayCurrency) => Number(h.rates.perPound[c]);
+
+	it('MA-213 AC1: dollars at today’s prices: the pound figure at today’s rate, starting from Home’s own figure', () => {
+		const p = buildProjection(h, 20, 'today', 'USD');
 		expect(p.head).toBe(
-			'In dollars at 2026 prices: today’s money, at $1.30 to the pound (ECB, Fri 23 Oct) · the engine’s run, Mon 26 Oct 09:53'
+			`In dollars at ${String(BASE)} prices: today’s money, at ${rateText('USD', h.rates)} to the pound ${ecb} · the engine’s run, ${RUN}`
 		);
-		// today: £457,951 at $1.30; 2046: the run's £3,378,000 over twenty years of UK inflation, at $1.30, to the thousand
-		expect(p.hero.from).toEqual({ amount: '595336', currency: 'USD' });
+		expect(p.hero.from).toEqual({ amount: String(netWorth(h, 'USD')), currency: 'USD' });
 		expect(p.hero.mid).toEqual({
-			amount: String(Math.round(((3_378_000 / 1.025 ** 20) * 1.3) / 1000) * 1000),
+			amount: String(Math.round(((end.p50 / (1 + UK) ** 20) * per('USD')) / 1000) * 1000),
 			currency: 'USD'
 		});
 		expect(p.fan.currency).toBe('USD');
-		expect(p.fan.lines.map((l) => l.label)).toEqual(['$1m', '$2m', '$3m']);
 		expect(p.fan.marks.filter((m) => m.label).map((m) => m.label)).toEqual(['HDFC loan ends']);
-		expect(p.fan.aria).toContain('from $595,336 to $2,680,000');
 	});
 
 	it('MA-213 AC1: the euros of each year hold today’s rate, and say so, the figure set having no euro-area inflation', () => {
-		const p = buildProjection(new StubHousehold(), 20, 'nominal', 'EUR');
+		const p = buildProjection(h, 20, 'nominal', 'EUR');
 		expect(p.head).toBe(
-			'Net worth over the next 20 years, in the euros of each year, at today’s €1.17 to the pound throughout (ECB, Fri 23 Oct) · the engine’s run, Mon 26 Oct 09:53'
+			`Net worth over the next 20 years, in the euros of each year, at today’s ${rateText('EUR', h.rates)} to the pound throughout ${ecb} · the engine’s run, ${RUN}`
 		);
-		expect(p.hero.from).toEqual({ amount: '535803', currency: 'EUR' });
-		expect(p.hero.mid.amount).toBe(String(Math.round((3_378_000 * 1.17) / 1000) * 1000));
-		// milestones and plan items keep their own currency
-		expect(p.milestones[0]?.fig).toEqual({ amount: '10460', currency: 'GBP' });
+		expect(p.hero.from).toEqual({ amount: String(netWorth(h, 'EUR')), currency: 'EUR' });
+		expect(p.hero.mid.amount).toBe(String(Math.round((end.p50 * per('EUR')) / 1000) * 1000));
 	});
 });
 
 describe('who may change it', () => {
 	it('a member who is not an admin sees every figure, a lock and no edit', () => {
-		const p = buildProjection(new StubHousehold({ me: 'asha' }), 20, 'nominal', 'GBP');
+		if (!OTHER) throw new Error('The set has no member but its admin.');
+		const p = buildProjection(new StubHousehold({ me: OTHER.id }), 20, 'nominal', 'GBP');
 		expect(p.assumptions.locked).toBe(true);
-		expect(p.assumptions.note).toBe('Only an admin changes these; Arun is one. Ask about any of them in the chat.');
+		expect(p.assumptions.note).toBe(
+			`Only an admin changes these; ${ADMIN.name} is one. Ask about any of them in the chat.`
+		);
 		expect(rows(p).every((r) => r.edit === undefined)).toBe(true);
 		expect(p.plan.items.every((i) => i.edit === undefined)).toBe(true);
-		expect(p.plan.aside).toBe('Arun’s, the admin’s');
+		expect(p.plan.aside).toBe(`${ADMIN.name}’s, the admin’s`);
 		expect(p.plan.canAdd).toBe(false);
 		expect(p.plan.note).toBe(
-			'Plan items are Arun’s, the admin’s. You see them on the line; ask a what-if in the chat to try your own.'
+			`Plan items are ${ADMIN.name}’s, the admin’s. You see them on the line; ask a what-if in the chat to try your own.`
 		);
-		expect(p.hero.mid.amount).toBe('3378000');
+		expect(p.hero.mid.amount).toBe(String(fanYear('base', BASE + 20).p50));
 	});
 
 	it('an empty household is flagged, so the page draws no fan', () => {
@@ -332,25 +424,29 @@ describe('who may change it', () => {
 });
 
 describe('a correction in place', () => {
+	if (!RATED) throw new Error('The set has no rated class.');
+	const was = pct(RATED.rate ?? 0);
+	const source = `${RATED.source.charAt(0).toLowerCase()}${RATED.source.slice(1)}`;
+
 	it('an assumption: the row shows the new figure, who set it and what it was; the audit line follows', () => {
 		const h = new StubHousehold();
 		const before = buildProjection(h, 20, 'nominal', 'GBP');
-		correctProjection(h, { target: 'assumption', id: 'pay_arun', value: '4.80' }, AT);
+		correctProjection(h, { target: 'assumption', id: RATED.id, value: '7.50' }, AT);
 		const p = buildProjection(h, 20, 'nominal', 'GBP');
-		expect(row(p, 'pay_arun')).toMatchObject({
-			value: '4.8%',
-			source: { kind: 'member', label: 'Set by Arun' },
-			why: 'was 4.17%, his history and prior'
+		expect(row(p, RATED.id)).toMatchObject({
+			value: '7.5%',
+			source: { kind: 'member', label: `Set by ${ADMIN.name}` },
+			why: `was ${was}, ${source}`
 		});
-		expect(row(p, 'pay_arun').edit).toMatchObject({
-			field: 'A year · now 4.8%, set by Arun',
-			current: '4.8',
-			before: { text: '4.8%' }
+		expect(row(p, RATED.id).edit).toMatchObject({
+			field: `A year · now 7.5%, set by ${ADMIN.name}`,
+			current: '7.5',
+			before: { text: '7.5%' }
 		});
 		expect(p.assumptions.saved).toEqual({
-			audit: `Audit · Arun’s salary growth · 4.17% → 4.8% a year · Arun · Mon 26 Oct ${timeOf(AT)} · in place`,
+			audit: `Audit · ${RATED.name} · ${was} → 7.5% a year · ${ADMIN.name} · ${DAY} ${timeOf(AT)} · in place`,
 			follow: 'The Projection runs again with it.',
-			id: 'pay_arun'
+			id: RATED.id
 		});
 		expect(p.plan.saved).toBeUndefined();
 		// the stub holds one stored run and no engine: nothing on the fan moves, and no figure is made up
@@ -360,29 +456,27 @@ describe('a correction in place', () => {
 
 	it('a second correction to the same figure says what the first one set', () => {
 		const h = new StubHousehold();
-		correctProjection(h, { target: 'assumption', id: 'pay_arun', value: '4.8' }, AT);
-		correctProjection(h, { target: 'assumption', id: 'pay_arun', value: '5' }, AT);
+		correctProjection(h, { target: 'assumption', id: RATED.id, value: '7.5' }, AT);
+		correctProjection(h, { target: 'assumption', id: RATED.id, value: '8' }, AT);
 		const p = buildProjection(h, 20, 'nominal', 'GBP');
-		expect(row(p, 'pay_arun').why).toBe('was 4.8%, set by Arun');
-		expect(p.assumptions.saved?.audit).toContain('Arun’s salary growth · 4.8% → 5% a year');
+		expect(row(p, RATED.id).why).toBe(`was 7.5%, set by ${ADMIN.name}`);
+		expect(p.assumptions.saved?.audit).toContain(`${RATED.name} · 7.5% → 8% a year`);
 	});
 
 	it('a recurring plan item: its growth, as board P6 draws it', () => {
 		const h = new StubHousehold();
-		correctProjection(h, { target: 'assumption', id: 'pay_asha', value: '3.6' }, AT);
-		expect(plan(buildProjection(h, 20, 'nominal', 'GBP'), 'bonus').edit?.hint).toBe(
-			'Asha’s salary growth is 3.6% a year, from the assumptions.'
-		);
+		const bonus = setItem('bonus');
+		const title = bonus.what.replace(/'/g, '’');
 		correctProjection(h, { target: 'plan', id: 'bonus', value: '3.5' }, AT);
 		const p = buildProjection(h, 20, 'nominal', 'GBP');
 		expect(plan(p, 'bonus')).toMatchObject({
-			when: 'Every March, 2027 to 2052 · grows 3.5% a year',
-			fig: { amount: '3000', currency: 'GBP', pre: '+' },
-			corrected: { by: 'Corrected by Arun', was: 'was no growth' }
+			when: `Every March, ${bonus.when.slice(0, 4)} to ${(bonus.until ?? '').slice(0, 4)} · grows 3.5% a year`,
+			fig: { amount: String(bonus.amount), currency: 'GBP', pre: '+' },
+			corrected: { by: `Corrected by ${ADMIN.name}`, was: 'was no growth' }
 		});
 		expect(plan(p, 'bonus').edit).toMatchObject({ current: '3.5', before: { text: '3.5% a year' } });
 		expect(p.plan.saved?.audit).toBe(
-			`Audit · Asha’s annual bonus · growth none → 3.5% a year · Arun · Mon 26 Oct ${timeOf(AT)} · in place`
+			`Audit · ${title} · growth none → 3.5% a year · ${ADMIN.name} · ${DAY} ${timeOf(AT)} · in place`
 		);
 		expect(p.assumptions.saved).toBeUndefined();
 		correctProjection(h, { target: 'plan', id: 'bonus', value: '4' }, AT);
@@ -393,28 +487,38 @@ describe('a correction in place', () => {
 
 	it('a one-off plan item: its amount, which stays a spend', () => {
 		const h = new StubHousehold();
-		correctProjection(h, { target: 'plan', id: 'extension', value: '40,000' }, AT);
+		const extension = setItem('extension');
+		const raised = -extension.amount + 5000;
+		correctProjection(h, { target: 'plan', id: 'extension', value: String(raised) }, AT);
 		const p = buildProjection(h, 20, 'nominal', 'GBP');
 		expect(plan(p, 'extension')).toMatchObject({
-			fig: { amount: '40000', currency: 'GBP', pre: '−' },
-			corrected: { by: 'Corrected by Arun', was: 'was', wasFig: { amount: '35000', currency: 'GBP', pre: '−' } }
+			fig: { amount: String(raised), currency: 'GBP', pre: '−' },
+			corrected: {
+				by: `Corrected by ${ADMIN.name}`,
+				was: 'was',
+				wasFig: { amount: String(-extension.amount), currency: 'GBP', pre: '−' }
+			}
 		});
-		expect(p.plan.saved?.audit).toContain('Home extension · amount −£35,000 → −£40,000');
+		expect(p.plan.saved?.audit).toContain(
+			`${extension.what} · amount −${pounds(-extension.amount)} → −${pounds(raised)}`
+		);
 	});
 
 	it('is refused for a member who is not an admin, an unknown figure, and a value that is not a new one', () => {
-		const asha = new StubHousehold({ me: 'asha' });
+		if (!OTHER || !UNRATED) throw new Error('The set has no other member, or no unrated class.');
+		const member = new StubHousehold({ me: OTHER.id });
 		expect(() => {
-			correctProjection(asha, { target: 'assumption', id: 'pay_arun', value: '4.8' }, AT);
+			correctProjection(member, { target: 'assumption', id: RATED.id, value: '7.5' }, AT);
 		}).toThrow(/Only an admin/);
-		expect(asha.corrections).toEqual([]);
+		expect(member.corrections).toEqual([]);
 		const h = new StubHousehold();
 		for (const [target, id, value] of [
-			['assumption', 'nothing', '4.8'],
-			['plan', 'nothing', '4.8'],
-			['assumption', 'pay_arun', 'lots'],
-			['assumption', 'pay_arun', '4.17'],
-			['plan', 'extension', '35000']
+			['assumption', 'nothing', '7.5'],
+			['plan', 'nothing', '7.5'],
+			['assumption', RATED.id, 'lots'],
+			['assumption', RATED.id, was.slice(0, -1)],
+			['assumption', UNRATED.id, '7.5'],
+			['plan', 'extension', String(-setItem('extension').amount)]
 		] as const) {
 			expect(() => {
 				correctProjection(h, { target, id, value }, AT);

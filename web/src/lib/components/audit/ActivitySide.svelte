@@ -1,16 +1,24 @@
 <script lang="ts">
 	// Activity with no run chosen (MA-184, 1a; ARCHITECTURE 8.3): the Claude spend against its ceiling and AWS against
 	// its cap, the scheduled jobs, then the price of each holding that has a market price, with the session it is from.
-	// Current and Stale are words with a sign, never a colour alone. Hide amounts masks the spend.
+	// Current and Stale are words with a sign, never a colour alone. Hide amounts masks the spend. The jobs and the prices
+	// show eight (five on a phone), then the rest as one line and "Show all", in the page's own flow (MA-381).
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Clock from '@lucide/svelte/icons/clock';
 	import type { Activity } from '#lib/api/audit.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import { counted } from '#lib/stub/audit.ts';
 	import Fig from './Fig.svelte';
+	import MoreLine from './MoreLine.svelte';
+	import { capped, moreWords } from './fold.ts';
 	import { figure } from './view.ts';
 
-	let { activity }: { activity: Activity } = $props();
+	let { activity, cap }: { activity: Activity; cap: number } = $props();
 	const privacy = usePrivacy();
+	let allJobs = $state(false);
+	let allPrices = $state(false);
+	const jobs = $derived(capped(activity.jobs, cap, allJobs));
+	const prices = $derived(capped(activity.prices, cap, allPrices));
 	const s = $derived(activity.spend);
 	const TICKS = [70, 85, 95] as const;
 	const spendLabel = $derived(
@@ -63,7 +71,7 @@
 		<span class="mp-foot mp-ink2">{activity.jobsNote}</span>
 	</div>
 	<div class="au-jobs">
-		{#each activity.jobs as j (j.name)}
+		{#each jobs.shown as j (j.name)}
 			<div class="au-jrow">
 				<span class="mp-sub mp-w6">{j.name}</span><span class="mp-foot mp-ink2 tr">{j.next}</span><span
 					class="mp-foot mp-ink2 au-jl"
@@ -73,6 +81,17 @@
 			</div>
 		{/each}
 	</div>
+	{#if activity.jobs.length > cap}
+		{@const all = counted(activity.jobs.length, 'job')}
+		<MoreLine
+			cls="au-moreline au-moreline-in"
+			words={moreWords(jobs.rest, all)}
+			all={`Show all ${all}`}
+			expanded={allJobs}
+			of="Scheduled jobs"
+			onToggle={() => (allJobs = !allJobs)}
+		/>
+	{/if}
 </div>
 
 <div class="mp-card cpad">
@@ -82,7 +101,7 @@
 	</div>
 	{#if activity.prices.length}
 		<div class="au-jobs">
-			{#each activity.prices as p (p.name)}
+			{#each prices.shown as p (p.name)}
 				<div class="au-jrow">
 					<span class="mp-sub mp-w6">{p.name}</span>
 					{#if p.stale}
@@ -94,6 +113,17 @@
 				</div>
 			{/each}
 		</div>
+		{#if activity.prices.length > cap}
+			{@const all = counted(activity.prices.length, 'price')}
+			<MoreLine
+				cls="au-moreline au-moreline-in"
+				words={moreWords(prices.rest, all)}
+				all={`Show all ${all}`}
+				expanded={allPrices}
+				of="Prices, holding by holding"
+				onToggle={() => (allPrices = !allPrices)}
+			/>
+		{/if}
 	{/if}
 	<div class="au-pnotes">
 		{#each activity.pricesNote as n (n)}

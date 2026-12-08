@@ -1,7 +1,7 @@
 <script lang="ts">
 	// You (MA-32, picked 1a: Web v4 · Members and invites 1a, section 9; MA-77, MA-172, MA-288's place): the same page for
 	// every member. Under the head's four pills (MA-358), how you sign in and where you are signed in, then what MyPaisa
-	// remembers and the household: the owner's card points to Members and devices in the Admin center and says he can't
+	// remembers and the household: the owner's card points to Members and devices in the Admin center and says they can't
 	// leave; everyone else may leave, with the second check inside the one dialog. Two columns from 1024 px, one under
 	// 760, in that order. The figures and every refusal are the stub's (`#lib/stub/you.ts`), with its review switches.
 	import { goto } from '$app/navigation';

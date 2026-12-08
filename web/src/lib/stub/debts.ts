@@ -10,6 +10,7 @@ import type {
 	BarYear,
 	DatedRow,
 	DebtsPage,
+	GroupRest,
 	LineChart,
 	ListGroup,
 	ListRow,
@@ -22,8 +23,8 @@ import type {
 } from '#lib/wealth/records.ts';
 import { dot, points, xTicks, yTicks, type Axis } from './charts.ts';
 import { dayLabel, dayParts } from './dates.ts';
-import type { StubDebt, StubHousehold, StubRecordCorrection } from './household.ts';
-import { addMonths, monthsFrom, paymentFor, schedule, type Payment } from './loans.ts';
+import { linkedIds, type StubDebt, type StubHousehold, type StubRecordCorrection } from './household.ts';
+import { addMonths, monthsFrom, paymentFor, repays, schedule, type Payment } from './loans.ts';
 import {
 	COUNTRY_WORD,
 	besideFig,
@@ -38,9 +39,9 @@ import {
 	listWords,
 	nameOf,
 	totalIn,
-	viewWords,
-	whoseWords
+	viewWords
 } from './record-parts.ts';
+import { jointShare, shareNoun, shareWord, viewOwner, viewShare, whoseSplit } from './assets.ts';
 import { MONEY_WORDS } from './rates.ts';
 import { HOUSEHOLD, largestRemainder, toGbp, weight, type View } from './sums.ts';
 
@@ -48,7 +49,42 @@ import { HOUSEHOLD, largestRemainder, toGbp, weight, type View } from './sums.ts
 const FIXED_UNTIL: Record<string, string> = { mortgage: '2028-06-30' };
 /** What a loan is called inside a sentence. */
 const SHORT: Record<string, string> = { mortgage: 'mortgage', car: 'car loan', hdfc: 'HDFC' };
-const OWN_SHORT: Record<string, string> = { mortgage: 'the mortgage', car: 'car loan', hdfc: 'HDFC loan' };
+const OWN_SHORT: Record<string, string> = { mortgage: 'mortgage', car: 'car loan', hdfc: 'HDFC loan' };
+const NUMBER = [
+	'no',
+	'one',
+	'two',
+	'three',
+	'four',
+	'five',
+	'six',
+	'seven',
+	'eight',
+	'nine',
+	'ten',
+	'eleven',
+	'twelve'
+];
+const MONTH_LONG = [
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December'
+];
+/** "December", the month of an ISO day. */
+const monthName = (day: string) => MONTH_LONG[Number(day.slice(5, 7)) - 1] ?? '';
+/** What a loan is called inside a sentence: "mortgage", "HDFC", or its name. */
+const shortOf = (d: StubDebt) => SHORT[d.id] ?? nameOf(d);
+/** A member's percentage of a record. */
+const pcOf = (d: StubDebt, member: string) => d.owners.find(([id]) => id === member)?.[1] ?? 0;
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 const rate = (r: number) => `${String(Number((r * 100).toFixed(2)))}%`;
@@ -59,17 +95,119 @@ const ordinal = (n: number) =>
 
 const isLoan = (d: StubDebt) => d.kind !== 'credit_card';
 
-/** A loan worked out from its terms: its history as paid, what is left from today, and its original plan. */
+/** MA-381 (board Web v5 · Lists 1a): an opened kind shows its eight largest, five under 600 px, then the rest in one
+ * line and "Show all"; up to twelve debts the page lists them all under their kinds. */
+export const DEBT_SHOW_WIDE = 8;
+export const DEBT_SHOW_NARROW = 5;
+export const DEBT_FEW = 12;
+
+const DEBT_KINDS = {
+	loans: { name: 'Loans', noun: { one: 'loan', many: 'loans' } },
+	cards: { name: 'Cards', noun: { one: 'card', many: 'cards' } }
+} as const;
+
+/** One plain line for a kind of debt: how many are joint and how many in India. */
+export function debtLine(items: readonly StubDebt[]): string {
+	const n = items.length;
+	const joint = items.filter((d) => d.owners.length > 1).length;
+	const india = items.filter((d) => d.country === 'IN').length;
+	const parts = [
+		joint === 0 ? '' : joint === n ? (n === 1 ? 'Joint' : 'All joint') : `${String(joint)} joint`,
+		india === 0 ? '' : india === n ? (n === 1 ? 'In India' : 'All in India') : `${String(india)} in India`
+	].filter(Boolean);
+	return parts.join(' · ') || (n === 1 ? 'In the UK' : 'All in the UK');
+}
+
+/** A kind of debt as the page's group: its count, total, share of what is owed and its line; opened, its first rows
+ * and the rest in one line, whose total keeps the shown rows and the rest adding up to the kind's. */
+function debtGroup(
+	id: keyof typeof DEBT_KINDS,
+	items: readonly StubDebt[],
+	rows: ListRow[],
+	shown: (d: StubDebt) => number,
+	gbp: (d: StubDebt) => number,
+	allGbp: number,
+	kindTotal: number,
+	head: DisplayCurrency
+): ListGroup {
+	const k = DEBT_KINDS[id];
+	const restAfter = (first: number): GroupRest | undefined => {
+		const left = items.length - first;
+		if (left <= 0) return undefined;
+		const firstPart = Math.round(sum(items.slice(0, first).map(shown)));
+		return {
+			label: `The other ${String(left)} ${left === 1 ? k.noun.one : k.noun.many}`,
+			total: fig(Math.max(0, kindTotal - firstPart), head)
+		};
+	};
+	const wide = restAfter(DEBT_SHOW_WIDE);
+	const narrow = restAfter(DEBT_SHOW_NARROW);
+	const share = allGbp === 0 ? 0 : sum(items.map(gbp)) / allGbp;
+	const tenths = Math.round(share * 1000) / 10;
+	return {
+		id,
+		label: `${k.name} · ${String(items.length)}`,
+		name: k.name,
+		noun: { ...k.noun },
+		tone: 'owed',
+		total: fig(kindTotal, head),
+		count: items.length,
+		share,
+		shareText: share > 0 && tenths === 0 ? 'under 0.1%' : `${tenths.toFixed(1)}%`,
+		line: debtLine(items),
+		rows,
+		...(wide || narrow ? { rest: { ...(wide ? { wide } : {}), ...(narrow ? { narrow } : {}) } } : {}),
+		...(narrow ? { all: { label: `Show all ${String(items.length)} ${k.noun.many}`, href: `/debts/kind/${id}` } } : {})
+	};
+}
+
+/** A loan's payment in a month: its own, or its new payment from the month it changes (MA-380: the car finance's). */
+export function paymentIn(d: StubDebt, month: string): number {
+	const change = d.payment_change;
+	return change && month >= change.from ? change.amount : (d.payment ?? 0);
+}
+
+/** A loan worked out from its terms: its history as paid, what is left from today, and its original plan. A loan whose
+ * payment repays it runs off by its schedule (to its end date at the latest); one that pays its interest only (a
+ * pre-EMI) or has no payment of record is held at its balance and cleared on its planned payoff (MA-380, as the future
+ * plans run it); with neither it has no end on record, `open`. */
 export function loanOf(h: StubHousehold, d: StubDebt) {
+	const made = d.payments_made ?? 0;
+	const dated = d.first_payment !== undefined;
 	const first = (d.first_payment ?? h.today).slice(0, 7);
 	const extra = new Map((d.overpaid ?? []).map(([day, amount]) => [day.slice(0, 7), amount]));
 	const r = d.rate ?? 0;
 	const payment = d.payment ?? 0;
-	const made = d.payments_made ?? 0;
-	const asPaid = schedule(d.principal ?? d.balance, r, payment, first, extra).slice(0, made);
-	const next = addMonths(first, made);
-	const left = schedule(d.balance, r, payment, next);
-	const plan = schedule(d.principal ?? d.balance, r, payment, first);
+	// The first payment still to come: after those made, or this month's unless its day has gone.
+	const thisMonth = h.today.slice(0, 7);
+	const next = dated
+		? addMonths(first, made)
+		: (d.payment_day ?? 1) < Number(h.today.slice(8, 10))
+			? addMonths(thisMonth, 1)
+			: thisMonth;
+	const pay = (month: string) => paymentIn(d, month);
+	const amortises = repays(d.balance, r, pay(next));
+	const endMonth = d.ends?.slice(0, 7);
+	const payoff = d.planned_payoff?.slice(0, 7);
+	const clearBy = amortises ? endMonth : payoff !== undefined && payoff < next ? next : payoff;
+	const open = !amortises && clearBy === undefined;
+	const left =
+		open || d.balance <= 0
+			? []
+			: schedule(
+					d.balance,
+					r,
+					amortises ? pay : (m) => (m === clearBy ? 0 : (d.balance * r) / 12),
+					next,
+					new Map(),
+					clearBy
+				);
+	const asPaid =
+		dated && d.principal !== undefined ? schedule(d.principal, r, payment, first, extra).slice(0, made) : [];
+	const plan =
+		dated && d.principal !== undefined && repays(d.principal, r, payment)
+			? schedule(d.principal, r, payment, first)
+			: [...asPaid, ...left];
 	const interestLeft = sum(left.map((p) => p.interest));
 	return {
 		first,
@@ -77,6 +215,7 @@ export function loanOf(h: StubHousehold, d: StubDebt) {
 		asPaid,
 		left,
 		plan,
+		open,
 		interestLeft,
 		interestPaid: sum(asPaid.map((p) => p.interest)),
 		lastMonth: left.at(-1)?.month ?? next,
@@ -100,9 +239,7 @@ function noteOf(h: StubHousehold, d: StubDebt, view: View): string {
 				? 'Joint'
 				: (h.member(d.owners[0]?.[0] ?? '')?.name ?? '')
 			: joint
-				? view === h.me
-					? 'Your half'
-					: `${h.member(view)?.name ?? view}’s half`
+				? viewShare(h, view, d.owners)
 				: '';
 	if (!isLoan(d)) {
 		const paid = d.balance === 0 ? 'paid in full' : `${money(d.balance, d.ccy)} on the statement`;
@@ -110,8 +247,12 @@ function noteOf(h: StubHousehold, d: StubDebt, view: View): string {
 		const line = [who, paid].filter(Boolean).join(' · ');
 		return `${line.charAt(0).toUpperCase()}${line.slice(1)}${next}`;
 	}
-	const pay = d.payment === undefined ? '' : `${money(d.payment * w, d.ccy)} a month`;
-	const ends = d.ends ? `ends ${monthYear(d.ends)}` : '';
+	const pay = d.payment === undefined ? '' : `${money(paymentIn(d, h.today.slice(0, 7)) * w, d.ccy)} a month`;
+	const ends = d.ends
+		? `ends ${monthYear(d.ends)}`
+		: d.planned_payoff
+			? `to be paid off ${monthYear(d.planned_payoff)}`
+			: '';
 	return [who, pay, ends].filter(Boolean).join(' · ');
 }
 
@@ -132,44 +273,42 @@ function rowOf(h: StubHousehold, d: StubDebt, view: View, head: DisplayCurrency)
 }
 
 function comingUp(h: StubHousehold, view: View): DatedRow[] {
-	const rows: DatedRow[] = [];
+	// Each row with its day, soonest first; a bill after a payment on the same day.
+	const rows: { day: string; row: DatedRow }[] = [];
 	for (const d of h.debts) {
 		const w = weight(d.owners, view);
 		if (w === 0) continue;
-		if (isLoan(d) && d.payment !== undefined) {
-			const day = endDay(
-				d,
-				addMonths(h.today.slice(0, 7), (d.payment_day ?? 1) <= Number(h.today.slice(8, 10)) ? 1 : 0)
-			);
+		if (isLoan(d) && d.payment !== undefined && d.balance > 0) {
+			const day = endDay(d, loanOf(h, d).next);
+			const pay = paymentIn(d, day.slice(0, 7));
 			const who = h.member(d.owners[0]?.[0] ?? '')?.name ?? '';
 			rows.push({
-				id: d.id,
-				icon: d.autopay ? 'calendar' : 'bell',
-				title: `${dayLabel(day)} · ${d.id === 'hdfc' ? 'HDFC EMI' : (nameOf(d).split(' · ')[0] ?? '')}`,
-				note: d.autopay
-					? d.kind === 'mortgage'
-						? `autopay, assumed paid after a grace period${w < 1 ? ', at this half' : ''}`
-						: 'autopay'
-					: `MyPaisa asks ${who}: was ${dayParts(day).month === 'Nov' ? 'November' : dayParts(day).month}’s EMI paid?`,
-				fig: fig(d.payment * w, d.ccy)
+				day,
+				row: {
+					id: d.id,
+					icon: d.autopay ? 'calendar' : 'bell',
+					title: `${dayLabel(day)} · ${d.id === 'hdfc' ? 'HDFC EMI' : (nameOf(d).split(' · ')[0] ?? '')}`,
+					note: d.autopay
+						? d.kind === 'mortgage'
+							? `autopay, assumed paid after a grace period${w < 1 ? `, at ${viewOwner(h, view)} ${shareNoun(pcOf(d, view))}` : ''}`
+							: 'autopay'
+						: `MyPaisa asks ${who}: was ${monthName(day)}’s EMI paid?`,
+					fig: fig(pay * w, d.ccy)
+				}
 			});
 		} else if (d.next_statement) {
 			rows.push({
-				id: d.id,
-				icon: 'bell',
-				title: `${dayLabel(d.next_statement.due)} · ${nameOf(d)} bill`,
-				note: `MyPaisa asks: in full, the minimum, or part? The amount comes from the ${dayLabel(d.next_statement.date)} statement`
+				day: `${d.next_statement.due}~`,
+				row: {
+					id: d.id,
+					icon: 'bell',
+					title: `${dayLabel(d.next_statement.due)} · ${nameOf(d)} bill`,
+					note: `MyPaisa asks: in full, the minimum, or part? The amount comes from the ${dayLabel(d.next_statement.date)} statement`
+				}
 			});
 		}
 	}
-	return rows.sort((a, b) => order(h, a.id) - order(h, b.id));
-}
-
-function order(h: StubHousehold, id: string): number {
-	const d = h.debts.find((x) => x.id === id);
-	if (!d) return 0;
-	if (d.next_statement && !isLoan(d)) return Number(d.next_statement.due.slice(8, 10)) + 0.5;
-	return d.payment_day ?? 0;
+	return rows.sort((a, b) => a.day.localeCompare(b.day)).map((x) => x.row);
 }
 
 function cardSection(h: StubHousehold, d: StubDebt): NonNullable<DebtsPage['summary']['card']> {
@@ -189,7 +328,7 @@ function cardSection(h: StubHousehold, d: StubDebt): NonNullable<DebtsPage['summ
 			id: 'paid',
 			icon: 'circle-check',
 			title: `Paid in full · ${dayLabel(s.due)}`,
-			note: 'from Monzo, a transfer, not spending',
+			note: `${d.paid_from ? `from ${h.member(d.paid_from)?.name ?? d.paid_from}’s account, ` : ''}a transfer, not spending`,
 			fig: fig(s.balance, d.ccy, '−')
 		});
 	}
@@ -221,6 +360,7 @@ function runoff(h: StubHousehold, view: View, head: DisplayCurrency, total: numb
 	const worked = loans.map((d) => ({ d, w: weight(d.owners, view), l: loanOf(h, d) }));
 	const lastMonth =
 		worked
+			.filter((x) => !x.l.open)
 			.map((x) => x.l.lastMonth)
 			.sort()
 			.at(-1) ?? h.today.slice(0, 7);
@@ -246,7 +386,7 @@ function runoff(h: StubHousehold, view: View, head: DisplayCurrency, total: numb
 		owedAt(k)
 	]);
 	const ends = worked
-		.filter((x) => x.l.lastMonth < lastMonth)
+		.filter((x) => !x.l.open && x.l.lastMonth < lastMonth)
 		.sort((a, b) => a.l.lastMonth.localeCompare(b.l.lastMonth));
 	const startYear = Number(h.today.slice(0, 4));
 	const lastYear = Number(lastMonth.slice(0, 4));
@@ -295,32 +435,27 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 	const head_ =
 		mine.length === 0
 			? `No debts on record · ${day} · Illustrative figures`
-			: `${who}${what.charAt(0).toUpperCase()}${what.slice(1)}${onlyJoint ? `, at ${words.half}` : ''} · ${day} · Illustrative figures`;
+			: `${who}${what.charAt(0).toUpperCase()}${what.slice(1)}${onlyJoint ? `, at ${jointShare(h, known, mine)}` : ''} · ${day} · Illustrative figures`;
 	const groups: ListGroup[] = [];
+	const allGbp = sum(mine.map(gbp));
+	const kindTotal = (items: readonly StubDebt[]) => totalIn(sum(items.map(shown)), sum(items.map(gbp)), head, h.rates);
 	if (loans.length > 0) {
-		groups.push({
-			id: 'loans',
-			label: `Loans · ${String(loans.length)}`,
-			tone: 'owed',
-			total: fig(totalIn(sum(loans.map(shown)), sum(loans.map(gbp)), head, h.rates), head),
-			rows: [...loans].sort((a, b) => gbp(b) - gbp(a)).map((d) => rowOf(h, d, known, head))
-		});
+		const sorted = [...loans].sort((a, b) => gbp(b) - gbp(a));
+		const rows = sorted.map((d) => rowOf(h, d, known, head));
+		groups.push(debtGroup('loans', sorted, rows, shown, gbp, allGbp, kindTotal(loans), head));
 	}
 	if (cards.length > 0) {
-		groups.push({
-			id: 'cards',
-			label: `Cards · ${String(cards.length)}`,
-			tone: 'owed',
-			total: fig(totalIn(sum(cards.map(shown)), sum(cards.map(gbp)), head, h.rates), head),
-			rows: cards.map((d) => rowOf(h, d, known, head))
-		});
+		const rows = cards.map((d) => rowOf(h, d, known, head));
+		groups.push(debtGroup('cards', cards, rows, shown, gbp, allGbp, kindTotal(cards), head));
 	}
 
 	const live = loans.filter((d) => d.balance > 0);
+	const month = h.today.slice(0, 7);
+	const paying = live.filter((d) => paymentIn(d, month) > 0);
 	const worked = live.map((d) => ({ d, w: weight(d.owners, known), l: loanOf(h, d) }));
 	const monthly = totalIn(
-		sum(worked.map(({ d, w }) => inHead((d.payment ?? 0) * w, d.ccy, head, h.rates))),
-		sum(worked.map(({ d, w }) => toGbp((d.payment ?? 0) * w, d.ccy, h.rates))),
+		sum(worked.map(({ d, w }) => inHead(paymentIn(d, month) * w, d.ccy, head, h.rates))),
+		sum(worked.map(({ d, w }) => toGbp(paymentIn(d, month) * w, d.ccy, h.rates))),
 		head,
 		h.rates
 	);
@@ -330,13 +465,26 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 		head,
 		h.rates
 	);
-	const longest = [...worked].sort((a, b) => a.l.lastMonth.localeCompare(b.l.lastMonth)).at(-1);
-	const cardClear = cards.length > 0 && cards.every((d) => d.balance === 0);
+	// A loan with no end on record never ends here, so it is not the one the household is debt-free after.
+	const longest = worked
+		.filter((x) => !x.l.open)
+		.sort((a, b) => a.l.lastMonth.localeCompare(b.l.lastMonth))
+		.at(-1);
+	// Words from the records (MA-380): the card by its name, the joint debts by theirs, each at the view's own share.
+	const clear =
+		cards.length === 0 || cards.some((d) => d.balance > 0)
+			? ''
+			: cards.length === 1
+				? `; the ${nameOf(cards[0] ?? { id: '', name: 'card' })} is clear`
+				: `; the ${NUMBER[cards.length] ?? String(cards.length)} cards are clear`;
+	const joints = known === HOUSEHOLD ? [] : mine.filter((d) => d.owners.length > 1);
+	const jointLine =
+		joints.length === 0 ? '' : ` The joint ${listWords(joints.map(shortOf))} at ${jointShare(h, known, joints)}.`;
 	const money_ = MONEY_WORDS[head].many;
 	const conversion = head === 'INR' ? 'Pounds in rupees' : `Rupees in ${money_}`;
 	const line = onlyJoint
-		? `After the ${SHORT[longest?.d.id ?? ''] ?? 'loan'}’s last payment, at ${words.half}. No other debt is ${known === h.me ? 'yours' : words.half.startsWith('her') ? 'hers' : 'theirs'}.`
-		: `After each loan’s last payment${cardClear ? '; the card is clear' : ''}.${known !== HOUSEHOLD && mine.some((d) => d.owners.length > 1) ? ` The joint mortgage at ${words.half}.` : ''} ${conversion} at ${ratePairText(h)}.`;
+		? `After the ${SHORT[longest?.d.id ?? ''] ?? 'loan'}’s last payment, at ${jointShare(h, known, mine)}. No other debt is ${known === h.me ? 'yours' : 'theirs'}.`
+		: `After each loan’s last payment${clear}.${jointLine} ${conversion} at ${ratePairText(h)}.`;
 
 	const summary: DebtsPage['summary'] = {
 		hero: {
@@ -345,7 +493,7 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 			total: fig(total, head),
 			line,
 			parts: [
-				{ id: 'month', label: 'Each month', fig: fig(monthly, head), note: count(live.length, 'loan') },
+				{ id: 'month', label: 'Each month', fig: fig(monthly, head), note: count(paying.length, 'loan') },
 				{ id: 'interest', label: 'Interest left', fig: fig(interest, head), note: 'at today’s rates' },
 				{
 					id: 'free',
@@ -375,7 +523,7 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 			total
 		);
 		const months = largestRemainder(
-			h.members.map((m) => per(m.id, (d, l) => (l ? (d.payment ?? 0) : 0))),
+			h.members.map((m) => per(m.id, (d, l) => (l ? paymentIn(d, month) : 0))),
 			monthly
 		);
 		const interests = largestRemainder(
@@ -399,20 +547,20 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 			const own = h.debts
 				.filter((d) => isLoan(d) && weight(d.owners, m.id) > 0)
 				.sort((a, b) => a.owners.length - b.owners.length || (a.ends ?? '').localeCompare(b.ends ?? ''));
-			const his = m.name === 'Asha' ? 'her' : 'his';
+			// "their", never a pronoun picked by a name (MA-380, Q9); a joint loan at the member's own share of it.
 			const items = own.map((d) =>
 				d.owners.length > 1
 					? own.length === 1
-						? `${his} half of the ${SHORT[d.id] ?? 'loan'}`
-						: `half the ${SHORT[d.id] ?? 'loan'}`
-					: `${his} ${OWN_SHORT[d.id] ?? nameOf(d)}`
+						? `their ${shareNoun(pcOf(d, m.id))} of the ${SHORT[d.id] ?? 'loan'}`
+						: `${shareWord(pcOf(d, m.id))} of the ${SHORT[d.id] ?? 'loan'}`
+					: `their ${OWN_SHORT[d.id] ?? nameOf(d)}`
 			);
-			return `${m.name}’s are ${listWords(items)}`;
+			return items.length === 0 ? `${m.name} has none` : `${m.name}’s are ${listWords(items)}`;
 		});
 		const fixed = live.find((d) => FIXED_UNTIL[d.id]);
 		summary.byMember = {
 			rows,
-			note: `${theirs.join('; ')}. Each figure is rounded so the two members add to the household.${
+			note: `${theirs.join('; ')}. Each figure is rounded so the ${NUMBER[h.members.length] ?? String(h.members.length)} members add to the household.${
 				fixed
 					? ` Interest left counts the ${SHORT[fixed.id] ?? 'loan'} at ${rate(fixed.rate ?? 0)} after its fixed rate ends on ${dayLabel(FIXED_UNTIL[fixed.id] ?? '', true)}, since the lender’s variable rate is not known yet.`
 					: ''
@@ -421,11 +569,13 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 	} else {
 		const joint = mine.find((d) => d.owners.length > 1);
 		if (joint) {
-			const half = joint.balance * weight(joint.owners, known);
+			const share = joint.balance * weight(joint.owners, known);
+			const words_ = joint.owners.map(([, pc]) => shareWord(pc));
+			const each = words_.every((w) => w === words_[0]) ? `${words_[0] ?? ''} to each` : 'shared';
 			summary.joint = {
 				title: `The joint ${SHORT[joint.id] ?? 'loan'}`,
-				aside: 'half to each',
-				text: `The ${SHORT[joint.id] ?? 'loan'} is ${joint.owners.map(([m]) => `${h.member(m)?.name ?? m}’s`).join(' and ')}, half each: ${money(joint.balance, joint.ccy)} is left in all, and ${known === h.me ? 'your' : words.half.replace(' half', '').replace('her', `${h.member(known)?.name ?? ''}’s`)} half is ${money(half, joint.ccy)} of it. The household’s view shows it whole.`
+				aside: each,
+				text: `The ${SHORT[joint.id] ?? 'loan'} is held by ${whoseSplit(h, joint.owners)}: ${money(joint.balance, joint.ccy)} is left in all, and ${viewOwner(h, known)} ${shareNoun(pcOf(joint, known))} is ${money(share, joint.ccy)} of it. The household’s view shows it whole.`
 			};
 		}
 	}
@@ -439,7 +589,8 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 		groups,
 		comingUp: comingUp(h, known),
 		summary,
-		currency: head
+		currency: head,
+		...(mine.length > 0 && mine.length <= DEBT_FEW ? { few: true } : {})
 	};
 }
 
@@ -583,7 +734,6 @@ function whatIfs(h: StubHousehold, d: StubDebt, l: ReturnType<typeof loanOf>) {
 	const base = sum(rest.map((p) => p.interest));
 	const rows: { id: string; icon: string; title: string; note: string; saves: string }[] = [];
 	const nextDay = endDay(d, l.next);
-	const monthName = dayParts(nextDay).month === 'Nov' ? 'November' : dayParts(nextDay).month;
 	if (nre) {
 		const lump = nre.value;
 		const shorter = schedule(afterNext - lump, r, payment, nextMonth);
@@ -592,7 +742,7 @@ function whatIfs(h: StubHousehold, d: StubDebt, l: ReturnType<typeof loanOf>) {
 		rows.push({
 			id: 'nre',
 			icon: 'piggy-bank',
-			title: `Put in the NRE savings, ${money(lump, d.ccy)}, with ${monthName}’s EMI`,
+			title: `Put in the NRE savings, ${money(lump, d.ccy)}, with ${monthName(nextDay)}’s EMI`,
 			note: `Paid after the ${dayLabel(nextDay)} EMI, when the balance is ${money(afterNext, d.ccy)}: ends ${monthYear(`${ends}-01`)}, ${count(sooner, 'month')} sooner, at the same EMI`,
 			saves: `Saves ${money(base - sum(shorter.map((p) => p.interest)), d.ccy)} in interest`
 		});
@@ -627,11 +777,174 @@ function whatIfs(h: StubHousehold, d: StubDebt, l: ReturnType<typeof loanOf>) {
 		title: 'Prepay: what if',
 		aside: 'the engine’s, from the loan’s terms',
 		rows,
-		note: `What-ifs only: nothing changes unless ${who} says so in the chat. A prepayment shortens the term unless he asks for a lower EMI, India’s default; no prepayment charge is assumed. The FD’s own outcome is still to be asked.`
+		note: `What-ifs only: nothing changes unless ${who} says so in the chat. A prepayment shortens the term unless they ask for a lower EMI, India’s default; no prepayment charge is assumed. The FD’s own outcome is still to be asked.`
+	};
+}
+
+/** What a loan's sheet says once its rate is corrected in place. */
+function savedOf(h: StubHousehold, d: StubDebt, c: StubRecordCorrection | undefined) {
+	return c
+		? {
+				audit: auditLine({
+					record: nameOf(d),
+					field: 'rate',
+					before: `${c.was}%`,
+					after: `${c.value}%`,
+					who: h.member(c.by)?.name ?? c.by,
+					day: dayLabel(h.today),
+					at: c.at
+				}),
+				follow: 'The end date and the interest left follow, the engine’s figures.'
+			}
+		: undefined;
+}
+
+/** The asset a loan is on, in words: "On Flat, Pune". */
+function onWords(h: StubHousehold, d: StubDebt): string {
+	const linked = h.assets.find((a) => linkedIds(d.linked).includes(a.id) || (d.kind === 'mortgage' && a.id === 'home'));
+	return linked ? (linked.id === 'pune' ? 'On the Pune flat' : `On ${linked.name}`) : '';
+}
+
+/** A loan the records hold with no history (MA-380: household-v5's own loans, a balance from the last statement): what
+ * is left, its payment and rate where they are on record, and when it ends: by its schedule, on its planned payoff, or
+ * not on record. Its rate, where it has one, is corrected in place as any loan's is. */
+function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admin: boolean) {
+	const l = loanOf(h, d);
+	const c = last(h, d.id);
+	const inr = d.ccy === 'INR';
+	const pay = paymentIn(d, l.next);
+	const nextDay = endDay(d, l.next);
+	const payoff = d.planned_payoff;
+	const byPayoff = !l.open && !repays(d.balance, d.rate ?? 0, pay);
+	const endText = l.open ? 'Not on record' : monthYear(`${l.lastMonth}-01`);
+	const stats: Stat[] = [];
+	if (pay > 0) {
+		const beside = besideFig(pay, d.ccy, head, h.rates);
+		const change = d.payment_change;
+		stats.push({
+			id: 'payment',
+			label: inr ? 'EMI' : 'Payment',
+			fig: fig(pay, d.ccy),
+			note: `${change && l.next >= change.from ? `from ${monthYear(`${change.from}-01`)}` : 'a month'}${beside ? ` · ${formatMoney(beside.amount, head, { whole: true })}` : ''} · ${d.autopay ? 'autopay' : 'not autopay'}`
+		});
+	}
+	if (d.rate !== undefined) {
+		stats.push({
+			id: 'rate',
+			label: 'Rate',
+			text: rate(d.rate),
+			note: byPayoff ? 'interest only, until it is paid off' : 'a year',
+			...(admin
+				? {
+						edit: {
+							recordId: d.id,
+							field: 'rate',
+							kind: 'rate' as const,
+							label: 'Rate, a year',
+							current: String(Number((d.rate * 100).toFixed(2))),
+							unit: '%',
+							note: 'Save writes a correction with its audit row. The end date and the interest left follow from the rate; the payment stays as recorded.'
+						}
+					}
+				: {})
+		});
+	}
+	if (d.sanctioned !== undefined) {
+		stats.push({
+			id: 'sanctioned',
+			label: 'Sanctioned',
+			fig: fig(d.sanctioned, d.ccy),
+			note: `${money(d.balance, d.ccy)} drawn so far`
+		});
+	}
+	stats.push({
+		id: 'ends',
+		label: 'Ends',
+		text: endText,
+		note: l.open
+			? 'no payment or payoff on record'
+			: byPayoff
+				? 'the planned payoff'
+				: `after ${count(l.left.length, 'payment')}`
+	});
+	if ((d.rate ?? 0) > 0 && !l.open) {
+		stats.push({
+			id: 'interest',
+			label: 'Interest left',
+			fig: fig(l.interestLeft, d.ccy),
+			note: `at ${rate(d.rate ?? 0)}`
+		});
+	}
+	const events: DatedRow[] = [];
+	if (pay > 0 && d.balance > 0) {
+		events.push({
+			id: 'next',
+			icon: d.autopay ? 'calendar-clock' : 'bell',
+			title: `Next: ${dayLabel(nextDay)}`,
+			note: d.autopay ? 'autopay' : `MyPaisa asks: was ${monthName(nextDay)}’s ${inr ? 'EMI' : 'payment'} paid?`,
+			chip: d.autopay ? { tone: 'info', text: 'Next' } : { tone: 'info', text: 'Due' },
+			fig: fig(pay, d.ccy)
+		});
+	}
+	if (payoff) {
+		events.push({
+			id: 'payoff',
+			icon: 'calendar-range',
+			title: `Planned payoff · ${monthYear(`${payoff}-01`)}`,
+			note: 'what is left is cleared then; on the Projection as a milestone',
+			text: 'to come'
+		});
+	}
+	const said = [
+		d.rate_note,
+		d.estimate ? `an estimate: ${d.estimate_basis ?? 'the last figure on record'}` : d.value_note
+	]
+		.filter((x): x is string => Boolean(x))
+		.map((x) => `${x.charAt(0).toUpperCase()}${x.slice(1)}.`);
+	const on = onWords(h, d);
+	return {
+		line: [
+			`${money(d.balance, d.ccy)} left to pay${d.rate !== undefined ? ` at ${rate(d.rate)}` : ''}${pay > 0 ? `, ${money(pay, d.ccy)} a month` : ''}.`,
+			...said
+		].join(' '),
+		chips: [
+			{ tone: 'neutral' as const, icon: 'calendar', text: l.open ? 'No end on record' : `Ends ${endText}` },
+			...(d.estimate ? [{ tone: 'pause' as const, icon: 'circle-question-mark', text: 'An estimate' }] : [])
+		],
+		sections: [
+			{
+				kind: 'single',
+				title: 'One balance on record',
+				text: 'A line needs two. The chart starts with the next statement.'
+			},
+			{
+				kind: 'stats',
+				title: 'The loan',
+				aside: c
+					? 'after the correction'
+					: admin && d.rate !== undefined
+						? 'tap the rate to correct it'
+						: 'as recorded',
+				cols: stats.length === 4 ? 4 : 3,
+				stats
+			},
+			...(events.length > 0
+				? [{ kind: 'events' as const, title: 'Events', aside: count(events.length, 'event'), rows: events }]
+				: []),
+			{
+				kind: 'files',
+				aside: 'none yet',
+				rows: [],
+				empty: 'No files yet. A loan statement sent in the chat is kept with this record, and opens from here.'
+			}
+		] satisfies SheetSection[],
+		sub: [on, l.open ? '' : `${on ? 'ends' : 'Ends'} ${endText}`].filter(Boolean).join(' · '),
+		savedText: savedOf(h, d, c)
 	};
 }
 
 function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admin: boolean) {
+	if (d.first_payment === undefined || d.principal === undefined) return undatedSections(h, d, head, admin);
 	const l = loanOf(h, d);
 	const c = last(h, d.id);
 	const inr = d.ccy === 'INR';
@@ -758,7 +1071,7 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 				? d.kind === 'mortgage'
 					? 'autopay, assumed paid after a grace period'
 					: 'autopay'
-				: `MyPaisa asks: was ${dayParts(nextDay).month === 'Nov' ? 'November' : dayParts(nextDay).month}’s EMI paid?`,
+				: `MyPaisa asks: was ${monthName(nextDay)}’s EMI paid?`,
 			chip: d.autopay ? { tone: 'info', text: 'Next' } : { tone: 'info', text: 'Due' },
 			fig: fig(pay, d.ccy)
 		}
@@ -769,7 +1082,7 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 		icon: 'calendar-check',
 		title: `${inr ? 'EMI' : 'Payment'} · ${dayLabel(lastPaid, true)}`,
 		note: inr
-			? 'paid, Arun tapped Paid on the check-in'
+			? `paid, ${h.member(d.owners[0]?.[0] ?? '')?.name ?? 'an admin'} tapped Paid on the check-in`
 			: d.kind === 'mortgage'
 				? 'autopay, in the weekly digest'
 				: 'autopay, in this week’s digest',
@@ -867,27 +1180,13 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 					empty: `No files yet. ${d.kind === 'mortgage' ? 'A mortgage' : 'A loan'} statement sent in the chat is kept with this record, and opens from here.`
 				}
 	);
-	const linked = h.assets.find((a) => a.id === d.linked || (d.kind === 'mortgage' && a.id === 'home'));
-	const on = linked ? (linked.id === 'pune' ? 'On the Pune flat' : `On ${linked.name}`) : '';
+	const on = onWords(h, d);
 	return {
 		line,
 		chips,
 		sections,
 		sub: [on, `${on ? 'ends' : 'Ends'} ${monthYear(ends)}`].filter(Boolean).join(' · '),
-		savedText: c
-			? {
-					audit: auditLine({
-						record: nameOf(d),
-						field: 'rate',
-						before: `${c.was}%`,
-						after: `${c.value}%`,
-						who: h.member(c.by)?.name ?? c.by,
-						day: dayLabel(h.today),
-						at: c.at
-					}),
-					follow: 'The end date and the interest left follow, the engine’s figures.'
-				}
-			: undefined
+		savedText: savedOf(h, d, c)
 	};
 }
 
@@ -950,7 +1249,7 @@ function cardSheet(h: StubHousehold, d: StubDebt) {
 }
 
 export function buildDebtSheet(h: StubHousehold, id: string, head: DisplayCurrency): RecordSheet {
-	const d = h.debts.find((x) => x.id === id);
+	const d = h.debts.find((x) => x.id === id) ?? h.staleDebts.find((x) => x.id === id);
 	const admin = isAdmin(h);
 	if (!d) {
 		return {
@@ -975,7 +1274,7 @@ export function buildDebtSheet(h: StubHousehold, id: string, head: DisplayCurren
 	return {
 		id: d.id,
 		kind: 'debt',
-		over: `${kindWord(d.kind)} · ${COUNTRY_WORD[d.country]} · ${whoseWords(h, d.owners)}`,
+		over: `${kindWord(d.kind)} · ${COUNTRY_WORD[d.country]} · ${whoseSplit(h, d.owners)}`,
 		title: name,
 		sub: built.sub,
 		value: fig(d.balance, d.ccy),

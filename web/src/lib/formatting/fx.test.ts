@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { convert, ratePair, rateText, shownIn, type Rates } from './fx.ts';
 import { formatMoney } from './money.ts';
 
-/** The boards' rates (MA-279, Fri 23 Oct): £1 = ₹112.50 · $1.30 · €1.17. */
+/** The boards' rates of MA-279's day (fixed figures for the maths): £1 = ₹112.50 · $1.30 · €1.17. */
 const RATES: Rates = { day: '2026-10-23', perPound: { GBP: '1', INR: '112.5', USD: '1.30', EUR: '1.17' } };
 
 describe('converting at the day’s rates', () => {

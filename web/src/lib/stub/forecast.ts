@@ -1,11 +1,11 @@
 /** The Projection's Budget forecast view from the stub household (MA-262; board Web v4 · Budget forecast, 1a the surplus
- * first, and its states board). Every figure is the figure set's own (`future-plans-v4.json`'s `forecast`, copied to
- * `future-plans.json` and held equal by a test): each year's and each month's lines as the illustrative engine wrote
- * them, under "All to cash". Three runs of Thu 5 Nov are there, each a state the boards draw:
+ * first, and its states board). Every figure is household-v5's future plans' own (`future-plans-v5.json`'s `forecast`,
+ * through `h.plansSet`): each year's and each month's lines as the illustrative engine wrote them, each month's surplus
+ * into the UK pot. Three runs of the evening are there, each a state the boards draw:
  *
- * - `R1`, 20:43, just after the school fees are saved: the picked board's own state, and the stub's;
+ * - `R1`, 20:43, just after the schooling is saved: the picked board's own state, and the stub's;
  * - `R2`, 20:46, after the School fees pot is applied (board S1 to S7);
- * - `W`, 21:18, after the wedding is saved and its way undone, cash flagged again (board S9).
+ * - `W`, after the wedding is saved and its way undone, cash flagged again (board S9).
  *
  * Nothing here is an engine. Rupees and today's money are worked out as the states board says it does: each line is the
  * year's pounds at its factor (the year's average projected rate, or UK inflation's deflator), rounded, and a total is
@@ -29,9 +29,10 @@ import type {
 	Said
 } from '#lib/wealth/forecast.ts';
 import type { Horizon, MoneyBasis } from '#lib/wealth/projection.ts';
-import plans from './future-plans.json';
+import type { FuturePlans } from './figures-v5.ts';
 import type { StubHousehold } from './household.ts';
 import { MONEY_WORDS } from './rates.ts';
+import { POT_NAME } from './ways.ts';
 
 /** Which of the evening's runs the stub shows. */
 export type ForecastRun = 'R1' | 'R2' | 'W';
@@ -72,29 +73,6 @@ interface MonthFigures extends Period {
 }
 type RunFigures = { years: YearFigures[] } & Partial<Record<`months_${number}`, MonthFigures[]>>;
 
-const SET = plans as unknown as {
-	settings: {
-		floor_gbp_month: number;
-		retirement: string;
-		inflation_keys: { UK: number } & Record<string, number>;
-		categories: { category: string; inflation_key: string; plan_today: number; ccy: 'GBP' | 'INR' }[];
-	};
-	clock: { day_label: string; fx: number };
-	runs: Record<'R1' | 'R2', { when: string }>;
-	plans: { schooling: { what: string; amount: number; start: string; growth: { pct: number } | null } };
-	rearrange: { first: string; last: string };
-	evening2: {
-		wedding: {
-			plan: { id: string; what: string; start: string };
-			undone: { when: string };
-			negative_months: [string, number][];
-			cash_back_above_zero: string;
-		};
-	};
-	forecast: Record<ForecastRun, RunFigures>;
-};
-
-const FLOOR = SET.settings.floor_gbp_month;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH_NAMES = [
 	'January',
@@ -121,17 +99,15 @@ const TICKS: Record<Horizon, number[]> = {
 const LOAN: Record<string, { short: string; the: string }> = {
 	'Mortgage · Nationwide': { short: 'Mortgage', the: 'the mortgage' },
 	'Car loan · Close Brothers': { short: 'Car loan', the: 'the car loan' },
-	'Home loan · HDFC': { short: 'HDFC', the: 'the HDFC loan' }
+	'Home loan · HDFC (Pune flat)': { short: 'HDFC', the: 'the HDFC loan' }
 };
 /** What a maturity is called in a sentence, as the boards say it. */
 const MATURITY: Record<string, string> = {
 	'Fixed deposit · SBI': 'the SBI FD',
-	'PPF · SBI': 'the PPF',
-	'LIC Jeevan Anand': 'LIC',
-	'Fixed-rate saver': 'Asha’s saver'
+	'Fixed-rate saver · Nationwide': 'the fixed-rate saver'
 };
 const NOTE_SPEND =
-	'Each category’s plan from October, grown by its inflation key each January. Added up, they make the figure you tapped.';
+	'Each category’s plan today, grown by its inflation key each January. Added up, they make the figure you tapped.';
 
 const curly = (text: string) => text.replace(/'/g, '’');
 const pc1 = (x: number) => `${x < 0 ? '−' : ''}${(Math.round(Math.abs(x) * 1000) / 10).toFixed(1)}%`;
@@ -152,9 +128,9 @@ const monthOf = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1] ?? ''} $
 
 /** The factor that turns a period's pounds into the money and currency asked for. Dollars and euros (MA-213) are at the
  * day's rate: the figure set holds no US or euro-area inflation to drift it by, so it is held, and the words say so. */
-function factor(money: MoneyBasis, currency: DisplayCurrency, rates: Rates): (p: Period) => number {
+function factor(set: FuturePlans, money: MoneyBasis, currency: DisplayCurrency, rates: Rates): (p: Period) => number {
 	if (currency === 'GBP') return money === 'today' ? (p) => p.deflator : () => 1;
-	if (currency === 'INR') return money === 'today' ? (p) => p.deflator * SET.clock.fx : (p) => p.fx_avg;
+	if (currency === 'INR') return money === 'today' ? (p) => p.deflator * set.clock.fx : (p) => p.fx_avg;
 	const rate = Number(rates.perPound[currency]);
 	return money === 'today' ? (p) => p.deflator * rate : () => rate;
 }
@@ -167,11 +143,11 @@ const BOUNDS: Record<DisplayCurrency, readonly [number, number]> = {
 	EUR: [-2000, 6000]
 };
 
-function runWhen(run: ForecastRun): string {
-	return run === 'W' ? `${SET.clock.day_label} ${SET.evening2.wedding.undone.when}` : SET.runs[run].when;
+function runWhen(set: FuturePlans, run: ForecastRun): string {
+	return run === 'W' ? `${set.clock.day_label} ${set.evening2.wedding.undone.when}` : set.runs[run].when;
 }
 
-/** The last year anyone in the household earns a salary: the floor holds to its end (Arun, 28 Oct 2026). */
+/** The last year anyone in the household earns a salary: the floor holds to its end (the owner, 28 Oct 2026). */
 function floorTo(h: StubHousehold, years: YearFigures[]): number {
 	const names = h.members.map((m) => m.name);
 	return Math.max(...years.filter((y) => names.some((n) => n in y.income)).map((y) => y.year));
@@ -187,9 +163,12 @@ function defaultYear(rows: YearFigures[], to: number): number {
 }
 
 /** Where cash goes below zero in a run, as the figure set says it: the months, and the month it is back. */
-function cashShort(run: ForecastRun): { months: [string, number][]; back: string } | undefined {
+function cashShort(
+	set: FuturePlans,
+	run: ForecastRun
+): { months: readonly (readonly [string, number])[]; back: string } | undefined {
 	return run === 'W'
-		? { months: SET.evening2.wedding.negative_months, back: SET.evening2.wedding.cash_back_above_zero }
+		? { months: set.evening2.wedding.negative_months, back: set.evening2.wedding.cash_back_above_zero }
 		: undefined;
 }
 
@@ -203,6 +182,9 @@ interface Ctx {
 	admin: string;
 	canEdit: boolean;
 	floorTo: number;
+	/** The household's future plans, and the floor they keep each month, in pounds. */
+	set: FuturePlans;
+	floor: number;
 }
 
 /** "£1.30 to the pound", for the words that name the rate held. */
@@ -212,7 +194,7 @@ function unitOfYears(c: Ctx): string {
 	if (c.currency === 'GBP') return c.money === 'today' ? 'in today’s pounds' : 'in pounds of each year';
 	if (c.currency === 'INR') {
 		return c.money === 'today'
-			? `in today’s rupees, at ₹${SET.clock.fx.toFixed(2)} to the pound`
+			? `in today’s rupees, at ₹${c.set.clock.fx.toFixed(2)} to the pound`
 			: 'in rupees at each year’s projected rate';
 	}
 	const words = MONEY_WORDS[c.currency].many;
@@ -228,7 +210,7 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 	const retired = rows.some((r) => r.year > c.floorTo);
 	const line = c.currency === 'GBP' && c.money === 'nominal' && !retired;
 	const leanest = (r: YearFigures) => Math.round(r.lowest_surplus * c.k(r));
-	const floorIn = (r: YearFigures) => Math.round(FLOOR * c.k(r));
+	const floorIn = (r: YearFigures) => Math.round(c.floor * c.k(r));
 
 	const bars: ForecastBar[] = rows.map((r) => {
 		const v = leanest(r);
@@ -267,26 +249,28 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 		label: n === 0 ? `${sym}0` : label(n),
 		kind: n === 0 ? 'zero' : n === lo ? 'foot' : 'line'
 	}));
-	if (line) grid.splice(2, 0, { at: yp(FLOOR), label: `£${String(FLOOR)}`, kind: 'floor' });
+	if (line) grid.splice(2, 0, { at: yp(c.floor), label: `£${String(c.floor)}`, kind: 'floor' });
 
 	const first = rows[0]?.year ?? 0;
 	const last = rows.at(-1)?.year ?? 0;
 	const Whose = c.whose.charAt(0).toUpperCase() + c.whose.slice(1);
 	const floorWords = line
-		? `${Whose}, £${String(FLOOR)} a month`
+		? `${Whose}, £${String(c.floor)} a month`
 		: retired
-			? `${Whose}, £${String(FLOOR)} a month, while anyone earns a salary`
+			? `${Whose}, £${String(c.floor)} a month, while anyone earns a salary`
 			: inr
-				? `${Whose}, £${String(FLOOR)} a month at each year’s rate`
+				? `${Whose}, £${String(c.floor)} a month at each year’s rate`
 				: c.money === 'nominal'
-					? `${Whose}, £${String(FLOOR)} a month at today’s ${perPound(c)}`
-					: `${Whose}, £${String(FLOOR)}, in today’s money`;
+					? `${Whose}, £${String(c.floor)} a month at today’s ${perPound(c)}`
+					: `${Whose}, £${String(c.floor)}, in today’s money`;
 	const legend: ForecastChart['legend'] = [
 		{ key: 'ok', text: `At or above ${c.whose}`, textPrivate: `At or above ${c.whose}` },
 		{ key: 'lo', text: '▼ Below it', textPrivate: '▼ Below it' },
 		{ key: line ? 'floor' : 'floor-dash', text: floorWords, textPrivate: Whose }
 	];
-	if (retired) legend.push({ key: 'retired', text: 'Both retired: no floor', textPrivate: 'Both retired: no floor' });
+	if (retired) {
+		legend.push({ key: 'retired', text: 'Everyone retired: no floor', textPrivate: 'Everyone retired: no floor' });
+	}
 	legend.push({ key: 'selected', text: `${String(selected)}, selected`, textPrivate: `${String(selected)}, selected` });
 
 	const flags: ForecastChart['flags'] = [];
@@ -298,7 +282,7 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 			said: [text(`in ${String(belowMonths.length)} months, ${belowMonths[0] ?? ''} to ${belowMonths.at(-1) ?? ''}`)]
 		});
 	}
-	const short = cashShort(c.run);
+	const short = cashShort(c.set, c.run);
 	const shortInView = short?.months.filter(([m]) => Number(m.slice(-4)) <= last) ?? [];
 	const cashYears = rows.filter((r) => r.cash_negative !== null);
 	if (short && shortInView.length > 0) {
@@ -347,9 +331,9 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 		notes.push({
 			said: [
 				text(
-					`In rupees, each year at its average projected rate (£1 = ₹${SET.clock.fx.toFixed(2)} today, drifting with the inflation gap), so the `
+					`In rupees, each year at its average projected rate (£1 = ₹${c.set.clock.fx.toFixed(2)} today, drifting with the inflation gap), so the `
 				),
-				said(FLOOR, 'GBP'),
+				said(c.floor, 'GBP'),
 				text(' floor is a dash on each bar: '),
 				said(floorIn(sel), 'INR'),
 				text(` in ${String(sel.year)}.`)
@@ -362,7 +346,7 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 				text(
 					`In ${MONEY_WORDS[c.currency].many}, each year at today’s rate, £1 = ${rateText(c.currency, c.h.rates)}, held for every year, so the `
 				),
-				said(FLOOR, 'GBP'),
+				said(c.floor, 'GBP'),
 				text(' floor is a dash on each bar: '),
 				said(floorIn(sel), c.currency),
 				text(` in ${String(sel.year)}.`)
@@ -374,9 +358,9 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 		notes.push({
 			said: [
 				text(
-					`In today’s money: each year’s pounds at UK prices of 2026 (${String(SET.settings.inflation_keys.UK * 100)}% a year), so ${c.whose}, `
+					`In today’s money: each year’s pounds at UK prices of 2026 (${String((c.set.settings.inflation_keys.UK ?? 0) * 100)}% a year), so ${c.whose}, `
 				),
-				said(FLOOR, 'GBP'),
+				said(c.floor, 'GBP'),
 				text(' in pounds of each year, shrinks as prices rise: a dash on each bar, '),
 				said(floorIn(sel), c.currency),
 				text(` in ${String(sel.year)} and `),
@@ -399,14 +383,14 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 					said(-r.to_pot, 'GBP'),
 					text(` in ${String(r.year)}`)
 				]),
-				text(`); out of it to the floor from ${SET.rearrange.first} to ${SET.rearrange.last}.`)
+				text(`); out of it to the floor from ${c.set.rearrange.first} to ${c.set.rearrange.last}.`)
 			]
 		});
 	}
 	if (short && shortInView.length > 0) notes.push({ said: oneOffsNote(c, all, short) });
 
 	const aria = [
-		`The leanest month of each year from ${String(first)} to ${String(last)}, ${unitOfYears(c)}, against ${c.whose} of £${String(FLOOR)} a month.`,
+		`The leanest month of each year from ${String(first)} to ${String(last)}, ${unitOfYears(c)}, against ${c.whose} of £${String(c.floor)} a month.`,
 		below.length > 0
 			? `Below it in ${below.map((r) => `${String(r.year)}, ${spoken(amountFig(leanest(r), c.currency))}`).join('; ')}.`
 			: `No year in view is below it.`,
@@ -433,19 +417,33 @@ function chart(c: Ctx, all: YearFigures[], rows: YearFigures[], years: Horizon, 
 }
 
 function retirementNote(c: Ctx, all: YearFigures[], last: number): string {
-	const out = [...SET.settings.retirement.matchAll(/([A-Z][a-z]+)(?: \d+)? in ([A-Z][a-z]{2} \d{4})/g)].map(
-		(m) => `${m[1] ?? ''} retires in ${m[2] ?? ''}`
-	);
+	// Who retires when, from the set's own months, by name.
+	const out = Object.entries(c.set.settings.retire)
+		.sort(([, a], [, b]) => a.localeCompare(b))
+		.map(([id, ym]) => `${c.h.member(id)?.name ?? id} retires in ${monthOf(ym)}`);
 	const later = all.filter((r) => r.year > c.floorTo && r.year <= last);
 	const short = later.find((r) => r.cash_negative !== null);
 	const Whose = c.whose.charAt(0).toUpperCase() + c.whose.slice(1);
+	const draw = `${String(Math.round(c.set.settings.pension_draw * 100))}%`;
 	return [
 		`${out.join(' and ')}.`,
-		`${Whose} holds while either of you earns a salary, to Dec ${String(c.floorTo)}.`,
-		`From ${String(c.floorTo + 1)} your pensions pay 4% of their pots a year and cash pays the rest of the budget, so the surplus is below £0: those years carry no floor, and only cash running out would be flagged.`,
+		`${Whose} holds while anyone in the household earns a salary, to Dec ${String(c.floorTo)}.`,
+		`From ${String(c.floorTo + 1)} the pensions pay ${draw} of their pots a year and the UK pot pays the rest of the budget, so the surplus can fall below £0: those years carry no floor, and only cash running out would be flagged.`,
 		short ? `Cash goes below zero in ${short.cash_negative ?? ''}.` : `Cash stays above zero to ${String(last)}.`
 	].join(' ');
 }
+
+/** How many months a year's span covers: "Jan–Dec" is 12, "Dec–Dec" is 1. */
+function spanMonths(span: string): number {
+	const [from = '', to = from] = span.split('–');
+	return MONTHS.indexOf(to) - MONTHS.indexOf(from) + 1;
+}
+
+/** A part year's months in words: "Nov and Dec", or one month alone. */
+const spanWords = (span: string) => {
+	const [from = '', to = from] = span.split('–');
+	return from === to ? from : spanMonths(span) === 2 ? `${from} and ${to}` : `${from} to ${to}`;
+};
 
 /** What the pot does, from the run itself: its monthly amount and the months it fills. */
 function potWords(all: YearFigures[]): { monthly: number; from: string; to: string } | undefined {
@@ -454,7 +452,7 @@ function potWords(all: YearFigures[]): { monthly: number; from: string; to: stri
 	const lastInto = into.at(-1);
 	if (!firstInto || !lastInto) return undefined;
 	const full = into.find((r) => r.span === 'Jan–Dec') ?? firstInto;
-	const months = full.span === 'Jan–Dec' ? 12 : 2;
+	const months = spanMonths(full.span);
 	return {
 		monthly: Math.round(full.to_pot / months),
 		from: `${firstInto.span.slice(0, 3)} ${String(firstInto.year)}`,
@@ -462,10 +460,16 @@ function potWords(all: YearFigures[]): { monthly: number; from: string; to: stri
 	};
 }
 
-function oneOffsNote(c: Ctx, all: YearFigures[], short: { months: [string, number][]; back: string }): Said[] {
+function oneOffsNote(
+	c: Ctx,
+	all: YearFigures[],
+	short: { months: readonly (readonly [string, number])[]; back: string }
+): Said[] {
 	const firstShort = short.months[0]?.[0] ?? '';
 	const row = all.find((r) => r.year === Number(firstShort.slice(-4)));
-	const offs = Object.entries(row?.one_offs ?? {});
+	// The plan items' one-offs paid that year: the wedding and the extension, not the household's other moves of cash.
+	const planned = oneOffs(c.h);
+	const offs = Object.entries(row?.one_offs ?? {}).filter(([name, n]) => n < 0 && curly(name) in planned);
 	const k = row ? c.k(row) : 1;
 	return [
 		...offs.flatMap(([name, n], i) => {
@@ -493,9 +497,9 @@ const oneOffName = (name: string) =>
  * called and the month it is paid. */
 function oneOffs(h: StubHousehold): Record<string, { what: string; when: string }> {
 	const out: Record<string, { what: string; when: string }> = {};
-	const w = SET.evening2.wedding.plan;
+	const w = h.plansSet.evening2.wedding.plan;
 	const items = [
-		...h.projection.plan_items.filter((p) => !p.repeat).map((p) => ({ id: p.id, what: p.what, when: p.when })),
+		...h.plansSet.plan_items.filter((p) => !p.repeat).map((p) => ({ id: p.id, what: p.what, when: p.when })),
 		{ id: w.id, what: w.what, when: w.start }
 	];
 	for (const p of items) {
@@ -518,7 +522,8 @@ function line(
 	return { id, title, sub, fig: amountFig(n, c.currency), plan: false, traced: false, ...extra };
 }
 
-/** Parts with their names: "Arun £59,395 · Asha £40,236"; each part converted and rounded, the total their sum. */
+/** Parts with their names: "<member> £59,395 · <member> £40,236"; each part converted and rounded, the total their
+ * sum. */
 function parts(
 	flows: Flows,
 	k: number,
@@ -572,30 +577,30 @@ function yearCard(c: Ctx, all: YearFigures[], r: YearFigures, run: RunFigures): 
 		lines.push(
 			line(
 				'sip',
-				r.premium > 0 ? 'SIP and LIC’s premium' : 'SIP',
+				r.premium > 0 ? 'SIP and premiums' : 'SIP',
 				[
 					text('Parag Parikh '),
 					said(sip, c.currency),
-					...(r.premium > 0 ? [text(' · LIC '), said(prem, c.currency), text(' in March')] : [])
+					...(r.premium > 0 ? [text(' · the policies’ premiums '), said(prem, c.currency)] : [])
 				],
 				-(sip + prem),
 				c
 			)
 		);
 	}
-	const school = SET.plans.schooling;
-	const saved = SET.runs.R1.when.slice(-5);
+	const school = c.set.plans.schooling;
+	const saved = c.set.runs.R1.when.slice(-5);
 	for (const [name, n] of Object.entries(r.plans)) {
 		const sub =
 			name === school.what
 				? [
 						text(`Your plan, saved at ${saved} · `),
-						said(school.amount, 'GBP'),
+						said(school.amount ?? 0, 'GBP'),
 						text(
-							` a month from ${monthOf(school.start)}${school.growth ? `, ${String(school.growth.pct * 100)}% a year` : ''}`
+							` a month from ${monthOf(school.start)}${school.growth ? `, ${String(Number((school.growth.pct * 100).toFixed(2)))}% a year` : ''}`
 						)
 					]
-				: [text('Your plan')];
+				: [text('A plan of the household')];
 		lines.push(line(`plan-${name}`, curly(name), sub, cv(n), c, { plan: true }));
 	}
 	const pot = potWords(all);
@@ -603,7 +608,7 @@ function yearCard(c: Ctx, all: YearFigures[], r: YearFigures, run: RunFigures): 
 		lines.push(
 			line(
 				'to-pot',
-				`Into the ${school.what} pot`,
+				`Into the ${POT_NAME}`,
 				[said(pot.monthly, 'GBP'), text(` a month, ${pot.from} to ${pot.to}`)],
 				-cv(r.to_pot),
 				c,
@@ -617,8 +622,8 @@ function yearCard(c: Ctx, all: YearFigures[], r: YearFigures, run: RunFigures): 
 		lines.push(
 			line(
 				'from-pot',
-				`From the ${school.what} pot`,
-				[text(`tops the surplus up to ${c.whose}, ${SET.rearrange.first} to ${SET.rearrange.last}`)],
+				`From the ${POT_NAME}`,
+				[text(`tops the surplus up to ${c.whose}, ${c.set.rearrange.first} to ${c.set.rearrange.last}`)],
 				cv(r.from_pot),
 				c,
 				{ plan: true }
@@ -639,7 +644,7 @@ function yearCard(c: Ctx, all: YearFigures[], r: YearFigures, run: RunFigures): 
 		const month = one.when ? MONTH_NAMES[Number(one.when.slice(5, 7)) - 1] : undefined;
 		return {
 			label: one.what,
-			sub: month ? `${month}, from cash` : 'from cash',
+			sub: `${month ? `${month}, ` : ''}${n < 0 ? 'from' : 'into'} cash`,
 			said: [said(cv(n), c.currency)],
 			alert: false
 		};
@@ -713,8 +718,9 @@ function monthsCard(c: Ctx, r: YearFigures, months: MonthFigures[]): NonNullable
 		const prev = months[i - 1];
 		const next = months[i + 1];
 		const notes: Said[][] = [];
-		for (const name of Object.keys(m.one_offs)) {
-			notes.push([text(`${oneOffName(oneOff(c.h, name).what).replace(/^./, (x) => x.toUpperCase())} paid`)]);
+		for (const [name, n] of Object.entries(m.one_offs)) {
+			const what = oneOffName(oneOff(c.h, name).what).replace(/^./, (x) => x.toUpperCase());
+			notes.push([text(`${what} ${n < 0 ? 'paid' : 'received'}`)]);
 		}
 		if (!cashMode) {
 			for (const name of Object.keys(m.income).filter((n) => /bonus/i.test(n))) notes.push([text(curly(name))]);
@@ -748,8 +754,8 @@ function monthsCard(c: Ctx, r: YearFigures, months: MonthFigures[]): NonNullable
 
 function trace(c: Ctx, r: YearFigures, when: string): ForecastTrace {
 	const k = c.k(r);
-	const keys = SET.settings.inflation_keys;
-	const rows = SET.settings.categories.map((cat) => {
+	const keys = c.set.settings.inflation_keys;
+	const rows = c.set.settings.categories.map((cat) => {
 		const pct = (keys[cat.inflation_key] ?? 0) * 100;
 		const key = `${cat.inflation_key} ${String(Number(pct.toFixed(2)))}% a year${cat.ccy === 'INR' ? ', at each month’s rate' : ''}`;
 		return {
@@ -774,7 +780,6 @@ function trace(c: Ctx, r: YearFigures, when: string): ForecastTrace {
 function potCard(c: Ctx, all: YearFigures[]): ForecastPot | undefined {
 	const pot = potWords(all);
 	if (!pot) return undefined;
-	const school = SET.plans.schooling.what;
 	const rows = all
 		.filter((r) => r.to_pot > 0 || r.from_pot > 0)
 		.map((r) => {
@@ -785,7 +790,7 @@ function potCard(c: Ctx, all: YearFigures[]): ForecastPot | undefined {
 					r.to_pot > 0
 						? r.span === 'Jan–Dec'
 							? [text('into it, '), said(pot.monthly, 'GBP'), text(' a month')]
-							: [text(`into it, ${r.span.replace('–', ' and ')}`)]
+							: [text(`into it, ${spanWords(r.span)}`)]
 						: [text(`out of it, to ${c.whose}`)],
 				fig: amountFig(n, c.currency, n > 0 ? '+' : ''),
 				n
@@ -796,14 +801,14 @@ function potCard(c: Ctx, all: YearFigures[]): ForecastPot | undefined {
 	const plain = c.currency === 'GBP' && c.money === 'nominal';
 	return {
 		over: 'The way you applied',
-		title: `The ${school} pot, year by year`,
+		title: `The ${POT_NAME}, year by year`,
 		sub: plain
 			? `What goes into the pot from the budget, and what it pays back when the fees push a month below ${c.whose}.`
 			: 'Each year at its factor, as the lines beside it.',
 		rows: rows.map(({ label, note, fig }) => ({ label, note, fig })),
 		totals: [
 			{ label: 'Into the pot', fig: amountFig(into, c.currency) },
-			{ label: `Out of it, to ${SET.rearrange.last}`, fig: amountFig(out, c.currency) },
+			{ label: `Out of it, to ${c.set.rearrange.last}`, fig: amountFig(out, c.currency) },
 			{
 				label: plain
 					? 'The difference, its interest at 3%'
@@ -822,7 +827,8 @@ export function buildBudgetForecast(
 	currency: DisplayCurrency,
 	year?: number
 ): BudgetForecast {
-	const figures = SET.forecast[run];
+	const set = h.plansSet;
+	const figures = set.forecast[run] as unknown as RunFigures;
 	const all = figures.years;
 	const me = h.member(h.me);
 	const admin = h.members.find((m) => m.admin)?.name ?? '';
@@ -832,18 +838,20 @@ export function buildBudgetForecast(
 		run,
 		money,
 		currency,
-		k: factor(money, currency, h.rates),
+		k: factor(set, money, currency, h.rates),
 		whose: canEdit ? 'your floor' : `${admin}’s floor`,
 		admin,
 		canEdit,
-		floorTo: floorTo(h, all)
+		floorTo: floorTo(h, all),
+		set,
+		floor: set.settings.floor_gbp_month
 	};
 	const base = all[0]?.year ?? 0;
 	const rows = all.filter((r) => r.year > base && r.year <= base + horizon);
 	const selectedRow =
 		rows.find((r) => r.year === year) ?? rows.find((r) => r.year === defaultYear(rows, c.floorTo)) ?? rows[0] ?? all[0];
 	if (!selectedRow) throw new Error('The figure set has no forecast for this run.');
-	const when = runWhen(run);
+	const when = runWhen(set, run);
 	const last = rows.at(-1)?.year ?? base;
 	const pot = potCard(c, all);
 	const foot =

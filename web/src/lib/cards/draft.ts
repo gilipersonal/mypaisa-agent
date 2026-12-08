@@ -69,7 +69,7 @@ export interface TechRow {
 export type DraftState = 'reading' | 'asking' | 'ready' | 'editing' | 'saved' | 'cancelled' | 'expired';
 
 export interface DraftBody {
-	/** What kind of record, before the state: "New savings", "New mutual fund · for Asha". */
+	/** What kind of record, before the state: "New savings", "New mutual fund · for" and the owner's name. */
 	over: string;
 	title: string;
 	state: DraftState;
@@ -175,7 +175,7 @@ export function draftHash(lines: readonly Pick<DraftLine, 'key' | 'value'>[]): s
 /** The hash as the technical line shows it. */
 export const shortHash = (hash: string): string => `${hash.slice(0, 4)}…${hash.slice(-4)}`;
 
-/** "Arun, Asha or Joint". */
+/** The chips as a sentence: "A, B or Joint". */
 export function orList(words: readonly string[]): string {
 	if (words.length < 2) return words.join('');
 	return `${words.slice(0, -1).join(', ')} or ${words.slice(-1).join('')}`;

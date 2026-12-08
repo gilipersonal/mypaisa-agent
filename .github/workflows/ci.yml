@@ -215,6 +215,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
+      # The owner's real figures stay on his laptop (MA-378): nothing tracked under .local/ or named household-real*,
+      # household-local* or privacy-terms*; household-v5.json is exactly its generator's output and passes its check,
+      # with no account past 4 digits and no 5-digit run in its strings; no 9-digit run in any string of the figure
+      # files or the web stub's JSON. The selftest first proves each refusal bites on a made-up tree (lessons 12, 16).
+      - name: No real figures or long numbers in the repo
+        run: |
+          python3 -I scripts/privacy_gate.py selftest
+          python3 -I scripts/privacy_gate.py ci
       - name: Install uv
         run: python3 -m pip install --disable-pip-version-check "uv==0.12.9"
       # Secrets in the whole history (gitleaks), SAST over backend/, web/, scripts/

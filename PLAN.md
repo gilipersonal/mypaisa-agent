@@ -926,9 +926,27 @@ Claude's:
 - **The Review tooling job's time limit (MA-370):** CI's Review tooling job now
   runs every ledger to within seconds of its 10-minute limit, so a clean run can
   be cancelled; the limit or MA-194's ledger changes so it finishes well inside.
+- **The Review tooling job in about 3 minutes (MA-377):** MA-194's ledger
+  reuses the Web job's install and build instead of making its own, and a PR
+  runs only the ledgers whose watched paths it changes; every ledger still runs
+  on each push to `main` and nightly, and the job says which ledgers it skipped
+  and why.
 - **Two picked boards whose figures disagree (MA-373):** Assets and debts
   1a's Parag Parikh sheet and Overview cards' phone Home show figures that
   disagree with their own lists and the figure set; found on MA-371's round.
+- **The real household's shape on made-up figures (MA-378, MA-379, MA-380):**
+  a new figure set, household-v5, built on the shape of the owner's own
+  household (its members, a dependant, its kinds, counts, plans and growth
+  rules) with made-up figures and test names, keeping household-v4's scene
+  records as made-up extras (MA-378); the real figures load only in the dev
+  server on the owner's laptop, from a file git ignores. The boards then draw
+  v5's figures, the same screens (MA-379), and the web app runs on v5 by
+  default, every test on its figures (MA-380).
+- **Long lists read at a glance (MA-381):** no list scrolls inside its own
+  box, and no list runs on without end: each long list opens on the shape of
+  what is there and lets the member open what they need, at both doors
+  (Arun, 2 Dec 2026: "more human centric", "more sophisticated and good on
+  the eye"); a design round first.
 - **Wave 1 of the web UI on stub data (MA-371):** one options round for the
   cards that open their pages (MA-80), the chat's basics (MA-35), files in the
   chat (MA-37), what changed this week (MA-40), the Portfolio and Confirm cards
@@ -2407,22 +2425,22 @@ How the dates are worked out:
 <!-- roadmap:start -->
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
-| 0 Foundations at every door | 66 (and 3 of yours) | 53 | Mon 2 Nov 2026 | Fri 22 Jan 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 114.75 (and 0.5 of yours) | 92 | Mon 25 Jan 2027 | Mon 7 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 53 | 43 | Tue 8 Jun 2027 | Thu 5 Aug 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Fri 6 Aug 2027 | Thu 26 Aug 2027 |
-| 4 Debts and check-ins | 19 | 16 | Fri 27 Aug 2027 | Mon 20 Sep 2027 |
-| 5 Investments, priced | 32 | 26 | Tue 21 Sep 2027 | Tue 26 Oct 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Wed 27 Oct 2027 | Tue 9 Nov 2027 |
-| 7 Projection | 36.5 | 30 | Wed 10 Nov 2027 | Tue 21 Dec 2027 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Wed 22 Dec 2027 | Wed 2 Feb 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 3 Feb 2028 | Mon 6 Mar 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 7 Mar 2028 | Wed 22 Mar 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Thu 23 Mar 2028 | Mon 3 Apr 2028 |
+| 0 Foundations at every door | 81 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
+| 1 Talk: sign in and chat with the agent at every door | 114.75 (and 0.5 of yours) | 92 | Wed 10 Feb 2027 | Wed 23 Jun 2027 |
+| 2 The first record: one dynamic structure, one write path | 53 | 43 | Thu 24 Jun 2027 | Mon 23 Aug 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Tue 24 Aug 2027 | Tue 14 Sep 2027 |
+| 4 Debts and check-ins | 19 | 16 | Wed 15 Sep 2027 | Wed 6 Oct 2027 |
+| 5 Investments, priced | 32 | 26 | Thu 7 Oct 2027 | Thu 11 Nov 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 12 Nov 2027 | Thu 25 Nov 2027 |
+| 7 Projection | 36.5 | 30 | Fri 26 Nov 2027 | Mon 17 Jan 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 18 Jan 2028 | Fri 18 Feb 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Mon 21 Feb 2028 | Wed 22 Mar 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Thu 23 Mar 2028 | Fri 7 Apr 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Mon 10 Apr 2028 | Fri 21 Apr 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Tue 4 Apr 2028 | Thu 27 Apr 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Fri 28 Apr 2028 | Thu 11 May 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Fri 12 May 2028 | Tue 23 May 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 24 Apr 2028 | Tue 16 May 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 17 May 2028 | Tue 30 May 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 31 May 2028 | Fri 9 Jun 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

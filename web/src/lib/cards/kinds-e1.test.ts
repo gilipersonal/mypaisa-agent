@@ -36,11 +36,11 @@ describe('MA-34 the Confirm card’s e1 additions, as both doors read them', () 
 			...open,
 			rows: [],
 			state: 'undone',
-			undone: { at: '2026-10-26T09:33:00Z', text: 'The purchase is reversed by a new event.' }
+			undone: { at: '2026-12-02T09:33:00Z', text: 'The purchase is reversed by a new event.' }
 		};
 		expect(isConfirmCard(env('confirm', undone))).toBe(true);
 		expect(isConfirmCard(env('confirm', { ...saved, undo: { until: 3 } }))).toBe(false);
-		expect(isConfirmCard(env('confirm', { ...undone, undone: { at: '2026-10-26T09:33:00Z' } }))).toBe(false);
+		expect(isConfirmCard(env('confirm', { ...undone, undone: { at: '2026-12-02T09:33:00Z' } }))).toBe(false);
 	});
 
 	it('MA-34 AC3: reads the refusal’s lead line, and refuses one that is not words', () => {
@@ -50,7 +50,7 @@ describe('MA-34 the Confirm card’s e1 additions, as both doors read them', () 
 			state: 'open',
 			answers: [],
 			lock_head: 'Only an admin confirms.',
-			lock: 'Arun is the household’s admin. Nothing is saved, and nothing is asked.'
+			lock: 'Akash is the household’s admin. Nothing is saved, and nothing is asked.'
 		};
 		expect(isQuestionCard(env('question', refused))).toBe(true);
 		expect(isQuestionCard(env('question', { ...refused, lock_head: 1 }))).toBe(false);

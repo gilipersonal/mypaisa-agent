@@ -1,0 +1,6802 @@
+{
+ "schema": "household-v5",
+ "about": "Made-up household for MA-378: the shape of a real household, every figure made up from a seeded random generator; every person is a test name. v4's records are kept as made-up extras with their v4 ids.",
+ "clock": {
+  "today": "2026-12-02",
+  "today_label": "Wed 2 Dec",
+  "prices_as_of": "2026-12-01",
+  "prices_label": "Tue 1 Dec close"
+ },
+ "fx": {
+  "as_of": "2026-12-01",
+  "source": "made-up rates for the figure set",
+  "rates": {
+   "GBPINR": 110.18,
+   "USDINR": 88.25,
+   "GBPUSD": 1.2485,
+   "USDPLN": 4.0953
+  }
+ },
+ "members": [
+  {
+   "id": "akash",
+   "name": "Akash",
+   "role": "owner",
+   "admin": true,
+   "access": "admin",
+   "salary_net_month_gbp": {
+    "2026": 4250.0
+   }
+  },
+  {
+   "id": "mashu",
+   "name": "Mashu",
+   "role": "member",
+   "admin": false,
+   "access": "standard",
+   "salary_net_month_gbp": {
+    "2026": 3750.0
+   }
+  },
+  {
+   "id": "mani",
+   "name": "Mani",
+   "role": "member",
+   "admin": false,
+   "access": "standard",
+   "called": "Ma"
+  }
+ ],
+ "dependants": [
+  {
+   "id": "rishi",
+   "name": "Rishi",
+   "relation": "son",
+   "of": [
+    "akash",
+    "mashu"
+   ],
+   "school_year": "P1 (Spring term)",
+   "plans": [
+    "plan_spend_16",
+    "plan_spend_17",
+    "plan_spend_18",
+    "plan_spend_19"
+   ]
+  }
+ ],
+ "assets": [
+  {
+   "id": "endowment_1",
+   "kind": "endowment",
+   "name": "LIC Jeevan Labh",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 601000.0,
+   "liquidity": "locked until 29 Apr 2034",
+   "account": "LIC policy",
+   "value_note": "the surrender value on the last statement",
+   "premium_year": 45000.0,
+   "premium_frequency": "monthly",
+   "premiums_until": "2027-09-14",
+   "matures": "2034-04-29",
+   "at_maturity": 1165000.0,
+   "sum_assured": 650000.0,
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-12-02",
+    "to": "2034-04-29",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹6,01,000 until 29 Apr 2034, then ₹11,65,000; no growth in between",
+    "value_until_maturity": 601000.0,
+    "at_maturity": 1165000.0,
+    "contract_rate": null,
+    "maturity_irr": {
+     "rate": 0.0935,
+     "cashflows": [
+      [
+       "2026-12-02",
+       -601000.0
+      ],
+      [
+       "2034-04-29",
+       1165000.0
+      ]
+     ],
+     "note": "information only, drives nothing: today's value and each premium still due paid in, the maturity value paid out"
+    }
+   }
+  },
+  {
+   "id": "endowment_2",
+   "kind": "endowment",
+   "name": "LIC Jeevan Anand",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 634000.0,
+   "liquidity": "locked until 13 Mar 2041",
+   "account": "LIC policy",
+   "value_note": "the surrender value on the last statement",
+   "premium_year": 18000.0,
+   "premium_frequency": "quarterly",
+   "premiums_until": "2028-04-10",
+   "matures": "2041-03-13",
+   "at_maturity": 1288000.0,
+   "sum_assured": 725000.0,
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-12-02",
+    "to": "2041-03-13",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹6,34,000 until 13 Mar 2041, then ₹12,88,000; no growth in between",
+    "value_until_maturity": 634000.0,
+    "at_maturity": 1288000.0,
+    "contract_rate": null,
+    "maturity_irr": {
+     "rate": 0.0489,
+     "cashflows": [
+      [
+       "2026-12-02",
+       -634000.0
+      ],
+      [
+       "2027-12-02",
+       -18000.0
+      ],
+      [
+       "2041-03-13",
+       1288000.0
+      ]
+     ],
+     "note": "information only, drives nothing: today's value and each premium still due paid in, the maturity value paid out"
+    }
+   }
+  },
+  {
+   "id": "endowment_3",
+   "kind": "endowment",
+   "name": "LIC New Money Back Policy",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 526000.0,
+   "liquidity": "locked until 9 Sep 2041",
+   "account": "LIC policy",
+   "value_note": "the surrender value on the last statement",
+   "premium_year": 49000.0,
+   "premium_frequency": "monthly",
+   "premiums_until": "2033-02-02",
+   "matures": "2041-09-09",
+   "at_maturity": 2341000.0,
+   "sum_assured": 1350000.0,
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-12-02",
+    "to": "2041-09-09",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹5,26,000 until 9 Sep 2041, then ₹23,41,000; no growth in between",
+    "value_until_maturity": 526000.0,
+    "at_maturity": 2341000.0,
+    "contract_rate": null,
+    "maturity_irr": {
+     "rate": 0.0799,
+     "cashflows": [
+      [
+       "2026-12-02",
+       -526000.0
+      ],
+      [
+       "2027-12-02",
+       -49000.0
+      ],
+      [
+       "2028-12-02",
+       -49000.0
+      ],
+      [
+       "2029-12-02",
+       -49000.0
+      ],
+      [
+       "2030-12-02",
+       -49000.0
+      ],
+      [
+       "2031-12-02",
+       -49000.0
+      ],
+      [
+       "2032-12-02",
+       -49000.0
+      ],
+      [
+       "2041-09-09",
+       2341000.0
+      ]
+     ],
+     "note": "information only, drives nothing: today's value and each premium still due paid in, the maturity value paid out"
+    }
+   }
+  },
+  {
+   "id": "endowment_4",
+   "kind": "endowment",
+   "name": "LIC Jeevan Anand, second policy",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 675000.0,
+   "liquidity": "locked until 22 Dec 2045",
+   "account": "LIC policy",
+   "value_note": "the surrender value on the last statement",
+   "premium_year": 57500.0,
+   "premium_frequency": "monthly",
+   "premiums_until": "2032-12-11",
+   "matures": "2045-12-22",
+   "at_maturity": 2101000.0,
+   "sum_assured": 1350000.0,
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-12-02",
+    "to": "2045-12-22",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹6,75,000 until 22 Dec 2045, then ₹21,01,000; no growth in between",
+    "value_until_maturity": 675000.0,
+    "at_maturity": 2101000.0,
+    "contract_rate": null,
+    "maturity_irr": {
+     "rate": 0.0411,
+     "cashflows": [
+      [
+       "2026-12-02",
+       -675000.0
+      ],
+      [
+       "2027-12-02",
+       -57500.0
+      ],
+      [
+       "2028-12-02",
+       -57500.0
+      ],
+      [
+       "2029-12-02",
+       -57500.0
+      ],
+      [
+       "2030-12-02",
+       -57500.0
+      ],
+      [
+       "2031-12-02",
+       -57500.0
+      ],
+      [
+       "2032-12-02",
+       -57500.0
+      ],
+      [
+       "2045-12-22",
+       2101000.0
+      ]
+     ],
+     "note": "information only, drives nothing: today's value and each premium still due paid in, the maturity value paid out"
+    }
+   }
+  },
+  {
+   "id": "endowment_5",
+   "kind": "endowment",
+   "name": "LIC New Endowment Plan",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 445000.0,
+   "liquidity": "locked until 7 Dec 2033",
+   "account": "LIC policy",
+   "value_note": "the surrender value on the last statement",
+   "premium_year": 27000.0,
+   "premium_frequency": "yearly",
+   "premiums_until": "2033-02-21",
+   "matures": "2033-12-07",
+   "at_maturity": 1989000.0,
+   "sum_assured": 1125000.0,
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-12-02",
+    "to": "2033-12-07",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹4,45,000 until 7 Dec 2033, then ₹19,89,000; no growth in between",
+    "value_until_maturity": 445000.0,
+    "at_maturity": 1989000.0,
+    "contract_rate": null,
+    "maturity_irr": {
+     "rate": 0.2064,
+     "cashflows": [
+      [
+       "2026-12-02",
+       -445000.0
+      ],
+      [
+       "2027-12-02",
+       -27000.0
+      ],
+      [
+       "2028-12-02",
+       -27000.0
+      ],
+      [
+       "2029-12-02",
+       -27000.0
+      ],
+      [
+       "2030-12-02",
+       -27000.0
+      ],
+      [
+       "2031-12-02",
+       -27000.0
+      ],
+      [
+       "2032-12-02",
+       -27000.0
+      ],
+      [
+       "2033-12-07",
+       1989000.0
+      ]
+     ],
+     "note": "information only, drives nothing: today's value and each premium still due paid in, the maturity value paid out"
+    }
+   }
+  },
+  {
+   "id": "fixed_deposit_1",
+   "kind": "fixed_deposit",
+   "name": "Fixed deposit · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 365888.4,
+   "liquidity": "matured",
+   "account": "SBI FD",
+   "principal": 298000.0,
+   "at_maturity": 365888.4,
+   "matures": "2025-03-30",
+   "stale": true,
+   "value_note": "matured before today; kept out of the totals",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2022-03-30",
+    "to": "2025-03-30",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹2,98,000 until 30 Mar 2025, then ₹3,65,888; no growth in between",
+    "value_until_maturity": 298000.0,
+    "at_maturity": 365888.4,
+    "contract_rate": null
+   }
+  },
+  {
+   "id": "ulip_1",
+   "kind": "ulip",
+   "name": "HDFC Life Combo Sanchay (ULIP)",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 374000.0,
+   "liquidity": "locked until 8 Oct 2035",
+   "account": "HDFC Life policy",
+   "value_note": "the fund value on the last statement",
+   "premium_year": 69000.0,
+   "premium_years": 7.0,
+   "matures": "2035-10-08",
+   "at_maturity": 675000.0,
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-12-02",
+    "to": "2035-10-08",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹3,74,000 until 8 Oct 2035, then ₹6,75,000; no growth in between",
+    "value_until_maturity": 374000.0,
+    "at_maturity": 675000.0,
+    "contract_rate": null,
+    "maturity_irr": {
+     "rate": 0.069,
+     "cashflows": [
+      [
+       "2026-12-02",
+       -374000.0
+      ],
+      [
+       "2035-10-08",
+       675000.0
+      ]
+     ],
+     "note": "information only, drives nothing: today's value against the maturity value"
+    }
+   }
+  },
+  {
+   "id": "fixed_deposit_2",
+   "kind": "fixed_deposit",
+   "name": "TD 5 yr · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 355000.0,
+   "liquidity": "locked until 25 May 2027",
+   "account": "Post Office deposit",
+   "principal": 355000.0,
+   "at_maturity": 510955.34,
+   "matures": "2027-05-25",
+   "opened": "2022-05-25",
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2022-05-25",
+    "to": "2027-05-25",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹3,55,000 until 25 May 2027, then ₹5,10,955; no growth in between",
+    "value_until_maturity": 355000.0,
+    "at_maturity": 510955.34,
+    "contract_rate": null
+   }
+  },
+  {
+   "id": "savings_account_1",
+   "kind": "savings_account",
+   "name": "Savings Bank · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 37290.0,
+   "liquidity": "liquid",
+   "account": "Post Office account",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "savings_account_2",
+   "kind": "savings_account",
+   "name": "Savings Bank · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 35390.0,
+   "liquidity": "liquid",
+   "account": "Post Office account",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "kvp_1",
+   "kind": "kvp",
+   "name": "Kisan Vikas · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 822000.0,
+   "liquidity": "matured",
+   "account": "Post Office deposit",
+   "principal": 411000.0,
+   "at_maturity": 822000.0,
+   "matures": "2025-05-19",
+   "stale": true,
+   "value_note": "matured before today; kept out of the totals",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2015-11-19",
+    "to": "2025-05-19",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹4,11,000 until 19 May 2025, then ₹8,22,000; no growth in between",
+    "value_until_maturity": 411000.0,
+    "at_maturity": 822000.0,
+    "contract_rate": null
+   }
+  },
+  {
+   "id": "fixed_deposit_3",
+   "kind": "fixed_deposit",
+   "name": "Term Deposit 2 yr (7.6%) · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 422000.0,
+   "liquidity": "locked until 10 Dec 2026",
+   "account": "Post Office deposit",
+   "principal": 422000.0,
+   "at_maturity": 490575.58,
+   "matures": "2026-12-10",
+   "rate": 0.07600000000000001,
+   "opened": "2024-12-10",
+   "rate_implied_by_maturity": 0.0782,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2024-12-10",
+    "to": "2026-12-10",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹4,22,000 until 10 Dec 2026, then ₹4,90,576; no growth in between",
+    "value_until_maturity": 422000.0,
+    "at_maturity": 490575.58,
+    "contract_rate": 0.07600000000000001
+   }
+  },
+  {
+   "id": "fixed_deposit_4",
+   "kind": "fixed_deposit",
+   "name": "Term Deposit 5 yr (7.35%) · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 371000.0,
+   "liquidity": "locked until 25 May 2027",
+   "account": "Post Office deposit",
+   "principal": 371000.0,
+   "at_maturity": 533984.31,
+   "matures": "2027-05-25",
+   "rate": 0.07350000000000001,
+   "opened": "2022-05-25",
+   "rate_implied_by_maturity": 0.0756,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2022-05-25",
+    "to": "2027-05-25",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹3,71,000 until 25 May 2027, then ₹5,33,984; no growth in between",
+    "value_until_maturity": 371000.0,
+    "at_maturity": 533984.31,
+    "contract_rate": 0.07350000000000001
+   }
+  },
+  {
+   "id": "fixed_deposit_5",
+   "kind": "fixed_deposit",
+   "name": "Term Deposit 5 yr (7.75%) · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 472000.0,
+   "liquidity": "locked until 25 May 2027",
+   "account": "Post Office deposit",
+   "principal": 472000.0,
+   "at_maturity": 692821.83,
+   "matures": "2027-05-25",
+   "rate": 0.0775,
+   "opened": "2022-05-25",
+   "rate_implied_by_maturity": 0.0798,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2022-05-25",
+    "to": "2027-05-25",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹4,72,000 until 25 May 2027, then ₹6,92,822; no growth in between",
+    "value_until_maturity": 472000.0,
+    "at_maturity": 692821.83,
+    "contract_rate": 0.0775
+   }
+  },
+  {
+   "id": "fixed_deposit_6",
+   "kind": "fixed_deposit",
+   "name": "Term Deposit 5 yr (6.7%) · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 296000.0,
+   "liquidity": "locked until 25 May 2027",
+   "account": "Post Office deposit",
+   "principal": 296000.0,
+   "at_maturity": 412643.81,
+   "matures": "2027-05-25",
+   "rate": 0.067,
+   "opened": "2022-05-25",
+   "rate_implied_by_maturity": 0.0687,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2022-05-25",
+    "to": "2027-05-25",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹2,96,000 until 25 May 2027, then ₹4,12,644; no growth in between",
+    "value_until_maturity": 296000.0,
+    "at_maturity": 412643.81,
+    "contract_rate": 0.067
+   }
+  },
+  {
+   "id": "fixed_deposit_7",
+   "kind": "fixed_deposit",
+   "name": "Term Deposit 5 yr (7.4%) · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 288000.0,
+   "liquidity": "locked until 25 May 2027",
+   "account": "Post Office deposit",
+   "principal": 288000.0,
+   "at_maturity": 415540.31,
+   "matures": "2027-05-25",
+   "rate": 0.07400000000000001,
+   "opened": "2022-05-25",
+   "rate_implied_by_maturity": 0.0761,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2022-05-25",
+    "to": "2027-05-25",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹2,88,000 until 25 May 2027, then ₹4,15,540; no growth in between",
+    "value_until_maturity": 288000.0,
+    "at_maturity": 415540.31,
+    "contract_rate": 0.07400000000000001
+   }
+  },
+  {
+   "id": "fixed_deposit_8",
+   "kind": "fixed_deposit",
+   "name": "Term Deposit 5 yr (7.25%) · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 261000.0,
+   "liquidity": "locked until 25 May 2027",
+   "account": "Post Office deposit",
+   "principal": 261000.0,
+   "at_maturity": 373820.01,
+   "matures": "2027-05-25",
+   "rate": 0.0725,
+   "opened": "2022-05-25",
+   "rate_implied_by_maturity": 0.0745,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2022-05-25",
+    "to": "2027-05-25",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹2,61,000 until 25 May 2027, then ₹3,73,820; no growth in between",
+    "value_until_maturity": 261000.0,
+    "at_maturity": 373820.01,
+    "contract_rate": 0.0725
+   }
+  },
+  {
+   "id": "mis_1",
+   "kind": "mis",
+   "name": "MIS 5 yrs · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 825000.0,
+   "liquidity": "locked until 2 Apr 2030",
+   "account": "Post Office deposit",
+   "principal": 825000.0,
+   "at_maturity": 825000.0,
+   "matures": "2030-04-02",
+   "rate": 0.07300000000000001,
+   "opened": "2025-04-02",
+   "monthly_payout": 5018.75,
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2025-04-02",
+    "to": "2030-04-02",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹8,25,000 until 2 Apr 2030, then ₹8,25,000; no growth in between",
+    "value_until_maturity": 825000.0,
+    "at_maturity": 825000.0,
+    "contract_rate": 0.07300000000000001
+   }
+  },
+  {
+   "id": "mis_2",
+   "kind": "mis",
+   "name": "MIS 5 yrs · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 626000.0,
+   "liquidity": "locked until 2 Apr 2030",
+   "account": "Post Office deposit",
+   "principal": 626000.0,
+   "at_maturity": 626000.0,
+   "matures": "2030-04-02",
+   "rate": 0.0675,
+   "opened": "2025-04-02",
+   "monthly_payout": 3521.25,
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2025-04-02",
+    "to": "2030-04-02",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹6,26,000 until 2 Apr 2030, then ₹6,26,000; no growth in between",
+    "value_until_maturity": 626000.0,
+    "at_maturity": 626000.0,
+    "contract_rate": 0.0675
+   }
+  },
+  {
+   "id": "mis_3",
+   "kind": "mis",
+   "name": "MIS 5 yrs · Post Office",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 556000.0,
+   "liquidity": "locked until 2 Apr 2030",
+   "account": "Post Office deposit",
+   "principal": 556000.0,
+   "at_maturity": 556000.0,
+   "matures": "2030-04-02",
+   "rate": 0.0675,
+   "opened": "2025-04-02",
+   "monthly_payout": 3127.5,
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2025-04-02",
+    "to": "2030-04-02",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹5,56,000 until 2 Apr 2030, then ₹5,56,000; no growth in between",
+    "value_until_maturity": 556000.0,
+    "at_maturity": 556000.0,
+    "contract_rate": 0.0675
+   }
+  },
+  {
+   "id": "savings_account_3",
+   "kind": "savings_account",
+   "name": "Savings · BOI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 69650.0,
+   "liquidity": "liquid",
+   "account": "BOI account",
+   "joint_holders": [
+    "akash"
+   ],
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "savings_account_4",
+   "kind": "savings_account",
+   "name": "Savings · BOI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 139000.0,
+   "liquidity": "liquid",
+   "account": "BOI account",
+   "joint_holders": [
+    "akash"
+   ],
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "savings_account_5",
+   "kind": "savings_account",
+   "name": "Savings · BOI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 144280.0,
+   "liquidity": "liquid",
+   "account": "BOI account",
+   "joint_holders": [
+    "akash"
+   ],
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "fixed_deposit_9",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit 444 days @6.7% · BOI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 281579.75,
+   "liquidity": "matured",
+   "account": "BOI deposit",
+   "principal": 260000.0,
+   "at_maturity": 281579.75,
+   "matures": "2025-03-30",
+   "rate": 0.067,
+   "stale": true,
+   "value_note": "matured before today; kept out of the totals",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2024-01-30",
+    "to": "2025-03-30",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹2,60,000 until 30 Mar 2025, then ₹2,81,580; no growth in between",
+    "value_until_maturity": 260000.0,
+    "at_maturity": 281579.75,
+    "contract_rate": 0.067
+   }
+  },
+  {
+   "id": "fixed_deposit_10",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit 444 days @6.7% · BOI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 335729.7,
+   "liquidity": "matured",
+   "account": "BOI deposit",
+   "principal": 310000.0,
+   "at_maturity": 335729.7,
+   "matures": "2025-11-07",
+   "rate": 0.067,
+   "stale": true,
+   "value_note": "matured before today; kept out of the totals",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2024-09-07",
+    "to": "2025-11-07",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹3,10,000 until 7 Nov 2025, then ₹3,35,730; no growth in between",
+    "value_until_maturity": 310000.0,
+    "at_maturity": 335729.7,
+    "contract_rate": 0.067
+   }
+  },
+  {
+   "id": "fixed_deposit_11",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit @7.25% · BOI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 163000.0,
+   "liquidity": "locked until 24 Aug 2027",
+   "account": "BOI deposit",
+   "principal": 163000.0,
+   "at_maturity": 175142.69,
+   "matures": "2027-08-24",
+   "rate": 0.0725,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-08-24",
+    "to": "2027-08-24",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹1,63,000 until 24 Aug 2027, then ₹1,75,143; no growth in between",
+    "value_until_maturity": 163000.0,
+    "at_maturity": 175142.69,
+    "contract_rate": 0.0725
+   }
+  },
+  {
+   "id": "fixed_deposit_12",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit @6.95% · BOI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 72000.0,
+   "liquidity": "locked until 24 Mar 2028",
+   "account": "BOI deposit",
+   "principal": 72000.0,
+   "at_maturity": 77135.93,
+   "matures": "2028-03-24",
+   "rate": 0.0695,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2027-03-24",
+    "to": "2028-03-24",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹72,000 until 24 Mar 2028, then ₹77,136; no growth in between",
+    "value_until_maturity": 72000.0,
+    "at_maturity": 77135.93,
+    "contract_rate": 0.0695
+   }
+  },
+  {
+   "id": "fixed_deposit_13",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit @7.3% · BOI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 67000.0,
+   "liquidity": "locked until 24 Aug 2027",
+   "account": "BOI deposit",
+   "principal": 67000.0,
+   "at_maturity": 72026.53,
+   "matures": "2027-08-24",
+   "rate": 0.07300000000000001,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-08-24",
+    "to": "2027-08-24",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹67,000 until 24 Aug 2027, then ₹72,027; no growth in between",
+    "value_until_maturity": 67000.0,
+    "at_maturity": 72026.53,
+    "contract_rate": 0.07300000000000001
+   }
+  },
+  {
+   "id": "fixed_deposit_14",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit @7.05% for 1 year · BOI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 191957.07,
+   "liquidity": "matured",
+   "account": "BOI deposit",
+   "principal": 179000.0,
+   "at_maturity": 191957.07,
+   "matures": "2026-04-26",
+   "rate": 0.07050000000000001,
+   "stale": true,
+   "value_note": "matured before today; kept out of the totals",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2025-04-26",
+    "to": "2026-04-26",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹1,79,000 until 26 Apr 2026, then ₹1,91,957; no growth in between",
+    "value_until_maturity": 179000.0,
+    "at_maturity": 191957.07,
+    "contract_rate": 0.07050000000000001
+   }
+  },
+  {
+   "id": "fixed_deposit_15",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit @7.75% for 1 year · BOI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 408157.44,
+   "liquidity": "matured",
+   "account": "BOI deposit",
+   "principal": 378000.0,
+   "at_maturity": 408157.44,
+   "matures": "2025-12-30",
+   "rate": 0.0775,
+   "stale": true,
+   "value_note": "matured before today; kept out of the totals",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2024-12-30",
+    "to": "2025-12-30",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹3,78,000 until 30 Dec 2025, then ₹4,08,157; no growth in between",
+    "value_until_maturity": 378000.0,
+    "at_maturity": 408157.44,
+    "contract_rate": 0.0775
+   }
+  },
+  {
+   "id": "fixed_deposit_16",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit @6.75% for 1 year · BOI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 330000.0,
+   "liquidity": "locked until 24 Aug 2027",
+   "account": "BOI deposit",
+   "principal": 330000.0,
+   "at_maturity": 352845.21,
+   "matures": "2027-08-24",
+   "rate": 0.0675,
+   "opened": "2026-08-24",
+   "rate_implied_by_maturity": 0.0692,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-08-24",
+    "to": "2027-08-24",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹3,30,000 until 24 Aug 2027, then ₹3,52,845; no growth in between",
+    "value_until_maturity": 330000.0,
+    "at_maturity": 352845.21,
+    "contract_rate": 0.0675
+   }
+  },
+  {
+   "id": "savings_account_6",
+   "kind": "savings_account",
+   "name": "Savings · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 86660.0,
+   "liquidity": "liquid",
+   "account": "SBI account",
+   "joint_holders": [
+    "akash"
+   ],
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "savings_account_7",
+   "kind": "savings_account",
+   "name": "Savings [Debit card] · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 35220.0,
+   "liquidity": "liquid",
+   "account": "SBI account",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "savings_account_8",
+   "kind": "savings_account",
+   "name": "Savings · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 70750.0,
+   "liquidity": "liquid",
+   "account": "SBI account",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "savings_account_9",
+   "kind": "savings_account",
+   "name": "Pension Savings · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 59500.0,
+   "liquidity": "liquid",
+   "account": "SBI account",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "fixed_deposit_17",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 1272000.0,
+   "liquidity": "locked until 9 Apr 2028",
+   "account": "SBI deposit",
+   "joint_holders": [
+    "akash"
+   ],
+   "principal": 1272000.0,
+   "at_maturity": 1272000.0,
+   "matures": "2028-04-09",
+   "rate": 0.07300000000000001,
+   "opened": "2023-04-09",
+   "payout_text": "₹23,214 a quarter",
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2023-04-09",
+    "to": "2028-04-09",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹12,72,000 until 9 Apr 2028, then ₹12,72,000; no growth in between",
+    "value_until_maturity": 1272000.0,
+    "at_maturity": 1272000.0,
+    "contract_rate": 0.07300000000000001
+   }
+  },
+  {
+   "id": "fixed_deposit_18",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit 5yrs @7.65% · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 445000.0,
+   "liquidity": "locked until 22 Dec 2028",
+   "account": "SBI deposit",
+   "joint_holders": [
+    "akash"
+   ],
+   "principal": 445000.0,
+   "at_maturity": 649993.66,
+   "matures": "2028-12-22",
+   "rate": 0.0765,
+   "opened": "2023-12-22",
+   "rate_implied_by_maturity": 0.0787,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2023-12-22",
+    "to": "2028-12-22",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹4,45,000 until 22 Dec 2028, then ₹6,49,994; no growth in between",
+    "value_until_maturity": 445000.0,
+    "at_maturity": 649993.66,
+    "contract_rate": 0.0765
+   }
+  },
+  {
+   "id": "fixed_deposit_19",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit 4yrs @7.75% · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 69000.0,
+   "liquidity": "locked until 31 Aug 2028",
+   "account": "SBI deposit",
+   "joint_holders": [
+    "akash"
+   ],
+   "principal": 69000.0,
+   "at_maturity": 93797.82,
+   "matures": "2028-08-31",
+   "rate": 0.0775,
+   "opened": "2024-08-31",
+   "rate_implied_by_maturity": 0.0798,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2024-08-31",
+    "to": "2028-08-31",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹69,000 until 31 Aug 2028, then ₹93,798; no growth in between",
+    "value_until_maturity": 69000.0,
+    "at_maturity": 93797.82,
+    "contract_rate": 0.0775
+   }
+  },
+  {
+   "id": "fixed_deposit_20",
+   "kind": "fixed_deposit",
+   "name": "Fixed Deposit 2.5yrs @7.6% · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 181000.0,
+   "liquidity": "locked until 3 Mar 2028",
+   "account": "SBI deposit",
+   "joint_holders": [
+    "akash"
+   ],
+   "principal": 181000.0,
+   "at_maturity": 218484.39,
+   "matures": "2028-03-03",
+   "rate": 0.07600000000000001,
+   "opened": "2025-09-03",
+   "rate_implied_by_maturity": 0.0782,
+   "value_note": "fixed at maturity: the principal until the maturity day, then the maturity value",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2025-09-03",
+    "to": "2028-03-03",
+    "flows": [],
+    "note": "fixed at maturity: worth ₹1,81,000 until 3 Mar 2028, then ₹2,18,484; no growth in between",
+    "value_until_maturity": 181000.0,
+    "at_maturity": 218484.39,
+    "contract_rate": 0.07600000000000001
+   }
+  },
+  {
+   "id": "savings_account_10",
+   "kind": "savings_account",
+   "name": "Savings · Allahabad Bank",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mani",
+     100
+    ]
+   ],
+   "value": 10730.0,
+   "liquidity": "liquid",
+   "account": "Allahabad Bank account",
+   "joint_holders": [
+    "akash"
+   ],
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "workplace_pension_1",
+   "kind": "workplace_pension",
+   "name": "Workplace pension · Aviva",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 64396.0,
+   "liquidity": "locked until 57",
+   "value_note": "the newest statement",
+   "unlocks_at": 57,
+   "earlier_values": [
+    {
+     "what": "an earlier statement",
+     "value": 48440.0,
+     "as_of": "2025-01-06"
+    },
+    {
+     "what": "an undated figure from an old sheet",
+     "value": 38752.0,
+     "as_of": null
+    }
+   ],
+   "valued": "2026-09-02",
+   "growth": {
+    "method": "valuation_xirr",
+    "rate": null,
+    "from": "2025-01-06",
+    "to": "2026-09-02",
+    "flows": [],
+    "note": "two dated valuations, but no reliable history: their XIRR is not used, and it grows at the default 6% a year (the owner, 2 Dec 2026)",
+    "cashflows": [
+     [
+      "2025-01-06",
+      -48440
+     ],
+     [
+      "2026-09-02",
+      64396.0
+     ]
+    ],
+    "valuations": 2
+   }
+  },
+  {
+   "id": "workplace_pension_2",
+   "kind": "workplace_pension",
+   "name": "Workplace pension",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "mashu",
+     100
+    ]
+   ],
+   "value": 16535.0,
+   "liquidity": "locked until 57",
+   "unlocks_at": 57,
+   "valued": "2026-11-04",
+   "growth": {
+    "method": "valuation_xirr",
+    "rate": null,
+    "from": "2026-11-04",
+    "to": "2026-11-04",
+    "flows": [],
+    "note": "one dated valuation only, so no rate yet",
+    "valuations": 1
+   }
+  },
+  {
+   "id": "share_1",
+   "kind": "share",
+   "name": "Stocks and shares ISA",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 37065.0,
+   "liquidity": "liquid",
+   "account": "ISA",
+   "invested": 31772.0,
+   "value_note": "the newest statement; it holds both ISAs",
+   "earlier_values": [
+    {
+     "what": "eToro ISA",
+     "value": 20386.0,
+     "as_of": "2024-04-05"
+    },
+    {
+     "what": "BlackRock ISA",
+     "value": 11120.0,
+     "as_of": null
+    }
+   ],
+   "xirr": null,
+   "xirr_note": "no dated flows, so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; the pay-ins are undated, so the default 6% a year",
+    "observed_cagr": {
+     "rate": 0.0375,
+     "from": "2022-09-26",
+     "to": "2026-12-02",
+     "start_value": 31772.0,
+     "alternative_rate": 0.0495,
+     "note": "information only: what was paid in against today's value, on dates not recorded"
+    }
+   }
+  },
+  {
+   "id": "rent_deposit_1",
+   "kind": "rent_deposit",
+   "name": "Tenancy deposit · Scotland safe deposit scheme",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 2050.0,
+   "liquidity": "locked",
+   "valued": "2024-07-01",
+   "value_note": "as lodged with the scheme; the tenancy has changed since, so it may have too",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "cash_1",
+   "kind": "cash",
+   "name": "UK savings · Mashu",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "mashu",
+     100
+    ]
+   ],
+   "value": 3612.0,
+   "liquidity": "liquid",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "cash_2",
+   "kind": "cash",
+   "name": "UK savings · Akash",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 7852.0,
+   "liquidity": "liquid",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "nps_1",
+   "kind": "nps",
+   "name": "NPS · Mashu",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mashu",
+     100
+    ]
+   ],
+   "value": 482679.0,
+   "liquidity": "locked until 60",
+   "unlocks_at": 60,
+   "valued": "2026-10-08",
+   "growth": {
+    "method": "valuation_xirr",
+    "rate": null,
+    "from": "2026-10-08",
+    "to": "2026-10-08",
+    "flows": [],
+    "note": "one dated valuation only, so no rate yet",
+    "valuations": 1
+   }
+  },
+  {
+   "id": "mutual_fund_1",
+   "kind": "mutual_fund",
+   "name": "Mutual funds · Akash",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 636274.0,
+   "liquidity": "liquid",
+   "account": "MF folios",
+   "value_note": "the newest consolidated statement",
+   "xirr": null,
+   "xirr_note": "no dated flows for the lump sums, so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: the SIPs are dated but the lump sums are not"
+   }
+  },
+  {
+   "id": "mutual_fund_2",
+   "kind": "mutual_fund",
+   "name": "Mutual funds · Mashu",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mashu",
+     100
+    ]
+   ],
+   "value": 386808.0,
+   "liquidity": "liquid",
+   "account": "MF folios",
+   "value_note": "the newest consolidated statement",
+   "xirr": null,
+   "xirr_note": "no dated flows for the lump sums, so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: the SIPs are dated but the lump sums are not"
+   }
+  },
+  {
+   "id": "fixed_deposit_21",
+   "kind": "fixed_deposit",
+   "name": "Fixed deposits · HDFC",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 348000.0,
+   "liquidity": "locked",
+   "account": "HDFC FD",
+   "value_note": "with interest to date; no maturity day recorded",
+   "earlier_values": [
+    {
+     "what": "the deposits listed one by one",
+     "value": 323600.0,
+     "as_of": null
+    }
+   ],
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-12-02",
+    "to": null,
+    "flows": [],
+    "note": "fixed at maturity: worth ₹3,48,000 until it matures; no growth in between",
+    "value_until_maturity": 348000.0,
+    "at_maturity": null,
+    "contract_rate": null
+   }
+  },
+  {
+   "id": "savings_account_11",
+   "kind": "savings_account",
+   "name": "Savings · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 32150.0,
+   "liquidity": "liquid",
+   "account": "SBI savings",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "savings_account_12",
+   "kind": "savings_account",
+   "name": "Other Indian bank balances",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     50
+    ],
+    [
+     "mashu",
+     50
+    ]
+   ],
+   "value": 58960.0,
+   "liquidity": "liquid",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "property_1",
+   "kind": "property",
+   "name": "Flat, Tattvam",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     33.34
+    ],
+    [
+     "mashu",
+     33.33
+    ],
+    [
+     "mani",
+     33.33
+    ]
+   ],
+   "value": 8450000.0,
+   "liquidity": "locked",
+   "value_note": "the owner's valuation, undated",
+   "cost_total": 6899000.0,
+   "area_sqft": {
+    "rera_carpet": 928.0,
+    "super_built_up": 1622.0
+   },
+   "growth": {
+    "method": "valuation_cagr",
+    "rate": 0.06,
+    "from": "2026-12-02",
+    "to": null,
+    "flows": [],
+    "note": "valued forward at a 6% a year CAGR from today's valuation",
+    "payments_xirr": {
+     "rate": 0.0672,
+     "from": "2019-07-01",
+     "to": "2026-12-02",
+     "cashflows": [
+      [
+       "2019-07-01",
+       -1040520.0
+      ],
+      [
+       "2020-07-01",
+       -1040520.0
+      ],
+      [
+       "2021-07-01",
+       -1144572.0
+      ],
+      [
+       "2022-07-01",
+       -1664234.0
+      ],
+      [
+       "2023-07-01",
+       -780390.0
+      ],
+      [
+       "2024-07-01",
+       -309764.0
+      ],
+      [
+       "2026-12-02",
+       8450000.0
+      ]
+     ],
+     "note": "information only: each stage paid (dated 1 Jul of its year) against today's valuation"
+    }
+   }
+  },
+  {
+   "id": "property_under_construction_1",
+   "kind": "property_under_construction",
+   "name": "Flat, Merlin Ivy (under construction)",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     33.34
+    ],
+    [
+     "mashu",
+     33.33
+    ],
+    [
+     "mani",
+     33.33
+    ]
+   ],
+   "value": 3413684.0,
+   "liquidity": "locked",
+   "valued": "2026-12-02",
+   "estimate": true,
+   "estimate_basis": "the stages due by the end of 2026 are assumed paid by today",
+   "value_note": "paid towards the price so far: the stages due by the end of 2026",
+   "at_completion": 9830000.0,
+   "owner_estimate": 11350000.0,
+   "expected_possession": "2029",
+   "area_sqft": {
+    "rera_carpet": 1077.0,
+    "super_built_up": 1390.0
+   },
+   "growth": {
+    "method": "valuation_cagr",
+    "rate": 0.06,
+    "from": "2026-12-02",
+    "to": null,
+    "flows": [],
+    "note": "valued forward at a 6% a year CAGR; under construction, it applies from possession"
+   }
+  },
+  {
+   "id": "property_2",
+   "kind": "property",
+   "name": "Property, India (third)",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 3570000.0,
+   "liquidity": "locked",
+   "value_note": "the owner's valuation, undated",
+   "growth": {
+    "method": "valuation_cagr",
+    "rate": 0.06,
+    "from": "2026-12-02",
+    "to": null,
+    "flows": [],
+    "note": "valued forward at a 6% a year CAGR from the owner's valuation"
+   }
+  },
+  {
+   "id": "savings_account_13",
+   "kind": "savings_account",
+   "name": "Savings · Monzo",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 1036.0,
+   "liquidity": "liquid",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "cash, savings or a deposit: no growth"
+   }
+  },
+  {
+   "id": "share_2",
+   "kind": "share",
+   "name": "Aurobindo Pharma",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     74.51
+    ],
+    [
+     "mashu",
+     25.49
+    ]
+   ],
+   "value": 497641.74,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 174.0,
+   "avg_cost": 1078.17,
+   "invested": 187601.58,
+   "price": 2860.01,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_3",
+   "kind": "share",
+   "name": "Axis Bank",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 553743.39,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 237.0,
+   "avg_cost": 840.15,
+   "invested": 199115.55,
+   "price": 2336.47,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_4",
+   "kind": "share",
+   "name": "Biocon",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 459948.78,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 97.0,
+   "avg_cost": 1884.97,
+   "invested": 182842.09,
+   "price": 4741.74,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_5",
+   "kind": "share",
+   "name": "Cipla",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 834874.31,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 349.0,
+   "avg_cost": 1114.19,
+   "invested": 388852.31,
+   "price": 2392.19,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_6",
+   "kind": "share",
+   "name": "HDFC Bank",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     81.59
+    ],
+    [
+     "mashu",
+     18.41
+    ]
+   ],
+   "value": 258290.34,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 259.0,
+   "avg_cost": 367.64,
+   "invested": 95218.76,
+   "price": 997.26,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_7",
+   "kind": "share",
+   "name": "Infosys",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     79.98
+    ],
+    [
+     "mashu",
+     20.02
+    ]
+   ],
+   "value": 989633.74,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 227.0,
+   "avg_cost": 2014.64,
+   "invested": 457323.28,
+   "price": 4359.62,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_8",
+   "kind": "share",
+   "name": "IRCTC",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 310909.5,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 225.0,
+   "avg_cost": 999.04,
+   "invested": 224784.0,
+   "price": 1381.82,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_9",
+   "kind": "share",
+   "name": "Reliance",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     73.06
+    ],
+    [
+     "mashu",
+     26.94
+    ]
+   ],
+   "value": 338738.9,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 106.0,
+   "avg_cost": 1697.39,
+   "invested": 179923.34,
+   "price": 3195.65,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_10",
+   "kind": "share",
+   "name": "Suzlon",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 344570.94,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 147.0,
+   "avg_cost": 1281.49,
+   "invested": 188379.03,
+   "price": 2344.02,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_11",
+   "kind": "share",
+   "name": "TCS",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     85.13
+    ],
+    [
+     "mashu",
+     14.87
+    ]
+   ],
+   "value": 1209408.08,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 184.0,
+   "avg_cost": 2514.92,
+   "invested": 462745.28,
+   "price": 6572.87,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_12",
+   "kind": "share",
+   "name": "UJAAS",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 0.0,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 154.0,
+   "avg_cost": 3046.71,
+   "invested": 469193.34,
+   "value_note": "no price today: valued at nil",
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_13",
+   "kind": "share",
+   "name": "URJA Global",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 1486.05,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 5.0,
+   "avg_cost": 197.18,
+   "invested": 985.9,
+   "price": 297.21,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_14",
+   "kind": "share",
+   "name": "Websol",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 1757272.84,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 281.0,
+   "avg_cost": 3132.47,
+   "invested": 880224.07,
+   "price": 6253.64,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_15",
+   "kind": "share",
+   "name": "Larsen & Toubro",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 143719.43,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 271.0,
+   "avg_cost": 239.56,
+   "invested": 64920.76,
+   "price": 530.33,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_16",
+   "kind": "share",
+   "name": "Lupin",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 23368.92,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 12.0,
+   "avg_cost": 1866.86,
+   "invested": 22402.32,
+   "price": 1947.41,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_17",
+   "kind": "share",
+   "name": "Tata Steel",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     73.32
+    ],
+    [
+     "mashu",
+     26.68
+    ]
+   ],
+   "value": 757018.08,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 327.0,
+   "avg_cost": 2427.64,
+   "invested": 793838.28,
+   "price": 2315.04,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_18",
+   "kind": "share",
+   "name": "Adani Ports & SEZ",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 1179200.88,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 396.0,
+   "avg_cost": 2053.99,
+   "invested": 813380.04,
+   "price": 2977.78,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_19",
+   "kind": "share",
+   "name": "Vodafone Idea",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 281348.98,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 187.0,
+   "avg_cost": 847.27,
+   "invested": 158439.49,
+   "price": 1504.54,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_20",
+   "kind": "share",
+   "name": "UTI AMC",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 405250.64,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 116.0,
+   "avg_cost": 1419.04,
+   "invested": 164608.64,
+   "price": 3493.54,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_21",
+   "kind": "share",
+   "name": "ICICI Bank",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 20917.65,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 17.0,
+   "avg_cost": 462.77,
+   "invested": 7867.09,
+   "price": 1230.45,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "share_22",
+   "kind": "share",
+   "name": "Laurus Labs",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 547688.96,
+   "liquidity": "liquid",
+   "account": "Demat · HDFC Securities",
+   "units": 256.0,
+   "avg_cost": 990.11,
+   "invested": 253468.16,
+   "price": 2139.41,
+   "xirr": null,
+   "xirr_note": "no dated flows (no buy dates), so the default 6%",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "XIRR needs dated flows; none, so the default 6% a year: no buy dates"
+   }
+  },
+  {
+   "id": "balanced",
+   "kind": "oeic",
+   "name": "Balanced (BlackRock MyMap 5)",
+   "account": "ISA · Monzo",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 22925,
+   "liquidity": "liquid",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "a v4 record kept in v5: its class grows at the default 6% a year"
+   }
+  },
+  {
+   "id": "nasdaq",
+   "kind": "etf",
+   "name": "NASDAQ 100 ETF",
+   "account": "ISA",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "mashu",
+     100
+    ]
+   ],
+   "value": 512,
+   "liquidity": "liquid",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "a v4 record kept in v5: its class grows at the default 6% a year"
+   }
+  },
+  {
+   "id": "robotics",
+   "kind": "etf",
+   "name": "Robotics ETF",
+   "account": "GIA",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 304,
+   "liquidity": "liquid",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "a v4 record kept in v5: its class grows at the default 6% a year"
+   }
+  },
+  {
+   "id": "silver",
+   "kind": "commodity_etc",
+   "name": "Silver ETC",
+   "account": "GIA",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 188,
+   "liquidity": "liquid",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "a v4 record kept in v5: its class grows at the default 6% a year"
+   }
+  },
+  {
+   "id": "pot",
+   "kind": "cash",
+   "name": "Monzo pot",
+   "account": "Cash · Monzo",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     50
+    ],
+    [
+     "mashu",
+     50
+    ]
+   ],
+   "value": 181,
+   "liquidity": "liquid",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "a v4 record kept in v5: cash: no growth"
+   }
+  },
+  {
+   "id": "home",
+   "kind": "property",
+   "name": "Home, Reading",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     50
+    ],
+    [
+     "mashu",
+     50
+    ]
+   ],
+   "value": 415000,
+   "valued": "2026-04-30",
+   "valuation_due": "2026-12-06",
+   "bought": [
+    "2021-06-18",
+    330000
+   ],
+   "liquidity": "locked",
+   "growth": {
+    "method": "valuation_cagr",
+    "rate": 0.06,
+    "from": "2026-12-02",
+    "to": null,
+    "flows": [],
+    "note": "a v4 record kept in v5: valued forward at a 6% a year CAGR"
+   }
+  },
+  {
+   "id": "saver",
+   "kind": "fixed_saver",
+   "name": "Fixed-rate saver · Nationwide",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "mashu",
+     100
+    ]
+   ],
+   "value": 10000,
+   "rate": 0.046,
+   "opened": "2025-12-14",
+   "matures": "2026-12-14",
+   "at_maturity": 10460,
+   "on_maturity": "ask",
+   "liquidity": "locked until 14 Dec 2026",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2025-12-14",
+    "to": "2026-12-14",
+    "flows": [],
+    "note": "a v4 record kept in v5: fixed at maturity: worth £10,000 until 14 Dec 2026, then £10,460; no growth in between",
+    "value_until_maturity": 10000,
+    "at_maturity": 10460,
+    "contract_rate": 0.046
+   }
+  },
+  {
+   "id": "pension_arun",
+   "kind": "workplace_pension",
+   "name": "Workplace pension · Aviva",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 86400,
+   "valued": "2026-09-30",
+   "unlocks_at": 57,
+   "liquidity": "locked until 57",
+   "growth": {
+    "method": "valuation_xirr",
+    "rate": null,
+    "from": "2026-09-30",
+    "to": "2026-09-30",
+    "flows": [],
+    "note": "a v4 record kept in v5: one dated valuation only, so no rate yet",
+    "valuations": 1
+   }
+  },
+  {
+   "id": "sipp_asha",
+   "kind": "sipp",
+   "name": "SIPP · Vanguard",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "mashu",
+     100
+    ]
+   ],
+   "value": 31250,
+   "valued": "2026-09-30",
+   "unlocks_at": 57,
+   "liquidity": "locked until 57",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "a v4 record kept in v5: its class grows at the default 6% a year"
+   }
+  },
+  {
+   "id": "pune",
+   "kind": "property",
+   "name": "Flat, Pune",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     50
+    ],
+    [
+     "mashu",
+     50
+    ]
+   ],
+   "value": 11000000,
+   "valued": "2026-01-15",
+   "valuation_due": "2026-07-15",
+   "bought": [
+    "2015-07-01",
+    6500000
+   ],
+   "rent_month": 18000,
+   "liquidity": "locked",
+   "growth": {
+    "method": "valuation_cagr",
+    "rate": 0.06,
+    "from": "2026-12-02",
+    "to": null,
+    "flows": [],
+    "note": "a v4 record kept in v5: valued forward at a 6% a year CAGR"
+   }
+  },
+  {
+   "id": "sbi_fd",
+   "kind": "fixed_deposit",
+   "name": "Fixed deposit · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "principal": 500000,
+   "value": 517908,
+   "rate": 0.071,
+   "compounding": "quarterly",
+   "opened": "2026-03-10",
+   "matures": "2029-03-10",
+   "at_maturity": 617538,
+   "on_maturity": "ask",
+   "liquidity": "locked until 10 Mar 2029",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-03-10",
+    "to": "2029-03-10",
+    "flows": [],
+    "note": "a v4 record kept in v5: fixed at maturity: worth ₹5,17,908 until 10 Mar 2029, then ₹6,17,538; no growth in between",
+    "value_until_maturity": 517908,
+    "at_maturity": 617538,
+    "contract_rate": 0.071
+   }
+  },
+  {
+   "id": "ppf",
+   "kind": "ppf",
+   "name": "PPF · SBI",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 680000,
+   "rate": 0.071,
+   "credited": "2026-03-31",
+   "matures": "2031-03-31",
+   "liquidity": "locked until 31 Mar 2031",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "a v4 record kept in v5: its class grows at the default 6% a year"
+   }
+  },
+  {
+   "id": "lic",
+   "kind": "endowment",
+   "name": "LIC Jeevan Anand",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mashu",
+     100
+    ]
+   ],
+   "value": 340000,
+   "value_note": "surrender value",
+   "premium_year": 42000,
+   "premium_due": "2027-03-28",
+   "matures": "2031-03-28",
+   "sum_assured": 1000000,
+   "liquidity": "locked until 28 Mar 2031",
+   "growth": {
+    "method": "fixed_maturity",
+    "rate": null,
+    "from": "2026-12-02",
+    "to": "2031-03-28",
+    "flows": [],
+    "note": "a v4 record kept in v5: fixed at maturity: worth ₹3,40,000 until 28 Mar 2031; no growth in between",
+    "value_until_maturity": 340000,
+    "at_maturity": null,
+    "contract_rate": null
+   }
+  },
+  {
+   "id": "ppfas",
+   "kind": "mutual_fund",
+   "name": "Parag Parikh Flexi Cap · Direct Growth",
+   "account": "MF folio · CAMS",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "mashu",
+     100
+    ]
+   ],
+   "units": 6437.512,
+   "nav": 87.3,
+   "value": 561995,
+   "sip": [
+    10000,
+    10
+   ],
+   "invested": 460000,
+   "xirr": 0.1069,
+   "liquidity": "liquid",
+   "growth": {
+    "method": "xirr",
+    "rate": 0.1069,
+    "from": "2023-01-10",
+    "to": "2026-10-23",
+    "flows": [],
+    "note": "a v4 record kept in v5: XIRR over the dated monthly SIPs"
+   }
+  },
+  {
+   "id": "infosys",
+   "kind": "share",
+   "name": "Infosys",
+   "account": "Demat · Zerodha",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "units": 120,
+   "price": 1480.5,
+   "value": 177660,
+   "xirr": null,
+   "xirr_note": "no history yet: the agent asks for past buys or an estimate",
+   "liquidity": "liquid",
+   "growth": {
+    "method": "default",
+    "rate": 0.06,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "a v4 record kept in v5: its class grows at the default 6% a year"
+   }
+  },
+  {
+   "id": "nre",
+   "kind": "savings_account",
+   "name": "NRE savings · HDFC",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "value": 215000,
+   "liquidity": "liquid",
+   "growth": {
+    "method": "none",
+    "rate": null,
+    "from": null,
+    "to": "2026-12-02",
+    "flows": [],
+    "note": "a v4 record kept in v5: cash: no growth"
+   }
+  }
+ ],
+ "debts": [
+  {
+   "id": "home_loan_1",
+   "kind": "home_loan",
+   "name": "Home loan · SBI (Tattvam)",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "balance": 2588000.0,
+   "autopay": true,
+   "paid_from": "akash",
+   "linked": "property_1",
+   "estimate": true,
+   "estimate_basis": "the last statement, less the EMIs paid since",
+   "planned_payoff": "2030-01",
+   "rate_note": "floating, linked to the bank's lending rate",
+   "sanction_after_top_up": 3240000.0
+  },
+  {
+   "id": "home_loan_2",
+   "kind": "home_loan",
+   "name": "Home loan · SBI (Merlin Ivy, pre-EMI)",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "balance": 2312064.0,
+   "autopay": true,
+   "paid_from": "akash",
+   "linked": "property_under_construction_1",
+   "payment": 16473.46,
+   "rate": 0.0855,
+   "rate_note": "pre-EMI: interest only on what is drawn, until possession",
+   "sanctioned": 7140000.0,
+   "planned_payoff": "2030-01",
+   "estimate": true,
+   "estimate_basis": "drawn so far: the stages due by the end of 2026",
+   "pre_emi_schedule": [
+    {
+     "stage": "Agreement and stamp",
+     "year": 2025,
+     "payment": 3921.34
+    },
+    {
+     "stage": "Piling",
+     "year": 2025,
+     "payment": 9412.5
+    },
+    {
+     "stage": "1st floor completion",
+     "year": 2026,
+     "payment": 14121.92
+    },
+    {
+     "stage": "4th floor completion",
+     "year": 2026,
+     "payment": 16473.46
+    },
+    {
+     "stage": "8th floor completion",
+     "year": 2027,
+     "payment": 25885.95
+    },
+    {
+     "stage": "12th floor completion",
+     "year": 2027,
+     "payment": 33734.99
+    },
+    {
+     "stage": "Roof casting completion",
+     "year": 2028,
+     "payment": 42365.76
+    },
+    {
+     "stage": "Flooring and external painting",
+     "year": 2028,
+     "payment": 50872.5
+    },
+    {
+     "stage": "Possession and registration",
+     "year": 2029,
+     "payment": 50872.5
+    }
+   ]
+  },
+  {
+   "id": "car_loan_1",
+   "kind": "car_loan",
+   "name": "Car finance",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "balance": 15107.0,
+   "autopay": true,
+   "payment": 331.0,
+   "payment_change": {
+    "from": "2026-12",
+    "amount": 357.48
+   },
+   "estimate": true,
+   "estimate_basis": "the lender's last statement, less the payments since"
+  },
+  {
+   "id": "bnpl_1",
+   "kind": "bnpl",
+   "name": "Monzo Flex",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "mashu",
+     100
+    ]
+   ],
+   "balance": 375.0,
+   "autopay": true,
+   "payment": 125.0,
+   "ends": "2027-05"
+  },
+  {
+   "id": "personal_loan_1",
+   "kind": "personal_loan",
+   "name": "Personal loan · HSBC",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "mashu",
+     100
+    ]
+   ],
+   "balance": 7381.0,
+   "autopay": true,
+   "planned_payoff": "2027-09",
+   "value_note": "the balance on the app at the start of the month"
+  },
+  {
+   "id": "personal_loan_2",
+   "kind": "personal_loan",
+   "name": "Personal loan · Monzo",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "balance": 6769.0,
+   "autopay": true,
+   "estimate": true,
+   "estimate_basis": "the app's balance, rounded",
+   "planned_payoff": "2027-09"
+  },
+  {
+   "id": "mortgage",
+   "kind": "mortgage",
+   "name": "Mortgage · Nationwide",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     50
+    ],
+    [
+     "mashu",
+     50
+    ]
+   ],
+   "principal": 265000,
+   "rate": 0.0439,
+   "rate_note": "fixed to 30 Jun 2028, then the lender's variable rate",
+   "term_months": 300,
+   "first_payment": "2021-07-01",
+   "payment_day": 1,
+   "payment": 1456.46,
+   "overpaid": [
+    [
+     "2024-03-01",
+     5000,
+     "shortens the term"
+    ]
+   ],
+   "balance": 223079.75,
+   "payments_made": 66,
+   "ends": "2045-10-01",
+   "autopay": true
+  },
+  {
+   "id": "car",
+   "kind": "car_loan",
+   "name": "Car loan · Close Brothers",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "principal": 14500,
+   "rate": 0.069,
+   "term_months": 48,
+   "first_payment": "2025-03-20",
+   "payment_day": 20,
+   "payment": 346.55,
+   "balance": 8643.66,
+   "payments_made": 21,
+   "ends": "2029-02-20",
+   "autopay": true
+  },
+  {
+   "id": "hdfc",
+   "kind": "home_loan",
+   "name": "Home loan · HDFC (Pune flat)",
+   "country": "IN",
+   "ccy": "INR",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "principal": 4000000,
+   "rate": 0.085,
+   "term_months": 180,
+   "first_payment": "2015-08-05",
+   "payment_day": 5,
+   "payment": 39389.58,
+   "balance": 1484586.73,
+   "payments_made": 136,
+   "ends": "2030-07-05",
+   "autopay": false,
+   "linked": "pune"
+  },
+  {
+   "id": "card",
+   "kind": "credit_card",
+   "name": "Barclaycard",
+   "country": "UK",
+   "ccy": "GBP",
+   "owners": [
+    [
+     "akash",
+     100
+    ]
+   ],
+   "statement": {
+    "date": "2026-11-01",
+    "balance": 1458.0,
+    "minimum": 25.0,
+    "due": "2026-11-20",
+    "paid": "in full"
+   },
+   "next_statement": {
+    "date": "2026-12-01",
+    "due": "2026-12-20"
+   },
+   "balance": 0.0,
+   "autopay": false
+  }
+ ],
+ "income": [
+  {
+   "id": "income_1",
+   "what": "Akash's salary, net",
+   "member_id": "akash",
+   "ccy": "GBP",
+   "amount": 4250.0,
+   "every": "month"
+  },
+  {
+   "id": "income_2",
+   "what": "Mashu's salary, net",
+   "member_id": "mashu",
+   "ccy": "GBP",
+   "amount": 3750.0,
+   "every": "month"
+  },
+  {
+   "id": "income_3",
+   "what": "Post Office MIS payout",
+   "member_id": "mani",
+   "ccy": "INR",
+   "amount": 5018.75,
+   "every": "month",
+   "until": "2030-04-02",
+   "linked": "mis_1"
+  },
+  {
+   "id": "income_4",
+   "what": "Post Office MIS payout",
+   "member_id": "mani",
+   "ccy": "INR",
+   "amount": 3521.25,
+   "every": "month",
+   "until": "2030-04-02",
+   "linked": "mis_2"
+  },
+  {
+   "id": "income_5",
+   "what": "Post Office MIS payout",
+   "member_id": "mani",
+   "ccy": "INR",
+   "amount": 3127.5,
+   "every": "month",
+   "until": "2030-04-02",
+   "linked": "mis_3"
+  },
+  {
+   "id": "income_6",
+   "what": "SBI FD interest, paid quarterly",
+   "member_id": "mani",
+   "ccy": "INR",
+   "amount": 23214.0,
+   "every": "quarter",
+   "until": "2028-04-09",
+   "linked": "fixed_deposit_17",
+   "joint_holders": [
+    "akash"
+   ]
+  }
+ ],
+ "budget": {
+  "ccy": "GBP",
+  "what": "the household's month by month plan in pounds, from this month to June",
+  "steady_month": "2027-04",
+  "steady_why": "from April every recurring line is running and no one-off lands in the month",
+  "months": [
+   {
+    "month": "2026-12",
+    "label": "Dec 1-31",
+    "income": {
+     "akash": 4250.0,
+     "mashu": 3750.0
+    },
+    "lines": [
+     {
+      "id": "line_2026-12_1",
+      "month": "2026-12",
+      "member_id": "akash",
+      "label": "Car finance",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 331.0,
+      "linked": "car_loan_1"
+     },
+     {
+      "id": "line_2026-12_2",
+      "month": "2026-12",
+      "member_id": "akash",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 1250.0
+     },
+     {
+      "id": "line_2026-12_3",
+      "month": "2026-12",
+      "member_id": "akash",
+      "label": "Energy · Ovo",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 167.5
+     },
+     {
+      "id": "line_2026-12_4",
+      "month": "2026-12",
+      "member_id": "akash",
+      "label": "Claude and the Mac",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 170.0
+     },
+     {
+      "id": "line_2026-12_5",
+      "month": "2026-12",
+      "member_id": "akash",
+      "label": "Phone and internet",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 72.0
+     },
+     {
+      "id": "line_2026-12_6",
+      "month": "2026-12",
+      "member_id": "akash",
+      "label": "Monzo Max",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 17.0
+     },
+     {
+      "id": "line_2026-12_7",
+      "month": "2026-12",
+      "member_id": "mashu",
+      "label": "Credit card",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 430.0,
+      "linked": "personal_loan_1, personal_loan_2"
+     },
+     {
+      "id": "line_2026-12_8",
+      "month": "2026-12",
+      "member_id": "mashu",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 300.0
+     }
+    ],
+    "household_left": 5262.5,
+    "totals": {
+     "akash": {
+      "income": 4250.0,
+      "spend": 426.5,
+      "debt": 331.0,
+      "saving": 1250.0,
+      "left": 2242.5
+     },
+     "mashu": {
+      "income": 3750.0,
+      "spend": 0.0,
+      "debt": 430.0,
+      "saving": 300.0,
+      "left": 3020.0
+     }
+    }
+   },
+   {
+    "month": "2027-01",
+    "label": "Jan 1-31",
+    "income": {
+     "akash": 4250.0,
+     "mashu": 3750.0
+    },
+    "lines": [
+     {
+      "id": "line_2027-01_1",
+      "month": "2027-01",
+      "member_id": "akash",
+      "label": "Car finance",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 357.48,
+      "linked": "car_loan_1"
+     },
+     {
+      "id": "line_2027-01_2",
+      "month": "2027-01",
+      "member_id": "akash",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 1250.0
+     },
+     {
+      "id": "line_2027-01_3",
+      "month": "2027-01",
+      "member_id": "akash",
+      "label": "Energy · Ovo",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 167.5
+     },
+     {
+      "id": "line_2027-01_4",
+      "month": "2027-01",
+      "member_id": "akash",
+      "label": "Claude and the Mac",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 170.0
+     },
+     {
+      "id": "line_2027-01_5",
+      "month": "2027-01",
+      "member_id": "akash",
+      "label": "Phone and internet",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 72.0
+     },
+     {
+      "id": "line_2027-01_6",
+      "month": "2027-01",
+      "member_id": "akash",
+      "label": "Monzo Max",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 17.0
+     },
+     {
+      "id": "line_2027-01_7",
+      "month": "2027-01",
+      "member_id": "mashu",
+      "label": "Credit card",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 430.0,
+      "linked": "personal_loan_1, personal_loan_2"
+     },
+     {
+      "id": "line_2027-01_8",
+      "month": "2027-01",
+      "member_id": "mashu",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 300.0
+     },
+     {
+      "id": "line_2027-01_9",
+      "month": "2027-01",
+      "member_id": "akash",
+      "label": "Council tax",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 211.0
+     },
+     {
+      "id": "line_2027-01_10",
+      "month": "2027-01",
+      "member_id": "akash",
+      "label": "Car insurance",
+      "category": "Insurance",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 106.0
+     },
+     {
+      "id": "line_2027-01_11",
+      "month": "2027-01",
+      "member_id": "akash",
+      "label": "Rent",
+      "category": "Rent",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 1275.0
+     },
+     {
+      "id": "line_2027-01_12",
+      "month": "2027-01",
+      "member_id": "mashu",
+      "label": "Monzo Flex",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 125.0,
+      "linked": "bnpl_1"
+     },
+     {
+      "id": "line_2027-01_13",
+      "month": "2027-01",
+      "member_id": "mashu",
+      "label": "Money sent to India",
+      "category": "Family support, India",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 280.0
+     }
+    ],
+    "household_left": 3239.02,
+    "totals": {
+     "akash": {
+      "income": 4250.0,
+      "spend": 2018.5,
+      "debt": 357.48,
+      "saving": 1250.0,
+      "left": 624.02
+     },
+     "mashu": {
+      "income": 3750.0,
+      "spend": 280.0,
+      "debt": 555.0,
+      "saving": 300.0,
+      "left": 2615.0
+     }
+    }
+   },
+   {
+    "month": "2027-02",
+    "label": "Feb 1-28",
+    "income": {
+     "akash": 4250.0,
+     "mashu": 3750.0
+    },
+    "lines": [
+     {
+      "id": "line_2027-02_1",
+      "month": "2027-02",
+      "member_id": "akash",
+      "label": "Car finance",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 357.48,
+      "linked": "car_loan_1"
+     },
+     {
+      "id": "line_2027-02_2",
+      "month": "2027-02",
+      "member_id": "akash",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 1250.0
+     },
+     {
+      "id": "line_2027-02_3",
+      "month": "2027-02",
+      "member_id": "akash",
+      "label": "Energy · Ovo",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 167.5
+     },
+     {
+      "id": "line_2027-02_4",
+      "month": "2027-02",
+      "member_id": "akash",
+      "label": "Claude and the Mac",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 170.0
+     },
+     {
+      "id": "line_2027-02_5",
+      "month": "2027-02",
+      "member_id": "akash",
+      "label": "Phone and internet",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 72.0
+     },
+     {
+      "id": "line_2027-02_6",
+      "month": "2027-02",
+      "member_id": "akash",
+      "label": "Monzo Max",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 17.0
+     },
+     {
+      "id": "line_2027-02_7",
+      "month": "2027-02",
+      "member_id": "mashu",
+      "label": "Credit card",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 430.0,
+      "linked": "personal_loan_1, personal_loan_2"
+     },
+     {
+      "id": "line_2027-02_8",
+      "month": "2027-02",
+      "member_id": "mashu",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 300.0
+     },
+     {
+      "id": "line_2027-02_9",
+      "month": "2027-02",
+      "member_id": "akash",
+      "label": "Council tax",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 211.0
+     },
+     {
+      "id": "line_2027-02_10",
+      "month": "2027-02",
+      "member_id": "akash",
+      "label": "Car insurance",
+      "category": "Insurance",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 106.0
+     },
+     {
+      "id": "line_2027-02_11",
+      "month": "2027-02",
+      "member_id": "akash",
+      "label": "Rent",
+      "category": "Rent",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 1275.0
+     },
+     {
+      "id": "line_2027-02_12",
+      "month": "2027-02",
+      "member_id": "mashu",
+      "label": "Monzo Flex",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 125.0,
+      "linked": "bnpl_1"
+     },
+     {
+      "id": "line_2027-02_13",
+      "month": "2027-02",
+      "member_id": "mashu",
+      "label": "Money sent to India",
+      "category": "Family support, India",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 280.0
+     }
+    ],
+    "household_left": 3239.02,
+    "totals": {
+     "akash": {
+      "income": 4250.0,
+      "spend": 2018.5,
+      "debt": 357.48,
+      "saving": 1250.0,
+      "left": 624.02
+     },
+     "mashu": {
+      "income": 3750.0,
+      "spend": 280.0,
+      "debt": 555.0,
+      "saving": 300.0,
+      "left": 2615.0
+     }
+    }
+   },
+   {
+    "month": "2027-03",
+    "label": "Mar 1-31",
+    "income": {
+     "akash": 4250.0,
+     "mashu": 3750.0
+    },
+    "lines": [
+     {
+      "id": "line_2027-03_1",
+      "month": "2027-03",
+      "member_id": "akash",
+      "label": "Car finance",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 357.48,
+      "linked": "car_loan_1"
+     },
+     {
+      "id": "line_2027-03_2",
+      "month": "2027-03",
+      "member_id": "akash",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 1250.0
+     },
+     {
+      "id": "line_2027-03_3",
+      "month": "2027-03",
+      "member_id": "akash",
+      "label": "Energy · Ovo",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 120.6
+     },
+     {
+      "id": "line_2027-03_4",
+      "month": "2027-03",
+      "member_id": "akash",
+      "label": "Claude and the Mac",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 170.0
+     },
+     {
+      "id": "line_2027-03_5",
+      "month": "2027-03",
+      "member_id": "akash",
+      "label": "Phone and internet",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 72.0
+     },
+     {
+      "id": "line_2027-03_6",
+      "month": "2027-03",
+      "member_id": "akash",
+      "label": "Monzo Max",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 17.0
+     },
+     {
+      "id": "line_2027-03_7",
+      "month": "2027-03",
+      "member_id": "mashu",
+      "label": "Credit card",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 430.0,
+      "linked": "personal_loan_1, personal_loan_2"
+     },
+     {
+      "id": "line_2027-03_8",
+      "month": "2027-03",
+      "member_id": "mashu",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 300.0
+     },
+     {
+      "id": "line_2027-03_9",
+      "month": "2027-03",
+      "member_id": "akash",
+      "label": "Council tax",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 211.0
+     },
+     {
+      "id": "line_2027-03_10",
+      "month": "2027-03",
+      "member_id": "akash",
+      "label": "Car insurance",
+      "category": "Insurance",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 106.0
+     },
+     {
+      "id": "line_2027-03_11",
+      "month": "2027-03",
+      "member_id": "akash",
+      "label": "Rent",
+      "category": "Rent",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 1275.0
+     },
+     {
+      "id": "line_2027-03_12",
+      "month": "2027-03",
+      "member_id": "mashu",
+      "label": "Monzo Flex",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 125.0,
+      "linked": "bnpl_1"
+     },
+     {
+      "id": "line_2027-03_13",
+      "month": "2027-03",
+      "member_id": "mashu",
+      "label": "Money sent to India",
+      "category": "Family support, India",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 280.0
+     }
+    ],
+    "household_left": 3285.92,
+    "totals": {
+     "akash": {
+      "income": 4250.0,
+      "spend": 1971.6,
+      "debt": 357.48,
+      "saving": 1250.0,
+      "left": 670.92
+     },
+     "mashu": {
+      "income": 3750.0,
+      "spend": 280.0,
+      "debt": 555.0,
+      "saving": 300.0,
+      "left": 2615.0
+     }
+    }
+   },
+   {
+    "month": "2027-04",
+    "label": "Apr 1-30",
+    "income": {
+     "akash": 4250.0,
+     "mashu": 3750.0
+    },
+    "lines": [
+     {
+      "id": "line_2027-04_1",
+      "month": "2027-04",
+      "member_id": "akash",
+      "label": "Car finance",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 357.48,
+      "linked": "car_loan_1"
+     },
+     {
+      "id": "line_2027-04_2",
+      "month": "2027-04",
+      "member_id": "akash",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 1250.0
+     },
+     {
+      "id": "line_2027-04_3",
+      "month": "2027-04",
+      "member_id": "akash",
+      "label": "Energy · Ovo",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 120.6
+     },
+     {
+      "id": "line_2027-04_4",
+      "month": "2027-04",
+      "member_id": "akash",
+      "label": "Claude and the Mac",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 170.0
+     },
+     {
+      "id": "line_2027-04_5",
+      "month": "2027-04",
+      "member_id": "akash",
+      "label": "Phone and internet",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 72.0
+     },
+     {
+      "id": "line_2027-04_6",
+      "month": "2027-04",
+      "member_id": "akash",
+      "label": "Monzo Max",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 17.0
+     },
+     {
+      "id": "line_2027-04_7",
+      "month": "2027-04",
+      "member_id": "mashu",
+      "label": "Credit card",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 430.0,
+      "linked": "personal_loan_1, personal_loan_2"
+     },
+     {
+      "id": "line_2027-04_8",
+      "month": "2027-04",
+      "member_id": "mashu",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 300.0
+     },
+     {
+      "id": "line_2027-04_9",
+      "month": "2027-04",
+      "member_id": "akash",
+      "label": "Council tax",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 211.0
+     },
+     {
+      "id": "line_2027-04_10",
+      "month": "2027-04",
+      "member_id": "akash",
+      "label": "Car insurance",
+      "category": "Insurance",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 106.0
+     },
+     {
+      "id": "line_2027-04_11",
+      "month": "2027-04",
+      "member_id": "akash",
+      "label": "Rent",
+      "category": "Rent",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 1275.0
+     },
+     {
+      "id": "line_2027-04_12",
+      "month": "2027-04",
+      "member_id": "mashu",
+      "label": "Monzo Flex",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 125.0,
+      "linked": "bnpl_1"
+     },
+     {
+      "id": "line_2027-04_13",
+      "month": "2027-04",
+      "member_id": "mashu",
+      "label": "Money sent to India",
+      "category": "Family support, India",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 280.0
+     }
+    ],
+    "household_left": 3285.92,
+    "totals": {
+     "akash": {
+      "income": 4250.0,
+      "spend": 1971.6,
+      "debt": 357.48,
+      "saving": 1250.0,
+      "left": 670.92
+     },
+     "mashu": {
+      "income": 3750.0,
+      "spend": 280.0,
+      "debt": 555.0,
+      "saving": 300.0,
+      "left": 2615.0
+     }
+    }
+   },
+   {
+    "month": "2027-05",
+    "label": "May 1-31",
+    "income": {
+     "akash": 4250.0,
+     "mashu": 3750.0
+    },
+    "lines": [
+     {
+      "id": "line_2027-05_1",
+      "month": "2027-05",
+      "member_id": "akash",
+      "label": "Car finance",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 357.48,
+      "linked": "car_loan_1"
+     },
+     {
+      "id": "line_2027-05_2",
+      "month": "2027-05",
+      "member_id": "akash",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 1250.0
+     },
+     {
+      "id": "line_2027-05_3",
+      "month": "2027-05",
+      "member_id": "akash",
+      "label": "Energy · Ovo",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 120.6
+     },
+     {
+      "id": "line_2027-05_4",
+      "month": "2027-05",
+      "member_id": "akash",
+      "label": "Claude and the Mac",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 170.0
+     },
+     {
+      "id": "line_2027-05_5",
+      "month": "2027-05",
+      "member_id": "akash",
+      "label": "Phone and internet",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 72.0
+     },
+     {
+      "id": "line_2027-05_6",
+      "month": "2027-05",
+      "member_id": "akash",
+      "label": "Monzo Max",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 17.0
+     },
+     {
+      "id": "line_2027-05_7",
+      "month": "2027-05",
+      "member_id": "mashu",
+      "label": "Credit card",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 430.0,
+      "linked": "personal_loan_1, personal_loan_2"
+     },
+     {
+      "id": "line_2027-05_8",
+      "month": "2027-05",
+      "member_id": "mashu",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 300.0
+     },
+     {
+      "id": "line_2027-05_9",
+      "month": "2027-05",
+      "member_id": "akash",
+      "label": "Council tax",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 211.0
+     },
+     {
+      "id": "line_2027-05_10",
+      "month": "2027-05",
+      "member_id": "akash",
+      "label": "Car insurance",
+      "category": "Insurance",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 106.0
+     },
+     {
+      "id": "line_2027-05_11",
+      "month": "2027-05",
+      "member_id": "akash",
+      "label": "Rent",
+      "category": "Rent",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 1275.0
+     },
+     {
+      "id": "line_2027-05_12",
+      "month": "2027-05",
+      "member_id": "mashu",
+      "label": "Monzo Flex",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 125.0,
+      "linked": "bnpl_1"
+     },
+     {
+      "id": "line_2027-05_13",
+      "month": "2027-05",
+      "member_id": "mashu",
+      "label": "Money sent to India",
+      "category": "Family support, India",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 280.0
+     }
+    ],
+    "household_left": 3285.92,
+    "totals": {
+     "akash": {
+      "income": 4250.0,
+      "spend": 1971.6,
+      "debt": 357.48,
+      "saving": 1250.0,
+      "left": 670.92
+     },
+     "mashu": {
+      "income": 3750.0,
+      "spend": 280.0,
+      "debt": 555.0,
+      "saving": 300.0,
+      "left": 2615.0
+     }
+    }
+   },
+   {
+    "month": "2027-06",
+    "label": "Jun 1-30",
+    "income": {
+     "akash": 4250.0,
+     "mashu": 3750.0
+    },
+    "lines": [
+     {
+      "id": "line_2027-06_1",
+      "month": "2027-06",
+      "member_id": "akash",
+      "label": "Car finance",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 357.48,
+      "linked": "car_loan_1"
+     },
+     {
+      "id": "line_2027-06_2",
+      "month": "2027-06",
+      "member_id": "akash",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 1250.0
+     },
+     {
+      "id": "line_2027-06_3",
+      "month": "2027-06",
+      "member_id": "akash",
+      "label": "Energy · Ovo",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 120.6
+     },
+     {
+      "id": "line_2027-06_4",
+      "month": "2027-06",
+      "member_id": "akash",
+      "label": "Claude and the Mac",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 170.0
+     },
+     {
+      "id": "line_2027-06_5",
+      "month": "2027-06",
+      "member_id": "akash",
+      "label": "Phone and internet",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 72.0
+     },
+     {
+      "id": "line_2027-06_6",
+      "month": "2027-06",
+      "member_id": "akash",
+      "label": "Monzo Max",
+      "category": "Subscriptions",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 17.0
+     },
+     {
+      "id": "line_2027-06_7",
+      "month": "2027-06",
+      "member_id": "mashu",
+      "label": "Credit card",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 430.0,
+      "linked": "personal_loan_1, personal_loan_2"
+     },
+     {
+      "id": "line_2027-06_8",
+      "month": "2027-06",
+      "member_id": "mashu",
+      "label": "Future pot",
+      "category": "Savings",
+      "flow": "saving",
+      "ccy": "GBP",
+      "amount": 300.0
+     },
+     {
+      "id": "line_2027-06_9",
+      "month": "2027-06",
+      "member_id": "akash",
+      "label": "Council tax",
+      "category": "Bills and council tax",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 211.0
+     },
+     {
+      "id": "line_2027-06_10",
+      "month": "2027-06",
+      "member_id": "akash",
+      "label": "Car insurance",
+      "category": "Insurance",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 106.0
+     },
+     {
+      "id": "line_2027-06_11",
+      "month": "2027-06",
+      "member_id": "akash",
+      "label": "Rent",
+      "category": "Rent",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 1275.0
+     },
+     {
+      "id": "line_2027-06_12",
+      "month": "2027-06",
+      "member_id": "mashu",
+      "label": "Monzo Flex",
+      "category": "Debt payments",
+      "flow": "debt",
+      "ccy": "GBP",
+      "amount": 125.0,
+      "linked": "bnpl_1"
+     },
+     {
+      "id": "line_2027-06_13",
+      "month": "2027-06",
+      "member_id": "mashu",
+      "label": "Money sent to India",
+      "category": "Family support, India",
+      "flow": "spend",
+      "ccy": "GBP",
+      "amount": 280.0
+     }
+    ],
+    "household_left": 3285.92,
+    "totals": {
+     "akash": {
+      "income": 4250.0,
+      "spend": 1971.6,
+      "debt": 357.48,
+      "saving": 1250.0,
+      "left": 670.92
+     },
+     "mashu": {
+      "income": 3750.0,
+      "spend": 280.0,
+      "debt": 555.0,
+      "saving": 300.0,
+      "left": 2615.0
+     }
+    }
+   }
+  ],
+  "living_costs": {
+   "items": {
+    "Food": 590.0,
+    "Contents insurance": 20.0,
+    "Travel": 195.0,
+    "Fuel": 115.0,
+    "Mobile": 20.0,
+    "Misc, house and insurance": 225.0,
+    "Eating out": 150.0
+   },
+   "stated_total": 1305.0,
+   "sum_of_items": 1315.0,
+   "note": "the stated total is the owner's round figure; the items do not quite sum to it"
+  },
+  "months_before_today_skipped": [
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10",
+   "2026-11"
+  ]
+ },
+ "payment_schedules": {
+  "property_1": {
+   "property": "property_1",
+   "ccy": "INR",
+   "stages": [
+    {
+     "stage": "Booking",
+     "pct": 8.7,
+     "amount": 520260.0,
+     "year": 2019,
+     "tds": 5202.6
+    },
+    {
+     "stage": "Agreement and stamp",
+     "pct": 6.09,
+     "amount": 364182.0,
+     "year": 2019,
+     "tds": 3641.82,
+     "stamp_duty": 358800.0,
+     "reg_fees": 12400.0
+    },
+    {
+     "stage": "Piling",
+     "pct": 2.61,
+     "amount": 156078.0,
+     "year": 2019,
+     "tds": 1560.78
+    },
+    {
+     "stage": "1st floor",
+     "pct": 3.48,
+     "amount": 208104.0,
+     "year": 2020,
+     "tds": 2081.04
+    },
+    {
+     "stage": "3rd floor",
+     "pct": 4.35,
+     "amount": 260130.0,
+     "year": 2020,
+     "tds": 2601.3
+    },
+    {
+     "stage": "5th floor",
+     "pct": 9.57,
+     "amount": 572286.0,
+     "year": 2020,
+     "tds": 5722.86
+    },
+    {
+     "stage": "7th floor",
+     "pct": 9.57,
+     "amount": 572286.0,
+     "year": 2021,
+     "tds": 5722.86
+    },
+    {
+     "stage": "9th floor",
+     "pct": 6.09,
+     "amount": 364182.0,
+     "year": 2021,
+     "tds": 3641.82
+    },
+    {
+     "stage": "11th floor",
+     "pct": 3.48,
+     "amount": 208104.0,
+     "year": 2021,
+     "tds": 2081.04
+    },
+    {
+     "stage": "13th floor",
+     "pct": 8.7,
+     "amount": 520260.0,
+     "year": 2022,
+     "tds": 5202.6
+    },
+    {
+     "stage": "15th floor",
+     "pct": 8.7,
+     "amount": 520260.0,
+     "year": 2022,
+     "tds": 5202.6
+    },
+    {
+     "stage": "Roof casting",
+     "pct": 10.43,
+     "amount": 623714.0,
+     "year": 2022,
+     "tds": 6237.14
+    },
+    {
+     "stage": "Brick work",
+     "pct": 7.83,
+     "amount": 468234.0,
+     "year": 2023,
+     "tds": 4682.34
+    },
+    {
+     "stage": "Flooring and external plaster",
+     "pct": 5.22,
+     "amount": 312156.0,
+     "year": 2023,
+     "tds": 3121.56
+    },
+    {
+     "stage": "Possession and registration",
+     "pct": 5.18,
+     "amount": 309764.0,
+     "year": 2024,
+     "tds": 3097.64,
+     "registration": 59800.0,
+     "reg_fees": 15000.0
+    }
+   ],
+   "figures": {
+    "price": 5980000.0,
+    "gst": 299000.0,
+    "parking": 390000.0,
+    "deposits": 84000.0,
+    "others_charges": 85000.0,
+    "ev_point": 61000.0,
+    "total_instalments": 5980000.0,
+    "total_with_charges": 6899000.0
+   }
+  },
+  "property_under_construction_1": {
+   "property": "property_under_construction_1",
+   "ccy": "INR",
+   "stages": [
+    {
+     "stage": "Booking",
+     "pct": 12.35,
+     "amount": 1101620.0,
+     "year": 2024,
+     "tds": 11016.2
+    },
+    {
+     "stage": "Agreement and stamp",
+     "pct": 6.17,
+     "amount": 550364.0,
+     "year": 2025,
+     "tds": 5503.64,
+     "pre_emi": 3921.34,
+     "stamp_duty": 535200.0,
+     "reg_fees_others": 18500.0
+    },
+    {
+     "stage": "Piling",
+     "pct": 8.64,
+     "amount": 770688.0,
+     "year": 2025,
+     "tds": 7706.88,
+     "pre_emi": 9412.5
+    },
+    {
+     "stage": "1st floor completion",
+     "pct": 7.41,
+     "amount": 660972.0,
+     "year": 2026,
+     "tds": 6609.72,
+     "pre_emi": 14121.92
+    },
+    {
+     "stage": "4th floor completion",
+     "pct": 3.7,
+     "amount": 330040.0,
+     "year": 2026,
+     "tds": 3300.4,
+     "pre_emi": 16473.46
+    },
+    {
+     "stage": "8th floor completion",
+     "pct": 14.81,
+     "amount": 1321052.0,
+     "year": 2027,
+     "tds": 13210.52,
+     "pre_emi": 25885.95
+    },
+    {
+     "stage": "12th floor completion",
+     "pct": 12.35,
+     "amount": 1101620.0,
+     "year": 2027,
+     "tds": 11016.2,
+     "pre_emi": 33734.99
+    },
+    {
+     "stage": "Roof casting completion",
+     "pct": 13.58,
+     "amount": 1211336.0,
+     "year": 2028,
+     "tds": 12113.36,
+     "pre_emi": 42365.76
+    },
+    {
+     "stage": "Flooring and external painting",
+     "pct": 14.81,
+     "amount": 1321052.0,
+     "year": 2028,
+     "tds": 13210.52,
+     "pre_emi": 50872.5
+    },
+    {
+     "stage": "Possession and registration",
+     "pct": 6.18,
+     "amount": 551256.0,
+     "year": 2029,
+     "tds": 5512.56,
+     "pre_emi": 50872.5,
+     "registration": 89200.0,
+     "reg_fees_others": 18400.0
+    }
+   ],
+   "figures": {
+    "price": 8920000.0,
+    "gst": 446000.0,
+    "parking": 340000.0,
+    "builder_pays": 123000.0,
+    "buyer_stamp_rate": 0.06,
+    "stamp_duty_rate": 0.06,
+    "registration_rate": 0.01,
+    "interior_budget": 1410000.0,
+    "loan_sanctioned": 7140000.0,
+    "others_maintenance": 247000.0,
+    "total": 9830000.0
+   },
+   "notes": {
+    "parking_and_gst": "parking is charged with GST on top",
+    "stamp_reading_to_confirm": "the stamp duty rate is read from the agreement draft; to confirm at signing",
+    "total_working": "price, GST, parking and maintenance, less what the builder pays"
+   }
+  }
+ },
+ "plans": [
+  {
+   "id": "plan_loan_draw_1",
+   "what": "Draw the rest of the Tattvam loan",
+   "member_id": "akash",
+   "type": "loan_draw",
+   "ccy": "INR",
+   "amount": 320000.0,
+   "when": "2027-02",
+   "repeat": null,
+   "linked": "home_loan_1",
+   "source_text": "Draw the rest of the Tattvam loan: ₹3,20,000 in 2027-02"
+  },
+  {
+   "id": "plan_income_1",
+   "what": "Car refund",
+   "member_id": "akash",
+   "type": "income",
+   "ccy": "INR",
+   "amount": 56000.0,
+   "when": "2027-01",
+   "repeat": null,
+   "source_text": "Car refund: ₹56,000 in 2027-01"
+  },
+  {
+   "id": "plan_spend_1",
+   "what": "Mashu's parents' travel",
+   "member_id": "mashu",
+   "type": "spend",
+   "ccy": "INR",
+   "amount": null,
+   "when": "2027-03",
+   "repeat": null,
+   "amount_known": false,
+   "source_text": "Mashu's parents' travel: an amount still to be settled in 2027-03"
+  },
+  {
+   "id": "plan_income_2",
+   "what": "Year-end bonus for unused leave",
+   "member_id": "akash",
+   "type": "income",
+   "ccy": "GBP",
+   "amount": 1460.0,
+   "when": "2027-03",
+   "repeat": null,
+   "source_text": "Year-end bonus for unused leave: £1,460 in 2027-03"
+  },
+  {
+   "id": "plan_income_3",
+   "what": "Leave pay-out into the UK pot",
+   "member_id": "akash",
+   "type": "income",
+   "ccy": "GBP",
+   "amount": 1370.0,
+   "when": "2027-04",
+   "repeat": null,
+   "source_text": "Leave pay-out into the UK pot: £1,370 in 2027-04"
+  },
+  {
+   "id": "plan_spend_2",
+   "what": "Tattvam civil work (interior contractor)",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "INR",
+   "amount": 525000.0,
+   "when": "2027-01",
+   "repeat": null,
+   "source_text": "Tattvam civil work (interior contractor): ₹5,25,000 in 2027-01"
+  },
+  {
+   "id": "plan_spend_3",
+   "what": "Highlands trip",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 640.0,
+   "when": "2027-02",
+   "repeat": null,
+   "source_text": "Highlands trip: £640 in 2027-02"
+  },
+  {
+   "id": "plan_event_1",
+   "what": "Wrap up Monzo Flex",
+   "member_id": "mashu",
+   "type": "event",
+   "ccy": "GBP",
+   "amount": null,
+   "when": "2027-05",
+   "repeat": null,
+   "amount_known": false,
+   "linked": "bnpl_1",
+   "source_text": "Wrap up Monzo Flex: an amount still to be settled in 2027-05"
+  },
+  {
+   "id": "plan_spend_4",
+   "what": "Car purchase in India, and the last interior payment",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "INR",
+   "amount": 890000.0,
+   "when": "2027-04",
+   "repeat": null,
+   "source_text": "Car purchase in India, and the last interior payment: ₹8,90,000 in 2027-04"
+  },
+  {
+   "id": "plan_loan_draw_2",
+   "what": "Tattvam loan top-up for interior and appliances",
+   "member_id": "akash",
+   "type": "loan_draw",
+   "ccy": "INR",
+   "amount": 630000.0,
+   "when": "2027-03",
+   "repeat": null,
+   "linked": "home_loan_1",
+   "source_text": "Tattvam loan top-up for interior and appliances: ₹6,30,000 in 2027-03"
+  },
+  {
+   "id": "plan_spend_5",
+   "what": "India trip in June",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 3200.0,
+   "when": "2027-06",
+   "repeat": null,
+   "source_text": "India trip in June: £3,200 in 2027-06"
+  },
+  {
+   "id": "plan_spend_6",
+   "what": "Appliances for Tattvam",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "INR",
+   "amount": 290000.0,
+   "when": "2027-03",
+   "repeat": null,
+   "source_text": "Appliances for Tattvam: ₹2,90,000 in 2027-03"
+  },
+  {
+   "id": "plan_income_4",
+   "what": "Withdraw from stocks and shares",
+   "member_id": "akash",
+   "type": "income",
+   "ccy": "INR",
+   "amount": null,
+   "when": "2027-05",
+   "repeat": null,
+   "amount_known": false,
+   "source_text": "Withdraw from stocks and shares: an amount still to be settled in 2027-05"
+  },
+  {
+   "id": "plan_spend_7",
+   "what": "Tax on the bonus pay-outs",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 500.0,
+   "when": "2027-04",
+   "repeat": null,
+   "source_text": "Tax on the bonus pay-outs: £500 in 2027-04"
+  },
+  {
+   "id": "plan_spend_8",
+   "what": "Visa fees for the family",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 3200.0,
+   "when": "2028-02",
+   "repeat": null,
+   "amount_if_applied": 5120.0,
+   "source_text": "Visa fees for the family: £3,200 in 2028-02"
+  },
+  {
+   "id": "plan_spend_9",
+   "what": "Merlin Ivy final payment and registration",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "INR",
+   "amount": 1600000.0,
+   "when": "2029-03",
+   "repeat": null,
+   "source_text": "Merlin Ivy final payment and registration: ₹16,00,000 in 2029-03"
+  },
+  {
+   "id": "plan_loan_draw_3",
+   "what": "Merlin Ivy interior loan",
+   "member_id": "akash",
+   "type": "loan_draw",
+   "ccy": "INR",
+   "amount": 1000000.0,
+   "when": "2029-04",
+   "repeat": null,
+   "source_text": "Merlin Ivy interior loan: ₹10,00,000 in 2029-04"
+  },
+  {
+   "id": "plan_spend_10",
+   "what": "Pay off the HSBC and Monzo loans",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 14150.0,
+   "when": "2027-09",
+   "repeat": null,
+   "linked": "personal_loan_1, personal_loan_2",
+   "source_text": "Pay off the HSBC and Monzo loans: £14,150 in 2027-09"
+  },
+  {
+   "id": "plan_spend_11",
+   "what": "Pay off the SBI loans (Tattvam and Merlin Ivy)",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "INR",
+   "amount": 6970000.0,
+   "when": "2030-01",
+   "repeat": null,
+   "linked": "home_loan_1, home_loan_2",
+   "source_text": "Pay off the SBI loans (Tattvam and Merlin Ivy): ₹69,70,000 in 2030-01"
+  },
+  {
+   "id": "plan_spend_12",
+   "what": "Tax on sole-trade income, each January",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 3650.0,
+   "when": "2028-01",
+   "repeat": "yearly",
+   "until": "2040-01"
+  },
+  {
+   "id": "plan_spend_13",
+   "what": "Europe trips through the year",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 3950.0,
+   "when": "2030-06",
+   "repeat": null,
+   "source_text": "Europe trips through the year: £3,950 in 2030-06"
+  },
+  {
+   "id": "plan_spend_14",
+   "what": "French Riviera",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 6130.0,
+   "when": null,
+   "repeat": null,
+   "undated": true,
+   "breakdown": {
+    "Flights": 1090.0,
+    "Hotels": 790.0,
+    "Car hire": 820.0,
+    "Food": 1260.0,
+    "Activities": 750.0,
+    "Insurance": 1420.0
+   },
+   "breakdown_sum": 6130.0
+  },
+  {
+   "id": "plan_spend_15",
+   "what": "Italy: Florence, Pisa and Venice",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 4070.0,
+   "when": null,
+   "repeat": null,
+   "undated": true,
+   "breakdown": {
+    "Flights": 1240.0,
+    "Hotels": 590.0,
+    "Car hire": 990.0,
+    "Food": 450.0,
+    "Activities": 200.0,
+    "Insurance": 600.0
+   },
+   "breakdown_sum": 4070.0
+  },
+  {
+   "id": "plan_spend_16",
+   "what": "School fees: pre-prep, a term",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 4510.0,
+   "when": "2027-01",
+   "repeat": "termly",
+   "until": "2029-04",
+   "terms": [
+    {
+     "when": "2027-01",
+     "amount": 4510.0,
+     "growth_steps": 0
+    },
+    {
+     "when": "2027-04",
+     "amount": 4510.0,
+     "growth_steps": 0
+    },
+    {
+     "when": "2027-09",
+     "amount": 4667.85,
+     "growth_steps": 1
+    },
+    {
+     "when": "2028-01",
+     "amount": 4667.85,
+     "growth_steps": 1
+    },
+    {
+     "when": "2028-04",
+     "amount": 4667.85,
+     "growth_steps": 1
+    },
+    {
+     "when": "2028-09",
+     "amount": 4831.22,
+     "growth_steps": 2
+    },
+    {
+     "when": "2029-01",
+     "amount": 4831.22,
+     "growth_steps": 2
+    },
+    {
+     "when": "2029-04",
+     "amount": 4831.22,
+     "growth_steps": 2
+    }
+   ],
+   "dependant": "rishi",
+   "alternative_per_term": 5490.0,
+   "growth_note": "fees rise 3.5% each September",
+   "source_text": "School fees: pre-prep, a term: £4,510 in 2027-01"
+  },
+  {
+   "id": "plan_spend_17",
+   "what": "School fees: prep and junior, a term",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 5930.0,
+   "when": "2029-09",
+   "repeat": "termly",
+   "until": "2034-04",
+   "terms": [
+    {
+     "when": "2029-09",
+     "amount": 5930.0,
+     "growth_steps": 0
+    },
+    {
+     "when": "2030-01",
+     "amount": 5930.0,
+     "growth_steps": 0
+    },
+    {
+     "when": "2030-04",
+     "amount": 5930.0,
+     "growth_steps": 0
+    },
+    {
+     "when": "2030-09",
+     "amount": 6167.2,
+     "growth_steps": 1
+    },
+    {
+     "when": "2031-01",
+     "amount": 6167.2,
+     "growth_steps": 1
+    },
+    {
+     "when": "2031-04",
+     "amount": 6167.2,
+     "growth_steps": 1
+    },
+    {
+     "when": "2031-09",
+     "amount": 6413.89,
+     "growth_steps": 2
+    },
+    {
+     "when": "2032-01",
+     "amount": 6413.89,
+     "growth_steps": 2
+    },
+    {
+     "when": "2032-04",
+     "amount": 6413.89,
+     "growth_steps": 2
+    },
+    {
+     "when": "2032-09",
+     "amount": 6670.44,
+     "growth_steps": 3
+    },
+    {
+     "when": "2033-01",
+     "amount": 6670.44,
+     "growth_steps": 3
+    },
+    {
+     "when": "2033-04",
+     "amount": 6670.44,
+     "growth_steps": 3
+    },
+    {
+     "when": "2033-09",
+     "amount": 6937.26,
+     "growth_steps": 4
+    },
+    {
+     "when": "2034-01",
+     "amount": 6937.26,
+     "growth_steps": 4
+    },
+    {
+     "when": "2034-04",
+     "amount": 6937.26,
+     "growth_steps": 4
+    }
+   ],
+   "dependant": "rishi",
+   "alternative_per_term": 7240.0,
+   "growth_note": "fees rise 4% each September",
+   "source_text": "School fees: prep and junior, a term: £5,930 in 2029-09"
+  },
+  {
+   "id": "plan_spend_18",
+   "what": "School fees: senior, a term",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 7880.0,
+   "when": "2034-09",
+   "repeat": "termly",
+   "until": "2037-04",
+   "terms": [
+    {
+     "when": "2034-09",
+     "amount": 7880.0,
+     "growth_steps": 0
+    },
+    {
+     "when": "2035-01",
+     "amount": 7880.0,
+     "growth_steps": 0
+    },
+    {
+     "when": "2035-04",
+     "amount": 7880.0,
+     "growth_steps": 0
+    },
+    {
+     "when": "2035-09",
+     "amount": 8116.4,
+     "growth_steps": 1
+    },
+    {
+     "when": "2036-01",
+     "amount": 8116.4,
+     "growth_steps": 1
+    },
+    {
+     "when": "2036-04",
+     "amount": 8116.4,
+     "growth_steps": 1
+    },
+    {
+     "when": "2036-09",
+     "amount": 8359.89,
+     "growth_steps": 2
+    },
+    {
+     "when": "2037-01",
+     "amount": 8359.89,
+     "growth_steps": 2
+    },
+    {
+     "when": "2037-04",
+     "amount": 8359.89,
+     "growth_steps": 2
+    }
+   ],
+   "dependant": "rishi",
+   "alternative_per_term": 9600.0,
+   "growth_note": "fees rise 3% each September"
+  },
+  {
+   "id": "plan_change_flow_1",
+   "what": "Add £170 a month for subscriptions, the Mac and car insurance",
+   "member_id": "akash",
+   "type": "change_flow",
+   "ccy": "GBP",
+   "amount": 170.0,
+   "when": "2027-01",
+   "repeat": "monthly",
+   "until": "2040-12",
+   "source_text": "Add £170 a month for subscriptions, the Mac and car insurance: £170 in 2027-01"
+  },
+  {
+   "id": "plan_change_flow_2",
+   "what": "Start sole trading: the UK pot takes £2,960 a month",
+   "member_id": "akash",
+   "type": "change_flow",
+   "ccy": "GBP",
+   "amount": 2960.0,
+   "when": "2028-01",
+   "repeat": "monthly",
+   "until": "2040-12",
+   "source_text": "Start sole trading: the UK pot takes £2,960 a month: £2,960 in 2028-01"
+  },
+  {
+   "id": "plan_change_flow_3",
+   "what": "SBI loans closed: the UK pot takes £1,900 a month",
+   "member_id": "akash",
+   "type": "change_flow",
+   "ccy": "GBP",
+   "amount": 1900.0,
+   "when": "2030-02",
+   "repeat": "monthly",
+   "until": "2040-12",
+   "source_text": "SBI loans closed: the UK pot takes £1,900 a month: £1,900 in 2030-02"
+  },
+  {
+   "id": "plan_change_flow_4",
+   "what": "HSBC and Monzo credit paid off: the UK pot takes £530 a month",
+   "member_id": "akash",
+   "type": "change_flow",
+   "ccy": "GBP",
+   "amount": 530.0,
+   "when": "2027-10",
+   "repeat": "monthly",
+   "until": "2040-12",
+   "source_text": "HSBC and Monzo credit paid off: the UK pot takes £530 a month: £530 in 2027-10"
+  },
+  {
+   "id": "extension",
+   "what": "Home extension",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 35000.0,
+   "when": "2027-06",
+   "repeat": null
+  },
+  {
+   "id": "bonus",
+   "what": "Mashu's annual bonus",
+   "member_id": "mashu",
+   "type": "income",
+   "ccy": "GBP",
+   "amount": 3000.0,
+   "when": "2027-03",
+   "repeat": "yearly",
+   "until": "2052-03",
+   "growth_note": "the bonus grows 3.5% a year"
+  },
+  {
+   "id": "car2",
+   "what": "Replace the car",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 25000.0,
+   "when": "2031-06",
+   "repeat": null
+  },
+  {
+   "id": "plan_spend_19",
+   "what": "Schooling, a month",
+   "member_id": "akash",
+   "type": "spend",
+   "ccy": "GBP",
+   "amount": 1500.0,
+   "when": "2029-01",
+   "repeat": "monthly",
+   "until": "2041-07",
+   "dependant": "rishi",
+   "growth_note": "fees rise 4.5% a year",
+   "source_text": "Add £1,500 a month for my kid's schooling"
+  }
+ ],
+ "pot_projection": {
+  "what": "the UK future pot by year end, at 3% a year simple interest on the money paid in",
+  "start": {
+   "month": "2026-11",
+   "pot_inr": 507489.08,
+   "pot_gbp": 4606.0
+  },
+  "growth": {
+   "method": "simple_interest",
+   "annual": 0.03,
+   "crediting": "monthly, pro rata: each month earns 3% / 12 on the principal at the end of the month before (money paid in, never interest); the interest is kept apart and never earns interest"
+  },
+  "monthly_additions": [
+   {
+    "from": "2027-01",
+    "to": "2027-06",
+    "gbp": 1070.0
+   },
+   {
+    "from": "2027-07",
+    "to": "2028-03",
+    "gbp": 1250.0,
+    "note": "the monthly additions step up when the subscriptions line starts",
+    "ref": "plan_change_flow_1"
+   },
+   {
+    "from": "2028-04",
+    "to": "2029-03",
+    "gbp": 1320.0
+   },
+   {
+    "from": "2029-04",
+    "to": "2030-03",
+    "gbp": 1780.0,
+    "note": "sole trading adds to the pot",
+    "ref": "plan_change_flow_2"
+   },
+   {
+    "from": "2030-04",
+    "to": "2031-06",
+    "gbp": 1830.0,
+    "note": "the SBI loans are closed",
+    "ref": "plan_change_flow_3"
+   },
+   {
+    "from": "2031-07",
+    "to": "2031-12",
+    "gbp": 2060.0
+   },
+   {
+    "from": "2032-01",
+    "to": "2032-12",
+    "gbp": 2560.0
+   },
+   {
+    "from": "2033-01",
+    "to": "2033-12",
+    "gbp": 2560.0
+   },
+   {
+    "from": "2034-01",
+    "to": "2034-12",
+    "gbp": 2900.0
+   },
+   {
+    "from": "2035-01",
+    "to": "2035-12",
+    "gbp": 3380.0
+   },
+   {
+    "from": "2036-01",
+    "to": "2036-12",
+    "gbp": 3570.0
+   },
+   {
+    "from": "2037-01",
+    "to": "2037-12",
+    "gbp": 4080.0
+   },
+   {
+    "from": "2038-01",
+    "to": "2038-12",
+    "gbp": 4370.0
+   },
+   {
+    "from": "2039-01",
+    "to": "2039-12",
+    "gbp": 4570.0
+   },
+   {
+    "from": "2040-01",
+    "to": "2040-12",
+    "gbp": 4590.0
+   }
+  ],
+  "months": [
+   {
+    "month": "2026-11",
+    "principal_inr": 507489.08,
+    "interest_to_date_inr": 0.0,
+    "pot_inr": 507489.08
+   },
+   {
+    "month": "2026-12",
+    "principal_inr": 507489.08,
+    "interest_to_date_inr": 1268.72,
+    "pot_inr": 508757.8
+   },
+   {
+    "month": "2027-01",
+    "principal_inr": 625381.68,
+    "interest_to_date_inr": 2537.44,
+    "pot_inr": 627919.12
+   },
+   {
+    "month": "2027-02",
+    "principal_inr": 743274.28,
+    "interest_to_date_inr": 4100.89,
+    "pot_inr": 747375.17
+   },
+   {
+    "month": "2027-03",
+    "principal_inr": 861166.88,
+    "interest_to_date_inr": 5959.08,
+    "pot_inr": 867125.96
+   },
+   {
+    "month": "2027-04",
+    "principal_inr": 979059.48,
+    "interest_to_date_inr": 8112.0,
+    "pot_inr": 987171.48
+   },
+   {
+    "month": "2027-05",
+    "principal_inr": 1096952.08,
+    "interest_to_date_inr": 10559.65,
+    "pot_inr": 1107511.73
+   },
+   {
+    "month": "2027-06",
+    "principal_inr": 1214844.68,
+    "interest_to_date_inr": 13302.03,
+    "pot_inr": 1228146.71
+   },
+   {
+    "month": "2027-07",
+    "principal_inr": 1352569.68,
+    "interest_to_date_inr": 16339.14,
+    "pot_inr": 1368908.82
+   },
+   {
+    "month": "2027-08",
+    "principal_inr": 1490294.68,
+    "interest_to_date_inr": 19720.56,
+    "pot_inr": 1510015.24
+   },
+   {
+    "month": "2027-09",
+    "principal_inr": 1628019.68,
+    "interest_to_date_inr": 23446.3,
+    "pot_inr": 1651465.98
+   },
+   {
+    "month": "2027-10",
+    "principal_inr": 1765744.68,
+    "interest_to_date_inr": 27516.35,
+    "pot_inr": 1793261.03
+   },
+   {
+    "month": "2027-11",
+    "principal_inr": 1903469.68,
+    "interest_to_date_inr": 31930.71,
+    "pot_inr": 1935400.39
+   },
+   {
+    "month": "2027-12",
+    "principal_inr": 2041194.68,
+    "interest_to_date_inr": 36689.38,
+    "pot_inr": 2077884.06
+   },
+   {
+    "month": "2028-01",
+    "principal_inr": 2178919.68,
+    "interest_to_date_inr": 41792.37,
+    "pot_inr": 2220712.05
+   },
+   {
+    "month": "2028-02",
+    "principal_inr": 2316644.68,
+    "interest_to_date_inr": 47239.67,
+    "pot_inr": 2363884.35
+   },
+   {
+    "month": "2028-03",
+    "principal_inr": 2454369.68,
+    "interest_to_date_inr": 53031.28,
+    "pot_inr": 2507400.96
+   },
+   {
+    "month": "2028-04",
+    "principal_inr": 2599807.28,
+    "interest_to_date_inr": 59167.2,
+    "pot_inr": 2658974.48
+   },
+   {
+    "month": "2028-05",
+    "principal_inr": 2745244.88,
+    "interest_to_date_inr": 65666.72,
+    "pot_inr": 2810911.6
+   },
+   {
+    "month": "2028-06",
+    "principal_inr": 2890682.48,
+    "interest_to_date_inr": 72529.83,
+    "pot_inr": 2963212.31
+   },
+   {
+    "month": "2028-07",
+    "principal_inr": 3036120.08,
+    "interest_to_date_inr": 79756.54,
+    "pot_inr": 3115876.62
+   },
+   {
+    "month": "2028-08",
+    "principal_inr": 3181557.68,
+    "interest_to_date_inr": 87346.84,
+    "pot_inr": 3268904.52
+   },
+   {
+    "month": "2028-09",
+    "principal_inr": 3326995.28,
+    "interest_to_date_inr": 95300.73,
+    "pot_inr": 3422296.01
+   },
+   {
+    "month": "2028-10",
+    "principal_inr": 3472432.88,
+    "interest_to_date_inr": 103618.22,
+    "pot_inr": 3576051.1
+   },
+   {
+    "month": "2028-11",
+    "principal_inr": 3617870.48,
+    "interest_to_date_inr": 112299.3,
+    "pot_inr": 3730169.78
+   },
+   {
+    "month": "2028-12",
+    "principal_inr": 3763308.08,
+    "interest_to_date_inr": 121343.98,
+    "pot_inr": 3884652.06
+   },
+   {
+    "month": "2029-01",
+    "principal_inr": 3908745.68,
+    "interest_to_date_inr": 130752.25,
+    "pot_inr": 4039497.93
+   },
+   {
+    "month": "2029-02",
+    "principal_inr": 4054183.28,
+    "interest_to_date_inr": 140524.11,
+    "pot_inr": 4194707.39
+   },
+   {
+    "month": "2029-03",
+    "principal_inr": 4199620.88,
+    "interest_to_date_inr": 150659.57,
+    "pot_inr": 4350280.45
+   },
+   {
+    "month": "2029-04",
+    "principal_inr": 4395741.28,
+    "interest_to_date_inr": 161158.62,
+    "pot_inr": 4556899.9
+   },
+   {
+    "month": "2029-05",
+    "principal_inr": 4591861.68,
+    "interest_to_date_inr": 172147.97,
+    "pot_inr": 4764009.65
+   },
+   {
+    "month": "2029-06",
+    "principal_inr": 4787982.08,
+    "interest_to_date_inr": 183627.62,
+    "pot_inr": 4971609.7
+   },
+   {
+    "month": "2029-07",
+    "principal_inr": 4984102.48,
+    "interest_to_date_inr": 195597.58,
+    "pot_inr": 5179700.06
+   },
+   {
+    "month": "2029-08",
+    "principal_inr": 5180222.88,
+    "interest_to_date_inr": 208057.84,
+    "pot_inr": 5388280.72
+   },
+   {
+    "month": "2029-09",
+    "principal_inr": 5376343.28,
+    "interest_to_date_inr": 221008.4,
+    "pot_inr": 5597351.68
+   },
+   {
+    "month": "2029-10",
+    "principal_inr": 5572463.68,
+    "interest_to_date_inr": 234449.26,
+    "pot_inr": 5806912.94
+   },
+   {
+    "month": "2029-11",
+    "principal_inr": 5768584.08,
+    "interest_to_date_inr": 248380.42,
+    "pot_inr": 6016964.5
+   },
+   {
+    "month": "2029-12",
+    "principal_inr": 5964704.48,
+    "interest_to_date_inr": 262801.88,
+    "pot_inr": 6227506.36
+   },
+   {
+    "month": "2030-01",
+    "principal_inr": 6160824.88,
+    "interest_to_date_inr": 277713.64,
+    "pot_inr": 6438538.52
+   },
+   {
+    "month": "2030-02",
+    "principal_inr": 6356945.28,
+    "interest_to_date_inr": 293115.7,
+    "pot_inr": 6650060.98
+   },
+   {
+    "month": "2030-03",
+    "principal_inr": 6553065.68,
+    "interest_to_date_inr": 309008.06,
+    "pot_inr": 6862073.74
+   },
+   {
+    "month": "2030-04",
+    "principal_inr": 6754695.08,
+    "interest_to_date_inr": 325390.72,
+    "pot_inr": 7080085.8
+   },
+   {
+    "month": "2030-05",
+    "principal_inr": 6956324.48,
+    "interest_to_date_inr": 342277.46,
+    "pot_inr": 7298601.94
+   },
+   {
+    "month": "2030-06",
+    "principal_inr": 7157953.88,
+    "interest_to_date_inr": 359668.27,
+    "pot_inr": 7517622.15
+   },
+   {
+    "month": "2030-07",
+    "principal_inr": 7359583.28,
+    "interest_to_date_inr": 377563.15,
+    "pot_inr": 7737146.43
+   },
+   {
+    "month": "2030-08",
+    "principal_inr": 7561212.68,
+    "interest_to_date_inr": 395962.11,
+    "pot_inr": 7957174.79
+   },
+   {
+    "month": "2030-09",
+    "principal_inr": 7762842.08,
+    "interest_to_date_inr": 414865.14,
+    "pot_inr": 8177707.22
+   },
+   {
+    "month": "2030-10",
+    "principal_inr": 7964471.48,
+    "interest_to_date_inr": 434272.25,
+    "pot_inr": 8398743.73
+   },
+   {
+    "month": "2030-11",
+    "principal_inr": 8166100.88,
+    "interest_to_date_inr": 454183.43,
+    "pot_inr": 8620284.31
+   },
+   {
+    "month": "2030-12",
+    "principal_inr": 8367730.28,
+    "interest_to_date_inr": 474598.68,
+    "pot_inr": 8842328.96
+   },
+   {
+    "month": "2031-01",
+    "principal_inr": 8569359.68,
+    "interest_to_date_inr": 495518.01,
+    "pot_inr": 9064877.69
+   },
+   {
+    "month": "2031-02",
+    "principal_inr": 8770989.08,
+    "interest_to_date_inr": 516941.41,
+    "pot_inr": 9287930.49
+   },
+   {
+    "month": "2031-03",
+    "principal_inr": 8972618.48,
+    "interest_to_date_inr": 538868.88,
+    "pot_inr": 9511487.36
+   },
+   {
+    "month": "2031-04",
+    "principal_inr": 9174247.88,
+    "interest_to_date_inr": 561300.43,
+    "pot_inr": 9735548.31
+   },
+   {
+    "month": "2031-05",
+    "principal_inr": 9375877.28,
+    "interest_to_date_inr": 584236.05,
+    "pot_inr": 9960113.33
+   },
+   {
+    "month": "2031-06",
+    "principal_inr": 9577506.68,
+    "interest_to_date_inr": 607675.74,
+    "pot_inr": 10185182.42
+   },
+   {
+    "month": "2031-07",
+    "principal_inr": 9804477.48,
+    "interest_to_date_inr": 631619.51,
+    "pot_inr": 10436096.99
+   },
+   {
+    "month": "2031-08",
+    "principal_inr": 10031448.28,
+    "interest_to_date_inr": 656130.7,
+    "pot_inr": 10687578.98
+   },
+   {
+    "month": "2031-09",
+    "principal_inr": 10258419.08,
+    "interest_to_date_inr": 681209.32,
+    "pot_inr": 10939628.4
+   },
+   {
+    "month": "2031-10",
+    "principal_inr": 10485389.88,
+    "interest_to_date_inr": 706855.37,
+    "pot_inr": 11192245.25
+   },
+   {
+    "month": "2031-11",
+    "principal_inr": 10712360.68,
+    "interest_to_date_inr": 733068.84,
+    "pot_inr": 11445429.52
+   },
+   {
+    "month": "2031-12",
+    "principal_inr": 10939331.48,
+    "interest_to_date_inr": 759849.74,
+    "pot_inr": 11699181.22
+   },
+   {
+    "month": "2032-01",
+    "principal_inr": 11221392.28,
+    "interest_to_date_inr": 787198.07,
+    "pot_inr": 12008590.35
+   },
+   {
+    "month": "2032-02",
+    "principal_inr": 11503453.08,
+    "interest_to_date_inr": 815251.55,
+    "pot_inr": 12318704.63
+   },
+   {
+    "month": "2032-03",
+    "principal_inr": 11785513.88,
+    "interest_to_date_inr": 844010.18,
+    "pot_inr": 12629524.06
+   },
+   {
+    "month": "2032-04",
+    "principal_inr": 12067574.68,
+    "interest_to_date_inr": 873473.96,
+    "pot_inr": 12941048.64
+   },
+   {
+    "month": "2032-05",
+    "principal_inr": 12349635.48,
+    "interest_to_date_inr": 903642.9,
+    "pot_inr": 13253278.38
+   },
+   {
+    "month": "2032-06",
+    "principal_inr": 12631696.28,
+    "interest_to_date_inr": 934516.99,
+    "pot_inr": 13566213.27
+   },
+   {
+    "month": "2032-07",
+    "principal_inr": 12913757.08,
+    "interest_to_date_inr": 966096.23,
+    "pot_inr": 13879853.31
+   },
+   {
+    "month": "2032-08",
+    "principal_inr": 13195817.88,
+    "interest_to_date_inr": 998380.62,
+    "pot_inr": 14194198.5
+   },
+   {
+    "month": "2032-09",
+    "principal_inr": 13477878.68,
+    "interest_to_date_inr": 1031370.16,
+    "pot_inr": 14509248.84
+   },
+   {
+    "month": "2032-10",
+    "principal_inr": 13759939.48,
+    "interest_to_date_inr": 1065064.86,
+    "pot_inr": 14825004.34
+   },
+   {
+    "month": "2032-11",
+    "principal_inr": 14042000.28,
+    "interest_to_date_inr": 1099464.71,
+    "pot_inr": 15141464.99
+   },
+   {
+    "month": "2032-12",
+    "principal_inr": 14324061.08,
+    "interest_to_date_inr": 1134569.71,
+    "pot_inr": 15458630.79
+   },
+   {
+    "month": "2033-01",
+    "principal_inr": 14606121.88,
+    "interest_to_date_inr": 1170379.86,
+    "pot_inr": 15776501.74
+   },
+   {
+    "month": "2033-02",
+    "principal_inr": 14888182.68,
+    "interest_to_date_inr": 1206895.16,
+    "pot_inr": 16095077.84
+   },
+   {
+    "month": "2033-03",
+    "principal_inr": 15170243.48,
+    "interest_to_date_inr": 1244115.62,
+    "pot_inr": 16414359.1
+   },
+   {
+    "month": "2033-04",
+    "principal_inr": 15452304.28,
+    "interest_to_date_inr": 1282041.23,
+    "pot_inr": 16734345.51
+   },
+   {
+    "month": "2033-05",
+    "principal_inr": 15734365.08,
+    "interest_to_date_inr": 1320671.99,
+    "pot_inr": 17055037.07
+   },
+   {
+    "month": "2033-06",
+    "principal_inr": 16016425.88,
+    "interest_to_date_inr": 1360007.9,
+    "pot_inr": 17376433.78
+   },
+   {
+    "month": "2033-07",
+    "principal_inr": 16298486.68,
+    "interest_to_date_inr": 1400048.96,
+    "pot_inr": 17698535.64
+   },
+   {
+    "month": "2033-08",
+    "principal_inr": 16580547.48,
+    "interest_to_date_inr": 1440795.18,
+    "pot_inr": 18021342.66
+   },
+   {
+    "month": "2033-09",
+    "principal_inr": 16862608.28,
+    "interest_to_date_inr": 1482246.55,
+    "pot_inr": 18344854.83
+   },
+   {
+    "month": "2033-10",
+    "principal_inr": 17144669.08,
+    "interest_to_date_inr": 1524403.07,
+    "pot_inr": 18669072.15
+   },
+   {
+    "month": "2033-11",
+    "principal_inr": 17426729.88,
+    "interest_to_date_inr": 1567264.74,
+    "pot_inr": 18993994.62
+   },
+   {
+    "month": "2033-12",
+    "principal_inr": 17708790.68,
+    "interest_to_date_inr": 1610831.56,
+    "pot_inr": 19319622.24
+   },
+   {
+    "month": "2034-01",
+    "principal_inr": 18028312.68,
+    "interest_to_date_inr": 1655103.54,
+    "pot_inr": 19683416.22
+   },
+   {
+    "month": "2034-02",
+    "principal_inr": 18347834.68,
+    "interest_to_date_inr": 1700174.32,
+    "pot_inr": 20048009.0
+   },
+   {
+    "month": "2034-03",
+    "principal_inr": 18667356.68,
+    "interest_to_date_inr": 1746043.91,
+    "pot_inr": 20413400.59
+   },
+   {
+    "month": "2034-04",
+    "principal_inr": 18986878.68,
+    "interest_to_date_inr": 1792712.3,
+    "pot_inr": 20779590.98
+   },
+   {
+    "month": "2034-05",
+    "principal_inr": 19306400.68,
+    "interest_to_date_inr": 1840179.5,
+    "pot_inr": 21146580.18
+   },
+   {
+    "month": "2034-06",
+    "principal_inr": 19625922.68,
+    "interest_to_date_inr": 1888445.5,
+    "pot_inr": 21514368.18
+   },
+   {
+    "month": "2034-07",
+    "principal_inr": 19945444.68,
+    "interest_to_date_inr": 1937510.31,
+    "pot_inr": 21882954.99
+   },
+   {
+    "month": "2034-08",
+    "principal_inr": 20264966.68,
+    "interest_to_date_inr": 1987373.92,
+    "pot_inr": 22252340.6
+   },
+   {
+    "month": "2034-09",
+    "principal_inr": 20584488.68,
+    "interest_to_date_inr": 2038036.34,
+    "pot_inr": 22622525.02
+   },
+   {
+    "month": "2034-10",
+    "principal_inr": 20904010.68,
+    "interest_to_date_inr": 2089497.56,
+    "pot_inr": 22993508.24
+   },
+   {
+    "month": "2034-11",
+    "principal_inr": 21223532.68,
+    "interest_to_date_inr": 2141757.59,
+    "pot_inr": 23365290.27
+   },
+   {
+    "month": "2034-12",
+    "principal_inr": 21543054.68,
+    "interest_to_date_inr": 2194816.42,
+    "pot_inr": 23737871.1
+   },
+   {
+    "month": "2035-01",
+    "principal_inr": 21915463.08,
+    "interest_to_date_inr": 2248674.06,
+    "pot_inr": 24164137.14
+   },
+   {
+    "month": "2035-02",
+    "principal_inr": 22287871.48,
+    "interest_to_date_inr": 2303462.72,
+    "pot_inr": 24591334.2
+   },
+   {
+    "month": "2035-03",
+    "principal_inr": 22660279.88,
+    "interest_to_date_inr": 2359182.4,
+    "pot_inr": 25019462.28
+   },
+   {
+    "month": "2035-04",
+    "principal_inr": 23032688.28,
+    "interest_to_date_inr": 2415833.1,
+    "pot_inr": 25448521.38
+   },
+   {
+    "month": "2035-05",
+    "principal_inr": 23405096.68,
+    "interest_to_date_inr": 2473414.82,
+    "pot_inr": 25878511.5
+   },
+   {
+    "month": "2035-06",
+    "principal_inr": 23777505.08,
+    "interest_to_date_inr": 2531927.56,
+    "pot_inr": 26309432.64
+   },
+   {
+    "month": "2035-07",
+    "principal_inr": 24149913.48,
+    "interest_to_date_inr": 2591371.32,
+    "pot_inr": 26741284.8
+   },
+   {
+    "month": "2035-08",
+    "principal_inr": 24522321.88,
+    "interest_to_date_inr": 2651746.1,
+    "pot_inr": 27174067.98
+   },
+   {
+    "month": "2035-09",
+    "principal_inr": 24894730.28,
+    "interest_to_date_inr": 2713051.9,
+    "pot_inr": 27607782.18
+   },
+   {
+    "month": "2035-10",
+    "principal_inr": 25267138.68,
+    "interest_to_date_inr": 2775288.73,
+    "pot_inr": 28042427.41
+   },
+   {
+    "month": "2035-11",
+    "principal_inr": 25639547.08,
+    "interest_to_date_inr": 2838456.58,
+    "pot_inr": 28478003.66
+   },
+   {
+    "month": "2035-12",
+    "principal_inr": 26011955.48,
+    "interest_to_date_inr": 2902555.45,
+    "pot_inr": 28914510.93
+   },
+   {
+    "month": "2036-01",
+    "principal_inr": 26405298.08,
+    "interest_to_date_inr": 2967585.34,
+    "pot_inr": 29372883.42
+   },
+   {
+    "month": "2036-02",
+    "principal_inr": 26798640.68,
+    "interest_to_date_inr": 3033598.59,
+    "pot_inr": 29832239.27
+   },
+   {
+    "month": "2036-03",
+    "principal_inr": 27191983.28,
+    "interest_to_date_inr": 3100595.19,
+    "pot_inr": 30292578.47
+   },
+   {
+    "month": "2036-04",
+    "principal_inr": 27585325.88,
+    "interest_to_date_inr": 3168575.15,
+    "pot_inr": 30753901.03
+   },
+   {
+    "month": "2036-05",
+    "principal_inr": 27978668.48,
+    "interest_to_date_inr": 3237538.46,
+    "pot_inr": 31216206.94
+   },
+   {
+    "month": "2036-06",
+    "principal_inr": 28372011.08,
+    "interest_to_date_inr": 3307485.13,
+    "pot_inr": 31679496.21
+   },
+   {
+    "month": "2036-07",
+    "principal_inr": 28765353.68,
+    "interest_to_date_inr": 3378415.16,
+    "pot_inr": 32143768.84
+   },
+   {
+    "month": "2036-08",
+    "principal_inr": 29158696.28,
+    "interest_to_date_inr": 3450328.54,
+    "pot_inr": 32609024.82
+   },
+   {
+    "month": "2036-09",
+    "principal_inr": 29552038.88,
+    "interest_to_date_inr": 3523225.28,
+    "pot_inr": 33075264.16
+   },
+   {
+    "month": "2036-10",
+    "principal_inr": 29945381.48,
+    "interest_to_date_inr": 3597105.38,
+    "pot_inr": 33542486.86
+   },
+   {
+    "month": "2036-11",
+    "principal_inr": 30338724.08,
+    "interest_to_date_inr": 3671968.83,
+    "pot_inr": 34010692.91
+   },
+   {
+    "month": "2036-12",
+    "principal_inr": 30732066.68,
+    "interest_to_date_inr": 3747815.64,
+    "pot_inr": 34479882.32
+   },
+   {
+    "month": "2037-01",
+    "principal_inr": 31181601.08,
+    "interest_to_date_inr": 3824645.81,
+    "pot_inr": 35006246.89
+   },
+   {
+    "month": "2037-02",
+    "principal_inr": 31631135.48,
+    "interest_to_date_inr": 3902599.81,
+    "pot_inr": 35533735.29
+   },
+   {
+    "month": "2037-03",
+    "principal_inr": 32080669.88,
+    "interest_to_date_inr": 3981677.65,
+    "pot_inr": 36062347.53
+   },
+   {
+    "month": "2037-04",
+    "principal_inr": 32530204.28,
+    "interest_to_date_inr": 4061879.32,
+    "pot_inr": 36592083.6
+   },
+   {
+    "month": "2037-05",
+    "principal_inr": 32979738.68,
+    "interest_to_date_inr": 4143204.83,
+    "pot_inr": 37122943.51
+   },
+   {
+    "month": "2037-06",
+    "principal_inr": 33429273.08,
+    "interest_to_date_inr": 4225654.18,
+    "pot_inr": 37654927.26
+   },
+   {
+    "month": "2037-07",
+    "principal_inr": 33878807.48,
+    "interest_to_date_inr": 4309227.36,
+    "pot_inr": 38188034.84
+   },
+   {
+    "month": "2037-08",
+    "principal_inr": 34328341.88,
+    "interest_to_date_inr": 4393924.38,
+    "pot_inr": 38722266.26
+   },
+   {
+    "month": "2037-09",
+    "principal_inr": 34777876.28,
+    "interest_to_date_inr": 4479745.23,
+    "pot_inr": 39257621.51
+   },
+   {
+    "month": "2037-10",
+    "principal_inr": 35227410.68,
+    "interest_to_date_inr": 4566689.92,
+    "pot_inr": 39794100.6
+   },
+   {
+    "month": "2037-11",
+    "principal_inr": 35676945.08,
+    "interest_to_date_inr": 4654758.45,
+    "pot_inr": 40331703.53
+   },
+   {
+    "month": "2037-12",
+    "principal_inr": 36126479.48,
+    "interest_to_date_inr": 4743950.81,
+    "pot_inr": 40870430.29
+   },
+   {
+    "month": "2038-01",
+    "principal_inr": 36607966.08,
+    "interest_to_date_inr": 4834267.01,
+    "pot_inr": 41442233.09
+   },
+   {
+    "month": "2038-02",
+    "principal_inr": 37089452.68,
+    "interest_to_date_inr": 4925786.93,
+    "pot_inr": 42015239.61
+   },
+   {
+    "month": "2038-03",
+    "principal_inr": 37570939.28,
+    "interest_to_date_inr": 5018510.56,
+    "pot_inr": 42589449.84
+   },
+   {
+    "month": "2038-04",
+    "principal_inr": 38052425.88,
+    "interest_to_date_inr": 5112437.91,
+    "pot_inr": 43164863.79
+   },
+   {
+    "month": "2038-05",
+    "principal_inr": 38533912.48,
+    "interest_to_date_inr": 5207568.97,
+    "pot_inr": 43741481.45
+   },
+   {
+    "month": "2038-06",
+    "principal_inr": 39015399.08,
+    "interest_to_date_inr": 5303903.75,
+    "pot_inr": 44319302.83
+   },
+   {
+    "month": "2038-07",
+    "principal_inr": 39496885.68,
+    "interest_to_date_inr": 5401442.25,
+    "pot_inr": 44898327.93
+   },
+   {
+    "month": "2038-08",
+    "principal_inr": 39978372.28,
+    "interest_to_date_inr": 5500184.46,
+    "pot_inr": 45478556.74
+   },
+   {
+    "month": "2038-09",
+    "principal_inr": 40459858.88,
+    "interest_to_date_inr": 5600130.39,
+    "pot_inr": 46059989.27
+   },
+   {
+    "month": "2038-10",
+    "principal_inr": 40941345.48,
+    "interest_to_date_inr": 5701280.04,
+    "pot_inr": 46642625.52
+   },
+   {
+    "month": "2038-11",
+    "principal_inr": 41422832.08,
+    "interest_to_date_inr": 5803633.4,
+    "pot_inr": 47226465.48
+   },
+   {
+    "month": "2038-12",
+    "principal_inr": 41904318.68,
+    "interest_to_date_inr": 5907190.48,
+    "pot_inr": 47811509.16
+   },
+   {
+    "month": "2039-01",
+    "principal_inr": 42407841.28,
+    "interest_to_date_inr": 6011951.28,
+    "pot_inr": 48419792.56
+   },
+   {
+    "month": "2039-02",
+    "principal_inr": 42911363.88,
+    "interest_to_date_inr": 6117970.88,
+    "pot_inr": 49029334.76
+   },
+   {
+    "month": "2039-03",
+    "principal_inr": 43414886.48,
+    "interest_to_date_inr": 6225249.29,
+    "pot_inr": 49640135.77
+   },
+   {
+    "month": "2039-04",
+    "principal_inr": 43918409.08,
+    "interest_to_date_inr": 6333786.51,
+    "pot_inr": 50252195.59
+   },
+   {
+    "month": "2039-05",
+    "principal_inr": 44421931.68,
+    "interest_to_date_inr": 6443582.53,
+    "pot_inr": 50865514.21
+   },
+   {
+    "month": "2039-06",
+    "principal_inr": 44925454.28,
+    "interest_to_date_inr": 6554637.36,
+    "pot_inr": 51480091.64
+   },
+   {
+    "month": "2039-07",
+    "principal_inr": 45428976.88,
+    "interest_to_date_inr": 6666951.0,
+    "pot_inr": 52095927.88
+   },
+   {
+    "month": "2039-08",
+    "principal_inr": 45932499.48,
+    "interest_to_date_inr": 6780523.44,
+    "pot_inr": 52713022.92
+   },
+   {
+    "month": "2039-09",
+    "principal_inr": 46436022.08,
+    "interest_to_date_inr": 6895354.69,
+    "pot_inr": 53331376.77
+   },
+   {
+    "month": "2039-10",
+    "principal_inr": 46939544.68,
+    "interest_to_date_inr": 7011444.75,
+    "pot_inr": 53950989.43
+   },
+   {
+    "month": "2039-11",
+    "principal_inr": 47443067.28,
+    "interest_to_date_inr": 7128793.61,
+    "pot_inr": 54571860.89
+   },
+   {
+    "month": "2039-12",
+    "principal_inr": 47946589.88,
+    "interest_to_date_inr": 7247401.28,
+    "pot_inr": 55193991.16
+   },
+   {
+    "month": "2040-01",
+    "principal_inr": 48452316.08,
+    "interest_to_date_inr": 7367267.75,
+    "pot_inr": 55819583.83
+   },
+   {
+    "month": "2040-02",
+    "principal_inr": 48958042.28,
+    "interest_to_date_inr": 7488398.54,
+    "pot_inr": 56446440.82
+   },
+   {
+    "month": "2040-03",
+    "principal_inr": 49463768.48,
+    "interest_to_date_inr": 7610793.65,
+    "pot_inr": 57074562.13
+   },
+   {
+    "month": "2040-04",
+    "principal_inr": 49969494.68,
+    "interest_to_date_inr": 7734453.07,
+    "pot_inr": 57703947.75
+   },
+   {
+    "month": "2040-05",
+    "principal_inr": 50475220.88,
+    "interest_to_date_inr": 7859376.81,
+    "pot_inr": 58334597.69
+   },
+   {
+    "month": "2040-06",
+    "principal_inr": 50980947.08,
+    "interest_to_date_inr": 7985564.86,
+    "pot_inr": 58966511.94
+   },
+   {
+    "month": "2040-07",
+    "principal_inr": 51486673.28,
+    "interest_to_date_inr": 8113017.23,
+    "pot_inr": 59599690.51
+   },
+   {
+    "month": "2040-08",
+    "principal_inr": 51992399.48,
+    "interest_to_date_inr": 8241733.91,
+    "pot_inr": 60234133.39
+   },
+   {
+    "month": "2040-09",
+    "principal_inr": 52498125.68,
+    "interest_to_date_inr": 8371714.91,
+    "pot_inr": 60869840.59
+   },
+   {
+    "month": "2040-10",
+    "principal_inr": 53003851.88,
+    "interest_to_date_inr": 8502960.22,
+    "pot_inr": 61506812.1
+   },
+   {
+    "month": "2040-11",
+    "principal_inr": 53509578.08,
+    "interest_to_date_inr": 8635469.85,
+    "pot_inr": 62145047.93
+   },
+   {
+    "month": "2040-12",
+    "principal_inr": 54015304.28,
+    "interest_to_date_inr": 8769243.8,
+    "pot_inr": 62784548.08
+   }
+  ],
+  "years": [
+   {
+    "year": 2026,
+    "principal_inr": 507489.08,
+    "interest_inr": 1268.72,
+    "pot_inr": 508757.8,
+    "pot_gbp": 4617.51
+   },
+   {
+    "year": 2027,
+    "principal_inr": 2041194.68,
+    "interest_inr": 36689.38,
+    "pot_inr": 2077884.06,
+    "pot_gbp": 18858.99
+   },
+   {
+    "year": 2028,
+    "principal_inr": 3763308.08,
+    "interest_inr": 121343.98,
+    "pot_inr": 3884652.06,
+    "pot_gbp": 35257.32
+   },
+   {
+    "year": 2029,
+    "principal_inr": 5964704.48,
+    "interest_inr": 262801.88,
+    "pot_inr": 6227506.36,
+    "pot_gbp": 56521.2
+   },
+   {
+    "year": 2030,
+    "principal_inr": 8367730.28,
+    "interest_inr": 474598.68,
+    "pot_inr": 8842328.96,
+    "pot_gbp": 80253.48
+   },
+   {
+    "year": 2031,
+    "principal_inr": 10939331.48,
+    "interest_inr": 759849.74,
+    "pot_inr": 11699181.22,
+    "pot_gbp": 106182.44
+   },
+   {
+    "year": 2032,
+    "principal_inr": 14324061.08,
+    "interest_inr": 1134569.71,
+    "pot_inr": 15458630.79,
+    "pot_gbp": 140303.42
+   },
+   {
+    "year": 2033,
+    "principal_inr": 17708790.68,
+    "interest_inr": 1610831.56,
+    "pot_inr": 19319622.24,
+    "pot_gbp": 175346.0
+   },
+   {
+    "year": 2034,
+    "principal_inr": 21543054.68,
+    "interest_inr": 2194816.42,
+    "pot_inr": 23737871.1,
+    "pot_gbp": 215446.28
+   },
+   {
+    "year": 2035,
+    "principal_inr": 26011955.48,
+    "interest_inr": 2902555.45,
+    "pot_inr": 28914510.93,
+    "pot_gbp": 262429.76
+   },
+   {
+    "year": 2036,
+    "principal_inr": 30732066.68,
+    "interest_inr": 3747815.64,
+    "pot_inr": 34479882.32,
+    "pot_gbp": 312941.39
+   },
+   {
+    "year": 2037,
+    "principal_inr": 36126479.48,
+    "interest_inr": 4743950.81,
+    "pot_inr": 40870430.29,
+    "pot_gbp": 370942.37
+   },
+   {
+    "year": 2038,
+    "principal_inr": 41904318.68,
+    "interest_inr": 5907190.48,
+    "pot_inr": 47811509.16,
+    "pot_gbp": 433940.0
+   },
+   {
+    "year": 2039,
+    "principal_inr": 47946589.88,
+    "interest_inr": 7247401.28,
+    "pot_inr": 55193991.16,
+    "pot_gbp": 500943.83
+   },
+   {
+    "year": 2040,
+    "principal_inr": 54015304.28,
+    "interest_inr": 8769243.8,
+    "pot_inr": 62784548.08,
+    "pot_gbp": 569836.16
+   }
+  ]
+ },
+ "growth_policy": {
+  "default_rate": 0.06,
+  "property_cagr": 0.06,
+  "pot_simple_rate": 0.03,
+  "classes": {
+   "fixed_maturity": [
+    "endowment",
+    "fixed_deposit",
+    "kvp",
+    "mis",
+    "ulip",
+    "fixed_saver"
+   ],
+   "xirr_or_default": [
+    "share",
+    "mutual_fund",
+    "oeic",
+    "etf",
+    "commodity_etc",
+    "sipp",
+    "ppf"
+   ],
+   "valuation_xirr": [
+    "workplace_pension",
+    "nps"
+   ],
+   "valuation_cagr": [
+    "property",
+    "property_under_construction"
+   ],
+   "none": [
+    "cash",
+    "rent_deposit",
+    "savings_account"
+   ]
+  },
+  "note": "the owner's growth methods: fixed at maturity for policies and deposits, XIRR where flows are dated or else the default 6%, XIRR over dated valuations for pensions, a 6% CAGR for property, none for cash"
+ },
+ "totals": {
+  "by_member": {
+   "akash": {
+    "GBP": {
+     "own": 429806.5,
+     "owe": 142059.54,
+     "net": 287746.96
+    },
+    "INR": {
+     "own": 28986263.92,
+     "owe": 6384650.73,
+     "net": 22601613.19
+    }
+   },
+   "mashu": {
+    "GBP": {
+     "own": 269499.5,
+     "owe": 119295.88,
+     "net": 150203.62
+    },
+    "INR": {
+     "own": 12100720.35,
+     "owe": 0.0,
+     "net": 12100720.35
+    }
+   },
+   "mani": {
+    "GBP": {
+     "own": 0.0,
+     "owe": 0.0,
+     "net": 0.0
+    },
+    "INR": {
+     "own": 11713635.88,
+     "owe": 0.0,
+     "net": 11713635.88
+    }
+   }
+  },
+  "by_ccy": {
+   "GBP": {
+    "own": 699306.0,
+    "owe": 261355.41,
+    "net": 437950.59
+   },
+   "INR": {
+    "own": 52800620.15,
+    "owe": 6384650.73,
+    "net": 46415969.42
+   }
+  },
+  "counted_ids": [
+   "endowment_1",
+   "endowment_2",
+   "endowment_3",
+   "endowment_4",
+   "endowment_5",
+   "ulip_1",
+   "fixed_deposit_2",
+   "savings_account_1",
+   "savings_account_2",
+   "fixed_deposit_3",
+   "fixed_deposit_4",
+   "fixed_deposit_5",
+   "fixed_deposit_6",
+   "fixed_deposit_7",
+   "fixed_deposit_8",
+   "mis_1",
+   "mis_2",
+   "mis_3",
+   "savings_account_3",
+   "savings_account_4",
+   "savings_account_5",
+   "fixed_deposit_11",
+   "fixed_deposit_12",
+   "fixed_deposit_13",
+   "fixed_deposit_16",
+   "savings_account_6",
+   "savings_account_7",
+   "savings_account_8",
+   "savings_account_9",
+   "fixed_deposit_17",
+   "fixed_deposit_18",
+   "fixed_deposit_19",
+   "fixed_deposit_20",
+   "savings_account_10",
+   "workplace_pension_1",
+   "workplace_pension_2",
+   "share_1",
+   "rent_deposit_1",
+   "cash_1",
+   "cash_2",
+   "nps_1",
+   "mutual_fund_1",
+   "mutual_fund_2",
+   "fixed_deposit_21",
+   "savings_account_11",
+   "savings_account_12",
+   "property_1",
+   "property_under_construction_1",
+   "property_2",
+   "savings_account_13",
+   "share_2",
+   "share_3",
+   "share_4",
+   "share_5",
+   "share_6",
+   "share_7",
+   "share_8",
+   "share_9",
+   "share_10",
+   "share_11",
+   "share_12",
+   "share_13",
+   "share_14",
+   "share_15",
+   "share_16",
+   "share_17",
+   "share_18",
+   "share_19",
+   "share_20",
+   "share_21",
+   "share_22",
+   "balanced",
+   "nasdaq",
+   "robotics",
+   "silver",
+   "pot",
+   "home",
+   "saver",
+   "pension_arun",
+   "sipp_asha",
+   "pune",
+   "sbi_fd",
+   "ppf",
+   "lic",
+   "ppfas",
+   "infosys",
+   "nre",
+   "home_loan_1",
+   "home_loan_2",
+   "car_loan_1",
+   "bnpl_1",
+   "personal_loan_1",
+   "personal_loan_2",
+   "mortgage",
+   "car",
+   "hdfc",
+   "card"
+  ],
+  "stale_ids": [
+   "fixed_deposit_1",
+   "kvp_1",
+   "fixed_deposit_9",
+   "fixed_deposit_10",
+   "fixed_deposit_14",
+   "fixed_deposit_15"
+  ]
+ }
+}

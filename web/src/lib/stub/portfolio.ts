@@ -1,7 +1,7 @@
 /** The chat's Portfolio card from the stub household (MA-36; board Web v4 · Portfolio and Confirm cards, e1): the
  * Investments kind only (Home's kinds, `kindOf`: the funds, shares, ETFs and the silver ETC; the pensions and the SIPP are
- * Assets' records, not holdings), valued at the Fri 23 Oct close, each with the day's move where the figures hold one
- * (prices-v5.json's, `record-parts.ts`) and its XIRR where it is known. A holding's move in per cent is its move over its
+ * Assets' records, not holdings), valued at the scenes' close (`PRICE_DAY`, MA-380), each with the day's move where the figures
+ * hold one (prices-v5.json's, `record-parts.ts`) and its XIRR where it is known. A holding's move in per cent is its move over its
  * value before the move. The engine's holdings read replaces this, and the card does not change. */
 import { ratePair } from '#lib/formatting/fx.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
@@ -75,8 +75,8 @@ function signedPounds(n: number): string {
 	return `${n < 0 ? '−' : '+'}${formatMoney(Math.abs(n).toFixed(2), 'GBP')}`;
 }
 
-/** The Technical fold's Friday line: the one move with what moved, or the sum the total's move is. */
-function fridayLine(moves: readonly { name: string; gbp: number }[]): string {
+/** The Technical fold's line for the close's weekday: the one move with what moved, or the sum the total's move is. */
+function weekdayLine(moves: readonly { name: string; gbp: number }[]): string {
 	const [first, ...rest] = moves;
 	if (!first) return 'no move in these figures';
 	if (rest.length === 0) return `${signedPounds(first.gbp)} on ${first.name}`;
@@ -145,7 +145,7 @@ export function buildPortfolio(h: StubHousehold, view: View, currency: DisplayCu
 			value: `units × the ${day} close${late.length > 0 ? `, ${String(late.length)} at the ${dayLabel(BEHIND_DAY)} close` : ''} · registry ✓`
 		},
 		...(pairs.length > 0 ? [{ label: 'Rate', value: `${pairs.join(', ')} · ECB, ${dayLabel(h.rates.day)}` }] : []),
-		{ label: weekday, value: fridayLine(moves) },
+		{ label: weekday, value: weekdayLine(moves) },
 		...(xirr.length > 0
 			? [
 					{
