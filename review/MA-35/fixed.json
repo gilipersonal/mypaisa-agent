@@ -23,7 +23,7 @@
   "fix": "The banner is on the Admin center (AdminHead, AdminFrame); pause and resume write rows to the stub's audit ledger; the remaining differences are recorded in MA-35's notes.",
   "check": {
    "type": "cmd",
-   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-35'];assert 'as drawn except' in r['notes'];assert 'PauseBanner' in open('web/src/lib/components/admin/AdminHead.svelte').read() and 'PauseBanner' in open('web/src/lib/components/admin/AdminFrame.svelte').read()\" && corepack pnpm@12.16.1 --dir web exec vitest run src/lib/stub/audit.test.ts -t 'each is a row, newest first' 2>&1 | grep -c 'Tests  1 passed'"
+   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-35'];assert 'as drawn except' in r['notes'];assert 'PauseBanner' in open('web/src/lib/components/admin/AdminHead.svelte').read() and 'PauseBanner' in open('web/src/lib/components/admin/AdminFrame.svelte').read()\" && bash review/MA-35/check.sh src/lib/stub/audit.test.ts 'each is a row, newest first' 1"
   }
  },
  {
@@ -41,7 +41,7 @@
   "fix": "#reopen takes the tapped card and reopens its own turn, after the end too for an invited member.",
   "check": {
    "type": "cmd",
-   "run": "corepack pnpm@12.16.1 --dir web exec vitest run src/lib/chat/setup.test.ts -t 'tapped after her setup ends|folded currency asks again' 2>&1 | grep -c 'Tests  2 passed'"
+   "run": "bash review/MA-35/check.sh src/lib/chat/setup.test.ts 'tapped after her setup ends|folded currency asks again' 2"
   }
  },
  {
@@ -113,7 +113,7 @@
   "fix": "One count for row ids and runs across the ledger, the file openings and the pause rows (stub/audit.ts #nextRow, #nextRun).",
   "check": {
    "type": "cmd",
-   "run": "corepack pnpm@12.16.1 --dir web exec vitest run src/lib/stub/audit.test.ts -t 'R2-f1\\)' 2>&1 | grep -c 'Tests  2 passed'"
+   "run": "bash review/MA-35/check.sh src/lib/stub/audit.test.ts 'R2-f1\\)' 2"
   }
  }
 ]
