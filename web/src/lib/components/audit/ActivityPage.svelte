@@ -19,6 +19,7 @@
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
+	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import ActivitySide from './ActivitySide.svelte';
 	import DetailSkeleton from './DetailSkeleton.svelte';
@@ -103,6 +104,8 @@
 			</div>
 			<HeaderControls views={overview.data?.views} rate={overview.data?.hero.rate} ask={PAGE_ASKS.activity} />
 		</header>
+		<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
+		<PauseBanner />
 		<div class="au-solobody">
 			{#if run.data}
 				<RunDetail run={run.data} solo />
@@ -126,6 +129,8 @@
 			</div>
 			<HeaderControls views={overview.data?.views} rate={overview.data?.hero.rate} ask={PAGE_ASKS.activity} />
 		</header>
+		<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
+		<PauseBanner />
 		{#if activity.error && !activity.data}
 			<Failed
 				title="Activity could not be loaded"

@@ -11,6 +11,9 @@
 	import CalendarIcon from '@lucide/svelte/icons/calendar';
 	import CirclePlus from '@lucide/svelte/icons/circle-plus';
 	import Clock from '@lucide/svelte/icons/clock';
+	import FileText from '@lucide/svelte/icons/file-text';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import Lock from '@lucide/svelte/icons/lock';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -91,13 +94,26 @@
 		}}
 	>
 		{#if body.fold.head}<span class="gf-fold-o">{body.fold.head}</span>{/if}
-		{#each body.fold.rows as row (row.label)}
+		{#each body.fold.rows as row, i (row.label)}
 			<span class="gf-fold-r">
 				<span class="gf-fl">{row.label}</span><span class="gf-fv">{m(row.value)}</span>
-				<Check class="lc" aria-hidden="true" />
+				{#if body.fold.saving && i === body.fold.rows.length - 1}
+					<!-- MA-35: saving, a spinner where the tick goes -->
+					<LoaderCircle class="lc gf-spin" aria-hidden="true" />
+				{:else}
+					<Check class="lc" aria-hidden="true" />
+				{/if}
 			</span>
 		{/each}
+		{#if body.fold.saving}<span class="sr-only">Saving your answer…</span>{/if}
 	</button>
+	{#if body.fold.saving}
+		<!-- MA-35: the next question is a skeleton until the answer is saved -->
+		<div class="cc gf-skel" aria-hidden="true">
+			<span class="skl skl-s"></span><span class="skl skl-l"></span>
+			<span class="gf-skel-a"><span class="skl skl-p"></span><span class="skl skl-p"></span></span>
+		</div>
+	{/if}
 {:else}
 	<div
 		class="cc gf-q"
@@ -136,6 +152,12 @@
 				</div>
 			</div>
 		{/if}
+		{#if body.ring && body.note && body.state === 'open'}
+			<!-- MA-35: an answer not saved: one line over the answers, the tapped one ringed -->
+			<div class="gf-note gf-note-top" role="alert">
+				<TriangleAlert class="lc" aria-hidden="true" /><span>{m(body.note)}</span>
+			</div>
+		{/if}
 		{#if body.state === 'open' && body.answers.length > 0}
 			<div class="gf-qa" role="group" aria-label="Answers">
 				{#each body.answers as a (a.id)}
@@ -144,6 +166,7 @@
 						type="button"
 						class="gf-ans"
 						class:gf-alt={a.kind}
+						class:gf-ring={body.ring === a.id}
 						class:gf-open={open && a.kind !== 'more'}
 						aria-expanded={a.kind && a.kind !== 'type' ? open : undefined}
 						onclick={() => {
@@ -161,6 +184,8 @@
 							<CalendarIcon class="lc" aria-hidden="true" />
 						{:else if a.kind === 'time'}
 							<Clock class="lc" aria-hidden="true" />
+						{:else if a.kind === 'file'}
+							<FileText class="lc" aria-hidden="true" />
 						{/if}
 						{a.kind === 'more' && more ? (body.more?.less ?? 'Fewer') : label(a)}
 					</button>
@@ -265,7 +290,7 @@
 				</div>
 			{/if}
 		{/if}
-		{#if body.note && body.state === 'open'}
+		{#if body.note && !body.ring && body.state === 'open'}
 			<div class="gf-note" role="note"><span>{m(body.note)}</span></div>
 		{/if}
 		{#if body.state === 'open' && body.action}

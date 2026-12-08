@@ -40,7 +40,13 @@ export interface SessionOptions {
 	/** How long the "Back online" line stays. */
 	backMs?: number;
 	later?: (fn: () => void, ms: number) => () => void;
+	/** MA-35: what the door acts on beside the conversation: `privacy` (Hide amounts at once), `household.paused`,
+	 * `settings.currency` (the setup's base currency) and `open` (the owner's /invite and /members). */
+	signal?: (event: string, data: Record<string, unknown>) => void;
 }
+
+/** The frames the door acts on beside the conversation (MA-35). */
+const SIGNALS = new Set(['privacy', 'household.paused', 'settings.currency', 'open']);
 
 export class ChatSession {
 	online = $state(true);
@@ -52,6 +58,7 @@ export class ChatSession {
 	readonly #newId: () => string;
 	readonly #backMs: number;
 	readonly #later: (fn: () => void, ms: number) => () => void;
+	readonly #signal: ((event: string, data: Record<string, unknown>) => void) | undefined;
 	#stops: (() => void)[] = [];
 	#clearBack: (() => void) | undefined;
 
@@ -66,6 +73,7 @@ export class ChatSession {
 		this.#now = options.now ?? (() => new Date());
 		this.#newId = options.newId ?? (() => crypto.randomUUID());
 		this.#backMs = options.backMs ?? 12_000;
+		this.#signal = options.signal;
 		this.#later =
 			options.later ??
 			((fn, ms) => {
@@ -95,6 +103,9 @@ export class ChatSession {
 				if (frame.event === 'records.changed') {
 					void this.queries.invalidateQueries({ queryKey: wealthKeys.all });
 					void this.queries.invalidateQueries({ queryKey: auditKeys.all });
+				}
+				if (SIGNALS.has(frame.event) && typeof frame.data === 'object' && frame.data !== null) {
+					this.#signal?.(frame.event, frame.data as Record<string, unknown>);
 				}
 			})
 		);

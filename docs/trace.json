@@ -786,6 +786,52 @@
       "phase": 2,
       "summary": "The chat answers onboarding, add, update, privacy, pause, resume and help, typed or from its shortcut chips",
       "status": "To Do",
+      "code": [
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/lib/auth/guard.ts",
+        "web/src/lib/cards/basics.test.ts",
+        "web/src/lib/cards/basics.ts",
+        "web/src/lib/cards/flow.ts",
+        "web/src/lib/chat/basics.test.ts",
+        "web/src/lib/chat/basics.ts",
+        "web/src/lib/chat/chips.test.ts",
+        "web/src/lib/chat/chips.ts",
+        "web/src/lib/chat/fake.ts",
+        "web/src/lib/chat/flows.ts",
+        "web/src/lib/chat/session-signals.svelte.test.ts",
+        "web/src/lib/chat/session.svelte.ts",
+        "web/src/lib/chat/setup.test.ts",
+        "web/src/lib/chat/setup.ts",
+        "web/src/lib/chat/timeline.ts",
+        "web/src/lib/chat/transport.ts",
+        "web/src/lib/components/audit/ActivityPage.svelte",
+        "web/src/lib/components/audit/AuditPage.svelte",
+        "web/src/lib/components/budget/BudgetPage.svelte",
+        "web/src/lib/components/chat/ChatPanel.svelte",
+        "web/src/lib/components/chat/Glyph.svelte",
+        "web/src/lib/components/chat/HelpCard.svelte",
+        "web/src/lib/components/chat/Message.svelte",
+        "web/src/lib/components/chat/NoticeCard.svelte",
+        "web/src/lib/components/chat/QuestionCard.svelte",
+        "web/src/lib/components/home/HomePage.svelte",
+        "web/src/lib/components/projection/ProjectionPage.svelte",
+        "web/src/lib/components/records/AssetsScreen.svelte",
+        "web/src/lib/components/records/DebtsScreen.svelte",
+        "web/src/lib/components/records/KindScreen.svelte",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/components/shell/PauseBanner.svelte",
+        "web/src/lib/components/shell/pause-words.ts",
+        "web/src/lib/components/shell/pause.svelte.test.ts",
+        "web/src/lib/components/shell/pause.svelte.ts",
+        "web/src/lib/components/shell/privacy.svelte.ts",
+        "web/src/lib/components/you/YouPage.svelte",
+        "web/src/lib/stub/household.ts",
+        "web/src/lib/stub/pause.test.ts",
+        "web/src/lib/stub/pause.ts",
+        "web/src/lib/styles/basics.css",
+        "web/src/lib/styles/flows.css",
+        "web/src/lib/test-ids.ts"
+      ],
       "labels": [
         "design"
       ],
@@ -813,6 +859,11 @@
           "board": "Browser · Chat basics b1, paused by Arun · Light"
         },
         {
+          "project": "app",
+          "file": "Web v4 · Chat basics.dc.html",
+          "board": "Browser · Chat basics b1, invited member’s setup, how often to be told · Light"
+        },
+        {
           "project": "ios",
           "file": "iPhone v4 · Sign-in and invite.dc.html",
           "board": "iPhone · Sign-in refused & first-run setup · Light"
@@ -838,10 +889,8 @@
           "board": "1 · Home whole-wealth states: four currencies, privacy, stale prices, loading and empty"
         }
       ],
-      "notes": "Arun kept /pause and /resume as the kill switch (24 Oct 2026); since MA-307 there is no PAUSE stance to confuse it with. The command menu board (ds-v1 Telegram kit controls · 8) is redrawn from /mute to /pause. Picked boards: Telegram kit controls · 8 · Reply keyboard and command menu; Telegram chats · b · Adding a holding from a factsheet. The onboarding message, the /help reply and the /pause and /resume replies were drawn in MA-158 (25 Oct 2026, Chat basics) and are planned, so its options round covers them. Options round: /pause and /privacy act at once with no Confirm (both audited); the setup answers (a3 to a5) are saved with no Confirm; whether a member may resume a pause the owner made (g2 says anyone may); /help lists /web, /link and /resume, which the kit's command menu (board 8) and ARCHITECTURE 8.1 do not have yet. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: the /pause and /resume replies in the chat. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Settled: Who may resume a pause: any admin (Arun, 1 Dec 2026, on MA-371), not the owner alone; the iPhone · Pause and resume board follows when iOS starts. Settled: Whether the first-run setup's answers need a Confirm: no, each answer is saved as it is given (Arun, 1 Dec 2026). Settled: Pause and privacy from You: both act at once, named in ARCHITECTURE 2 as the two exceptions to the card-and-Confirm rule (Arun, 1 Dec 2026). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; b1, a card per setup step and chips that follow the conversation. Spec: Web v4 · Chat basics. Still to draw, from the pick's answers: an invited member's short setup: how often to be told things.",
-      "undrawn": [
-        "an invited member's short setup: how often to be told things"
-      ],
+      "notes": "Arun kept /pause and /resume as the kill switch (24 Oct 2026); since MA-307 there is no PAUSE stance to confuse it with. The command menu board (ds-v1 Telegram kit controls · 8) is redrawn from /mute to /pause. Picked boards: Telegram kit controls · 8 · Reply keyboard and command menu; Telegram chats · b · Adding a holding from a factsheet. The onboarding message, the /help reply and the /pause and /resume replies were drawn in MA-158 (25 Oct 2026, Chat basics) and are planned, so its options round covers them. Options round: /pause and /privacy act at once with no Confirm (both audited); the setup answers (a3 to a5) are saved with no Confirm; whether a member may resume a pause the owner made (g2 says anyone may); /help lists /web, /link and /resume, which the kit's command menu (board 8) and ARCHITECTURE 8.1 do not have yet. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: the /pause and /resume replies in the chat. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Settled: Who may resume a pause: any admin (Arun, 1 Dec 2026, on MA-371), not the owner alone; the iPhone · Pause and resume board follows when iOS starts. Settled: Whether the first-run setup's answers need a Confirm: no, each answer is saved as it is given (Arun, 1 Dec 2026). Settled: Pause and privacy from You: both act at once, named in ARCHITECTURE 2 as the two exceptions to the card-and-Confirm rule (Arun, 1 Dec 2026). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; b1, a card per setup step and chips that follow the conversation. Spec: Web v4 · Chat basics. Drawn: an invited member's short setup: how often to be told things (8 Dec 2026, on MA-35: Web v4 · Chat basics, \"An invited member’s setup\", three boards: the question, saved on a phone, not saved).",
+      "undrawn": [],
       "open": []
     },
     {

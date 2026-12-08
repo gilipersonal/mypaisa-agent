@@ -89,7 +89,19 @@ export const TestIDs = {
 	chatCardLink: 'mp.chat.cardLink',
 	chatToast: 'mp.chat.toast',
 	chatToastBack: 'mp.chat.toastBack',
-	chatCopyAddress: 'mp.chat.copyAddress'
+	chatCopyAddress: 'mp.chat.copyAddress',
+	// MA-35 Chat basics: the chips, Help, the notices and the pause
+	chatSuggest: 'mp.chat.suggest',
+	chatSuggestHelp: 'mp.chat.suggest.help',
+	chatSuggestResume: 'mp.chat.suggest.resume',
+	chatHelp: 'mp.chat.help',
+	chatHelpRow: 'mp.chat.help.row',
+	chatNotice: 'mp.chat.notice',
+	chatNoticeAction: 'mp.chat.notice.action',
+	chatPauseLine: 'mp.chat.pauseLine',
+	chatPauseResume: 'mp.chat.pauseLine.resume',
+	pauseBanner: 'mp.pause.banner',
+	pauseBannerResume: 'mp.pause.banner.resume'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

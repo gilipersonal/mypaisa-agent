@@ -1,0 +1,236 @@
+/* The chat basics (MA-35, b1; board Web v4 · Chat basics): the Help card, the notices, the chat's pause line and the
+   page's pause banner. The card's frame, rows and foot are shell.css's (.cc, .cc-h, .cc-b, .cc-a, .cc-f). Every colour
+   is a DS v1 token. */
+
+/* the over line's glyph, in the accent; a refusal's or a failure's in the pause amber */
+.bh-over,
+.bn-over {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.bh-over .lc,
+.bn-over .lc {
+	width: 16px;
+	height: 16px;
+	color: var(--mp-accent);
+}
+.bn-over.bn-warn .lc {
+	color: var(--mp-pause);
+}
+.bh-text,
+.bn-text {
+	margin: 2px 0 0;
+	font: 400 15px/20px var(--mp-font);
+	color: var(--mp-ink-2);
+	text-wrap: pretty;
+}
+
+/* Help: every command a row, in two columns where the card is wide */
+.cc.bh {
+	container-type: inline-size;
+}
+.hgrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 20px;
+	padding: 0 16px 8px;
+}
+.hgrid.one {
+	grid-template-columns: minmax(0, 1fr);
+}
+@container (max-width: 459px) {
+	.hgrid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.hcol,
+.hg {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.hg-h {
+	font: 600 12px/16px var(--mp-font);
+	color: var(--mp-ink-2);
+	padding: 10px 0 4px;
+}
+.hrw {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	width: 100%;
+	padding: 4px 0;
+	border: 0;
+	border-top: 1px solid var(--mp-line);
+	background: none;
+	text-align: left;
+	font: 600 15px/20px var(--mp-font);
+	color: var(--mp-ink);
+	box-sizing: border-box;
+	cursor: pointer;
+}
+.hrw:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+	border-radius: 8px;
+}
+.hrw > .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	color: var(--mp-accent);
+}
+.hr-l {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.hr-n {
+	font: 400 13px/17px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+.hk {
+	flex: none;
+	font:
+		600 12px/16px ui-monospace,
+		Menlo,
+		monospace;
+	color: var(--mp-ink-2);
+	background: var(--mp-surface-2);
+	border-radius: 6px;
+	padding: 2px 7px;
+}
+.bh-others {
+	margin: 0 16px 10px;
+	font: 400 14px/19px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+
+/* a notice's ruled lines, each with its glyph */
+.lk {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	padding: 8px 0;
+	border-top: 1px solid var(--mp-line);
+	font: 400 15px/20px var(--mp-font);
+}
+.lk .lc {
+	width: 18px;
+	height: 18px;
+	margin-top: 1px;
+	flex: none;
+	color: var(--mp-ink-2);
+}
+.bn-a .lc {
+	width: 18px;
+	height: 18px;
+}
+.bn-audit {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+.bn-bare {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.bn-bare .cc-a {
+	padding: 0;
+}
+
+/* the pause: a line at the top of the chat, and a banner under every page's head, each with the pause's amber edge */
+.pzb {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 8px 16px 0;
+	padding: 6px 6px 6px 14px;
+	min-height: 44px;
+	box-sizing: border-box;
+	border-radius: 14px;
+	background: var(--mp-surface);
+	box-shadow:
+		inset 4px 0 0 var(--mp-pause),
+		inset 0 0 0 1px var(--mp-line);
+	font: 400 14px/19px var(--mp-font);
+	color: var(--mp-ink);
+}
+.pzb.pz-m {
+	padding-right: 14px;
+}
+.pz-i {
+	width: 20px;
+	height: 20px;
+	flex: none;
+	color: var(--mp-pause);
+}
+.pzb .pz-t {
+	flex: 1;
+	min-width: 0;
+	text-wrap: pretty;
+}
+.pzb .pz-t b {
+	font-weight: 600;
+}
+.pz-s {
+	color: var(--mp-ink-2);
+}
+.pgb {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px 16px 14px 18px;
+	border-radius: 16px;
+	background: var(--mp-surface);
+	box-shadow:
+		inset 4px 0 0 var(--mp-pause),
+		inset 0 0 0 1px var(--mp-line);
+}
+.pgb-t {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	text-wrap: pretty;
+}
+.pgb-t b {
+	font: 600 15px/20px var(--mp-font);
+}
+.pgb-t span {
+	font: 400 14px/19px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+/* under 600 px the banner's Resume goes under its words */
+@container app (max-width: 599px) {
+	.pgb {
+		flex-wrap: wrap;
+		align-items: flex-start;
+		padding: 12px 14px 12px 16px;
+	}
+	.pgb .pz-i {
+		margin-top: 1px;
+	}
+	.pgb .pgb-t {
+		flex-basis: calc(100% - 40px);
+	}
+	.pgb .mp-btn {
+		margin-left: 34px;
+	}
+}
+
+/* the chip that leads is the one tinted coral (the group's primary action) */
+.sg.sg-lead {
+	background: var(--mp-accent);
+	color: var(--mp-on-accent);
+	box-shadow: none;
+}
+.sg.sg-lead .lc {
+	color: inherit;
+}

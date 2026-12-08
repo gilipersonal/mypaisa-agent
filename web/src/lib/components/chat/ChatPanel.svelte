@@ -5,17 +5,15 @@
 	// for. The shell decides which, by the window's width, and keeps one panel for both, so a half-typed message, the
 	// scroll position and the conversation stay as they were.
 	import { createQuery } from '@tanstack/svelte-query';
-	import CalendarIcon from '@lucide/svelte/icons/calendar';
-	import ChartPie from '@lucide/svelte/icons/chart-pie';
+	import CirclePause from '@lucide/svelte/icons/circle-pause';
+	import CirclePlay from '@lucide/svelte/icons/circle-play';
 	import CloudCheck from '@lucide/svelte/icons/cloud-check';
-	import CirclePlus from '@lucide/svelte/icons/circle-plus';
 	import CloudOff from '@lucide/svelte/icons/cloud-off';
-	import FileUp from '@lucide/svelte/icons/file-up';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import SquarePen from '@lucide/svelte/icons/square-pen';
-	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import X from '@lucide/svelte/icons/x';
 	import { chatTimelineQuery } from '#lib/api/queries.ts';
+	import { suggestionsFor } from '#lib/chat/chips.ts';
 	import { useChat } from '#lib/chat/session.svelte.ts';
 	import { activeTurn, type ChatMessage } from '#lib/chat/timeline.ts';
 	import { openPrompt } from '#lib/cards/draft.ts';
@@ -27,13 +25,17 @@
 	import { holdsOffline } from './thread.ts';
 	import { isQuestionCard } from '#lib/cards/flow.ts';
 	import { isConfirmCard } from '#lib/cards/kinds.ts';
+	import { chatLine, usePause } from '#lib/components/shell/pause.svelte.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { hideAmounts } from '#lib/privacy/mask.ts';
+	import Glyph from './Glyph.svelte';
+	import '#lib/styles/basics.css';
 
 	let {
 		place,
 		context,
 		admin = true,
+		askAbout,
 		titleId,
 		onClose,
 		onNew,
@@ -52,6 +54,8 @@
 		context: string | undefined;
 		/** A member who is not an admin is offered no Add and no statement (board: a member who is not an admin). */
 		admin?: boolean;
+		/** MA-35: a member's everyday chip, "Ask about" one of the household's holdings. */
+		askAbout?: { label: string; run: string } | undefined;
 		/** The id the sheet's dialog is labelled by. */
 		titleId: string;
 		onClose: () => void;
@@ -104,15 +108,46 @@
 				: (asked ??
 					(asking && isQuestionCard(asking) && asking.body.placeholder
 						? asking.body.placeholder
-						: context
-							? `Ask about ${context}, or tell MyPaisa something new`
-							: 'Ask MyPaisa, or tell it something new'))
+						: !admin
+							? 'Ask MyPaisa anything' // MA-35 (b1): a member who is not an admin only asks
+							: context
+								? `Ask about ${context}, or tell MyPaisa something new`
+								: 'Ask MyPaisa, or tell it something new'))
 	);
 	const suggest = $derived(
 		chat.online && !busy && !chat.attachment && !chat.back && draft.text.trim() === '' && asking === undefined
 	);
 
 	const privacy = usePrivacy();
+	/** MA-35: the household's pause, a line at the top of the chat until it is resumed. */
+	const pause = usePause();
+	const paused = $derived(pause?.flag);
+	const line = $derived(paused ? chatLine(paused, admin) : undefined);
+	/** MA-35 (b1): four chips at most, following the conversation, Help last. */
+	const chips = $derived(suggestionsFor(messages, { admin, paused: paused !== undefined, askAbout }));
+	/** MA-35: what waits offline says what it waits for: a typed pause, or a setup answer. */
+	const offlineWords = $derived.by(() => {
+		const pauseWaits = messages.some(
+			(m) => m.role === 'member' && m.delivery === 'waiting' && /^\/?pause\.?$/i.test(m.text.trim())
+		);
+		if (pauseWaits)
+			return 'You’re offline. “pause” waits here and goes once you’re back; nothing is paused until then.';
+		const setupWaits = messages.some((m) => Object.keys(m.waiting ?? {}).some((card) => card.startsWith('setup.')));
+		if (setupWaits) return 'You’re offline. Your answer waits here and is saved once you’re back.';
+		return "You're offline. What you type waits here and sends by itself when you're back.";
+	});
+
+	/** A chip's or a Help row's command: sent as if typed, or the door's own (`chat.file`, `chat.add`). */
+	function run(what: string) {
+		if (what === 'chat.file') {
+			picker?.click();
+		} else if (what === 'chat.add') {
+			void chat.send('Add anything');
+			field?.focus();
+		} else {
+			void chat.send(what);
+		}
+	}
 
 	// The newest finished reply, for screen readers: the streaming words are not read one by one.
 	const said = $derived.by(() => {
@@ -197,6 +232,26 @@
 	</div>
 {/if}
 
+{#if line}
+	<!-- MA-35 (b1): the household is paused; the line stays at the top of the chat until it is resumed -->
+	<div class="pzb" class:pz-m={!pause?.admin} role="status" data-testid={TestIDs.chatPauseLine}>
+		<CirclePause class="pz-i" aria-hidden="true" />
+		<span class="pz-t"><b>{line.head}</b> <span class="pz-s">{line.rest}</span></span>
+		{#if pause?.admin}
+			<button
+				type="button"
+				class="mp-btn mp-btn-tinted mp-btn-small"
+				data-testid={TestIDs.chatPauseResume}
+				onclick={() => {
+					pause.resume();
+				}}
+			>
+				<CirclePlay class="lc" aria-hidden="true" />Resume
+			</button>
+		{/if}
+	</div>
+{/if}
+
 <div aria-live="polite">
 	{#if !chat.online}
 		<div class="ban ban-off">
@@ -204,7 +259,7 @@
 				{#if held}
 					Confirm needs the connection, so nothing was saved. The card stays open: tap Confirm again when you're back.
 				{:else}
-					You're offline. What you type waits here and sends by itself when you're back.
+					{offlineWords}
 				{/if}
 			</span>
 		</div>
@@ -237,6 +292,15 @@
 				field?.focus();
 				return;
 			}
+			// MA-35: the setup's Send a file, and Help's rows, which run their command as if typed
+			if (action === 'flow.file') {
+				picker?.click();
+				return;
+			}
+			if (action.startsWith('chat.run:')) {
+				run(action.slice(9));
+				return;
+			}
 			if (action.startsWith('flow.')) {
 				void chat.answer(card, action);
 				return;
@@ -260,38 +324,27 @@
 <p class="sr-only" aria-live="polite">{said}</p>
 
 {#if suggest}
+	<!-- MA-35 (b1): four chips at most, the first following the conversation, Help always last -->
 	<div class="sugg" role="group" aria-label="Suggestions">
-		<button type="button" class="sg" onclick={() => void chat.send("What's our net worth?")}>
-			<ChartPie class="lc" aria-hidden="true" />Net worth
-		</button>
-		<button type="button" class="sg" onclick={() => void chat.send("What's due this week?")}>
-			<CalendarIcon class="lc" aria-hidden="true" />What's due
-		</button>
-		<!-- MA-36: the holdings, in the view the head's pill shows; nothing on the card writes, so every member has it -->
-		<button
-			type="button"
-			class="sg"
-			data-testid={TestIDs.chatSuggestPortfolio}
-			onclick={() => void chat.send('How are our investments doing?')}
-		>
-			<TrendingUp class="lc" aria-hidden="true" />Portfolio
-		</button>
-		{#if admin}
-			<!-- MA-197 (board 1a, Add anything tapped): it asks for the sentence, and the caret waits in the composer. -->
+		{#each chips as c (c.label)}
 			<button
 				type="button"
 				class="sg"
+				class:sg-lead={c.lead}
+				data-testid={c.run === 'Portfolio'
+					? TestIDs.chatSuggestPortfolio
+					: c.label === 'Help'
+						? TestIDs.chatSuggestHelp
+						: c.label === 'Resume'
+							? TestIDs.chatSuggestResume
+							: TestIDs.chatSuggest}
 				onclick={() => {
-					void chat.send('Add anything');
-					field?.focus();
+					run(c.run);
 				}}
 			>
-				<CirclePlus class="lc" aria-hidden="true" />Add anything
+				<Glyph name={c.icon} />{c.label}
 			</button>
-			<button type="button" class="sg" onclick={() => picker?.click()}>
-				<FileUp class="lc" aria-hidden="true" />Send a statement
-			</button>
-		{/if}
+		{/each}
 	</div>
 {/if}
 

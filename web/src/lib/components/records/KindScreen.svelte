@@ -18,6 +18,7 @@
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
+	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import PillChoice from '#lib/components/header/PillChoice.svelte';
 	import NextRows from '#lib/components/lists/NextRows.svelte';
 	import { matching, pageCount, underGroups } from '#lib/components/lists/paging.ts';
@@ -123,6 +124,8 @@
 			ask={which === 'assets' ? PAGE_ASKS.assets : PAGE_ASKS.debts}
 		/>
 	</header>
+	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
+	<PauseBanner />
 
 	{#if !known || (page.data && !group && !noMatch)}
 		<div class="solo">

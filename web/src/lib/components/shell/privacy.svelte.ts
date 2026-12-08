@@ -18,7 +18,12 @@ export class PrivacyMode {
 	}
 
 	toggle(): void {
-		this.on = !this.on;
+		this.set(!this.on);
+	}
+
+	/** MA-35: "hide amounts" or /privacy in the chat sets it at once on this browser, with no audit row. */
+	set(on: boolean): void {
+		this.on = on;
 		try {
 			if (this.on) this.store?.setItem(STORE_KEY, '1');
 			else this.store?.removeItem(STORE_KEY);

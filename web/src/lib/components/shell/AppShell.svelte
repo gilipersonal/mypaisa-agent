@@ -15,7 +15,11 @@
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
 	import { chatKeys, wealthKeys } from '#lib/api/queries.ts';
 	import { CheckInScript, checkInScenario } from '#lib/chat/checkins.ts';
-	import { FakeTransport } from '#lib/chat/fake.ts';
+	import { askAboutOf } from '#lib/chat/chips.ts';
+	import { FakeTransport, basicsOptionsOf } from '#lib/chat/fake.ts';
+	import { INVITED_MEMBER, setupScenarioOf } from '#lib/chat/setup.ts';
+	import { isDisplayCurrency } from '#lib/components/header/options.ts';
+	import { StubPause } from '#lib/stub/pause.ts';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import { provideMember } from '#lib/auth/member.ts';
@@ -54,6 +58,7 @@
 	import { ADMIN, CHAT_TAB, PAGES, TABS, cardTarget, isCurrentTab, placeOf } from './nav.ts';
 	import Palette from './Palette.svelte';
 	import { commandKeyLabel, nextAppearance, type PaletteAction } from './palette.ts';
+	import { PauseState, providePause } from './pause.svelte.ts';
 	import { PrivacyMode, providePrivacy } from './privacy.svelte.ts';
 	import {
 		ChatSheet,
@@ -83,9 +88,14 @@
 	// member who is not an admin. Each phase's backend story puts the api behind provideWealth, and the pages do not
 	// change.
 	// ?as= first (a dev switch), else whoever the stub session signed in on this browser (MA-185: the member who joined, after their join)
-	const signedIn = signedInAs(window.location.search) ?? browserSession().current()?.member;
+	// MA-35: ?setup=owner opens as a new owner's first sign-in, on an empty household; ?setup=invited as an invited
+	// member's (?as= names which, else the stub's first member who is not an admin).
+	const setup = setupScenarioOf(window.location.search);
+	const signedIn =
+		signedInAs(window.location.search) ??
+		(setup?.kind === 'invited' ? INVITED_MEMBER : browserSession().current()?.member);
 	const household = new StubHousehold({
-		empty: startsEmpty(window.location.search),
+		empty: startsEmpty(window.location.search) || setup?.kind === 'owner',
 		...(signedIn ? { me: signedIn } : {})
 	});
 	// ?evening=pot or ?evening=wedding opens the household with the evening's plans saved, the School fees pot applied
@@ -109,33 +119,47 @@
 	provideAudit(
 		new StubAuditSource({
 			me: household.me,
-			empty: startsEmpty(window.location.search),
+			empty: startsEmpty(window.location.search) || setup?.kind === 'owner',
 			scenario: auditScenarioOf(window.location.search)
 		})
 	);
-	providePrivacy(new PrivacyMode(storage()));
-	provideHeaderChoice(new HeaderChoice(storage()));
+	const privacy = new PrivacyMode(storage());
+	providePrivacy(privacy);
+	const headerChoice = provideHeaderChoice(new HeaderChoice(storage()));
 
 	// MA-352 swaps the fake for the transport over the chat api and the stream; nothing else here changes.
 	// MA-205: ?checkin=emi or ?checkin=several puts that check-in in the chat, as the daily worker will.
 	const scenario = checkInScenario(window.location.search);
+	// MA-35: the household's pause flag lives in this browser's storage, as the api will keep it for every door.
 	const fake = new FakeTransport(
 		undefined,
 		undefined,
 		undefined,
 		household,
-		scenario ? new CheckInScript(household, scenario) : undefined
+		scenario ? new CheckInScript(household, scenario) : undefined,
+		undefined,
+		{ ...basicsOptionsOf(window.location.search), pause: new StubPause(storage()) }
 	);
 	const queries = useQueryClient();
-	const chat = new ChatSession(queries, fake, new Outbox(storage()), {
-		online: () => navigator.onLine,
-		addEventListener: (type, fn) => {
-			window.addEventListener(type, fn);
+	const chat = new ChatSession(
+		queries,
+		fake,
+		new Outbox(storage()),
+		{
+			online: () => navigator.onLine,
+			addEventListener: (type, fn) => {
+				window.addEventListener(type, fn);
+			},
+			removeEventListener: (type, fn) => {
+				window.removeEventListener(type, fn);
+			}
 		},
-		removeEventListener: (type, fn) => {
-			window.removeEventListener(type, fn);
+		{
+			signal: (event, data) => {
+				onSignal(event, data);
+			}
 		}
-	});
+	);
 	provideChat(chat);
 	// MA-201: corrections saved offline wait in this browser and are sent once when the connection is back, from any page;
 	// each is kept with who saved it, and only their session sends or shows it (S1).
@@ -185,6 +209,25 @@
 	const chatKey = chatKeyLabel(navigator.platform);
 	const admin = household.members.find((m) => m.id === household.me)?.admin ?? true;
 	provideAdminFlag(admin);
+	// MA-35: the household's pause, shown in the chat and under every page's head; Resume says it in the chat.
+	const pause = new PauseState(admin, () => {
+		void chat.send('resume');
+	});
+	providePause(pause);
+	/** MA-35: a member's everyday chip, about one of the household's holdings. */
+	const askAbout = admin ? undefined : askAboutOf(household);
+
+	/** MA-35: what the chat's stream asks of the door beside the conversation. */
+	function onSignal(event: string, data: Record<string, unknown>) {
+		if (event === 'privacy') privacy.set(data.on === true);
+		else if (event === 'household.paused') pause.apply(data);
+		else if (event === 'settings.currency' && typeof data.currency === 'string' && isDisplayCurrency(data.currency))
+			headerChoice.setCurrency(data.currency);
+		else if (event === 'open' && data.page === 'admin/people') {
+			if (sheet.open) closeSheet();
+			void goto(resolve('/admin/people'));
+		}
+	}
 	// Who is signed in, for the pages that show the member themself (MA-32: You, the viewer Meera too).
 	const me = youId(signedIn);
 	provideMember(me);
@@ -238,6 +281,8 @@
 		wide.addEventListener('change', sync);
 		const stop = chat.start();
 		const stopCorrections = corrections.start();
+		// MA-35: a first sign-in opens the chat by itself, on its setup (the sheet from 600 px, the Chat tab under it).
+		if (setup) void showChat(false);
 		return () => {
 			wide.removeEventListener('change', sync);
 			clearTimeout(landedTimer);
@@ -553,6 +598,7 @@
 				place={roomy ? 'sheet' : 'tab'}
 				context={onChat ? undefined : place?.label}
 				{admin}
+				{askAbout}
 				titleId="chat-title"
 				bind:field
 				bind:picker

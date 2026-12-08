@@ -28,6 +28,7 @@
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
+	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import Failed from './Failed.svelte';
@@ -200,6 +201,8 @@
 				ask={files ? PAGE_ASKS.files : PAGE_ASKS.audit}
 			/>
 		</header>
+		<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
+		<PauseBanner />
 		<div class="au-solobody">
 			{#if files}
 				{#if file.data}
@@ -243,6 +246,8 @@
 				ask={files ? PAGE_ASKS.files : PAGE_ASKS.audit}
 			/>
 		</header>
+		<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
+		<PauseBanner />
 
 		{#if list.error && !list.data}
 			<Failed

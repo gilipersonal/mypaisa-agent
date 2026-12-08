@@ -525,3 +525,62 @@ div.gf-fold {
 	flex: none;
 	margin-top: 1px;
 }
+
+/* MA-35 (b1): the setup's states. An answer not saved: the tapped one ringed, the line above the answers. */
+.gf-ans.gf-ring {
+	background: transparent;
+	box-shadow: inset 0 0 0 2px var(--mp-accent);
+	color: var(--mp-accent);
+}
+.gf-note.gf-note-top {
+	margin: 0 16px 4px;
+}
+.gf-note .lc {
+	width: 18px;
+	height: 18px;
+	margin-top: 1px;
+	flex: none;
+}
+/* an answer saving: a spinner where its tick goes, and the next question a skeleton until it is saved */
+.gf-spin {
+	animation: gf-spin 0.9s linear infinite;
+	color: var(--mp-ink-2);
+}
+@keyframes gf-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.gf-spin {
+		animation: none;
+	}
+}
+.gf-skel {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-top: 8px;
+	padding: 14px 16px;
+}
+.gf-skel .skl {
+	display: block;
+	height: 12px;
+	border-radius: 6px;
+	background: var(--mp-surface-2);
+}
+.gf-skel .skl-s {
+	width: 28%;
+}
+.gf-skel .skl-l {
+	width: 72%;
+}
+.gf-skel-a {
+	display: flex;
+	gap: 8px;
+}
+.gf-skel .skl-p {
+	width: 110px;
+	height: 44px;
+	border-radius: 999px;
+}

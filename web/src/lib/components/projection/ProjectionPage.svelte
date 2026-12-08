@@ -22,6 +22,7 @@
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
+	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import PlansView from '#lib/components/plans/PlansView.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
@@ -185,6 +186,8 @@
 			ask={view === 'plans' ? PAGE_ASKS.plans : PAGE_ASKS.projection}
 		/>
 	</header>
+	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
+	<PauseBanner />
 
 	{#if view === 'plans' && plans.data && !plans.data.empty}
 		<PlansView

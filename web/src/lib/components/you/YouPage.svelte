@@ -16,6 +16,7 @@
 	import { useMember } from '#lib/auth/member.ts';
 	import { browserSession, type Way } from '#lib/auth/session.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
+	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import '#lib/styles/you.css';
 	import {
 		LEAVE_CARD,
@@ -125,6 +126,8 @@
 		</div>
 		<HeaderControls />
 	</header>
+	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
+	<PauseBanner />
 
 	{#if switched === 'newsignin' && you.newSignIn}
 		<NewSignInCard sign={you.newSignIn} />

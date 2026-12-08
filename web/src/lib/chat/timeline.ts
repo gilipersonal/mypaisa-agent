@@ -17,6 +17,15 @@ export interface Chip {
 	label: string;
 }
 
+/** MA-35 (b1): a chip a reply puts above the composer, as the conversation goes: its words, what it sends (as if typed,
+ * or the door's own `chat.<what>`), its glyph, and whether it leads, tinted. The door adds Help, always last. */
+export interface FollowChip {
+	label: string;
+	run: string;
+	icon?: string;
+	lead?: boolean;
+}
+
 export interface FileRef {
 	name: string;
 	/** A plain description of the file: its kind and size. */
@@ -46,6 +55,8 @@ export interface ChatMessage {
 	phase?: Phase;
 	/** MA-39: a guided flow's answers tapped offline, by card: the card folds with a clock until they are sent. */
 	waiting?: Record<string, string>;
+	/** MA-35: the chips that follow this reply, while it is the last. */
+	follow?: FollowChip[];
 }
 
 export interface Timeline {
@@ -81,6 +92,18 @@ function chipsOf(v: unknown): Chip[] | undefined {
 		const id = str(c.id);
 		const label = str(c.label);
 		return id && label ? [{ id, label }] : [];
+	});
+	return chips.length > 0 ? chips : undefined;
+}
+
+function followOf(v: unknown): FollowChip[] | undefined {
+	if (!Array.isArray(v)) return undefined;
+	const chips = v.filter(isObject).flatMap((c) => {
+		const label = str(c.label);
+		const run = str(c.run);
+		if (!label || !run) return [];
+		const icon = str(c.icon);
+		return [{ label, run, ...(icon ? { icon } : {}), ...(c.lead === true ? { lead: true } : {}) }];
 	});
 	return chips.length > 0 ? chips : undefined;
 }
@@ -153,6 +176,8 @@ export function applyFrame(timeline: Timeline, frame: StreamFrame, now: () => Da
 			const meta = str(data.meta);
 			if (meta) next.meta = meta;
 			if (data.meta_icon === 'phone') next.metaIcon = 'phone';
+			const follow = followOf(data.follow);
+			if (follow) next.follow = follow;
 			const file = fileOf(data.file);
 			if (file) next.file = file;
 			return { messages: upsert(messages, next), lastEventId };
