@@ -113,7 +113,7 @@
   "fix": "One count for row ids and runs across the ledger, the file openings and the pause rows (stub/audit.ts #nextRow, #nextRun).",
   "check": {
    "type": "cmd",
-   "run": "corepack pnpm@12.16.1 --dir web exec vitest run src/lib/stub/audit.test.ts -t 'R2-f1' 2>&1 | grep -c 'Tests  2 passed'"
+   "run": "corepack pnpm@12.16.1 --dir web exec vitest run src/lib/stub/audit.test.ts -t 'R2-f1\\)' 2>&1 | grep -c 'Tests  2 passed'"
   }
  }
 ]
