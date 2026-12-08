@@ -937,6 +937,11 @@ Claude's:
 - **Two picked boards whose figures disagree (MA-373):** Assets and debts
   1a's Parag Parikh sheet and Overview cards' phone Home show figures that
   disagree with their own lists and the figure set; found on MA-371's round.
+- **New advisories turn CI red (MA-385):** filelock 4.2.7's advisories and
+  glob's GHSA-c6wh-w8c3-cv3g, published after main's last green run, fail
+  the Backend and Security scans jobs on every PR; filelock is raised to
+  4.3.3, and the glob advisory, only in Jest's dev tooling, gets a dated
+  exception.
 - **The real household's shape on made-up figures (MA-378, MA-379, MA-380):**
   a new figure set, household-v5, built on the shape of the owner's own
   household (its members, a dependant, its kinds, counts, plans and growth

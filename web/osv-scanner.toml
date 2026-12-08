@@ -2,11 +2,6 @@
 # which the scan fails again until it is fixed or reviewed.
 
 [[IgnoredVulns]]
-id = "GHSA-gcqx-w48m-w2h4"
-ignoreUntil = 2027-02-03
-reason = "deepmerge 4.3.1, prototype poisoning (low in pnpm audit, 5.3 medium in OSV): only in @sveltejs/vite-plugin-svelte at build time, never shipped to the browser; no fixed version exists yet. Dependabot proposes one when it does."
-
-[[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
 ignoreUntil = 2027-02-03
 reason = "minimatch 5.1.9, glob-pattern denial of service (moderate): only in @redocly/openapi-core under openapi-typescript, a dev tool that reads our own backend/openapi.json, never a pattern from outside; it calls minimatch 5's API, so 11 cannot be forced on it. Every other minimatch is the patched 11.x (pnpm-workspace.yaml overrides)."
@@ -25,3 +20,8 @@ reason = "glob 13.0.6, ignore patterns miss the brace-expansion limit (6.3 mediu
 id = "GHSA-c859-jr93-m5j4"
 ignoreUntil = 2027-02-03
 reason = "minimatch 8.0.7, 9.0.9 and 10.2.6, glob-pattern denial of service (5.4 medium, CPU only, no data at risk): only under the iOS shell's dev tooling (glob 9 in babel-plugin-module-resolver, glob 10 and 13 in Jest 30's istanbul and reporters), on a developer's machine or CI, never shipped, and fed only our own globs. The fix exists only in minimatch 11, whose API those globs do not use, so it cannot be forced on them; the 11.x used by eslint is raised to 11.0.8 (pnpm-workspace.yaml overrides). Found on MA-95's CI, Tue 1 Dec 2026."
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-02-03
+reason = "glob 7.2.3, 10.5.0 and 13.0.6, an absolute ignore pattern is bypassed when the root or cwd path contains braces (medium, published 4 Dec 2026): only in test-exclude under babel-plugin-istanbul (glob 7 and 10) and Jest 30's reporters, config and runtime (glob 13), the iOS shell's dev tests on a developer's machine or CI, never shipped; they walk only our own repo, whose paths hold no braces. The fix exists only in glob 14, and Jest 29 and 30 and test-exclude 6 and 7 pin the older majors, so it cannot be forced on them; a Jest release on glob 14 clears it, and Dependabot proposes it (MA-385, Tue 8 Dec 2026)."
