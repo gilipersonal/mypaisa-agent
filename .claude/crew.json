@@ -29,7 +29,8 @@
       "gate": "web",
       "notes": [
         "The commands for the fast checks (svelte-check, eslint, prettier, vitest on the tests touched) are in web/CLAUDE.md and scripts/web_gates.sh.",
-        "web/src/lib/styles/tokens.css and motion.css are held equal to docs/design/ds-v1/ by a test: a design-system change reaches both in one lane."
+        "web/src/lib/styles/tokens.css and motion.css are held equal to docs/design/ds-v1/ by a test: a design-system change reaches both in one lane.",
+        "A test that touches dates or times is also run on another clock (TZ=Asia/Kolkata ... vitest run <files>): the web gate reruns the suite on Kolkata and St John's (MA-35)."
       ]
     },
     "ios": {

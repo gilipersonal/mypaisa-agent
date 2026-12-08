@@ -65,6 +65,9 @@ job. In order:
 4. eslint (typescript-eslint strict and stylistic, svelte) with no warnings;
 5. prettier;
 6. vitest with 90% coverage of `src/lib`;
+   then the suite again on two clocks away from London (`TZ=Asia/Kolkata`, `TZ=America/St_Johns`), each after a
+   canary proves the clock reached the tests (MA-35): build times in tests with `Date.UTC` or the stub's household
+   clock, never the machine's, and check a date-touching change with `TZ=Asia/Kolkata corepack pnpm@12.16.1 --dir web exec vitest run <files>`;
 7. the build, which must emit the CSP and the service worker;
 8. `pnpm audit` at high.
 

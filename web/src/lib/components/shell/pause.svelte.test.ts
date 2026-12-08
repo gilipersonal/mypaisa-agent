@@ -1,7 +1,7 @@
 /** MA-35 AC5: the pause as the door shows it: the chat's line and the page's banner, from the stream's frames. */
 import { describe, expect, it } from 'vitest';
 import { HouseholdClock } from '#lib/stub/clock.ts';
-import { PauseState, RESUMED, bannerWords, chatLine, pauseOf, type ResumeFrom } from './pause.svelte.ts';
+import { PauseState, RESUMED, RESUMED_MS, bannerWords, chatLine, pauseOf, type ResumeFrom } from './pause.svelte.ts';
 
 // 21:10 in London (December: London keeps UTC), whatever zone the test runs in
 const at = '2026-12-02T21:10:00.000Z';
@@ -64,6 +64,35 @@ describe('MA-35 AC5: the pause on every page and in the chat', () => {
 		expect(from).toEqual(['page', 'chat']);
 		s.apply({ paused: true, by: 'a', at });
 		expect(s.resumed).toBe(false);
+	});
+
+	it('MA-35 AC5: the resume is said, then cleared a few seconds later, so no page holds it until a reload (R2-f52)', () => {
+		const jobs: { fn: () => void; ms: number; live: boolean }[] = [];
+		const later = (fn: () => void, ms: number) => {
+			const job = { fn, ms, live: true };
+			jobs.push(job);
+			return () => (job.live = false);
+		};
+		const s = new PauseState(true, () => undefined, new HouseholdClock(), later);
+		s.apply({ paused: true, by: 'a', at });
+		s.apply({ paused: false });
+		expect(s.status(undefined)).toBe(RESUMED);
+		expect(jobs.map((j) => j.ms)).toEqual([RESUMED_MS]);
+		for (const j of jobs) {
+			if (!j.live) continue;
+			j.live = false;
+			j.fn();
+		}
+		expect(s.resumed).toBe(false);
+		expect(s.status(undefined)).toBe('');
+		// paused again before the clear: the pending clear is cancelled, and the next resume is said afresh
+		s.apply({ paused: true, by: 'a', at });
+		s.apply({ paused: false });
+		s.apply({ paused: true, by: 'a', at });
+		expect(jobs.filter((j) => j.live)).toHaveLength(0);
+		s.apply({ paused: false });
+		expect(s.status(undefined)).toBe(RESUMED);
+		expect(jobs.filter((j) => j.live)).toHaveLength(1);
 	});
 
 	it('MA-35 AC5: a resume with no pause standing says nothing', () => {

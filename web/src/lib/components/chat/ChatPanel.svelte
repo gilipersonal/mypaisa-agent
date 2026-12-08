@@ -23,7 +23,16 @@
 	import Composer from './Composer.svelte';
 	import type { ChatDraft } from './draft.svelte.ts';
 	import Timeline from './Timeline.svelte';
-	import { holdsOffline, openQuestion, typedOffline, waitingFor } from './thread.ts';
+	import {
+		chipAction,
+		focusAfterAnswer,
+		holdsOffline,
+		openQuestion,
+		spokenChange,
+		typedOffline,
+		waitingFor,
+		type Spoken
+	} from './thread.ts';
 	import { isConfirmCard } from '#lib/cards/kinds.ts';
 	import { RESUME } from '#lib/chat/basics.ts';
 	import { chatLine, usePause } from '#lib/components/shell/pause.svelte.ts';
@@ -137,6 +146,25 @@
 		});
 	});
 
+	/** MA-35 (R2-f50): a setup answer tapped: its fold takes the focus while it saves (the tapped answer has gone), and
+	 * the composer once it is saved with no question to come; the next question's own effect above takes the rest. */
+	let answered = $state<{ turn: string; card: string } | undefined>();
+	const afterAnswer = $derived(answered ? focusAfterAnswer(messages, answered.turn, answered.card) : undefined);
+	$effect(() => {
+		const plan = afterAnswer;
+		if (!plan) return;
+		untrack(() => {
+			if (plan.kind !== 'fold') answered = undefined;
+			if (plan.kind === 'next') return;
+			void tick().then(() => {
+				const el = document.activeElement;
+				if (el && el !== document.body && !el.classList.contains('gf-fold')) return;
+				if (plan.kind === 'composer') field?.focus({ preventScroll: true });
+				else document.querySelector<HTMLElement>(`[data-fold="${plan.id}"]`)?.focus({ preventScroll: true });
+			});
+		});
+	});
+
 	const privacy = usePrivacy();
 	/** MA-35: the household's pause, a line at the top of the chat until it is resumed. */
 	const pause = usePause();
@@ -157,27 +185,40 @@
 		return "You're offline. What you type waits here and sends by itself when you're back.";
 	});
 
-	/** A chip's or a Help row's command: sent as if typed, or the door's own (`chat.file`, `chat.add`). */
+	/** A chip's or a Help row's command: sent as if typed, or the door's own (`chat.file`, `chat.add`); a Resume (the chip,
+	 * Help's row) resumes as the line's Resume does (MA-35, R2-f54): once, through the pause, the focus kept in the chat. */
 	function run(what: string) {
-		if (what === 'chat.file') {
+		const how = chipAction(what);
+		if (how === 'file') {
 			picker?.click();
-		} else if (what === 'chat.add') {
+		} else if (how === 'add') {
 			void chat.send('Add anything');
 			field?.focus();
+		} else if (how === 'resume' && pause) {
+			pause.resume('chat');
 		} else {
 			void chat.send(what);
 		}
 	}
 
-	// The newest finished reply, for screen readers: the streaming words are not read one by one.
-	const said = $derived.by(() => {
+	// The newest finished reply, for screen readers: the streaming words are not read one by one, and a reply sent again
+	// says only what changed in it (MA-35, R2-f51: a setup turn whose line folds does not read its welcome again).
+	const reply = $derived.by((): Spoken | undefined => {
 		const last = messages.findLast((m) => m.role === 'agent' && m.phase === 'done');
-		if (!last) return '';
+		if (!last) return undefined;
 		// MA-39: with privacy on, a card's own words without amounts (1b·4b) when it has them
 		const plain = (c: NonNullable<typeof last.cards>[number]) =>
 			privacy.on && isConfirmCard(c) && c.body.masked?.fallback ? c.body.masked.fallback : c.fallback;
-		const words = [last.text, ...(last.cards ?? []).map(plain)].filter(Boolean).join(' ');
-		return hideAmounts(words, privacy.on);
+		return { id: last.id, parts: [last.text, ...(last.cards ?? []).map(plain)].map((p) => hideAmounts(p, privacy.on)) };
+	});
+	let said = $state('');
+	let spoken: Spoken | undefined;
+	$effect(() => {
+		const now = reply;
+		untrack(() => {
+			said = now ? spokenChange(spoken, now) : '';
+			spoken = now;
+		});
 	});
 
 	// The grabber: pulled down, the sheet follows; let go far or fast enough, it closes; a click closes it too.
@@ -326,6 +367,9 @@
 				return;
 			}
 			if (action.startsWith('flow.')) {
+				// an answer (not Cancel, a folded line or the flow's own controls): its fold takes the focus as it saves
+				const turn = messages.find((m) => m.role === 'agent' && m.cards?.some((c) => c.id === card))?.id;
+				if (chat.online && turn && !/^flow\.(?:cancel|reopen|again|tell|add)$/.test(action)) answered = { turn, card };
 				void chat.answer(card, action);
 				return;
 			}

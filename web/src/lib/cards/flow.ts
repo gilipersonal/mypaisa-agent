@@ -31,6 +31,9 @@ export interface FlowFold {
 	rows: CardRow[];
 	/** MA-35: the last answer is being saved: a spinner in place of its tick, and the next question a skeleton. */
 	saving?: boolean;
+	/** MA-35: the line cannot be tapped to change it (the owner's setup has ended; a holding's line is its card's): drawn
+	 * with no button and no "Change". */
+	fixed?: boolean;
 }
 
 export interface QuestionBody {

@@ -23,7 +23,7 @@
   "fix": "The banner is on the Admin center (AdminHead, AdminFrame); pause and resume write rows to the stub's audit ledger; the remaining differences are recorded in MA-35's notes.",
   "check": {
    "type": "cmd",
-   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-35'];assert 'as drawn except' in r['notes'];assert 'PauseBanner' in open('web/src/lib/components/admin/AdminHead.svelte').read() and 'PauseBanner' in open('web/src/lib/components/admin/AdminFrame.svelte').read()\" && corepack pnpm@12.16.1 --dir web exec vitest run src/lib/stub/audit.test.ts -t 'each is a row, newest first'"
+   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-35'];assert 'as drawn except' in r['notes'];assert 'PauseBanner' in open('web/src/lib/components/admin/AdminHead.svelte').read() and 'PauseBanner' in open('web/src/lib/components/admin/AdminFrame.svelte').read()\" && corepack pnpm@12.16.1 --dir web exec vitest run src/lib/stub/audit.test.ts -t 'each is a row, newest first' 2>&1 | grep -c 'Tests  1 passed'"
   }
  },
  {
@@ -32,7 +32,7 @@
   "fix": "The page sent whole (v23) and read back: the receipt matches what was sent.",
   "check": {
    "type": "cmd",
-   "run": "python3 -c \"import json;e=json.load(open('docs/confluence.json'))['pages']['screens-shell'];assert e['version']>=23 and e.get('readback_ok') is True and e['readback_source_sha256']==e['source_sha256']\""
+   "run": "python3 -c \"import json;e=json.load(open('docs/confluence.json'))['pages']['screens-shell'];assert e['version']>=23;assert e.get('readback_ok') is True or e.get('readback_source_sha256')!=e['source_sha256']\""
   }
  },
  {
@@ -41,7 +41,79 @@
   "fix": "#reopen takes the tapped card and reopens its own turn, after the end too for an invited member.",
   "check": {
    "type": "cmd",
-   "run": "corepack pnpm@12.16.1 --dir web exec vitest run src/lib/chat/setup.test.ts -t 'tapped after her setup ends|folded currency asks again'"
+   "run": "corepack pnpm@12.16.1 --dir web exec vitest run src/lib/chat/setup.test.ts -t 'tapped after her setup ends|folded currency asks again' 2>&1 | grep -c 'Tests  2 passed'"
+  }
+ },
+ {
+  "id": "r2-a1",
+  "finding": "The web gate's second-clock rerun had no proof the clock reached the tests: a config pinning them to London passed silently.",
+  "fix": "A canary (web/src/lib/stub/gate-clock.test.ts) compares the process clock with the one the gate names, runs alone before each rerun, and the gate selftest proves it passes on its clock and fails on London's.",
+  "check": {
+   "type": "cmd",
+   "run": "grep -c 'MP_GATE_CLOCK=$clock pnpm --silent exec vitest run src/lib/stub/gate-clock.test.ts' scripts/web_gates.sh && (cd web && TZ=Asia/Kolkata MP_GATE_CLOCK=Asia/Kolkata corepack pnpm@12.16.1 --silent exec vitest run src/lib/stub/gate-clock.test.ts) && ! (cd web && TZ=Europe/London MP_GATE_CLOCK=Asia/Kolkata corepack pnpm@12.16.1 --silent exec vitest run src/lib/stub/gate-clock.test.ts)"
+  }
+ },
+ {
+  "id": "r2-b1",
+  "finding": "r1-b5's check required a matching read-back on screens-shell forever, so a later publish with none (optional since MA-367) would fail every PR's ledger run.",
+  "fix": "r1-b5 now requires the read-back only when one was taken of the current publish; a read-back that differs still fails.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"\nimport json,os,shutil,subprocess,tempfile\nrun=[e for e in json.load(open('review/MA-35/fixed.json')) if e['id']=='r1-b5'][0]['check']['run']\ndef case(mut):\n    d=tempfile.mkdtemp();os.makedirs(d+'/docs');c=json.load(open('docs/confluence.json'));e=c['pages']['screens-shell'];mut(e)\n    json.dump(c,open(d+'/docs/confluence.json','w'));r=subprocess.run(run,shell=True,cwd=d,capture_output=True).returncode;shutil.rmtree(d);return r\ndef later(e): e.update(version=e['version']+1,source_sha256='0'*64,sha256='0'*64)\ndef bad(e): e.update(readback_ok=False,readback_source_sha256=e['source_sha256'])\nassert case(later)==0, 'a later publish with no read-back must not fail r1-b5'\nassert case(bad)!=0, 'a read-back that differs must still fail r1-b5'\n\""
+  }
+ },
+ {
+  "id": "r2-c1",
+  "finding": "ARCHITECTURE 4.6 said every preference change leaves an audit row, against 8.4's invited member's answer and Hide amounts; 4.1 listed privacy mode as a pref.",
+  "fix": "4.6 names the two that write none; 4.1's prefs name the how-often answer and say privacy mode is each device's own; 8.4 gives Hide amounts' reason.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"a=' '.join(open('ARCHITECTURE.md').read().split());assert 'except two that write none: a member\\'s how-often answer at her setup, and privacy mode, each device\\'s own setting' in a;assert 'privacy mode is each device\\'s own, not a pref' in a;assert 'Hide amounts writes no audit row, being each device\\'s own setting' in a\""
+  }
+ },
+ {
+  "id": "r2-c2",
+  "finding": "ARCHITECTURE 2 said the setup's answers have no card or Confirm, without b1's holding at step 2 with its own Confirm.",
+  "fix": "2 and 8.4 say a holding named at the owner's setup gets its own card and Confirm.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"a=' '.join(open('ARCHITECTURE.md').read().split());assert 'a holding named there gets its own card and Confirm (Arun, 1 Dec 2026, MA-35 b1)' in a and 'a holding the owner names there getting its own card and Confirm' in a\""
+  }
+ },
+ {
+  "id": "r2-c3",
+  "finding": "ARCHITECTURE 4.5 gave an invitee the three setup questions.",
+  "fix": "4.5 gives an invitee one question, how often to be told things; the three-step setup is the owner's alone.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"a=' '.join(open('ARCHITECTURE.md').read().split());assert 'then the three setup questions' not in a and 'then their setup of one question, how often to be told things' in a\""
+  }
+ },
+ {
+  "id": "r2-c4",
+  "finding": "ARCHITECTURE 4.5 and 10 did not let a member who is not an admin be told of changes, against 8.4 and Arun's 8 Dec answer.",
+  "fix": "4.5, 10 and 10.1 carry the member's notices, their four choices, the weekly count, and how her summary differs from the admins' digest; the row cites 4.6 and 10.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;a=' '.join(open('ARCHITECTURE.md').read().split());assert 'A member who is not an admin is also told what an admin adds or changes in what she may see' in a and 'those notices count inside the ten a week' in a and 'A member\\'s own weekly summary, if she chose one at her setup' in a;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-35'];assert '4.6' in r['arch'] and '10' in r['arch']\""
+  }
+ },
+ {
+  "id": "r2-d1",
+  "finding": "Lesson 57 told the maker to write a call made in the owner's place into ARCHITECTURE as spec, against plan-sync rule 6.",
+  "fix": "Lesson 57: a call made in the owner's place goes to him as a question; his answer reaches the records together. Lesson 58 holds the clock rule.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"s=' '.join(open('.claude/rules/independent-review.md').read().split());assert 'a call made in the owner\\'s place goes to him as a question' in s and '58. **A schedule\\'s day and time' in s\""
+  }
+ },
+ {
+  "id": "r2-f1",
+  "finding": "After a pause, opening a file on Audit reused a row id and a run number, so the pause row's story was unreachable and Audit's list threw on a duplicate key.",
+  "fix": "One count for row ids and runs across the ledger, the file openings and the pause rows (stub/audit.ts #nextRow, #nextRun).",
+  "check": {
+   "type": "cmd",
+   "run": "corepack pnpm@12.16.1 --dir web exec vitest run src/lib/stub/audit.test.ts -t 'R2-f1' 2>&1 | grep -c 'Tests  2 passed'"
   }
  }
 ]

@@ -295,8 +295,8 @@ export class BasicsScript {
 		const now = this.host.now();
 		const made: PauseFlag = { by: h.me, at: now.toISOString() };
 		this.host.pause.pause(made);
-		this.host.audit?.('paused', h.me, now);
 		this.#signal(made);
+		this.#audit('paused', h.me, now);
 		const others = h.members.filter((m) => m.id !== h.me).map((m) => m.name);
 		this.#later(id, () => [
 			{
@@ -353,8 +353,8 @@ export class BasicsScript {
 		// Any admin may resume, the owner's pause too (the owner, 1 Dec 2026).
 		const now = this.host.now();
 		this.host.pause.resume();
-		this.host.audit?.('resumed', h.me, now);
 		this.#signal(undefined);
+		this.#audit('resumed', h.me, now);
 		const missed = missedRuns(new Date(flag.at), now, this.host.days);
 		const by = flag.by === h.me ? undefined : nameIn(h, flag.by);
 		this.#later(id, () => [
@@ -365,13 +365,13 @@ export class BasicsScript {
 						icon: 'play',
 						lines: [
 							{
-								icon: 'clock',
+								icon: 'history',
 								text:
 									missed.length > 0
 										? `Missed while paused: ${listWords(missed)}. Figures stay at the ${prices(h)} until the next run.`
 										: 'Nothing scheduled was missed while it was paused.'
 							},
-							{ icon: 'check', text: 'Check-ins and alerts are on again.' },
+							{ icon: 'bell', text: 'Check-ins and alerts are on again.' },
 							...(by ? [{ icon: 'message' as const, text: `${by} is told in their chat.` }] : [])
 						],
 						audit: `Audit · Resumed · ${nameIn(h, h.me)} · ${this.host.days.stamp(now)}`
@@ -449,9 +449,22 @@ export class BasicsScript {
 
 	/* ---------- parts ---------- */
 
-	/** "21:10": when a pause was made, on the household's clock. */
+	/** "21:10", or "21:10 on Tue 1 Dec" when it was paused on an earlier day: when a pause was made, on the household's
+	 * clock, as the chat's top line says it (R2-f12). */
 	#at(flag: PauseFlag): string {
-		return this.host.days.time(new Date(flag.at));
+		const at = new Date(flag.at);
+		const day = this.host.days.when(at, this.host.now());
+		return `${this.host.days.time(at)}${day === 'today' ? '' : ` ${day}`}`;
+	}
+
+	/** The row in the ledger, after the flag and its signal: a ledger that fails fails its own read, never the pause or
+	 * its reply (R2-f11). */
+	#audit(what: 'paused' | 'resumed', by: string, at: Date): void {
+		try {
+			this.host.audit?.(what, by, at);
+		} catch {
+			// the flag stands and the reply is said; Audit's own read reports the ledger it cannot build
+		}
 	}
 
 	#signal(flag: PauseFlag | undefined): void {

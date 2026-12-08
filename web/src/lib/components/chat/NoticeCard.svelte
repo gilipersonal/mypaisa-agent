@@ -62,7 +62,7 @@
 		{/if}
 		{@render actions()}
 		{#if body.audit}
-			<div class="cc-f"><span class="bn-audit"><Glyph name="check" />{body.audit}</span></div>
+			<div class="cc-f"><span class="bn-audit"><Glyph name="clipboard" />{body.audit}</span></div>
 		{/if}
 	</div>
 {/if}

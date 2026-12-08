@@ -12,6 +12,8 @@ import { adminOf, assetOf, figuresWith, nonAdmins } from '#lib/stub/oracle.ts';
 import { StubPause } from '#lib/stub/pause.ts';
 import { waitingFor } from '#lib/components/chat/thread.ts';
 import { foldLabel } from '#lib/components/chat/fold.ts';
+import { formatMoney } from '#lib/formatting/money.ts';
+import { inCurrency } from '#lib/stub/rates.ts';
 import { FakeTransport, type Clock } from './fake.ts';
 import { ADD_ANYTHING_REPLY } from './register.ts';
 import { NEVER, SAVING, setupMember, setupScenarioOf, type SetupScenario } from './setup.ts';
@@ -522,25 +524,58 @@ describe('MA-35 AC1: a folded line can be tapped to change it (review round 1)',
 });
 
 describe('MA-35 AC1: the setup’s words, read with care (review round 1)', () => {
-	it('MA-35 AC2: /add and /update typed while a setup question waits go to the rest of the chat', async () => {
+	it('MA-35 AC2: /add typed during the setup points to step 2 and starts nothing; /update goes to the rest of the chat (R2-f6)', async () => {
 		const r = rig({ kind: 'owner' });
 		r.clock.run();
 		const asked = r.open()?.id;
 		await r.say('/add');
 		r.clock.run();
-		expect(r.timeline.messages.some((m) => m.role === 'agent' && m.text === ADD_ANYTHING_REPLY)).toBe(true);
+		// not Add anything: its next words would have gone to the setup's question
+		expect(r.timeline.messages.some((m) => m.role === 'agent' && m.text === ADD_ANYTHING_REPLY)).toBe(false);
+		expect(r.last()?.text).toMatch(/^Adding what you hold is step 2 of the setup/);
 		expect(r.open()?.id).toBe(asked);
 		expect(r.open()?.body.note).toBeUndefined();
 		expect(r.folds()).toEqual([]);
 		await r.tap('flow.GBP');
 		r.clock.run();
-		const hold = r.open()?.id;
-		await r.say('/update');
+		// at step 2, /add points to the question waiting there
+		await r.say('/add');
 		r.clock.run();
+		expect(r.open()?.body.over).toBe('Setup · 2 of 3');
+		expect(r.open()?.body.note).toMatch(/^Add it here, at step 2: type it, like “/);
+		expect(r.timeline.messages.some((m) => m.role === 'agent' && m.text === ADD_ANYTHING_REPLY)).toBe(false);
+		// and what is typed next is read as the holding, as step 2 asks
+		await r.say('Balanced in my Monzo ISA, £22,925');
+		r.clock.run();
+		expect(r.cards().some((c) => isConfirmCard(c) && c.body.state === 'open')).toBe(true);
+		const hold = rig({ kind: 'owner' });
+		hold.clock.run();
+		await hold.tap('flow.GBP');
+		hold.clock.run();
+		const holdId = hold.open()?.id;
+		await hold.say('/update');
+		hold.clock.run();
 		// not read as a holding: step 2 is not asked again with a line
-		expect(r.cards().find((c) => c.id === hold && (c as QuestionCard).body.note !== undefined)).toBeUndefined();
-		expect(r.folds()).toEqual(['Base currency: Pounds (GBP)']);
-		expect(r.timeline.messages.filter((m) => m.role === 'member').map((m) => m.text)).toEqual(['/add', '/update']);
+		expect(hold.cards().find((c) => c.id === holdId && (c as QuestionCard).body.note !== undefined)).toBeUndefined();
+		expect(hold.folds()).toEqual(['Base currency: Pounds (GBP)']);
+		// after the setup, /add is Add anything again
+		const done = rig({ kind: 'owner' });
+		done.clock.run();
+		await done.tap('flow.GBP');
+		done.clock.run();
+		await done.tap('flow.later');
+		done.clock.run();
+		await done.tap('flow.all');
+		done.clock.run();
+		await done.say('/add');
+		done.clock.run();
+		expect(done.timeline.messages.some((m) => m.role === 'agent' && m.text === ADD_ANYTHING_REPLY)).toBe(true);
+		// an invited member's /add is not the setup's to answer
+		const m = rig({ kind: 'invited' }, INVITED.id);
+		m.clock.run();
+		await m.say('/add');
+		m.clock.run();
+		expect(m.last()?.text).not.toMatch(/step 2/);
 	});
 
 	it('MA-35 AC1: loose words are asked again: a small number, not every day, weekdays only', async () => {
@@ -697,11 +732,11 @@ describe('MA-35 AC1: the setup as the board draws it (review round 1)', () => {
 		expect(waitingFor(r.timeline.messages)).toBe(SAVING);
 		const fold = r.cards().find((c) => c.id === 'setup.fold') as QuestionCard;
 		expect(fold.fallback).toBe('Base currency: Pounds (GBP). Saving your answer…');
-		expect(foldLabel(fold.body.fold ?? { rows: [] })).toBe('Base currency Pounds (GBP). Saving your answer…');
+		expect(foldLabel(fold.body.fold ?? { rows: [] })).toBe('Base currency: Pounds (GBP). Saving your answer…');
 		r.clock.run();
 		expect(waitingFor(r.timeline.messages)).toBe('Or type what you hold');
 		const saved = r.cards().find((c) => c.id === 'setup.fold') as QuestionCard;
-		expect(foldLabel(saved.body.fold ?? { rows: [] })).toBe('Base currency Pounds (GBP). Change');
+		expect(foldLabel(saved.body.fold ?? { rows: [] })).toBe('Base currency: Pounds (GBP). Change');
 	});
 
 	it('MA-35 AC1: beside the holding’s open Confirm the chips step aside: “Or say what to change”', async () => {
@@ -749,5 +784,204 @@ describe('MA-35 AC1: the setup as the board draws it (review round 1)', () => {
 		r.clock.run();
 		expect(r.last()?.meta).toBe(`Audit · Household made · ${OWNER.name}, owner · Wed 2 Dec 21:10`);
 		expect(new HouseholdClock('2026-12-02', new Date('2026-12-09T21:10:00Z')).shift).toBe(-7);
+	});
+});
+
+describe('MA-35 AC1: the setup after review round 2', () => {
+	it('MA-35 AC1: after Cancel on a typed holding, the line it drew says Later and a tap on it reopens step 2 (R2-f3)', async () => {
+		for (const who of ['cancel', 'member confirm'] as const) {
+			const r =
+				who === 'cancel'
+					? rig({ kind: 'owner' })
+					: rig({ kind: 'owner' }, undefined, { figures: figuresWith(() => undefined) });
+			r.clock.run();
+			await r.tap('flow.GBP');
+			r.clock.run();
+			await r.say('Balanced in my Monzo ISA, £22,925');
+			r.clock.run();
+			await r.fake.tap(r.cards().find((c) => isConfirmCard(c))?.id ?? '', 'cancel');
+			r.clock.run();
+			const setup = r.cards().find((c) => c.id === 'setup.fold') as QuestionCard;
+			expect(setup.body.fold?.rows.map((x) => `${x.label}: ${x.value}`)).toEqual([
+				'Base currency: Pounds (GBP)',
+				'What you hold: Later'
+			]);
+			expect(r.open()?.body.over).toBe('Setup · 3 of 3');
+			await r.fake.tap('setup.fold', 'flow.reopen');
+			r.clock.run();
+			// the line drawn last on that card is What you hold, and that is what is asked again
+			const open = r.cards().filter((c) => c.type === 'question' && (c as QuestionCard).body.state === 'open');
+			expect(open.map((c) => (c as QuestionCard).body.over)).toEqual(['Setup · 2 of 3']);
+		}
+	});
+
+	it('MA-35 AC1: Edit then a tap on the currency line before step 2 comes back leaves one open question (R2-f4)', async () => {
+		const r = rig({ kind: 'owner' });
+		r.clock.run();
+		await r.tap('flow.GBP');
+		r.clock.run();
+		await r.say('Balanced in my Monzo ISA, £22,925');
+		r.clock.run();
+		await r.fake.tap(r.cards().find((c) => isConfirmCard(c))?.id ?? '', 'edit');
+		// before Edit's step 2 is asked again, the currency line is tapped
+		await r.fake.tap('setup.fold', 'flow.reopen');
+		r.clock.run();
+		const open = () => r.cards().filter((c) => c.type === 'question' && (c as QuestionCard).body.state === 'open');
+		expect(open().map((c) => (c as QuestionCard).body.over)).toEqual(['Setup · 1 of 3']);
+		await r.tap('flow.EUR');
+		r.clock.run();
+		// step 2 follows once the currency is saved, one question at a time
+		expect(open().map((c) => (c as QuestionCard).body.over)).toEqual(['Setup · 2 of 3']);
+	});
+
+	it('MA-35 AC7: her line reopened after her setup ends: words it cannot read go to the rest of the chat, and it closes (R2-f5)', async () => {
+		const r = rig({ kind: 'invited' }, INVITED.id);
+		r.clock.run();
+		await r.tap('flow.ask');
+		r.clock.run();
+		await r.fake.tap('setup.fold', 'flow.reopen');
+		r.clock.run();
+		expect(r.open()?.body.over).toBe('Setup · one question');
+		await r.say('Portfolio');
+		r.clock.run();
+		// the Portfolio card answers, the question has closed, and her answer stands as it was
+		expect(r.cards().some((c) => c.type === 'portfolio')).toBe(true);
+		expect(r.open()).toBeUndefined();
+		expect(r.folds()).toEqual(['How often: Only when I ask']);
+		expect(r.h.toldHow(INVITED.id)).toBe('ask');
+		// reopened again, a readable answer is still saved
+		await r.fake.tap('setup.fold', 'flow.reopen');
+		r.clock.run();
+		await r.say('no pings after 9 pm');
+		r.clock.run();
+		// her words go on to quiet hours; the setup's question is not left open to swallow them
+		const setupOpen = r
+			.cards()
+			.filter((c): c is QuestionCard => c.type === 'question' && (c as QuestionCard).body.state === 'open')
+			.filter((c) => c.id.startsWith('setup.'));
+		expect(setupOpen).toEqual([]);
+		const line = r.cards().find((c) => c.id === 'setup.fold') as QuestionCard;
+		expect(line.body.fold?.rows).toEqual([{ label: 'How often', value: 'Only when I ask' }]);
+		await r.fake.tap('setup.fold', 'flow.reopen');
+		r.clock.run();
+		await r.say('weekly');
+		r.clock.run();
+		expect(r.h.toldHow(INVITED.id)).toBe('weekly');
+	});
+
+	it('MA-35 AC1: with Euros chosen, the holding card’s net worth is in euros, at the day’s rate (R2-f7)', async () => {
+		const r = rig({ kind: 'owner' });
+		r.clock.run();
+		await r.tap('flow.EUR');
+		r.clock.run();
+		await r.say('Balanced in my Monzo ISA, £22,925');
+		r.clock.run();
+		const confirm = r.cards().find((c): c is ConfirmCard => isConfirmCard(c));
+		const euros = Math.round(inCurrency(22925, 'GBP', 'EUR', r.h.rates));
+		expect(confirm?.body.rows.at(-1)).toEqual({
+			label: 'Net worth',
+			value: `nothing yet → ${formatMoney(String(euros), 'EUR', { whole: true })}`
+		});
+		expect(confirm?.body.rows.at(-1)?.value).toMatch(/→ €/);
+	});
+
+	it('MA-35 AC1: an amount typed beside the open holding card changes its value there (R2-f8)', async () => {
+		const r = rig({ kind: 'owner' });
+		r.clock.run();
+		await r.tap('flow.GBP');
+		r.clock.run();
+		await r.say('Balanced in my Monzo ISA, £22,925');
+		r.clock.run();
+		const card = () => r.cards().find((c): c is ConfirmCard => isConfirmCard(c));
+		expect(card()?.body.placeholder).toBe('Or say what to change');
+		await r.say('make it £20,000');
+		r.clock.run();
+		expect(card()?.body.rows.find((x) => x.label === 'Value')?.value).toBe('£20,000, from your message');
+		expect(card()?.body.rows.at(-1)?.value).toBe('nothing yet → £20,000');
+		expect(r.last()?.text).toMatch(/^Changed on its card: the value is now £20,000\./);
+		// in another currency: said, and nothing changes
+		await r.say('₹5,00,000');
+		r.clock.run();
+		expect(card()?.body.rows.find((x) => x.label === 'Value')?.value).toBe('£20,000, from your message');
+		expect(r.last()?.text).toMatch(/Nothing changed\.$/);
+		await r.fake.tap(card()?.id ?? '', 'confirm');
+		r.clock.run();
+		expect(r.h.assets.find((a) => a.id === 'balanced')?.value).toBe(20000);
+	});
+
+	it('MA-35 AC1: a bare number or “pounds” and “rupees” in words is read in the holding’s currency (R2-f9)', async () => {
+		for (const [typed, value] of [
+			['Balanced in my Monzo ISA 22925', '£22,925'],
+			['Balanced in my Monzo ISA, 22,925 pounds', '£22,925'],
+			['Balanced, 22925.50', '£22,925.50']
+		] as const) {
+			const r = rig({ kind: 'owner' });
+			r.clock.run();
+			await r.tap('flow.GBP');
+			r.clock.run();
+			await r.say(typed);
+			r.clock.run();
+			const confirm = r.cards().find((c): c is ConfirmCard => isConfirmCard(c));
+			expect(confirm?.body.rows.find((x) => x.label === 'Value')?.value).toBe(`${value}, from your message`);
+		}
+		// rupees in words, for a pound holding: asked again in pounds, as a ₹ figure is
+		const r = rig({ kind: 'owner' });
+		r.clock.run();
+		await r.tap('flow.GBP');
+		r.clock.run();
+		await r.say('Balanced, 500000 rupees');
+		r.clock.run();
+		expect(r.open()?.body.note).toMatch(/is held in pounds, and you typed rupees/);
+		// a number in a name is not its value: NASDAQ 100 with its figure later
+		const n = rig({ kind: 'owner' });
+		n.clock.run();
+		await n.tap('flow.GBP');
+		n.clock.run();
+		await n.say('NASDAQ 100 ETF 5000');
+		n.clock.run();
+		const nasdaq = n.cards().find((c): c is ConfirmCard => isConfirmCard(c));
+		expect(nasdaq?.body.rows.find((x) => x.label === 'Value')?.value).toMatch(/5,000, from your message$/);
+	});
+
+	it('MA-35 AC1: lines that cannot reopen are drawn fixed: the holding’s, and the owner’s once the setup ends (R2-f10)', async () => {
+		const r = rig({ kind: 'owner' });
+		r.clock.run();
+		await r.tap('flow.GBP');
+		r.clock.run();
+		await r.say('Balanced in my Monzo ISA, £22,925');
+		r.clock.run();
+		const fixed = () =>
+			r
+				.cards()
+				.filter((c): c is QuestionCard => c.type === 'question' && (c as QuestionCard).body.state === 'folded')
+				.map((c) => [c.id, c.body.fold?.fixed === true]);
+		// the holding's line is its card's; the setup's own line still changes
+		expect(fixed()).toEqual([
+			['setup.fold', false],
+			['m1.fold', true]
+		]);
+		await r.fake.tap(r.cards().find((c) => isConfirmCard(c))?.id ?? '', 'confirm');
+		r.clock.run();
+		await r.tap('flow.all');
+		r.clock.run();
+		expect(fixed().every(([, f]) => f)).toBe(true);
+		const label = r.cards().find((c) => c.id === 'setup.fold') as QuestionCard;
+		expect(foldLabel(label.body.fold ?? { rows: [] })).toBe('Base currency: Pounds (GBP).');
+		// an invited member's line still changes after her setup ends
+		const m = rig({ kind: 'invited' }, INVITED.id);
+		m.clock.run();
+		await m.tap('flow.ask');
+		m.clock.run();
+		const hers = m.cards().find((c) => c.id === 'setup.fold') as QuestionCard;
+		expect(hers.body.fold?.fixed).toBeUndefined();
+		expect(foldLabel(hers.body.fold ?? { rows: [] })).toBe('How often: Only when I ask. Change');
+	});
+
+	it('MA-35 AC1: a question’s spoken summary names every answer, Send a file and Type it too (R2-f51)', async () => {
+		const r = rig({ kind: 'owner' });
+		r.clock.run();
+		await r.tap('flow.GBP');
+		r.clock.run();
+		expect(r.open()?.fallback).toBe('Setup · 2 of 3: What do you hold? Send a file, Type it, Later.');
 	});
 });

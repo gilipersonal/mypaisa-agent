@@ -84,21 +84,12 @@
 	</div>
 	<span class="aimeta gf-meta"><Clock class="lc" aria-hidden="true" />Waiting · sends when you're back online</span>
 {:else if body.state === 'folded' && body.fold}
-	<button
-		type="button"
-		class="cc gf-fold"
-		class:gf-dim={body.dim}
-		class:gf-headed={body.fold.head}
-		aria-label={foldLabel(body.fold, m)}
-		onclick={() => {
-			onTap('flow.reopen');
-		}}
-	>
-		{#if body.fold.head}<span class="gf-fold-o">{body.fold.head}</span>{/if}
-		{#each body.fold.rows as row, i (row.label)}
+	{#snippet foldRows(fold: NonNullable<typeof body.fold>)}
+		{#if fold.head}<span class="gf-fold-o">{fold.head}</span>{/if}
+		{#each fold.rows as row, i (row.label)}
 			<span class="gf-fold-r">
 				<span class="gf-fl">{row.label}</span><span class="gf-fv">{m(row.value)}</span>
-				{#if body.fold.saving && i === body.fold.rows.length - 1}
+				{#if fold.saving && i === fold.rows.length - 1}
 					<!-- MA-35: saving, a spinner where the tick goes -->
 					<LoaderCircle class="lc gf-spin" aria-hidden="true" />
 				{:else}
@@ -106,7 +97,34 @@
 				{/if}
 			</span>
 		{/each}
-	</button>
+	{/snippet}
+	{#if body.fold.fixed}
+		<!-- MA-35 (R2-f10): a line that cannot reopen is no button and says no "Change" -->
+		<div
+			class="cc gf-fold"
+			class:gf-dim={body.dim}
+			class:gf-headed={body.fold.head}
+			role="group"
+			aria-label={foldLabel(body.fold, m)}
+			data-fold={card.id}
+		>
+			{@render foldRows(body.fold)}
+		</div>
+	{:else}
+		<button
+			type="button"
+			class="cc gf-fold"
+			class:gf-dim={body.dim}
+			class:gf-headed={body.fold.head}
+			aria-label={foldLabel(body.fold, m)}
+			data-fold={card.id}
+			onclick={() => {
+				onTap('flow.reopen');
+			}}
+		>
+			{@render foldRows(body.fold)}
+		</button>
+	{/if}
 	{#if body.fold.saving}
 		<!-- MA-35: the next question is a skeleton until the answer is saved -->
 		<div class="cc gf-skel" aria-hidden="true">

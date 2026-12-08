@@ -59,3 +59,43 @@ export function openQuestion(messages: readonly ChatMessage[]): string | undefin
 		.flatMap((m) => m.cards ?? [])
 		.findLast((c) => isQuestionCard(c) && c.body.state === 'open' && c.body.answers.length > 0)?.id;
 }
+
+/** MA-35 (R2-f50): where the focus goes after a setup answer is tapped, as the conversation moves. While the answer
+ * saves, its folded line in the turn it was asked in (the tapped answer has gone); once saved, the next question (the
+ * first answer takes it, `openQuestion`) or, with none to come, the composer. Undefined while the tapped question is
+ * still the one open (its frame has not come yet, or it was not saved and is asked again). */
+export function focusAfterAnswer(
+	messages: readonly ChatMessage[],
+	turn: string,
+	tapped: string
+): { kind: 'fold'; id: string } | { kind: 'next' } | { kind: 'composer' } | undefined {
+	const open = openQuestion(messages);
+	if (open === tapped) return undefined;
+	const fold = messages
+		.find((m) => m.role === 'agent' && m.id === turn)
+		?.cards?.findLast((c) => isQuestionCard(c) && c.body.state === 'folded');
+	if (fold && isQuestionCard(fold) && fold.body.fold?.saving) return { kind: 'fold', id: fold.id };
+	return open ? { kind: 'next' } : { kind: 'composer' };
+}
+
+/** What a reply says to a screen reader: its words and each card's own. */
+export interface Spoken {
+	id: string;
+	parts: readonly string[];
+}
+
+/** MA-35 (R2-f51): the polite region speaks only what changed. The same reply sent again (a setup turn whose line folds,
+ * its welcome unchanged) says only its new parts; another reply says all of its own. */
+export function spokenChange(before: Spoken | undefined, now: Spoken): string {
+	const parts = now.parts.filter(Boolean);
+	if (before?.id !== now.id) return parts.join(' ');
+	return parts.filter((p) => !before.parts.includes(p)).join(' ');
+}
+
+/** What a chip's or a Help row's command does: the door's file picker, Add anything, the household's Resume (MA-35,
+ * R2-f54: through the pause, as the line's Resume, not as words), or words sent as if typed. */
+export function chipAction(what: string): 'file' | 'add' | 'resume' | 'send' {
+	if (what === 'chat.file') return 'file';
+	if (what === 'chat.add') return 'add';
+	return RESUME.test(what.trim()) ? 'resume' : 'send';
+}

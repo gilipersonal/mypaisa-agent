@@ -788,6 +788,7 @@
       "status": "In Review",
       "code": [
         "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/CLAUDE.md",
         "web/src/lib/auth/guard.ts",
         "web/src/lib/cards/basics.test.ts",
         "web/src/lib/cards/basics.ts",
@@ -820,6 +821,7 @@
         "web/src/lib/components/chat/MessageCase.svelte",
         "web/src/lib/components/chat/NoticeCard.svelte",
         "web/src/lib/components/chat/QuestionCard.svelte",
+        "web/src/lib/components/chat/fold.test.ts",
         "web/src/lib/components/chat/fold.ts",
         "web/src/lib/components/chat/message.test.ts",
         "web/src/lib/components/chat/notice.test.ts",
@@ -843,6 +845,7 @@
         "web/src/lib/stub/audit.ts",
         "web/src/lib/stub/clock.test.ts",
         "web/src/lib/stub/clock.ts",
+        "web/src/lib/stub/gate-clock.test.ts",
         "web/src/lib/stub/household.ts",
         "web/src/lib/stub/pause.test.ts",
         "web/src/lib/stub/pause.ts",
@@ -856,9 +859,11 @@
       "arch": [
         "2",
         "4.5",
+        "4.6",
         "7",
         "8.1",
-        "8.4"
+        "8.4",
+        "10"
       ],
       "ui": true,
       "design": "picked",
@@ -909,7 +914,7 @@
           "board": "1 · Home whole-wealth states: four currencies, privacy, stale prices, loading and empty"
         }
       ],
-      "notes": "Arun kept /pause and /resume as the kill switch (24 Oct 2026); since MA-307 there is no PAUSE stance to confuse it with. The command menu board (ds-v1 Telegram kit controls · 8) is redrawn from /mute to /pause. Picked boards: Telegram kit controls · 8 · Reply keyboard and command menu; Telegram chats · b · Adding a holding from a factsheet. The onboarding message, the /help reply and the /pause and /resume replies were drawn in MA-158 (25 Oct 2026, Chat basics) and are planned, so its options round covers them. Options round: /pause and /privacy act at once with no Confirm (pause and resume audited; Hide amounts from the chat is not, per the pick b1); the setup answers (a3 to a5) are saved with no Confirm; whether a member may resume a pause the owner made (g2 says anyone may); /help lists /web, /link and /resume, which the kit's command menu (board 8) and ARCHITECTURE 8.1 do not have yet. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: the /pause and /resume replies in the chat. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Settled: Who may resume a pause: any admin (Arun, 1 Dec 2026, on MA-371), not the owner alone; the iPhone · Pause and resume board follows when iOS starts. Settled: Whether the first-run setup's answers need a Confirm: no, each answer is saved as it is given (Arun, 1 Dec 2026). Settled: Pause and privacy from You: both act at once, named in ARCHITECTURE 2 as the two exceptions to the card-and-Confirm rule (Arun, 1 Dec 2026). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; b1, a card per setup step and chips that follow the conversation. Spec: Web v4 · Chat basics. Drawn: an invited member's short setup: how often to be told things (8 Dec 2026, on MA-35: Web v4 · Chat basics, \"An invited member’s setup\", three boards: the question, saved on a phone, not saved). Picked with b1 (Arun, 1 Dec 2026): a holding named at setup step 2 gets its own card and Confirm; a member who is not an admin may not pause and is offered her own quiet hours; Hide amounts from the chat has no audit row, while pause and resume keep theirs; pause typed offline waits in the outbox. Arun, 8 Dec 2026 (yes on PR #194, keeping the drawn setup): the invited member's answers are As it happens, A daily summary, A weekly summary and Only when I ask; she is told what an admin adds or changes in what she may see and how the household's total moves (ARCHITECTURE 8.4); her answer writes no audit row; nothing reaches her unasked until she answers. Built on stub data (8 Dec 2026), as drawn except: the chips wrap to two rows at 1440 when four long ones do not fit (the sheet never cuts a chip); /add opens Add anything (MA-197's card); names and figures are household-v5's; Help's What's due row says this week, as the chat answers the week (the board says the next 30 days); the refusal of /add to a member and the re-ask when a holding is typed in another currency are worded in the build, not drawn; in the stub the first-run setup opens with ?setup=owner or ?setup=invited, since the stub household is never new.",
+      "notes": "Arun kept /pause and /resume as the kill switch (24 Oct 2026); since MA-307 there is no PAUSE stance to confuse it with. The command menu board (ds-v1 Telegram kit controls · 8) is redrawn from /mute to /pause. Picked boards: Telegram kit controls · 8 · Reply keyboard and command menu; Telegram chats · b · Adding a holding from a factsheet. The onboarding message, the /help reply and the /pause and /resume replies were drawn in MA-158 (25 Oct 2026, Chat basics) and are planned, so its options round covers them. Options round: /pause and /privacy act at once with no Confirm (pause and resume audited; Hide amounts from the chat is not, per the pick b1); the setup answers (a3 to a5) are saved with no Confirm; whether a member may resume a pause the owner made (g2 says anyone may); /help lists /web, /link and /resume, which the kit's command menu (board 8) and ARCHITECTURE 8.1 do not have yet. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: the /pause and /resume replies in the chat. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Settled: Who may resume a pause: any admin (Arun, 1 Dec 2026, on MA-371), not the owner alone; the iPhone · Pause and resume board follows when iOS starts. Settled: Whether the first-run setup's answers need a Confirm: no, each answer is saved as it is given (Arun, 1 Dec 2026). Settled: Pause and privacy from You: both act at once, named in ARCHITECTURE 2 as the two exceptions to the card-and-Confirm rule (Arun, 1 Dec 2026). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; b1, a card per setup step and chips that follow the conversation. Spec: Web v4 · Chat basics. Drawn: an invited member's short setup: how often to be told things (8 Dec 2026, on MA-35: Web v4 · Chat basics, \"An invited member’s setup\", three boards: the question, saved on a phone, not saved). Picked with b1 (Arun, 1 Dec 2026): a holding named at setup step 2 gets its own card and Confirm; a member who is not an admin may not pause and is offered her own quiet hours; Hide amounts from the chat has no audit row, while pause and resume keep theirs; pause typed offline waits in the outbox. Arun, 8 Dec 2026 (yes on PR #194, keeping the drawn setup): the invited member's answers are As it happens, A daily summary, A weekly summary and Only when I ask; she is told what an admin adds or changes in what she may see and how the household's total moves (ARCHITECTURE 8.4); her answer writes no audit row; nothing reaches her unasked until she answers. Built on stub data (8 Dec 2026), as drawn except: the chips wrap to two rows at 1440 when four long ones do not fit (the sheet never cuts a chip); /add opens Add anything (MA-197's card); names and figures are household-v5's; Help's What's due row says this week, as the chat answers the week (the board says the next 30 days); the refusal of /add to a member and the re-ask when a holding is typed in another currency are worded in the build, not drawn; in the stub the first-run setup opens with ?setup=owner or ?setup=invited, since the stub household is never new. Built beyond the board in review round 2, for Arun's word at the merge: an amount typed beside the setup holding's open card changes its value there; /add typed during the setup points to step 2; a folded line that cannot reopen is drawn without its Change.",
       "undrawn": [],
       "open": []
     },

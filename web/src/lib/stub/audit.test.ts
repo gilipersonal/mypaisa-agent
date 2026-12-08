@@ -17,6 +17,7 @@ import { ledgerMisses, ledgerOf } from './audit-ledger.ts';
 import { StubAuditSource, addDays, auditScenarioOf, counted, rangeLabel, sizeLabel, sumMoney } from './audit.ts';
 import { dayLabel } from './dates.ts';
 import { SCENES } from './figures-v5.ts';
+import { HouseholdClock } from './clock.ts';
 import { StubHousehold, v5Figures } from './household.ts';
 import { V5, adminOf, assetOf, debtOf, figuresWith, nonAdmins } from './oracle.ts';
 
@@ -659,3 +660,108 @@ describe('MA-35 AC5: the household’s pause and its resume keep their audit row
 		expect((await empty.changes('household', WEEK)).total).toBe(1);
 	});
 });
+
+describe('MA-35 AC5: a pause and a file opened share one count of rows and runs (review round 2)', () => {
+	/** Every row id on the household's list, every run each row names, and the rows' stories by id. */
+	async function listed(s: StubAuditSource) {
+		const list = await s.changes('household', ALL);
+		return ids(list.days) as number[];
+	}
+
+	it('MA-35 AC5: pause, then open a file, in either order: the ids differ and the pause’s story is the pause’s (R2-f1)', async () => {
+		for (const order of ['pause first', 'open first'] as const) {
+			const s = admin('later');
+			let pauseId = 0;
+			let openedRow = 0;
+			const pause = async () => {
+				const before = (await s.changes('household', ALL)).first ?? 0;
+				s.paused('paused', ADMIN.id, `${TODAY}T10:20`);
+				pauseId = (await s.changes('household', ALL)).first ?? 0;
+				expect(pauseId).toBeGreaterThan(before);
+			};
+			const open = async () => {
+				// the board's own 10:06 opening is given out first; the next is a new row
+				await s.open('xlsx');
+				openedRow = (await s.open('xlsx')).row;
+			};
+			if (order === 'pause first') {
+				await pause();
+				await open();
+			} else {
+				await open();
+				await pause();
+			}
+			expect(openedRow).not.toBe(pauseId);
+			expect((await s.row(pauseId)).heading).toBe('Paused');
+			expect((await s.row(openedRow)).heading).toBe('File opened');
+			const all = await listed(s);
+			expect(new Set(all).size).toBe(all.length);
+			// one count of runs too: the pause's run and the opening's run are not the same run
+			expect(await runOf(s, pauseId)).not.toBe(await runOf(s, openedRow));
+		}
+	});
+
+	it('MA-35 AC5: after a mix of pauses, resumes and openings, every row id and every run on the list is unique (R2-f1)', async () => {
+		const s = admin('now');
+		const first = (await s.changes('household', ALL)).first ?? 0;
+		s.paused('paused', ADMIN.id, `${TODAY}T10:06`);
+		await s.open('cas');
+		await s.open('cas');
+		s.paused('resumed', ADMIN.id, `${TODAY}T10:07`);
+		await s.open('cas');
+		s.paused('paused', ADMIN.id, `${TODAY}T10:08`);
+		s.paused('resumed', ADMIN.id, `${TODAY}T10:09`);
+		await s.open('cas');
+		const all = await listed(s);
+		expect(new Set(all).size).toBe(all.length);
+		// the rows written here (the ledger’s own may share a run; the first CAS opening is the board’s): seven, each with a run of its own, none the ledger's
+		const written = all.filter((id) => id > first);
+		expect(written).toHaveLength(7);
+		const runs = await Promise.all(written.map((id) => runOf(s, id)));
+		expect(new Set(runs).size).toBe(7);
+		expect(runs.some((r) => r in LEDGER.runDetails || LEDGER.runsToday.some((t) => t.id === r))).toBe(false);
+		// each row's story is its own
+		for (const id of all) expect((await s.row(id)).id).toBe(id);
+	});
+
+	it('MA-35 AC5: a resume after the household’s midnight is in Audit’s Today and the last 7 days (R2-f2)', async () => {
+		// the household's clock made at 23:50 London on the figure set's day; it is now 00:10 the next morning there
+		const made = new Date(Date.UTC(2026, 11, 2, 23, 50));
+		const later = new Date(Date.UTC(2026, 11, 3, 0, 10));
+		const days = new HouseholdClock(TODAY, made);
+		let now = made;
+		const s = new StubAuditSource({ me: ADMIN.id, days, now: () => now });
+		s.paused('paused', ADMIN.id, `${days.wall(made).date}T${days.wall(made).time}`);
+		now = later;
+		const w = days.wall(later);
+		expect(w.date).toBe(addDays(TODAY, 1));
+		s.paused('resumed', ADMIN.id, `${w.date}T${w.time}`);
+		const today = await s.changes('household', { ...WEEK, range: { kind: 'today' } });
+		expect(today.days[0]?.items[0]).toMatchObject({ title: 'MyPaisa resumed for the household', time: '00:10' });
+		expect(today.days[0]?.label).toBe(`Today · ${dayLabel(w.date)}`);
+		const week = await s.changes('household', WEEK);
+		expect(ids(week.days)[0]).toBe(today.days[0]?.items[0]?.id);
+		// the pause before midnight is yesterday's now
+		expect(week.days[1]?.label).toBe(`Yesterday · ${dayLabel(TODAY)}`);
+		// with no clock given, the lists stay on the figure set's day, as before
+		expect(admin().today).toBe(TODAY);
+	});
+
+	it('MA-35 AC5: a ledger that cannot be built never fails the pause: the row is kept, and the list fails on its own (R2-f11)', async () => {
+		const planted = figuresWith((set) => {
+			set.assets = set.assets.filter((a) => a.id !== 'infosys');
+		});
+		const s = new StubAuditSource({ me: ADMIN.id, household: new StubHousehold({ figures: planted }) });
+		expect(() => {
+			s.paused('paused', ADMIN.id, `${TODAY}T21:10`);
+			s.paused('resumed', ADMIN.id, `${TODAY}T21:40`);
+		}).not.toThrow();
+		await expect(s.changes('household', WEEK)).rejects.toThrow(/infosys/);
+	});
+});
+
+/** The run a row names on its story ("Run r-1245 · …"), or none. */
+async function runOf(s: StubAuditSource, id: number): Promise<string> {
+	const { run } = await s.row(id);
+	return 'id' in run ? run.id : '';
+}

@@ -428,7 +428,9 @@ export class FakeTransport implements ChatTransport {
 			return;
 		}
 		// MA-35: a command typed as another script's words (/add, /update), Help, pause, Hide amounts, the setup's answers.
-		// A command goes to the rest of the chat even while a setup question waits.
+		// A command goes to the rest of the chat even while a setup question waits, except /add during the owner's setup,
+		// which points to step 2 rather than start an add the setup's next answer would cut across (R2-f6).
+		if (!command && this.#setup.addDuring(message)) return;
 		const alias = aliasOf(message.text);
 		if (alias) {
 			this.#answer({ ...message, text: alias }, true);

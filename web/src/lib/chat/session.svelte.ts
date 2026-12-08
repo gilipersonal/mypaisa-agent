@@ -163,13 +163,20 @@ export class ChatSession {
 		}
 	}
 
-	/** MA-35: a command a button sends as typed words (the pause's Resume, a pause's Try again). Offline it waits like
-	 * any message, once: while one like it waits, another tap queues nothing. Returns whether it was sent or queued. */
+	/** MA-35: a command a button sends as typed words (the pause's Resume, a pause's Try again). It goes once: while one
+	 * like it waits offline, is sending, or was just sent and has no answer yet, another tap sends nothing, online too
+	 * (R2-f53: a double-click on Resume sends one "resume"); the button stays enabled. Returns whether it was sent or
+	 * queued. */
 	async command(text: string, same: RegExp): Promise<boolean> {
-		const waits = this.timeline.messages.some(
-			(m) => m.role === 'member' && m.delivery === 'waiting' && same.test(m.text.trim())
-		);
-		if (!this.online && waits) return false;
+		const messages = this.timeline.messages;
+		const now = this.#now().getTime();
+		const pending = messages.some((m, i) => {
+			if (m.role !== 'member' || !same.test(m.text.trim())) return false;
+			if (m.delivery === 'waiting' || m.delivery === 'sending') return true;
+			const answered = messages.slice(i + 1).some((a) => a.role === 'agent');
+			return !answered && now - Date.parse(m.at) < UNANSWERED_MS;
+		});
+		if (pending) return false;
 		await this.send(text);
 		return true;
 	}
@@ -227,6 +234,9 @@ export class ChatSession {
 		this.queries.setQueryData<Timeline>(chatKeys.timeline, (t) => fn(t ?? emptyTimeline()));
 	}
 }
+
+/** How long a command just sent, with no answer yet, holds back the same command (R2-f53). */
+const UNANSWERED_MS = 10_000;
 
 const KEY = Symbol('mp.chat');
 

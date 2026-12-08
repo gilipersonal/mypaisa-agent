@@ -1,5 +1,6 @@
 <script lang="ts">
 	// MA-35: the chat basics' glyphs by name (the card schema names them; each door draws its own), always decorative.
+	import Bell from '@lucide/svelte/icons/bell';
 	import BellOff from '@lucide/svelte/icons/bell-off';
 	import CalendarIcon from '@lucide/svelte/icons/calendar';
 	import ChartPie from '@lucide/svelte/icons/chart-pie';
@@ -7,6 +8,7 @@
 	import CirclePause from '@lucide/svelte/icons/circle-pause';
 	import CirclePlay from '@lucide/svelte/icons/circle-play';
 	import CirclePlus from '@lucide/svelte/icons/circle-plus';
+	import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Eye from '@lucide/svelte/icons/eye';
@@ -18,6 +20,8 @@
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+	// lucide's `history`, under its current name (the board's "Missed while paused" glyph)
+	import RotateCcwClock from '@lucide/svelte/icons/rotate-ccw-clock';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -49,7 +53,10 @@
 		clock: Clock,
 		check: CircleCheck,
 		trending: TrendingUp,
-		rotate: RotateCcw
+		rotate: RotateCcw,
+		history: RotateCcwClock,
+		bell: Bell,
+		clipboard: ClipboardCheck
 	} as const;
 	const Icon = $derived(name in ICONS ? ICONS[name as keyof typeof ICONS] : MessageCircle);
 </script>

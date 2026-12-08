@@ -473,3 +473,50 @@ describe('MA-35 AC2: the chips that follow a reply', () => {
 		expect(r.last()?.follow).toBeUndefined();
 	});
 });
+
+describe('MA-35 AC5: pause and resume after review round 2', () => {
+	it('MA-35 AC5: a ledger that fails never fails the pause: the flag stands, the door is told, and the reply comes (R2-f11)', async () => {
+		/** How many pause frames the door had when each row was written. */
+		const told: number[] = [];
+		let frames: StreamFrame[] = [];
+		const r = rig(ADMIN.id, {
+			audit: () => {
+				told.push(frames.filter((f) => f.event === 'household.paused').length);
+				throw new Error('the ledger cannot be built');
+			}
+		});
+		frames = r.frames;
+		await r.say('pause');
+		expect(r.pause.get()?.by).toBe(ADMIN.id);
+		expect(notice(r.last()).body.over).toBe('Paused · at once');
+		await r.say('resume');
+		expect(r.pause.get()).toBeUndefined();
+		expect(notice(r.last()).body.over).toBe('Resumed · at once');
+		// each row is written after the door is told: the pause's after its frame, the resume's after its own
+		expect(told).toEqual([1, 2]);
+	});
+
+	it('MA-35 AC5: the told card and “paused already” name the day of a pause made on an earlier day (R2-f12)', async () => {
+		const pause = new StubPause(store());
+		pause.pause({ by: ADMIN.id, at: '2026-12-01T21:10:00Z' });
+		const r = rig(MEMBER.id, { pause });
+		expect(notice(r.last()).body.title).toBe(`${ADMIN.name} paused MyPaisa at 21:10 on Tue 1 Dec`);
+		await r.say('pause');
+		expect(r.last()?.text).toBe(`MyPaisa is paused already: ${ADMIN.name} paused it at 21:10 on Tue 1 Dec.`);
+		// the same day: the time alone, as the chat's line says it
+		const today = new StubPause(store());
+		today.pause({ by: ADMIN.id, at: '2026-12-02T20:00:00Z' });
+		expect(notice(rig(MEMBER.id, { pause: today }).last()).body.title).toBe(`${ADMIN.name} paused MyPaisa at 20:00`);
+	});
+
+	it('MA-35 AC5: the resumed card draws the board’s glyphs: history, bell, and the clipboard on its audit line (R2-f55)', async () => {
+		const r = rig();
+		await r.say('pause');
+		await r.say('resume');
+		expect(
+			notice(r.last())
+				.body.lines?.slice(0, 2)
+				.map((l) => l.icon)
+		).toEqual(['history', 'bell']);
+	});
+});

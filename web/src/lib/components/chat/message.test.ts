@@ -12,10 +12,20 @@ const agent = (text: string, lead?: string): ChatMessage => ({
 	phase: 'done',
 	...(lead ? { lead } : {})
 });
+/** Removes every match, again and again until none is left. */
+function stripAll(s: string, pattern: RegExp): string {
+	let out = s;
+	for (let before = ''; before !== out;) {
+		before = out;
+		out = out.replace(pattern, '');
+	}
+	return out;
+}
 const words = (m: ChatMessage, hidden = false) =>
-	(/<div class="ait">(.*?)<\/div>/s.exec(render(MessageCase, { props: { message: m, hidden } }).body)?.[1] ?? '')
-		.replace(/<!--[^>]*-->/g, '')
-		.trim();
+	stripAll(
+		/<div class="ait">(.*?)<\/div>/s.exec(render(MessageCase, { props: { message: m, hidden } }).body)?.[1] ?? '',
+		/<!--[^>]*-->/g
+	).trim();
 
 describe('MA-35 AC1: a reply’s opening words in bold', () => {
 	it('MA-35 AC1: “Welcome to MyPaisa.” bold, the rest as it was', () => {

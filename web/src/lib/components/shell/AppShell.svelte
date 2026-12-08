@@ -118,15 +118,17 @@
 		homeReviewOf(window.location.search)
 	);
 	provideWealth(wealth);
+	/** MA-35: the household's clock (London's time on the figure set's day), shared by the chat, the pause's words and
+	 * Audit's lists (R2-f2: a resume after the household's midnight is in Audit's Today). */
+	const days = new HouseholdClock(household.today, new Date());
 	// Audit, Files and Activity read the same member's ledger (MA-184), so ?as= set on Home carries over to them.
 	const audit = new StubAuditSource({
 		me: household.me,
 		empty: startsEmpty(window.location.search) || setup?.kind === 'owner',
-		scenario: auditScenarioOf(window.location.search)
+		scenario: auditScenarioOf(window.location.search),
+		days
 	});
 	provideAudit(audit);
-	/** MA-35: the household's clock (London's time on the figure set's day), shared by the chat and the pause's words. */
-	const days = new HouseholdClock(household.today, new Date());
 	const privacy = new PrivacyMode(storage());
 	providePrivacy(privacy);
 	const headerChoice = provideHeaderChoice(new HeaderChoice(storage()));

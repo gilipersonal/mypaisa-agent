@@ -12,10 +12,14 @@ export { RESUMED, bannerWords, chatLine, pauseOf, type DoorPause } from './pause
 /** Where a Resume was tapped: the chat's line (or its card), or a page's banner. */
 export type ResumeFrom = 'chat' | 'page';
 
+/** How long the status region says the resume before it clears, so it is spoken once and leaves no page holding it. */
+export const RESUMED_MS = 8000;
+
 export class PauseState {
 	flag = $state<DoorPause | undefined>();
-	/** What the status region says after a resume; cleared when it is paused again. */
+	/** What the status region says after a resume; cleared a few seconds later (R2-f52), or when it is paused again. */
 	resumed = $state(false);
+	#clear: (() => void) | undefined;
 
 	constructor(
 		/** Whether the signed-in member may resume it. */
@@ -23,19 +27,42 @@ export class PauseState {
 		/** Resume, from the chat's line or a page's banner: it is said in the chat, as "resume" typed. */
 		readonly resume: (from: ResumeFrom) => void,
 		/** The household's clock, shared with the chat, so its line, the banner and the cards agree on day and time. */
-		readonly clock: HouseholdClock = new HouseholdClock()
+		readonly clock: HouseholdClock = new HouseholdClock(),
+		/** Runs `fn` after `ms`; returns what cancels it. */
+		readonly later: (fn: () => void, ms: number) => () => void = (fn, ms) => {
+			const t = setTimeout(fn, ms);
+			return () => {
+				clearTimeout(t);
+			};
+		}
 	) {}
 
 	/** Applies a `household.paused` frame. */
 	apply(data: Record<string, unknown>): void {
 		const next = pauseOf(data);
 		if (next === null) {
-			if (this.flag) this.resumed = true;
+			if (this.flag) this.#said();
 			this.flag = undefined;
 		} else if (next) {
 			this.flag = next;
-			this.resumed = false;
+			this.#quiet();
 		}
+	}
+
+	/** The resume is said, then the region clears once it has been spoken. */
+	#said(): void {
+		this.#clear?.();
+		this.resumed = true;
+		this.#clear = this.later(() => {
+			this.#clear = undefined;
+			this.resumed = false;
+		}, RESUMED_MS);
+	}
+
+	#quiet(): void {
+		this.#clear?.();
+		this.#clear = undefined;
+		this.resumed = false;
 	}
 
 	/** The status region's words: what stands while it is paused, the resume once it is lifted, else nothing. */

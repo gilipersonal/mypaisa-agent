@@ -18,6 +18,7 @@ import type { HouseholdClock } from '#lib/stub/clock.ts';
 import { HOLDINGS, holdingNamed, money as moneyIn, type FlowHolding } from '#lib/stub/flows.ts';
 import { ownerOf, type StubAsset, type StubHousehold, type StubMember } from '#lib/stub/household.ts';
 import { COUNTRY_WORD, kindWord, listWords } from '#lib/stub/record-parts.ts';
+import { inCurrency } from '#lib/stub/rates.ts';
 import { HOUSEHOLD, toGbp, totals } from '#lib/stub/sums.ts';
 import { amountOf } from './flows.ts';
 import type { Follow } from './basics.ts';
@@ -133,6 +134,9 @@ export class SetupScript {
 	#done = false;
 	/** An answer is being saved: a folded line tapped then reopens nothing. */
 	#saving = false;
+	/** An invited member's line reopened after her setup ended: the answer it had, put back if she says something else
+	 * (R2-f5). */
+	#reopened: { step: Step; answer: { id: string; value: string } } | undefined;
 	/** A holding named at step 2, on its own card: open until Confirm, Cancel or Edit is tapped, and only then. */
 	#holding:
 		| {
@@ -181,17 +185,51 @@ export class SetupScript {
 	answer(message: Outgoing): boolean {
 		const asking = this.#asking;
 		const text = message.text.trim();
-		if (!asking || message.file || text.startsWith('/') || text.endsWith('?')) return false;
+		if (message.file || text.endsWith('?')) return false;
+		// An amount typed beside the holding's open card changes its value there (R2-f8: "Or say what to change").
+		if (this.#holding?.state === 'open' && !text.startsWith('/') && this.#changeHolding(message.id, text)) return true;
+		if (!asking || text.startsWith('/')) return false;
 		if (asking.step === 'hold') {
 			this.#typedHolding(message.id, text);
 			return true;
 		}
 		const id = this.#typedAnswer(asking.step, text);
 		if (id) {
+			this.#reopened = undefined;
 			this.#tap(asking.step, id);
 			return true;
 		}
+		// Her setup has ended and she reopened her line: words it cannot read go to the rest of the chat, and the question
+		// closes with the answer it had (R2-f5: "Portfolio", "no pings after 9 pm").
+		if (this.#done && this.#reopened?.step === asking.step) {
+			this.#answers.set(asking.step, this.#reopened.answer);
+			this.#reopened = undefined;
+			this.#asking = undefined;
+			this.#send(asking.turn, this.#turnText(asking.turn), []);
+			return false;
+		}
 		this.#reask(asking, undefined, typedNote(asking.step));
+		return true;
+	}
+
+	/** R2-f6: /add (or "Add a holding") typed while the owner's setup waits: adding is step 2, so it points there and
+	 * starts nothing, and the next words still answer the setup's question. */
+	addDuring(message: Outgoing): boolean {
+		const text = message.text.trim();
+		if (!/^\/add$|^add a holding\.?$/i.test(text) || this.scenario?.kind !== 'owner' || !this.pending) return false;
+		const asking = this.#asking;
+		const example = this.#example();
+		const like = example ? `, like “${example}”` : '';
+		if (asking?.step === 'hold') {
+			this.#reask(asking, undefined, `Add it here, at step 2: type it${like}, or send a file.`);
+			return true;
+		}
+		const words = this.#answers.has('hold')
+			? 'What you hold was step 2 of the setup. Answer its last question first; then add anything with /add.'
+			: 'Adding what you hold is step 2 of the setup, straight after this question: answer it first, then type it there or send a file.';
+		this.host.after(`${message.id}.add`, () => {
+			this.host.emit('message', { id: message.id, role: 'agent', text: words });
+		});
 		return true;
 	}
 
@@ -329,6 +367,7 @@ export class SetupScript {
 	#saved(step: Step, id: string, turn: string): void {
 		const h = this.host.household();
 		this.#saving = false;
+		this.#reopened = undefined;
 		if (!h) return;
 		if (step === 'currency') this.host.emit('settings.currency', { currency: id });
 		if (step === 'told' || step === 'often') h.setToldHow(h.me, id);
@@ -365,6 +404,8 @@ export class SetupScript {
 			.at(-1);
 		if (!step) return;
 		const waiting = this.#asking;
+		const had = this.#answers.get(step);
+		this.#reopened = this.#done && had ? { step, answer: had } : undefined;
 		this.#answers.delete(step);
 		if (waiting && waiting.turn !== turn) this.#send(waiting.turn, this.#turnText(waiting.turn), []);
 		this.#ask(step, turn, this.#turnText(turn));
@@ -391,8 +432,7 @@ export class SetupScript {
 		if (!h || !asking) return;
 		const x = holdingNamed(text);
 		const record = x ? h.figures.assets.find((a) => a.id === x.id) : undefined;
-		const written = /[£₹$€]\s?\d[\d,]*(?:\.\d{1,2})?/.exec(text)?.[0];
-		const typed = written ? amountOf(written, record?.ccy) : undefined;
+		const typed = amountIn(text, record?.ccy);
 		if (!x || !typed || !record) {
 			const example = this.#example();
 			this.#reask(
@@ -423,7 +463,7 @@ export class SetupScript {
 				id: turn,
 				role: 'agent',
 				text: '',
-				cards: [this.#foldCard(`${turn}.fold`, [this.#row('hold')], false), this.#confirm('open')]
+				cards: [this.#foldCard(`${turn}.fold`, [this.#row('hold')], false, true), this.#confirm('open')]
 			});
 		});
 	}
@@ -443,6 +483,9 @@ export class SetupScript {
 			held.state = 'cancelled';
 			this.host.emit('card', { card: this.#confirm('cancelled') });
 			this.#answers.set('hold', { id: 'later', value: 'Later' });
+			// R2-f3: the line step 2 was asked on now says Later, so a tap on that card reopens what it shows
+			const asked = this.#askedIn.get('hold');
+			if (asked !== undefined) this.#resend(asked);
 			if (!admin) {
 				this.host.emit('message', {
 					id: `${held.card}.refused`,
@@ -456,6 +499,8 @@ export class SetupScript {
 			this.host.emit('card', { card: this.#confirm('cancelled') });
 			this.#answers.delete('hold');
 			this.host.after(`${held.card}.again`, () => {
+				// R2-f4: a folded line reopened meanwhile asks first; step 2 follows it once that answer is saved
+				if (this.#asking || this.#saving) return;
 				this.#ask('hold', `${held.turn}.again`);
 			});
 			this.#holding = undefined;
@@ -475,10 +520,13 @@ export class SetupScript {
 		const money = (n: number, ccy: Currency = a?.ccy ?? 'GBP') =>
 			formatMoney(String(n), ccy, { whole: Number.isInteger(n) });
 		const value = a ? money(a.value) : '';
-		// Net worth is the household's, in pounds: a holding in another currency counts at the day's rate.
+		// Net worth is the household's, in the base currency chosen at step 1 (R2-f7): worked out in pounds, a holding in
+		// another currency at the day's rate, then the total at the day's rate, rounded once, as Home's hero does.
+		const base = CURRENCIES.find((c) => c.id === this.#answers.get('currency')?.id)?.id ?? 'GBP';
+		const inBase = (gbp: number) => (h && base !== 'GBP' ? Math.round(inCurrency(gbp, 'GBP', base, h.rates)) : gbp);
 		const counted = a && h ? Math.round(toGbp(a.value, a.ccy, h.rates)) : 0;
-		const after = (held?.before ?? 0) + counted;
-		const was = held?.before === undefined ? 'nothing yet' : money(held.before, 'GBP');
+		const after = inBase((held?.before ?? 0) + counted);
+		const was = held?.before === undefined ? 'nothing yet' : money(inBase(held.before), base);
 		const kind = a ? kindWord(a.kind).toLowerCase() : 'holding';
 		const open = state === 'open';
 		const rows: CardRow[] = [
@@ -486,7 +534,7 @@ export class SetupScript {
 			{ label: 'Account', value: a?.account ?? '' },
 			{ label: 'Value', value: open ? `${value}, from your message` : value },
 			{ label: 'Where', value: a ? `${COUNTRY_WORD[a.country]} · ${CCY_WORD[a.ccy]}` : '' },
-			{ label: 'Net worth', value: `${was} → ${money(after, 'GBP')}` }
+			{ label: 'Net worth', value: `${was} → ${money(after, base)}` }
 		];
 		return {
 			type: 'confirm',
@@ -544,6 +592,8 @@ export class SetupScript {
 			});
 			return;
 		}
+		// R2-f10: the owner's lines no longer reopen: each is drawn again with no button and no "Change"
+		for (const turn of new Set(this.#askedIn.values())) this.#resend(turn);
 		const ccy = CURRENCIES.find((c) => c.id === this.#answers.get('currency')?.id) ?? CURRENCIES[0];
 		const added = this.#holding?.asset;
 		const first =
@@ -580,9 +630,10 @@ export class SetupScript {
 		const rows = this.#rowsIn(turn);
 		const h = this.host.household();
 		const lead = text && turn === this.#fold.turn && h ? this.#lead(h) : undefined;
+		const fixed = this.#done && this.scenario?.kind !== 'invited';
 		const fold =
 			rows.length > 0
-				? [this.#foldCard(turn === this.#fold.turn ? this.#fold.card : `${turn}.fold`, rows, saving)]
+				? [this.#foldCard(turn === this.#fold.turn ? this.#fold.card : `${turn}.fold`, rows, saving, fixed)]
 				: [];
 		this.host.emit('message', {
 			id: turn,
@@ -606,14 +657,51 @@ export class SetupScript {
 		return { label: LABEL[step], value: this.#answers.get(step)?.value ?? '' };
 	}
 
-	#foldCard(id: string, rows: CardRow[], saving: boolean): QuestionCard {
+	#foldCard(id: string, rows: CardRow[], saving: boolean, fixed = false): QuestionCard {
 		return this.#questionCard(id, {
 			over: 'Setup',
 			title: 'Setup · saved as you answered',
 			state: 'folded',
 			answers: [],
-			fold: { head: 'Setup · saved as you answered', rows, ...(saving ? { saving: true } : {}) }
+			fold: {
+				head: 'Setup · saved as you answered',
+				rows,
+				...(saving ? { saving: true } : {}),
+				...(fixed ? { fixed: true } : {})
+			}
 		});
+	}
+
+	/** Sends `turn` again as it stands: its folded answers, and the question waiting there, if one is. */
+	#resend(turn: string): void {
+		const asking = this.#asking;
+		const cards = asking?.turn === turn ? [this.#questionCard(asking.card, this.#question(asking.step))] : [];
+		this.#send(turn, this.#turnText(turn), cards);
+	}
+
+	/** An amount typed while the holding's card is open: the card's value changes to it, in the holding's currency; one
+	 * typed in another is said and changes nothing. Words with no amount are not read here. */
+	#changeHolding(turn: string, text: string): boolean {
+		const held = this.#holding;
+		const typed = held ? amountIn(text, held.asset.ccy) : undefined;
+		if (!held || !typed) return false;
+		const say = (words: string) => {
+			this.host.after(`${turn}.change`, () => {
+				this.host.emit('message', { id: turn, role: 'agent', text: words });
+			});
+		};
+		if (typed.ccy !== held.asset.ccy) {
+			say(
+				`${held.asset.name} is held in ${CCY_WORD[held.asset.ccy]}, and you typed ${CCY_WORD[typed.ccy]}. Type its value in ${CCY_WORD[held.asset.ccy]}. Nothing changed.`
+			);
+			return true;
+		}
+		held.asset = { ...held.asset, value: typed.amount };
+		this.host.emit('card', { card: this.#confirm('open') });
+		say(
+			`Changed on its card: the value is now ${formatMoney(String(typed.amount), typed.ccy, { whole: Number.isInteger(typed.amount) })}. Nothing is saved until you tap Confirm.`
+		);
+		return true;
 	}
 
 	#questionCard(id: string, body: QuestionBody): QuestionCard {
@@ -621,10 +709,7 @@ export class SetupScript {
 		const fallback =
 			body.state === 'folded'
 				? `${body.fold?.rows.map((r) => `${r.label}: ${r.value}`).join('. ') ?? ''}.${body.fold?.saving ? ` ${SAVING}` : ''}`
-				: `${body.over}: ${body.title} ${body.answers
-						.filter((a) => !a.kind)
-						.map(plain)
-						.join(', ')}.`;
+				: `${body.over}: ${body.title} ${body.answers.map(plain).join(', ')}.`;
 		return { type: 'question', version: CARD_SCHEMA_VERSION, id, fallback, body };
 	}
 
@@ -654,6 +739,17 @@ function valueOf(step: Step, id: string): string | undefined {
 	if (step === 'hold') return id === 'later' ? 'Later' : undefined;
 	if (step === 'often') return OFTEN.find((o) => o.id === id)?.fold;
 	return TOLD.find((o) => o.id === id)?.label;
+}
+
+/** R2-f9: the value in a holding's words: "£22,925", "22925", "22,925 pounds", "₹5,00,000" or "500000 rupees", in the
+ * currency it names or, bare, the holding's. A figure written with its currency comes first; else the last number,
+ * so a name with a number in it ("NASDAQ 100") is not read as its value. */
+function amountIn(text: string, ccy: Currency | undefined): { amount: number; ccy: Currency } | undefined {
+	const found = [...text.matchAll(/(?:[£₹$€]\s?)?\d[\d,]*(?:\.\d{1,2})?(?:\s?(?:rupees|rs\.?|pounds)\b)?/gi)].map((m) =>
+		m[0].trim()
+	);
+	const named = found.find((f) => /[£₹$€]|[a-z]/i.test(f)) ?? found.at(-1);
+	return named ? amountOf(named, ccy) : undefined;
 }
 
 function typedNote(step: Step): string {

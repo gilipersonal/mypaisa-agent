@@ -101,10 +101,15 @@ pnpm --silent format:check
 step "tests: vitest, 90% coverage of src/lib"
 pnpm --silent test:coverage
 # MA-35 review round 1 (R1-f4): the schedules run in Europe/London (ARCHITECTURE 5.3), and a test passed on a laptop
-# in London while it failed on any other clock. The suite runs once more on a clock far from London, so a day or a run
-# time worked out on the viewer's clock fails here.
-step "tests: vitest again on another clock (TZ=Asia/Kolkata), so nothing leans on London's (MA-35)"
-TZ=Asia/Kolkata pnpm --silent exec vitest run
+# in London while it failed on any other clock. The suite runs again on a clock east of London (Kolkata) and on one
+# west of it with a half-hour offset (St John's, R2-a2), so a day or a run time worked out on the viewer's clock fails
+# here. Before each rerun the clock's canary runs alone (R2-a1): it fails when the clock did not reach the tests (a
+# config pinning them to London) or when the canary file is gone.
+for clock in Asia/Kolkata America/St_Johns; do
+  step "tests: vitest again on another clock (TZ=$clock), so nothing leans on London's (MA-35)"
+  TZ=$clock MP_GATE_CLOCK=$clock pnpm --silent exec vitest run src/lib/stub/gate-clock.test.ts
+  TZ=$clock MP_GATE_CLOCK=$clock pnpm --silent exec vitest run
+done
 step "axe: imported in e2e/fixtures/qa.ci.ts alone, and the check's selftest (MA-304, MA-362)"
 axe_check "$PWD"
 ../scripts/web_gates_selftest.sh

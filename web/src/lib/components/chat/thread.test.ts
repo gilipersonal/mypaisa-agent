@@ -6,7 +6,19 @@ import { ChatSession } from '#lib/chat/session.svelte.ts';
 import type { ChatMessage, Timeline } from '#lib/chat/timeline.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { StubPause } from '#lib/stub/pause.ts';
-import { freshThread, holdsOffline, openQuestion, typedOffline, waitingFor } from './thread.ts';
+import type { QuestionCard } from '#lib/cards/flow.ts';
+import { suggestionsFor } from '#lib/chat/chips.ts';
+import {
+	chipAction,
+	focusAfterAnswer,
+	freshThread,
+	holdsOffline,
+	openQuestion,
+	spokenChange,
+	typedOffline,
+	waitingFor,
+	type Spoken
+} from './thread.ts';
 
 const at = '2026-11-05T20:41:00Z';
 const msg = (over: Partial<ChatMessage>): ChatMessage => ({ id: 'm', role: 'member', at, text: 'hi', ...over });
@@ -149,5 +161,72 @@ describe('MA-35 AC1: what the composer says while the conversation waits', () =>
 		expect(waitingFor([agent([open, saving])])).toBe('Saving your answer…');
 		expect(openQuestion([agent([open, saving])])).toBe('q');
 		expect(openQuestion([agent([saved])])).toBeUndefined();
+	});
+});
+
+describe('MA-35 AC1: the focus and the spoken words as the setup moves (review round 2)', () => {
+	const question = (id: string, state: 'open' | 'folded', saving = false): QuestionCard => ({
+		type: 'question',
+		version: 1,
+		id,
+		fallback: id,
+		body: {
+			over: 'Setup · 1 of 3',
+			title: 'Which currency should totals be in?',
+			state,
+			answers: state === 'open' ? [{ id: 'GBP', label: 'Pounds (GBP)' }] : [],
+			...(state === 'folded' ? { fold: { rows: [{ label: 'Base currency', value: 'Pounds (GBP)' }], saving } } : {})
+		}
+	});
+	const turn = (cards: QuestionCard[]): ChatMessage => ({ id: 'setup', role: 'agent', at: '', text: '', cards });
+
+	it('MA-35 AC1: an answer tapped: its fold while it saves, then the next question, or the composer at the end (R2-f50)', () => {
+		// the tapped question still open: nothing moves yet
+		expect(
+			focusAfterAnswer([turn([question('setup.currency.1', 'open')])], 'setup', 'setup.currency.1')
+		).toBeUndefined();
+		// saving: the fold takes it
+		expect(focusAfterAnswer([turn([question('setup.fold', 'folded', true)])], 'setup', 'setup.currency.1')).toEqual({
+			kind: 'fold',
+			id: 'setup.fold'
+		});
+		// saved, with the next question asked: the next question's first answer takes it
+		expect(
+			focusAfterAnswer(
+				[turn([question('setup.fold', 'folded'), question('setup.hold.2', 'open')])],
+				'setup',
+				'setup.currency.1'
+			)
+		).toEqual({ kind: 'next' });
+		// saved, and none to come: the composer
+		expect(focusAfterAnswer([turn([question('setup.fold', 'folded')])], 'setup', 'setup.often.3')).toEqual({
+			kind: 'composer'
+		});
+	});
+
+	it('MA-35 AC1: the polite region speaks only what changed in a reply sent again (R2-f51)', () => {
+		const welcome = 'Welcome to MyPaisa. Three questions to set up.';
+		const first: Spoken = { id: 'setup', parts: [welcome, 'Setup · 1 of 3: Which currency? Pounds (GBP).'] };
+		expect(spokenChange(undefined, first)).toBe(`${welcome} Setup · 1 of 3: Which currency? Pounds (GBP).`);
+		const saving: Spoken = { id: 'setup', parts: [welcome, 'Base currency: Pounds (GBP). Saving your answer…'] };
+		expect(spokenChange(first, saving)).toBe('Base currency: Pounds (GBP). Saving your answer…');
+		expect(spokenChange(saving, saving)).toBe('');
+		// another reply is spoken whole
+		expect(spokenChange(saving, { id: 'm2', parts: ['Amounts shown again on this browser.', ''] })).toBe(
+			'Amounts shown again on this browser.'
+		);
+	});
+});
+
+describe('MA-35 AC5: the Resume chip resumes through the pause (review round 2)', () => {
+	it('MA-35 AC5: the chip’s Resume and Help’s /resume go to the pause, as the line’s Resume does (R2-f54)', () => {
+		const chip = suggestionsFor([], { admin: true, paused: true }).find((c) => c.label === 'Resume');
+		expect(chip).toBeDefined();
+		expect(chipAction(chip?.run ?? '')).toBe('resume');
+		expect(chipAction('/resume')).toBe('resume');
+		expect(chipAction('chat.file')).toBe('file');
+		expect(chipAction('chat.add')).toBe('add');
+		expect(chipAction('What’s our net worth?')).toBe('send');
+		expect(chipAction('resume the digest')).toBe('send');
 	});
 });

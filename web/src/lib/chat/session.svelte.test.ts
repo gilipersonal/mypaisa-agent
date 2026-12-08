@@ -270,9 +270,31 @@ describe('MA-35 AC5: a Resume tapped offline waits once, as “resume” typed',
 		await vi.waitFor(() => {
 			expect(r.transport.sent.map((m) => m.text)).toEqual(['resume']);
 		});
-		// online it is sent each time it is tapped
+		// online, once the last one is answered, a new tap sends again
+		r.transport.emit({ id: undefined, event: 'message', data: { id: 'reply1', role: 'agent', text: 'Back on.' } });
 		expect(await r.session.command('resume', resume)).toBe(true);
 		expect(r.transport.sent).toHaveLength(2);
+		stop();
+	});
+
+	it('MA-35 AC5: online, a double-click on Resume sends one “resume” until it is answered (R2-f53)', async () => {
+		const r = signalled(true);
+		const stop = r.session.start();
+		const resume = /^\/?resume\.?$/i;
+		// the second tap lands while the first is still sending
+		const first = r.session.command('resume', resume);
+		const second = r.session.command('resume', resume);
+		expect(await first).toBe(true);
+		expect(await second).toBe(false);
+		// and while it is sent but not yet answered
+		expect(await r.session.command('Resume', resume)).toBe(false);
+		expect(r.transport.sent.map((m) => m.text)).toEqual(['resume']);
+		// an answer lets the next tap through
+		r.transport.emit({ id: undefined, event: 'message', data: { id: 'reply', role: 'agent', text: 'Back on.' } });
+		expect(await r.session.command('resume', resume)).toBe(true);
+		expect(r.transport.sent).toHaveLength(2);
+		// another command is not held back by this one
+		expect(await r.session.command('pause', /^\/?pause\.?$/i)).toBe(true);
 		stop();
 	});
 });

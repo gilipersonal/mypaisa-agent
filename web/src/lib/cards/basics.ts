@@ -29,7 +29,10 @@ export const BASICS_ICONS = [
 	'clock',
 	'check',
 	'trending',
-	'rotate'
+	'rotate',
+	'history',
+	'bell',
+	'clipboard'
 ] as const;
 export type BasicsIcon = (typeof BASICS_ICONS)[number];
 
