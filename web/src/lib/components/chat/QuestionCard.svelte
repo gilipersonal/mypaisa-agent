@@ -129,7 +129,11 @@
 		</div>
 		{#if body.lock && body.state === 'open'}
 			<div class="cc-b">
-				<div class="gf-lk"><Lock class="lc" aria-hidden="true" /><span>{body.lock}</span></div>
+				<div class="gf-lk">
+					<Lock class="lc" aria-hidden="true" />
+					<!-- MA-34 (e1): "Only an admin confirms." first, in bold -->
+					{#if body.lock_head}<span><b>{body.lock_head}</b> {body.lock}</span>{:else}<span>{body.lock}</span>{/if}
+				</div>
 			</div>
 		{/if}
 		{#if body.state === 'open' && body.answers.length > 0}

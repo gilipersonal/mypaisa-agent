@@ -50,7 +50,7 @@ export interface FlowHost {
 }
 
 type Kind = 'transaction' | 'value' | 'setting' | 'holding';
-type State = 'asking' | 'changing' | 'working' | 'confirm' | 'saved' | 'cancelled' | 'closed';
+type State = 'asking' | 'changing' | 'working' | 'confirm' | 'saved' | 'cancelled' | 'closed' | 'undone';
 
 const NAMES: Record<Kind, string> = {
 	transaction: 'Log a transaction',
@@ -128,6 +128,11 @@ interface Flow {
 	state: State;
 	asking?: { field: string; card: string; at: Date };
 	confirm?: { card: string; at: Date };
+	/** MA-34 (e1): a saved change to one record, with the record as it was before and as the save left it. Undo is an
+	 * admin's until the record next changes: when the record is no longer what the save left, Undo leaves the card. */
+	undo?: { was: StubAsset; left: StubAsset; row: string };
+	/** The record's name once Undo has left the card, so a stale tap can say why. */
+	undoGone?: string;
 	messages: Msg[];
 }
 
@@ -866,7 +871,8 @@ export class FlowScript {
 			working: 'check it',
 			saved: 'saved',
 			cancelled: 'not saved',
-			closed: 'closed'
+			closed: 'closed',
+			undone: 'undone'
 		};
 		const body: ConfirmBody = {
 			over: over(words[state]),
@@ -884,9 +890,11 @@ export class FlowScript {
 				? `${built.plain} Confirm, Edit or Cancel.`
 				: state === 'saved'
 					? `${built.title}: saved.`
-					: state === 'working'
-						? `${built.title}: working it out with the engine.`
-						: `${built.title}: nothing was saved.`;
+					: state === 'undone'
+						? `${built.title}: undone, reversed by a new event.`
+						: state === 'working'
+							? `${built.title}: working it out with the engine.`
+							: `${built.title}: nothing was saved.`;
 		return this.#card<ConfirmCard>('confirm', id, fallback, body);
 	}
 
@@ -1094,7 +1102,18 @@ export class FlowScript {
 				{ label: 'Holding', value: `${asset?.name ?? ''}, ${asset && h ? holdingWhere(h, asset, x) : ''}` },
 				{ label: 'Amount', value: m(amount) },
 				{ label: 'On', value: day },
-				...(units !== undefined && price ? [{ label: 'Units', value: `about ${about}, at ${price.words}` }] : []),
+				...(units !== undefined && price
+					? [
+							{
+								label: 'Units',
+								value: `about ${about}, at ${price.words}`,
+								// MA-34 (e1): the one field the card is unsure of, with the draft card's amber mark
+								...(x?.broker
+									? { unsure: { mark: 'not exact yet', reason: `Exact with ${x.broker}’s contract note` } }
+									: {})
+							}
+						]
+					: []),
 				...(trades ? [{ label: x?.row ?? '', value: `${m(before)} → ${m(after)}` }] : [])
 			],
 			saved,
@@ -1119,6 +1138,10 @@ export class FlowScript {
 
 	#confirmTap(flow: Flow, action: string): void {
 		const id = flow.confirm?.card;
+		if (id && action === 'confirm.undo') {
+			this.#undo(flow, id);
+			return;
+		}
 		if (!id || flow.state !== 'confirm') return;
 		if (action === 'confirm') this.#save(flow, id);
 		else if (action === 'cancel') {
@@ -1138,23 +1161,19 @@ export class FlowScript {
 		const asset = this.#asset(flow);
 		if (h && flow.kind === 'transaction' && asset && (v.kind === 'bought' || v.kind === 'sold')) {
 			const amount = Number(v.amount ?? 0);
-			h.add(
-				{ ...asset, value: rounded(asset.value + (v.kind === 'sold' ? -amount : amount), 2) },
-				now,
-				'logged in the chat'
-			);
+			const left = { ...asset, value: rounded(asset.value + (v.kind === 'sold' ? -amount : amount), 2) };
+			h.add(left, now, 'logged in the chat');
+			this.#keepUndo(flow, saved, asset, left);
 			this.host.emit('records.changed', { record_id: asset.id, reason: 'updated' });
 		} else if (h && flow.kind === 'value' && asset) {
-			h.add(
-				{
-					...asset,
-					value: Number(v.value ?? asset.value),
-					valued: h.today,
-					...(asset.valuation_due ? { valuation_due: nextValuation(h) } : {})
-				},
-				now,
-				'revalued in the chat'
-			);
+			const left = {
+				...asset,
+				value: Number(v.value ?? asset.value),
+				valued: h.today,
+				...(asset.valuation_due ? { valuation_due: nextValuation(h) } : {})
+			};
+			h.add(left, now, 'revalued in the chat');
+			this.#keepUndo(flow, saved, asset, left);
 			this.host.emit('records.changed', { record_id: asset.id, reason: 'updated' });
 		} else if (h && flow.kind === 'holding') {
 			const record = monzoSavings(v.balance ?? '0', [v.whose ?? this.#me]);
@@ -1164,6 +1183,65 @@ export class FlowScript {
 			this.#settings.set(flow.member, { start: v.start ?? '', until: v.until ?? '', red: v.red === 'yes' });
 		}
 		this.#replace(flow, id, saved);
+		// Another save on the same record: an earlier card's Undo leaves it (MA-34, e1).
+		this.#expireUndos();
+	}
+
+	/** A saved change to one record keeps its Undo, an admin's, until the record next changes (MA-34, e1). */
+	#keepUndo(flow: Flow, saved: ConfirmCard, was: StubAsset, left: StubAsset): void {
+		const row = flow.kind === 'value' ? was.name : (this.#holding(flow)?.row ?? was.name);
+		flow.undo = { was, left, row };
+		saved.body.undo = { until: `Until ${row} next changes · admins only` };
+	}
+
+	/** Undo leaves every saved card whose record has changed since; the card keeps its Saved line. */
+	#expireUndos(): void {
+		const h = this.host.household();
+		for (const flow of this.#flows) {
+			const undo = flow.undo;
+			const id = flow.confirm?.card;
+			if (!undo || !id || flow.state !== 'saved') continue;
+			if (h?.assets.find((a) => a.id === undo.left.id) === undo.left) continue;
+			delete flow.undo;
+			flow.undoGone = undo.row;
+			const card = this.#where(flow, id)?.cards.find((c) => c.id === id) as ConfirmCard | undefined;
+			if (!card) continue;
+			const { undo: _, ...body } = card.body;
+			this.#replace(flow, id, { ...card, body });
+		}
+	}
+
+	/** Undo: the change is reversed by a new event and the record is as it was; both stay in the audit log. Once the
+	 * record has changed again, Undo has gone and the card says so: a change now is a correction in the chat. */
+	#undo(flow: Flow, id: string): void {
+		const h = this.host.household();
+		if (flow.state !== 'saved' || !this.#admin()) return;
+		// Every tap sweeps first, so a record changed since has already taken Undo off the card: say why, once.
+		this.#expireUndos();
+		const undo = flow.undo;
+		if (!h || !undo) {
+			if (flow.undoGone) {
+				this.#say(
+					`${id}.gone`,
+					`${flow.undoGone} has changed since, so Undo has gone. Say what it should be, and it comes as a correction to confirm.`
+				);
+				delete flow.undoGone;
+			}
+			return;
+		}
+		const now = this.host.now();
+		h.add(undo.was, now, 'undone in the chat');
+		delete flow.undo;
+		flow.state = 'undone';
+		const what = flow.kind === 'value' ? 'The valuation' : flow.values.kind === 'sold' ? 'The sale' : 'The purchase';
+		this.#replace(
+			flow,
+			id,
+			this.#confirmCard(flow, 'undone', id, {
+				undone: { at: now.toISOString(), text: `${what} is reversed by a new event; both stay in the audit log.` }
+			})
+		);
+		this.host.emit('records.changed', { record_id: undo.was.id, reason: 'updated' });
 	}
 
 	/** Edit asks which answer to change; the Confirm waits, dimmed, and comes back worked out again (board 6). */
@@ -1278,6 +1356,7 @@ export class FlowScript {
 
 	/** What has waited a day closes in place, quietly: no push and no message (§8.1; board 8). */
 	#sweep(): void {
+		this.#expireUndos();
 		const now = this.host.now();
 		for (const flow of this.#flows) {
 			if (flow.member !== this.#me) continue;
@@ -1365,6 +1444,7 @@ export class FlowScript {
 			text: said,
 			state: 'open',
 			answers: [],
+			lock_head: 'Only an admin confirms.',
 			lock: `${admin} is the household’s admin. Nothing is saved, and nothing is asked.`,
 			action: { id: 'tell', label: `Tell ${admin}` }
 		};

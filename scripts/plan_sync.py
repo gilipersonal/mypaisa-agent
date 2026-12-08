@@ -777,7 +777,8 @@ RECORD_CASES = [
      lambda h: h.replace('name:"A question"', 'name:"A question asked"', 1), r"preview rec-j-v4--v4-question\.gif is older than its boards"),
     ("a flow the record names gone from the Agent Journey", "docs/design/agent-journey.html",
      lambda h: h.replace('id="invite"', 'id="invite-gone"', 1), r"has no flow #invite"),
-    ("a Story Done with no code", "docs/trace.json", lambda t: _set(t, "MA-36", status="Done"), r"MA-36: a Story Done names no code"),
+    # The case clears the code itself, so it holds once MA-36 is built (8 Dec 2026: it relied on MA-36 having none).
+    ("a Story Done with no code", "docs/trace.json", lambda t: _set(t, "MA-36", status="Done", code=[]), r"MA-36: a Story Done names no code"),
     ("a code path that does not exist", "docs/trace.json", lambda t: _set(t, "MA-36", code=["web/src/no-such-file.ts"]),
      r"MA-36: code path 'web/src/no-such-file.ts' matches nothing"),
     ("a story with no estimate", "docs/roadmap.json", lambda r: (r["estimates"].pop("MA-36"), r)[1], r"MA-36 has no estimate"),

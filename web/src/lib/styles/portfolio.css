@@ -1,0 +1,219 @@
+/* The chat's Portfolio card, e1 (MA-36): ported from the picked board's own rules (docs/design/app-v1/Web v4 · Portfolio
+   and Confirm cards.dc.html: .po, .po-head, .po-tot, .po-day, .po-sub, .po-seg, .po-rows, .po-row, .po-n, .po-nm, .po-v,
+   .po-vv, .po-mv, .po-more, .po-err, .po-sk-*, .note, .cc-open, .cc-fold, .cc-tech), each under a po- name so nothing
+   collides with shell.css or flows.css. The card's frame and foot are shell.css's (.cc, .cc-h, .cc-b, .cc-a, .cc-f).
+   Every colour is a DS v1 token. */
+
+.po .cc-h {
+	padding-bottom: 10px;
+}
+.po-head {
+	display: flex;
+	align-items: baseline;
+	gap: 2px 12px;
+	flex-wrap: wrap;
+	margin-top: 2px;
+}
+.po-tot {
+	font: 800 28px/34px var(--mp-font-round);
+	letter-spacing: -0.02em;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.po-day {
+	font: 500 14px/19px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+.po-day .po-dn,
+.po-day .po-up {
+	font-weight: 700;
+}
+.po-dn {
+	color: var(--mp-down-quiet);
+}
+.po-up {
+	color: var(--mp-up);
+}
+.po-sub {
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+.po-seg {
+	margin: 0 16px 8px;
+}
+.po-rows {
+	display: flex;
+	flex-direction: column;
+	padding: 0 16px;
+}
+.po-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 56px;
+	padding: 8px 0;
+	border-top: 1px solid var(--mp-line);
+	box-sizing: border-box;
+}
+.po-n {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	align-items: flex-start;
+}
+.po-nm {
+	font: 600 15px/20px var(--mp-font);
+	overflow-wrap: anywhere;
+	text-wrap: pretty;
+}
+.po-n .mp-chip {
+	margin-top: 4px;
+}
+.po-v {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	text-align: right;
+	gap: 1px;
+	max-width: 48%;
+}
+.po-vv {
+	font: 600 15px/20px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.po-v .po-sub {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.po-mv {
+	font: 600 13px/18px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.po-ink2 {
+	color: var(--mp-ink-2);
+}
+.po-more,
+.po-open,
+.po-fold {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	min-height: 44px;
+	padding: 0 16px;
+	border: 0;
+	border-top: 1px solid var(--mp-line);
+	background: none;
+	font: 600 15px/20px var(--mp-font);
+	color: var(--mp-accent);
+	box-sizing: border-box;
+	cursor: pointer;
+	text-align: left;
+}
+.po-more {
+	gap: 6px;
+}
+.po-open,
+.po-fold {
+	justify-content: space-between;
+}
+.po-open {
+	min-height: 48px;
+}
+.po-more:hover,
+.po-open:hover,
+.po-fold:hover {
+	background: var(--mp-surface-2);
+}
+.po-more .lc,
+.po-open .lc,
+.po-fold .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+}
+.po-tech {
+	display: flex;
+	flex-direction: column;
+	padding: 0 16px 12px;
+}
+.po-tech .kvr {
+	font-size: 13px;
+	line-height: 18px;
+}
+.po-tech .kvr > :last-child {
+	font-weight: 500;
+	font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+	font-size: 12.5px;
+	overflow-wrap: anywhere;
+}
+
+/* priced a close behind: the board's amber note, above the rows */
+.po-note {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 0 16px 10px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background: var(--mp-pause-bg);
+	color: var(--mp-pause);
+	font: 500 14px/19px var(--mp-font);
+}
+.po-note .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	margin-top: 1px;
+}
+
+/* could not load */
+.po-err {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 0;
+	padding: 10px 0 2px;
+	border-top: 1px solid var(--mp-line);
+	font: 600 14px/19px var(--mp-font);
+	color: var(--mp-alert);
+}
+.po-err .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	margin-top: 1px;
+}
+.po-text {
+	font: 400 15px/20px var(--mp-font);
+	color: var(--mp-ink-2);
+	margin: 2px 0 0;
+	text-wrap: pretty;
+}
+
+/* loading: the card's own shape, held while the holdings are valued */
+.po-sk-n {
+	display: block;
+	height: 14px;
+}
+.po-sk-v {
+	display: block;
+	width: 64px;
+	height: 14px;
+	margin-left: auto;
+}
+.po-sk-big {
+	display: block;
+	width: 150px;
+	height: 30px;
+	margin: 4px 0;
+}
+.po-wait {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}

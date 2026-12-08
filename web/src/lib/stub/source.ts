@@ -7,6 +7,7 @@ import type { BudgetForecast } from '#lib/wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '#lib/wealth/overview.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '#lib/wealth/projection.ts';
 import type { PlanChange, Plans } from '#lib/wealth/plans.ts';
+import type { Portfolio } from '#lib/wealth/portfolio.ts';
 import type { AssetFilters, AssetsPage, DebtsPage, RecordCorrection, RecordSheet } from '#lib/wealth/records.ts';
 import { buildAssets } from './assets.ts';
 import { buildAssetSheet } from './asset-sheet.ts';
@@ -22,6 +23,7 @@ import { correctBudget, undoBudget } from './budget-plan.ts';
 import { undoWay } from './ways.ts';
 import { setPlanStatus } from './plan-state.ts';
 import { buildPlans } from './plans.ts';
+import { buildPortfolio } from './portfolio.ts';
 import { buildProjection, correctProjection } from './projection.ts';
 
 export class StubWealthSource implements WealthSource {
@@ -56,6 +58,11 @@ export class StubWealthSource implements WealthSource {
 
 	assets(view: string, currency: DisplayCurrency, filters: AssetFilters): Promise<AssetsPage> {
 		return this.#read(() => buildAssets(this.household, view, currency, filters, this.records === 'behind'));
+	}
+
+	/** The Portfolio card (MA-36) reads as the records do: slow, failing or three prices a close behind with them. */
+	portfolio(view: string, currency: DisplayCurrency): Promise<Portfolio> {
+		return this.#read(() => buildPortfolio(this.household, view, currency, this.records === 'behind'));
 	}
 
 	asset(id: string, currency: DisplayCurrency): Promise<RecordSheet> {

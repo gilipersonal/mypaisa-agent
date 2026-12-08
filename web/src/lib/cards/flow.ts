@@ -53,6 +53,8 @@ export interface QuestionBody {
 	note?: string;
 	/** A locked line, for a member refused before any question. */
 	lock?: string;
+	/** The locked line's first words, in bold before it (MA-34, e1): "Only an admin confirms." */
+	lock_head?: string;
 	/** One button in the card's body: "Add a holding", "Tell" and the admin's name. Its tap sends `flow.<id>`. */
 	action?: { id: string; label: string; icon?: 'plus' };
 	/** When it was asked and until when it stays open (24 h): the footer shows only on a question from an earlier day. */
@@ -89,7 +91,7 @@ const isStrings = (v: unknown) => isObject(v) && Object.values(v).every(isString
 export function isQuestionCard(card: CardEnvelope): card is QuestionCard {
 	const b = card.body;
 	if (card.type !== 'question' || !isObject(b)) return false;
-	const strings = ['label', 'text', 'placeholder', 'note', 'lock', 'asked_at', 'expires_at'] as const;
+	const strings = ['label', 'text', 'placeholder', 'note', 'lock', 'lock_head', 'asked_at', 'expires_at'] as const;
 	return (
 		isString(b.over) &&
 		isString(b.title) &&

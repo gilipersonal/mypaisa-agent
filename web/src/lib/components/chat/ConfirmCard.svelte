@@ -8,13 +8,18 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
+	import CloudOff from '@lucide/svelte/icons/cloud-off';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import History from '@lucide/svelte/icons/history';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+	import Undo2 from '@lucide/svelte/icons/undo-2';
 	import type { ConfirmCard } from '#lib/cards/kinds.ts';
 	import { timeOf } from '#lib/chat/days.ts';
+	import { useChat } from '#lib/chat/session.svelte.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
+	import { useAdminFlag } from '#lib/components/shell/role.ts';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import '#lib/styles/flows.css';
@@ -26,6 +31,14 @@
 	}: { card: ConfirmCard; privacy?: boolean; onTap: (action: CardAction) => void } = $props();
 	const body = $derived(card.body);
 	const savedAt = $derived(body.saved_at ? timeOf(new Date(body.saved_at)) : '');
+	// MA-34 (e1): Undo is an admin's alone, until the record next changes; after it, when it was undone.
+	const admin = useAdminFlag();
+	const undoneAt = $derived(body.undone ? timeOf(new Date(body.undone.at)) : '');
+	// MA-34 (e1): a guided Confirm tapped offline writes nothing; the card says so, with Try again, until it goes.
+	const chat = useChat();
+	let unsent = $state(false);
+	const failed = $derived(unsent && body.guided === true && body.state === 'open');
+	const over = $derived(failed ? body.over.replace(/ · check it$/, ' · not saved') : body.over);
 	let shown = $state(false);
 	let techOpen = $state<boolean | undefined>(undefined);
 	const tech = $derived(techOpen ?? body.tech?.open ?? false);
@@ -47,14 +60,17 @@
 	class="cc"
 	class:gf-shut={body.state === 'closed'}
 	class:gf-dimmed={body.dimmed}
-	aria-label={body.state === 'closed' ? `${title}, closed` : title}
+	aria-label={body.state === 'closed' ? `${title}, closed` : body.state === 'undone' ? `${title}, undone` : title}
 	role="group"
 >
 	<div class="cc-h">
 		{#if body.guided}
 			<div class="gf-top">
 				<span class="mp-over mp-ink2">
-					{#if body.state === 'saved'}<CircleCheck class="lc" aria-hidden="true" />{/if}{body.over}
+					{#if body.state === 'saved'}<CircleCheck
+							class="lc"
+							aria-hidden="true"
+						/>{:else if body.state === 'undone'}<Undo2 class="lc" aria-hidden="true" />{/if}{over}
 				</span>
 			</div>
 			{#if body.state === 'working'}
@@ -82,11 +98,29 @@
 	{:else if rows.length > 0 || (body.state === 'open' && hint)}
 		<div class="cc-b">
 			{#each rows as row (row.label)}
-				<div class="kvr">
-					<span>{row.label}</span><span class:up={row.tone === 'up'}>{maskAmounts(row.value, hidden && !variant)}</span>
+				<div class="kvr" class:cc-kvu={row.unsure}>
+					<span>{row.label}</span>
+					{#if row.unsure}
+						<!-- MA-34 (e1): the one field it is unsure of, with the draft card's amber mark and its reason -->
+						<span class="cc-vr">
+							<span class="cc-vl">
+								<span>{maskAmounts(row.value, hidden && !variant)}</span>
+								<span class="cc-src"><CircleQuestionMark class="lc" aria-hidden="true" />{row.unsure.mark}</span>
+							</span>
+							<span class="cc-kvn">{row.unsure.reason}</span>
+						</span>
+					{:else}
+						<span class:up={row.tone === 'up'}>{maskAmounts(row.value, hidden && !variant)}</span>
+					{/if}
 				</div>
 			{/each}
-			{#if body.state === 'open' && hint}<span class="mp-foot mp-ink2 cc-hint">{hint}</span>{/if}
+			{#if failed}
+				<p class="cc-err" role="alert">
+					<CloudOff class="lc" aria-hidden="true" /><span>
+						Not saved: MyPaisa couldn’t reach the server, so nothing was written. This card is kept until tomorrow.
+					</span>
+				</p>
+			{:else if body.state === 'open' && hint}<span class="mp-foot mp-ink2 cc-hint">{hint}</span>{/if}
 		</div>
 	{/if}
 	{#if body.state === 'open'}
@@ -95,10 +129,11 @@
 				type="button"
 				class="mp-btn mp-btn-primary mp-btn-small"
 				onclick={() => {
+					unsent = !chat.online;
 					onTap('confirm');
 				}}
 			>
-				Confirm
+				{failed ? 'Try again' : 'Confirm'}
 			</button>
 			<button
 				type="button"
@@ -163,6 +198,21 @@
 			</span>
 		</div>
 	{:else if body.state === 'saved'}
+		{#if body.undo && admin}
+			<div class="cc-a">
+				<button
+					type="button"
+					class="mp-btn mp-btn-tinted mp-btn-small"
+					data-testid={TestIDs.chatConfirmUndo}
+					onclick={() => {
+						onTap('confirm.undo');
+					}}
+				>
+					<Undo2 class="lc" aria-hidden="true" />Undo
+				</button>
+				<span class="mp-foot mp-ink2 cc-until">{body.undo.until}</span>
+			</div>
+		{/if}
 		{#if body.link}
 			<button
 				type="button"
@@ -192,6 +242,20 @@
 			</button>
 		</div>
 		<div class="cc-f"><span>{body.closed?.foot ?? 'Closed · nothing was saved'}</span></div>
+	{:else if body.state === 'undone'}
+		{#if body.undone}
+			<div class="cc-b">
+				<div class="cc-undone">
+					<Undo2 class="lc" aria-hidden="true" /><span>Undone at {undoneAt}. {body.undone.text}</span>
+				</div>
+			</div>
+		{/if}
+		<div class="cc-f">
+			<span class="flex items-center gap-2">
+				<History class="lc" aria-hidden="true" />Undone · both in the audit log
+			</span>
+			<span>{undoneAt}</span>
+		</div>
 	{:else}
 		<div class="cc-f"><span>Cancelled · nothing was saved</span></div>
 	{/if}

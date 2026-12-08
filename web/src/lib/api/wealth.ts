@@ -7,6 +7,7 @@ import type { BudgetForecast } from '../wealth/forecast.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/overview.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
 import type { PlanChange, Plans } from '../wealth/plans.ts';
+import type { Portfolio } from '../wealth/portfolio.ts';
 import type { AssetFilters, AssetsPage, DebtsPage, RecordCorrection, RecordSheet } from '../wealth/records.ts';
 
 export interface WealthSource {
@@ -43,6 +44,10 @@ export interface WealthSource {
 	/** Assets (MA-217): the records of what is owned in the view, filtered, with the summary beside them, in the currency
 	 * the member reads totals in. */
 	assets(view: string, currency: DisplayCurrency, filters: AssetFilters): Promise<AssetsPage>;
+	/** The chat's Portfolio card (MA-36): the holdings in the view (funds, shares, ETFs and the silver ETC, never a
+	 * pension), each valued at the day's close with its move, in the currency the member reads totals in. A view this
+	 * member has no tab for is answered for the household. */
+	portfolio(view: string, currency: DisplayCurrency): Promise<Portfolio>;
 	/** One asset's sheet; a sheet marked `missing` when no record is at that id. */
 	asset(id: string, currency: DisplayCurrency): Promise<RecordSheet>;
 	/** Debts (MA-214): the loans and cards in the view, what is coming up, and what is owed and how it runs off. */
