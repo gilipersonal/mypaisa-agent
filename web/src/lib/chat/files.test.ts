@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+	ACCEPTS,
 	accepted,
 	attach,
 	carriesFiles,
@@ -46,6 +47,11 @@ describe('MA-37 AC1: the way in, one file at a time, a PDF or an image', () => {
 		expect(accepted(png)).toBe(true);
 		expect(accepted(txt)).toBe(false);
 		expect(accepted({ name: 'x.PDF', type: '' })).toBe(true);
+		for (const type of ['image/jpeg', 'image/gif', 'image/webp']) expect(accepted({ name: 'x', type })).toBe(true);
+		// only the images the reader reads (R1-f60): no SVG, HEIC, TIFF, AVIF or BMP, and no other file named .pdf
+		for (const type of ['image/svg+xml', 'image/heic', 'image/tiff', 'image/avif', 'image/bmp', 'text/plain'])
+			expect(accepted({ name: 'x.pdf', type })).toBe(false);
+		expect(ACCEPTS).toBe('application/pdf,image/png,image/jpeg,image/gif,image/webp');
 		expect(firstFile([txt, png, pdf])).toBe(png);
 		expect(firstFile([txt])).toBeUndefined();
 		expect(firstFile(null)).toBeUndefined();

@@ -55,6 +55,10 @@
 .rg .ffl .lc {
 	flex: none;
 }
+/* the fold's chevron turns as it opens; the file's own icon never does (R1-f54) */
+.rg .ffold[open] > summary .ffl .lc {
+	transform: none;
+}
 .rg .ffl .fcol {
 	display: flex;
 	flex-direction: column;
@@ -192,10 +196,13 @@
 	margin-top: 4px;
 }
 
-/* the composer becomes a password field for one file */
+/* the composer becomes a password field for one file; its ring is the field's focus, as the composer's is (R1-f55) */
 .cfield.pw {
+	align-items: center;
 	gap: 6px;
 	padding-left: 14px;
+}
+.cfield.pw:focus-within {
 	box-shadow: inset 0 0 0 2px var(--mp-focus);
 }
 .cfield.pw > .lc {

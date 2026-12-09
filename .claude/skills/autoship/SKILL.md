@@ -149,7 +149,9 @@ Arun's "merge it" covers every step below, branch deletion included
    --subject "MA-<n>: Merge PR #<n>: <title>"`. The permission prompt that
    follows is the backstop; it is expected.
 2. Comment "Merged as <PR url> (<short sha>)." on the issue, then
-   `transitionJiraIssue` id 41 (Done).
+   `transitionJiraIssue` id 41 (Done). A story built on stub data (the web UI before its backend) goes to In
+   Progress (id 21) instead, with a comment naming what its backend still has to build, and its trace row says it
+   stays In Progress until then (Arun, 25 Nov 2026; `ship-autopilot.md`).
 3. Clean tree only: `git fetch origin --prune`, `git checkout main`,
    `git pull --ff-only`. A dirty tree is left as it is and the report says
    `main` is behind.

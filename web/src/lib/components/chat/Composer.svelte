@@ -33,7 +33,9 @@
 		onSend,
 		onStop,
 		secret,
+		asked,
 		onSecret,
+		shownFor = $bindable(),
 		field = $bindable(),
 		picker = $bindable()
 	}: {
@@ -45,15 +47,20 @@
 		onStop: () => void;
 		/** MA-37: the PDF whose password the chat asks for, by name: the field is a password field for it. */
 		secret?: string | undefined;
+		/** The turn that asks for it: each ask is its own, so Show never carries to the next one. */
+		asked?: string | undefined;
 		/** Sends the password once; true when it went, so the field clears. */
 		onSecret?: (password: string) => Promise<boolean>;
+		/** The ask whose password Show reveals; any other ask, the next locked PDF's included, shows dots (R1-f50). */
+		shownFor?: string | undefined;
 		field?: HTMLTextAreaElement | undefined;
 		picker?: HTMLInputElement | undefined;
 	} = $props();
 
 	const ready = $derived(text.trim().length > 0 || attachment !== undefined);
-	/** Shown as dots unless the member asks to see it; the password lives only in the input itself. */
-	let reveal = $state(false);
+	/** Shown as dots unless the member asks to see it, for this ask alone; the password lives only in the input itself. */
+	const ask = $derived(secret === undefined ? undefined : (asked ?? secret));
+	const reveal = $derived(ask !== undefined && shownFor === ask);
 	let secretField: HTMLInputElement | undefined = $state();
 
 	$effect(() => {
@@ -105,7 +112,7 @@
 		// the field is cleared at once: the password is held only for the call that uses it
 		input.value = '';
 		if (!(await onSecret(value))) input.value = value;
-		reveal = false;
+		shownFor = undefined;
 	}
 </script>
 
@@ -145,9 +152,9 @@
 				type="button"
 				class="iconbtn"
 				data-testid={TestIDs.chatFileShow}
-				aria-label={reveal ? 'Hide the password' : 'Show the password'}
+				aria-label="Show the password"
 				aria-pressed={reveal}
-				onclick={() => (reveal = !reveal)}
+				onclick={() => (shownFor = reveal ? undefined : ask)}
 			>
 				{#if reveal}<EyeOff class="lc" aria-hidden="true" />{:else}<Eye class="lc" aria-hidden="true" />{/if}
 			</button>

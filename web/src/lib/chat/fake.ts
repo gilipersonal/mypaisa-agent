@@ -230,6 +230,8 @@ export class FakeTransport implements ChatTransport {
 	#files: FileScript;
 	#ledger: FileLedger | undefined;
 	#stopUpload: boolean;
+	/** The newest draft card sent in a message: only its question takes typed words (R1-f4). */
+	#newestDraft: string | undefined;
 
 	constructor(
 		private readonly clock: Clock = realClock,
@@ -470,6 +472,11 @@ export class FakeTransport implements ChatTransport {
 
 	#emit(event: string, data: Record<string, unknown>): void {
 		if (event === 'records.changed') this.#writes += 1;
+		// the newest draft card in the conversation, as the composer's prompt reads it (`openPrompt`)
+		if (event === 'message' && Array.isArray(data.cards)) {
+			const draft = (data.cards as { id?: unknown; type?: unknown }[]).findLast((c) => c.type === 'draft');
+			if (typeof draft?.id === 'string') this.#newestDraft = draft.id;
+		}
 		this.#seq += 1;
 		this.#onFrame?.({ id: this.#seq, event, data });
 	}
@@ -495,8 +502,6 @@ export class FakeTransport implements ChatTransport {
 			return;
 		}
 		if (this.#basics.answer(message)) return;
-		// MA-37: the account, the value or whose, typed while a card read from a file asks for it
-		if (this.#files.typed(message.text)) return;
 		if (!command && this.#setup.answer(message)) return;
 		// MA-36: the Portfolio card; the door reads its figures.
 		if (PORTFOLIO_ASK.test(message.text)) {
@@ -528,6 +533,9 @@ export class FakeTransport implements ChatTransport {
 		const text = message.text.trim();
 		// MA-205: an amount a check-in's short flow asked for.
 		if (this.checkIns?.takeText(text)) return;
+		// MA-37: the account, the value or whose, typed while the newest draft, a card read from a file, asks for it; a
+		// question to the chat ("What changed this week?") is answered first, and never fills the card (R1-f4)
+		if (this.#newestDraft !== undefined && this.#files.typed(text, this.#newestDraft)) return;
 		if (this.#register.answer(message)) return;
 		const savings = /£\s?([\d,]+(?:\.\d+)?)\s+in\s+monzo/i.exec(text);
 		if (savings?.[1]) {

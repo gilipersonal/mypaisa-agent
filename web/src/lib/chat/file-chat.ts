@@ -21,7 +21,7 @@ import {
 import { CARD_SCHEMA_VERSION } from '#lib/cards/types.ts';
 import { convert } from '#lib/formatting/fx.ts';
 import { formatMoney, type Currency } from '#lib/formatting/money.ts';
-import type { FileLedger, SameFile } from '#lib/stub/audit.ts';
+import type { FedChange, FileLedger, SameFile } from '#lib/stub/audit.ts';
 import type { HouseholdClock } from '#lib/stub/clock.ts';
 import { dayLabel, shortDay } from '#lib/stub/dates.ts';
 import type { Share, StubAsset, StubHousehold } from '#lib/stub/household.ts';
@@ -143,7 +143,7 @@ export class FileScript {
 	#tell(): void {
 		for (const f of this.host.ledger().unread()) {
 			const name = this.#name(f.sentBy);
-			const what = f.kind === 'PDF' ? 'a PDF' : `a ${f.kind.toLowerCase()}`;
+			const what = f.kind === 'PDF' ? 'a PDF' : `${/^[aeiou]/i.test(f.kind) ? 'an' : 'a'} ${f.kind.toLowerCase()}`;
 			const said = f.words ? `: “${f.words}”` : '';
 			const turn = `told.${f.id}`;
 			this.#chipTurns.add(turn);
@@ -201,7 +201,8 @@ export class FileScript {
 		const id = this.host.ledger().keep({
 			name: file.name,
 			kind,
-			shape: shape || (kind === 'PDF' ? 'PDF' : 'one image'),
+			// a PDF the reader does not know has no pages counted: Files lists it as "PDF · 20 KB", never "PDF · PDF"
+			shape: shape || (kind === 'PDF' ? '' : 'one image'),
 			kb,
 			sentBy: h.me,
 			at: `${wall.date}T${wall.time}`,
@@ -230,14 +231,19 @@ export class FileScript {
 		this.#cannotRead(message.id, file);
 	}
 
-	/** Chips on the file's replies (the door acts on the page ones itself), and the card's questions. */
+	/** Chips on the file's replies (the door acts on the page ones itself), and the card's questions. Open it in Files,
+	 * Send another and Type it instead are actions, not answers (R1-f51): they stay live, tapped as often as wanted;
+	 * only Don't read it answers the password's ask. */
 	choose(messageId: string, chipId: string): boolean {
 		const locked = this.#locked.get(messageId);
-		if (locked || this.#chipTurns.has(messageId)) {
-			this.host.emit('chosen', { message_id: messageId, chip_id: chipId });
-			if (locked && chipId === 'file.leave') this.#locked.delete(messageId);
+		if (locked) {
+			if (chipId === 'file.leave') {
+				this.host.emit('chosen', { message_id: messageId, chip_id: chipId });
+				this.#locked.delete(messageId);
+			}
 			return true;
 		}
+		if (this.#chipTurns.has(messageId)) return true;
 		const f = [...this.#flows.values()].find((x) => x.turn === messageId);
 		const q = f ? this.#question(f) : undefined;
 		if (!f || !q?.chips.some((c) => c.id === chipId)) return false;
@@ -245,9 +251,12 @@ export class FileScript {
 		return true;
 	}
 
-	/** Typed words while a card asks for the account, the value or whose: true when they were taken. */
-	typed(text: string): boolean {
-		const f = [...this.#flows.values()].findLast((x) => x.state === 'asking');
+	/** Typed words while the card `cardId` asks for the account, the value or whose: true when they were taken. The
+	 * transport names the newest open draft in the conversation (as the composer's prompt does), so words are taken
+	 * only by the card the member sees asking (R1-f4). */
+	typed(text: string, cardId: string): boolean {
+		const found = this.#flows.get(cardId);
+		const f = found?.state === 'asking' ? found : undefined;
 		const q = f ? this.#question(f) : undefined;
 		if (!f || !q || !['account', 'value', 'whose'].includes(q.key)) return false;
 		if (q.key === 'value') {
@@ -296,7 +305,7 @@ export class FileScript {
 		const h = this.host.household();
 		const value = readValue(h, 'statement', locked.sender, () => true);
 		const turn = `${turnId}.open`;
-		if (value) this.#start('value', turn, locked.file, h.me, value);
+		if (value) this.#start('value', turn, locked.file, locked.sender, value);
 		else this.#cannotRead(turn, { name: locked.file.name, meta: 'PDF' });
 	}
 
@@ -304,10 +313,7 @@ export class FileScript {
 		const f = this.#flows.get(cardId);
 		if (!f) return false;
 		const open = f.state === 'asking' || f.state === 'ready' || f.state === 'editing';
-		if (action === 'confirm' && f.state === 'ready') {
-			this.#save(f);
-			return true;
-		}
+		if (action === 'confirm' && f.state === 'ready') return this.#save(f);
 		if (action === 'cancel' && open) {
 			this.#end(f);
 			return false;
@@ -395,12 +401,14 @@ export class FileScript {
 		});
 	}
 
-	/** An admin's Read it into a card, from Files: his act as his own message with her file, then the card. */
+	/** An admin's Read it into a card, from Files: his act as his own message with her file, then the card. Only an
+	 * admin reads one (R1-f7), only while it waits, and only once: not after Confirm fed it, nor while a card from it is
+	 * open (R1-f13). */
 	#readFromFiles(message: Outgoing): void {
 		const h = this.host.household();
 		const file = this.host.ledger().chatFile(message.read ?? '');
 		const now = this.host.now();
-		if (!file) return;
+		if (!file || !file.unread || !this.#admin(h.me) || this.#reading(file.id)) return;
 		this.host.emit('message', {
 			id: message.id,
 			role: 'member',
@@ -413,12 +421,19 @@ export class FileScript {
 		const known = knownFile(file.name);
 		const ref = { id: file.id, name: file.name };
 		const value =
-			known && known.kind !== 'factsheet' && !known.locked
-				? readValue(h, known.kind, file.sentBy, named(file.words))
-				: undefined;
-		if (known?.kind === 'factsheet') this.#start('holding', message.id, ref, file.sentBy, undefined);
+			known && known.kind !== 'factsheet' ? readValue(h, known.kind, file.sentBy, named(file.words)) : undefined;
+		// a locked PDF asks the admin for its password, as it would have asked her (R1-f6)
+		if (known?.locked) this.#askPassword(message.id, ref, file.sentBy);
+		else if (known?.kind === 'factsheet') this.#start('holding', message.id, ref, file.sentBy, undefined);
 		else if (value) this.#start('value', message.id, ref, file.sentBy, value);
 		else this.#cannotRead(message.id, file);
+	}
+
+	/** Whether a card read from the file is still open. */
+	#reading(fileId: string): boolean {
+		return [...this.#flows.values()].some(
+			(x) => x.file.id === fileId && x.state !== 'saved' && x.state !== 'cancelled' && x.state !== 'expired'
+		);
 	}
 
 	// ── the card ──
@@ -576,8 +591,10 @@ export class FileScript {
 		return Number(convert(String(v.after), v.record.ccy, record.ccy, this.host.household().rates));
 	}
 
+	/** Whose the holding is: the answer, else (an ISA, one owner) the member who sent the file, never the admin who read
+	 * it for her (R1-f2). */
 	#owners(f: FileFlow): Share[] {
-		const whose = f.answers.whose ?? f.reader;
+		const whose = f.answers.whose ?? f.sender;
 		return [[whose, 100]];
 	}
 
@@ -829,13 +846,16 @@ export class FileScript {
 		this.#card(f);
 	}
 
-	/** Confirm: exactly the lines on screen are written, the row names the file, every open door is told. */
-	#save(f: FileFlow): void {
+	/** Confirm: exactly the lines on screen are written, the row names the file, every open door is told. Only an admin
+	 * saves (R1-f7). The file is fed first (R1-f52): a file Files no longer holds, or one already fed, refuses the save
+	 * and nothing is written. True when it was written. */
+	#save(f: FileFlow): boolean {
 		const h = this.host.household();
+		if (!this.#admin(h.me)) return false;
 		const now = this.host.now();
 		const wall = this.host.days.wall(now);
 		const at = `${wall.date}T${wall.time}`;
-		f.committed = draftHash(this.#lines(f, false));
+		const committed = draftHash(this.#lines(f, false));
 		const before = totals(h, HOUSEHOLD).net;
 		const read = {
 			by: 'by the file reader, then confirmed',
@@ -869,11 +889,7 @@ export class FileScript {
 				value: Number(f.answers.value ?? '0'),
 				liquidity: 'liquid'
 			};
-			h.add(asset, now, 'added from a file in the chat');
-			record = asset.id;
-			const after = totals(h, HOUSEHOLD).net;
-			f.note = `In Assets under ${asset.account ?? ''}. Net worth ${pounds(without)} → ${pounds(after)}, on every open door.`;
-			this.host.ledger().feed(f.file.id, {
+			const fed = this.#feed(f, {
 				at,
 				who: f.reader,
 				title: `${asset.name} · added`,
@@ -882,17 +898,39 @@ export class FileScript {
 				field: 'Value',
 				before: 'No record',
 				after: { amount: String(asset.value), currency: 'GBP' },
-				record,
+				record: asset.id,
 				owners: asset.owners.map(([id]) => id),
 				what: `${asset.name} added to ${asset.account ?? ''}`,
 				line: `${asset.name}, ${this.#theirs(asset.owners).replace(/, all of it$/, '')}`,
 				read
 			});
+			if (!fed) return false;
+			h.add(asset, now, 'added from a file in the chat');
+			record = asset.id;
+			const after = totals(h, HOUSEHOLD).net;
+			f.note = `In Assets under ${asset.account ?? ''}. Net worth ${pounds(without)} → ${pounds(after)}, on every open door.`;
 		} else {
 			const asset = this.#record(f);
 			const v = f.value;
-			if (!asset || !v) return;
+			if (!asset || !v) return false;
 			const after = this.#after(f, asset);
+			const money = (n: number) => formatMoney(String(n), asset.ccy, { whole: true });
+			const fed = this.#feed(f, {
+				at,
+				who: f.reader,
+				title: `${asset.name} · value`,
+				heading: 'Valued from a file',
+				about: `${asset.name} · ${this.#theirs(asset.owners)}`,
+				field: 'Value',
+				before: { amount: String(asset.value), currency: asset.ccy },
+				after: { amount: String(after), currency: asset.ccy },
+				record: asset.id,
+				owners: asset.owners.map(([id]) => id),
+				what: `${asset.name} valued at ${money(after)} on ${dayLabel(v.day)}`,
+				line: `${asset.name}, ${this.#theirs(asset.owners).replace(/, all of it$/, '')}`,
+				read
+			});
+			if (!fed) return false;
 			f.answers.before = String(asset.value);
 			h.correctRecord(
 				{ recordId: asset.id, field: 'value', value: String(after), was: String(asset.value), by: f.reader, at: now },
@@ -904,28 +942,24 @@ export class FileScript {
 			record = asset.id;
 			const net = totals(h, HOUSEHOLD).net;
 			f.note = `Net worth ${pounds(before)} → ${pounds(net)}, on every open door.`;
-			const money = (n: number) => formatMoney(String(n), asset.ccy, { whole: true });
-			this.host.ledger().feed(f.file.id, {
-				at,
-				who: f.reader,
-				title: `${asset.name} · value`,
-				heading: 'Valued from a file',
-				about: `${asset.name} · ${this.#theirs(asset.owners)}`,
-				field: 'Value',
-				before: { amount: String(asset.value), currency: asset.ccy },
-				after: { amount: String(after), currency: asset.ccy },
-				record,
-				owners: asset.owners.map(([id]) => id),
-				what: `${asset.name} valued at ${money(after)} on ${dayLabel(v.day)}`,
-				line: `${asset.name}, ${this.#theirs(asset.owners).replace(/, all of it$/, '')}`,
-				read
-			});
 		}
+		f.committed = committed;
 		f.state = 'saved';
 		f.at = now.toISOString();
 		this.#card(f);
 		this.host.emit('records.changed', { record_id: record, reason: f.kind === 'holding' ? 'added' : 'valued' });
 		this.host.emit('files.changed', { file: f.file.id });
+		return true;
+	}
+
+	/** The change's row, naming the file: false when Files refuses it (the file gone, or already fed). */
+	#feed(f: FileFlow, change: FedChange): boolean {
+		try {
+			this.host.ledger().feed(f.file.id, change);
+			return true;
+		} catch {
+			return false;
+		}
 	}
 
 	#admin(id: string): boolean {

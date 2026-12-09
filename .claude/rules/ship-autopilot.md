@@ -137,7 +137,7 @@ stricter than the autopilot: this section is where the two meet.
 | Raise the pull request (`gh pr create`) | on the yes to the one question, once plan-sync and the scan it named have passed; no further asking |
 | Wait for the PR's checks (every one, CodeQL's `Analyze (<language>)` included, MA-346) | do it, no asking |
 | Merge the PR into `main` (`gh pr merge`, `git merge`, the merge API) | **ask once**, in words, and wait for a yes in the turn that is running |
-| Move the issue to Done | **do it, no asking**, straight after the merge lands (the order is the rule, not a question) |
+| Move the issue to Done | **do it, no asking**, straight after the merge lands (the order is the rule, not a question); a story built on stub data goes back to In Progress instead, until its backend lands (Arun, 25 Nov 2026; MA-40 was closed by mistake on 9 Dec 2026) |
 | Delete the merged `MA-*` branch, on GitHub and locally, however it has to be done | do it, no asking (covered by the merge's yes, see below) |
 | Sync local `main` | do it, no asking |
 

@@ -187,7 +187,7 @@ describe('MA-37 AC4: the password is sent once and kept nowhere', () => {
 		return rig(fake);
 	}
 
-	it('MA-37 AC4: not in the timeline, the session, the outbox, localStorage or a log', async () => {
+	it('MA-37 AC4: not in the timeline, the query cache, the session’s public fields, its attachment, the outbox, localStorage or a log', async () => {
 		const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map((k) =>
 			vi.spyOn(console, k).mockImplementation(() => undefined)
 		);

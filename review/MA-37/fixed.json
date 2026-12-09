@@ -1,0 +1,83 @@
+[
+ {
+  "id": "r1-f1",
+  "finding": "A member who sent the same file as the admin was told of his file and her own copy was never kept.",
+  "fix": "The already-sent match only considers files the sender may see; otherwise her file is kept, not read, and the admin told.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-37/check.sh src/lib/chat/file-chat.test.ts 'R1-f1\\)' 2"
+  }
+ },
+ {
+  "id": "r1-f2",
+  "finding": "The admin reading a member's factsheet into an ISA saved himself as its owner.",
+  "fix": "Whose falls back to the sender, not the reader.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-37/check.sh src/lib/chat/file-chat.test.ts 'R1-f2\\)' 1"
+  }
+ },
+ {
+  "id": "r1-f3",
+  "finding": "A member's waiting file had an id that restarted per page load, so a second file of the same name replaced it.",
+  "fix": "A waiting file's id carries a random part, so every file is kept.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-37/check.sh src/lib/chat/file-chat.test.ts 'R1-f3\\)' 2"
+  }
+ },
+ {
+  "id": "r1-f4",
+  "finding": "An open file card took words meant for the rest of the chat (What changed, the Portfolio) as its account.",
+  "fix": "The file card takes words only just before register's answer and only for the newest open card.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-37/check.sh src/lib/chat/file-chat.test.ts 'R1-f4\\)' 2"
+  }
+ },
+ {
+  "id": "r1-f50",
+  "finding": "After Show and Don't read it, the next locked PDF's password field opened as text.",
+  "fix": "Reveal is tied to the ask's turn: a new ask starts as dots.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-37/check.sh src/lib/components/chat/files.test.ts 'R1-f50\\)' 2"
+  }
+ },
+ {
+  "id": "r1-c1",
+  "finding": "ARCHITECTURE said a protected PDF's password is never sent, against Arun's c2 answer that the chat's password is sent once to the reader.",
+  "fix": "ARCHITECTURE 8.4 and 21.2 carry the c2 rule for a PDF sent in the chat; whether a CAS statement sent in the chat follows 20.2 is MA-152's open question, or settled in its notes.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;a=' '.join(open('ARCHITECTURE.md').read().split());assert 'the password is sent once to the quarantined reader for that one read' in a and 'goes to that extractor for that one read and nowhere else' in a;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-152'];assert 'CAS statement sent in the chat' in ' '.join(r.get('open') or []) or 'Settled: Does a CAS statement sent in the chat' in r['notes']\""
+  }
+ },
+ {
+  "id": "r1-c2",
+  "finding": "The pick c2's answers (a drop opens the chat, offline fails with Try again, a member's file kept and read by an admin from Files) were in no ARCHITECTURE section.",
+  "fix": "ARCHITECTURE 8.4 and 4.6 carry them; MA-37's row cites 8.4.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;a=' '.join(open('ARCHITECTURE.md').read().split());assert 'which opens the chat with the file in the composer' in a and 'fails at once with Try again' in a and 'reads it into a card from Files (Read it into a card)' in a;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-37'];assert '8.4' in r['arch']\""
+  }
+ },
+ {
+  "id": "r1-c3",
+  "finding": "MA-37's row did not name the backend half it leaves, nor that the story stays In Progress after the merge.",
+  "fix": "The notes name the presigned upload, the extractor, the fixtures, the audit row and the api's refusal, and that MA-37 stays In Progress until they land; ship-autopilot and autoship say a stub story goes back to In Progress.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-37'];n=r['notes'];assert 'MA-37 stays In Progress after this PR merges until it lands' in n and 'the presigned upload' in n and 'fixtures of three real factsheets' in n;s=' '.join(open('.claude/rules/ship-autopilot.md').read().split());assert 'a story built on stub data goes back to In Progress instead' in s\""
+  }
+ },
+ {
+  "id": "r1-c4",
+  "finding": "The tests cited MA-37 AC1 to AC7 while Jira's acceptance had four unnumbered lines.",
+  "fix": "Jira's acceptance is numbered AC1 to AC8 to match; every MA-37 test title names a line from 1 to 8, and the row says so.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json,re,pathlib;ks=set(int(k) for p in pathlib.Path('web/src').rglob('*.test.ts') for k in re.findall(r'MA-37 AC(\\d+):',p.read_text()));assert ks and ks<=set(range(1,9)),ks;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-37'];assert 'numbered AC1 to AC8 to match the tests' in r['notes']\""
+  }
+ }
+]

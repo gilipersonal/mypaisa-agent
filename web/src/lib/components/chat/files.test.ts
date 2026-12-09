@@ -12,6 +12,7 @@ import { HouseholdClock } from '#lib/stub/clock.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { TestIDs } from '#lib/test-ids.ts';
 import FileCardCase from '../audit/FileCardCase.svelte';
+import Composer from './Composer.svelte';
 import FileCase from './FileCase.svelte';
 
 const NOW = new Date(Date.UTC(2026, 11, 2, 9, 52));
@@ -229,5 +230,57 @@ describe('MA-37 AC5 and AC6: replies when a file is not read', () => {
 		expect(render(FileCardCase, { props: { file: unread(true), read: false } }).body).not.toContain(
 			TestIDs.auditFileRead
 		);
+	});
+});
+
+describe('MA-37 AC4: the composer as a password field for one ask', () => {
+	/** The composer while the turn `asked` asks for `secret`'s password, Show left on for the ask `shownFor`. */
+	const field = (secret: string | undefined, asked: string | undefined, shownFor?: string) => {
+		const html = render(Composer, {
+			props: {
+				placeholder: 'Ask MyPaisa',
+				streaming: false,
+				attachment: undefined,
+				onSend: () => undefined,
+				onStop: () => undefined,
+				secret,
+				asked,
+				shownFor
+			}
+		}).body;
+		return { input: tagWith(html, TestIDs.chatFilePassword), show: tagWith(html, TestIDs.chatFileShow) };
+	};
+	/** The opening tag of the element with the test id, as rendered. */
+	const tagWith = (html: string, id: string): string | undefined => {
+		const at = html.indexOf(`data-testid="${id}"`);
+		return at === -1 ? undefined : html.slice(html.lastIndexOf('<', at), html.indexOf('>', at) + 1);
+	};
+	const typeOf = (input: string | undefined) => /\btype="(\w+)"/.exec(input ?? '')?.[1];
+
+	it('MA-37 AC4: asked, revealed, left, then the next locked PDF asked: its password is dots again (R1-f50)', () => {
+		// asked: dots
+		expect(typeOf(field('SBI-PPF-statement.pdf', 'p1').input)).toBe('password');
+		// Show, for this ask: the words
+		const shown = field('SBI-PPF-statement.pdf', 'p1', 'p1');
+		expect(typeOf(shown.input)).toBe('text');
+		expect(shown.show).toContain('aria-pressed="true"');
+		// Don't read it: the composer is its own again
+		expect(field(undefined, undefined, 'p1').input).toBeUndefined();
+		// the next locked PDF: Show was for the last ask, so this one is dots
+		const next = field('HDFC-statement.pdf', 'p2', 'p1');
+		expect(typeOf(next.input)).toBe('password');
+		expect(next.show).toContain('aria-pressed="false"');
+	});
+
+	it('MA-37 AC4: a wrong password asks again on its own turn: dots, even for the same file (R1-f50)', () => {
+		expect(typeOf(field('SBI-PPF-statement.pdf', 'p1.wrong.1', 'p1').input)).toBe('password');
+	});
+
+	it('MA-37 AC4: Show is one fixed name, pressed or not', () => {
+		for (const shownFor of [undefined, 'p1']) {
+			const { show } = field('SBI-PPF-statement.pdf', 'p1', shownFor);
+			expect(show).toContain('aria-label="Show the password"');
+			expect(show).toContain(`aria-pressed="${String(shownFor !== undefined)}"`);
+		}
 	});
 });

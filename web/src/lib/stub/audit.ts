@@ -123,6 +123,16 @@ export interface FileLedger {
 }
 
 const READER = 'The file reader · no tools';
+const ALREADY_FED = 'This file already fed a change.';
+
+/** A file's facts joined as Files lists them; a part it has none of (an unknown PDF's pages) is left out (R1-f14). */
+const facts = (...parts: string[]): string => parts.filter((p) => p !== '').join(' · ');
+
+/** Eight hex digits from the browser's random source, which works without a secure context (a preview on the LAN). */
+function uniquePart(): string {
+	const n = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+	return n.toString(16).padStart(8, '0');
+}
 const UNREAD_TEXT = 'Nothing has been read from it yet: only an admin reads a file into a card.';
 
 /** `?files=told` (MA-37): the household's first member who is not an admin sent a screenshot this morning. */
@@ -315,7 +325,6 @@ export class StubAuditSource implements AuditSource, FileLedger {
 	readonly #sent: LedgerFile[] = [];
 	readonly #inbox: FileInbox | undefined;
 	readonly #seed: 'told' | undefined;
-	#n = 0;
 
 	constructor(
 		options: {
@@ -552,8 +561,9 @@ export class StubAuditSource implements AuditSource, FileLedger {
 	/** Keeps a file sent in the chat, before anything reads it, with its row; returns its id. A member who is not an
 	 * admin has it kept and not read, and it waits on this browser for the admin. */
 	keep(f: KeptFile): string {
-		this.#n += 1;
-		const id = `chat-${String(this.#n)}-${f.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+		// unique across members and page loads (R1-f3): a file waiting in this browser's storage is never replaced by
+		// another with the same name, as every paste is "Pasted image.png"
+		const id = `chat-${uniquePart()}-${f.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 		const row = this.#nextRow();
 		const run = this.#nextRun();
 		const admin = this.#member(f.sentBy)?.admin ?? false;
@@ -564,11 +574,11 @@ export class StubAuditSource implements AuditSource, FileLedger {
 			who: f.sentBy,
 			how: 'file',
 			title: `${f.name} · kept`,
-			line: `${f.kind} · ${f.shape} · ${size} · sent in the chat`,
+			line: `${facts(f.kind, f.shape, size)} · sent in the chat`,
 			record: `file:${id}`,
 			owners: [f.sentBy],
 			heading: 'File kept',
-			about: `${f.name} · ${f.kind} · ${f.shape} · ${size}`,
+			about: facts(f.name, f.kind, f.shape, size),
 			through: 'Sent in the chat; kept before anything read it',
 			run: {
 				id: run,
@@ -617,6 +627,8 @@ export class StubAuditSource implements AuditSource, FileLedger {
 	feed(id: string, change: FedChange): number {
 		const f = this.#chatFiles().find((x) => x.id === id);
 		if (!f) throw new Error(NOT_FOUND);
+		// a file feeds one change: a second Confirm from it would write the same value twice (R1-f52)
+		if (f.fed) throw new Error(ALREADY_FED);
 		const row = this.#nextRow();
 		const run = this.#nextRun();
 		const owners = [...new Set([...f.owners, ...change.owners])];
@@ -656,10 +668,13 @@ export class StubAuditSource implements AuditSource, FileLedger {
 		return row;
 	}
 
-	/** The same file kept before, by its name and size: it is kept once and not read again. */
+	/** The same file kept before, by its name and size: it is kept once and not read again. Only a file the sender may
+	 * see counts (R1-f1): another member's copy is not hers to be told of or opened, so hers is kept as a new file. */
 	same(name: string, kb: number): SameFile | undefined {
 		if (this.#empty) return undefined;
-		const f = this.#allFiles().find((x) => this.#here(x) && x.name === name && Math.abs(x.kb - kb) <= 1);
+		const f = this.#allFiles().find(
+			(x) => this.#here(x) && this.#sees(x.owners) && x.name === name && Math.abs(x.kb - kb) <= 1
+		);
 		if (!f) return undefined;
 		const fed = f.fed ? this.#anyRow(f.fed.row) : undefined;
 		return { id: f.id, at: f.at, sentBy: f.sentBy, shape: f.shape, record: fed?.record, after: fed?.change?.after };
@@ -684,7 +699,7 @@ export class StubAuditSource implements AuditSource, FileLedger {
 			id: f.id,
 			name: f.name,
 			kind: f.kind,
-			meta: `${f.kind} · ${f.shape} · ${sizeLabel(f.kb)}`,
+			meta: facts(f.kind, f.shape, sizeLabel(f.kb)),
 			sentBy: f.sentBy,
 			at: f.at,
 			words: f.chat?.words ?? '',
@@ -982,7 +997,7 @@ export class StubAuditSource implements AuditSource, FileLedger {
 	}
 
 	#facts(f: LedgerFile): string {
-		return `${f.kind} · ${f.shape} · ${sizeLabel(f.kb)}`;
+		return facts(f.kind, f.shape, sizeLabel(f.kb));
 	}
 
 	#card(f: LedgerFile): FileCard {
@@ -1058,7 +1073,7 @@ export class StubAuditSource implements AuditSource, FileLedger {
 		return {
 			...this.#card(f),
 			time: time(f.at),
-			line: `${f.kind} · ${f.shape} · ${sizeLabel(f.kb)} · sent by ${this.#name(f.sentBy)}, ${time(f.at)}`,
+			line: `${facts(f.kind, f.shape, sizeLabel(f.kb))} · sent by ${this.#name(f.sentBy)}, ${time(f.at)}`,
 			fed: f.fed ? `Fed: ${f.fed.what}` : f.chat?.unread ? UNREAD_LINE : `Fed nothing: ${f.fedNothing ?? ''}`,
 			opened: n > 0 ? this.#openedLabel(n) : undefined
 		};

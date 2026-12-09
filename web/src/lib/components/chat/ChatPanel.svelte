@@ -16,6 +16,7 @@
 	import { chatTimelineQuery } from '#lib/api/queries.ts';
 	import { suggestionsFor } from '#lib/chat/chips.ts';
 	import { useChat } from '#lib/chat/session.svelte.ts';
+	import { NOT_SENT_OFFLINE } from '#lib/chat/file-chat.ts';
 	import { activeTurn, secretAsked, type ChatMessage } from '#lib/chat/timeline.ts';
 	import { openPrompt } from '#lib/cards/draft.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
@@ -223,6 +224,17 @@
 		});
 	});
 
+	/** MA-37 (R1-f53): Try again under a file not sent. Its button goes once the file sends, so the focus returns to the
+	 * composer; still offline, the failure is said again, as the line under the file reads the same as before. */
+	async function retry(id: string) {
+		await chat.retry(id);
+		field?.focus({ preventScroll: true });
+		if (chat.online) return;
+		said = '';
+		await tick();
+		said = NOT_SENT_OFFLINE;
+	}
+
 	// The grabber: pulled down, the sheet follows; let go far or fast enough, it closes; a click closes it too.
 	let pull: { id: number; y: number; t: number; dy: number } | undefined;
 
@@ -350,7 +362,7 @@
 {:else}
 	<Timeline
 		{messages}
-		onRetry={(id: string) => void chat.retry(id)}
+		onRetry={(id: string) => void retry(id)}
 		onChoose={(id: string, chip: string) => {
 			// MA-37: a file reply's chip the door acts on itself: Files at the file, the picker, or the composer
 			if (chip.startsWith('go.')) onGo?.(chip.slice(3));
@@ -435,6 +447,7 @@
 	{placeholder}
 	{streaming}
 	secret={secret?.file}
+	asked={secret?.turn}
 	onSecret={(password: string) => chat.unlock(password)}
 	bind:attachment={chat.attachment}
 	bind:text={draft.text}

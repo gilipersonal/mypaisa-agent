@@ -59,7 +59,8 @@
 			<div class="au-nopv">
 				<FileTile tile={file.tile} picture={file.picture} />
 				<span class="mp-foot mp-ink2">
-					{file.shape} · a {file.tile === 'XLSX' ? 'spreadsheet' : 'file'} can’t be shown here; Open offers Download.
+					{file.shape ? `${file.shape} · ` : ''}a {file.tile === 'XLSX' ? 'spreadsheet' : 'file'} can’t be shown here; Open
+					offers Download.
 				</span>
 			</div>
 		</section>

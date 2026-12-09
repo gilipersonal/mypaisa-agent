@@ -340,6 +340,33 @@ describe('MA-37 AC3: reading a factsheet into the c2 card', () => {
 		await r.fake.choose('f1', 'keep');
 		expect(bodyOf(r, 'f1').question).toBeUndefined();
 	});
+
+	it('MA-37 AC3: “What changed this week?” while the card asks for the account gets What changed, and the card is not filled (R1-f4)', async () => {
+		const r = await factsheet();
+		r.clock.run();
+		await r.fake.choose('f1', 'keep');
+		expect(bodyOf(r, 'f1').question?.key).toBe('account');
+		await r.fake.send({ id: 'q1', text: 'What changed this week?' });
+		r.clock.run();
+		expect(agent(r, 'q1')?.cards?.[0]?.type).toBe('changes');
+		const b = bodyOf(r, 'f1');
+		expect(line(b, 'account')).toMatchObject({ value: 'not given', mark: 'needed' });
+		expect(b.question?.key).toBe('account');
+	});
+
+	it('MA-37 AC3: “Show my portfolio” while the card asks for the account gets the Portfolio card, and the card is not filled (R1-f4)', async () => {
+		const r = await factsheet();
+		r.clock.run();
+		await r.fake.choose('f1', 'keep');
+		await r.fake.send({ id: 'q2', text: 'Show my portfolio' });
+		r.clock.run();
+		expect(agent(r, 'q2')?.cards?.[0]?.type).toBe('portfolio');
+		expect(line(bodyOf(r, 'f1'), 'account')?.value).toBe('not given');
+		// the card's own answer still goes to it
+		await r.fake.send({ id: 'a1', text: 'GIA' });
+		r.clock.run();
+		expect(line(bodyOf(r, 'f1'), 'account')).toMatchObject({ value: 'GIA', mark: 'answer' });
+	});
 });
 
 describe('MA-37 AC3: a screenshot answers a valuation, before → after', () => {
@@ -467,10 +494,18 @@ describe('MA-37 AC5: a file that is not read', () => {
 			{ id: 'chat.file', label: 'Send another' },
 			{ id: 'chat.type', label: 'Type it instead' }
 		]);
+		// an action, not an answer: it is never marked chosen, so it can be tapped again (R1-f51)
 		await r.fake.choose('i1', 'chat.type');
-		expect(agent(r, 'i1')?.chosen).toBe('chat.type');
+		expect(agent(r, 'i1')?.chosen).toBeUndefined();
+		await r.fake.choose('i1', 'chat.file');
+		expect(agent(r, 'i1')?.chosen).toBeUndefined();
 		await sendFile(r, 'i2', 'notes.pdf', 'application/pdf', 20);
 		expect(agent(r, 'i2')?.text).toBe(CANNOT_READ_PDF);
+		// a PDF it does not know has no pages counted: “PDF · 20 KB”, never “PDF · PDF · 20 KB”
+		const notes = (await r.ledger.files('household', ALL)).days
+			.flatMap((d) => d.items)
+			.find((f) => f.name === 'notes.pdf');
+		expect(notes?.facts).toBe('PDF · 20 KB');
 		expect(r.frames.some((f) => f.event === 'records.changed')).toBe(false);
 	});
 
@@ -577,6 +612,181 @@ describe('MA-37 AC6: a member who is not an admin', () => {
 		await r.fake.send({ id: 'r0', text: 'Read it into a card', read: 'no-such-file' });
 		r.clock.run();
 		expect(member(r, 'r0')).toBeUndefined();
+	});
+});
+
+describe('MA-37 AC6: a member’s file is hers, kept once each time she sends it', () => {
+	const ids = (r: Rig) => r.ledger.unread().map((f) => f.id);
+
+	it('MA-37 AC6: a member who sends the same file as the admin is not told of his: hers is kept, not read, and the admin told (R1-f1)', async () => {
+		const store = memory();
+		const asMember = rig({ me: 'mashu', store });
+		const admin = asMember.household.members.find((m) => m.admin);
+		// the admin's pension statement, in Files, which she may not see
+		await expect(asMember.ledger.file('aviva')).rejects.toThrow();
+		await sendFile(asMember, 'm1', 'Aviva-pension-Sep-2026.pdf', 'application/pdf', 148);
+		expect(member(asMember, 'm1')).toMatchObject({ meta: '09:30 · kept in Files', metaIcon: 'check' });
+		const reply = agent(asMember, 'm1');
+		expect(reply?.text).not.toContain('sent this same file');
+		expect(reply?.text).not.toContain(admin?.name ? `${admin.name} sent` : 'sent this');
+		expect(reply?.meta).toBe('Kept · nothing saved');
+		// Open it in Files leads to her own copy, which she may see
+		const id = reply?.chips?.[0]?.id.replace(/^go\.audit\?view=files&file=/, '') ?? '';
+		expect(id).not.toBe('aviva');
+		const hers = await asMember.ledger.file(id);
+		expect(hers.name).toBe('Aviva-pension-Sep-2026.pdf');
+		expect(hers.unread?.canRead).toBe(false);
+		// the admin is told of it, and the ledger's own copy is untouched
+		const asAdmin = rig({ store });
+		expect(ids(asAdmin)).toEqual([id]);
+	});
+
+	it('MA-37 AC6: the same file again from the admin is still “already in Files” for him (R1-f1)', async () => {
+		const r = rig();
+		await sendFile(r, 'd1', 'Aviva-pension-Sep-2026.pdf', 'application/pdf', 148);
+		expect(member(r, 'd1')?.meta).toMatch(/ · already in Files$/);
+		expect(agent(r, 'd1')?.chips?.[0]?.id).toBe(filesPage('aviva'));
+	});
+
+	it('MA-37 AC6: two members each paste “Pasted image.png” on one browser: both are kept, and the admin is told of both (R1-f3)', async () => {
+		const store = memory();
+		const first = rig({ me: 'mashu', store });
+		await sendFile(first, 'm1', 'Pasted image.png', 'image/png', 120, 'My SIPP');
+		const second = rig({ me: 'mani', store });
+		await sendFile(second, 'm1', 'Pasted image.png', 'image/png', 120, 'My ISA');
+		expect(new FileInbox(store).list().map((f) => f.words)).toEqual(['My SIPP', 'My ISA']);
+		const asAdmin = rig({ store });
+		const told = asAdmin.timeline.messages.filter((m) => m.id.startsWith('told.'));
+		expect(told.map((m) => m.text)).toEqual([
+			expect.stringContaining('“My SIPP”'),
+			expect.stringContaining('“My ISA”')
+		]);
+		expect(new Set(ids(asAdmin)).size).toBe(2);
+	});
+
+	it('MA-37 AC6: one member pastes on two page loads: the first file is still hers in Files, and waits for the admin (R1-f3)', async () => {
+		const store = memory();
+		const before = rig({ me: 'mashu', store });
+		await sendFile(before, 'm1', 'Pasted image.png', 'image/png', 100);
+		const after = rig({ me: 'mashu', store });
+		await sendFile(after, 'm1', 'Pasted image.png', 'image/png', 200);
+		const her = await after.ledger.files('mashu', ALL);
+		const listed = her.days.flatMap((d) => d.items).filter((f) => f.name === 'Pasted image.png');
+		expect(listed).toHaveLength(2);
+		expect(new FileInbox(store).list().map((f) => f.kb)).toEqual([100, 200]);
+	});
+
+	it('MA-37 AC6: the admin reads a member’s factsheet into an ISA: Whose is hers, and Confirm saves her as its owner (R1-f2)', async () => {
+		const store = memory();
+		const asMember = rig({ me: 'mashu', store });
+		const her = asMember.household.member('mashu');
+		await sendFile(asMember, 'm1', 'Balanced-factsheet.pdf', 'application/pdf', 486, 'Add this to my holdings');
+		const asAdmin = rig({ store });
+		const [waiting] = asAdmin.ledger.unread();
+		if (!waiting) throw new Error('her factsheet waits for the admin');
+		await asAdmin.fake.send({ id: 'r1', text: 'Read it into a card', read: waiting.id });
+		asAdmin.clock.run();
+		expect(bodyOf(asAdmin, 'r1').over).toBe(`New holding · from ${her?.name ?? ''}’s file`);
+		await asAdmin.fake.choose('r1', 'keep');
+		const isa = bodyOf(asAdmin, 'r1').question?.chips.find((c) => /\bISA\b/.test(c.label));
+		if (!isa) throw new Error('the household holds an ISA to offer');
+		await asAdmin.fake.choose('r1', isa.id);
+		await asAdmin.fake.send({ id: 'v1', text: '£1,000' });
+		asAdmin.clock.run();
+		const b = bodyOf(asAdmin, 'r1');
+		expect(b.state).toBe('ready');
+		expect(line(b, 'whose')).toMatchObject({
+			value: `${her?.name ?? ''}, all of it`,
+			mark: 'worked',
+			note: 'an ISA has one owner'
+		});
+		await asAdmin.fake.tap('r1.file', 'confirm');
+		const saved = asAdmin.household.assets.find((a) => a.id === factsheetRecord(asAdmin.household)?.id);
+		expect(saved?.owners).toEqual([['mashu', 100]]);
+		expect(saved?.account).toBe(isa.id);
+	});
+
+	it('MA-37 AC6: a member’s file is read once: not again while its card is open, nor after Confirm, nor by a member', async () => {
+		const store = memory();
+		const asMember = rig({ me: 'mashu', store });
+		await sendFile(asMember, 'm1', 'SIPP-Vanguard-Nov.png', 'image/png', 402, 'My SIPP’s value this month');
+		const id = new FileInbox(store).list()[0]?.id ?? '';
+		// she cannot read it herself, whatever the door sends
+		await asMember.fake.send({ id: 'x0', text: 'Read it into a card', read: id });
+		asMember.clock.run();
+		expect(member(asMember, 'x0')).toBeUndefined();
+		const asAdmin = rig({ store });
+		await asAdmin.fake.send({ id: 'r1', text: 'Read it into a card', read: id });
+		asAdmin.clock.run();
+		await asAdmin.fake.send({ id: 'r2', text: 'Read it into a card', read: id });
+		asAdmin.clock.run();
+		expect(member(asAdmin, 'r2')).toBeUndefined();
+		const valued = async () =>
+			(await asAdmin.ledger.changes('household', ALL)).days
+				.flatMap((d) => d.items)
+				.filter((x) => x.title === bodyOf(asAdmin, 'r1').title).length;
+		const rows = await valued();
+		await asAdmin.fake.tap('r1.file', 'confirm');
+		expect(bodyOf(asAdmin, 'r1').state).toBe('saved');
+		await asAdmin.fake.send({ id: 'r3', text: 'Read it into a card', read: id });
+		asAdmin.clock.run();
+		expect(member(asAdmin, 'r3')).toBeUndefined();
+		// one row from the file, never a second
+		expect(await valued()).toBe(rows + 1);
+	});
+
+	it('MA-37 AC6: read in two tabs and confirmed in one, the other tab’s Confirm writes nothing', async () => {
+		const store = memory();
+		const asMember = rig({ me: 'mashu', store });
+		await sendFile(asMember, 'm1', 'SIPP-Vanguard-Nov.png', 'image/png', 402, 'My SIPP’s value this month');
+		const id = new FileInbox(store).list()[0]?.id ?? '';
+		const [one, two] = [rig({ store }), rig({ store })];
+		for (const tab of [one, two]) {
+			await tab.fake.send({ id: 'r1', text: 'Read it into a card', read: id });
+			tab.clock.run();
+		}
+		await one.fake.tap('r1.file', 'confirm');
+		expect(bodyOf(one, 'r1').state).toBe('saved');
+		const value = two.household.assets.find((a) => a.name === bodyOf(two, 'r1').title.replace(/ · value$/, ''))?.value;
+		await two.fake.tap('r1.file', 'confirm');
+		expect(bodyOf(two, 'r1').state).toBe('ready');
+		expect(two.frames.some((f) => f.event === 'records.changed')).toBe(false);
+		expect(two.household.assets.find((a) => a.name === bodyOf(two, 'r1').title.replace(/ · value$/, ''))?.value).toBe(
+			value
+		);
+	});
+
+	it('MA-37 AC6: a member’s file the reader cannot read says so when the admin reads it from Files', async () => {
+		const store = memory();
+		await sendFile(rig({ me: 'mashu', store }), 'm1', 'notes.pdf', 'application/pdf', 20);
+		const asAdmin = rig({ store });
+		await asAdmin.fake.send({ id: 'r1', text: 'Read it into a card', read: new FileInbox(store).list()[0]?.id ?? '' });
+		asAdmin.clock.run();
+		expect(agent(asAdmin, 'r1')?.text).toBe(CANNOT_READ_PDF);
+	});
+
+	it('MA-37 AC6: the admin is told “sent an image”, with its article', async () => {
+		const store = memory();
+		const asMember = rig({ me: 'mashu', store });
+		await asMember.fake.send({ id: 'm1', text: '', file: { name: 'card.gif', meta: 'Image · 20 KB' } });
+		asMember.clock.run();
+		const told = rig({ store }).timeline.messages.find((m) => m.id.startsWith('told.'));
+		expect(told?.text).toMatch(/ sent an image\. /);
+	});
+
+	it('MA-37 AC6: the admin reading a member’s locked PDF from Files is asked its password, and the card is from her file', async () => {
+		const store = memory();
+		const asMember = rig({ me: 'mashu', store });
+		const her = asMember.household.member('mashu');
+		await sendFile(asMember, 'm1', 'SBI-PPF-statement.pdf', 'application/pdf', 96);
+		const id = new FileInbox(store).list()[0]?.id ?? '';
+		const asAdmin = rig({ store });
+		await asAdmin.fake.send({ id: 'r1', text: 'Read it into a card', read: id });
+		asAdmin.clock.run();
+		expect(agent(asAdmin, 'r1')).toMatchObject({ text: PASSWORD_ASK, secret: 'SBI-PPF-statement.pdf' });
+		await asAdmin.fake.unlock('r1', STUB_PASSWORD);
+		asAdmin.clock.run();
+		expect(bodyOf(asAdmin, 'r1.open').over).toBe(`New value · from ${her?.name ?? ''}’s file`);
 	});
 });
 

@@ -365,6 +365,10 @@ number, so a reference to it holds wherever it now sits.
     reruns the suite on Kolkata and St John's, each after a canary that fails if the clock did not
     reach the tests (MA-35 rounds 1 and 2).
 
+59. **A path a member who is not an admin can take is checked at every lookup it crosses, and a handler for an
+    open card runs after every named intent:** a match over the whole household, an owner taken from the reader,
+    an id that restarts per load, and a card that swallowed "What changed this week?" (MA-37 round 1).
+
 ## The lessons from the design-board era
 
 Lessons 1 (its board half), 9 to 11, 13, 19, 21 (its board half), 24 to 31

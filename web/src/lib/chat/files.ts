@@ -4,8 +4,11 @@
  * time, a PDF or an image. */
 import type { FileRef } from './timeline.ts';
 
+/** The types the reader takes: a PDF, or an image its image block reads (R1-f60: no SVG, HEIC, TIFF, AVIF or BMP). */
+const TYPES: readonly string[] = ['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+
 /** What the file picker offers, and what a drop or a paste takes. */
-export const ACCEPTS = 'application/pdf,image/*';
+export const ACCEPTS = TYPES.join(',');
 
 /** A file waiting in the composer: its description, and the file the upload sends. */
 export interface Attachment extends FileRef {
@@ -18,11 +21,11 @@ export function sizeOf(bytes: number): string {
 	return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-/** The kind the boards name: a PDF, a screenshot (a PNG), a photo (a JPEG or HEIC), another image, else its extension. */
+/** The kind the boards name: a PDF, a screenshot (a PNG), a photo (a JPEG), another image, else its extension. */
 export function kindOf(file: Pick<File, 'name' | 'type'>): string {
 	if (file.type === 'application/pdf') return 'PDF';
 	if (file.type === 'image/png') return 'Screenshot';
-	if (file.type === 'image/jpeg' || file.type === 'image/heic') return 'Photo';
+	if (file.type === 'image/jpeg') return 'Photo';
 	if (file.type.startsWith('image/')) return 'Image';
 	const ext = /\.([a-z0-9]{1,5})$/i.exec(file.name)?.[1];
 	return ext ? ext.toUpperCase() : 'File';
@@ -32,9 +35,10 @@ export function describeFile(file: Pick<File, 'name' | 'type' | 'size'>): FileRe
 	return { name: file.name, meta: `${kindOf(file)} · ${sizeOf(file.size)}` };
 }
 
-/** A PDF or an image: the only files the chat takes. */
+/** A PDF or an image the reader takes: the only files the chat takes. A `.pdf` with no type is a PDF: a browser on a
+ * system with no PDF reader installed (Windows, often) gives a PDF no type at all. */
 export function accepted(file: Pick<File, 'name' | 'type'>): boolean {
-	return file.type === 'application/pdf' || file.type.startsWith('image/') || /\.pdf$/i.test(file.name);
+	return TYPES.includes(file.type) || (file.type === '' && /\.pdf$/i.test(file.name));
 }
 
 /** The one file a pick, a drop or a paste gives: the first it holds that the chat takes. */
@@ -85,5 +89,5 @@ export async function measured(
 
 /** Whether a file is drawn as a picture or a page: its description, else its name. */
 export function isPicture(ref: FileRef): boolean {
-	return /^(Screenshot|Photo|Image)\b/.test(ref.meta) || /\.(png|jpe?g|heic|gif|webp)$/i.test(ref.name);
+	return /^(Screenshot|Photo|Image)\b/.test(ref.meta) || /\.(png|jpe?g|gif|webp)$/i.test(ref.name);
 }
