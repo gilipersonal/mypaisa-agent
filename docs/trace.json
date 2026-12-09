@@ -11750,7 +11750,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "An admin deletes a record, an event or a plan item only through the chat, with a card, Confirm and an audit row, and the files kept",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -11774,12 +11774,25 @@
           "project": "app",
           "file": "Web v4 · Delete and restore.dc.html",
           "board": "Browser · Restore the car loan g1 · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Delete and restore.dc.html",
+          "board": "Browser · Close the car loan g1, paid off · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Delete and restore.dc.html",
+          "board": "Browser · Close the car loan g1, paid off, phone · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Delete and restore.dc.html",
+          "board": "Browser · Close the car loan g1, closed · Light"
         }
       ],
-      "notes": "MA-307: deletion only through the chat (Arun, 2 Nov 2026); the record is marked deleted, restorable, its history and files kept. Its card is still to draw (/design-first). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; g1, before → after line by line, a red Confirm for deletes, the second check for every delete. Spec: Web v4 · Delete and restore. Drawn: The delete card with what goes and what moves. Drawn: The restore card. Still to draw, from the pick's answers: the close card after Paid off.",
-      "undrawn": [
-        "the close card after Paid off"
-      ]
+      "notes": "MA-307: deletion only through the chat (Arun, 2 Nov 2026); the record is marked deleted, restorable, its history and files kept. Its card is still to draw (/design-first). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; g1, before → after line by line, a red Confirm for deletes, the second check for every delete. Spec: Web v4 · Delete and restore. Drawn: The delete card with what goes and what moves. Drawn: The restore card. Still to draw, from the pick's answers: the close card after Paid off. Drawn: the close card after Paid off (9 Dec 2026, section gclose: Browser · Close the car loan g1, paid off · Light; its phone frame; and closed). A close takes no second check (ARCHITECTURE 4.5 lists deleting and restoring, and nothing else) and offers Undo until the record next changes (4.10, MA-34 e1). Started 9 Dec 2026 without the start check, by Arun's choice.",
+      "undrawn": []
     },
     {
       "key": "MA-310",
