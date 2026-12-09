@@ -5,7 +5,15 @@ import { describe, expect, it } from 'vitest';
 import type { FileDetail } from '#lib/api/audit.ts';
 import { FakeTransport, type Clock } from '#lib/chat/fake.ts';
 import { NOT_SENT_OFFLINE, NOT_SENT_STOPPED } from '#lib/chat/file-chat.ts';
-import { applyFrame, emptyTimeline, type ChatMessage, type Timeline } from '#lib/chat/timeline.ts';
+import { revealed, showTapped } from '#lib/chat/files.ts';
+import {
+	applyFrame,
+	emptyTimeline,
+	secretAsked,
+	type ChatMessage,
+	type SecretAsk,
+	type Timeline
+} from '#lib/chat/timeline.ts';
 import { MASK } from '#lib/privacy/mask.ts';
 import { StubAuditSource } from '#lib/stub/audit.ts';
 import { HouseholdClock } from '#lib/stub/clock.ts';
@@ -30,10 +38,8 @@ function stripAll(s: string, pattern: RegExp, by = ''): string {
 const bare = (html: string): string => stripAll(stripAll(html, /<!--[^>]*-->/g), /<[^>]*>/g);
 const draw = (messages: ChatMessage[], hidden = false) => render(FileCase, { props: { messages, hidden } }).body;
 
-async function conversation(
-	send: (fake: FakeTransport) => Promise<void>,
-	then?: (fake: FakeTransport) => Promise<void>
-): Promise<ChatMessage[]> {
+/** The scripted chat on the stub household, its clock run when told: what the conversation shows, step by step. */
+function live() {
 	let queue: (() => void)[] = [];
 	const clock: Clock = {
 		now: () => NOW,
@@ -57,13 +63,27 @@ async function conversation(
 			for (const job of jobs) job();
 		}
 	};
-	await send(fake);
-	run();
-	if (then) {
-		await then(fake);
-		run();
-	}
-	return t.messages;
+	return {
+		fake,
+		/** Does `act`, then lets the chat answer it. */
+		async step(act: (fake: FakeTransport) => Promise<void>) {
+			await act(fake);
+			run();
+		},
+		get messages(): ChatMessage[] {
+			return t.messages;
+		}
+	};
+}
+
+async function conversation(
+	send: (fake: FakeTransport) => Promise<void>,
+	then?: (fake: FakeTransport) => Promise<void>
+): Promise<ChatMessage[]> {
+	const c = live();
+	await c.step(send);
+	if (then) await c.step(then);
+	return c.messages;
 }
 
 const upload = (name: string, type: string, kb: number) => new File([new Uint8Array(kb * 1024)], name, { type });
@@ -234,8 +254,8 @@ describe('MA-37 AC5 and AC6: replies when a file is not read', () => {
 });
 
 describe('MA-37 AC4: the composer as a password field for one ask', () => {
-	/** The composer while the turn `asked` asks for `secret`'s password, Show left on for the ask `shownFor`. */
-	const field = (secret: string | undefined, asked: string | undefined, shownFor?: string) => {
+	/** The composer while `secret` is the ask (its turn and its file), Show left on for the ask `shownFor`. */
+	const field = (secret: SecretAsk | undefined, shownFor?: string) => {
 		const html = render(Composer, {
 			props: {
 				placeholder: 'Ask MyPaisa',
@@ -244,12 +264,12 @@ describe('MA-37 AC4: the composer as a password field for one ask', () => {
 				onSend: () => undefined,
 				onStop: () => undefined,
 				secret,
-				asked,
 				shownFor
 			}
 		}).body;
 		return { input: tagWith(html, TestIDs.chatFilePassword), show: tagWith(html, TestIDs.chatFileShow) };
 	};
+	const ask = (file: string, turn: string): SecretAsk => ({ turn, file });
 	/** The opening tag of the element with the test id, as rendered. */
 	const tagWith = (html: string, id: string): string | undefined => {
 		const at = html.indexOf(`data-testid="${id}"`);
@@ -259,26 +279,57 @@ describe('MA-37 AC4: the composer as a password field for one ask', () => {
 
 	it('MA-37 AC4: asked, revealed, left, then the next locked PDF asked: its password is dots again (R1-f50)', () => {
 		// asked: dots
-		expect(typeOf(field('SBI-PPF-statement.pdf', 'p1').input)).toBe('password');
+		expect(typeOf(field(ask('SBI-PPF-statement.pdf', 'p1')).input)).toBe('password');
 		// Show, for this ask: the words
-		const shown = field('SBI-PPF-statement.pdf', 'p1', 'p1');
+		const shown = field(ask('SBI-PPF-statement.pdf', 'p1'), 'p1');
 		expect(typeOf(shown.input)).toBe('text');
 		expect(shown.show).toContain('aria-pressed="true"');
 		// Don't read it: the composer is its own again
-		expect(field(undefined, undefined, 'p1').input).toBeUndefined();
+		expect(field(undefined, 'p1').input).toBeUndefined();
 		// the next locked PDF: Show was for the last ask, so this one is dots
-		const next = field('HDFC-statement.pdf', 'p2', 'p1');
+		const next = field(ask('HDFC-statement.pdf', 'p2'), 'p1');
 		expect(typeOf(next.input)).toBe('password');
 		expect(next.show).toContain('aria-pressed="false"');
 	});
 
 	it('MA-37 AC4: a wrong password asks again on its own turn: dots, even for the same file (R1-f50)', () => {
-		expect(typeOf(field('SBI-PPF-statement.pdf', 'p1.wrong.1', 'p1').input)).toBe('password');
+		expect(typeOf(field(ask('SBI-PPF-statement.pdf', 'p1.wrong.1'), 'p1').input)).toBe('password');
+	});
+
+	it('MA-37 AC4: the same statement asked, shown, left, then sent again: its new ask is dots, as the chat gives it (R1-f50)', async () => {
+		// the chat as ChatPanel reads it: the ask from the conversation, given to the composer whole
+		const c = live();
+		const statement = (kb: number) => (fake: FakeTransport) =>
+			fake.send({
+				id: `p${String(kb)}`,
+				text: '',
+				file: { name: 'SBI-PPF-statement.pdf', meta: `PDF · ${String(kb)} KB` },
+				upload: upload('SBI-PPF-statement.pdf', 'application/pdf', kb)
+			});
+		await c.step(statement(96));
+		const first = secretAsked(c.messages);
+		expect(first).toEqual({ turn: 'p96', file: 'SBI-PPF-statement.pdf' });
+		expect(typeOf(field(first).input)).toBe('password');
+		// Show, as its button does
+		const shownFor = showTapped(first, undefined);
+		expect(typeOf(field(first, shownFor).input)).toBe('text');
+		// Don't read it: a chip, which sends no password, so Show is left on for the ask it answered
+		await c.step((fake) => fake.choose('p96', 'file.leave'));
+		expect(secretAsked(c.messages)).toBeUndefined();
+		expect(field(secretAsked(c.messages), shownFor).input).toBeUndefined();
+		// the same statement again, saved at another size: kept, and asked for once more, on its own turn
+		await c.step(statement(120));
+		const again = secretAsked(c.messages);
+		expect(again).toEqual({ turn: 'p120', file: first?.file });
+		const next = field(again, shownFor);
+		expect(typeOf(next.input)).toBe('password');
+		expect(next.show).toContain('aria-pressed="false"');
+		expect(revealed(again, shownFor)).toBe(false);
 	});
 
 	it('MA-37 AC4: Show is one fixed name, pressed or not', () => {
 		for (const shownFor of [undefined, 'p1']) {
-			const { show } = field('SBI-PPF-statement.pdf', 'p1', shownFor);
+			const { show } = field(ask('SBI-PPF-statement.pdf', 'p1'), shownFor);
 			expect(show).toContain('aria-label="Show the password"');
 			expect(show).toContain(`aria-pressed="${String(shownFor !== undefined)}"`);
 		}

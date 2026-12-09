@@ -104,7 +104,7 @@ Ids read from MA-1's transitions by `/jira-flow:init --refresh` on 2026-10-23.
 | To Do | 11 | created |
 | In Progress | 21 | first edit for the story |
 | In Review | 31 | PR raised |
-| Done | 41 | PR merged (only when asked) |
+| Done | 41 | PR merged (only when asked; a story built on stub data goes back to In Progress until its backend lands) |
 
 ## Story template
 

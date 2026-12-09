@@ -1,6 +1,6 @@
 ---
 name: autoship
-description: Take an MA story in this repo from finished work to a pushed branch without asking, then ask once whether to run plan-sync and the security scan, raise the PR and merge into main, offering QA and the independent review first; on a yes, sync, scan, raise the PR, review if asked, merge, move the issue to Done and sync main. Use when a story's work is done, when asked to "ship", "autoship", "raise the PR", or "finish MA-n" in mypaisa-agent.
+description: Take an MA story in this repo from finished work to a pushed branch without asking, then ask once whether to run plan-sync and the security scan, raise the PR and merge into main, offering QA and the independent review first; on a yes, sync, scan, raise the PR, review if asked, merge, move the issue to Done (a story built on stub data back to In Progress until its backend lands) and sync main. Use when a story's work is done, when asked to "ship", "autoship", "raise the PR", or "finish MA-n" in mypaisa-agent.
 ---
 
 # Autoship an MA story
@@ -56,7 +56,7 @@ something a member sees or runs, the review, and the merge:
 > plan-sync (publish <n> pages) and the security scan, raise the PR and wait
 > for its checks, then review it first (lanes: <the lanes the branch
 > touches>; one round, each later round asked first) and merge, or merge it
-> into main straight after the checks? (MA-<n> goes to Done after the merge.)
+> into main straight after the checks? (MA-<n> goes to Done after the merge; or: MA-<n> goes back to In Progress after the merge, built on stub data, until its backend lands.)
 
 A bare "yes" means review first, after the sync, the scan and the PR; "merge
 it" or "merge now" means sync, scan, PR and merge with no review
@@ -172,6 +172,6 @@ In Review, and say so in one line.
 
 ```
 PR:    <url> [MA-<n>] ...  merged <sha> (checks: jira-key ok, plan-sync ok; gates: <names>; review: clean in <n> rounds | unreviewed, Arun said merge now)
-Jira:  MA-<n> Done (comments: PR raised, merged)
+Jira:  MA-<n> Done, or In Progress for a story built on stub data (comments: PR raised, merged)
 Base:  main at <sha>, checkout synced
 ```

@@ -19,6 +19,14 @@ export interface Outgoing {
 	read?: string;
 }
 
+/** A card waiting for typed words, as one script has it (MA-37, R2-f1): the card or the line that asks, by its id in the
+ * conversation, and its answer to the words, false when they do not read as one. The scripted chat answers every named
+ * ask first, then gives typed words only to the newest of every script's, the one the member sees asking. */
+export interface OpenAsk {
+	id: string;
+	take(message: Outgoing): boolean;
+}
+
 /** What a card's buttons ask for. A check-in card's buttons send their own ids, `checkin.<answer>` (MA-205). The ways
  * to cover a gap (MA-263): `way.<id>` confirms one, `undo.<id>` undoes one applied, `ways.<gap>` shows them again, and
  * `go.<page>` opens a page (the door goes there; the script says it in the conversation). A guided flow's card (MA-39)

@@ -130,13 +130,28 @@ describe('MA-197 AC2: the one question on its own line, answers filling the card
 		expect(questionAt(body({ question: undefined }))).toBe(-1);
 	});
 
-	it('gives the composer the open question’s prompt, from the newest draft only', () => {
+	it('gives the composer the open question’s prompt, from the newest draft that asks', () => {
 		const older = card(body({ question: { ...ASK, prompt: 'Or type the rent day' } }));
 		const newer = card(body());
 		expect(openPrompt([{ cards: [older] }, {}, { cards: [newer] }])).toBe('Or type whose');
 		expect(openPrompt([{ cards: [card(body({ state: 'saved' }))] }])).toBeUndefined();
 		expect(openPrompt([{ cards: [card(body({ state: 'editing' }))] }])).toBeUndefined();
 		expect(openPrompt([])).toBeUndefined();
+	});
+
+	it('MA-37 AC3: a newer draft saved, cancelled, ready or in Edit leaves the older one’s question its prompt (R2-f2)', () => {
+		const older = card(body({ question: { ...ASK, prompt: 'Type what it’s worth' } }));
+		for (const state of ['saved', 'cancelled', 'expired', 'editing'] as const)
+			expect(openPrompt([{ cards: [older] }, { cards: [card(body({ state, question: undefined }))] }])).toBe(
+				'Type what it’s worth'
+			);
+		expect(openPrompt([{ cards: [older] }, { cards: [card(body({ state: 'ready', question: undefined }))] }])).toBe(
+			'Type what it’s worth'
+		);
+		// a newer one asking only by its chips is the one asking: the composer keeps its own prompt
+		expect(openPrompt([{ cards: [older] }, { cards: [card(body({ question: { ...ASK, prompt: '' } }))] }])).toBe(
+			undefined
+		);
 	});
 
 	it(`reads chips as a sentence: "${A.name}, ${B.name} or Joint"`, () => {

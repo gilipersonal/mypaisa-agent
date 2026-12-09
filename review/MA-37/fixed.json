@@ -29,28 +29,28 @@
  {
   "id": "r1-f4",
   "finding": "An open file card took words meant for the rest of the chat (What changed, the Portfolio) as its account.",
-  "fix": "The file card takes words only just before register's answer and only for the newest open card.",
+  "fix": "Typed words: every named ask runs first, then only the newest open asking card across every script takes them (round 2, R2-f1 and R2-a1: the newest-card half is tested too).",
   "check": {
    "type": "cmd",
-   "run": "bash review/MA-37/check.sh src/lib/chat/file-chat.test.ts 'R1-f4\\)' 2"
+   "run": "bash review/MA-37/check.sh src/lib/chat/file-chat.test.ts 'R1-f4\\)' 10"
   }
  },
  {
   "id": "r1-f50",
   "finding": "After Show and Don't read it, the next locked PDF's password field opened as text.",
-  "fix": "Reveal is tied to the ask's turn: a new ask starts as dots.",
+  "fix": "Reveal is tied to the ask's turn: a new ask starts as dots. Round 2 (R2-a2): ChatPanel hands the composer the ask itself, and a test runs the real sequence on the same file.",
   "check": {
    "type": "cmd",
-   "run": "bash review/MA-37/check.sh src/lib/components/chat/files.test.ts 'R1-f50\\)' 2"
+   "run": "bash review/MA-37/check.sh src/lib/components/chat/files.test.ts 'R1-f50\\)' 3"
   }
  },
  {
   "id": "r1-c1",
   "finding": "ARCHITECTURE said a protected PDF's password is never sent, against Arun's c2 answer that the chat's password is sent once to the reader.",
-  "fix": "ARCHITECTURE 8.4 and 21.2 carry the c2 rule for a PDF sent in the chat; whether a CAS statement sent in the chat follows 20.2 is MA-152's open question, or settled in its notes.",
+  "fix": "ARCHITECTURE 8.4 and 21.2 carry the c2 rule for a PDF sent in the chat; whether a CAS statement sent in the chat follows 20.2 is MA-152's open question, or settled in its notes. Rebuilt in round 2 on the one phrase R2-c1 asked for.",
   "check": {
    "type": "cmd",
-   "run": "python3 -c \"import json;a=' '.join(open('ARCHITECTURE.md').read().split());assert 'the password is sent once to the quarantined reader for that one read' in a and 'goes to that extractor for that one read and nowhere else' in a;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-152'];assert 'CAS statement sent in the chat' in ' '.join(r.get('open') or []) or 'Settled: Does a CAS statement sent in the chat' in r['notes']\""
+   "run": "python3 -c \"import json;a=' '.join(open('ARCHITECTURE.md').read().split());p=\\\"the password goes with the read request straight to the code that opens the PDF in memory, before the extractor's model call, and is then forgotten\\\";assert a.count(p)>=2;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-152'];assert 'CAS statement sent in the chat' in ' '.join(r.get('open') or []) or 'Settled: How is a CAS statement sent in the chat opened' in r['notes']\""
   }
  },
  {
@@ -65,10 +65,10 @@
  {
   "id": "r1-c3",
   "finding": "MA-37's row did not name the backend half it leaves, nor that the story stays In Progress after the merge.",
-  "fix": "The notes name the presigned upload, the extractor, the fixtures, the audit row and the api's refusal, and that MA-37 stays In Progress until they land; ship-autopilot and autoship say a stub story goes back to In Progress.",
+  "fix": "The notes name the presigned upload, the extractor, the fixtures, the audit row and the api's refusal, and that MA-37 stays In Progress until they land; ship-autopilot and autoship say a stub story goes back to In Progress. Round 2 (R2-a3): the check passes while the stay is listed, after the merge says back In Progress, or once the story is Done, and reads the autoship step too.",
   "check": {
    "type": "cmd",
-   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-37'];n=r['notes'];assert 'MA-37 stays In Progress after this PR merges until it lands' in n and 'the presigned upload' in n and 'fixtures of three real factsheets' in n;s=' '.join(open('.claude/rules/ship-autopilot.md').read().split());assert 'a story built on stub data goes back to In Progress instead' in s\""
+   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-37'];n=r['notes'];assert ('MA-37 stays In Progress after this PR merges until it lands' in n or 'back In Progress' in n or r['status']=='Done') and ('presigned upload' in n or r['status']=='Done');s=' '.join(open('.claude/rules/ship-autopilot.md').read().split());k=' '.join(open('.claude/skills/autoship/SKILL.md').read().split());assert 'a story built on stub data goes back to In Progress instead' in s and 'A story built on stub data (the web UI before its backend) goes to In Progress (id 21) instead' in k\""
   }
  },
  {
@@ -78,6 +78,78 @@
   "check": {
    "type": "cmd",
    "run": "python3 -c \"import json,re,pathlib;ks=set(int(k) for p in pathlib.Path('web/src').rglob('*.test.ts') for k in re.findall(r'MA-37 AC(\\d+):',p.read_text()));assert ks and ks<=set(range(1,9)),ks;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-37'];assert 'numbered AC1 to AC8 to match the tests' in r['notes']\""
+  }
+ },
+ {
+  "id": "r2-c1",
+  "finding": "The password rule had four phrasings, and 'sent once, never stored or logged' could not hold through the queues, the dead-letter queues and the RunRecord.",
+  "fix": "One phrase, word for word, in ARCHITECTURE 8.4 and 21.2, the threat model, MA-37's notes and Jira's AC4: the password goes straight to the code that opens the PDF in memory, never to the model, a queue, a dead-letter queue, a ChatTurn, a RunRecord, a span or a log.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;p=\\\"it never reaches the model, a queue, a dead-letter queue, a ChatTurn, a RunRecord, a span or a log\\\";a=' '.join(open('ARCHITECTURE.md').read().split());t=' '.join(open('docs/security/threat-model.md').read().split());r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-37'];assert a.count(p)==2 and p in t and p in r['notes'];assert 'sent once to the quarantined reader for that one read' not in a\""
+  }
+ },
+ {
+  "id": "r2-c2",
+  "finding": "MA-152's open question named two answers; the Agent Journey explainer records a third.",
+  "fix": "The question on MA-152, ARCHITECTURE 8.4 and the threat model name all three, until Arun settles it.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-152'];o=' '.join(r.get('open') or []);assert ('Agent Journey explainer' in o and '20.2' in o and 'c2' in o) or 'Settled: How is a CAS statement sent in the chat opened' in r['notes'];a=' '.join(open('ARCHITECTURE.md').read().split());assert 'the Agent Journey explainer takes it in a secure field' in a or 'Settled: How is a CAS statement' in r['notes']\""
+  }
+ },
+ {
+  "id": "r2-c3",
+  "finding": "MA-37's row did not record the open question that decides it.",
+  "fix": "MA-37's notes name the question as open on MA-152 and what the stub does until it is settled.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;t={x['key']:x for x in json.load(open('docs/trace.json'))['items']};n=t['MA-37']['notes'];s=t['MA-152'];assert 'Open on MA-152, and deciding MA-37 too' in n or 'Settled: How is a CAS statement sent in the chat opened' in s['notes']\""
+  }
+ },
+ {
+  "id": "r2-d1",
+  "finding": "The stub rule reached two records; ten others still promised Done after every merge, the merge question's template included.",
+  "fix": "Every record that promises Done after the merge carries the stub exception: ship-autopilot (four places), the autoship skill (four), jira-flow (three), the taxonomy and the crew overlay's ask.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import re;fs=['.claude/rules/ship-autopilot.md','.claude/skills/autoship/SKILL.md','.claude/rules/jira-flow.md','.claude/jira/taxonomy.md','.claude/crew.json'];bad=[(f,l.strip()[:80]) for f in fs for l in open(f) if re.search(r'goes to Done after the merge|move it to Done|moves to .Done. on merge|\\\\| Done \\\\| 41|closes the issue|issue closed after the merge',l) and 'stub data' not in l];assert not bad,bad\""
+  }
+ },
+ {
+  "id": "r2-f1",
+  "finding": "Typed words still went to the file card for some named asks, and an older open card (a guided flow, a plan draft, a check-in) took words typed for a newer file card.",
+  "fix": "Each script's named start is split from its open-card answer; named asks run first, then the newest open asking card across all scripts.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-37/check.sh src/lib/chat/plans.test.ts 'R2-f1\\)' 1 && bash review/MA-37/check.sh src/lib/chat/budget.test.ts 'R2-f1\\)' 1 && bash review/MA-37/check.sh src/lib/chat/checkins.test.ts 'R2-f1\\)' 1 && bash review/MA-37/check.sh src/lib/chat/fake.test.ts 'R2-f1\\)' 1 && bash review/MA-37/check.sh src/lib/chat/file-chat.test.ts 'R1-f4\\)' 10"
+  }
+ },
+ {
+  "id": "r2-a1",
+  "finding": "r1-f4's check passed with the newest-card half of the fix reverted.",
+  "fix": "r1-f4's tests cover which open card is newest, both ways; its count is 10.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-37/check.sh src/lib/chat/file-chat.test.ts 'R1-f4\\)' 10"
+  }
+ },
+ {
+  "id": "r2-a2",
+  "finding": "r1-f50's check passed with ChatPanel's ask turn dropped.",
+  "fix": "The composer takes the ask itself from ChatPanel; a test runs ask, Show, Don't read it, the same file asked again.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-37/check.sh src/lib/components/chat/files.test.ts 'R1-f50\\)' 3"
+  }
+ },
+ {
+  "id": "r2-a3",
+  "finding": "r1-c3's check was pinned to to-do wording and did not read the autoship step.",
+  "fix": "r1-c3 passes while the stay is listed, after the merge, or once Done, and reads ship-autopilot and autoship.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-37'];n=r['notes'];assert ('MA-37 stays In Progress after this PR merges until it lands' in n or 'back In Progress' in n or r['status']=='Done') and ('presigned upload' in n or r['status']=='Done');s=' '.join(open('.claude/rules/ship-autopilot.md').read().split());k=' '.join(open('.claude/skills/autoship/SKILL.md').read().split());assert 'a story built on stub data goes back to In Progress instead' in s and 'A story built on stub data (the web UI before its backend) goes to In Progress (id 21) instead' in k\""
   }
  }
 ]

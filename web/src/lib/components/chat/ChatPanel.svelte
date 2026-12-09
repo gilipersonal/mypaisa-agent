@@ -29,6 +29,7 @@
 		focusAfterAnswer,
 		holdsOffline,
 		openQuestion,
+		retryGone,
 		spokenChange,
 		typedOffline,
 		waitingFor,
@@ -95,7 +96,8 @@
 	const streaming = $derived(timeline.data ? activeTurn(timeline.data) !== undefined : false);
 	const busy = $derived(messages.some((m) => m.role === 'agent' && m.phase !== 'done'));
 	const empty = $derived(timeline.isSuccess && messages.length === 0);
-	/** MA-37: the PDF whose password the chat asks for: the composer is a password field for it until it is answered. */
+	/** MA-37: the PDF whose password the chat asks for: the composer is a password field for that one ask until it is
+	 * answered. It goes to the composer whole, the turn with the file, so Show is never for the file (R2-a2). */
 	const secret = $derived(secretAsked(messages));
 	/** A Confirm tapped offline: held, nothing saved, until the connection is back. */
 	let held = $state(false);
@@ -225,10 +227,11 @@
 	});
 
 	/** MA-37 (R1-f53): Try again under a file not sent. Its button goes once the file sends, so the focus returns to the
-	 * composer; still offline, the failure is said again, as the line under the file reads the same as before. */
+	 * composer; still offline, the button stays and keeps the focus (R2-f6), and the failure is said again, as the line
+	 * under the file reads the same as before. */
 	async function retry(id: string) {
 		await chat.retry(id);
-		field?.focus({ preventScroll: true });
+		if (retryGone(chat.timeline.messages, id)) field?.focus({ preventScroll: true });
 		if (chat.online) return;
 		said = '';
 		await tick();
@@ -446,8 +449,7 @@
 <Composer
 	{placeholder}
 	{streaming}
-	secret={secret?.file}
-	asked={secret?.turn}
+	{secret}
 	onSecret={(password: string) => chat.unlock(password)}
 	bind:attachment={chat.attachment}
 	bind:text={draft.text}

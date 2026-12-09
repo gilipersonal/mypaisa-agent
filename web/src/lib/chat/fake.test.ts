@@ -11,6 +11,9 @@ import {
 	PREVIEW_REPLY,
 	WHOSE_ASK,
 	dueReply,
+	isDueAsk,
+	isLiquidAsk,
+	isNetWorthAsk,
 	liquidReply,
 	realClock,
 	type Clock
@@ -175,6 +178,32 @@ describe('the fake transport', () => {
 		);
 		expect(agent[1]?.meta).toBe('From the registry: what is due');
 		expect(agent[1]?.text).toBe(dueReply(new StubHousehold()));
+	});
+
+	it('MA-37 AC3: net worth, what is liquid and what is due are read only as asks, never as words typed for a card (R2-f1)', () => {
+		for (const ask of [
+			'Net worth',
+			'net worth.',
+			'What’s our net worth?',
+			'what is our net worth',
+			'What moved our net worth today?'
+		])
+			expect(isNetWorthAsk(ask), ask).toBe(true);
+		for (const ask of ['What can we get at quickly now?', 'How liquid are we', 'Liquid now'])
+			expect(isLiquidAsk(ask), ask).toBe(true);
+		for (const ask of ['What’s due this week?', "what's due", 'Due this week', 'Is anything due today?'])
+			expect(isDueAsk(ask), ask).toBe(true);
+		// a card's answers: an account, an amount, a name, a rate, a word
+		for (const typed of [
+			'GIA',
+			'£1,000',
+			'Joint',
+			'quickly please',
+			'the overdue one',
+			'Residual',
+			'Net worth fund ISA'
+		])
+			expect([isNetWorthAsk(typed), isLiquidAsk(typed), isDueAsk(typed)], typed).toEqual([false, false, false]);
 	});
 
 	it('MA-380 AC2: once the first record is kept, net worth and liquid say what they were before it, as the oracle has them', async () => {

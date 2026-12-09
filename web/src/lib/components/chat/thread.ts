@@ -99,3 +99,9 @@ export function chipAction(what: string): 'file' | 'add' | 'resume' | 'send' {
 	if (what === 'chat.add') return 'add';
 	return RESUME.test(what.trim()) ? 'resume' : 'send';
 }
+
+/** MA-37 (R2-f6): whether Try again under a file not sent has gone, the file sending or sent; offline, or stopped again,
+ * it stays, and so does the focus on it. */
+export function retryGone(messages: readonly ChatMessage[], id: string): boolean {
+	return !messages.some((m) => m.role === 'member' && m.id === id && m.delivery === 'failed');
+}

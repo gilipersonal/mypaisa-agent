@@ -20,9 +20,12 @@
 		isPicture,
 		measured,
 		pastedName,
+		revealed,
+		showTapped,
 		withShape,
 		type Attachment
 	} from '#lib/chat/files.ts';
+	import type { SecretAsk } from '#lib/chat/timeline.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 
 	let {
@@ -33,7 +36,6 @@
 		onSend,
 		onStop,
 		secret,
-		asked,
 		onSecret,
 		shownFor = $bindable(),
 		field = $bindable(),
@@ -45,10 +47,9 @@
 		text?: string;
 		onSend: (text: string) => void;
 		onStop: () => void;
-		/** MA-37: the PDF whose password the chat asks for, by name: the field is a password field for it. */
-		secret?: string | undefined;
-		/** The turn that asks for it: each ask is its own, so Show never carries to the next one. */
-		asked?: string | undefined;
+		/** MA-37: the password the chat asks for, whole: the turn that asks and the PDF's name. The field is a password
+		 * field for that one ask, so Show never carries to the next one, the same file's included (R2-a2). */
+		secret?: SecretAsk | undefined;
 		/** Sends the password once; true when it went, so the field clears. */
 		onSecret?: (password: string) => Promise<boolean>;
 		/** The ask whose password Show reveals; any other ask, the next locked PDF's included, shows dots (R1-f50). */
@@ -59,12 +60,13 @@
 
 	const ready = $derived(text.trim().length > 0 || attachment !== undefined);
 	/** Shown as dots unless the member asks to see it, for this ask alone; the password lives only in the input itself. */
-	const ask = $derived(secret === undefined ? undefined : (asked ?? secret));
-	const reveal = $derived(ask !== undefined && shownFor === ask);
+	const reveal = $derived(revealed(secret, shownFor));
+	/** Each ask takes the focus once, as it arrives: the turn, not the object, which every new message makes again. */
+	const askedTurn = $derived(secret?.turn);
 	let secretField: HTMLInputElement | undefined = $state();
 
 	$effect(() => {
-		if (secret) secretField?.focus({ preventScroll: true });
+		if (askedTurn) secretField?.focus({ preventScroll: true });
 	});
 
 	function send() {
@@ -139,8 +141,8 @@
 				autocomplete="off"
 				spellcheck="false"
 				data-testid={TestIDs.chatFilePassword}
-				aria-label="Password for {secret}"
-				placeholder="Password for {secret}"
+				aria-label="Password for {secret.file}"
+				placeholder="Password for {secret.file}"
 				onkeydown={(e: KeyboardEvent) => {
 					if (e.key === 'Enter') {
 						e.preventDefault();
@@ -154,7 +156,7 @@
 				data-testid={TestIDs.chatFileShow}
 				aria-label="Show the password"
 				aria-pressed={reveal}
-				onclick={() => (shownFor = reveal ? undefined : ask)}
+				onclick={() => (shownFor = showTapped(secret, shownFor))}
 			>
 				{#if reveal}<EyeOff class="lc" aria-hidden="true" />{:else}<Eye class="lc" aria-hidden="true" />{/if}
 			</button>

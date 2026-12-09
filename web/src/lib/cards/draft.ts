@@ -242,12 +242,14 @@ export function orList(words: readonly string[]): string {
 	return `${words.slice(0, -1).join(', ')} or ${words.slice(-1).join('')}`;
 }
 
-/** The composer's prompt while a draft's question is open, from the newest draft card in the conversation. */
+/** The composer's prompt while a draft's question is open, from the newest draft card that asks: a newer one saved,
+ * cancelled, ready or in Edit leaves an older one still asking its prompt, as typed words go to it (MA-37, R2-f2). */
 export function openPrompt(messages: readonly { cards?: readonly CardEnvelope[] }[]): string | undefined {
-	const drafts = messages.flatMap((m) => (m.cards ?? []).filter(isDraftCard));
-	const last = drafts.at(-1)?.body;
+	const asking = messages
+		.flatMap((m) => (m.cards ?? []).filter(isDraftCard))
+		.findLast((c) => isOpen(c.body) && c.body.state !== 'editing' && c.body.question !== undefined);
 	// MA-37: a question answered only by its chips leaves the composer's own prompt
-	const prompt = last && isOpen(last) && last.state !== 'editing' ? last.question?.prompt : undefined;
+	const prompt = asking?.body.question?.prompt;
 	return prompt === '' ? undefined : prompt;
 }
 

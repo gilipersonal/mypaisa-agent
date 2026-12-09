@@ -263,6 +263,23 @@ describe('MA-96 AC1: a new category and its inflation key, asked in chips (board
 		expect(kv(body(r.timeline))[0]).toBe(`Categories: ${String(COUNT + 1)} → ${String(COUNT)}`);
 	});
 
+	it('MA-37 AC3: the name’s ask leaves the words typed for a newer draft to it, and takes the name once it is the newest (R2-f1)', async () => {
+		const r = rig();
+		const turn = await r.say('plan £30 a month for my gym');
+		await r.chip(turn, 'name:another');
+		const monzo = await r.say('£5,000 in Monzo savings');
+		const draft = () => r.timeline.messages.find((m) => m.id === monzo && m.role === 'agent')?.cards?.[0];
+		expect(draft()?.body).toMatchObject({ question: { key: 'whose' } });
+		await r.say('Joint');
+		expect(draft()?.body).toMatchObject({ question: { key: 'shares' } });
+		await r.tap(`${monzo}.draft`, 'cancel');
+		await r.say('“Fitness”');
+		await r.chip(turn, 'key:none');
+		await r.tap(last(r.timeline)?.id ?? '', 'confirm');
+		expect(categoryOf(r.household, 'Fitness')).toMatchObject({ plan: 30, key: 'none' });
+		expect(categoryOf(r.household, 'Joint')).toBeUndefined();
+	});
+
 	it('takes a name typed after "Another name", and a category with no key', async () => {
 		const r = rig();
 		const turn = await r.say('plan £30 a month for my gym');

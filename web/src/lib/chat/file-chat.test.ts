@@ -13,19 +13,27 @@ import { FileInbox } from '#lib/stub/file-inbox.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { totalsWithout } from '#lib/stub/flows.ts';
 import { HOUSEHOLD, totals } from '#lib/stub/sums.ts';
+import type { FlowScenario } from '#lib/stub/flows.ts';
+import { openPrompt } from '#lib/cards/draft.ts';
 import type { KeyValue } from './outbox.ts';
 import { STUB_PASSWORD } from './test-fixtures.ts';
-import { FakeTransport, type Clock } from './fake.ts';
+import { FakeTransport, NET_WORTH_REPLY, dueReply, liquidReply, type Clock } from './fake.ts';
 import {
 	CANNOT_READ,
 	CANNOT_READ_PDF,
 	NOTHING_TO_READ,
 	PASSWORD_ASK,
 	PASSWORD_WRONG,
+	READ_ADMINS,
+	READ_ALREADY,
+	READ_GONE,
+	READ_LOCKED,
+	READ_OPEN,
 	filesPage,
 	keptMeta,
 	sizeKb
 } from './file-chat.ts';
+import { ADD_ANYTHING_REPLY } from './register.ts';
 import { factsheetRecord, grownTo, knownFile, lastSaturday, monthEnd, opens } from './reader.ts';
 import { applyFrame, emptyTimeline, secretAsked, type ChatMessage, type Timeline } from './timeline.ts';
 
@@ -62,7 +70,9 @@ function memory(): KeyValue & { map: Map<string, string> } {
 	};
 }
 
-function rig(options: { me?: string; store?: KeyValue; uploadStops?: boolean; seed?: 'told' } = {}) {
+function rig(
+	options: { me?: string; store?: KeyValue; uploadStops?: boolean; seed?: 'told'; flow?: FlowScenario } = {}
+) {
 	const clock = manual();
 	const household = new StubHousehold(options.me ? { me: options.me } : {});
 	const days = new HouseholdClock(household.today, NOW);
@@ -75,7 +85,7 @@ function rig(options: { me?: string; store?: KeyValue; uploadStops?: boolean; se
 		inbox,
 		...(options.seed ? { seed: options.seed } : {})
 	});
-	const fake = new FakeTransport(clock, 1, 1, household, undefined, undefined, {
+	const fake = new FakeTransport(clock, 1, 1, household, undefined, options.flow, {
 		days,
 		files: ledger,
 		...(options.uploadStops ? { uploadStops: true } : {})
@@ -125,6 +135,27 @@ const agent = (r: Rig, id: string): ChatMessage | undefined =>
 const member = (r: Rig, id: string): ChatMessage | undefined =>
 	r.timeline.messages.find((m) => m.role === 'member' && m.id === id);
 const pounds = (n: number) => formatMoney(String(Math.round(n)), 'GBP', { whole: true });
+
+/** Words typed and sent, and the chat's answer to them run. */
+async function say(r: Rig, id: string, text: string) {
+	await r.fake.send({ id, text });
+	r.clock.run();
+}
+
+/** The factsheet's card, read and asking for the account (its mix kept), or for the value (its account tapped). */
+async function factsheetAsking(r: Rig, at: 'account' | 'value', turn = 'f1') {
+	await sendFile(r, turn, 'Balanced-factsheet.pdf', 'application/pdf', 486, 'Add this one to my holdings');
+	await r.fake.choose(turn, 'keep');
+	if (at === 'value') await r.fake.choose(turn, factsheetRecord(r.household)?.account ?? '');
+	expect(bodyOf(r, turn).question?.key).toBe(at);
+}
+
+/** The card's line still waits for its answer, and its question is still the one asked. */
+function stillAsks(r: Rig, at: 'account' | 'value', turn = 'f1') {
+	const b = bodyOf(r, turn);
+	expect(line(b, at)).toMatchObject({ value: 'not given', mark: 'needed' });
+	expect(b.question?.key).toBe(at);
+}
 
 describe('MA-37 AC2: sending: the file is kept in Files first', () => {
 	it('MA-37 AC2: the bubble says “kept in Files” at the household’s time, with the file’s pages, and Files lists it', async () => {
@@ -367,6 +398,101 @@ describe('MA-37 AC3: reading a factsheet into the c2 card', () => {
 		r.clock.run();
 		expect(line(bodyOf(r, 'f1'), 'account')).toMatchObject({ value: 'GIA', mark: 'answer' });
 	});
+
+	it('MA-37 AC3: “Net worth” while the card asks for the account gets the net worth, and the card is not filled (R1-f4)', async () => {
+		const r = rig();
+		await factsheetAsking(r, 'account');
+		await say(r, 'n1', 'Net worth');
+		await say(r, 'n2', 'What’s our net worth?');
+		for (const id of ['n1', 'n2']) {
+			expect(agent(r, id)?.text).toBe(NET_WORTH_REPLY);
+			expect(agent(r, id)?.cards?.[0]?.type).toBe('figure');
+		}
+		stillAsks(r, 'account');
+	});
+
+	it('MA-37 AC3: “/add” and “Add a holding” while the card asks for the account get Add anything, and the card is not filled (R1-f4)', async () => {
+		const r = rig();
+		await factsheetAsking(r, 'account');
+		await say(r, 'a1', '/add');
+		await say(r, 'a2', 'Add a holding');
+		expect(agent(r, 'a1')?.text).toBe(ADD_ANYTHING_REPLY);
+		expect(agent(r, 'a2')?.text).toBe(ADD_ANYTHING_REPLY);
+		stillAsks(r, 'account');
+	});
+
+	it('MA-37 AC3: the follow chips “What’s due this week?” and “What can we get at quickly now?” get their answers, and the card is not filled (R1-f4)', async () => {
+		const r = rig();
+		await factsheetAsking(r, 'account');
+		await say(r, 'd1', 'What’s due this week?');
+		await say(r, 'q1', 'What can we get at quickly now?');
+		expect(agent(r, 'd1')?.text).toBe(dueReply(r.household));
+		expect(agent(r, 'q1')?.text).toBe(liquidReply(r.household));
+		stillAsks(r, 'account');
+	});
+
+	it('MA-37 AC3: “£5,000 in Monzo savings” while the card asks what it is worth starts its own draft, and the card is not filled (R1-f4)', async () => {
+		const r = rig();
+		await factsheetAsking(r, 'value');
+		await say(r, 'm1', '£5,000 in Monzo savings');
+		expect(cardOf(r, 'm1')?.body.title).toBe('Instant access savings · Monzo');
+		stillAsks(r, 'value');
+	});
+
+	it('MA-37 AC3: with a guided flow left asking, the newer card from a file takes “GIA” as its account (R1-f4)', async () => {
+		const r = rig();
+		await say(r, 'l1', 'Log money');
+		const asked = agent(r, 'l1')?.cards?.at(-1);
+		expect(asked).toMatchObject({ type: 'question', body: { state: 'open' } });
+		await factsheetAsking(r, 'account');
+		await say(r, 'g1', 'GIA');
+		expect(line(bodyOf(r, 'f1'), 'account')).toMatchObject({ value: 'GIA', mark: 'answer' });
+		// the flow said nothing to it, and still asks its question
+		expect(agent(r, 'g1')).toBeUndefined();
+		expect(agent(r, 'l1')?.cards?.at(-1)).toEqual(asked);
+	});
+
+	it('MA-37 AC3: a flow resumed from yesterday leaves “£1,000”, typed for the newer card from a file, to that card (R1-f4)', async () => {
+		const r = rig({ flow: 'resumed' });
+		const resumed = r.timeline.messages.flatMap((m) => m.cards ?? []).findLast((c) => c.type === 'question');
+		expect(resumed).toMatchObject({ body: { state: 'open' } });
+		await factsheetAsking(r, 'value');
+		expect(openPrompt(r.timeline.messages)).toBe('Type what it’s worth');
+		await say(r, 'v1', '£1,000');
+		expect(line(bodyOf(r, 'f1'), 'value')).toMatchObject({ value: '£1,000', mark: 'answer' });
+		expect(agent(r, 'v1')).toBeUndefined();
+		expect(r.timeline.messages.flatMap((m) => m.cards ?? []).find((c) => c.id === resumed?.id)).toEqual(resumed);
+	});
+
+	it('MA-37 AC3: with an older card from a file still asking, a newer draft takes the words typed for it (R1-f4)', async () => {
+		const r = rig();
+		await factsheetAsking(r, 'account');
+		await say(r, 'm1', '£5,000 in Monzo savings');
+		expect(bodyOf(r, 'm1').question?.key).toBe('whose');
+		await say(r, 'w1', 'Joint');
+		expect(bodyOf(r, 'm1').question?.key).toBe('shares');
+		stillAsks(r, 'account');
+	});
+
+	it('MA-37 AC3: with an older draft still asking, the newer card from a file takes the words typed for it (R1-f4)', async () => {
+		const r = rig();
+		await say(r, 'm1', '£5,000 in Monzo savings');
+		await factsheetAsking(r, 'account');
+		await say(r, 'w1', 'Joint');
+		expect(line(bodyOf(r, 'f1'), 'account')).toMatchObject({ value: 'Joint', mark: 'answer' });
+		expect(bodyOf(r, 'm1').question?.key).toBe('whose');
+	});
+
+	it('MA-37 AC3: a newer draft cancelled leaves the older card from a file asking its value, and “£1,000” fills it (R2-f2)', async () => {
+		const r = rig();
+		await factsheetAsking(r, 'value');
+		await say(r, 'm1', '£5,000 in Monzo savings');
+		await r.fake.tap('m1.draft', 'cancel');
+		expect(bodyOf(r, 'm1').state).toBe('cancelled');
+		expect(openPrompt(r.timeline.messages)).toBe('Type what it’s worth');
+		await say(r, 'v1', '£1,000');
+		expect(line(bodyOf(r, 'f1'), 'value')).toMatchObject({ value: '£1,000', mark: 'answer' });
+	});
 });
 
 describe('MA-37 AC3: a screenshot answers a valuation, before → after', () => {
@@ -604,14 +730,17 @@ describe('MA-37 AC6: a member who is not an admin', () => {
 		expect(fed.fed.text).toBe(`${sipp.name} valued at ${pounds(after)} on ${dayLabel(day)}`);
 	});
 
-	it('MA-37 AC6: ?files=told seeds her screenshot for the admin; an unknown file to read says nothing', async () => {
+	it('MA-37 AC6: ?files=told seeds her screenshot for the admin; an unknown file to read says it is not in Files', async () => {
 		const r = rig({ seed: 'told' });
 		const told = r.timeline.messages.find((m) => m.id === 'told.told');
 		expect(told?.meta).toMatch(/ · 10:12$/);
 		expect(told?.text).toContain('My SIPP’s value this month');
 		await r.fake.send({ id: 'r0', text: 'Read it into a card', read: 'no-such-file' });
 		r.clock.run();
-		expect(member(r, 'r0')).toBeUndefined();
+		// his message is answered, not left sending (R2-f3)
+		expect(member(r, 'r0')).toMatchObject({ text: 'Read it into a card', delivery: 'sent' });
+		expect(agent(r, 'r0')).toMatchObject({ text: READ_GONE, meta: 'Nothing read · nothing saved' });
+		expect(agent(r, 'r0')?.cards).toBeUndefined();
 	});
 });
 
@@ -711,16 +840,20 @@ describe('MA-37 AC6: a member’s file is hers, kept once each time she sends it
 		const asMember = rig({ me: 'mashu', store });
 		await sendFile(asMember, 'm1', 'SIPP-Vanguard-Nov.png', 'image/png', 402, 'My SIPP’s value this month');
 		const id = new FileInbox(store).list()[0]?.id ?? '';
-		// she cannot read it herself, whatever the door sends
+		// she cannot read it herself, whatever the door sends; each refusal says why, and leaves nothing sending (R2-f3)
 		await asMember.fake.send({ id: 'x0', text: 'Read it into a card', read: id });
 		asMember.clock.run();
-		expect(member(asMember, 'x0')).toBeUndefined();
+		expect(member(asMember, 'x0')?.delivery).toBe('sent');
+		expect(agent(asMember, 'x0')).toMatchObject({ text: READ_ADMINS });
+		expect(agent(asMember, 'x0')?.cards).toBeUndefined();
 		const asAdmin = rig({ store });
 		await asAdmin.fake.send({ id: 'r1', text: 'Read it into a card', read: id });
 		asAdmin.clock.run();
 		await asAdmin.fake.send({ id: 'r2', text: 'Read it into a card', read: id });
 		asAdmin.clock.run();
-		expect(member(asAdmin, 'r2')).toBeUndefined();
+		expect(member(asAdmin, 'r2')?.delivery).toBe('sent');
+		expect(agent(asAdmin, 'r2')).toMatchObject({ text: READ_OPEN });
+		expect(agent(asAdmin, 'r2')?.cards).toBeUndefined();
 		const valued = async () =>
 			(await asAdmin.ledger.changes('household', ALL)).days
 				.flatMap((d) => d.items)
@@ -730,7 +863,8 @@ describe('MA-37 AC6: a member’s file is hers, kept once each time she sends it
 		expect(bodyOf(asAdmin, 'r1').state).toBe('saved');
 		await asAdmin.fake.send({ id: 'r3', text: 'Read it into a card', read: id });
 		asAdmin.clock.run();
-		expect(member(asAdmin, 'r3')).toBeUndefined();
+		expect(agent(asAdmin, 'r3')).toMatchObject({ text: READ_ALREADY });
+		expect(agent(asAdmin, 'r3')?.cards).toBeUndefined();
 		// one row from the file, never a second
 		expect(await valued()).toBe(rows + 1);
 	});
@@ -787,6 +921,24 @@ describe('MA-37 AC6: a member’s file is hers, kept once each time she sends it
 		await asAdmin.fake.unlock('r1', STUB_PASSWORD);
 		asAdmin.clock.run();
 		expect(bodyOf(asAdmin, 'r1.open').over).toBe(`New value · from ${her?.name ?? ''}’s file`);
+	});
+
+	it('MA-37 AC6: a member’s locked PDF read again while its password is asked for is not asked twice (R2-f5)', async () => {
+		const store = memory();
+		await sendFile(rig({ me: 'mashu', store }), 'm1', 'SBI-PPF-statement.pdf', 'application/pdf', 96);
+		const id = new FileInbox(store).list()[0]?.id ?? '';
+		const asAdmin = rig({ store });
+		await asAdmin.fake.send({ id: 'r1', text: 'Read it into a card', read: id });
+		asAdmin.clock.run();
+		await asAdmin.fake.send({ id: 'r2', text: 'Read it into a card', read: id });
+		asAdmin.clock.run();
+		expect(agent(asAdmin, 'r2')).toMatchObject({ text: READ_LOCKED });
+		expect(agent(asAdmin, 'r2')?.secret).toBeUndefined();
+		expect(asAdmin.timeline.messages.filter((m) => m.text === PASSWORD_ASK)).toHaveLength(1);
+		// the ask still open is the first one, and its password still opens it
+		await asAdmin.fake.unlock('r1', STUB_PASSWORD);
+		asAdmin.clock.run();
+		expect(bodyOf(asAdmin, 'r1.open').state).toBe('ready');
 	});
 });
 

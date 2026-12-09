@@ -36,7 +36,7 @@ import { DEFAULT_MEMBER, type StubAsset, type StubHousehold } from '#lib/stub/ho
 import { monzoSavings } from '#lib/stub/records.ts';
 import { adminName } from '#lib/stub/record-parts.ts';
 import { timeOf } from './days.ts';
-import type { CardAction, Outgoing } from './transport.ts';
+import type { CardAction, OpenAsk, Outgoing } from './transport.ts';
 
 /** What the script needs from the transport it runs in. */
 export interface FlowHost {
@@ -184,6 +184,29 @@ export class FlowScript {
 
 	/** A member's words this script answers: a flow begun, a typed answer, or a mode. */
 	answer(message: Outgoing): boolean {
+		return this.start(message) || (this.open()?.take(message) ?? false);
+	}
+
+	/** The question a flow asks now, for typed words (R2-f1): its answer, read or asked again; a question ("?") is not
+	 * one. The flow with no holding to log to asks for none: it waits for "Add £5,000 in Monzo savings", a flow's own. */
+	open(): OpenAsk | undefined {
+		this.#sweep();
+		const flow = this.#open();
+		const asking = flow?.asking;
+		if (!flow || !asking || asking.field === 'empty') return undefined;
+		return {
+			id: asking.card,
+			take: (message) => {
+				const text = message.text.trim();
+				if (text.endsWith('?')) return false;
+				this.#typed(flow, message.id, text);
+				return true;
+			}
+		};
+	}
+
+	/** A flow begun in its own words, or a mode (/technical, /simple): false leaves the words to the rest. */
+	start(message: Outgoing): boolean {
 		this.#sweep();
 		const text = message.text.trim();
 		if (/^\/(technical|simple)$/i.test(text)) {
@@ -196,12 +219,7 @@ export class FlowScript {
 			);
 			return true;
 		}
-		const started = this.#begin(message, text);
-		if (started) return true;
-		const flow = this.#open();
-		if (!flow?.asking || flow.asking.field === 'empty' || text.endsWith('?')) return false;
-		this.#typed(flow, message.id, text);
-		return true;
+		return this.#begin(message, text);
 	}
 
 	/** A tap on one of this script's cards: an answer, Cancel, a folded line, Edit, Confirm, Start again, Open. */

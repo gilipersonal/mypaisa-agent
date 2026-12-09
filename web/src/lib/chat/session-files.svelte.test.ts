@@ -8,6 +8,7 @@ import { chatKeys } from '#lib/api/queries.ts';
 import { StubAuditSource } from '#lib/stub/audit.ts';
 import { HouseholdClock } from '#lib/stub/clock.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
+import { retryGone } from '#lib/components/chat/thread.ts';
 import { FakeTransport, type Clock } from './fake.ts';
 import { STUB_PASSWORD } from './test-fixtures.ts';
 import { attach } from './files.ts';
@@ -155,6 +156,27 @@ describe('MA-37 AC2: a file not sent', () => {
 		wire.down = false;
 		await r.session.retry(id);
 		expect(r.session.timeline.messages[0]?.delivery).toBe('sent');
+	});
+
+	it('MA-37 AC2: after Try again the focus goes to the composer only once its button has gone (R2-f6)', async () => {
+		const wire = new Wire();
+		wire.down = true;
+		const r = rig(wire);
+		r.session.start();
+		r.session.attachment = factsheet();
+		await r.session.send('');
+		const id = r.session.timeline.messages[0]?.id ?? '';
+		// stopped again, or offline: Try again stays, and so does the focus on it
+		await r.session.retry(id);
+		expect(retryGone(r.session.timeline.messages, id)).toBe(false);
+		r.net.go(false);
+		await r.session.retry(id);
+		expect(retryGone(r.session.timeline.messages, id)).toBe(false);
+		// sent: the button has gone, so the composer takes the focus
+		r.net.go(true);
+		wire.down = false;
+		await r.session.retry(id);
+		expect(retryGone(r.session.timeline.messages, id)).toBe(true);
 	});
 
 	it('MA-37 AC6: Read it into a card is his own message; offline it fails at once', async () => {

@@ -365,9 +365,9 @@ number, so a reference to it holds wherever it now sits.
     reruns the suite on Kolkata and St John's, each after a canary that fails if the clock did not
     reach the tests (MA-35 rounds 1 and 2).
 
-59. **A path a member who is not an admin can take is checked at every lookup it crosses, and a handler for an
-    open card runs after every named intent:** a match over the whole household, an owner taken from the reader,
-    an id that restarts per load, and a card that swallowed "What changed this week?" (MA-37 round 1).
+59. **Typed words go to the card the composer is asking for:** named intents run first, then only the newest open
+    card takes the rest; state kept for one ask (a revealed password) ends with that ask; and a member's path is
+    checked at every lookup it crosses (MA-37 rounds 1 and 2).
 
 ## The lessons from the design-board era
 

@@ -266,8 +266,15 @@ export function addSecretSent(timeline: Timeline, id: string, at: string): Timel
 	};
 }
 
+/** MA-37: a PDF's password asked for: the turn that asks, each ask its own, and the file's name. The composer takes it
+ * whole, so Show is always for one ask, never for the file (R1-f50, R2-a2). */
+export interface SecretAsk {
+	turn: string;
+	file: string;
+}
+
 /** MA-37: the file a password is asked for, while the agent's ask is the last word and no chip has answered it. */
-export function secretAsked(messages: readonly ChatMessage[]): { turn: string; file: string } | undefined {
+export function secretAsked(messages: readonly ChatMessage[]): SecretAsk | undefined {
 	const last = messages.findLast(
 		(m) =>
 			m.role === 'agent' &&

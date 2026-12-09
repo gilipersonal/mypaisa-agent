@@ -26,7 +26,7 @@ import { adminOf, standingPlans } from '#lib/stub/plan-state.ts';
 import { GAPS, WEDDING_PLAN, pctOf, weddingCash, weddingPlan, weddingReady } from '#lib/stub/ways.ts';
 import { monthLabel, parseMonth, parseRate } from '#lib/wealth/correct.ts';
 import { timeOf } from './days.ts';
-import type { CardAction, Outgoing } from './transport.ts';
+import type { CardAction, OpenAsk, Outgoing } from './transport.ts';
 
 /** What the script needs from the transport it runs in. */
 export interface ScriptHost {
@@ -290,8 +290,8 @@ export class PlanScript {
 
 	constructor(private readonly host: ScriptHost) {}
 
-	/** Answers a member's message when it makes, refuses or answers a plan item; false leaves it to the rest. */
-	answer(message: Outgoing): boolean {
+	/** A plan item in its own words, or its refusal to a member who is not an admin: false leaves the words to the rest. */
+	start(message: Outgoing): boolean {
 		const text = message.text.trim();
 		const h = this.host.household();
 		const isAdmin = h === undefined || h.member(h.me)?.admin === true;
@@ -300,9 +300,17 @@ export class PlanScript {
 			this.#refuse(message.id, text);
 			return true;
 		}
-		if (planlike) return this.#start(message.id, text);
-		const open = this.#drafts.findLast((d) => d.state === 'asking');
-		return open ? this.#typed(open, message.id, text) : false;
+		return planlike && this.#start(message.id, text);
+	}
+
+	/** The plan card whose questions are open (R2-f1): the word it asked to be typed, else its card. */
+	open(): OpenAsk | undefined {
+		const d = this.#drafts.findLast((x) => x.state === 'asking');
+		if (!d) return undefined;
+		return {
+			id: d.awaiting ? `${d.turn}.next.${String(d.rounds)}.${d.awaiting}` : d.cardId,
+			take: (message) => this.#typed(d, message.id, message.text.trim())
+		};
 	}
 
 	/** A chip of a plan card's question: "<slot>:<chip>". */

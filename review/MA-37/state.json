@@ -1,8 +1,8 @@
 {
  "story": "MA-37",
- "rounds": 1,
- "reviewed_sha": "6588d9df4c5cc79f415d5b4833fcc1d96167a0d8",
- "status": "round 1 fixed; round 2 waits for Arun's yes",
+ "rounds": 2,
+ "reviewed_sha": "7409f76ea6ff7d5a5165352f6ef489c4a12816f4",
+ "status": "round 2 fixed; round 3 waits for Arun's yes",
  "history": [
   {
    "round": 1,
@@ -421,6 +421,264 @@
     }
    ],
    "next_round": "Round 2 on round 1's fixes only: git diff 6588d9d..HEAD and its joins, lanes c and f, on Arun's yes."
+  },
+  {
+   "round": 2,
+   "reviewed_sha": "7409f76ea6ff7d5a5165352f6ef489c4a12816f4",
+   "range": "6588d9d..7409f76 (round 1's fixes and their joins)",
+   "review_approval": "Yes (Arun, 9 Dec 2026, to: Republish, run round 2 on round 1's fixes, then merge on a clean round?)",
+   "gate_results": [
+    {
+     "command": "scripts/web_gates.sh --offline",
+     "result": "PASS: 1,464 tests, branches 90.33%"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py check && pr-files",
+     "result": "PASS after the republish: 0 drift; every file MA-37's"
+    },
+    {
+     "command": "python3 scripts/review_regress.py MA-37",
+     "result": "PASS: 9 of 9"
+    }
+   ],
+   "deferred_gates": [],
+   "findings": [
+    {
+     "id": "R2-c1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:1964",
+     "evidence": "Four phrasings of the password rule; 'sent once, never stored or logged' could not hold through the queues and the RunRecord.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "docs/trace.json:4197",
+     "evidence": "MA-152's question named two answers; the Agent Journey explainer records a third.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "docs/trace.json:1073",
+     "evidence": "MA-37's row did not record the open question that decides it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:1968",
+     "evidence": "'nothing is written' against the kept file's own rows; one admin assumed.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/trace.json:1073",
+     "evidence": "Two sentences on the iOS boards disagree.",
+     "status": "open"
+    },
+    {
+     "id": "R2-c6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/trace.json:1073",
+     "evidence": "Calls in Arun's place recorded as done, not asked.",
+     "status": "open"
+    },
+    {
+     "id": "R2-c7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/trace.json:1073",
+     "evidence": "The backend half names no owning stories; MA-253, 21.2's cell and PLAN not updated.",
+     "status": "open"
+    },
+    {
+     "id": "R2-c8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md:159",
+     "evidence": "Rows 159, 166, 167 describe the accepted types and fields loosely.",
+     "status": "open"
+    },
+    {
+     "id": "R2-a1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-37/fixed.json:32",
+     "evidence": "r1-f4's check passed with its newest-card half reverted (mutation).",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-a2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-37/fixed.json:41",
+     "evidence": "r1-f50's check passed with ChatPanel's ask turn dropped (mutation).",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-a3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-37/fixed.json:68",
+     "evidence": "r1-c3's check pinned to to-do wording; autoship not read.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-a4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-37/check.sh:2",
+     "evidence": "Copied comment; vitest output hidden on a failure; pnpm version hard-coded.",
+     "status": "open"
+    },
+    {
+     "id": "R2-a5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-37/state.json:423",
+     "evidence": "next_round lanes, a duplicate id, anchors without lines.",
+     "status": "open"
+    },
+    {
+     "id": "R2-a6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-37/fixed.json:77",
+     "evidence": "AC citations checked one way only.",
+     "status": "open"
+    },
+    {
+     "id": "R2-d1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "d",
+     "anchor": ".claude/rules/ship-autopilot.md:112",
+     "evidence": "Ten records still promised Done after every merge, the merge question's template included.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-d2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/rules/ship-autopilot.md:140",
+     "evidence": "How a stub story is recognised, what closes it, and UI-only stories were not said.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-d3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/rules/independent-review.md:368",
+     "evidence": "Lesson 59's wording fitted one example.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-d4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/rules/independent-review.md",
+     "evidence": "No gate on the rule file's 24 KB limit.",
+     "status": "open"
+    },
+    {
+     "id": "R2-f1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/fake.ts:538",
+     "evidence": "Named asks still taken as the card's account; older open cards took the newer card's words (probes).",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/fake.ts:475",
+     "evidence": "The newest draft, open or closed, decided where words went.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/file-chat.ts:411",
+     "evidence": "A refused read emitted nothing.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/file-chat.ts:316",
+     "evidence": "A refused Confirm leaves the card ready with no word why.",
+     "status": "open"
+    },
+    {
+     "id": "R2-f5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/file-chat.ts:433",
+     "evidence": "A second read made a second password ask.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/chat/ChatPanel.svelte:231",
+     "evidence": "Focus moved offline though Try again stayed.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/files.ts:8",
+     "evidence": "A HEIC photo refused silently.",
+     "status": "open"
+    },
+    {
+     "id": "R2-f8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/file-chat.ts:397",
+     "evidence": "The admin re-sending a waiting file is told nothing is new.",
+     "status": "open"
+    }
+   ],
+   "next_round": "Round 3 on round 2's fixes only: git diff 7409f76..HEAD and its joins, lanes a, c, d and f, on Arun's yes."
   }
  ]
 }

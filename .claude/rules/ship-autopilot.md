@@ -109,7 +109,7 @@ stricter than the autopilot: this section is where the two meet.
   > Run plan-sync (publish 3 pages) and the security scan, raise the PR and
   > wait for its checks, then review it first (lanes: scripts, docs; one
   > round, each later round asked first) and merge, or merge it into main
-  > straight after the checks? (MA-7 goes to Done after the merge.)
+  > straight after the checks? (MA-7 goes to Done after the merge; a story built on stub data goes back to In Progress until its backend lands.)
 
   A yes covers what the question names, once, and nothing it does not name.
   "Sync and merge" (or "merge it") runs plan-sync and the scan, raises the
@@ -137,7 +137,7 @@ stricter than the autopilot: this section is where the two meet.
 | Raise the pull request (`gh pr create`) | on the yes to the one question, once plan-sync and the scan it named have passed; no further asking |
 | Wait for the PR's checks (every one, CodeQL's `Analyze (<language>)` included, MA-346) | do it, no asking |
 | Merge the PR into `main` (`gh pr merge`, `git merge`, the merge API) | **ask once**, in words, and wait for a yes in the turn that is running |
-| Move the issue to Done | **do it, no asking**, straight after the merge lands (the order is the rule, not a question); a story built on stub data goes back to In Progress instead, until its backend lands (Arun, 25 Nov 2026; MA-40 was closed by mistake on 9 Dec 2026) |
+| Move the issue to Done | **do it, no asking**, straight after the merge lands (the order is the rule, not a question); a story built on stub data goes back to In Progress instead, until its backend lands (Arun, 25 Nov 2026; MA-40 was closed by mistake on 9 Dec 2026). A story is built on stub data when its trace row's notes say it stays In Progress until its backend lands; the PR that lands that backend moves it to Done |
 | Delete the merged `MA-*` branch, on GitHub and locally, however it has to be done | do it, no asking (covered by the merge's yes, see below) |
 | Sync local `main` | do it, no asking |
 
@@ -185,7 +185,7 @@ review if asked and merge.
 
 Plan-sync and the security scan run only on Arun's yes, asked once at the end of the work (`.claude/rules/ship-autopilot.md`, "Plan-sync and the security scan ask first").
 
-Either yes merges (after a clean review, for the first), closes the issue and
+Either yes merges (after a clean review, for the first), closes the issue (a story built on stub data goes back to In Progress until its backend lands) and
 syncs `main`. A no, or no answer, leaves the branch pushed with no PR and the
 issue In Progress; say so in one line, naming what was not synced or scanned.
 
@@ -205,7 +205,7 @@ review (MA-157); anything else leaves the PR open:
   repos/gilipersonal/mypaisa-agent/git/refs/heads/<branch>` (not `git push
   --delete`, which jira-flow's guard refuses on `main`), else
   `git branch -D <branch>` when `-d` refuses;
-- comment on the issue and move it to Done;
+- comment on the issue and move it to Done (a story built on stub data goes back to In Progress until its backend lands);
 - sync local `main` and clear the work state.
 
 Only the story's own `MA-*` branch is deleted this way; `main` never is.

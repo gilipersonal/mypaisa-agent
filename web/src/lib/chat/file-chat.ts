@@ -40,7 +40,7 @@ import {
 	type ReadLine,
 	type ValueRead
 } from './reader.ts';
-import type { CardAction, Outgoing } from './transport.ts';
+import type { CardAction, OpenAsk, Outgoing } from './transport.ts';
 
 export interface FileHost {
 	emit(event: string, data: Record<string, unknown>): void;
@@ -68,6 +68,13 @@ export const CANNOT_READ =
 export const CANNOT_READ_PDF =
 	'I couldn’t read this one: there are no words or figures in it I can make out. It’s kept in Files, so nothing is lost. Send another, or type what it says.';
 export const NOTHING_TO_READ = 'There’s nothing new in it to read.';
+/** Read it into a card refused, each saying why, so the admin's message is answered (R2-f3). */
+export const READ_GONE = 'That file isn’t in Files any more, so there’s nothing to read.';
+export const READ_ADMINS = 'Only an admin reads a file into a card, so it wasn’t read, and nothing was written.';
+export const READ_ALREADY = `It’s already been read into a change. ${NOTHING_TO_READ}`;
+export const READ_OPEN = 'A card from this file is already open above: answer it there. Nothing was read again.';
+export const READ_LOCKED =
+	'Its password is already asked for above: type it there, or leave it locked. Nothing was read again.';
 export const NEEDS_ADMIN_SAID = 'Kept · nothing saved';
 export const HINT_READY = 'Nothing is saved until you tap Confirm.';
 
@@ -251,14 +258,19 @@ export class FileScript {
 		return true;
 	}
 
-	/** Typed words while the card `cardId` asks for the account, the value or whose: true when they were taken. The
-	 * transport names the newest open draft in the conversation (as the composer's prompt does), so words are taken
-	 * only by the card the member sees asking (R1-f4). */
-	typed(text: string, cardId: string): boolean {
-		const found = this.#flows.get(cardId);
-		const f = found?.state === 'asking' ? found : undefined;
-		const q = f ? this.#question(f) : undefined;
-		if (!f || !q || !['account', 'value', 'whose'].includes(q.key)) return false;
+	/** The newest card read from a file that asks, for typed words: the account, the value or whose (its other questions
+	 * take a chip). The transport gives it words only after every named ask, and only while it is the newest card asking
+	 * in the conversation, whatever script's (R1-f4, R2-f1). */
+	open(): OpenAsk | undefined {
+		const f = [...this.#flows.values()].findLast((x) => x.state === 'asking');
+		if (!f) return undefined;
+		return { id: f.cardId, take: (message) => this.#typed(f, message.text) };
+	}
+
+	/** Typed words while the card asks for the account, the value or whose: true when they were taken. */
+	#typed(f: FileFlow, text: string): boolean {
+		const q = this.#question(f);
+		if (!q || !['account', 'value', 'whose'].includes(q.key)) return false;
 		if (q.key === 'value') {
 			const amount = amountIn(text);
 			if (!amount || amount.n <= 0) return false;
@@ -403,21 +415,42 @@ export class FileScript {
 
 	/** An admin's Read it into a card, from Files: his act as his own message with her file, then the card. Only an
 	 * admin reads one (R1-f7), only while it waits, and only once: not after Confirm fed it, nor while a card from it is
-	 * open (R1-f13). */
+	 * open (R1-f13) or its password is asked for (R2-f5). A read refused says why, so his message is answered (R2-f3). */
 	#readFromFiles(message: Outgoing): void {
 		const h = this.host.household();
 		const file = this.host.ledger().chatFile(message.read ?? '');
 		const now = this.host.now();
-		if (!file || !file.unread || !this.#admin(h.me) || this.#reading(file.id)) return;
+		const time = this.host.days.time(now);
 		this.host.emit('message', {
 			id: message.id,
 			role: 'member',
 			text: message.text,
 			at: now.toISOString(),
-			file: { name: file.name, meta: file.meta },
-			meta: `${this.host.days.time(now)} · from Files, sent by ${this.#name(file.sentBy)}`,
+			...(file
+				? {
+						file: { name: file.name, meta: file.meta },
+						meta: `${time} · from Files, sent by ${this.#name(file.sentBy)}`
+					}
+				: { meta: time }),
 			meta_icon: 'folder'
 		});
+		if (!file) {
+			this.#refuse(message.id, READ_GONE);
+			return;
+		}
+		const refused = !this.#admin(h.me)
+			? READ_ADMINS
+			: !file.unread
+				? READ_ALREADY
+				: this.#asked(file.id)
+					? READ_LOCKED
+					: this.#reading(file.id)
+						? READ_OPEN
+						: undefined;
+		if (refused) {
+			this.#refuse(message.id, refused);
+			return;
+		}
 		const known = knownFile(file.name);
 		const ref = { id: file.id, name: file.name };
 		const value =
@@ -427,6 +460,24 @@ export class FileScript {
 		else if (known?.kind === 'factsheet') this.#start('holding', message.id, ref, file.sentBy, undefined);
 		else if (value) this.#start('value', message.id, ref, file.sentBy, value);
 		else this.#cannotRead(message.id, file);
+	}
+
+	/** Read it into a card refused, saying why (R2-f3). */
+	#refuse(turn: string, why: string): void {
+		this.host.later(() => {
+			this.host.emit('message', {
+				id: turn,
+				role: 'agent',
+				text: why,
+				meta: 'Nothing read · nothing saved',
+				meta_icon: 'file-x'
+			});
+		}, READ_MS / 2);
+	}
+
+	/** Whether the file's password is asked for now (R2-f5). */
+	#asked(fileId: string): boolean {
+		return [...this.#locked.values()].some((l) => l.file.id === fileId);
 	}
 
 	/** Whether a card read from the file is still open. */

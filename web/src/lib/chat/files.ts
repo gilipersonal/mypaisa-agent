@@ -2,7 +2,7 @@
  * 391 KB"). The pages a statement has are read by the agent once the file is kept (MA-148, MA-352), not counted here.
  * MA-37: the file itself is kept beside its description until Send, from the + button, a drop or a paste; one file at a
  * time, a PDF or an image. */
-import type { FileRef } from './timeline.ts';
+import type { FileRef, SecretAsk } from './timeline.ts';
 
 /** The types the reader takes: a PDF, or an image its image block reads (R1-f60: no SVG, HEIC, TIFF, AVIF or BMP). */
 const TYPES: readonly string[] = ['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp'];
@@ -90,4 +90,15 @@ export async function measured(
 /** Whether a file is drawn as a picture or a page: its description, else its name. */
 export function isPicture(ref: FileRef): boolean {
 	return /^(Screenshot|Photo|Image)\b/.test(ref.meta) || /\.(png|jpe?g|gif|webp)$/i.test(ref.name);
+}
+
+/** MA-37: whether Show reveals the password typed for this ask. Show is for the ask it was tapped on, by its turn,
+ * never for the file: the same PDF asked again starts as dots (R1-f50). */
+export function revealed(ask: SecretAsk | undefined, shownFor: string | undefined): boolean {
+	return ask !== undefined && shownFor === ask.turn;
+}
+
+/** Show tapped on this ask: its password shown, or hidden again. */
+export function showTapped(ask: SecretAsk | undefined, shownFor: string | undefined): string | undefined {
+	return revealed(ask, shownFor) ? undefined : ask?.turn;
 }

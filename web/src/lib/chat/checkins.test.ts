@@ -282,6 +282,35 @@ describe('Something else: the short flows (K3, K4)', () => {
 		expect(r.changed()).toBe(0);
 	});
 
+	it('MA-37 AC3: an amount typed for a newer card from a file goes to that card, and to the question once it is the newest (R2-f1)', async () => {
+		const r = rig('emi');
+		await r.tap('checkin.emi', 'checkin.different');
+		const q = r.question();
+		await r.fake.send({
+			id: 'f1',
+			text: 'Add this one to my holdings',
+			file: { name: 'Balanced-factsheet.pdf', meta: 'PDF · 486 KB' },
+			upload: new File([new Uint8Array(486 * 1024)], 'Balanced-factsheet.pdf', { type: 'application/pdf' })
+		});
+		r.clock.run();
+		await r.fake.choose('f1', 'keep');
+		await r.fake.choose('f1', 'ISA');
+		const file = () => r.timeline().messages.find((m) => m.id === 'f1' && m.role === 'agent')?.cards?.[0];
+		expect(file()?.body).toMatchObject({ question: { key: 'value' } });
+		await r.send('30000');
+		expect(file()?.body).toMatchObject({ state: 'ready' });
+		expect(
+			r
+				.timeline()
+				.messages.flatMap((m) => m.cards ?? [])
+				.some((c) => isConfirmCard(c))
+		).toBe(false);
+		expect(r.question()).toBe(q);
+		await r.tap('f1.file', 'cancel');
+		await r.send('₹30,000');
+		expect(r.confirm().body.rows[0]).toMatchObject({ value: `₹30,000 on ${DUE}` });
+	});
+
 	it('Cancel on the question folds it and opens the check-in again', async () => {
 		const r = rig('emi');
 		await r.tap('checkin.emi', 'checkin.different');
