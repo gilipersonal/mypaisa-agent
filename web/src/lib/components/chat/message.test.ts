@@ -39,3 +39,31 @@ describe('MA-35 AC1: a reply’s opening words in bold', () => {
 		expect(words(agent('You’re set up. Balanced, £22,925.', 'You’re set up.'), true)).not.toContain('22,925');
 	});
 });
+
+const member = (text: string): ChatMessage => ({ id: 'm', role: 'member', at: '2026-12-02T19:32:00Z', text });
+const said = (m: ChatMessage, hidden: boolean) =>
+	stripAll(
+		/<div class="me">(.*?)<\/div>/s.exec(render(MessageCase, { props: { message: m, hidden } }).body)?.[1] ?? '',
+		/<!--[^>]*-->/g
+	).trim();
+
+describe('MA-372 AC2: the member’s own message hides a bare amount', () => {
+	it('MA-372 AC2: “I put 200 into Balanced” reads “I put •••• into Balanced” with Hide amounts on (h1, board 3)', () => {
+		expect(said(member('I put 200 into Balanced today'), true)).toBe('I put •••• into Balanced today');
+		expect(said(member('paid 1,450 on the mortgage'), true)).toBe('paid •••• on the mortgage');
+		expect(said(member('200'), true)).toBe('••••');
+		expect(said(member('I put 200 into Balanced today'), false)).toBe('I put 200 into Balanced today');
+	});
+
+	it('MA-372 AC2: words that are not money stay in the member’s message', () => {
+		expect(said(member('I have 2 holdings, due on the 20th of 2026 at 09:30'), true)).toBe(
+			'I have 2 holdings, due on the 20th of 2026 at 09:30'
+		);
+	});
+
+	it('MA-372 AC2: a reply that repeats a bare amount hides it too', () => {
+		expect(words(agent('You put 200 into Balanced: about 10.8 units.'), true)).toBe(
+			'You put •••• into Balanced: about •••• units.'
+		);
+	});
+});

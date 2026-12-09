@@ -107,23 +107,27 @@ export function holdingPrice(
 	h: StubHousehold,
 	x: FlowHolding,
 	a: StubAsset
-): { value: number; words: string; source: string } | undefined {
+): { value: number; words: string; source: string; dated: string } | undefined {
 	const value = a.nav ?? a.price ?? PRICED[a.id]?.price;
 	if (!x.price || value === undefined) return undefined;
 	const at = h.scenes.clock.prices_as_of;
 	const day = dayLabel(at);
 	const shown = formatMoney(value.toFixed(2), a.ccy).replace(/^[^\d]+/, '');
+	// `dated`: the source with no figure, for the Technical fold with privacy on (MA-372, h1 board 4)
+	const dated = x.price === 'nav' ? `${day} · registry ✓` : `${day} close · registry ✓`;
 	if (x.price === 'fund')
 		return {
 			value,
 			words: `${WEEKDAY[dayParts(at).weekday] ?? ''}’s NAV of ${shown}`,
-			source: `${shown} · ${day} close · registry ✓`
+			source: `${shown} · ${dated}`,
+			dated
 		};
-	if (x.price === 'nav') return { value, words: `NAV ${shown}`, source: `${shown} · ${day} · registry ✓` };
+	if (x.price === 'nav') return { value, words: `NAV ${shown}`, source: `${shown} · ${dated}`, dated };
 	return {
 		value,
 		words: `${formatMoney(value.toFixed(2), a.ccy)} a share`,
-		source: `${shown} · ${day} close · registry ✓`
+		source: `${shown} · ${dated}`,
+		dated
 	};
 }
 

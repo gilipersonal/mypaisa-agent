@@ -38,7 +38,7 @@
 	import { timeOf } from '#lib/chat/days.ts';
 	import { useChat } from '#lib/chat/session.svelte.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
-	import { maskAmounts } from '#lib/privacy/mask.ts';
+	import { maskAmounts, maskSaid } from '#lib/privacy/mask.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import BeforeAfter from '#lib/components/audit/BeforeAfter.svelte';
 	import { filesPage } from '#lib/chat/file-chat.ts';
@@ -332,10 +332,11 @@
 			<summary>Details and technical<ChevronDown class="lc" aria-hidden="true" /></summary>
 			<div class="tech">
 				{#each body.tech as row (row.label)}
+					<!-- MA-372: the member's quoted words and the parsed values hide their figures with the rest -->
 					<div class="kvr">
-						<span class="kvl">{row.label}</span>
+						<span class="kvl">{maskSaid(row.label, privacy)}</span>
 						<span class="kvr-r">
-							<code>{mask(row.value)}</code>
+							<code>{maskSaid(row.value, privacy)}</code>
 							{#if row.note}<span class="kvn">{row.note}</span>{/if}
 						</span>
 					</div>

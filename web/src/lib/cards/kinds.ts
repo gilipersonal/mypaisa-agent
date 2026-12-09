@@ -30,8 +30,10 @@ export interface ConfirmBody {
 	saved_at?: string;
 	/** A guided flow's Confirm (MA-39): the saved check sits in its over line, as Web v4 · Guided flows 1a draws it. */
 	guided?: boolean;
-	/** The Technical fold: the working, a row each. Open from the start in technical mode. */
-	tech?: { open: boolean; rows: CardRow[] };
+	/** The Technical fold: the working, a row each. Open from the start in technical mode. `masked` is the fold with
+	 * privacy on (MA-372; MA-156 1b, h1 board 4): its sources and dates, never a figure, since the units sum and the rate
+	 * sum would each give the amount away; Show amounts shows `rows`. */
+	tech?: { open: boolean; rows: CardRow[]; masked?: CardRow[] };
 	/** The row at the foot of a saved card that opens the record's screen: its tap sends `go.<page>` (MA-80). */
 	link?: CardLink;
 	/** With privacy on (1b·4b): the title, rows and hint that carry no amount and no rate; Show amounts shows this card. */
@@ -117,7 +119,10 @@ function guidedParts(b: Record<string, unknown>): boolean {
 		optional(b.guided, (g) => typeof g === 'boolean') &&
 		optional(b.placeholder, (p) => typeof p === 'string') &&
 		optional(b.dimmed, (d) => typeof d === 'boolean') &&
-		optional(b.tech, (t) => isObject(t) && typeof t.open === 'boolean' && isRows(t.rows)) &&
+		optional(
+			b.tech,
+			(t) => isObject(t) && typeof t.open === 'boolean' && isRows(t.rows) && optional(t.masked, isRows)
+		) &&
 		optional(b.link, isLink) &&
 		optional(
 			b.masked,

@@ -115,7 +115,8 @@ describe('MA-39 what the guided flows ask about', () => {
 		expect(of('ppfas')).toEqual({
 			value: ppfas,
 			words: `NAV ${ppfas.toFixed(2)}`,
-			source: `${ppfas.toFixed(2)} · ${day} · registry ✓`
+			source: `${ppfas.toFixed(2)} · ${day} · registry ✓`,
+			dated: `${day} · registry ✓`
 		});
 		const infosys = assetOf('infosys').price ?? 0;
 		expect(of('infosys')).toMatchObject({ value: infosys, words: `${money(infosys, 'INR')} a share` });

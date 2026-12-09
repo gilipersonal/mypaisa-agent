@@ -39,7 +39,7 @@
 	import { RESUME } from '#lib/chat/basics.ts';
 	import { chatLine, usePause } from '#lib/components/shell/pause.svelte.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
-	import { hideAmounts } from '#lib/privacy/mask.ts';
+	import { hideSaid } from '#lib/privacy/mask.ts';
 	import Glyph from './Glyph.svelte';
 	import '#lib/styles/basics.css';
 
@@ -211,10 +211,11 @@
 	const reply = $derived.by((): Spoken | undefined => {
 		const last = messages.findLast((m) => m.role === 'agent' && m.phase === 'done');
 		if (!last) return undefined;
-		// MA-39: with privacy on, a card's own words without amounts (1b·4b) when it has them
+		// MA-39: with privacy on, a card's own words without amounts (1b·4b) when it has them; MA-372: a bare amount or a
+		// count of units is "hidden" too
 		const plain = (c: NonNullable<typeof last.cards>[number]) =>
 			privacy.on && isConfirmCard(c) && c.body.masked?.fallback ? c.body.masked.fallback : c.fallback;
-		return { id: last.id, parts: [last.text, ...(last.cards ?? []).map(plain)].map((p) => hideAmounts(p, privacy.on)) };
+		return { id: last.id, parts: [last.text, ...(last.cards ?? []).map(plain)].map((p) => hideSaid(p, privacy.on)) };
 	});
 	let said = $state('');
 	let spoken: Spoken | undefined;

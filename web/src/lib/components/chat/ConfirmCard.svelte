@@ -20,7 +20,7 @@
 	import { useChat } from '#lib/chat/session.svelte.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
 	import { useAdminFlag } from '#lib/components/shell/role.ts';
-	import { maskAmounts } from '#lib/privacy/mask.ts';
+	import { maskAmounts, maskSaid } from '#lib/privacy/mask.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import '#lib/styles/flows.css';
 
@@ -48,6 +48,8 @@
 	const title = $derived(variant?.title ?? maskAmounts(body.title, hidden));
 	const rows = $derived(variant?.rows ?? body.rows);
 	const hint = $derived(variant ? variant.hint : body.hint);
+	/** MA-372 (MA-156 1b, h1 board 4): privacy on, not shown, the fold names its sources, not its figures. */
+	const techRows = $derived((hidden ? body.tech?.masked : undefined) ?? body.tech?.rows ?? []);
 	const skeleton = [
 		[64, 180],
 		[52, 90],
@@ -185,8 +187,8 @@
 			</button>
 			{#if tech}
 				<div class="gf-tech">
-					{#each body.tech.rows as row (row.label)}
-						<div class="kvr"><span>{row.label}</span><span>{maskAmounts(row.value, hidden)}</span></div>
+					{#each techRows as row (row.label)}
+						<div class="kvr"><span>{row.label}</span><span>{maskSaid(row.value, hidden)}</span></div>
 					{/each}
 				</div>
 			{/if}

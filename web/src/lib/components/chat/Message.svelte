@@ -39,7 +39,7 @@
 	import type { CardAction } from '#lib/chat/transport.ts';
 	import Mark from '#lib/components/brand/Mark.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
-	import { maskAmounts } from '#lib/privacy/mask.ts';
+	import { maskSaid } from '#lib/privacy/mask.ts';
 	import AddressCard from './AddressCard.svelte';
 	import ChangesCard from './ChangesCard.svelte';
 	import CheckInCard from './CheckInCard.svelte';
@@ -67,12 +67,13 @@
 		/** MA-37: Try again under a file not sent: the same file. */
 		onRetry?: ((messageId: string) => void) | undefined;
 	} = $props();
-	// Privacy mode hides the amounts in the conversation too (board Browser · Dashboard, privacy on).
+	// Privacy mode hides the amounts in the conversation too (board Browser · Dashboard, privacy on), a bare one in a
+	// money context with them (MA-372, h1 board 3: "I put •••• into Balanced").
 	const privacy = usePrivacy();
-	const text = $derived(maskAmounts(message.text, privacy.on));
+	const text = $derived(maskSaid(message.text, privacy.on));
 	/** MA-35 (b1): the opening words drawn in bold, and the rest after them. */
 	const lead = $derived(message.lead && message.text.startsWith(message.lead) ? message.lead : undefined);
-	const rest = $derived(lead ? maskAmounts(message.text.slice(lead.length), privacy.on) : text);
+	const rest = $derived(lead ? maskSaid(message.text.slice(lead.length), privacy.on) : text);
 </script>
 
 {#snippet icon(name: MetaIcon | undefined)}
@@ -296,7 +297,7 @@
 						}}
 					/>
 				{:else}
-					<div class="ait">{maskAmounts(card.fallback, privacy.on)}</div>
+					<div class="ait">{maskSaid(card.fallback, privacy.on)}</div>
 				{/if}
 			{/each}
 			{#if message.phase === 'streaming'}
