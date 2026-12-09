@@ -108,13 +108,13 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 50,
-   "sha256": "9c50801eca44c21cf69d314e4c0a005603b85c715002cb9d09c65f953d97693e",
-   "source_sha256": "9c50801eca44c21cf69d314e4c0a005603b85c715002cb9d09c65f953d97693e",
-   "readback_sha256": "73c7a270cd77bf5b53081d340c8151534fcf891b514ff6e591b2be3820e93278",
-   "readback_source_sha256": "9c50801eca44c21cf69d314e4c0a005603b85c715002cb9d09c65f953d97693e",
+   "version": 51,
+   "sha256": "193acbd6443ba78d34aee848d12f52e3dcf8d2d0ed1a3abf9cdc6267f5ea5928",
+   "source_sha256": "193acbd6443ba78d34aee848d12f52e3dcf8d2d0ed1a3abf9cdc6267f5ea5928",
+   "readback_sha256": "d13d1304bce1519b8481f89a1ebc8020c4e057641996b410f396ed6f39048547",
+   "readback_source_sha256": "193acbd6443ba78d34aee848d12f52e3dcf8d2d0ed1a3abf9cdc6267f5ea5928",
    "readback_ok": true,
-   "readback_at": "2026-12-09T19:56:10Z"
+   "readback_at": "2026-12-09T20:49:45Z"
   },
   "phase-03": {
    "id": "327959",
@@ -572,13 +572,13 @@
   "rec-a-security": {
    "id": "1147065",
    "title": "🛡️ §13 · Security and privacy",
-   "version": 28,
-   "sha256": "514dfc5bf16772cdf87a8dd278a9de5c07c4d11c260e94e69905f10da890f22a",
-   "source_sha256": "514dfc5bf16772cdf87a8dd278a9de5c07c4d11c260e94e69905f10da890f22a",
-   "readback_sha256": "6e25a760efb85f4f80ece58eb0c2be0a71f6944a346cf2626dccea52f7c14292",
-   "readback_source_sha256": "514dfc5bf16772cdf87a8dd278a9de5c07c4d11c260e94e69905f10da890f22a",
+   "version": 29,
+   "sha256": "460dbf8f0aa72ab5615fdac9038e1189e8ad0e35aa32906c4d5e84fa481cf3cd",
+   "source_sha256": "460dbf8f0aa72ab5615fdac9038e1189e8ad0e35aa32906c4d5e84fa481cf3cd",
+   "readback_sha256": "ad06562d97316f03198f55d43d55c10c3d672f07b22a3310756f6b5f05cd545b",
+   "readback_source_sha256": "460dbf8f0aa72ab5615fdac9038e1189e8ad0e35aa32906c4d5e84fa481cf3cd",
    "readback_ok": true,
-   "readback_at": "2026-12-09T19:55:46Z"
+   "readback_at": "2026-12-09T20:49:13Z"
   },
   "rec-a-cost": {
    "id": "1442062",
@@ -2872,7 +2872,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "18b6426ecf44c50d0a46626fa288722c70025aa2ecad28ec14deed026b2fcd12"
+   "sha256": "5f456800cdf1b23779dffe71c7b2b06feb0cc56c1dee67493cb952a854f780c0"
   }
  }
 }
