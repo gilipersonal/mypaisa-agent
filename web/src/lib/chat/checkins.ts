@@ -28,7 +28,7 @@ import {
 	undoEmi
 } from '#lib/stub/checkins.ts';
 import type { StubHousehold } from '#lib/stub/household.ts';
-import type { CardAction } from './transport.ts';
+import type { CardAction, OpenAsk } from './transport.ts';
 
 export type CheckInScenario = 'emi' | 'several';
 
@@ -116,6 +116,13 @@ export class CheckInScript {
 		else if (cardId === 'checkin.several') this.#tapSeveral(action);
 		else if (flow && cardId === question) this.#tapQuestion(flow, action);
 		else if (flow?.confirm && cardId === flow.confirm) this.#tapConfirm(flow, action);
+	}
+
+	/** The question a check-in's short flow asks, for an amount typed (R2-f1). */
+	open(): OpenAsk | undefined {
+		const flow = this.#flow;
+		if (!flow || flow.confirm || !this.admin) return undefined;
+		return { id: flow.question, take: (message) => this.takeText(message.text.trim()) };
 	}
 
 	/** An amount typed while a flow asks for one: true when it was taken. */

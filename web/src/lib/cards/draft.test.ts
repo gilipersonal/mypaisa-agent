@@ -130,13 +130,28 @@ describe('MA-197 AC2: the one question on its own line, answers filling the card
 		expect(questionAt(body({ question: undefined }))).toBe(-1);
 	});
 
-	it('gives the composer the open question’s prompt, from the newest draft only', () => {
+	it('gives the composer the open question’s prompt, from the newest draft that asks', () => {
 		const older = card(body({ question: { ...ASK, prompt: 'Or type the rent day' } }));
 		const newer = card(body());
 		expect(openPrompt([{ cards: [older] }, {}, { cards: [newer] }])).toBe('Or type whose');
 		expect(openPrompt([{ cards: [card(body({ state: 'saved' }))] }])).toBeUndefined();
 		expect(openPrompt([{ cards: [card(body({ state: 'editing' }))] }])).toBeUndefined();
 		expect(openPrompt([])).toBeUndefined();
+	});
+
+	it('MA-37 AC3: a newer draft saved, cancelled, ready or in Edit leaves the older one’s question its prompt (R2-f2)', () => {
+		const older = card(body({ question: { ...ASK, prompt: 'Type what it’s worth' } }));
+		for (const state of ['saved', 'cancelled', 'expired', 'editing'] as const)
+			expect(openPrompt([{ cards: [older] }, { cards: [card(body({ state, question: undefined }))] }])).toBe(
+				'Type what it’s worth'
+			);
+		expect(openPrompt([{ cards: [older] }, { cards: [card(body({ state: 'ready', question: undefined }))] }])).toBe(
+			'Type what it’s worth'
+		);
+		// a newer one asking only by its chips is the one asking: the composer keeps its own prompt
+		expect(openPrompt([{ cards: [older] }, { cards: [card(body({ question: { ...ASK, prompt: '' } }))] }])).toBe(
+			undefined
+		);
 	});
 
 	it(`reads chips as a sentence: "${A.name}, ${B.name} or Joint"`, () => {
@@ -166,5 +181,76 @@ describe('MA-197 AC4: Edit gives a pencil only to the lines that can change', ()
 		expect(editable({ key: 'a', label: 'As of', value: 'today', mark: 'worked', edit: true })).toBe(false);
 		expect(editable({ key: 'n', label: 'NAV', value: '₹87.30', mark: 'looked', edit: true })).toBe(false);
 		expect(editable({ key: 'f', label: 'Folio', value: 'CAMS', mark: 'said' })).toBe(false);
+	});
+});
+
+describe('MA-37 AC3: the c2 card, read from a file', () => {
+	const SOURCE = {
+		id: 'chat-1',
+		name: 'Balanced-factsheet.pdf',
+		count: '4 lines · pages 1 and 2',
+		lines: [{ label: 'Holds', words: 'Equity 66% · Fixed income 34%', where: 'Page 2', unsure: true }]
+	};
+	const fileBody = (over: Partial<DraftBody> = {}) =>
+		body({
+			lines: [
+				{ key: 'fund', label: 'Fund', value: 'BlackRock MyMap 5 Fund', mark: 'file' },
+				{ key: 'holds', label: 'Holds', value: 'about 66% shares, 34% bonds', mark: 'unsure' },
+				{ key: 'account', label: 'Account', value: 'not given', mark: 'needed' }
+			],
+			source: SOURCE,
+			left: 3,
+			...over
+		});
+
+	it('MA-37 AC3: counts every question left, “3 to answer”, and its foot says so', () => {
+		expect(badge(fileBody())).toEqual({ tone: 'needed', text: '3 to answer' });
+		expect(footLine(fileBody())).toBe('3 things to answer, then Confirm');
+		expect(badge(fileBody({ left: 1 }))).toEqual({ tone: 'needed', text: '1 to answer' });
+	});
+
+	it('MA-37 AC3: keys the file’s marks as the board does, with no unmarked line when none is from the message', () => {
+		expect(legendOf(fileBody())).toEqual(['file', 'unsure', 'needed']);
+		const ready = fileBody({
+			lines: [
+				{ key: 'fund', label: 'Fund', value: 'x', mark: 'file' },
+				{ key: 'value', label: 'Value', value: '£1', mark: 'answer' },
+				{ key: 'asof', label: 'As of', value: 'today', mark: 'worked' }
+			]
+		});
+		expect(legendOf(ready)).toEqual(['file', 'answer', 'worked']);
+	});
+
+	it('MA-37 AC3: a card with the file’s words, a before → after and the fold is a draft card; a broken one is not', () => {
+		const good = fileBody({
+			question: { ...ASK, words: { where: 'Page 2, the allocation chart:', text: 'Equity 66%' } },
+			lines: [
+				{
+					key: 'value',
+					label: 'Value',
+					value: '£1 → £2',
+					mark: 'file',
+					change: { before: { amount: '1', currency: 'GBP' }, after: { amount: '2', currency: 'GBP' } }
+				}
+			]
+		});
+		expect(isDraftCard(card(good))).toBe(true);
+		expect(isDraftCard(card({ ...good, source: { ...SOURCE, lines: [{ label: 'x' }] } as never }))).toBe(false);
+		expect(isDraftCard(card({ ...good, left: '3' } as never))).toBe(false);
+		expect(isDraftCard(card({ ...good, question: { ...ASK, words: { where: 1 } } } as never))).toBe(false);
+		expect(
+			isDraftCard(
+				card({
+					...good,
+					lines: [{ key: 'v', label: 'V', value: 'x', mark: 'file', change: { before: { amount: 1 } } }]
+				} as never)
+			)
+		).toBe(false);
+	});
+
+	it('MA-37 AC3: a question answered only by its chips leaves the composer its own prompt', () => {
+		const chipsOnly = fileBody({ question: { ...ASK, prompt: '' } });
+		expect(openPrompt([{ cards: [card(chipsOnly)] }])).toBeUndefined();
+		expect(openPrompt([{ cards: [card(fileBody())] }])).toBe('Or type whose');
 	});
 });

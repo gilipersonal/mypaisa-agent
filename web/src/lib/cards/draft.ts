@@ -5,17 +5,44 @@
  * Saved. Shared by both doors: no framework, no Intl. A line's value is text code wrote from the draft, the engine or a
  * price source, never a figure the door works out; its amounts are masked at the door. MA-174 owns the schema and may
  * rename a field; MA-352 carries any such change over. */
+import type { Money } from '#lib/api/audit.ts';
 import type { CardEnvelope } from './types.ts';
 
 /** Where a line came from. Unmarked: the member's message. Colour is never the only sign: each mark has its icon and
- * its word. */
-export type Mark = 'said' | 'worked' | 'looked' | 'answer' | 'estimate' | 'needed' | 'optional';
+ * its word. MA-37 (c2): `file`, read from the file the member sent, with its page; `unsure`, read but asked before it
+ * is used. */
+export type Mark = 'said' | 'file' | 'unsure' | 'worked' | 'looked' | 'answer' | 'estimate' | 'needed' | 'optional';
 
-export const MARKS: readonly Mark[] = ['said', 'worked', 'looked', 'answer', 'estimate', 'needed', 'optional'];
+export const MARKS: readonly Mark[] = [
+	'said',
+	'file',
+	'unsure',
+	'worked',
+	'looked',
+	'answer',
+	'estimate',
+	'needed',
+	'optional'
+];
+
+/** MA-37 (c2): a card read from a file keys its marks as the boards do: the file's first, then what you answered. */
+const FILE_MARKS: readonly Mark[] = [
+	'said',
+	'file',
+	'unsure',
+	'answer',
+	'estimate',
+	'worked',
+	'looked',
+	'needed',
+	'optional'
+];
 
 /** Each mark's word on its line, and what the key under the lines says it means. */
 export const MARK_WORDS: Readonly<Record<Mark, { tag: string; key: string }>> = {
 	said: { tag: '', key: 'Unmarked: from your message' },
+	file: { tag: 'from the file', key: 'read from your file, with its page' },
+	unsure: { tag: 'not sure', key: 'read, but asked before it is used' },
 	worked: { tag: 'worked out', key: 'by MyPaisa’s engine, never guessed' },
 	looked: { tag: 'looked up', key: 'from a price source, with its day' },
 	answer: { tag: 'your answer', key: 'what you answered' },
@@ -34,6 +61,8 @@ export interface DraftLine {
 	note?: string;
 	/** In Edit, the line is a button that reopens it. */
 	edit?: boolean;
+	/** MA-37: a value that changes, drawn before → after: the record's figure, then the file's or the engine's. */
+	change?: { before: Money; after: Money };
 }
 
 export interface DraftChip {
@@ -58,6 +87,27 @@ export interface DraftQuestion {
 	/** Edit reopened it: the old answer's chip stays selected, and the foot says to answer it again. */
 	again?: boolean;
 	chosen?: string;
+	/** MA-37 (c2): the file's own words the question is about, where they are: "Page 2, the allocation chart:". */
+	words?: { where: string; text: string };
+}
+
+/** MA-37 (c2): one line of "What the file says": its label, the file's words, and where they are in the file. */
+export interface SourceLine {
+	label: string;
+	words: string;
+	/** "Page 1, Key facts", "Page 2, read from the chart · not sure", "One screenshot". */
+	where: string;
+	unsure?: boolean;
+}
+
+/** MA-37 (c2): the file a card was read from: the fold's lines, its count, and the file in Files. */
+export interface FileSource {
+	/** The file's id in Files, which Open the file and Source open. */
+	id: string;
+	name: string;
+	/** "4 lines · pages 1 and 2", "3 lines · one screenshot". */
+	count: string;
+	lines: SourceLine[];
 }
 
 export interface TechRow {
@@ -91,6 +141,10 @@ export interface DraftBody {
 	/** The draft's flow id and hash, as `PendingAction` holds them: Confirm commits exactly this draft. */
 	flow: string;
 	hash: string;
+	/** MA-37 (c2): how many needed questions are left, when more than the one open: "3 to answer". */
+	left?: number;
+	/** MA-37 (c2): the file the card was read from. */
+	source?: FileSource;
 }
 
 export type DraftCard = CardEnvelope<'draft', DraftBody>;
@@ -126,6 +180,7 @@ export function badge(body: DraftBody): { tone: 'needed' | 'ready'; text: string
 	const q = body.question;
 	if (body.state === 'editing' || !q) return { tone: 'ready', text: 'ready' };
 	if (q.optional) return { tone: 'needed', text: '1 optional' };
+	if ((body.left ?? 1) > 1) return { tone: 'needed', text: `${String(body.left)} to answer` };
 	return { tone: 'needed', text: answered(body) && !q.again ? '1 more to answer' : '1 to answer' };
 }
 
@@ -134,13 +189,19 @@ const answered = (body: DraftBody): boolean => body.lines.some((l) => l.mark ===
 /** The foot beside Cancel while a needed question is open. */
 export function footLine(body: DraftBody): string {
 	if (body.question?.again) return 'Answer it again, then Confirm';
+	if ((body.left ?? 1) > 1) return `${String(body.left)} things to answer, then Confirm`;
 	return answered(body) ? '1 more to answer, then Confirm' : '1 thing to answer, then Confirm';
 }
 
 /** The marks the key under the lines explains, in their fixed order: the message's always first. */
 export function legendOf(body: DraftBody): Mark[] {
-	const seen = new Set<Mark>(['said', ...body.lines.map((l) => l.mark), ...(body.legend ?? [])]);
-	return MARKS.filter((m) => seen.has(m));
+	// MA-37 (c2): a card read from a file names the message's mark only when a line is from the message
+	const seen = new Set<Mark>([
+		...(body.source ? [] : ['said' as const]),
+		...body.lines.map((l) => l.mark),
+		...(body.legend ?? [])
+	]);
+	return (body.source ? FILE_MARKS : MARKS).filter((m) => seen.has(m));
 }
 
 /** A line Edit can reopen: one from the message or an answer that the card offers to change. A line the engine worked
@@ -181,16 +242,22 @@ export function orList(words: readonly string[]): string {
 	return `${words.slice(0, -1).join(', ')} or ${words.slice(-1).join('')}`;
 }
 
-/** The composer's prompt while a draft's question is open, from the newest draft card in the conversation. */
+/** The composer's prompt while a draft's question is open, from the newest draft card that asks: a newer one saved,
+ * cancelled, ready or in Edit leaves an older one still asking its prompt, as typed words go to it (MA-37, R2-f2). */
 export function openPrompt(messages: readonly { cards?: readonly CardEnvelope[] }[]): string | undefined {
-	const drafts = messages.flatMap((m) => (m.cards ?? []).filter(isDraftCard));
-	const last = drafts.at(-1)?.body;
-	return last && isOpen(last) && last.state !== 'editing' ? last.question?.prompt : undefined;
+	const asking = messages
+		.flatMap((m) => (m.cards ?? []).filter(isDraftCard))
+		.findLast((c) => isOpen(c.body) && c.body.state !== 'editing' && c.body.question !== undefined);
+	// MA-37: a question answered only by its chips leaves the composer's own prompt
+	const prompt = asking?.body.question?.prompt;
+	return prompt === '' ? undefined : prompt;
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 const isText = (v: unknown): v is string => typeof v === 'string';
 const STATES: readonly string[] = Object.keys(STATE_WORD);
+
+const isMoney = (v: unknown): boolean => isObject(v) && isText(v.amount) && isText(v.currency);
 
 function isLine(v: unknown): v is DraftLine {
 	return (
@@ -199,7 +266,19 @@ function isLine(v: unknown): v is DraftLine {
 		isText(v.label) &&
 		isText(v.value) &&
 		(MARKS as readonly unknown[]).includes(v.mark) &&
-		(v.note === undefined || isText(v.note))
+		(v.note === undefined || isText(v.note)) &&
+		(v.change === undefined || (isObject(v.change) && isMoney(v.change.before) && isMoney(v.change.after)))
+	);
+}
+
+function isSource(v: unknown): v is FileSource {
+	return (
+		isObject(v) &&
+		isText(v.id) &&
+		isText(v.name) &&
+		isText(v.count) &&
+		Array.isArray(v.lines) &&
+		v.lines.every((l) => isObject(l) && isText(l.label) && isText(l.words) && isText(l.where))
 	);
 }
 
@@ -213,7 +292,8 @@ function isQuestion(v: unknown): v is DraftQuestion {
 		v.chips.every((c) => isObject(c) && isText(c.id) && isText(c.label)) &&
 		isText(v.hint) &&
 		isText(v.prompt) &&
-		typeof v.optional === 'boolean'
+		typeof v.optional === 'boolean' &&
+		(v.words === undefined || (isObject(v.words) && isText(v.words.where) && isText(v.words.text)))
 	);
 }
 
@@ -232,6 +312,8 @@ export function isDraftCard(card: CardEnvelope): card is DraftCard {
 		b.tech.every((r) => isObject(r) && isText(r.label) && isText(r.value)) &&
 		isText(b.flow) &&
 		isText(b.hash) &&
-		(b.link === undefined || (isObject(b.link) && isText(b.link.label) && isText(b.link.page)))
+		(b.link === undefined || (isObject(b.link) && isText(b.link.label) && isText(b.link.page))) &&
+		(b.left === undefined || typeof b.left === 'number') &&
+		(b.source === undefined || isSource(b.source))
 	);
 }

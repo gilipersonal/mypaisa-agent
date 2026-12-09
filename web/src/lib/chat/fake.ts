@@ -25,6 +25,8 @@ import {
 import { HOUSEHOLD, liquidityOf, totals, type Totals } from '#lib/stub/sums.ts';
 import { HouseholdClock } from '#lib/stub/clock.ts';
 import { StubPause } from '#lib/stub/pause.ts';
+import { StubAuditSource, type FileLedger } from '#lib/stub/audit.ts';
+import { FileScript } from './file-chat.ts';
 import { BasicsScript, NET_WORTH, aliasOf, type Follow } from './basics.ts';
 import { CHANGED_FOLLOW, CHANGES_ASK, READING_AUDIT, changesCard } from './changes.ts';
 import type { CheckInScript } from './checkins.ts';
@@ -35,7 +37,7 @@ import { PORTFOLIO_ASK, portfolioCard } from './portfolio.ts';
 import { jointIds, kindRunOf } from '#lib/stub/register.ts';
 import { RegisterScript } from './register.ts';
 import { SetupScript, setupScenarioOf, type SetupScenario } from './setup.ts';
-import type { CardAction, ChatTransport, Outgoing } from './transport.ts';
+import type { CardAction, ChatTransport, OpenAsk, Outgoing } from './transport.ts';
 import { WaysScript } from './ways.ts';
 
 export interface Clock {
@@ -102,7 +104,6 @@ export const NET_WORTH_REPLY =
 	"The household's net worth today, everything owned less everything owed, from the engine:";
 export const DONE_REPLY = 'Done. Tell me the next one the same way, or send a statement.';
 export const WHOSE_ASK = 'A savings account at Monzo. Whose is it?';
-export const READING_META = 'Kept for good before anything reads it. A card with every line sorted comes next.';
 /** MA-80: the /web reply and its card (board Browser · The /web reply a1). */
 export const WEB_REPLY = 'Here is the web app’s address.';
 export const WEB_ADDRESS = 'dashboard.mypaisapp.com';
@@ -110,6 +111,19 @@ export const WEB_ADDRESS = 'dashboard.mypaisapp.com';
 export const RECORD_REPLY = 'Here it is, as the engine has it.';
 const ASKED_ASSET = /^how is (.+?)(?: doing)?\??$/i;
 const ASKED_DEBT = /^how much is left on (?:the )?(.+?), and when does it end\??$/i;
+/** "£5,000 in Monzo savings", the preview's own example, with no household to register it in. */
+const SAVINGS = /£\s?([\d,]+(?:\.\d+)?)\s+in\s+monzo/i;
+/** The everyday asks are read only as asks (R2-f1): a question, or the chip's own words, never words typed for a card's
+ * question ("GIA", "£1,000", "the overdue one"). */
+const QUESTION = /^(?:what|how|which|when|show|tell|is|are|can|do|does)\b|\?$/i;
+const asks = (text: string, words: RegExp, bare: RegExp): boolean =>
+	bare.test(text) || (QUESTION.test(text) && words.test(text));
+export const isNetWorthAsk = (text: string): boolean =>
+	asks(text, /\bnet ?worth\b/i, /^(?:our |the )?net ?worth(?: today| now)?[.!]?$/i);
+export const isLiquidAsk = (text: string): boolean =>
+	asks(text, /\bquickly\b|\bliquid\b/i, /^(?:liquid|what we can get at)(?: now)?[.!]?$/i);
+export const isDueAsk = (text: string): boolean =>
+	asks(text, /\bdue\b/i, /^(?:what(?:’|')s )?due(?: this week)?[.!]?$/i);
 
 /** Whose is it: the household's members, then Joint, which holds it for Joint's members in equal shares. */
 function whoseChips(h: StubHousehold): { id: string; label: string }[] {
@@ -137,6 +151,10 @@ export interface BasicsOptions {
 	audit?: (what: 'paused' | 'resumed', by: string, at: Date) => void;
 	setup?: SetupScenario | undefined;
 	pauseFails?: boolean;
+	/** MA-37: Files, which keeps each file sent before anything reads it; by default a stub ledger of its own. */
+	files?: FileLedger;
+	/** MA-37: `?upload=stop`: the first file's upload stops, so it is not sent and offers Try again. */
+	uploadStops?: boolean;
 }
 
 /** The address's own: `?setup=owner|invited` (with `?save=`), and `?pause=fail`. */
@@ -144,7 +162,8 @@ export function basicsOptionsOf(search: string): BasicsOptions {
 	const setup = setupScenarioOf(search);
 	return {
 		...(setup ? { setup } : {}),
-		...(new URLSearchParams(search).get('pause') === 'fail' ? { pauseFails: true } : {})
+		...(new URLSearchParams(search).get('pause') === 'fail' ? { pauseFails: true } : {}),
+		...(new URLSearchParams(search).get('upload') === 'stop' ? { uploadStops: true } : {})
 	};
 }
 
@@ -220,6 +239,13 @@ export class FakeTransport implements ChatTransport {
 	#setup: SetupScript;
 	/** MA-40: the household's clock, for when What changed was asked. */
 	#days: HouseholdClock;
+	/** MA-37: a file in the chat, kept, then read into the c2 card (`./file-chat.ts`). */
+	#files: FileScript;
+	#ledger: FileLedger | undefined;
+	#stopUpload: boolean;
+	/** The frame each message and card first reached the conversation in: where the conversation draws it, so the newest
+	 * card asking for typed words is known whatever script's it is (R2-f1). */
+	readonly #seen = new Map<string, number>();
 
 	constructor(
 		private readonly clock: Clock = realClock,
@@ -239,6 +265,18 @@ export class FakeTransport implements ChatTransport {
 	) {
 		const days = basics.days ?? new HouseholdClock(this.#h().today, clock.now());
 		this.#days = days;
+		this.#ledger = basics.files;
+		this.#stopUpload = basics.uploadStops === true;
+		this.#files = new FileScript({
+			emit: (event, data) => {
+				this.#emit(event, data);
+			},
+			later: (fn, ms) => this.clock.later(fn, ms),
+			now: () => this.clock.now(),
+			household: () => this.#h(),
+			days,
+			ledger: () => (this.#ledger ??= new StubAuditSource({ household: this.#h(), me: this.#h().me, days }))
+		});
 		this.#basics = new BasicsScript({
 			emit: (event, data) => {
 				this.#emit(event, data);
@@ -303,6 +341,7 @@ export class FakeTransport implements ChatTransport {
 		// scheduled run checks the flag first, §7), and not before a first-run setup is answered (told nothing unasked).
 		if (!this.#basics.paused && !this.#setup.pending) this.checkIns?.arrive();
 		this.#flows.arrive(); // MA-39: a flow left open waits where it was asked; one left a day has closed
+		this.#files.arrive(); // MA-37: an admin is told of a member's file kept and not read
 		return () => {
 			this.#onFrame = undefined;
 			for (const cancel of this.#cancels.values()) cancel();
@@ -316,12 +355,20 @@ export class FakeTransport implements ChatTransport {
 		if (message.answer) {
 			return this.tap(message.answer.card, message.answer.action);
 		}
+		// MA-37: a file is uploaded, kept, then read; an upload that stops keeps nothing
+		if (message.file || message.read) {
+			if (message.file && this.#stopUpload) {
+				this.#stopUpload = false;
+				return Promise.reject(new Error('the upload stopped'));
+			}
+			this.#files.send(message);
+			return Promise.resolve();
+		}
 		this.#emit('message', {
 			id: message.id,
 			role: 'member',
 			text: message.text,
 			at: this.clock.now().toISOString(),
-			...(message.file ? { file: message.file } : {}),
 			...(message.from ? { meta: `from ${message.from}’s page` } : {})
 		});
 		this.#after(message.id, () => {
@@ -331,6 +378,7 @@ export class FakeTransport implements ChatTransport {
 	}
 
 	choose(messageId: string, chipId: string): Promise<void> {
+		if (this.#files.choose(messageId, chipId)) return Promise.resolve();
 		if (this.#budget.choose(messageId, chipId)) return Promise.resolve();
 		if (this.#plans.choose(messageId, chipId)) return Promise.resolve();
 		if (this.#register.choose(messageId, chipId)) return Promise.resolve();
@@ -348,6 +396,11 @@ export class FakeTransport implements ChatTransport {
 	}
 
 	tap(cardId: string, action: CardAction): Promise<void> {
+		// MA-37: a card read from a file; a Confirm that wrote gets the reply a confirmed change gets
+		if (this.#files.owns(cardId)) {
+			if (this.#files.tap(cardId, action)) this.#done(cardId, false);
+			return Promise.resolve();
+		}
 		if (this.#setup.owns(cardId)) {
 			this.#setup.tap(cardId, action);
 			return Promise.resolve();
@@ -414,6 +467,12 @@ export class FakeTransport implements ChatTransport {
 		else say();
 	}
 
+	/** MA-37: a locked PDF's password, used once by the reader and kept nowhere. */
+	unlock(turnId: string, password: string): Promise<void> {
+		this.#files.unlock(turnId, password);
+		return Promise.resolve();
+	}
+
 	stop(turnId: string): Promise<void> {
 		this.#cancels.get(turnId)?.();
 		this.#cancels.delete(turnId);
@@ -428,6 +487,10 @@ export class FakeTransport implements ChatTransport {
 	#emit(event: string, data: Record<string, unknown>): void {
 		if (event === 'records.changed') this.#writes += 1;
 		this.#seq += 1;
+		const cards: unknown[] =
+			event === 'card' ? [data.card] : event === 'message' && Array.isArray(data.cards) ? data.cards : [];
+		const ids = [...(event === 'message' ? [data.id] : []), ...cards.map(idOf)];
+		for (const id of ids) if (typeof id === 'string' && !this.#seen.has(id)) this.#seen.set(id, this.#seq);
 		this.#onFrame?.({ id: this.#seq, event, data });
 	}
 
@@ -441,11 +504,6 @@ export class FakeTransport implements ChatTransport {
 
 	/** `command`: the words stand for a command typed (/add, /update), so a setup question waiting does not take them. */
 	#answer(message: Outgoing, command = false): void {
-		const id = message.id;
-		if (message.file) {
-			this.#emit('reading', { turn_id: id, text: 'Reading it…', meta: READING_META });
-			return;
-		}
 		// MA-35: a command typed as another script's words (/add, /update), Help, pause, Hide amounts, the setup's answers.
 		// A command goes to the rest of the chat even while a setup question waits, except /add during the owner's setup,
 		// which points to step 2 rather than start an add the setup's next answer would cut across (R2-f6).
@@ -457,10 +515,24 @@ export class FakeTransport implements ChatTransport {
 		}
 		if (this.#basics.answer(message)) return;
 		if (!command && this.#setup.answer(message)) return;
+		// R2-f1 (lesson 59): every ask named in its own words first, whatever card is open; then typed words go to one card
+		// only, the newest asking in the conversation (the one the composer prompts for), never to an older one
+		if (this.#named(message)) return;
+		if (this.#newestAsk()?.take(message)) return;
+		// a record named with no figure ("My dollar account at Wise"), once no card has taken the words as its answer
+		if (this.#register.start(message)) return;
+		this.#stream(message.id, PREVIEW_REPLY, []);
+	}
+
+	/** The asks the chat answers in their own words, whatever card is open (R2-f1): the Portfolio, What changed, /web, a
+	 * record by name, each script's own starts, and the everyday asks, read only as asks. True when one answered. */
+	#named(message: Outgoing): boolean {
+		const id = message.id;
+		const text = message.text.trim();
 		// MA-36: the Portfolio card; the door reads its figures.
 		if (PORTFOLIO_ASK.test(message.text)) {
 			this.#emit('message', { id, role: 'agent', text: '', cards: [portfolioCard(id, this.household)] });
-			return;
+			return true;
 		}
 		// MA-40: What changed this week: one call to get_audit, read first, then the card; the door reads its rows.
 		if (CHANGES_ASK.test(message.text)) {
@@ -469,39 +541,59 @@ export class FakeTransport implements ChatTransport {
 			this.#after(id, () => {
 				this.#emit('message', { id, role: 'agent', text: '', cards: [changesCard(id, at)] });
 			});
-			return;
+			return true;
 		}
-		if (/^\/web$/i.test(message.text.trim())) {
+		if (/^\/web$/i.test(text)) {
 			this.#stream(id, WEB_REPLY, [this.#address(id)]);
-			return;
+			return true;
 		}
-		const record = this.#record(id, message.text.trim());
+		const record = this.#record(id, text);
 		if (record) {
 			this.#stream(id, RECORD_REPLY, [record], undefined, this.#follows(record));
-			return;
+			return true;
 		}
-		if (this.#budget.answer(message)) return;
-		if (this.#plans.answer(message)) return;
-		if (this.#ways.answer(message)) return;
-		if (this.#flows.answer(message)) return;
-		const text = message.text.trim();
-		// MA-205: an amount a check-in's short flow asked for.
-		if (this.checkIns?.takeText(text)) return;
-		if (this.#register.answer(message)) return;
-		const savings = /£\s?([\d,]+(?:\.\d+)?)\s+in\s+monzo/i.exec(text);
+		if (
+			this.#budget.start(message) ||
+			this.#plans.start(message) ||
+			this.#ways.answer(message) ||
+			this.#flows.start(message) ||
+			this.#register.start(message, true)
+		)
+			return true;
+		const savings = SAVINGS.exec(text);
 		if (savings?.[1]) {
 			const amount = savings[1].replaceAll(',', '');
 			this.#drafts.set(id, { turn: id, amount, cardId: `${id}.card` });
 			this.#emit('message', { id, role: 'agent', text: WHOSE_ASK, chips: whoseChips(this.#h()) });
-		} else if (/net ?worth/i.test(text)) {
+		} else if (isNetWorthAsk(text)) {
 			this.#stream(id, NET_WORTH_REPLY, [this.#netWorth(id)]);
-		} else if (/quickly|liquid/i.test(text)) {
+		} else if (isLiquidAsk(text)) {
 			this.#stream(id, liquidReply(this.#h()), [this.#liquid(id)]);
-		} else if (/due/i.test(text)) {
+		} else if (isDueAsk(text)) {
 			this.#stream(id, dueReply(this.#h()), [], 'From the registry: what is due');
 		} else {
-			this.#stream(id, PREVIEW_REPLY, []);
+			return false;
 		}
+		return true;
+	}
+
+	/** The newest card asking for typed words, whatever script's: a card read from a file, a draft, a guided flow's
+	 * question, a plan card, the budget's name, a check-in's amount (R2-f1). An ask not drawn yet comes last: the words
+	 * were typed for what the member sees. */
+	#newestAsk(): OpenAsk | undefined {
+		const at = (a: OpenAsk) => this.#seen.get(a.id) ?? -1;
+		const asks = [
+			this.#budget.open(),
+			this.#plans.open(),
+			this.#flows.open(),
+			this.checkIns?.open(),
+			this.#files.open(),
+			this.#register.open()
+		];
+		return asks.reduce<OpenAsk | undefined>(
+			(newest, a) => (a && (!newest || at(a) > at(newest)) ? a : newest),
+			undefined
+		);
 	}
 
 	/** MA-35 (b1): the chips that follow a record named in the reply, for an admin: Log money into it, for a holding the
@@ -664,4 +756,9 @@ export class FakeTransport implements ChatTransport {
 		const { now, before } = this.#figures();
 		return this.#figure(`${id}.liquid`, 'Liquid now', now.liquid, before?.liquid);
 	}
+}
+
+/** A card's id, if it has one. */
+function idOf(card: unknown): unknown {
+	return typeof card === 'object' && card !== null && 'id' in card ? card.id : undefined;
 }

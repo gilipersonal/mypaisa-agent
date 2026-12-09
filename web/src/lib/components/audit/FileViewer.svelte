@@ -131,7 +131,7 @@
 			<div class="au-vprev">
 				<div class="au-vtop">
 					{#if file.data && !viewable}
-						<span class="mp-foot mp-ink2 au-vnote">{file.data.shape} · not shown here</span>
+						<span class="mp-foot mp-ink2 au-vnote">{file.data.shape ? `${file.data.shape} · ` : ''}not shown here</span>
 					{:else}
 						<div class="au-vgrp">
 							{#if many}

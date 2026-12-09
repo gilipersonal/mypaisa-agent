@@ -80,8 +80,9 @@ export type CardTarget =
 	| { page: 'assets' | 'debts'; id: string }
 	| { page: 'audit'; query: string };
 
-/** MA-40: Audit at one row (`audit?row=12`) or on all time (`audit?range=all`); nothing else rides on the address. */
-const AUDIT_QUERY = /^audit\?(row=[1-9][0-9]{0,8}|range=all)$/;
+/** MA-40: Audit at one row (`audit?row=12`) or on all time (`audit?range=all`); MA-37: Files at one file, opened in the
+ * viewer or not (`audit?view=files&file=<id>&open=<id>`); nothing else rides on the address. */
+const AUDIT_QUERY = /^audit\?(row=[1-9][0-9]{0,8}|range=all|view=files&file=([a-z0-9_-]{1,80})(?:&open=\2)?)$/;
 
 export function cardTarget(to: string): CardTarget | undefined {
 	const record = /^(assets|debts)\/([a-z0-9_-]+)$/.exec(to);

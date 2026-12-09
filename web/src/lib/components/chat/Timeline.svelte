@@ -19,11 +19,14 @@
 	let {
 		messages,
 		onChoose,
-		onTap
+		onTap,
+		onRetry
 	}: {
 		messages: readonly ChatMessage[];
 		onChoose: (messageId: string, chipId: string) => void;
 		onTap: (cardId: string, action: CardAction) => void;
+		/** MA-37: Try again under a file not sent. */
+		onRetry?: (messageId: string) => void;
 	} = $props();
 
 	const rows: Row[] = $derived(rowsOf(messages, new Date()));
@@ -102,6 +105,7 @@
 								onChoose(row.message.id, chip);
 							}}
 							{onTap}
+							{onRetry}
 						/>
 					{/if}
 				</div>

@@ -12,6 +12,19 @@ export interface Outgoing {
 	answer?: { card: string; action: CardAction };
 	/** MA-80: the page a message was sent from ("Flat, Pune"), said under it: "from Flat, Pune’s page". */
 	from?: string;
+	/** MA-37: the file itself, which the upload sends to the documents bucket. It is never kept in the outbox: a file
+	 * that cannot go fails at once. */
+	upload?: File;
+	/** MA-37: an admin's "Read it into a card" from Files: the id of the file, kept and not read, to read now. */
+	read?: string;
+}
+
+/** A card waiting for typed words, as one script has it (MA-37, R2-f1): the card or the line that asks, by its id in the
+ * conversation, and its answer to the words, false when they do not read as one. The scripted chat answers every named
+ * ask first, then gives typed words only to the newest of every script's, the one the member sees asking. */
+export interface OpenAsk {
+	id: string;
+	take(message: Outgoing): boolean;
 }
 
 /** What a card's buttons ask for. A check-in card's buttons send their own ids, `checkin.<answer>` (MA-205). The ways
@@ -52,4 +65,7 @@ export interface ChatTransport {
 	tap(cardId: string, action: CardAction): Promise<void>;
 	/** Stops the turn that is streaming; what was written stays. */
 	stop(turnId: string): Promise<void>;
+	/** MA-37: a PDF's password, for the file the turn asked about: used once to read it, then forgotten. It is never a
+	 * message: it is not in the outbox, the conversation or a log. */
+	unlock?(turnId: string, password: string): Promise<void>;
 }

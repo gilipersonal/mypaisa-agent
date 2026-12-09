@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 120,
-   "sha256": "f2a56e87d9842d98fe3103f6fdb1ed5d43920b39e8a838fd88d673565cfd16b5",
-   "source_sha256": "f2a56e87d9842d98fe3103f6fdb1ed5d43920b39e8a838fd88d673565cfd16b5",
+   "version": 124,
+   "sha256": "73fbb36c42043354ab7a72f701240100f10848c8785a140fa5f2ac09ca6617b1",
+   "source_sha256": "73fbb36c42043354ab7a72f701240100f10848c8785a140fa5f2ac09ca6617b1",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -42,9 +42,9 @@
   "screens": {
    "id": "197153",
    "title": "Screens, area by area",
-   "version": 34,
-   "sha256": "2caa15a3ca12d0e54e6764ba37e01ce22c6f89259594c523e078e1559e07ee50",
-   "source_sha256": "2caa15a3ca12d0e54e6764ba37e01ce22c6f89259594c523e078e1559e07ee50",
+   "version": 35,
+   "sha256": "ac84bf178a3c5ef6ad8ddc96ebf2c1714ddd1faa5e620e08b76995d2e8c76fbd",
+   "source_sha256": "ac84bf178a3c5ef6ad8ddc96ebf2c1714ddd1faa5e620e08b76995d2e8c76fbd",
    "readback_sha256": "146f2dc41deff3461f57643b3587e1088e0adb78465ebf5423cc22cb7605c224",
    "readback_source_sha256": "c257d1862fdca7d8a14058e348c6fceccc4093a9e6f66ea40e6c7b894b33bff6",
    "readback_ok": true,
@@ -108,13 +108,13 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 46,
-   "sha256": "51df3a0ce44f6fc68b692580ccd9ae994020ea88fe027af5b3ffd6a68e07946f",
-   "source_sha256": "51df3a0ce44f6fc68b692580ccd9ae994020ea88fe027af5b3ffd6a68e07946f",
-   "readback_sha256": "d84e8feb8f3de18aa09be902f9cb69b819d77ebf02f650628bdcfe22e2068268",
-   "readback_source_sha256": "51df3a0ce44f6fc68b692580ccd9ae994020ea88fe027af5b3ffd6a68e07946f",
+   "version": 48,
+   "sha256": "b6fff676e45443be04574be4c206e4b2d158f0a974ba544bd67e041547c4387a",
+   "source_sha256": "b6fff676e45443be04574be4c206e4b2d158f0a974ba544bd67e041547c4387a",
+   "readback_sha256": "bf7de03e14d3a54a819b1f0e819aa77a3645dc271449c184bb1ea1756264aa58",
+   "readback_source_sha256": "b6fff676e45443be04574be4c206e4b2d158f0a974ba544bd67e041547c4387a",
    "readback_ok": true,
-   "readback_at": "2026-12-09T10:09:09Z"
+   "readback_at": "2026-12-09T16:04:47Z"
   },
   "phase-03": {
    "id": "327959",
@@ -240,9 +240,9 @@
   "phase-14": {
    "id": "328019",
    "title": "Phase 14 · Indian holdings and the existing Indian portfolio",
-   "version": 29,
-   "sha256": "e0506d3ef96d447b10fc0853fdc56eaadd9cde130162f4ee257cdd2964634439",
-   "source_sha256": "e0506d3ef96d447b10fc0853fdc56eaadd9cde130162f4ee257cdd2964634439",
+   "version": 32,
+   "sha256": "8688ab8c963365a65e9f9a75680ce222d39e4cd816281ed2c5b906093529f940",
+   "source_sha256": "8688ab8c963365a65e9f9a75680ce222d39e4cd816281ed2c5b906093529f940",
    "readback_sha256": "0505a8067f0a8daeae6515966943f30d7d4ee4e18568ff13e3ecda05c44b2f85",
    "readback_source_sha256": "d36aa930b325bd3d654603e471d93a7a837e14b40aaae239018925f35b1a0de4",
    "readback_ok": true,
@@ -319,13 +319,13 @@
   "screens-register": {
    "id": "295022",
    "title": "Screens · Registering and check-ins",
-   "version": 15,
-   "sha256": "9f65c4d3b18c41ca4f5c33293edb935309ce7b99db52219007a188b441fcab2a",
-   "source_sha256": "9f65c4d3b18c41ca4f5c33293edb935309ce7b99db52219007a188b441fcab2a",
-   "readback_sha256": "e61dbe4d50f1004af4d5bc2981a864e17d680bc1fa18052e1be8affe8e1e66e6",
-   "readback_source_sha256": "9f65c4d3b18c41ca4f5c33293edb935309ce7b99db52219007a188b441fcab2a",
+   "version": 16,
+   "sha256": "409b5fd4b6b1f5874c99d6635ff56a9b39259a052e087f566a5f6ff08f85bc34",
+   "source_sha256": "409b5fd4b6b1f5874c99d6635ff56a9b39259a052e087f566a5f6ff08f85bc34",
+   "readback_sha256": "c4cd983c08ed52446e8db311ce8a657143b0a36dda4f9cb865c26bab01d8f139",
+   "readback_source_sha256": "409b5fd4b6b1f5874c99d6635ff56a9b39259a052e087f566a5f6ff08f85bc34",
    "readback_ok": true,
-   "readback_at": "2026-12-02T09:24:29Z"
+   "readback_at": "2026-12-09T15:28:39Z"
   },
   "screens-assets": {
    "id": "66185",
@@ -407,13 +407,13 @@
   "guardrails": {
    "id": "1540178",
    "title": "Guardrails and evals: how the agents are guarded and tested",
-   "version": 25,
-   "sha256": "35fceffbdbfd8d01c5c57445f2d3900ea21c189d09629567bd0a59287b606943",
-   "source_sha256": "35fceffbdbfd8d01c5c57445f2d3900ea21c189d09629567bd0a59287b606943",
-   "readback_sha256": "07bee936630ed610f177aaf9128ce327c467610867dd279ea47b0c29a3bfb7ed",
-   "readback_source_sha256": "4967a8d070ba63390da07d820745c56b122daad740fb4f3690067e3e2676e268",
+   "version": 28,
+   "sha256": "1abc11f0cbf0f6402c420532e771f53cf8f3257fc239c0c2eb11864c6c00d64f",
+   "source_sha256": "1abc11f0cbf0f6402c420532e771f53cf8f3257fc239c0c2eb11864c6c00d64f",
+   "readback_sha256": "f64952ddb67ee8cfbb7afca2a644fc0de2ee88c18b4c0140729eab29be8cd250",
+   "readback_source_sha256": "1abc11f0cbf0f6402c420532e771f53cf8f3257fc239c0c2eb11864c6c00d64f",
    "readback_ok": true,
-   "readback_at": "2026-12-01T22:01:04Z"
+   "readback_at": "2026-12-09T16:51:48Z"
   },
   "rec": {
    "id": "1703937",
@@ -473,13 +473,13 @@
   "rec-a-registry": {
    "id": "1442042",
    "title": "🗂️ §4 · The holdings registry and the data model",
-   "version": 30,
-   "sha256": "5d30e4281d984d8a1cc24079366dc2fd1bbd13edee39510e0ab7cea9da06f7d3",
-   "source_sha256": "5d30e4281d984d8a1cc24079366dc2fd1bbd13edee39510e0ab7cea9da06f7d3",
-   "readback_sha256": "85c05569ed550e6793a5f8095329c1b189b021ced9d6c3c63d77228c4c57586f",
-   "readback_source_sha256": "5d30e4281d984d8a1cc24079366dc2fd1bbd13edee39510e0ab7cea9da06f7d3",
+   "version": 32,
+   "sha256": "df1b5378b5cd8a40b6e6cac15b5edb4f28e86e894e41f5e7420fbf9b08e049bb",
+   "source_sha256": "df1b5378b5cd8a40b6e6cac15b5edb4f28e86e894e41f5e7420fbf9b08e049bb",
+   "readback_sha256": "4ca45c89f26677e9815dde9e3ad3285c483d57920b9562dd604d237c859bf753",
+   "readback_source_sha256": "df1b5378b5cd8a40b6e6cac15b5edb4f28e86e894e41f5e7420fbf9b08e049bb",
    "readback_ok": true,
-   "readback_at": "2026-12-09T10:08:59Z"
+   "readback_at": "2026-12-09T16:04:47Z"
   },
   "rec-a-identity": {
    "id": "1540282",
@@ -539,13 +539,13 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 80,
-   "sha256": "6280dbde95d07cad782ce9ebb03df893227ce1193a8a08381dc72ec2a7afbbd9",
-   "source_sha256": "6280dbde95d07cad782ce9ebb03df893227ce1193a8a08381dc72ec2a7afbbd9",
-   "readback_sha256": "2e347981cafca446e734b871aefd3c3403910dfdfa0d6ebd0b6de2e94ac72797",
-   "readback_source_sha256": "dc93201ab3a0f316ebaa72998ac07d4e01c5c1a0de2716493aec678cb0b37126",
+   "version": 82,
+   "sha256": "851c1062f4cce3a62aef9da8e4375b96029db7057794affd7c826ae6af1ef97c",
+   "source_sha256": "851c1062f4cce3a62aef9da8e4375b96029db7057794affd7c826ae6af1ef97c",
+   "readback_sha256": "63ddfa4c540f0534ee5482a7272d88f4ade8e2daea57dc2af45e2de7e6ab2cd1",
+   "readback_source_sha256": "851c1062f4cce3a62aef9da8e4375b96029db7057794affd7c826ae6af1ef97c",
    "readback_ok": true,
-   "readback_at": "2026-12-01T22:01:15Z"
+   "readback_at": "2026-12-09T16:53:03Z"
   },
   "rec-a-observability": {
    "id": "1671230",
@@ -2827,9 +2827,9 @@
   },
   "screens-register-web-v4-a-file-in-the-chat.jpg": {
    "page": "screens-register",
-   "media": "95054592-9b7e-44cc-8ffd-ac20e7bfc7d5",
+   "media": "01d0df0b-49a3-4810-8105-856e2d7a0dd2",
    "collection": "contentId-295022",
-   "source": "f1e6fd49e30babab814a193e52c68dbeb3d5dfbfca8c3bc70336a4078da253aa"
+   "source": "ca034dd95227597190ebb3b2550185272b37888ccf95cc2cca09733d0c3e92eb"
   },
   "screens-register-web-v4-portfolio-and-confirm-cards.jpg": {
    "page": "screens-register",
@@ -2872,7 +2872,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "81bb5fe62f2a98b60c735a255d90e90afb66ac7f6f72b787e818d1aca666c650"
+   "sha256": "2943762a40fdfe8a3ecde8ba7de52c3b8552aae75d649bb259652fca3bc8a5b5"
   }
  }
 }

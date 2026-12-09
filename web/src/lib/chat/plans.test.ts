@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StreamFrame } from '#lib/api/stream.ts';
+import type { DraftBody } from '#lib/cards/draft.ts';
 import type { PlanBlock, PlanBody } from '#lib/cards/plan.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import { dayLabel } from '#lib/stub/dates.ts';
@@ -287,6 +288,31 @@ describe('a plan item made by talking (board 2a)', () => {
 		await open.say(SCHOOL);
 		await open.say('What’s due this week?');
 		expect(agent(open.timeline).at(-1)?.text).toMatch(/^[A-Z][a-z]+ things? this week/);
+	});
+
+	it('MA-37 AC3: a newer draft asking takes the words typed for it, and the plan card takes its own once it is the newest (R2-f1)', async () => {
+		const r = rig();
+		const turn = await r.say(SCHOOL);
+		await r.tapChip(turn, 'growth:other');
+		const asked = agent(r.timeline).length;
+		const monzo = await r.say('£5,000 in Monzo savings');
+		const draft = () => agent(r.timeline).find((m) => m.id === monzo)?.cards?.[0]?.body as DraftBody;
+		expect(draft().question?.key).toBe('whose');
+		const joint = await r.say('Joint');
+		// the draft took it; the plan card said nothing to it
+		expect(draft().question?.key).toBe('shares');
+		expect(agent(r.timeline).some((m) => m.id === joint)).toBe(false);
+		await r.tap(`${monzo}.draft`, 'cancel');
+		await r.say('3% a year');
+		expect(agent(r.timeline)).toHaveLength(asked + 1);
+		await r.tapChip(turn, 'paid:pool');
+		await r.say("the kids' ISA");
+		await r.say('Jul 2041');
+		expect(block(bodyOf(agent(r.timeline)[0]), 'kv').map((kv) => kv.v)).toEqual([
+			'Jul 2041',
+			'3% a year',
+			'The kids’ ISA'
+		]);
 	});
 
 	it('Change asks again and Cancel keeps nothing', async () => {

@@ -11,6 +11,9 @@ import {
 	PREVIEW_REPLY,
 	WHOSE_ASK,
 	dueReply,
+	isDueAsk,
+	isLiquidAsk,
+	isNetWorthAsk,
 	liquidReply,
 	realClock,
 	type Clock
@@ -177,6 +180,32 @@ describe('the fake transport', () => {
 		expect(agent[1]?.text).toBe(dueReply(new StubHousehold()));
 	});
 
+	it('MA-37 AC3: net worth, what is liquid and what is due are read only as asks, never as words typed for a card (R2-f1)', () => {
+		for (const ask of [
+			'Net worth',
+			'net worth.',
+			'What’s our net worth?',
+			'what is our net worth',
+			'What moved our net worth today?'
+		])
+			expect(isNetWorthAsk(ask), ask).toBe(true);
+		for (const ask of ['What can we get at quickly now?', 'How liquid are we', 'Liquid now'])
+			expect(isLiquidAsk(ask), ask).toBe(true);
+		for (const ask of ['What’s due this week?', "what's due", 'Due this week', 'Is anything due today?'])
+			expect(isDueAsk(ask), ask).toBe(true);
+		// a card's answers: an account, an amount, a name, a rate, a word
+		for (const typed of [
+			'GIA',
+			'£1,000',
+			'Joint',
+			'quickly please',
+			'the overdue one',
+			'Residual',
+			'Net worth fund ISA'
+		])
+			expect([isNetWorthAsk(typed), isLiquidAsk(typed), isDueAsk(typed)], typed).toEqual([false, false, false]);
+	});
+
 	it('MA-380 AC2: once the first record is kept, net worth and liquid say what they were before it, as the oracle has them', async () => {
 		const household = new StubHousehold();
 		const r = rig(household);
@@ -277,12 +306,13 @@ describe('the fake transport', () => {
 		expect(s.timeline.messages.map((m) => m.role)).toEqual(['member']);
 	});
 
-	it('reads a file: the file shows as sent, then Reading it…', async () => {
+	it('MA-37 AC2: a file is kept, then a file it does not know is kept and not read', async () => {
 		const r = rig();
 		await r.fake.send({ id: 'f', text: "October's card statement", file: { name: 's.pdf', meta: 'PDF · 486 KB' } });
 		r.clock.run();
 		expect(r.timeline.messages[0]?.file).toEqual({ name: 's.pdf', meta: 'PDF · 486 KB' });
-		expect(r.timeline.messages.at(-1)).toMatchObject({ phase: 'reading', text: 'Reading it…' });
+		expect(r.timeline.messages[0]?.meta).toMatch(/^\d\d:\d\d · kept in Files$/);
+		expect(r.timeline.messages.at(-1)).toMatchObject({ role: 'agent', meta: 'Nothing read · nothing saved' });
 	});
 
 	it('stops delivering once disconnected', async () => {

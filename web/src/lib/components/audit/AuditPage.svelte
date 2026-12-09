@@ -206,7 +206,7 @@
 		<div class="au-solobody">
 			{#if files}
 				{#if file.data}
-					<FileCard file={file.data} solo onOpen={openFile} />
+					<FileCard file={file.data} solo onOpen={openFile} onRead={(id: string) => shell.readFile?.(id)} />
 				{:else if file.error instanceof NotYours}
 					<NotYoursCard what="file" back={{ label: 'Back to your files', href: href({ ...place, file: null }) }} />
 				{:else if file.error}
@@ -336,7 +336,7 @@
 						<div class="mp-col au-detcol">
 							{#if files}
 								{#if file.data}
-									<FileCard file={file.data} onOpen={openFile} />
+									<FileCard file={file.data} onOpen={openFile} onRead={(id: string) => shell.readFile?.(id)} />
 								{:else if file.error instanceof NotYours}
 									<NotYoursCard
 										what="file"

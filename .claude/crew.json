@@ -228,7 +228,7 @@
     "One Maestro owner per simulator: a qa-ios lane uses only the device its brief names; MP-Interactive is the lead's and the MCP's (.claude/rules/testing.md, MA-273)."
   ],
   "ask": {
-    "end": "MA-<n> is ready: PR #<n> `[MA-<n>] ...`, checks green (<the checks>). Run QA on <what changed> first, review it first (lanes: <the lanes with changes>; one round, each later round asked first), then merge, or merge it into main now? (MA-<n> goes to Done after the merge.)"
+    "end": "MA-<n> is ready: PR #<n> `[MA-<n>] ...`, checks green (<the checks>). Run QA on <what changed> first, review it first (lanes: <the lanes with changes>; one round, each later round asked first), then merge, or merge it into main now? (MA-<n> goes to Done after the merge; or back to In Progress, for a story built on stub data, until its backend lands.)"
   },
   "concurrency": {
     "max": 10,

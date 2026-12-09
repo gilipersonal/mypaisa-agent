@@ -365,6 +365,10 @@ number, so a reference to it holds wherever it now sits.
     reruns the suite on Kolkata and St John's, each after a canary that fails if the clock did not
     reach the tests (MA-35 rounds 1 and 2).
 
+59. **Typed words go to the card the composer is asking for:** named intents run first, then only the newest open
+    card takes the rest; state kept for one ask (a revealed password) ends with that ask; and a member's path is
+    checked at every lookup it crosses (MA-37 rounds 1 and 2).
+
 ## The lessons from the design-board era
 
 Lessons 1 (its board half), 9 to 11, 13, 19, 21 (its board half), 24 to 31

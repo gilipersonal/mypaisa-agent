@@ -37,7 +37,7 @@ import {
 } from '#lib/stub/register.ts';
 import { HOUSEHOLD, totals } from '#lib/stub/sums.ts';
 import { timeOf } from './days.ts';
-import type { CardAction, Outgoing } from './transport.ts';
+import type { CardAction, OpenAsk, Outgoing } from './transport.ts';
 
 /** What the script needs from the transport it runs in. */
 export interface RegisterHost {
@@ -121,10 +121,26 @@ export class RegisterScript {
 
 	/** Answers a member's message when it registers, refuses, or answers the open draft's question; false leaves it. */
 	answer(message: Outgoing): boolean {
+		return this.start(message) || (this.open()?.take(message) ?? false);
+	}
+
+	/** The newest draft's open question, for typed words (R2-f1). */
+	open(): OpenAsk | undefined {
+		const f = [...this.#flows.values()].findLast((x) => x.state === 'asking' || x.state === 'ready');
+		if (!f || !this.#slot(f)) return undefined;
+		return { id: f.cardId, take: (message) => this.#typed(f, message.text.trim()) };
+	}
+
+	/** Words that register a record, propose a new kind or ask for Add anything, or their refusal to a member who is not
+	 * an admin; false leaves them to the rest. `named` (R2-f1): only words no open card could take as its answer: a record
+	 * described with a figure ("£5,000 in Monzo savings"), Premium Bonds, Add anything. A record named alone ("Parag
+	 * Parikh", "the flat in Pune") is a guided flow's answer while one asks, so the chat starts it only after that. */
+	start(message: Outgoing, named = false): boolean {
 		const h = this.host.household();
 		if (!h) return false;
 		const text = message.text.trim();
-		const spec = specFor(text);
+		const found = specFor(text);
+		const spec = found && (!named || /\d/.test(text)) ? found : undefined;
 		const bonds = BONDS_WORDS.test(text);
 		const add = /^add anything\.?$/i.test(text);
 		if (!h.members.some((m) => m.id === h.me && m.admin) && (spec || bonds || add)) {
@@ -149,7 +165,7 @@ export class RegisterScript {
 			else this.#propose(message.id, h, other);
 			return true;
 		}
-		return this.#typed(text);
+		return false;
 	}
 
 	/** A chip: an answer on a draft's question, or "What's registered for me" under a refusal. */
@@ -242,10 +258,9 @@ export class RegisterScript {
 	}
 
 	/** Typed words: the open question's answer, if they read as one. */
-	#typed(text: string): boolean {
-		const f = [...this.#flows.values()].findLast((x) => x.state === 'asking' || x.state === 'ready');
-		const slot = f ? this.#slot(f) : undefined;
-		if (!f || !slot) return false;
+	#typed(f: Flow, text: string): boolean {
+		const slot = this.#slot(f);
+		if (!slot) return false;
 		const read = slot.read(text, f.pending);
 		if (read === undefined && !f.pending) return false;
 		if (typeof read === 'string') this.#set(f, slot, read);

@@ -24,6 +24,10 @@
 	import { HouseholdClock } from '#lib/stub/clock.ts';
 	import { StubPause } from '#lib/stub/pause.ts';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import FileUp from '@lucide/svelte/icons/file-up';
+	import { attach, carriesFiles, firstFile, measured, withShape } from '#lib/chat/files.ts';
+	import { FileInbox } from '#lib/stub/file-inbox.ts';
+	import '#lib/styles/files.css';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import { provideMember } from '#lib/auth/member.ts';
 	import { browserSession, signedInLine } from '#lib/auth/session.ts';
@@ -41,7 +45,7 @@
 	import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
 	import { DEFAULT_MEMBERS, LOCAL_FIGURES, StubHousehold, localTitle } from '#lib/stub/household.ts';
-	import { StubAuditSource, auditScenarioOf } from '#lib/stub/audit.ts';
+	import { StubAuditSource, auditScenarioOf, filesSeedOf } from '#lib/stub/audit.ts';
 	import {
 		recordsMode,
 		StubWealthSource,
@@ -127,7 +131,10 @@
 		empty: startsEmpty(window.location.search) || setup?.kind === 'owner',
 		scenario: auditScenarioOf(window.location.search),
 		days,
-		household
+		household,
+		// MA-37: a member's file kept and not read waits on this browser for the admin; ?files=told seeds one
+		inbox: new FileInbox(storage()),
+		seed: filesSeedOf(window.location.search)
 	});
 	provideAudit(audit);
 	const privacy = new PrivacyMode(storage());
@@ -149,6 +156,8 @@
 			...basicsOptionsOf(window.location.search),
 			pause: new StubPause(storage()),
 			days,
+			// MA-37: a file sent in the chat is kept in Files before anything reads it
+			files: audit,
 			// MA-35: the pause and the resume each write their row to the ledger Audit reads
 			audit: (what: 'paused' | 'resumed', by: string, at: Date) => {
 				const w = days.wall(at);
@@ -403,9 +412,57 @@
 					});
 				});
 			},
-			pick: () => picker?.click()
+			pick: () => picker?.click(),
+			read: (fileId: string) => chat.readFile(fileId)
 		})
 	);
+
+	/** MA-37 (cs, cdraw): a file dragged over the window. Over the open chat, it lands in the composer; over a page with
+	 * the chat closed, the whole page is the drop target and the chat opens with the file in the composer, for an admin
+	 * and a member alike. One file, a PDF or an image; nothing is sent until Send. */
+	let dragging = $state<'sheet' | 'page' | undefined>();
+	let drags = 0;
+	const chatInView = () => (roomy ? sheet.open : onChat);
+
+	function holdFile(file: File) {
+		const held = attach(file);
+		chat.attachment = held;
+		void measured(file).then((shape) => {
+			if (chat.attachment?.file === file) chat.attachment = withShape(held, shape);
+		});
+	}
+
+	function ondragenter(event: DragEvent) {
+		if (!carriesFiles([...(event.dataTransfer?.types ?? [])])) return;
+		drags += 1;
+		dragging = chatInView() ? 'sheet' : 'page';
+	}
+
+	function ondragover(event: DragEvent) {
+		if (!carriesFiles([...(event.dataTransfer?.types ?? [])])) return;
+		event.preventDefault();
+		if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+		dragging ??= chatInView() ? 'sheet' : 'page';
+	}
+
+	function ondragleave(event: DragEvent) {
+		if (!carriesFiles([...(event.dataTransfer?.types ?? [])])) return;
+		drags = Math.max(0, drags - 1);
+		if (drags === 0) dragging = undefined;
+	}
+
+	function ondrop(event: DragEvent) {
+		if (!carriesFiles([...(event.dataTransfer?.types ?? [])])) return;
+		event.preventDefault();
+		const landed = dragging;
+		drags = 0;
+		dragging = undefined;
+		const file = firstFile(event.dataTransfer?.files);
+		if (!file) return;
+		holdFile(file);
+		if (landed === 'page' || !chatInView()) void showChat(false);
+		else field?.focus({ preventScroll: true });
+	}
 
 	function holdLanded(held: boolean) {
 		clearTimeout(landedTimer);
@@ -515,7 +572,7 @@
 	}
 </script>
 
-<svelte:window {onkeydown} bind:innerWidth bind:innerHeight />
+<svelte:window {onkeydown} {ondragenter} {ondragover} {ondragleave} {ondrop} bind:innerWidth bind:innerHeight />
 
 <a
 	href="#main"
@@ -644,7 +701,24 @@
 					history.back();
 				}}
 			/>
+			{#if dragging === 'sheet'}
+				<div class="dropz" data-testid={TestIDs.chatFileDrop} aria-hidden="true">
+					<FileUp class="lc" /><b>Drop it to send it to MyPaisa</b><span>
+						A PDF or an image, one at a time. It is kept in Files before anything reads it, and nothing is saved until
+						an admin confirms.
+					</span>
+				</div>
+			{/if}
 		</section>
+
+		{#if dragging === 'page'}
+			<div class="dropz page" data-testid={TestIDs.chatFilePageDrop} aria-hidden="true">
+				<FileUp class="lc" /><b>Drop it to open the chat with it</b><span>
+					A PDF or an image, one at a time. The chat opens with it in the message box, ready to send. It is kept in
+					Files before anything reads it, and nothing is saved until an admin confirms.
+				</span>
+			</div>
+		{/if}
 
 		{#if landed && !open}
 			<!-- MA-80: landed on a page from a card in the chat; over the tab bar under 1024 px, beside the sidebar from it. -->

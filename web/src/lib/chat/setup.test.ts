@@ -57,7 +57,13 @@ function rig(
 		...(options.figures ? { figures: options.figures } : {})
 	});
 	let arrived = 0;
-	const checkIns = { attach: () => undefined, arrive: () => (arrived += 1), takeText: () => false, owns: () => false };
+	const checkIns = {
+		attach: () => undefined,
+		arrive: () => (arrived += 1),
+		takeText: () => false,
+		open: () => undefined,
+		owns: () => false
+	};
 	const fake = new FakeTransport(clock, 1, 1, h, checkIns as never, undefined, {
 		setup: scenario,
 		pause: new StubPause()

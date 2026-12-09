@@ -5,7 +5,9 @@
 	// under the line it asks for, with the chat's chips; an answer fills the card in place, and focus moves to the next
 	// question or to Confirm. Confirm saves exactly these lines; tapped offline, nothing is written and the draft is
 	// kept (Try again). Edit makes the lines that can change buttons with a pencil; a worked-out line has none. Every
-	// amount is masked in privacy mode.
+	// amount is masked in privacy mode. MA-37 (c2): a card read from a file marks each line "from the file", asks a line it
+	// is not sure of with the file's own words on the amber question, and keeps every line's words and page one tap away
+	// in "What the file says", with Open the file; once saved, Source opens the file sent.
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -13,6 +15,8 @@
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
 	import Clock from '@lucide/svelte/icons/clock';
 	import CloudOff from '@lucide/svelte/icons/cloud-off';
+	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import FileText from '@lucide/svelte/icons/file-text';
 	import Globe from '@lucide/svelte/icons/globe';
 	import History from '@lucide/svelte/icons/history';
 	import Pencil from '@lucide/svelte/icons/pencil';
@@ -36,8 +40,11 @@
 	import type { CardAction } from '#lib/chat/transport.ts';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
+	import BeforeAfter from '#lib/components/audit/BeforeAfter.svelte';
+	import { filesPage } from '#lib/chat/file-chat.ts';
 	import '#lib/styles/flows.css';
 	import '#lib/styles/register.css';
+	import '#lib/styles/files.css';
 
 	let {
 		card,
@@ -61,6 +68,8 @@
 	const time = $derived(body.at ? timeOf(new Date(body.at)) : '');
 	const SRC: Readonly<Record<Mark, string>> = {
 		said: '',
+		file: 'src-f',
+		unsure: 'src-n',
 		worked: 'src-d',
 		looked: 'src-l',
 		answer: 'src-c',
@@ -113,7 +122,8 @@
 
 {#snippet tag(m: Mark)}
 	<span class="src {SRC[m]}">
-		{#if m === 'worked'}<Sigma class="lc" aria-hidden="true" />
+		{#if m === 'file'}<FileText class="lc" aria-hidden="true" />
+		{:else if m === 'worked'}<Sigma class="lc" aria-hidden="true" />
 		{:else if m === 'looked'}<Globe class="lc" aria-hidden="true" />
 		{:else if m === 'answer'}<Check class="lc" aria-hidden="true" />
 		{:else if m === 'estimate'}<Pencil class="lc" aria-hidden="true" />
@@ -121,13 +131,17 @@
 	</span>
 {/snippet}
 
+{#snippet shown(line: DraftLine)}
+	{#if line.change}<BeforeAfter before={line.change.before} after={line.change.after} />{:else}{mask(line.value)}{/if}
+{/snippet}
+
 {#snippet value(line: DraftLine)}
 	{#if line.mark === 'said' && !line.note}
-		<span class="kvv">{mask(line.value)}</span>
+		<span class="kvv">{@render shown(line)}</span>
 	{:else}
 		<span class="kvr-r">
 			<span class="kvln">
-				<span class="kvv">{mask(line.value)}</span>
+				<span class="kvv">{@render shown(line)}</span>
 				{#if line.mark !== 'said'}{@render tag(line.mark)}{/if}
 			</span>
 			{#if line.note}<span class="kvn">{mask(line.note)}</span>{/if}
@@ -143,6 +157,7 @@
 				<span class="needl" id="{uid}-q" tabindex="-1">
 					<CircleQuestionMark class="lc" aria-hidden="true" />{q.q}
 				</span>
+				{#if q.words}<span class="nq">{q.words.where} <q>{mask(q.words.text)}</q></span>{/if}
 				{#if q.chips.length > 0}
 					<div class="chips" role="group" aria-label="Answers">
 						{#each q.chips as chip (chip.id)}
@@ -167,10 +182,50 @@
 	{/if}
 {/snippet}
 
+{#snippet fileFold()}
+	{#if body.source}
+		{@const src = body.source}
+		<details class="cc-fold rg-fold ffold">
+			<summary data-testid={TestIDs.chatFileSays}>
+				<span class="ffl">
+					<FileText class="lc" aria-hidden="true" /><span class="fcol">
+						<span>What the file says</span><span class="ffn">{src.count}</span>
+					</span>
+				</span><ChevronDown class="lc" aria-hidden="true" />
+			</summary>
+			{#each src.lines as l (l.label)}
+				<div class="fq" class:u={l.unsure}>
+					<span class="fl">{l.label}</span>
+					<span class="fqv"><q>{mask(l.words)}</q><span class="pgw">{l.where}</span></span>
+				</div>
+			{/each}
+			<div class="fq-a">
+				<button
+					type="button"
+					class="mp-btn mp-btn-tinted mp-btn-small"
+					data-testid={TestIDs.chatFileOpen}
+					onclick={() => {
+						onTap(filesPage(src.id, true));
+					}}
+				>
+					<ExternalLink class="lc" aria-hidden="true" />Open the file
+				</button>
+				<span class="mp-foot mp-ink2">{src.name} · kept in Files</span>
+			</div>
+		</details>
+	{/if}
+{/snippet}
+
 {#if body.state === 'reading'}
 	<div class="reading" aria-hidden="true"><span class="typing"><i></i><i></i><i></i></span><span>Reading it</span></div>
 {/if}
-<div class="cc rg" class:rg-done={body.state === 'saved'} role="group" aria-label={body.title} bind:this={root}>
+<div
+	class="cc rg"
+	class:rg-done={body.state === 'saved'}
+	role="group"
+	aria-label={body.state === 'reading' && body.source ? 'Reading your file' : body.title}
+	bind:this={root}
+>
 	<div class="cc-h">
 		<span class="ovr">
 			<span class="mp-over mp-ink2">{overLine(body)}</span>
@@ -272,6 +327,7 @@
 				Cancel
 			</button>
 		</div>
+		{@render fileFold()}
 		<details class="cc-fold rg-fold">
 			<summary>Details and technical<ChevronDown class="lc" aria-hidden="true" /></summary>
 			<div class="tech">
@@ -299,6 +355,7 @@
 			</button>
 			<span class="mp-foot mp-ink2">{footLine(body)}</span>
 		</div>
+		{@render fileFold()}
 	{:else if body.state === 'editing'}
 		<div class="cc-a">
 			<button
@@ -334,7 +391,23 @@
 		</div>
 		<div class="cc-f"><span>Expired · nothing was saved</span><span>{body.day}, {time}</span></div>
 	{:else if body.state === 'saved'}
-		{#if body.link}
+		{#if body.source}
+			{@const src = body.source}
+			<!-- MA-37 (c2): Source opens the file sent, in Files -->
+			<div class="cc-a">
+				<button
+					type="button"
+					class="mp-btn mp-btn-tinted mp-btn-small"
+					data-testid={TestIDs.chatFileOpen}
+					onclick={() => {
+						onTap(filesPage(src.id, true));
+					}}
+				>
+					<FileText class="lc" aria-hidden="true" />Source
+				</button>
+				<span class="mp-foot mp-ink2 src-foot">opens the file you sent</span>
+			</div>
+		{:else if body.link}
 			{@const link = body.link}
 			<!-- MA-80 a1: the saved Confirm card's foot row, the same on the draft card once it is saved -->
 			<button

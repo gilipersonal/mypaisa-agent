@@ -107,7 +107,17 @@ export const TestIDs = {
 	chatPauseLine: 'mp.chat.pauseLine',
 	chatPauseResume: 'mp.chat.pauseLine.resume',
 	pauseBanner: 'mp.pause.banner',
-	pauseBannerResume: 'mp.pause.banner.resume'
+	pauseBannerResume: 'mp.pause.banner.resume',
+	// MA-37 A file in the chat
+	chatFile: 'mp.chat.file',
+	chatFileRetry: 'mp.chat.file.retry',
+	chatFileSays: 'mp.chat.file.says',
+	chatFileOpen: 'mp.chat.file.open',
+	chatFilePassword: 'mp.chat.file.password',
+	chatFileShow: 'mp.chat.file.show',
+	chatFileDrop: 'mp.chat.file.drop',
+	chatFilePageDrop: 'mp.chat.file.pageDrop',
+	auditFileRead: 'mp.audit.file.read'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

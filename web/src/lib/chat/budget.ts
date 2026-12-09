@@ -35,7 +35,7 @@ import { adminOf, standingPlans } from '#lib/stub/plan-state.ts';
 import { monthLabel } from '#lib/wealth/correct.ts';
 import { timeOf } from './days.ts';
 import type { ScriptHost } from './plans.ts';
-import type { CardAction, Outgoing } from './transport.ts';
+import type { CardAction, OpenAsk, Outgoing } from './transport.ts';
 
 const PLAN = /^plan £\s?([\d,]+) a month for (.+?)[.!]?$/i;
 const SALARY_NOW = /^my salary is now £\s?([\d,]+)(?: a month)?[.!]?$/i;
@@ -106,18 +106,27 @@ export class BudgetScript {
 
 	constructor(private readonly host: ScriptHost) {}
 
-	/** Answers a member's message when it changes the budget or answers its question; false leaves it to the rest. */
-	answer(message: Outgoing): boolean {
+	/** The name asked for a new category, while it waits (R2-f1): any words are the name. */
+	open(): OpenAsk | undefined {
+		const named = this.#drafts.findLast((d) => d.awaitingName && d.state === 'asking');
+		if (!named) return undefined;
+		return {
+			id: `${named.turn}.ask`,
+			take: (message) => {
+				named.awaitingName = false;
+				named.name = curly(message.text.trim().replace(/^[“"]|[”"]$/g, ''));
+				this.#progress(named);
+				return true;
+			}
+		};
+	}
+
+	/** A change to the budget in its own words ("plan £700 a month for food", "my salary is now £4,600 a month"), or its
+	 * refusal to a member who is not an admin: false leaves the words to the rest. */
+	start(message: Outgoing): boolean {
 		const text = message.text.trim();
 		const h = this.host.household();
 		if (!h || h.empty) return false;
-		const named = this.#drafts.findLast((d) => d.awaitingName && d.state === 'asking');
-		if (named && !PLAN.test(text) && !SALARY_NOW.test(text)) {
-			named.awaitingName = false;
-			named.name = curly(text.replace(/^[“"]|[”"]$/g, ''));
-			this.#progress(named);
-			return true;
-		}
 		const plan = PLAN.exec(text);
 		const salary = SALARY_NOW.exec(text);
 		if (!plan && !salary) return false;

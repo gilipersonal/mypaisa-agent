@@ -6,8 +6,16 @@ import type { StreamFrame } from '#lib/api/stream.ts';
 
 export type Role = 'member' | 'agent';
 
-/** Where a member's own message stands: kept in this browser while offline, on its way, or taken by the api. */
-export type Delivery = 'waiting' | 'sending' | 'sent';
+/** Where a member's own message stands: kept in this browser while offline, on its way, or taken by the api. MA-37: a
+ * file that was not sent has `failed`, and never waits: offline, or its upload stopped. */
+export type Delivery = 'waiting' | 'sending' | 'sent' | 'failed';
+
+/** MA-37: why a file was not sent, as the line under it says. */
+export type Failure = 'offline' | 'stopped';
+
+/** The small icon before a message's quiet line: the door it came from, or where its file stands (MA-37). */
+export type MetaIcon = 'phone' | 'check' | 'copy' | 'folder' | 'lock' | 'file-x' | 'shield';
+export const META_ICONS: readonly MetaIcon[] = ['phone', 'check', 'copy', 'folder', 'lock', 'file-x', 'shield'];
 
 /** How far an agent's turn has got: words still arriving, a file being read, or finished. */
 export type Phase = 'streaming' | 'reading' | 'done';
@@ -40,6 +48,8 @@ export interface ChatMessage {
 	at: string;
 	text: string;
 	delivery?: Delivery;
+	/** MA-37: a file not sent, and why. */
+	failure?: Failure;
 	/** Set when a message waited offline: when it went, in the member's words. */
 	sentLate?: string;
 	file?: FileRef;
@@ -50,8 +60,12 @@ export interface ChatMessage {
 	/** A quiet line under an agent's words: where its figures come from, or what happens next. Under a member's own:
 	 * the door or the page it was sent from (MA-39: "20:40 · in the iPhone app"; MA-80: "from Flat, Pune’s page"). */
 	meta?: string;
-	/** `phone` draws a phone before the member's line: the door it was sent from. */
-	metaIcon?: 'phone';
+	/** `phone` draws a phone before the member's line: the door it was sent from; MA-37 draws where a file stands. */
+	metaIcon?: MetaIcon;
+	/** MA-37: a PDF with a password: the agent asks for it, for this file (its name), once. */
+	secret?: string;
+	/** MA-37: the member's own line for a password sent: "Password sent · not kept". It never holds the password. */
+	secretSent?: boolean;
 	phase?: Phase;
 	/** MA-39: a guided flow's answers tapped offline, by card: the card folds with a clock until they are sent. */
 	waiting?: Record<string, string>;
@@ -177,7 +191,10 @@ export function applyFrame(timeline: Timeline, frame: StreamFrame, now: () => Da
 			if (chips) next.chips = chips;
 			const meta = str(data.meta);
 			if (meta) next.meta = meta;
-			if (data.meta_icon === 'phone') next.metaIcon = 'phone';
+			const icon = META_ICONS.find((i) => i === data.meta_icon);
+			if (icon) next.metaIcon = icon;
+			const secret = str(data.secret);
+			if (secret) next.secret = secret;
 			const follow = followOf(data.follow);
 			if (follow) next.follow = follow;
 			const file = fileOf(data.file);
@@ -223,10 +240,48 @@ export function addOwn(
 export function markOwn(timeline: Timeline, id: string, delivery: Delivery, sentLate?: string): Timeline {
 	return {
 		...timeline,
+		messages: timeline.messages.map((m) => {
+			if (m.role !== 'member' || m.id !== id) return m;
+			const { failure: _, ...rest } = m;
+			return { ...rest, delivery, ...(sentLate ? { sentLate } : {}) };
+		})
+	};
+}
+
+/** MA-37: a file that was not sent: it stays where it is, with why, until Try again. */
+export function failOwn(timeline: Timeline, id: string, failure: Failure): Timeline {
+	return {
+		...timeline,
 		messages: timeline.messages.map((m) =>
-			m.role === 'member' && m.id === id ? { ...m, delivery, ...(sentLate ? { sentLate } : {}) } : m
+			m.role === 'member' && m.id === id ? { ...m, delivery: 'failed', failure } : m
 		)
 	};
+}
+
+/** MA-37: the member's own line for a password sent, which never holds the password. */
+export function addSecretSent(timeline: Timeline, id: string, at: string): Timeline {
+	return {
+		...timeline,
+		messages: upsert(timeline.messages, { id, role: 'member', at, text: '', secretSent: true, delivery: 'sent' })
+	};
+}
+
+/** MA-37: a PDF's password asked for: the turn that asks, each ask its own, and the file's name. The composer takes it
+ * whole, so Show is always for one ask, never for the file (R1-f50, R2-a2). */
+export interface SecretAsk {
+	turn: string;
+	file: string;
+}
+
+/** MA-37: the file a password is asked for, while the agent's ask is the last word and no chip has answered it. */
+export function secretAsked(messages: readonly ChatMessage[]): SecretAsk | undefined {
+	const last = messages.findLast(
+		(m) =>
+			m.role === 'agent' &&
+			m.phase === 'done' &&
+			(m.text !== '' || m.secret !== undefined || (m.cards?.length ?? 0) > 0)
+	);
+	return last?.secret && last.chosen === undefined ? { turn: last.id, file: last.secret } : undefined;
 }
 
 /** MA-39: a guided flow's answer tapped offline: the card it answers shows it waiting, with a clock. */

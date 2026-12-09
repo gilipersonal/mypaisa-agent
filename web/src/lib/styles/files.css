@@ -1,0 +1,299 @@
+/* MA-37: a file in the chat (board Web v4 · A file in the chat, c2, cs and cdraw). The board's own rules, on the DS v1
+   tokens: the "from the file" mark, the not-sure question's words, the "What the file says" fold, the upload's bar, the
+   lines under a file not sent, the password field and the line a password leaves, and the drop zones. No new colour. */
+
+/* where a line came from: the file (an icon and a word, never colour alone) */
+.rg .src-f {
+	color: var(--mp-ink-2);
+	background: var(--mp-surface-2);
+}
+
+/* the not-sure question shows the file's own words */
+.rg .needq .nq {
+	font: 400 14px/19px var(--mp-font);
+	color: var(--mp-ink);
+}
+.rg .needq .nq q {
+	font-weight: 600;
+	quotes: '“' '”';
+}
+
+/* a value that changes, before → after */
+.rg .au-ba {
+	display: inline-flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 2px 6px;
+	font-variant-numeric: tabular-nums;
+	min-width: 0;
+}
+.rg .au-ba-b {
+	color: var(--mp-ink-2);
+}
+.rg .au-ba-a {
+	font-weight: 600;
+	color: var(--mp-ink);
+}
+.rg .au-ba .au-ba-ar {
+	width: 14px;
+	height: 14px;
+	color: var(--mp-ink-2);
+	align-self: center;
+}
+
+/* c2: the fold of the file's words, each line's words and page, then Open the file */
+.rg .ffold > summary {
+	gap: 10px;
+}
+.rg .ffl {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 0;
+	min-width: 0;
+}
+.rg .ffl .lc {
+	flex: none;
+}
+/* the fold's chevron turns as it opens; the file's own icon never does (R1-f54) */
+.rg .ffold[open] > summary .ffl .lc {
+	transform: none;
+}
+.rg .ffl .fcol {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	flex: 1;
+}
+.rg .ffn {
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+.rg .fq {
+	display: grid;
+	grid-template-columns: 96px minmax(0, 1fr);
+	gap: 2px 12px;
+	margin: 0 16px;
+	padding: 8px 0;
+	border-top: 1px solid var(--mp-line);
+	font: 400 14px/19px var(--mp-font);
+}
+.rg .fq .fl {
+	color: var(--mp-ink-2);
+}
+.rg .fq .fqv {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.rg .fq q {
+	color: var(--mp-ink);
+	font-weight: 600;
+	quotes: '“' '”';
+	text-wrap: pretty;
+	overflow-wrap: anywhere;
+}
+.rg .fq .pgw {
+	font: 400 12px/16px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+.rg .fq.u .pgw {
+	color: var(--mp-ink);
+}
+/* not sure: a dot and the words "not sure", never the dot alone */
+.rg .fq.u .fl::before {
+	content: '';
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--mp-pause);
+	margin-right: 6px;
+	vertical-align: 1px;
+}
+.rg .fq-a {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	padding: 6px 16px 14px;
+}
+
+/* the saved card's Source, which opens the file sent */
+.rg .cc-a .src-foot {
+	align-self: center;
+}
+
+/* the upload: the bar is the upload (indeterminate in the preview) */
+.fprog {
+	display: block;
+	height: 4px;
+	margin: 0 8px;
+	border-radius: 2px;
+	background: var(--mp-hero);
+	overflow: hidden;
+}
+.fprog > span {
+	display: block;
+	width: 40%;
+	height: 100%;
+	border-radius: 2px;
+	background: var(--mp-coral);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.fprog > span {
+		animation: mp-fprog 1.2s var(--mo-smooth) infinite;
+	}
+}
+@keyframes mp-fprog {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(260%);
+	}
+}
+
+/* a file not sent: the line says why, with its icon */
+.mest .c-alert {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--mp-alert);
+}
+.aimeta.has-i {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.aimeta.has-i .lc {
+	width: 14px;
+	height: 14px;
+}
+.chipb .lc {
+	width: 15px;
+	height: 15px;
+	margin-right: 4px;
+	vertical-align: -2px;
+}
+
+/* the line a password leaves: never the password */
+.me.pwm {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.me.pwm .lc {
+	width: 16px;
+	height: 16px;
+	color: var(--mp-coral);
+}
+.me-time {
+	align-self: flex-end;
+	font: 400 12px/16px var(--mp-font);
+	color: var(--mp-ink-2);
+	margin-top: 4px;
+}
+
+/* the composer becomes a password field for one file; its ring is the field's focus, as the composer's is (R1-f55) */
+.cfield.pw {
+	align-items: center;
+	gap: 6px;
+	padding-left: 14px;
+}
+.cfield.pw:focus-within {
+	box-shadow: inset 0 0 0 2px var(--mp-focus);
+}
+.cfield.pw > .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	color: var(--mp-ink-2);
+}
+.cfield.pw input {
+	flex: 1;
+	min-width: 0;
+	min-height: 44px;
+	border: 0;
+	background: transparent;
+	color: var(--mp-ink);
+	font: 400 16px/22px var(--mp-font);
+	outline: none;
+}
+.cfield.pw input:focus-visible {
+	/* the whole field carries the focus ring while it asks for the password */
+	outline: none;
+}
+.cfield.pw input[type='password'] {
+	letter-spacing: 2px;
+}
+.cfield.pw input::placeholder {
+	letter-spacing: normal;
+	color: var(--mp-ink-2);
+}
+.cfield.pw .iconbtn {
+	min-width: 44px;
+	min-height: 44px;
+}
+
+/* the drop zones: over the open sheet, and over the page with the chat closed */
+.dropz {
+	position: absolute;
+	z-index: 30;
+	left: 12px;
+	right: 12px;
+	top: 72px;
+	bottom: 86px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	padding: 24px 60px;
+	text-align: center;
+	border-radius: 22px;
+	border: 2px dashed var(--mp-accent);
+	background: color-mix(in srgb, var(--mp-surface) 92%, transparent);
+	font: 400 15px/21px var(--mp-font);
+	color: var(--mp-ink-2);
+	text-wrap: pretty;
+	pointer-events: none;
+}
+.dropz.page {
+	position: fixed;
+	inset: 20px;
+	z-index: 40;
+}
+/* beside the sidebar from 1024 px, as the board's frame keeps the page's own area */
+@media (min-width: 1024px) {
+	.dropz.page {
+		left: calc(248px + 20px);
+	}
+}
+.dropz b {
+	font: 700 20px/26px var(--mp-font);
+	color: var(--mp-ink);
+}
+.dropz .lc {
+	width: 36px;
+	height: 36px;
+	color: var(--mp-accent);
+}
+.dropz span {
+	max-width: 520px;
+}
+@media (max-width: 599px) {
+	.dropz {
+		padding: 24px;
+	}
+}
+
+@media (prefers-contrast: more) {
+	.rg .src-f {
+		box-shadow: inset 0 0 0 1px currentColor;
+	}
+	.rg .fq {
+		border-top-color: var(--mp-ink-3);
+	}
+}

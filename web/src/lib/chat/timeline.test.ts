@@ -3,11 +3,14 @@ import type { StreamFrame } from '#lib/api/stream.ts';
 import {
 	activeTurn,
 	addOwn,
+	addSecretSent,
 	applyFrame,
 	emptyTimeline,
+	failOwn,
 	finishTurn,
 	markOwn,
 	messageKey,
+	secretAsked,
 	type Timeline
 } from './timeline.ts';
 
@@ -159,5 +162,53 @@ describe('the timeline', () => {
 			frame('message', { id: 'x', role: 'agent', text: 'Hello.', lead: 'Welcome' })
 		);
 		expect(t.messages.map((m) => m.lead)).toEqual(['Welcome to MyPaisa.', undefined]);
+	});
+});
+
+describe('MA-37 AC2 and AC4: a file not sent, and a password asked for', () => {
+	it('MA-37 AC2: a file not sent says why, and sending it again clears that', () => {
+		let t = addOwn(
+			emptyTimeline(),
+			{ id: 'm', text: '', at: now().toISOString(), file: { name: 'a.pdf', meta: 'PDF' } },
+			'sending'
+		);
+		t = failOwn(t, 'm', 'offline');
+		expect(t.messages[0]).toMatchObject({ delivery: 'failed', failure: 'offline' });
+		t = markOwn(t, 'm', 'sending');
+		expect(t.messages[0]?.failure).toBeUndefined();
+		expect(failOwn(t, 'other', 'stopped')).toEqual(t);
+	});
+
+	it('MA-37 AC4: the ask carries the file’s name; the member’s line for it holds no password', () => {
+		let t = apply(
+			emptyTimeline(),
+			frame('message', {
+				id: 'p',
+				role: 'agent',
+				text: 'This PDF has a password.',
+				secret: 'SBI-PPF-statement.pdf',
+				meta: 'Kept, locked, as you sent it',
+				meta_icon: 'lock'
+			})
+		);
+		expect(t.messages[0]).toMatchObject({ secret: 'SBI-PPF-statement.pdf', metaIcon: 'lock' });
+		expect(secretAsked(t.messages)).toEqual({ turn: 'p', file: 'SBI-PPF-statement.pdf' });
+		t = addSecretSent(t, 's', now().toISOString());
+		expect(t.messages[1]).toEqual({
+			id: 's',
+			role: 'member',
+			at: now().toISOString(),
+			text: '',
+			secretSent: true,
+			delivery: 'sent'
+		});
+		// a card after it answers the ask
+		t = apply(t, frame('message', { id: 'p.open', role: 'agent', text: '', cards: [card('c')] }));
+		expect(secretAsked(t.messages)).toBeUndefined();
+		// an icon it does not know is left out
+		expect(
+			apply(emptyTimeline(), frame('message', { id: 'x', role: 'agent', text: 'Hi', meta_icon: 'rocket' })).messages[0]
+				?.metaIcon
+		).toBeUndefined();
 	});
 });

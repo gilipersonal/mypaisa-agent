@@ -106,4 +106,13 @@ public enum TestIDs {
   public static let chatPauseResume = "mp.chat.pauseLine.resume"
   public static let pauseBanner = "mp.pause.banner"
   public static let pauseBannerResume = "mp.pause.banner.resume"
+  public static let chatFile = "mp.chat.file"
+  public static let chatFileRetry = "mp.chat.file.retry"
+  public static let chatFileSays = "mp.chat.file.says"
+  public static let chatFileOpen = "mp.chat.file.open"
+  public static let chatFilePassword = "mp.chat.file.password"
+  public static let chatFileShow = "mp.chat.file.show"
+  public static let chatFileDrop = "mp.chat.file.drop"
+  public static let chatFilePageDrop = "mp.chat.file.pageDrop"
+  public static let auditFileRead = "mp.audit.file.read"
 }
