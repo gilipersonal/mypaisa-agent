@@ -47,14 +47,20 @@ const row = (id: number, over: Partial<RowItem> = {}): RowItem => ({
 	...over
 });
 
-/** Removes Svelte's hydration comments and every tag, again until none is left. */
-function text(html: string): string {
-	let out = html;
+/** Removes every match, again and again until none is left. */
+function stripAll(s: string, pattern: RegExp, by = ''): string {
+	let out = s;
 	for (let before = ''; before !== out;) {
 		before = out;
-		out = out.replace(/<!--[^>]*-->/g, '').replace(/<[^>]*>/g, ' ');
+		out = out.replace(pattern, by);
 	}
-	return out.replace(/\s+/g, ' ');
+	return out;
+}
+/** Svelte's hydration comments, then every tag, gone: the card's words alone. */
+const bareOf = (html: string): string => stripAll(stripAll(html, /<!--[^>]*-->/g), /<[^>]*>/g);
+/** The card's words, a space where each tag was. */
+function text(html: string): string {
+	return stripAll(stripAll(html, /<!--[^>]*-->/g), /<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 }
 
 async function drawn(s: StubAuditSource, options: { hidden?: boolean; admin?: boolean } = {}): Promise<string> {
@@ -303,11 +309,7 @@ describe('MA-40 AC3: the states the board draws', () => {
 		expect(html).toContain('Open Audit, last 7 days');
 		expect(html).toContain('From the audit log, rows #1840 to #1846');
 		// the head reads as one line of words: the markup between its parts adds no space and loses none
-		let bare = render(ChangesCase, { props: { source: s, client } }).body;
-		for (let before = ''; before !== bare;) {
-			before = bare;
-			bare = bare.replace(/<!--[^>]*-->/g, '').replace(/<[^>]*>/g, '');
-		}
+		const bare = bareOf(render(ChangesCase, { props: { source: s, client } }).body);
 		expect(bare).toContain('Thu 26 Nov to Wed 2 Dec · 3 by you · 1 by Mashu');
 		// before the rows are read, the chat's own reading line, and no card
 		const waiting = text(render(ChangesCase, { props: { source: s, client: new QueryClient() } }).body);
