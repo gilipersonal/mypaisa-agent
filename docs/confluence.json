@@ -240,9 +240,9 @@
   "phase-14": {
    "id": "328019",
    "title": "Phase 14 · Indian holdings and the existing Indian portfolio",
-   "version": 31,
-   "sha256": "5e9a039f71671dbd1dae20b0fa3cae020ef4db4466d20531c9a9a37c2864e6ee",
-   "source_sha256": "5e9a039f71671dbd1dae20b0fa3cae020ef4db4466d20531c9a9a37c2864e6ee",
+   "version": 32,
+   "sha256": "8688ab8c963365a65e9f9a75680ce222d39e4cd816281ed2c5b906093529f940",
+   "source_sha256": "8688ab8c963365a65e9f9a75680ce222d39e4cd816281ed2c5b906093529f940",
    "readback_sha256": "0505a8067f0a8daeae6515966943f30d7d4ee4e18568ff13e3ecda05c44b2f85",
    "readback_source_sha256": "d36aa930b325bd3d654603e471d93a7a837e14b40aaae239018925f35b1a0de4",
    "readback_ok": true,
@@ -407,13 +407,13 @@
   "guardrails": {
    "id": "1540178",
    "title": "Guardrails and evals: how the agents are guarded and tested",
-   "version": 27,
-   "sha256": "2be11ad54591ea077278771196a56c37b92ee95bd2229acf54183eac91872a57",
-   "source_sha256": "2be11ad54591ea077278771196a56c37b92ee95bd2229acf54183eac91872a57",
-   "readback_sha256": "d405fd3a35f6d318ae74958eb2e32996abdd7d18b643bc5a602792aa0bb263e9",
-   "readback_source_sha256": "2be11ad54591ea077278771196a56c37b92ee95bd2229acf54183eac91872a57",
+   "version": 28,
+   "sha256": "1abc11f0cbf0f6402c420532e771f53cf8f3257fc239c0c2eb11864c6c00d64f",
+   "source_sha256": "1abc11f0cbf0f6402c420532e771f53cf8f3257fc239c0c2eb11864c6c00d64f",
+   "readback_sha256": "f64952ddb67ee8cfbb7afca2a644fc0de2ee88c18b4c0140729eab29be8cd250",
+   "readback_source_sha256": "1abc11f0cbf0f6402c420532e771f53cf8f3257fc239c0c2eb11864c6c00d64f",
    "readback_ok": true,
-   "readback_at": "2026-12-09T16:04:46Z"
+   "readback_at": "2026-12-09T16:51:48Z"
   },
   "rec": {
    "id": "1703937",
@@ -539,13 +539,13 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 81,
-   "sha256": "1b045f1ae9e1d108ca1ad2985101a32dd2fa8a8afee62609efb03dcd201f9076",
-   "source_sha256": "1b045f1ae9e1d108ca1ad2985101a32dd2fa8a8afee62609efb03dcd201f9076",
-   "readback_sha256": "4c4deb8cd1bdddb60e1d181b782a521e581f55c58e32e5c137bc2d909b7022e6",
-   "readback_source_sha256": "1b045f1ae9e1d108ca1ad2985101a32dd2fa8a8afee62609efb03dcd201f9076",
+   "version": 82,
+   "sha256": "851c1062f4cce3a62aef9da8e4375b96029db7057794affd7c826ae6af1ef97c",
+   "source_sha256": "851c1062f4cce3a62aef9da8e4375b96029db7057794affd7c826ae6af1ef97c",
+   "readback_sha256": "63ddfa4c540f0534ee5482a7272d88f4ade8e2daea57dc2af45e2de7e6ab2cd1",
+   "readback_source_sha256": "851c1062f4cce3a62aef9da8e4375b96029db7057794affd7c826ae6af1ef97c",
    "readback_ok": true,
-   "readback_at": "2026-12-09T16:05:42Z"
+   "readback_at": "2026-12-09T16:53:03Z"
   },
   "rec-a-observability": {
    "id": "1671230",
