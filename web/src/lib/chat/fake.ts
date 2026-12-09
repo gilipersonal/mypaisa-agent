@@ -26,6 +26,7 @@ import { HOUSEHOLD, liquidityOf, totals, type Totals } from '#lib/stub/sums.ts';
 import { HouseholdClock } from '#lib/stub/clock.ts';
 import { StubPause } from '#lib/stub/pause.ts';
 import { BasicsScript, NET_WORTH, aliasOf, type Follow } from './basics.ts';
+import { CHANGED_FOLLOW, CHANGES_ASK, READING_AUDIT, changesCard } from './changes.ts';
 import type { CheckInScript } from './checkins.ts';
 import { BudgetScript } from './budget.ts';
 import { FlowScript } from './flows.ts';
@@ -159,6 +160,8 @@ export class FakeTransport implements ChatTransport {
 	#cancels = new Map<string, () => void>();
 	#drafts = new Map<string, Draft>();
 	#seq = 0;
+	/** MA-40: how many writes the stream has told the doors of, so a Confirm that wrote can be told from one that did not. */
+	#writes = 0;
 	/** The stub household the words are worded from when the transport was given none (a test's). */
 	#fallback: StubHousehold | undefined;
 	/** MA-263: the ways to cover a gap a plan leaves, in their own script (`./ways.ts`). */
@@ -215,6 +218,8 @@ export class FakeTransport implements ChatTransport {
 	#basics: BasicsScript;
 	/** MA-35: the first-run setup, the owner's three questions or an invited member's one (`./setup.ts`). */
 	#setup: SetupScript;
+	/** MA-40: the household's clock, for when What changed was asked. */
+	#days: HouseholdClock;
 
 	constructor(
 		private readonly clock: Clock = realClock,
@@ -233,6 +238,7 @@ export class FakeTransport implements ChatTransport {
 		basics: BasicsOptions = basicsOptionsOf(typeof location === 'undefined' ? '' : location.search)
 	) {
 		const days = basics.days ?? new HouseholdClock(this.#h().today, clock.now());
+		this.#days = days;
 		this.#basics = new BasicsScript({
 			emit: (event, data) => {
 				this.#emit(event, data);
@@ -363,7 +369,10 @@ export class FakeTransport implements ChatTransport {
 			return Promise.resolve();
 		}
 		if (this.#register.owns(cardId)) {
+			const writes = this.#writes;
 			this.#register.tap(cardId, action);
+			// MA-40 (doffer): a draft confirmed and written gets the reply a confirmed change gets, with What changed
+			if (action === 'confirm' && this.#writes > writes) this.#done(cardId, false);
 			return Promise.resolve();
 		}
 		if (this.#plans.tap(cardId, action)) return Promise.resolve();
@@ -382,9 +391,7 @@ export class FakeTransport implements ChatTransport {
 				this.household.add(record, this.clock.now(), 'added in the chat');
 				this.#emit('records.changed', { record_id: record.id, reason: 'added' });
 			}
-			this.#after(`${cardId}.done`, () => {
-				this.#emit('message', { id: `${cardId}.done`, role: 'agent', text: DONE_REPLY });
-			});
+			this.#done(cardId);
 		} else if (action === 'cancel') {
 			this.#emit('card', { card: this.#confirm(draft, 'cancelled') });
 		} else {
@@ -394,6 +401,17 @@ export class FakeTransport implements ChatTransport {
 			this.#emit('message', { id: turn, role: 'agent', text: WHOSE_ASK, chips: whoseChips(this.#h()) });
 		}
 		return Promise.resolve();
+	}
+
+	/** MA-40 (doffer): the reply after a change the member confirmed, which was written: it offers What changed, leading,
+	 * then Net worth and What's due. A change cancelled or not saved writes nothing and never gets it. A draft saved in
+	 * place (MA-197) already took its time to read and check, so its reply comes with the save (`wait` false). */
+	#done(cardId: string, wait = true): void {
+		const say = () => {
+			this.#emit('message', { id: `${cardId}.done`, role: 'agent', text: DONE_REPLY, follow: CHANGED_FOLLOW });
+		};
+		if (wait) this.#after(`${cardId}.done`, say);
+		else say();
 	}
 
 	stop(turnId: string): Promise<void> {
@@ -408,6 +426,7 @@ export class FakeTransport implements ChatTransport {
 	}
 
 	#emit(event: string, data: Record<string, unknown>): void {
+		if (event === 'records.changed') this.#writes += 1;
 		this.#seq += 1;
 		this.#onFrame?.({ id: this.#seq, event, data });
 	}
@@ -441,6 +460,15 @@ export class FakeTransport implements ChatTransport {
 		// MA-36: the Portfolio card; the door reads its figures.
 		if (PORTFOLIO_ASK.test(message.text)) {
 			this.#emit('message', { id, role: 'agent', text: '', cards: [portfolioCard(id, this.household)] });
+			return;
+		}
+		// MA-40: What changed this week: one call to get_audit, read first, then the card; the door reads its rows.
+		if (CHANGES_ASK.test(message.text)) {
+			this.#emit('reading', { turn_id: id, text: READING_AUDIT });
+			const at = this.#days.time(this.clock.now());
+			this.#after(id, () => {
+				this.#emit('message', { id, role: 'agent', text: '', cards: [changesCard(id, at)] });
+			});
 			return;
 		}
 		if (/^\/web$/i.test(message.text.trim())) {

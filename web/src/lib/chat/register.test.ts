@@ -281,7 +281,8 @@ describe('MA-197 AC3: the foot turns to Confirm, and Confirm saves exactly the d
 		const saved = draft(r, turn);
 		expect(saved.state).toBe('saved');
 		expect(saved.hash).toBe(ready.hash);
-		expect(r.events.slice(-2)).toEqual(['card', 'records.changed']);
+		// MA-40 (doffer): then the reply a confirmed change gets, which offers What changed
+		expect(r.events.slice(-3)).toEqual(['card', 'records.changed', 'message']);
 		expect(r.household.assets.at(-1)).toMatchObject({
 			id: 'monzo_savings',
 			value: 5000,

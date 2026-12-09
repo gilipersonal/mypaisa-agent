@@ -126,7 +126,8 @@
 		me: household.me,
 		empty: startsEmpty(window.location.search) || setup?.kind === 'owner',
 		scenario: auditScenarioOf(window.location.search),
-		days
+		days,
+		household
 	});
 	provideAudit(audit);
 	const privacy = new PrivacyMode(storage());
@@ -417,7 +418,9 @@
 		const target = cardTarget(to);
 		if (!target) return;
 		if (sheet.open) closeSheet();
-		if ('id' in target) {
+		if ('query' in target) {
+			await goto(resolve(`/audit?${target.query}`));
+		} else if ('id' in target) {
 			await goto(
 				target.page === 'assets'
 					? resolve('/assets/[id]', { id: target.id })

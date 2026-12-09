@@ -12,6 +12,7 @@
 	import { isKindCard } from '#lib/cards/kind-approval.ts';
 	import { isQuestionCard } from '#lib/cards/flow.ts';
 	import { isAddressCard, isConfirmCard, isFigureCard } from '#lib/cards/kinds.ts';
+	import { isChangesCard } from '#lib/cards/changes.ts';
 	import { isPlanCard } from '#lib/cards/plan.ts';
 	import { isPortfolioCard } from '#lib/cards/portfolio.ts';
 	import { canRender } from '#lib/cards/types.ts';
@@ -22,6 +23,7 @@
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
 	import AddressCard from './AddressCard.svelte';
+	import ChangesCard from './ChangesCard.svelte';
 	import CheckInCard from './CheckInCard.svelte';
 	import ConfirmCard from './ConfirmCard.svelte';
 	import DraftCard from './DraftCard.svelte';
@@ -200,6 +202,14 @@
 					<!-- MA-36: the holdings, read through the wealth source in the head's view and currency -->
 					<PortfolioCard
 						privacy={privacy.on}
+						onTap={(action: CardAction) => {
+							onTap(card.id, action);
+						}}
+					/>
+				{:else if canRender(card) && isChangesCard(card)}
+					<!-- MA-40: the week's changes, read through the audit source as the member may see them -->
+					<ChangesCard
+						{card}
 						onTap={(action: CardAction) => {
 							onTap(card.id, action);
 						}}

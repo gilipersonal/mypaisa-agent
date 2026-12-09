@@ -109,7 +109,8 @@ describe('the fake transport', () => {
 		expect(household.assets).toHaveLength(before);
 		await fake.tap('m1.draft', 'confirm');
 		expect(household.assets).toHaveLength(before + 1);
-		expect(events.slice(-2)).toEqual(['card', 'records.changed']);
+		// MA-40 (doffer): then the reply a confirmed change gets, which offers What changed
+		expect(events.slice(-3)).toEqual(['card', 'records.changed', 'message']);
 		expect(household.assets.at(-1)).toMatchObject({
 			id: SCENES.first_record.record.id,
 			value: 5000,

@@ -88,6 +88,15 @@ describe('MA-80 AC2: a card’s foot row opens its page at the record', () => {
 		expect(cardTarget('budget')).toEqual({ page: 'budget' });
 		expect(cardTarget('admin')).toBeUndefined();
 		expect(cardTarget('assets/')).toBeUndefined();
+	});
+
+	it('MA-40 AC1: opens Audit at one row or on all time, and nothing else from the address', () => {
+		expect(cardTarget('audit?row=12')).toEqual({ page: 'audit', query: 'row=12' });
+		expect(cardTarget('audit?range=all')).toEqual({ page: 'audit', query: 'range=all' });
+		expect(cardTarget('audit?row=0')).toBeUndefined();
+		expect(cardTarget('audit?row=12&who=x')).toBeUndefined();
+		expect(cardTarget('audit?range=week')).toBeUndefined();
+		expect(cardTarget('audit?open=javascript:alert(1)')).toBeUndefined();
 		expect(cardTarget('budget/2026-10')).toBeUndefined();
 		expect(cardTarget('assets/../admin')).toBeUndefined();
 	});
