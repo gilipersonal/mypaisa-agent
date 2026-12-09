@@ -50,6 +50,14 @@ export interface RowItem {
 	/** MA-381: the run that wrote it, when a file it came from wrote more rows than one: the rows of one statement fold
 	 * as one run in the list. `title` names what the run read: "CAS-Oct-2026.pdf". */
 	run?: { id: string; title: string } | undefined;
+	/** MA-40: the record the row is about, by id (`file:<id>` for a file's own rows: kept, opened), so the chat's week
+	 * can tell a change from a file's row. */
+	record?: string | undefined;
+	/** MA-40: the record's own page, `assets/<id>` or `debts/<id>`, while it has one; none for a preference, the
+	 * household's pause, a file or a deleted record, whose row opens in Audit instead. */
+	page?: string | undefined;
+	/** MA-40: the row was made by the member reading it, whom the chat calls "you". */
+	mine?: boolean | undefined;
 }
 
 export interface DayGroup<T> {
@@ -119,6 +127,10 @@ export interface ChangeList {
 	menus: FilterMenus;
 	/** The first row in the list: the one chosen when none is asked for, beside the list. */
 	first?: number | undefined;
+	/** MA-40: the time the list was read to, on the household's clock ("10:05"). */
+	asOf?: string | undefined;
+	/** MA-40: the chain's weekly check: whether the last one passed, and its day ("Sun 29 Nov"). */
+	chain?: { ok: boolean; on: string } | undefined;
 }
 
 /** A file behind a change, as a detail shows it, with Open. */

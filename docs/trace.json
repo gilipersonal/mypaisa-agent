@@ -1413,7 +1413,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "\"What changed this week?\" lists every change with who and when",
-      "status": "To Do",
+      "status": "In Review",
       "labels": [
         "design"
       ],
@@ -1444,6 +1444,16 @@
           "board": "Browser · What changed this week d1, phone · Dark"
         },
         {
+          "project": "app",
+          "file": "Web v4 · What changed this week.dc.html",
+          "board": "Browser · What changed this week, offered as a chip · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · What changed this week.dc.html",
+          "board": "Browser · What changed this week, offered as a chip, phone · Dark"
+        },
+        {
           "project": "ios",
           "file": "iPhone v4 · Audit, activity and files.dc.html",
           "board": "iPhone · Audit, Activity, Files & Search · Light"
@@ -1454,9 +1464,28 @@
           "board": "iPhone · Audit, Activity, Files & Search · Dark"
         }
       ],
-      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: the Open Activity and Open Audit page buttons are web_app buttons, while the kit says a web_app button is always Open dashboard. With privacy on, its money cards follow Currency check options · 1b·4b. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; d1, by day, every change. Spec: Web v4 · What changed this week. Still to draw, from the pick's answers: the chip row that offers What changed before the question is asked.",
-      "undrawn": [
-        "the chip row that offers What changed before the question is asked"
+      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: the Open Activity and Open Audit page buttons are web_app buttons, while the kit says a web_app button is always Open dashboard. With privacy on, its money cards follow Currency check options · 1b·4b. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; d1, by day, every change. Spec: Web v4 · What changed this week. Still to draw, from the pick's answers: the chip row that offers What changed before the question is asked. Drawn: the chip row that offers What changed before the question is asked (9 Dec 2026, section doffer of Web v4 · What changed this week: the reply after a change you confirm leads with What changed, then Net worth, What's due and Help; no change to the chip rules, and the chip depends only on the member's own change, so it hints at nothing she cannot see). Built 9 Dec 2026 as drawn except: a row whose record has no page opens its audit row, and no record page opens at the change itself (none can yet); each row keeps Audit's own words, and the quiet week's pointer to the last change is built from its row; the line \"From the What changed chip\" under the question is not shown; an answer already in the conversation updates when the records change, as Audit does; the chip follows the chat's own Confirm and a confirmed register draft, not yet the saves inside plans, ways, budget, check-ins or guided flows.",
+      "undrawn": [],
+      "code": [
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/lib/api/audit.ts",
+        "web/src/lib/cards/changes.ts",
+        "web/src/lib/chat/changes.test.ts",
+        "web/src/lib/chat/changes.ts",
+        "web/src/lib/chat/fake.test.ts",
+        "web/src/lib/chat/fake.ts",
+        "web/src/lib/chat/register.test.ts",
+        "web/src/lib/components/chat/ChangesCard.svelte",
+        "web/src/lib/components/chat/ChangesCase.svelte",
+        "web/src/lib/components/chat/Message.svelte",
+        "web/src/lib/components/chat/changes.css",
+        "web/src/lib/components/chat/changes.test.ts",
+        "web/src/lib/components/chat/changes.ts",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/components/shell/nav.test.ts",
+        "web/src/lib/components/shell/nav.ts",
+        "web/src/lib/stub/audit.ts",
+        "web/src/lib/test-ids.ts"
       ]
     },
     {

@@ -49,11 +49,14 @@ export interface AuditScenario {
 	loading: boolean;
 	/** The first read of the list (`list`) or of one row's story (`row`) fails; Try again reads it. */
 	failOnce: 'list' | 'row' | null;
+	/** MA-40: the lists are read ten days on, after a week with no row, so the chat's week is a quiet one. */
+	quiet?: boolean;
 }
 
 /** `?audit=later` (10:15: the spreadsheet opened, Infosys deleted), `evening` (21:04: the Prices run failed and was
  * tried again), `chain` (the next Sunday: the weekly check failed), `ended` (10:09: the 10:02 link has ended), `loading`,
- * `error` (the list could not be read) or `row-error` (one row's story could not be). Anything else is 10:05. */
+ * `error` (the list could not be read), `row-error` (one row's story could not be) or `quiet` (MA-40: ten days on, a
+ * week with no row). Anything else is 10:05. */
 export function auditScenarioOf(search: string): AuditScenario {
 	const value = new URLSearchParams(search).get('audit');
 	const moments: readonly Moment[] = ['later', 'evening', 'chain', 'ended'];
@@ -61,7 +64,8 @@ export function auditScenarioOf(search: string): AuditScenario {
 	return {
 		moment,
 		loading: value === 'loading',
-		failOnce: value === 'error' ? 'list' : value === 'row-error' ? 'row' : null
+		failOnce: value === 'error' ? 'list' : value === 'row-error' ? 'row' : null,
+		...(value === 'quiet' ? { quiet: true } : {})
 	};
 }
 
@@ -204,6 +208,8 @@ function byDay<T>(items: readonly T[], at: (t: T) => string, today: string, unit
 }
 
 const NOT_FOUND = 'not_found';
+/** MA-40: how far on `?audit=quiet` reads the lists: past the ledger's last row by more than a week. */
+const QUIET_DAYS = 10;
 /** MA-35: the record a pause's rows are about: the household's own switch, no record of the figure set's. */
 const PAUSE_RECORD = 'household:pause';
 
@@ -275,8 +281,15 @@ export class StubAuditSource implements AuditSource {
 	/** The day the lists and their ranges end on: the moment's day, or the household's clock's once it has moved past it
 	 * (R2-f2: a resume after midnight, "Thu 3 Dec 00:10", is in Today and the last 7 days). */
 	get #listDay(): string {
+		const today = this.#scenario.quiet ? addDays(this.today, QUIET_DAYS) : this.today;
 		const day = this.#days?.wall(this.#now()).date;
-		return day !== undefined && day > this.today ? day : this.today;
+		return day !== undefined && day > today ? day : today;
+	}
+
+	/** MA-40: the time the lists are read to: the moment's, or the household's clock's once its day is past the moment's. */
+	get #listTime(): string {
+		const wall = this.#days?.wall(this.#now());
+		return wall !== undefined && wall.date > this.today && !this.#scenario.quiet ? wall.time : time(this.clock);
 	}
 
 	// ---------- what the member may see ----------
@@ -429,8 +442,24 @@ export class StubAuditSource implements AuditSource {
 			nothing: this.#nothing(all.length, rows.length, filters, viewed, 'row'),
 			alert: this.#alert(),
 			menus: this.#menus(ranged, byWho, filters, 'row'),
-			first: rows[0]?.id
+			first: rows[0]?.id,
+			asOf: this.#listTime,
+			chain: this.#chainCheck()
 		};
+	}
+
+	/** MA-40: the chain's weekly check, as the chat's Technical says it: passed at the last one, or failed at the next. */
+	#chainCheck(): ChangeList['chain'] {
+		const { last, next } = this.#l.checks;
+		return this.moment === 'chain' ? { ok: false, on: dayLabel(next) } : { ok: true, on: dayLabel(last) };
+	}
+
+	/** MA-40: the page a row's record opens on, while the household holds it and it is not deleted. */
+	#pageOf(record: string): string | undefined {
+		if (this.#deleted(record)) return undefined;
+		if (this.#household.assets.some((a) => a.id === record)) return `assets/${record}`;
+		if (this.#household.debts.some((d) => d.id === record)) return `debts/${record}`;
+		return undefined;
 	}
 
 	#atOf(id: number): string {
@@ -458,7 +487,10 @@ export class StubAuditSource implements AuditSource {
 			who: this.#name(r.who),
 			how: r.how,
 			deleted: this.#deleted(r.record),
-			run: this.#runOf(r)
+			run: this.#runOf(r),
+			record: r.record,
+			page: this.#pageOf(r.record),
+			mine: r.who === this.#me.id
 		};
 	}
 

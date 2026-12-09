@@ -77,11 +77,17 @@ export function isCurrentTab(tab: Place, path: string, chatIsSheet: boolean): bo
  * when it names one (`assets/ppfas`, `debts/hdfc`). Anything else stays where it is. */
 export type CardTarget =
 	| { page: 'home' | 'budget' | 'assets' | 'debts' | 'projection' | 'audit' | 'activity' }
-	| { page: 'assets' | 'debts'; id: string };
+	| { page: 'assets' | 'debts'; id: string }
+	| { page: 'audit'; query: string };
+
+/** MA-40: Audit at one row (`audit?row=12`) or on all time (`audit?range=all`); nothing else rides on the address. */
+const AUDIT_QUERY = /^audit\?(row=[1-9][0-9]{0,8}|range=all)$/;
 
 export function cardTarget(to: string): CardTarget | undefined {
 	const record = /^(assets|debts)\/([a-z0-9_-]+)$/.exec(to);
 	if (record?.[1] && record[2]) return { page: record[1] as 'assets' | 'debts', id: record[2] };
+	const audit = AUDIT_QUERY.exec(to);
+	if (audit?.[1]) return { page: 'audit', query: audit[1] };
 	const pages = ['home', 'budget', 'assets', 'debts', 'projection', 'audit', 'activity'] as const;
 	const page = pages.find((p) => p === to);
 	return page ? { page } : undefined;

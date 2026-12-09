@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 118,
-   "sha256": "0edd9f2cc77f8526d143c9ece49e4fa73a4c9b77a2d4c25a2da5d29f534cfaa1",
-   "source_sha256": "0edd9f2cc77f8526d143c9ece49e4fa73a4c9b77a2d4c25a2da5d29f534cfaa1",
+   "version": 120,
+   "sha256": "f2a56e87d9842d98fe3103f6fdb1ed5d43920b39e8a838fd88d673565cfd16b5",
+   "source_sha256": "f2a56e87d9842d98fe3103f6fdb1ed5d43920b39e8a838fd88d673565cfd16b5",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -42,9 +42,9 @@
   "screens": {
    "id": "197153",
    "title": "Screens, area by area",
-   "version": 33,
-   "sha256": "73e4622b43b9f08a17b2e2cea00ac9fcea5d5bfae975d69f3b8ff1ec71bde8dd",
-   "source_sha256": "73e4622b43b9f08a17b2e2cea00ac9fcea5d5bfae975d69f3b8ff1ec71bde8dd",
+   "version": 34,
+   "sha256": "2caa15a3ca12d0e54e6764ba37e01ce22c6f89259594c523e078e1559e07ee50",
+   "source_sha256": "2caa15a3ca12d0e54e6764ba37e01ce22c6f89259594c523e078e1559e07ee50",
    "readback_sha256": "146f2dc41deff3461f57643b3587e1088e0adb78465ebf5423cc22cb7605c224",
    "readback_source_sha256": "c257d1862fdca7d8a14058e348c6fceccc4093a9e6f66ea40e6c7b894b33bff6",
    "readback_ok": true,
@@ -108,13 +108,13 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 45,
-   "sha256": "d260a275cc51907eb7f294682331fc7e932f48072dda2baaea1eb7515574667d",
-   "source_sha256": "d260a275cc51907eb7f294682331fc7e932f48072dda2baaea1eb7515574667d",
-   "readback_sha256": "548788250e5d2c6af1a330ec576a3059672bdfe4c83b01cd4a10c00e73e82c58",
-   "readback_source_sha256": "d260a275cc51907eb7f294682331fc7e932f48072dda2baaea1eb7515574667d",
+   "version": 46,
+   "sha256": "51df3a0ce44f6fc68b692580ccd9ae994020ea88fe027af5b3ffd6a68e07946f",
+   "source_sha256": "51df3a0ce44f6fc68b692580ccd9ae994020ea88fe027af5b3ffd6a68e07946f",
+   "readback_sha256": "d84e8feb8f3de18aa09be902f9cb69b819d77ebf02f650628bdcfe22e2068268",
+   "readback_source_sha256": "51df3a0ce44f6fc68b692580ccd9ae994020ea88fe027af5b3ffd6a68e07946f",
    "readback_ok": true,
-   "readback_at": "2026-12-08T22:35:29Z"
+   "readback_at": "2026-12-09T10:09:09Z"
   },
   "phase-03": {
    "id": "327959",
@@ -297,13 +297,13 @@
   "screens-shell": {
    "id": "295002",
    "title": "Screens · Shell, chat and sign-in",
-   "version": 23,
-   "sha256": "ade69ecb669229cf76db939b04cd12829fdad3cc7f13befadbfb4b96bd787eea",
-   "source_sha256": "ade69ecb669229cf76db939b04cd12829fdad3cc7f13befadbfb4b96bd787eea",
-   "readback_sha256": "32e8978fe23a13e8b6dca04156f3e121a9076489ee63b40e041c5a0a2331c5f3",
-   "readback_source_sha256": "ade69ecb669229cf76db939b04cd12829fdad3cc7f13befadbfb4b96bd787eea",
+   "version": 24,
+   "sha256": "3521f74647e6ad720b9b8e4eeaec7ba69b3abba3bef470abf6ec032501f38015",
+   "source_sha256": "3521f74647e6ad720b9b8e4eeaec7ba69b3abba3bef470abf6ec032501f38015",
+   "readback_sha256": "fabde6eb32474c1f42ed8af5bddfe70c6770bf0199ee3dde2c38bbfd76717153",
+   "readback_source_sha256": "3521f74647e6ad720b9b8e4eeaec7ba69b3abba3bef470abf6ec032501f38015",
    "readback_ok": true,
-   "readback_at": "2026-12-08T21:16:33Z"
+   "readback_at": "2026-12-09T10:11:18Z"
   },
   "screens-home": {
    "id": "66165",
@@ -473,13 +473,13 @@
   "rec-a-registry": {
    "id": "1442042",
    "title": "🗂️ §4 · The holdings registry and the data model",
-   "version": 29,
-   "sha256": "75379f645da208f029b26a78fa3c1e97e9e28868df90fc2bcc54b492e05a38c2",
-   "source_sha256": "75379f645da208f029b26a78fa3c1e97e9e28868df90fc2bcc54b492e05a38c2",
-   "readback_sha256": "cc0b8fdbcac08337c7c060bf2561d9932a65a624c92f8c7971a6b87362a982f9",
-   "readback_source_sha256": "e41cd200d9deeeb099109dfcd3128e37c358a362f2ef05d4bd88933f0ac6a3f2",
+   "version": 30,
+   "sha256": "5d30e4281d984d8a1cc24079366dc2fd1bbd13edee39510e0ab7cea9da06f7d3",
+   "source_sha256": "5d30e4281d984d8a1cc24079366dc2fd1bbd13edee39510e0ab7cea9da06f7d3",
+   "readback_sha256": "85c05569ed550e6793a5f8095329c1b189b021ced9d6c3c63d77228c4c57586f",
+   "readback_source_sha256": "5d30e4281d984d8a1cc24079366dc2fd1bbd13edee39510e0ab7cea9da06f7d3",
    "readback_ok": true,
-   "readback_at": "2026-12-01T22:01:14Z"
+   "readback_at": "2026-12-09T10:08:59Z"
   },
   "rec-a-identity": {
    "id": "1540282",
@@ -2821,9 +2821,9 @@
   },
   "screens-shell-web-v4-what-changed-this-week.jpg": {
    "page": "screens-shell",
-   "media": "a9c3d51e-dcfc-4971-bce8-46f7357c3dd3",
+   "media": "4b0e25e1-7ce8-435a-a102-224fbaeb26b5",
    "collection": "contentId-295002",
-   "source": "d469d32b922cb49f62d326826fc41b9741fb2830690e53474d0332f7af0d8067"
+   "source": "da03e57b6ec85e9038aadef04b4965887f109b5b25800cb52d2cd5b0b18fd9a4"
   },
   "screens-register-web-v4-a-file-in-the-chat.jpg": {
    "page": "screens-register",
@@ -2872,7 +2872,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "0997d0d12e4bd2a8b831b4753c690fa454cc71c3d9949a5612f31f16673e98b7"
+   "sha256": "81bb5fe62f2a98b60c735a255d90e90afb66ac7f6f72b787e818d1aca666c650"
   }
  }
 }

@@ -1,0 +1,247 @@
+/* The chat's What changed card, d1 (MA-40): ported from the picked board's own rules (docs/design/app-v1/Web v4 · What
+   changed this week.dc.html: .wk, .wlist, .wday, .wrow, .w-tm, .w-mn, .w-t, .w-l, .w-w, .w-hi, .w-ch, .wmv, .wa,
+   .wact, .cc-top, .cc-open, .cc-fold, .cc-tech), each under a wk- name so nothing collides with shell.css or another
+   card's sheet. The card's frame, head and rows are shell.css's (.cc, .cc-h, .cc-b, .cc-a, .kvr), its before and after
+   audit.css's (.au-ba), its quiet line basics.css's (.lk). Every colour is a DS v1 token. */
+
+.wk .cc-h {
+	padding-bottom: 12px;
+}
+.wk .cc-h .mp-hl {
+	text-wrap: pretty;
+}
+.wk-top .mp-over {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.wk-top .mp-over .lc {
+	width: 16px;
+	height: 16px;
+	color: var(--mp-accent);
+}
+.wk-nw {
+	white-space: nowrap;
+}
+.wk-list {
+	display: flex;
+	flex-direction: column;
+}
+.wk-day {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+	padding: 12px 16px 4px;
+	border-top: 1px solid var(--mp-line);
+	font: 600 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+.wk-row {
+	display: grid;
+	grid-template-columns: 42px minmax(0, 1fr) 18px;
+	column-gap: 10px;
+	align-items: start;
+	width: 100%;
+	min-height: 56px;
+	padding: 8px 16px 10px;
+	box-sizing: border-box;
+	text-align: left;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+.wk-row + .wk-row {
+	box-shadow:
+		inset 68px 0 0 var(--mp-surface),
+		inset 0 1px 0 var(--mp-line);
+}
+.wk-row:hover {
+	background: var(--mp-surface-2);
+}
+.wk-row + .wk-row:hover {
+	box-shadow: inset 0 1px 0 var(--mp-line);
+}
+.wk-tm {
+	font: 600 13px/20px var(--mp-font);
+	color: var(--mp-ink-2);
+	font-variant-numeric: tabular-nums;
+}
+.wk-mn {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.wk-t {
+	font: 600 15px/20px var(--mp-font);
+	color: var(--mp-ink);
+	overflow-wrap: anywhere;
+}
+.wk-l {
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+/* the label, before, arrow and after wrap as one line of words, as the board's .ba does */
+.wk-ba {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px 6px;
+}
+.wk-ba .au-ba {
+	display: contents;
+}
+.wk-w {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+	overflow-wrap: anywhere;
+}
+.wk-w .wk-hi {
+	width: 14px;
+	height: 14px;
+	color: var(--mp-ink-2);
+	flex: none;
+}
+.wk-row .wk-ch {
+	width: 18px;
+	height: 18px;
+	color: var(--mp-ink-2);
+	margin-top: 1px;
+}
+.wk-mv {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	padding: 10px 16px;
+	border-top: 1px solid var(--mp-line);
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+.wk-mv .lc {
+	width: 16px;
+	height: 16px;
+	margin-top: 1px;
+	color: var(--mp-ink-2);
+	flex: none;
+}
+/* an inline link in the sentence, with a 44 px target drawn over it */
+.wk-a {
+	position: relative;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--mp-accent);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+.wk-a::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	height: 44px;
+	transform: translateY(-50%);
+}
+.wk-open,
+.wk-fold {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+	min-height: 44px;
+	padding: 0 16px;
+	border: 0;
+	border-top: 1px solid var(--mp-line);
+	background: none;
+	font: 600 15px/20px var(--mp-font);
+	color: var(--mp-accent);
+	box-sizing: border-box;
+	cursor: pointer;
+	text-align: left;
+}
+.wk-open {
+	min-height: 60px;
+	padding-top: 8px;
+	padding-bottom: 8px;
+}
+.wk-open-w {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 1px;
+}
+.wk-open:hover,
+.wk-fold:hover {
+	background: var(--mp-surface-2);
+}
+.wk-open .lc,
+.wk-fold .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+}
+.wk-tech {
+	display: flex;
+	flex-direction: column;
+	padding: 0 16px 12px;
+}
+.wk-tech .kvr {
+	font-size: 13px;
+	line-height: 18px;
+}
+.wk-tech .kvr > :last-child {
+	font-weight: 500;
+	font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+	overflow-wrap: anywhere;
+}
+.wk-act {
+	padding: 10px 16px 12px;
+	border-top: 1px solid var(--mp-line);
+	align-items: center;
+	column-gap: 12px;
+	row-gap: 6px;
+}
+.wk-act .mp-btn .lc {
+	width: 16px;
+	height: 16px;
+	margin-right: 4px;
+}
+.wk .cc-b .lk {
+	border-top: 0;
+}
+.wk-src {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+.wk-src .lc {
+	width: 13px;
+	height: 13px;
+	flex: none;
+}
+.wk-row:focus-visible,
+.wk-open:focus-visible,
+.wk-fold:focus-visible,
+.wk-a:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: -3px;
+}
+.wk-a:focus-visible {
+	outline-offset: 2px;
+}
+/* rows arrive with motion.css's rise, 45 ms apart, at most eight (the card counts them, --i) */
+@media (prefers-reduced-motion: no-preference) {
+	.wk-row {
+		animation: mo-rise var(--mo-base) var(--mo-smooth) both;
+		animation-delay: calc(var(--i, 0) * var(--mo-step));
+	}
+}
