@@ -102,6 +102,9 @@ export interface LedgerFile {
 	pages: readonly string[];
 	read: ReadFromFile;
 	from?: Moment;
+	/** MA-37: sent in the chat while the page is open: who read it, the words sent with it, and whether it still waits,
+	 * kept and not read, for an admin to read it into a card. */
+	chat?: { readBy: string; words: string; unread: boolean };
 }
 
 export interface LedgerRun extends RunItem {

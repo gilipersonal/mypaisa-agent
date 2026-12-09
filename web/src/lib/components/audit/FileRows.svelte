@@ -4,6 +4,8 @@
 	// chosen file opens it.
 	import Eye from '@lucide/svelte/icons/eye';
 	import type { DayGroup, FileItem } from '#lib/api/audit.ts';
+	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import { maskAmounts } from '#lib/privacy/mask.ts';
 	import DayList from './DayList.svelte';
 	import FileTile from './FileTile.svelte';
 	import { filesLine } from './fold.ts';
@@ -23,6 +25,7 @@
 		onChoose: (id: string) => void;
 		onEnter: (id: string) => void;
 	} = $props();
+	const privacy = usePrivacy();
 </script>
 
 {#snippet row(f: FileItem)}
@@ -30,7 +33,8 @@
 	<span class="au-mn">
 		<span class="mp-sub mp-w6 au-nm">{f.name}</span>
 		<span class="mp-foot mp-ink2">{f.line}</span>
-		<span class="mp-foot mp-ink2">{f.fed}</span>
+		<!-- MA-37: what a file fed can name an amount ("valued at £428,000"): masked under Hide amounts -->
+		<span class="mp-foot mp-ink2">{maskAmounts(f.fed, privacy.on)}</span>
 	</span>
 	<span class="au-rt">
 		{#if f.opened}

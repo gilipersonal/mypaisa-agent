@@ -22,9 +22,11 @@ import {
 	type MenuChoice,
 	type Money,
 	type Nothing,
+	type ReadFromFile,
 	type RowDetail,
 	type RowItem,
 	type RunDetail,
+	type Value,
 	type Words
 } from '#lib/api/audit.ts';
 import { dayLabel } from './dates.ts';
@@ -41,6 +43,7 @@ import {
 	type Moment
 } from './audit-ledger.ts';
 import type { HouseholdClock } from './clock.ts';
+import type { FileInbox, InboxFile } from './file-inbox.ts';
 import { StubHousehold, ownerOf } from './household.ts';
 
 export interface AuditScenario {
@@ -51,6 +54,80 @@ export interface AuditScenario {
 	failOnce: 'list' | 'row' | null;
 	/** MA-40: the lists are read ten days on, after a week with no row, so the chat's week is a quiet one. */
 	quiet?: boolean;
+}
+
+/** MA-37: a file the chat keeps: what Files lists, the household's day and time it was sent, and its words. */
+export interface KeptFile {
+	name: string;
+	kind: string;
+	shape: string;
+	kb: number;
+	sentBy: string;
+	/** The household's day and time, "2026-12-02T09:30". */
+	at: string;
+	words?: string;
+	pages?: readonly string[];
+}
+
+/** MA-37: the change a Confirm wrote from a file, as its row and the file's "Fed:" line say it. */
+export interface FedChange {
+	at: string;
+	who: string;
+	/** "Balanced (BlackRock MyMap 5) · added". */
+	title: string;
+	heading: string;
+	about: string;
+	field: string;
+	before: Value;
+	after: Value;
+	record: string;
+	owners: readonly string[];
+	/** "Balanced (BlackRock MyMap 5) added to ISA · Monzo". */
+	what: string;
+	/** "Balanced (BlackRock MyMap 5), Akash’s". */
+	line: string;
+	read: ReadFromFile;
+}
+
+/** MA-37: the same file kept before: when, by whom, and the value it fed. */
+export interface SameFile {
+	id: string;
+	at: string;
+	sentBy: string;
+	/** "2 pages", "1170 × 2532". */
+	shape: string;
+	record?: string | undefined;
+	after?: Value | undefined;
+}
+
+/** MA-37: a file sent in the chat, as the chat names it. */
+export interface ChatFile {
+	id: string;
+	name: string;
+	kind: string;
+	meta: string;
+	sentBy: string;
+	at: string;
+	words: string;
+	unread: boolean;
+}
+
+/** MA-37: what the chat asks of Files: keep a file, feed a change from it, find one sent before, and the member's files
+ * that wait for an admin. The api's documents and audit routes take its place. */
+export interface FileLedger {
+	keep(f: KeptFile): string;
+	feed(id: string, change: FedChange): number;
+	same(name: string, kb: number): SameFile | undefined;
+	unread(): ChatFile[];
+	chatFile(id: string): ChatFile | undefined;
+}
+
+const READER = 'The file reader · no tools';
+const UNREAD_TEXT = 'Nothing has been read from it yet: only an admin reads a file into a card.';
+
+/** `?files=told` (MA-37): the household's first member who is not an admin sent a screenshot this morning. */
+export function filesSeedOf(search: string): 'told' | undefined {
+	return new URLSearchParams(search).get('files') === 'told' ? 'told' : undefined;
 }
 
 /** `?audit=later` (10:15: the spreadsheet opened, Infosys deleted), `evening` (21:04: the Prices run failed and was
@@ -208,12 +285,14 @@ function byDay<T>(items: readonly T[], at: (t: T) => string, today: string, unit
 }
 
 const NOT_FOUND = 'not_found';
+/** MA-37: a member's file kept and not read, as Files lists it. */
+export const UNREAD_LINE = 'Not read yet: only an admin reads a file into a card';
 /** MA-40: how far on `?audit=quiet` reads the lists: past the ledger's last row by more than a week. */
 const QUIET_DAYS = 10;
 /** MA-35: the record a pause's rows are about: the household's own switch, no record of the figure set's. */
 const PAUSE_RECORD = 'household:pause';
 
-export class StubAuditSource implements AuditSource {
+export class StubAuditSource implements AuditSource, FileLedger {
 	readonly moment: Moment;
 	readonly #household: StubHousehold;
 	readonly #meId: string;
@@ -232,6 +311,11 @@ export class StubAuditSource implements AuditSource {
 	/** The board's own openings, given out once each: the 10:02 link to the CAS, and the 10:06 one to the spreadsheet. */
 	readonly #scripted = new Map<string, { row: number; at: string; until: string; ended: boolean }>();
 	#failed = false;
+	/** MA-37: files sent in the chat while the page is open. */
+	readonly #sent: LedgerFile[] = [];
+	readonly #inbox: FileInbox | undefined;
+	readonly #seed: 'told' | undefined;
+	#n = 0;
 
 	constructor(
 		options: {
@@ -243,8 +327,14 @@ export class StubAuditSource implements AuditSource {
 			/** The household's clock shared with the chat (MA-35): past its midnight, the lists' today is the next day. */
 			days?: HouseholdClock;
 			now?: () => Date;
+			/** MA-37: a member's files kept and not read, shared through this browser's storage. */
+			inbox?: FileInbox;
+			/** MA-37: `?files=told`: the household's first member who is not an admin sent a screenshot at 10:12. */
+			seed?: 'told' | undefined;
 		} = {}
 	) {
+		this.#inbox = options.inbox;
+		this.#seed = options.seed;
 		this.#household = options.household ?? new StubHousehold();
 		const { members } = this.#household;
 		this.#meId = members.find((m) => m.id === options.me)?.id ?? ownerOf(members);
@@ -377,8 +467,229 @@ export class StubAuditSource implements AuditSource {
 	}
 
 	#files(): LedgerFile[] {
-		if (this.#empty) return [];
-		return this.#l.files.filter((f) => this.#here(f) && this.#sees(f.owners)).sort((a, b) => b.at.localeCompare(a.at));
+		const all = this.#empty ? this.#chatFiles() : this.#allFiles();
+		return all
+			.filter((f) => this.#here(f) && this.#sees(f.owners))
+			.sort((a, b) => b.at.localeCompare(a.at) || b.keptRow - a.keptRow);
+	}
+
+	// ---------- MA-37: a file in the chat ----------
+
+	/** Every file: the ledger's, then those sent in the chat. */
+	#allFiles(): LedgerFile[] {
+		return [...this.#l.files, ...this.#chatFiles()];
+	}
+
+	/** The files sent in the chat: this page's, then a member's kept on this browser and not yet read, then the seed. */
+	#chatFiles(): LedgerFile[] {
+		const here = new Set(this.#sent.map((f) => f.id));
+		const waiting = [...(this.#inbox?.list() ?? []), ...this.#seeded()].filter((f) => !here.has(f.id));
+		return [...this.#sent, ...waiting.map((f) => this.#fromInbox(f))];
+	}
+
+	/** `?files=told`: the first member who is not an admin sent a screenshot of their SIPP at 10:12 on the day. */
+	#seeded(): InboxFile[] {
+		if (this.#seed !== 'told') return [];
+		const member = this.#household.members.find((m) => !m.admin);
+		const sipp = this.#household.assets.find((a) => a.kind === 'sipp' && a.owners.some(([id]) => id === member?.id));
+		if (!member || !sipp) return [];
+		const provider = sipp.name.split(' · ')[1] ?? 'SIPP';
+		const month = dayLabel(addDays(`${this.#household.today.slice(0, 8)}01`, -1)).split(' ')[2] ?? '';
+		return [
+			{
+				id: 'told',
+				name: `SIPP-${provider}-${month}.png`,
+				kind: 'Screenshot',
+				shape: '1170 × 2532',
+				kb: 402,
+				sentBy: member.id,
+				at: `${this.#household.today}T10:12`,
+				words: `My SIPP’s value this month`,
+				pages: ['/audit/sipp.svg']
+			}
+		];
+	}
+
+	#fromInbox(f: InboxFile): LedgerFile {
+		return {
+			id: f.id,
+			name: f.name,
+			kind: f.kind,
+			tile: f.kind === 'PDF' ? 'PDF' : '',
+			picture: f.kind !== 'PDF',
+			shape: f.shape,
+			kb: f.kb,
+			sentBy: f.sentBy,
+			at: f.at,
+			keptRow: 0,
+			owners: [f.sentBy],
+			pages: f.pages ?? [],
+			read: { by: 'not read yet', lines: [], text: UNREAD_TEXT },
+			chat: { readBy: this.#notAdmin(f.sentBy), words: f.words, unread: true }
+		};
+	}
+
+	#notAdmin(id: string): string {
+		return `Not read yet · ${this.#name(id)} is not an admin`;
+	}
+
+	#anyRow(id: number): LedgerRow | undefined {
+		return [...this.#written, ...this.#l.rows].find((r) => r.id === id);
+	}
+
+	/** What the chosen file says while it waits: who was told, and, for an admin, Read it into a card. */
+	#unread(f: LedgerFile): NonNullable<FileDetail['unread']> {
+		const at = time(f.at);
+		const admin = this.#l.owner.name;
+		return {
+			text: this.#me.admin
+				? `Only an admin reads a file into a card. You were told in your chat at ${at}.`
+				: `Only an admin reads a file into a card. ${admin}, the household’s admin, was told in the chat at ${at}.`,
+			canRead: this.#me.admin
+		};
+	}
+
+	/** Keeps a file sent in the chat, before anything reads it, with its row; returns its id. A member who is not an
+	 * admin has it kept and not read, and it waits on this browser for the admin. */
+	keep(f: KeptFile): string {
+		this.#n += 1;
+		const id = `chat-${String(this.#n)}-${f.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+		const row = this.#nextRow();
+		const run = this.#nextRun();
+		const admin = this.#member(f.sentBy)?.admin ?? false;
+		const size = sizeLabel(f.kb);
+		this.#written.push({
+			id: row,
+			at: f.at,
+			who: f.sentBy,
+			how: 'file',
+			title: `${f.name} · kept`,
+			line: `${f.kind} · ${f.shape} · ${size} · sent in the chat`,
+			record: `file:${id}`,
+			owners: [f.sentBy],
+			heading: 'File kept',
+			about: `${f.name} · ${f.kind} · ${f.shape} · ${size}`,
+			through: 'Sent in the chat; kept before anything read it',
+			run: {
+				id: run,
+				title: `Run ${run} · Chat · ${this.#name(f.sentBy)}`,
+				line: ['No model was involved. The file was kept before anything read it.']
+			},
+			file: id,
+			gist: `${f.name} kept`
+		});
+		this.#sent.push({
+			id,
+			name: f.name,
+			kind: f.kind,
+			tile: f.kind === 'PDF' ? 'PDF' : '',
+			picture: f.kind !== 'PDF',
+			shape: f.shape,
+			kb: f.kb,
+			sentBy: f.sentBy,
+			at: f.at,
+			keptRow: row,
+			fedNothing: 'nothing was confirmed from it',
+			owners: [f.sentBy],
+			pages: f.pages ?? [],
+			read: admin
+				? { by: 'by the file reader, no tools', lines: [], text: 'Nothing was confirmed from it.' }
+				: { by: 'not read yet', lines: [], text: UNREAD_TEXT },
+			chat: { readBy: admin ? READER : this.#notAdmin(f.sentBy), words: f.words ?? '', unread: !admin }
+		});
+		if (!admin)
+			this.#inbox?.add({
+				id,
+				name: f.name,
+				kind: f.kind,
+				shape: f.shape,
+				kb: f.kb,
+				sentBy: f.sentBy,
+				at: f.at,
+				words: f.words ?? '',
+				...(f.pages ? { pages: f.pages } : {})
+			});
+		return id;
+	}
+
+	/** Confirm wrote a change read from a file: its row names the file ("From a file"), and the file lists what it fed.
+	 * Returns the row's number. */
+	feed(id: string, change: FedChange): number {
+		const f = this.#chatFiles().find((x) => x.id === id);
+		if (!f) throw new Error(NOT_FOUND);
+		const row = this.#nextRow();
+		const run = this.#nextRun();
+		const owners = [...new Set([...f.owners, ...change.owners])];
+		this.#written.push({
+			id: row,
+			at: change.at,
+			who: change.who,
+			how: 'file',
+			title: change.title,
+			change: { before: change.before, after: change.after },
+			record: change.record,
+			owners: change.owners,
+			heading: change.heading,
+			about: change.about,
+			fields: [{ field: change.field, before: change.before, after: change.after }],
+			through: 'A file sent in the chat, then Confirm',
+			run: {
+				id: run,
+				title: `Run ${run} · A file read in the chat · ${this.#name(change.who)}`,
+				line: ['The file reader read it with no tools; nothing was written until Confirm.'],
+				tools: 'read_file, draft_record'
+			},
+			file: id,
+			gist: change.title
+		});
+		const fed: LedgerFile = {
+			...f,
+			owners,
+			fed: { row, what: change.what, line: `${change.line} · confirmed by ${this.#name(change.who)}` },
+			read: change.read,
+			chat: { readBy: READER, words: f.chat?.words ?? '', unread: false }
+		};
+		const at = this.#sent.findIndex((x) => x.id === id);
+		if (at === -1) this.#sent.push(fed);
+		else this.#sent[at] = fed;
+		this.#inbox?.remove(id);
+		return row;
+	}
+
+	/** The same file kept before, by its name and size: it is kept once and not read again. */
+	same(name: string, kb: number): SameFile | undefined {
+		if (this.#empty) return undefined;
+		const f = this.#allFiles().find((x) => this.#here(x) && x.name === name && Math.abs(x.kb - kb) <= 1);
+		if (!f) return undefined;
+		const fed = f.fed ? this.#anyRow(f.fed.row) : undefined;
+		return { id: f.id, at: f.at, sentBy: f.sentBy, shape: f.shape, record: fed?.record, after: fed?.change?.after };
+	}
+
+	/** A member's files kept and not read, for the admin's chat: each tells him once he arrives. */
+	unread(): ChatFile[] {
+		if (!this.#me.admin) return [];
+		return this.#chatFiles()
+			.filter((f) => f.chat?.unread === true)
+			.map((f) => this.#chatFile(f));
+	}
+
+	/** A file sent in the chat, by id, for Read it into a card. */
+	chatFile(id: string): ChatFile | undefined {
+		const f = this.#chatFiles().find((x) => x.id === id);
+		return f ? this.#chatFile(f) : undefined;
+	}
+
+	#chatFile(f: LedgerFile): ChatFile {
+		return {
+			id: f.id,
+			name: f.name,
+			kind: f.kind,
+			meta: `${f.kind} · ${f.shape} · ${sizeLabel(f.kb)}`,
+			sentBy: f.sentBy,
+			at: f.at,
+			words: f.chat?.words ?? '',
+			unread: f.chat?.unread ?? false
+		};
 	}
 
 	#member(id: string): LedgerMember | undefined {
@@ -391,7 +702,7 @@ export class StubAuditSource implements AuditSource {
 
 	#recordName(id: string): string {
 		if (id === PAUSE_RECORD) return 'The household’s pause';
-		if (id.startsWith('file:')) return this.#l.files.find((f) => `file:${f.id}` === id)?.name ?? id;
+		if (id.startsWith('file:')) return this.#allFiles().find((f) => `file:${f.id}` === id)?.name ?? id;
 		return [...this.#l.records, ...this.#l.preferences].find((r) => r.id === id)?.name ?? id;
 	}
 
@@ -501,7 +812,7 @@ export class StubAuditSource implements AuditSource {
 		const id = r.run.id;
 		const shared = this.#rows().filter((o) => o.how === 'file' && 'id' in o.run && o.run.id === id).length;
 		if (shared < 2) return undefined;
-		return { id, title: this.#l.files.find((f) => f.id === r.file)?.name ?? r.run.title };
+		return { id, title: this.#allFiles().find((f) => f.id === r.file)?.name ?? r.run.title };
 	}
 
 	#nothing(
@@ -644,7 +955,7 @@ export class StubAuditSource implements AuditSource {
 			this.#deleted(r.record) && r.id !== 1848
 				? `This record was deleted on ${dayLabel(this.today)}, row #1848. Its rows and its file are kept for good, and the file still opens.`
 				: undefined;
-		const file = r.file ? this.#l.files.find((f) => f.id === r.file) : undefined;
+		const file = r.file ? this.#allFiles().find((f) => f.id === r.file) : undefined;
 		return {
 			id: r.id,
 			heading: r.heading,
@@ -692,7 +1003,7 @@ export class StubAuditSource implements AuditSource {
 	}
 
 	#fileRecords(f: LedgerFile): string[] {
-		const fed = f.fed ? this.#l.rows.find((r) => r.id === f.fed?.row)?.record : undefined;
+		const fed = f.fed ? this.#anyRow(f.fed.row)?.record : undefined;
 		return [`file:${f.id}`, ...(fed ? [fed] : [])];
 	}
 
@@ -718,7 +1029,7 @@ export class StubAuditSource implements AuditSource {
 					: `${counted(files.length, 'file')}${phrase}${files.length ? ` · ${sizeLabel(kb)} kept · newest first` : ''}`,
 			short: `${rangeLabel(filters.range, today)} · ${counted(files.length, 'file')}${files.length ? ` · ${sizeLabel(kb)}` : ''}`,
 			total: files.length,
-			days: byDay(items, (i) => this.#l.files.find((f) => f.id === i.id)?.at ?? '', today, 'file'),
+			days: byDay(items, (i) => all.find((f) => f.id === i.id)?.at ?? '', today, 'file'),
 			nothing: this.#nothing(all.length, files.length, filters, [], 'file'),
 			alert: this.#alert(),
 			menus: this.#menus(
@@ -748,7 +1059,7 @@ export class StubAuditSource implements AuditSource {
 			...this.#card(f),
 			time: time(f.at),
 			line: `${f.kind} · ${f.shape} · ${sizeLabel(f.kb)} · sent by ${this.#name(f.sentBy)}, ${time(f.at)}`,
-			fed: f.fed ? `Fed: ${f.fed.what}` : `Fed nothing: ${f.fedNothing ?? ''}`,
+			fed: f.fed ? `Fed: ${f.fed.what}` : f.chat?.unread ? UNREAD_LINE : `Fed nothing: ${f.fedNothing ?? ''}`,
 			opened: n > 0 ? this.#openedLabel(n) : undefined
 		};
 	}
@@ -758,8 +1069,8 @@ export class StubAuditSource implements AuditSource {
 	}
 
 	#visibleFile(id: string): LedgerFile {
-		const f = this.#l.files.find((x) => x.id === id && this.#here(x));
-		if (!f || this.#empty) throw new Error(NOT_FOUND);
+		const f = (this.#empty ? this.#chatFiles() : this.#allFiles()).find((x) => x.id === id && this.#here(x));
+		if (!f) throw new Error(NOT_FOUND);
 		if (!this.#sees(f.owners)) throw new NotYours();
 		return f;
 	}
@@ -768,7 +1079,7 @@ export class StubAuditSource implements AuditSource {
 		const f = this.#visibleFile(id);
 		const sender = this.#member(f.sentBy);
 		const openings = this.#openings(f);
-		const fedRow = f.fed ? this.#l.rows.find((r) => r.id === f.fed?.row) : undefined;
+		const fedRow = f.fed ? this.#anyRow(f.fed.row) : undefined;
 		return {
 			...this.#card(f),
 			kind: f.kind,
@@ -777,22 +1088,30 @@ export class StubAuditSource implements AuditSource {
 			facts2: [
 				{ label: 'Sent by', value: `${sender?.name ?? f.sentBy} · ${sender?.role ?? ''}` },
 				{ label: 'When', value: when(f.at) },
-				{ label: 'Where', value: `In the chat · kept before anything read it, row #${String(f.keptRow)}` }
+				{
+					label: 'Where',
+					value: `In the chat · kept before anything read it${f.keptRow > 0 ? `, row #${String(f.keptRow)}` : ''}`
+				},
+				...(f.chat ? [{ label: 'Read by', value: f.chat.readBy }] : [])
 			],
 			fed: f.fed
 				? { title: 'What it fed', text: f.fed.what, row: f.fed.row }
-				: { title: 'What it fed', text: `Nothing: ${f.fedNothing ?? ''}` },
+				: f.chat?.unread
+					? { title: 'What it fed', text: 'Nothing yet' }
+					: { title: 'What it fed', text: `Nothing: ${f.fedNothing ?? ''}` },
+			...(f.chat?.unread ? { unread: this.#unread(f) } : {}),
 			openings: openings.map((r) => ({ row: r.id, text: `${whenShort(r.at)} · ${this.#name(r.who)}` })),
 			openingsTitle: this.#openedLabel(openings.length),
 			read: f.read,
 			viewerFacts: `${this.#facts(f)} · sent by ${this.#name(f.sentBy)}, ${dayLabel(f.at)} ${time(f.at)}`,
 			fedLine: f.fed && fedRow ? `Row #${String(f.fed.row)} · ${whenShort(fedRow.at)} · ${f.fed.line}` : undefined,
-			kept: f.fed
-				? undefined
-				: {
-						title: 'Kept all the same',
-						text: `Row #${String(f.keptRow)} · ${whenShort(f.at)} · kept before anything read it, as every file is.`
-					}
+			kept:
+				f.fed || f.chat?.unread
+					? undefined
+					: {
+							title: 'Kept all the same',
+							text: `Row #${String(f.keptRow)} · ${whenShort(f.at)} · kept before anything read it, as every file is.`
+						}
 		};
 	}
 

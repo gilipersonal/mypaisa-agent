@@ -129,3 +129,16 @@ describe('MA-80 AC2: a card’s foot row opens its page at the record', () => {
 			expect(cardTarget(to), JSON.stringify(to)).toBeUndefined();
 	});
 });
+
+describe('MA-37 AC5: Open it in Files and Open the file open Files at the file', () => {
+	it('MA-37 AC5: reads Files at one file, opened in the viewer or not, and nothing else', () => {
+		expect(cardTarget('audit?view=files&file=aviva')).toEqual({ page: 'audit', query: 'view=files&file=aviva' });
+		expect(cardTarget('audit?view=files&file=chat-1-x&open=chat-1-x')).toEqual({
+			page: 'audit',
+			query: 'view=files&file=chat-1-x&open=chat-1-x'
+		});
+		expect(cardTarget('audit?view=files&file=a&open=b')).toBeUndefined();
+		expect(cardTarget('audit?view=files&file=A/../x')).toBeUndefined();
+		expect(cardTarget('audit?view=files')).toBeUndefined();
+	});
+});

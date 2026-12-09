@@ -10,6 +10,9 @@ export interface ShellActions {
 	 * sent: the member edits it or sends it. A page's Ask and Home's "Why?" use it. */
 	compose(question: string, from: string): void;
 	attachFile(): void;
+	/** MA-37 (cdraw): an admin's Read it into a card, from Files: the chat comes into view and reads the file into a
+	 * card, his act shown as his own message. */
+	readFile?(fileId: string): void;
 }
 
 /** The shell's own moves the actions are made of. */
@@ -22,6 +25,8 @@ export interface ShellParts {
 	/** After the chat is in view with the words in it: the caret goes to their end. */
 	composed(from: string): void;
 	pick(): void;
+	/** MA-37: asks the chat to read a kept file into a card. */
+	read?(fileId: string): Promise<void>;
 }
 
 export function shellActions(parts: ShellParts): ShellActions {
@@ -39,6 +44,9 @@ export function shellActions(parts: ShellParts): ShellActions {
 			void parts.show(false).then(() => {
 				parts.pick();
 			});
+		},
+		readFile: (fileId) => {
+			void parts.show(false).then(() => parts.read?.(fileId));
 		}
 	};
 }
@@ -47,6 +55,11 @@ const KEY = Symbol('mp.shell');
 
 export function provideShell(actions: ShellActions): void {
 	setContext(KEY, actions);
+}
+
+/** The shell's actions where a page is drawn inside it; none where it is drawn on its own, as in a test. */
+export function shellIfAny(): ShellActions | undefined {
+	return getContext<ShellActions | undefined>(KEY);
 }
 
 export function useShell(): ShellActions {

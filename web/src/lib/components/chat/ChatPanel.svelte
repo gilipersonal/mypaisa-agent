@@ -16,7 +16,7 @@
 	import { chatTimelineQuery } from '#lib/api/queries.ts';
 	import { suggestionsFor } from '#lib/chat/chips.ts';
 	import { useChat } from '#lib/chat/session.svelte.ts';
-	import { activeTurn, type ChatMessage } from '#lib/chat/timeline.ts';
+	import { activeTurn, secretAsked, type ChatMessage } from '#lib/chat/timeline.ts';
 	import { openPrompt } from '#lib/cards/draft.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
@@ -94,6 +94,8 @@
 	const streaming = $derived(timeline.data ? activeTurn(timeline.data) !== undefined : false);
 	const busy = $derived(messages.some((m) => m.role === 'agent' && m.phase !== 'done'));
 	const empty = $derived(timeline.isSuccess && messages.length === 0);
+	/** MA-37: the PDF whose password the chat asks for: the composer is a password field for it until it is answered. */
+	const secret = $derived(secretAsked(messages));
 	/** A Confirm tapped offline: held, nothing saved, until the connection is back. */
 	let held = $state(false);
 
@@ -348,7 +350,14 @@
 {:else}
 	<Timeline
 		{messages}
-		onChoose={(id: string, chip: string) => void chat.choose(id, chip)}
+		onRetry={(id: string) => void chat.retry(id)}
+		onChoose={(id: string, chip: string) => {
+			// MA-37: a file reply's chip the door acts on itself: Files at the file, the picker, or the composer
+			if (chip.startsWith('go.')) onGo?.(chip.slice(3));
+			else if (chip === 'chat.file') picker?.click();
+			else if (chip === 'chat.type') field?.focus();
+			void chat.choose(id, chip);
+		}}
 		onTap={(card: string, action: CardAction) => {
 			// MA-205: "Type HDFC's figure" puts the caret in the composer, where the amount is typed.
 			if (action === 'checkin.type') field?.focus();
@@ -425,6 +434,8 @@
 <Composer
 	{placeholder}
 	{streaming}
+	secret={secret?.file}
+	onSecret={(password: string) => chat.unlock(password)}
 	bind:attachment={chat.attachment}
 	bind:text={draft.text}
 	bind:field

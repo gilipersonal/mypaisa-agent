@@ -8,20 +8,27 @@ import { auditKeys } from '#lib/api/audit.ts';
 import { chatKeys, wealthKeys } from '#lib/api/queries.ts';
 import { privacyOf } from './basics.ts';
 import { timeOf } from './days.ts';
+import type { Attachment } from './files.ts';
 import type { Outbox } from './outbox.ts';
 import {
 	activeTurn,
 	addOwn,
+	addSecretSent,
 	applyFrame,
 	clearWaiting,
 	emptyTimeline,
+	failOwn,
 	finishTurn,
 	markOwn,
 	markWaiting,
+	secretAsked,
 	type FileRef,
 	type Timeline
 } from './timeline.ts';
-import type { CardAction, ChatTransport } from './transport.ts';
+import type { CardAction, ChatTransport, Outgoing } from './transport.ts';
+
+/** MA-37: a file on its way, with when it was written, kept for Try again. */
+type Unsent = Outgoing & { at: string };
 
 export interface Back {
 	at: string;
@@ -52,8 +59,11 @@ const SIGNALS = new Set(['privacy', 'household.paused', 'settings.currency', 'op
 export class ChatSession {
 	online = $state(true);
 	back = $state<Back | undefined>();
-	/** The file waiting in the composer, until Send or ×. */
-	attachment = $state<FileRef | undefined>();
+	/** The file waiting in the composer, until Send or ×: its description and, MA-37, the file itself. */
+	attachment = $state<Attachment | undefined>();
+	/** MA-37: the files not sent (offline, or the upload stopped), by message, for Try again. Never in the outbox. */
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- kept for Try again, never rendered
+	readonly #unsent = new Map<string, Unsent>();
 
 	readonly #now: () => Date;
 	readonly #newId: () => string;
@@ -105,6 +115,8 @@ export class ChatSession {
 					void this.queries.invalidateQueries({ queryKey: wealthKeys.all });
 					void this.queries.invalidateQueries({ queryKey: auditKeys.all });
 				}
+				// MA-37: a file kept, or read into a change: Files lists it at once
+				if (frame.event === 'files.changed') void this.queries.invalidateQueries({ queryKey: auditKeys.all });
 				if (SIGNALS.has(frame.event) && typeof frame.data === 'object' && frame.data !== null) {
 					this.#signal?.(frame.event, frame.data as Record<string, unknown>);
 				}
@@ -135,9 +147,10 @@ export class ChatSession {
 	/** Sends the member's words; `from` names the page they were sent from (MA-80: a page's Update value). */
 	async send(text: string, from?: string): Promise<void> {
 		const body = text.trim();
-		const file = this.attachment;
-		if (!body && !file) return;
+		const attached = this.attachment;
+		if (!body && !attached) return;
 		this.attachment = undefined;
+		const file: FileRef | undefined = attached ? { name: attached.name, meta: attached.meta } : undefined;
 		// MA-35: Hide amounts is this browser's own setting: it acts here at once, online or offline, and the words still
 		// go to the chat, which answers them once it has them.
 		const hide = file ? undefined : privacyOf(body);
@@ -149,6 +162,11 @@ export class ChatSession {
 			...(file ? { file } : {}),
 			...(from ? { from } : {})
 		};
+		if (file) {
+			// MA-37: a file never waits in the browser: offline it fails at once, with Try again (the owner, 1 Dec 2026)
+			await this.#upload({ ...message, ...(attached?.file ? { upload: attached.file } : {}) }, true);
+			return;
+		}
 		if (!this.online) {
 			this.outbox.add(message);
 			this.#update((t) => addOwn(t, message, 'waiting'));
@@ -161,6 +179,50 @@ export class ChatSession {
 			this.outbox.add(message);
 			this.#update((t) => markOwn(t, message.id, 'waiting'));
 		}
+	}
+
+	/** MA-37: a file goes now or not at all: offline, or when its upload stops, nothing was kept or read, and it stays
+	 * with Try again; it is never put in the outbox and never tried again by itself. */
+	async #upload(message: Unsent, fresh: boolean): Promise<void> {
+		const own = { id: message.id, text: message.text, at: message.at, ...(message.file ? { file: message.file } : {}) };
+		if (fresh) this.#update((t) => addOwn(t, own, 'sending'));
+		this.#unsent.set(message.id, message);
+		if (!this.online) {
+			this.#update((t) => failOwn(t, message.id, 'offline'));
+			return;
+		}
+		this.#update((t) => markOwn(t, message.id, 'sending'));
+		try {
+			await this.transport.send(message);
+			this.#unsent.delete(message.id);
+		} catch {
+			this.#update((t) => failOwn(t, message.id, 'stopped'));
+		}
+	}
+
+	/** MA-37: Try again under a file not sent: the same file, the same message. */
+	async retry(id: string): Promise<void> {
+		const message = this.#unsent.get(id);
+		if (message) await this.#upload(message, false);
+	}
+
+	/** MA-37: the password for the PDF the chat asked about, sent once to read it. It goes straight to the transport and
+	 * is held nowhere: not in the conversation (which shows only "Password sent · not kept"), the outbox, this session
+	 * or a log. Offline it is not sent, and false says so; the field keeps it for the member to send when back. */
+	async unlock(password: string): Promise<boolean> {
+		const asked = secretAsked(this.timeline.messages);
+		if (!asked || !this.online || !this.transport.unlock || password === '') return false;
+		this.#update((t) => addSecretSent(t, this.#newId(), this.#now().toISOString()));
+		await this.transport.unlock(asked.turn, password);
+		return true;
+	}
+
+	/** MA-37: an admin's "Read it into a card" from Files: his act, as his own message, and the card from the file. */
+	async readFile(fileId: string): Promise<void> {
+		await this.#upload(
+			{ id: this.#newId(), text: 'Read it into a card', at: this.#now().toISOString(), read: fileId },
+			true
+		);
 	}
 
 	/** MA-35: a command a button sends as typed words (the pause's Resume, a pause's Try again). It goes once: while one

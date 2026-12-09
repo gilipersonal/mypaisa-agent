@@ -25,6 +25,8 @@ import {
 import { HOUSEHOLD, liquidityOf, totals, type Totals } from '#lib/stub/sums.ts';
 import { HouseholdClock } from '#lib/stub/clock.ts';
 import { StubPause } from '#lib/stub/pause.ts';
+import { StubAuditSource, type FileLedger } from '#lib/stub/audit.ts';
+import { FileScript } from './file-chat.ts';
 import { BasicsScript, NET_WORTH, aliasOf, type Follow } from './basics.ts';
 import { CHANGED_FOLLOW, CHANGES_ASK, READING_AUDIT, changesCard } from './changes.ts';
 import type { CheckInScript } from './checkins.ts';
@@ -102,7 +104,6 @@ export const NET_WORTH_REPLY =
 	"The household's net worth today, everything owned less everything owed, from the engine:";
 export const DONE_REPLY = 'Done. Tell me the next one the same way, or send a statement.';
 export const WHOSE_ASK = 'A savings account at Monzo. Whose is it?';
-export const READING_META = 'Kept for good before anything reads it. A card with every line sorted comes next.';
 /** MA-80: the /web reply and its card (board Browser · The /web reply a1). */
 export const WEB_REPLY = 'Here is the web app’s address.';
 export const WEB_ADDRESS = 'dashboard.mypaisapp.com';
@@ -137,6 +138,10 @@ export interface BasicsOptions {
 	audit?: (what: 'paused' | 'resumed', by: string, at: Date) => void;
 	setup?: SetupScenario | undefined;
 	pauseFails?: boolean;
+	/** MA-37: Files, which keeps each file sent before anything reads it; by default a stub ledger of its own. */
+	files?: FileLedger;
+	/** MA-37: `?upload=stop`: the first file's upload stops, so it is not sent and offers Try again. */
+	uploadStops?: boolean;
 }
 
 /** The address's own: `?setup=owner|invited` (with `?save=`), and `?pause=fail`. */
@@ -144,7 +149,8 @@ export function basicsOptionsOf(search: string): BasicsOptions {
 	const setup = setupScenarioOf(search);
 	return {
 		...(setup ? { setup } : {}),
-		...(new URLSearchParams(search).get('pause') === 'fail' ? { pauseFails: true } : {})
+		...(new URLSearchParams(search).get('pause') === 'fail' ? { pauseFails: true } : {}),
+		...(new URLSearchParams(search).get('upload') === 'stop' ? { uploadStops: true } : {})
 	};
 }
 
@@ -220,6 +226,10 @@ export class FakeTransport implements ChatTransport {
 	#setup: SetupScript;
 	/** MA-40: the household's clock, for when What changed was asked. */
 	#days: HouseholdClock;
+	/** MA-37: a file in the chat, kept, then read into the c2 card (`./file-chat.ts`). */
+	#files: FileScript;
+	#ledger: FileLedger | undefined;
+	#stopUpload: boolean;
 
 	constructor(
 		private readonly clock: Clock = realClock,
@@ -239,6 +249,18 @@ export class FakeTransport implements ChatTransport {
 	) {
 		const days = basics.days ?? new HouseholdClock(this.#h().today, clock.now());
 		this.#days = days;
+		this.#ledger = basics.files;
+		this.#stopUpload = basics.uploadStops === true;
+		this.#files = new FileScript({
+			emit: (event, data) => {
+				this.#emit(event, data);
+			},
+			later: (fn, ms) => this.clock.later(fn, ms),
+			now: () => this.clock.now(),
+			household: () => this.#h(),
+			days,
+			ledger: () => (this.#ledger ??= new StubAuditSource({ household: this.#h(), me: this.#h().me, days }))
+		});
 		this.#basics = new BasicsScript({
 			emit: (event, data) => {
 				this.#emit(event, data);
@@ -303,6 +325,7 @@ export class FakeTransport implements ChatTransport {
 		// scheduled run checks the flag first, §7), and not before a first-run setup is answered (told nothing unasked).
 		if (!this.#basics.paused && !this.#setup.pending) this.checkIns?.arrive();
 		this.#flows.arrive(); // MA-39: a flow left open waits where it was asked; one left a day has closed
+		this.#files.arrive(); // MA-37: an admin is told of a member's file kept and not read
 		return () => {
 			this.#onFrame = undefined;
 			for (const cancel of this.#cancels.values()) cancel();
@@ -316,12 +339,20 @@ export class FakeTransport implements ChatTransport {
 		if (message.answer) {
 			return this.tap(message.answer.card, message.answer.action);
 		}
+		// MA-37: a file is uploaded, kept, then read; an upload that stops keeps nothing
+		if (message.file || message.read) {
+			if (message.file && this.#stopUpload) {
+				this.#stopUpload = false;
+				return Promise.reject(new Error('the upload stopped'));
+			}
+			this.#files.send(message);
+			return Promise.resolve();
+		}
 		this.#emit('message', {
 			id: message.id,
 			role: 'member',
 			text: message.text,
 			at: this.clock.now().toISOString(),
-			...(message.file ? { file: message.file } : {}),
 			...(message.from ? { meta: `from ${message.from}’s page` } : {})
 		});
 		this.#after(message.id, () => {
@@ -331,6 +362,7 @@ export class FakeTransport implements ChatTransport {
 	}
 
 	choose(messageId: string, chipId: string): Promise<void> {
+		if (this.#files.choose(messageId, chipId)) return Promise.resolve();
 		if (this.#budget.choose(messageId, chipId)) return Promise.resolve();
 		if (this.#plans.choose(messageId, chipId)) return Promise.resolve();
 		if (this.#register.choose(messageId, chipId)) return Promise.resolve();
@@ -348,6 +380,11 @@ export class FakeTransport implements ChatTransport {
 	}
 
 	tap(cardId: string, action: CardAction): Promise<void> {
+		// MA-37: a card read from a file; a Confirm that wrote gets the reply a confirmed change gets
+		if (this.#files.owns(cardId)) {
+			if (this.#files.tap(cardId, action)) this.#done(cardId, false);
+			return Promise.resolve();
+		}
 		if (this.#setup.owns(cardId)) {
 			this.#setup.tap(cardId, action);
 			return Promise.resolve();
@@ -414,6 +451,12 @@ export class FakeTransport implements ChatTransport {
 		else say();
 	}
 
+	/** MA-37: a locked PDF's password, used once by the reader and kept nowhere. */
+	unlock(turnId: string, password: string): Promise<void> {
+		this.#files.unlock(turnId, password);
+		return Promise.resolve();
+	}
+
 	stop(turnId: string): Promise<void> {
 		this.#cancels.get(turnId)?.();
 		this.#cancels.delete(turnId);
@@ -442,10 +485,6 @@ export class FakeTransport implements ChatTransport {
 	/** `command`: the words stand for a command typed (/add, /update), so a setup question waiting does not take them. */
 	#answer(message: Outgoing, command = false): void {
 		const id = message.id;
-		if (message.file) {
-			this.#emit('reading', { turn_id: id, text: 'Reading it…', meta: READING_META });
-			return;
-		}
 		// MA-35: a command typed as another script's words (/add, /update), Help, pause, Hide amounts, the setup's answers.
 		// A command goes to the rest of the chat even while a setup question waits, except /add during the owner's setup,
 		// which points to step 2 rather than start an add the setup's next answer would cut across (R2-f6).
@@ -456,6 +495,8 @@ export class FakeTransport implements ChatTransport {
 			return;
 		}
 		if (this.#basics.answer(message)) return;
+		// MA-37: the account, the value or whose, typed while a card read from a file asks for it
+		if (this.#files.typed(message.text)) return;
 		if (!command && this.#setup.answer(message)) return;
 		// MA-36: the Portfolio card; the door reads its figures.
 		if (PORTFOLIO_ASK.test(message.text)) {

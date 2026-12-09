@@ -1,19 +1,32 @@
 <script lang="ts">
 	// The chosen file (MA-184, 1a, Browser · Files, a file chosen): its first page, who sent it, when and where it was
 	// kept, what it fed, and every opening, each its own row. Open asks for a five-minute link and shows the file in the
-	// viewer over the page.
+	// viewer over the page. MA-37 (cdraw): a member's file kept and not read says so, and offers an admin, and only an
+	// admin, Read it into a card, which opens the chat with a card from it.
+	import BookOpenText from '@lucide/svelte/icons/book-open-text';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Eye from '@lucide/svelte/icons/eye';
 	import { resolve } from '$app/paths';
 	import type { FileDetail } from '#lib/api/audit.ts';
+	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import { maskAmounts } from '#lib/privacy/mask.ts';
+	import { TestIDs } from '#lib/test-ids.ts';
 	import FileTile from './FileTile.svelte';
 
 	let {
 		file,
 		solo = false,
-		onOpen
-	}: { file: FileDetail; solo?: boolean; onOpen: (file: string, opener: HTMLElement) => void } = $props();
+		onOpen,
+		onRead
+	}: {
+		file: FileDetail;
+		solo?: boolean;
+		onOpen: (file: string, opener: HTMLElement) => void;
+		/** MA-37: Read it into a card, an admin's act. */
+		onRead?: (file: string) => void;
+	} = $props();
+	const privacy = usePrivacy();
 </script>
 
 <aside class="mp-card au-insp" class:solo aria-label="The chosen file">
@@ -68,9 +81,29 @@
 			{/if}
 		</div>
 		{#if file.fed.row}
-			<div class="au-xrow au-xrow-p"><span>{file.fed.text}</span><span>#{file.fed.row}</span></div>
+			<div class="au-xrow au-xrow-p">
+				<span>{maskAmounts(file.fed.text, privacy.on)}</span><span>#{file.fed.row}</span>
+			</div>
 		{:else}
 			<p class="mp-sub mp-ink2 pp">{file.fed.text}</p>
+		{/if}
+		{#if file.unread}
+			<p class="mp-foot mp-ink2 pp">{file.unread.text}</p>
+			{#if file.unread.canRead && onRead}
+				<button
+					type="button"
+					class="mp-btn mp-btn-primary mp-btn-small min-h-11"
+					data-testid={TestIDs.auditFileRead}
+					onclick={() => {
+						onRead(file.id);
+					}}
+				>
+					<BookOpenText class="lc" aria-hidden="true" />Read it into a card
+				</button>
+				<p class="mp-foot mp-ink2 pp">
+					The chat opens with a card from this file. Nothing is saved until you tap Confirm.
+				</p>
+			{/if}
 		{/if}
 	</section>
 	<section>

@@ -277,12 +277,13 @@ describe('the fake transport', () => {
 		expect(s.timeline.messages.map((m) => m.role)).toEqual(['member']);
 	});
 
-	it('reads a file: the file shows as sent, then Reading it…', async () => {
+	it('MA-37 AC2: a file is kept, then a file it does not know is kept and not read', async () => {
 		const r = rig();
 		await r.fake.send({ id: 'f', text: "October's card statement", file: { name: 's.pdf', meta: 'PDF · 486 KB' } });
 		r.clock.run();
 		expect(r.timeline.messages[0]?.file).toEqual({ name: 's.pdf', meta: 'PDF · 486 KB' });
-		expect(r.timeline.messages.at(-1)).toMatchObject({ phase: 'reading', text: 'Reading it…' });
+		expect(r.timeline.messages[0]?.meta).toMatch(/^\d\d:\d\d · kept in Files$/);
+		expect(r.timeline.messages.at(-1)).toMatchObject({ role: 'agent', meta: 'Nothing read · nothing saved' });
 	});
 
 	it('stops delivering once disconnected', async () => {

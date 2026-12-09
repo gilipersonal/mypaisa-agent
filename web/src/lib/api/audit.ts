@@ -219,6 +219,9 @@ export interface FileDetail extends FileCard {
 	fedLine?: string | undefined;
 	/** The second block of a file that fed nothing: "Kept all the same". */
 	kept?: { title: string; text: string } | undefined;
+	/** MA-37: a member's file kept and not read: who was told, and whether this member may read it into a card (an
+	 * admin only). */
+	unread?: { text: string; canRead: boolean } | undefined;
 }
 
 /** A five-minute link, made only after the member's role is checked; the opening is itself a row. */
