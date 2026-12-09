@@ -1413,7 +1413,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "\"What changed this week?\" lists every change with who and when",
-      "status": "In Progress",
+      "status": "In Review",
       "labels": [
         "design"
       ],
