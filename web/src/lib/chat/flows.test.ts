@@ -1,7 +1,8 @@
+import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import type { StreamFrame } from '#lib/api/stream.ts';
 import { isQuestionCard, type QuestionCard } from '#lib/cards/flow.ts';
-import { isConfirmCard, type ConfirmCard } from '#lib/cards/kinds.ts';
+import { foldRows, isConfirmCard, type ConfirmCard } from '#lib/cards/kinds.ts';
 import type { CardEnvelope } from '#lib/cards/types.ts';
 import { dayLabel, dayParts, shortDay } from '#lib/stub/dates.ts';
 import { SCENES } from '#lib/stub/figures-v5.ts';
@@ -9,6 +10,7 @@ import { StubHousehold } from '#lib/stub/household.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import { adminOf, assetOf, expectAt, nonAdmins } from '#lib/stub/oracle.ts';
 import { FlowScript, amountOf, dateOf } from './flows.ts';
+import FileCase from '#lib/components/chat/FileCase.svelte';
 import { applyFrame, emptyTimeline, type Timeline } from './timeline.ts';
 import type { CardAction } from './transport.ts';
 
@@ -376,6 +378,13 @@ describe('MA-39 the guided flows, 1a: a card per question', () => {
 			rows: [
 				{ label: 'Event', value: 'transaction · buy · balanced' },
 				{ label: 'Units', value: '£200 ÷ 18.57 = 10.77' },
+				{ label: 'NAV', value: `18.57 · ${PRICE_DAY} close · registry ✓` },
+				{ label: 'Checked', value: 'the fund kind’s spec: amount, date, account' },
+				{ label: 'Writes', value: 'one event + its audit row · via chat' }
+			],
+			masked: [
+				{ label: 'Event', value: 'transaction · buy · balanced' },
+				{ label: 'Units', value: 'hidden, with the amount' },
 				{ label: 'NAV', value: `18.57 · ${PRICE_DAY} close · registry ✓` },
 				{ label: 'Checked', value: 'the fund kind’s spec: amount, date, account' },
 				{ label: 'Writes', value: 'one event + its audit row · via chat' }
@@ -868,5 +877,144 @@ describe('MA-39 reading what was typed', () => {
 		expect(dateOf('2026-09-30', h)).toBe('2026-09-30');
 		expect(dateOf('soon', h)).toBeUndefined();
 		expect(dateOf('40/13', h)).toBeUndefined();
+	});
+});
+
+/** The Technical fold as the chat draws it, open (technical mode), Hide amounts on or off: its words, tags stripped. */
+/** Removes every match, again and again until none is left (one pattern per loop, as message.test.ts does). */
+function stripAll(s: string, pattern: RegExp, by = ''): string {
+	let out = s;
+	for (let before = ''; before !== out;) {
+		before = out;
+		out = out.replace(pattern, by);
+	}
+	return out;
+}
+function foldWords(r: ReturnType<typeof rig>, hidden: boolean): string {
+	const html = stripAll(render(FileCase, { props: { messages: r.timeline.messages, hidden } }).body, /<!--[^>]*-->/g);
+	const at = html.lastIndexOf('class="gf-tech');
+	if (at < 0) return '';
+	const fold = html.slice(html.indexOf('>', at) + 1, html.indexOf('</div></div>', at));
+	return stripAll(fold, /<[^>]+>/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+/** A figure: a number with a point or a thousands comma, or three digits or more. A day of the month and a time
+ * ("22:00") are not figures. */
+const FIGURE = /\d+\.\d+|\d{1,3}(?:,\d{3})+|\d{3,}/;
+
+/** Every guided flow that ends on a Confirm with a Technical fold, in technical mode so the fold is drawn open. */
+const GUIDED: Readonly<Record<string, (r: ReturnType<typeof rig>) => void>> = {
+	'a fund bought in pounds': (r) => {
+		r.say('I put £200 into Balanced today');
+	},
+	'a fund bought from rupees, at the ECB estimate': (r) => {
+		r.say('I put ₹20,000 into Balanced today');
+		r.tap('ecb');
+	},
+	'shares bought': (r) => {
+		r.say('I want to log a transaction');
+		r.tap('bought');
+		r.tap('infosys');
+		r.say('₹14,805');
+		r.tap('today');
+	},
+	'a new savings account': (r) => {
+		r.say('Add £5,000 in Monzo savings');
+	},
+	'a value updated': (r) => {
+		r.say('Update a value');
+		r.tap('home');
+		r.say('£428,000');
+		r.tap('estimate');
+	},
+	'a setting changed': (r) => {
+		r.say('No pings after 9 pm');
+		r.say('7am');
+		r.say('No, hold them too');
+	}
+};
+
+describe('MA-372 AC1: with Hide amounts on, the Technical fold names its sources and the public price, not its figures (h1, board 4)', () => {
+	/** The fold's words once the public price's row is taken out: the NAV or a share's price, with its day and source. */
+	const PRICE_ROW = new RegExp(`(?:NAV|Price) [\\d,]+\\.\\d\\d · ${PRICE_DAY}(?: close)? · registry ✓`);
+
+	it('MA-372 AC1: the ECB estimate’s fold hides the units, the rate and the sum and keeps the NAV, as h1 board 4 words it (R1-f1)', () => {
+		const r = rig();
+		r.say('/technical');
+		GUIDED['a fund bought from rupees, at the ECB estimate']?.(r);
+		expect(r.confirm()?.body.tech?.masked).toEqual([
+			{ label: 'Event', value: 'transaction · buy · balanced' },
+			{ label: 'Units', value: 'hidden, with the amount' },
+			{ label: 'NAV', value: `18.57 · ${PRICE_DAY} close · registry ✓` },
+			{ label: 'Rate', value: `ECB reference rate, ${RATE_DAY}` },
+			{ label: 'Sum', value: 'worked out by the engine · hidden' },
+			{ label: 'Checked', value: 'the fund kind’s spec: amount, date, account' },
+			{ label: 'Writes', value: 'one event + its audit row · via chat' }
+		]);
+		// board 4, word for word, the scenes’ day for the board’s: the NAV, a public price, stays with its day and source
+		expect(foldWords(r, true)).toBe(
+			`Event transaction · buy · balanced Units hidden, with the amount NAV 18.57 · ${PRICE_DAY} close · registry ✓ Rate ECB reference rate, ${RATE_DAY} Sum worked out by the engine · hidden Checked the fund kind’s spec: amount, date, account Writes one event + its audit row · via chat`
+		);
+		// privacy off, the same fold shows the working (the board's comparison)
+		expect(foldWords(r, false)).toContain(`£${ECB} ÷ 18.57 = `);
+	});
+
+	it('MA-372 AC1: a fund bought in pounds: the Units row is hidden with the amount, the NAV keeps its figure, day and source (R1-f1)', () => {
+		const r = rig();
+		r.say('/technical');
+		GUIDED['a fund bought in pounds']?.(r);
+		const shown = foldWords(r, true);
+		expect(shown).toContain('Units hidden, with the amount');
+		expect(shown).toContain(`NAV 18.57 · ${PRICE_DAY} close · registry ✓`);
+		expect(shown).not.toMatch(/÷|10\.77|£/);
+	});
+
+	it('MA-372 AC1: shares bought: the fold keeps the share’s price, a public price too, and hides the units (R1-f1)', () => {
+		const r = rig();
+		r.say('/technical');
+		GUIDED['shares bought']?.(r);
+		const price = assetOf('infosys').price ?? 0;
+		const shown = foldWords(r, true);
+		expect(shown).toContain(
+			`Price ${formatMoney(price.toFixed(2), 'INR').replace(/^[^\d]+/, '')} · ${PRICE_DAY} close`
+		);
+		expect(shown).toContain('Units hidden, with the amount');
+		expect(shown).not.toMatch(/÷|₹/);
+	});
+
+	for (const [name, drive] of Object.entries(GUIDED))
+		it(`MA-372 AC1: ${name}: the open fold shows no amount, no units, no rate; only a public price stays`, () => {
+			const r = rig();
+			r.say('/technical');
+			drive(r);
+			expect(r.confirm()?.body.tech?.open).toBe(true);
+			const off = foldWords(r, false);
+			const on = foldWords(r, true);
+			expect(on).not.toBe('');
+			const rest = on.replace(PRICE_ROW, '');
+			expect(rest, `the fold with Hide amounts on: ${on}`).not.toMatch(FIGURE);
+			expect(on).not.toMatch(/÷/);
+			// the fold with privacy off has the figures this hides, so the check above is not empty-handed
+			if (!name.startsWith('a setting')) expect(off.replace(PRICE_ROW, '')).toMatch(FIGURE);
+		});
+});
+
+describe('MA-372 AC1: Show amounts opens the Technical fold’s figures with the card’s (h1, board 4)', () => {
+	it('MA-372 AC1: privacy on, the masked rows; Show amounts tapped, or privacy off, the full working (R1-f5)', () => {
+		const r = rig();
+		r.say('/technical');
+		GUIDED['a fund bought from rupees, at the ECB estimate']?.(r);
+		const tech = r.confirm()?.body.tech;
+		expect(tech?.masked).toBeDefined();
+		expect(foldRows(tech, true, false)).toEqual(tech?.masked);
+		expect(foldRows(tech, true, true)).toEqual(tech?.rows);
+		expect(foldRows(tech, false, false)).toEqual(tech?.rows);
+		expect(foldRows(tech, true, true).find((row) => row.label === 'Units')?.value).toMatch(/÷ 18\.57 = /);
+		// a fold with no masked rows shows its rows, and no fold none
+		expect(foldRows({ open: false, rows: [{ label: 'Writes', value: 'x' }] }, true, false)).toEqual([
+			{ label: 'Writes', value: 'x' }
+		]);
+		expect(foldRows(undefined, true, false)).toEqual([]);
 	});
 });

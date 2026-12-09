@@ -28,6 +28,7 @@ import {
 	undoEmi
 } from '#lib/stub/checkins.ts';
 import type { StubHousehold } from '#lib/stub/household.ts';
+import { heard } from './heard.ts';
 import type { CardAction, OpenAsk } from './transport.ts';
 
 export type CheckInScenario = 'emi' | 'several';
@@ -132,6 +133,7 @@ export class CheckInScript {
 		const found = /\d[\d,]*(?:\.\d+)?/.exec(text);
 		const amount = found ? Number(found[0].replaceAll(',', '')) : 0;
 		if (!(amount > 0)) return false;
+		heard(found?.[0] ?? ''); // MA-372 (R1-f2): the member's message hides this figure
 		this.#answered(flow, amount);
 		return true;
 	}

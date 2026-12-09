@@ -1,3 +1,4 @@
+import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import type { DraftBody, DraftCard } from '#lib/cards/draft.ts';
 import type { KindBody } from '#lib/cards/kind-approval.ts';
@@ -8,6 +9,7 @@ import { SCENES } from '#lib/stub/figures-v5.ts';
 import { MEMBERS, V5, adminOf, assetOf, expectAt, nonAdmins } from '#lib/stub/oracle.ts';
 import { FakeTransport, PREVIEW_REPLY, type Clock } from './fake.ts';
 import { ADD_ANYTHING_REPLY, DRAFT_TTL_MS, KIND_INTRO, NOTHING_SAVED, RegisterScript } from './register.ts';
+import FileCase from '#lib/components/chat/FileCase.svelte';
 import { applyFrame, emptyTimeline, type ChatMessage, type Timeline } from './timeline.ts';
 import type { CardAction } from './transport.ts';
 
@@ -832,5 +834,77 @@ describe('MA-197 AC9: Add anything, and the chat without a household', () => {
 		});
 		expect(script.answer({ id: 'x', text: MONZO })).toBe(false);
 		expect(script.choose('x', A.id)).toBe(false);
+	});
+});
+
+/** Removes every match, again and again until none is left (one pattern per loop, as message.test.ts does). */
+function stripAll(s: string, pattern: RegExp, by = ''): string {
+	let out = s;
+	for (let before = ''; before !== out;) {
+		before = out;
+		out = out.replace(pattern, by);
+	}
+	return out;
+}
+/** The draft card's Details and technical fold as the chat draws it, Hide amounts on or off: its words, tags stripped. */
+function techWords(r: Rig, hidden: boolean): string {
+	// a hidden figure is its own element, for a screen reader (R1-f6): its mask is read in line with the words around it
+	const html = stripAll(
+		render(FileCase, { props: { messages: r.timeline.messages, hidden } }).body,
+		/<!--[^>]*-->/g
+	).replace(/<span role="img" aria-label="hidden">([^<]*)<\/span>/g, '$1');
+	const at = html.lastIndexOf('Details and technical');
+	if (at < 0) return '';
+	const fold = html.slice(at, html.indexOf('</details>', at));
+	return stripAll(fold, /<[^>]+>/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+/** A figure: a number with a point or a thousands comma, or three digits or more, once dates, an interest rate (not
+ * money: "7.1%", "0.071 a year") and the draft's flow and hash (a check on the draft, not a figure) are taken out. */
+const figureIn = (words: string) =>
+	/\d+\.\d+|\d{1,3}(?:,\d{3})+|\d{3,}/.exec(
+		words
+			.replace(/\d{4}-\d{2}-\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* \d{4}/g, '')
+			.replace(/\d+(?:\.\d+)?(?:%| a year)/g, '')
+			.replace(/flow f-[0-9a-f]+ · hash [0-9a-f]+…[0-9a-f]+/g, '')
+	)?.[0];
+
+/** Says the words, then answers each question the draft asks with its first chip, or the words given, until it is ready. */
+async function ready(words: string, typed = ''): Promise<Rig> {
+	const r = rig();
+	const turn = await r.say(words);
+	for (let i = 0; i < 6 && draft(r, turn).state === 'asking'; i += 1) {
+		const chip = draft(r, turn).question?.chips[0];
+		if (chip) await r.chip(turn, chip.id);
+		else await r.say(typed);
+	}
+	expect(draft(r, turn).state).toBe('ready');
+	return r;
+}
+
+describe('MA-372 AC1: with Hide amounts on, the draft card’s Details and technical names no figure', () => {
+	for (const [name, words, typed] of [
+		['savings', MONZO, ''],
+		['a flat valued in crore and lakh', PUNE, ''],
+		['a fixed deposit', SBI, ''],
+		['a fund’s units and its NAV', FUND, ''],
+		['shares and their price', 'My 120 Infosys shares in Zerodha', ''],
+		['a dollar account’s rate', 'My dollar account at Wise', '$2,600']
+	] as const)
+		it(`MA-372 AC1: ${name}: the member’s quoted words and the parsed values hide every amount, unit count and rate`, async () => {
+			const r = await ready(words, typed);
+			const off = techWords(r, false);
+			const on = techWords(r, true);
+			expect(on).toContain('Kind');
+			expect(figureIn(off), `privacy off shows a figure: ${off}`).toBeDefined();
+			expect(figureIn(on), `the fold with Hide amounts on: ${on}`).toBeUndefined();
+		});
+
+	it('MA-372 AC1: the masked fold keeps the currency, the source and the date: “•••• GBP · parsed”', async () => {
+		const r = await ready(MONZO);
+		const on = techWords(r, true);
+		expect(on).toContain('“£••••” •••• GBP · parsed');
+		expect(on).toContain(`As of ${SCENES.clock.today} · default: today`);
 	});
 });

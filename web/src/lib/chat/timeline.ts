@@ -3,6 +3,7 @@
  * event id when they come from the log; a frame at or before the last one applied is skipped, so nothing lands twice. */
 import { isCardEnvelope, type CardEnvelope } from '#lib/cards/types.ts';
 import type { StreamFrame } from '#lib/api/stream.ts';
+import type { Span } from '#lib/privacy/mask.ts';
 
 export type Role = 'member' | 'agent';
 
@@ -73,6 +74,9 @@ export interface ChatMessage {
 	follow?: FollowChip[];
 	/** MA-35 (b1): the words `text` opens with, drawn in bold ("Welcome to MyPaisa.", "You’re set up."). */
 	lead?: string;
+	/** MA-372 (R1-f2): where in a member's own `text` the chat read an amount; Hide amounts hides exactly these, with
+	 * the money words' own rules (`saidParts`). A later frame for the same words adds to them. */
+	amounts?: Span[];
 }
 
 export interface Timeline {
@@ -122,6 +126,19 @@ function followOf(v: unknown): FollowChip[] | undefined {
 		return [{ label, run, ...(icon ? { icon } : {}), ...(c.lead === true ? { lead: true } : {}) }];
 	});
 	return chips.length > 0 ? chips : undefined;
+}
+
+/** A frame's `amounts`: each `{from, to}` a stretch of whole indexes, `from` before `to`; anything else is left out. */
+function amountsOf(v: unknown): Span[] | undefined {
+	if (!Array.isArray(v)) return undefined;
+	const spans = v
+		.filter(isObject)
+		.flatMap((s) =>
+			Number.isInteger(s.from) && Number.isInteger(s.to) && Number(s.from) >= 0 && Number(s.from) < Number(s.to)
+				? [{ from: Number(s.from), to: Number(s.to) }]
+				: []
+		);
+	return spans.length > 0 ? spans : undefined;
 }
 
 function fileOf(v: unknown): FileRef | undefined {
@@ -176,14 +193,24 @@ export function applyFrame(timeline: Timeline, frame: StreamFrame, now: () => Da
 			const role = data.role === 'member' ? 'member' : data.role === 'agent' ? 'agent' : undefined;
 			if (!id || !role) break;
 			const was = find(messages, role, id);
+			let list = messages;
 			const next: ChatMessage = {
 				id,
 				role,
 				at: str(data.at) ?? was?.at ?? now().toISOString(),
 				text: str(data.text) ?? was?.text ?? ''
 			};
-			if (role === 'member') next.delivery = 'sent';
-			else next.phase = 'done';
+			if (role === 'member') {
+				next.delivery = 'sent';
+				// MA-372 (R1-f2): the amounts read in the same words are kept, and the new ones added; other words drop them
+				const kept = was?.text === next.text ? (was.amounts ?? []) : [];
+				const read = [...kept, ...(amountsOf(data.amounts) ?? [])];
+				if (read.length > 0) next.amounts = read;
+				else if (was?.amounts) {
+					const { amounts: _, ...rest } = was;
+					list = messages.map((m) => (m === was ? rest : m));
+				}
+			} else next.phase = 'done';
 			const cards = Array.isArray(data.cards) ? data.cards.filter(isCardEnvelope) : [];
 			// a message sent again with no cards clears the ones it had (MA-39: a question moved under a typed answer)
 			if (cards.length > 0 || (Array.isArray(data.cards) && was?.cards)) next.cards = cards;
@@ -201,7 +228,7 @@ export function applyFrame(timeline: Timeline, frame: StreamFrame, now: () => Da
 			if (file) next.file = file;
 			const lead = str(data.lead);
 			if (lead && next.text.startsWith(lead)) next.lead = lead;
-			return { messages: upsert(messages, next), lastEventId };
+			return { messages: upsert(list, next), lastEventId };
 		}
 		case 'card': {
 			const card = data.card;

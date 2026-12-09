@@ -1489,8 +1489,9 @@ maths arrives.
   goes.
 - **Hide amounts leaks in the chat's cards (MA-372):** with Hide amounts on, a
   guided Confirm card's Technical fold still shows the units sum and the rate,
-  a typed amount with no currency sign shows, and the in-place editor fills
-  its field with the real figure; found on MA-371's round.
+  and a typed amount with no currency sign shows in the chat; found on
+  MA-371's round. The in-place editor's leak was fixed by MA-201; the card
+  bodies' unit counts were cut to MA-386.
 - **Offline corrections sent twice (MA-374):** two tabs can send the same
   queued correction, and one with no figure seen can overwrite another
   door's change; found on MA-201's security read.
@@ -1500,6 +1501,10 @@ maths arrives.
 - **Card lines outside the mask (MA-376):** the Confirm card's new lines and
   the Portfolio card's notes are drawn without the Hide amounts mask; found
   on MA-36's security read.
+- **Unit counts outside the mask (MA-386):** with Hide amounts on, a
+  transaction card's Units row (open and saved) and a draft card's unit and
+  share counts still show, and units times the price give the amount away;
+  cut from MA-372's finding.
 - **Deposits counted as investments (MA-383):** a tenancy deposit and a
   fixed deposit sit in Home's Investments kind and on the Portfolio card;
   found bringing MA-36 onto household-v5.
@@ -2442,7 +2447,7 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 81 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 114.75 (and 0.5 of yours) | 92 | Wed 10 Feb 2027 | Wed 23 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 53 | 43 | Thu 24 Jun 2027 | Mon 23 Aug 2027 |
+| 2 The first record: one dynamic structure, one write path | 53.5 | 43 | Thu 24 Jun 2027 | Mon 23 Aug 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Tue 24 Aug 2027 | Tue 14 Sep 2027 |
 | 4 Debts and check-ins | 19 | 16 | Wed 15 Sep 2027 | Wed 6 Oct 2027 |
 | 5 Investments, priced | 32 | 26 | Thu 7 Oct 2027 | Thu 11 Nov 2027 |

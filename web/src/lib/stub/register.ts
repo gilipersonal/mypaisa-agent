@@ -8,6 +8,7 @@ import type { DraftChip, DraftLine, Mark, TechRow } from '#lib/cards/draft.ts';
 import type { CheckFail, CheckGroup } from '#lib/cards/kind-approval.ts';
 import { convert, rateText } from '#lib/formatting/fx.ts';
 import { formatMoney, type Currency } from '#lib/formatting/money.ts';
+import { heard } from '#lib/chat/heard.ts';
 import { dayLabel, dayParts } from './dates.ts';
 import type { Share, StubAsset, StubHousehold } from './household.ts';
 import figures from './household-v5.json';
@@ -110,6 +111,7 @@ const SYMBOLS: Readonly<Record<string, Currency>> = { '£': 'GBP', '₹': 'INR',
 export function amountIn(text: string): { n: number; ccy?: Currency } | undefined {
 	const m = /([£₹$€])?\s?(\d[\d,]*(?:\.\d+)?)\s*(k|lakh|crore)?\b/i.exec(text);
 	if (!m?.[2]) return undefined;
+	heard(m[0].slice(m[0].indexOf(m[2]))); // MA-372 (R1-f2): the figure and its scale, hidden in the member's message
 	const scale = { k: 1_000, lakh: 100_000, crore: 10_000_000 }[(m[3] ?? '').toLowerCase()] ?? 1;
 	const n = Number(m[2].replaceAll(',', '')) * scale;
 	const ccy = m[1] ? SYMBOLS[m[1]] : undefined;

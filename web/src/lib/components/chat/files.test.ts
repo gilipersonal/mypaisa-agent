@@ -3,6 +3,7 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import type { FileDetail } from '#lib/api/audit.ts';
+import { isDraftCard } from '#lib/cards/draft.ts';
 import { FakeTransport, type Clock } from '#lib/chat/fake.ts';
 import { NOT_SENT_OFFLINE, NOT_SENT_STOPPED } from '#lib/chat/file-chat.ts';
 import { revealed, showTapped } from '#lib/chat/files.ts';
@@ -166,6 +167,47 @@ describe('MA-37 AC3: the c2 card as drawn', () => {
 		expect(hidden).not.toMatch(/[£₹]\d/);
 		expect(hidden).toContain(`Estimated value £${MASK}`);
 		expect(hidden).toContain(MASK);
+	});
+
+	it('MA-372 AC2: the quoted words, the file’s and the question’s, hide a bare amount too, drawn so a screen reader hears “hidden” (R1-f6)', async () => {
+		const messages = await conversation((fake) =>
+			fake.send({
+				id: 'f1',
+				text: 'Add this one to my holdings',
+				file: { name: 'Balanced-factsheet.pdf', meta: 'PDF · 486 KB' },
+				upload: upload('Balanced-factsheet.pdf', 'application/pdf', 486)
+			})
+		);
+		// the factsheet's quoted words, with a bare count of units and a figure in rupees in words put in their place
+		const quoted = messages.map((m) => ({
+			...m,
+			...(m.cards
+				? {
+						cards: m.cards.map((c) => {
+							if (!isDraftCard(c) || !c.body.source || !c.body.question?.words) return c;
+							const [first, ...rest] = c.body.source.lines;
+							if (!first) return c;
+							return {
+								...c,
+								body: {
+									...c.body,
+									question: { ...c.body.question, words: { ...c.body.question.words, text: 'Units 6,437.512 units' } },
+									source: { ...c.body.source, lines: [{ ...first, words: 'Valued at 4500 rupees' }, ...rest] }
+								}
+							};
+						})
+					}
+				: {})
+		}));
+		const shown = bare(draw(quoted));
+		expect(shown).toContain('Units 6,437.512 units');
+		expect(shown).toContain('Valued at 4500 rupees');
+		const html = stripAll(draw(quoted, true), /<!--[^>]*-->/g);
+		const hidden = bare(html);
+		expect(hidden).toContain(`Units ${MASK} units`);
+		expect(hidden).toContain(`Valued at ${MASK} rupees`);
+		expect(html).toContain(`<q>Units <span role="img" aria-label="hidden">${MASK}</span> units</q>`);
+		expect(html).toContain(`<q>Valued at <span role="img" aria-label="hidden">${MASK}</span> rupees</q>`);
 	});
 
 	it('MA-37 AC7: saved, Source opens the file you sent, and the card says it is in the audit log', async () => {

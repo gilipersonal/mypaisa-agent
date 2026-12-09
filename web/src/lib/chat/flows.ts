@@ -36,6 +36,7 @@ import { DEFAULT_MEMBER, type StubAsset, type StubHousehold } from '#lib/stub/ho
 import { monzoSavings } from '#lib/stub/records.ts';
 import { adminName } from '#lib/stub/record-parts.ts';
 import { timeOf } from './days.ts';
+import { heard } from './heard.ts';
 import type { CardAction, OpenAsk, Outgoing } from './transport.ts';
 
 /** What the script needs from the transport it runs in. */
@@ -903,7 +904,16 @@ export class FlowScript {
 			rows: state === 'open' ? built.rows : state === 'saved' ? built.saved : [],
 			state,
 			guided: true,
-			...(state === 'open' ? { hint: built.hint, tech: { open: this.#technical, rows: built.tech } } : {}),
+			...(state === 'open'
+				? {
+						hint: built.hint,
+						tech: {
+							open: this.#technical,
+							rows: built.tech,
+							...(built.techMasked ? { masked: built.techMasked } : {})
+						}
+					}
+				: {}),
 			...(state === 'open' && built.masked ? { masked: built.masked } : {}),
 			...(state === 'saved' && built.link ? { link: built.link } : {}),
 			...extra
@@ -928,6 +938,7 @@ export class FlowScript {
 		saved: CardRow[];
 		hint: string;
 		tech: CardRow[];
+		techMasked?: CardRow[];
 		plain: string;
 		masked?: ConfirmBody['masked'];
 		link?: { label: string; page: string };
@@ -1062,11 +1073,16 @@ export class FlowScript {
 		const typedWords = this.#typedWords(flow);
 		const owner = asset && h ? ownersOf(h, asset) : '';
 		const mine = asset?.owners.some(([id]) => id === this.#me) === true;
+		const event: CardRow = {
+			label: 'Event',
+			value: `transaction · ${kind === 'bought' ? 'buy' : kind === 'sold' ? 'sell' : kind} · ${x?.id ?? ''}`
+		};
+		const foot: CardRow[] = [
+			{ label: 'Checked', value: 'the fund kind’s spec: amount, date, account' },
+			{ label: 'Writes', value: 'one event + its audit row · via chat' }
+		];
 		const tech: CardRow[] = [
-			{
-				label: 'Event',
-				value: `transaction · ${kind === 'bought' ? 'buy' : kind === 'sold' ? 'sell' : kind} · ${x?.id ?? ''}`
-			},
+			event,
 			...(units !== undefined && price
 				? [
 						{ label: 'Units', value: `${m(amount)} ÷ ${price.value.toFixed(2)} = ${units.toFixed(2)}` },
@@ -1074,8 +1090,26 @@ export class FlowScript {
 					]
 				: []),
 			...(ecb && typedWords ? [{ label: 'Rate', value: `${typedWords.rate} · ${typedWords.sum}` }] : []),
-			{ label: 'Checked', value: 'the fund kind’s spec: amount, date, account' },
-			{ label: 'Writes', value: 'one event + its audit row · via chat' }
+			...foot
+		];
+		// MA-372 (MA-156 1b, h1 board 4): with privacy on the fold names its sources, not its figures: units times the NAV,
+		// or the rupees over the rate, would each give the amount away. The NAV, or a share's price, is a public price and
+		// stays with its day and source, as the pick settled (MA-371 h1: "the NAV stays visible under privacy").
+		const techMasked: CardRow[] = [
+			event,
+			...(units !== undefined && price
+				? [
+						{ label: 'Units', value: 'hidden, with the amount' },
+						{ label: priceLabel, value: price.source }
+					]
+				: []),
+			...(ecb && typedWords
+				? [
+						{ label: 'Rate', value: `ECB reference rate, ${dayLabel(h?.rates.day ?? '')}` },
+						{ label: 'Sum', value: 'worked out by the engine · hidden' }
+					]
+				: []),
+			...foot
 		];
 		const link = x ? { label: 'Open it on Assets', page: `assets/${x.id}` } : undefined;
 		const saved: CardRow[] = [
@@ -1099,6 +1133,7 @@ export class FlowScript {
 				saved,
 				hint: `Worked out by MyPaisa’s engine. ${NOTHING}`,
 				tech,
+				techMasked,
 				plain: `${title}, the ECB estimate for the ${typedWords.typed} you typed.`,
 				masked: {
 					title: `${verb} ${name}, in pounds`,
@@ -1142,6 +1177,7 @@ export class FlowScript {
 			saved,
 			hint,
 			tech,
+			techMasked,
 			plain: `${title} on ${day}${units !== undefined ? `, about ${about} units` : ''}.`,
 			...(link ? { link } : {})
 		};
@@ -1656,6 +1692,7 @@ export function amountOf(text: string, ccy: Currency = 'GBP'): { amount: number;
 	if (!t?.[2]) return undefined;
 	const amount = Number(t[2].replaceAll(',', ''));
 	if (!(amount > 0)) return undefined;
+	heard(t[2]); // MA-372 (R1-f2): the member's message hides this figure
 	const named = t[3] ? (/pounds/i.test(t[3]) ? 'GBP' : 'INR') : undefined;
 	return { amount, ccy: (t[1] ? SYMBOL_CCY[t[1]] : named) ?? ccy };
 }

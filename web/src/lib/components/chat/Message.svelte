@@ -39,8 +39,9 @@
 	import type { CardAction } from '#lib/chat/transport.ts';
 	import Mark from '#lib/components/brand/Mark.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
-	import { maskAmounts } from '#lib/privacy/mask.ts';
+	import { maskSaid } from '#lib/privacy/mask.ts';
 	import AddressCard from './AddressCard.svelte';
+	import Said from './Said.svelte';
 	import ChangesCard from './ChangesCard.svelte';
 	import CheckInCard from './CheckInCard.svelte';
 	import ConfirmCard from './ConfirmCard.svelte';
@@ -67,12 +68,13 @@
 		/** MA-37: Try again under a file not sent: the same file. */
 		onRetry?: ((messageId: string) => void) | undefined;
 	} = $props();
-	// Privacy mode hides the amounts in the conversation too (board Browser · Dashboard, privacy on).
+	// Privacy mode hides the amounts in the conversation too (board Browser · Dashboard, privacy on), a bare one in a
+	// money context with them (MA-372, h1 board 3: "I put •••• into Balanced").
 	const privacy = usePrivacy();
-	const text = $derived(maskAmounts(message.text, privacy.on));
+	const text = $derived(maskSaid(message.text, privacy.on));
 	/** MA-35 (b1): the opening words drawn in bold, and the rest after them. */
 	const lead = $derived(message.lead && message.text.startsWith(message.lead) ? message.lead : undefined);
-	const rest = $derived(lead ? maskAmounts(message.text.slice(lead.length), privacy.on) : text);
+	const rest = $derived(lead ? maskSaid(message.text.slice(lead.length), privacy.on) : text);
 </script>
 
 {#snippet icon(name: MetaIcon | undefined)}
@@ -108,10 +110,13 @@
 				<!-- MA-37 (cs): the upload; the preview's bar runs until the file is kept -->
 				<span class="fprog" role="progressbar" aria-label="Sending {message.file.name}"><span></span></span>
 			{/if}
-			{#if message.text}<span class="mft">{text}</span>{/if}
+			{#if message.text}<span class="mft">
+					<Said text={message.text} privacy={privacy.on} spans={message.amounts} />
+				</span>{/if}
 		</div>
 	{:else}
-		<div class="me">{text}</div>
+		<!-- MA-372 (R1-f2, R1-f6): the amounts the chat read in it, and the bare ones in a money context, are hidden -->
+		<div class="me"><Said text={message.text} privacy={privacy.on} spans={message.amounts} /></div>
 	{/if}
 	{#if message.delivery === 'failed'}
 		<!-- MA-37 (cs, cdraw): nothing was kept or read; it never tries again by itself -->
@@ -296,7 +301,7 @@
 						}}
 					/>
 				{:else}
-					<div class="ait">{maskAmounts(card.fallback, privacy.on)}</div>
+					<div class="ait">{maskSaid(card.fallback, privacy.on)}</div>
 				{/if}
 			{/each}
 			{#if message.phase === 'streaming'}

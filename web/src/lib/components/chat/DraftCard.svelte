@@ -39,6 +39,7 @@
 	import { useChat } from '#lib/chat/session.svelte.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
+	import Said from './Said.svelte';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import BeforeAfter from '#lib/components/audit/BeforeAfter.svelte';
 	import { filesPage } from '#lib/chat/file-chat.ts';
@@ -157,7 +158,7 @@
 				<span class="needl" id="{uid}-q" tabindex="-1">
 					<CircleQuestionMark class="lc" aria-hidden="true" />{q.q}
 				</span>
-				{#if q.words}<span class="nq">{q.words.where} <q>{mask(q.words.text)}</q></span>{/if}
+				{#if q.words}<span class="nq">{q.words.where} <q><Said text={q.words.text} {privacy} /></q></span>{/if}
 				{#if q.chips.length > 0}
 					<div class="chips" role="group" aria-label="Answers">
 						{#each q.chips as chip (chip.id)}
@@ -196,7 +197,7 @@
 			{#each src.lines as l (l.label)}
 				<div class="fq" class:u={l.unsure}>
 					<span class="fl">{l.label}</span>
-					<span class="fqv"><q>{mask(l.words)}</q><span class="pgw">{l.where}</span></span>
+					<span class="fqv"><q><Said text={l.words} {privacy} /></q><span class="pgw">{l.where}</span></span>
 				</div>
 			{/each}
 			<div class="fq-a">
@@ -332,10 +333,11 @@
 			<summary>Details and technical<ChevronDown class="lc" aria-hidden="true" /></summary>
 			<div class="tech">
 				{#each body.tech as row (row.label)}
+					<!-- MA-372: the member's quoted words and the parsed values hide their figures with the rest -->
 					<div class="kvr">
-						<span class="kvl">{row.label}</span>
+						<span class="kvl"><Said text={row.label} {privacy} /></span>
 						<span class="kvr-r">
-							<code>{mask(row.value)}</code>
+							<code><Said text={row.value} {privacy} /></code>
 							{#if row.note}<span class="kvn">{row.note}</span>{/if}
 						</span>
 					</div>
