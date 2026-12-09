@@ -443,6 +443,84 @@ export class StubAuditSource implements AuditSource, FileLedger {
 		return `r-${String(Math.max(1244, ...n) + 1)}`;
 	}
 
+	/** MA-309: a delete, a restore, a close or its Undo, as the chat wrote it on an admin's Confirm: one row on the
+	 * record, made by `who` at `at` (the household's day and time). A deleted record's rows and files are kept, and the
+	 * row says it can be restored in the chat. */
+	recorded(
+		what: 'deleted' | 'restored' | 'closed' | 'reopened',
+		record: string,
+		name: string,
+		who: string,
+		at: string
+	): void {
+		const h = this.#household;
+		const found = [
+			...h.assets,
+			...h.debts,
+			...h.closed,
+			...h.deleted.flatMap((d) => (d.record ? [d.record] : []))
+		].find((r) => r.id === record);
+		const owners = found ? found.owners.map(([id]) => id) : h.members.map((m) => m.id);
+		const id = this.#nextRow();
+		const run = this.#nextRun();
+		const by = h.member(who)?.name ?? who;
+		const pairs: Record<typeof what, [string, string]> = {
+			deleted: ['Open', 'Deleted'],
+			restored: ['Deleted', 'Open'],
+			closed: ['Open', 'Closed'],
+			reopened: ['Closed', 'Open']
+		};
+		const [before, after] = pairs[what];
+		const counted: [string, string] = what === 'deleted' || what === 'closed' ? ['Yes', 'No'] : ['No', 'Yes'];
+		const checked = what === 'deleted' || what === 'restored';
+		this.#written.push({
+			id,
+			at,
+			who,
+			how: 'chat',
+			title: `${name} · ${what === 'reopened' ? 'close undone' : what}`,
+			change: { before, after },
+			record,
+			owners,
+			heading: {
+				deleted: 'Record deleted',
+				restored: 'Record restored',
+				closed: 'Record closed',
+				reopened: 'Close undone'
+			}[what],
+			about: `${name} · ${by}`,
+			fields: [
+				{ field: 'Status', before, after },
+				{ field: 'Counted in the totals', before: counted[0], after: counted[1] }
+			],
+			note: [
+				{
+					deleted:
+						'Hidden from every view, total and Projection run. Its events, its rows and its files are kept, and it can be restored in the chat.',
+					restored: 'Back in every view, total and Projection run, with every row it had before the delete.',
+					closed:
+						'Paid off and closed: off Home, What’s due and every total. Its payments and rows stay in its history.',
+					reopened: 'Its close was undone: it counts again, as it did before.'
+				}[what]
+			],
+			through: checked
+				? 'Asked for in the chat, Confirm, then the second check'
+				: 'Asked for in the chat, then Confirm',
+			run: {
+				id: run,
+				title: `Run ${run} · Chat · ${by}`,
+				line: [
+					checked
+						? `The ${what === 'deleted' ? 'delete' : 'restore'} drafted, proposed, and confirmed behind the second check`
+						: 'The change drafted, proposed, and confirmed'
+				],
+				tools: 'propose_change'
+			},
+			noFile: 'No file is behind this change: it was asked for in the chat.',
+			gist: `${name} ${what}`
+		});
+	}
+
 	/** MA-35 (b1: "pause and resume keep theirs"): the household's pause, or its resume, as the chat made it: one row,
 	 * the household's, made by `who` at `at` (the household's day and time, "2026-12-02T21:10"). Hide amounts writes none:
 	 * it is a browser's own setting. */
@@ -722,7 +800,12 @@ export class StubAuditSource implements AuditSource, FileLedger {
 	}
 
 	#deleted(record: string): boolean {
-		return this.moment === 'later' && record === 'infosys';
+		return (this.moment === 'later' && record === 'infosys') || this.#household.isDeleted(record);
+	}
+
+	/** MA-309: the row that deleted a record the chat deleted, the newest. */
+	#deletedBy(record: string): LedgerRow | undefined {
+		return this.#written.findLast((r) => r.record === record && r.heading === 'Record deleted');
 	}
 
 	#gate<T>(read: () => T, failing: 'list' | 'row'): Promise<T> {
@@ -928,7 +1011,8 @@ export class StubAuditSource implements AuditSource, FileLedger {
 		const mine = this.#l.records.filter((r) => this.#sees(r.owners));
 		const files = this.#files();
 		const everything: MenuChoice[] = [
-			...mine.map((r) => ({ id: r.id, label: r.name })),
+			// MA-309: a deleted record stays in this list, with its rows and files, for good
+			...mine.map((r) => ({ id: r.id, label: this.#household.isDeleted(r.id) ? `${r.name} · deleted` : r.name })),
 			...files.map((f) => ({ id: `file:${f.id}`, label: f.name }))
 		];
 		const changed = unit === 'row' ? 'Changed' : 'Sent';
@@ -966,10 +1050,16 @@ export class StubAuditSource implements AuditSource, FileLedger {
 			...(r.recordedAs ? [{ label: 'Recorded as', value: r.recordedAs, code: true }] : []),
 			this.#chain(r.id)
 		];
-		const deleted =
-			this.#deleted(r.record) && r.id !== 1848
+		const gone = this.#household.isDeleted(r.record) ? this.#deletedBy(r.record) : undefined;
+		const deleted = gone
+			? gone.id === r.id
+				? undefined
+				: `This record was deleted on ${dayLabel(gone.at)}, row #${String(gone.id)}. Its rows and its files are kept for good, and its files still open.`
+			: this.#deleted(r.record) && r.id !== 1848
 				? `This record was deleted on ${dayLabel(this.today)}, row #1848. Its rows and its file are kept for good, and the file still opens.`
 				: undefined;
+		// MA-309: an admin restores a deleted record in the chat, never here: the chat opens with the restore drafted
+		const restore = gone && this.#me.admin ? `restore ${this.#recordName(r.record)}` : undefined;
 		const file = r.file ? this.#allFiles().find((f) => f.id === r.file) : undefined;
 		return {
 			id: r.id,
@@ -981,7 +1071,8 @@ export class StubAuditSource implements AuditSource, FileLedger {
 			facts,
 			run: r.run,
 			file: file && this.#sees(file.owners) ? this.#card(file) : undefined,
-			noFile: r.noFile
+			noFile: r.noFile,
+			...(restore ? { restore } : {})
 		};
 	}
 

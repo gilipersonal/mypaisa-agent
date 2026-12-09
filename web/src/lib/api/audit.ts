@@ -165,6 +165,9 @@ export interface RowDetail {
 	file?: FileCard | undefined;
 	/** "No file is behind this change: the figure was typed." */
 	noFile?: string | undefined;
+	/** MA-309: a deleted record, for an admin: the words "Restore it in the chat" drafts in the composer
+	 * ("restore Car loan · Close Brothers"). Audit itself has no Restore button. */
+	restore?: string;
 }
 
 export interface FileItem extends FileCard {

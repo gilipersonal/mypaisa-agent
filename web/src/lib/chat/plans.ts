@@ -875,8 +875,16 @@ export class PlanScript {
 			ccy: 'INR',
 			start: d.start,
 			paidFrom: 'Fixed deposit · SBI',
+			// MA-309: the loan it pays (§4.1 target_ref), by the household's own record of that name
+			...this.#target(CLOSE.target_ref?.record),
 			...common
 		};
+	}
+
+	/** The record a plan item acts on, by its name in the figure set, as the household holds it. */
+	#target(name: string | undefined): { target?: string } {
+		const id = this.host.household()?.debts.find((r) => r.name === name)?.id;
+		return id ? { target: id } : {};
 	}
 
 	/** Confirm: the plan item is kept with its audit row, the card collapses in place, and every page reads again. */

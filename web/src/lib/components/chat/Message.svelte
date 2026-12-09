@@ -22,6 +22,7 @@
 	import { isCheckInCard } from '#lib/cards/checkin.ts';
 	import { isDraftCard } from '#lib/cards/draft.ts';
 	import { isKindCard } from '#lib/cards/kind-approval.ts';
+	import { isDeleteCard } from '#lib/cards/delete.ts';
 	import { isQuestionCard } from '#lib/cards/flow.ts';
 	import { isAddressCard, isConfirmCard, isFigureCard } from '#lib/cards/kinds.ts';
 	import { isChangesCard } from '#lib/cards/changes.ts';
@@ -43,6 +44,7 @@
 	import ChangesCard from './ChangesCard.svelte';
 	import CheckInCard from './CheckInCard.svelte';
 	import ConfirmCard from './ConfirmCard.svelte';
+	import DeleteCard from './DeleteCard.svelte';
 	import DraftCard from './DraftCard.svelte';
 	import FigureCard from './FigureCard.svelte';
 	import HelpCard from './HelpCard.svelte';
@@ -231,6 +233,14 @@
 					/>
 				{:else if canRender(card) && isKindCard(card)}
 					<KindApprovalCard
+						{card}
+						privacy={privacy.on}
+						onTap={(action: CardAction) => {
+							onTap(card.id, action);
+						}}
+					/>
+				{:else if canRender(card) && isDeleteCard(card)}
+					<DeleteCard
 						{card}
 						privacy={privacy.on}
 						onTap={(action: CardAction) => {

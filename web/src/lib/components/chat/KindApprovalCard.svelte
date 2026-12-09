@@ -6,17 +6,13 @@
 	// phone, the member's passkey first, then Apple again, bound to this one change for five minutes. A failed passkey
 	// offers it again and Apple instead; a spent check offers Start the check again; neither approves anything, and
 	// Cancel approves nothing. The card then edits in place to approved, saying how it was checked.
-	import { Dialog } from 'bits-ui';
 	import { page } from '$app/state';
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Clock from '@lucide/svelte/icons/clock';
 	import History from '@lucide/svelte/icons/history';
-	import Hourglass from '@lucide/svelte/icons/hourglass';
-	import KeyRound from '@lucide/svelte/icons/key-round';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
-	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import X from '@lucide/svelte/icons/x';
 	import {
@@ -39,6 +35,7 @@
 	import { maskAmounts } from '#lib/privacy/mask.ts';
 	import { secondCheckFails } from '#lib/stub/register.ts';
 	import '#lib/styles/register.css';
+	import SecondCheckDialog from './SecondCheckDialog.svelte';
 
 	let {
 		card,
@@ -84,14 +81,6 @@
 			clearTimeout(spend);
 			checking = false;
 		}
-	}
-
-	/** Esc closes the check, not the chat sheet under it (the shell's Esc closes the sheet). */
-	function esc(event: KeyboardEvent) {
-		if (event.key !== 'Escape') return;
-		event.preventDefault();
-		event.stopPropagation();
-		step('cancel');
 	}
 
 	$effect(() => () => {
@@ -242,99 +231,29 @@
 	{/if}
 </div>
 
-<Dialog.Root
+<SecondCheckDialog
 	bind:open={checking}
-	onOpenChange={(o: boolean) => {
-		if (!o) step('cancel');
+	{check}
+	onStep={step}
+	words={{
+		ask: {
+			text: 'Approving a kind changes what every member can register, so MyPaisa asks you to sign in again. The check is bound to this one change and lasts five minutes.',
+			foot: 'Nothing is approved until the check passes. A member who signs in with Google sees Google here.'
+		},
+		failed: {
+			alert: 'The passkey check didn’t pass, so nothing was approved.',
+			text: 'Try it again, or sign in with Apple instead. The kind waits, still to approve.',
+			foot: 'The server checks the answer against this change; a check for anything else is refused.'
+		},
+		timedout: {
+			alert: 'Five minutes passed, so nothing was approved.',
+			text: 'Start it again to approve; the kind waits, still to approve.',
+			foot: 'A new check is bound to this change for another five minutes.'
+		}
 	}}
->
-	<Dialog.Portal>
-		<Dialog.Overlay class="mp-scrim rg-scrim" />
-		<Dialog.Content class="mp rg-dlg" escapeKeydownBehavior="ignore" onkeydown={esc}>
-			<span class="grab" aria-hidden="true"></span>
-			<span class="dlg-ic" class:bad={check.step !== 'ask'} aria-hidden="true">
-				{#if check.step === 'failed'}<TriangleAlert class="lc" />
-				{:else if check.step === 'timedout'}<Hourglass class="lc" />
-				{:else}<ShieldCheck class="lc" />{/if}
-			</span>
-			<Dialog.Title class="mp-t3 dlg-t">
-				{check.step === 'failed'
-					? 'That didn’t work'
-					: check.step === 'timedout'
-						? 'The check timed out'
-						: 'Check it’s you'}
-			</Dialog.Title>
-			<Dialog.Description class="pp mp-sub">
-				{#if check.step === 'failed'}
-					<b class="c-alert" role="alert">The passkey check didn’t pass, so nothing was approved.</b> Try it again, or sign
-					in with Apple instead. The kind waits, still to approve.
-				{:else if check.step === 'timedout'}
-					<b class="c-alert" role="alert">Five minutes passed, so nothing was approved.</b> Start it again to approve; the
-					kind waits, still to approve.
-				{:else}
-					Approving a kind changes what every member can register, so MyPaisa asks you to sign in again. The check is
-					bound to this one change and lasts five minutes.
-				{/if}
-			</Dialog.Description>
-			<div class="dlg-what">
-				<div class="kvr"><span class="kvl">Change</span><span class="kvv">{body.change}</span></div>
-				<div class="kvr">
-					<span class="kvl">Its checks</span><span class="kvv">{passedOf(checks)} of {total} passed</span>
-				</div>
-				<div class="kvr"><span class="kvl">Asked by</span><span class="kvv">{body.asked}</span></div>
-			</div>
-			<div class="dlg-acts">
-				{#if check.step === 'timedout'}
-					<button
-						type="button"
-						class="mp-btn mp-btn-primary"
-						onclick={() => {
-							step('again');
-						}}
-					>
-						Start the check again
-					</button>
-				{:else}
-					<button
-						type="button"
-						class="mp-btn mp-btn-primary"
-						onclick={() => {
-							step('passkey');
-						}}
-					>
-						<KeyRound class="lc" aria-hidden="true" />{check.step === 'failed'
-							? 'Try your passkey again'
-							: 'Use your passkey'}
-					</button>
-					<button
-						type="button"
-						class="mp-btn mp-btn-tinted"
-						onclick={() => {
-							step('apple');
-						}}
-					>
-						Sign in with Apple again
-					</button>
-				{/if}
-				<button
-					type="button"
-					class="mp-btn mp-btn-plain"
-					onclick={() => {
-						step('cancel');
-					}}
-				>
-					Cancel
-				</button>
-			</div>
-			<p class="pp mp-foot mp-ink2">
-				{#if check.step === 'failed'}
-					The server checks the answer against this change; a check for anything else is refused.
-				{:else if check.step === 'timedout'}
-					A new check is bound to this change for another five minutes.
-				{:else}
-					Nothing is approved until the check passes. A member who signs in with Google sees Google here.
-				{/if}
-			</p>
-		</Dialog.Content>
-	</Dialog.Portal>
-</Dialog.Root>
+	rows={[
+		{ label: 'Change', value: body.change },
+		{ label: 'Its checks', value: `${String(passedOf(checks))} of ${String(total)} passed` },
+		{ label: 'Asked by', value: body.asked }
+	]}
+/>

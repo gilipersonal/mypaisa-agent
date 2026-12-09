@@ -117,7 +117,13 @@ export const TestIDs = {
 	chatFileShow: 'mp.chat.file.show',
 	chatFileDrop: 'mp.chat.file.drop',
 	chatFilePageDrop: 'mp.chat.file.pageDrop',
-	auditFileRead: 'mp.audit.file.read'
+	auditFileRead: 'mp.audit.file.read',
+	chatSecondCheck: 'mp.chat.secondCheck',
+	chatDelete: 'mp.chat.delete',
+	chatDeleteConfirm: 'mp.chat.delete.confirm',
+	chatDeleteRestore: 'mp.chat.delete.restore',
+	chatDeleteUndo: 'mp.chat.delete.undo',
+	auditRestore: 'mp.audit.restore'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

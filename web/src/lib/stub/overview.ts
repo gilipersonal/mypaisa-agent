@@ -166,6 +166,19 @@ function hero(h: StubHousehold, view: View, currency: DisplayCurrency, t: Totals
 	const record = change && h.assets.find((a) => a.id === change.recordId);
 	// MA-205: a payment a check-in recorded moves a debt; Undo says so with no figure.
 	const paid = change && checkInChange(h, view, change);
+	// MA-309: a delete, a restore or a close moves the household's figure at once, on every open door.
+	if (change?.moved !== undefined && change.line !== undefined && view === HOUSEHOLD && change.moved !== 0) {
+		const delta = currency === 'GBP' ? change.moved : inCurrency(change.moved, 'GBP', currency, h.rates);
+		return {
+			over,
+			net,
+			delta: money(Math.abs(delta), currency, delta > 0 ? '▲ ' : '▼ '),
+			rollFrom: whole(shown - delta),
+			changedAt: change.at.toISOString(),
+			line: `at ${timeOf(change.at)} · ${change.line}`,
+			rate: rateLine
+		};
+	}
 	if (paid?.added === 0) return { over, net, line: `at ${timeOf(paid.at)} · ${paid.line}`, rate: rateLine };
 	const added = paid ? paid.added : record ? toGbp(record.value, record.ccy, h.rates) * weight(record.owners, view) : 0;
 	if (!change || (!record && !paid) || added === 0) return { over, net, line: across, rate: rateLine };
