@@ -1,0 +1,38 @@
+[
+ {
+  "id": "r1-f1",
+  "finding": "With Hide amounts on, the Technical fold hid the NAV, against Arun's pick that the NAV, a public price, stays.",
+  "fix": "The fold keeps the NAV or share price with its day and source and hides the units, the rate and the sum, as Currency check board 4 draws it.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-372/check.sh src/lib/chat/flows.test.ts 'MA-372.*\\(R1-f1\\)' 3"
+  }
+ },
+ {
+  "id": "r1-f2",
+  "finding": "Amounts the chat itself read from a member's words showed in her message with Hide amounts on.",
+  "fix": "Each parser reports the figure it read; the message carries its place; the bubble hides it. Tested on every form the parsers accept.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-372/check.sh src/lib/chat/amounts-read.test.ts 'MA-372.*\\(R1-f2\\)' 6 && bash review/MA-372/check.sh src/lib/privacy/mask.test.ts 'MA-372.*\\(R1-f2\\)' 4 && bash review/MA-372/check.sh src/lib/chat/timeline.test.ts 'MA-372.*\\(R1-f2\\)' 2 && bash review/MA-372/check.sh src/lib/components/chat/message.test.ts 'MA-372.*\\(R1-f2\\)' 1"
+  }
+ },
+ {
+  "id": "r1-c1",
+  "finding": "The records claimed maskSaid hides every bare amount in a money context; it covers listed contexts and what the chat reads, and the residual was owned by no one.",
+  "fix": "The threat model and MA-372's notes say what is hidden and what is left, and the width of a money context is put to Arun on MA-372.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-372'];n=r['notes'];t=' '.join(open('docs/security/threat-model.md').read().split());assert ('still shows' in n and 'EMI 39390' in n) or 'Settled: what counts as a money context' in n;assert 'chat/amounts-read.test.ts' in t\""
+  }
+ },
+ {
+  "id": "r1-c2",
+  "finding": "PLAN's MA-372 bullet still promised the in-place editor fix, which MA-201 made.",
+  "fix": "The bullet names the fold and the chat's bare amounts, says the editor was fixed by MA-201 and the card bodies' unit counts are MA-386.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"s=' '.join(open('PLAN.md').read().split());i=s.index('(MA-372):');b=s[i:i+500];assert 'the in-place editor fills' not in b and 'fixed by MA-201' in b and 'MA-386' in b\""
+  }
+ }
+]

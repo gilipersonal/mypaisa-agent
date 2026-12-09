@@ -1,0 +1,166 @@
+{
+ "story": "MA-372",
+ "rounds": 1,
+ "reviewed_sha": "0a70710e3b6521b6f220db9241034c3a7224e324",
+ "status": "round 1 fixed; round 2 waits for Arun's yes",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "0a70710e3b6521b6f220db9241034c3a7224e324",
+   "range": "52d244f..0a70710 (everything)",
+   "review_approval": "Yes (Arun, 9 Dec 2026, to: Sync and merge MA-372, or review it first? A bare yes reviews first, MA-157)",
+   "gate_results": [
+    {
+     "command": "scripts/web_gates.sh --offline",
+     "result": "PASS: 1,534 tests, branches 90.39%"
+    },
+    {
+     "command": "scripts/ios_gates.sh --no-xcode",
+     "result": "PASS"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py selftest && check && pr-files",
+     "result": "PASS: 0 drift"
+    },
+    {
+     "command": "scripts/security_scan.sh secrets",
+     "result": "PASS: 544 commits, no leaks"
+    },
+    {
+     "command": "scripts/security_scan.sh sast",
+     "result": "PASS: no findings; ReDoS timing linear"
+    },
+    {
+     "command": "python3 scripts/review_regress.py MA-372",
+     "result": "PASS: no ledger yet"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "ios gates with Xcode",
+     "reason": "Only web code and privacy/mask.ts (shared with the shell, checked by the no-Xcode gate) changed; no Swift"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-f1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/chat/flows.ts:1101",
+     "evidence": "The fold hid the NAV against Arun's pick (decision.md:71; Currency check board 4).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f2",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/privacy/mask.ts:41",
+     "evidence": "Amounts the parsers read showed in the member's message (FakeTransport probes).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/privacy/mask.ts:41",
+     "evidence": "10 stub record names mangled, the screen reader too.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/privacy/mask.ts:59",
+     "evidence": "Days, ordinals, counts and ids hidden.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/chat/ConfirmCard.svelte:52",
+     "evidence": "No test for Show amounts opening the fold.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/chat/Message.svelte:115",
+     "evidence": "The mask read as bullets; the file's quoted words used maskAmounts.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md:97",
+     "evidence": "The records claimed more than maskSaid did; the residual had no owner.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "PLAN.md:1490",
+     "evidence": "The bullet still promised the editor fix and did not name MA-386.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/trace.json:13903",
+     "evidence": "MA-386's origin, board numbers and scope.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/trace.json:13903",
+     "evidence": "MA-386's design call was not recorded; the Privacy on board settles it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md:97",
+     "evidence": "The chat's files and tests were not in the Built column.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2796",
+     "evidence": "Section 13 lacked the unit-count and no-sign rules.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/trace.json:13808",
+     "evidence": "MA-372 lacked the security label.",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 2 on round 1's fixes only: git diff 0a70710..HEAD and its joins, lanes c and f, on Arun's yes."
+  }
+ ]
+}

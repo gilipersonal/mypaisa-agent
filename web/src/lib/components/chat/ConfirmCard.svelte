@@ -15,7 +15,7 @@
 	import History from '@lucide/svelte/icons/history';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import Undo2 from '@lucide/svelte/icons/undo-2';
-	import type { ConfirmCard } from '#lib/cards/kinds.ts';
+	import { foldRows, type ConfirmCard } from '#lib/cards/kinds.ts';
 	import { timeOf } from '#lib/chat/days.ts';
 	import { useChat } from '#lib/chat/session.svelte.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
@@ -48,8 +48,9 @@
 	const title = $derived(variant?.title ?? maskAmounts(body.title, hidden));
 	const rows = $derived(variant?.rows ?? body.rows);
 	const hint = $derived(variant ? variant.hint : body.hint);
-	/** MA-372 (MA-156 1b, h1 board 4): privacy on, not shown, the fold names its sources, not its figures. */
-	const techRows = $derived((hidden ? body.tech?.masked : undefined) ?? body.tech?.rows ?? []);
+	/** MA-372 (MA-156 1b, h1 board 4): privacy on, not shown, the fold names its sources and the public price, not the
+	 * figures; Show amounts opens the full working. */
+	const techRows = $derived(foldRows(body.tech, privacy, shown));
 	const skeleton = [
 		[64, 180],
 		[52, 90],

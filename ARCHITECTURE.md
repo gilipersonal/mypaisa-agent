@@ -2797,7 +2797,11 @@ password is never stored; privacy mode hides pounds in every card, every
 screen and every notification, each amount shown as the same fixed text,
 `£••••` (or `₹••••`, `$••••`, `€••••`), so neither the figure nor its length
 shows (Arun, 1 Dec 2026, MA-95; it replaces the boards' mask that kept each
-figure's width).
+figure's width). A figure that gives an amount away with what stays is hidden
+too: a holding's units, since units × its price is its value, while the price
+itself, a public price, stays; and a bare figure a member typed with no sign
+is shown as `••••` with no sign, since none was typed (the Privacy on and
+Currency check boards, MA-156 h1; MA-372, MA-386).
 
 Untrusted text is no longer only the web's: every third-party text, a file's
 included, reaches a model only as labelled data, files are read by a

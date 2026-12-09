@@ -139,6 +139,12 @@ function guidedParts(b: Record<string, unknown>): boolean {
 	);
 }
 
+/** The Technical fold's rows as a door draws them (MA-372, h1 board 4): with privacy on and the card's figures not shown,
+ * the masked rows when the card has them; once Show amounts is tapped, or with privacy off, the full working. */
+export function foldRows(tech: ConfirmBody['tech'], privacy: boolean, shown: boolean): CardRow[] {
+	return (privacy && !shown ? tech?.masked : undefined) ?? tech?.rows ?? [];
+}
+
 export function isConfirmCard(card: CardEnvelope): card is ConfirmCard {
 	const b = card.body;
 	return (

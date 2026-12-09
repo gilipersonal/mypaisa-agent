@@ -8,6 +8,7 @@ import type { StreamFrame } from '#lib/api/stream.ts';
 import type { AddressCard, ConfirmCard, FigureCard } from '#lib/cards/kinds.ts';
 import { CARD_SCHEMA_VERSION } from '#lib/cards/types.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
+import { spansOf } from '#lib/privacy/mask.ts';
 import { dayLabel, shortDay } from '#lib/stub/dates.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { monzoSavings } from '#lib/stub/records.ts';
@@ -27,6 +28,7 @@ import { HouseholdClock } from '#lib/stub/clock.ts';
 import { StubPause } from '#lib/stub/pause.ts';
 import { StubAuditSource, type FileLedger } from '#lib/stub/audit.ts';
 import { FileScript } from './file-chat.ts';
+import { hearing } from './heard.ts';
 import { BasicsScript, NET_WORTH, aliasOf, type Follow } from './basics.ts';
 import { CHANGED_FOLLOW, CHANGES_ASK, READING_AUDIT, changesCard } from './changes.ts';
 import type { CheckInScript } from './checkins.ts';
@@ -390,7 +392,15 @@ export class FakeTransport implements ChatTransport {
 			...(message.from ? { meta: `from ${message.from}’s page` } : {})
 		});
 		this.#after(message.id, () => {
-			this.#answer(message);
+			// MA-372 (R1-f2): every figure read as an amount while the message is answered is marked on it, so Hide amounts
+			// hides exactly what the chat read as money
+			const amounts = spansOf(
+				message.text,
+				hearing(() => {
+					this.#answer(message);
+				})
+			);
+			if (amounts.length > 0) this.#emit('message', { id: message.id, role: 'member', amounts });
 		});
 		return Promise.resolve();
 	}

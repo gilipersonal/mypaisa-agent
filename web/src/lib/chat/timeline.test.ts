@@ -212,3 +212,52 @@ describe('MA-37 AC2 and AC4: a file not sent, and a password asked for', () => {
 		).toBeUndefined();
 	});
 });
+
+describe('MA-372 AC2: a member’s message carries where the chat read an amount in it', () => {
+	const said = (data: Record<string, unknown>) => frame('message', { id: 'm1', role: 'member', ...data });
+
+	it('MA-372 AC2: the marks arrive after the words, add up, and keep the words, the time and the line under them (R1-f2)', () => {
+		const t = apply(
+			emptyTimeline(),
+			said({ text: 'I put 200 into Balanced', at: '2026-10-26T09:39:00Z', meta: 'from Home’s page' }),
+			said({ amounts: [{ from: 6, to: 9 }] }),
+			said({ amounts: [{ from: 0, to: 1 }] })
+		);
+		expect(t.messages).toHaveLength(1);
+		expect(t.messages[0]).toMatchObject({
+			text: 'I put 200 into Balanced',
+			at: '2026-10-26T09:39:00Z',
+			meta: 'from Home’s page',
+			delivery: 'sent',
+			amounts: [
+				{ from: 6, to: 9 },
+				{ from: 0, to: 1 }
+			]
+		});
+	});
+
+	it('MA-372 AC2: a mark that is not a stretch of whole indexes is left out; other words drop the old marks (R1-f2)', () => {
+		const bad = apply(
+			emptyTimeline(),
+			said({
+				text: '200',
+				amounts: [{ from: 2, to: 1 }, { from: -1, to: 2 }, { from: 0.5, to: 2 }, 'junk', { from: 0 }]
+			})
+		);
+		expect(bad.messages[0]?.amounts).toBeUndefined();
+		expect(apply(emptyTimeline(), said({ text: '200', amounts: 'all' })).messages[0]?.amounts).toBeUndefined();
+		const moved = apply(
+			emptyTimeline(),
+			said({ text: '200', amounts: [{ from: 0, to: 3 }] }),
+			said({ text: 'two hundred' })
+		);
+		expect(moved.messages[0]?.text).toBe('two hundred');
+		expect(moved.messages[0]?.amounts).toBeUndefined();
+		const again = apply(
+			emptyTimeline(),
+			said({ text: '200', amounts: [{ from: 0, to: 3 }] }),
+			said({ text: '200 rs', amounts: [{ from: 0, to: 3 }] })
+		);
+		expect(again.messages[0]?.amounts).toEqual([{ from: 0, to: 3 }]);
+	});
+});

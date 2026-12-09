@@ -233,7 +233,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-375 | Unsent chat messages and offline corrections stay in the browser in plain text with no expiry | To Do | §4.10 | none |  |
 | MA-376 | The Confirm card's new lines and the Portfolio card's notes are drawn without the Hide amounts mask | To Do | §13 | none |  |
 | MA-383 | A tenancy deposit and a fixed deposit are counted as investments, on Home's Investments kind and on the Portfolio card | To Do | §8.3 | none |  |
-| MA-386 | With Hide amounts on, a transaction card's Units row and a draft card's unit counts still show, and units times the price give the amount away | To Do | §13 | none |  |
+| MA-386 | With Hide amounts on, a transaction card's Units row and a draft card's unit and share counts still show, and units times the price give the amount away | To Do | §13 | none |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 

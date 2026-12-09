@@ -41,6 +41,7 @@
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { maskSaid } from '#lib/privacy/mask.ts';
 	import AddressCard from './AddressCard.svelte';
+	import Said from './Said.svelte';
 	import ChangesCard from './ChangesCard.svelte';
 	import CheckInCard from './CheckInCard.svelte';
 	import ConfirmCard from './ConfirmCard.svelte';
@@ -109,10 +110,13 @@
 				<!-- MA-37 (cs): the upload; the preview's bar runs until the file is kept -->
 				<span class="fprog" role="progressbar" aria-label="Sending {message.file.name}"><span></span></span>
 			{/if}
-			{#if message.text}<span class="mft">{text}</span>{/if}
+			{#if message.text}<span class="mft">
+					<Said text={message.text} privacy={privacy.on} spans={message.amounts} />
+				</span>{/if}
 		</div>
 	{:else}
-		<div class="me">{text}</div>
+		<!-- MA-372 (R1-f2, R1-f6): the amounts the chat read in it, and the bare ones in a money context, are hidden -->
+		<div class="me"><Said text={message.text} privacy={privacy.on} spans={message.amounts} /></div>
 	{/if}
 	{#if message.delivery === 'failed'}
 		<!-- MA-37 (cs, cdraw): nothing was kept or read; it never tries again by itself -->

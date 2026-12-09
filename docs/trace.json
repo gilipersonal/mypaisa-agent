@@ -13806,7 +13806,8 @@
       "summary": "With Hide amounts on, a guided Confirm card's Technical fold still shows the units sum and the exchange rate, and a typed amount with no currency sign is not hidden",
       "status": "In Progress",
       "labels": [
-        "bug"
+        "bug",
+        "security"
       ],
       "arch": [
         "13"
@@ -13815,20 +13816,27 @@
       "design": "none",
       "code": [
         "web/src/lib/cards/kinds.ts",
+        "web/src/lib/chat/amounts-read.test.ts",
+        "web/src/lib/chat/checkins.ts",
+        "web/src/lib/chat/fake.ts",
         "web/src/lib/chat/flows.test.ts",
         "web/src/lib/chat/flows.ts",
+        "web/src/lib/chat/heard.ts",
         "web/src/lib/chat/register.test.ts",
+        "web/src/lib/chat/timeline.test.ts",
+        "web/src/lib/chat/timeline.ts",
         "web/src/lib/components/chat/ChatPanel.svelte",
         "web/src/lib/components/chat/ConfirmCard.svelte",
         "web/src/lib/components/chat/DraftCard.svelte",
         "web/src/lib/components/chat/Message.svelte",
+        "web/src/lib/components/chat/Said.svelte",
+        "web/src/lib/components/chat/files.test.ts",
         "web/src/lib/components/chat/message.test.ts",
         "web/src/lib/privacy/mask.test.ts",
         "web/src/lib/privacy/mask.ts",
-        "web/src/lib/stub/flows.test.ts",
-        "web/src/lib/stub/flows.ts"
+        "web/src/lib/stub/register.ts"
       ],
-      "notes": "Found by MA-371's lanes (1 Dec 2026): ConfirmCard.svelte masks only signed amounts, so the Technical fold's Units row (flows.ts:1032, :1088) and Rate row (:1036) give the amount away; a bare '200' in a member's message is not masked (mask.ts:19); the in-place editor fills its field with the real figure (EditField.svelte:42-49). Fixes the built code to the picked boards; no new screen. Fixed 9 Dec 2026 on stub data: the Technical fold draws masked rows in h1's words (Units hidden with the amount, the NAV or price by its day, the rate by its source and day, the sum hidden) and DraftCard's Details and technical masks its quoted words and parsed values; a member's own message hides a bare amount in a money context (mask.ts maskSaid: a scale word, a currency word or code, a unit or share count, a figure after a verb that moves money or before into or onto, or a message that is only a figure), and leaves other numbers. The in-place editor was already fixed by MA-201. Started without the start check, by Arun's choice. The card bodies' unit counts are MA-386."
+      "notes": "Found by MA-371's lanes (1 Dec 2026): ConfirmCard.svelte masks only signed amounts, so the Technical fold's Units row (flows.ts:1032, :1088) and Rate row (:1036) give the amount away; a bare '200' in a member's message is not masked (mask.ts:19); the in-place editor fills its field with the real figure (EditField.svelte:42-49). Fixes the built code to the picked boards; no new screen. Fixed 9 Dec 2026: the Technical fold, with Hide amounts on, hides the units, the rate and the sum and keeps the NAV or price with its day and source, as Web v4 · Currency check board 4 draws it (Arun's pick: the NAV, a public price, stays); DraftCard's Details and technical and its quoted words go through the member-words rules. A member's own message hides every amount the chat reads from it (each parser reports the figure it read, and the fake marks its place on the message), and also a bare figure after a verb that moves money, before 'into' or 'in' a named place, with a scale word or a currency word; other numbers stay (days, ordinals, counts, ids, record names). Left: a bare figure the chat did not read and that fits none of those contexts still shows ('EMI 39390'), and a figure read later shows until the answer comes; how wide 'a money context' is was decided in Arun's place and is put to him on MA-372 (review round 1, R1-c1). The in-place editor was already fixed by MA-201. Started without the start check, by Arun's choice. The card bodies' unit counts are MA-386."
     },
     {
       "key": "MA-374",
@@ -13889,7 +13897,7 @@
       "type": "Bug",
       "epic": "MA-187",
       "phase": 2,
-      "summary": "With Hide amounts on, a transaction card's Units row and a draft card's unit counts still show, and units times the price give the amount away",
+      "summary": "With Hide amounts on, a transaction card's Units row and a draft card's unit and share counts still show, and units times the price give the amount away",
       "status": "To Do",
       "labels": [
         "bug",
@@ -13900,7 +13908,7 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Found while fixing MA-372 (9 Dec 2026), outside its acceptance: the transaction Confirm card's Units row and the register draft card's unit and share counts show with Hide amounts on. MA-156's h1 boards 3 and 5 draw the transaction card with privacy on; no board draws a privacy-on draft card, so its words need a design call. Fixes the built code; no new screen unless the draft card's words need one."
+      "notes": "Cut from MA-372's finding (MA-371's decision.md line 43 named the guided purchase's Units row; MA-372 covered the Technical fold and a member's own message): the transaction Confirm card's Units row, open and saved, and the register draft card's unit and share counts show with Hide amounts on. The rule is settled: Web v4 · Privacy on hides 'a holding's units, since units × NAV is its value', and Web v4 · Currency check section 3 (privacy on, no currency named) draws the transaction card with Units hidden; the NAV, a public price, stays (section 4, Arun's pick). Fixes the built code; no new screen."
     },
     {
       "key": "MA-373",

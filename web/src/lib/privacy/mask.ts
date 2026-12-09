@@ -33,47 +33,138 @@ export function hideAmounts(text: string, privacy: boolean): string {
 
 /** A figure written with no currency sign: digits with their commas and point. */
 const FIG = String.raw`\d+(?:,\d+)*(?:\.\d+)?`;
-/** Just before a bare figure: the start, or a character that is not part of a word, a number, a time, a date or a sign. */
-const LEAD = String.raw`(^|[^\w.,:/£₹$€])`;
-/** Just after it: no more digits, and not a time or a date ("09:30", "10/12"). */
-const END = String.raw`(?![\d:/]|[.,]\d)`;
-/** Verbs that move money, and a balance or a salary named: the figure right after one is an amount. */
-const MOVES = String.raw`put|puts|paid|pay|pays|paying|spent|spend|spends|spending|saved|save|saves|saving|invested|invest|invests|investing|deposited|deposit|deposits|depositing|withdrew|withdraw|withdraws|withdrawn|withdrawing|transferred|transfer|transfers|transferring|sent|send|sends|sending|added|add|adds|adding|owe|owes|owed|owing|earned|earn|earns|earning|received|receive|receives|got|cost|costs|costing|worth|balance(?:\s+(?:of|is|was))?|salary(?:\s+(?:of|is|was))?`;
-/** Counts after such a verb that are not money: "added 2 holdings", "put 3 years on it". */
-const NOT_MONEY = String.raw`(?!\s?%)(?!\s?(?:years?|months?|weeks?|days?|hours?|minutes?|times?|holdings?|records?|accounts?|members?|people|more)\b)`;
+/** Just before a bare figure: the start, or a character that is not part of a word, a number, a time, a date, a sign or
+ * an id ("MA-372"). Group 1, so the figure's own place is known. */
+const LEAD = String.raw`(^|[^\w.,:/£₹$€-])`;
+/** Just after it: no more digits, no letter glued on ("3rd", "5yrs"), and not a time or a date ("09:30", "10/12"). */
+const END = String.raw`(?![\d:/A-Za-z]|[.,]\d)`;
+/** Verbs that move money, and a balance or a salary named: the figure right after one is an amount. A noun that only
+ * looks like one ("Fixed Deposit 4yrs") is not in the list (MA-372 R1-f3). */
+const MOVES = String.raw`put\s+in|put|puts|paid\s+in|pay\s+in|pays\s+in|paying\s+in|paid|pay|pays|paying|spent|spend|spends|spending|saved|save|saves|saving|invested|invest|invests|investing|deposited|depositing|withdrew|withdraw|withdraws|withdrawn|withdrawing|transferred|transfer|transfers|transferring|sent|send|sends|sending|added|add|adds|adding|bought|buy|buys|buying|sold|sell|sells|selling|owe|owes|owed|owing|earned|earn|earns|earning|received|receive|receives|got|cost|costs|costing|worth|balance(?:\s+(?:of|is|was))?|salary(?:\s+(?:of|is|was))?`;
+/** A month after a figure: "paid 3 Dec" is a day, not money (R1-f4). */
+const MONTHS = String.raw`jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?`;
+/** Counts after such a verb that are not money: "added 2 holdings", "put 3 years on it", "send 2 reminders". */
+const COUNTS = String.raw`years?|yrs?|months?|weeks?|days?|hours?|minutes?|times?|holdings?|records?|accounts?|members?|people|more|reminders?|alerts?|pings?|notifications?|messages?|files?|items?|questions?|cards?|plans?|goals?|loans?|kids?|children`;
+const NOT_MONEY = String.raw`(?!\s?%)(?!\s?(?:${COUNTS}|${MONTHS})\b)`;
 
-/** Bare amounts in a money context, decided narrowly (MA-372): a figure with a scale word ("5 lakh", "18k", "1.1 crore");
- * a figure with its currency in words or as its code, before or after ("200 pounds", "5000.00 GBP", "Rs 500", "INR
- * 1,200"), the word kept; a count of units or shares, a name of up to two capitalised words between ("6,437.512
- * units", "120 Infosys shares"), since units times the price give the amount away (MA-156 1b); a figure right after a
- * verb that moves money or a balance ("put 200", "paid 1,450", "a balance of 5,000"), unless a count follows ("added 2
- * holdings", "3 years"); a figure right before "into" or "onto" ("200 into Monzo"); and a message that is only a figure,
- * as the answer to How much? Anything else stays: "2 holdings", "the 20th", "2026", "09:30", "7.1%", a fund's name. */
-const BARE: readonly (readonly [RegExp, string])[] = [
-	[new RegExp(String.raw`${LEAD}${FIG}\s?(?:k|lakhs?|lacs?|crores?|cr|million|billion|bn)\b`, 'gi'), '$1#'],
-	[new RegExp(String.raw`${LEAD}${FIG}(\s?)(GBP|INR|USD|EUR|pounds?|quid|rupees?|dollars?|euros?)\b`, 'gi'), '$1#$2$3'],
-	[new RegExp(String.raw`\b(GBP|INR|USD|EUR|Rs\.?)(\s?)${FIG}${END}`, 'gi'), '$1$2#'],
-	[new RegExp(String.raw`${LEAD}${FIG}${END}(?=\s+(?:[A-Z][\w&.'’-]*\s+){0,2}(?:[Uu]nits?|[Ss]hares?)\b)`, 'g'), '$1#'],
-	[new RegExp(String.raw`\b(${MOVES})(\s+)${FIG}${END}${NOT_MONEY}`, 'gi'), '$1$2#'],
-	[new RegExp(String.raw`${LEAD}${FIG}${END}(?=\s+(?:into|onto)\b)`, 'gi'), '$1#'],
-	[new RegExp(String.raw`^\s*${FIG}\s*$`), '#']
+/** Bare amounts in a money context, decided narrowly (MA-372). In each pattern group 1 is what stands before the figure
+ * and group 2 the words hidden: a figure with a scale word ("5 lakh", "18k", "1.1 crore"); a figure with its currency in
+ * words or as its code, before or after ("200 pounds", "20000 rs", "5000.00 GBP", "Rs 500", "INR 1,200"), the word
+ * kept; a count of units or shares, a name of up to two capitalised words between ("6,437.512 units", "120 Infosys
+ * shares"), since units times the price give the amount away (MA-156 1b); a figure right after a verb that moves money
+ * or a balance ("put 200", "paid in 20000", "bought 1,450", "a balance of 5,000"), unless a count or a month follows
+ * ("added 2 holdings", "3 years", "paid 3 Dec"); a figure right before "into" or "onto" ("200 into Monzo"), or before
+ * "in" and a capitalised place ("5000 in Monzo"). Anything else stays: "2 holdings", "the 20th", "2026", "09:30",
+ * "7.1%", "MA-372", a fund's name. A figure the chat itself read as an amount comes as a span (`Span`). */
+const BARE: readonly RegExp[] = [
+	new RegExp(String.raw`${LEAD}(${FIG}\s?(?:k|lakhs?|lacs?|crores?|cr|million|billion|bn))\b`, 'gi'),
+	new RegExp(String.raw`${LEAD}(${FIG})(?=\s?(?:GBP|INR|USD|EUR|pounds?|quid|rupees?|rs|dollars?|euros?)\b)`, 'gi'),
+	new RegExp(String.raw`(\b(?:GBP|INR|USD|EUR|Rs\.?)\s?)(${FIG})${END}`, 'gi'),
+	new RegExp(String.raw`${LEAD}(${FIG})${END}(?=\s+(?:[A-Z][\w&.'’-]*\s+){0,2}(?:[Uu]nits?|[Ss]hares?)\b)`, 'g'),
+	new RegExp(String.raw`(\b(?:${MOVES})\s+)(${FIG})${END}${NOT_MONEY}`, 'gi'),
+	new RegExp(String.raw`${LEAD}(${FIG})${END}(?=\s+(?:into|onto)\b)`, 'gi'),
+	new RegExp(String.raw`${LEAD}(${FIG})${END}(?=\s+in\s+[A-Z])`, 'g')
 ];
 
-/** Every amount `maskAmounts` hides, each as `signed` writes it, then every bare one in a money context as `bare`. */
-function said(text: string, signed: (symbol: string) => string, bare: string): string {
-	let out = text.replace(AMOUNT, (_all, symbol: string) => signed(symbol));
-	for (const [pattern, put] of BARE) out = out.replace(pattern, put.replace('#', bare));
+/** A stretch of a member's own message the chat read as an amount (MA-372 R1-f2): `from` and `to` count UTF-16 code
+ * units, as a string's indexes do, `to` past the last. The real stream and the fake carry it on the member's message as
+ * `amounts`, so each door hides exactly that, with privacy on. */
+export interface Span {
+	from: number;
+	to: number;
+}
+
+/** One piece of words as drawn: plain, or an amount behind its mask (`text` is then the mask, "£••••" or "••••"). */
+export interface SaidPart {
+	text: string;
+	hidden: boolean;
+}
+
+/** Every match of a global pattern, from a copy of it, so no `lastIndex` is shared between calls. */
+function eachMatch(pattern: RegExp, text: string, fn: (m: RegExpExecArray) => void): void {
+	const re = new RegExp(pattern.source, pattern.flags);
+	for (let m = re.exec(text); m; m = re.exec(text)) {
+		fn(m);
+		if (m[0] === '') re.lastIndex += 1;
+	}
+}
+
+/** The stretches to hide, each with its mask, in order, overlaps joined (the earlier one's mask kept: "₹ 5 lakh"'s
+ * rupee sign). A span outside the words is left out. */
+function cuts(text: string, spans: readonly Span[]): { from: number; to: number; put: string }[] {
+	const found: { from: number; to: number; put: string }[] = [];
+	eachMatch(AMOUNT, text, (m) => found.push({ from: m.index, to: m.index + m[0].length, put: `${m[1] ?? ''}${MASK}` }));
+	for (const pattern of BARE)
+		eachMatch(pattern, text, (m) => {
+			const from = m.index + (m[1]?.length ?? 0);
+			found.push({ from, to: from + (m[2]?.length ?? 0), put: MASK });
+		});
+	for (const s of spans)
+		if (Number.isInteger(s.from) && Number.isInteger(s.to) && s.from >= 0 && s.from < s.to && s.to <= text.length)
+			found.push({ from: s.from, to: s.to, put: MASK });
+	found.sort((a, b) => a.from - b.from || b.to - a.to);
+	const out: { from: number; to: number; put: string }[] = [];
+	for (const c of found) {
+		const last = out[out.length - 1];
+		if (last && c.from < last.to) last.to = Math.max(last.to, c.to);
+		else out.push({ ...c });
+	}
 	return out;
 }
 
-/** Words a member typed, or a quote of them (a draft's technical line, a reply that repeats them): every amount
- * `maskAmounts` hides, and a bare one in a money context too, as the dots alone ("I put •••• into Balanced", h1 board
- * 3: "The typed figure had no sign, so its mask has none"). */
-export function maskSaid(text: string, privacy: boolean): string {
-	return privacy ? said(text, (symbol) => `${symbol}${MASK}`, MASK) : text;
+/** Words a member typed, or a quote of them, in pieces: with privacy on, every amount `maskAmounts` hides (its currency
+ * kept), every bare one in a money context, and every span the chat read as an amount, as the dots alone ("I put ••••
+ * into Balanced", h1 board 3: "The typed figure had no sign, so its mask has none"). A door draws a hidden piece so a
+ * screen reader hears "hidden" (the boards' `role="img" aria-label="hidden"`). */
+export function saidParts(text: string, privacy: boolean, spans: readonly Span[] = []): SaidPart[] {
+	if (!privacy) return text ? [{ text, hidden: false }] : [];
+	const parts: SaidPart[] = [];
+	let at = 0;
+	for (const c of cuts(text, spans)) {
+		if (c.from > at) parts.push({ text: text.slice(at, c.from), hidden: false });
+		parts.push({ text: c.put, hidden: true });
+		at = c.to;
+	}
+	if (at < text.length) parts.push({ text: text.slice(at), hidden: false });
+	return parts;
+}
+
+/** The same pieces as one string. */
+export function maskSaid(text: string, privacy: boolean, spans: readonly Span[] = []): string {
+	return saidParts(text, privacy, spans)
+		.map((p) => p.text)
+		.join('');
 }
 
 /** The same for what a screen reader hears: "hidden". */
-export function hideSaid(text: string, privacy: boolean): string {
-	return privacy ? said(text, () => 'hidden', 'hidden') : text;
+export function hideSaid(text: string, privacy: boolean, spans: readonly Span[] = []): string {
+	return saidParts(text, privacy, spans)
+		.map((p) => (p.hidden ? 'hidden' : p.text))
+		.join('');
+}
+
+/** Where each figure the chat read stands in the words it read it from (R1-f2): its first place not already taken, at a
+ * number's edges (never inside a longer one), letters matched in either case ("5 Lakh"). A figure not found there, or
+ * with no digit, gives nothing. */
+export function spansOf(text: string, figures: readonly string[]): Span[] {
+	const lower = (s: string) => s.replace(/[A-Z]/g, (c) => c.toLowerCase());
+	const words = lower(text);
+	const digit = (i: number) => /\d/.test(words.charAt(i));
+	const out: Span[] = [];
+	for (const figure of figures) {
+		const f = lower(figure.trim());
+		if (!/\d/.test(f)) continue;
+		for (let at = words.indexOf(f); at >= 0; at = words.indexOf(f, at + 1)) {
+			const to = at + f.length;
+			const glued =
+				(digit(at - 1) && /\d/.test(f.charAt(0))) ||
+				(/[.,]/.test(words.charAt(at - 1)) && digit(at - 2)) ||
+				(digit(to) && /\d/.test(f.charAt(f.length - 1))) ||
+				(/[.,]/.test(words.charAt(to)) && digit(to + 1));
+			if (glued || out.some((s) => s.from < to && at < s.to)) continue;
+			out.push({ from: at, to });
+			break;
+		}
+	}
+	return out;
 }

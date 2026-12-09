@@ -36,6 +36,7 @@ import { DEFAULT_MEMBER, type StubAsset, type StubHousehold } from '#lib/stub/ho
 import { monzoSavings } from '#lib/stub/records.ts';
 import { adminName } from '#lib/stub/record-parts.ts';
 import { timeOf } from './days.ts';
+import { heard } from './heard.ts';
 import type { CardAction, OpenAsk, Outgoing } from './transport.ts';
 
 /** What the script needs from the transport it runs in. */
@@ -1092,13 +1093,14 @@ export class FlowScript {
 			...foot
 		];
 		// MA-372 (MA-156 1b, h1 board 4): with privacy on the fold names its sources, not its figures: units times the NAV,
-		// or the rupees over the rate, would each give the amount away.
+		// or the rupees over the rate, would each give the amount away. The NAV, or a share's price, is a public price and
+		// stays with its day and source, as the pick settled (MA-371 h1: "the NAV stays visible under privacy").
 		const techMasked: CardRow[] = [
 			event,
 			...(units !== undefined && price
 				? [
 						{ label: 'Units', value: 'hidden, with the amount' },
-						{ label: priceLabel, value: price.dated }
+						{ label: priceLabel, value: price.source }
 					]
 				: []),
 			...(ecb && typedWords
@@ -1690,6 +1692,7 @@ export function amountOf(text: string, ccy: Currency = 'GBP'): { amount: number;
 	if (!t?.[2]) return undefined;
 	const amount = Number(t[2].replaceAll(',', ''));
 	if (!(amount > 0)) return undefined;
+	heard(t[2]); // MA-372 (R1-f2): the member's message hides this figure
 	const named = t[3] ? (/pounds/i.test(t[3]) ? 'GBP' : 'INR') : undefined;
 	return { amount, ccy: (t[1] ? SYMBOL_CCY[t[1]] : named) ?? ccy };
 }

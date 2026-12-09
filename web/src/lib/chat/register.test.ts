@@ -848,7 +848,11 @@ function stripAll(s: string, pattern: RegExp, by = ''): string {
 }
 /** The draft card's Details and technical fold as the chat draws it, Hide amounts on or off: its words, tags stripped. */
 function techWords(r: Rig, hidden: boolean): string {
-	const html = stripAll(render(FileCase, { props: { messages: r.timeline.messages, hidden } }).body, /<!--[^>]*-->/g);
+	// a hidden figure is its own element, for a screen reader (R1-f6): its mask is read in line with the words around it
+	const html = stripAll(
+		render(FileCase, { props: { messages: r.timeline.messages, hidden } }).body,
+		/<!--[^>]*-->/g
+	).replace(/<span role="img" aria-label="hidden">([^<]*)<\/span>/g, '$1');
 	const at = html.lastIndexOf('Details and technical');
 	if (at < 0) return '';
 	const fold = html.slice(at, html.indexOf('</details>', at));

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { MASK, hideAmounts, hideSaid, maskAmounts, maskSaid, maskedMoney } from './mask.ts';
+import { StubHousehold } from '#lib/stub/household.ts';
+import { V5 } from '#lib/stub/oracle.ts';
+import { MASK, hideAmounts, hideSaid, maskAmounts, maskSaid, maskedMoney, saidParts, spansOf } from './mask.ts';
 
 describe('amounts inside words', () => {
 	it('are masked in privacy mode, each keeping its currency', () => {
@@ -49,14 +51,12 @@ describe('MA-95 AC3: a hidden amount in a sentence hides its scale too', () => {
 });
 
 describe('MA-372 AC2: a member’s own words hide a bare amount in a money context', () => {
-	it('MA-372 AC2: a figure after a verb that moves money, before “into”, or as the whole answer is masked, with no sign', () => {
+	it('MA-372 AC2: a figure after a verb that moves money, or before “into”, is masked, with no sign', () => {
 		expect(maskSaid('I put 200 into Balanced', true)).toBe(`I put ${MASK} into Balanced`);
 		expect(maskSaid('200 into Monzo', true)).toBe(`${MASK} into Monzo`);
 		expect(maskSaid('paid 1,450 on the mortgage', true)).toBe(`paid ${MASK} on the mortgage`);
 		expect(maskSaid('Spent 89.99 at Tesco, saved 2,000.50', true)).toBe(`Spent ${MASK} at Tesco, saved ${MASK}`);
 		expect(maskSaid('a balance of 5,000', true)).toBe(`a balance of ${MASK}`);
-		expect(maskSaid('200', true)).toBe(MASK);
-		expect(maskSaid(' 1,450.50 ', true)).toBe(MASK);
 	});
 
 	it('MA-372 AC2: a scale word or a currency in words or its code hides the figure; the currency word stays', () => {
@@ -103,5 +103,97 @@ describe('MA-372 AC2: a member’s own words hide a bare amount in a money conte
 			'I put hidden into Balanced, about hidden units'
 		);
 		expect(hideSaid('I put 200 into Balanced', false)).toBe('I put 200 into Balanced');
+	});
+});
+
+describe('MA-372 AC2: the amounts the chat read in a member’s words are hidden exactly where they stand', () => {
+	it('MA-372 AC2: a span the chat read hides its figure, whatever the words around it (R1-f2)', () => {
+		const words = 'it is 2600';
+		expect(maskSaid(words, true)).toBe(words);
+		expect(maskSaid(words, true, spansOf(words, ['2600']))).toBe(`it is ${MASK}`);
+		expect(hideSaid(words, true, spansOf(words, ['2600']))).toBe('it is hidden');
+		expect(maskSaid('14805', true, [{ from: 0, to: 5 }])).toBe(MASK);
+		expect(maskSaid('14805', false, [{ from: 0, to: 5 }])).toBe('14805');
+	});
+
+	it('MA-372 AC2: a span joins an amount it overlaps, keeping its currency; one outside the words is left out (R1-f2)', () => {
+		const words = 'I put ₹ 5 lakh into Balanced';
+		expect(maskSaid(words, true, spansOf(words, ['5 lakh']))).toBe(`I put ₹${MASK} into Balanced`);
+		expect(maskSaid('200', true, [{ from: 2, to: 9 }])).toBe('200');
+		expect(maskSaid('200', true, [{ from: 2, to: 1 }])).toBe('200');
+		expect(maskSaid('200', true, [{ from: 0.5, to: 2 }])).toBe('200');
+	});
+
+	it('MA-372 AC2: a figure is found at a number’s edges, in either case, each once (R1-f2)', () => {
+		expect(spansOf('fund 2000, then 200 more', ['200'])).toEqual([{ from: 16, to: 19 }]);
+		expect(spansOf('5 LAKH in all', ['5 lakh'])).toEqual([{ from: 0, to: 6 }]);
+		expect(spansOf('200 and 200', ['200', '200'])).toEqual([
+			{ from: 0, to: 3 },
+			{ from: 8, to: 11 }
+		]);
+		expect(spansOf('1.200', ['200'])).toEqual([]);
+		expect(spansOf('200.5', ['200'])).toEqual([]);
+		expect(spansOf('no figure', ['', 'k', '300'])).toEqual([]);
+	});
+
+	it('MA-372 AC2: the pieces mark each hidden figure, for a screen reader to hear “hidden” (R1-f6)', () => {
+		expect(saidParts('I put 200 into £5 Balanced', true)).toEqual([
+			{ text: 'I put ', hidden: false },
+			{ text: MASK, hidden: true },
+			{ text: ' into ', hidden: false },
+			{ text: `£${MASK}`, hidden: true },
+			{ text: ' Balanced', hidden: false }
+		]);
+		expect(saidParts('I put 200 into Balanced', false)).toEqual([{ text: 'I put 200 into Balanced', hidden: false }]);
+		expect(saidParts('', true)).toEqual([]);
+	});
+
+	it('MA-372 AC2: the common ways to say a trade or a balance hide their figure: bought, sold, paid in, rs, in a place (R1-f2)', () => {
+		for (const [words, masked] of [
+			['I bought 20000 rs of Balanced today', `I bought ${MASK} rs of Balanced today`],
+			['I sold 20000 rs of Balanced', `I sold ${MASK} rs of Balanced`],
+			['I paid in 20000 rs into Balanced', `I paid in ${MASK} rs into Balanced`],
+			['buy 1,450 of Infosys', `buy ${MASK} of Infosys`],
+			['sell 300 of it', `sell ${MASK} of it`],
+			['Rs. 20000 and 500 Rs', `Rs. ${MASK} and ${MASK} Rs`],
+			['5000 in Monzo savings', `${MASK} in Monzo savings`],
+			['I have 5000 in Monzo', `I have ${MASK} in Monzo`]
+		] as const)
+			expect(maskSaid(words, true)).toBe(masked);
+	});
+});
+
+describe('MA-372 AC2: words that are not money stay, record names and days among them', () => {
+	it('MA-372 AC2: every stub record’s name passes through unchanged (R1-f3)', () => {
+		const h = new StubHousehold();
+		const names = new Set([
+			...h.assets.map((a) => a.name),
+			...h.debts.map((d) => d.name),
+			...V5.assets.map((a) => a.name),
+			...V5.debts.map((d) => d.name)
+		]);
+		expect(names.size).toBeGreaterThan(80);
+		for (const name of names) {
+			expect(maskSaid(name, true)).toBe(name);
+			expect(hideSaid(name, true)).toBe(name);
+		}
+		// the names R1-f3 found mangled
+		for (const name of ['Fixed Deposit 4yrs @7.75% · SBI', 'Term Deposit 5 yr (7.35%) · Post Office', 'deposit 3rd'])
+			expect(maskSaid(name, true)).toBe(name);
+	});
+
+	it('MA-372 AC2: a day, an ordinal, a count or an id after a money word stays (R1-f4)', () => {
+		for (const words of [
+			'paid 3 Dec',
+			'saved 22 Oct',
+			'paid 3rd of the month',
+			'paid on the 5th',
+			'send 2 reminders',
+			'got 3 alerts',
+			'MA-372 into review',
+			'5',
+			'added 2 holdings in Monzo'
+		])
+			expect(maskSaid(words, true)).toBe(words);
 	});
 });

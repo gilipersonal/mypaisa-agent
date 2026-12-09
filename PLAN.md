@@ -1489,8 +1489,9 @@ maths arrives.
   goes.
 - **Hide amounts leaks in the chat's cards (MA-372):** with Hide amounts on, a
   guided Confirm card's Technical fold still shows the units sum and the rate,
-  a typed amount with no currency sign shows, and the in-place editor fills
-  its field with the real figure; found on MA-371's round.
+  and a typed amount with no currency sign shows in the chat; found on
+  MA-371's round. The in-place editor's leak was fixed by MA-201; the card
+  bodies' unit counts were cut to MA-386.
 - **Offline corrections sent twice (MA-374):** two tabs can send the same
   queued correction, and one with no figure seen can overwrite another
   door's change; found on MA-201's security read.
@@ -1501,8 +1502,9 @@ maths arrives.
   the Portfolio card's notes are drawn without the Hide amounts mask; found
   on MA-36's security read.
 - **Unit counts outside the mask (MA-386):** with Hide amounts on, a
-  transaction card's Units row and a draft card's unit and share counts still
-  show, and units times the price give the amount away; found fixing MA-372.
+  transaction card's Units row (open and saved) and a draft card's unit and
+  share counts still show, and units times the price give the amount away;
+  cut from MA-372's finding.
 - **Deposits counted as investments (MA-383):** a tenancy deposit and a
   fixed deposit sit in Home's Investments kind and on the Portfolio card;
   found bringing MA-36 onto household-v5.
