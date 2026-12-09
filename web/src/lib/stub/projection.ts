@@ -36,6 +36,7 @@ import type { Assumption as SetAssumption, FuturePlans } from './figures-v5.ts';
 import type { RecordCurrency, StubCorrection, StubHousehold, StubMilestone, StubPlanItem } from './household.ts';
 import { addedPlanItems, correctPlan, isPlanPart, movedSetItem, standingPlans, statusOf } from './plan-state.ts';
 import { inCurrency, MONEY_WORDS } from './rates.ts';
+import { deletedNames, deletedShift, lifted } from './deleted.ts';
 import { netWorth } from './sums.ts';
 
 const CHIPS = ['What if we buy a second flat?', 'What if the plan items fall away?', 'What moves the line most?'];
@@ -364,7 +365,12 @@ function fan(h: StubHousehold, years: Horizon, money: MoneyBasis, currency: Disp
 		...h.plansSet.base.fan
 			.map((r) => ({ r, n: r.year - base }))
 			.filter(({ n }) => n >= 1 && n <= years)
-			.map(({ r, n }) => ({ year: r.year, low: to(r.p10, n), mid: to(r.p50, n), high: to(r.p90, n) }))
+			.map(({ r, n }) => {
+				// MA-309: a deleted record or plan item leaves the run: the stored path moves by what it added or took
+				const shift = deletedShift(h, r.year);
+				const at = (v: number) => to(lifted(v, shift), n);
+				return { year: r.year, low: at(r.p10), mid: at(r.p50), high: at(r.p90) };
+			})
 	];
 	const end = rows.at(-1) ?? { year: base, low: start, mid: start, high: start };
 	// The scale is fitted to where the band ends, as the board's are; in today's money an earlier year can stand a
@@ -407,14 +413,18 @@ export function buildProjection(
 	const admin = h.members.find((m) => m.admin)?.name ?? '';
 	const canEdit = me?.admin === true;
 	// The set's plan items as they stand on the Plans view (MA-222): moved, paused or ended there; an ended one is gone.
-	const setItems = h.plansSet.plan_items.filter((p) => statusOf(h, p.id) !== 'ended').map((p) => movedSetItem(h, p));
+	const setItems = h.plansSet.plan_items
+		.filter((p) => statusOf(h, p.id) !== 'ended' && !h.isDeleted(p.id))
+		.map((p) => movedSetItem(h, p));
 	const editable = <T extends object>(x: { view: T; standing?: Standing }): T =>
 		canEdit && x.standing ? { ...x.view, edit: x.standing.spec } : x.view;
 
 	const ids = milestoneIds(h.plansSet.milestones);
+	// MA-309: a deleted record's milestones leave with it
+	const gone = deletedNames(h);
 	const dated = h.plansSet.milestones
 		.map((m, i) => ({ m, id: ids[i] ?? m.when, at: yearsTo(h.today, m.when), look: lookOf(m) }))
-		.filter(({ at }) => at <= horizon);
+		.filter(({ m, at }) => at <= horizon && !gone.some((name) => m.what.startsWith(`${name} `)));
 	const words = labelled(
 		dated.map((d) => d.look),
 		horizon,

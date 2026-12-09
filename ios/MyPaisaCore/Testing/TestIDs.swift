@@ -115,4 +115,10 @@ public enum TestIDs {
   public static let chatFileDrop = "mp.chat.file.drop"
   public static let chatFilePageDrop = "mp.chat.file.pageDrop"
   public static let auditFileRead = "mp.audit.file.read"
+  public static let chatSecondCheck = "mp.chat.secondCheck"
+  public static let chatDelete = "mp.chat.delete"
+  public static let chatDeleteConfirm = "mp.chat.delete.confirm"
+  public static let chatDeleteRestore = "mp.chat.delete.restore"
+  public static let chatDeleteUndo = "mp.chat.delete.undo"
+  public static let auditRestore = "mp.audit.restore"
 }

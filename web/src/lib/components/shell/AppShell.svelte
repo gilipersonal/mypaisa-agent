@@ -163,6 +163,10 @@
 				const w = days.wall(at);
 				audit.paused(what, by, `${w.date}T${w.time}`);
 				void queries.invalidateQueries({ queryKey: auditKeys.all });
+			},
+			// MA-309: a delete, a restore or a close writes its row to the ledger Audit reads; records.changed refreshes it
+			records: (what, id, name, by, at) => {
+				audit.recorded(what, id, name, by, at);
 			}
 		}
 	);

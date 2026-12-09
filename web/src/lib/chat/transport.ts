@@ -53,7 +53,11 @@ export type CardAction =
 	 * MA-35: `chat.file` opens the file picker (Help's Send a statement, the setup's Send a file). */
 	| `chat.${string}`
 	/** MA-35: a notice's buttons (`basics.resume`, `basics.tell`, `basics.quiet`, `basics.again`, `basics.show`). */
-	| `basics.${string}`;
+	| `basics.${string}`
+	/** MA-309: the delete card's: `delete.mistake` and `delete.paid` answer a debt's question, `delete.check.<passkey|apple>`
+	 * is Confirm once the second check passed, `delete.again` tries the engine again, `delete.restore` drafts the restore,
+	 * `delete.undo` undoes a close, `delete.pause` pauses a plan item instead. */
+	| `delete.${string}`;
 
 export interface ChatTransport {
 	/** Starts delivering frames, in order; returns a function that stops. */

@@ -11750,7 +11750,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "An admin deletes a record, an event or a plan item only through the chat, with a card, Confirm and an audit row, and the files kept",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -11774,11 +11774,52 @@
           "project": "app",
           "file": "Web v4 · Delete and restore.dc.html",
           "board": "Browser · Restore the car loan g1 · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Delete and restore.dc.html",
+          "board": "Browser · Close the car loan g1, paid off · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Delete and restore.dc.html",
+          "board": "Browser · Close the car loan g1, paid off, phone · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Delete and restore.dc.html",
+          "board": "Browser · Close the car loan g1, closed · Light"
         }
       ],
-      "notes": "MA-307: deletion only through the chat (Arun, 2 Nov 2026); the record is marked deleted, restorable, its history and files kept. Its card is still to draw (/design-first). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; g1, before → after line by line, a red Confirm for deletes, the second check for every delete. Spec: Web v4 · Delete and restore. Drawn: The delete card with what goes and what moves. Drawn: The restore card. Still to draw, from the pick's answers: the close card after Paid off.",
-      "undrawn": [
-        "the close card after Paid off"
+      "notes": "MA-307: deletion only through the chat (Arun, 2 Nov 2026); the record is marked deleted, restorable, its history and files kept. Its card is still to draw (/design-first). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; g1, before → after line by line, a red Confirm for deletes, the second check for every delete. Spec: Web v4 · Delete and restore. Drawn: The delete card with what goes and what moves. Drawn: The restore card. Still to draw, from the pick's answers: the close card after Paid off. Drawn: the close card after Paid off (9 Dec 2026, section gclose: Browser · Close the car loan g1, paid off · Light; its phone frame; and closed). A close takes no second check (ARCHITECTURE 4.5 lists deleting and restoring, and nothing else) and offers Undo until the record next changes (4.10, MA-34 e1). Started 9 Dec 2026 without the start check, by Arun's choice. Built 9 Dec 2026 on stub data as drawn except: names and figures are household-v5's; the card's EMIs and left over read 'EMIs a month' (the budget's left over comes from the figure set, not the records); 'invested passes owed' reads invested against owed today (the crossing month is precomputed in the set's run); the Projection moves by a stub approximation (a deleted debt adds its balance now, rising to its payments left by its end), not the engine's run; the close card names no paying account (v5's car loan names none) and its Edit has nothing to edit yet; Audit's restore words name the record in full; the answered question folds to its answer; the later chip, Audit's 'Deleted, restorable' group and the Files states for a deleted record are not built; Home's hero shows the delete with its existing delta pill. Deleting an event is not built, and words that fit more than one record get 'no record called' rather than 'which one?'. Left for the backend, and MA-309 stays In Progress after its PR merges until it lands (Arun, 25 Nov 2026): the write service's delete and restore with the second check on the api, the status on the record, the audit rows in the store, the engine's Projection run without the record, and deleting an event.",
+      "undrawn": [],
+      "code": [
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/lib/api/audit.ts",
+        "web/src/lib/brand/watch.ts",
+        "web/src/lib/cards/delete.ts",
+        "web/src/lib/chat/delete.test.ts",
+        "web/src/lib/chat/delete.ts",
+        "web/src/lib/chat/fake.ts",
+        "web/src/lib/chat/plans.ts",
+        "web/src/lib/chat/transport.ts",
+        "web/src/lib/components/audit/RowDetail.svelte",
+        "web/src/lib/components/audit/RowDetailCase.svelte",
+        "web/src/lib/components/chat/DeleteCard.svelte",
+        "web/src/lib/components/chat/KindApprovalCard.svelte",
+        "web/src/lib/components/chat/Message.svelte",
+        "web/src/lib/components/chat/SecondCheckDialog.svelte",
+        "web/src/lib/components/chat/delete-card.test.ts",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/stub/audit.ts",
+        "web/src/lib/stub/deleted.test.ts",
+        "web/src/lib/stub/deleted.ts",
+        "web/src/lib/stub/household.ts",
+        "web/src/lib/stub/overview.ts",
+        "web/src/lib/stub/plan-state.ts",
+        "web/src/lib/stub/projection.ts",
+        "web/src/lib/styles/delete.css",
+        "web/src/lib/test-ids.ts"
       ]
     },
     {

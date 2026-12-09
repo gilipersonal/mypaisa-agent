@@ -212,6 +212,24 @@ export interface StubDebt {
 	value_note?: string;
 }
 
+/** MA-309: a record or a plan item deleted through the chat (ARCHITECTURE §4.10): hidden from every view, total and
+ * Projection run, never erased; a restore puts it back where it was. */
+export interface StubDeleted {
+	id: string;
+	kind: 'asset' | 'debt' | 'plan';
+	/** The record as it stood; none for a plan item, which the Plans view keeps. */
+	record?: StubAsset | StubDebt;
+	/** Its place in its list, so a restore puts it back there. */
+	index: number;
+	by: string;
+	at: Date;
+	/** The chat-made plan items paused with it, to resume on a restore. */
+	paused: readonly string[];
+}
+
+/** MA-309: a record's status, as ARCHITECTURE §4.1 names them: `closed` and `deleted` beside `open`. */
+export type RecordStatus = 'open' | 'closed' | 'deleted';
+
 /** A child or another person the household plans for, who is not a member (MA-378). */
 export interface StubDependant {
 	id: string;
@@ -523,6 +541,9 @@ export interface Change {
 	before?: number;
 	/** What Home's hero says of it, when that is not "<the record>, <how>" (MA-205). */
 	line?: string;
+	/** MA-309: what a delete, a restore or a close moved the household's net worth by, in pounds ("▲ £8,644 · car loan
+	 * deleted"); the household's own figure, so a member's view says only how many records it holds. */
+	moved?: number;
 }
 
 /** A check-in's answer, as the stub keeps it (MA-205): which answer, and when. */
@@ -570,6 +591,9 @@ export interface StubPlan {
 	at: Date;
 	/** True while its figures are exactly the figure set's, so the set's stored impact speaks for it. */
 	asSet: boolean;
+	/** MA-309: the record a `record_event` acts on (ARCHITECTURE §4.1 `target_ref`): the loan it pays. A plan item that
+	 * pays a deleted record pauses with it and comes back with it on a restore. */
+	target?: string;
 }
 
 /** A change to a plan item made in place on the Plans view (MA-222): a figure corrected, or the plan paused, resumed
@@ -680,6 +704,8 @@ export class StubHousehold {
 	#budget: StubBudgetEdit[] = [];
 	#answers = new Map<string, StubAnswer>();
 	#closed: StubDebt[] = [];
+	/** MA-309: what the chat deleted, kept for good and restorable. */
+	#deleted: StubDeleted[] = [];
 	#added = new Map<string, Date>();
 	#recordCorrections: StubRecordCorrection[] = [];
 	#told = new Map<string, string>();
@@ -883,4 +909,91 @@ export class StubHousehold {
 	get closed(): readonly StubDebt[] {
 		return this.#closed;
 	}
+
+	/** MA-309: Undo on a close, until the loan next changes: the debt counts again, where it was. */
+	reopenDebt(id: string, change?: Change): StubDebt | undefined {
+		const debt = this.#closed.find((d) => d.id === id);
+		if (!debt) return undefined;
+		this.#closed = this.#closed.filter((d) => d.id !== id);
+		const at = this.figures.debts.findIndex((d) => d.id === id);
+		this.#debts = placed(this.#debts, debt, at, this.figures.debts);
+		if (change) this.lastChange = change;
+		return debt;
+	}
+
+	/** MA-309: everything deleted and not restored, oldest first. */
+	get deleted(): readonly StubDeleted[] {
+		return this.#deleted;
+	}
+
+	isDeleted(id: string): boolean {
+		return this.#deleted.some((d) => d.id === id);
+	}
+
+	/** A record's status (ARCHITECTURE §4.1): deleted, closed by a payoff, or open; none for an id it never held. */
+	statusOf(id: string): RecordStatus | undefined {
+		if (this.isDeleted(id)) return 'deleted';
+		if (this.#closed.some((d) => d.id === id)) return 'closed';
+		return [...this.#assets, ...this.#debts].some((r) => r.id === id) ? 'open' : undefined;
+	}
+
+	/** MA-309: a record or a plan item deleted on an admin's Confirm and second check: it leaves every list and total and
+	 * is kept; a chat-made plan item that pays it pauses with it. A second delete of the same id is refused. */
+	deleteRecord(id: string, by: string, at: Date): StubDeleted {
+		if (this.isDeleted(id)) throw new Error('That is deleted already.');
+		const paused = this.#plans.filter((p) => p.target === id && planStatus(this, p.id) === 'active').map((p) => p.id);
+		const assetAt = this.#assets.findIndex((a) => a.id === id);
+		const debtAt = this.#debts.findIndex((d) => d.id === id);
+		const asset = this.#assets[assetAt];
+		const debt = this.#debts[debtAt];
+		let gone: StubDeleted;
+		if (asset) {
+			gone = { id, kind: 'asset', record: asset, index: assetAt, by, at, paused };
+			this.#assets = this.#assets.filter((a) => a.id !== id);
+		} else if (debt) {
+			gone = { id, kind: 'debt', record: debt, index: debtAt, by, at, paused };
+			this.#debts = this.#debts.filter((d) => d.id !== id);
+		} else if ([...this.plansSet.plan_items, ...this.#plans].some((p) => p.id === id)) {
+			gone = { id, kind: 'plan', index: -1, by, at, paused: [] };
+		} else {
+			throw new Error('No such record.');
+		}
+		for (const plan of paused)
+			this.changePlan({ id: plan, field: 'status', value: 'paused', by, at, audit: 'paused with the loan it pays' });
+		this.#deleted = [...this.#deleted, gone];
+		this.lastChange = { recordId: id, at, how: 'deleted in the chat' };
+		return gone;
+	}
+
+	/** MA-309: a restore, on an admin's Confirm and second check: the record comes back where it was, with its history,
+	 * and the plan items paused with it resume. */
+	restoreRecord(id: string, by: string, at: Date): StubDeleted {
+		const gone = this.#deleted.find((d) => d.id === id);
+		if (!gone) throw new Error('That is not deleted.');
+		this.#deleted = this.#deleted.filter((d) => d !== gone);
+		if (gone.kind === 'asset' && gone.record) {
+			const record = gone.record as StubAsset;
+			this.#assets = [...this.#assets.slice(0, gone.index), record, ...this.#assets.slice(gone.index)];
+		} else if (gone.kind === 'debt' && gone.record) {
+			const record = gone.record as StubDebt;
+			this.#debts = [...this.#debts.slice(0, gone.index), record, ...this.#debts.slice(gone.index)];
+		}
+		for (const plan of gone.paused)
+			this.changePlan({ id: plan, field: 'status', value: 'active', by, at, audit: 'back with the loan it pays' });
+		this.lastChange = { recordId: id, at, how: 'restored in the chat' };
+		return gone;
+	}
+}
+
+/** A plan item's status from its own changes: the last status change, else active. */
+function planStatus(h: StubHousehold, id: string): string {
+	return h.planChanges.findLast((c) => c.id === id && c.field === 'status')?.value ?? 'active';
+}
+
+/** A debt put back in the list in the figure set's order (MA-309's Undo on a close). */
+function placed(list: readonly StubDebt[], debt: StubDebt, at: number, order: readonly StubDebt[]): StubDebt[] {
+	if (at < 0) return [...list, debt];
+	const rank = (d: StubDebt) => order.findIndex((x) => x.id === d.id);
+	const i = list.findIndex((d) => rank(d) > at || rank(d) === -1);
+	return i === -1 ? [...list, debt] : [...list.slice(0, i), debt, ...list.slice(i)];
 }

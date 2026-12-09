@@ -7,11 +7,14 @@
 	import Eye from '@lucide/svelte/icons/eye';
 	import Paperclip from '@lucide/svelte/icons/paperclip';
 	import ShieldX from '@lucide/svelte/icons/shield-x';
+	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import Trash from '@lucide/svelte/icons/trash';
 	import { resolve } from '$app/paths';
 	import type { RowDetail } from '#lib/api/audit.ts';
 	import FileTile from './FileTile.svelte';
 	import Said from './Said.svelte';
+	import { shellIfAny } from '#lib/components/shell/actions.ts';
+	import { TestIDs } from '#lib/test-ids.ts';
 
 	let {
 		detail,
@@ -23,6 +26,8 @@
 		solo?: boolean;
 		onOpen: (file: string, opener: HTMLElement) => void;
 	} = $props();
+	// MA-309: Audit only reads; an admin's restore is drafted in the chat, still a card, Confirm and the second check
+	const shell = shellIfAny();
 </script>
 
 <aside class="mp-card au-insp" class:solo aria-label="The chosen change">
@@ -118,4 +123,22 @@
 			<p class="au-fnote pp"><Paperclip class="lc" aria-hidden="true" /><span>{detail.noFile}</span></p>
 		{/if}
 	</section>
+	{#if detail.restore && shell}
+		{@const words = detail.restore}
+		<section>
+			<button
+				type="button"
+				class="mp-btn mp-btn-tinted mp-btn-small"
+				data-testid={TestIDs.auditRestore}
+				onclick={() => {
+					shell.compose(words, 'Audit');
+				}}
+			>
+				<RotateCcw class="lc" aria-hidden="true" />Restore it in the chat
+			</button>
+			<p class="mp-foot mp-ink2 pp">
+				For admins: opens the chat with “{words}” drafted, still a card, Confirm and the second check.
+			</p>
+		</section>
+	{/if}
 </aside>

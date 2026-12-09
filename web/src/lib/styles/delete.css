@@ -1,0 +1,101 @@
+/* The delete, restore and close card (MA-309), ported from the picked board's own rules (docs/design/app-v1/Web v4 ·
+   Delete and restore.dc.html, g1 and gclose). The card's frame, rows, actions and foot are shell.css's, its over line,
+   title, rows, tag, info line and Technical fold register.css's (.rg); everything here is scoped to .dl. The red Confirm
+   is the design system's --mp-alert ("destructive actions only") with --mp-on-alert, drawn as the board's .btn-alert,
+   which is proposed for ds-v1 and not yet in it. Every colour is a DS v1 token. */
+
+.dl .dl-alert {
+	background: var(--mp-alert);
+	color: var(--mp-on-alert);
+}
+.dl .dl-alert:hover {
+	color: var(--mp-on-alert);
+	filter: brightness(0.94);
+}
+.dl .cc-h .mp-foot {
+	margin-top: 2px;
+}
+.dl-sec {
+	font: 600 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+	padding: 12px 0 4px;
+	letter-spacing: 0.01em;
+}
+.dl-sec:first-child {
+	padding-top: 2px;
+}
+.dl-sec + .kvr {
+	border-top: 0;
+}
+.dl .dl-kv .kvl {
+	max-width: 40%;
+}
+.dl .dl-kv .kvv {
+	font-weight: 600;
+}
+.dl-sub {
+	text-align: right;
+	text-wrap: pretty;
+}
+.dl-ba {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: flex-end;
+	gap: 2px 6px;
+	font-variant-numeric: tabular-nums;
+}
+.dl-ba .dl-b {
+	font-weight: 400;
+	color: var(--mp-ink-2);
+}
+.dl-ba .dl-ar {
+	width: 14px;
+	height: 14px;
+	color: var(--mp-ink-2);
+	align-self: center;
+}
+.dl-ba.sm b {
+	font-weight: 600;
+	color: var(--mp-ink);
+}
+.dl-keep {
+	padding: 2px 0 4px;
+}
+.dl-asksrow {
+	padding: 0 16px 12px;
+	margin-top: -6px;
+}
+.dl-dep {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	margin: 10px 0 4px;
+	padding: 10px 12px;
+	border-radius: 14px;
+	background: var(--mp-pause-bg);
+	color: var(--mp-ink);
+	font: 400 14px/19px var(--mp-font);
+}
+.dl-dep > .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	margin-top: 1px;
+	color: var(--mp-pause);
+}
+.dl-skl {
+	display: block;
+	height: 12px;
+	border-radius: 6px;
+	background: var(--mp-surface-2);
+}
+.dl-work {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 4px 0 6px;
+}
+.dl-bad {
+	color: var(--mp-alert);
+}

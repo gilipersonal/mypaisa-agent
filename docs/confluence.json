@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 124,
-   "sha256": "73fbb36c42043354ab7a72f701240100f10848c8785a140fa5f2ac09ca6617b1",
-   "source_sha256": "73fbb36c42043354ab7a72f701240100f10848c8785a140fa5f2ac09ca6617b1",
+   "version": 125,
+   "sha256": "3e2aca3ba1115e58b8ec4bf0220e657d0d44ea7e3acb3e723c58d0a71e8f57a2",
+   "source_sha256": "3e2aca3ba1115e58b8ec4bf0220e657d0d44ea7e3acb3e723c58d0a71e8f57a2",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -42,9 +42,9 @@
   "screens": {
    "id": "197153",
    "title": "Screens, area by area",
-   "version": 35,
-   "sha256": "ac84bf178a3c5ef6ad8ddc96ebf2c1714ddd1faa5e620e08b76995d2e8c76fbd",
-   "source_sha256": "ac84bf178a3c5ef6ad8ddc96ebf2c1714ddd1faa5e620e08b76995d2e8c76fbd",
+   "version": 36,
+   "sha256": "65645744d047f094d212426076c643cfc711ae5df401be4e40ec897577d047bc",
+   "source_sha256": "65645744d047f094d212426076c643cfc711ae5df401be4e40ec897577d047bc",
    "readback_sha256": "146f2dc41deff3461f57643b3587e1088e0adb78465ebf5423cc22cb7605c224",
    "readback_source_sha256": "c257d1862fdca7d8a14058e348c6fceccc4093a9e6f66ea40e6c7b894b33bff6",
    "readback_ok": true,
@@ -108,13 +108,13 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 48,
-   "sha256": "b6fff676e45443be04574be4c206e4b2d158f0a974ba544bd67e041547c4387a",
-   "source_sha256": "b6fff676e45443be04574be4c206e4b2d158f0a974ba544bd67e041547c4387a",
-   "readback_sha256": "bf7de03e14d3a54a819b1f0e819aa77a3645dc271449c184bb1ea1756264aa58",
-   "readback_source_sha256": "b6fff676e45443be04574be4c206e4b2d158f0a974ba544bd67e041547c4387a",
+   "version": 49,
+   "sha256": "68e36c81d985554f7e1b5d5df0525fbd932fbda54adaf916f9c310ae5fade4bb",
+   "source_sha256": "68e36c81d985554f7e1b5d5df0525fbd932fbda54adaf916f9c310ae5fade4bb",
+   "readback_sha256": "3cc8bde465b1ac2034b4f69d1e453e4759b987cf01dbf754799f98b9ae7cbf6b",
+   "readback_source_sha256": "68e36c81d985554f7e1b5d5df0525fbd932fbda54adaf916f9c310ae5fade4bb",
    "readback_ok": true,
-   "readback_at": "2026-12-09T16:04:47Z"
+   "readback_at": "2026-12-09T18:28:59Z"
   },
   "phase-03": {
    "id": "327959",
@@ -319,13 +319,13 @@
   "screens-register": {
    "id": "295022",
    "title": "Screens · Registering and check-ins",
-   "version": 16,
-   "sha256": "409b5fd4b6b1f5874c99d6635ff56a9b39259a052e087f566a5f6ff08f85bc34",
-   "source_sha256": "409b5fd4b6b1f5874c99d6635ff56a9b39259a052e087f566a5f6ff08f85bc34",
-   "readback_sha256": "c4cd983c08ed52446e8db311ce8a657143b0a36dda4f9cb865c26bab01d8f139",
-   "readback_source_sha256": "409b5fd4b6b1f5874c99d6635ff56a9b39259a052e087f566a5f6ff08f85bc34",
+   "version": 17,
+   "sha256": "478f1066e958bcdd69a928f6385ee0c6111b47c8477b635d51507206c681aa2d",
+   "source_sha256": "478f1066e958bcdd69a928f6385ee0c6111b47c8477b635d51507206c681aa2d",
+   "readback_sha256": "f4c3eaef9d610009f7d70d28ba1645d659789cb131f61ec8dda4c5426ca1522e",
+   "readback_source_sha256": "478f1066e958bcdd69a928f6385ee0c6111b47c8477b635d51507206c681aa2d",
    "readback_ok": true,
-   "readback_at": "2026-12-09T15:28:39Z"
+   "readback_at": "2026-12-09T18:28:52Z"
   },
   "screens-assets": {
    "id": "66185",
@@ -495,13 +495,13 @@
   "rec-a-writing": {
    "id": "1736705",
    "title": "✍️ §4.9 to §4.10 · Commitments, check-ins and writing",
-   "version": 24,
-   "sha256": "77cc90e6da86f09da6fd1ad47a289d0d6aa87344f81b1b871e1e733bd721ca08",
-   "source_sha256": "77cc90e6da86f09da6fd1ad47a289d0d6aa87344f81b1b871e1e733bd721ca08",
-   "readback_sha256": "929d87fd9dbb2c9def640fd573d032359697ad7617b99c160e8e0e0e2e78eb54",
-   "readback_source_sha256": "229d169039fe0b7ed16974c75b8a24ffad6c2fdebd3d3bd84cca5883d51977a2",
+   "version": 25,
+   "sha256": "7c6f02ce0e87e321caa15fbba76210165a8479733cf212bb506e0eae823f5aab",
+   "source_sha256": "7c6f02ce0e87e321caa15fbba76210165a8479733cf212bb506e0eae823f5aab",
+   "readback_sha256": "e2989aa294c7e8885d281540dac8905ff251c75ed41032167808a793cc70b87a",
+   "readback_source_sha256": "7c6f02ce0e87e321caa15fbba76210165a8479733cf212bb506e0eae823f5aab",
    "readback_ok": true,
-   "readback_at": "2026-11-26T11:33:38Z"
+   "readback_at": "2026-12-09T18:27:43Z"
   },
   "rec-a-engine": {
    "id": "1147045",
@@ -925,9 +925,9 @@
   },
   "phase-02-web.jpg": {
    "page": "phase-02",
-   "media": "55c692ea-b92c-4118-b1f6-bd3082f84a8e",
+   "media": "2b83c405-9449-4de9-b199-5140a10357a0",
    "collection": "contentId-197173",
-   "source": "8eecdc3f01a53c601664afde79a849b8c1c600bfa3d7b5a46502e85665368c6e"
+   "source": "8ec4489f02c0ec88ce8abb1c0b30bf4b1e6368c28015e71c024c875de57025a4"
   },
   "phase-02-ios.jpg": {
    "page": "phase-02",
@@ -2851,9 +2851,9 @@
   },
   "screens-register-web-v4-delete-and-restore.jpg": {
    "page": "screens-register",
-   "media": "ca2e8a4f-d60c-4b61-9a2b-a0359faaf4f6",
+   "media": "98f2bb83-8f28-4a34-a87d-72e118049c86",
    "collection": "contentId-295022",
-   "source": "7fec956f9d3785b2f3ae170a25f5834be0c94e731eff58a232500c1088fcef80"
+   "source": "549c45e61e8b85f6f87fe3532417fbf2a5303a4a0374ead10fab0a3b862624b5"
   },
   "screens-assets-web-v5-lists-1a.jpg": {
    "page": "screens-assets",
@@ -2872,7 +2872,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "2943762a40fdfe8a3ecde8ba7de52c3b8552aae75d649bb259652fca3bc8a5b5"
+   "sha256": "e3244d1adc9c286fb144e63686b9653e62ec93cf5a72d37c1f3f3ca9fda204e4"
   }
  }
 }

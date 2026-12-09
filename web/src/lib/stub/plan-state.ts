@@ -172,7 +172,10 @@ const PART_WORD: Record<PlanField, string> = { amount: 'amount', start: 'starts'
 
 /** Every plan item as it stands, in the order it starts. Changes are applied in the order they were made. */
 export function standingPlans(h: StubHousehold): Standing[] {
-	const plans = [...h.plansSet.plan_items.map((p) => fromSetItem(h, p)), ...h.plans.map((p) => fromAdded(h, p))];
+	// MA-309: a deleted plan item leaves every view and run; its version and audit rows are kept
+	const plans = [...h.plansSet.plan_items.map((p) => fromSetItem(h, p)), ...h.plans.map((p) => fromAdded(h, p))].filter(
+		(p) => !h.isDeleted(p.id)
+	);
 	const byId = new Map(plans.map((p) => [p.id, p]));
 	interface Step {
 		at: Date;

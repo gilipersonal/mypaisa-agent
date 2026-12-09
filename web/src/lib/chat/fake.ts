@@ -39,6 +39,7 @@ import { RegisterScript } from './register.ts';
 import { SetupScript, setupScenarioOf, type SetupScenario } from './setup.ts';
 import type { CardAction, ChatTransport, OpenAsk, Outgoing } from './transport.ts';
 import { WaysScript } from './ways.ts';
+import { DeleteScript, deleteRunOf, type RecordedWhat } from './delete.ts';
 
 export interface Clock {
 	now(): Date;
@@ -155,6 +156,8 @@ export interface BasicsOptions {
 	files?: FileLedger;
 	/** MA-37: `?upload=stop`: the first file's upload stops, so it is not sent and offers Try again. */
 	uploadStops?: boolean;
+	/** MA-309: the audit row a delete, a restore or a close writes, to the ledger Audit reads. */
+	records?: (what: RecordedWhat, id: string, name: string, by: string, at: string) => void;
 }
 
 /** The address's own: `?setup=owner|invited` (with `?save=`), and `?pause=fail`. */
@@ -242,6 +245,8 @@ export class FakeTransport implements ChatTransport {
 	/** MA-37: a file in the chat, kept, then read into the c2 card (`./file-chat.ts`). */
 	#files: FileScript;
 	#ledger: FileLedger | undefined;
+	/** MA-309: delete and restore through the chat, and a debt closed when it was paid off (`./delete.ts`). */
+	#delete: DeleteScript;
 	#stopUpload: boolean;
 	/** The frame each message and card first reached the conversation in: where the conversation draws it, so the newest
 	 * card asking for typed words is known whatever script's it is (R2-f1). */
@@ -267,6 +272,19 @@ export class FakeTransport implements ChatTransport {
 		this.#days = days;
 		this.#ledger = basics.files;
 		this.#stopUpload = basics.uploadStops === true;
+		this.#delete = new DeleteScript(
+			{
+				emit: (event, data) => {
+					this.#emit(event, data);
+				},
+				later: (fn, ms) => this.clock.later(fn, ms),
+				now: () => this.clock.now(),
+				household: () => this.household,
+				days,
+				...(basics.records ? { record: basics.records } : {})
+			},
+			deleteRunOf(typeof location === 'undefined' ? '' : location.search)
+		);
 		this.#files = new FileScript({
 			emit: (event, data) => {
 				this.#emit(event, data);
@@ -399,6 +417,10 @@ export class FakeTransport implements ChatTransport {
 		// MA-37: a card read from a file; a Confirm that wrote gets the reply a confirmed change gets
 		if (this.#files.owns(cardId)) {
 			if (this.#files.tap(cardId, action)) this.#done(cardId, false);
+			return Promise.resolve();
+		}
+		if (this.#delete.owns(cardId)) {
+			this.#delete.tap(cardId, action);
 			return Promise.resolve();
 		}
 		if (this.#setup.owns(cardId)) {
@@ -553,6 +575,7 @@ export class FakeTransport implements ChatTransport {
 			return true;
 		}
 		if (
+			this.#delete.start(message) ||
 			this.#budget.start(message) ||
 			this.#plans.start(message) ||
 			this.#ways.answer(message) ||
@@ -588,7 +611,8 @@ export class FakeTransport implements ChatTransport {
 			this.#flows.open(),
 			this.checkIns?.open(),
 			this.#files.open(),
-			this.#register.open()
+			this.#register.open(),
+			this.#delete.open()
 		];
 		return asks.reduce<OpenAsk | undefined>(
 			(newest, a) => (a && (!newest || at(a) > at(newest)) ? a : newest),
