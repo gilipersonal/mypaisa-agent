@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 122,
-   "sha256": "d07ae209033ad7fd0b9657e6e540c56b9b631c585c5ad970d040d41feefbc555",
-   "source_sha256": "d07ae209033ad7fd0b9657e6e540c56b9b631c585c5ad970d040d41feefbc555",
+   "version": 124,
+   "sha256": "73fbb36c42043354ab7a72f701240100f10848c8785a140fa5f2ac09ca6617b1",
+   "source_sha256": "73fbb36c42043354ab7a72f701240100f10848c8785a140fa5f2ac09ca6617b1",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -108,13 +108,13 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 47,
-   "sha256": "32de5fc1e986872742ffb5b21fd8808957f9a572b927e2fde58e5f13a76c0fd8",
-   "source_sha256": "32de5fc1e986872742ffb5b21fd8808957f9a572b927e2fde58e5f13a76c0fd8",
-   "readback_sha256": "e1ead631dde731c728ad253690929ce94548063029bf70cc5cdc69c5832d721f",
-   "readback_source_sha256": "32de5fc1e986872742ffb5b21fd8808957f9a572b927e2fde58e5f13a76c0fd8",
+   "version": 48,
+   "sha256": "b6fff676e45443be04574be4c206e4b2d158f0a974ba544bd67e041547c4387a",
+   "source_sha256": "b6fff676e45443be04574be4c206e4b2d158f0a974ba544bd67e041547c4387a",
+   "readback_sha256": "bf7de03e14d3a54a819b1f0e819aa77a3645dc271449c184bb1ea1756264aa58",
+   "readback_source_sha256": "b6fff676e45443be04574be4c206e4b2d158f0a974ba544bd67e041547c4387a",
    "readback_ok": true,
-   "readback_at": "2026-12-09T15:28:39Z"
+   "readback_at": "2026-12-09T16:04:47Z"
   },
   "phase-03": {
    "id": "327959",
@@ -240,9 +240,9 @@
   "phase-14": {
    "id": "328019",
    "title": "Phase 14 · Indian holdings and the existing Indian portfolio",
-   "version": 29,
-   "sha256": "e0506d3ef96d447b10fc0853fdc56eaadd9cde130162f4ee257cdd2964634439",
-   "source_sha256": "e0506d3ef96d447b10fc0853fdc56eaadd9cde130162f4ee257cdd2964634439",
+   "version": 31,
+   "sha256": "5e9a039f71671dbd1dae20b0fa3cae020ef4db4466d20531c9a9a37c2864e6ee",
+   "source_sha256": "5e9a039f71671dbd1dae20b0fa3cae020ef4db4466d20531c9a9a37c2864e6ee",
    "readback_sha256": "0505a8067f0a8daeae6515966943f30d7d4ee4e18568ff13e3ecda05c44b2f85",
    "readback_source_sha256": "d36aa930b325bd3d654603e471d93a7a837e14b40aaae239018925f35b1a0de4",
    "readback_ok": true,
@@ -407,13 +407,13 @@
   "guardrails": {
    "id": "1540178",
    "title": "Guardrails and evals: how the agents are guarded and tested",
-   "version": 26,
-   "sha256": "e98541776ead7bef8d1e8bce692b830af7849bed236a68f7f351996d4840ff0f",
-   "source_sha256": "e98541776ead7bef8d1e8bce692b830af7849bed236a68f7f351996d4840ff0f",
-   "readback_sha256": "0cc58e8824169c373aaf0a02a96f40f44b8bb0befd7059f740b7044250317749",
-   "readback_source_sha256": "e98541776ead7bef8d1e8bce692b830af7849bed236a68f7f351996d4840ff0f",
+   "version": 27,
+   "sha256": "2be11ad54591ea077278771196a56c37b92ee95bd2229acf54183eac91872a57",
+   "source_sha256": "2be11ad54591ea077278771196a56c37b92ee95bd2229acf54183eac91872a57",
+   "readback_sha256": "d405fd3a35f6d318ae74958eb2e32996abdd7d18b643bc5a602792aa0bb263e9",
+   "readback_source_sha256": "2be11ad54591ea077278771196a56c37b92ee95bd2229acf54183eac91872a57",
    "readback_ok": true,
-   "readback_at": "2026-12-09T15:28:39Z"
+   "readback_at": "2026-12-09T16:04:46Z"
   },
   "rec": {
    "id": "1703937",
@@ -473,13 +473,13 @@
   "rec-a-registry": {
    "id": "1442042",
    "title": "🗂️ §4 · The holdings registry and the data model",
-   "version": 31,
-   "sha256": "66c734b8348558592ec2106316cd86d107b6b129a3a75dccd26b9e65a4475ee7",
-   "source_sha256": "66c734b8348558592ec2106316cd86d107b6b129a3a75dccd26b9e65a4475ee7",
-   "readback_sha256": "b058ec48817824f51496ee00ab0272fb81b095886b9e32dde5f5fea6c0d69241",
-   "readback_source_sha256": "66c734b8348558592ec2106316cd86d107b6b129a3a75dccd26b9e65a4475ee7",
+   "version": 32,
+   "sha256": "df1b5378b5cd8a40b6e6cac15b5edb4f28e86e894e41f5e7420fbf9b08e049bb",
+   "source_sha256": "df1b5378b5cd8a40b6e6cac15b5edb4f28e86e894e41f5e7420fbf9b08e049bb",
+   "readback_sha256": "4ca45c89f26677e9815dde9e3ad3285c483d57920b9562dd604d237c859bf753",
+   "readback_source_sha256": "df1b5378b5cd8a40b6e6cac15b5edb4f28e86e894e41f5e7420fbf9b08e049bb",
    "readback_ok": true,
-   "readback_at": "2026-12-09T15:28:28Z"
+   "readback_at": "2026-12-09T16:04:47Z"
   },
   "rec-a-identity": {
    "id": "1540282",
@@ -539,13 +539,13 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 80,
-   "sha256": "6280dbde95d07cad782ce9ebb03df893227ce1193a8a08381dc72ec2a7afbbd9",
-   "source_sha256": "6280dbde95d07cad782ce9ebb03df893227ce1193a8a08381dc72ec2a7afbbd9",
-   "readback_sha256": "2e347981cafca446e734b871aefd3c3403910dfdfa0d6ebd0b6de2e94ac72797",
-   "readback_source_sha256": "dc93201ab3a0f316ebaa72998ac07d4e01c5c1a0de2716493aec678cb0b37126",
+   "version": 81,
+   "sha256": "1b045f1ae9e1d108ca1ad2985101a32dd2fa8a8afee62609efb03dcd201f9076",
+   "source_sha256": "1b045f1ae9e1d108ca1ad2985101a32dd2fa8a8afee62609efb03dcd201f9076",
+   "readback_sha256": "4c4deb8cd1bdddb60e1d181b782a521e581f55c58e32e5c137bc2d909b7022e6",
+   "readback_source_sha256": "1b045f1ae9e1d108ca1ad2985101a32dd2fa8a8afee62609efb03dcd201f9076",
    "readback_ok": true,
-   "readback_at": "2026-12-01T22:01:15Z"
+   "readback_at": "2026-12-09T16:05:42Z"
   },
   "rec-a-observability": {
    "id": "1671230",
@@ -2872,7 +2872,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "bd1469a46601249c58737c15ae1d390d5a2a802f0623a5f895a39d5fa4addca8"
+   "sha256": "2943762a40fdfe8a3ecde8ba7de52c3b8552aae75d649bb259652fca3bc8a5b5"
   }
  }
 }

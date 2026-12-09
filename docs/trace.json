@@ -1093,6 +1093,7 @@
         "web/src/lib/components/audit/AuditPage.svelte",
         "web/src/lib/components/audit/FileCard.svelte",
         "web/src/lib/components/audit/FileCardCase.svelte",
+        "web/src/lib/components/audit/FileViewer.svelte",
         "web/src/lib/components/audit/FileRows.svelte",
         "web/src/lib/components/chat/ChatPanel.svelte",
         "web/src/lib/components/chat/Composer.svelte",
