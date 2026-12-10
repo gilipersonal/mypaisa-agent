@@ -26,7 +26,9 @@ if ! ddb_up; then
   docker info >/dev/null 2>&1 || { echo "DynamoDB Local is not running and Docker is not available: start Docker Desktop" >&2; exit 1; }
   docker compose -f ../scripts/local/compose.yaml up -d --wait ddb
 fi
-if docker inspect mypaisa-local-ddb-1 --format '{{range .Mounts}}{{.Name}} {{end}}' 2>/dev/null | grep -q mypaisa-local-ddb-owner; then
+# Counted, never `| grep -q` under pipefail, which can pass on a broken pipe (lesson 49).
+owner_mounts=$(docker inspect mypaisa-local-ddb-1 --format '{{range .Mounts}}{{.Name}} {{end}}' 2>/dev/null | grep -c mypaisa-local-ddb-owner || true)
+if [[ "${owner_mounts:-0}" -gt 0 ]]; then
   echo "the owner's own database is up: run scripts/local/stack.sh up (household-v5) before the gates" >&2
   exit 1
 fi

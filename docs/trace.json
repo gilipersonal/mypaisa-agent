@@ -6117,6 +6117,22 @@
       ]
     },
     {
+      "key": "MA-389",
+      "type": "Task",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "Confluence pages over about 100 KB can be published whole: a path that sends the generated file's bytes, so Phase 0's board counts and other image captions can change",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "17.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "notes": "Found in MA-387 (10 Dec 2026): Phase 0's page (163 KB) is too big for a publish lane to send byte for byte, and targeted edits cannot reach an image block, so its two preview captions still read 7 boards where the repo says 8 (published v149, every other change by targeted edits)."
+    },
+    {
       "key": "MA-195",
       "type": "Story",
       "epic": "MA-10",

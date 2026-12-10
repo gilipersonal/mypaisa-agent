@@ -4,6 +4,7 @@ this process, or since MA-387 the containers of `compose.yaml` (DynamoDB Local, 
 import os
 from dataclasses import dataclass
 from ipaddress import ip_address
+from pathlib import Path
 from urllib.parse import urlsplit
 
 HOST = "127.0.0.1"
@@ -27,9 +28,14 @@ TABLE_ATTRIBUTES = (("pk", "S"), ("sk", "S"))
 TABLE_BILLING = "PAY_PER_REQUEST"
 
 
+# Docker writes this file into every container; an environment variable alone could be set on the laptop by mistake.
+DOCKERENV = Path("/.dockerenv")
+
+
 def in_docker() -> bool:
-    """True inside `compose.yaml`'s `api` container, which sets MYPAISA_LOCAL_DOCKER=1 (MA-387)."""
-    return os.environ.get("MYPAISA_LOCAL_DOCKER") == "1"
+    """True inside `compose.yaml`'s `api` container: it sets MYPAISA_LOCAL_DOCKER=1, and Docker's own marker file is
+    there (MA-387). Both, so the variable set on the laptop by hand never widens the bind or the allowed peers."""
+    return os.environ.get("MYPAISA_LOCAL_DOCKER") == "1" and DOCKERENV.exists()
 
 
 def is_loopback(host: str | None) -> bool:

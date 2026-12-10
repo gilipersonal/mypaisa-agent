@@ -148,6 +148,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-384 | The household-v5 stub prices four holdings of 32, has no buy history for 27, and values UJAAS at nothing | To Do | §8.4 | none |  |
 | MA-385 | CI's Backend and Security scans jobs fail every pull request: filelock 4.2.7's new advisories and glob's GHSA-c6wh-w8c3-cv3g | In Progress | §13, §17.4 | none |  |
 | MA-387 | The local stack runs in Docker: DynamoDB Local, ElasticMQ, moto, the OpenTelemetry Collector and Jaeger, WireMock and the api's own image, with the owner's own figures on his laptop only | In Progress | §12, §17.1 | none |  |
+| MA-389 | Confluence pages over about 100 KB can be published whole: a path that sends the generated file's bytes, so Phase 0's board counts and other image captions can change | To Do | §17.4 | none |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 

@@ -392,6 +392,10 @@ Claude's:
   git-ignored file, on his laptop only; the seeding itself is MA-110's, as
   it writes through MA-27's write service. The adapters' integration tests
   run against DynamoDB Local on the laptop and in CI.
+- **Large Confluence pages published whole (MA-389):** a page over about
+  100 KB (Phase 0's is 163 KB) is sent from its generated file's bytes, not
+  retyped by a publish lane, so an image's caption can change too (targeted
+  edits cannot reach an image block).
 - **The seed (MA-110):** dev and the laptop seeded and hydrated with one
   illustrative household of every kind, in the UK and India, with years of
   events (salary history, EMIs paid, valuations, SIPs, statements), from the
@@ -2471,7 +2475,7 @@ How the dates are worked out:
 <!-- roadmap:start -->
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
-| 0 Foundations at every door | 83 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
+| 0 Foundations at every door | 83.5 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 114.75 (and 0.5 of yours) | 92 | Fri 12 Feb 2027 | Fri 25 Jun 2027 |
 | 2 The first record: one dynamic structure, one write path | 57.5 | 46 | Mon 28 Jun 2027 | Tue 31 Aug 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Wed 1 Sep 2027 | Tue 21 Sep 2027 |

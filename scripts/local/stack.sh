@@ -10,8 +10,10 @@
 #   scripts/local/stack.sh ps | logs [service]
 #
 # The owner's database (Arun, 10 Dec 2026: "My real file, laptop only") is its own volume, mypaisa-local-ddb-owner.
-# Every --owner action refuses to run under Claude Code or a crew agent (CLAUDECODE is set there), so no agent ever
-# reads his figures; agents, tests and CI use the household-v5 volume alone.
+# Every --owner action refuses to run under Claude Code or a crew agent (CLAUDECODE is set there), and `check` and the
+# backend gate refuse while that volume is up; agents, tests and CI use the household-v5 volume alone. This keeps an
+# agent from stumbling onto his figures; it is not a wall against a process that sets out to read them: while his
+# database is up, anything on this machine can reach 127.0.0.1:8000 (docs/security/threat-model.md, A12).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"
@@ -34,6 +36,13 @@ owner_only() {
 }
 
 volume_for() { if [[ "${1:-}" == "--owner" ]]; then echo "$owner_volume"; else echo "$v5_volume"; fi; }
+
+owner_up() {
+  # Counted, never `| grep -q` under pipefail, which can pass on a broken pipe (lesson 49).
+  local n
+  n=$(docker inspect mypaisa-local-ddb-1 --format '{{range .Mounts}}{{.Name}} {{end}}' 2>/dev/null | grep -c "$owner_volume" || true)
+  [[ "${n:-0}" -gt 0 ]]
+}
 
 cmd="${1:-}"
 shift || true
@@ -83,6 +92,7 @@ case "$cmd" in
     ;;
   check)
     need_docker
+    owner_up && die "the owner's own database is up: check runs on household-v5's (stack.sh up) and writes a scratch key"
     uv run --directory "$repo/backend" python "$here/stack_check.py"
     ;;
   ps) need_docker; "${compose[@]}" ps ;;
