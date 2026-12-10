@@ -6099,7 +6099,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The local stack runs in Docker: DynamoDB Local, ElasticMQ, moto, the OpenTelemetry Collector and Jaeger, WireMock and the api's own image, with the owner's own figures on his laptop only",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [],
       "arch": [
         "12",
@@ -6108,7 +6108,13 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Arun, 10 Dec 2026: \"lets do all docker approach\"; DynamoDB Local over moto for the database; the owner's data \"My real file, laptop only\": seeded only by him into its own Docker volume, never by an agent, never in the repo or AWS. Design: docs/backend/home-slice-design.md section 5a. Built before MA-270, whose integration tests need it."
+      "notes": "Arun, 10 Dec 2026: \"lets do all docker approach\"; DynamoDB Local over moto for the database; the owner's data \"My real file, laptop only\": seeded only by him into its own Docker volume, never by an agent, never in the repo or AWS. Design: docs/backend/home-slice-design.md section 5a. Built before MA-270, whose integration tests need it. Built 10 Dec 2026: scripts/local/compose.yaml (ddb, sqs, aws, otel, jaeger, prices, api; stream under the images profile), stack.sh (up, down, reset, seed, check, ps, logs; --owner refused under Claude Code and its agents), stack_check.py (every service and the chat journey through ElasticMQ and DynamoDB Local), docker/ (the api image, ElasticMQ's queues with dead letters, the collector, WireMock), aws.py one endpoint per service and every resource made only if missing; the backend gate starts ddb and refuses the owner's database; CI's Backend job runs ddb as a service container; the table is held equal to Terraform's. Left, by its owner: seeding household-v5 and the owner's file is MA-110's (it writes through MA-27's write service; seed says so and loads nothing until then); the Lambda emulator profile comes with the first handler (MA-266, MA-347). Found: DynamoDB keeps a number's value, not its digits (2050.00 comes back 2050), so MA-270's serde formats from the kind's currency. Started without the start check, by the owner's choice.",
+      "code": [
+        "backend/tests/integration",
+        "backend/tests/local/test_table_definition.py",
+        "backend/tests/local/test_docker_mode.py",
+        "backend/CLAUDE.md"
+      ]
     },
     {
       "key": "MA-195",

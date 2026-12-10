@@ -382,13 +382,16 @@ Claude's:
   compose file, `scripts/local/compose.yaml`, run by `scripts/local/stack.sh`,
   holds every stand-in for AWS: AWS's own DynamoDB Local, ElasticMQ for SQS,
   a moto server for S3, SNS and SSM, the OpenTelemetry Collector with Jaeger,
-  WireMock for the price feeds, and the api's own `stream` image (a `lambda`
-  profile runs the `lambda` image under the Lambda Runtime Interface
-  Emulator). Pinned by digest, bound to 127.0.0.1, no credentials. Two
+  WireMock for the price feeds, and the local app on the backend's locked
+  dependencies; `stack.sh up --images` also runs the shipped `stream` image
+  (the Lambda emulator's profile comes with MA-266). Pinned by digest,
+  bound to 127.0.0.1, no credentials; `stack.sh check` proves every service
+  and the chat journey through them. Two
   databases: household-v5 by default, for agents, tests and CI; and the
   owner's own figures, seeded only by him (`stack.sh seed --owner`) from his
-  git-ignored file, on his laptop only. The adapters' integration tests run
-  against DynamoDB Local on the laptop and in CI.
+  git-ignored file, on his laptop only; the seeding itself is MA-110's, as
+  it writes through MA-27's write service. The adapters' integration tests
+  run against DynamoDB Local on the laptop and in CI.
 - **The seed (MA-110):** dev and the laptop seeded and hydrated with one
   illustrative household of every kind, in the UK and India, with years of
   events (salary history, EMIs paid, valuations, SIPs, statements), from the

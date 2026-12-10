@@ -53,6 +53,7 @@ jira-flow `backend` gate and CI's Backend job:
 | Format | `uv run ruff format --check . ../scripts/local` (Black-compatible, so Black itself is not run) |
 | Types | `uv run pyright` (strict, `backend/src/` and `backend/tests/`; `scripts/local/` too, its boto3 files on basic) |
 | Layers | `uv run lint-imports` |
+| DynamoDB Local | answering on 127.0.0.1:8000, started from `scripts/local/compose.yaml` if not; refused while the owner's own database is up (MA-387) |
 | Tests | `uv run pytest --cov --cov-fail-under=90` (branch coverage) |
 | Audit | `uv run pip-audit --skip-editable` |
 
@@ -63,6 +64,8 @@ jira-flow `backend` gate and CI's Backend job:
 - Python 3.14, `uv` only (`uv add`, `uv run`); no `pip install` into the project.
 - Types on everything; `X | None`, never `Optional`. Absolute imports only.
 - A test for every behaviour, named for what it proves (`test_not_ready_is_a_503_naming_the_failed_check`).
-  Fakes for the ports live in `tests/fakes.py`; no test reaches AWS (moto for the adapters, MA-270).
+  Fakes for the ports live in `tests/fakes.py`; no test reaches AWS: the adapters' integration tests run against AWS's
+  own DynamoDB Local in `tests/integration/` (MA-387), which the gate starts if it is not up and CI runs as a service
+  container; moto stays for S3 and SQS in the local stack's own tests.
 - No TODO without its story: write `MA-<n>` and file the story if there is none (`.claude/rules/jira-flow.md`).
 - Run locally, from `backend/`: `uv run uvicorn mypaisa_agent.api.app:create_app --factory --reload`.

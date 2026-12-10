@@ -1,5 +1,7 @@
-"""The fixed facts of the local stack. Everything binds to loopback and every AWS call goes to moto."""
+"""The fixed facts of the local stack. Everything binds to loopback, and every AWS call goes to a stand-in: moto in
+this process, or since MA-387 the containers of `compose.yaml` (DynamoDB Local, ElasticMQ, a moto server)."""
 
+import os
 from dataclasses import dataclass
 from ipaddress import ip_address
 from urllib.parse import urlsplit
@@ -7,6 +9,8 @@ from urllib.parse import urlsplit
 HOST = "127.0.0.1"
 API_PORT = 8787  # the port `docs/RESEARCH.md` §8.4 gives the Maestro flows
 MOTO_PORT = 8788
+# Inside `compose.yaml` the app reaches its stand-ins by these service names, and nothing else (MA-387).
+DOCKER_HOSTS = frozenset({"ddb", "sqs", "aws", "otel", "prices"})
 REGION = "us-east-1"
 TABLE = "mypaisa-local-core"
 BUCKET = "mypaisa-local-documents"
@@ -16,6 +20,16 @@ WORK_QUEUE = "mypaisa-local-work"
 
 # The stub's members, as `docs/RESEARCH.md` §8.4 names them for MYPAISA_AUTH_STUB.
 MEMBERS = {"owner_arun": "owner", "member_asha": "member", "viewer_guest": "viewer"}
+
+# The single table's shape, the one Terraform makes (infra/modules/mypaisa/main.tf); a test holds the two equal.
+TABLE_KEYS = (("pk", "HASH"), ("sk", "RANGE"))
+TABLE_ATTRIBUTES = (("pk", "S"), ("sk", "S"))
+TABLE_BILLING = "PAY_PER_REQUEST"
+
+
+def in_docker() -> bool:
+    """True inside `compose.yaml`'s `api` container, which sets MYPAISA_LOCAL_DOCKER=1 (MA-387)."""
+    return os.environ.get("MYPAISA_LOCAL_DOCKER") == "1"
 
 
 def is_loopback(host: str | None) -> bool:
@@ -28,10 +42,25 @@ def is_loopback(host: str | None) -> bool:
         return False
 
 
+def is_private(host: str | None) -> bool:
+    """A private address: in Docker, the host's requests reach the `api` container through the bridge's gateway."""
+    try:
+        return ip_address(host or "").is_private
+    except ValueError:
+        return False
+
+
+def peer_allowed(peer: str | None) -> bool:
+    """Who may call the local app: this machine; inside Docker also the bridge, as compose publishes the port on
+    127.0.0.1 alone, so only this machine reaches it."""
+    return is_loopback(peer) or (in_docker() and is_private(peer))
+
+
 def require_loopback(endpoint: str) -> str:
-    """Refuses an endpoint off this machine, so no fault here can ever reach real AWS."""
+    """Refuses an endpoint off this machine, so no fault here can ever reach real AWS. Inside Docker the stand-ins'
+    own service names are allowed too, and nothing else."""
     host = urlsplit(endpoint).hostname
-    if not is_loopback(host):
+    if not is_loopback(host) and not (in_docker() and host in DOCKER_HOSTS):
         message = f"the local stack talks only to this machine, not {endpoint}"
         raise ValueError(message)
     return endpoint

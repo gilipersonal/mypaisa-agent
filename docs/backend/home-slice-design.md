@@ -156,13 +156,15 @@ only.
 | `otel` | The OpenTelemetry pipeline to X-Ray | `otel/opentelemetry-collector-contrib` (105 MB) | 4317, 4318 | H1 (every request traced) |
 | `jaeger` | X-Ray's trace view | `jaegertracing/jaeger` (53 MB) | 16686 (UI) | H1 |
 | `prices` | Twelve Data and ECB, replayed from recorded answers | `wiremock/wiremock` (126 MB) | 8089 | H3 |
-| `api` | The api and stream Lambdas behind API Gateway | our own `stream` image, built from the repo's `Dockerfile` (on AWS's Lambda Python base, 213 MB) | 8787 | H1: the web app's Vite proxy already sends `/v1` there |
-| `fn-*` (profile `lambda`, off by default) | Each Lambda handler | our own `lambda` image, run by the Lambda Runtime Interface Emulator its AWS base carries | 9000 and up | H4, MA-347 |
+| `api` | The api and stream Lambdas behind API Gateway | the local app (MA-198's stand-ins and the scripted agent) on the backend's locked dependencies, from `scripts/local/docker/api.Dockerfile`; the shipped image never holds the stand-ins | 8787 | H1: the web app's Vite proxy already sends `/v1` there |
+| `stream` (profile `images`) | The shipped `stream` image itself | built from the repo's `Dockerfile` (on AWS's Lambda Python base) | 8790 | proof the shipped image runs |
+| `fn-*` (with the first handler, MA-266) | Each Lambda handler | our own `lambda` image, run by the Lambda Runtime Interface Emulator its AWS base carries | 9000 and up | H4, MA-347 |
 
 About 0.9 GB to download the first time, all of it from Docker Hub, Amazon's public ECR and GitHub's registry.
 
-- **`scripts/local/stack.sh up | down | reset | seed | logs`** starts and stops the stack, empties it, seeds
-  household-v5 again, and follows the logs. The data lives in named volumes, so a restart keeps it.
+- **`scripts/local/stack.sh up | down | reset | seed | check | ps | logs`** starts and stops the stack, empties a
+  database, seeds it (through MA-110's seed, once MA-27's records exist), proves every service and the chat journey
+  through them, and follows the logs. The data lives in named volumes, so a restart keeps it.
 - **No credentials:** every client sends a dummy key pair to a loopback endpoint (`MYPAISA_*_ENDPOINT`), so no AWS
   role or token is ever used on the laptop.
 - **The same shapes as AWS:** the table, the queues and the buckets are created from the same definitions

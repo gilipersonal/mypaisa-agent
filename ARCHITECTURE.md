@@ -3255,10 +3255,14 @@ docker approach"). One compose file, `scripts/local/compose.yaml`, run by
 DynamoDB Local (`ddb`), ElasticMQ for SQS with FIFO queues and dead letters
 (`sqs`), a moto server for S3, SNS and SSM (`aws`), the OpenTelemetry
 Collector with Jaeger (`otel`, `jaeger`), WireMock replaying recorded answers
-from Twelve Data and the ECB (`prices`), and the api's own `stream` image
-(`api`, on 8787, where the web app's Vite proxy sends `/v1`); a `lambda`
-profile runs the `lambda` image under the Lambda Runtime Interface Emulator
-its AWS base carries. Every image is pinned by digest, every port binds to
+from Twelve Data and the ECB (`prices`), and the local app itself (`api`, on
+8787, where the web app's Vite proxy sends `/v1`), built from
+`scripts/local/docker/api.Dockerfile` on the backend's locked runtime
+dependencies (the stand-ins below never enter a shipped image); the
+`images` profile (`stack.sh up --images`) also runs the shipped `stream`
+image from the repo's `Dockerfile` on 8790, and a profile running the
+`lambda` image under the Lambda Runtime Interface Emulator comes with the
+first handler (MA-266, MA-347). Every image is pinned by digest, every port binds to
 127.0.0.1, every client sends a dummy key pair to a loopback endpoint, and
 the table, queues and buckets are made from the same definitions Terraform
 uses, checked equal by a test. Sign-in, Claude and push are not simulated:

@@ -17,6 +17,19 @@ step "types: pyright strict"
 uv run pyright
 step "layers: api -> services -> repositories -> domain"
 uv run lint-imports
+step "DynamoDB Local: answering at 127.0.0.1:8000, on household-v5's database (MA-387)"
+# The integration tests need AWS's own DynamoDB Local. CI gives it as a service container; on the laptop the local
+# stack's ddb is started if it is not up. With no Docker the gate fails, it never skips. It refuses the owner's own
+# database: the tests make scratch tables, and nothing of an agent's run touches his figures.
+ddb_up() { (exec 3<>/dev/tcp/127.0.0.1/8000) 2>/dev/null; }
+if ! ddb_up; then
+  docker info >/dev/null 2>&1 || { echo "DynamoDB Local is not running and Docker is not available: start Docker Desktop" >&2; exit 1; }
+  docker compose -f ../scripts/local/compose.yaml up -d --wait ddb
+fi
+if docker inspect mypaisa-local-ddb-1 --format '{{range .Mounts}}{{.Name}} {{end}}' 2>/dev/null | grep -q mypaisa-local-ddb-owner; then
+  echo "the owner's own database is up: run scripts/local/stack.sh up (household-v5) before the gates" >&2
+  exit 1
+fi
 step "tests: pytest, branch coverage at least 90%"
 uv run pytest --cov --cov-fail-under=90
 if [[ "${1:-}" != "--offline" ]]; then
