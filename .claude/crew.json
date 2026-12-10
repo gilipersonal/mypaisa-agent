@@ -51,6 +51,7 @@
     "data": {
       "paths": [
         "backend/src/mypaisa_agent/repositories/**",
+        "backend/src/mypaisa_agent/registry/**",
         "scripts/local/aws.py"
       ],
       "agent": "data",

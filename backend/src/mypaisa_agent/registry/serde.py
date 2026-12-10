@@ -1,0 +1,114 @@
+"""Pydantic models to DynamoDB items and back, with `Decimal` at the wire (ARCHITECTURE §4.8).
+
+Going out, a model is dumped and every value normalised: a `float` anywhere is refused, a datetime becomes an ISO-8601
+UTC string, an enum its value, a set or tuple a list, and a `None` field is left out. Coming back, numbers are
+`Decimal`s and the model validates them; every `Money` in it, nested or not, is quantized to its currency's minor units
+again by `Money` itself, since DynamoDB keeps a number's value and not its digits (2050.00 comes back as 2050)."""
+
+from collections.abc import Mapping
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from enum import Enum
+from typing import TYPE_CHECKING, cast
+
+from boto3.dynamodb.types import TypeDeserializer, TypeSerializer
+from pydantic import BaseModel
+
+from mypaisa_agent.registry.errors import FloatNotAllowedError
+from mypaisa_agent.registry.keys import Key
+
+if TYPE_CHECKING:
+    from mypy_boto3_dynamodb.type_defs import AttributeValueTypeDef
+
+KEY_ATTRIBUTES = frozenset({"pk", "sk"})
+
+_serializer = TypeSerializer()
+_deserializer = TypeDeserializer()
+
+
+def plain(value: object, where: str = "$") -> object:
+    """`value` as the plain values DynamoDB stores: str, bool, int, Decimal, None, bytes, lists and string-keyed
+    dicts. `where` names the path in an error, never the value."""
+    match value:
+        case float():
+            msg = f"a float at {where}: numbers go to the table as Decimal"
+            raise FloatNotAllowedError(msg)
+        case Enum():
+            return plain(value.value, where)
+        case date():
+            return _iso(value, where)
+        case BaseModel():
+            return plain(value.model_dump(mode="python", exclude_none=True), where)
+        case Mapping():
+            return _plain_map(cast("Mapping[object, object]", value), where)
+        case list() | tuple() | set() | frozenset():
+            seq = cast("list[object] | tuple[object, ...] | set[object] | frozenset[object]", value)
+            return [plain(v, f"{where}[{i}]") for i, v in enumerate(seq)]
+        case _:
+            return value
+
+
+def _iso(value: date, where: str) -> str:
+    """A date as ISO-8601; a datetime as ISO-8601 in UTC, refused with no time zone."""
+    if not isinstance(value, datetime):
+        return value.isoformat()
+    if value.tzinfo is None or value.utcoffset() is None:
+        msg = f"a datetime with no time zone at {where}"
+        raise ValueError(msg)
+    return value.astimezone(UTC).isoformat()
+
+
+def _plain_map(items: Mapping[object, object], where: str) -> dict[str, object]:
+    out: dict[str, object] = {}
+    for k, v in items.items():
+        name = k.value if isinstance(k, Enum) else k
+        if not isinstance(name, str):
+            msg = f"a map key at {where} is not a string"
+            raise TypeError(msg)
+        out[name] = plain(v, f"{where}.{name}")
+    return out
+
+
+def attributes(model: BaseModel) -> dict[str, object]:
+    """The model's fields as plain values, its `None` fields left out."""
+    return cast("dict[str, object]", plain(model))
+
+
+def to_item(model: BaseModel, key: Key) -> dict[str, AttributeValueTypeDef]:
+    """The item that stores `model` under `key`. A model may not hold a field named `pk` or `sk`."""
+    values = attributes(model)
+    clash = KEY_ATTRIBUTES & values.keys()
+    if clash:
+        msg = f"a model field may not be named {sorted(clash)}: those are the table's keys"
+        raise ValueError(msg)
+    item: dict[str, AttributeValueTypeDef] = {"pk": {"S": key["pk"]}, "sk": {"S": key["sk"]}}
+    for name, value in values.items():
+        item[name] = cast("AttributeValueTypeDef", _serializer.serialize(value))
+    return item
+
+
+def from_attributes(item: Mapping[str, AttributeValueTypeDef]) -> dict[str, object]:
+    """An item's attributes as Python values (numbers as `Decimal`), its keys left out."""
+    return {
+        name: cast("object", _deserializer.deserialize(value))
+        for name, value in item.items()
+        if name not in KEY_ATTRIBUTES
+    }
+
+
+def from_item[M: BaseModel](item: Mapping[str, AttributeValueTypeDef], model_type: type[M]) -> M:
+    """The model stored in `item`. Every `Money` comes back at its currency's minor units."""
+    return model_type.model_validate(from_attributes(item))
+
+
+def to_attribute(value: object) -> AttributeValueTypeDef:
+    """One value as an attribute, normalised as a model's fields are."""
+    return cast("AttributeValueTypeDef", _serializer.serialize(plain(value)))
+
+
+def number(value: int | Decimal) -> AttributeValueTypeDef:
+    """A number attribute, for the conditions and updates that write one by hand."""
+    if isinstance(value, bool) or not isinstance(value, int | Decimal):  # pyright: ignore[reportUnnecessaryIsInstance]
+        msg = "a number attribute is an int or a Decimal"
+        raise FloatNotAllowedError(msg)
+    return cast("AttributeValueTypeDef", _serializer.serialize(value))

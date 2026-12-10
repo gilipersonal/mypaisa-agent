@@ -148,3 +148,48 @@ name = "The domain is pure: no I/O, no settings, no AWS"
 type = "forbidden"
 source_modules = ["mypaisa_agent.domain"]
 forbidden_modules = ["mypaisa_agent.core.config", "boto3", "anthropic", "pydantic_settings"]
+
+[[tool.importlinter.contracts]]
+name = "The registry is an adapter: domain, services and repositories never import it (MA-270)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.domain", "mypaisa_agent.services", "mypaisa_agent.repositories"]
+forbidden_modules = ["mypaisa_agent.registry"]
+
+[[tool.importlinter.contracts]]
+name = "The registry never imports the api or the services (MA-270)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.registry"]
+forbidden_modules = ["mypaisa_agent.api", "mypaisa_agent.services"]
+
+# Only the composition root imports the registry (MA-270, R1-d1). Nothing in api or core does today; the composition
+# root, api/container.py, comes with MA-388 and gets its own `ignore_imports` line on this contract then, so every
+# other module of api and core stays held to it.
+[[tool.importlinter.contracts]]
+name = "The api and core never import the registry (MA-270; the composition root, MA-388, will be the one exception)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.api", "mypaisa_agent.core"]
+forbidden_modules = ["mypaisa_agent.registry"]
+
+# AWS's SDK and its type stubs stay inside the adapters (MA-270, R1-d1): the services, the ports, the domain and core
+# know nothing of boto3. Every mypy_boto3_* package boto3-stubs installs is named, since a stub import under
+# TYPE_CHECKING is still an import.
+[[tool.importlinter.contracts]]
+name = "Services, repositories, domain and core never import boto3 (MA-270)"
+type = "forbidden"
+source_modules = [
+    "mypaisa_agent.services",
+    "mypaisa_agent.repositories",
+    "mypaisa_agent.domain",
+    "mypaisa_agent.core",
+]
+forbidden_modules = [
+    "boto3",
+    "botocore",
+    "mypy_boto3_dynamodb",
+    "mypy_boto3_events",
+    "mypy_boto3_s3",
+    "mypy_boto3_sns",
+    "mypy_boto3_sqs",
+    "mypy_boto3_ssm",
+    "mypy_boto3_stepfunctions",
+]

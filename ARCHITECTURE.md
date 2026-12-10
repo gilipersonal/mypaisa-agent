@@ -678,9 +678,12 @@ MA-27, MA-28, MA-265, MA-270), the single table is accessed through a thin typed
 repository on Pydantic v2, `boto3` (`TypeSerializer` and `TypeDeserializer`
 with `Decimal` conversion at the wire boundary) and `mypy-boto3-dynamodb`
 (`boto3-stubs[dynamodb]`) under strict `pyright`, with a `TransactWriteUnit`
-builder that refuses to commit a mutation without its hash-chained `AuditEvent`,
-a client guard that refuses `Scan`, and HMAC-signed opaque cursor tokens for
-pagination. Amazon DocumentDB and ORM layers such
+builder that refuses to commit a mutation without its hash-chained audit row
+(built in MA-270; the `AuditEvent` model and the write service are MA-27's and
+MA-28's), a client guard that refuses `Scan`, and HMAC-signed opaque cursor
+tokens for pagination. The key that signs the cursors is a secret: an SSM
+SecureString made by Terraform with a write-only placeholder and put by Arun by
+hand, read at run time and handed to the codec, never held in a setting (MA-392). Amazon DocumentDB and ORM layers such
 as PynamoDB are not used: DocumentDB costs £75 to £110 a month across `dev` and
 `prod` and needs a VPC, whereas DynamoDB's native `Map` and `List` attributes,
 `TransactWriteItems` (up to 100 items) and single-table `Query` run inside the
@@ -2779,8 +2782,10 @@ the error classes) beside them:
 | `repositories/` | The ports as Protocols; the adapters implement them (the DynamoDB single-table registry of §4.8 and MA-270, S3, SSM), so a service never imports boto3 and a test passes an in-memory fake | domain, core |
 | `domain/` | Entities and value objects as frozen Pydantic v2 models | nothing with I/O: no settings, no boto3, no anthropic |
 
-`lint-imports` (import-linter) refuses an import against the arrow, an HTTP import below `api/`, and an I/O
-import in `domain/`. The gates are one script, `scripts/backend_gates.sh`, run by the jira-flow `backend`
+`lint-imports` (import-linter) refuses an import against the arrow, an HTTP import below `api/`, an I/O
+import in `domain/`, and, since MA-270, an import against the registry's contracts: domain, services and
+repositories never import the registry; the registry never imports api or services; api and core never import the
+registry; services, repositories, domain and core never import boto3 or botocore. The gates are one script, `scripts/backend_gates.sh`, run by the jira-flow `backend`
 gate, by CI's Backend job and by hand: `uv lock --check`, `ruff check` with every rule on and a few named
 exceptions, `ruff format --check` (Black-compatible, so Black itself is not run), pyright strict on the
 package and the tests, `lint-imports`, pytest with branch coverage of at least 90%, and `pip-audit`;
@@ -2795,14 +2800,14 @@ service layer"; `docs/backend/home-slice-design.md`).** Two packages join the fo
 | Package | Holds | May import |
 | --- | --- | --- |
 | `wealth/` | The pure maths: the valuation method library, FX conversion, owners' shares, the totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the documents the doors render (Home's Overview, What we own and owe) | `domain` only |
-| `registry/` | The adapters: the DynamoDB single-table registry (MA-270, §4.8), one class per port, and later S3 and SSM | `repositories`, `domain`, boto3 |
+| `registry/` | The adapters. Built (MA-270, §4.8): the DynamoDB single-table registry's keys, serde, the table that refuses a Scan, the unit of work with the hash-chained audit row, and signed cursors. Planned: one class per port (MA-388, MA-27), and later S3 and SSM | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
 
 Dependencies are injected by constructor, wired once. `api/container.py` is the composition root: a frozen
 `Container` holds one adapter per port for the environment (DynamoDB Local on the laptop, the real table in AWS),
 `create_app(settings, container)` keeps it on the app in place of today's `create_app(settings, probes)`, the
 readiness probes moving inside the container, and FastAPI's `Depends` builds each service from it per request; there is no module global, no service locator and no DI framework, and a test passes a `Container` of
-in-memory fakes. `lint-imports` adds three contracts: `wealth` imports only `domain`, `services` never imports
-`registry`, and only `api/container.py` imports it. Who is asking is one dependency, `CurrentMember`, and no header path enters `backend/src`: on the
+in-memory fakes. The registry's contracts above hold since MA-270; MA-388 adds that `wealth` imports only `domain`.
+Planned (MA-388): the composition root `api/container.py` will be the one module that imports the registry. Who is asking is one dependency, `CurrentMember`, and no header path enters `backend/src`: on the
 laptop the local app (`scripts/local/app.py`, which wraps `create_app`) overrides it from the stub's bearer token
 (`POST /v1/auth/local`), as the stub sign-in already works; deployed apps answer it from the authorizer of MA-75,
 and no router changes. **The backend composes each screen's document (§8.3)**, so both doors render it as given and
@@ -2849,7 +2854,8 @@ re-checks the member's status and session epoch every 60 seconds, so a
 sign-out or a pause ends an open stream at once (§19.5, MA-102). The Web Push
 key (VAPID) is a write-only SSM parameter like every secret: Terraform makes it
 with a placeholder, and Arun puts the value by hand after the apply
-(`.claude/rules/aws-changes.md`).
+(`.claude/rules/aws-changes.md`). So is the key that signs the page cursors
+(§4.8, MA-392).
 
 The correction route takes only the fields a kind marks editable, only from
 an admin (MA-308), and only through the write service, which validates and

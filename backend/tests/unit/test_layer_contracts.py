@@ -1,0 +1,76 @@
+"""The layer contracts bite (MA-270 round 1, R1-d1; lesson 65): a planted import of the registry into the api or core,
+and of boto3 into a service, breaks its import-linter contract, while the tree as it is keeps every contract. Run on a
+copy of the package, so the repo is never touched."""
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+BACKEND = Path(__file__).resolve().parents[2]
+LINT_IMPORTS = shutil.which("lint-imports") or str(BACKEND / ".venv" / "bin" / "lint-imports")
+
+REGISTRY_RULE = "The api and core never import the registry"
+BOTO3_RULE = "Services, repositories, domain and core never import boto3"
+
+
+def lint(tree: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(  # noqa: S603 - a fixed tool and our own copy, no shell
+        [LINT_IMPORTS, str(tree / "pyproject.toml"), "--no-cache"],
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=tree,
+        env={"PYTHONPATH": str(tree / "src"), "PATH": "/usr/bin:/bin"},
+        timeout=120,
+    )
+
+
+@pytest.fixture
+def tree(tmp_path: Path) -> Path:
+    shutil.copytree(BACKEND / "src", tmp_path / "src")
+    shutil.copy(BACKEND / "pyproject.toml", tmp_path / "pyproject.toml")
+    return tmp_path
+
+
+def broken(stdout: str, rule: str) -> bool:
+    """Whether the contract named `rule` is reported BROKEN. A long name wraps onto the next line, so the summary is
+    read as one line and the status taken as the first KEPT or BROKEN after the name."""
+    summary = " ".join(stdout.split("Contracts:", 1)[0].split())
+    after = summary.split(" ".join(rule.split()), 1)[1]
+    kept, broke = after.find(" KEPT"), after.find(" BROKEN")
+    return broke != -1 and (kept == -1 or broke < kept)
+
+
+def plant(file: Path, line: str) -> None:
+    file.write_text(file.read_text() + f"\n{line}  # planted\n")
+
+
+def test_the_tree_as_it_is_keeps_every_contract(tree: Path) -> None:
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "0 broken" in done.stdout
+
+
+def test_a_router_importing_the_registry_breaks_the_composition_root_rule(tree: Path) -> None:
+    plant(tree / "src/mypaisa_agent/api/routers/health.py", "from mypaisa_agent.registry import client")
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, REGISTRY_RULE)
+    assert not broken(done.stdout, BOTO3_RULE)
+
+
+def test_core_importing_the_registry_breaks_it_too(tree: Path) -> None:
+    plant(tree / "src/mypaisa_agent/core/errors.py", "from mypaisa_agent.registry import keys")
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, REGISTRY_RULE)
+
+
+def test_a_service_importing_boto3_breaks_the_aws_rule(tree: Path) -> None:
+    plant(tree / "src/mypaisa_agent/services/health.py", "import boto3")
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, BOTO3_RULE)
+    assert not broken(done.stdout, REGISTRY_RULE)

@@ -24,15 +24,24 @@ backend/src/mypaisa_agent/
   services/       use cases: take repositories by constructor, return domain objects, raise core.errors
   repositories/   ports: Protocols the services read and write through; adapters implement them
                   (the DynamoDB single-table registry, MA-270; S3; SSM)
+  registry/       the DynamoDB single-table adapters (MA-270): keys, serde (Decimal kept as a number, no float;
+                  Money quantizes itself), a table that refuses a Scan, the unit of work (versioned writes,
+                  idempotency, the hash-chained audit row, never committed without it) and signed cursors; who may
+                  import it is under "Imports point one way" below
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
 ```
 
 - **Imports point one way:** `api -> services -> repositories -> domain`. Only `api` imports FastAPI or Starlette;
-  `domain` imports no settings, no boto3 and no anthropic. `lint-imports` enforces all three.
+  `domain` imports no settings, no boto3 and no anthropic. The registry is an adapter: domain, services and
+  repositories never import the registry; the registry never imports api or services; api and core never import the
+  registry; services, repositories, domain and core never import boto3 or botocore. `lint-imports` enforces every
+  one of these today. Planned (MA-388): the composition root `api/container.py` will be the one module that imports
+  the registry.
 - **Controllers stay thin:** parse, call one service, shape the response. No business rule in a router.
-- **Services know nothing of HTTP:** they raise `NotFoundError`, `ConflictError`, `ForbiddenError` or
-  `UnavailableError` (subclass them for a sharper `code`); `api/problems.py` maps each to its status.
+- **Services know nothing of HTTP:** they raise `NotFoundError`, `ConflictError`, `ForbiddenError`,
+  `UnavailableError` or `InvalidInputError` (400: what the caller sent cannot be read, such as a tampered cursor or a
+  malformed id), subclassing them for a sharper `code`; `api/problems.py` maps each to its status.
 - **The wire is not the domain:** a response body is an `api/schemas` model built from domain objects, so the API
   can change without the domain.
 - **Dependencies come from the app:** `create_app(settings, probes)` builds a fresh app; `api/deps.py` reads
