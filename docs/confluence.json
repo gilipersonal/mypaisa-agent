@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 131,
-   "sha256": "4d3ec9c09e98bc1f4f9d58ff9b558a33b4b4ee520dcc8ed321e9cbe2248918eb",
-   "source_sha256": "4d3ec9c09e98bc1f4f9d58ff9b558a33b4b4ee520dcc8ed321e9cbe2248918eb",
+   "version": 132,
+   "sha256": "7e4de4d722dcbd734c633e9f34034390b94a0040b87981d1e4d9e211a928165c",
+   "source_sha256": "7e4de4d722dcbd734c633e9f34034390b94a0040b87981d1e4d9e211a928165c",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 56,
-   "sha256": "4eda3c464338aeba55f62581a87198697c7b0a5ec63dbf9acb94f54306e83f0e",
-   "source_sha256": "4eda3c464338aeba55f62581a87198697c7b0a5ec63dbf9acb94f54306e83f0e",
+   "version": 57,
+   "sha256": "7a02ecd8f53f144016f57155f064ff08742906c09123cd928f262777b487b330",
+   "source_sha256": "7a02ecd8f53f144016f57155f064ff08742906c09123cd928f262777b487b330",
    "readback_sha256": "d13d1304bce1519b8481f89a1ebc8020c4e057641996b410f396ed6f39048547",
    "readback_source_sha256": "193acbd6443ba78d34aee848d12f52e3dcf8d2d0ed1a3abf9cdc6267f5ea5928",
    "readback_ok": true,
@@ -473,9 +473,9 @@
   "rec-a-registry": {
    "id": "1442042",
    "title": "🗂️ §4 · The holdings registry and the data model",
-   "version": 32,
-   "sha256": "df1b5378b5cd8a40b6e6cac15b5edb4f28e86e894e41f5e7420fbf9b08e049bb",
-   "source_sha256": "df1b5378b5cd8a40b6e6cac15b5edb4f28e86e894e41f5e7420fbf9b08e049bb",
+   "version": 33,
+   "sha256": "bbe94b5cd50c8490012239e7435b8ec0b164e1e6ece440197ed6c896c541fa69",
+   "source_sha256": "bbe94b5cd50c8490012239e7435b8ec0b164e1e6ece440197ed6c896c541fa69",
    "readback_sha256": "4ca45c89f26677e9815dde9e3ad3285c483d57920b9562dd604d237c859bf753",
    "readback_source_sha256": "df1b5378b5cd8a40b6e6cac15b5edb4f28e86e894e41f5e7420fbf9b08e049bb",
    "readback_ok": true,
@@ -816,9 +816,9 @@
   "stack": {
    "id": "2622286",
    "title": "Tech stack, FastAPI, DynamoDB, agents and end-to-end observability",
-   "version": 25,
-   "sha256": "30095b92ca37d8d03641124ec71f8139e46f3bd221336ca0d853dc83e4b3e275",
-   "source_sha256": "30095b92ca37d8d03641124ec71f8139e46f3bd221336ca0d853dc83e4b3e275",
+   "version": 26,
+   "sha256": "e24de6741bcf9ce8be16771f5ba5bcba7f5cc95b3128225f5fdbebc665932853",
+   "source_sha256": "e24de6741bcf9ce8be16771f5ba5bcba7f5cc95b3128225f5fdbebc665932853",
    "readback_sha256": "0c2ee61a3892de92ea474ff561b4cba5dbb41909e2921cd58ba6d91973fef850",
    "readback_source_sha256": "30095b92ca37d8d03641124ec71f8139e46f3bd221336ca0d853dc83e4b3e275",
    "readback_ok": true,
@@ -827,9 +827,9 @@
   "cicd": {
    "id": "2589543",
    "title": "CI/CD, vulnerability scanning, smoke and regression architecture",
-   "version": 34,
-   "sha256": "8726d381a7bd3bd646d0440c1345dcc27d9a388e3cfb0dc6902fe049e393075c",
-   "source_sha256": "8726d381a7bd3bd646d0440c1345dcc27d9a388e3cfb0dc6902fe049e393075c",
+   "version": 35,
+   "sha256": "55139ea97a1765b8a0178ec6e3a4849c9c24116ffab4dcb323e26c7771635f18",
+   "source_sha256": "55139ea97a1765b8a0178ec6e3a4849c9c24116ffab4dcb323e26c7771635f18",
    "readback_sha256": "4009f408725b2764b37495952246e10e86f6cbabeb29eeb651d985c53593a013",
    "readback_source_sha256": "c49b6757982b31fa02ebb9ebefe6411fc027f18ed435ec1fadabc8e42a2f145f",
    "readback_ok": true,
@@ -2884,7 +2884,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "69ce060c2fa8850fdb341f80a7393ee283c103a0b2524ced1e5d8be7df9abca3"
+   "sha256": "60c3949e7e71786298aed7f2169e85fc14df0e051ff9e1e0556c871690fbc334"
   }
  }
 }
