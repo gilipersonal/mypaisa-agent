@@ -1,6 +1,6 @@
 """MA-270: the single table's keys are built from checked ids, sort in number and time order, and read back."""
 
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta, timezone
 
 import pytest
 
@@ -128,3 +128,60 @@ def test_a_key_of_another_shape_is_refused(parse: object, sk: str) -> None:
     assert callable(parse)
     with pytest.raises(InvalidKeyError):
         parse(sk)
+
+
+# ---------- the index items each question reads (MA-27) ----------
+
+DAY = date(2026, 11, 3)
+
+
+def test_each_index_key_is_built_as_the_key_table_says() -> None:
+    assert keys.view_sk("r1") == "VIEW#RECORD#r1"
+    assert keys.txn_sk(DAY, "r1", 2) == "TXN#2026-11-03#r1#0000000002"
+    assert keys.owner_txn_sk("m1", DAY, "r1", 2) == "OWNTXN#m1#2026-11-03#r1#0000000002"
+    assert keys.record_txn_sk("r1", DAY, 2) == "RECTXN#r1#2026-11-03#0000000002"
+    assert keys.type_txn_sk("fee", DAY, "r1", 2) == "TYPETXN#fee#2026-11-03#r1#0000000002"
+    assert keys.record_value_sk("r1", DAY, 2) == "RECVAL#r1#2026-11-03#0000000002"
+    assert keys.actor_sk("m1", TS, "r1", 2) == "BYACTOR#m1#2026-12-02T09:30:15.123456Z#r1#0000000002"
+
+
+def test_a_day_range_takes_in_both_ends_and_nothing_past_them() -> None:
+    lo, hi = keys.day_range(keys.TXN, date(2026, 11, 1), date(2026, 11, 30))
+    inside = [keys.txn_sk(date(2026, 11, 1), "a", 1), keys.txn_sk(date(2026, 11, 30), "~~~", 9_999_999_999)]
+    outside = [keys.txn_sk(date(2026, 10, 31), "~", 1), keys.txn_sk(date(2026, 12, 1), "!", 1)]
+    assert all(lo <= k <= hi for k in inside)
+    assert not any(lo <= k <= hi for k in outside)
+
+
+def test_a_members_range_never_takes_in_a_member_whose_id_starts_the_same() -> None:
+    lo, hi = keys.day_range(keys.owner_txn_prefix("m1"), date(2026, 1, 1), date(2026, 12, 31))
+    assert not lo <= keys.owner_txn_sk("m10", DAY, "r1", 1) <= hi
+    lo, hi = keys.time_range(keys.actor_prefix("m1"), None, None)
+    assert lo <= keys.actor_sk("m1", TS, "r1", 1) <= hi
+    assert not lo <= keys.actor_sk("m10", TS, "r1", 1) <= hi
+    assert not lo <= keys.actor_sk("m", TS, "r1", 1) <= hi
+
+
+def test_a_time_range_takes_in_both_ends() -> None:
+    lo, hi = keys.time_range(keys.actor_prefix("m1"), TS, TS + timedelta(hours=1))
+    assert lo <= keys.actor_sk("m1", TS, "r1", 1) <= hi
+    assert lo <= keys.actor_sk("m1", TS + timedelta(hours=1), "r1", 1) <= hi
+    assert not lo <= keys.actor_sk("m1", TS - timedelta(microseconds=1), "r1", 1) <= hi
+    assert not lo <= keys.actor_sk("m1", TS + timedelta(hours=1, microseconds=1), "r1", 1) <= hi
+
+
+@pytest.mark.parametrize("bad", [datetime(2026, 11, 3, tzinfo=UTC), "2026-11-03"])
+def test_a_keys_day_is_a_date(bad: object) -> None:
+    with pytest.raises(InvalidKeyError, match="day"):
+        keys.txn_sk(bad, "r1", 1)  # pyright: ignore[reportArgumentType]
+
+
+def test_an_early_year_still_sorts_by_date() -> None:
+    assert keys.txn_sk(date(999, 1, 1), "r1", 1) < keys.txn_sk(date(1000, 1, 1), "r1", 1)
+
+
+def test_an_index_key_checks_its_ids() -> None:
+    with pytest.raises(InvalidKeyError):
+        keys.owner_txn_sk("m#1", DAY, "r1", 1)
+    with pytest.raises(InvalidKeyError):
+        keys.type_txn_prefix("")

@@ -299,7 +299,7 @@ beside it, and say where a v3 entity now lives inside that structure.
 | **NetWorth** | `portfolio_id`, `date`, `assets_gbp`, `debts_gbp`, by member, by category, by currency, by country | A view, materialised from the records' events and the prices and rebuilt after a kind changes (§4.8); the series the dashboard and the Projection read. Phase 2, in GBP, INR, USD or EUR from phase 3. |
 | **Budget**, **ProjectionAssumptions**, **ProjectionRun** | per member; per portfolio; per run: `inputs_hash`, `seed`, `engine_version`, `horizon`, `percentiles` (p10, p50, p90), `milestones[]`, `goal_odds{}` (each goal's chance, §6.1), `sensitivity[]` (§6.4), `short_odds` (the chance cash or a pool runs out, §6.4) | Income with its history and dated future changes, a monthly plan per category (each with its `inflation_key`) and plan against actual, the actuals from statements and check-ins, every amount take-home (phase 6, §11, MA-96, MA-261); the assumption set the Projection runs on, each figure with its source, saved by an admin alone (§4.5); one row per Projection run, so any curve can be reproduced (§6, phase 7). Renamed from `ForecastAssumptions`. |
 | **Kind** | `kind`, `version`, `fields[]` (typed; required, optional or derived; `editable` or not), `valuation` (a method from the library), `events[]`, `commitments[]` and `checkins[]` (templates), `grouping` {class, liquidity, country}, `presentation`, `status` (`proposed` · `approved`) | A kind of asset or debt, as data, versioned (§4.8). An admin approves a new one; it adds no screen, form or tool. |
-| **Record** | `portfolio_id`, `record_id`, `kind`, `kind_version`, `owners[]` ({member, share_pct}), `country`, `ccy`, `liquidity`, `status` (`open` · `closed` · `matured` · `sold` · `deleted`), `parent_id?`, `instrument_id?`, `attrs{}` | One thing the household owns or owes, as a document (§4.8). Never erased: closing it is a status, and so is deleting it. `deleted` hides the record from every view and total; its events, audit rows and files are kept for good, and an admin restores it through the chat (MA-309, §4.10). |
+| **Record** | `portfolio_id`, `record_id`, `kind`, `kind_version`, `owners[]` ({member, share_pct}), `country`, `ccy`, `liquidity`, `status` (`active` · `closed` · `matured` · `sold` · `deleted`), `parent_id?`, `instrument_id?`, `attrs{}` | One thing the household owns or owes, as a document (§4.8). Never erased: closing it is a status, and so is deleting it. `deleted` hides the record from every view and total; its events, audit rows and files are kept for good, and an admin restores it through the chat (MA-309, §4.10). |
 | **Event** | `record_id`, `seq`, `type` (one the kind accepts), `effective_date`, `payload{}`, `source`, `actor`, `document_id?` | A record's history, append-only and hash-chained with the audit log; a correction or a reversal is a new event (§4.8, §4.10). |
 | **Commitment** | `commitment_id`, `record_id?` or `member_id`, `type` (`emi` · `card_bill` · `sip` · `rent` · `premium` · `salary` · `maturity` · `valuation_due` · …), `amount?`, `ccy`, `schedule`, `autopay`, `grace_days`, `payer?`, `ends_at?` | Any expected, dated money tied to a record or a member (§4.9); income commitments accept dated future changes (§11, MA-96). |
 | **CheckIn** | `id` (`commitment#due_date`), `status` (`open` · `answered` · `assumed` · `overdue`), `message_id`, `answer?`, `answered_by?`, `event_id?` | One occurrence of a commitment, created once by a conditional put; answered by a tap, a short flow or a statement (§4.9). |
@@ -329,6 +329,48 @@ Every item carries `schema_version`; a migration is a Lambda that rewrites
 items of an older version, run once from a script, never by hand. The
 household's records need none: a kind's new version is data, and its views are
 rebuilt from the events (§4.8).
+
+**The keys** (built in MA-270 and MA-27, `backend/src/mypaisa_agent/registry/keys.py`).
+One table, `mypaisa-<env>-core`, with `pk` and `sk` and no secondary index.
+Every item of a household lives in its partition, `pk = PORTFOLIO#<portfolio>`,
+and its `sk` says what it is. A seq is ten digits and a kind's version six,
+zero-padded, so string order is number order; a day is ISO `YYYY-MM-DD` and a
+time ISO-8601 UTC at a fixed 27 characters, so key order is date order. An id
+is printable ASCII, at most 128 characters, never holding `#`. Every item
+carries `schema_version` (1 today), written by the unit of work and checked
+when the item is read back; a new item starts at `version` 1, and a versioned
+write moves it on by one only from the version it read.
+
+| `sk` | Item | Written |
+| --- | --- | --- |
+| `MEMBER#<member>` | A `Member`: role, `share_detail` | by the invite and member stories (MA-102, MA-308); read by every service |
+| `KIND#<kind>#<version>` | One version of a `Kind` spec | `define_kind`, with its audit row; never rewritten |
+| `RECORD#<record>` | A `Record`, at its `version` | `register` (version 1), then each event moves it on by one |
+| `VIEW#RECORD#<record>` | The record's folded `RecordState`: its figure, the day it is for, its status and attributes | beside the record, at the same version |
+| `EVENT#<record>#<seq>` | An `Event`; seq 1 is the opening, and the record's version is its newest seq | appended, never rewritten |
+| `TXN#<day>#<record>#<seq>` | A copy of a transaction event | with the event: the household's transactions by date |
+| `OWNTXN#<member>#<day>#<record>#<seq>` | The same, once per owner of its record when it was written | a member's transactions by date |
+| `RECTXN#<record>#<day>#<seq>` | The same | one holding's or loan's transactions by date |
+| `TYPETXN#<type>#<day>#<record>#<seq>` | The same | the dividends, or the fees, by date |
+| `RECVAL#<record>#<day>#<seq>` | A copy of an event that recorded the record's figure | a record's valuation history by date |
+| `BYACTOR#<member>#<time>#<record>#<seq>` | A copy of every event | the changes one member made, by when |
+| `AUDIT#<time>#<seq>` | An `AuditEvent` row, hash-chained (§4.6) | one per change, in its transaction |
+| `AUDITHEAD` | The chain's newest `hash`, `seq` and `ts` | moved by each audit row, only from the hash it was chained to |
+| `IDEMPOTENCY#<key>` | A request's key: the hash of what was asked, what it made, `expires_at` | one per change, in its transaction; a replay of the key is refused |
+
+A transaction is an event of type contribution, withdrawal, buy, sell,
+dividend, fee, interest, rent, repayment or prepayment. Each question on the
+history is one `Query` on the household's partition, a `begins_with` or a
+`BETWEEN` on `sk`, with no filter after reading: last month's transactions
+(`TXN#`), a member's (`OWNTXN#<member>#`), one record's (`RECTXN#<record>#`),
+one type's (`TYPETXN#<type>#`), a valuation history (`RECVAL#<record>#`) and
+one member's changes (`BYACTOR#<member>#`). A day range runs from
+`<prefix><start>` to `<prefix><end>$`, since `$` sorts just after `#`. A
+`Scan` is refused in code. An `IDEMPOTENCY#` key is kept at least 30 days
+after its request (`IDEMPOTENCY_RETENTION`), then cleared by the table's TTL
+on `expires_at`; the TTL is to be turned on in Terraform and in the local
+stack's table (not yet on: until it is, the keys are kept for good, which
+refuses a replay longer and costs nothing at this size).
 
 ### 4.2 Adding a holding, from the chat
 
@@ -688,6 +730,19 @@ as PynamoDB are not used: DocumentDB costs £75 to £110 a month across `dev` an
 `prod` and needs a VPC, whereas DynamoDB's native `Map` and `List` attributes,
 `TransactWriteItems` (up to 100 items) and single-table `Query` run inside the
 free tier over stateless HTTPS (`docs/RESEARCH.md` §6.2).
+
+The household's records are built so (MA-27, MA-33): `domain/` holds the
+models (`KindSpec`, `Record` with its `owners`, `Event`, `RecordState`,
+`AuditEvent`, `Member`), `wealth/valuation.py` the fold (`last_figure` and
+`fixed_maturity` so far), `repositories/records.py` the ports,
+`registry/records.py` their DynamoDB adapters, and `services/records.py` the
+one write service: `register`, `append_event` (a correction in place
+included) and `define_kind`, each one `TransactWriteUnit` holding the record,
+its event, its view, the event's index items, the idempotency key and one
+audit row. `services/record_queries.py` reads under §4.5's rule. A record's
+owners name exact decimal shares that sum to 100; with none given, the member
+it is registered for owns all of it. The keys and the six questions on the
+history are the key table in §4.1.
 
 The model covers these cases:
 

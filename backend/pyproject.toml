@@ -193,3 +193,24 @@ forbidden_modules = [
     "mypy_boto3_ssm",
     "mypy_boto3_stepfunctions",
 ]
+
+# The wealth maths is pure (MA-27, MA-388): it reads the domain and nothing else of ours, and no I/O, settings, HTTP,
+# model or AWS. The services call it; it calls nobody back. Proved by planted imports in tests/unit/test_layer_contracts.py.
+[[tool.importlinter.contracts]]
+name = "Wealth imports only the domain (MA-27)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.wealth"]
+forbidden_modules = [
+    "mypaisa_agent.api",
+    "mypaisa_agent.services",
+    "mypaisa_agent.repositories",
+    "mypaisa_agent.registry",
+    "mypaisa_agent.core",
+    "boto3",
+    "botocore",
+    "anthropic",
+    "fastapi",
+    "starlette",
+    "pydantic_settings",
+    "opentelemetry",
+]

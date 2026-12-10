@@ -6,7 +6,7 @@ from decimal import Decimal
 from enum import StrEnum
 
 import pytest
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from mypaisa_agent.domain.money import Money
 from mypaisa_agent.registry.errors import FloatNotAllowedError
@@ -173,6 +173,22 @@ def test_attributes_leave_out_none_fields_at_every_depth() -> None:
         z: str | None = None
 
     assert attributes(Outer(inner=Inner())) == {"inner": {"y": 1}}
+
+
+def test_a_none_whose_default_is_not_none_reads_back_as_none() -> None:
+    """MA-270 R1-f12: leaving the field out would read back its default."""
+
+    class Defaulted(BaseModel):
+        limit: Decimal | None = Decimal(5)
+        tags: list[str] | None = Field(default_factory=lambda: ["a"])
+        required: str | None
+
+    stored = to_item(Defaulted(limit=None, tags=None, required=None), KEY)
+    assert stored["limit"] == {"NULL": True}
+    assert stored["tags"] == {"NULL": True}
+    assert stored["required"] == {"NULL": True}
+    assert from_item(stored, Defaulted) == Defaulted(limit=None, tags=None, required=None)
+    assert from_item(to_item(Defaulted(required="x"), KEY), Defaulted) == Defaulted(required="x")
 
 
 def test_from_item_leaves_out_the_key() -> None:

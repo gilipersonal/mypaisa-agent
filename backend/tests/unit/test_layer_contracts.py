@@ -1,6 +1,6 @@
 """The layer contracts bite (MA-270 round 1, R1-d1; lesson 65): a planted import of the registry into the api or core,
-and of boto3 into a service, breaks its import-linter contract, while the tree as it is keeps every contract. Run on a
-copy of the package, so the repo is never touched."""
+of boto3 into a service, and of anything but the domain into the wealth maths (MA-27) breaks its import-linter
+contract, while the tree as it is keeps every contract. Run on a copy of the package, so the repo is never touched."""
 
 import shutil
 import subprocess
@@ -13,6 +13,7 @@ LINT_IMPORTS = shutil.which("lint-imports") or str(BACKEND / ".venv" / "bin" / "
 
 REGISTRY_RULE = "The api and core never import the registry"
 BOTO3_RULE = "Services, repositories, domain and core never import boto3"
+WEALTH_RULE = "Wealth imports only the domain"
 
 
 def lint(tree: Path) -> subprocess.CompletedProcess[str]:
@@ -74,3 +75,26 @@ def test_a_service_importing_boto3_breaks_the_aws_rule(tree: Path) -> None:
     assert done.returncode == 1
     assert broken(done.stdout, BOTO3_RULE)
     assert not broken(done.stdout, REGISTRY_RULE)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "from mypaisa_agent.core import errors",
+        "from mypaisa_agent.repositories import records",
+        "from mypaisa_agent.services import health",
+        "import boto3",
+    ],
+)
+def test_the_wealth_maths_importing_anything_but_the_domain_breaks_its_rule(tree: Path, line: str) -> None:
+    plant(tree / "src/mypaisa_agent/wealth/valuation.py", line)
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, WEALTH_RULE)
+
+
+def test_the_wealth_maths_reading_the_domain_keeps_its_rule(tree: Path) -> None:
+    plant(tree / "src/mypaisa_agent/wealth/valuation.py", "from mypaisa_agent.domain import access")
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, WEALTH_RULE)

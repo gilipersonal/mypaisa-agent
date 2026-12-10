@@ -123,7 +123,9 @@ async def test_the_first_row_chains_to_genesis_and_creates_the_head() -> None:
     assert head["Key"] == {"pk": {"S": "PORTFOLIO#p1"}, "sk": {"S": "AUDITHEAD"}}
     assert head["ConditionExpression"] == "attribute_not_exists(#pk)"
     assert head["ExpressionAttributeValues"][":new"] == {"S": link.hash}
-    assert set(head["ExpressionAttributeNames"]) == {"#pk", "#h", "#s", "#t"}
+    assert set(head["ExpressionAttributeNames"]) == {"#pk", "#h", "#s", "#t", "#sv"}
+    assert head["ExpressionAttributeValues"][":sv"] == {"N": "1"}  # MA-270 R1-b5: the head carries schema_version
+    assert stored["schema_version"] == 1  # and so does the row, inside its hash
 
 
 async def test_a_later_row_chains_to_the_head_it_read_and_moves_it_only_from_there() -> None:
@@ -196,7 +198,7 @@ async def test_a_write_with_no_audit_row_is_refused_and_nothing_is_sent() -> Non
     fake = FakeDynamoClient()
     unit = unit_on(fake)
     unit.put_new(to_item(Rec(name="a", version=1), key("PORTFOLIO#p1", "RECORD#r1")))
-    unit.idempotency("req-1")
+    unit.idempotency("req-1", request_hash="h1", expires_at=TS + timedelta(days=30))
     with pytest.raises(MissingAuditError):
         await unit.commit()
     assert fake.calls == []
@@ -236,7 +238,7 @@ async def test_a_committed_unit_takes_nothing_more() -> None:
     with pytest.raises(RuntimeError, match="committed"):
         await unit.commit()
     with pytest.raises(RuntimeError, match="committed"):
-        unit.idempotency("again")
+        unit.idempotency("again", request_hash="h1", expires_at=TS + timedelta(days=30))
 
 
 def test_a_versioned_write_needs_a_version_field() -> None:
@@ -253,7 +255,7 @@ async def test_the_writes_carry_their_conditions() -> None:
     unit.put_new(to_item(Rec(name="new", version=1), key("PORTFOLIO#p1", "RECORD#r1")))
     unit.put_versioned(to_item(Rec(name="moved", version=99), key("PORTFOLIO#p1", "RECORD#r2")), 4)
     unit.delete_versioned(key("PORTFOLIO#p1", "RECORD#r3"), 2)
-    unit.idempotency("req-1")
+    unit.idempotency("req-1", request_hash="h1", expires_at=TS + timedelta(days=30))
     unit.audit(ROW, ts=TS, head=None)
     await unit.commit()
     new, versioned, deleted, idem, _, _ = sent_items(fake)
@@ -263,7 +265,16 @@ async def test_the_writes_carry_their_conditions() -> None:
     assert versioned["Put"]["Item"]["version"] == {"N": "5"}  # written as the next version, whatever it held
     assert deleted["Delete"]["ConditionExpression"] == "#v = :expected"
     assert deleted["Delete"]["ExpressionAttributeValues"] == {":expected": {"N": "2"}}
-    assert idem["Put"]["Item"] == {"pk": {"S": "PORTFOLIO#p1"}, "sk": {"S": "IDEMPOTENCY#req-1"}}
+    assert idem["Put"]["Item"] == {
+        "pk": {"S": "PORTFOLIO#p1"},
+        "sk": {"S": "IDEMPOTENCY#req-1"},
+        "request_hash": {"S": "h1"},
+        "expires_at": {"N": str(int((TS + timedelta(days=30)).timestamp()))},
+        "schema_version": {"N": "1"},
+    }
+    assert new["Put"]["Item"]["version"] == {"N": "1"}
+    assert new["Put"]["Item"]["schema_version"] == {"N": "1"}
+    assert versioned["Put"]["Item"]["schema_version"] == {"N": "1"}
     assert idem["Put"]["ConditionExpression"] == "attribute_not_exists(#pk)"
 
 
@@ -275,7 +286,7 @@ def a_full_unit(fake: FakeDynamoClient) -> TransactWriteUnit:
     unit = unit_on(fake)
     unit.put_new(to_item(Rec(name="new", version=1), key("PORTFOLIO#p1", "RECORD#r1")))
     unit.put_versioned(to_item(Rec(name="moved", version=1), key("PORTFOLIO#p1", "RECORD#r2")), 1)
-    unit.idempotency("req-1")
+    unit.idempotency("req-1", request_hash="h1", expires_at=TS + timedelta(days=30))
     unit.audit(ROW, ts=TS, head=AuditHead(hash="c" * 64, seq=1, ts=TS))
     return unit
 
@@ -369,3 +380,64 @@ def test_a_unit_refuses_to_write_into_another_portfolios_partition() -> None:
     with pytest.raises(CrossPartitionWriteError):
         unit.delete_versioned(other, 1)
     assert len(unit) == 0
+
+
+# ---------- every item carries schema_version; a new one starts at version 1 (MA-270 R1-b5, R1-f10; MA-27) ----------
+
+
+def test_a_new_item_said_to_be_at_another_version_is_refused() -> None:
+    with pytest.raises(ValueError, match="version 1"):
+        unit_on(FakeDynamoClient()).put_new(to_item(Rec(name="a", version=2), key("PORTFOLIO#p1", "RECORD#r1")))
+
+
+async def test_a_new_item_with_no_version_is_written_at_version_1() -> None:
+    class Bare(BaseModel):
+        name: str
+
+    fake = FakeDynamoClient()
+    unit = unit_on(fake)
+    unit.put_new(to_item(Bare(name="a"), key("PORTFOLIO#p1", "EVENT#r1#0000000001")))
+    unit.audit(ROW, ts=TS, head=None)
+    await unit.commit()
+    new, _, _ = sent_items(fake)
+    assert new["Put"]["Item"]["version"] == {"N": "1"}
+    assert new["Put"]["Item"]["schema_version"] == {"N": "1"}
+
+
+def test_an_item_naming_another_schema_version_is_refused() -> None:
+    class Old(BaseModel):
+        name: str
+        version: int
+        schema_version: int
+
+    unit = unit_on(FakeDynamoClient())
+    with pytest.raises(ValueError, match="schema_version"):
+        unit.put_new(to_item(Old(name="a", version=1, schema_version=0), key("PORTFOLIO#p1", "RECORD#r1")))
+    with pytest.raises(ValueError, match="schema_version"):
+        unit.put_versioned(to_item(Old(name="a", version=1, schema_version=2), key("PORTFOLIO#p1", "RECORD#r1")), 1)
+
+
+def test_an_audit_row_may_not_carry_its_own_schema_version() -> None:
+    class Sneaky(BaseModel):
+        schema_version: int
+
+    with pytest.raises(ValueError, match="schema_version"):
+        unit_on(FakeDynamoClient()).audit(Sneaky(schema_version=9), ts=TS, head=None)
+
+
+def test_an_idempotency_key_needs_its_request_hash_and_an_expiry_with_a_zone() -> None:
+    unit = unit_on(FakeDynamoClient())
+    with pytest.raises(ValueError, match="hash"):
+        unit.idempotency("req-1", request_hash="", expires_at=TS)
+    with pytest.raises(ValueError, match="time zone"):
+        unit.idempotency("req-1", request_hash="h", expires_at=TS.replace(tzinfo=None))
+
+
+async def test_an_idempotency_key_keeps_what_the_request_made() -> None:
+    fake = FakeDynamoClient()
+    unit = unit_on(fake)
+    unit.idempotency("req-1", request_hash="h", expires_at=TS, result={"record_id": "r1", "version": 2})
+    unit.audit(ROW, ts=TS, head=None)
+    await unit.commit()
+    idem, _, _ = sent_items(fake)
+    assert from_attributes(idem["Put"]["Item"])["result"] == {"record_id": "r1", "version": Decimal(2)}

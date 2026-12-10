@@ -1,7 +1,9 @@
 """Pydantic models to DynamoDB items and back, with `Decimal` at the wire (ARCHITECTURE §4.8).
 
 Going out, a model is dumped and every value normalised: a `float` anywhere is refused, a datetime becomes an ISO-8601
-UTC string, an enum its value, a set or tuple a list, and a `None` field is left out. Coming back, numbers are
+UTC string, an enum its value, a set or tuple a list, and a `None` field whose default is `None` is left out (one
+whose default is anything else is stored as a null, so it reads back as `None` and not as its default; MA-270
+R1-f12, fixed in MA-27). Coming back, numbers are
 `Decimal`s and the model validates them; every `Money` in it, nested or not, is quantized to its currency's minor units
 again by `Money` itself, since DynamoDB keeps a number's value and not its digits (2050.00 comes back as 2050)."""
 
@@ -38,7 +40,7 @@ def plain(value: object, where: str = "$") -> object:
         case date():
             return _iso(value, where)
         case BaseModel():
-            return plain(value.model_dump(mode="python", exclude_none=True), where)
+            return _plain_model(value, where)
         case Mapping():
             return _plain_map(cast("Mapping[object, object]", value), where)
         case list() | tuple() | set() | frozenset():
@@ -56,6 +58,18 @@ def _iso(value: date, where: str) -> str:
         msg = f"a datetime with no time zone at {where}"
         raise ValueError(msg)
     return value.astimezone(UTC).isoformat()
+
+
+def _plain_model(model: BaseModel, where: str) -> dict[str, object]:
+    """A model's fields. A `None` is left out only where the field's default is `None`, so leaving it out reads back
+    the same; any other `None` is kept, and stored as a null."""
+    out: dict[str, object] = {}
+    for name, info in type(model).model_fields.items():
+        value: object = getattr(model, name)
+        if value is None and info.default is None:
+            continue
+        out[name] = plain(value, f"{where}.{name}")
+    return out
 
 
 def _plain_map(items: Mapping[object, object], where: str) -> dict[str, object]:

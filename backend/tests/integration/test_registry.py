@@ -226,7 +226,7 @@ async def test_a_versioned_delete_holds_its_condition_too(table: DynamoTable) ->
 async def test_a_repeated_idempotency_key_is_a_duplicate(table: DynamoTable) -> None:
     for attempt in range(2):
         unit = TransactWriteUnit(table, PID)
-        unit.idempotency("req-1")
+        unit.idempotency("req-1", request_hash="h1", expires_at=T0 + timedelta(days=30))
         unit.audit(Row(actor="m1", action="confirm", entity_id="r1"), ts=T0, head=await read_audit_head(table, PID))
         if attempt == 0:
             await unit.commit()
@@ -255,7 +255,7 @@ async def test_one_failing_condition_writes_nothing_at_all(table: DynamoTable) -
     unit = TransactWriteUnit(table, PID)
     unit.put_new(to_item(rec("fresh"), keys.key(PK, keys.record_sk("fresh"))))
     unit.put_new(to_item(rec("taken"), keys.key(PK, keys.record_sk("taken"))))  # already there: fails
-    unit.idempotency("req-9")
+    unit.idempotency("req-9", request_hash="h1", expires_at=T0 + timedelta(days=30))
     unit.audit(Row(actor="m1", action="create", entity_id="fresh"), ts=T0 + timedelta(seconds=5), head=head_before)
     with pytest.raises(ConflictError) as raised:
         await unit.commit()

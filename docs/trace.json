@@ -282,7 +282,28 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "The household's records live in one dynamic structure: kinds as data, records as documents, history as events, figures as views",
-      "status": "To Do",
+      "status": "In Progress",
+      "code": [
+        "backend/src/mypaisa_agent/domain/**",
+        "backend/src/mypaisa_agent/wealth/**",
+        "backend/src/mypaisa_agent/repositories/**",
+        "backend/src/mypaisa_agent/registry/**",
+        "backend/src/mypaisa_agent/services/records.py",
+        "backend/src/mypaisa_agent/services/record_queries.py",
+        "backend/src/mypaisa_agent/core/errors.py",
+        "backend/pyproject.toml",
+        "backend/CLAUDE.md",
+        "backend/tests/household.py",
+        "backend/tests/fakes.py",
+        "backend/tests/unit/test_records_domain.py",
+        "backend/tests/unit/test_wealth_valuation.py",
+        "backend/tests/unit/test_record_services.py",
+        "backend/tests/unit/test_registry_*.py",
+        "backend/tests/unit/test_layer_contracts.py",
+        "backend/tests/unit/test_money.py",
+        "backend/tests/integration/test_records.py",
+        "backend/tests/integration/test_registry.py"
+      ],
       "labels": [],
       "arch": [
         "4",
@@ -681,7 +702,28 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Each member's records have their owners, and a joint record has two owners with their shares",
-      "status": "To Do",
+      "status": "In Progress",
+      "code": [
+        "backend/src/mypaisa_agent/domain/**",
+        "backend/src/mypaisa_agent/wealth/**",
+        "backend/src/mypaisa_agent/repositories/**",
+        "backend/src/mypaisa_agent/registry/**",
+        "backend/src/mypaisa_agent/services/records.py",
+        "backend/src/mypaisa_agent/services/record_queries.py",
+        "backend/src/mypaisa_agent/core/errors.py",
+        "backend/pyproject.toml",
+        "backend/CLAUDE.md",
+        "backend/tests/household.py",
+        "backend/tests/fakes.py",
+        "backend/tests/unit/test_records_domain.py",
+        "backend/tests/unit/test_wealth_valuation.py",
+        "backend/tests/unit/test_record_services.py",
+        "backend/tests/unit/test_registry_*.py",
+        "backend/tests/unit/test_layer_contracts.py",
+        "backend/tests/unit/test_money.py",
+        "backend/tests/integration/test_records.py",
+        "backend/tests/integration/test_registry.py"
+      ],
       "labels": [],
       "arch": [
         "4.1",
@@ -3449,7 +3491,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "MA-387 (10 Dec 2026) hands this story the local seed: it seeds household-v5, the web app's default figure set since MA-380 (not household-v4), through MA-27's write service with its audit rows (actor system:migration), so it waits for MA-27; scripts/seed.sh local|dev, called by scripts/local/stack.sh seed with MYPAISA_DYNAMODB_ENDPOINT; and the owner's load behind stack.sh seed --owner (MYPAISA_SEED_FILE, his git-ignored .local/household-local.json, into the volume mypaisa-local-ddb-owner), which refuses any endpoint but loopback, any environment but local, and runs only by the owner (never under CLAUDECODE); stack.sh already refuses seed --owner unless that volume is up. Settled: Phase of the seed. Arun, 10 Dec 2026: MA-110 moves to phase 2 (MA-187), after MA-27's write service it writes through; phase 0's exit no longer waits for the seed household, and phase 2's exit has it loaded."
+      "notes": "MA-387 (10 Dec 2026) hands this story the local seed: it seeds household-v5, the web app's default figure set since MA-380 (not household-v4), through MA-27's write service with its audit rows (actor system:migration), so it waits for MA-27; scripts/seed.sh local|dev, called by scripts/local/stack.sh seed with MYPAISA_DYNAMODB_ENDPOINT; and the owner's load behind stack.sh seed --owner (MYPAISA_SEED_FILE, his git-ignored .local/household-local.json, into the volume mypaisa-local-ddb-owner), which refuses any endpoint but loopback, any environment but local, and runs only by the owner (never under CLAUDECODE); stack.sh already refuses seed --owner unless that volume is up. Settled: Phase of the seed. Arun, 10 Dec 2026: MA-110 moves to phase 2 (MA-187), after MA-27's write service it writes through; phase 0's exit no longer waits for the seed household, and phase 2's exit has it loaded. From MA-27 (10 Dec 2026): the write service takes only a member who is an owner or admin; the seed writes as system:migration, so it needs a system actor in RecordWriteService."
     },
     {
       "key": "MA-111",
@@ -11291,6 +11333,23 @@
       "boards": [],
       "notes": "Filed 10 Dec 2026 from MA-270's review round 1 (R1-b2): MA-270's CursorCodec (backend/src/mypaisa_agent/registry/pagination.py) takes its HMAC key at run time and no setting holds it; this task makes the key's SSM SecureString parameter per environment in Terraform with a write-only placeholder (value_wo), Arun puts the value by hand after the apply (.claude/rules/aws-changes.md), and the composition root (MA-388) reads it at run time. Infrastructure only, no product UI.",
       "code": []
+    },
+    {
+      "key": "MA-393",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A request's idempotency key expires after 30 days through the table's TTL, in Terraform and on the laptop alike",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "4.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Left by MA-27 (10 Dec 2026): every write keeps an IDEMPOTENCY item with expires_at 30 days on (IDEMPOTENCY_RETENTION in registry/uow.py), but the table has no TTL yet, so the keys are kept for good until this lands."
     },
     {
       "key": "MA-271",

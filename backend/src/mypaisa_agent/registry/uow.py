@@ -7,13 +7,18 @@ moved in the same transaction only if it still holds the hash the row was chaine
 same link cannot both land, and a row edited or removed later breaks the chain where the weekly check reads it.
 
 The canonical JSON has sorted keys, no spaces, and every number as its value's plain decimal string (2050.00 and the
-2050 DynamoDB gives back are both "2050"), so a row read back hashes as it did when written."""
+2050 DynamoDB gives back are both "2050"), so a row read back hashes as it did when written.
+
+Every item a unit writes carries `schema_version` (ARCHITECTURE §4.1): the records, the audit row (inside its hash),
+the AUDITHEAD and the IDEMPOTENCY item. A new item starts at `version` 1. The IDEMPOTENCY item keeps the request's
+hash, what it made and when it may expire (`expires_at`, epoch seconds, for the table's TTL), at least
+`IDEMPOTENCY_RETENTION` after the request (MA-270 R1-b5 and R1-f10, fixed in MA-27)."""
 
 import hashlib
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 from enum import StrEnum
 from typing import TYPE_CHECKING, cast
@@ -39,6 +44,9 @@ if TYPE_CHECKING:
 GENESIS = "0" * 64  # the hash the first row of a portfolio's chain is chained to
 CHAIN_ATTRIBUTES = frozenset({"ts", "seq", "prev_hash", "hash"})
 VERSION = "version"
+SCHEMA = "schema_version"
+SCHEMA_VERSION = 1  # the shape of every item this code writes; a migration rewrites items of an older one (§4.1)
+IDEMPOTENCY_RETENTION = timedelta(days=30)  # a replay is refused for at least this long, then the TTL clears the key
 
 
 class _Part(StrEnum):
@@ -136,13 +144,17 @@ class TransactWriteUnit:
         self._parts.append((part, op))
 
     def put_new(self, item: Item) -> None:
-        """Write `item` only if no item has its key."""
+        """Write `item` only if no item has its key. It is written at `version` 1 with its `schema_version`; an item
+        that says it is at another version is refused."""
+        if VERSION in item and item[VERSION] != number(1):
+            msg = "a new item starts at version 1"
+            raise ValueError(msg)
         self._add(
             _Part.NEW,
             {
                 "Put": {
                     "TableName": self._table.table_name,
-                    "Item": item,
+                    "Item": {**_stamped(item), VERSION: number(1)},
                     "ConditionExpression": "attribute_not_exists(#pk)",
                     "ExpressionAttributeNames": {"#pk": "pk"},
                 }
@@ -154,7 +166,7 @@ class TransactWriteUnit:
         if VERSION not in item:
             msg = "a versioned write needs an item with a version field"
             raise ValueError(msg)
-        written: Item = {**item, VERSION: number(expected_version + 1)}
+        written: Item = {**_stamped(item), VERSION: number(expected_version + 1)}
         self._add(
             _Part.VERSIONED,
             {
@@ -183,14 +195,36 @@ class TransactWriteUnit:
             },
         )
 
-    def idempotency(self, idempotency_key: str) -> None:
-        """Record the request's key; the unit fails as a duplicate if it was recorded before."""
+    def idempotency(
+        self,
+        idempotency_key: str,
+        *,
+        request_hash: str,
+        expires_at: datetime,
+        result: Mapping[str, object] | None = None,
+    ) -> None:
+        """Record the request's key, with the hash of what was asked, what it made (`result`) and when the key may
+        expire; the unit fails as a duplicate if the key was recorded before."""
+        if not request_hash:
+            msg = "an idempotency key is recorded with its request's hash"
+            raise ValueError(msg)
+        if expires_at.tzinfo is None or expires_at.utcoffset() is None:
+            msg = "an idempotency key's expiry carries its time zone"
+            raise ValueError(msg)
+        item: Item = {
+            **_attr_key(key(self._pk, idempotency_sk(idempotency_key))),
+            "request_hash": {"S": request_hash},
+            "expires_at": number(int(expires_at.timestamp())),
+            SCHEMA: number(SCHEMA_VERSION),
+        }
+        if result is not None:
+            item["result"] = to_attribute(dict(result))
         self._add(
             _Part.IDEMPOTENCY,
             {
                 "Put": {
                     "TableName": self._table.table_name,
-                    "Item": _attr_key(key(self._pk, idempotency_sk(idempotency_key))),
+                    "Item": item,
                     "ConditionExpression": "attribute_not_exists(#pk)",
                     "ExpressionAttributeNames": {"#pk": "pk"},
                 }
@@ -199,8 +233,8 @@ class TransactWriteUnit:
 
     def audit(self, row: BaseModel, *, ts: datetime, head: AuditHead | None) -> AuditLink:
         """Append the change's audit row, chained to `head` (the portfolio's newest link as read, or `None` for its
-        first row), and move the head to it. The row's own fields may not be named pk, sk, ts, seq, prev_hash or hash:
-        the chain writes those.
+        first row), and move the head to it. The row's own fields may not be named pk, sk, ts, seq, prev_hash, hash or
+        schema_version: the chain writes those.
 
         The chain is walked by `seq`, and its time never runs backwards: a `ts` earlier than `head.ts` is refused, so
         the AUDIT# keys sort in the chain's order. An equal `ts` is allowed; the seq in the key breaks the tie."""
@@ -208,7 +242,7 @@ class TransactWriteUnit:
             msg = "a unit carries one audit row: one change, one row"
             raise ValueError(msg)
         content = attributes(row)
-        clash = (KEY_ATTRIBUTES | CHAIN_ATTRIBUTES) & content.keys()
+        clash = (KEY_ATTRIBUTES | CHAIN_ATTRIBUTES | {SCHEMA}) & content.keys()
         if clash:
             msg = f"an audit row's fields may not be named {sorted(clash)}: the chain writes those"
             raise ValueError(msg)
@@ -221,7 +255,7 @@ class TransactWriteUnit:
                 "the chain's time never runs backwards"
             )
             raise ValueError(msg)
-        hashed: dict[str, object] = {**content, "ts": plain(ts), "seq": seq}
+        hashed: dict[str, object] = {**content, "ts": plain(ts), "seq": seq, SCHEMA: SCHEMA_VERSION}
         row_hash = chain_hash(prev_hash, hashed)
         row_item: Item = {
             **_attr_key(key(self._pk, sk)),
@@ -238,8 +272,13 @@ class TransactWriteUnit:
                 }
             },
         )
-        names = {"#h": "hash", "#s": "seq", "#t": "ts"}
-        values: dict[str, AttributeValueTypeDef] = {":new": {"S": row_hash}, ":seq": number(seq), ":ts": row_item["ts"]}
+        names = {"#h": "hash", "#s": "seq", "#t": "ts", "#sv": SCHEMA}
+        values: dict[str, AttributeValueTypeDef] = {
+            ":new": {"S": row_hash},
+            ":seq": number(seq),
+            ":ts": row_item["ts"],
+            ":sv": number(SCHEMA_VERSION),
+        }
         if head is None:
             condition = "attribute_not_exists(#pk)"
             names["#pk"] = "pk"
@@ -252,7 +291,7 @@ class TransactWriteUnit:
                 "Update": {
                     "TableName": self._table.table_name,
                     "Key": _attr_key(key(self._pk, audit_head_sk())),
-                    "UpdateExpression": "SET #h = :new, #s = :seq, #t = :ts",
+                    "UpdateExpression": "SET #h = :new, #s = :seq, #t = :ts, #sv = :sv",
                     "ConditionExpression": condition,
                     "ExpressionAttributeNames": names,
                     "ExpressionAttributeValues": values,
@@ -329,6 +368,14 @@ _CONFLICTED: tuple[tuple[_Part, Callable[[], ConflictError]], ...] = (
     (_Part.AUDIT_ROW, lambda: AuditChainMismatchError("Another change is being recorded; try again.")),
 )
 _BUSY = frozenset({"ThrottlingError", "ProvisionedThroughputExceeded", "RequestLimitExceeded"})
+
+
+def _stamped(item: Item) -> Item:
+    """`item` with this code's `schema_version`; one that names another version is refused."""
+    if SCHEMA in item and item[SCHEMA] != number(SCHEMA_VERSION):
+        msg = f"this code writes items at schema_version {SCHEMA_VERSION}"
+        raise ValueError(msg)
+    return {**item, SCHEMA: number(SCHEMA_VERSION)}
 
 
 def _attr_key(k: Key) -> dict[str, AttributeValueTypeDef]:
