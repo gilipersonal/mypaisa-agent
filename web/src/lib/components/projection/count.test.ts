@@ -50,7 +50,15 @@ function topLevel(html: string): string[] {
 	return tops;
 }
 
-const strip = (html: string) => html.replace(/<!--[^>]*-->/g, '');
+/** Removes Svelte's hydration comments, again until none is left (one pass can leave a new `<!--`). */
+function strip(html: string): string {
+	let out = html;
+	for (let before = ''; before !== out;) {
+		before = out;
+		out = out.replace(/<!--[^>]*-->/g, '');
+	}
+	return out;
+}
 const words = (html: string) =>
 	strip(html)
 		.replace(/<[^>]+>/g, ' ')
