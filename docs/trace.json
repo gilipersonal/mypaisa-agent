@@ -11238,6 +11238,7 @@
         "backend/tests/api/test_problems.py",
         "backend/tests/unit/test_money.py",
         "backend/tests/unit/test_registry_*.py",
+          "backend/tests/unit/test_layer_contracts.py",
         "backend/tests/integration/test_registry.py"
       ],
       "labels": [],
