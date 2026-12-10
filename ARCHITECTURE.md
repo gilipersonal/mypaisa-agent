@@ -2021,7 +2021,10 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   `Local figures`. `MYPAISA_LOCAL_FIGURES` names another path. The plugin is
   on only in the dev server, in development mode, with that flag: a build,
   `pnpm preview`, Vitest and CI get `null` and never read the file, and
-  plain `pnpm dev` stays on the default set. The web gate proves it with a
+  plain `pnpm dev` stays on the default set. Since MA-387 the same file can
+  also seed the Docker stack's owner database (`stack.sh seed --owner`, run by
+  the owner alone, §17.1), so Home read from the api shows his figures on his
+  laptop. The web gate proves it with a
   canary: its one build runs with the flag on and a canary file holding a
   random marker, and fails if the marker, or a file named
   `household-local*`, is in the build (`scripts/web_gates.sh`, its selftest
@@ -2279,8 +2282,8 @@ arrive": the sender's span and the door's event on the same trace.
   observed goes through `POST /v1/telemetry` (MA-234), a route of the api like
   any other, authorised the same way: no CloudWatch RUM script, no identity
   pool for it, no third party.
-- **The local stack** (§17.1) exports spans to the console, or into memory
-  for tests. **The leak test** (MA-232): a recorded conversation with figures,
+- **The local stack** (§17.1) exports spans to the OpenTelemetry Collector
+  in Docker, which shows them in Jaeger (MA-387), or into memory for tests. **The leak test** (MA-232): a recorded conversation with figures,
   names and a statement replays on the local stack, and no span attribute,
   span name, log line or metric line holds a prompt, a reply, an amount, a
   name, a token or an account number. It runs in CI with the other gates, and
@@ -2735,7 +2738,7 @@ pensions since 2024") are answered without a database running all month:
 
 | Layer | Choice |
 | --- | --- |
-| Language, packaging, checks, tests | Python 3.14, uv, ruff, pyright strict, pytest, hypothesis, moto, respx |
+| Language, packaging, checks, tests | Python 3.14, uv, ruff, pyright strict, pytest, hypothesis, DynamoDB Local in Docker for the adapters' integration tests (MA-387), moto, respx |
 | Data | pandas, numpy, pyarrow; **exchange_calendars** |
 | Claude | **the `anthropic` SDK against the Anthropic API, key in SSM**; structured outputs; server-side web search and fetch; Message Batches; **PDF and image input for documents** |
 | **Documents** | **S3 + Claude extraction (strict JSON, each field's source line and confidence; the extractor has no tools, §21.2); no OCR library** |
@@ -2750,7 +2753,7 @@ pensions since 2024") are answered without a database running all month:
 | Scheduling, storage, secrets, infra, CI | EventBridge Scheduler, DynamoDB + S3, SSM, Terraform only, GitHub Actions with OIDC; **dev and prod as two isolated copies in one account (§17)** |
 | **The web app** | **A SvelteKit 3 PWA in `web/` (Svelte 5 runes, adapter-static; Tailwind CSS 4 over MyPaisa DS v1's tokens, shadcn-svelte on bits-ui, TanStack Query, Table, Virtual and Form, LayerChart, the shared motion in Motion 14; MA-229) with the chat, the dashboard and the Admin center at desktop and phone width; svelte-check, eslint, vitest and Playwright; on S3 + CloudFront at `dashboard(-dev).mypaisapp.com`, which also serves the iOS app's apple-app-site-association file (§8.4)** |
 | **Endpoints** | **API Gateway at `api(-dev).mypaisapp.com`, with the stream, `/v1/stream`, on the same host (§19.5); scheduled Lambdas have no public endpoint** |
-| **Local** | **The whole app on the laptop: a moto server for DynamoDB, S3 and SQS (no Docker), the handlers behind one local ASGI app with SSE, the SvelteKit dev server, the iOS simulator, and a scripted agent that replays recorded conversations (§17.1)** |
+| **Local** | **The whole app on the laptop, its stand-ins in Docker (MA-387): AWS's own DynamoDB Local, ElasticMQ for SQS, a moto server for S3, SNS and SSM, the OpenTelemetry Collector with Jaeger, WireMock for the price feeds and the api's own `stream` image; the handlers behind one local ASGI app with SSE, the SvelteKit dev server, the iOS simulator, and a scripted agent that replays recorded conversations (§17.1)** |
 | **Observability** | **OpenTelemetry on every Lambda (the AWS Lambda Layer for OpenTelemetry unzipped into the image), X-Ray with Transaction Search and Application Signals, CloudWatch's generative AI views for the model and tool spans; Powertools Logger and Metrics, not its Tracer; one trace from the door to the model and back, with the correlation keys on every line and span; one CloudWatch dashboard and the alarms per environment; `RunRecord` and `AuditEvent` in DynamoDB behind Activity and Audit at every door (§9)** |
 | **Caps and alerts** | **The app's meters and steps (§14); Cost Explorer read once a day for the AWS meter; AWS Budgets at £75 as the backstop; SNS `mypaisa-<env>-admin-alerts` for the admin's email** |
 | **Orchestration (phase 13)** | **Step Functions for the daily run; an EventBridge custom bus, `mypaisa-<env>-events`, between the agents (§18)** |
@@ -2782,6 +2785,26 @@ pre-commit runs the same tools on every commit. The app is built by `create_app(
 `/v1/health` says the process is up and `/v1/health/ready` asks every readiness probe at once, each within
 a timeout, and answers 503 naming the one that failed (for the smoke runner, MA-268). The Lambda handlers,
 the correlation middleware and OpenTelemetry wrap this app in MA-266; `CLAUDE.md` holds the working rules.
+
+**How the layers are filled, from Home on (MA-388, Arun, 10 Dec 2026: "dependency injection, repository layer,
+service layer"; `docs/backend/home-slice-design.md`).** Two packages join the four:
+
+| Package | Holds | May import |
+| --- | --- | --- |
+| `wealth/` | The pure maths: the valuation method library, FX conversion, owners' shares, the totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the documents the doors render (Home's Overview, What we own and owe) | `domain` only |
+| `registry/` | The adapters: the DynamoDB single-table registry (MA-270, §4.8), one class per port, and later S3 and SSM | `repositories`, `domain`, boto3 |
+
+Dependencies are injected by constructor, wired once. `api/container.py` is the composition root: a frozen
+`Container` holds one adapter per port for the environment (DynamoDB Local on the laptop, the real table in AWS),
+`create_app(settings, container)` keeps it on the app, and FastAPI's `Depends` builds each service from it per
+request; there is no module global, no service locator and no DI framework, and a test passes a `Container` of
+in-memory fakes. `lint-imports` adds three contracts: `wealth` imports only `domain`, `services` never imports
+`registry`, and only `api/container.py` imports it. Who is asking is one dependency, `CurrentMember`: on the
+laptop it reads `X-Dev-Member`, refused outside `local`; on AWS the authorizer of MA-75 answers it, and no router
+changes. **The backend composes each screen's document, words included (§8.3)**, so both doors render it as given
+and work out no figure; a golden test holds the backend's Home equal to the web stub's, figure for figure and word
+for word, on household-v5 in every view and currency, until the stub retires. An agent's tools (MA-271) call the
+same services through the same container, so a figure has one code path whether a screen or the chat states it.
 
 ---
 
@@ -3225,8 +3248,23 @@ Firewall default-deny allowlists — preferred Option 3 adding +£13.32/month in
 §14.2's £50/month AWS cap; `MA-283`, `MA-284`, `docs/RESEARCH.md` §9) is
 decided last, after phase 15.
 
-**Local development** runs the whole app on the laptop (MA-198): a moto server
-for DynamoDB, S3 and SQS (no Docker); the handlers behind one local ASGI app,
+**Local development** runs the whole app on the laptop (MA-198), its
+stand-ins for AWS in Docker since MA-387 (Arun, 10 Dec 2026: "lets do all
+docker approach"). One compose file, `scripts/local/compose.yaml`, run by
+`scripts/local/stack.sh up | down | reset | seed | logs`, starts AWS's own
+DynamoDB Local (`ddb`), ElasticMQ for SQS with FIFO queues and dead letters
+(`sqs`), a moto server for S3, SNS and SSM (`aws`), the OpenTelemetry
+Collector with Jaeger (`otel`, `jaeger`), WireMock replaying recorded answers
+from Twelve Data and the ECB (`prices`), and the api's own `stream` image
+(`api`, on 8787, where the web app's Vite proxy sends `/v1`); a `lambda`
+profile runs the `lambda` image under the Lambda Runtime Interface Emulator
+its AWS base carries. Every image is pinned by digest, every port binds to
+127.0.0.1, every client sends a dummy key pair to a loopback endpoint, and
+the table, queues and buckets are made from the same definitions Terraform
+uses, checked equal by a test. Sign-in, Claude and push are not simulated:
+the sign-in stub and the scripted agent below stand in, and IAM and
+throughput limits are first met on dev. Before MA-387 the stand-ins were a
+moto server in the same process (no Docker). The handlers run behind one local ASGI app,
 the SSE stream included; the SvelteKit dev server; the iOS simulator pointed at
 localhost; and a localhost-only sign-in stub, compiled out of every deployed
 build. The agent runs either against the dev Claude key or in a scripted mode
@@ -3244,7 +3282,13 @@ history, EMIs paid, valuations, SIPs, statements), from the design figure set
 also use. Since MA-378 a second set, household-v5, has the shape of the
 owner's own household with made-up figures (§8.4); the real figures load only
 in the dev server on the owner's laptop, from a file git ignores, and are
-never seed data. A generator writes it through the write service, and
+never seed data for the repo, its tests, CI or dev. In the Docker stack
+(MA-387) they live in a database of their own: `stack.sh seed --owner`, which
+only the owner runs (Arun, 10 Dec 2026: "My real file, laptop only"), reads
+`.local/household-local.json` at run time into a separate Docker volume,
+refuses any endpoint that is not loopback and any environment but `local`,
+and is never run by an agent; the default volume, which agents, tests and CI
+use, holds household-v5. A generator writes it through the write service, and
 `scripts/seed.sh local|dev` loads it and can wipe and reseed (MA-110); that is
 the only way dev data is written. Arun's samples (statements, a CAS, a broker
 export, payslips, an LIC statement) stay outside the repo and shape the

@@ -31,7 +31,7 @@ How the standards map onto this file is `docs/security/standards-map.md`; what t
 | A9 | Keys on the laptop: the developer role's session, the identity under it, the `gh` token, the App Store Connect key, the signing certificate, the dev Claude key in a process | the laptop |
 | A10 | The domain: the `mypaisapp.com` zone, the wildcard certificate, the dashboard origin (the web code's origin and the passkeys' relying party), the association file | Route 53, ACM, CloudFront (planned) |
 | A11 | The app staying up, and a TestFlight build that has not expired | all of it |
-| A12 | The owner's real household figures (MA-378): the real file and the overlay made from it | the laptop only, in a git-ignored `.local/` (`.local/dataset/household-real.json`, `.local/household-local.json`); the Vite dev server under `pnpm dev:local` |
+| A12 | The owner's real household figures (MA-378): the real file and the overlay made from it | the laptop only, in a git-ignored `.local/` (`.local/dataset/household-real.json`, `.local/household-local.json`); the Vite dev server under `pnpm dev:local`; from MA-387 (planned) the Docker stack's owner database, a named volume seeded only by the owner (`scripts/local/stack.sh seed --owner`), served by the local `api` container on 127.0.0.1:8787 |
 
 ## Actors
 
@@ -149,6 +149,7 @@ detailed in the rows below, where its id is named. Status as of this file's date
 | I | Read at rest or from a backup | `infra/modules/mypaisa/main.tf:16`, `:28-32` | Built: deletion protection and point-in-time recovery in prod; the AWS-owned key | No customer key, by cost | P3 |
 | I | CI reads items | `infra/bootstrap/roles.tf:190-214` | Built: denied; proved by the guard check | | |
 | D | On-demand cost runs away | `infra/bootstrap/budget.tf` | Built: alerts at 80% and 100% | Alerts only | P3 |
+| I | The owner's figures in the Docker stack read by something other than the owner's browser (MA-387) | `scripts/local/compose.yaml`, `scripts/local/stack.sh` (planned) | Planned: every port bound to 127.0.0.1; the owner's figures in their own volume, seeded only by `stack.sh seed --owner`, which refuses a non-loopback endpoint and any environment but `local`; agents, tests and CI use the household-v5 volume alone; no span or log line carries a figure or a name (the leak test, §9.9), so Jaeger holds none | Docker Desktop's own access to the volume; a backup of the laptop carries the volume; an agent pointed at the local api while the owner's volume is up would read real figures, so agents run the stack on the v5 volume only | P3 |
 
 ## Boundary 6: S3 (documents, imports, exports, the site)
 

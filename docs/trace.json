@@ -6094,6 +6094,23 @@
       ]
     },
     {
+      "key": "MA-387",
+      "type": "Story",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The local stack runs in Docker: DynamoDB Local, ElasticMQ, moto, the OpenTelemetry Collector and Jaeger, WireMock and the api's own image, with the owner's own figures on his laptop only",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "12",
+        "17.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "notes": "Arun, 10 Dec 2026: \"lets do all docker approach\"; DynamoDB Local over moto for the database; the owner's data \"My real file, laptop only\": seeded only by him into its own Docker volume, never by an agent, never in the repo or AWS. Design: docs/backend/home-slice-design.md section 5a. Built before MA-270, whose integration tests need it."
+    },
+    {
       "key": "MA-195",
       "type": "Story",
       "epic": "MA-10",
@@ -11000,6 +11017,23 @@
       "design": "none",
       "boards": [],
       "notes": "Filed from MA-265 and MA-272 (28 Oct 2026): backend/src/mypaisa_agent/registry/ (keys.py, serde.py, client.py, uow.py, pagination.py) implementing the typed single-table DynamoDB repository on Pydantic v2, boto3 TypeSerializer/TypeDeserializer, mypy-boto3-dynamodb, ForbiddenScanError guard, HMAC-signed cursor pagination and TransactWriteUnit ahead of MA-27 and MA-28. Build time is covered by MA-27 and MA-28."
+    },
+    {
+      "key": "MA-388",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Home reads the api: its hero, seven cards and What we own and owe are served by the backend from the household's records, and the web app reads them",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "8.3",
+        "12.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "notes": "The first screen done end to end (Arun, 10 Dec 2026: \"Each screen end to end\", Home first). Design: docs/backend/home-slice-design.md, slice H1 (H2 to H4 follow). No new screen: it serves the picked Home boards' documents from the backend; the golden test holds them equal to the web stub's. Depends on MA-387, MA-270, MA-27, MA-33, MA-110."
     },
     {
       "key": "MA-271",
