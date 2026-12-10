@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 126,
-   "sha256": "22d1b11ca7e7dfe9dbde73457cc3044521a9f073daeddc50ac75fb120aec01db",
-   "source_sha256": "22d1b11ca7e7dfe9dbde73457cc3044521a9f073daeddc50ac75fb120aec01db",
+   "version": 127,
+   "sha256": "6b8d47ded544eecddb7b27896f4e61257af45a4708742a496bd568f50b085226",
+   "source_sha256": "6b8d47ded544eecddb7b27896f4e61257af45a4708742a496bd568f50b085226",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -87,8 +87,8 @@
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
    "version": 148,
-   "sha256": "aca201cd9fe232c9e8c5bd57f5a025815823e5a052e3741393be0ea44fcd2985",
-   "source_sha256": "aca201cd9fe232c9e8c5bd57f5a025815823e5a052e3741393be0ea44fcd2985",
+   "sha256": "e1ce8aea2320bc6fc6405055271ecc172c092c27e37980051cfe4b3745864423",
+   "source_sha256": "e1ce8aea2320bc6fc6405055271ecc172c092c27e37980051cfe4b3745864423",
    "readback_sha256": "97015287fefc38bbf1265cc2e529dae8f7cb34d188c4a3e2fd4546afdf66bc50",
    "readback_source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 51,
-   "sha256": "193acbd6443ba78d34aee848d12f52e3dcf8d2d0ed1a3abf9cdc6267f5ea5928",
-   "source_sha256": "193acbd6443ba78d34aee848d12f52e3dcf8d2d0ed1a3abf9cdc6267f5ea5928",
+   "version": 52,
+   "sha256": "49432f3deba368af70c10b9b8087696683c4b8f0d42c0f87975db4645146f043",
+   "source_sha256": "49432f3deba368af70c10b9b8087696683c4b8f0d42c0f87975db4645146f043",
    "readback_sha256": "d13d1304bce1519b8481f89a1ebc8020c4e057641996b410f396ed6f39048547",
    "readback_source_sha256": "193acbd6443ba78d34aee848d12f52e3dcf8d2d0ed1a3abf9cdc6267f5ea5928",
    "readback_ok": true,
@@ -331,8 +331,8 @@
    "id": "66185",
    "title": "Screens · Assets and debts",
    "version": 14,
-   "sha256": "287058655f72b8d6b3f53a7f2cb7670bd546aba2d0eff7290fd8cd402f4a71ed",
-   "source_sha256": "287058655f72b8d6b3f53a7f2cb7670bd546aba2d0eff7290fd8cd402f4a71ed",
+   "sha256": "704ad55e62d2e71feaf74cf057fe4434584af15f43b3eda166f51113a6d40942",
+   "source_sha256": "704ad55e62d2e71feaf74cf057fe4434584af15f43b3eda166f51113a6d40942",
    "readback_sha256": "624bc665969154b0a23b5d8939bb5b4d7e7aef24285327b123b1c745a43ecf93",
    "readback_source_sha256": "8f7a7b27e256a98e1bd169379811e799163b4ea6e96224a8e492fe8edcb79560",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 82,
-   "sha256": "851c1062f4cce3a62aef9da8e4375b96029db7057794affd7c826ae6af1ef97c",
-   "source_sha256": "851c1062f4cce3a62aef9da8e4375b96029db7057794affd7c826ae6af1ef97c",
+   "version": 83,
+   "sha256": "32c2d722b7cea1dc2793289a9ac715c62ca06d2a55e42ad912579f6506a7a1a3",
+   "source_sha256": "32c2d722b7cea1dc2793289a9ac715c62ca06d2a55e42ad912579f6506a7a1a3",
    "readback_sha256": "63ddfa4c540f0534ee5482a7272d88f4ade8e2daea57dc2af45e2de7e6ab2cd1",
    "readback_source_sha256": "851c1062f4cce3a62aef9da8e4375b96029db7057794affd7c826ae6af1ef97c",
    "readback_ok": true,
@@ -889,9 +889,9 @@
   },
   "phase-00-web.jpg": {
    "page": "phase-00",
-   "media": "074cbedf-2154-4dff-86d9-350eb0c93fd2",
+   "media": "cbf572d6-116c-4eab-940e-c67d5d685586",
    "collection": "contentId-294942",
-   "source": "1d6a1278d942ae6935200309e2314417a828ad558648c59861563882719d84d5"
+   "source": "1d0bee7b9bdc95a52ae328899e0713236f3d89e7cd64b47be6c3537f02fdfe67"
   },
   "phase-00-ios.jpg": {
    "page": "phase-00",
@@ -2857,9 +2857,9 @@
   },
   "screens-assets-web-v5-lists-1a.jpg": {
    "page": "screens-assets",
-   "media": "6287da08-fbc9-448c-b7a8-e4b37d6f56ae",
+   "media": "82287d09-125d-4a20-8462-d852c2914ec1",
    "collection": "contentId-66185",
-   "source": "6bf122f1448606277319f4e8daff1dc03cf31f519ae38b6729a749f857ebd776"
+   "source": "58d26771365adf01f695cb41c442a6bb07f7882c29524ee4d5dab5d1b9926da0"
   },
   "screens-assets-iphone-v5-lists-1a.jpg": {
    "page": "screens-assets",
@@ -2872,7 +2872,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "5f456800cdf1b23779dffe71c7b2b06feb0cc56c1dee67493cb952a854f780c0"
+   "sha256": "f232d68698cd1dec8dd5739a51c9c135ed51453f6b303b4b7ac041a1f815ea51"
   }
  }
 }
