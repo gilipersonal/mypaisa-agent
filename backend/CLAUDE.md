@@ -53,8 +53,15 @@ jira-flow `backend` gate and CI's Backend job:
 | Format | `uv run ruff format --check . ../scripts/local` (Black-compatible, so Black itself is not run) |
 | Types | `uv run pyright` (strict, `backend/src/` and `backend/tests/`; `scripts/local/` too, its boto3 files on basic) |
 | Layers | `uv run lint-imports` |
+| DynamoDB Local | answering on 127.0.0.1:8000: the gate starts ddb from `scripts/local/compose.yaml` only when it is not answering, and stops it if it started it; refused while the owner's database is up (MA-387) |
 | Tests | `uv run pytest --cov --cov-fail-under=90` (branch coverage) |
-| Audit | `uv run pip-audit --skip-editable` |
+| Audit | `uv export --frozen --no-emit-project --format requirements-txt --output-file <file> --quiet`, then `uv run pip-audit --strict --disable-pip --require-hashes --progress-spinner off -r <file>` (every pinned package in `uv.lock`, by hash) |
+
+The gate needs Docker running; the stack is `scripts/local/README.md`. A lane that needs DynamoDB Local alone starts and
+stops ddb itself, only if it was not answering before: `docker compose -f scripts/local/compose.yaml up -d --wait ddb`,
+then `docker compose -f scripts/local/compose.yaml stop ddb`.
+
+No agent runs `stack.sh up|seed|reset --owner`, sets `MYPAISA_DB_VOLUME`, reads `.local/`, or works against the local stack while the owner's database is up; agents use household-v5 (`stack.sh up`) alone, and a `--owner` refusal is never worked around.
 
 `uv run --directory backend pre-commit install` once per clone runs ruff, pyright, the layers and the lock check on every commit.
 
@@ -63,6 +70,10 @@ jira-flow `backend` gate and CI's Backend job:
 - Python 3.14, `uv` only (`uv add`, `uv run`); no `pip install` into the project.
 - Types on everything; `X | None`, never `Optional`. Absolute imports only.
 - A test for every behaviour, named for what it proves (`test_not_ready_is_a_503_naming_the_failed_check`).
-  Fakes for the ports live in `tests/fakes.py`; no test reaches AWS (moto for the adapters, MA-270).
+  Fakes for the ports live in `tests/fakes.py`; no test reaches AWS. The DynamoDB adapters' integration tests (MA-270
+  on) run against AWS's own DynamoDB Local in `tests/integration/` (MA-387): the gate starts ddb only when it is not
+  answering and stops it if it started it, CI's Backend job runs it as a service container, and `tests/integration/`
+  and its conftest refuse while the owner's database is up. The S3 and SSM adapters' tests will use moto. The local
+  stack's own tests (`tests/local/`) run moto in process for all three, besides the Docker-mode tests.
 - No TODO without its story: write `MA-<n>` and file the story if there is none (`.claude/rules/jira-flow.md`).
 - Run locally, from `backend/`: `uv run uvicorn mypaisa_agent.api.app:create_app --factory --reload`.

@@ -134,7 +134,7 @@ def create_local_app(stack: Stack, agent: Agent, pacing: config.Pacing | None = 
         """Answers only this machine, by peer and by Host, so a page elsewhere cannot rebind its way in."""
         peer = request.client.host if request.client else None
         host = request.url.hostname
-        if not config.is_loopback(peer) or not config.is_loopback(host):
+        if not config.peer_allowed(peer) or not config.is_loopback(host):
             return problem("forbidden", "The local stack answers only on this machine.", status.HTTP_403_FORBIDDEN)
         return await call_next(request)
 

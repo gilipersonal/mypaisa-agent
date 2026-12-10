@@ -344,7 +344,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Filed from MA-107 (24 Nov 2026): the part MA-107 leaves behind, because phase 0 has no Lambda, image or api host. MA-107's alias snapshot, publish and rollback and its version-1 refusal are proved by scripts/release.py selftest against canned answers; this story proves them on the first Lambda (MA-29) with MA-237's image, passes one digest from dev to prod, tells the owner in the app and by push (MA-170), and writes the deploy's RunRecord. MA-231 (24 Nov 2026): dev's probe Lambda, mypaisa-dev-probe, is removed when the first real function ships (probe = false in infra/dev), and dev's first month of Transaction Search and Application Signals is measured and put to Arun with its price before the first release that ships a Lambda to prod."
+      "notes": "Filed from MA-107 (24 Nov 2026): the part MA-107 leaves behind, because phase 0 has no Lambda, image or api host. MA-107's alias snapshot, publish and rollback and its version-1 refusal are proved by scripts/release.py selftest against canned answers; this story proves them on the first Lambda (MA-29) with MA-237's image, passes one digest from dev to prod, tells the owner in the app and by push (MA-170), and writes the deploy's RunRecord. MA-231 (24 Nov 2026): dev's probe Lambda, mypaisa-dev-probe, is removed when the first real function ships (probe = false in infra/dev), and dev's first month of Transaction Search and Application Signals is measured and put to Arun with its price before the first release that ships a Lambda to prod. MA-387 (10 Dec 2026): the Lambda Runtime Interface Emulator profile of the local stack (scripts/local/compose.yaml) runs the same lambda image digest on the laptop before it ships."
     },
     {
       "key": "MA-30",
@@ -3449,7 +3449,10 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": ""
+      "notes": "MA-387 (10 Dec 2026) hands this story the local seed: it seeds household-v5, the web app's default figure set since MA-380 (not household-v4), through MA-27's write service with its audit rows (actor system:migration), so it waits for MA-27; scripts/seed.sh local|dev, called by scripts/local/stack.sh seed with MYPAISA_DYNAMODB_ENDPOINT; and the owner's load behind stack.sh seed --owner (MYPAISA_SEED_FILE, his git-ignored .local/household-local.json, into the volume mypaisa-local-ddb-owner), which refuses any endpoint but loopback, any environment but local, and runs only by the owner (never under CLAUDECODE); stack.sh already refuses seed --owner unless that volume is up.",
+      "open": [
+        "Phase of the seed: MA-110 writes through MA-27's write service (phase 2) but is traced in phase 0, whose exit needs the seed household loaded; move MA-110 to phase 2 (MA-187), or keep it in phase 0 and let phase 0's exit wait for MA-27?"
+      ]
     },
     {
       "key": "MA-111",
@@ -6092,6 +6095,63 @@
         "ios/CLAUDE.md",
         "ios/MyPaisa.xcodeproj/xcshareddata/xcschemes/MyPaisa.xcscheme"
       ]
+    },
+    {
+      "key": "MA-387",
+      "type": "Story",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The local stack runs in Docker: DynamoDB Local, ElasticMQ, moto, the OpenTelemetry Collector and Jaeger, WireMock and the api's own image, with the owner's own figures on his laptop only",
+      "status": "In Progress",
+      "labels": [],
+      "arch": [
+        "8.4",
+        "9.3",
+        "12",
+        "17.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "notes": "Arun, 10 Dec 2026: \"lets do all docker approach\"; DynamoDB Local over moto for the database; the owner's data \"My real file, laptop only\": seeded only by him into its own Docker volume, never by an agent, never in the repo or AWS. Design: docs/backend/home-slice-design.md section 5a. Built before MA-270, whose integration tests need it. Built 10 Dec 2026: scripts/local/compose.yaml (ddb, sqs, aws, otel, jaeger, prices, api; stream under the images profile), stack.sh (up, down, reset, seed, check, ps, logs; --owner refused under Claude Code and its agents), stack_check.py (every service and the chat journey through ElasticMQ and DynamoDB Local), docker/ (the api image, ElasticMQ's queues with dead letters, the collector, WireMock), aws.py one endpoint per service and every resource made only if missing; the backend gate starts ddb and refuses the owner's database; CI's Backend job runs ddb as a service container; the table is held equal to Terraform's. Left, by its owner: seeding household-v5 and the owner's file is MA-110's (it writes through MA-27's write service; seed says so and loads nothing until then); the Lambda emulator profile comes with the first handler (MA-266, MA-347). Found: DynamoDB keeps a number's value, not its digits (2050.00 comes back 2050), so MA-270's serde formats from the kind's currency. Started without the start check, by the owner's choice. Review round 1 (10 Dec 2026): the table and the four buckets are held equal to Terraform; the queues follow ARCHITECTURE 19.3 by hand, held equal to scripts/local/config.py, as Terraform makes no queue yet (MA-139, MA-140); the leak test is MA-232's; OpenTelemetry reaches the local collector once MA-266 wires it.",
+      "code": [
+        "backend/tests/integration",
+        "backend/tests/local/test_table_definition.py",
+        "backend/tests/local/test_docker_mode.py",
+        "backend/CLAUDE.md",
+        "scripts/local/compose.yaml",
+        "scripts/local/stack.sh",
+        "scripts/local/stack_check.py",
+        "scripts/local/docker",
+        "scripts/local/aws.py",
+        "scripts/local/config.py",
+        "scripts/local/run.py",
+        "scripts/local/app.py",
+        "scripts/backend_gates.sh",
+        ".github/workflows/ci.yml",
+        "backend/tests/local/test_names_match_their_sources.py",
+        "backend/tests/local/test_stack_refusals.py",
+        "backend/tests/local/test_pins.py",
+        "web/CLAUDE.md",
+        ".github/dependabot.yml",
+        "backend/tests/local/test_stack_check.py"
+      ]
+    },
+    {
+      "key": "MA-389",
+      "type": "Task",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "Confluence pages over about 100 KB can be published whole: a path that sends the generated file's bytes, so Phase 0's board counts and other image captions can change",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "15"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "notes": "Found in MA-387 (10 Dec 2026): Phase 0's page (163 KB) is too big for a publish lane to send byte for byte, and targeted edits cannot reach an image block, so its two preview captions still read 7 boards where the repo says 8 (published v149, every other change by targeted edits)."
     },
     {
       "key": "MA-195",
@@ -9787,7 +9847,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Carries the leak test and the dev smoke test's trace; measures the api's cold start with the OpenTelemetry layer (ARCHITECTURE 16)."
+      "notes": "Carries the leak test and the dev smoke test's trace; measures the api's cold start with the OpenTelemetry layer (ARCHITECTURE 16). MA-387 (10 Dec 2026): the local stack's OpenTelemetry Collector and Jaeger (scripts/local/compose.yaml) are where the leak test reads the spans on the laptop: no span attribute, log line or metric holds a figure or a name."
     },
     {
       "key": "MA-233",
@@ -10925,7 +10985,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Filed from MA-265 (28 Oct 2026): handlers/api on FastAPI behind Mangum and handlers/stream on FastAPI behind Uvicorn and the Lambda Web Adapter 1.1; CorrelationMiddleware binding trace_id, span_id, request_id, client_message_id and run_id and echoing x-mypaisa-trace-id and x-request-id; opentelemetry-instrumentation-fastapi setting http.route on every span; and openapi-typescript generating web/src/lib/api-types.d.ts from app.openapi(). Build time is covered by MA-195, MA-31, MA-30 and MA-232. MA-274 (29 Oct 2026): also serves GET /v1/app/minimum-version with latest build metadata from Phase 1 for MA-167's hard minimum-version update prompt."
+      "notes": "Filed from MA-265 (28 Oct 2026): handlers/api on FastAPI behind Mangum and handlers/stream on FastAPI behind Uvicorn and the Lambda Web Adapter 1.1; CorrelationMiddleware binding trace_id, span_id, request_id, client_message_id and run_id and echoing x-mypaisa-trace-id and x-request-id; opentelemetry-instrumentation-fastapi setting http.route on every span; and openapi-typescript generating web/src/lib/api-types.d.ts from app.openapi(). Build time is covered by MA-195, MA-31, MA-30 and MA-232. MA-274 (29 Oct 2026): also serves GET /v1/app/minimum-version with latest build metadata from Phase 1 for MA-167's hard minimum-version update prompt. MA-387 (10 Dec 2026): with the first handler, the local stack gains a profile that runs the lambda image under the Lambda Runtime Interface Emulator its AWS base carries (scripts/local/compose.yaml), and the local app is instrumented so its spans reach the local OpenTelemetry Collector and Jaeger."
     },
     {
       "key": "MA-267",
@@ -10999,7 +11059,27 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Filed from MA-265 and MA-272 (28 Oct 2026): backend/src/mypaisa_agent/registry/ (keys.py, serde.py, client.py, uow.py, pagination.py) implementing the typed single-table DynamoDB repository on Pydantic v2, boto3 TypeSerializer/TypeDeserializer, mypy-boto3-dynamodb, ForbiddenScanError guard, HMAC-signed cursor pagination and TransactWriteUnit ahead of MA-27 and MA-28. Build time is covered by MA-27 and MA-28."
+      "notes": "Filed from MA-265 and MA-272 (28 Oct 2026): backend/src/mypaisa_agent/registry/ (keys.py, serde.py, client.py, uow.py, pagination.py) implementing the typed single-table DynamoDB repository on Pydantic v2, boto3 TypeSerializer/TypeDeserializer, mypy-boto3-dynamodb, ForbiddenScanError guard, HMAC-signed cursor pagination and TransactWriteUnit ahead of MA-27 and MA-28. Build time is covered by MA-27 and MA-28. MA-387 (10 Dec 2026), found on DynamoDB Local: DynamoDB keeps a number's value, not its digits (2050.00 comes back 2050), so the serde formats a figure from its kind's currency, never from the stored string (backend/tests/integration/test_dynamodb_local.py)."
+    },
+    {
+      "key": "MA-388",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Home reads the api: its hero and seven cards, What we own and owe among them, are served by the backend from the household's records, and the web app reads them",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "8.3",
+        "12.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "notes": "The first screen done end to end (Arun, 10 Dec 2026: \"Each screen end to end\", Home first). Design: docs/backend/home-slice-design.md, slice H1 (H2 to H4 follow). No new screen: it serves the picked Home boards' documents from the backend; the golden test holds them equal to the web stub's. Depends on MA-387, MA-270, MA-27, MA-33, MA-110. Left on the stub until their screens, by card id: due (phase 4's check-ins), cash-flow (the Budget, phase 6), moved and saving (the attribution engine, MA-315), invested-owed (the Projection, phase 7). Who is asking on the laptop: the local app overrides the CurrentMember dependency from the stub's bearer token, so no header path enters backend/src (review round 1 of MA-387, R1-c3).",
+      "open": [
+        "Server-composed screens: the backend composes each screen's document, words included (ARCHITECTURE 8.3, 12.1, the design doc's proposal), or it serves the figures and each door composes its own words?"
+      ]
     },
     {
       "key": "MA-271",

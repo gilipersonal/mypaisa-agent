@@ -1,0 +1,173 @@
+[
+ {
+  "id": "r1-a1",
+  "finding": "The stack check's journey took the first message on the stream from seq 0, so a second run passed on the first run's reply.",
+  "fix": "The journey reads after the member's head and accepts only the reply to its own client_id; an earlier reply alone times out.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/local/test_stack_check.py"
+  }
+ },
+ {
+  "id": "r1-a3",
+  "finding": "Only the table was held to Terraform; the stack made one bucket of Terraform's four, and the queues had no source check.",
+  "fix": "All four buckets are made and held equal to s3.tf; the queues and their dead-letter queues are held equal to elasticmq.conf, with planted-failure twins.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/local/test_names_match_their_sources.py"
+  }
+ },
+ {
+  "id": "r1-a5",
+  "finding": "No test proved the gate's owner refusal, owner_only or check's refusal.",
+  "fix": "Shell tests with a fake docker on a closed PATH prove every refusal, the gate's included.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/local/test_stack_refusals.py"
+  }
+ },
+ {
+  "id": "r1-b1",
+  "finding": "MA-110's records carried none of the seed handed to it, named household-v4, and sat in phase 0 though it waits for MA-27.",
+  "fix": "MA-110's row names household-v5, MA-27, the owner's load and its refusals, and puts the phase to Arun as an open question.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -I -c \"import json;r={i['key']:i for i in json.load(open('docs/trace.json'))['items']}['MA-110'];n=r['notes'];assert 'household-v5' in n and 'MA-27' in n and 'seed --owner' in n, n[:200];assert any('Phase of the seed' in q for q in r.get('open',[])) or 'Settled: Phase of the seed' in n, r.get('open')\""
+  }
+ },
+ {
+  "id": "r1-b3",
+  "finding": "The phase epics' due dates in Jira did not follow the roadmap's phase ends.",
+  "fix": "All fifteen epics' due dates were set to docs/roadmap.json's phase ends (MA-19 has none).",
+  "check": {
+   "type": "manual",
+   "what": "Read the phase epics in Jira (project = MA AND issuetype = Epic) and check each due date equals its phase's end in docs/roadmap.json's schedule; MA-19, on demand, has none."
+  }
+ },
+ {
+  "id": "r1-c1",
+  "finding": "The threat model's owner-database row said Built for controls that do not exist: the seed's refusals, the leak test, a refusal proved only by hand, tests on v5 alone.",
+  "fix": "The row says what is built and proved by the shell tests; the seed's refusals are Planned (MA-110), the leak test Planned (MA-232).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -I -c \"t=open('docs/security/threat-model.md',encoding='utf-8').read();assert t.count('proved on a scratch owner volume')==0;rows=[l for l in t.splitlines() if l.startswith('| I ') and 'MA-387' in l and 'owner' in l and 'Docker stack' in l];assert len(rows)==1, len(rows);r=rows[0];assert 'MA-110' in r and 'MA-232' in r and 'Planned' in r, r[:300]\""
+  }
+ },
+ {
+  "id": "r1-c2",
+  "finding": "seed --owner never checked which database was up, and plain seed did not refuse the owner's.",
+  "fix": "seed --owner refuses unless the owner's volume is up; plain seed refuses while it is up.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/local/test_stack_refusals.py -k seeding"
+  }
+ },
+ {
+  "id": "r1-c3",
+  "finding": "The design put an X-Dev-Member header path into backend/src, which would fail open with the default environment.",
+  "fix": "The local app overrides CurrentMember from the stub's bearer token; no header path is designed into backend/src.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -I -c \"import pathlib;hits=[p for p in ['ARCHITECTURE.md','docs/backend/home-slice-design.md','PLAN.md'] if 'X-Dev-Member' in pathlib.Path(p).read_text(encoding='utf-8')]+[str(p) for p in pathlib.Path('backend/src').rglob('*.py') if 'X-Dev-Member' in p.read_text(encoding='utf-8')];assert not hits, hits\""
+  }
+ },
+ {
+  "id": "r1-c4",
+  "finding": "ARCHITECTURE §9.3 said the local stack exports spans to the collector; nothing sends spans until MA-266.",
+  "fix": "§9.3 and the design say the collector and Jaeger are up and spans come once MA-266 wires OpenTelemetry.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -I -c \"a=open('ARCHITECTURE.md',encoding='utf-8').read();i=a.index('**The local stack** (\\u00a717.1)');s=a[i:i+500];assert 'MA-266' in s, s\""
+  }
+ },
+ {
+  "id": "r1-c6",
+  "finding": "§8.4 said in the present tense that the Docker owner database shows his figures, and broke the canary sentence.",
+  "fix": "§8.4 says it in the future tense (MA-110, MA-388) and the canary sentence is whole.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -I -c \"a=open('ARCHITECTURE.md',encoding='utf-8').read();assert 'Since MA-387 the same file can also seed' not in a;i=a.index('The web gate proves it with a');assert 'canary' in a[i:i+80], a[i:i+80]\""
+  }
+ },
+ {
+  "id": "r1-c7",
+  "finding": "TECH_STACK, README and PLAN still described the in-process moto stack as the default; README proxied /v1 to :8000; Docker was missing from the prerequisites.",
+  "fix": "Every record describes the Docker stack, keeps the in-process mode as the other way, proxies /v1 to 8787 and needs Docker for the backend's tests.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -I -c \"import pathlib;B=chr(96);bad=[(p,s) for p in ['TECH_STACK.md','README.md'] for s in ['moto server for DynamoDB, S3 and SQS (no Docker)','to the backend on '+B+':8000'+B] if s in pathlib.Path(p).read_text(encoding='utf-8')];assert not bad, bad;assert 'Docker' in pathlib.Path('README.md').read_text(encoding='utf-8')\""
+  }
+ },
+ {
+  "id": "r1-c8",
+  "finding": "The emulator profile, the leak test and the price recordings were handed to stories whose records did not carry them.",
+  "fix": "MA-266, MA-347 and MA-232 carry their handoffs in their rows and Jira; ARCHITECTURE names one attribution.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -I -c \"import json;r={i['key']:i for i in json.load(open('docs/trace.json'))['items']};assert all('MA-387' in r[k]['notes'] for k in ('MA-266','MA-347','MA-232','MA-270')), [k for k in ('MA-266','MA-347','MA-232','MA-270') if 'MA-387' not in r[k]['notes']]\""
+  }
+ },
+ {
+  "id": "r1-c10",
+  "finding": "The owner-database row sat under Boundary 5 (AWS's DynamoDB); Boundary 9's local-stack row was stale.",
+  "fix": "The row is under Boundary 10, the owner's figures on the laptop; Boundary 9 names Docker mode's peers.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -I -c \"t=open('docs/security/threat-model.md',encoding='utf-8').read();lines=t.splitlines();b10=next(i for i,l in enumerate(lines) if l.startswith('## Boundary 10'));row=next(i for i,l in enumerate(lines) if l.startswith('| I ') and 'MA-387' in l and 'Docker stack' in l and 'owner' in l);assert row>b10, (row,b10);b9=next(i for i,l in enumerate(lines) if l.startswith('## Boundary 9'));assert any('peer' in l for l in lines[b9:b10] if l.startswith('| I ')), 'Boundary 9 does not name the peers'\""
+  }
+ },
+ {
+  "id": "r1-d1",
+  "finding": "No record an agent's brief carries forbade the --owner path.",
+  "fix": "One sentence, word for word, in backend/CLAUDE.md, web/CLAUDE.md and crew.json's limits.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -I -c \"import re;B=chr(96);s='No agent runs '+B+'stack.sh up|seed|reset --owner'+B;f=lambda p: re.sub(r'\\\\s+',' ',open(p,encoding='utf-8').read());miss=[p for p in ['backend/CLAUDE.md','web/CLAUDE.md','.claude/crew.json'] if s not in f(p)];assert not miss, miss\""
+  }
+ },
+ {
+  "id": "r1-d2",
+  "finding": "The QA flow started the local stack with no step checking which database was up.",
+  "fix": "testing.md, docs/qa/README.md and crew.json start it with stack.sh up (never --owner) and stack.sh check, and stop on its refusal.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -I -c \"import re;f=lambda p: re.sub(r'\\\\s+',' ',open(p,encoding='utf-8').read());miss=[p for p in ['.claude/rules/testing.md','docs/qa/README.md','.claude/crew.json'] if 'stack.sh check' not in f(p) or 'never' not in f(p)];assert not miss, miss\""
+  }
+ },
+ {
+  "id": "r1-f1",
+  "finding": "run_in_docker checking the flag alone survived every test.",
+  "fix": "A flag-without-marker case expects run_in_docker to refuse; outside tests pin the marker to a missing path.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/local/test_docker_mode.py"
+  }
+ },
+ {
+  "id": "r1-f3",
+  "finding": "The table check ignored any block it did not read: a GSI, a TTL or a stream passed.",
+  "fix": "assert_matches refuses any top-level argument or nested block outside its allow-list.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/local/test_table_definition.py"
+  }
+ },
+ {
+  "id": "r1-f4",
+  "finding": "The table check's self-test never ran the comparison.",
+  "fix": "The self-test runs assert_matches on mutated blocks, each expecting its own AssertionError.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/local/test_table_definition.py -k \"changed or refused or nested\""
+  }
+ },
+ {
+  "id": "r1-f5",
+  "finding": "The integration tests accepted whatever answered on :8000, the owner's database included.",
+  "fix": "A session conftest refuses while the owner's volume is mounted, detected by volume, failing closed.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/integration/test_owner_guard.py"
+  }
+ }
+]

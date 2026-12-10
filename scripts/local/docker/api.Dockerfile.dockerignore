@@ -1,0 +1,12 @@
+# The local api image (MA-387) gets the backend's lock and source, as the shipped images do (.dockerignore), and the
+# local stack's own code; nothing else reaches the builder: no doc, design, key, .local/ or environment file.
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/README.md
+!backend/.python-version
+!backend/src/
+!scripts/local/
+scripts/local/docker/
+**/__pycache__
+**/*.pyc

@@ -1,0 +1,30 @@
+# The OpenTelemetry Collector on the laptop (MA-387): what the Lambdas' layer sends to X-Ray in AWS goes to Jaeger here.
+# OTLP in over gRPC and HTTP; traces out to Jaeger; no log or metric pipeline yet (MA-232, MA-233 add them).
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch: {}
+
+exporters:
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp/jaeger]

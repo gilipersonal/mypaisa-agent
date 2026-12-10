@@ -1,0 +1,109 @@
+# The local stack in Docker (MA-387, ARCHITECTURE §17.1). Run it through scripts/local/stack.sh, not directly: the
+# script picks the database volume (household-v5 by default; the owner's own only with --owner, which an agent never
+# runs) and waits for every service to be healthy.
+#
+# Every image is pinned by digest; every published port binds to 127.0.0.1 alone; no service holds a credential (the
+# clients send a dummy pair). Inside the network the app reaches the stand-ins by service name.
+name: mypaisa-local
+
+services:
+  ddb:
+    # AWS's own DynamoDB Local: the single table, mypaisa-local-core, made by the api on start in Terraform's shape.
+    image: amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-dbPath", "/home/dynamodblocal/data"]
+    user: root # the image's own user cannot write to a fresh named volume
+    working_dir: /home/dynamodblocal
+    volumes:
+      - ddb-data:/home/dynamodblocal/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:8000 || exit 1"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  sqs:
+    # ElasticMQ for SQS: the FIFO queues and their dead-letter queues, declared in docker/elasticmq.conf.
+    image: softwaremill/elasticmq-native@sha256:e4580ab9ad1bd5cd37b4ba04911bc5ccc8cd2d9ab4de56ece65acee71c24e05c
+    volumes:
+      - ./docker/elasticmq.conf:/opt/elasticmq.conf:ro
+    ports:
+      - "127.0.0.1:9324:9324"
+
+  aws:
+    # A moto server for S3, SNS and SSM, which have no AWS local image. Its data lasts until the container stops.
+    image: motoserver/moto@sha256:9d6a02f85c40484818cece7a5f54cb27ca4a5eabcfe395c8da1462dcd4997219
+    ports:
+      - "127.0.0.1:5000:5000"
+
+  jaeger:
+    # Jaeger shows the traces the collector sends it: http://127.0.0.1:16686
+    image: jaegertracing/jaeger@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
+    ports:
+      - "127.0.0.1:16686:16686"
+
+  otel:
+    # The OpenTelemetry Collector: OTLP in on 4317 (gRPC) and 4318 (HTTP), traces out to Jaeger (docker/otel-collector.yaml).
+    image: otel/opentelemetry-collector-contrib@sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./docker/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+    depends_on: [jaeger]
+
+  prices:
+    # WireMock: Twelve Data's and the ECB's answers, replayed from docker/prices/mappings (the recordings come with H3).
+    image: wiremock/wiremock@sha256:0d4ecb3e4dc8213fd7a4d37d6a78f6e6b553a6d2e15bd51b0999781282ac61b3
+    volumes:
+      - ./docker/prices:/home/wiremock:ro
+    ports:
+      - "127.0.0.1:8089:8080"
+
+  api:
+    # The local app (MA-198's stand-ins and the scripted agent) on the backend's locked dependencies; the web app's Vite
+    # proxy sends /v1 here. Its agent is the scripted one: Claude needs MA-21's key and costs money.
+    build:
+      context: ../..
+      dockerfile: scripts/local/docker/api.Dockerfile
+    image: mypaisa-local-api
+    environment:
+      MYPAISA_DYNAMODB_ENDPOINT: http://ddb:8000
+      MYPAISA_SQS_ENDPOINT: http://sqs:9324
+      MYPAISA_S3_ENDPOINT: http://aws:5000
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel:4318
+      OTEL_SERVICE_NAME: mypaisa-local-api
+    ports:
+      - "127.0.0.1:8787:8787"
+    depends_on:
+      ddb: { condition: service_healthy }
+      sqs: { condition: service_started }
+      aws: { condition: service_started }
+      otel: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "/app/backend/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/v1/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  stream:
+    # The shipped `stream` image itself (the repo's Dockerfile, MA-237), serving the real backend app with no
+    # stand-ins: proof the image runs. Only under the `images` profile: stack.sh up --images.
+    profiles: [images]
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      target: stream
+    image: mypaisa:stream-local
+    command: ["--factory", "mypaisa_agent.api.app:create_app", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      MYPAISA_ENVIRONMENT: local
+    ports:
+      - "127.0.0.1:8790:8080"
+
+volumes:
+  ddb-data:
+    # household-v5 by default; the owner's own figures only under `stack.sh up --owner` (MYPAISA_DB_VOLUME).
+    name: ${MYPAISA_DB_VOLUME:-mypaisa-local-ddb-v5}

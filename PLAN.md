@@ -369,7 +369,9 @@ Claude's:
   `GET /v1/app/minimum-version` on FastAPI from phase 1; MA-167, MA-266,
   `docs/RESEARCH.md` §8.8).
 - **The local stack (MA-198):** the whole app on the laptop: a moto server for
-  DynamoDB, S3 and SQS (no Docker); the FastAPI `api` and `stream` apps and
+  DynamoDB, S3 and SQS in the same process, with no Docker (the default until
+  MA-387 moved the stand-ins into Docker; this mode stays, in
+  `scripts/local/run.py`); the FastAPI `api` and `stream` apps and
   worker handlers mounted behind one local Uvicorn ASGI app, the SSE stream
   included (MA-265, MA-266); the SvelteKit dev server and the iOS simulator
   pointed at it; a localhost-only sign-in stub, compiled out of every
@@ -378,11 +380,37 @@ Claude's:
   tests and parity with the prototype use. Until phase 1, `scripts/local/`
   carries stand-ins for the chat api and the stream on §19's wire, which
   MA-30 and MA-31 replace.
+- **The local stack in Docker (MA-387, `ARCHITECTURE.md` §17.1):** one
+  compose file, `scripts/local/compose.yaml`, run by `scripts/local/stack.sh`,
+  holds every stand-in for AWS: AWS's own DynamoDB Local, ElasticMQ for SQS,
+  a moto server for S3, SNS and SSM, the OpenTelemetry Collector with Jaeger,
+  WireMock for the price feeds, and the local app on the backend's locked
+  dependencies; `stack.sh up --images` also runs the shipped `stream` image
+  (the Lambda emulator's profile comes with the first handler, MA-266,
+  MA-347). Pinned by digest, bound to 127.0.0.1, no credentials;
+  `stack.sh up | down | reset | seed | check | ps | logs`, where `check`
+  reads only, proves each service answers and runs the chat journey through
+  them. The table and the four buckets are held equal to Terraform's; the
+  queues follow §19.3 by hand until Terraform makes them. The collector and
+  Jaeger are up, and spans come once MA-266 wires OpenTelemetry; WireMock's
+  recordings come with H3's price story. Two databases: household-v5 by
+  default, for agents, tests and CI; and the owner's own figures, in the
+  volume `mypaisa-local-ddb-owner`, to be seeded only by him
+  (`stack.sh seed --owner`) from his git-ignored file, on his laptop only;
+  the seeding itself is MA-110's, as it writes through MA-27's write
+  service, and until then the seed loads nothing. The adapters' integration
+  tests run against DynamoDB Local on the laptop and in CI.
+- **Large Confluence pages published whole (MA-389):** a page over about
+  100 KB (Phase 0's is 163 KB) is sent from its generated file's bytes, not
+  retyped by a publish lane, so an image's caption can change too (targeted
+  edits cannot reach an image block).
 - **The seed (MA-110):** dev and the laptop seeded and hydrated with one
   illustrative household of every kind, in the UK and India, with years of
-  events (salary history, EMIs paid, valuations, SIPs, statements), from the
-  design figure set (`docs/design/figures/household-v4.json`). A generator
-  writes it through the write service; `scripts/seed.sh local|dev` loads it,
+  events (salary history, EMIs paid, valuations, SIPs, statements), from
+  household-v5 (`docs/design/figures/household-v5.json`), the web app's
+  default figure set since MA-380. A generator writes it through MA-27's
+  write service, so it waits for MA-27; the phase is an open question on
+  MA-110; `scripts/seed.sh local|dev` loads it,
   the only way dev data is written; one command wipes and reseeds, and it
   refuses to run against prod.
 - **The boards (MA-158, MA-160, MA-161):** boards for every story with UI
@@ -1392,6 +1420,19 @@ maths arrives.
   builder. Every item is keyed by the household and
   carries `schema_version`. A record ends as `closed`, `matured` or `sold`;
   a record an admin deletes is marked `deleted` (MA-309), never erased.
+- **Home reads the api (MA-388, `ARCHITECTURE.md` §8.3, §12.1,
+  `docs/backend/home-slice-design.md` H1):** the first screen done end to end
+  (Arun, 10 Dec 2026). `GET /v1/overview`, `/v1/own-owe` and `/v1/rates` serve
+  Home's hero and seven cards (What we own and owe, by country, by member,
+  how liquid, largest, maturing next, run-off) from the records, composed by
+  the backend through the `wealth/` maths and the services, wired by
+  constructor injection from one composition root; the web app reads them
+  in place of the stub, and the other five cards (Due, Cash flow, What
+  moved, Saving and Invested against owed) stay on the stub until their
+  screens. A golden test holds the
+  backend's documents equal to the stub's on household-v5. Then H2 (a
+  correction in place, for real: MA-28, MA-74), H3 (live prices and rates:
+  MA-22) and H4 (Home on dev in AWS: MA-266, MA-347, MA-109, MA-75, MA-144).
 - **Kind specs and the draft tools (MA-197, `ARCHITECTURE.md` §7).** A
   versioned kind spec holds its fields (typed; required, optional or derived;
   editable or not), its valuation method, the events it accepts, its
@@ -2445,22 +2486,22 @@ How the dates are worked out:
 <!-- roadmap:start -->
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
-| 0 Foundations at every door | 81 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 114.75 (and 0.5 of yours) | 92 | Wed 10 Feb 2027 | Wed 23 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 53.5 | 43 | Thu 24 Jun 2027 | Mon 23 Aug 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Tue 24 Aug 2027 | Tue 14 Sep 2027 |
-| 4 Debts and check-ins | 19 | 16 | Wed 15 Sep 2027 | Wed 6 Oct 2027 |
-| 5 Investments, priced | 32 | 26 | Thu 7 Oct 2027 | Thu 11 Nov 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 12 Nov 2027 | Thu 25 Nov 2027 |
-| 7 Projection | 36.5 | 30 | Fri 26 Nov 2027 | Mon 17 Jan 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 18 Jan 2028 | Fri 18 Feb 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Mon 21 Feb 2028 | Wed 22 Mar 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Thu 23 Mar 2028 | Fri 7 Apr 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Mon 10 Apr 2028 | Fri 21 Apr 2028 |
+| 0 Foundations at every door | 83.5 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
+| 1 Talk: sign in and chat with the agent at every door | 114.75 (and 0.5 of yours) | 92 | Fri 12 Feb 2027 | Fri 25 Jun 2027 |
+| 2 The first record: one dynamic structure, one write path | 57.5 | 46 | Mon 28 Jun 2027 | Tue 31 Aug 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Wed 1 Sep 2027 | Tue 21 Sep 2027 |
+| 4 Debts and check-ins | 19 | 16 | Wed 22 Sep 2027 | Wed 13 Oct 2027 |
+| 5 Investments, priced | 32 | 26 | Thu 14 Oct 2027 | Thu 18 Nov 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 19 Nov 2027 | Thu 2 Dec 2027 |
+| 7 Projection | 36.5 | 30 | Fri 3 Dec 2027 | Mon 24 Jan 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 25 Jan 2028 | Fri 25 Feb 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Mon 28 Feb 2028 | Wed 29 Mar 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Thu 30 Mar 2028 | Tue 18 Apr 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Wed 19 Apr 2028 | Fri 28 Apr 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 24 Apr 2028 | Tue 16 May 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 17 May 2028 | Tue 30 May 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 31 May 2028 | Fri 9 Jun 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Tue 2 May 2028 | Tue 23 May 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 24 May 2028 | Tue 6 Jun 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 7 Jun 2028 | Fri 16 Jun 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

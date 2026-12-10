@@ -26,7 +26,8 @@ axe is never run on the laptop; no agent runs it or another accessibility engine
 
 - **Unit and gates:** `scripts/web_gates.sh` (add `--offline` to skip the audit),
   `scripts/ios_gates.sh` (`--no-xcode` off a Mac), the backend gate in `.claude/jira-flow.json`.
-- **Web e2e:** start the local stack on :8787 and `pnpm --dir web preview`, then
+- **Web e2e:** the lead starts the local stack with `scripts/local/stack.sh up` (never `--owner`), then `scripts/local/stack.sh check`, which refuses while the owner's database is up; on that refusal, stop and ask Arun, and never take his stack down or swap it. Then start
+  `pnpm --dir web preview` (the stack's api answers on :8787), then run
   `pnpm --dir web test:e2e:smoke` (under 2 minutes, `@smoke`) or `test:e2e` (all
   `@regression` too). `@sweep` adds widths 320 to 1920.
 - **iOS e2e:** `python3 scripts/maestro_local.py doctor`, then `setup-pool`, `build`,
@@ -42,7 +43,7 @@ axe is never run on the laptop; no agent runs it or another accessibility engine
 
 On Arun's word (QA runs only when he asks; asking is the yes):
 
-1. The lead starts the local stack and the pool (`maestro_local.py setup-pool`, `build`).
+1. The lead starts the local stack with `scripts/local/stack.sh up` (never `--owner`), then `scripts/local/stack.sh check`, which refuses while the owner's database is up; on that refusal, stop and ask Arun, and never take his stack down or swap it. Then it starts the pool (`maestro_local.py setup-pool`, `build`).
 2. One wave, within the caps in `.claude/crew.json` (10 agents; qa-web 4, qa-ios 3):
    `crew:qa-web` lanes by app area, `crew:qa-ios` lanes one per pool simulator. If he
    asked for visuals, the lead runs `qa-web.yml` and one `crew:qa-web` lane reads Argos and axe.

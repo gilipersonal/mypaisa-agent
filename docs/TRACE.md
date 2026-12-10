@@ -147,6 +147,8 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-381 | Long lists read at a glance: no scroll box inside a card, and no list that runs on without end | In Progress | §8.4 | picked | Web v5 · Lists 1a.dc.html: Assets: the kinds first, one opened in the page; Web v5 · Lists 1a.dc.html: All of one kind, a page of its own; Web v5 · Lists 1a.dc.html: Assets in the phone’s browser, 390; Web v5 · Lists 1a.dc.html: Budget: the spending plan as tiles, largest first; Web v5 · Lists 1a.dc.html: Budget in the phone’s browser, 390; Web v5 · Lists 1a.dc.html: Audit: today open, every day before it one line; Web v5 · Lists 1a.dc.html: The smallest household: five records; iPhone v5 · Lists 1a.dc.html: Assets on iPhone: overview first, open a group |
 | MA-384 | The household-v5 stub prices four holdings of 32, has no buy history for 27, and values UJAAS at nothing | To Do | §8.4 | none |  |
 | MA-385 | CI's Backend and Security scans jobs fail every pull request: filelock 4.2.7's new advisories and glob's GHSA-c6wh-w8c3-cv3g | In Progress | §13, §17.4 | none |  |
+| MA-387 | The local stack runs in Docker: DynamoDB Local, ElasticMQ, moto, the OpenTelemetry Collector and Jaeger, WireMock and the api's own image, with the owner's own figures on his laptop only | In Progress | §8.4, §9.3, §12, §17.1 | none |  |
+| MA-389 | Confluence pages over about 100 KB can be published whole: a path that sends the generated file's bytes, so Phase 0's board counts and other image captions can change | To Do | §15 | none |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 
@@ -234,6 +236,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-376 | The Confirm card's new lines and the Portfolio card's notes are drawn without the Hide amounts mask | To Do | §13 | none |  |
 | MA-383 | A tenancy deposit and a fixed deposit are counted as investments, on Home's Investments kind and on the Portfolio card | In Progress | §8.3 | none |  |
 | MA-386 | With Hide amounts on, a transaction card's Units row and a draft card's unit and share counts still show, and units times the price give the amount away | To Do | §13 | none |  |
+| MA-388 | Home reads the api: its hero and seven cards, What we own and owe among them, are served by the backend from the household's records, and the web app reads them | To Do | §8.3, §12.1 | none |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 
