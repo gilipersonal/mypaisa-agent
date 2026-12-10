@@ -11,6 +11,7 @@ from starlette.exceptions import HTTPException
 from mypaisa_agent.core.errors import (
     ConflictError,
     ForbiddenError,
+    InvalidInputError,
     MyPaisaError,
     NotFoundError,
     UnavailableError,
@@ -19,6 +20,7 @@ from mypaisa_agent.core.errors import (
 PROBLEM_JSON = "application/problem+json"
 
 STATUS: dict[type[MyPaisaError], HTTPStatus] = {
+    InvalidInputError: HTTPStatus.BAD_REQUEST,
     NotFoundError: HTTPStatus.NOT_FOUND,
     ConflictError: HTTPStatus.CONFLICT,
     ForbiddenError: HTTPStatus.FORBIDDEN,

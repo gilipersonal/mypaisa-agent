@@ -148,3 +148,15 @@ name = "The domain is pure: no I/O, no settings, no AWS"
 type = "forbidden"
 source_modules = ["mypaisa_agent.domain"]
 forbidden_modules = ["mypaisa_agent.core.config", "boto3", "anthropic", "pydantic_settings"]
+
+[[tool.importlinter.contracts]]
+name = "The registry is an adapter: domain, services and repositories never import it (MA-270)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.domain", "mypaisa_agent.services", "mypaisa_agent.repositories"]
+forbidden_modules = ["mypaisa_agent.registry"]
+
+[[tool.importlinter.contracts]]
+name = "The registry never imports the api or the services (MA-270)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.registry"]
+forbidden_modules = ["mypaisa_agent.api", "mypaisa_agent.services"]

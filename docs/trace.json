@@ -11226,7 +11226,20 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A typed DynamoDB single-table repository wraps boto3 TypeSerializer, mypy-boto3-dynamodb and TransactWriteUnit with Pydantic v2 marshaling, scan guard and signed cursor pagination",
-      "status": "To Do",
+      "status": "In Progress",
+      "code": [
+        "backend/src/mypaisa_agent/registry/**",
+        "backend/src/mypaisa_agent/domain/money.py",
+        "backend/src/mypaisa_agent/core/errors.py",
+        "backend/src/mypaisa_agent/api/problems.py",
+        "backend/pyproject.toml",
+        "backend/CLAUDE.md",
+        "backend/tests/fakes.py",
+        "backend/tests/api/test_problems.py",
+        "backend/tests/unit/test_money.py",
+        "backend/tests/unit/test_registry_*.py",
+        "backend/tests/integration/test_registry.py"
+      ],
       "labels": [],
       "arch": [
         "4.1",

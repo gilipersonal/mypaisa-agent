@@ -24,6 +24,9 @@ backend/src/mypaisa_agent/
   services/       use cases: take repositories by constructor, return domain objects, raise core.errors
   repositories/   ports: Protocols the services read and write through; adapters implement them
                   (the DynamoDB single-table registry, MA-270; S3; SSM)
+  registry/       the DynamoDB single-table adapters (MA-270): keys, serde (Decimal only, Money quantized on read),
+                  a table that refuses a Scan, the unit of work (versioned writes, idempotency, the hash-chained
+                  audit row, never committed without it) and signed cursors; only the composition root imports it
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
 ```

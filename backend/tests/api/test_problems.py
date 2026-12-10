@@ -7,7 +7,7 @@ from httpx import ASGITransport, AsyncClient
 from mypaisa_agent.api.app import create_app
 from mypaisa_agent.api.problems import PROBLEM_JSON, status_of
 from mypaisa_agent.core.config import Settings
-from mypaisa_agent.core.errors import ConflictError, MyPaisaError, NotFoundError
+from mypaisa_agent.core.errors import ConflictError, InvalidInputError, MyPaisaError, NotFoundError
 
 pytestmark = pytest.mark.anyio
 
@@ -42,6 +42,7 @@ async def get(app: FastAPI, path: str) -> tuple[int, str, dict[str, object]]:
     [
         (NotFoundError("No such holding."), 404, "not_found"),
         (StaleVersionError("The record changed; read it again."), 409, "stale_version"),
+        (InvalidInputError("The page token is not valid."), 400, "invalid"),
         (MyPaisaError("Unmapped."), 500, "error"),
     ],
 )
