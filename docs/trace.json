@@ -5902,6 +5902,32 @@
       ]
     },
     {
+      "key": "MA-390",
+      "type": "Story",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "The web app opens behind a branded splash, fills its pages with a loading animation, and asks before signing out",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.1",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "undrawn": [
+        "the splash on a hard refresh",
+        "signing in and signing out",
+        "the sign-out confirmation",
+        "the loading animation on every screen: Home, a list, a record and the chat, and the rule the rest follow"
+      ],
+      "code": null,
+      "notes": "Arun, 10 Dec 2026: \"I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)\". Widened the same day: \"I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....\" Web app only: iOS waits for Arun's word (1 Dec 2026). Its options round is docs/design/reviews/MA-390/."
+    },
+    {
       "key": "MA-193",
       "type": "Story",
       "epic": "MA-9",
