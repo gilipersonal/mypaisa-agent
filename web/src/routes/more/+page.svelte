@@ -7,7 +7,11 @@
 	import { resolve } from '$app/paths';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import LogOut from '@lucide/svelte/icons/log-out';
-	import { browserSession } from '#lib/auth/session.ts';
+	import { useQueryClient } from '@tanstack/svelte-query';
+	import { browserSession, signedInLine } from '#lib/auth/session.ts';
+	import { signOutBehindCurtain } from '#lib/auth/signout.ts';
+	import SignOutSheet from '#lib/components/shell/SignOutSheet.svelte';
+	import { personOf, youId } from '#lib/stub/you.ts';
 	import NavIcon from '#lib/components/shell/NavIcon.svelte';
 	import { ADMIN, MORE_PAGES } from '#lib/components/shell/nav.ts';
 	import { useAdminFlag } from '#lib/components/shell/role.ts';
@@ -15,9 +19,13 @@
 	// A member who is not an admin never sees the Admin center (MA-184).
 	const pages = useAdminFlag() ? MORE_PAGES : MORE_PAGES.filter((p) => p !== ADMIN);
 
+	// Sign out asks first (MA-390 1c, t6), then signs out behind the curtain.
+	const queries = useQueryClient();
+	const who = signedInLine(personOf(youId(browserSession().current()?.member)));
+	let asking = $state(false);
 	async function signOut() {
-		browserSession().signOut();
-		await goto(resolve('/sign-in'));
+		asking = false;
+		await signOutBehindCurtain(queries, () => goto(resolve('/sign-in')));
 	}
 </script>
 
@@ -43,10 +51,14 @@
 	</nav>
 	<div class="mp-card cpad">
 		<div class="lrows">
-			<button type="button" class="lrow" onclick={() => void signOut()}>
+			<button type="button" class="lrow" onclick={() => (asking = true)}>
 				<span class="mp-icontile mp-neutral"><LogOut class="lc lc-s" aria-hidden="true" /></span>
 				<span class="rtx mp-sub mp-w6">Sign out</span>
 			</button>
 		</div>
 	</div>
 </div>
+
+{#if asking}
+	<SignOutSheet name={who.name} role={who.role} onconfirm={() => void signOut()} onclose={() => (asking = false)} />
+{/if}

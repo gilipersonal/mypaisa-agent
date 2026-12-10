@@ -24,10 +24,179 @@
 			type="font/woff2"
 			crossorigin="anonymous"
 		/>
+		<!-- MA-390 (1c, the curtain): painted before any script, so a hard refresh never shows a blank or half-drawn page.
+		     curtain.ts fills its ring and lifts it when the page's first figures are in (at most 4 s). -->
+		<style>
+			html {
+				background: #f6f4f1;
+			}
+			.mpc {
+				position: fixed;
+				inset: 0;
+				z-index: 1000;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				background: #13213a;
+				color: #fff;
+				font:
+					400 16px/22px -apple-system,
+					BlinkMacSystemFont,
+					'SF Pro Text',
+					Inter,
+					system-ui,
+					sans-serif;
+			}
+			.mpc[hidden] {
+				display: none;
+			}
+			.mpc::after {
+				content: '';
+				position: absolute;
+				left: 0;
+				right: 0;
+				top: 100%;
+				height: 44px;
+				pointer-events: none;
+				background: linear-gradient(180deg, rgba(5, 8, 14, 0.22), rgba(5, 8, 14, 0));
+			}
+			.mpc-in {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 14px;
+				padding: 0 24px;
+				text-align: center;
+			}
+			.mpc-mark {
+				position: relative;
+				width: 104px;
+				height: 104px;
+			}
+			.mpc-ring,
+			.mpc-logo {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				overflow: visible;
+			}
+			.mpc-ring {
+				transform: rotate(-90deg);
+			}
+			.mpc-t {
+				fill: none;
+				stroke: #3a5284;
+				stroke-width: 3;
+			}
+			.mpc-f {
+				fill: none;
+				stroke: #ff6b4f;
+				stroke-width: 3;
+				stroke-linecap: round;
+				stroke-dasharray: 100 100;
+				stroke-dashoffset: 65;
+				transition: stroke-dashoffset 420ms cubic-bezier(0.32, 0.72, 0, 1);
+			}
+			.mpc[data-step='session'] .mpc-f {
+				stroke-dashoffset: 40;
+			}
+			.mpc[data-step='data'] .mpc-f {
+				stroke-dashoffset: 0;
+			}
+			.mpc-logo {
+				inset: 16px;
+				width: 72px;
+				height: 72px;
+			}
+			.mpc-coin {
+				fill: #1c2e4d;
+			}
+			.mpc-pound {
+				fill: none;
+				stroke: #fff;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+			.mpc-dot {
+				fill: #ff6b4f;
+			}
+			.mpc-name {
+				margin: 0;
+				font:
+					700 22px/28px -apple-system,
+					'SF Pro Display',
+					Inter,
+					system-ui,
+					sans-serif;
+				letter-spacing: -0.015em;
+			}
+			.mpc-line {
+				margin: 0;
+				min-height: 22px;
+				color: #b7c2d6;
+			}
+			@media (prefers-color-scheme: dark) {
+				html:not(.t-light) {
+					background: #0a0f18;
+				}
+				html:not(.t-light) .mpc {
+					background: #1a2944;
+				}
+				html:not(.t-light) .mpc-coin {
+					fill: #233558;
+				}
+				html:not(.t-light) .mpc-t {
+					stroke: #40598a;
+				}
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				.mpc-f {
+					animation: mpc-fill 600ms cubic-bezier(0.32, 0.72, 0, 1) both;
+				}
+				.mpc-logo {
+					animation: mpc-settle 440ms cubic-bezier(0.32, 0.72, 0, 1) both;
+				}
+				@keyframes mpc-fill {
+					from {
+						stroke-dashoffset: 100;
+					}
+				}
+				@keyframes mpc-settle {
+					from {
+						opacity: 0;
+						transform: scale(0.86);
+					}
+				}
+			}
+		</style>
 		<title>MyPaisa</title>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<div id="mp-curtain" class="mpc" data-step="shell" role="status" aria-live="polite">
+			<div class="mpc-in">
+				<div class="mpc-mark" aria-hidden="true">
+					<svg class="mpc-ring" viewBox="0 0 104 104">
+						<circle class="mpc-t" cx="52" cy="52" r="50" pathLength="100"></circle>
+						<circle class="mpc-f" cx="52" cy="52" r="50" pathLength="100"></circle>
+					</svg>
+					<svg class="mpc-logo" viewBox="0 0 48 48">
+						<path class="mpc-coin" d="M40.65 16.71 A19.5 19.5 0 1 1 31.29 7.35 A6.8 6.8 0 0 0 40.65 16.71 Z"></path>
+						<g class="mpc-pound" stroke-width="3.84">
+							<path
+								d="M27.96 20.65 C27.65 18.1 25.98 16.55 23.74 16.55 C21.2 16.55 19.53 18.35 19.53 20.89 L19.53 28.83 C19.53 30.75 18.85 31.99 17.3 33.05"
+							></path>
+							<path d="M17.3 33.05 L29.2 33.05"></path>
+							<path d="M16.8 25.73 L24.86 25.73"></path>
+						</g>
+						<circle class="mpc-dot" cx="37.07" cy="10.93" r="5.4"></circle>
+					</svg>
+				</div>
+				<p class="mpc-name">MyPaisa</p>
+				<p class="mpc-line" id="mp-curtain-line">Opening MyPaisa</p>
+			</div>
+		</div>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

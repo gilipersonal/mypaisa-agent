@@ -1,0 +1,297 @@
+/* Loading, MA-390 (1c, board Web v5 · Splash and loading 1c): never a blank page. The curtain is app.html's; these are
+   what every page shares under it and after it. Transform and opacity only; nothing loops past the load; under Reduce
+   Motion every change is a 150 ms cross-fade or lands at once (motion.css lands animations at once).
+
+   - .mp-skel (tokens.css): a placeholder in its card's own shape, breathing at most three times.
+   - .mp-reveal: the page's cards rise in one cascade, 45 ms apart, at most eight; while the curtain is down
+     (html.mp-curtained) the cascade waits, so it plays as the curtain lifts.
+   - .mp-moved: a figure a refetch changed, under a coral wash for 1.8 s.
+   - .rl: the route line along the top of the window; .rb: the calm banner when a refetch failed. */
+
+@media (prefers-reduced-motion: no-preference) {
+	.mp-reveal > * {
+		animation: mp-reveal-rise var(--mp-t-push, 320ms) var(--mp-ease, cubic-bezier(0.32, 0.72, 0, 1)) both;
+		animation-delay: calc(min(var(--i, 0), 7) * 45ms);
+	}
+	.mp-reveal > :nth-child(1) {
+		--i: 0;
+	}
+	.mp-reveal > :nth-child(2) {
+		--i: 1;
+	}
+	.mp-reveal > :nth-child(3) {
+		--i: 2;
+	}
+	.mp-reveal > :nth-child(4) {
+		--i: 3;
+	}
+	.mp-reveal > :nth-child(5) {
+		--i: 4;
+	}
+	.mp-reveal > :nth-child(6) {
+		--i: 5;
+	}
+	.mp-reveal > :nth-child(7) {
+		--i: 6;
+	}
+	.mp-reveal > :nth-child(n + 8) {
+		--i: 7;
+	}
+	html.mp-curtained .mp-reveal > * {
+		animation-play-state: paused;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.mp-reveal > * {
+		animation: mp-reveal-fade 150ms linear both;
+	}
+	html.mp-curtained .mp-reveal > * {
+		animation-play-state: paused;
+	}
+}
+@keyframes mp-reveal-rise {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes mp-reveal-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+/* a moved figure: the wash shows for 1.8 s, then fades; it never changes the figure's size or place */
+.mp-moved {
+	border-radius: 6px;
+	animation: mp-moved-wash 1800ms linear both;
+}
+@keyframes mp-moved-wash {
+	0%,
+	80% {
+		background: color-mix(in srgb, var(--mp-coral) 22%, transparent);
+	}
+	100% {
+		background: transparent;
+	}
+}
+
+/* the route line: across the top of the window, above the page and below the sheets */
+.rl {
+	position: fixed;
+	left: 0;
+	right: 0;
+	top: 0;
+	height: 3px;
+	z-index: 70;
+	pointer-events: none;
+}
+.rl > i {
+	display: block;
+	height: 100%;
+	width: 100%;
+	border-radius: 0 3px 3px 0;
+	background: var(--mp-chart-line, var(--mp-coral));
+	transform-origin: 0 50%;
+	transform: scaleX(var(--rl, 0));
+	transition:
+		transform 600ms var(--mp-ease, ease-out),
+		opacity 150ms linear;
+}
+.rl.done > i {
+	transform: scaleX(1);
+	opacity: 0;
+	transition:
+		transform 200ms ease-out,
+		opacity 150ms linear 200ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.rl.run > i {
+		animation: mp-route 2400ms linear both;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.rl.run > i {
+		transform: scaleX(1);
+		opacity: 0.34;
+	}
+}
+@keyframes mp-route {
+	0% {
+		transform: scaleX(0);
+	}
+	12% {
+		transform: scaleX(0.34);
+	}
+	55% {
+		transform: scaleX(0.68);
+	}
+	100% {
+		transform: scaleX(0.85);
+	}
+}
+.rl-say {
+	position: fixed;
+	top: 10px;
+	right: 16px;
+	z-index: 70;
+}
+
+/* the banner: a refetch failed, the last figures stay */
+.rb {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 16px;
+	padding: 12px 14px 12px 16px;
+	border-radius: 16px;
+	background: var(--mp-surface);
+	box-shadow:
+		inset 0 0 0 1px var(--mp-line),
+		var(--mp-shadow);
+}
+.rb-pad {
+	padding-bottom: 0 !important;
+}
+.rb-pad .rb {
+	margin: 0;
+}
+.rb > .lc {
+	width: 20px;
+	height: 20px;
+	color: var(--mp-pause);
+	flex: none;
+}
+.rb-t {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+/* the sign-out question: a sheet from the foot under 600 px, a centred window 480 wide from 600 px */
+.so-dim {
+	position: fixed;
+	inset: 0;
+	z-index: 80;
+	background: rgba(5, 8, 14, 0.45);
+}
+.so {
+	position: fixed;
+	z-index: 81;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 8px 20px max(24px, calc(env(safe-area-inset-bottom) + 12px));
+	background: var(--mp-surface);
+	color: var(--mp-ink);
+	border-radius: 24px 24px 0 0;
+	box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.18);
+}
+.so-grab {
+	width: 36px;
+	height: 5px;
+	border-radius: 3px;
+	background: var(--mp-line);
+	margin: 0 auto 4px;
+}
+.so-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 14px 16px;
+	border-radius: 16px;
+	background: var(--mp-surface-2);
+}
+.so-list ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.so-list li {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+}
+.so-list li .lc {
+	width: 16px;
+	height: 16px;
+	margin-top: 3px;
+	color: var(--mp-ink-2);
+	flex: none;
+}
+.so-foot {
+	display: flex;
+	flex-direction: column-reverse;
+	gap: 10px;
+}
+.so-out {
+	background: var(--mp-alert);
+	color: var(--mp-on-alert);
+}
+@media (min-width: 600px) {
+	.so {
+		left: 50%;
+		right: auto;
+		bottom: auto;
+		top: 50%;
+		width: min(480px, calc(100vw - 48px));
+		transform: translate(-50%, -50%);
+		border-radius: 24px;
+		padding: 24px;
+	}
+	.so-grab {
+		display: none;
+	}
+	.so-foot {
+		flex-direction: row;
+		justify-content: flex-end;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.so {
+		animation: mp-so-rise var(--mp-t-sheet, 380ms) var(--mp-ease-sheet, cubic-bezier(0.32, 0.72, 0, 1)) both;
+	}
+	@media (min-width: 600px) {
+		.so {
+			animation-name: mp-so-settle;
+		}
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.so {
+		animation: mp-reveal-fade 150ms linear both;
+	}
+}
+@keyframes mp-so-rise {
+	from {
+		transform: translateY(100%);
+	}
+	to {
+		transform: none;
+	}
+}
+@keyframes mp-so-settle {
+	from {
+		opacity: 0;
+		transform: translate(-50%, calc(-50% + 12px));
+	}
+	to {
+		opacity: 1;
+		transform: translate(-50%, -50%);
+	}
+}

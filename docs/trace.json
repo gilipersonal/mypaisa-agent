@@ -5916,16 +5916,112 @@
         "8.4"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
-      "undrawn": [
-        "the splash on a hard refresh",
-        "signing in and signing out",
-        "the sign-out confirmation",
-        "the loading animation on every screen: Home, a list, a record and the chat, and the rule the rest follow"
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Hard refresh on Home, the whole launch, live · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Hard refresh on Home, phone, live · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Hard refresh, 4 s and What we owe still reading · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Home to Assets, live · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Home to Assets, phone, live · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Home, a refetch moves four figures, live · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Home, a refetch that failed · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Flat, Pune, opening, live · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Budget, opening, phone, live · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Chat, opening its history, phone, live · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Chat, a reply being written, phone, live · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Sign out, the question, live · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Sign out, the question, phone, live · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Signed out, the curtain falls, live · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Signing in, the whole moment, live · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Hard refresh under Reduce Motion, live · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Audit, opening, live · Light"
+        }
       ],
-      "code": null,
-      "notes": "Arun, 10 Dec 2026: \"I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)\". Widened the same day: \"I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....\" Web app only: iOS waits for Arun's word (1 Dec 2026). Its options round is docs/design/reviews/MA-390/."
+      "undrawn": [
+        "the change between light and dark"
+      ],
+      "code": [
+        "web/src/app.html",
+        "web/src/app.css",
+        "web/src/routes/+layout.svelte",
+        "web/src/routes/more/+page.svelte",
+        "web/src/lib/styles/loading.css",
+        "web/src/lib/styles/tokens.css",
+        "web/src/lib/components/loading/**",
+        "web/src/lib/components/shell/**",
+        "web/src/lib/auth/**",
+        "web/src/lib/components/auth/**",
+        "web/src/lib/test-ids.ts",
+        "ios/MyPaisaCore/Testing/TestIDs.swift"
+      ],
+      "notes": "Arun, 10 Dec 2026: \"I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)\". Widened the same day: \"I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....\" Web app only: iOS waits for Arun's word (1 Dec 2026). Its options round is docs/design/reviews/MA-390/. Widened again the same day: \"Also I need a good looking animation/transition effect for light/dark mode\"; its own options round (Web v5 \u00b7 Theme change 2a to 2c). Arun picked 1c, the curtain, then one reveal, on Thu 10 Dec 2026 (docs/design/reviews/MA-390/decision.md); spec: Web v5 · Splash and loading 1c. Drawn: the splash on a hard refresh; Drawn: signing in and signing out; Drawn: the sign-out confirmation; Drawn: the loading animation on every screen: Home, a list, a record and the chat, and the rule the rest follow."
     },
     {
       "key": "MA-193",

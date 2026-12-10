@@ -79,4 +79,6 @@ a shared loading component and its card shapes under `web/src/lib/components/`, 
 
 ## The pick
 
-Waiting for Arun.
+Arun picked **c, the curtain, then one reveal**, on Thu 10 Dec 2026, from the round's Artifact. The build follows
+`app-v1/Web v5 · Splash and loading 1c.dc.html`, with its proposed placeholder token `--mp-skel-fill` added to
+`ds-v1/tokens.css` and its copies.

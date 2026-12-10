@@ -2,16 +2,21 @@
 	import '../app.css';
 	import { QueryClientProvider } from '@tanstack/svelte-query';
 	import type { Snippet } from 'svelte';
-	import { onNavigate } from '$app/navigation';
+	import { afterNavigate, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { isDoor } from '#lib/auth/guard.ts';
 	import { browserStorage } from '#lib/auth/session.ts';
 	import AppShell from '#lib/components/shell/AppShell.svelte';
 	import { applyAppearance, readAppearance } from '#lib/components/shell/appearance.ts';
+	import { CAP_MS, curtain, settled } from '#lib/components/shell/curtain.ts';
+	import { routing } from '#lib/components/shell/route.svelte.ts';
 	import { createQueryClient } from '#lib/query/client.ts';
 
 	let { children }: { children: Snippet } = $props();
 	const queryClient = createQueryClient();
+
+	/** Between two pages the old one holds this long under the route line while the new one reads (MA-390 1c, t2). */
+	const HOLD_MS = 300;
 
 	// The sign-in and join pages (MA-185, 1b) are drawn without the shell; they keep the appearance chosen in this
 	// browser, which the shell applies everywhere else.
@@ -20,15 +25,42 @@
 		if (door) applyAppearance(document.documentElement, readAppearance(browserStorage()));
 	});
 
-	// Signing in, the page gives way to Home in one cross-fade (1b, "How it lands"; its timing is in auth.css).
+	let launched = false;
+	const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	// MA-390 (1c): the curtain app.html paints covers a hard refresh, a sign-in and a sign-out. Once a page is in and
+	// its first figures are read (at most 4 s), it lifts and the page reveals; on the door there is nothing to read.
+	afterNavigate(() => {
+		const shade = curtain();
+		if (shade.down) {
+			// The shell is in and the session checked: the ring at its second step while the page reads; lift() fills it.
+			// On a hard refresh it says what it reads; after a sign-in or a sign-out it keeps its own words.
+			const title = page.url.pathname === '/' ? 'Home’s figures' : 'your figures';
+			shade.step('session', launched ? undefined : door ? 'Checking it’s you' : `Reading ${title}`);
+			launched = true;
+			void settled(queryClient, CAP_MS).then(() => shade.lift());
+			return;
+		}
+		// Between pages: the line runs until the new page's first figures are in.
+		void settled(queryClient, CAP_MS).then(() => {
+			routing.moving = false;
+		});
+	});
+
+	// Between two pages of the app, the old page holds (a View Transition keeps it on screen) for up to HOLD_MS while the
+	// new one reads, under the route line; then the new one shows its cards' shapes, and reveals. Where View Transitions
+	// are missing, or under Reduce Motion, the new page shows its shapes at once.
 	onNavigate((nav) => {
 		const from = nav.from?.url.pathname;
 		const to = nav.to?.url.pathname;
-		if (!from || !to || !isDoor(from) || isDoor(to) || !('startViewTransition' in document)) return;
+		if (!from || !to || from === to || curtain().down || isDoor(from) || isDoor(to)) return;
+		routing.moving = true;
+		if (!('startViewTransition' in document) || reduced()) return;
 		return new Promise<void>((ready) => {
 			document.startViewTransition(async () => {
 				ready();
 				await nav.complete;
+				await settled(queryClient, HOLD_MS);
 			});
 		});
 	});

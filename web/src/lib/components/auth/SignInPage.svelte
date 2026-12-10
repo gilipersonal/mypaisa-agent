@@ -7,6 +7,8 @@
 	import { resolve } from '$app/paths';
 	import { onMount, tick } from 'svelte';
 	import { browserSession, type Way } from '#lib/auth/session.ts';
+	import { curtain } from '#lib/components/shell/curtain.ts';
+	import { personOf } from '#lib/stub/you.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import Door from './Door.svelte';
 	import { navyOf, takesFocus, waysLive, type Moment } from './door.ts';
@@ -58,15 +60,23 @@
 			moment = 'passkey';
 			await tick();
 		} else {
-			await goto(resolve('/'));
+			await toHome();
 		}
+	}
+
+	/** Signed in, the curtain falls over the sign-in page with a welcome, and lifts on Home once its figures are in
+	 * (MA-390 1c, t7): the layout lifts it. */
+	async function toHome() {
+		const name = personOf(session.current()?.member).name.split(' ')[0] ?? '';
+		await curtain().fall(name ? `Welcome back, ${name}` : 'Welcome back', 'session');
+		await goto(resolve('/'));
 	}
 
 	async function finishOffer() {
 		// Opened by the review switch with no one signed in: the offer signs in as it would have.
 		if (!session.current()) session.signIn(signedInWith);
 		session.markOffered();
-		await goto(resolve('/'));
+		await toHome();
 	}
 </script>
 
