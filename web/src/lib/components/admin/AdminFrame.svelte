@@ -16,13 +16,23 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
-	import { accessQuery, adminKeys, type AdminAccess, type AdminPage } from '#lib/api/admin.ts';
+	import {
+		accessQuery,
+		adminKeys,
+		alertsQuery,
+		peopleQuery,
+		spendQuery,
+		type AdminAccess,
+		type AdminPage
+	} from '#lib/api/admin.ts';
 	import { browserSession } from '#lib/auth/session.ts';
 	import { StubAdminSource, scenariosOf } from '#lib/stub/admin.ts';
 	import { StubSignIn, checkScriptOf } from '#lib/stub/admin-check.ts';
 	import { DEFAULT_MEMBER } from '#lib/stub/household.ts';
 	import { signedInAs } from '#lib/stub/source.ts';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
+	import HeadControls from './HeadControls.svelte';
+	import PageState from './PageState.svelte';
 	import '#lib/styles/auth.css';
 	import '#lib/styles/admin.css';
 	import { provideAdmin, type AdminKit } from './context.ts';
@@ -58,6 +68,24 @@
 		void goto(`${resolve(href[first])}${page.url.search}`, { replace: true });
 	});
 
+	// MA-390 1c (t9): changing section shows the new one with its data, never a blank. The sections are pages, not one
+	// query's keys, so once the member's pages are known the others are read ahead: a section opened later arrives
+	// whole, and its shapes show only while a read is slow.
+	$effect(() => {
+		const pages = access.data?.pages ?? [];
+		for (const p of pages) {
+			if (p === on) continue;
+			if (p === 'people') queries.query(peopleQuery(kit.source)).catch(ignore);
+			else if (p === 'spend') queries.query(spendQuery(kit.source)).catch(ignore);
+			else queries.query(alertsQuery(kit.source)).catch(ignore);
+		}
+	});
+
+	/** A read ahead that failed is not this page's failure: the section's own read shows it when it is opened. */
+	function ignore() {
+		return undefined;
+	}
+
 	function kitFor(key: string, make: () => AdminKit): AdminKit {
 		if (kept?.key !== key) {
 			kept = { key, kit: make() };
@@ -90,6 +118,24 @@
 			{@render children?.(access.data)}
 		</div>
 	{/if}
+{:else}
+	<!-- MA-390 1c: the frame before the member's pages are known: the head, the page row's place and the section's shapes -->
+	<div class="mp-pagepad adm">
+		<header class="mp-pagehead ad-head">
+			<div class="ad-ttl">
+				<h1 id="page-title" class="mp-large">Admin center</h1>
+				<p class="ad-hsub"><span class="ad-env">Prod</span><span class="mp-skel ad-sk ad-sksm ad-skday-w"></span></p>
+			</div>
+			<HeadControls />
+		</header>
+		<PauseBanner />
+		{#if access.isError}
+			<PageState state="failed" onretry={() => void access.refetch()} />
+		{:else}
+			<span class="mp-skel ad-sk ad-sknav" aria-hidden="true"></span>
+			<PageState state="loading" page={on} />
+		{/if}
+	</div>
 {/if}
 
 {#if notice.toast}

@@ -198,7 +198,7 @@
 						{/if}
 						{#if !split}<ActivitySide activity={activity.data} {cap} />{/if}
 					{:else}
-						<ListSkeleton rows={8} />
+						<ListSkeleton kind="runs" rows={8} />
 					{/if}
 				</div>
 				{#if split}
@@ -222,5 +222,6 @@
 				{/if}
 			</div>
 		{/if}
+		<p class="sr-only" aria-live="polite">{activity.isPending ? 'Reading today’s runs…' : ''}</p>
 	{/if}
 </div>

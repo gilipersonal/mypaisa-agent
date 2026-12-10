@@ -9,13 +9,22 @@ import type { Appearance } from './palette.ts';
 export class AppearanceSetting {
 	value = $state<Appearance>('system');
 
-	constructor(private readonly store?: KeyValue) {
+	/** `change` (MA-390 2a) shows the change between themes: it is given the commit and decides how it is seen. */
+	constructor(
+		private readonly store?: KeyValue,
+		private readonly change: (commit: () => void, next: Appearance) => void = (commit) => {
+			commit();
+		}
+	) {
 		this.value = readAppearance(store);
 	}
 
 	set(next: Appearance): void {
-		this.value = next;
-		saveAppearance(this.store, next);
+		if (next === this.value) return;
+		this.change(() => {
+			this.value = next;
+			saveAppearance(this.store, next);
+		}, next);
 	}
 }
 

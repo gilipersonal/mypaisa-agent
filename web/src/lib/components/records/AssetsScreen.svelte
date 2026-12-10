@@ -6,6 +6,8 @@
 	// fewer the page lists them all under their kinds. A chosen record opens beside the kinds from 700 px of page, its
 	// own page under it; each has its own address, so Back works. Every figure is read through the wealth source's
 	// queries, in the view and currency the head's pills set. Nothing is created or deleted here: that is the chat's.
+	// While it is read it shows its own cards' shapes, a record its name at once, then each column reveals in one
+	// cascade (MA-390 1c).
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
@@ -16,6 +18,7 @@
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { assetQuery, assetsQuery, overviewQuery } from '#lib/api/queries.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import { afterReveal } from '#lib/components/home/count.ts';
 	import { PAGE_ASKS, assetAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
@@ -28,14 +31,18 @@
 	import DatedRows from './DatedRows.svelte';
 	import { assetsView } from './filters.svelte.ts';
 	import KindsPane from './KindsPane.svelte';
+	import KindsShape from './KindsShape.svelte';
 	import ListPane from './ListPane.svelte';
 	import Money from './Money.svelte';
 	import Words from './Words.svelte';
 	import Msg from './Msg.svelte';
 	import { AUDIT } from './places.ts';
 	import RecIcon from './RecIcon.svelte';
+	import RecordShape from './RecordShape.svelte';
+	import RowsShape from './RowsShape.svelte';
 	import Sheet from './Sheet.svelte';
 	import SummaryHero from './SummaryHero.svelte';
+	import SummaryShape from './SummaryShape.svelte';
 
 	let { id }: { id?: string | undefined } = $props();
 
@@ -65,6 +72,17 @@
 	const data = $derived(page.data);
 	const chosenRow = $derived(id ? data?.groups.flatMap((g) => g.rows).find((r) => r.id === id) : undefined);
 	const solo = $derived(narrow.current);
+
+	// The page's cascade plays once, as its figures first land; a part drawn again later (the list beside a record
+	// just opened) stands where it is, and a record reveals on its own (MA-390 1c).
+	let settled = $state(false);
+	$effect(() => {
+		if (data === undefined || settled) return;
+		return afterReveal(() => {
+			settled = true;
+		});
+	});
+	const reveal = $derived(data !== undefined && !settled);
 	/** Needs a look: the few things to look at first; the rest wait in their kinds. */
 	const look = $derived<LookRow[]>(data?.summary.look?.slice(0, 3) ?? []);
 </script>
@@ -132,16 +150,6 @@
 	</div>
 {/snippet}
 
-{#snippet skeletonRows(n: number)}
-	{#each { length: n } as _, k (k)}
-		<div class="sk-row" aria-hidden="true">
-			<span class="mp-skel sk-lead"></span>
-			<span class="sk-t"><span class="mp-skel h-3 w-3/4"></span><span class="mp-skel h-3 w-1/2"></span></span>
-			<span class="sk-v"><span class="mp-skel h-3 w-16"></span></span>
-		</div>
-	{/each}
-{/snippet}
-
 {#snippet groupsPane()}
 	{#if data?.few}
 		<ListPane groups={data.groups} chosen={id} base="/assets" label="The records" />
@@ -155,10 +163,7 @@
 			view={assetsView}
 		/>
 	{:else}
-		<div class="l5-card l5-kinds" aria-busy="true" aria-label="The records, by kind">
-			<div class="l5-ch"><span class="mp-skel h-4 w-24"></span></div>
-			{@render skeletonRows(5)}
-		</div>
+		<KindsShape />
 	{/if}
 {/snippet}
 
@@ -230,16 +235,7 @@
 			</div>
 		</Msg>
 	{:else}
-		<div class="rec" aria-busy="true" aria-label="Reading the record">
-			<div class="sec">
-				<span class="mp-skel h-3 w-40"></span>
-				<span class="mp-skel h-6 w-64"></span>
-				<span class="mp-skel h-8 w-48"></span>
-				<span class="mp-skel h-3 w-full"></span>
-			</div>
-			<div class="sec"><span class="mp-skel h-40 w-full"></span></div>
-			<div class="sec"><span class="mp-skel h-16 w-full"></span></div>
-		</div>
+		<RecordShape back={{ href: '/assets', label: 'All assets' }} name={chosenRow?.name} />
 		<p class="sr-only" aria-live="polite">Reading the record…</p>
 	{/if}
 {/snippet}
@@ -288,26 +284,24 @@
 	{:else if data?.empty}
 		{@render empty(data.admin, data.adminName)}
 	{:else if solo && id}
-		<div class="rp">{@render recordPane()}</div>
+		<div class="rp" class:mp-reveal={record.data !== undefined}>{@render recordPane()}</div>
 	{:else if solo}
-		<div class="l5-colm">
-			{#if data}<SummaryHero hero={data.summary.hero} />{:else}<div
-					class="mp-skel sk-hero"
-					aria-hidden="true"
-				></div>{/if}
+		<div class="l5-colm" class:mp-reveal={reveal}>
+			{#if data}<SummaryHero hero={data.summary.hero} />{:else}<SummaryShape />{/if}
 			{@render stale()}
-			{@render needsLook()}
+			{#if data}{@render needsLook()}{:else}<RowsShape n={3} title="Needs a look" />{/if}
 			{@render groupsPane()}
 		</div>
+		{#if !data}<p class="sr-only" aria-live="polite">Reading the records…</p>{/if}
 	{:else if id}
 		<div class="two">
-			<div class="lcol">{@render groupsPane()}</div>
-			<div class="rp">{@render recordPane()}</div>
+			<div class="lcol" class:mp-reveal={reveal}>{@render groupsPane()}</div>
+			<div class="rp" class:mp-reveal={record.data !== undefined}>{@render recordPane()}</div>
 		</div>
 	{:else}
 		<div class="l5-ovw">
-			<div class="l5-colm">{@render groupsPane()}</div>
-			<div class="l5-cols rp">
+			<div class="l5-colm" class:mp-reveal={reveal}>{@render groupsPane()}</div>
+			<div class="l5-cols rp" class:mp-reveal={reveal}>
 				{#if data}
 					{@const s = data.summary}
 					{@render stale()}
@@ -361,10 +355,9 @@
 						</section>
 					{/if}
 				{:else}
-					<div aria-busy="true" class="flex flex-col gap-5" aria-label="Reading the records">
-						<div class="mp-skel sk-hero"></div>
-						<div class="mp-skel h-48 rounded-[var(--mp-r-card)]"></div>
-					</div>
+					<SummaryShape />
+					<RowsShape n={3} title="Needs a look" />
+					<RowsShape n={4} title="Maturing next" />
 					<p class="sr-only" aria-live="polite">Reading the records…</p>
 				{/if}
 			</div>

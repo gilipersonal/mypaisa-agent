@@ -58,7 +58,8 @@
 	import { personOf, youId } from '#lib/stub/you.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import { provideShell, shellActions } from './actions.ts';
-	import { applyAppearance } from './appearance.ts';
+	import { applyAppearance, systemDark } from './appearance.ts';
+	import { Taps, browserThemeEnv, changeTheme } from './theme-change.ts';
 	import { AppearanceSetting, provideAppearance } from './appearance.svelte.ts';
 	import NavIcon from './NavIcon.svelte';
 	import RefreshBanner from './RefreshBanner.svelte';
@@ -237,7 +238,37 @@
 	let field: HTMLTextAreaElement | undefined = $state();
 	let picker: HTMLInputElement | undefined = $state();
 	let paletteOpen = $state(false);
-	const appearance = provideAppearance(new AppearanceSetting(storage()));
+	// MA-390 (2a): a change of theme grows from the tap that made it, as one View Transition; see theme-change.ts.
+	const taps = new Taps();
+	const themes = browserThemeEnv();
+	const appearance = provideAppearance(
+		new AppearanceSetting(storage(), (commit, next) => {
+			changeTheme(
+				themes,
+				() => {
+					commit();
+					applyAppearance(document.documentElement, next, systemDark());
+				},
+				taps.point(document.activeElement)
+			);
+		})
+	);
+	onMount(() => {
+		const stopTaps = taps.watch(window);
+		// The system turning light or dark while Appearance is System has no tap: it cross-fades.
+		const media = window.matchMedia('(prefers-color-scheme: dark)');
+		const onSystem = (e: MediaQueryListEvent) => {
+			if (appearance.value !== 'system') return;
+			changeTheme(themes, () => {
+				applyAppearance(document.documentElement, 'system', e.matches);
+			});
+		};
+		media.addEventListener('change', onSystem);
+		return () => {
+			stopTaps();
+			media.removeEventListener('change', onSystem);
+		};
+	});
 	const keyLabel = commandKeyLabel(navigator.platform);
 	const mac = isMac(navigator.platform);
 	const chatKey = chatKeyLabel(navigator.platform);
@@ -287,7 +318,7 @@
 	const open = $derived(roomy && sheet.open);
 
 	$effect(() => {
-		applyAppearance(document.documentElement, appearance.value);
+		applyAppearance(document.documentElement, appearance.value, systemDark());
 	});
 
 	const path = $derived(page.url.pathname);

@@ -1201,6 +1201,40 @@
 .au-skr .au-mn {
 	gap: 8px;
 }
+/* MA-390 1c (t9): a day card's shapes as the list draws it; the row's time, a file's tile, the day's two lines */
+.au-sk.au-sktm {
+	width: 44px;
+	height: 13px;
+	margin-top: 4px;
+}
+.au-skr .au-rt > .au-sk.pill {
+	width: 60px;
+	height: 24px;
+	border-radius: 12px;
+}
+.mp-skel.au-skfile {
+	box-shadow: none;
+}
+.au-sk.au-skdh {
+	width: min(150px, 60%);
+	height: 15px;
+}
+.au-sk.au-skds {
+	width: min(220px, 70%);
+}
+.au-sk.au-skhs {
+	width: min(180px, 50%);
+}
+.au-skr .au-dh {
+	cursor: default;
+}
+.au-skr .au-xrow {
+	align-items: center;
+	min-height: 18px;
+}
+.au-sk.au-skv {
+	width: 64px;
+}
 .au-skrow {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));

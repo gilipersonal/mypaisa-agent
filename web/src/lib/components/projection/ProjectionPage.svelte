@@ -19,10 +19,12 @@
 	} from '#lib/api/queries.ts';
 	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
 	import BudgetForecast from '#lib/components/forecast/BudgetForecast.svelte';
+	import { moved } from '#lib/components/loading/moved.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
+	import PlansLoading from '#lib/components/plans/Loading.svelte';
 	import PlansView from '#lib/components/plans/PlansView.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
@@ -41,7 +43,9 @@
 	import Assumptions from './Assumptions.svelte';
 	import ChoiceMenu from './ChoiceMenu.svelte';
 	import type { Correcting } from './correcting.ts';
+	import CountUp from './CountUp.svelte';
 	import FanChart from './FanChart.svelte';
+	import Loading from './Loading.svelte';
 	import Milestones from './Milestones.svelte';
 	import PlanItems from './PlanItems.svelte';
 	import { MONEY, VIEWS, moneyOf, viewOf, type ViewId } from './views.ts';
@@ -94,6 +98,11 @@
 	const data = $derived(projection.data);
 	const current = $derived(viewOf(view));
 	const refused = $derived(correct.error?.message);
+	/** The figure at the end year counts up the first time the page shows it, and never again on this visit (t9). */
+	let counted = $state(false);
+	$effect(() => {
+		if (view === 'net' && data && !data.empty) counted = true;
+	});
 
 	function edit(target: ProjectionCorrection['target'], id: string) {
 		correct.reset();
@@ -206,8 +215,7 @@
 			</button>
 		</div>
 	{:else if view === 'plans' && !plans.data}
-		<div class="mp-skel h-96" aria-hidden="true"></div>
-		<p class="sr-only" aria-live="polite">Reading the plans…</p>
+		<PlansLoading />
 	{:else if view === 'budget'}
 		<BudgetForecast bind:horizon bind:money {currency} bind:head={forecastHead} />
 	{:else if data?.empty}
@@ -228,83 +236,88 @@
 			</button>
 		</div>
 	{:else if data}
-		<section
-			class="mp-hero heroP"
-			aria-label="The fan: net worth to {data.horizon} years"
-			data-testid={TestIDs.projectionHero}
-		>
-			<div class="flex flex-col gap-0.5">
-				<div class="herot">
-					<span class="mp-sub mp-hero-2">{data.hero.over}</span>
-					<ChoiceMenu
-						kind="corner"
-						value={money}
-						options={MONEY}
-						label="Money: {moneyOf(money).label}. Change it"
-						menuLabel="Money"
-						testId={TestIDs.projectionMoney}
-						onChoose={(id: string) => (money = moneyOf(id).id)}
-					/>
+		<!-- MA-390 1c: the view's cards reveal in one cascade; a refetch moves only the figures that changed -->
+		<div class="pj-body mp-reveal">
+			<section
+				class="mp-hero heroP"
+				aria-label="The fan: net worth to {data.horizon} years"
+				data-testid={TestIDs.projectionHero}
+			>
+				<div class="flex flex-col gap-0.5">
+					<div class="herot">
+						<span class="mp-sub mp-hero-2">{data.hero.over}</span>
+						<ChoiceMenu
+							kind="corner"
+							value={money}
+							options={MONEY}
+							label="Money: {moneyOf(money).label}. Change it"
+							menuLabel="Money"
+							testId={TestIDs.projectionMoney}
+							onChoose={(id: string) => (money = moneyOf(id).id)}
+						/>
+					</div>
+					<span class="mp-num-hero" aria-live="polite" use:moved={`${data.hero.mid.currency}${data.hero.mid.amount}`}>
+						<CountUp fig={data.hero.mid} count={!counted} />
+					</span>
 				</div>
-				<span class="mp-num-hero" aria-live="polite"><Amount fig={data.hero.mid} /></span>
-			</div>
-			<p class="pp mp-sub mp-hero-2">
-				From <Amount fig={data.hero.from} /> today. 8 in 10 of the engine’s runs end between
-				<Amount fig={data.hero.low} /> and <Amount fig={data.hero.high} />.
-			</p>
-			{#key `${String(data.horizon)}:${data.money}:${data.currency}`}
-				<FanChart fan={data.fan} />
-			{/key}
-			<div class="lgd onhero" aria-hidden="true">
-				<span><i class="sw-line"></i>Middle path</span>
-				<span><i class="sw-band"></i>8 in 10 runs</span>
-				<span><i class="sw-dot"></i>A loan ends</span>
-				<span><i class="sw-sq"></i>A plan item</span>
-				<span><i class="sw-tk"></i>A maturity or rate change</span>
-			</div>
-			<div class="hzchips" role="group" aria-label="Horizon" data-testid={TestIDs.projectionHorizon}>
-				{#each HORIZONS as years (years)}
+				<p class="pp mp-sub mp-hero-2">
+					From <Amount fig={data.hero.from} /> today. 8 in 10 of the engine’s runs end between
+					<Amount fig={data.hero.low} /> and <Amount fig={data.hero.high} />.
+				</p>
+				{#key `${String(data.horizon)}:${data.money}:${data.currency}`}
+					<FanChart fan={data.fan} />
+				{/key}
+				<div class="lgd onhero" aria-hidden="true">
+					<span><i class="sw-line"></i>Middle path</span>
+					<span><i class="sw-band"></i>8 in 10 runs</span>
+					<span><i class="sw-dot"></i>A loan ends</span>
+					<span><i class="sw-sq"></i>A plan item</span>
+					<span><i class="sw-tk"></i>A maturity or rate change</span>
+				</div>
+				<div class="hzchips" role="group" aria-label="Horizon" data-testid={TestIDs.projectionHorizon}>
+					{#each HORIZONS as years (years)}
+						<button
+							type="button"
+							class="hzc"
+							class:on={horizon === years}
+							aria-pressed={horizon === years}
+							onclick={() => (horizon = years)}
+						>
+							{years} yrs
+						</button>
+					{/each}
+				</div>
+			</section>
+
+			<div class="chips" role="group" aria-label="Ask in the chat">
+				{#each data.chips as question (question)}
 					<button
 						type="button"
-						class="hzc"
-						class:on={horizon === years}
-						aria-pressed={horizon === years}
-						onclick={() => (horizon = years)}
+						class="mp-btn mp-btn-tinted mp-btn-small"
+						onclick={() => {
+							shell.openChat(question);
+						}}
 					>
-						{years} yrs
+						<MessageCircle class="lc lc-s" aria-hidden="true" />{question}
 					</button>
 				{/each}
 			</div>
-		</section>
 
-		<div class="chips" role="group" aria-label="Ask in the chat">
-			{#each data.chips as question (question)}
-				<button
-					type="button"
-					class="mp-btn mp-btn-tinted mp-btn-small"
-					onclick={() => {
-						shell.openChat(question);
-					}}
-				>
-					<MessageCircle class="lc lc-s" aria-hidden="true" />{question}
-				</button>
-			{/each}
-		</div>
-
-		<div class="pcols">
-			<div class="pstack">
-				<Milestones milestones={data.milestones} />
-				<PlanItems
-					plan={data.plan}
-					{c}
-					onAdd={() => {
-						shell.openChat();
-					}}
-				/>
+			<div class="pcols">
+				<div class="pstack">
+					<Milestones milestones={data.milestones} />
+					<PlanItems
+						plan={data.plan}
+						{c}
+						onAdd={() => {
+							shell.openChat();
+						}}
+					/>
+				</div>
+				<Assumptions assumptions={data.assumptions} {c} />
 			</div>
-			<Assumptions assumptions={data.assumptions} {c} />
+			<p class="pp mp-foot mp-ink2">{data.foot}</p>
 		</div>
-		<p class="pp mp-foot mp-ink2">{data.foot}</p>
 	{:else if projection.isError}
 		<div class="mp-card cpad loose" role="alert">
 			<h2 class="mp-hl">The Projection could not be read</h2>
@@ -314,11 +327,6 @@
 			</button>
 		</div>
 	{:else}
-		<div class="mp-skel h-96" aria-hidden="true"></div>
-		<div class="pcols" aria-hidden="true">
-			<div class="mp-skel h-64"></div>
-			<div class="mp-skel h-64"></div>
-		</div>
-		<p class="sr-only" aria-live="polite">Reading the Projection…</p>
+		<Loading />
 	{/if}
 </div>

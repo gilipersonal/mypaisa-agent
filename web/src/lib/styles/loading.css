@@ -295,3 +295,29 @@
 		transform: translate(-50%, -50%);
 	}
 }
+
+/* The change between light and dark (MA-390 2a, board Web v5 · Theme change 2a). The circle: the browser's own picture
+   of the new page grows over the old one from the tap (theme-change.ts), with no cross-fade of its own. */
+html.theme-circle::view-transition-old(root),
+html.theme-circle::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+html.theme-circle::view-transition-new(root) {
+	z-index: 1;
+}
+/* The cross-fade (a change the system makes, a browser with no View Transitions, Reduce Motion): grounds and lines move
+   over the whole time, the text turns over in its middle fifth, so it is never grey on grey for long. */
+html.theme-fading,
+html.theme-fading *,
+html.theme-fading *::before,
+html.theme-fading *::after {
+	transition:
+		background-color var(--tc-d) linear,
+		border-color var(--tc-d) linear,
+		outline-color var(--tc-d) linear,
+		box-shadow var(--tc-d) linear,
+		fill var(--tc-d) linear,
+		stroke var(--tc-d) linear,
+		color calc(var(--tc-d) * 0.2) linear calc(var(--tc-d) * 0.4) !important;
+}

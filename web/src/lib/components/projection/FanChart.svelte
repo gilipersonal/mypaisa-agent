@@ -5,6 +5,7 @@
 	// the mask, the shape stays, and the reading is off; a screen reader gets the board's sentence and a table of the
 	// years, hidden amounts and all.
 	import { Area, Chart, Rule, Spline, Svg } from 'layerchart/svg';
+	import { cubicOut } from 'svelte/easing';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import { maskedMoney } from '#lib/privacy/mask.ts';
@@ -39,6 +40,11 @@
 		held = true;
 	}
 
+	// A changed assumption redraws the band and the line from the old run to the new one, with no shapes (MA-390 1c,
+	// t9); under Reduce Motion the new one is simply there.
+	const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const redraw = reduced ? ('none' as const) : { type: 'tween' as const, duration: 600, easing: cubicOut };
+
 	const money = (amount: string) => maskedMoney(amount, fan.currency, privacy.on, { whole: true });
 </script>
 
@@ -51,8 +57,8 @@
 						{#each fan.lines as line (line.amount)}
 							<Rule y={Number(line.amount)} class="fgrid" />
 						{/each}
-						<Area y0="low" y1="high" class="fband" />
-						<Spline y="mid" class="fline" />
+						<Area y0="low" y1="high" class="fband" motion={redraw} />
+						<Spline y="mid" class="fline" motion={redraw} />
 					</Svg>
 				</Chart>
 			</div>

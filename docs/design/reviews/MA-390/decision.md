@@ -82,3 +82,22 @@ a shared loading component and its card shapes under `web/src/lib/components/`, 
 Arun picked **c, the curtain, then one reveal**, on Thu 10 Dec 2026, from the round's Artifact. The build follows
 `app-v1/Web v5 · Splash and loading 1c.dc.html`, with its proposed placeholder token `--mp-skel-fill` added to
 `ds-v1/tokens.css` and its copies.
+
+## Round 2: the change between light and dark
+
+Arun, the same day: "Also I need a good looking animation/transition effect for light/dark mode". Published as round 2
+of the same Artifact (version 1796934384-436a, `#theme`). The boards, each a new file:
+
+- `app-v1/Web v5 · Theme change 2a.dc.html`: the light spreads from your tap (recommended). The new theme grows as a
+  circle from the tapped point, 520 ms, one View Transition; a system change, a browser with no View Transitions, and
+  Reduce Motion (150 ms) cross-fade, the text turning over in the middle fifth.
+- `app-v1/Web v5 · Theme change 2b.dc.html`: the curtain passes. A band of the new theme falls down the window in
+  600 ms, in 1c's vocabulary, whoever made the change.
+- `app-v1/Web v5 · Theme change 2c.dc.html`: dusk and dawn. The colours themselves move over 400 ms, the sun sets and
+  the moon rises in the control; the same in every browser.
+
+Arun picked **2a, the light spreads from your tap**, on Thu 10 Dec 2026. Built in
+`web/src/lib/components/shell/theme-change.ts`, with System resolved to an explicit `.t-light` or `.t-dark` in
+`appearance.ts` so a system change is one class change too. One difference from the board's build note: the cross-fade
+moves the elements' own colours with CSS transitions under `html.theme-fading` rather than registering every colour
+token with `@property`; it looks the same and changes no token file.

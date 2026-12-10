@@ -278,7 +278,10 @@
 						<Dialog.Title class="mp-hl au-fnm au-vtitle">
 							{file.data?.name ?? (file.error ? 'The file could not be read' : 'Opening the file…')}
 						</Dialog.Title>
-						{#if file.data}<Dialog.Description class="mp-foot mp-ink2">{file.data.viewerFacts}</Dialog.Description>{/if}
+						{#if file.data}<Dialog.Description class="mp-foot mp-ink2">
+								{file.data.viewerFacts}
+							</Dialog.Description>{:else if !file.error}<span class="mp-skel au-sk sm au-w60" aria-hidden="true"
+							></span>{/if}
 					</div>
 					{#if !stacked}{@render closeButton()}{/if}
 				</div>
@@ -335,6 +338,22 @@
 							</span>
 						</p>
 					{/if}
+				{:else if !file.error}
+					<!-- MA-390 1c: what was read from the file, in its own shapes while the file's story is read -->
+					<section class="au-vsec au-skr" aria-hidden="true">
+						<div class="au-shd">
+							<span class="mp-sub mp-w6">Read from this file</span><span class="mp-skel au-sk sm au-w20"></span>
+						</div>
+						<div class="au-xrows">
+							{#each [0, 1, 2, 3] as i (i)}
+								<div class="au-xrow">
+									<span class="mp-skel au-sk sm" style:width={`${String(44 + ((i * 13) % 24))}%`}></span><span
+										class="mp-skel au-sk sm au-skv"
+									></span>
+								</div>
+							{/each}
+						</div>
+					</section>
 				{/if}
 			</div>
 		</Dialog.Content>

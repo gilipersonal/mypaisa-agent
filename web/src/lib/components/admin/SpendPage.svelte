@@ -25,6 +25,7 @@
 	import Money from './Money.svelte';
 	import { useNotice } from './notice.svelte.ts';
 	import PageState from './PageState.svelte';
+	import { moved } from '#lib/components/loading/moved.ts';
 	import RenewalDialog from './RenewalDialog.svelte';
 	import StepsDialog from './StepsDialog.svelte';
 	import Words from './Words.svelte';
@@ -61,19 +62,19 @@
 {#if spend.isError}
 	<PageState state="failed" onretry={() => void spend.refetch()} />
 {:else if !spend.data}
-	<PageState state="loading" />
+	<PageState state="loading" page="spend" />
 {:else}
 	{@const c = spend.data.claude}
 	{@const a = spend.data.aws}
 	<div class="mp-cols">
-		<div class="mp-col">
+		<div class="mp-col mp-reveal">
 			<section class="mp-card cpad" aria-labelledby="ad-claude">
 				<div class="ctl">
 					<h2 id="ad-claude" class="mp-hl ad-h2">Claude · prod</h2>
 					<span class="mp-chip chip-s {c.step === 'Normal' ? 'mp-neutral' : 'mp-pause'}">{c.step}</span>
 				</div>
 				<div class="ad-big">
-					<span class="mp-num-l"><Money amt={{ amount: c.spent, currency: 'USD' }} /></span>
+					<span class="mp-num-l" use:moved={c.spent}><Money amt={{ amount: c.spent, currency: 'USD' }} /></span>
 					<span class="mp-sub mp-ink2"><Words words={c.head} /></span>
 				</div>
 				<div class="ad-meter">
@@ -175,14 +176,14 @@
 			</section>
 		</div>
 
-		<div class="mp-col">
+		<div class="mp-col mp-reveal">
 			<section class="mp-card cpad" aria-labelledby="ad-aws">
 				<div class="ctl">
 					<h2 id="ad-aws" class="mp-hl ad-h2">AWS and others</h2>
 					<span class="mp-chip chip-s {a.chip.tone === 'add' ? 'mp-add' : 'mp-pause'}">{a.chip.label}</span>
 				</div>
 				<div class="ad-big">
-					<span class="mp-num-l">
+					<span class="mp-num-l" use:moved={a.spent}>
 						<Money amt={{ amount: a.spent, currency: 'GBP', cents: !Number.isInteger(Number(a.spent)) }} />
 					</span>
 					<span class="mp-sub mp-ink2"><Words words={a.head} /></span>

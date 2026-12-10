@@ -4,6 +4,8 @@
 	// remembers and the household: the owner's card points to Members and devices in the Admin center and says they can't
 	// leave; everyone else may leave, with the second check inside the one dialog. Two columns from 1024 px, one under
 	// 760, in that order. The figures and every refusal are the stub's (`#lib/stub/you.ts`), with its review switches.
+	// MA-390 1c (t9): the page reads nothing over the network yet, so it has no shapes; its cards rise in one cascade, and
+	// a change made here (a way added, a place signed out) changes its own row in place, never the page.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { PathnameWithSearchOrHash as Pathname } from '$app/types';
@@ -134,7 +136,7 @@
 	{/if}
 
 	<div class="mp-cols">
-		<div class="mp-col">
+		<div class="mp-col mp-reveal">
 			<WaysCard
 				{you}
 				{adding}
@@ -145,7 +147,7 @@
 			/>
 			<PlacesCard {you} onSignOut={signOutOne} onSignOutAll={() => void signOutHere()} />
 		</div>
-		<div class="mp-col">
+		<div class="mp-col mp-reveal">
 			<section class="mp-card cpad" aria-labelledby="you-notes">
 				<div class="yhead">
 					<h2 id="you-notes" class="mp-hl yh">What MyPaisa remembers</h2>

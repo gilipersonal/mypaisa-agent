@@ -971,6 +971,75 @@ button.ad-mc.chgd {
 .ad-sk.w50 {
 	width: 50%;
 }
+/* MA-390 1c (t9): each section's own cards as shapes, sized as the cards they stand for */
+.ad-skr {
+	pointer-events: none;
+}
+.ad-skc.cpad {
+	gap: 14px;
+}
+.ad-skh {
+	align-items: center;
+	min-height: 24px;
+}
+.ad-sk.ad-sksm {
+	height: 11px;
+	border-radius: 999px;
+}
+.ad-sk.ad-skchip {
+	width: 64px;
+	height: 22px;
+	border-radius: 999px;
+	flex: none;
+}
+.ad-sk.ad-skbtn {
+	width: 132px;
+	height: 32px;
+	border-radius: 12px;
+}
+.ad-sk.ad-skaside {
+	width: 96px;
+	height: 11px;
+	border-radius: 999px;
+}
+.ad-sk.ad-sksub {
+	width: 30%;
+	height: 13px;
+}
+.ad-sk.ad-skp {
+	width: 40px;
+}
+.ad-sk.ad-skat {
+	width: 52px;
+}
+.ad-skav,
+.ad-sktile {
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	flex: none;
+}
+.ad-sktile {
+	border-radius: 12px;
+}
+.ad-skrtx {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	flex: 1;
+	min-width: 0;
+}
+.ad-skday {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 8px;
+	min-height: 56px;
+	border-top: 1px solid var(--mp-line);
+}
+.ad-skh + .ad-skday {
+	border-top: 0;
+}
 .ad-errcard {
 	display: flex;
 	flex-direction: column;
@@ -1622,4 +1691,12 @@ fieldset.ad-roles {
 	.ad-dlg .ad-pmx {
 		display: flex;
 	}
+}
+.ad-sk.ad-skday-w {
+	width: 180px;
+}
+.ad-sk.ad-sknav {
+	width: min(100%, 360px);
+	height: 44px;
+	border-radius: 999px;
 }

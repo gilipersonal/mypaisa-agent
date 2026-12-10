@@ -65,7 +65,7 @@
 		<span class="mp-foot mp-ink2"><Said words={head} /></span>
 	</div>
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions (the arrows move between its buttons) -->
-	<div bind:this={box} class="au-dbody" role="group" aria-label={title} {onkeydown}>
+	<div bind:this={box} class="au-dbody mp-reveal" role="group" aria-label={title} {onkeydown}>
 		{#each part.shown as r (r.id)}
 			{@const on = split && r.id === chosen}
 			<button

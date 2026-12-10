@@ -13,6 +13,7 @@ import {
 	kindCount,
 	kindHead,
 	kindName,
+	kindTitle,
 	kindNoun,
 	ordersFor,
 	rowText
@@ -42,6 +43,14 @@ const deposits: ListGroup = {
 	line: '1 matures this month',
 	rows: [row('sbi', 'SBI', '2027-02-09'), row('hdfc', 'HDFC', '2026-12-18'), row('cash', 'Axis')]
 };
+
+describe('MA-390 AC3: a kind’s page names its kind at once', () => {
+	it('names the kind from its address while its page is read', () => {
+		expect(kindTitle('deposits')).toBe('Deposits');
+		expect(kindTitle('loans')).toBe('Loans');
+		expect(kindTitle('')).toBe('');
+	});
+});
 
 describe('a kind’s orders and words', () => {
 	it('MA-381 AC2: an order only reorders: largest first as given, matures soonest with the undated last, by name', () => {

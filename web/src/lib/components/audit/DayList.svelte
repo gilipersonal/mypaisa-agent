@@ -112,7 +112,7 @@
 {/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (the arrows move between its buttons) -->
-<div bind:this={box} class="au-days" role="group" aria-label={label} {onkeydown}>
+<div bind:this={box} class="au-days mp-reveal" role="group" aria-label={label} {onkeydown}>
 	{#each days as day, d (day.label)}
 		{@const open = isOpen(opened.get(day.label), day.today === true, holds(day.items))}
 		{@const pieces = piecesOf(day.items, runOf)}

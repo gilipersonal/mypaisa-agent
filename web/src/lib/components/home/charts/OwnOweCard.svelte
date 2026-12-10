@@ -16,7 +16,9 @@
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import { maskedMoney } from '#lib/privacy/mask.ts';
 	import type { DisplayCurrency, RingPart, WealthCard } from '#lib/wealth/overview.ts';
+	import { moved } from '#lib/components/loading/moved.ts';
 	import CardFailed from './CardFailed.svelte';
+	import OwnOweShape from './OwnOweShape.svelte';
 	import { CENTRE, INNER, OUTER, RING_SIZE, dashOf, restingPart, stepRow } from './ring.ts';
 	import './charts.css';
 
@@ -127,12 +129,12 @@
 		{#if data}
 			<span class="mp-foot mp-ink2">{data.aside}</span>
 		{:else if query.isPending}
-			<span class="hc-sk hc-sk-h" aria-hidden="true"></span>
+			<span class="mp-skel hc-sk hc-sk-h" aria-hidden="true"></span>
 		{/if}
 	</div>
 
 	{#if data?.state === 'ready'}
-		<div id="{id}-body" class="hc-a" class:t-own={tab === 'own'} class:t-owe={tab === 'owe'}>
+		<div id="{id}-body" class="hc-a mp-fade" class:t-own={tab === 'own'} class:t-owe={tab === 'owe'}>
 			<div class="hc-ringw">
 				<div class="mp-chartbox hc-ring" role="img" aria-label={data.aria}>
 					<!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -236,7 +238,7 @@
 					<div class="hc-leg {leg.side}">
 						<div class="hc-legh">
 							<span class="mp-over mp-ink2">{leg.head}</span>
-							<span class="mp-sub mp-w6 mp-num"><Amount fig={leg.total} /></span>
+							<span class="mp-sub mp-w6 mp-num" use:moved={leg.total.amount}><Amount fig={leg.total} /></span>
 						</div>
 						{#each leg.list as p (p.id)}
 							<button
@@ -270,7 +272,7 @@
 									<span class="mp-foot mp-ink2">{p.note}</span>
 								</span>
 								<span class="hc-rv">
-									<span class="mp-sub mp-w6 mp-num"><Amount fig={p.fig} /></span>
+									<span class="mp-sub mp-w6 mp-num" use:moved={p.fig.amount}><Amount fig={p.fig} /></span>
 									<span class="mp-foot mp-ink2 mp-num">
 										{#if p.alt}<Amount fig={p.alt} /> ·{/if}
 										{p.shareText}
@@ -342,32 +344,7 @@
 	{:else if query.isError}
 		<CardFailed safe="Your records are safe. Nothing was changed." onRetry={() => void query.refetch()} />
 	{:else}
-		<div class="hc-a hc-load" aria-hidden="true">
-			<div class="hc-ringw">
-				<div class="hc-ring">
-					<svg width={RING_SIZE} height={RING_SIZE} viewBox="0 0 {RING_SIZE} {RING_SIZE}">
-						<circle class="hc-trk" cx={CENTRE} cy={CENTRE} r={OUTER.r} stroke-width={OUTER.width} />
-						<circle class="hc-trk" cx={CENTRE} cy={CENTRE} r={INNER.r} stroke-width={INNER.width} />
-					</svg>
-				</div>
-				<span class="hc-sk hc-sk-k"></span>
-			</div>
-			{#each ['We own', 'We owe'] as head (head)}
-				<div class="hc-leg">
-					<div class="hc-legh">
-						<span class="mp-over mp-ink2">{head}</span>
-						<span class="hc-sk hc-sk-c"></span>
-					</div>
-					{#each [0, 1, 2, 3] as n (n)}
-						<div class="hc-row hc-none">
-							<span class="hc-sk hc-sk-sw"></span>
-							<span class="hc-rn"><span class="hc-sk hc-sk-a"></span><span class="hc-sk hc-sk-b"></span></span>
-							<span class="hc-rv"><span class="hc-sk hc-sk-c"></span><span class="hc-sk hc-sk-d"></span></span>
-						</div>
-					{/each}
-				</div>
-			{/each}
-		</div>
+		<OwnOweShape />
 		<p class="sr-only" aria-live="polite">Reading what we own and owe…</p>
 	{/if}
 </section>

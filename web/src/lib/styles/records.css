@@ -1065,7 +1065,7 @@
 	color: var(--mp-accent);
 }
 
-/* loading: the shapes of what is coming */
+/* loading: the shapes of what is coming (MA-390 1c: each page's own cards' shapes; their lines are dashboard.css's .skl) */
 .adp .sk-row {
 	display: flex;
 	align-items: center;
@@ -1088,18 +1088,31 @@
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 7px;
+	gap: 2px;
 }
 .adp .sk-v {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
-	gap: 7px;
+	gap: 2px;
 	flex: none;
 }
-.adp .sk-hero {
-	height: 196px;
-	border-radius: var(--mp-r-hero, 24px);
+.adp .sk-sw {
+	width: 12px;
+	height: 12px;
+	border-radius: 3px;
+}
+.adp .sk-tile {
+	width: 32px;
+	height: 32px;
+	border-radius: 9px;
+	flex: none;
+}
+/* a chart's frame while it is read: its gridlines and axis, no line */
+.adp .sk-axis {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 6px;
 }
 
 /* a record's sheet under 560 px of its own width: figures two across, the actions under its name */

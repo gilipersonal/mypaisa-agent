@@ -6002,11 +6002,39 @@
           "project": "app",
           "file": "Web v5 · Splash and loading 1c.dc.html",
           "board": "Browser · Audit, opening, live · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Theme change 2a.dc.html",
+          "board": "Browser · Home at 1440, Light to Dark from the appearance menu, live · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Theme change 2a.dc.html",
+          "board": "Browser · Home at 390, Dark to Light from the header’s appearance sheet, live · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Theme change 2a.dc.html",
+          "board": "Browser · Home at 1440, Light to Dark from the ⌘K palette, live · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Theme change 2a.dc.html",
+          "board": "Browser · Home at 1440, the system turns Dark while the app is open, live · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Theme change 2a.dc.html",
+          "board": "Browser · Home at 320, Light to Dark with Reduce Motion on, live · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Theme change 2a.dc.html",
+          "board": "Browser · Home at 1920, Dark to Light in a browser without View Transitions, live · Light"
         }
       ],
-      "undrawn": [
-        "the change between light and dark"
-      ],
+      "undrawn": [],
       "code": [
         "web/src/app.html",
         "web/src/app.css",
@@ -6014,6 +6042,17 @@
         "web/src/routes/more/+page.svelte",
         "web/src/lib/styles/loading.css",
         "web/src/lib/styles/tokens.css",
+        "web/src/lib/styles/*.css",
+        "web/src/lib/components/home/**",
+        "web/src/lib/components/records/**",
+        "web/src/lib/components/budget/**",
+        "web/src/lib/components/forecast/**",
+        "web/src/lib/components/projection/**",
+        "web/src/lib/components/plans/**",
+        "web/src/lib/components/audit/**",
+        "web/src/lib/components/admin/**",
+        "web/src/lib/components/you/**",
+        "web/src/lib/components/chat/**",
         "web/src/lib/components/loading/**",
         "web/src/lib/components/shell/**",
         "web/src/lib/auth/**",
@@ -6021,7 +6060,25 @@
         "web/src/lib/test-ids.ts",
         "ios/MyPaisaCore/Testing/TestIDs.swift"
       ],
-      "notes": "Arun, 10 Dec 2026: \"I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)\". Widened the same day: \"I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....\" Web app only: iOS waits for Arun's word (1 Dec 2026). Its options round is docs/design/reviews/MA-390/. Widened again the same day: \"Also I need a good looking animation/transition effect for light/dark mode\"; its own options round (Web v5 \u00b7 Theme change 2a to 2c). Arun picked 1c, the curtain, then one reveal, on Thu 10 Dec 2026 (docs/design/reviews/MA-390/decision.md); spec: Web v5 · Splash and loading 1c. Drawn: the splash on a hard refresh; Drawn: signing in and signing out; Drawn: the sign-out confirmation; Drawn: the loading animation on every screen: Home, a list, a record and the chat, and the rule the rest follow."
+      "notes": "Arun, 10 Dec 2026: \"I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)\". Widened the same day: \"I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....\" Web app only: iOS waits for Arun's word (1 Dec 2026). Its options round is docs/design/reviews/MA-390/. Widened again the same day: \"Also I need a good looking animation/transition effect for light/dark mode\"; its own options round (Web v5 \u00b7 Theme change 2a to 2c). Arun picked 1c, the curtain, then one reveal, on Thu 10 Dec 2026 (docs/design/reviews/MA-390/decision.md); spec: Web v5 · Splash and loading 1c. Drawn: the splash on a hard refresh; Drawn: signing in and signing out; Drawn: the sign-out confirmation; Drawn: the loading animation on every screen: Home, a list, a record and the chat, and the rule the rest follow. Arun picked 2a, the light spreads from your tap, on Thu 10 Dec 2026; spec: Web v5 · Theme change 2a. Drawn: the change between light and dark."
+    },
+    {
+      "key": "MA-391",
+      "type": "Task",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "The web app counts a headline figure up with one shared helper, and Home's generic cards wash a figure that moved",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "8.1",
+        "8.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": null,
+      "notes": "Left by MA-390 (10 Dec 2026): its lanes built the count-up twice (home/count.ts; projection/count.ts with CountUp.svelte), and CardParts.svelte's figures do not yet carry use:moved. No design change: it follows MA-390's picked boards."
     },
     {
       "key": "MA-193",

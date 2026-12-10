@@ -362,7 +362,8 @@
   "MA-387": 2,
   "MA-388": 4,
   "MA-389": 0.5,
-  "MA-390": 2
+  "MA-390": 2,
+  "MA-391": 0.5
  },
  "schedule": {
   "0": {
@@ -377,7 +378,7 @@
   "1": {
    "epic": "MA-10",
    "title": "Talk: sign in and chat with the agent at every door",
-   "lane_days": 116.75,
+   "lane_days": 117.25,
    "arun_days": 0.5,
    "working_days": 94,
    "start": "2027-02-10",

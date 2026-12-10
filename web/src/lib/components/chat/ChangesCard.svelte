@@ -166,9 +166,29 @@
 		<TriangleAlert class="lc" aria-hidden="true" /> get_audit did not answer · {card.body.at}
 	</span>
 {:else if !week}
-	<!-- the chat's own reading line while get_audit answers; the card comes in whole -->
-	<div class="reading" role="status">
-		<span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><span>Reading the audit log…</span>
+	<!-- MA-390 1c (t5): the card's own shape while get_audit answers, its head and rows breathing, and the chat's reading
+	     line in its foot; the card comes in whole -->
+	<div class="cc wk" role="group" aria-label="What changed, loading" aria-busy="true" data-testid={TestIDs.chatChanges}>
+		<div class="cc-h">
+			{@render over()}
+			<span class="mp-skel wk-sk wk-sk-h" aria-hidden="true"></span>
+			<span class="mp-skel wk-sk wk-sk-s" aria-hidden="true"></span>
+		</div>
+		<div class="wk-list" aria-hidden="true">
+			<div class="wk-day"><span class="mp-skel wk-sk wk-sk-d"></span></div>
+			{#each [62, 48, 70] as width (width)}
+				<div class="wk-row wk-skrow">
+					<span class="mp-skel wk-sk wk-sk-tm"></span>
+					<span class="wk-mn">
+						<span class="mp-skel wk-sk" style:width="{width}%"></span>
+						<span class="mp-skel wk-sk wk-sk-l" style:width="{width + 16}%"></span>
+					</span>
+				</div>
+			{/each}
+		</div>
+		<div class="reading wk-reading" role="status">
+			<span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><span>Reading the audit log…</span>
+		</div>
 	</div>
 {:else}
 	<div

@@ -355,7 +355,27 @@
 	{/if}
 </div>
 
-{#if empty && place === 'sheet'}
+{#if timeline.isPending}
+	<!-- MA-390 1c (t5): the history's own shapes while it is read, never a blank -->
+	<div class="ch-skel" aria-hidden="true">
+		<span class="mp-skel ch-skb me" style:width="58%"></span>
+		<span class="ch-ska">
+			<span class="mp-skel"></span><span>
+				<i class="mp-skel ch-skl" style:width="92%"></i><i class="mp-skel ch-skl" style:width="64%"></i>
+			</span>
+		</span>
+		<span class="mp-skel ch-skb me" style:width="44%"></span>
+		<span class="ch-ska">
+			<span class="mp-skel"></span><span>
+				<i class="mp-skel ch-skl" style:width="96%"></i><i class="mp-skel ch-skl" style:width="88%"></i><i
+					class="mp-skel ch-skl"
+					style:width="52%"
+				></i>
+			</span>
+		</span>
+	</div>
+	<p class="sr-only" aria-live="polite">Reading the conversation…</p>
+{:else if empty && place === 'sheet'}
 	<div class="cempty">
 		<span class="mp-hl">New conversation</span>
 		<p class="mp-foot mp-ink2">

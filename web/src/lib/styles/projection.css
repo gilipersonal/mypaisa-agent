@@ -674,3 +674,93 @@
 		animation: mo-pop var(--mo-base) var(--mo-bouncy) both;
 	}
 }
+
+/* MA-390 (1c, t9): the first read draws the hero and the fan's frame (axes, no line) and the cards' rows in their own
+   shapes (.mp-skel, tokens.css); they are sized as the real ones, so nothing jumps when the figures land */
+.pj-sk {
+	display: block;
+	max-width: 100%;
+	flex: none;
+}
+.pj-sk.pil {
+	border-radius: 999px;
+}
+.pj-sk2 {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+.pj-skline.hero {
+	display: flex;
+	align-items: center;
+	height: 48px;
+}
+.pj-sksay {
+	padding: 3px 0;
+}
+.pj-skplot {
+	position: relative;
+	height: 260px;
+}
+.pj-skg {
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 1px;
+	background: var(--mp-hero-ink-2);
+	opacity: 0.3;
+}
+.pj-skend {
+	position: absolute;
+	left: 100%;
+	margin-left: 12px;
+}
+.pj-skaxis {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	height: 16px;
+	margin-top: 8px;
+}
+.proj .chips .pj-sk {
+	flex: none;
+}
+.proj .as-row > .pj-sk:first-child {
+	grid-area: n;
+}
+.proj .as-row > .pj-sk:last-child {
+	grid-area: f;
+}
+
+/* the reveal (loading.css's .mp-reveal) takes the view's cards as its children, under the page's head */
+.pj-body {
+	display: contents;
+}
+
+/* the fan's line wipes in once, with the reveal: never behind the curtain */
+html.mp-curtained .fanplot,
+html.mp-curtained .fanimg .mp-chartdot,
+html.mp-curtained .fanimg .mp-chartlbl,
+html.mp-curtained .fanimg .mtk,
+html.mp-curtained .fanimg .gy {
+	animation-play-state: paused;
+}
+
+/* a headline figure counting up once (CountUp.svelte): the real figure keeps its place and width, clear while the
+   frames show over it, so nothing beside it moves */
+.mp-count {
+	display: inline-grid;
+}
+.mp-count > * {
+	grid-area: 1 / 1;
+}
+.mp-count.end > .mp-count-now {
+	justify-self: end;
+}
+.mp-count.start > .mp-count-now {
+	justify-self: start;
+}
+.mp-count.on > .mp-count-end {
+	opacity: 0;
+}

@@ -84,7 +84,7 @@
 {#if people.isError}
 	<PageState state="failed" onretry={() => void people.refetch()} />
 {:else if !people.data}
-	<PageState state="loading" />
+	<PageState state="loading" page="people" />
 {:else}
 	{@const d = people.data}
 	{#if !d.firstRun}
@@ -97,7 +97,7 @@
 		</button>
 	{/if}
 	<div class="mp-cols">
-		<div class="mp-col">
+		<div class="mp-col mp-reveal">
 			<section class="mp-card cpad" aria-labelledby="ad-members">
 				<div class="ad-ch">
 					<h2 id="ad-members" class="mp-hl">
@@ -248,7 +248,7 @@
 			{/if}
 		</div>
 
-		<div class="mp-col">
+		<div class="mp-col mp-reveal">
 			<section class="mp-card cpad" aria-labelledby="ad-log">
 				<div class="ad-ch">
 					<h2 id="ad-log" class="mp-hl">Security log</h2>

@@ -503,9 +503,9 @@ i.k-owed {
 }
 
 /* states: loading keeps the card's shape; a message says what is safe and what to do */
+/* a placeholder's size and place; its fill and its breath (at most three) are .mp-skel's (MA-390 1c) */
 .hc-sk {
 	display: block;
-	background: var(--mp-surface-2);
 	border-radius: 8px;
 }
 .hc-sk-sw {
@@ -557,11 +557,6 @@ i.k-owed {
 .hc-sk-bar {
 	width: 100%;
 	height: 14px;
-}
-@media (prefers-reduced-motion: no-preference) {
-	.hc-sk {
-		animation: mp-pulse 1.2s ease-in-out 4 alternate;
-	}
 }
 .hc-msg {
 	display: flex;

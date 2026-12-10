@@ -2,6 +2,8 @@
 	// The month as one ledger (MA-96, board 1): its lines add up to the surplus, each a button that opens what makes it
 	// beside the ledger; the line that put the School fees pot in carries its audit row, with Undo for an admin (MA-263).
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import { moved } from '#lib/components/loading/moved.ts';
+	import CountUp from '#lib/components/projection/CountUp.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
@@ -13,6 +15,7 @@
 		ledger,
 		selected,
 		open,
+		count = false,
 		undoError,
 		onPick,
 		onUndo
@@ -21,6 +24,8 @@
 		selected: LedgerLineId;
 		/** The month is open: its heading says so. */
 		open: boolean;
+		/** The planned surplus counts up as the page first shows it (MA-390 1c, t9). */
+		count?: boolean;
 		undoError?: string | undefined;
 		onPick: (id: LedgerLineId) => void;
 		onUndo: (audit: BudgetAudit) => void;
@@ -54,7 +59,7 @@
 					</span>
 					<span class="mp-foot mp-ink2"><BudgetSaid parts={line.sub} /></span>
 				</span>
-				<span class="fig"><Amount fig={line.fig} /></span>
+				<span class="fig" use:moved={line.fig.amount}><Amount fig={line.fig} /></span>
 				<ChevronRight class="lc chv" aria-hidden="true" />
 			</button>
 			{#if line.audit}
@@ -81,7 +86,9 @@
 				<span class="mp-hl">{ledger.total.title}</span>
 				<span class="mp-foot mp-ink2"><BudgetSaid parts={ledger.total.sub} /></span>
 			</span>
-			<span class="fig"><Amount fig={ledger.total.fig} /></span>
+			<span class="fig" use:moved={ledger.total.fig.amount}>
+				<CountUp fig={ledger.total.fig} {count} align="end" />
+			</span>
 		</div>
 	</div>
 	{#if undoError}<p class="mp-foot bud-err" role="alert">Not undone: {undoError}</p>{/if}

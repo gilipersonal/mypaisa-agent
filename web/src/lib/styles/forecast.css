@@ -479,9 +479,6 @@
 	border-radius: 3px;
 	background: var(--mp-meter);
 }
-.bf .stale {
-	opacity: 0.55;
-}
 .bfstk {
 	display: flex;
 	flex-direction: column;
@@ -537,4 +534,33 @@
 		animation: mo-fade var(--mo-base) linear both;
 		animation-delay: var(--mo-slow);
 	}
+}
+
+/* MA-390 (1c, t9): the first read draws the chart card's frame (gridlines and axis, no bars) and the year's cards in
+   their own shapes (.mp-skel, tokens.css), at the real ones' sizes */
+.bf-sk {
+	display: block;
+	max-width: 100%;
+	flex: none;
+}
+.bf-sk.pil {
+	border-radius: 999px;
+}
+.bfh > .grow1 > .bf-sk + .bf-sk {
+	margin-top: 6px;
+}
+.yl > .grow1 > .bf-sk + .bf-sk {
+	margin-top: 6px;
+}
+.bf-sky {
+	position: absolute;
+	left: -40px;
+	transform: translateY(50%);
+}
+.bf-skaxis {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	height: 16px;
+	margin-top: 22px;
 }

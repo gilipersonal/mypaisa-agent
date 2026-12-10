@@ -14,6 +14,7 @@
 	import { maskedMoney } from '#lib/privacy/mask.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import '#lib/styles/flows.css';
+	import '#lib/styles/basics.css';
 
 	let {
 		card,
@@ -25,6 +26,9 @@
 	const rates = createQuery(() => ratesQuery(source));
 	const body = $derived(card.body);
 	const shown = $derived(shownIn(body.value, choice.currency, rates.data));
+	/** MA-390 1c (t5): a figure shown in another currency waits for the day's rates in its own shape, never in pounds
+	 * first and then changed. */
+	const waiting = $derived(!rates.data && body.value.currency !== choice.currency);
 	const value = $derived(maskedMoney(shown.amount, shown.currency, privacy, { whole: true }));
 	const was = $derived.by(() => {
 		if (!body.was) return '';
@@ -36,8 +40,14 @@
 {#snippet figure()}
 	<span class="mp-over mp-ink2">{body.over}</span>
 	{#if body.title}<span class="mp-hl">{body.title}</span>{/if}
-	<span class="mp-num-l">{value}</span>
-	{#if was}<span class="mp-foot mp-ink2">{was}</span>{/if}
+	{#if waiting}
+		<span class="mp-skel cc-fig-sk" aria-hidden="true"></span>
+		<span class="sr-only">Reading the day’s rates…</span>
+		{#if body.was}<span class="mp-skel cc-fig-sk sm" aria-hidden="true"></span>{/if}
+	{:else}
+		<span class="mp-num-l">{value}</span>
+		{#if was}<span class="mp-foot mp-ink2">{was}</span>{/if}
+	{/if}
 {/snippet}
 
 {#if body.link}

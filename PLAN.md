@@ -1073,6 +1073,8 @@ arrives from phase 2.
   signing in and out each have their moment, and Sign out asks first; while
   a page's data loads, its cards show one loading animation in their own
   shapes. The web app first; the iOS app when Arun says.
+- **One count-up (MA-391):** the headline figures count up through one shared
+  helper, and Home's generic cards wash a figure a refetch changed.
 - **The second check (MA-76):** a fresh Sign in with Apple or passkey under
   Face ID (a member who signs in only with Google signs in with Google again;
   in a browser a passkey or a fresh sign-in), bound to the action by the
@@ -2495,7 +2497,7 @@ How the dates are worked out:
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 80.5 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 116.75 (and 0.5 of yours) | 94 | Wed 10 Feb 2027 | Fri 25 Jun 2027 |
+| 1 Talk: sign in and chat with the agent at every door | 117.25 (and 0.5 of yours) | 94 | Wed 10 Feb 2027 | Fri 25 Jun 2027 |
 | 2 The first record: one dynamic structure, one write path | 60.5 | 49 | Mon 28 Jun 2027 | Fri 3 Sep 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Mon 6 Sep 2027 | Fri 24 Sep 2027 |
 | 4 Debts and check-ins | 19 | 16 | Mon 27 Sep 2027 | Mon 18 Oct 2027 |

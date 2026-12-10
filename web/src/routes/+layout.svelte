@@ -7,7 +7,7 @@
 	import { isDoor } from '#lib/auth/guard.ts';
 	import { browserStorage } from '#lib/auth/session.ts';
 	import AppShell from '#lib/components/shell/AppShell.svelte';
-	import { applyAppearance, readAppearance } from '#lib/components/shell/appearance.ts';
+	import { applyAppearance, readAppearance, systemDark } from '#lib/components/shell/appearance.ts';
 	import { CAP_MS, curtain, settled } from '#lib/components/shell/curtain.ts';
 	import { routing } from '#lib/components/shell/route.svelte.ts';
 	import { createQueryClient } from '#lib/query/client.ts';
@@ -22,7 +22,7 @@
 	// browser, which the shell applies everywhere else.
 	const door = $derived(isDoor(page.url.pathname));
 	$effect(() => {
-		if (door) applyAppearance(document.documentElement, readAppearance(browserStorage()));
+		if (door) applyAppearance(document.documentElement, readAppearance(browserStorage()), systemDark());
 	});
 
 	let launched = false;
@@ -60,7 +60,9 @@
 			document.startViewTransition(async () => {
 				ready();
 				await nav.complete;
-				await settled(queryClient, HOLD_MS);
+				// No frames are drawn inside a View Transition's update, so the new page's queries are looked for after a
+				// task, not a frame; the hold is never longer than HOLD_MS.
+				await settled(queryClient, HOLD_MS, () => new Promise((done) => setTimeout(done, 0)));
 			});
 		});
 	});

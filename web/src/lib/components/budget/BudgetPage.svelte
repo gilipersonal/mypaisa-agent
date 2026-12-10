@@ -10,9 +10,7 @@
 	import { createMutation, createQuery, keepPreviousData, useQueryClient } from '@tanstack/svelte-query';
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import FileUp from '@lucide/svelte/icons/file-up';
-	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import {
@@ -71,8 +69,25 @@
 	const undoWay = createMutation(() => ({ ...undoWayMutation(source), onSuccess: refresh }));
 
 	const data = $derived(budget.data);
-	const running = $derived(Boolean(data) && budget.isFetching && !budget.isPlaceholderData && !budget.isError);
-	const failed = $derived(Boolean(data) && budget.isError);
+	// MA-390 1c (t3, t9): a page already shown is never covered by a loader. A refetch moves only the figures that
+	// changed (use:moved), the shell's route line says so past a second, and a failed one is the shell's banner over the
+	// last figures. A month asked for keeps the old one on screen (keepPreviousData) until the new one reveals: the
+	// cards are keyed on the month and its currency, so the cascade plays for each month read, and only then.
+	const shown = $derived(data && !data.empty ? `${data.month.id}:${data.ledger.total.fig.currency}` : '');
+	/** The planned surplus counts up the first time the page shows it, never again on this visit (t9). */
+	let counted = $state(false);
+	$effect(() => {
+		if (shown) counted = true;
+	});
+	/** A month chosen from the months so far: its row has focus again once the new month's cards are drawn. */
+	let refocus = $state(false);
+	$effect(() => {
+		if (!refocus || !data || data.month.id !== month) return;
+		refocus = false;
+		void tick().then(() => {
+			document.querySelector<HTMLElement>('.bud-months [aria-current="true"]')?.focus();
+		});
+	});
 	const lines = $derived(data?.ledger.lines.map((l) => l.id) ?? []);
 	const selected = $derived<LedgerLineId>(
 		picked && lines.includes(picked) ? picked : lines.includes('spending') ? 'spending' : 'income'
@@ -142,43 +157,6 @@
 			onPick={(id: string) => (month = id)}
 		/>
 
-		{#if running}
-			<div class="banner" role="status">
-				<LoaderCircle class="lc" aria-hidden="true" />
-				<div class="grow1">
-					<span class="mp-sub mp-w6">Bringing the budget up to date</span>
-					<span class="mp-foot mp-ink2">
-						The figures below were read on {data.read}. New ones land in a few seconds.
-					</span>
-					<div class="pbar" aria-hidden="true"><span></span></div>
-				</div>
-			</div>
-		{:else if failed}
-			<div class="banner err" role="alert">
-				<CircleAlert class="lc" aria-hidden="true" />
-				<div class="grow1">
-					<span class="mp-sub mp-w6">The budget could not be brought up to date</span>
-					<span class="mp-foot mp-ink2">
-						The figures below were read on {data.read}. Nothing is lost. Try again, or ask in the chat.
-					</span>
-					<div class="btnrow">
-						<button type="button" class="mp-btn mp-btn-primary mp-btn-small" onclick={() => budget.refetch()}>
-							<RefreshCw class="lc lc-s" aria-hidden="true" />Try again
-						</button>
-						<button
-							type="button"
-							class="mp-btn mp-btn-tinted mp-btn-small"
-							onclick={() => {
-								shell.openChat();
-							}}
-						>
-							<MessageCircle class="lc lc-s" aria-hidden="true" />Ask in the chat
-						</button>
-					</div>
-				</div>
-			</div>
-		{/if}
-
 		{#if data.banner}
 			<div class="banner">
 				<FileUp class="lc" aria-hidden="true" />
@@ -202,44 +180,50 @@
 			</div>
 		{/if}
 
-		<div class="mp-cols" class:stale={running}>
-			<div class="mp-col">
-				<Ledger
-					ledger={data.ledger}
-					{selected}
-					open={data.month.open}
-					onPick={(id: LedgerLineId) => void pick(id)}
-					{undoError}
-					onUndo={undo}
-				/>
-				<MonthsSoFar
-					months={data.months}
-					current={data.month.id}
-					note={data.historyNote}
-					compact={phone.current}
-					onPick={(id: string) => (month = id)}
-				/>
+		{#key shown}
+			<div class="mp-cols">
+				<div class="mp-col mp-reveal">
+					<Ledger
+						ledger={data.ledger}
+						{selected}
+						open={data.month.open}
+						count={!counted}
+						onPick={(id: LedgerLineId) => void pick(id)}
+						{undoError}
+						onUndo={undo}
+					/>
+					<MonthsSoFar
+						months={data.months}
+						current={data.month.id}
+						note={data.historyNote}
+						compact={phone.current}
+						onPick={(id: string) => {
+							refocus = id !== data.month.id;
+							month = id;
+						}}
+					/>
+				</div>
+				<div class="mp-col mp-reveal">
+					{#if detail}
+						<section class="mp-card cpad bud-detail" aria-labelledby="bud-detail-h" bind:this={detailCard}>
+							<Detail
+								{detail}
+								admin={data.admin}
+								adminName={data.adminName}
+								compact={phone.current}
+								error={correct.error?.message}
+								busy={correct.isPending}
+								onSave={save}
+								onReset={() => {
+									correct.reset();
+								}}
+								onUndo={undo}
+							/>
+						</section>
+					{/if}
+				</div>
 			</div>
-			<div class="mp-col">
-				{#if detail}
-					<section class="mp-card cpad bud-detail" aria-labelledby="bud-detail-h" bind:this={detailCard}>
-						<Detail
-							{detail}
-							admin={data.admin}
-							adminName={data.adminName}
-							compact={phone.current}
-							error={correct.error?.message}
-							busy={correct.isPending}
-							onSave={save}
-							onReset={() => {
-								correct.reset();
-							}}
-							onUndo={undo}
-						/>
-					</section>
-				{/if}
-			</div>
-		</div>
+		{/key}
 	{:else if budget.isError}
 		<div class="mp-card cpad" role="alert">
 			<h2 class="mp-hl">Budget could not be read</h2>
