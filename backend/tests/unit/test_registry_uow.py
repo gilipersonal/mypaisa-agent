@@ -2,20 +2,21 @@
 past 100 items, and names what a cancelled transaction means by the index of the part that failed."""
 
 import hashlib
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
+from botocore.exceptions import ClientError
 from pydantic import BaseModel
 
-from mypaisa_agent.core.errors import ConflictError, UnavailableError
+from mypaisa_agent.core.errors import ConflictError, MyPaisaError, UnavailableError
 from mypaisa_agent.domain.money import Money
 from mypaisa_agent.registry.client import DynamoTable
 from mypaisa_agent.registry.errors import (
     AuditChainMismatchError,
+    CrossPartitionWriteError,
     DuplicateIdempotencyKeyError,
-    InvalidKeyError,
     MissingAuditError,
     OptimisticLockError,
 )
@@ -155,6 +156,26 @@ def test_a_unit_carries_one_audit_row() -> None:
         unit.audit(ROW, ts=TS, head=None)
 
 
+def test_an_audit_row_earlier_than_the_head_is_refused() -> None:
+    """MA-270 R1-f2: the chain's time never runs backwards, so the AUDIT# keys sort in the chain's (seq) order."""
+    unit = unit_on(FakeDynamoClient())
+    head = AuditHead(hash="a" * 64, seq=41, ts=TS)
+    with pytest.raises(ValueError, match="earlier than the head's"):
+        unit.audit(ROW, ts=TS - timedelta(microseconds=1), head=head)
+    assert len(unit) == 0  # nothing was added: the unit can still take the row at a later time
+
+
+async def test_an_audit_row_at_the_heads_own_time_is_taken_and_its_seq_breaks_the_tie() -> None:
+    fake = FakeDynamoClient()
+    unit = unit_on(fake)
+    head = AuditHead(hash="a" * 64, seq=41, ts=TS)
+    link = unit.audit(ROW, ts=TS, head=head)
+    await unit.commit()
+    assert link.seq == 42
+    assert link.sk == "AUDIT#2026-12-02T09:00:00.000000Z#0000000042"
+    assert link.sk > "AUDIT#2026-12-02T09:00:00.000000Z#0000000041"
+
+
 async def test_the_head_is_read_strongly_and_none_before_the_first_row() -> None:
     fake = FakeDynamoClient(answers={"get_item": {}})
     table = DynamoTable(cast("DynamoDBClient", fake), TABLE)
@@ -273,7 +294,13 @@ def a_full_unit(fake: FakeDynamoClient) -> TransactWriteUnit:
             DuplicateIdempotencyKeyError,
         ),
         (("None", "ConditionalCheckFailed", "None", "None", "ConditionalCheckFailed"), OptimisticLockError),
-        (("None", "TransactionConflict", "None", "None", "None"), ConflictError),
+        # MA-270 R1-f6: a TransactionConflict is named by its part, as a failed condition is
+        (("None", "TransactionConflict", "None", "None", "None"), OptimisticLockError),
+        (("None", "None", "None", "None", "TransactionConflict"), AuditChainMismatchError),
+        (("None", "None", "None", "TransactionConflict", "None"), AuditChainMismatchError),
+        (("TransactionConflict", "None", "None", "None", "None"), ConflictError),
+        (("None", "None", "TransactionConflict", "None", "None"), ConflictError),
+        (("None", "TransactionConflict", "None", "None", "TransactionConflict"), OptimisticLockError),
         (("None", "None", "None", "None", "ThrottlingError"), UnavailableError),
     ],
 )
@@ -284,6 +311,7 @@ async def test_a_cancelled_transaction_is_named_by_the_part_that_failed(
     with pytest.raises(expected) as raised:
         await a_full_unit(fake).commit()
     assert type(raised.value) is expected
+    assert isinstance(raised.value.__cause__, ClientError)  # the cancellation it means stays on the record
 
 
 def test_the_three_named_conflicts_are_conflicts_with_their_own_codes() -> None:
@@ -298,6 +326,16 @@ async def test_a_cancellation_with_no_reason_it_knows_is_raised_as_it_came() -> 
     with pytest.raises(type(error)) as raised:
         await a_full_unit(fake).commit()
     assert raised.value is error
+
+
+async def test_a_cancellation_raised_as_it_came_is_never_chained_to_itself() -> None:
+    """MA-270 R1-f5: `raise e from e` would make the error its own cause."""
+    error = cancelled("None", "ValidationError", "None", "None", "None")
+    with pytest.raises(type(error)) as raised:
+        await a_full_unit(FakeDynamoClient(fails=error)).commit()
+    assert raised.value is error
+    assert raised.value.__cause__ is None
+    assert raised.value.__context__ is None
 
 
 async def test_another_client_error_passes_through() -> None:
@@ -318,13 +356,16 @@ async def test_a_throttled_transaction_is_unavailable() -> None:
 
 
 def test_a_unit_refuses_to_write_into_another_portfolios_partition() -> None:
-    """MA-270: one household's change never writes into another's partition, by put, versioned put or delete."""
+    """MA-270: one household's change never writes into another's partition, by put, versioned put or delete. R1-f4:
+    that is a bug in the code, so it is its own `RuntimeError`, never a `MyPaisaError` the api would answer as a 4xx."""
     unit = unit_on(FakeDynamoClient())
     other = key("PORTFOLIO#p2", "RECORD#r1")
-    with pytest.raises(InvalidKeyError):
+    with pytest.raises(CrossPartitionWriteError) as raised:
         unit.put_new(to_item(Rec(name="x", version=1), other))
-    with pytest.raises(InvalidKeyError):
+    assert isinstance(raised.value, RuntimeError)
+    assert not isinstance(raised.value, MyPaisaError)
+    with pytest.raises(CrossPartitionWriteError):
         unit.put_versioned(to_item(Rec(name="x", version=1), other), 1)
-    with pytest.raises(InvalidKeyError):
+    with pytest.raises(CrossPartitionWriteError):
         unit.delete_versioned(other, 1)
     assert len(unit) == 0

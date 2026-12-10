@@ -1,0 +1,74 @@
+[
+ {
+  "id": "r1-d1",
+  "finding": "'Only the composition root imports the registry' was a sentence, not a contract: a router, core or a service with boto3 could import past every contract kept.",
+  "fix": "Two import-linter contracts: api and core never import the registry (the composition root, MA-388, will be the one exception); services, repositories, domain and core never import boto3, botocore or the boto3 stubs. Each proved by a planted import in a copy.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_layer_contracts.py"
+  }
+ },
+ {
+  "id": "r1-d2",
+  "finding": "backend/CLAUDE.md's list of the errors services raise left out InvalidInputError.",
+  "fix": "The list names InvalidInputError (400) beside the other four.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import re,sys; b=chr(96); t=re.sub(r'\\s+',' ',open('backend/CLAUDE.md').read()); sys.exit(0 if re.search('raise '+b+'NotFoundError'+b+'.{0,200}'+b+'InvalidInputError'+b, t) else 1)\""
+  }
+ },
+ {
+  "id": "r1-d3",
+  "finding": "The threat model still called the audit-row, cross-household and edited-audit refusals 'Not built' though MA-270 built part of each, and named no cursor key.",
+  "fix": "Each of the three rows is 'Built in part (MA-270)' with its file and tests, the rest Planned with its key; asset A4 names the cursor HMAC key (MA-392).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import sys; b=chr(96); t=open('docs/security/threat-model.md').read(); sys.exit(0 if t.count('Built in part (MA-270)')>=3 and 'MA-392' in t and t.count('holds only through '+b+'TransactWriteUnit'+b)>=3 else 1)\""
+  }
+ },
+ {
+  "id": "r1-b1",
+  "finding": "MA-270's trace notes said nothing of what was built or left, and claimed the serde formats a figure from its kind's currency.",
+  "fix": "The notes say 'Built 10 Dec 2026:' with each file and test and 'Left:' with each owner; the serde sentence says what the code does and keeps MA-387.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json,sys; r=[x for x in json.load(open('docs/trace.json'))['items'] if x['key']=='MA-270'][0]; n=r['notes']; sys.exit(0 if 'Built 10 Dec 2026' in n and 'Left:' in n and 'MA-387' in n and \\\"kind's currency\\\" not in n else 1)\""
+  }
+ },
+ {
+  "id": "r1-b2",
+  "finding": "The cursor HMAC key was expected from SSM but no parameter, record or story made it.",
+  "fix": "MA-392 filed, traced, estimated and in PLAN; the threat model and ARCHITECTURE §4.8 and §13 name the key.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json,sys; t=json.load(open('docs/trace.json')); ok=any(x['key']=='MA-392' for x in t['items']) and 'MA-392' in open('ARCHITECTURE.md').read() and 'MA-392' in open('PLAN.md').read(); sys.exit(0 if ok else 1)\""
+  }
+ },
+ {
+  "id": "r1-b3",
+  "finding": "PLAN.md said the serde uses model_dump(mode=\"json\"), which would store a Decimal as a string.",
+  "fix": "PLAN.md says mode=\"python\"; the serde's round trip keeps a Decimal as a DynamoDB number, held by its unit test.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import sys; t=open('PLAN.md').read(); sys.exit(0 if 'model_dump(mode=\\\"json\\\")' not in t and 'model_dump(mode=\\\"python\\\")' in t else 1)\" && uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_registry_serde.py"
+  }
+ },
+ {
+  "id": "r1-f2",
+  "finding": "audit() took a ts earlier than the head's, so key order no longer matched the chain.",
+  "fix": "audit() refuses a ts earlier than the head's; equal is allowed and the seq breaks the tie.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_registry_uow.py -k 'earlier_than_the_head or heads_own_time'"
+  }
+ },
+ {
+  "id": "r1-f4",
+  "finding": "A malformed id from a caller was a 500; the cross-partition refusal shared its class.",
+  "fix": "InvalidKeyError is an InvalidInputError (400, invalid_id); a cross-partition write is CrossPartitionWriteError (500).",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/api/test_problems.py tests/unit/test_registry_keys.py -k 'invalid_id or callers_fault or another_partition'"
+  }
+ }
+]

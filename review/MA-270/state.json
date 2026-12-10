@@ -1,0 +1,288 @@
+{
+ "story": "MA-270",
+ "rounds": 1,
+ "reviewed_sha": "43b9d32",
+ "status": "round 1 fixed: 6 blocking and 8 others; round 2 waits for Arun's yes",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "43b9d32",
+   "range": "dddecb8..43b9d32 (everything)",
+   "review_approval": "Yes (Arun, 10 Dec 2026, to: run plan-sync and the scan, raise the PR, then review it first (the code lane, one round) or merge it straight after the checks? A bare yes reviews first, MA-157)",
+   "gate_results": [
+    {
+     "command": "scripts/backend_gates.sh --offline",
+     "result": "PASS: 289 tests, 100% branch coverage, pyright strict 0 errors, 5 import contracts kept"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py selftest && check && pr-files",
+     "result": "PASS: 0 wrong, 310 items, 0 drift, 0 unclaimed"
+    },
+    {
+     "command": "scripts/security_scan.sh",
+     "result": "PASS: gitleaks, semgrep, osv-scanner, zizmor, ios"
+    },
+    {
+     "command": "python3 scripts/review_regress.py MA-270",
+     "result": "PASS: no ledger yet"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "web gate",
+     "reason": "No file under web/ changed"
+    },
+    {
+     "gate": "ios gate",
+     "reason": "No file under ios/ changed"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-d1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "d, f",
+     "anchor": "backend/CLAUDE.md:29",
+     "evidence": "'only the composition root imports it' was not enforced: a router and api/deps.py could import the registry with every contract kept (planted in a copy, 5 kept, 0 broken); services could import boto3 the same way (lane f, R1-f3). ARCHITECTURE §12.1 and the design doc promised it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "d",
+     "anchor": "backend/CLAUDE.md:37",
+     "evidence": "The list of errors services raise left out the new InvalidInputError (400).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d3",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "d, f, b",
+     "anchor": "docs/security/threat-model.md:126",
+     "evidence": "security.md: a PR that turns a planned row into code or adds a secret updates the threat model. Rows on a write with no audit row, a write across households and an edited audit row were still 'Not built' though uow.py builds part of each; the cursor HMAC key was a new secret with no asset row (lanes f as R1-f1, b as R1-b2 and R1-b4).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:11253",
+     "evidence": "MA-270's notes said nothing of what was built or what stays with MA-27, MA-28, MA-388 and MA-266 (lesson 54), and claimed the serde formats a figure from its kind's currency, wider than the code (Money re-quantizes by its own currency; a bare Decimal comes back 2050).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "backend/src/mypaisa_agent/registry/pagination.py:5",
+     "evidence": "The cursor key 'comes from SSM at run time' but no SSM parameter, record or story made it; filed as MA-392.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "PLAN.md:1412",
+     "evidence": "PLAN said the repository uses model_dump(mode=\"json\"); the serde uses mode=\"python\" and must, so a Decimal stays a DynamoDB number; TECH_STACK.md's registry line did not cite MA-270.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/uow.py:212",
+     "evidence": "audit() took any ts; a row stamped earlier than the head sorted before its predecessors (DynamoDB Local: seqs [4, 1, 2, 3]) and a walk in key order reported false breaks. Fixed this round.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f, b",
+     "anchor": "backend/src/mypaisa_agent/core/errors.py:32",
+     "evidence": "InvalidKeyError was a ValueError, so a malformed id from a caller became a 500, not the 400 the docstring promised; the same class was used for a cross-partition write, which is ours. Fixed this round.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/uow.py:274",
+     "evidence": "raise self._cancelled(e) from e chained an error to itself. Fixed this round.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/uow.py:290",
+     "evidence": "TransactionConflict on the audit head became a plain ConflictError, not AuditChainMismatchError. Fixed this round.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "backend/src/mypaisa_agent/registry/uow.py:193",
+     "evidence": "IDEMPOTENCY# and AUDITHEAD items carry no schema_version, against §4.1's 'every item'.",
+     "status": "deferred MA-27"
+    },
+    {
+     "id": "R1-b6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "ARCHITECTURE.md:281",
+     "evidence": "§4.1 lists neither AUDITHEAD nor IdempotencyKey, nor the key layout; idempotency items never expire.",
+     "status": "deferred MA-27"
+    },
+    {
+     "id": "R1-b7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "Jira MA-270",
+     "evidence": "The description's 'Where in the repo' names a test file that does not exist.",
+     "status": "deferred MA-270 (Jira edited at the merge)"
+    },
+    {
+     "id": "R1-f7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/uow.py:78",
+     "evidence": "Canonical JSON writes numbers as strings (an N and an S of the same digits hash alike) and normalizes at precision 28, not 38.",
+     "status": "deferred MA-28"
+    },
+    {
+     "id": "R1-f8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/client.py:103",
+     "evidence": "Nothing keeps AUDIT#, AUDITHEAD and IDEMPOTENCY# items append-only against put, put_versioned or delete_versioned.",
+     "status": "deferred MA-28"
+    },
+    {
+     "id": "R1-f9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/pagination.py:58",
+     "evidence": "Scopes are free-form strings; a start key from another partition is a raw ClientError (500); tokens never expire.",
+     "status": "deferred MA-388"
+    },
+    {
+     "id": "R1-f10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/uow.py:138",
+     "evidence": "put_new does not set version 1; the idempotency item keeps no request hash, result or TTL.",
+     "status": "deferred MA-27"
+    },
+    {
+     "id": "R1-f11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/client.py:215",
+     "evidence": "The acceptance names .scan_paginator() and 'the active span'; the code guards get_paginator('scan') and opens a child span.",
+     "status": "deferred MA-270 (Jira edited at the merge)"
+    },
+    {
+     "id": "R1-f12",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/domain/money.py:28",
+     "evidence": "-0.004 quantizes to -0.00; a None field with a non-None default reads back as the default.",
+     "status": "deferred MA-27"
+    },
+    {
+     "id": "R1-f13",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/tests/integration/test_registry.py:50",
+     "evidence": "The integration audit row holds only strings, and no integration replay has a stale version and head.",
+     "status": "deferred MA-28"
+    },
+    {
+     "id": "R1-f14",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/client.py:259",
+     "evidence": "ConnectionClosedError (an HTTPClientError) escapes the 503 mapping.",
+     "status": "deferred MA-266"
+    },
+    {
+     "id": "R1-d4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/crew.json:52",
+     "evidence": "The data area does not cover registry/**.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "docs/backend/home-slice-design.md:3",
+     "evidence": "Stale 'not built yet' lines. (fixed with R1-d1)",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/CLAUDE.md:27",
+     "evidence": "One behaviour (Money quantized on read) phrased three ways. (fixed with R1-b1)",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/CLAUDE.md:14",
+     "evidence": "DynamoTable.put writes with no audit row and no rule says who may use it. (fixed with R1-d3 (named in the threat model and CLAUDE.md))",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/rules/testing.md:55",
+     "evidence": "testing.md asks test titles to start MA-<n> AC<k>; backend tests are named for what they prove. A question for Arun. (a question for Arun)",
+     "status": "open"
+    },
+    {
+     "id": "R1-d9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/CLAUDE.md:3",
+     "evidence": "The list of rules files leaves out crew, testing and security.",
+     "status": "deferred MA-24"
+    }
+   ],
+   "next_round": "Round 2 reviews only the round 1 fixes (git diff 43b9d32..HEAD) and their joins, lanes b, d and f, with the gates again; it runs only on Arun's yes, which also names plan-sync (the re-rendered pages) and the scan. R1-d8 (backend test titles and testing.md) is a question for Arun."
+  }
+ ]
+}

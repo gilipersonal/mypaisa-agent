@@ -29,7 +29,8 @@ class UnavailableError(MyPaisaError):
 
 
 class InvalidInputError(MyPaisaError):
-    """What the caller sent cannot be read: a tampered cursor, a malformed id (MA-270)."""
+    """What the caller sent cannot be used: a page token that is not one this service signed for the query, or an id
+    that cannot be part of a key (MA-270). The api answers it with a 400."""
 
     code = "invalid"
 

@@ -1,6 +1,6 @@
 # Home, end to end: the backend design
 
-10 Dec 2026 (MA-387, MA-388). Section 5a, the local stack in Docker, is built (MA-387); the rest is not built yet. ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
+10 Dec 2026 (MA-387, MA-388). Section 5a, the local stack in Docker, is built (MA-387), and so is the registry's core in section 3, with `Money` (MA-270, 10 Dec 2026); the rest is not built yet. ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
 dependency injection, a repository layer and a service layer, and the best known techniques for agents.
 
 ## 1. What Home asks for
@@ -52,15 +52,15 @@ H1 runs entirely on the laptop, on a local stack that runs all in Docker, with A
 
 ## 3. The layers
 
-`backend/CLAUDE.md` sets the four layers today and will set the two new packages (MA-388 adds `wealth/` and `registry/`
-to it), and `lint-imports` enforces them. The arrows point one way only:
+`backend/CLAUDE.md` sets the four layers and `registry/` today (MA-270), and will set `wealth/` (MA-388), and
+`lint-imports` enforces them. The arrows point one way only:
 
 ```
 api  ──►  services  ──►  repositories (ports: Protocols)  ──►  domain
                 │                                               ▲
                 └──────────►  wealth (pure maths, no I/O)  ─────┘
 
-registry (boto3: DynamoDB, later S3, SSM)  implements the ports; only the composition root imports it
+registry (boto3: DynamoDB, later S3, SSM)  implements the ports; only the composition root will import it (MA-388)
 ```
 
 | Layer | Package | Holds | May import |
@@ -68,13 +68,15 @@ registry (boto3: DynamoDB, later S3, SSM)  implements the ports; only the compos
 | Domain | `domain/` | Frozen Pydantic v2 models: `Money` (a `Decimal` and a `Currency`), `Member`, `Role`, `View`, `KindSpec`, `Record`, `Owner`, `Event`, `AuditEvent`, `Rates`, and the Overview document's types (mirrored from `web/src/lib/wealth/overview.ts`) | nothing of ours |
 | Wealth maths | `wealth/` (new) | Pure functions: the valuation method library (`last_figure` and `fixed_maturity` in H1; `accrual`, `amortising` and `market_priced` later), FX conversion, owners' shares, totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the Overview document and the ring | `domain` |
 | Ports | `repositories/` | `Protocol`s: `RecordRepository`, `KindRepository`, `MemberRepository`, `RatesRepository`, `AuditLog`, `UnitOfWork`, `Clock` | `domain` |
-| Adapters | `registry/` (MA-270) | The single-table registry (MA-270): `keys.py`, `serde.py` (TypeSerializer with `Decimal` at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its `AuditEvent`), `pagination.py` (HMAC-signed cursors), and one class per port | `repositories`, `domain`, boto3 |
+| Adapters | `registry/` (MA-270) | Built (MA-270): `keys.py`, `serde.py` (TypeSerializer with `Decimal` kept as a number, no float at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its hash-chained audit row; the `AuditEvent` model is MA-27's and MA-28's), `pagination.py` (HMAC-signed cursors; the key's SSM parameter is MA-392). Planned: one class per port (MA-388, MA-27) | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
 | Services | `services/` | The use cases: `OverviewService`, `OwnOweService`, `RatesService`; in H2, `CorrectionService`. Each takes its ports by constructor and returns domain objects. They know nothing of HTTP | `repositories`, `wealth`, `domain`, `core` |
 | Api | `api/` | Routers under `/v1/`, request and response schemas apart from the domain, dependency providers, RFC 9457 problems | everything above |
-| Composition root | `api/container.py` (new) | Builds the one `Container` for the environment, holding every port's adapter | `registry` (the only module that may) |
+| Composition root | `api/container.py` (new, Planned: MA-388) | Builds the one `Container` for the environment, holding every port's adapter | `registry` (the only module that will) |
 
-New `lint-imports` contracts: `wealth` imports only `domain`; `services` never imports `registry`; only
-`api/container.py` imports `registry`. A breach fails the backend gate.
+`lint-imports` contracts since MA-270: domain, services and repositories never import the registry; the registry
+never imports api or services; api and core never import the registry; services, repositories, domain and core never
+import boto3 or botocore. MA-388 adds that `wealth` imports only `domain`. Planned (MA-388): the composition root
+`api/container.py` will be the one module that imports the registry. A breach fails the backend gate.
 
 ## 4. Dependency injection
 
@@ -239,8 +241,8 @@ backend's own regression set.
   tests: shares add to 100%, totals add up across views, and converting a figure there and back stays within a
   penny.
 - **Services:** against the in-memory fakes.
-- **Adapters:** against DynamoDB Local: round-trips, the `Scan` refusal, cursor tampering refused, and in H2 a change
-  without its audit row refused.
+- **Adapters:** against DynamoDB Local: round-trips, the `Scan` refusal, cursor tampering refused, and a change
+  without its audit row refused (built in MA-270).
 - **Api:** httpx against `create_app` with fakes, `CurrentMember` overridden as the local app does: each route, each
   problem (a view you may not see is a 404), and `openapi.json` not stale.
 - **Golden parity:** section 6.

@@ -25,8 +25,8 @@ from mypaisa_agent.core.errors import ConflictError, UnavailableError
 from mypaisa_agent.registry.client import MAX_TRANSACT_ITEMS, DynamoTable, Item, error_code
 from mypaisa_agent.registry.errors import (
     AuditChainMismatchError,
+    CrossPartitionWriteError,
     DuplicateIdempotencyKeyError,
-    InvalidKeyError,
     MissingAuditError,
     OptimisticLockError,
 )
@@ -132,7 +132,7 @@ class TransactWriteUnit:
             written = target.get("Item") or target.get("Key") or {}
             if written.get("pk", {}).get("S") != self._pk:
                 msg = "a unit writes only into its own portfolio's partition"
-                raise InvalidKeyError(msg)
+                raise CrossPartitionWriteError(msg)
         self._parts.append((part, op))
 
     def put_new(self, item: Item) -> None:
@@ -200,7 +200,10 @@ class TransactWriteUnit:
     def audit(self, row: BaseModel, *, ts: datetime, head: AuditHead | None) -> AuditLink:
         """Append the change's audit row, chained to `head` (the portfolio's newest link as read, or `None` for its
         first row), and move the head to it. The row's own fields may not be named pk, sk, ts, seq, prev_hash or hash:
-        the chain writes those."""
+        the chain writes those.
+
+        The chain is walked by `seq`, and its time never runs backwards: a `ts` earlier than `head.ts` is refused, so
+        the AUDIT# keys sort in the chain's order. An equal `ts` is allowed; the seq in the key breaks the tie."""
         if self._audited:
             msg = "a unit carries one audit row: one change, one row"
             raise ValueError(msg)
@@ -212,6 +215,12 @@ class TransactWriteUnit:
         seq = 1 if head is None else head.seq + 1
         prev_hash = GENESIS if head is None else head.hash
         sk = audit_sk(ts, seq)  # refuses a timestamp with no time zone
+        if head is not None and ts < head.ts:
+            msg = (
+                f"an audit row's ts ({ts.isoformat()}) is earlier than the head's ({head.ts.isoformat()}); "
+                "the chain's time never runs backwards"
+            )
+            raise ValueError(msg)
         hashed: dict[str, object] = {**content, "ts": plain(ts), "seq": seq}
         row_hash = chain_hash(prev_hash, hashed)
         row_item: Item = {
@@ -271,12 +280,18 @@ class TransactWriteUnit:
         except ClientError as e:
             if error_code(e) != "TransactionCanceledException":
                 raise
-            raise self._cancelled(e) from e
+            meaning = self._cancelled(e)
+            if meaning is e:  # no reason it knows: raised as it came, never chained to itself
+                raise
+            raise meaning from e
 
     def _cancelled(self, e: ClientError) -> Exception:
         """What a cancelled transaction means. DynamoDB gives one reason per item, in the order the items were sent, so
         each reason's index names the part that failed. A replayed request is named first, since its other conditions
-        fail only because it already happened; then a lost race on a version, then a moved audit chain."""
+        fail only because it already happened; then a lost race on a version, then a moved audit chain. A
+        TransactionConflict (another transaction writing the same item at the same moment) is named by its part the
+        same way: on a versioned item a lost race, on the audit row or head a moved chain, elsewhere a plain
+        conflict."""
         raw = cast("list[Mapping[str, str]]", e.response.get("CancellationReasons", []))
         failed = [
             (self._parts[i][0], str(reason.get("Code", "None")))
@@ -290,7 +305,11 @@ class TransactWriteUnit:
         codes = {code for _, code in failed}
         if codes & _BUSY:
             return UnavailableError("The records are busy just now; try again shortly.")
-        if "TransactionConflict" in codes:
+        conflicts = {part for part, code in failed if code == "TransactionConflict"}
+        for part, meaning in _CONFLICTED:
+            if part in conflicts:
+                return meaning()
+        if conflicts:
             return ConflictError("Another change touched the same records; try again.")
         return e
 
@@ -302,6 +321,12 @@ _CHECK_FAILED: tuple[tuple[_Part, Callable[[], ConflictError]], ...] = (
     (_Part.AUDIT_HEAD, lambda: AuditChainMismatchError("Another change was recorded first; try again.")),
     (_Part.AUDIT_ROW, lambda: AuditChainMismatchError("Another change was recorded first; try again.")),
     (_Part.NEW, lambda: ConflictError("The item already exists.")),
+)
+# What a TransactionConflict on each part means, in the same order.
+_CONFLICTED: tuple[tuple[_Part, Callable[[], ConflictError]], ...] = (
+    (_Part.VERSIONED, lambda: OptimisticLockError("Another change is writing the same record; read it again.")),
+    (_Part.AUDIT_HEAD, lambda: AuditChainMismatchError("Another change is being recorded; try again.")),
+    (_Part.AUDIT_ROW, lambda: AuditChainMismatchError("Another change is being recorded; try again.")),
 )
 _BUSY = frozenset({"ThrottlingError", "ProvisionedThroughputExceeded", "RequestLimitExceeded"})
 

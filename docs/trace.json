@@ -307,7 +307,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": ""
+      "notes": "MA-270 (10 Dec 2026) built the chain mechanism: TransactWriteUnit in backend/src/mypaisa_agent/registry/uow.py commits a change with one hash-chained audit row, moves the AUDITHEAD item under a condition and refuses a commit with no audit row. MA-28 builds the AuditEvent model with its 4.1 fields and the write path every change goes through (with MA-27's write service). Noted from MA-270's review: the weekly chain check (ARCHITECTURE 4.6, AuditChainOk in 9) has no story yet."
     },
     {
       "key": "MA-29",
@@ -6291,7 +6291,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Arun, 10 Dec 2026: \"lets do all docker approach\"; DynamoDB Local over moto for the database; the owner's data \"My real file, laptop only\": seeded only by him into its own Docker volume, never by an agent, never in the repo or AWS. Design: docs/backend/home-slice-design.md section 5a. Built before MA-270, whose integration tests need it. Built 10 Dec 2026: scripts/local/compose.yaml (ddb, sqs, aws, otel, jaeger, prices, api; stream under the images profile), stack.sh (up, down, reset, seed, check, ps, logs; --owner refused under Claude Code and its agents), stack_check.py (every service and the chat journey through ElasticMQ and DynamoDB Local), docker/ (the api image, ElasticMQ's queues with dead letters, the collector, WireMock), aws.py one endpoint per service and every resource made only if missing; the backend gate starts ddb and refuses the owner's database; CI's Backend job runs ddb as a service container; the table is held equal to Terraform's. Left, by its owner: seeding household-v5 and the owner's file is MA-110's (it writes through MA-27's write service; seed says so and loads nothing until then); the Lambda emulator profile comes with the first handler (MA-266, MA-347). Found: DynamoDB keeps a number's value, not its digits (2050.00 comes back 2050), so MA-270's serde formats from the kind's currency. Started without the start check, by the owner's choice. Review round 1 (10 Dec 2026): the table and the four buckets are held equal to Terraform; the queues follow ARCHITECTURE 19.3 by hand, held equal to scripts/local/config.py, as Terraform makes no queue yet (MA-139, MA-140); the leak test is MA-232's; OpenTelemetry reaches the local collector once MA-266 wires it.",
+      "notes": "Arun, 10 Dec 2026: \"lets do all docker approach\"; DynamoDB Local over moto for the database; the owner's data \"My real file, laptop only\": seeded only by him into its own Docker volume, never by an agent, never in the repo or AWS. Design: docs/backend/home-slice-design.md section 5a. Built before MA-270, whose integration tests need it. Built 10 Dec 2026: scripts/local/compose.yaml (ddb, sqs, aws, otel, jaeger, prices, api; stream under the images profile), stack.sh (up, down, reset, seed, check, ps, logs; --owner refused under Claude Code and its agents), stack_check.py (every service and the chat journey through ElasticMQ and DynamoDB Local), docker/ (the api image, ElasticMQ's queues with dead letters, the collector, WireMock), aws.py one endpoint per service and every resource made only if missing; the backend gate starts ddb and refuses the owner's database; CI's Backend job runs ddb as a service container; the table is held equal to Terraform's. Left, by its owner: seeding household-v5 and the owner's file is MA-110's (it writes through MA-27's write service; seed says so and loads nothing until then); the Lambda emulator profile comes with the first handler (MA-266, MA-347). Found: DynamoDB keeps a number's value, not its digits (2050.00 comes back 2050), so MA-270's Money quantizes an amount read back to its own currency's minor units, and formatting a bare figure by its kind's spec is MA-27's. Started without the start check, by the owner's choice. Review round 1 (10 Dec 2026): the table and the four buckets are held equal to Terraform; the queues follow ARCHITECTURE 19.3 by hand, held equal to scripts/local/config.py, as Terraform makes no queue yet (MA-139, MA-140); the leak test is MA-232's; OpenTelemetry reaches the local collector once MA-266 wires it.",
       "code": [
         "backend/tests/integration",
         "backend/tests/local/test_table_definition.py",
@@ -11245,12 +11245,14 @@
         "4.1",
         "4.6",
         "4.7",
-        "4.8"
+        "4.8",
+        "9.3",
+        "12.1"
       ],
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Filed from MA-265 and MA-272 (28 Oct 2026): backend/src/mypaisa_agent/registry/ (keys.py, serde.py, client.py, uow.py, pagination.py) implementing the typed single-table DynamoDB repository on Pydantic v2, boto3 TypeSerializer/TypeDeserializer, mypy-boto3-dynamodb, ForbiddenScanError guard, HMAC-signed cursor pagination and TransactWriteUnit ahead of MA-27 and MA-28. Build time is covered by MA-27 and MA-28. MA-387 (10 Dec 2026), found on DynamoDB Local: DynamoDB keeps a number's value, not its digits (2050.00 comes back 2050), so the serde formats a figure from its kind's currency, never from the stored string (backend/tests/integration/test_dynamodb_local.py)."
+      "notes": "Filed from MA-265 and MA-272 (28 Oct 2026): backend/src/mypaisa_agent/registry/ (keys.py, serde.py, client.py, uow.py, pagination.py) implementing the typed single-table DynamoDB repository on Pydantic v2, boto3 TypeSerializer/TypeDeserializer, mypy-boto3-dynamodb, ForbiddenScanError guard, HMAC-signed cursor pagination and TransactWriteUnit ahead of MA-27 and MA-28. Build time is covered by MA-27 and MA-28. MA-387 (10 Dec 2026), found on DynamoDB Local: DynamoDB keeps a number's value, not its digits (2050.00 comes back 2050), so Money quantizes an amount read back to its own currency's minor units and nothing is formatted from the stored string; the serde does not quantize a bare Decimal, and formatting a bare figure by its kind's spec is MA-27's (backend/tests/integration/test_dynamodb_local.py, backend/tests/integration/test_registry.py). Built 10 Dec 2026: backend/src/mypaisa_agent/domain/money.py (Money: a float refused, quantized to its own currency's minor units by Money itself); registry/keys.py; registry/serde.py (Pydantic model_dump(mode=\"python\"), Decimal kept as a DynamoDB number, no float at the wire); registry/client.py (DynamoTable: a Scan refused, spans with no values; put writes one item with no audit row, for tests and items that are not a household's change); registry/uow.py (TransactWriteUnit: put_new, put_versioned, delete_versioned, idempotency, one hash-chained audit row moving the AUDITHEAD item under a condition; refused with no audit row, past 100 items, or into another portfolio's partition; a row's ts never earlier than the head's); registry/pagination.py (HMAC-signed cursors bound to a scope, the key injected at run time); core/errors.py (InvalidInputError, 400, and the three named conflicts) mapped in api/problems.py; import-linter contracts in backend/pyproject.toml: domain, services and repositories never import the registry; the registry never imports api or services; api and core never import the registry; services, repositories, domain and core never import boto3 or botocore. Tests: backend/tests/unit/test_money.py, test_registry_keys.py, test_registry_serde.py, test_registry_client.py, test_registry_uow.py, test_registry_pagination.py, backend/tests/integration/test_registry.py. Left: the per-port adapter classes and the composition root api/container.py (MA-388, MA-27); the AuditEvent model with its 4.1 fields and the write service (MA-27, MA-28); the weekly chain check (4.6) has no story yet and is noted on MA-28; spans reaching a collector (MA-266); the cursor key's SSM parameter (MA-392)."
     },
     {
       "key": "MA-388",
@@ -11268,6 +11270,26 @@
       "design": "none",
       "boards": [],
       "notes": "The first screen done end to end (Arun, 10 Dec 2026: \"Each screen end to end\", Home first). Design: docs/backend/home-slice-design.md, slice H1 (H2 to H4 follow). No new screen: it serves the picked Home boards' documents from the backend; the golden test holds them equal to the web stub's. Depends on MA-387, MA-270, MA-27, MA-33, MA-110. Left on the stub until their screens, by card id: due (phase 4's check-ins), cash-flow (the Budget, phase 6), moved and saving (the attribution engine, MA-315), invested-owed (the Projection, phase 7). Who is asking on the laptop: the local app overrides the CurrentMember dependency from the stub's bearer token, so no header path enters backend/src (review round 1 of MA-387, R1-c3). Settled: Server-composed screens. Arun, 10 Dec 2026: the backend composes each screen's document, words included (its labels, captions and sentences with its figures), so both doors show the same text; the golden test holds the documents equal to the stub's figure for figure and word for word (ARCHITECTURE 12.1)."
+    },
+    {
+      "key": "MA-392",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "The page cursors are signed with a key kept in SSM, made by Terraform and put by Arun by hand",
+      "status": "To Do",
+      "labels": [
+        "security"
+      ],
+      "arch": [
+        "4.8",
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "notes": "Filed 10 Dec 2026 from MA-270's review round 1 (R1-b2): MA-270's CursorCodec (backend/src/mypaisa_agent/registry/pagination.py) takes its HMAC key at run time and no setting holds it; this task makes the key's SSM SecureString parameter per environment in Terraform with a write-only placeholder (value_wo), Arun puts the value by hand after the apply (.claude/rules/aws-changes.md), and the composition root (MA-388) reads it at run time. Infrastructure only, no product UI.",
+      "code": []
     },
     {
       "key": "MA-271",

@@ -391,6 +391,13 @@ number, so a reference to it holds wherever it now sits.
     `review_regress.py` refuses such a check before it runs, and its selftest plants one (MA-387 round 1: r1-c7 and
     r1-d1).
 
+65. **"Only X imports Y" is a contract, not a sentence:** a layer rule a record states is an import-linter
+    contract proved by a planted import, or it is written as Planned with its story (MA-270 round 1: no contract
+    kept a router or `core` from importing the registry, nor a service from importing boto3).
+
+66. **A secret the code expects is filed and threat-modelled in the same PR:** its SSM parameter's story, its
+    asset row and the line that says where it lives (MA-270 round 1: the cursor HMAC key, MA-392).
+
 ## The lessons from the design-board era
 
 Lessons 1 (its board half), 9 to 11, 13, 19, 21 (its board half), 24 to 31

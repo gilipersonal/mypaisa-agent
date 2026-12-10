@@ -1409,13 +1409,17 @@ maths arrives.
   there is no relational schema and no DocumentDB cluster (`docs/RESEARCH.md`
   §6.2): `backend/src/mypaisa_agent/registry/` (`keys.py`, `serde.py`, `client.py`,
   `uow.py`, `pagination.py`, MA-270) is a thin typed
-  repository on Pydantic v2 (`model_dump(mode="json")`,
+  repository on Pydantic v2 (`model_dump(mode="python")`, so a `Decimal` stays a number,
   `model_validate()`), `boto3`'s `TypeSerializer` and `TypeDeserializer`,
   `mypy-boto3-dynamodb` (`boto3-stubs[dynamodb]`), a `ForbiddenScanError`
   client guard, HMAC-signed cursor pagination, and a `TransactWriteUnit`
   builder. Every item is keyed by the household and
   carries `schema_version`. A record ends as `closed`, `matured` or `sold`;
   a record an admin deletes is marked `deleted` (MA-309), never erased.
+- **The cursor key in SSM (MA-392, `ARCHITECTURE.md` §4.8, §13):** the HMAC key
+  that signs the page cursors (MA-270) is an SSM SecureString per environment,
+  made by Terraform with a write-only placeholder and put by Arun by hand,
+  read at run time and never held in a setting.
 - **The seed (MA-110):** dev and the laptop seeded and hydrated with one
   illustrative household of every kind, in the UK and India, with years of
   events (salary history, EMIs paid, valuations, SIPs, statements), from
@@ -1480,7 +1484,7 @@ maths arrives.
   separate.
 - **The audit log from day one (MA-28, MA-40, MA-265, `ARCHITECTURE.md` §4.6):** an
   `AuditEvent` row in the same `transact_write_items` call as every record
-  change (`TransactWriteUnit` in `registry/repository.py`),
+  change (`TransactWriteUnit` in `registry/uow.py`, its chain built in MA-270),
   hash-chained; `get_audit` and "what changed this week?" in the chat.
 - **The first kinds (MA-203):** savings, cash, a property's value and a
   pension's value, each registered from one sentence or a screenshot, for any
@@ -2498,7 +2502,7 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 80.5 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 117.25 (and 0.5 of yours) | 94 | Wed 10 Feb 2027 | Fri 25 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 60.5 | 49 | Mon 28 Jun 2027 | Fri 3 Sep 2027 |
+| 2 The first record: one dynamic structure, one write path | 61 | 49 | Mon 28 Jun 2027 | Fri 3 Sep 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Mon 6 Sep 2027 | Fri 24 Sep 2027 |
 | 4 Debts and check-ins | 19 | 16 | Mon 27 Sep 2027 | Mon 18 Oct 2027 |
 | 5 Investments, priced | 32 | 26 | Tue 19 Oct 2027 | Tue 23 Nov 2027 |

@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
+from mypaisa_agent.core.errors import InvalidInputError
 from mypaisa_agent.registry import keys
 from mypaisa_agent.registry.errors import InvalidKeyError
 
@@ -58,6 +59,15 @@ def test_a_bad_id_is_refused_by_every_builder(bad: str) -> None:
         keys.event_sk(bad, 1)
     with pytest.raises(InvalidKeyError):
         keys.kind_sk(bad, 1)
+
+
+def test_a_bad_id_is_the_callers_fault_an_invalid_input_with_its_own_code() -> None:
+    """MA-270 R1-f4: a malformed id is what the caller sent, so the api answers it with a 400, not a 500."""
+    with pytest.raises(InvalidInputError) as raised:
+        keys.portfolio_pk("has#hash")
+    assert isinstance(raised.value, InvalidKeyError)
+    assert raised.value.code == "invalid_id"
+    assert raised.value.detail == "a portfolio id never holds '#'"
 
 
 def test_an_id_of_128_printable_characters_is_taken() -> None:

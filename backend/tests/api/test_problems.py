@@ -8,6 +8,8 @@ from mypaisa_agent.api.app import create_app
 from mypaisa_agent.api.problems import PROBLEM_JSON, status_of
 from mypaisa_agent.core.config import Settings
 from mypaisa_agent.core.errors import ConflictError, InvalidInputError, MyPaisaError, NotFoundError
+from mypaisa_agent.registry.errors import CrossPartitionWriteError
+from mypaisa_agent.registry.keys import portfolio_pk
 
 pytestmark = pytest.mark.anyio
 
@@ -66,6 +68,29 @@ async def test_an_invalid_request_lists_what_is_wrong(settings: Settings) -> Non
     assert ctype == PROBLEM_JSON
     assert body["type"] == "about:blank#invalid_request"
     assert body["errors"]
+
+
+async def test_a_malformed_id_is_the_callers_fault_a_400_naming_invalid_id(settings: Settings) -> None:
+    """MA-270 R1-f4: an id the keys refuse, sent by the caller, is a 400 problem, not a 500."""
+    app = create_app(settings)
+
+    @app.get("/v1/portfolios/{portfolio_id}")
+    async def portfolio(portfolio_id: str) -> str:
+        return portfolio_pk(portfolio_id)
+
+    got, ctype, body = await get(app, "/v1/portfolios/p%23x")  # the id is "p#x"
+    assert got == 400
+    assert ctype == PROBLEM_JSON
+    assert body["type"] == "about:blank#invalid_id"
+    assert body["detail"] == "a portfolio id never holds '#'"
+
+
+async def test_a_write_into_another_partition_is_our_fault_a_500_that_says_nothing(settings: Settings) -> None:
+    """MA-270 R1-f4: a unit of work aimed at another portfolio is a bug in the code, never a 400 blaming the caller."""
+    got, _, body = await get(app_raising(CrossPartitionWriteError("PORTFOLIO#p2"), settings), "/v1/boom")
+    assert got == 500
+    assert body["type"] == "about:blank#internal"
+    assert "p2" not in str(body)
 
 
 def test_a_subclass_takes_its_parents_status() -> None:
