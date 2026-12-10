@@ -1,0 +1,437 @@
+{
+ "story": "MA-387",
+ "rounds": 1,
+ "reviewed_sha": "29f5211",
+ "status": "round 1 fixed; R1-b2 waits for Arun",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "29f5211",
+   "range": "1417c8e..29f5211 (everything)",
+   "review_approval": "Yes (Arun, 10 Dec 2026, to: Sync and merge MA-387, or review it first? A bare yes reviews first, MA-157)",
+   "gate_results": [
+    {
+     "command": "scripts/backend_gates.sh --offline",
+     "result": "PASS: 69 tests, 100% of the package"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py selftest && check && pr-files",
+     "result": "PASS: 308 items, 0 drift"
+    },
+    {
+     "command": "scripts/security_scan.sh secrets",
+     "result": "PASS: no leaks"
+    },
+    {
+     "command": "scripts/security_scan.sh sast",
+     "result": "PASS: semgrep 0; 3 P3 from the lane's read, fixed in e003c4d"
+    },
+    {
+     "command": "scripts/security_scan.sh workflows",
+     "result": "PASS: zizmor 0"
+    },
+    {
+     "command": "python3 scripts/review_regress.py MA-387",
+     "result": "PASS: no ledger yet"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "web gate",
+     "reason": "No file under web/ changed in this round"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-a1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "scripts/local/stack_check.py:43",
+     "evidence": "The journey read the stream from seq 0 and took the first message: a copy with the POST removed still passed on an earlier run's reply.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/local/stack_check.py:60",
+     "evidence": "check called connect_services, which makes what is missing, so it could not fail; it appended chat turns while saying it touched one scratch key.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a3",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "a,b,c",
+     "anchor": "backend/tests/local/test_table_definition.py:24",
+     "evidence": "Only the table was held to Terraform; s3.tf makes four buckets, the stack one; Terraform has no queue; the acceptance said all three (also R1-c5).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/local/stack.sh:43",
+     "evidence": "The owner check keyed on the container name mypaisa-local-ddb-1; another compose project name passed it (lesson 49, second half).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a5",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "scripts/backend_gates.sh:29",
+     "evidence": "No test proved the gate's owner refusal, owner_only or check's refusal; the threat model's 'proved' was a one-off by hand (lesson 12).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a7",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/local/stack.sh:65",
+     "evidence": "One shared stack with no lock; another lane's down took a reviewer's stack away.",
+     "status": "open"
+    },
+    {
+     "id": "R1-a9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/local/compose.yaml:76",
+     "evidence": "OTEL is set on the api but nothing instruments it; check posts an empty resourceSpans.",
+     "status": "open"
+    },
+    {
+     "id": "R1-a10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/local/stack.sh:69",
+     "evidence": "reset with any other argument emptied household-v5; a failed rm still printed emptied.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a,d",
+     "anchor": "scripts/backend_gates.sh:25",
+     "evidence": "The gate started ddb and left it running (also R1-d3).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a13",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/local/compose.yaml:36",
+     "evidence": "Only ddb's data lives in a volume; S3 and queue data are lost on down.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a14",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/local/stack_check.py:73",
+     "evidence": "check never probed the stream image on 8790.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a15",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/local/stack.sh:33",
+     "evidence": "--owner refused only on CLAUDECODE; agents that set neither variable pass.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b,c",
+     "anchor": "docs/trace.json (MA-110)",
+     "evidence": "MA-110's records carried none of the seed handed to it; v4 against v5; phase 0 against its dependency on MA-27 (also R1-c9).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/confluence.json (phase-00)",
+     "evidence": "phase-00 recorded published at v150 with the repo's hash while its two live captions read 7 boards (MA-389).",
+     "status": "open",
+     "note": "Put to Arun: send Phase 0 whole under MA-389, or record the two captions as left."
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/roadmap.json",
+     "evidence": "The epics' due dates in Jira did not follow the roadmap's phase ends.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json (MA-270, MA-266, MA-347)",
+     "evidence": "Handoffs (the trailing-zero serde rule, the emulator profile, the leak test) lived only in MA-387's records.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json (MA-388)",
+     "evidence": "'its hero, seven cards and What we own and owe' read as eight; the stub cards left were not named.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json (MA-389)",
+     "evidence": "MA-389 cited §17.4, which never mentions Confluence; §15 does.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json (MA-387)",
+     "evidence": "code named only tests; arch left out §8.4 and §9.3.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "c,a,d",
+     "anchor": "docs/security/threat-model.md:152",
+     "evidence": "The row said Built for controls that do not exist: the seed's refusals (MA-110), the leak test (MA-232), 'proved' by hand, tests on v5 alone (also R1-a8, R1-d7).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c2",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "scripts/local/stack.sh:87",
+     "evidence": "seed --owner never checked which volume was up; plain seed did not refuse the owner's volume.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c3",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2802",
+     "evidence": "The X-Dev-Member design would put a header path in backend/src, failing open with the default environment, against 'compiled out of every deployed build'; a call made in the owner's place.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c4",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2285",
+     "evidence": "§9.3 said the local stack exports spans to the collector; nothing sends spans until MA-266.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c6",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2024",
+     "evidence": "§8.4 said in the present tense what MA-110 and MA-388 bring; it broke the canary sentence; A12 named the wrong place.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c7",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "TECH_STACK.md:138",
+     "evidence": "TECH_STACK, README and PLAN's MA-198 bullet still described the in-process moto stack; README's :8000 proxy line was wrong; Docker missing from the prerequisites.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c8",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c,b",
+     "anchor": "ARCHITECTURE.md:3257",
+     "evidence": "The emulator profile, WireMock's recordings and the leak test were handed to stories whose records did not carry them.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c10",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md:216",
+     "evidence": "Boundary 9's local-stack row was stale; the new row sat under Boundary 5; What exists today unchanged.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c11",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-slice-design.md:148",
+     "evidence": "Dependabot did not cover compose.yaml, api.Dockerfile or the CI service image; the web profile did not exist.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c12",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md:152",
+     "evidence": "The row was rated P3 where Boundary 10 rates equal exposures P2.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c13",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-slice-design.md:3",
+     "evidence": "Built said not built; loopback inside the container; the command list; 'every service'; 'below'; 'healthy'.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c14",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-slice-design.md:210",
+     "evidence": "Five stub cards, not four; seven cards counted What we own and owe.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c15",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2771",
+     "evidence": "services may import wealth; create_app's two signatures; 'words included' put as a proposal.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "d",
+     "anchor": "backend/CLAUDE.md:67",
+     "evidence": "No record an agent's brief carries forbade the --owner path; compose alone gets past the guard.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "d",
+     "anchor": ".claude/rules/testing.md:65",
+     "evidence": "The QA flow started 'the local stack on :8787' with no step checking which database was up.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/CLAUDE.md:67",
+     "evidence": "The testing line said the adapters' tests run on DynamoDB Local before any adapter exists, and that moto stays only for S3 and SQS.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/crew.json:64",
+     "evidence": "The data area's note still had moto making the table.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/rules/testing.md:24",
+     "evidence": "The gate's new precondition (Docker running) was in no rule (lesson 7).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/CLAUDE.md:58",
+     "evidence": "The Audit row's command was not the gate's.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "backend/tests/local/test_docker_mode.py:55",
+     "evidence": "run_in_docker checking the flag alone survived every test.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/tests/local/test_docker_mode.py:28",
+     "evidence": "in_docker reading the marker alone survived; outside-docker tests leaned on the host's /.dockerenv.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "backend/tests/local/test_table_definition.py:24",
+     "evidence": "An added global_secondary_index, ttl and stream on the table passed (lesson 12).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f4",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f,a",
+     "anchor": "backend/tests/local/test_table_definition.py:36",
+     "evidence": "The self-test never ran the comparison; with it replaced by keys == keys it still passed (lessons 3, 16; also R1-a12).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f5",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f,a",
+     "anchor": "backend/tests/integration/test_dynamodb_local.py:19",
+     "evidence": "The integration tests accepted whatever answered on :8000, the owner's database included, outside the gate (also R1-a6).",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 2 on round 1's fixes only: git diff 29f5211..HEAD and its joins, on Arun's yes."
+  }
+ ]
+}

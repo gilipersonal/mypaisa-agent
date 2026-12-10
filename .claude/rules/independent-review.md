@@ -369,6 +369,28 @@ number, so a reference to it holds wherever it now sits.
     card takes the rest; state kept for one ask (a revealed password) ends with that ask; and a member's path is
     checked at every lookup it crosses (MA-37 rounds 1 and 2).
 
+60. **A record of a guard names what the code enforces today:** a refusal another story will build is written
+    Planned with that story's key, in the threat model, ARCHITECTURE and the trace together; "Built" needs a file
+    and the check that fails without it (MA-387 round 1: the seed's refusals, the leak test and a refusal proved
+    once by hand were all called built).
+
+61. **A check that reads a shared, kept log matches its own message:** it reads after the head it took before
+    sending and accepts only its own id, or a second run passes on the first run's answer (MA-387 round 1: the
+    stack check's journey).
+
+62. **A shortcut for the laptop never enters the shipped package:** a stub sign-in or a trusted header lives beside
+    the local app and overrides a dependency there, so no deployed image can be talked into it by a default
+    setting (MA-387 round 1: the `X-Dev-Member` design in `backend/src`).
+
+63. **A page is recorded as published only when the live page carries the file:** a change a targeted edit cannot
+    reach (an image block's caption) is recorded as left, under its story, never as published (MA-387 round 1:
+    Phase 0's captions, MA-389).
+
+64. **A ledger check's text is quoted so the shell cannot run it:** a backtick outside single quotes is a command,
+    so a search for a backticked phrase inside double quotes ran `:8000` and passed on nothing.
+    `review_regress.py` refuses such a check before it runs, and its selftest plants one (MA-387 round 1: r1-c7 and
+    r1-d1).
+
 ## The lessons from the design-board era
 
 Lessons 1 (its board half), 9 to 11, 13, 19, 21 (its board half), 24 to 31

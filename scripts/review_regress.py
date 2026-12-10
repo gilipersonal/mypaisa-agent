@@ -233,6 +233,31 @@ def _check(c: dict) -> tuple[bool | None, str, list[str]]:
 
 # ---- the ledger -----------------------------------------------------------------------------------------------
 
+def live_backtick(run: str) -> bool:
+    """A backtick the shell would run as a command: outside single quotes and not escaped, inside double quotes
+    included (lesson 64, MA-387 round 1, where a check's search text in backticks inside double quotes ran as
+    `stack.sh ...` and the check passed on nothing). Follows the shell's quoting: nothing in single quotes is special;
+    in double quotes a backslash escapes only $, `, ", \\ and a newline."""
+    state = ""  # "", "'" or '"'
+    k = 0
+    while k < len(run):
+        ch = run[k]
+        if state == "'":
+            if ch == "'":
+                state = ""
+        elif ch == "\\":
+            k += 1
+        elif ch == "`":
+            return True
+        elif state == '"':
+            if ch == '"':
+                state = ""
+        elif ch in "'\"":
+            state = ch
+        k += 1
+    return False
+
+
 def entry_faults(e) -> list[str]:
     """What makes an entry malformed (exit 2), checked before anything runs."""
     if not isinstance(e, dict):
@@ -257,6 +282,8 @@ def entry_faults(e) -> list[str]:
             out.append(f"{eid}: a {kind} check takes run or argv, exactly one")
         elif has_run and not (isinstance(c["run"], str) and c["run"].strip()):
             out.append(f"{eid}: run must be a non-empty string")
+        elif has_run and live_backtick(c["run"]):
+            out.append(f"{eid}: run has a backtick outside single quotes, which the shell runs as a command (lesson 64)")
         elif has_argv and not (isinstance(c["argv"], list) and c["argv"] and all(isinstance(a, str) for a in c["argv"])):
             out.append(f"{eid}: argv must be a non-empty list of strings")
         t = c.get("timeout", DEFAULT_TIMEOUT)
@@ -593,6 +620,13 @@ def selftest() -> int:
         ledger("MA-T7", [{"id": "r1-1", "finding": "both", "check": {"type": "cmd", "run": "true", "argv": ["true"]}}])
         r = run("MA-T7")
         case("a malformed entry exits 2 before anything runs", r.returncode == 2, r.stdout + r.stderr)
+        ledger("MA-T7b", [{"id": "r1-1", "finding": "live", "check": {"type": "cmd", "run": 'python3 -c "assert \'`touch x`\' "'}}])
+        r = run("MA-T7b")
+        case("a backtick outside single quotes is refused before it runs (lesson 64)",
+             r.returncode == 2 and "backtick" in r.stdout + r.stderr, r.stdout + r.stderr)
+        ledger("MA-T7c", [{"id": "r1-1", "finding": "quoted", "check": {"type": "cmd", "run": "grep -c 'a `b` c' /dev/null; true"}}])
+        r = run("MA-T7c")
+        case("a backtick inside single quotes is allowed", r.returncode == 0, r.stdout + r.stderr)
 
         # 5. --state accepts a whole history, and refuses a gap, a ledger round it lacks, and a sixth round unasked
         good = {"rounds": 2, "reviewed_sha": "bbbbbbb",

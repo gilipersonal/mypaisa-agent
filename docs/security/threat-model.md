@@ -6,7 +6,10 @@ on each trust boundary.
 
 **What exists today.** A FastAPI app with two public health routes; a SvelteKit PWA on stubbed data with a stubbed
 sign-in; an iOS shell with one SwiftUI piece and no sign-in; Terraform for one table, four buckets, the SSM
-parameters, the watch tower and the CI roles; five workflows. Everything else in this file is the design in
+parameters, the watch tower and the CI roles; five workflows; and, on the laptop only, the local stack (MA-198), its
+stand-ins in Docker since MA-387 (DynamoDB Local, ElasticMQ, a moto server, the OpenTelemetry Collector with Jaeger,
+WireMock and the local app, every published port on 127.0.0.1), with a database volume of the owner's own that only
+he may seed, once MA-110 builds the seed. Everything else in this file is the design in
 ARCHITECTURE.md, and is marked **planned**. A control is **built** only where a file is named.
 
 **Severity.** P0: household data exposed or changed now. P1: one step from that, or a bypass in built code.
@@ -31,7 +34,7 @@ How the standards map onto this file is `docs/security/standards-map.md`; what t
 | A9 | Keys on the laptop: the developer role's session, the identity under it, the `gh` token, the App Store Connect key, the signing certificate, the dev Claude key in a process | the laptop |
 | A10 | The domain: the `mypaisapp.com` zone, the wildcard certificate, the dashboard origin (the web code's origin and the passkeys' relying party), the association file | Route 53, ACM, CloudFront (planned) |
 | A11 | The app staying up, and a TestFlight build that has not expired | all of it |
-| A12 | The owner's real household figures (MA-378): the real file and the overlay made from it | the laptop only, in a git-ignored `.local/` (`.local/dataset/household-real.json`, `.local/household-local.json`); the Vite dev server under `pnpm dev:local`; since MA-387 the Docker stack's owner database, a named volume seeded only by the owner (`scripts/local/stack.sh seed --owner`), served by the local `api` container on 127.0.0.1:8787 |
+| A12 | The owner's real household figures (MA-378): the real file and the overlay made from it | the laptop only, in a git-ignored `.local/` (`.local/dataset/household-real.json`, `.local/household-local.json`); the Vite dev server under `pnpm dev:local`; since MA-387 the Docker stack's owner database: the volume `mypaisa-local-ddb-owner`, to be seeded only by the owner (`scripts/local/stack.sh seed --owner`, once MA-110 builds the seed), and while it is up served by DynamoDB Local on 127.0.0.1:8000 with no sign-in |
 
 ## Actors
 
@@ -149,7 +152,6 @@ detailed in the rows below, where its id is named. Status as of this file's date
 | I | Read at rest or from a backup | `infra/modules/mypaisa/main.tf:16`, `:28-32` | Built: deletion protection and point-in-time recovery in prod; the AWS-owned key | No customer key, by cost | P3 |
 | I | CI reads items | `infra/bootstrap/roles.tf:190-214` | Built: denied; proved by the guard check | | |
 | D | On-demand cost runs away | `infra/bootstrap/budget.tf` | Built: alerts at 80% and 100% | Alerts only | P3 |
-| I | The owner's figures in the Docker stack read by something other than the owner's browser (MA-387) | `scripts/local/compose.yaml`, `scripts/local/stack.sh` (`owner_only`, `owner_up`), `scripts/backend_gates.sh` | Built (MA-387, 10 Dec 2026): every port bound to 127.0.0.1; the owner's figures in their own volume, seeded only by `stack.sh seed --owner`, which refuses a non-loopback endpoint and any environment but `local`; `--owner` is refused under Claude Code and its agents (exit 2), and `stack.sh check` and the backend gate refuse while the owner's volume is up (the gate's refusal proved on a scratch owner volume); the api's Docker mode needs Docker's own marker file as well as its flag (`backend/tests/local/test_docker_mode.py`); agents, tests and CI use the household-v5 volume alone; no span or log line carries a figure or a name (the leak test, §9.9), so Jaeger holds none | Docker Desktop's own access to the volume; a backup of the laptop carries the volume; the guards keep an agent from stumbling onto his figures, not a process that sets out to: DynamoDB Local has no sign-in, so while his database is up anything on this machine can read 127.0.0.1:8000, and `env -u CLAUDECODE` or Docker itself gets past `--owner`; in Docker mode any private-range peer that also sends a loopback Host may call the api (other containers via host.docker.internal) | P3 |
 
 ## Boundary 6: S3 (documents, imports, exports, the site)
 
@@ -213,7 +215,7 @@ All planned (ARCHITECTURE §21.2, §22.3, §11.1) but the last row. Nothing here
 | E | The owner's `gh` token approves prod | `infra/bootstrap/github.tf:9-16` | Arun is the one reviewer | The token can approve through the API; hardware-key 2FA on GitHub does not cover a token already on disk | P2 |
 | I | The App Store Connect key file is copied or committed | `README.md:270`; `PLAN.md:112` | Kept out of GitHub by rule; since MA-363 `*.p8`, `*.p12`, `*.pem`, `*.mobileprovision` and `AuthKey_*.p8` are in both ignore files; gitleaks reads history and staged files | F11: where it lives is MA-167's; no tree check yet | P3 |
 | I | The dev Claude key in a local process | `scripts/local/run.py:22-34` | By design; never printed | | P3 |
-| I | The local stack reached from another machine or page | `scripts/local/app.py:132-139`; `config.py:21-37` | Built: loopback only, by peer and by Host; synthetic data | The stub's tokens are guessable by design | P3 |
+| I | The local stack reached from another machine or page | `scripts/local/app.py` (`create_local_app`'s `loopback_only` middleware); `scripts/local/config.py` (`peer_allowed`, `is_loopback`, `is_private`, `in_docker`) | Built: every request is checked by peer and by Host, and the Host must be loopback; outside Docker the peer must be loopback too; in Docker mode (`in_docker`: its flag and Docker's own marker file) any private-range peer is admitted, since the host's requests reach the `api` container through the bridge's gateway; every published port binds to 127.0.0.1 (MA-387) | The stub's tokens are guessable by design; in Docker mode any private-range peer that sends a loopback Host is admitted (other containers, through host.docker.internal); the stack is not always synthetic data: under `stack.sh up --owner` it may hold the owner's figures (Boundary 10) | P3 |
 | E | A plugin, MCP server or hook runs with the owner's rights | | | No inventory, no pinning. The agent supply chain (ASI04) is widest here | P2 |
 | R | An act on AWS with no name | `roles.tf:12` | `sts:SetSourceIdentity` is allowed | Not required | P3 |
 
@@ -222,7 +224,8 @@ All planned (ARCHITECTURE §21.2, §22.3, §11.1) but the last row. Nothing here
 Added 2 Dec 2026 (MA-378). The web app's stub runs on made-up figures: household-v5 by default since MA-380,
 with the shape of the owner's own household (`ARCHITECTURE.md` §8.4). The real figures load only in the
 dev server on the owner's laptop, from a file git ignores (A12). The new entry point is the Vite dev server's virtual
-module `virtual:mypaisa/local-figures` under `pnpm dev:local`. The repo is public, so a real figure committed or built
+module `virtual:mypaisa/local-figures` under `pnpm dev:local`; since MA-387, also the Docker stack's owner database,
+served by DynamoDB Local on 127.0.0.1:8000 with no sign-in while it is up. The repo is public, so a real figure committed or built
 is exposed at once.
 
 | | Threat | Where | Control today | Gap | Sev |
@@ -233,6 +236,7 @@ is exposed at once.
 | I | The dev server shows or serves the real figures | the Vite dev server under `pnpm dev:local`, `virtual:mypaisa/local-figures` | Built (MA-378): off unless the flag is set; when on, the page title starts `Local figures` | Any process or page that reaches the dev server reads the module; a screenshot or capture taken under `dev:local` shows real figures (accepted) | P2 |
 | T | The overlay carries a field the schema does not know, or is written where git tracks it | `docs/design/figures/household_v5.py overlay` | Built (MA-378): the adapter drops the source's cell references and notes, refuses any key the schema does not name (the key path printed to the local terminal only), and exits 2 unless the output path passes `git check-ignore`; the plugin refuses a file whose `schema` is not `household-v5`; `docs/design/figures/test_household_v5.py` (MA-378-AC2) proves each refusal | | P3 |
 | I | An agent session reads `.local/` and carries a figure into a log, a Jira comment, a commit or a report | `.local/` | Rule only: a crew brief says never read `.local/` | No settings deny on `.local/` for agents (accepted) | P2 |
+| I | The owner's figures in the Docker stack read by something other than the owner's browser (MA-387) | `scripts/local/compose.yaml`, `scripts/local/stack.sh` (`owner_only`, `owner_up`), `scripts/backend_gates.sh`, `backend/tests/integration/conftest.py` | Built (MA-387, 10 Dec 2026): every published port bound to 127.0.0.1; the owner's figures given a volume of their own, `mypaisa-local-ddb-owner`, found by its volume whatever the compose project's name; `--owner` needs an interactive terminal and is refused under Claude Code and its agents (exit 2); `seed --owner` refuses unless the owner's volume is up, and plain `seed` refuses while it is; `stack.sh check`, the backend gate and the integration tests' conftest refuse while the owner's volume is up; shell tests with a fake `docker` prove these refusals; the api's Docker mode needs Docker's own marker file as well as its flag (`backend/tests/local/test_docker_mode.py`); agents, tests and CI use the household-v5 volume alone. Planned: the seed itself, and its refusals of an endpoint that is not loopback and of any environment but `local` (MA-110; until then the seed exits 3 and loads nothing); the leak test that keeps every figure and name out of spans and log lines, so Jaeger holds none (MA-232, ARCHITECTURE §9.3; nothing sends spans until MA-266) | Docker Desktop's own access to the volume; a backup of the laptop carries the volume; the guards keep an agent from stumbling onto his figures, not a process that sets out to: DynamoDB Local has no sign-in, so while his database is up anything on this machine can read 127.0.0.1:8000, and unsetting Claude Code's variables in a terminal, or Docker itself, gets past `--owner`; in Docker mode any private-range peer that also sends a loopback Host may call the api (other containers, through host.docker.internal; Boundary 9) | P2 |
 
 ## Accepted, by the owner's decision
 

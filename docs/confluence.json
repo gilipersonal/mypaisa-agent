@@ -86,9 +86,9 @@
   "phase-00": {
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
-   "version": 150,
-   "sha256": "9c9b922acd787119a9d20ec7ea2de204ee972b335b37d84a70cbcb4f0c97d87e",
-   "source_sha256": "9c9b922acd787119a9d20ec7ea2de204ee972b335b37d84a70cbcb4f0c97d87e",
+   "version": 151,
+   "sha256": "5bc328510ae73151393d3ca239da632d9e452dbe117adce19621e7a35b88fd0f",
+   "source_sha256": "5bc328510ae73151393d3ca239da632d9e452dbe117adce19621e7a35b88fd0f",
    "readback_sha256": "97015287fefc38bbf1265cc2e529dae8f7cb34d188c4a3e2fd4546afdf66bc50",
    "readback_source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 53,
-   "sha256": "fc0581e2d285c1806bdceab8b7343c608ef280a2fca41a2be73ac0dc6d532921",
-   "source_sha256": "fc0581e2d285c1806bdceab8b7343c608ef280a2fca41a2be73ac0dc6d532921",
+   "version": 54,
+   "sha256": "3ca985211fce56fcf434384b5c9149ba1518a3daed6b8229ea051360cdd34cae",
+   "source_sha256": "3ca985211fce56fcf434384b5c9149ba1518a3daed6b8229ea051360cdd34cae",
    "readback_sha256": "d13d1304bce1519b8481f89a1ebc8020c4e057641996b410f396ed6f39048547",
    "readback_source_sha256": "193acbd6443ba78d34aee848d12f52e3dcf8d2d0ed1a3abf9cdc6267f5ea5928",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 84,
-   "sha256": "b2c330f3df5eb93b999532111aade965e0921e492d0b3130897ce0dfa4133915",
-   "source_sha256": "b2c330f3df5eb93b999532111aade965e0921e492d0b3130897ce0dfa4133915",
+   "version": 85,
+   "sha256": "dccf5fcea42d62d641da844fdd47bcb7d2d6f715f99f8643512e61c1b1eda4e2",
+   "source_sha256": "dccf5fcea42d62d641da844fdd47bcb7d2d6f715f99f8643512e61c1b1eda4e2",
    "readback_sha256": "63ddfa4c540f0534ee5482a7272d88f4ade8e2daea57dc2af45e2de7e6ab2cd1",
    "readback_source_sha256": "851c1062f4cce3a62aef9da8e4375b96029db7057794affd7c826ae6af1ef97c",
    "readback_ok": true,
@@ -550,9 +550,9 @@
   "rec-a-observability": {
    "id": "1671230",
    "title": "🔭 §9 · Observability: one trace from the door to the model",
-   "version": 21,
-   "sha256": "169a9642604c6e659a067329f9a5a9d9c5de33c885d7e9a14c09a04e44ad85ce",
-   "source_sha256": "169a9642604c6e659a067329f9a5a9d9c5de33c885d7e9a14c09a04e44ad85ce",
+   "version": 22,
+   "sha256": "3a1726d49a96da4f88191d8698a692a7267815bbb87eaa2a0d08d83175e35001",
+   "source_sha256": "3a1726d49a96da4f88191d8698a692a7267815bbb87eaa2a0d08d83175e35001",
    "readback_sha256": "7b4688d2239510de7e3cd349ee61daf7095aaae5f32f533755bdf021e0bcaeae",
    "readback_source_sha256": "d02f3b13b5061ee8b60031001754b6787cd477ea19e427de39ef1861486c05d6",
    "readback_ok": true,
@@ -561,9 +561,9 @@
   "rec-a-notify": {
    "id": "1703997",
    "title": "🔔 §10 to §12 · Notifications, the road from the wealth tracker, and the stack",
-   "version": 33,
-   "sha256": "ae01edb300f864ff1bb77f011dc90ea5a559135f056eef28cfa80aa9e569b85c",
-   "source_sha256": "ae01edb300f864ff1bb77f011dc90ea5a559135f056eef28cfa80aa9e569b85c",
+   "version": 34,
+   "sha256": "6349298fa5490026598cfb3ea80d268a9fa9879396aaaff23991d04ee20f1fc7",
+   "source_sha256": "6349298fa5490026598cfb3ea80d268a9fa9879396aaaff23991d04ee20f1fc7",
    "readback_sha256": "7e56cfc35fb6b594f8ded4152c7cd6d8b454f25ba3253c94e53753040f2af5bc",
    "readback_source_sha256": "883522b548062fa236614245fe475232675128aacc810647fe7787aab1a39ec9",
    "readback_ok": true,
@@ -594,9 +594,9 @@
   "rec-a-decisions": {
    "id": "1704017",
    "title": "📜 §15 to §16 · The decisions and the open questions",
-   "version": 34,
-   "sha256": "67b8a63ae39f7721698791c713cf217dbc56b46640c72b414a9d15cfabc9b17e",
-   "source_sha256": "67b8a63ae39f7721698791c713cf217dbc56b46640c72b414a9d15cfabc9b17e",
+   "version": 35,
+   "sha256": "b35defe90d521a0d7ff647b70b1b6035ed777b3833611edc1e9f61ebf71be9b8",
+   "source_sha256": "b35defe90d521a0d7ff647b70b1b6035ed777b3833611edc1e9f61ebf71be9b8",
    "readback_sha256": "9184e34bee1905fa0ffeb3819d1a17d7c484e773a40a4604904c8e6388b7728c",
    "readback_source_sha256": "a2c14b715ab00519bd0831040fc858cecc51e204f357bdb934ba56924ddf799b",
    "readback_ok": true,
@@ -605,9 +605,9 @@
   "rec-a-delivery": {
    "id": "1540302",
    "title": "🚀 §17 · Environments, domains and delivery",
-   "version": 67,
-   "sha256": "d178838e0ecb9199cb7766ed03e66d6dce8f3a3e1c44d5b10e1f6ae77139e519",
-   "source_sha256": "d178838e0ecb9199cb7766ed03e66d6dce8f3a3e1c44d5b10e1f6ae77139e519",
+   "version": 68,
+   "sha256": "83ff96f283491922e2ceb12c17a2d73fee4f0b47d357b51f9068f0c78f50e95e",
+   "source_sha256": "83ff96f283491922e2ceb12c17a2d73fee4f0b47d357b51f9068f0c78f50e95e",
    "readback_sha256": "3c7cc80e0d70325d16ac9801d2a1cc276bed0e65e8063bd46655d23bbd60ef56",
    "readback_source_sha256": "35bbf55145790ebc59540427db29bcc8c68a155c29d20ede89849b1fbd612351",
    "readback_ok": true,
@@ -2872,7 +2872,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "995ba22ef5776e2cd2afa5643d45909e9ac558a9616d0cc1c13c3714b56b0506"
+   "sha256": "4a69f492dc2c1d8e58f2e3cd78f5d2c292e9b40c82466cf00429440079ff7e60"
   }
  }
 }

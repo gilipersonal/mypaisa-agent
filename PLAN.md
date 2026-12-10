@@ -369,7 +369,9 @@ Claude's:
   `GET /v1/app/minimum-version` on FastAPI from phase 1; MA-167, MA-266,
   `docs/RESEARCH.md` §8.8).
 - **The local stack (MA-198):** the whole app on the laptop: a moto server for
-  DynamoDB, S3 and SQS (no Docker); the FastAPI `api` and `stream` apps and
+  DynamoDB, S3 and SQS in the same process, with no Docker (the default until
+  MA-387 moved the stand-ins into Docker; this mode stays, in
+  `scripts/local/run.py`); the FastAPI `api` and `stream` apps and
   worker handlers mounted behind one local Uvicorn ASGI app, the SSE stream
   included (MA-265, MA-266); the SvelteKit dev server and the iOS simulator
   pointed at it; a localhost-only sign-in stub, compiled out of every
@@ -384,23 +386,31 @@ Claude's:
   a moto server for S3, SNS and SSM, the OpenTelemetry Collector with Jaeger,
   WireMock for the price feeds, and the local app on the backend's locked
   dependencies; `stack.sh up --images` also runs the shipped `stream` image
-  (the Lambda emulator's profile comes with MA-266). Pinned by digest,
-  bound to 127.0.0.1, no credentials; `stack.sh check` proves every service
-  and the chat journey through them. Two
-  databases: household-v5 by default, for agents, tests and CI; and the
-  owner's own figures, seeded only by him (`stack.sh seed --owner`) from his
-  git-ignored file, on his laptop only; the seeding itself is MA-110's, as
-  it writes through MA-27's write service. The adapters' integration tests
-  run against DynamoDB Local on the laptop and in CI.
+  (the Lambda emulator's profile comes with the first handler, MA-266,
+  MA-347). Pinned by digest, bound to 127.0.0.1, no credentials;
+  `stack.sh up | down | reset | seed | check | ps | logs`, where `check`
+  reads only, proves each service answers and runs the chat journey through
+  them. The table and the four buckets are held equal to Terraform's; the
+  queues follow §19.3 by hand until Terraform makes them. The collector and
+  Jaeger are up, and spans come once MA-266 wires OpenTelemetry; WireMock's
+  recordings come with H3's price story. Two databases: household-v5 by
+  default, for agents, tests and CI; and the owner's own figures, in the
+  volume `mypaisa-local-ddb-owner`, to be seeded only by him
+  (`stack.sh seed --owner`) from his git-ignored file, on his laptop only;
+  the seeding itself is MA-110's, as it writes through MA-27's write
+  service, and until then the seed loads nothing. The adapters' integration
+  tests run against DynamoDB Local on the laptop and in CI.
 - **Large Confluence pages published whole (MA-389):** a page over about
   100 KB (Phase 0's is 163 KB) is sent from its generated file's bytes, not
   retyped by a publish lane, so an image's caption can change too (targeted
   edits cannot reach an image block).
 - **The seed (MA-110):** dev and the laptop seeded and hydrated with one
   illustrative household of every kind, in the UK and India, with years of
-  events (salary history, EMIs paid, valuations, SIPs, statements), from the
-  design figure set (`docs/design/figures/household-v4.json`). A generator
-  writes it through the write service; `scripts/seed.sh local|dev` loads it,
+  events (salary history, EMIs paid, valuations, SIPs, statements), from
+  household-v5 (`docs/design/figures/household-v5.json`), the web app's
+  default figure set since MA-380. A generator writes it through MA-27's
+  write service, so it waits for MA-27; the phase is an open question on
+  MA-110; `scripts/seed.sh local|dev` loads it,
   the only way dev data is written; one command wipes and reseeds, and it
   refuses to run against prod.
 - **The boards (MA-158, MA-160, MA-161):** boards for every story with UI
@@ -1417,8 +1427,9 @@ maths arrives.
   how liquid, largest, maturing next, run-off) from the records, composed by
   the backend through the `wealth/` maths and the services, wired by
   constructor injection from one composition root; the web app reads them
-  in place of the stub, and Due, Cash flow, What moved and Invested against
-  owed stay on the stub until their screens. A golden test holds the
+  in place of the stub, and the other five cards (Due, Cash flow, What
+  moved, Saving and Invested against owed) stay on the stub until their
+  screens. A golden test holds the
   backend's documents equal to the stub's on household-v5. Then H2 (a
   correction in place, for real: MA-28, MA-74), H3 (live prices and rates:
   MA-22) and H4 (Home on dev in AWS: MA-266, MA-347, MA-109, MA-75, MA-144).

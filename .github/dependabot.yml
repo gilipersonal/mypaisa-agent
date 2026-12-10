@@ -54,6 +54,33 @@ updates:
       - dependency-name: "hermes-compiler"
     commit-message:
       prefix: "MA-326:"
+  # The local stack's images, pinned by digest in scripts/local/compose.yaml, and the local api image's base in
+  # scripts/local/docker/api.Dockerfile (MA-387). CI's Backend job runs the same DynamoDB Local digest as a service
+  # container, held equal to compose.yaml's by backend/tests/local/test_pins.py.
+  - package-ecosystem: docker-compose
+    directory: /scripts/local
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/London
+    groups:
+      local-stack:
+        patterns: ["*"]
+    commit-message:
+      prefix: "MA-387:"
+  - package-ecosystem: docker
+    directory: /scripts/local/docker
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/London
+    groups:
+      local-api:
+        patterns: ["*"]
+    commit-message:
+      prefix: "MA-387:"
   # The Dockerfile's bases, pinned by digest (MA-237): the Lambda Python base, uv and the Lambda Web Adapter.
   - package-ecosystem: docker
     directory: /

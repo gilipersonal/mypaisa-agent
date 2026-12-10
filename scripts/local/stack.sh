@@ -38,11 +38,17 @@ owner_only() {
 volume_for() { if [[ "${1:-}" == "--owner" ]]; then echo "$owner_volume"; else echo "$v5_volume"; fi; }
 
 owner_up() {
-  # Counted, never `| grep -q` under pipefail, which can pass on a broken pipe (lesson 49).
-  local n
-  n=$(docker inspect mypaisa-local-ddb-1 --format '{{range .Mounts}}{{.Name}} {{end}}' 2>/dev/null | grep -c "$owner_volume" || true)
+  # The owner's database is up when a running container, of any compose project, mounts his volume. `docker ps` must
+  # itself succeed, or this fails closed; each container it lists is a line starting "container ", counted, never
+  # `| grep -q` under pipefail, which can pass on a broken pipe (lesson 49).
+  local listed n
+  listed=$(docker ps --filter "volume=$owner_volume" --format 'container {{.ID}}') ||
+    die "docker ps failed: cannot tell whether the owner's database is up"
+  n=$(printf '%s\n' "$listed" | grep -c '^container ' || true)
   [[ "${n:-0}" -gt 0 ]]
 }
+
+interactive() { [[ -t 0 && -t 1 ]]; }
 
 cmd="${1:-}"
 shift || true
@@ -67,18 +73,28 @@ case "$cmd" in
     "${compose[@]}" --profile images down
     ;;
   reset)
+    if [[ $# -gt 1 || ( $# -eq 1 && "$1" != "--owner" ) ]]; then die "reset takes --owner or nothing, not $*" 2; fi
     need_docker
-    [[ "${1:-}" == "--owner" ]] && owner_only
+    if [[ "${1:-}" == "--owner" ]]; then owner_only; fi
     volume="$(volume_for "${1:-}")"
     "${compose[@]}" --profile images down
-    docker volume rm "$volume" >/dev/null 2>&1 || true
+    if ! failed=$(docker volume rm "$volume" 2>&1 >/dev/null); then
+      # A volume never made is already empty; any other failure (in use, the daemon gone) is said, never swallowed.
+      [[ "$failed" == *[Nn]"o such volume"* ]] || die "could not empty $volume: $failed"
+    fi
     printf 'emptied %s; run stack.sh up%s, then stack.sh seed%s\n' "$volume" "${1:+ $1}" "${1:+ $1}"
     ;;
   seed)
+    if [[ $# -gt 1 || ( $# -eq 1 && "$1" != "--owner" ) ]]; then die "seed takes --owner or nothing, not $*" 2; fi
     need_docker
     if [[ "${1:-}" == "--owner" ]]; then
+      # His figures go only into his own database, up already: never into household-v5's, which agents and tests use.
+      owner_up || die "the owner's database is not up: run stack.sh up --owner first"
       owner_only
+      interactive || die "seed --owner runs only from an interactive terminal" 2
       [[ -f "$owner_file" ]] || die "no $owner_file: make it with python3 -I docs/design/figures/household_v5.py overlay"
+    elif owner_up; then
+      die "the owner's own database is up: seed loads household-v5 into household-v5's (stack.sh down, then stack.sh up)"
     fi
     # The household is written through the write service, with its audit rows, by MA-110's seed; it needs MA-27's
     # records first. Until then there is nothing to load, and this says so rather than writing a shape that would
@@ -92,7 +108,9 @@ case "$cmd" in
     ;;
   check)
     need_docker
-    owner_up && die "the owner's own database is up: check runs on household-v5's (stack.sh up) and writes a scratch key"
+    if owner_up; then
+      die "the owner's own database is up: check runs on household-v5's (stack.sh up) and writes to it"
+    fi
     uv run --directory "$repo/backend" python "$here/stack_check.py"
     ;;
   ps) need_docker; "${compose[@]}" ps ;;

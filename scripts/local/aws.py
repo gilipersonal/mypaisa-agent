@@ -60,7 +60,8 @@ def connect(endpoint: str) -> Stack:
     return connect_services(Endpoints(dynamodb=endpoint, sqs=endpoint, s3=endpoint))
 
 
-def _client(service: str, endpoint: str):  # noqa: ANN202 - boto3's client type depends on the service name
+def client(service: str, endpoint: str):  # noqa: ANN201 - boto3's client type depends on the service name
+    """A client for one stand-in, at a loopback endpoint (or a stand-in's name inside compose.yaml) alone."""
     return boto3.client(
         service,  # pyright: ignore[reportArgumentType, reportCallIssue]
         endpoint_url=config.require_loopback(endpoint),
@@ -84,9 +85,9 @@ def ensure_table(dynamodb: DynamoDBClient, table: str = config.TABLE) -> None:
             raise
 
 
-def ensure_bucket(s3: S3Client) -> None:
+def ensure_bucket(s3: S3Client, bucket: str = config.BUCKET) -> None:
     try:
-        s3.create_bucket(Bucket=config.BUCKET)
+        s3.create_bucket(Bucket=bucket)
     except ClientError as e:
         if e.response["Error"]["Code"] not in {"BucketAlreadyOwnedByYou", "BucketAlreadyExists"}:
             raise
@@ -104,12 +105,14 @@ def ensure_queue(sqs: SQSClient, name: str, attributes: dict[str, str]) -> str:
 
 
 def connect_services(endpoints: Endpoints) -> Stack:
-    """Clients for each stand-in, and the table, bucket and queues the real stack has, under `mypaisa-local-` names."""
-    dynamodb = _client("dynamodb", endpoints.dynamodb)
-    sqs = _client("sqs", endpoints.sqs)
-    s3 = _client("s3", endpoints.s3)
+    """Clients for each stand-in, and the table, buckets and queues the real stack has, under `mypaisa-local-` names:
+    all four of Terraform's buckets (config.BUCKETS), the documents one being config.BUCKET."""
+    dynamodb = client("dynamodb", endpoints.dynamodb)
+    sqs = client("sqs", endpoints.sqs)
+    s3 = client("s3", endpoints.s3)
     ensure_table(dynamodb)
-    ensure_bucket(s3)
+    for bucket in config.BUCKETS:
+        ensure_bucket(s3, bucket)
     return Stack(
         endpoint=endpoints.dynamodb,
         dynamodb=dynamodb,

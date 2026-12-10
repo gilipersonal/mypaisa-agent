@@ -21,6 +21,7 @@ changes no other rule: when QA, a review, plan-sync or the scan runs stays as
 
 | Check | Runs | Agent | When |
 | --- | --- | --- | --- |
+| Integration tests on DynamoDB Local | the laptop, in the backend gate (Docker running); CI's Backend job, as a service container | the lead, at the join | every backend story |
 | Unit tests: Vitest (web), Jest (ios shell), XCTest (ios), pytest (backend) | Laptop, in the story's gate (`scripts/web_gates.sh`, `scripts/ios_gates.sh`, the backend gate); CI runs the Linux ones, Jest included in `ios-shell` | The lead, at the join | Every story, no asking |
 | Web functional e2e: Playwright in `web/e2e`, `pnpm --dir web test:e2e` (Chromium and WebKit, 390x844 and 1440x900, light and dark; `@sweep` 320 to 1920 opt-in), `test:e2e:smoke` | Laptop | `crew:qa-web` (Opus, high) | Arun asks for QA |
 | Web exploratory QA: the Playwright MCP, against `docs/qa/checklist.md` | Laptop | `crew:qa-web` | Arun asks for QA |
@@ -62,7 +63,8 @@ Arun, MA-362: "No AXE testing should be done on local". Four things hold it:
 
 On Arun's word, the lead:
 
-1. Starts the local stack on :8787 and `pnpm --dir web preview`, and runs
+1. Starts the local stack with `scripts/local/stack.sh up` (never `--owner`), then `scripts/local/stack.sh check`, which refuses while the owner's database is up; on that refusal, stop and ask Arun, and never take his stack down or swap it. Then
+   starts `pnpm --dir web preview` (the stack's api answers on :8787), and runs
    `scripts/maestro_local.py setup-pool` and `build`.
 2. Starts one wave, within the caps in `.claude/crew.json` (10 live agents; qa-web 4,
    qa-ios 3): `crew:qa-web` lanes by app area, and `crew:qa-ios` lanes, one per pool

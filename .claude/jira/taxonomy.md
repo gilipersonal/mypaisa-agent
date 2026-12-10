@@ -60,7 +60,7 @@ and the SwiftUI pieces, each hosted through a Fabric component, in
 | `infra/modules/mypaisa/`, `infra/dev/`, `infra/prod/`, `infra/modules/secrets/`, `infra/dev-secrets/`, `infra/prod-secrets/` | MA-9, then the story that adds the resource |
 | `ios/`: the app's skeleton and configurations, the shell's skeleton in `ios/src/`, the first SwiftUI piece and its Fabric host, `PERFORMANCE.md` and its benches (MA-165), the tests and lint config, the iOS CI and the TestFlight lanes in `.github/workflows/` | MA-9 |
 | `web/`: the SvelteKit skeleton and its CI, and the shared TypeScript in `web/src/lib/` | MA-9 |
-| `scripts/local/` (the local stack and its scripted agent), `scripts/seed.sh` and the seed from the design figure set (MA-110) | MA-9 |
+| `scripts/local/` (the local stack, in Docker since MA-387, and its scripted agent), `scripts/seed.sh` and the seed of household-v5 (MA-110) | MA-9 |
 | `audit.py`, `runs.py`, `handlers/{api,agent,sender,worker}` for the chat and push, the stream handler (SSE), the Cognito triggers, the docs job, the queues; the web app's hosting at `dashboard(-dev)`, the association file and the invite page (MA-73) | MA-10 |
 | the chat at both doors: in `ios/src/` sign-in, the api and SSE client, push and You, and in `ios/<App>/` the chat's SwiftUI pieces (the timeline and its cards, the composer); in `web/` the chat, its sign-in and session cookie and its PWA files (Web Push); `backend/src/mypaisa_agent/cards/schema/`; Activity at every door; the shared motion (MA-182) | MA-10 |
 | `backend/src/mypaisa_agent/registry/` (kinds, records, events and views), the write service and its admin-only check, delete through the chat (MA-309), the read and `PATCH` routes of `handlers/api` | MA-187 |

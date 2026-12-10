@@ -81,3 +81,4 @@ port 8787, or to `MYPAISA_API_PROXY`.
 `MYPAISA_LOCAL_FIGURES`) over the stub through `local-figures.ts`, dev server only, and every page's title reads "Local
 figures · …"; a build, a preview, vitest and CI always get null, and the web gate's canary proves no build carries it.
 No agent runs `dev:local`, and no agent reads anything under `.local/`.
+No agent runs `stack.sh up|seed|reset --owner`, sets `MYPAISA_DB_VOLUME`, reads `.local/`, or works against the local stack while the owner's database is up; agents use household-v5 (`stack.sh up`) alone, and a `--owner` refusal is never worked around.

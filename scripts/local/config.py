@@ -14,10 +14,20 @@ MOTO_PORT = 8788
 DOCKER_HOSTS = frozenset({"ddb", "sqs", "aws", "otel", "prices"})
 REGION = "us-east-1"
 TABLE = "mypaisa-local-core"
-BUCKET = "mypaisa-local-documents"
+# The four buckets Terraform makes (infra/modules/mypaisa/s3.tf), under local names; a test holds the two equal.
+BUCKET_PARTS = ("documents", "exports", "imports", "site")
+BUCKETS = tuple(f"mypaisa-local-{part}" for part in BUCKET_PARTS)
+BUCKET = "mypaisa-local-documents"  # where a member's files go (ARCHITECTURE §4.6)
 UPDATES_QUEUE = "mypaisa-local-updates.fifo"
 OUTBOX_QUEUE = "mypaisa-local-outbox.fifo"
 WORK_QUEUE = "mypaisa-local-work"
+# Each queue's dead-letter queue, as docker/elasticmq.conf declares them; a test holds the two equal.
+DEAD_LETTER_QUEUES = {
+    UPDATES_QUEUE: "mypaisa-local-updates-dlq.fifo",
+    OUTBOX_QUEUE: "mypaisa-local-outbox-dlq.fifo",
+    WORK_QUEUE: "mypaisa-local-work-dlq",
+}
+QUEUES = (UPDATES_QUEUE, OUTBOX_QUEUE, WORK_QUEUE, *DEAD_LETTER_QUEUES.values())
 
 # The stub's members, as `docs/RESEARCH.md` §8.4 names them for MYPAISA_AUTH_STUB.
 MEMBERS = {"owner_arun": "owner", "member_asha": "member", "viewer_guest": "viewer"}

@@ -123,8 +123,8 @@ builds it, phase by phase:
 | `ios/` | The app (MA-165), a bare React Native 0.88 app with a native SwiftUI core, built the way bong-panjika is, its native dependencies through Swift Package Manager (MA-229): `package.json` and `src/`, the TypeScript shell (navigation through the system's tab bar and sidebar, the store, the api and SSE client with TanStack Query, sign-in, push registration, the offline store (MA-173); the shared models and query definitions imported from `web/src/lib/` by path); the Xcode project with the SwiftUI pieces, each hosted through a Fabric component and fed one JSON model (the chat timeline and its cards, the composer, the hero and the figure rows, inline edit, Swift Charts, sheets), in MyPaisa DS v1 "Warm ledger" (colour assets generated from `tokens.css`, Dynamic Type styles, the Liquid Glass controls); `PERFORMANCE.md` with its benches; Jest and XCUITest; from phase 15, the widgets and the share extension. Two configurations chosen by scheme: MyPaisa Dev against dev, MyPaisa against prod. Built from the MyPaisa iOS v1 boards (`docs/design/ios-v1/`, `docs/design/README.md`). |
 | `web/` | The web app (MA-194, MA-199, MA-184, MA-185): SvelteKit 3 with Svelte 5 and `adapter-static`, a pnpm workspace on Smart Clearance's stack (Tailwind CSS 4 over the DS tokens, shadcn-svelte on bits-ui, TanStack Query, Table, Virtual and Form; MA-229), in the MyPaisa DS v1 "Warm ledger" look, built from the browser boards in MyPaisa app v1 (`docs/design/app-v1/`) at desktop and at 390 (`docs/design/README.md`), with shadcn-svelte's charts on LayerChart and the shared motion (Motion 14, Svelte transitions, View Transitions; MA-182): the chat, Home and the dashboard as it grows, Audit and Files, Activity, Search and the Admin center; `src/lib/` holds the card types, formatting and view models that the iOS app's shell imports too; a PWA whose service worker caches the shell only and never a figure, with Web Push once installed; served from its own S3 + CloudFront at `dashboard-dev.mypaisapp.com` and `dashboard.mypaisapp.com`, which also serve the iOS app's `apple-app-site-association` file and the invite page (MA-73). |
 | `.maestro/` | Planned, phase 0 (MA-273): the local iOS and iPadOS Maestro E2E workspace (`config.yaml`, `subflows/`, `scripts/` for `xcrun simctl` Face ID / APNs / network toggling via `maestro_local.py`'s localhost bridge, `fixtures/` for Photos `addMedia` images and Local File Provider PDFs/workbooks, `screenshots/` and `flows/p00_*.yaml` to `p15_*.yaml`), driven locally across an isolated cloned simulator pool by `scripts/maestro_local.py` at £0/month and checked one file per invocation by `python3 scripts/maestro_local.py check-syntax` on Linux CI (`docs/RESEARCH.md` §8). |
-| `backend/tests/` | pytest: golden files for the wealth maths (the old tracker's cases, MA-105), property tests for the FX split, moto for AWS, respx for HTTP, recorded Claude responses for rendering. |
-| `scripts/` | The plan's checks today (`plan_sync.py`, `confluence_docs.py`, `roadmap.py`, `review_regress.py`; the checks on the boards' content were stopped by MA-303); from phase 0, the local stack in `scripts/local/` (MA-198), the seed (`scripts/seed.sh local` or `dev`, which loads the design figure set's illustrative household through the write service, MA-110), `scripts/security_scan.sh` (MA-267, MA-326, MA-363: the scans for secrets, SAST, dependencies and workflows, and on the laptop the Swift rules and the `ios` mode; the standards, the threat model and `/sec-check` are `docs/security/`), `scripts/smoke.py` (MA-268), `scripts/regression.py` (MA-269), and `scripts/maestro_local.py` (MA-273). |
+| `backend/tests/` | pytest: golden files for the wealth maths (the old tracker's cases, MA-105), property tests for the FX split, AWS's own DynamoDB Local in Docker for the adapters' integration tests (MA-387), moto for the rest of AWS, respx for HTTP, recorded Claude responses for rendering. |
+| `scripts/` | The plan's checks today (`plan_sync.py`, `confluence_docs.py`, `roadmap.py`, `review_regress.py`; the checks on the boards' content were stopped by MA-303); from phase 0, the local stack in `scripts/local/` (MA-198; in Docker since MA-387, run by `scripts/local/stack.sh`), the seed (`scripts/seed.sh local` or `dev`, which will load household-v5's illustrative household through MA-27's write service, MA-110), `scripts/security_scan.sh` (MA-267, MA-326, MA-363: the scans for secrets, SAST, dependencies and workflows, and on the laptop the Swift rules and the `ios` mode; the standards, the threat model and `/sec-check` are `docs/security/`), `scripts/smoke.py` (MA-268), `scripts/regression.py` (MA-269), and `scripts/maestro_local.py` (MA-273). |
 | `infra/` | Every AWS resource, Terraform only: `modules/mypaisa` holds the stack once (the Lambdas and their images, the REST API with its streaming route, Cognito, the Scheduler rules, DynamoDB, S3, the web app's S3 and CloudFront, the DNS records, the IAM roles, the budget and the alarms); `dev/` and `prod/` call it with their own settings and state; `modules/secrets` holds every SSM parameter, called by `dev-secrets/` and `prod-secrets/` with state of their own, so the plan on a pull request never reads one (MA-25); `bootstrap/` makes, once, the CI roles (`mypaisa-ci-image` among them, which alone pushes the images), and the ECR repository the images go to; they are built on GitHub's free arm64 runner (MA-237). `ARCHITECTURE.md` §17. |
 | `.github/workflows/` | The gates and a plan for both environments on every pull request, the ubuntu `ios-shell` job (Jest, tsc, eslint, prettier and the Metro bundle, `scripts/ios_gates.sh --no-xcode`; no job builds iOS, runs Xcode or analyses Swift, MA-166), and `scripts/web_gates.sh` (lockfile, api types, svelte-check, eslint, prettier, vitest, the build with its CSP, pnpm audit) runs in CI's Web job on every PR; Playwright runs on the laptop when Arun asks (MA-304), and axe and Argos run only in `qa-web.yml`, a GitHub workflow started by hand, never on the laptop (MA-303, MA-362); from `main`, build once, deploy dev, then prod after approval (the release deploys the backend and the web app only and never archives the iOS app, MA-166); a nightly drift check; all through OIDC. The app's TestFlight archive and upload run from the laptop (MA-166, MA-167). |
 | `docs/` | The mark, "Watcher" (MA-103): `mark.svg` and `mark-dark.svg` for light and dark grounds, `mark-animated.svg` and `mark-animated-dark.svg` for this page (the intro plays once, and Reduce Motion shows the final frame), `mark-small.svg` for 32 px and below and the favicon, `mark-icon.svg` and `mark-1024.png`, the source of the app icon (made in Icon Composer: default, dark, clear and tinted, MA-165), `mark-256.png` and `mark-64.png` for anywhere smaller. `docs/RESEARCH.md`, the research note. `docs/design/`, the design pages as source and the boards, drawn there (MA-260), the iOS boards in `ios-v1/` among them. |
@@ -206,7 +206,7 @@ except these tools.
 | --- | --- | --- | --- |
 | Git | recent | everything | |
 | uv | 0.12 or later | the package, its tests and tools (uv fetches Python 3.14 itself) | `brew install uv` |
-| Docker | recent, running | building the Lambda image locally | Docker Desktop, OrbStack or Colima |
+| Docker | recent, running | building the Lambda image locally, the local stack (MA-387), and the backend's tests, whose integration tests run against DynamoDB Local in Docker | Docker Desktop, OrbStack or Colima |
 | AWS CLI | v2 | every cloud operation, with the `agent-toolkit` profile | `brew install awscli` |
 | Terraform | 1.11 or later | `infra/` only | `brew install hashicorp/tap/terraform` (Terraform is no longer in Homebrew's core) |
 | GitHub CLI (`gh`) | recent | pull requests, reading the repository id for the OIDC trust | `brew install gh` |
@@ -243,11 +243,13 @@ git clone https://github.com/gilipersonal/mypaisa-agent.git && cd mypaisa-agent
 ### 2. The package and its checks
 
 ```bash
-uv sync                                       # Python 3.14 and every dependency, from the lockfile
-uv run ruff check . && uv run pyright && uv run pytest
+uv sync --directory backend                   # Python 3.14 and every dependency, from backend/uv.lock
+scripts/backend_gates.sh                      # every backend gate, as CI's Backend job runs them
 ```
 
-The tests run on fixtures and recordings and never reach AWS or a model.
+The tests run on fixtures, recordings and DynamoDB Local, and never reach AWS or a model. Docker must be running: the
+gate starts the local stack's `ddb` (MA-387) when it is not answering and stops it after if it started it, fails
+rather than skips with no Docker, and refuses while the owner's own database is up.
 
 ### 3. The Apple and Google accounts
 
@@ -390,7 +392,7 @@ and a day-75 `itms-beta://` update banner (`docs/RESEARCH.md` §8.8).
 
 ```bash
 corepack pnpm@12.16.1 --dir web install --frozen-lockfile   # the web app's packages, from the lockfile
-corepack pnpm@12.16.1 --dir web dev          # the SvelteKit dev server on localhost:5173; /v1 goes to the local backend on :8000
+corepack pnpm@12.16.1 --dir web dev          # the SvelteKit dev server on localhost:5173; /v1 goes to the local stack's api on :8787
 scripts/web_gates.sh                          # every web gate, as CI's Web job runs them
 corepack pnpm@12.16.1 --dir web exec playwright install chromium   # once (MA-304)
 corepack pnpm@12.16.1 --dir web test:e2e   # QA on request (MA-304, laptop): Playwright, every page at 390 and 1440, light and dark; axe and Argos only in qa-web.yml (MA-362)
@@ -404,14 +406,18 @@ created there, and an existing figure is corrected in place on its screen, as in
 ### 9. The seed, or the whole app on the laptop
 
 ```bash
-scripts/seed.sh dev                           # dev's illustrative household, from the design figure set (MA-110)
+scripts/seed.sh dev                           # dev's illustrative household, from household-v5 (MA-110)
 ```
 
 The seed is the only way data is written into dev (prod is filled only through the app). To run everything on the
-laptop instead, the local stack (MA-198, `scripts/local/`) starts a moto server for DynamoDB, S3 and SQS, the
-handlers behind one local app with the stream, the SvelteKit dev server and the simulator pointed at localhost, with
-a sign-in stub that answers only on localhost and an agent that replays recorded conversations; `scripts/seed.sh
-local` loads the same household.
+laptop instead, the local stack (MA-198, `scripts/local/`, in Docker since MA-387) runs `scripts/local/stack.sh up |
+down | reset | seed | check | ps | logs`: AWS's own DynamoDB Local, ElasticMQ for SQS, a moto server for S3, SNS and
+SSM, the OpenTelemetry Collector with Jaeger, WireMock for the price feeds, and the local app on 8787 with the
+handlers' stand-ins and the stream, a sign-in stub that answers only on localhost and an agent that replays recorded
+conversations; the SvelteKit dev server and the simulator point at it. DynamoDB Local's data is kept across `down`;
+S3's and the queues' data last until `down`. `scripts/seed.sh local` will load the same household once MA-110
+builds the seed. The moto server in the same process, with no Docker, stays as a second mode
+(`scripts/local/README.md`).
 
 ### 10. The first prices (phase 5)
 
@@ -432,8 +438,8 @@ it.
 | Tail a function's logs | `aws logs tail /aws/lambda/mypaisa-dev-agent --follow` |
 | Build and test the app as CI does | `npm ci --prefix ios && npx --prefix ios react-native spm && npm test --prefix ios && xcodebuild test -project ios/MyPaisa.xcodeproj -scheme "MyPaisa Dev" -destination "platform=iOS Simulator,name=iPhone 17 Pro"` |
 | Screenshot the booted simulator | `xcrun simctl io booted screenshot shot.png` |
-| Serve the web app locally | `corepack pnpm@12.16.1 --dir web dev` (the SvelteKit dev server on `localhost:5173`, `/v1` proxied to the backend on `:8000`) |
-| Run the whole app on the laptop | the local stack in `scripts/local/` (MA-198), then `scripts/seed.sh local` |
+| Serve the web app locally | `corepack pnpm@12.16.1 --dir web dev` (the SvelteKit dev server on `localhost:5173`, `/v1` proxied to the local stack's api on `:8787`) |
+| Run the whole app on the laptop | `scripts/local/stack.sh up`, then `scripts/local/stack.sh check` (MA-198, MA-387); `scripts/seed.sh local` once MA-110 builds the seed |
 | Replay failed messages or jobs from a dead-letter queue | `scripts/redrive.sh dev updates` (also `outbox`, `work`, `scheduler`) |
 | See this month's spend | `scripts/cost.sh` (AWS Cost Explorer plus the Anthropic usage report by model, against the Claude ceiling and the AWS budget) |
 
@@ -442,9 +448,7 @@ it.
 The gates run in CI on every pull request; run them before pushing:
 
 ```bash
-uv run ruff check . && uv run ruff format --check .
-uv run pyright
-uv run pytest --cov --cov-fail-under=90
+scripts/backend_gates.sh                                  # the backend's gates as CI runs them: ruff, pyright, layers, pytest at 90%; Docker running (MA-387)
 terraform fmt -check -recursive infra
 for env in dev prod; do terraform -chdir=infra/$env validate; done
 tflint --recursive

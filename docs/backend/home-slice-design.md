@@ -1,6 +1,6 @@
 # Home, end to end: the backend design
 
-10 Dec 2026 (MA-387, MA-388). Nothing here is built yet; ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
+10 Dec 2026 (MA-387, MA-388). Section 5a, the local stack in Docker, is built (MA-387); the rest is not built yet. ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
 dependency injection, a repository layer and a service layer, and the best known techniques for agents.
 
 ## 1. What Home asks for
@@ -35,14 +35,15 @@ Home's cards and where each one's maths comes from:
 | What moved and saving split | the attribution engine (phase 5 and 9) | stays on the stub |
 | Invested against owed | the Projection (phase 7) | stays on the stub |
 
-So H1 serves the hero and seven cards from the backend. The other four stay on the stub until their screen's
-turn, by the same screen-by-screen rule.
+So H1 serves the hero and seven cards from the backend, What we own and owe among them. The other five cards stay on
+the stub until their screen's turn, by the same screen-by-screen rule; by card id they are `due`, `cash-flow`,
+`moved`, `saving` and `invested-owed`.
 
 ## 2. The slices
 
 | Slice | What lands | Stories |
 | --- | --- | --- |
-| **H1** | The local stack in Docker (MA-387); records in DynamoDB, seeded with household-v5; the Overview's hero and seven cards plus What we own and owe, computed in Python; `GET /v1/overview`, `/v1/own-owe` and `/v1/rates`; the web app reads those three from the api | MA-387, MA-270, MA-27, MA-33, MA-110, MA-388 |
+| **H1** | The local stack in Docker (MA-387); records in DynamoDB, seeded with household-v5; the Overview's hero and seven cards, What we own and owe among them, computed in Python; `GET /v1/overview`, `/v1/own-owe` and `/v1/rates`; the web app reads those three from the api | MA-387, MA-270, MA-27, MA-33, MA-110, MA-388 |
 | **H2** | A correction in place, for real: `PATCH /v1/records/{id}` through the one write service, the event and its hash-chained audit row in one transaction | MA-28, MA-74 |
 | **H3** | Live prices and rates: ECB's daily rates and Twelve Data's prices, fetched on a schedule and stored as `Valuation` rows | MA-22 (your free key into SSM), and the price story |
 | **H4** | Home on dev in AWS: the FastAPI Lambda, Cognito sign-in and the api domain | MA-266, MA-347, MA-109, MA-75, MA-144 |
@@ -51,7 +52,8 @@ H1 runs entirely on the laptop, on a local stack that runs all in Docker, with A
 
 ## 3. The layers
 
-`backend/CLAUDE.md` already sets them, and `lint-imports` enforces them. The arrows point one way only:
+`backend/CLAUDE.md` sets the four layers today and will set the two new packages (MA-388 adds `wealth/` and `registry/`
+to it), and `lint-imports` enforces them. The arrows point one way only:
 
 ```
 api  ──►  services  ──►  repositories (ports: Protocols)  ──►  domain
@@ -90,6 +92,7 @@ class Container:
     rates: RatesRepository
     uow: UnitOfWork          # H2
     clock: Clock
+    probes: tuple[ReadinessProbe, ...]   # /v1/health/ready asks each
 
 def build_container(settings: Settings) -> Container:
     table = DynamoTable(boto3_client("dynamodb", endpoint=settings.dynamodb_endpoint), settings.table_name)
@@ -112,12 +115,14 @@ async def overview(service: OverviewServiceDep, me: CurrentMember, view: str, cu
     return OverviewOut.from_domain(await service.overview(me, view, currency))
 ```
 
-A test builds `create_app(settings, Container(records=InMemoryRecords(...), ...))` from `tests/fakes.py`. No test
+`create_app(settings, container)` replaces today's `create_app(settings, probes)`: the readiness probes move inside
+the container. A test builds `create_app(settings, Container(records=InMemoryRecords(...), ...))` from `tests/fakes.py`. No test
 reaches AWS: the adapters' own tests run against DynamoDB Local (section 5a).
 
-**Who is asking (`CurrentMember`).** One dependency answers it everywhere. On the laptop in H1 it reads a
-`X-Dev-Member` header and refuses it outside `environment == "local"`; a test proves that refusal. In H4,
-Cognito's authorizer (MA-75) replaces the provider and no router changes. The service applies the view rule
+**Who is asking (`CurrentMember`).** One dependency answers it everywhere, and no header path enters `backend/src`.
+On the laptop the local app (`scripts/local/app.py`, which wraps `create_app`) overrides `CurrentMember` from the
+stub's bearer token (`POST /v1/auth/local`), as the stub sign-in already works. Deployed apps answer it from
+Cognito's authorizer (MA-75, in H4), and no router changes. The service applies the view rule
 (§4.5): a member sees the household and their own tab, and a view they have no tab for is answered for the
 household.
 
@@ -132,9 +137,10 @@ household.
   (2 Dec 2026). A record's state is the fold of its events through its kind's handler.
 - **Figures are views.** H1 computes them on read: 103 records (93 assets, 10 debts) take well under a millisecond. The materialised
   `NetWorth` view arrives once prices and the nightly job do (H3).
-- **The seed (MA-110)** is `python -m mypaisa_agent.seed --target local|dev`. It reads
-  `docs/design/figures/household-v5.json`, made-up figures in the real household's shape, and writes through the
-  same write service, so every seeded row has its audit row (`actor: system:migration`, `via: migration`). Dev is
+- **The seed (MA-110)** will be `python -m mypaisa_agent.seed --target local|dev`. It will read
+  `docs/design/figures/household-v5.json`, the web app's default figure set since MA-380, made-up figures in the real
+  household's shape, and write through MA-27's write service, so it waits for MA-27 (the phase is an open question
+  on MA-110), so every seeded row has its audit row (`actor: system:migration`, `via: migration`). Dev is
   seeded only through `scripts/seed.sh dev` (`.claude/rules/aws-changes.md`). Your real figures never go to dev
   or the repo: they reach prod only through the app's Excel importer (MA-111).
 - **Keys (single table).** `pk = PORTFOLIO#<id>`, with `sk = RECORD#<id>`, `EVENT#<record>#<seq>`,
@@ -152,28 +158,35 @@ only.
 | --- | --- | --- | --- | --- |
 | `ddb` | DynamoDB | `amazon/dynamodb-local`, AWS's own (239 MB) | 8000 | H1 |
 | `sqs` | SQS, FIFO and dead letters | `softwaremill/elasticmq-native` (33 MB) | 9324 | H1 (the local stack's queues); the chat's turn |
-| `aws` | S3, SNS, SSM | `motoserver/moto` (107 MB) | 5000 | H1 (the local stack's buckets) |
-| `otel` | The OpenTelemetry pipeline to X-Ray | `otel/opentelemetry-collector-contrib` (105 MB) | 4317, 4318 | H1 (every request traced) |
+| `aws` | S3, SNS, SSM | `motoserver/moto` (107 MB); its data is lost on `down` | 5000 | H1 (the local stack's buckets) |
+| `otel` | The OpenTelemetry pipeline to X-Ray | `otel/opentelemetry-collector-contrib` (105 MB) | 4317, 4318 | H1: up and accepting OTLP; nothing sends spans until MA-266 wires OpenTelemetry into the app |
 | `jaeger` | X-Ray's trace view | `jaegertracing/jaeger` (53 MB) | 16686 (UI) | H1 |
-| `prices` | Twelve Data and ECB, replayed from recorded answers | `wiremock/wiremock` (126 MB) | 8089 | H3 |
+| `prices` | Twelve Data and ECB, to be replayed from recorded answers | `wiremock/wiremock` (126 MB); only a `/ping` mapping today, the recordings come with H3's price story | 8089 | H3 |
 | `api` | The api and stream Lambdas behind API Gateway | the local app (MA-198's stand-ins and the scripted agent) on the backend's locked dependencies, from `scripts/local/docker/api.Dockerfile`; the shipped image never holds the stand-ins | 8787 | H1: the web app's Vite proxy already sends `/v1` there |
 | `stream` (profile `images`) | The shipped `stream` image itself | built from the repo's `Dockerfile` (on AWS's Lambda Python base) | 8790 | proof the shipped image runs |
-| `fn-*` (with the first handler, MA-266) | Each Lambda handler | our own `lambda` image, run by the Lambda Runtime Interface Emulator its AWS base carries | 9000 and up | H4, MA-347 |
+| `fn-*` (with the first handler, MA-266, MA-347) | Each Lambda handler | our own `lambda` image, run by the Lambda Runtime Interface Emulator its AWS base carries | 9000 and up | H4, MA-347 |
 
 About 0.9 GB to download the first time, all of it from Docker Hub, Amazon's public ECR and GitHub's registry.
 
 - **`scripts/local/stack.sh up | down | reset | seed | check | ps | logs`** starts and stops the stack, empties a
-  database, seeds it (through MA-110's seed, once MA-27's records exist), proves every service and the chat journey
-  through them, and follows the logs. The data lives in named volumes, so a restart keeps it.
-- **No credentials:** every client sends a dummy key pair to a loopback endpoint (`MYPAISA_*_ENDPOINT`), so no AWS
-  role or token is ever used on the laptop.
-- **The same shapes as AWS:** the table, the queues and the buckets are created from the same definitions
-  Terraform uses, and a test checks the two agree.
+  database, seeds it (through MA-110's seed, once MA-27's records exist; until then `seed` exits 3 and loads
+  nothing), checks it, shows its containers and follows the logs. `check` reads only: it proves each service answers
+  and runs the chat journey, matched to its own message, through them. Only `ddb` and `api` have health checks, so
+  `up` waits for those two to be healthy and for the others to have started. DynamoDB Local's data lives in a named
+  volume, so `down` and `up` keep it; S3's and the queues' data last until `down`.
+- **No credentials:** every client sends a dummy key pair to a loopback endpoint, or inside the network a stand-in's
+  service name (`MYPAISA_*_ENDPOINT`), so no AWS role or token is ever used on the laptop.
+- **The same shapes as AWS, where Terraform has them:** the table is made in Terraform's shape, held equal by
+  `backend/tests/local/test_table_definition.py`, which refuses any block it does not know, and the four buckets
+  (documents, exports, imports and site) are the parts Terraform makes, held equal by a test. Terraform makes no queue
+  yet: the queues and their dead-letter queues are written by hand in `scripts/local/docker/elasticmq.conf` after
+  ARCHITECTURE §19.3, held equal to `scripts/local/config.py` by a test.
 - **The web app stays on the host:** `pnpm dev` keeps its instant reload, with Vite proxying `/v1` to the `api`
-  container. A `web` profile can serve the built app from nginx when the static build itself needs testing.
+  container.
 - **Tests:** the adapters' integration tests run against `ddb`, on the laptop and in CI, where the Backend job runs
-  the same image as a service container. The gate fails, rather than skips, when Docker is not running. Unit and
-  service tests stay on the in-memory fakes.
+  the same image as a service container. The gate starts `ddb` only when it is not answering, and stops it if it
+  started it; it fails, rather than skips, when Docker is not running, and refuses while the owner's database is up.
+  Unit and service tests stay on the in-memory fakes.
 - **Not simulated:**
   - **Sign-in** (Cognito with Apple, Google and passkeys): the laptop keeps the dev sign-in stub. Real sign-in is
     tested on dev in H4.
@@ -185,12 +198,18 @@ About 0.9 GB to download the first time, all of it from Docker Hub, Amazon's pub
     Hub; moto covers S3).
 - **IAM and throughput limits** are not simulated either. H4 runs the integration tests once against dev's real
   resources.
-- **Two databases, kept apart** (Arun, 10 Dec 2026: "My real file, laptop only"). The default volume holds
-  household-v5; agents, tests and CI use only it. The owner's volume holds his own figures and names, seeded by
-  `stack.sh seed --owner` from his git-ignored `.local/household-local.json` at run time. Only he runs it: it
-  refuses any endpoint that is not loopback and any environment but `local`, no agent reads the file or runs that
-  seed, and nothing from it reaches the repo or AWS. `stack.sh up --owner` serves Home from his volume; plain `up`
-  serves household-v5. The threat model carries it as part of asset A12.
+- **Two databases, kept apart** (Arun, 10 Dec 2026: "My real file, laptop only"). The default volume will hold
+  household-v5; agents, tests and CI use only it. The owner's volume, `mypaisa-local-ddb-owner`, will hold his own
+  figures and names, seeded by `stack.sh seed --owner` from his git-ignored `.local/household-local.json` at run
+  time, once MA-110 builds the seed; while it is up, DynamoDB Local serves it on 127.0.0.1:8000 with no sign-in.
+  Only he runs it: `--owner` needs an interactive terminal and is refused inside Claude Code and its agents;
+  `seed --owner` refuses unless the owner's volume is up, and plain `seed` refuses while it is. The seed's refusals
+  of an endpoint that is not loopback and of any environment but `local` are MA-110's to build. The owner's database
+  is found by its volume, whatever the compose project's name; `stack.sh check`, the backend gate and the
+  integration tests' conftest refuse while it is up, and shell tests with a fake `docker` prove each refusal. No
+  agent reads the file or runs that seed, and nothing from it reaches the repo or AWS. `stack.sh up --owner` serves
+  his volume; plain `up` serves household-v5's. Home shows real figures only once MA-110 and MA-388 land. The
+  threat model carries it as part of asset A12.
 - **MA-387** carries this (Phase 0, MA-9, beside MA-198). It is built first, before MA-270, because MA-270's tests
   need `ddb`.
 
@@ -207,8 +226,8 @@ backend's own regression set.
 
 - `ApiWealthSource` (`web/src/lib/api/wealth-api.ts`) implements `overview`, `ownOwe` and `rates` through the typed
   client (`openapi-fetch`, types generated from `backend/openapi.json`).
-- `CompositeWealthSource` routes each method to the api or to the stub. For `overview`, it puts the four
-  still-stubbed cards (due, cash flow, moved, invested against owed) back in their places by card id. The list of
+- `CompositeWealthSource` routes each method to the api or to the stub. For `overview`, it puts the five
+  still-stubbed cards (`due`, `cash-flow`, `moved`, `saving`, `invested-owed`) back in their places by card id. The list of
   stubbed cards is one constant, and it shrinks screen by screen.
 - A setting, `VITE_WEALTH_SOURCE=api|stub`, chooses the source. The dev server uses `api` when the local stack
   runs. A build keeps `stub` until H4 puts the api on dev.
@@ -222,8 +241,8 @@ backend's own regression set.
 - **Services:** against the in-memory fakes.
 - **Adapters:** against DynamoDB Local: round-trips, the `Scan` refusal, cursor tampering refused, and in H2 a change
   without its audit row refused.
-- **Api:** httpx against `create_app` with fakes: each route, each problem (a view you may not see is a 404,
-  `X-Dev-Member` outside local is refused), and `openapi.json` not stale.
+- **Api:** httpx against `create_app` with fakes, `CurrentMember` overridden as the local app does: each route, each
+  problem (a view you may not see is a 404), and `openapi.json` not stale.
 - **Golden parity:** section 6.
 - **Gates:** `scripts/backend_gates.sh` (lock, ruff, format, pyright strict, import layers, pytest with 90% branch
   coverage, audit), and the web gate for the web side.
@@ -269,7 +288,8 @@ then. The outline:
 ## 11. Decisions (10 Dec 2026)
 
 1. **The layers and DI** of sections 3 and 4: recorded in ARCHITECTURE.md §12.1.
-2. **Server-composed screens:** the backend composes each screen's document, words included (§8.3, §12.1).
+2. **Server-composed screens:** the backend composes each screen's document (§8.3, §12.1). That it composes the
+   words too ("words included") is a proposal put to Arun on MA-388, not yet his decision.
 3. **The stories:** MA-387 (the local stack in Docker, Phase 0) and MA-388 (Home reads the api, Phase 2), with
    their plan bullets, trace rows and estimates.
 4. **DynamoDB Local** over moto, and **the whole local stack in Docker** (section 5a, ARCHITECTURE.md §17.1).

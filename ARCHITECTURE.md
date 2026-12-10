@@ -2021,15 +2021,16 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   `Local figures`. `MYPAISA_LOCAL_FIGURES` names another path. The plugin is
   on only in the dev server, in development mode, with that flag: a build,
   `pnpm preview`, Vitest and CI get `null` and never read the file, and
-  plain `pnpm dev` stays on the default set. Since MA-387 the same file can
-  also seed the Docker stack's owner database (`stack.sh seed --owner`, run by
-  the owner alone, §17.1), so Home read from the api shows his figures on his
-  laptop. The web gate proves it with a
+  plain `pnpm dev` stays on the default set. The web gate proves it with a
   canary: its one build runs with the flag on and a canary file holding a
   random marker, and fails if the marker, or a file named
   `household-local*`, is in the build (`scripts/web_gates.sh`, its selftest
   cases in `scripts/web_gates_selftest.sh`; the plugin's own cases in
-  `web/src/lib/stub/local-figures.test.ts`). In CI, `scripts/privacy_gate.py
+  `web/src/lib/stub/local-figures.test.ts`). The same file will also seed
+  the Docker stack's owner database (`stack.sh seed --owner`, run by the
+  owner alone, §17.1) once MA-110 builds the seed: MA-387 made the database,
+  and until then the seed loads nothing. Home read from the api will show
+  his figures on his laptop once MA-388 lands too. In CI, `scripts/privacy_gate.py
   ci` runs in the Security job after its `selftest`: it refuses a tracked
   file under `.local/` or named `household-real*`, `household-local*` or
   `privacy-terms*`; a `household-v5.json` that differs from its generator's
@@ -2282,8 +2283,10 @@ arrive": the sender's span and the door's event on the same trace.
   observed goes through `POST /v1/telemetry` (MA-234), a route of the api like
   any other, authorised the same way: no CloudWatch RUM script, no identity
   pool for it, no third party.
-- **The local stack** (§17.1) exports spans to the OpenTelemetry Collector
-  in Docker, which shows them in Jaeger (MA-387), or into memory for tests. **The leak test** (MA-232): a recorded conversation with figures,
+- **The local stack** (§17.1) runs the OpenTelemetry Collector and Jaeger
+  in Docker (MA-387), up and accepting OTLP; nothing sends them spans yet.
+  Spans come once MA-266 wires OpenTelemetry into the app, the local app
+  included; tests export into memory. **The leak test** (MA-232): a recorded conversation with figures,
   names and a statement replays on the local stack, and no span attribute,
   span name, log line or metric line holds a prompt, a reply, an amount, a
   name, a token or an account number. It runs in CI with the other gates, and
@@ -2772,7 +2775,7 @@ the error classes) beside them:
 | Layer | Holds | May import |
 | --- | --- | --- |
 | `api/` (controllers) | FastAPI routers under `/v1/`, request and response schemas apart from the domain, dependency wiring from the app the request reached, the app factory, and service errors mapped to RFC 9457 problems | everything below; the only layer that knows HTTP |
-| `services/` | The use cases: take repositories by constructor, return domain objects, raise `core.errors` | repositories, domain, core |
+| `services/` | The use cases: take repositories by constructor, return domain objects, raise `core.errors` | repositories, wealth (from MA-388), domain, core |
 | `repositories/` | The ports as Protocols; the adapters implement them (the DynamoDB single-table registry of §4.8 and MA-270, S3, SSM), so a service never imports boto3 and a test passes an in-memory fake | domain, core |
 | `domain/` | Entities and value objects as frozen Pydantic v2 models | nothing with I/O: no settings, no boto3, no anthropic |
 
@@ -2796,14 +2799,16 @@ service layer"; `docs/backend/home-slice-design.md`).** Two packages join the fo
 
 Dependencies are injected by constructor, wired once. `api/container.py` is the composition root: a frozen
 `Container` holds one adapter per port for the environment (DynamoDB Local on the laptop, the real table in AWS),
-`create_app(settings, container)` keeps it on the app, and FastAPI's `Depends` builds each service from it per
-request; there is no module global, no service locator and no DI framework, and a test passes a `Container` of
+`create_app(settings, container)` keeps it on the app in place of today's `create_app(settings, probes)`, the
+readiness probes moving inside the container, and FastAPI's `Depends` builds each service from it per request; there is no module global, no service locator and no DI framework, and a test passes a `Container` of
 in-memory fakes. `lint-imports` adds three contracts: `wealth` imports only `domain`, `services` never imports
-`registry`, and only `api/container.py` imports it. Who is asking is one dependency, `CurrentMember`: on the
-laptop it reads `X-Dev-Member`, refused outside `local`; on AWS the authorizer of MA-75 answers it, and no router
-changes. **The backend composes each screen's document, words included (§8.3)**, so both doors render it as given
-and work out no figure; a golden test holds the backend's Home equal to the web stub's, figure for figure and word
-for word, on household-v5 in every view and currency, until the stub retires. An agent's tools (MA-271) call the
+`registry`, and only `api/container.py` imports it. Who is asking is one dependency, `CurrentMember`, and no header path enters `backend/src`: on the
+laptop the local app (`scripts/local/app.py`, which wraps `create_app`) overrides it from the stub's bearer token
+(`POST /v1/auth/local`), as the stub sign-in already works; deployed apps answer it from the authorizer of MA-75,
+and no router changes. **The backend composes each screen's document (§8.3)**, so both doors render it as given and
+work out no figure. That it composes the words too is a proposal put to Arun on MA-388, not yet his decision. A
+golden test holds the backend's Home equal to the web stub's, figure for figure (and word for word, if the words
+move to the backend), on household-v5 in every view and currency, until the stub retires. An agent's tools (MA-271) call the
 same services through the same container, so a figure has one code path whether a screen or the chat states it.
 
 ---
@@ -3251,24 +3256,41 @@ decided last, after phase 15.
 **Local development** runs the whole app on the laptop (MA-198), its
 stand-ins for AWS in Docker since MA-387 (Arun, 10 Dec 2026: "lets do all
 docker approach"). One compose file, `scripts/local/compose.yaml`, run by
-`scripts/local/stack.sh up | down | reset | seed | logs`, starts AWS's own
-DynamoDB Local (`ddb`), ElasticMQ for SQS with FIFO queues and dead letters
-(`sqs`), a moto server for S3, SNS and SSM (`aws`), the OpenTelemetry
-Collector with Jaeger (`otel`, `jaeger`), WireMock replaying recorded answers
-from Twelve Data and the ECB (`prices`), and the local app itself (`api`, on
-8787, where the web app's Vite proxy sends `/v1`), built from
-`scripts/local/docker/api.Dockerfile` on the backend's locked runtime
-dependencies (the stand-ins below never enter a shipped image); the
-`images` profile (`stack.sh up --images`) also runs the shipped `stream`
+`scripts/local/stack.sh up | down | reset | seed | check | ps | logs`, starts
+AWS's own DynamoDB Local (`ddb`, its data in a named volume, kept across
+`down`), ElasticMQ for SQS with FIFO queues and dead letters (`sqs`), a moto
+server for S3, SNS and SSM (`aws`; its data, like the queues', is lost on
+`down`), the OpenTelemetry Collector with Jaeger (`otel`, `jaeger`, up and
+accepting OTLP; nothing sends them spans until MA-266 wires OpenTelemetry
+into the app, §9.3), WireMock for the price feeds (`prices`, only a `/ping`
+mapping today; Twelve Data's and the ECB's recorded answers will come with
+H3's price story, and the live feed with MA-22's key), and the local app
+itself (`api`, on 8787, where the web app's Vite proxy sends `/v1`), built
+from `scripts/local/docker/api.Dockerfile` with MA-198's stand-ins on the
+backend's locked dependencies (the stand-ins never enter a shipped image);
+the `images` profile (`stack.sh up --images`) also runs the shipped `stream`
 image from the repo's `Dockerfile` on 8790, and a profile running the
 `lambda` image under the Lambda Runtime Interface Emulator comes with the
-first handler (MA-266, MA-347). Every image is pinned by digest, every port binds to
-127.0.0.1, every client sends a dummy key pair to a loopback endpoint, and
-the table, queues and buckets are made from the same definitions Terraform
-uses, checked equal by a test. Sign-in, Claude and push are not simulated:
+first handler (MA-266, MA-347). Only `ddb` and `api` have health checks:
+`up` waits for those two to be healthy and for the others to have started.
+Every image is pinned by digest, every port binds to 127.0.0.1, and every
+client sends a dummy key pair to a loopback endpoint, or inside the network
+a stand-in's service name. The table is made in Terraform's shape, held
+equal by `backend/tests/local/test_table_definition.py`, which refuses any
+block it does not know; the four buckets (documents, exports, imports and
+site) are the parts Terraform makes, held equal by a test. The queues and
+their dead-letter queues are written by hand in
+`scripts/local/docker/elasticmq.conf` after §19.3, held equal to
+`scripts/local/config.py` by a test, and follow §19.3 by hand until
+Terraform makes the queues. `stack.sh check` reads only: it proves each
+service answers and runs the chat journey, matched to its own message,
+through them, and it refuses while the owner's database (below) is up.
+Sign-in, Claude and push are not simulated:
 the sign-in stub and the scripted agent below stand in, and IAM and
-throughput limits are first met on dev. Before MA-387 the stand-ins were a
-moto server in the same process (no Docker). The handlers run behind one local ASGI app,
+throughput limits are first met on dev. Before MA-387 the default was a moto
+server in the same process, with no Docker; that mode stays
+(`scripts/local/run.py`), and the backend's tests of the local app run that
+way. The handlers run behind one local ASGI app,
 the SSE stream included; the SvelteKit dev server; the iOS simulator pointed at
 localhost; and a localhost-only sign-in stub, compiled out of every deployed
 build. The agent runs either against the dev Claude key or in a scripted mode
@@ -3279,20 +3301,30 @@ on the wire of §19, which MA-30 and MA-31 replace. The same code also runs agai
 MyPaisa Dev build on the simulator or a device against `api-dev`, the web app
 from `localhost` against `api-dev`, and the dev Cognito pool for sign-in.
 
-**Data.** Dev and the laptop are seeded and hydrated with one illustrative
-household of every kind, in the UK and India, with years of events (salary
-history, EMIs paid, valuations, SIPs, statements), from the design figure set
-(`docs/design/figures/household-v4.json`) that the boards and the prototype
-also use. Since MA-378 a second set, household-v5, has the shape of the
-owner's own household with made-up figures (§8.4); the real figures load only
-in the dev server on the owner's laptop, from a file git ignores, and are
-never seed data for the repo, its tests, CI or dev. In the Docker stack
-(MA-387) they live in a database of their own: `stack.sh seed --owner`, which
-only the owner runs (Arun, 10 Dec 2026: "My real file, laptop only"), reads
-`.local/household-local.json` at run time into a separate Docker volume,
-refuses any endpoint that is not loopback and any environment but `local`,
-and is never run by an agent; the default volume, which agents, tests and CI
-use, holds household-v5. A generator writes it through the write service, and
+**Data.** Dev and the laptop will be seeded and hydrated by MA-110 with one
+illustrative household of every kind, in the UK and India, with years of
+events (salary history, EMIs paid, valuations, SIPs, statements), from
+household-v5 (`docs/design/figures/household-v5.json`), the web app's
+default figure set since MA-380. MA-110 writes through MA-27's write
+service, so it waits for MA-27; the phase is an open question on MA-110.
+household-v5 has the shape of the owner's own household with made-up
+figures (§8.4); the real figures load only in the dev server on the owner's
+laptop, from a file git ignores, and are never seed data for the repo, its
+tests, CI or dev. In the Docker stack (MA-387) they have a database of their
+own: the volume `mypaisa-local-ddb-owner`, served by DynamoDB Local on
+127.0.0.1:8000 with no sign-in while it is up. `stack.sh seed --owner`,
+which only the owner runs (Arun, 10 Dec 2026: "My real file, laptop only"),
+will read `.local/household-local.json` at run time into it once MA-110
+builds the seed; until then the seed exits 3 and loads nothing, and its
+refusals of an endpoint that is not loopback and of any environment but
+`local` are MA-110's to build. `--owner` needs an interactive terminal and
+is refused inside Claude Code and its agents; `seed --owner` refuses unless
+the owner's volume is up, and plain `seed` refuses while it is. The owner's
+database is found by its volume, whatever the compose project's name:
+`stack.sh check`, the backend gate and the integration tests' conftest
+refuse while it is up, and shell tests with a fake `docker` prove each
+refusal. The default volume, which agents, tests and CI use, will hold
+household-v5. A generator writes it through the write service, and
 `scripts/seed.sh local|dev` loads it and can wipe and reseed (MA-110); that is
 the only way dev data is written. Arun's samples (statements, a CAS, a broker
 export, payslips, an LIC statement) stay outside the repo and shape the
