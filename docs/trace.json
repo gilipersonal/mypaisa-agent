@@ -6058,7 +6058,9 @@
         "web/src/lib/auth/**",
         "web/src/lib/components/auth/**",
         "web/src/lib/test-ids.ts",
-        "ios/MyPaisaCore/Testing/TestIDs.swift"
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Theme/MPColor.swift",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/skel*.colorset/**"
       ],
       "notes": "Arun, 10 Dec 2026: \"I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)\". Widened the same day: \"I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....\" Web app only: iOS waits for Arun's word (1 Dec 2026). Its options round is docs/design/reviews/MA-390/. Widened again the same day: \"Also I need a good looking animation/transition effect for light/dark mode\"; its own options round (Web v5 \u00b7 Theme change 2a to 2c). Arun picked 1c, the curtain, then one reveal, on Thu 10 Dec 2026 (docs/design/reviews/MA-390/decision.md); spec: Web v5 · Splash and loading 1c. Drawn: the splash on a hard refresh; Drawn: signing in and signing out; Drawn: the sign-out confirmation; Drawn: the loading animation on every screen: Home, a list, a record and the chat, and the rule the rest follow. Arun picked 2a, the light spreads from your tap, on Thu 10 Dec 2026; spec: Web v5 · Theme change 2a. Drawn: the change between light and dark."
     },

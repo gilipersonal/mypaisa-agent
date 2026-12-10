@@ -66,8 +66,8 @@
   --mp-meter: #2453C9;       /* spend and budget meters */
   --mp-track: #BEC1C8;       /* the empty part of a bar or meter: plainly there at 25% brightness on a card, the page, a fill and the hero (MA-181, MA-240) */
   --mp-mask: #D0C9BE; --mp-mask-hero: #3A5284;   /* privacy placeholders: plainly there, never mistaken for text */
-  --mp-skel-fill: color-mix(in srgb, var(--mp-ink) 14%, var(--mp-surface));   /* a placeholder before its figures (MA-390 1c): seen at 25%, never read */
-  --mp-skel-hero: color-mix(in srgb, var(--mp-hero-ink) 16%, var(--mp-hero));   /* the same on the hero */
+  --mp-skel-fill: #DEDFE0;   /* a placeholder before its figures (MA-390 1c): ink at 14% over the surface; seen at 25%, never read */
+  --mp-skel-hero: #39455A;   /* the same on the hero: its ink at 16% over the navy */
   --mp-shadow: 0 1px 2px rgba(20, 23, 31, 0.06), 0 8px 24px rgba(20, 23, 31, 0.06);
   color-scheme: light;
 }
@@ -118,8 +118,8 @@
   --mp-meter: #8FB2FF;
   --mp-track: #485160;      /* plainly there on the hero at 25% too (MA-240) */
   --mp-mask: #414D64; --mp-mask-hero: #40598A;
-  --mp-skel-fill: color-mix(in srgb, var(--mp-ink) 15%, var(--mp-surface));   /* a placeholder before its figures (MA-390 1c): seen at 25%, never read */
-  --mp-skel-hero: color-mix(in srgb, var(--mp-hero-ink) 16%, var(--mp-hero));   /* the same on the hero */
+  --mp-skel-fill: #363D46;   /* a placeholder before its figures (MA-390 1c): ink at 15% over the surface; seen at 25%, never read */
+  --mp-skel-hero: #3F4B62;   /* the same on the hero: its ink at 16% over the navy */
   --mp-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
   color-scheme: dark;
 }
@@ -170,8 +170,8 @@
     --mp-meter: #8FB2FF;
     --mp-track: #485160;
     --mp-mask: #414D64; --mp-mask-hero: #40598A;
-    --mp-skel-fill: color-mix(in srgb, var(--mp-ink) 15%, var(--mp-surface));   /* a placeholder before its figures (MA-390 1c): seen at 25%, never read */
-    --mp-skel-hero: color-mix(in srgb, var(--mp-hero-ink) 16%, var(--mp-hero));   /* the same on the hero */
+    --mp-skel-fill: #363D46;   /* a placeholder before its figures (MA-390 1c): ink at 15% over the surface; seen at 25%, never read */
+    --mp-skel-hero: #3F4B62;   /* the same on the hero: its ink at 16% over the navy */
     --mp-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
     color-scheme: dark;
   }
