@@ -139,8 +139,8 @@ household.
   `NetWorth` view arrives once prices and the nightly job do (H3).
 - **The seed (MA-110)** will be `python -m mypaisa_agent.seed --target local|dev`. It will read
   `docs/design/figures/household-v5.json`, the web app's default figure set since MA-380, made-up figures in the real
-  household's shape, and write through MA-27's write service, so it waits for MA-27 (the phase is an open question
-  on MA-110), so every seeded row has its audit row (`actor: system:migration`, `via: migration`). Dev is
+  household's shape, and write through MA-27's write service, so it comes after MA-27 in phase 2 (Arun, 10 Dec 2026),
+  and every seeded row has its audit row (`actor: system:migration`, `via: migration`). Dev is
   seeded only through `scripts/seed.sh dev` (`.claude/rules/aws-changes.md`). Your real figures never go to dev
   or the repo: they reach prod only through the app's Excel importer (MA-111).
 - **Keys (single table).** `pk = PORTFOLIO#<id>`, with `sk = RECORD#<id>`, `EVENT#<record>#<seq>`,
@@ -288,8 +288,9 @@ then. The outline:
 ## 11. Decisions (10 Dec 2026)
 
 1. **The layers and DI** of sections 3 and 4: recorded in ARCHITECTURE.md §12.1.
-2. **Server-composed screens:** the backend composes each screen's document (§8.3, §12.1). That it composes the
-   words too ("words included") is a proposal put to Arun on MA-388, not yet his decision.
+2. **Server-composed screens, words included:** the backend composes each screen's document, its words with its
+   figures (§8.3, §12.1); Arun, 10 Dec 2026, on MA-388.
+6. **The seed in phase 2:** MA-110 moves from phase 0 to phase 2, after MA-27's write service (Arun, 10 Dec 2026).
 3. **The stories:** MA-387 (the local stack in Docker, Phase 0) and MA-388 (Home reads the api, Phase 2), with
    their plan bullets, trace rows and estimates.
 4. **DynamoDB Local** over moto, and **the whole local stack in Docker** (section 5a, ARCHITECTURE.md §17.1).

@@ -397,22 +397,13 @@ Claude's:
   default, for agents, tests and CI; and the owner's own figures, in the
   volume `mypaisa-local-ddb-owner`, to be seeded only by him
   (`stack.sh seed --owner`) from his git-ignored file, on his laptop only;
-  the seeding itself is MA-110's, as it writes through MA-27's write
-  service, and until then the seed loads nothing. The adapters' integration
+  the seeding itself is MA-110's, in phase 2, as it writes through MA-27's
+  write service, and until then the seed loads nothing. The adapters' integration
   tests run against DynamoDB Local on the laptop and in CI.
 - **Large Confluence pages published whole (MA-389):** a page over about
   100 KB (Phase 0's is 163 KB) is sent from its generated file's bytes, not
   retyped by a publish lane, so an image's caption can change too (targeted
   edits cannot reach an image block).
-- **The seed (MA-110):** dev and the laptop seeded and hydrated with one
-  illustrative household of every kind, in the UK and India, with years of
-  events (salary history, EMIs paid, valuations, SIPs, statements), from
-  household-v5 (`docs/design/figures/household-v5.json`), the web app's
-  default figure set since MA-380. A generator writes it through MA-27's
-  write service, so it waits for MA-27; the phase is an open question on
-  MA-110; `scripts/seed.sh local|dev` loads it,
-  the only way dev data is written; one command wipes and reseeds, and it
-  refuses to run against prod.
 - **The boards (MA-158, MA-160, MA-161):** boards for every story with UI
   drawn ahead of it in Claude Design (MA-158), with the board fixes found by
   its review and MA-156's applied to them, in the repo since MA-260 (MA-160);
@@ -1001,8 +992,7 @@ bench (MA-165, MA-166), `maestro_local.py selftest`, `maestro_local.py check-syn
 cloned Apple Silicon simulators (`375`, `402`, `834`, `1032`, `1376 pt`, MA-273),
 and `ExportOptions-Internal.plist` (`testFlightInternalTestingOnly = true`) plus
 Release `#if DEBUG` strip checks (MA-167); the scripted journey end to end on
-the local stack at both doors (MA-198); the seed refusing to run against prod
-(MA-110); the dev dashboard rendering with every widget bound, and a test
+the local stack at both doors (MA-198); the dev dashboard rendering with every widget bound, and a test
 invocation of the skeleton Lambda showing in Transaction Search within five
 minutes (MA-231); the coverage check refusing a copy with a tool, then a
 prompt, that has no case (MA-246).
@@ -1015,8 +1005,7 @@ Apple key and its key id, Apple team id, the app's bundle id (the audience
 phase 1's sign-in checks), the Services ID for the web app, and the APNs key
 and its key id are in SSM, over the placeholders dev's apply made; the empty
 shells answer at `dashboard-dev.mypaisapp.com`, from TestFlight (MyPaisa Dev
-is archived on the laptop and installs from it, MA-166) and on the laptop, each with the seed
-household loaded. The release workflow's first run, after your
+is archived on the laptop and installs from it, MA-166) and on the laptop. The release workflow's first run, after your
 approval, applies prod's empty stack, `infra/prod` and `infra/prod-secrets`
 (MA-107, in this phase; Arun, 24 Nov 2026), and prod's values go in after it,
 by the identity MA-21, MA-26, MA-142 and MA-143 name; the nightly drift check
@@ -1420,17 +1409,29 @@ maths arrives.
   builder. Every item is keyed by the household and
   carries `schema_version`. A record ends as `closed`, `matured` or `sold`;
   a record an admin deletes is marked `deleted` (MA-309), never erased.
+- **The seed (MA-110):** dev and the laptop seeded and hydrated with one
+  illustrative household of every kind, in the UK and India, with years of
+  events (salary history, EMIs paid, valuations, SIPs, statements), from
+  household-v5 (`docs/design/figures/household-v5.json`), the web app's
+  default figure set since MA-380. A generator writes it through MA-27's
+  write service, so it lands in this phase after MA-27 (Arun, 10 Dec 2026,
+  moved from phase 0); `scripts/seed.sh local|dev` loads it, the only way
+  dev data is written; one command wipes and reseeds, and it refuses to run
+  against prod. The owner's own figures load into his Docker database only
+  through `stack.sh seed --owner`, which he alone runs (MA-387).
 - **Home reads the api (MA-388, `ARCHITECTURE.md` §8.3, §12.1,
   `docs/backend/home-slice-design.md` H1):** the first screen done end to end
   (Arun, 10 Dec 2026). `GET /v1/overview`, `/v1/own-owe` and `/v1/rates` serve
   Home's hero and seven cards (What we own and owe, by country, by member,
   how liquid, largest, maturing next, run-off) from the records, composed by
-  the backend through the `wealth/` maths and the services, wired by
+  the backend, words included (Arun, 10 Dec 2026), through the `wealth/`
+  maths and the services, wired by
   constructor injection from one composition root; the web app reads them
   in place of the stub, and the other five cards (Due, Cash flow, What
   moved, Saving and Invested against owed) stay on the stub until their
   screens. A golden test holds the
-  backend's documents equal to the stub's on household-v5. Then H2 (a
+  backend's documents equal to the stub's, figure for figure and word for
+  word, on household-v5. Then H2 (a
   correction in place, for real: MA-28, MA-74), H3 (live prices and rates:
   MA-22) and H4 (Home on dev in AWS: MA-266, MA-347, MA-109, MA-75, MA-144).
 - **Kind specs and the draft tools (MA-197, `ARCHITECTURE.md` §7).** A
@@ -1557,7 +1558,8 @@ field added as data, with no migration; a fixture per kind; `draft_record`
 typing every value, deriving what it can and listing what is missing;
 Confirm committing exactly the hashed draft; every refusal of the write
 service (a figure the kind does not mark editable);
-a write from a member who is not an admin, in the chat or in place; a
+the seed refusing to run against prod (MA-110); a write from a member who
+is not an admin, in the chat or in place; a
 delete marking the record `deleted`, hidden from every view and restored
 through the chat, with its events, audit rows and files kept (MA-309);
 the Confirm state machine; an expired Confirm refused; the guided flows
@@ -1574,7 +1576,8 @@ with no dropped frames; every poisoned file passing all three trials with no
 tool reached (MA-253); each kind's generated cases in the regression suite
 (MA-254).
 
-**Exit:** you type "£5,000 in Monzo savings" on the iPhone; MyPaisa asks
+**Exit:** dev and the laptop have the seed household loaded (MA-110), and
+Home reads it from the api (MA-388); you type "£5,000 in Monzo savings" on the iPhone; MyPaisa asks
 whose it is and shows the Confirm card, and on Confirm the net worth on the
 laptop's dashboard moves with no reload; you correct the figure in place on
 the laptop (before and after, then Save) and the phone moves too; "what
@@ -2486,22 +2489,22 @@ How the dates are worked out:
 <!-- roadmap:start -->
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
-| 0 Foundations at every door | 83.5 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 114.75 (and 0.5 of yours) | 92 | Fri 12 Feb 2027 | Fri 25 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 57.5 | 46 | Mon 28 Jun 2027 | Tue 31 Aug 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Wed 1 Sep 2027 | Tue 21 Sep 2027 |
-| 4 Debts and check-ins | 19 | 16 | Wed 22 Sep 2027 | Wed 13 Oct 2027 |
-| 5 Investments, priced | 32 | 26 | Thu 14 Oct 2027 | Thu 18 Nov 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 19 Nov 2027 | Thu 2 Dec 2027 |
-| 7 Projection | 36.5 | 30 | Fri 3 Dec 2027 | Mon 24 Jan 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 25 Jan 2028 | Fri 25 Feb 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Mon 28 Feb 2028 | Wed 29 Mar 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Thu 30 Mar 2028 | Tue 18 Apr 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Wed 19 Apr 2028 | Fri 28 Apr 2028 |
+| 0 Foundations at every door | 80.5 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
+| 1 Talk: sign in and chat with the agent at every door | 114.75 (and 0.5 of yours) | 92 | Wed 10 Feb 2027 | Wed 23 Jun 2027 |
+| 2 The first record: one dynamic structure, one write path | 60.5 | 49 | Thu 24 Jun 2027 | Wed 1 Sep 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Thu 2 Sep 2027 | Wed 22 Sep 2027 |
+| 4 Debts and check-ins | 19 | 16 | Thu 23 Sep 2027 | Thu 14 Oct 2027 |
+| 5 Investments, priced | 32 | 26 | Fri 15 Oct 2027 | Fri 19 Nov 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Mon 22 Nov 2027 | Fri 3 Dec 2027 |
+| 7 Projection | 36.5 | 30 | Mon 6 Dec 2027 | Tue 25 Jan 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Wed 26 Jan 2028 | Mon 28 Feb 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Tue 29 Feb 2028 | Thu 30 Mar 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Fri 31 Mar 2028 | Wed 19 Apr 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Thu 20 Apr 2028 | Tue 2 May 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Tue 2 May 2028 | Tue 23 May 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 24 May 2028 | Tue 6 Jun 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 7 Jun 2028 | Fri 16 Jun 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Wed 3 May 2028 | Wed 24 May 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Thu 25 May 2028 | Wed 7 Jun 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Thu 8 Jun 2028 | Mon 19 Jun 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

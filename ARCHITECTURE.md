@@ -2806,9 +2806,9 @@ in-memory fakes. `lint-imports` adds three contracts: `wealth` imports only `dom
 laptop the local app (`scripts/local/app.py`, which wraps `create_app`) overrides it from the stub's bearer token
 (`POST /v1/auth/local`), as the stub sign-in already works; deployed apps answer it from the authorizer of MA-75,
 and no router changes. **The backend composes each screen's document (§8.3)**, so both doors render it as given and
-work out no figure. That it composes the words too is a proposal put to Arun on MA-388, not yet his decision. A
-golden test holds the backend's Home equal to the web stub's, figure for figure (and word for word, if the words
-move to the backend), on household-v5 in every view and currency, until the stub retires. An agent's tools (MA-271) call the
+work out no figure. It composes the words too (Arun, 10 Dec 2026, MA-388): the labels, captions and sentences a
+screen shows come in its document, so both doors show the same text and a wording change ships once. A
+golden test holds the backend's Home equal to the web stub's, figure for figure and word for word, on household-v5 in every view and currency, until the stub retires. An agent's tools (MA-271) call the
 same services through the same container, so a figure has one code path whether a screen or the chat states it.
 
 ---
@@ -3306,7 +3306,7 @@ illustrative household of every kind, in the UK and India, with years of
 events (salary history, EMIs paid, valuations, SIPs, statements), from
 household-v5 (`docs/design/figures/household-v5.json`), the web app's
 default figure set since MA-380. MA-110 writes through MA-27's write
-service, so it waits for MA-27; the phase is an open question on MA-110.
+service, so it sits in phase 2 after MA-27 (Arun, 10 Dec 2026).
 household-v5 has the shape of the owner's own household with made-up
 figures (§8.4); the real figures load only in the dev server on the owner's
 laptop, from a file git ignores, and are never seed data for the repo, its
