@@ -55,6 +55,8 @@ public enum MPColor {
   public static let reb = Color("reb", bundle: .module)
   public static let rebBg = Color("rebBg", bundle: .module)
   public static let segOn = Color("segOn", bundle: .module)
+  public static let skelFill = Color("skelFill", bundle: .module)
+  public static let skelHero = Color("skelHero", bundle: .module)
   public static let surface = Color("surface", bundle: .module)
   public static let surface2 = Color("surface2", bundle: .module)
   public static let track = Color("track", bundle: .module)

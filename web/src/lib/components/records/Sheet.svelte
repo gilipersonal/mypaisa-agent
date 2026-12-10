@@ -5,8 +5,9 @@
 	// the one way every page does (MA-201, f1): its row opens into the editor, and once saved keeps the audit line; saved
 	// offline, it waits in this browser. A member who is not one sees no pencil and no Update, and a line saying who
 	// can. Update opens the chat on the record, and its Ask is the page head's (MA-80 a1): nothing is created or deleted here.
+	// Its value counts up once as it reveals (MA-390 1c).
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
@@ -21,8 +22,12 @@
 	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
 	import SavedLine from '#lib/components/correct/SavedLine.svelte';
 	import Waiting from '#lib/components/correct/Waiting.svelte';
+	import { countUp } from '#lib/components/home/count.ts';
+	import { moved } from '#lib/components/loading/moved.ts';
 	import { useShell } from '#lib/components/shell/actions.ts';
+	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
+	import type { Decimal } from '#lib/formatting/money.ts';
 	import { figureText, fromRecord } from '#lib/wealth/edit.ts';
 	import type { RecordEdit, RecordSheet, Stat } from '#lib/wealth/records.ts';
 	import Bars from './Bars.svelte';
@@ -39,6 +44,7 @@
 	const source = useWealth();
 	const shell = useShell();
 	const corrections = useCorrections();
+	const privacy = usePrivacy();
 	const queries = useQueryClient();
 	const uid = $props.id();
 	/** The figure being corrected: one at a time on the sheet. */
@@ -52,6 +58,22 @@
 		onSettled: () => queries.invalidateQueries({ queryKey: wealthKeys.all })
 	}));
 	const refused = $derived(correct.error?.message);
+
+	// The record's value is the page's headline: it counts up once as the sheet reveals (MA-390 1c, t4), and a refetch
+	// that moves it puts the coral wash on it.
+	let counting = $state<Decimal | undefined>();
+	const valueFig = $derived(counting === undefined ? sheet.value : { ...sheet.value, amount: counting });
+	$effect(() =>
+		untrack(() =>
+			countUp(
+				sheet.value.amount,
+				(figure) => {
+					counting = figure;
+				},
+				privacy.on
+			)
+		)
+	);
 
 	const keyOf = (field: string) => `record:${sheet.id}:${field}`;
 
@@ -147,10 +169,10 @@
 						open('value');
 					}}
 				>
-					<Money fig={sheet.value} />
+					<span use:moved={sheet.value.amount}><Money fig={valueFig} /></span>
 				</EditFigure>
 			{:else}
-				<span class="mp-num-l"><Money fig={sheet.value} /></span>
+				<span class="mp-num-l" use:moved={sheet.value.amount}><Money fig={valueFig} /></span>
 			{/if}
 			{#if sheet.alt !== undefined || sheet.valueNote !== undefined}
 				<span class="mp-sub mp-ink2">

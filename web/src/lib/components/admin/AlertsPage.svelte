@@ -94,11 +94,11 @@
 {#if alerts.isError}
 	<PageState state="failed" onretry={() => void alerts.refetch()} />
 {:else if !alerts.data}
-	<PageState state="loading" />
+	<PageState state="loading" page="alerts" />
 {:else}
 	{@const d = alerts.data}
 	<div class="mp-cols">
-		<div class="mp-col">
+		<div class="mp-col mp-reveal">
 			<section class="mp-card cpad" aria-labelledby="ad-alerts">
 				<div class="ctl">
 					<h2 id="ad-alerts" class="mp-hl ad-h2">Alerts</h2>
@@ -233,7 +233,7 @@
 			</section>
 		</div>
 
-		<div class="mp-col">
+		<div class="mp-col mp-reveal">
 			<section class="mp-card cpad" aria-labelledby="ad-quiet">
 				<div class="ctl"><h2 id="ad-quiet" class="mp-hl ad-h2">Quiet hours, cooldown and the digest</h2></div>
 				<Kvs rows={d.quiet} />

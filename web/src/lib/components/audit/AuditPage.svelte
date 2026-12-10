@@ -329,7 +329,7 @@
 								onEnter={openFromList}
 							/>
 						{:else}
-							<ListSkeleton />
+							<ListSkeleton kind={files ? 'files' : 'rows'} />
 						{/if}
 					</div>
 					{#if split}
@@ -378,7 +378,9 @@
 				</div>
 			{/if}
 		{/if}
-		{#if list.isPending && !list.data}<p class="sr-only" aria-live="polite">Reading the rows…</p>{/if}
+		<p class="sr-only" aria-live="polite">
+			{list.isPending ? (files ? 'Reading the files…' : 'Reading the rows…') : ''}
+		</p>
 	{/if}
 </div>
 

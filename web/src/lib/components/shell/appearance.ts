@@ -23,7 +23,26 @@ export function saveAppearance(store: KeyValue | undefined, a: Appearance): void
 	}
 }
 
-export function applyAppearance(root: Pick<Element, 'classList'>, a: Appearance): void {
-	root.classList.toggle('t-light', a === 'light');
-	root.classList.toggle('t-dark', a === 'dark');
+/** Puts the theme on the root. System resolves here to the system's light or dark (MA-390 2a), so every change, the
+ * system's own included, is one class change that the change between themes can animate; `data-appearance` keeps the
+ * choice. Without the system's answer (`dark` undefined), System leaves both classes off and the tokens follow the
+ * system by themselves. */
+export function applyAppearance(
+	root: Pick<HTMLElement, 'classList'> & { dataset?: DOMStringMap },
+	a: Appearance,
+	dark?: boolean
+): void {
+	const t = a === 'system' ? (dark === undefined ? 'system' : dark ? 'dark' : 'light') : a;
+	root.classList.toggle('t-light', t === 'light');
+	root.classList.toggle('t-dark', t === 'dark');
+	if (root.dataset) root.dataset.appearance = a;
+}
+
+/** Whether the system is in dark mode now; undefined where it cannot be asked. */
+export function systemDark(): boolean | undefined {
+	try {
+		return window.matchMedia('(prefers-color-scheme: dark)').matches;
+	} catch {
+		return undefined;
+	}
 }

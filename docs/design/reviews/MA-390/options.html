@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Splash and Loading</title>
+<meta name="claude:search" content="A design options round for a personal finance web app: three ways to show a branded splash on a hard refresh, loading placeholders on every page, and a confirmation before signing out, then three ways to animate the change between light and dark. Each option opens its drawn boards in a tabbed frame with what it is best at and what it gives up.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column; the request and today's look, then each option (recommended first) with what it is best at,
+   what it gives up, and its boards in a frame switched by tabs. Warm ledger tokens (MyPaisa DS v1). */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 36px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 78ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.12); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+section { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); vertical-align: 3px; margin-left: 6px; }
+.lead { margin: 4px 0 0; color: var(--ink2); max-width: 82ch; }
+.lead b { color: var(--ink); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.card p { margin: 0; font-size: 15px; line-height: 21px; }
+.card .h { font: 600 13px/18px var(--ui); color: var(--ink2); margin-bottom: 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(940px, 86vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.now figure { margin: 0; background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; min-width: 0; }
+.now img { display: block; width: 100%; height: auto; max-width: 100%; }
+.now figcaption { padding: 10px 14px; font-size: 14px; color: var(--ink2); }
+.rule { background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; max-width: 86ch; }
+.rule p { margin: 0; }
+#options { display: flex; flex-direction: column; gap: 40px; }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+@media (max-width: 640px) { .two, .now { grid-template-columns: minmax(0, 1fr); } .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-390 · options round · Thu 10 Dec 2026</span>
+    <h1>A splash, and never a blank page</h1>
+    <p>Your words, 10 Dec 2026: <q>I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)</q>. And then: <q>I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....</q></p>
+    <p>Three options for the web app, each drawn at 1440 and 390, in light and dark: the hard refresh, Home's first load, a refetch and a failure, a list and a record page, the chat, Sign out with its question, the sign-in moment, Reduce Motion, and the one rule every other page follows. Figures are illustrative. Press Replay on a frame to see it move.</p>
+    <nav class="nav" aria-label="Sections"><a href="#today">Today</a><a href="#opt-a">a · The mark opens the ledger (recommended)</a><a href="#opt-b">b · Instant, from what we last saw</a><a href="#opt-c">c · The curtain, then one reveal (picked)</a><a href="#theme">Light and dark</a></nav>
+  </header>
+
+  <section id="today" aria-labelledby="today-h">
+    <h2 id="today-h">Today</h2>
+    <p class="lead">A hard refresh shows a blank page, then the shell, then each card as its data arrives. Moving between pages can show an empty card while its query runs. Sign out, at the sidebar's foot from 1024 px and on More below it, signs out at once with no question, and signing in cuts to Home with a plain cross-fade.</p>
+  </section>
+
+  <div id="options"></div>
+
+  <section id="theme" aria-labelledby="theme-h">
+    <h2 id="theme-h">Round 2: the change between light and dark</h2>
+    <p class="lead">Your words, 10 Dec 2026: <q>Also I need a good looking animation/transition effect for light/dark mode</q>. Today the theme changes in one frame. Three options, each drawn on Home at 1440 and 390, from the appearance menu, the ⌘K palette and the system switching at sunset, with Reduce Motion, the fallback where a browser has no View Transitions, and what never moves (figures, scroll, an open sheet or the chat, focus). Press Replay on a frame to see it change.</p>
+  </section>
+  <div id="options2"></div>
+
+  <div class="rule"><p><b>What every option keeps.</b> No page is ever blank while a request is in flight; Sign out always asks first, with Cancel as the default; figures arrive in place without the page moving; under Reduce Motion every movement becomes a short cross-fade; nothing loops past the load.</p></div>
+
+  <p class="foot">Round 1: you picked c on Thu 10 Dec 2026, and it is being built. Round 2 is waiting for your pick; nothing of it is built. The full record is decision.md in this round's folder.</p>
+</div>
+<script>
+(function () {
+  // every board path is written here, in the page's own table; nothing is read back from the page
+  var OPTIONS = [
+    { k: "a", name: "The mark opens the ledger",
+      lead: "A hard refresh shows a splash drawn before any script runs: the MyPaisa mark draws itself in, and when the page is ready it glides into the sidebar while the cards rise in. A page's first load shows placeholders in each card's own shape with one slow, quiet shimmer; figures count up in place. A page seen before shows its last figures at once, with a thin coral line under the top bar and an Updating chip. Sign out asks in a dialog (a sheet at 390), then the mark returns with Signed out.",
+      best: "The most branded and the most familiar: it hides every network wait behind the splash or the card's own shape, and keeps nothing in the browser between visits.",
+      cost: "A hard refresh always shows the splash for as long as the first data takes (capped at about 6 s), so a reload is never instant.",
+      file: "app-v1/Web v5 \u00b7 Splash and loading 1a.dc.html",
+      boards: [["Hard refresh", "t1"], ["Home, first load", "t2"], ["Refetch and failure", "t3"], ["List and record", "t4"], ["Chat", "t5"], ["Sign out", "t6"], ["Sign in", "t7"], ["Reduce Motion", "t8"], ["Every other page", "t9"]] },
+    { k: "b", name: "Instant, from what we last saw",
+      lead: "After the first visit every page opens at once from the figures this browser last saw, dimmed a little with As of 18:42, then the fresh figures land in place with only the changed digits rolling. The splash appears only when nothing is kept (a first visit, after Sign out). Loading is one slim bar at the top of the window. Sign out asks in a popover (a row that opens in place at 390) and clears what was kept.",
+      best: "The fastest and calmest after the first visit: a reload is instant and a slow or failed read still leaves a readable page with its time on it.",
+      cost: "Household figures and the chat stay in the browser between visits, so they must be encrypted at rest and wiped at Sign out and after 7 days, and MA-375 (plain text in browser storage) fixed first. For a moment after a refresh a figure may be out of date; the dim and the time say so.",
+      file: "app-v1/Web v5 \u00b7 Splash and loading 1b.dc.html",
+      boards: [["Hard refresh", "t1"], ["Home, first load", "t2"], ["Refetch and offline", "t3"], ["List and record", "t4"], ["Chat", "t5"], ["Sign out", "t6"], ["Sign in", "t7"], ["Amounts hidden", "t8"], ["Reduce Motion", "t9"], ["Every other page", "t10"]] },
+    { k: "c", name: "The curtain, then one reveal", picked: true,
+      lead: "A hard refresh shows a navy curtain with the mark and a ring that fills as the page's data arrives, then lifts in one choreographed reveal: the hero counts up and the cards cascade. Moving between pages keeps the old page for a moment behind a route line, then shows breathing placeholders. Sign out asks on a full sheet with your name, and the curtain falls with Signed out safely.",
+      best: "One clean moment per load, like a banking app: you never see a half-filled page.",
+      cost: "The longest wait before anything is readable on a slow network, and the most motion of the three; a refetch shows almost nothing, so a slow one is easy to miss.",
+      file: "app-v1/Web v5 \u00b7 Splash and loading 1c.dc.html",
+      boards: [["Hard refresh", "t1"], ["Between pages", "t2"], ["Refetch and failure", "t3"], ["Record and Budget", "t4"], ["Chat", "t5"], ["Sign out", "t6"], ["Sign in", "t7"], ["Reduce Motion", "t8"], ["Every other page", "t9"]] }
+  ];
+  var THEME = [
+    { k: "2a", name: "The light spreads from your tap", rec: true,
+      lead: "The new theme grows as a circle from the exact point you tapped (the menu row, the sheet row or the palette row) to the far corner, in 520 ms; one View Transition, so the sidebar, header and tab bar change with the page and nothing re-renders. A change the system makes at sunset has no tap, so it cross-fades in 200 ms, as browsers without View Transitions do.",
+      best: "Cause and effect: the change comes from your finger, is quickest to read, and stays a small, personal gesture beside 1c's curtain.",
+      cost: "Not the same look in every browser or for every cause; for 520 ms the page is a picture and takes no clicks; a circle reveal is a familiar effect from other apps.",
+      file: "app-v1/Web v5 \u00b7 Theme change 2a.dc.html",
+      boards: [["Light to dark, 1440", "t1"], ["Dark to light, 390", "t2"], ["Palette and system", "t3"], ["Reduce Motion, fallback", "t4"], ["What never moves", "t5"]] },
+    { k: "2b", name: "The curtain passes",
+      lead: "In 1c's vocabulary: a band of the new theme's background, with the curtain's shadow under it, falls down the window in one 600 ms pass; the new page shows above it and the old one below, and the sidebar's mark settles once as it passes.",
+      best: "Belongs to 1c, and looks the same whoever made the change: the menu, the palette or the system.",
+      cost: "The longest and boldest; it does not come from your finger, sweeps the window even when the system changed it, and covers a strip of the page for about 100 ms.",
+      file: "app-v1/Web v5 \u00b7 Theme change 2b.dc.html",
+      boards: [["Light to dark, 1440", "t1"], ["Dark to light, 390", "t2"], ["Palette and system", "t3"], ["Reduce Motion, fallback", "t4"], ["What never moves", "t5"]] },
+    { k: "2c", name: "Dusk and dawn",
+      lead: "The colours themselves move: backgrounds and cards over 400 ms, the text switching in a short window in the middle so it never sits grey on grey, the hero's navy last; the sun in the control sets while the moon rises. No picture of the page is taken, so it stays live throughout.",
+      best: "The same in every browser with no fallback, the page keeps taking clicks, and a change at sunset looks natural.",
+      cost: "The least show: most of the motion is in an 18 px icon; shadows swap at the start; it costs more paint per frame than a View Transition.",
+      file: "app-v1/Web v5 \u00b7 Theme change 2c.dc.html",
+      boards: [["Light to dark, 1440", "t1"], ["Dark to light, 390", "t2"], ["Palette and system", "t3"], ["Reduce Motion, fallback", "t4"], ["What never moves", "t5"]] }
+  ];
+  var enc = function (s) { return s.split("/").map(encodeURIComponent).join("/"); };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-390
+  var base = /\/reviews\/MA-390\/options\.html$/.test(location.pathname) ? "../../" : "";
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function render(list, root) {
+  list.forEach(function (o) {
+    var sec = el("section"); sec.id = "opt-" + o.k; sec.setAttribute("aria-labelledby", "h-" + o.k);
+    var head = el("div", "ihead"), key = el("span", "ikey", o.k), hd = el("div"), h2 = el("h2", null, o.name);
+    h2.id = "h-" + o.k;
+    if (o.rec) h2.appendChild(el("span", "rec", "Recommended"));
+    if (o.picked) h2.appendChild(el("span", "rec", "Picked"));
+    hd.appendChild(h2); hd.appendChild(el("p", "lead", o.lead));
+    head.appendChild(key); head.appendChild(hd); sec.appendChild(head);
+    var two = el("div", "two");
+    [["Best at", o.best], ["Gives up", o.cost]].forEach(function (c) { var d = el("div", "card"); d.appendChild(el("div", "h", c[0])); d.appendChild(el("p", null, c[1])); two.appendChild(d); });
+    sec.appendChild(two);
+    var tabs = el("div", "tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Boards of option " + o.k);
+    var frame = el("div", "frame"), ifr = document.createElement("iframe");
+    ifr.loading = "lazy"; ifr.title = "Option " + o.k + " boards"; frame.appendChild(ifr);
+    var open = el("p", "open");
+    function show(b, btn) {
+      ifr.src = base + enc(o.file) + "#" + b[1];
+      open.textContent = "";
+      var a = el("a", null, "Open " + o.file.split("/").pop() + " on its own");
+      a.href = base + enc(o.file); a.target = "_blank"; a.rel = "noopener";
+      open.appendChild(a);
+      Array.prototype.forEach.call(tabs.children, function (t) { t.setAttribute("aria-selected", t === btn ? "true" : "false"); });
+    }
+    o.boards.forEach(function (b) {
+      var t = el("button", null, b[0]); t.type = "button"; t.setAttribute("role", "tab");
+      t.addEventListener("click", function () { show(b, t); });
+      tabs.appendChild(t);
+    });
+    sec.appendChild(tabs); sec.appendChild(frame); sec.appendChild(open);
+    root.appendChild(sec);
+    show(o.boards[0], tabs.children[0]);
+  });
+  }
+  render(OPTIONS, document.getElementById("options"));
+  render(THEME, document.getElementById("options2"));
+  var h = (location.hash || "").slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>

@@ -20,6 +20,8 @@ export const TestIDs = {
 	sideYou: 'mp.side.you',
 	sideAdmin: 'mp.side.admin',
 	signInView: 'mp.signin.view',
+	signOutSheet: 'mp.signout.sheet',
+	signOutConfirm: 'mp.signout.confirm',
 	homeHero: 'mp.home.hero',
 	homeCashFlow: 'mp.home.cashFlow',
 	homeMoved: 'mp.home.moved',

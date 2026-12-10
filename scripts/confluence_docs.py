@@ -106,7 +106,7 @@ LUCID = [  # (png in docs/design/lucid, title, Lucid document, ARCHITECTURE sect
 # The screen areas, each a page; every board file a story cites belongs to exactly one.
 AREAS = [
     ("shell", "Shell, chat and sign-in",
-     "The frame every screen sits in and the conversation that drives it: the web app's chat as a sheet over the page, the iPhone's tabs, the iPad and foldable layouts, signing in, You and the settings.",
+     "The frame every screen sits in and the conversation that drives it: the web app's chat as a sheet over the page, the iPhone's tabs, the iPad and foldable layouts, signing in and out, the splash and loading, You and the settings.",
      ["Web v4 · Shell and chat.dc.html", "Web v4 · Chat sheet.dc.html", "Web v4 · Header controls.dc.html",
       "iPhone v4 · Header controls.dc.html", "Mark in motion.dc.html", "iPhone v4 · Mark in motion.dc.html",
       "Web v4 · Login, invite and responsive.dc.html",
@@ -114,7 +114,8 @@ AREAS = [
       "Web v4 · Chat and guided flows.dc.html", "Shell options.dc.html", "Web v4 · Guided flows 1a.dc.html",
       "iPhone v4 · Chat and guided flows.dc.html", "iPhone v4 · Sign-in and invite.dc.html",
       "iPhone v4 · You and settings.dc.html", "iPad v4 · Adaptive shell and foldable.dc.html",
-      "Web v4 · Ask and card links.dc.html", "Web v4 · Chat basics.dc.html", "Web v4 · What changed this week.dc.html"]),
+      "Web v4 · Ask and card links.dc.html", "Web v4 · Chat basics.dc.html", "Web v4 · What changed this week.dc.html",
+      "Web v5 · Splash and loading 1c.dc.html", "Web v5 · Theme change 2a.dc.html"]),
     ("home", "Home and the dashboard",
      "Net worth first, across the UK and India: the Overview in the browser, Home on iPhone and iPad, the consolidated 1a whole-wealth options and the holdings and India views across every door (MA-279), and the livelier chart options (MA-295), with this month's cash flow and What moved net worth (MA-95).",
      ["Web v4 · Dashboard.dc.html", "iPhone v4 · Home.dc.html",

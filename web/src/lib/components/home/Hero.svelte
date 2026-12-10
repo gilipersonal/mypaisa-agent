@@ -9,20 +9,27 @@
 	// The hero (board 1a, with MA-358's head): net worth in the member's currency, what last moved it, and the rate with
 	// its day; the currency is the head's pill now, so the card carries no switch. When a
 	// confirmed change lands, the figure rolls from the old total to the new one and "Just now" pops once; under Reduce
-	// Motion the new figure simply stands. An empty household gets words, never £0.
+	// Motion the new figure simply stands. An empty household gets words, never £0. As Home reveals (MA-390 1c) the
+	// figure counts up once from nought, after the curtain if it is down; with amounts hidden or under Reduce Motion it
+	// stands at once. A refetch that moves it puts the coral wash on it (`use:moved`).
+	import { untrack } from 'svelte';
 	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import { moved } from '#lib/components/loading/moved.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import type { Decimal } from '#lib/formatting/money.ts';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import { JUST_NOW_MS, isJustNow, rollAt } from '#lib/wealth/fresh.ts';
 	import type { Hero } from '#lib/wealth/overview.ts';
+	import { countUp } from './count.ts';
 
 	let { hero }: { hero: Hero } = $props();
 
 	const privacy = usePrivacy();
 	let rolling = $state<Decimal | undefined>();
+	let counting = $state<Decimal | undefined>();
+	const shown = $derived(rolling ?? counting);
 	let now = $state(new Date());
 	const justNow = $derived(isJustNow(hero.changedAt, now));
 
@@ -38,6 +45,21 @@
 			clearTimeout(timer);
 		};
 	});
+
+	// The count, once, when the hero first shows its figure; a change still rolling is the count instead.
+	$effect(() =>
+		untrack(() => {
+			const net = hero.net;
+			if (!net || (hero.rollFrom !== undefined && isJustNow(hero.changedAt, new Date()))) return;
+			return countUp(
+				net.amount,
+				(figure) => {
+					counting = figure;
+				},
+				privacy.on
+			);
+		})
+	);
 
 	$effect(() => {
 		const { changedAt, rollFrom, net } = hero;
@@ -62,8 +84,12 @@
 	<span class="mp-over mp-hero-2">{hero.over}</span>
 	{#if hero.net}
 		<div class="flex flex-wrap items-center gap-3">
-			<span class="mp-num-hero nowrap" aria-hidden={rolling !== undefined && !privacy.on}>
-				<Amount fig={{ ...hero.net, amount: rolling ?? hero.net.amount }} />
+			<span
+				class="mp-num-hero nowrap"
+				aria-hidden={shown !== undefined && !privacy.on}
+				use:moved={`${hero.net.amount} ${hero.net.currency}`}
+			>
+				<Amount fig={{ ...hero.net, amount: shown ?? hero.net.amount }} />
 			</span>
 			{#if justNow}<span class="mp-chip upchip justnow">Just now</span>{/if}
 		</div>

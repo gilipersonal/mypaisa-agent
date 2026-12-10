@@ -4,7 +4,8 @@
 	// up under them; beside them what we owe, how it runs off to the day the last loan ends, by member, and the card;
 	// until a loan is chosen, then that loan on one sheet beside them. With 12 debts or fewer they are listed under their
 	// kinds; from 13 the page opens on its kinds as Assets does. Nothing scrolls inside a card. Under 700 px of page, two
-	// pages. Nothing is created or deleted here.
+	// pages. Nothing is created or deleted here. While it is read it shows its own cards' shapes, a loan its name at
+	// once, then each column reveals in one cascade (MA-390 1c).
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
@@ -13,6 +14,7 @@
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { debtQuery, debtsQuery, overviewQuery } from '#lib/api/queries.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import { afterReveal } from '#lib/components/home/count.ts';
 	import { PAGE_ASKS, debtAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
@@ -27,8 +29,11 @@
 	import Msg from './Msg.svelte';
 	import { AUDIT } from './places.ts';
 	import RecIcon from './RecIcon.svelte';
+	import RecordShape from './RecordShape.svelte';
+	import RowsShape from './RowsShape.svelte';
 	import Sheet from './Sheet.svelte';
 	import SummaryHero from './SummaryHero.svelte';
+	import SummaryShape from './SummaryShape.svelte';
 	import Words from './Words.svelte';
 
 	let { id }: { id?: string | undefined } = $props();
@@ -56,6 +61,17 @@
 	const data = $derived(page.data);
 	const chosenRow = $derived(id ? data?.groups.flatMap((g) => g.rows).find((r) => r.id === id) : undefined);
 	const solo = $derived(narrow.current);
+
+	// The page's cascade plays once, as its figures first land; a part drawn again later (the list beside a record
+	// just opened) stands where it is, and a record reveals on its own (MA-390 1c).
+	let settled = $state(false);
+	$effect(() => {
+		if (data === undefined || settled) return;
+		return afterReveal(() => {
+			settled = true;
+		});
+	});
+	const reveal = $derived(data !== undefined && !settled);
 </script>
 
 <div class="mp-pagepad adp">
@@ -127,11 +143,11 @@
 	{:else}
 		<div class={solo || id ? 'two' : 'l5-ovw'}>
 			{#if !(solo && id)}
-				<div class="lcol">
+				<div class="lcol" class:mp-reveal={reveal}>
 					{#if solo && data}
 						<SummaryHero hero={data.summary.hero} />
 					{:else if solo}
-						<div class="mp-skel sk-hero" aria-hidden="true"></div>
+						<SummaryShape chart />
 					{/if}
 					{#if data}
 						{#if data.few}
@@ -157,23 +173,15 @@
 							</section>
 						{/if}
 					{:else}
-						<div class="lp" aria-busy="true" aria-label="The debts">
-							{#each { length: 4 } as _, k (k)}
-								<div class="sk-row" aria-hidden="true">
-									<span class="mp-skel sk-lead"></span>
-									<span class="sk-t">
-										<span class="mp-skel h-3 w-3/4"></span><span class="mp-skel h-3 w-1/2"></span>
-									</span>
-									<span class="sk-v"><span class="mp-skel h-3 w-16"></span></span>
-								</div>
-							{/each}
-						</div>
+						<div class="lp" aria-hidden="true"><RowsShape n={4} /></div>
+						<RowsShape n={3} title="Coming up" lead={false} />
+						{#if solo}<p class="sr-only" aria-live="polite">Reading the debts…</p>{/if}
 					{/if}
 				</div>
 			{/if}
 
 			{#if id !== undefined || !solo}
-				<div class="rp">
+				<div class="rp" class:mp-reveal={id ? record.data !== undefined : reveal}>
 					{#if id}
 						{#if record.data?.missing}
 							<Msg
@@ -204,14 +212,7 @@
 								</div>
 							</Msg>
 						{:else}
-							<div class="rec" aria-busy="true" aria-label="Reading the record">
-								<div class="sec">
-									<span class="mp-skel h-3 w-40"></span>
-									<span class="mp-skel h-6 w-64"></span>
-									<span class="mp-skel h-8 w-48"></span>
-								</div>
-								<div class="sec"><span class="mp-skel h-40 w-full"></span></div>
-							</div>
+							<RecordShape back={{ href: '/debts', label: 'All debts' }} name={chosenRow?.name} />
 							<p class="sr-only" aria-live="polite">Reading the record…</p>
 						{/if}
 					{:else if data}
@@ -263,11 +264,9 @@
 							</section>
 						{/if}
 					{:else}
-						<div aria-busy="true" class="flex flex-col gap-5" aria-label="Reading the records">
-							<div class="mp-skel sk-hero"></div>
-							<div class="mp-skel h-48 rounded-[var(--mp-r-card)]"></div>
-						</div>
-						<p class="sr-only" aria-live="polite">Reading the records…</p>
+						<SummaryShape chart />
+						<RowsShape n={3} title="By member" lead={false} />
+						<p class="sr-only" aria-live="polite">Reading the debts…</p>
 					{/if}
 				</div>
 			{/if}

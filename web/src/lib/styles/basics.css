@@ -243,3 +243,90 @@
 .sg.sg-lead .lc {
 	color: inherit;
 }
+
+/* MA-390 1c (t5): the chat while its history is read, and as it arrives. A figure card waiting for the day's rates
+   holds its figure's place; the history is drawn as the conversation's own bubbles, the member's on the right,
+   MyPaisa's lines beside the mark's place, breathing at most three times; then the conversation rises in from the
+   bottom, newest first, 45 ms apart, at most eight (loading.css's rise). Nothing travels under Reduce Motion. */
+.cc-fig-sk {
+	display: block;
+	width: 148px;
+	height: 28px;
+	margin: 2px 0;
+	border-radius: 8px;
+}
+.cc-fig-sk.sm {
+	width: 60%;
+	height: 11px;
+	border-radius: 999px;
+}
+.ch-skel {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	gap: 14px;
+	padding: 6px 16px 12px;
+	overflow: hidden;
+}
+.csheet .ch-skel {
+	padding-left: 20px;
+	padding-right: 20px;
+}
+.ch-skb {
+	display: block;
+	height: 40px;
+	border-radius: 20px 20px 6px 20px;
+}
+.ch-skb.me {
+	align-self: flex-end;
+}
+.ch-ska {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+}
+.ch-ska > .mp-skel:first-child {
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	flex: none;
+}
+.ch-ska > span:last-child {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-top: 4px;
+}
+.ch-skl {
+	display: block;
+	height: 12px;
+	border-radius: 999px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.msgs-row.ch-rise {
+		animation: ch-rise var(--mp-t-push, 320ms) var(--mp-ease, cubic-bezier(0.32, 0.72, 0, 1)) both;
+		animation-delay: calc(min(var(--r, 0), 7) * 45ms);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.msgs-row.ch-rise {
+		animation: mp-reveal-fade 150ms linear both;
+	}
+}
+html.mp-curtained .msgs-row.ch-rise {
+	animation-play-state: paused;
+}
+/* the row is placed by its own transform; the rise moves it with translate, which adds to that */
+@keyframes ch-rise {
+	from {
+		opacity: 0;
+		translate: 0 16px;
+	}
+	to {
+		opacity: 1;
+		translate: none;
+	}
+}

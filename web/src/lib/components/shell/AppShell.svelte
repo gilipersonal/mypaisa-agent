@@ -58,9 +58,14 @@
 	import { personOf, youId } from '#lib/stub/you.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import { provideShell, shellActions } from './actions.ts';
-	import { applyAppearance } from './appearance.ts';
+	import { applyAppearance, systemDark } from './appearance.ts';
+	import { Taps, browserThemeEnv, changeTheme } from './theme-change.ts';
 	import { AppearanceSetting, provideAppearance } from './appearance.svelte.ts';
 	import NavIcon from './NavIcon.svelte';
+	import RefreshBanner from './RefreshBanner.svelte';
+	import RouteLine from './RouteLine.svelte';
+	import SignOutSheet from './SignOutSheet.svelte';
+	import { signOutBehindCurtain } from '#lib/auth/signout.ts';
 	import { provideAdminFlag } from './role.ts';
 	import { ADMIN, CHAT_TAB, PAGES, TABS, cardTarget, isCurrentTab, placeOf } from './nav.ts';
 	import Palette from './Palette.svelte';
@@ -233,7 +238,37 @@
 	let field: HTMLTextAreaElement | undefined = $state();
 	let picker: HTMLInputElement | undefined = $state();
 	let paletteOpen = $state(false);
-	const appearance = provideAppearance(new AppearanceSetting(storage()));
+	// MA-390 (2a): a change of theme grows from the tap that made it, as one View Transition; see theme-change.ts.
+	const taps = new Taps();
+	const themes = browserThemeEnv();
+	const appearance = provideAppearance(
+		new AppearanceSetting(storage(), (commit, next) => {
+			changeTheme(
+				themes,
+				() => {
+					commit();
+					applyAppearance(document.documentElement, next, systemDark());
+				},
+				taps.point(document.activeElement)
+			);
+		})
+	);
+	onMount(() => {
+		const stopTaps = taps.watch(window);
+		// The system turning light or dark while Appearance is System has no tap: it cross-fades.
+		const media = window.matchMedia('(prefers-color-scheme: dark)');
+		const onSystem = (e: MediaQueryListEvent) => {
+			if (appearance.value !== 'system') return;
+			changeTheme(themes, () => {
+				applyAppearance(document.documentElement, 'system', e.matches);
+			});
+		};
+		media.addEventListener('change', onSystem);
+		return () => {
+			stopTaps();
+			media.removeEventListener('change', onSystem);
+		};
+	});
 	const keyLabel = commandKeyLabel(navigator.platform);
 	const mac = isMac(navigator.platform);
 	const chatKey = chatKeyLabel(navigator.platform);
@@ -274,14 +309,16 @@
 	provideMember(me);
 	// Sign out at the sidebar's foot (MA-185, the owner, 25 Nov 2026), from 1024 px; under it, on More.
 	const who = signedInLine(personOf(me));
+	// MA-390 (1c, t6): it asks first, then signs out behind the curtain.
+	let asking = $state(false);
 	async function signOut() {
-		browserSession().signOut();
-		await goto(resolve('/sign-in'));
+		asking = false;
+		await signOutBehindCurtain(queries, () => goto(resolve('/sign-in')));
 	}
 	const open = $derived(roomy && sheet.open);
 
 	$effect(() => {
-		applyAppearance(document.documentElement, appearance.value);
+		applyAppearance(document.documentElement, appearance.value, systemDark());
 	});
 
 	const path = $derived(page.url.pathname);
@@ -644,13 +681,15 @@
 					<span class="mp-sub mp-w6 clip">{who.name}</span>
 					{#if who.role}<span class="mp-foot mp-ink2">{who.role}</span>{/if}
 				</span>
-				<button type="button" class="side-out" onclick={() => void signOut()}>
+				<button type="button" class="side-out" onclick={() => (asking = true)}>
 					<LogOut class="lc lc-s" aria-hidden="true" />Sign out
 				</button>
 			</div>
 		</aside>
 
 		<main id="main" tabindex="-1" class="mp-shell-main main outline-none" inert={open}>
+			<!-- MA-390 (1c, t3): a refetch that failed keeps the last figures, under a calm banner -->
+			<RefreshBanner />
 			{@render children()}
 		</main>
 
@@ -789,6 +828,12 @@
 		</nav>
 	</div>
 </div>
+
+<!-- MA-390 (1c): the route line along the top of the window, and the sign-out question -->
+<RouteLine />
+{#if asking}
+	<SignOutSheet name={who.name} role={who.role} onconfirm={() => void signOut()} onclose={() => (asking = false)} />
+{/if}
 
 <Palette
 	bind:open={paletteOpen}

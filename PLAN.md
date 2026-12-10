@@ -1068,6 +1068,13 @@ arrives from phase 2.
   on the api's host; CORS for that environment's dashboard only. The cookie
   is never widened to `.mypaisapp.com` while the apex still serves the old
   tracker.
+- **The splash and the loading animation (MA-390):** a hard refresh opens
+  behind a branded splash until the shell and its first data are ready;
+  signing in and out each have their moment, and Sign out asks first; while
+  a page's data loads, its cards show one loading animation in their own
+  shapes. The web app first; the iOS app when Arun says.
+- **One count-up (MA-391):** the headline figures count up through one shared
+  helper, and Home's generic cards wash a figure a refetch changed.
 - **The second check (MA-76):** a fresh Sign in with Apple or passkey under
   Face ID (a member who signs in only with Google signs in with Google again;
   in a browser a passkey or a fresh sign-in), bound to the action by the
@@ -2490,21 +2497,21 @@ How the dates are worked out:
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 80.5 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 114.75 (and 0.5 of yours) | 92 | Wed 10 Feb 2027 | Wed 23 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 60.5 | 49 | Thu 24 Jun 2027 | Wed 1 Sep 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Thu 2 Sep 2027 | Wed 22 Sep 2027 |
-| 4 Debts and check-ins | 19 | 16 | Thu 23 Sep 2027 | Thu 14 Oct 2027 |
-| 5 Investments, priced | 32 | 26 | Fri 15 Oct 2027 | Fri 19 Nov 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Mon 22 Nov 2027 | Fri 3 Dec 2027 |
-| 7 Projection | 36.5 | 30 | Mon 6 Dec 2027 | Tue 25 Jan 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Wed 26 Jan 2028 | Mon 28 Feb 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Tue 29 Feb 2028 | Thu 30 Mar 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Fri 31 Mar 2028 | Wed 19 Apr 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Thu 20 Apr 2028 | Tue 2 May 2028 |
+| 1 Talk: sign in and chat with the agent at every door | 117.25 (and 0.5 of yours) | 94 | Wed 10 Feb 2027 | Fri 25 Jun 2027 |
+| 2 The first record: one dynamic structure, one write path | 60.5 | 49 | Mon 28 Jun 2027 | Fri 3 Sep 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Mon 6 Sep 2027 | Fri 24 Sep 2027 |
+| 4 Debts and check-ins | 19 | 16 | Mon 27 Sep 2027 | Mon 18 Oct 2027 |
+| 5 Investments, priced | 32 | 26 | Tue 19 Oct 2027 | Tue 23 Nov 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Wed 24 Nov 2027 | Tue 7 Dec 2027 |
+| 7 Projection | 36.5 | 30 | Wed 8 Dec 2027 | Thu 27 Jan 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Fri 28 Jan 2028 | Wed 1 Mar 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 2 Mar 2028 | Mon 3 Apr 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 4 Apr 2028 | Fri 21 Apr 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Mon 24 Apr 2028 | Thu 4 May 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Wed 3 May 2028 | Wed 24 May 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Thu 25 May 2028 | Wed 7 Jun 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Thu 8 Jun 2028 | Mon 19 Jun 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Fri 5 May 2028 | Fri 26 May 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 30 May 2028 | Fri 9 Jun 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 12 Jun 2028 | Wed 21 Jun 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

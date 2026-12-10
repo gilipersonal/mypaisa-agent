@@ -311,9 +311,14 @@ describe('MA-40 AC3: the states the board draws', () => {
 		// the head reads as one line of words: the markup between its parts adds no space and loses none
 		const bare = bareOf(render(ChangesCase, { props: { source: s, client } }).body);
 		expect(bare).toContain('Thu 26 Nov to Wed 2 Dec · 3 by you · 1 by Mashu');
-		// before the rows are read, the chat's own reading line, and no card
-		const waiting = text(render(ChangesCase, { props: { source: s, client: new QueryClient() } }).body);
+		// before the rows are read, the card's own shape with the chat's reading line in its foot, and no rows or links
+		// (MA-390 1c, t5: never a blank)
+		const pending = render(ChangesCase, { props: { source: s, client: new QueryClient() } }).body;
+		const waiting = text(pending);
 		expect(waiting).toContain('Reading the audit log…');
+		expect(waiting).toContain('What changed · last 7 days');
 		expect(waiting).not.toContain('Open Audit');
+		expect(pending).toContain('aria-busy="true"');
+		expect(pending.match(/class="mp-skel wk-sk/g)?.length).toBeGreaterThanOrEqual(8);
 	});
 });

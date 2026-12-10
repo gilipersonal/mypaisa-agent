@@ -1188,3 +1188,35 @@
 		animation: mo-sheet var(--mo-slow) var(--mo-sheet) both;
 	}
 }
+
+/* MA-390 (1c, t9): the view's first read: the summary card and the plans' rows with their lanes' tracks in their own
+   shapes (.mp-skel, tokens.css), at the real ones' sizes */
+.plv .pl-sk {
+	display: block;
+	max-width: 100%;
+	flex: none;
+}
+.plv .pl-sk.pil {
+	border-radius: 999px;
+}
+.plv .rtx > .pl-sk + .pl-sk,
+.plv .pl-skt > .pl-sk + .pl-sk {
+	margin-top: 6px;
+}
+.plv .pl-skt {
+	flex: 1;
+}
+.plv .pl-skaxis {
+	grid-area: l;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	height: 16px;
+}
+.plv .pl-skbar {
+	position: absolute;
+	top: 50%;
+	height: 12px;
+	margin-top: -6px;
+	border-radius: 6px;
+}

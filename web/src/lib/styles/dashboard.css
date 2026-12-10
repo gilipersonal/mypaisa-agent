@@ -241,3 +241,48 @@ button.lrow:first-child {
 		animation: none;
 	}
 }
+
+/* loading (MA-390 1c): a placeholder stands in its line's own height, so nothing moves when the words land; its fill and
+   its breath (at most three) are .mp-skel's (tokens.css), its width the call site's */
+.skl {
+	display: block;
+	flex: none;
+	max-width: 100%;
+	border-radius: 6px;
+}
+.skl-over,
+.skl-foot {
+	height: 11px;
+	margin: 3.5px 0;
+}
+.skl-cap {
+	height: 10px;
+	margin: 3px 0;
+}
+.skl-sub {
+	height: 13px;
+	margin: 3.5px 0;
+}
+.skl-hl {
+	height: 15px;
+	margin: 3.5px 0;
+}
+.skl-big {
+	height: 26px;
+	margin: 3px 0;
+	border-radius: 8px;
+}
+.skl-t2 {
+	height: 20px;
+	margin: 4px 0;
+	border-radius: 8px;
+}
+.skl-hero {
+	height: 40px;
+	margin: 4px 0;
+	border-radius: 10px;
+}
+.skl-bar {
+	height: 8px;
+	border-radius: 999px;
+}

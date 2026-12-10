@@ -44,6 +44,12 @@ export function kindName(group: ListGroup): string {
 	return group.name ?? group.label.split(' · ')[0] ?? group.label;
 }
 
+/** A kind's name from its address alone ("deposits" is "Deposits"), shown at once while its page is read (MA-390 1c,
+ * t4: what the app already knows is never a placeholder). */
+export function kindTitle(kind: string): string {
+	return kind.charAt(0).toUpperCase() + kind.slice(1);
+}
+
 /** What one and many of the kind are called, or "record" and "records". */
 export function kindNoun(group: ListGroup): { one: string; many: string } {
 	return group.noun ?? { one: 'record', many: 'records' };

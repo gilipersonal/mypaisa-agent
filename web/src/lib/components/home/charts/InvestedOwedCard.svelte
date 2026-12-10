@@ -148,7 +148,7 @@
 				</div>
 			</div>
 		{/if}
-		<div class="hc-b">
+		<div class="hc-b mp-fade">
 			<div class="hc-bl">
 				<div class="hc-head" class:hc-read={point !== undefined} aria-live="polite">
 					{#if point}
@@ -386,21 +386,21 @@
 		<div class="hc-b" aria-hidden="true">
 			<div class="hc-bl">
 				<div class="hc-head">
-					<span class="hc-sk hc-sk-big"></span>
-					<span class="hc-sk hc-sk-line"></span>
+					<span class="mp-skel hc-sk hc-sk-big"></span>
+					<span class="mp-skel hc-sk hc-sk-line"></span>
 				</div>
-				<div class="hc-plotw"><span class="hc-sk hc-sk-plot"></span></div>
+				<div class="hc-plotw"><span class="mp-skel hc-sk hc-sk-plot"></span></div>
 			</div>
 			<div class="hc-br">
 				<span class="mp-over mp-ink2">Where the growth comes from</span>
-				<span class="hc-sk hc-sk-big"></span>
-				<span class="hc-sk hc-sk-bar"></span>
+				<span class="mp-skel hc-sk hc-sk-big"></span>
+				<span class="mp-skel hc-sk hc-sk-bar"></span>
 				<div class="hc-rows">
 					{#each [0, 1, 2] as n (n)}
 						<div class="hc-row hc-none">
-							<span class="hc-sk hc-sk-sw"></span>
-							<span class="hc-rn"><span class="hc-sk hc-sk-a"></span></span>
-							<span class="hc-rv"><span class="hc-sk hc-sk-c"></span></span>
+							<span class="mp-skel hc-sk hc-sk-sw"></span>
+							<span class="hc-rn"><span class="mp-skel hc-sk hc-sk-a"></span></span>
+							<span class="hc-rv"><span class="mp-skel hc-sk hc-sk-c"></span></span>
 						</div>
 					{/each}
 				</div>

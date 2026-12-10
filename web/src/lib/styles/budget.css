@@ -618,7 +618,7 @@ a.hrow {
 	margin-top: 6px;
 }
 
-/* a banner over the page: statements waiting, a read again, or a read that failed */
+/* a banner over the page: statements waiting (a refetch's own state is the shell's, MA-390) */
 .bud .banner {
 	display: flex;
 	align-items: flex-start;
@@ -645,23 +645,6 @@ a.hrow {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
-}
-.bud .pbar {
-	height: 6px;
-	border-radius: 3px;
-	background: var(--mp-track);
-	overflow: hidden;
-	max-width: 420px;
-}
-.bud .pbar > span {
-	display: block;
-	height: 100%;
-	width: 62%;
-	border-radius: 3px;
-	background: var(--mp-meter);
-}
-.bud .stale {
-	opacity: 0.55;
 }
 
 /* no budget yet */
@@ -725,4 +708,16 @@ a.hrow {
 	.bud .saved {
 		animation: mo-pop var(--mo-base) var(--mo-bouncy) both;
 	}
+}
+
+/* MA-390 (1c, t4 and t9): the first read's surplus row and tiles keep the real ones' lines and sizes */
+.bud .skr.sk-tot {
+	border-top: 2px solid var(--mp-ink);
+}
+.bud .ct.sk-ct {
+	cursor: default;
+}
+/* the reveal runs down each column; the second column's card rises after the first column's first */
+.bud .mp-col.mp-reveal + .mp-col.mp-reveal > :nth-child(1) {
+	--i: 1;
 }

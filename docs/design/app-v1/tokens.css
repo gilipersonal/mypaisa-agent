@@ -66,6 +66,8 @@
   --mp-meter: #2453C9;       /* spend and budget meters */
   --mp-track: #BEC1C8;       /* the empty part of a bar or meter: plainly there at 25% brightness on a card, the page, a fill and the hero (MA-181, MA-240) */
   --mp-mask: #D0C9BE; --mp-mask-hero: #3A5284;   /* privacy placeholders: plainly there, never mistaken for text */
+  --mp-skel-fill: #DEDFE0;   /* a placeholder before its figures (MA-390 1c): ink at 14% over the surface; seen at 25%, never read */
+  --mp-skel-hero: #39455A;   /* the same on the hero: its ink at 16% over the navy */
   --mp-shadow: 0 1px 2px rgba(20, 23, 31, 0.06), 0 8px 24px rgba(20, 23, 31, 0.06);
   color-scheme: light;
 }
@@ -116,6 +118,8 @@
   --mp-meter: #8FB2FF;
   --mp-track: #485160;      /* plainly there on the hero at 25% too (MA-240) */
   --mp-mask: #414D64; --mp-mask-hero: #40598A;
+  --mp-skel-fill: #363D46;   /* a placeholder before its figures (MA-390 1c): ink at 15% over the surface; seen at 25%, never read */
+  --mp-skel-hero: #3F4B62;   /* the same on the hero: its ink at 16% over the navy */
   --mp-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
   color-scheme: dark;
 }
@@ -166,6 +170,8 @@
     --mp-meter: #8FB2FF;
     --mp-track: #485160;
     --mp-mask: #414D64; --mp-mask-hero: #40598A;
+    --mp-skel-fill: #363D46;   /* a placeholder before its figures (MA-390 1c): ink at 15% over the surface; seen at 25%, never read */
+    --mp-skel-hero: #3F4B62;   /* the same on the hero: its ink at 16% over the navy */
     --mp-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
     color-scheme: dark;
   }
@@ -322,7 +328,8 @@ a.mp-row:focus-visible, button.mp-row:focus-visible, [role="button"]:focus-visib
 .mp-mask[data-ccy="USD"]::before, .mp-mask.mp-ccy-usd::before { content: "$••••"; }
 .mp-mask[data-ccy="EUR"]::before, .mp-mask.mp-ccy-eur::before { content: "€••••"; }
 .mp-mask[data-ccy="none"]::before, .mp-mask.mp-ccy-none::before { content: "••••"; }
-.mp-skel { background: var(--mp-surface-2); border-radius: 8px; }
+.mp-skel { background: var(--mp-skel-fill); border-radius: 8px; }
+.mp-hero .mp-skel, .mp-skel.on-hero { background: var(--mp-skel-hero); }
 .mp-sheet { background: var(--mp-surface); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.18); padding: 8px 16px max(24px, calc(env(safe-area-inset-bottom) + 12px)); }
 .mp-grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--mp-line); margin: 0 auto 10px; }
 .mp-toast { background: var(--mp-ink); color: var(--mp-bg); border-radius: 14px; padding: 12px 16px; font: 500 0.9375rem/1.25rem var(--mp-font); box-shadow: var(--mp-shadow); }
@@ -336,13 +343,14 @@ a.mp-row:focus-visible, button.mp-row:focus-visible, [role="button"]:focus-visib
   .mp-fade  { animation: mp-fade var(--mp-t-fast) linear both; }
   .mp-draw  { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mp-draw var(--mp-t-draw) var(--mp-ease) 120ms forwards; }
   .mp-grow  { transform-origin: left center; animation: mp-grow var(--mp-t-draw) var(--mp-ease) both; animation-delay: var(--d, 0ms); }
-  .mp-skel  { animation: mp-pulse 1.2s ease-in-out 4 alternate; }
+  .mp-skel  { animation: mp-breathe 1600ms ease-in-out 3; }   /* breathes at most three times (MA-390 1c) */
 }
 @keyframes mp-rise  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes mp-push  { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes mp-pop   { from { transform: translateX(-30%); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes mp-sheet { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes mp-fade  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mp-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 @keyframes mp-draw  { to { stroke-dashoffset: 0; } }
 @keyframes mp-grow  { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes mp-pulse { from { opacity: 1; } to { opacity: .55; } }

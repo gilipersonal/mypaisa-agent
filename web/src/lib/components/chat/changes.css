@@ -245,3 +245,44 @@
 		animation-delay: calc(var(--i, 0) * var(--mo-step));
 	}
 }
+
+/* MA-390 1c (t5): the card's own shape while its rows are read; the head and the rows breathe at most three times */
+.wk-sk {
+	display: block;
+	height: 13px;
+	border-radius: 999px;
+}
+.wk-sk.wk-sk-h {
+	width: 72%;
+	height: 18px;
+	margin: 4px 0 2px;
+}
+.wk-sk.wk-sk-s {
+	width: 54%;
+	height: 11px;
+}
+.wk-sk.wk-sk-d {
+	width: 96px;
+	height: 11px;
+}
+.wk-sk.wk-sk-tm {
+	width: 38px;
+	margin-top: 4px;
+}
+.wk-sk.wk-sk-l {
+	height: 11px;
+	max-width: 100%;
+	margin-top: 6px;
+}
+.wk-row.wk-skrow {
+	grid-template-columns: 42px minmax(0, 1fr);
+	cursor: default;
+	pointer-events: none;
+}
+.wk-reading {
+	padding: 10px 16px 14px;
+	border-top: 1px solid var(--mp-line);
+	font-size: 14px;
+	line-height: 19px;
+	color: var(--mp-ink-2);
+}

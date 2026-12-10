@@ -6,7 +6,8 @@
 	// so they carry from page to page. It reads the overview through its query, which the stream's records.changed
 	// refetches, so a change confirmed in the chat moves every card with no reload. Nothing is created here: an empty
 	// household is shown how to begin in the chat. An admin corrects a valuation check-in's figure and a record's value
-	// in Largest assets in place, the one way every page does (MA-201, f1); saved offline, it waits in this browser.
+	// in Largest assets in place, the one way every page does (MA-201, f1); saved offline, it waits in this browser. While
+	// its figures are read it shows its own cards' shapes, then reveals in one cascade (MA-390 1c).
 	import { createMutation, createQuery, keepPreviousData, useQueryClient } from '@tanstack/svelte-query';
 	import { tick } from 'svelte';
 	import { correctRecordMutation, overviewQuery, wealthKeys } from '#lib/api/queries.ts';
@@ -22,6 +23,7 @@
 	import { figureText, fromRecord } from '#lib/wealth/edit.ts';
 	import type { RecordEdit } from '#lib/wealth/records.ts';
 	import Hero from './Hero.svelte';
+	import HomeShapes from './HomeShapes.svelte';
 
 	const source = useWealth();
 	const shell = useShell();
@@ -132,19 +134,22 @@
 	<PauseBanner />
 
 	{#if overview.data}
-		<Hero hero={overview.data.hero} />
-		{#each overview.data.rows as row, r (r)}
-			<div class="mp-cols" class:one={row.layout === 'one'}>
-				{#each row.columns as column, c (c)}
-					<div class="mp-col">
-						{#each column as card (card.id)}
-							<WealthCardView {card} onStart={start} c={fix} />
-						{/each}
-					</div>
-				{/each}
-			</div>
-		{/each}
-		<p class="mp-foot mp-ink2">{overview.data.foot}</p>
+		<!-- MA-390 1c: the page reveals in one cascade, its cards rising 45 ms apart (loading.css) -->
+		<div class="mp-reveal contents">
+			<Hero hero={overview.data.hero} />
+			{#each overview.data.rows as row, r (r)}
+				<div class="mp-cols" class:one={row.layout === 'one'}>
+					{#each row.columns as column, c (c)}
+						<div class="mp-col">
+							{#each column as card (card.id)}
+								<WealthCardView {card} onStart={start} c={fix} />
+							{/each}
+						</div>
+					{/each}
+				</div>
+			{/each}
+			<p class="mp-foot mp-ink2">{overview.data.foot}</p>
+		</div>
 	{:else if overview.isError}
 		<div class="mp-card cpad" role="alert">
 			<h2 class="mp-hl">Home could not be read</h2>
@@ -154,18 +159,7 @@
 			</button>
 		</div>
 	{:else}
-		<div class="mp-skel h-44" aria-hidden="true"></div>
-		<div class="mp-cols" aria-hidden="true">
-			<div class="mp-col"><div class="mp-skel h-72"></div></div>
-			<div class="mp-col"><div class="mp-skel h-64"></div></div>
-		</div>
-		<div class="mp-cols" aria-hidden="true">
-			<div class="mp-col">
-				<div class="mp-skel h-40"></div>
-				<div class="mp-skel h-40"></div>
-			</div>
-			<div class="mp-col"><div class="mp-skel h-64"></div></div>
-		</div>
+		<HomeShapes />
 		<p class="sr-only" aria-live="polite">Reading the household's figures…</p>
 	{/if}
 </div>

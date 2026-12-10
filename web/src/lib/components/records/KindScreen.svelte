@@ -4,7 +4,8 @@
 	// Matures soonest, each period a card with how many and how much; and the next twenty added to the page on request,
 	// where the button was, so the page does not jump and nothing scrolls inside a card. Beside them the kind's total, its
 	// share and its periods. Back returns to the page with the kind still open. Search, order and filter change the view
-	// only; nothing is created here.
+	// only; nothing is created here. While it is read its name is there at once and its rows and total are their own
+	// shapes; then the cards reveal in one cascade (MA-390 1c).
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -16,6 +17,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import { assetsQuery, debtsQuery, overviewQuery } from '#lib/api/queries.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
+	import { afterReveal } from '#lib/components/home/count.ts';
 	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
@@ -36,6 +38,7 @@
 		kindHead,
 		kindName,
 		kindNoun,
+		kindTitle,
 		ordersFor,
 		rowText,
 		type RowOrder
@@ -43,6 +46,7 @@
 	import Money from './Money.svelte';
 	import Msg from './Msg.svelte';
 	import RecordRow from './RecordRow.svelte';
+	import RowsShape from './RowsShape.svelte';
 
 	let { which, kind }: { which: 'assets' | 'debts'; kind: string } = $props();
 
@@ -99,6 +103,16 @@
 
 	let list: HTMLElement | undefined = $state();
 
+	// The page's cascade plays once, as its rows first land; a search that regroups them redraws them in place (MA-390 1c).
+	let settled = $state(false);
+	$effect(() => {
+		if (group === undefined || settled) return;
+		return afterReveal(() => {
+			settled = true;
+		});
+	});
+	const reveal = $derived(group !== undefined && !settled);
+
 	async function more() {
 		const from = count;
 		asked = { key, n: steps + 1 };
@@ -113,9 +127,13 @@
 			<a class="crumb" href={resolve(base)}>
 				<ChevronLeft class="lc" aria-hidden="true" />{which === 'assets' ? 'Assets' : 'Debts'}
 			</a>
-			<h1 id="page-title" class="mp-large ttl">{known ? (group ? title : 'Reading…') : 'Not found'}</h1>
+			<h1 id="page-title" class="mp-large ttl">{known ? (group ? title : kindTitle(kind)) : 'Not found'}</h1>
 			<p class="mp-foot mp-ink2 pp">
-				{group ? kindHead(group, grouped, order) : 'Illustrative figures'}
+				{group
+					? kindHead(group, grouped, order)
+					: known && !page.data && !page.isError
+						? 'Reading the records · Illustrative figures'
+						: 'Illustrative figures'}
 			</p>
 		</div>
 		<HeaderControls
@@ -233,15 +251,14 @@
 						</button>
 					</Msg>
 				{:else if !group}
-					<div class="l5-card" aria-busy="true" aria-label="Reading the records">
-						{#each { length: 6 } as _, k (k)}
-							<div class="sk-row" aria-hidden="true">
-								<span class="mp-skel sk-lead"></span>
-								<span class="sk-t"><span class="mp-skel h-3 w-3/4"></span><span class="mp-skel h-3 w-1/2"></span></span>
-								<span class="sk-v"><span class="mp-skel h-3 w-16"></span></span>
-							</div>
-						{/each}
+					<div class="l5-card l5-grp" aria-hidden="true">
+						<div class="l5-gh">
+							<i class="mp-skel skl skl-sub w-32"></i>
+							<i class="mp-skel skl skl-foot w-20"></i>
+						</div>
+						<RowsShape n={6} />
 					</div>
+					<p class="sr-only" aria-live="polite">Reading the {kindTitle(kind).toLowerCase()}…</p>
 				{:else if rows.length === 0}
 					<Msg
 						icon="search-x"
@@ -259,7 +276,7 @@
 						</button>
 					</Msg>
 				{:else}
-					<div class="l5-colm" bind:this={list}>
+					<div class="l5-colm" class:mp-reveal={reveal} bind:this={list}>
 						{#each sections as s (s.group?.id ?? 'all')}
 							<section class="l5-card l5-grp" aria-label={s.group?.label ?? title}>
 								{#if s.group}
@@ -287,8 +304,26 @@
 				{/if}
 			</div>
 
-			<div class="l5-cols">
-				{#if group}
+			<div class="l5-cols" class:mp-reveal={reveal}>
+				{#if !group && !noMatch}
+					<div class="l5-card" aria-hidden="true">
+						<div class="l5-ch">
+							<span class="mp-hl">{kindTitle(kind)}</span>
+							<i class="mp-skel skl skl-foot w-12"></i>
+						</div>
+						<div class="l5-pad">
+							<i class="mp-skel skl skl-big w-40"></i>
+							<i class="mp-skel skl skl-foot w-3/4"></i>
+							{#each ['w-3/5', 'w-2/5', 'w-1/4'] as w (w)}
+								<div class="l5-pr">
+									<i class="mp-skel skl skl-foot w-16"></i>
+									<i class="mp-skel skl l5-bar thin {w}"></i>
+									<i class="mp-skel skl skl-foot w-20"></i>
+								</div>
+							{/each}
+						</div>
+					</div>
+				{:else if group}
 					<section class="l5-card" aria-labelledby="kind-sum">
 						<div class="l5-ch">
 							<h2 id="kind-sum" class="mp-hl m-0">{title}</h2>

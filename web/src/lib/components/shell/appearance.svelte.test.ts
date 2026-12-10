@@ -87,3 +87,29 @@ describe('the appearance in force', () => {
 		expect(() => provideAppearance(new AppearanceSetting())).toThrow();
 	});
 });
+
+describe('MA-390 2a: System resolves to a theme, and a change is shown by the setting’s hook', () => {
+	it('puts System’s own theme on the root when the system can be asked, and keeps the choice', () => {
+		const r = { ...root(), dataset: {} as DOMStringMap };
+		applyAppearance(r, 'system', true);
+		expect([...r.names]).toEqual(['t-dark']);
+		expect(r.dataset.appearance).toBe('system');
+		applyAppearance(r, 'system', false);
+		expect([...r.names]).toEqual(['t-light']);
+		applyAppearance(r, 'system');
+		expect([...r.names]).toEqual([]);
+	});
+
+	it('hands the change to its hook, and skips a change to what is already in force', () => {
+		const seen: string[] = [];
+		const s = new AppearanceSetting(memory(), (commit, next) => {
+			seen.push(`before ${next}`);
+			commit();
+			seen.push('after');
+		});
+		s.set('dark');
+		expect(s.value).toBe('dark');
+		s.set('dark');
+		expect(seen).toEqual(['before dark', 'after']);
+	});
+});

@@ -25,6 +25,7 @@
 	import Play from '@lucide/svelte/icons/play';
 	import { changePlanMutation, correctProjectionMutation, wealthKeys } from '#lib/api/queries.ts';
 	import MoreLine from '#lib/components/audit/MoreLine.svelte';
+	import { moved } from '#lib/components/loading/moved.ts';
 	import {
 		FOLD_OVER,
 		OPEN_ROWS,
@@ -165,7 +166,7 @@
 				<span class="mp-icontile"><Icon name={r.icon} small /></span>
 				<span class="tl-t">
 					<span class="mp-sub mp-w6">{r.name}</span>
-					<span class="mp-foot mp-ink2">{mask(r.sub)}</span>
+					<span class="mp-foot mp-ink2" use:moved={r.sub}>{mask(r.sub)}</span>
 					{#if r.paused}<span class="mp-chip mp-pause rchip">Paused · not counted</span>{/if}
 				</span>
 			</button>
@@ -241,7 +242,8 @@
 	</div>
 {/snippet}
 
-<div class="plv pstack">
+<!-- MA-390 1c: the view's cards reveal in one cascade; a plan saved in the chat moves only its own words' figures -->
+<div class="plv pstack mp-reveal">
 	{#if plans.banner}
 		<div role="status" class="pstack tight">
 			{#key plans.banner.audit}
@@ -266,7 +268,7 @@
 	<section class="mp-card sumc" aria-labelledby="plv-summary" data-testid={TestIDs.plansSummary}>
 		<div class="rtx">
 			<h2 id="plv-summary" class="mp-hl" tabindex="-1">{plans.title}</h2>
-			<span class="mp-foot mp-ink2" aria-live="polite">{mask(plans.summary)}</span>
+			<span class="mp-foot mp-ink2" aria-live="polite" use:moved={plans.summary}>{mask(plans.summary)}</span>
 		</div>
 		{#if plans.canEdit}
 			<button

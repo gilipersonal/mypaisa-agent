@@ -19,6 +19,8 @@ public enum TestIDs {
   public static let sideYou = "mp.side.you"
   public static let sideAdmin = "mp.side.admin"
   public static let signInView = "mp.signin.view"
+  public static let signOutSheet = "mp.signout.sheet"
+  public static let signOutConfirm = "mp.signout.confirm"
   public static let homeHero = "mp.home.hero"
   public static let homeCashFlow = "mp.home.cashFlow"
   public static let homeMoved = "mp.home.moved"

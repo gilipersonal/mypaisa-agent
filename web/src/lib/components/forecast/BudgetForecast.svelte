@@ -11,11 +11,8 @@
 	import ChartPie from '@lucide/svelte/icons/chart-pie';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
-	import CircleAlert from '@lucide/svelte/icons/circle-alert';
-	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Lock from '@lucide/svelte/icons/lock';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
-	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import SquareFunction from '@lucide/svelte/icons/square-function';
 	import { budgetForecastQuery } from '#lib/api/queries.ts';
 	import ChoiceMenu from '#lib/components/projection/ChoiceMenu.svelte';
@@ -27,6 +24,7 @@
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 	import { HORIZONS, type Horizon, type MoneyBasis } from '#lib/wealth/projection.ts';
+	import Loading from './Loading.svelte';
 	import Said from './Said.svelte';
 	import SurplusChart from './SurplusChart.svelte';
 
@@ -63,9 +61,8 @@
 	// The flows behind Spending are open as the picked board draws them; where the pot's card fills that column, on a
 	// tap (board S1).
 	const traceOpen = $derived(traceAsked ?? data?.pot === undefined);
-	const running = $derived(Boolean(data) && forecast.isFetching && !forecast.isPlaceholderData && !forecast.isError);
-	const failed = $derived(Boolean(data) && forecast.isError);
-
+	// MA-390 1c (t3): no loader over a view already shown; the shell's route line and its banner say a slow or failed
+	// read, over the last figures.
 	$effect(() => {
 		head = data?.head ?? 'What comes in and goes out, each year to the horizon';
 	});
@@ -79,43 +76,6 @@
 </script>
 
 <div class="bf">
-	{#if running}
-		<div class="banner" role="status">
-			<LoaderCircle class="lc" aria-hidden="true" />
-			<div class="grow1">
-				<span class="mp-sub mp-w6">Running the forecast again</span>
-				<span class="mp-foot mp-ink2">
-					The figures below are the run of {data?.run} until the new one lands, in a few seconds.
-				</span>
-				<div class="pbar" aria-hidden="true"><span></span></div>
-			</div>
-		</div>
-	{:else if failed}
-		<div class="banner err" role="alert">
-			<CircleAlert class="lc" aria-hidden="true" />
-			<div class="grow1">
-				<span class="mp-sub mp-w6">The new run did not finish</span>
-				<span class="mp-foot mp-ink2">
-					The forecast still shows the run of {data?.run}. Try again, or ask in the chat.
-				</span>
-				<div class="btnrow">
-					<button type="button" class="mp-btn mp-btn-primary mp-btn-small" onclick={() => forecast.refetch()}>
-						<RefreshCw class="lc lc-s" aria-hidden="true" />Try again
-					</button>
-					<button
-						type="button"
-						class="mp-btn mp-btn-tinted mp-btn-small"
-						onclick={() => {
-							shell.openChat();
-						}}
-					>
-						<MessageCircle class="lc lc-s" aria-hidden="true" />Ask in the chat
-					</button>
-				</div>
-			</div>
-		</div>
-	{/if}
-
 	{#if data?.empty}
 		<div class="mp-card empty">
 			<span class="eico"><ChartPie class="lc" aria-hidden="true" /></span>
@@ -141,7 +101,7 @@
 			<p class="mp-foot mp-ink2 pp">Nothing is created here: the chat asks, you confirm, and the forecast fills in.</p>
 		</div>
 	{:else if data}
-		<div class="bfstk" class:stale={running}>
+		<div class="bfstk mp-reveal">
 			<section class="mp-card cpad" aria-labelledby="bf-chart" data-testid={TestIDs.forecastChart}>
 				<div class="bfh">
 					<div class="grow1">
@@ -388,11 +348,6 @@
 			</button>
 		</div>
 	{:else}
-		<div class="mp-skel h-96" aria-hidden="true"></div>
-		<div class="pcols" aria-hidden="true">
-			<div class="mp-skel h-64"></div>
-			<div class="mp-skel h-64"></div>
-		</div>
-		<p class="sr-only" aria-live="polite">Reading the Budget forecast…</p>
+		<Loading />
 	{/if}
 </div>
