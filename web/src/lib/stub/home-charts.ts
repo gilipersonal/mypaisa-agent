@@ -79,10 +79,14 @@ export function longMonth(label: string): string {
 /** The kinds that are property: a home, a flat, and a flat still being built (MA-380: household-v5's). */
 const PROPERTY = new Set(['property', 'property_under_construction']);
 
+/** The kinds that are deposits whatever fields a record carries (MA-383): a fixed deposit with no maturity day recorded
+ * and a tenancy deposit are deposits, never investments. Other kinds with a maturity day are deposits too. */
+const DEPOSITS = new Set(['fixed_deposit', 'rent_deposit', 'fixed_saver', 'recurring_deposit', 'kvp', 'mis', 'ppf']);
+
 export function kindOf(asset: StubAsset): KindId {
 	if (PROPERTY.has(asset.kind)) return 'property';
 	if (asset.unlocks_at !== undefined) return 'pensions';
-	if (asset.matures) return 'deposits';
+	if (DEPOSITS.has(asset.kind) || asset.matures) return 'deposits';
 	if (CASH.has(asset.kind)) return 'cash';
 	return 'investments';
 }

@@ -288,7 +288,11 @@ function rowOf(h: StubHousehold, x: Held, view: View, head: DisplayCurrency, beh
 		...(chip ? { chip } : {}),
 		fig: fig(x.value, x.a.ccy),
 		...(beside ? { alt: beside } : {}),
-		...(x.a.matures ? { when: x.a.matures, period: periodOf(x.a.matures, h.today).id } : {})
+		...(x.a.matures
+			? { when: x.a.matures, period: periodOf(x.a.matures, h.today).id }
+			: kindOf(x.a) === 'deposits'
+				? { period: NO_DAY.id }
+				: {})
 	};
 }
 
@@ -418,11 +422,17 @@ function groupsOf(
 	});
 }
 
+/** The last period on Deposits' page of its own: a deposit with no maturity day recorded (MA-383, the owner, 10 Dec 2026:
+ * "A last group, no date"), so the groups still add up to the kind. */
+const NO_DAY = { id: 'none', label: 'No maturity day', short: 'No maturity day' } as const;
+
 /** The periods one kind's records mature in, soonest first, each with its count and its total in the head's currency;
- * the totals add up to the kind's. Absent when none of them has a date. */
+ * a deposit with no maturity day is in a last group of its own; the totals add up to the kind's. Absent when none of
+ * them has a date. */
 function periodsOf(h: StubHousehold, items: readonly Held[], total: number, head: DisplayCurrency): KindPeriod[] {
 	const dated = items.filter((x) => x.a.matures !== undefined);
 	if (dated.length === 0) return [];
+	const undated = items.filter((x) => x.a.matures === undefined && kindOf(x.a) === 'deposits');
 	const byId = new Map<string, { label: string; short: string; first: string; items: Held[] }>();
 	for (const x of dated) {
 		const day = x.a.matures ?? h.today;
@@ -433,6 +443,8 @@ function periodsOf(h: StubHousehold, items: readonly Held[], total: number, head
 		byId.set(p.id, at);
 	}
 	const list = [...byId.entries()].sort((a, b) => a[1].first.localeCompare(b[1].first));
+	if (undated.length > 0)
+		list.push([NO_DAY.id, { label: NO_DAY.label, short: NO_DAY.short, first: '', items: undated }]);
 	const totals = largestRemainder(
 		list.map(([, p]) => sum(p.items.map((x) => x.shown))),
 		total

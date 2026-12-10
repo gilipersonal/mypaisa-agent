@@ -11,11 +11,11 @@ const views = [
 ];
 
 describe('MA-36 AC1: four rows, then More', () => {
-	it('MA-36 AC1: the household shows four rows and More (28); opened, all 32 and Fewer', () => {
+	it('MA-36 AC1: the household shows four rows and More (26); opened, all 30 and Fewer', () => {
 		const p = buildPortfolio(new StubHousehold(), 'household', 'GBP');
 		expect(rowsShown(p, false).map((r) => r.name)).toEqual(['Stocks and shares ISA', 'Balanced', 'Websol', 'TCS']);
-		expect(moreLabel(p, false)).toBe('More (28)');
-		expect(rowsShown(p, true)).toHaveLength(32);
+		expect(moreLabel(p, false)).toBe('More (26)');
+		expect(rowsShown(p, true)).toHaveLength(30);
 		expect(moreLabel(p, true)).toBe('Fewer');
 		// Every row fits at four, so no More; a fifth brings More (1).
 		expect(moreLabel({ ...p, rows: p.rows.slice(0, 4) }, false)).toBeUndefined();
@@ -47,8 +47,8 @@ describe('MA-36 AC2: the tabs are the pill', () => {
 describe('MA-36 AC3: what a screen reader hears', () => {
 	it('MA-36 AC3: the plain line, and with Hide amounts on the one with no amount', () => {
 		const p = buildPortfolio(new StubHousehold(), 'household', 'GBP');
-		expect(plainOf(p, false)).toContain('£181,267');
-		expect(plainOf(p, true)).toBe('Portfolio, Tue 1 Dec close: amounts hidden, 32 holdings.');
+		expect(plainOf(p, false)).toContain('£176,058');
+		expect(plainOf(p, true)).toBe('Portfolio, Tue 1 Dec close: amounts hidden, 30 holdings.');
 	});
 
 	it('MA-36 AC4: loading says which close the holdings are valued at, from the rates’ day', () => {

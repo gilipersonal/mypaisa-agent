@@ -50,7 +50,7 @@ describe('MA-36 AC5: the Portfolio card in the chat', () => {
 		const card = reply?.cards?.[0];
 		expect(card && isPortfolioCard(card)).toBe(true);
 		expect(card?.fallback).toBe(
-			'Portfolio, Tue 1 Dec close: £181,267 across 32 holdings, down £7 on Tuesday. Open Assets for each one.'
+			'Portfolio, Tue 1 Dec close: £176,058 across 30 holdings, down £7 on Tuesday. Open Assets for each one.'
 		);
 		// Open Assets is the door's (MA-80): the conversation says nothing
 		await fake.tap(card?.id ?? '', 'go.assets');

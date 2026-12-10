@@ -135,10 +135,23 @@ describe('a kind’s page of its own', () => {
 				.filter((r) => r.period === id)
 				.map((r) => r.when ?? '')
 				.sort()[0] ?? '';
-		expect(ids.map(firstDay)).toEqual([...ids.map(firstDay)].sort());
+		const dated = ids.filter((id) => id !== 'none');
+		expect(dated.map(firstDay)).toEqual([...dated.map(firstDay)].sort());
+		// MA-383: a deposit with no maturity day is in a last group of its own.
+		expect(ids.at(-1)).toBe('none');
+		expect(periods.at(-1)?.label).toBe('No maturity day');
 		// The share of what we own is the kind's share on the page that opens on the kinds.
 		const all = buildAssets(v5(), HOUSEHOLD, 'GBP').groups.find((x) => x.id === 'deposits');
 		expect(g?.shareText).toBe(all?.shareText);
+	});
+
+	it('MA-383: the tenancy deposit and the HDFC deposits with no maturity day are Deposits, in its last group', () => {
+		const p = buildAssets(v5(), HOUSEHOLD, 'GBP', { kind: 'deposits', country: 'all', matures: 'any' });
+		const last = p.groups[0]?.rows.filter((r) => r.period === 'none').map((r) => r.id);
+		expect(last?.sort()).toEqual(['fixed_deposit_21', 'rent_deposit_1']);
+		expect(p.periods?.at(-1)?.count).toBe(2);
+		const inv = buildAssets(v5(), HOUSEHOLD, 'GBP', { kind: 'investments', country: 'all', matures: 'any' });
+		expect(inv.groups[0]?.rows.some((r) => ['fixed_deposit_21', 'rent_deposit_1'].includes(r.id))).toBe(false);
 	});
 
 	it('MA-381 AC3: a kind with no dates has no periods; Country narrows the kind', () => {
