@@ -9,14 +9,14 @@ const shown = (f: { amount: string; currency: Parameters<typeof formatMoney>[1] 
 	formatMoney(f.amount, f.currency, { whole: true });
 
 describe('MA-36 AC1: a compact list of the holdings, valued from the stub figures', () => {
-	it('MA-36 AC1: the household’s 32 investments, largest first, £181,267 and ▼ £7 on Tuesday', () => {
+	it('MA-36 AC1: the household’s 30 investments, largest first, £176,058 and ▼ £7 on Tuesday', () => {
 		const p = buildPortfolio(new StubHousehold(), 'household', 'GBP');
 		expect(p.over).toBe('Portfolio · Tue 1 Dec close');
-		expect(shown(p.total)).toBe('£181,267');
+		expect(shown(p.total)).toBe('£176,058');
 		expect(p.day.tone).toBe('down');
 		expect(p.day.fig && shown(p.day.fig)).toBe('£7');
 		expect(p.dayWord).toBe('on Tuesday');
-		expect(p.count).toBe('32 holdings · funds, shares and ETFs');
+		expect(p.count).toBe('30 holdings · funds, shares and ETFs');
 		expect(p.fold).toBe(4);
 		expect(p.rows.map((r) => [r.name, r.note, shown(r.fig), r.own ? shown(r.own) : '', r.move?.pct ?? '—'])).toEqual([
 			['Stocks and shares ISA', 'Akash · ISA', '£37,065', '', '—'],
@@ -35,13 +35,11 @@ describe('MA-36 AC1: a compact list of the holdings, valued from the stub figure
 			['Biocon', 'Akash · India', '£4,175', '₹4,59,949', '—'],
 			['UTI AMC', 'Akash · India', '£3,678', '₹4,05,251', '—'],
 			['Mutual funds · Mashu', 'Mashu · India', '£3,511', '₹3,86,808', '—'],
-			['Fixed deposits · HDFC', 'Akash · India', '£3,158', '₹3,48,000', '—'],
 			['Suzlon', 'Akash · India', '£3,127', '₹3,44,571', '—'],
 			['Reliance', 'Joint · India', '£3,074', '₹3,38,739', '—'],
 			['IRCTC', 'Akash · India', '£2,822', '₹3,10,910', '—'],
 			['Vodafone Idea', 'Akash · India', '£2,554', '₹2,81,349', '—'],
 			['HDFC Bank', 'Joint · India', '£2,344', '₹2,58,290', '—'],
-			['Tenancy deposit · Scotland safe deposit scheme', 'Akash', '£2,050', '', '—'],
 			['Infosys', 'Akash · India', '£1,612', '₹1,77,660', '—'],
 			['Larsen & Toubro', 'Akash · India', '£1,304', '₹1,43,719', '—'],
 			['NASDAQ 100 ETF', 'Mashu · ISA', '£512', '', '0.91%'],
@@ -86,13 +84,11 @@ describe('MA-36 AC1: a compact list of the holdings, valued from the stub figure
 			'share_4',
 			'share_20',
 			'mutual_fund_2',
-			'fixed_deposit_21',
 			'share_10',
 			'share_9',
 			'share_8',
 			'share_19',
 			'share_6',
-			'rent_deposit_1',
 			'infosys',
 			'share_15',
 			'nasdaq',
@@ -105,9 +101,9 @@ describe('MA-36 AC1: a compact list of the holdings, valued from the stub figure
 		]);
 	});
 
-	it('MA-36 AC1: in rupees each holding is shown in rupees with its own pounds under it, ₹1,99,71,957 ▼ ₹757', () => {
+	it('MA-36 AC1: in rupees each holding is shown in rupees with its own pounds under it, ₹1,93,98,088 ▼ ₹757', () => {
 		const p = buildPortfolio(new StubHousehold(), 'household', 'INR');
-		expect(shown(p.total)).toBe('₹1,99,71,957');
+		expect(shown(p.total)).toBe('₹1,93,98,088');
 		expect(p.day.fig && shown(p.day.fig)).toBe('₹757');
 		const [isa, balanced] = p.rows;
 		expect(isa && [shown(isa.fig), isa.own && shown(isa.own)]).toEqual(['₹40,83,822', '£37,065']);
@@ -158,12 +154,12 @@ describe('MA-36 AC2: the tabs follow the head’s whose-view pill', () => {
 		]);
 	});
 
-	it('MA-36 AC2: Me is the signed-in member’s own 29, ▼ £11', () => {
+	it('MA-36 AC2: Me is the signed-in member’s own 27, ▼ £11', () => {
 		const h = new StubHousehold();
 		const me = buildPortfolio(h, 'akash', 'GBP');
-		expect(shown(me.total)).toBe('£164,469');
+		expect(shown(me.total)).toBe('£159,260');
 		expect(me.day).toMatchObject({ tone: 'down', fig: { amount: '11' } });
-		expect(me.count).toBe('29 holdings');
+		expect(me.count).toBe('27 holdings');
 		expect(me.rows.slice(0, 4).map((r) => [r.name, r.note, shown(r.fig)])).toEqual([
 			['Stocks and shares ISA', 'ISA', '£37,065'],
 			['Balanced', 'ISA · Monzo', '£22,925'],
@@ -203,18 +199,18 @@ describe('MA-36 AC3: Hide amounts and the plain line', () => {
 	it('MA-36 AC3: the plain line names the total and the move, and its hidden twin names no amount', () => {
 		const p = buildPortfolio(new StubHousehold(), 'household', 'GBP');
 		expect(p.plain).toBe(
-			'Portfolio, Tue 1 Dec close: £181,267 across 32 holdings, down £7 on Tuesday. Open Assets for each one.'
+			'Portfolio, Tue 1 Dec close: £176,058 across 30 holdings, down £7 on Tuesday. Open Assets for each one.'
 		);
-		expect(p.plainHidden).toBe('Portfolio, Tue 1 Dec close: amounts hidden, 32 holdings.');
+		expect(p.plainHidden).toBe('Portfolio, Tue 1 Dec close: amounts hidden, 30 holdings.');
 		expect(p.plainHidden).not.toMatch(/[£₹$€]|\d,\d/);
 		expect(buildPortfolio(new StubHousehold(), 'mashu', 'GBP').plain).toContain('up £5 on Tuesday');
 	});
 });
 
 describe('MA-36 AC4: the states the board draws', () => {
-	it('MA-36 AC4: stale prices: the London three at Monday’s close, £181,272, ▼ £2, with the note', () => {
+	it('MA-36 AC4: stale prices: the London three at Monday’s close, £176,063, ▼ £2, with the note', () => {
 		const p = buildPortfolio(new StubHousehold(), 'household', 'GBP', true);
-		expect(shown(p.total)).toBe('£181,272');
+		expect(shown(p.total)).toBe('£176,063');
 		expect(p.day.fig && shown(p.day.fig)).toBe('£2');
 		expect(p.behindNote).toBe(
 			'NASDAQ 100 ETF, Robotics ETF and Silver ETC are valued at the Mon 30 Nov close: Tuesday’s London prices have not arrived. MyPaisa keeps asking its sources, and these move on their own when the prices come.'
@@ -250,7 +246,7 @@ describe('MA-36 AC4: the states the board draws', () => {
 		const balanced = h.assets.find((a) => a.id === 'balanced');
 		if (!balanced) throw new Error('no Balanced');
 		h.add({ ...balanced, value: 23125 }, new Date(2026, 11, 2, 9, 31), 'logged in the chat');
-		expect(shown(buildPortfolio(h, 'household', 'GBP').total)).toBe('£181,467');
+		expect(shown(buildPortfolio(h, 'household', 'GBP').total)).toBe('£176,258');
 		const silver = h.assets.find((a) => a.id === 'silver');
 		if (!silver) throw new Error('no Silver');
 		// A value that moves a hair: under half a basis point it rounds to no move, drawn with no arrow.

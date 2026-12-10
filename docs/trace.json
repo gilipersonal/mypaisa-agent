@@ -13969,7 +13969,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A tenancy deposit and a fixed deposit are counted as investments, on Home's Investments kind and on the Portfolio card",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "bug"
       ],
@@ -13978,7 +13978,15 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Found bringing MA-36 onto household-v5 (8 Dec 2026): kindOf (web/src/lib/stub/home-charts.ts) puts rent_deposit_1 and fixed_deposit_21 in Investments, as neither has unlocks_at or matures. No new screen; the fix moves Home's Investments figure and the Portfolio card's pinned figures. Estimate 0."
+      "notes": "Found bringing MA-36 onto household-v5 (8 Dec 2026). Fixed 10 Dec 2026: Home's kindOf reads the record's kind first, so a fixed deposit, a tenancy deposit, a fixed-rate saver, a recurring deposit, KVP, MIS and PPF are Deposits whatever fields they carry; the tenancy deposit and the HDFC fixed deposits leave Investments and the Portfolio card (30 holdings, £176,058 on household-v5). Settled: where a deposit with no maturity day sits on Deposits' page of its own: a last group after the latest period, headed 'No maturity day', with its count and total, so the groups still add up to the kind (the owner, 10 Dec 2026, 'A last group, no date'); a note on Web v5 · Lists 1a's All of one kind board says so. Started without the start check, by the owner's choice; the first story of Home end to end.",
+      "code": [
+        "web/src/lib/stub/home-charts.ts",
+        "web/src/lib/stub/assets.ts",
+        "web/src/lib/stub/lists.test.ts",
+        "web/src/lib/stub/portfolio.test.ts",
+        "web/src/lib/components/chat/portfolio.test.ts",
+        "web/src/lib/chat/portfolio.test.ts"
+      ]
     },
     {
       "key": "MA-384",
