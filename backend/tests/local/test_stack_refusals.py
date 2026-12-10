@@ -4,6 +4,7 @@ fake `docker` and a fake `uv` first on a PATH that holds no real ones: they log 
 does: no case here works around the --owner refusal, and nothing reaches the real Docker."""
 
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -210,8 +211,13 @@ def test_the_gate_starts_and_stops_ddb_only_when_it_was_not_answering(fakes: Fak
         run_gate_expecting_its_ddb_step(fakes, answering=True)
 
 
-def test_no_real_docker_was_reachable() -> None:
-    """The fakes' PATH holds only /usr/bin and /bin besides them; a docker there would break every case above."""
-    for folder in ("/usr/bin", "/bin"):
-        assert not (Path(folder) / "docker").exists()
+def test_the_fake_docker_is_the_one_the_scripts_reach(fakes: Fakes) -> None:
+    """The fakes come first on the PATH, so a real docker in /usr/bin (as on CI's runners) is never reached, and neither
+    script names docker by an absolute path that would skip the PATH."""
+    assert shutil.which("docker", path=f"{fakes.bin}:/usr/bin:/bin") == str(fakes.bin / "docker")
+    for script in (STACK, GATE):
+        text = script.read_text(encoding="utf-8")
+        assert re.search(r"/[\w.-]+/docker\b", text) is None, f"{script.name} calls docker by an absolute path"
+    fakes.run(STACK, "check", ps="owner")
+    assert any(call.startswith("docker ps") for call in fakes.calls()), "the fake docker logged no call"
     assert os.access(STACK, os.X_OK)
