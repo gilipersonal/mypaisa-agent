@@ -14,11 +14,11 @@
 #
 # Every base is pinned by digest; Dependabot moves them (.github/dependabot.yml).
 
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.13.14@sha256:c27ad011934a5ce853963fef628d402706dac38f6621bf9ccdae416e8fb225e8 AS uv
 FROM public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0@sha256:17cfd08eff1dfea3f6a9a1e9c65fdac80aa4919b6085e746615530f43f57d2f1 AS adapter
 
 # --- build: the locked runtime dependencies into /opt/deps, the package into /opt/pkg ---------------------------------
-FROM public.ecr.aws/lambda/python:3.15@sha256:ff118eaa5fb0e4a322ae28c5b8a7337f5396eaca5f34d613b904b444f8a32dc0 AS build
+FROM public.ecr.aws/lambda/python:3.15@sha256:944a4775f3c29b3613161d8da9fdbda96574b3fcfb226db95fdc121bb7ef293b AS build
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -44,12 +44,12 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 RUN PYTHONPATH=/opt/pkg:/opt/deps /var/lang/bin/python3 -c "import mypaisa_agent.api.app"
 
 # --- lambda ----------------------------------------------------------------------------------------------------------
-FROM public.ecr.aws/lambda/python:3.15@sha256:ff118eaa5fb0e4a322ae28c5b8a7337f5396eaca5f34d613b904b444f8a32dc0 AS lambda
+FROM public.ecr.aws/lambda/python:3.15@sha256:944a4775f3c29b3613161d8da9fdbda96574b3fcfb226db95fdc121bb7ef293b AS lambda
 COPY --from=build /opt/deps ${LAMBDA_TASK_ROOT}
 COPY --from=build /opt/pkg ${LAMBDA_TASK_ROOT}
 
 # --- stream ----------------------------------------------------------------------------------------------------------
-FROM public.ecr.aws/lambda/python:3.15@sha256:ff118eaa5fb0e4a322ae28c5b8a7337f5396eaca5f34d613b904b444f8a32dc0 AS stream
+FROM public.ecr.aws/lambda/python:3.15@sha256:944a4775f3c29b3613161d8da9fdbda96574b3fcfb226db95fdc121bb7ef293b AS stream
 COPY --from=adapter /lambda-adapter /opt/extensions/lambda-adapter
 COPY --from=build /opt/deps ${LAMBDA_TASK_ROOT}
 COPY --from=build /opt/pkg ${LAMBDA_TASK_ROOT}
