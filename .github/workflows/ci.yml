@@ -114,6 +114,13 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: scripts/package-lock.json
+      # Ledger checks that run backend tests (MA-387's) need uv and the locked environment, as the Backend job has
+      # them; uv fetches the Python backend/.python-version names.
+      - name: Install uv
+        run: python3 -m pip install --disable-pip-version-check "uv==0.12.9"
+      - name: Install the backend's locked environment
+        working-directory: backend
+        run: uv sync --locked
       - name: The regression runner's own cases
         run: python3 scripts/review_regress.py --selftest
       # Fixed stays fixed: every live check in every story's ledger. Exit 3 means
