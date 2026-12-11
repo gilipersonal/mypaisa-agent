@@ -2,9 +2,9 @@
 
 `decimal_text` writes a `Decimal` exactly, with no context: no rounding at any number of digits, so two numbers the
 table stores apart are always written apart (50.000000000000000000000000000001 is not 50). Trailing zeros go, so a
-number written and the same number read back from the table (2050.00 and 2050) are written alike. For every number of
-28 significant digits or fewer, the text is what `format(d.normalize(), "f")` under the default 28-digit context gave
-before, so no hash already in a chain moves."""
+number written and the same number read back from the table (2050.00 and 2050) are written alike. Every number of
+28 significant digits or fewer is written as before, as `format(d.normalize(), "f")` under the default 28-digit
+context wrote it, but a negative zero, once `-0`, now `0`."""
 
 from decimal import Decimal
 

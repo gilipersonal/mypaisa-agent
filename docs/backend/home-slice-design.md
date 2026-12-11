@@ -139,7 +139,7 @@ household.
   shares. Its figure goes in an opening event, `balance_checkpoint` or `valuation`, dated v5's clock
   (2 Dec 2026). A record's state is the fold of its events through its kind's handler.
 - **Figures are views.** H1 computes them on read: 103 records (93 assets, 10 debts) take well under a millisecond. The materialised
-  `NetWorth` view arrives once prices and the nightly job do (H3).
+  `NetWorth` view arrives with MA-94's daily series (phase 3), once prices and the nightly job do (H3).
 - **The seed (MA-110)** will be `python -m mypaisa_agent.seed --target local|dev`. It will read
   `docs/design/figures/household-v5.json`, the web app's default figure set since MA-380, made-up figures in the real
   household's shape, and write through MA-27's write service, so it comes after MA-27 in phase 2 (Arun, 10 Dec 2026),

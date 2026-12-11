@@ -13,8 +13,8 @@ Each audit row records what its change made: a record's kind and version, owners
 liquidity, parent, instrument, opening date, attributes and figure; an event's type, seq, effective date and payload.
 So an edit made later in the table to a record or an event item (its owners, its date) no longer agrees with its audit
 row. Nothing finds such a disagreement yet: the reconciliation that compares the items with their audit rows is
-Planned (MA-397, the weekly audit-chain walk). The hash chain covers only the audit rows, so the chain itself breaks
-only when an audit row is edited or removed."""
+Planned (MA-397, the weekly audit-chain walk). The hash chain covers only the audit rows. The chain itself breaks
+only when an audit row is edited. A removed row leaves the next one following nothing."""
 
 import hashlib
 import json

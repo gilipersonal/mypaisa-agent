@@ -4,11 +4,12 @@ held to its minor units; a float is refused wherever it sits."""
 from datetime import UTC, date, datetime, timedelta, timezone
 from decimal import Decimal
 from enum import StrEnum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from pydantic import BaseModel, ConfigDict, Field
 
+from mypaisa_agent.domain.kinds import storable
 from mypaisa_agent.domain.money import Money
 from mypaisa_agent.registry.errors import FloatNotAllowedError
 from mypaisa_agent.registry.keys import key
@@ -121,9 +122,40 @@ def test_a_number_the_table_writes_out_in_full_is_read_exactly(text: str, expect
         "n": {"N": text},
         "ns": {"NS": [text]},
         "l": {"L": [{"N": text}]},
+        "m": {"M": {"x": {"N": text}}},
     }
     values = from_attributes(item)
-    assert values == {"n": expected, "ns": {expected}, "l": [expected]}
+    assert values == {"n": expected, "ns": {expected}, "l": [expected], "m": {"x": expected}}
+
+
+@pytest.mark.parametrize(("text", "expected"), WRITTEN_OUT)
+def test_a_number_read_in_full_is_storable_and_written_back(text: str, expected: Decimal) -> None:
+    """A number the table spells in full, in each shape it can sit in, reads back as a value `storable` passes and
+    the serializer writes again, so a record read back can be written again (MA-27 R4-f1): 1E+38 read as its 39
+    digits was refused by both."""
+    item: dict[str, AttributeValueTypeDef] = {
+        "n": {"N": text},
+        "ns": {"NS": [text]},
+        "l": {"L": [{"N": text}]},
+        "m": {"M": {"x": {"N": text}}},
+    }
+    values = from_attributes(item)
+    n, ns, lst, m = values["n"], values["ns"], values["l"], values["m"]
+    assert isinstance(ns, set)
+    assert isinstance(lst, list)
+    assert isinstance(m, dict)
+    read = [n, *cast("set[Decimal]", ns), *cast("list[Decimal]", lst), *cast("dict[str, Decimal]", m).values()]
+    assert read == [expected] * 4
+    for value in read:
+        assert isinstance(value, Decimal)
+        assert storable(value)
+        assert to_attribute(value) == {"N": str(expected)}
+    assert {k: to_attribute(v) for k, v in values.items()} == {
+        "n": {"N": str(expected)},
+        "ns": {"L": [{"N": str(expected)}]},  # serde writes a set as a list
+        "l": {"L": [{"N": str(expected)}]},
+        "m": {"M": {"x": {"N": str(expected)}}},
+    }
 
 
 def test_a_datetime_in_another_zone_is_stored_in_utc() -> None:

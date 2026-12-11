@@ -1,6 +1,8 @@
 """Every image the local stack and CI run is pinned by digest, and CI's DynamoDB Local is the one compose.yaml pins
 (MA-387, review round 1, R1-c11): Dependabot moves compose.yaml's digest, and this test makes CI follow it, in every
-job that runs it (the Backend job, and since MA-27 round 3 the ledger job)."""
+job that runs it (the Backend job, and since MA-27 round 3 the ledger job). Every `dynamodb-local` reference in ci.yml
+is read, under any key, quoted or not, with a registry in front or on a `docker run` line, and each must carry
+compose's digest (MA-27 R4-f5)."""
 
 import re
 from pathlib import Path
@@ -11,29 +13,41 @@ ROOT = Path(__file__).resolve().parents[3]
 COMPOSE = ROOT / "scripts/local/compose.yaml"
 CI = ROOT / ".github/workflows/ci.yml"
 IMAGE = re.compile(r"^\s*image:\s*(\S+)", re.MULTILINE)
+# A reference to the image wherever it sits: one unbroken token holding `dynamodb-local`, cut at a quote, a space, a
+# comma, a bracket or an `=`, so `image: "x"`, `docker run ... x`, `--image=x` and `[x]` all read as x.
+DDB_REF = re.compile(r"""[^\s"'=,\[\]]*dynamodb-local[^\s"',\[\]]*""", re.IGNORECASE)
+DIGEST = "@sha256:"
 
 
-def ddb_pins(text: str) -> list[str]:
-    pins = [i for i in IMAGE.findall(text) if i.startswith("amazon/dynamodb-local")]
-    assert pins, "no amazon/dynamodb-local image: the check read nothing"
-    assert all("@sha256:" in p for p in pins), f"not pinned by digest: {pins}"
-    return pins
+def ddb_refs(text: str) -> list[str]:
+    refs = DDB_REF.findall(text)
+    assert refs, "no dynamodb-local reference: the check read nothing"
+    return refs
 
 
 def compose_pin() -> str:
-    pins = ddb_pins(COMPOSE.read_text(encoding="utf-8"))
-    assert len(pins) == 1, f"expected one amazon/dynamodb-local image in compose.yaml, found {pins}"
+    pins = ddb_refs(COMPOSE.read_text(encoding="utf-8"))
+    assert len(pins) == 1, f"expected one dynamodb-local image in compose.yaml, found {pins}"
+    assert DIGEST in pins[0], f"compose.yaml's dynamodb-local is not pinned by digest: {pins[0]}"
     return pins[0]
 
 
+def off_compose(ci: str) -> list[str]:
+    """Each dynamodb-local reference in `ci` that does not carry compose.yaml's digest."""
+    digest = compose_pin().split(DIGEST, 1)[1]
+    return [r for r in ddb_refs(ci) if not r.endswith(DIGEST + digest)]
+
+
 def test_ci_runs_the_dynamodb_local_compose_pins() -> None:
-    assert set(ddb_pins(CI.read_text(encoding="utf-8"))) == {compose_pin()}
+    ci = CI.read_text(encoding="utf-8")
+    assert len(ddb_refs(ci)) >= 2, "CI's two jobs that run DynamoDB Local each name it"
+    assert off_compose(ci) == []
 
 
 def test_every_pulled_image_in_compose_is_pinned_by_digest() -> None:
     pulled = [i for i in IMAGE.findall(COMPOSE.read_text(encoding="utf-8")) if "/" in i]
     assert pulled, "compose.yaml names no image: the check read nothing"
-    assert all("@sha256:" in i for i in pulled), [i for i in pulled if "@sha256:" not in i]
+    assert all(DIGEST in i for i in pulled), [i for i in pulled if DIGEST not in i]
 
 
 @pytest.mark.parametrize("which", [0, -1])
@@ -42,4 +56,20 @@ def test_a_drifted_ci_pin_would_be_caught_in_any_job(which: int) -> None:
     starts = [m.start() for m in re.finditer(r"amazon/dynamodb-local@sha256:", ci)]
     at = starts[which] + len("amazon/dynamodb-local@sha256:")
     drifted = ci[:at] + "0000" + ci[at + 4 :]
-    assert set(ddb_pins(drifted)) != {compose_pin()}
+    assert off_compose(drifted) != []
+
+
+DRIFTS = {
+    "quoted": '\n      ddb2:\n        image: "amazon/dynamodb-local:2.5.2"\n',
+    "registry-prefixed": "\n      ddb2:\n        image: public.ecr.aws/aws-dynamodb-local/aws-dynamodb-local:latest\n",
+    "docker run": "\n      - run: docker run -d -p 8000:8000 docker.io/amazon/dynamodb-local:latest\n",
+    "another key": "\n    container: amazon/dynamodb-local:latest\n",
+}
+
+
+@pytest.mark.parametrize("drift", DRIFTS.values(), ids=DRIFTS.keys())
+def test_an_unpinned_ci_reference_in_any_form_would_be_caught(drift: str) -> None:
+    """A reference IMAGE's `image: amazon/...` reading would skip: quoted, behind a registry, on a `docker run` line
+    or under another key (MA-27 R4-f5)."""
+    ci = CI.read_text(encoding="utf-8") + drift
+    assert len(off_compose(ci)) == 1

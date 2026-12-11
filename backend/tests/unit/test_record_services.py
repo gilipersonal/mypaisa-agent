@@ -864,9 +864,9 @@ async def test_a_rate_at_the_tables_smallest_is_kept_and_past_either_edge_is_the
 
 
 def test_a_share_past_the_tables_edges_is_refused_where_the_caller_sends_it() -> None:
-    """A share is read where the draft is built, at the boundary, so the service never sees one; the API's answer to
-    it, a 422, is Planned with the record routes (MA-201). The smallest edge is a share the table stores (the next
-    test sums five storable shares that hold it to exactly 100); the largest edges are past 100."""
+    """A share is read where the draft is built, at the boundary, so the service never sees one; the caller's answer,
+    the chat's draft tool refusing it on its card, is Planned (MA-197, MA-201). The smallest edge is a share the table
+    stores (the next test sums five storable shares that hold it to exactly 100); the largest edges are past 100."""
     for share, says in ((TOO_SMALL, TABLES_RANGE), (TOO_LARGE, "less than or equal"), (LARGEST, "less than or equal")):
         with pytest.raises(ValidationError, match=says):
             RecordDraft.model_validate(

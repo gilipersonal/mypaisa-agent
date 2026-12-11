@@ -4,8 +4,8 @@
 refuses to commit a write that has no audit row beside it. The audit row is chained: its `hash` is
 `sha256(prev_hash + canonical JSON of the row)`, and the portfolio's `AUDITHEAD` item, which holds the newest hash, is
 moved in the same transaction only if it still holds the hash the row was chained to. So two changes racing for the
-same link cannot both land. An edited or removed audit row breaks the chain, which the weekly walk (MA-397, Planned) is
-to read.
+same link cannot both land. The chain itself breaks only when an audit row is edited. A removed row leaves the next
+one following nothing. The weekly walk that reads both is Planned (MA-397).
 
 The canonical JSON has sorted keys, no spaces, and every number as its value's plain decimal string, written exactly
 at every number of digits the table stores (`domain/numbers.py`; 2050.00 and the 2050 DynamoDB gives back are both

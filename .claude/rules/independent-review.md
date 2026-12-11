@@ -75,8 +75,8 @@ As `ship-autopilot.md` "Review first" says, and `/autoship` step 3 does:
   It may run before round 1: a
   story with no state file has had no rounds yet, and that passes. The
   per-round fields (`range`, `review_approval`, `gate_results`,
-  `deferred_gates`, `findings`, `next_round`) are type-checked whenever
-  present, and required on every round from MA-303's own rounds on; older
+  `deferred_gates`, `findings`, `next_round`)
+  are type-checked when present (`range` excepted); the coordinator records them on every round from MA-303's own rounds on; older
   stories' rounds may lack them.
 - **Ledger ids.** An entry in `fixed.json` for a fixed finding has the id
   `r<round>-<lane letter><n>` (as `r1-d2`), matched in any case, so `R1-d2`
@@ -401,7 +401,7 @@ number, so a reference to it holds wherever it now sits.
 66. **A secret the code expects is filed and threat-modelled in the same PR:** its SSM parameter's story, its
     asset row and the line that says where it lives (MA-270 round 1: the cursor HMAC key, MA-392).
 
-67. **Every fixed blocking finding has its own ledger check:** `review_regress.py --state` refuses one with none;
+67. **Every fixed blocking finding is held by a ledger check:** `review_regress.py --state` refuses one with none;
     a fixed blocking finding needs its own ledger entry, or a `ledger` field naming the entry or entries that hold it (MA-27 round 2: R1-b2 fixed with no check).
 
 68. **A number in a hash or a store is checked at the store's own limits:** its text is written exactly, never under
@@ -417,5 +417,5 @@ and 37 to 39 are kept, with their numbers, in `docs/qa/checklist.md`: the
 checklist for QA on the built code, which runs when Arun asks (MA-304 for the
 web app, MA-273 for the iOS app; axe only in CI, MA-362). They moved there so this rule fitted
 the 24 KB an Antigravity rule can hold (MA-306); nothing applies them
-to boards. It passed 24 KB again at MA-387; MA-399 moves lessons out and adds
-the check that keeps it under.
+to boards.
+It passed 24 KB again at MA-387; Planned: MA-399 moves lessons out and adds the check that keeps it under.

@@ -847,9 +847,8 @@ Claude's:
 - **The review rule fits Antigravity (MA-306):** the design-board lessons
   move, with their numbers, from `.claude/rules/independent-review.md` to
   `docs/qa/checklist.md`, the checklist MA-304's QA applies, so the rule
-  fitted the 24 KB an Antigravity rule holds (Arun, 2 Nov 2026). It passed
-  24 KB again at MA-387; MA-399 moves lessons out and adds the check that
-  keeps it under.
+  fitted the 24 KB an Antigravity rule holds (Arun, 2 Nov 2026).
+  It passed 24 KB again at MA-387; Planned: MA-399 moves lessons out and adds the check that keeps it under.
 - **MyPaisa is a wealth tracker only (MA-307):** Arun, 2 Nov 2026: "remove
   the Holding market forecast and prediction part completely. Including
   signs of buy/add/sell call." The rules engine, stances and every buy,
@@ -1611,7 +1610,8 @@ maths arrives.
   (the head's hash copied where the app's role cannot write, or an HMAC key
   that role cannot read), and its walk also checks each event's index copies
   against the event, each view against the fold of its events, and each
-  kind's spec against its audit row.
+  kind's spec against its audit row (once MA-28 puts the kind's whole spec or
+  its hash in its row).
 - **The registry's edges in the records (MA-400, `ARCHITECTURE.md` §4.1,
   §4.5, §11):** the records say what the registry does at its edges: TTL
   deadlines, Powertools items, early lookups, viewer masking by phase,

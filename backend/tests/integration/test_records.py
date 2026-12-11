@@ -7,7 +7,7 @@ import uuid
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import Context, Decimal
 from typing import TYPE_CHECKING, Any, cast
 
 import boto3
@@ -73,6 +73,7 @@ from tests.paging import EVER, events_of, questions, token_words, walk
 
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb import DynamoDBClient
+    from mypy_boto3_dynamodb.type_defs import AttributeValueTypeDef
 
 pytestmark = pytest.mark.anyio
 
@@ -639,21 +640,23 @@ LARGEST = Decimal("9." + "9" * 37 + "E+125")  # the table's largest magnitude, 3
 SMALLEST = Decimal("1E-130")  # and its smallest
 
 
+FACTORS = KindSpec(
+    kind="factors",
+    version=1,
+    side=Side.ASSET,
+    fields=(
+        FieldSpec(name="rate", type=FieldType.RATE, editable=True),
+        FieldSpec(name="high", type=FieldType.DECIMAL),
+        FieldSpec(name="low", type=FieldType.DECIMAL),
+    ),
+    valuation=ValuationMethod.LAST_FIGURE,
+    events=(EventType.OPENING, EventType.BUY, EventType.RATE_CHANGE),
+    grouping=Grouping(class_name="cash", liquidity=Liquidity.LIQUID, country="GB"),
+)
+
+
 async def test_numbers_at_the_tables_edges_go_in_and_come_back_as_they_went(stack: Stack) -> None:
-    factors = KindSpec(
-        kind="factors",
-        version=1,
-        side=Side.ASSET,
-        fields=(
-            FieldSpec(name="rate", type=FieldType.RATE, editable=True),
-            FieldSpec(name="high", type=FieldType.DECIMAL),
-            FieldSpec(name="low", type=FieldType.DECIMAL),
-        ),
-        valuation=ValuationMethod.LAST_FIGURE,
-        events=(EventType.OPENING, EventType.BUY, EventType.RATE_CHANGE),
-        grouping=Grouping(class_name="cash", liquidity=Liquidity.LIQUID, country="GB"),
-    )
-    await stack.writes.define_kind(as_principal(ARUN), factors, "kind-factors")
+    await stack.writes.define_kind(as_principal(ARUN), FACTORS, "kind-factors")
     draft = savings_draft().model_copy(update={"kind": "factors", "attrs": {"high": LARGEST, "low": SMALLEST}})
     stack.clock.tick()
     rid = (await stack.writes.register(as_principal(ARUN), draft, "reg-f")).record.record_id
@@ -677,15 +680,33 @@ async def test_numbers_at_the_tables_edges_go_in_and_come_back_as_they_went(stac
     assert state.attrs["rate"] == SMALLEST
     units = [e.payload.get("units") for e in await stack.records.events(PID, rid)]
     assert units == [None, LARGEST, SMALLEST, None]
-    rows = [from_attributes(i) for i in await partition(stack) if sk(i).startswith(keys.AUDIT)]
-    opened = rows[-4]["after"]
+    audit_items = [i for i in await partition(stack) if sk(i).startswith(keys.AUDIT)]
+    opened = from_attributes(audit_items[-4])["after"]
     assert isinstance(opened, dict)
     assert (opened["attr.high"], opened["attr.low"]) == (LARGEST, SMALLEST)
-    assert_chain_holds(rows)
+    assert_chain_holds(audit_items)
 
 
-def assert_chain_holds(rows: list[dict[str, object]]) -> None:
-    """Each audit row, as read back, hashes to its own `hash`, chained to the row before it (MA-27 R3-f1)."""
+def in_full(value: AttributeValueTypeDef) -> AttributeValueTypeDef:
+    """`value` with every number in it spelled in full, as DynamoDB Local spells a top-level one: its value, with no
+    exponent and no trailing zeros (1E+38 as 39 digits, 2050.00 as 2050), at any depth."""
+    if "N" in value:
+        number = Decimal(value["N"])
+        exact = Context(prec=max(1, len(number.as_tuple().digits)))
+        return {"N": format(number.normalize(exact), "f")}
+    if "M" in value:
+        return {"M": {k: in_full(v) for k, v in value["M"].items()}}
+    if "L" in value:
+        return {"L": [in_full(v) for v in value["L"]]}
+    return value
+
+
+def assert_chain_holds(items: list[Item]) -> None:
+    """Each audit row, read back with every number in it spelled in full as the table spells a top-level one, hashes
+    to its own `hash`, chained to the row before it (MA-27 R3-f1). Re-spelled first (MA-27 R4-f3), because the table
+    hands a nested number back as it was sent, which any writer of the number would hash alike; spelled in full, the
+    walk holds only while the hash writes a number by its value (`decimal_text`), not by its text."""
+    rows = [from_attributes({name: in_full(value) for name, value in item.items()}) for item in items]
     prev = GENESIS
     for row in sorted(rows, key=lambda r: cast("Decimal", r["seq"])):
         assert row["prev_hash"] == prev
@@ -706,6 +727,31 @@ async def test_a_number_the_table_writes_out_in_full_reads_back_exactly(stack: S
     assert item is not None
     assert len(item["big"].get("N", "")) == 39  # the table wrote it out in full, as this test means it to
     assert from_attributes(item) == numbers
+
+
+async def test_a_nested_number_spelled_in_full_can_be_written_again(stack: Stack) -> None:
+    """A record whose nested number the table spells in full (`attrs.high`, 1E+38, as its 39 digits) is read back as a
+    value the serializer and `storable` take, so the next change to it is written (MA-27 R4-f1): read as 39 digits, the
+    append failed on a rounding, a 500."""
+    await stack.writes.define_kind(as_principal(ARUN), FACTORS, "kind-factors")
+    big = Decimal("1E+38")
+    draft = savings_draft().model_copy(update={"kind": "factors", "attrs": {"high": big, "low": LARGEST}})
+    stack.clock.tick()
+    rid = (await stack.writes.register(as_principal(ARUN), draft, "reg-full")).record.record_id
+    for sk_ in (keys.record_sk(rid), keys.view_sk(rid)):
+        k = keys.key(PK, sk_)
+        item = await stack.table.get(k, consistent_read=True)
+        assert item is not None
+        await stack.table.put({**item, "attrs": in_full(item["attrs"])})
+        again = await stack.table.get(k, consistent_read=True)
+        assert again is not None
+        assert again["attrs"].get("M", {})["high"] == {"N": "1" + "0" * 38}  # spelled in full, as this test means it
+    stack.clock.tick()
+    done = await stack.writes.append_event(as_principal(ARUN), rid, rate_change("4.5", DAY0), 1, "rate-full")
+    assert done.state.attrs["high"] == big
+    record = await stack.records.get(PID, rid)
+    assert record is not None
+    assert (record.attrs["high"], record.attrs["low"]) == (big, LARGEST)
 
 
 async def test_a_32_digit_share_pair_is_stored_and_audited_as_it_was_sent(stack: Stack) -> None:

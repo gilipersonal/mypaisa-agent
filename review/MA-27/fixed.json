@@ -77,7 +77,7 @@
   "fix": "Four rows say Built in part (MA-27) with their files and tests; no row says the write service is planned.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py threat"
+   "run": "python3 review/MA-27/checks.py threat && python3 review/MA-27/checks.py bites threat"
   }
  },
  {
@@ -86,7 +86,7 @@
   "fix": "One phrase in ARCHITECTURE, the design doc and both CLAUDE.md files: wealth imports only domain, and domain, repositories, registry and core never import wealth (MA-27).",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py wealth"
+   "run": "python3 review/MA-27/checks.py wealth && python3 review/MA-27/checks.py bites wealth"
   }
  },
  {
@@ -113,7 +113,7 @@
   "fix": "They say each audit row records what its change made, so an edited record or event disagrees with its row, which MA-397's reconciliation is to find; the chain breaks only when an audit row is edited.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py docstrings"
+   "run": "python3 review/MA-27/checks.py docstrings && python3 review/MA-27/checks.py bites docstrings"
   }
  },
  {
@@ -122,7 +122,7 @@
   "fix": "MA-205 owns the reversal event with an open question on its phase (Reversal phase); MA-27's row names MA-205; MA-34's and MA-309's rows say their Undo waits on it.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py reversal"
+   "run": "python3 review/MA-27/checks.py reversal && python3 review/MA-27/checks.py bites reversal"
   }
  },
  {
@@ -140,7 +140,7 @@
   "fix": "MA-395 owns it, a UI story waiting on its boards with the joint-record question open; ARCHITECTURE names it.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py sharing"
+   "run": "python3 review/MA-27/checks.py sharing && python3 review/MA-27/checks.py bites sharing"
   }
  },
  {
@@ -158,7 +158,7 @@
   "fix": "One needle per place: the opening, A5, row R's gap, T, the edited-row R row, and row E's viewer wording; each planted fault fails it.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py threat"
+   "run": "python3 review/MA-27/checks.py threat && python3 review/MA-27/checks.py bites threat"
   }
  },
  {
@@ -167,7 +167,7 @@
   "fix": "The doc says MA-27; the check strips backticks and refuses every wording that gives wealth to MA-388.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py wealth"
+   "run": "python3 review/MA-27/checks.py wealth && python3 review/MA-27/checks.py bites wealth"
   }
  },
  {
@@ -186,7 +186,7 @@
   "fix": "Review tooling starts the Backend job's DynamoDB Local as its ddb service, the same image digest on port 8000, which the integration tests reach at 127.0.0.1:8000; the check reads ci.yml and fails unless the two jobs' services match.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py ci_ddb"
+   "run": "python3 review/MA-27/checks.py ci_ddb && python3 review/MA-27/checks.py bites ci_ddb"
   }
  },
  {
@@ -203,20 +203,20 @@
   "id": "r3-a3",
   "round": 3,
   "finding": "The threat check passed with row R's gap giving the write-around test to MA-27, row E saying a viewer reads nothing, and the edited-row R row saying an edit to owners breaks the chain.",
-  "fix": "It reads row R's gap cell on its own (MA-28's, never MA-27), row E for 'a viewer the records of members who share their detail', and the edited-row R row for 'breaks only when an audit row is edited', 're-chain' and no clause that says the chain breaks without an audit row; a row may say Built or Built in part, each followed by (MA-27.",
+  "fix": "It reads row R's gap cell on its own (MA-28's, never MA-27), row E for 'a viewer the records of members who share their detail', and the edited-row R row for 'breaks only when an audit row is edited', 're-chain' and no clause that says the chain breaks without an audit row; a row may say Built or Built in part, each followed by (MA-27. Since round 4 (R4-a1) the check also runs `bites threat`, which plants each of these faults (R's gap naming MA-27, row E's 'a viewer none in detail' and 'a viewer reads nothing', the edited-row R row's 'An edit to a record's owners breaks the chain.', MA-27's Built cell claiming the write-around refusal, MA-270 for MA-27) in a copy and expects each refused for its reason, and the clean copy to pass.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py threat"
+   "run": "python3 review/MA-27/checks.py threat && python3 review/MA-27/checks.py bites threat"
   }
  },
  {
   "id": "r3-a4",
   "round": 3,
   "finding": "The docstrings check read only services/records.py and refused one wording; 'An edited record or event item in the table breaks the hash chain.' passed.",
-  "fix": "It reads the strings and comments of services/records.py and registry/uow.py, ARCHITECTURE 4.6, the threat model's R rows and PLAN's MA-397 bullet, refuses any clause that says the chain breaks (or is broken) without saying it of an audit row, and needs 4.6 to hold 'The chain itself breaks only when an audit row is edited.'",
+  "fix": "It reads the strings and comments of services/records.py and registry/uow.py, ARCHITECTURE 4.6, the threat model's R rows and PLAN's MA-397 bullet, refuses any clause that says the chain breaks (or is broken) without saying it of an audit row, and needs 4.6 to hold 'The chain itself breaks only when an audit row is edited.' Since round 4 (R4-a1, R4-a7) it reads every string and comment in backend/src, all of ARCHITECTURE and every trace row's notes, and the check also runs `bites docstrings`, which plants 'An edited record or event item in the table breaks the hash chain.' in each place it reads, as a two-line comment in uow.py, and each wording round 4 found, and expects each refused.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py docstrings"
+   "run": "python3 review/MA-27/checks.py docstrings && python3 review/MA-27/checks.py bites docstrings"
   }
  },
  {
@@ -236,7 +236,7 @@
   "fix": "MA-110's notes seed the members and the first records as the system actor, each member with its own audit row; MA-28's full AuditEvent and MA-32's member write come later, neither needed first.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py seed_order"
+   "run": "python3 review/MA-27/checks.py seed_order && python3 review/MA-27/checks.py bites seed_order"
   }
  },
  {
@@ -246,7 +246,7 @@
   "fix": "The one Reversal phase question, word for word, is open on MA-205, MA-201 and MA-309 alike (or settled on each); MA-34's Undo waits on MA-205's open question and its notes no longer say 'with this story'.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py reversal"
+   "run": "python3 review/MA-27/checks.py reversal && python3 review/MA-27/checks.py bites reversal"
   }
  },
  {
@@ -256,7 +256,107 @@
   "fix": "Each says events are each written with their hash-chained audit row (4.6), and that the chain covers the audit rows only; no record in ARCHITECTURE or PLAN says hash-chained with the audit log, in any spacing.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-27/checks.py hashchain"
+   "run": "python3 review/MA-27/checks.py hashchain && python3 review/MA-27/checks.py bites hashchain"
+  }
+ },
+ {
+  "id": "r4-a1",
+  "round": 4,
+  "finding": "r3-a3 and r3-a4 (and r1-d2, r2-d1, r2-f3, r1-d5, r2-d2) ran their checks only on today's records, so they stayed green with the fix reverted: round 2's checks and a copy with R3-a3's refusals removed both passed.",
+  "fix": "checks.py bites plants each fault the rounds found into a copy of the records (threat, docstrings, wealth, hashchain, reversal, sharing, settled, seed_order, kindspec, auditrow, v11, ci_ddb) and expects the guarding check to exit 1 with the fault it names, every sound variant to pass, and every check to pass on the clean copy first; a plant whose anchor is gone fails, never passes. The entries above run their check and then `bites <check>`.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py bites"
+  }
+ },
+ {
+  "id": "r4-a2",
+  "round": 4,
+  "finding": "_chain_faults exempted any clause that mentioned 'audit row': 'An edit to a record's owners ... breaks the hash chain that runs through its audit row' passed, and 'invalidates the hash chain' passed.",
+  "fix": "A clause is exempt only when its breaking subject is an audit row ('only when an audit row is edited', 'an edited or removed audit row'); the chain verbs are break, broke, broken, invalidates, no longer verifies and fail; a clause naming a change to a record, event, owner, share or date with a chain verb is refused whatever else it names. bites plants the round's six wordings and 'breaks its hashchain' in services/records.py and ARCHITECTURE 4.6, and passes Q5's two sentences.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py bites r4-a2"
+  }
+ },
+ {
+  "id": "r4-a3",
+  "round": 4,
+  "finding": "_prose read each comment line alone, so a two-line comment 'An edited record or event item in the table breaks / the hash chain.' passed.",
+  "fix": "_prose joins comments on adjacent lines into one paragraph; bites plants both two-line comments in uow.py.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py bites r4-a3"
+  }
+ },
+ {
+  "id": "r4-a4",
+  "round": 4,
+  "finding": "Round 3's threat check dropped round 2's whole-row refusal of MA-27 ... written around (lesson 22): MA-27 claiming the write-around refusal in row R's Built cell passed.",
+  "fix": "threat keeps round 2's refusal of MA-27 followed by 'written around' in any cell of row R, beside the gap cell's needle; bites plants the claim in the Built cell.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py bites r4-a4"
+  }
+ },
+ {
+  "id": "r4-a5",
+  "round": 4,
+  "finding": "settled's drop case kept any Settled: note already in the notes, so once Arun settles a question r3-a5 fails while its fix holds (lessons 6, 40).",
+  "fix": "Each drop case takes every 'Settled: <question>' sentence out of its row's notes (MA-34 has its own drop case); bites runs reversal, sharing and settled on a fully settled copy (open cleared; Settled notes on MA-205, MA-201, MA-309 and MA-34; Settled: Joint record on MA-395) and expects all three to pass.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py settled && python3 review/MA-27/checks.py bites r4-a5"
+  }
+ },
+ {
+  "id": "r4-b1",
+  "round": 4,
+  "finding": "MA-110 seeds members with audit rows before MA-28, but no member audit entity, member write, system actor or migration via existed in any record, and MA-28, MA-27's list, the threat model and audit.py still gave that work to MA-28.",
+  "fix": "MA-110's notes say 'MA-110 adds what the seed needs to the write service: the system actor (system:migration), a member write whose audit rows carry entity: member, and via: migration on the kinds and records it writes.'; MA-28's share is 'the actions and entities beyond what the seed adds (MA-110)' in MA-28's and MA-27's notes, the threat model's A5 and both R rows, V16, ARCHITECTURE 4.8 and domain/audit.py, never 'beyond creating and updating records and kinds'; no clause of MA-110's notes makes the seed wait on MA-28 or MA-32 (R4-a8).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py seed_order && python3 review/MA-27/checks.py bites seed_order"
+  }
+ },
+ {
+  "id": "r4-b2",
+  "round": 4,
+  "finding": "MA-397 checks each kind's spec against its audit row, which holds only the kind, version and valuation method; the dependency on MA-28 for the whole spec or its hash was in Jira only.",
+  "fix": "MA-28's notes and ARCHITECTURE 4.8 say 'MA-28 puts the kind's whole spec, or its hash, in the kind's audit row', and 4.8 that a kind's row records its kind, version and valuation method; every clause where MA-397's walk checks a kind's spec, in 4.6, PLAN, MA-397's notes, the threat model and V16, carries '(once MA-28 puts the kind's whole spec or its hash in its row)'.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py kindspec && python3 review/MA-27/checks.py bites kindspec"
+  }
+ },
+ {
+  "id": "r4-c2",
+  "round": 4,
+  "finding": "ARCHITECTURE 4.1's AuditEvent row said a missing or edited row shows, with no re-chain caveat and nothing walking the chain yet (lessons 17, 60).",
+  "fix": "The row says 'Hash-chained, so a missing or edited row shows to the weekly walk (MA-397, Planned) unless the rows after it are re-chained; MA-397 anchors the chain (Planned). See \u00a74.6.'; a clause of the row saying a row shows, or tamper-evident, with no re-chain or anchor is refused.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py auditrow && python3 review/MA-27/checks.py bites auditrow"
+  }
+ },
+ {
+  "id": "r4-c3",
+  "round": 4,
+  "finding": "standards-map V11 called the chain's algorithm planned and unstated, while sha256 over the previous hash and the row's canonical JSON is built (MA-270) and the anchor is Planned (MA-397).",
+  "fix": "V11 names sha256 as built (MA-270, registry/uow.py) and the anchor as Planned (MA-397), and never says unstated.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py v11 && python3 review/MA-27/checks.py bites v11"
+  }
+ },
+ {
+  "id": "r4-f1",
+  "round": 4,
+  "finding": "The exact reader returned 1E+38 or the largest number spelled in full (39 or 126 digits); storable refused it and to_attribute raised Rounded, so the next append on that record was a 500 (probe on DynamoDB Local).",
+  "fix": "The serde reads an N exactly; past 38 significant digits it drops the trailing zeros exactly (normalize under a context of the coefficient's own digits), so it is the stored value in a form the serializer and storable accept, in N, NS, L and M shapes; a nested number spelled in full in the record and view items can be written again.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_registry_serde.py tests/integration/test_records.py -k 'read_in_full_is_storable or spelled_in_full_can_be_written'"
   }
  }
 ]
