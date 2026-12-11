@@ -283,7 +283,7 @@ beside it, and say where a v3 entity now lives inside that structure.
 | Entity | Key fields | Notes |
 | --- | --- | --- |
 | **Portfolio** (household) | `id`, `name`, `base_ccy`, `created_by`, `budget_tokens_per_day` | The tenant. Every other item of the household lives in its partition, `PORTFOLIO#<id>`. Its `HOUSEHOLD` item holds the household's settings: the default growth rate and the property CAGR, each a percentage a year (MA-110, the key table below). |
-| **Member** | `portfolio_id`, `member_id`, `cognito_sub`, `display_name`, `role` (`owner` · `admin` · `member` · `viewer`; the owner is always an admin, MA-308), `share_detail` (let other members see my accounts), `prefs` (thresholds, quiet hours, ping budget, how often to be told things (MA-35), simple/technical; privacy mode is each device's own, not a pref, §2), `joined_at`, `invited_by`, `apple_sub?`, `google_sub?`, `google_email?`, `linked_at{}`, `status` (`active` · `paused` · `left`), `session_epoch` | A person, identified by their Apple or Google account (one or both, and passkeys), linked to one Cognito user (§4.5). One conversation with MyPaisa per member. Built so far (MA-27, MA-110): `member_id`, `role`, `share_detail` and `display_name`, which only the seed writes today; no member id starts with `system:` (§4.10). |
+| **Member** | `portfolio_id`, `member_id`, `cognito_sub`, `display_name`, `role` (`owner` · `admin` · `member` · `viewer`; the owner is always an admin, MA-308), `share_detail` (let other members see my accounts), `prefs` (thresholds, quiet hours, ping budget, how often to be told things (MA-35), simple/technical; privacy mode is each device's own, not a pref, §2), `joined_at`, `invited_by`, `apple_sub?`, `google_sub?`, `google_email?`, `linked_at{}`, `status` (`active` · `paused` · `left`), `session_epoch` | A person, identified by their Apple or Google account (one or both, and passkeys), linked to one Cognito user (§4.5). One conversation with MyPaisa per member. Built so far (MA-27, MA-110): `member_id`, `role`, `share_detail` and `display_name`, which only the seed writes today; no member id starts with `system:` (§4.10). Built (MA-388): `joined_at`, stamped by the write service when it adds a member (`add_member`); Home orders the members by it, then by id. |
 | **Invite** | `portfolio_id`, `token`, `role`, `created_by`, `expires_at`, `used_by?` | Single use, 24-hour expiry, bound to one portfolio and role; opened as `https://dashboard.mypaisapp.com/join/<token>` (`dashboard-dev` for dev). |
 | **Device** | `member_id`, `device_id`, `name`, `model`, `os`, `push_token?`, `push_env` (`sandbox` · `production`), `web_push?` (an installed web app's push subscription), `signed_in_at`, `last_seen_at` | One per signed-in iPhone, iPad or browser: the sender pushes to its token or its Web Push subscription when it has no fresh `Presence` (MA-170, §10); the owner signs it out (MA-102); the member signs it out from You (MA-172). |
 | **Presence** | `member_id`, `device_id`, `door` (`ios` · `web`), `stream_id`, `seen_at`, `expires_at` | One per open stream (§19.5), refreshed while it is open; push goes only to a device with no fresh presence. A TTL clears it. Replaces v3's `Connection`, which held a WebSocket connection. |
@@ -317,7 +317,7 @@ beside it, and say where a v3 entity now lives inside that structure.
 | **SpendMonth** | `portfolio_id`, `cycle` (its start date), `total_usd`, `by_member{}`, `by_feature{}`, `by_agent{}`, `by_model{}`, `by_day{}`, `step` | The running meter for one cycle, added to atomically after every model call and read before every call (§14.1). |
 | **MessageSeen** | per member (the client ids already taken, §19.2) | |
 | **PendingAction** | `member_id`, `flow_id`, `kind` (`log_transaction` · `add_holding` · `update_valuation` · `register_record` · `record_event` · `delete_record` · `restore_record` · `checkin` · `statement` · `plan_item` · `rearrange_budget` · `goal` · `scenario` · `plan_with_me` · `settings` · `confirm`), `step`, `collected` (the answers so far), `draft_hash?`, `message_id`, `expires_at` (24 h) | The state of the guided flows: what MyPaisa is waiting for from this member. Several can be open at once, keyed by flow id, so a check-in arriving mid-way does not wipe a half-registered FD. A draft (§4.8) is hashed here, and Confirm commits exactly that draft. The next message or tap resumes its flow; expiry clears it. |
-| **AuditEvent** | `portfolio_id`, `ts`, `seq`, `actor` (a member id, or `system:ingest`, `system:engine`, `system:migration`), `via` (`typed` · `button` · `screenshot` · `factsheet` · `cas` · `broker_export` · `statement` · `checkin` · `inline_edit` · `agent_proposal` · `schedule` · `migration`), `document_id?` (the file a change came from), `entity`, `entity_id`, `action` (`create` · `update` · `delete` · `restore` · `confirm` · `reject`), `before`, `after`, `run_id`, `prev_hash`, `hash` | Append-only, one row per change to the records, written in the same transaction as the change. Built so far (MA-27, MA-110): the entities `kind`, `record`, `member` and `household`, and the actor `system:migration` with `via: migration`, which only the seed writes as (§4.10). Hash-chained, so a missing or edited row shows to the weekly walk (MA-397, Planned) unless the rows after it are re-chained; MA-397 anchors the chain (Planned). See §4.6. |
+| **AuditEvent** | `portfolio_id`, `ts`, `seq`, `actor` (a member id, or `system:ingest`, `system:engine`, `system:migration`), `via` (`typed` · `button` · `screenshot` · `factsheet` · `cas` · `broker_export` · `statement` · `checkin` · `inline_edit` · `agent_proposal` · `schedule` · `migration`), `document_id?` (the file a change came from), `entity`, `entity_id`, `action` (`create` · `update` · `delete` · `restore` · `confirm` · `reject`), `before`, `after`, `run_id`, `prev_hash`, `hash` | Append-only, one row per change to the records, written in the same transaction as the change. Built so far (MA-27, MA-110, MA-388): the entities `kind`, `record`, `member`, `household` and `rates`, and the actor `system:migration` with `via: migration`, which only the seed writes as (§4.10). Hash-chained, so a missing or edited row shows to the weekly walk (MA-397, Planned) unless the rows after it are re-chained; MA-397 anchors the chain (Planned). See §4.6. |
 | **RunRecord** | `run_id`, `trace_id`, `build`, `version`, `function`, `trigger` (`message` · `action` · `schedule:<name>` · `alarm` · `deploy`), `member_id?`, `started_at`, `finished_at`, `status`, `model_calls[]` (model, input, output, cache-read and cache-write tokens, cost, ms, time to the first token, stop reason, refused or fell back), `tool_calls[]` (name, ms, ok, error class, input and output sizes, the truncated input and output), `messages_sent`, `checks[]` (the policy gate's decisions, the figure check, the member's signals; §21.4), `outcome`, `error?` | What one run of any Lambda did and cost, and the trace it is on. 90-day TTL. Activity at every door and the cost guard rails read these; the only place a tool's input and output are kept outside `ChatTurn`. See §9. |
 | **MemoryNote** | `agent`, `scope` (`member` · `household` · `self`), `member_id?`, `path` (under `/memories/<agent>/`), `text`, `written_by` (the run), `created_at`, `updated_at` | One file of an agent's memory, read and written only through Claude's memory tool and the policy gate; never a figure, a record, a setting or a secret; each write an audit row; a member's notes deleted when they forget them or leave (§22). |
 | **EvalResult**, **EvalLabel** | `run_id` or `case_id`, `judge`, `judge_version`, `verdict` (`pass` · `fail` · `unknown`), `reason`, `flags[]`, `at`; the admin's `label` per failure mode with a one-line critique, the labelled run's transcript, `labelled_at` | A judge's verdict on a live run or a case, and the admin's own reading that calibrates it (§21.4, §21.5). A label keeps its run's transcript past the run's ninety days, so a changed judge is measured again on the same runs. Kept beside the runs, in the household's own table, and stored nowhere else. |
@@ -330,7 +330,7 @@ items of an older version, run once from a script, never by hand. The
 household's records need none: a kind's new version is data, and its views are
 rebuilt from the events (§4.8).
 
-**The keys** (built in MA-270, MA-27 and MA-110, `backend/src/mypaisa_agent/registry/keys.py`).
+**The keys** (built in MA-270, MA-27, MA-110 and MA-388, `backend/src/mypaisa_agent/registry/keys.py`).
 One table, `mypaisa-<env>-core`, with `pk` and `sk` and no secondary index. Four lookups come before the household is known, and none is keyed yet: a member by their Apple or Google `sub` at sign-in (MA-168, MA-185), a passkey by its credential id (MA-77, MA-185), an invite by its token on `/join/<token>` (MA-32), and the instruments and prices shared across households (the price stories MA-41, MA-207 and MA-42). Each lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.
 Every item of a household lives in its partition, `pk = PORTFOLIO#<portfolio>`,
 and its `sk` says what it is. A seq is ten digits and a kind's version six,
@@ -338,7 +338,7 @@ zero-padded, so string order is number order; a day is ISO `YYYY-MM-DD` and a
 time ISO-8601 UTC at a fixed 27 characters, so key order is date order. An id
 is printable ASCII, at most 128 characters, never holding `#`. Every item
 carries `schema_version` (1 today), written by the unit of work and checked
-when a member, a kind, a record, an event, a view or the household's settings are read back (an idempotency item is read
+when a member, a kind, a record, an event, a view, the household's settings or a day's rates are read back (an idempotency item is read
 without it until MA-394, the audit head until MA-28); every item the unit
 writes new starts at `version` 1 (an event and its index items too), and only
 records and views move on: a versioned write moves one on by one only from
@@ -348,8 +348,9 @@ chain.
 
 | `sk` | Item | Written |
 | --- | --- | --- |
-| `MEMBER#<member>` | A `Member`: role, `share_detail`, `display_name` | Built (MA-110): the seed adds household-v5's members as the system, each with its audit row (`entity: member`), create only (`add_member`); Planned: MA-32 (the owner and invites), MA-168 and MA-185 (joining), MA-308 (the admin role), MA-102 (pausing and restoring), MA-172 (leaving) and MA-395 (a member's own `share_detail`, set in You); read by every service, and the role and `share_detail` decide every read |
+| `MEMBER#<member>` | A `Member`: role, `share_detail`, `display_name`, `joined_at` (MA-388) | Built (MA-110): the seed adds household-v5's members as the system, each with its audit row (`entity: member`), create only (`add_member`), which stamps `joined_at` (MA-388); Planned: MA-32 (the owner and invites), MA-168 and MA-185 (joining), MA-308 (the admin role), MA-102 (pausing and restoring), MA-172 (leaving) and MA-395 (a member's own `share_detail`, set in You); read by every service, and the role and `share_detail` decide every read |
 | `HOUSEHOLD` | The household's settings (`HouseholdSettings`, `domain/household.py`): `default_growth_pct` and `property_cagr_pct`, each a percentage a year from 0 to 100; no other `sk` begins with `H` | Built (MA-110): written once by the seed as the system, with its audit row (`entity: household`), create only (`set_household`); read by MA-217's growth (Planned) |
+| `FX#<day>` | One day's rates (`DayRates`, `domain/rates.py`): the units of INR, USD and EUR to £1 as exact decimals (the pound's own is 1), their source, and the close the figures are at when known; no other `sk` begins with `F` | Built (MA-388): written by the seed as the system from its file's `fx`, with its audit row (`entity: rates`), once a day, create only (`set_rates`); Home's services read the newest day, one `Query` newest first (`DynamoRates.latest`, `registry/records.py`); Planned: ECB's daily series (MA-22, H3) |
 | `KIND#<kind>#<version>` | One version of a `Kind` spec | `define_kind`, with its audit row; never rewritten |
 | `RECORD#<record>` | A `Record`, at its `version` | `register` (version 1), then each event moves it on by one |
 | `VIEW#RECORD#<record>` | The record's folded `RecordState`: its figure, the day it is for, its status and attributes | beside the record, at the same version |
@@ -561,6 +562,14 @@ the chat, with Confirm, the second check and an audit row. This supersedes
 **Views.** The Portfolio card and Home have a switch: **Household**
 (every account, every member, one total) and **Me** (my accounts). An admin
 sees a further tab per member; a member sees those whose detail is shared.
+Home's api applies it (MA-388): the owner or an admin has a tab for every
+member who is not a viewer, a member their own and one for each member who
+shares detail, a viewer one for each member who shares detail
+(`domain/access.py`, `tabs`), and a view the reader has no tab for is
+answered for the household, never refused (`wealth/home.py`, proved by
+`backend/tests/unit/test_access_tabs.py` and `test_wealth_home.py`).
+The household view is the household's: its named rows (the largest assets, what matures next, what is owed)
+are shown to every member, one who shares nothing included (Arun, 11 Dec 2026, MA-388: "Keep it").
 A check-in goes to the admins and is answered by admins only; a member who
 is not an admin sees it pending, with no buttons (§4.9). A budget alert goes to the admins
 (§14.2). An alert about a record goes to the admins and to the members who
@@ -608,7 +617,7 @@ What counts as a change: records and their events, holdings, positions,
 transactions, accounts, corrections in place (`via: inline_edit`), check-in
 answers, kinds, commitments, plan items and saved assumptions, a record
 deleted or restored (MA-309), members, invites and the admin role (MA-308),
-the household's settings (its growth rates, MA-110),
+the household's settings (its growth rates, MA-110), the day's rates (MA-388),
 preferences (except two that write none: a member's how-often answer at her
 setup, and privacy mode, each device's own setting; MA-35), and every
 valuation a person supplied. The
@@ -618,8 +627,11 @@ that matter.
 
 The seed's rows (MA-110, built) carry the actor `system:migration` and
 `via: migration`: a member's row says `entity: member` and holds the role,
-`share_detail` and the display name; the settings' row says `entity: household`
-and holds both rates; a kind's and a record's rows are as §4.8 says.
+`share_detail`, the display name and, since MA-388, when the member joined
+(`joined_at`); the settings' row says `entity: household` and holds both rates;
+a day's rates' row (MA-388) says `entity: rates`, with the day as its id, and
+holds each currency's rate to the pound as exact decimal text, the source and
+the close the figures are at; a kind's and a record's rows are as §4.8 says.
 
 Who sees what follows the roles in §4.5: a member sees the rows for their own
 accounts and for the household-level records; an admin sees every row. The
@@ -806,14 +818,16 @@ kind, version and valuation method. Today the row carries
 a `via` from the event's source (`chat` for a member's kind, `migration` for the seed's), and no `run_id`,
 not yet §4.1's values; MA-28 brings both, and the actions and entities beyond
 what the seed adds (MA-110). The seed adds the entities `member` and
-`household` and writes every row as the system actor (§4.10). MA-28 puts the kind's whole spec, or its hash, in
+`household`, and `rates` since MA-388, and writes every row as the system actor (§4.10). MA-28 puts the kind's whole spec, or its hash, in
 the kind's audit row.
 
 `services/record_queries.py` reads under §4.5's rule, from `domain/access.py`:
 the household's owner or an admin sees every record, a member their own and those of
 members who share their detail, and a viewer the records of members who share
 their detail, nothing else; masking a viewer's figures is §11's, at the API
-(Planned: MA-388 for Home, MA-396 for every other read) and the screens. For
+(Built for Home's two documents in MA-388: `services/masking.py`, proved by
+`backend/tests/unit/test_masking.py` and `test_home_service.py`; Planned:
+MA-396 for every other read) and the screens. For
 the household's owner or an admin each question is one `Query`; for
 any other member the service reads on, past events they may not see, until a
 page is full, and every token it hands back is positioned at an event they
@@ -975,9 +989,8 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   deleted record pauses with it and returns on restore; Audit offers an
   admin "Restore it in the chat" (MA-309 g1, Arun, 1 Dec 2026). A saved
   change offers Undo to admins until the record next changes (MA-34 e1); that
-  Undo, and a close's (MA-309), waits on MA-205's open question (Reversal
-  phase): whether the reversal event it writes comes in phase 2 with the one
-  write service (MA-201), or in phase 4 with MA-205.
+  Undo, and a close's (MA-309), waits for the reversal event MA-205 brings in
+  phase 4 (Arun, 11 Dec 2026: "MA-205 brings it").
   Nothing is ever erased.
 - **Nothing can be added or deleted in place,** and a derived figure (an
   EMI, a maturity value, net worth) is not editable: its inputs are.
@@ -2201,8 +2214,9 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   cases in `scripts/web_gates_selftest.sh`; the plugin's own cases in
   `web/src/lib/stub/local-figures.test.ts`). The same file also seeds
   the Docker stack's owner database (`stack.sh seed --owner`, run by the
-  owner alone, §17.1) through MA-110's seed, into the database MA-387 made. Home read from the api will show
-  his figures on his laptop once MA-388 lands too. In CI, `scripts/privacy_gate.py
+  owner alone, §17.1) through MA-110's seed, into the database MA-387 made. Home read from the api
+  (`pnpm dev:api`, MA-388) shows his figures on his laptop too, once he seeds his database again from a file whose
+  `fx` gives `as_of`, `source` and the pound's rates to the rupee, the dollar and the euro. In CI, `scripts/privacy_gate.py
   ci` runs in the Security job after its `selftest`: it refuses a tracked
   file under `.local/` or named `household-real*`, `household-local*` or
   `privacy-terms*`; a `household-v5.json` that differs from its generator's
@@ -2825,7 +2839,7 @@ stays fixed:
 | --- | --- |
 | **Admins write: add and delete in the chat, correct in the chat or in place** | Anything new (a record, an event, a kind, a plan item) is added only in the chat, with a Confirm tap and an audit row (§8.1): every property valuation, EMI, rent, maturity, prepayment and plan item; a delete too, with the second check, marking the record `deleted` (MA-309). An existing figure its kind marks editable is corrected in the chat or in place on any screen, through the same write service and with its audit row (§4.10). Only admins write; every other member views (MA-308). The api's data routes stay GET only, apart from the correction route, `PATCH /v1/records/{id}`. The Admin center holds only the admin settings and operations (§8.3): the security actions, the ceiling and caps, replays, agents' requests and settings, incidents, each behind a second check. Years of history come in through the Excel importer, sent in the chat (MA-111). |
 | **One backend** | The same DynamoDB table, entities (§4.1), identity (§4.5), audit log (§4.6) and observability (§9). The first savings record of phase 2 and the household's property, deposits, policies, pensions, investments and loans are records of one structure (§4.8). |
-| **One identity** | The members and roles of §4.5, with figures masked for a `viewer` as the tracker masks them for a standard user. Apple, Google or a passkey to sign in, through each environment's Cognito pool. |
+| **One identity** | The members and roles of §4.5, with figures masked for a `viewer` as the tracker masks them for a standard user: built for Home's two documents in MA-388, where the api masks a viewer's from the role the household's members give them (every amount 0, no correction, `masked: true`; `services/masking.py`, `backend/tests/unit/test_masking.py`), and the screens draw a masked document in privacy mode; Planned: MA-396 for every other read. Apple, Google or a passkey to sign in, through each environment's Cognito pool. |
 | **Four currencies** | GBP, INR, USD and EUR, from the ECB's daily rates, chosen per member for every figure (phase 3, Arun, 29 Oct 2026, MA-275); each record keeps its own currency. |
 | **Numbers from code** | XIRR, schedules, net worth, the budget and the Projection from §6; Claude writes the words around them and answers "why is my net worth down this month?" from the same tools (`explain_change`, §6.2). |
 
@@ -2962,7 +2976,7 @@ directly (MA-110), and an AST test beside the contracts refuses any module under
 gate, by CI's Backend job and by hand: `uv lock --check`, `ruff check` with every rule on and a few named
 exceptions, `ruff format --check` (Black-compatible, so Black itself is not run), pyright strict on the
 package and the tests, `lint-imports`, pytest with branch coverage of at least 90%, and `pip-audit`;
-pre-commit runs the same tools on every commit. The app is built by `create_app(settings, probes)`;
+pre-commit runs the same tools on every commit. The app is built by `create_app(settings, container)` (MA-388);
 `/v1/health` says the process is up and `/v1/health/ready` asks every readiness probe at once, each within
 a timeout, and answers 503 naming the one that failed (for the smoke runner, MA-268). The Lambda handlers,
 the correlation middleware and OpenTelemetry wrap this app in MA-266; `CLAUDE.md` holds the working rules.
@@ -2972,21 +2986,30 @@ service layer"; `docs/backend/home-slice-design.md`).** Two packages join the fo
 
 | Package | Holds | May import |
 | --- | --- | --- |
-| `wealth/` | The pure maths: the valuation method library, FX conversion, owners' shares, the totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the documents the doors render (Home's Overview, What we own and owe) | `domain` only |
-| `registry/` | The adapters. Built (MA-270, §4.8): the DynamoDB single-table registry's keys, serde, the table that refuses a Scan, the unit of work with the hash-chained audit row, and signed cursors. Built (MA-27): one class per records port (kinds, members, records, the history's questions, the unit of work), in `registry/records.py`. Built (MA-110): the household's settings (`DynamoHousehold`) and the unit of work's `add_member` and `put_household`. Planned: the rates port Home needs (MA-388), and later S3 and SSM | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
+| `wealth/` | The pure maths: the valuation method library, FX conversion, owners' shares, the totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the documents the doors render (Home's Overview, What we own and owe). Built (MA-27): the valuation methods and the fold (`valuation.py`). Built (MA-388): `rounding.py`, `fx.py`, `shares.py`, `totals.py`, `words.py`, `record_words.py` (household-v5's board words keyed to its record ids, ported from the stub as they are until they become record data), `rows.py`, and the composers `home.py` and `own_owe.py` | `domain` only |
+| `registry/` | The adapters. Built (MA-270, §4.8): the DynamoDB single-table registry's keys, serde, the table that refuses a Scan, the unit of work with the hash-chained audit row, and signed cursors. Built (MA-27): one class per records port (kinds, members, records, the history's questions, the unit of work), in `registry/records.py`. Built (MA-110): the household's settings (`DynamoHousehold`) and the unit of work's `add_member` and `put_household`. Built (MA-388): the rates port (`DynamoRates`) and the unit of work's `put_rates`, every kind version and every record's view in one paged `Query` each (`DynamoKinds.all`, `DynamoRecords.states`). Planned: S3 and SSM | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
 
-Dependencies are injected by constructor, wired once. `api/container.py` is the composition root: a frozen
-`Container` holds one adapter per port for the environment (DynamoDB Local on the laptop, the real table in AWS),
-`create_app(settings, container)` keeps it on the app in place of today's `create_app(settings, probes)`, the
-readiness probes moving inside the container, and FastAPI's `Depends` builds each service from it per request; there is no module global, no service locator and no DI framework, and a test passes a `Container` of
-in-memory fakes. The registry's contracts above hold since MA-270, and the wealth contracts since MA-27.
-Planned (MA-388): the composition root `api/container.py` will be the api's one module that imports the registry; the seed's wiring, `seed/wiring.py`, is the other composition root and imports it since MA-110. The seed (`backend/src/mypaisa_agent/seed/`, MA-110) is a command, not a layer: `python -m mypaisa_agent.seed`, run only by `scripts/seed.sh` (§17.1), builds its own ports in `seed/wiring.py` and writes through the same write service; nothing in the package imports it. Who is asking is one dependency, `CurrentMember`, and no header path enters `backend/src`: on the
-laptop the local app (`scripts/local/app.py`, which wraps `create_app`) overrides it from the stub's bearer token
-(`POST /v1/auth/local`), as the stub sign-in already works; deployed apps answer it from the authorizer of MA-75,
-and no router changes. **The backend composes each screen's document (§8.3)**, so both doors render it as given and
+Dependencies are injected by constructor, wired once. `api/container.py` is the composition root (built in
+MA-388): a frozen `Container` holds one adapter per port for the environment (DynamoDB Local on the laptop, the real
+table in AWS), the clock and the readiness probes; `build_container(settings)` makes it, building a client and
+calling nothing (with an endpoint, the dummy pair `local`/`local`; without, the default credential chain);
+`create_app(settings, container)` keeps it on the app, in place of the old `create_app(settings, probes)`, and
+FastAPI's `Depends` builds each service from it per request (`api/deps.py`); there is no module global, no service
+locator and no DI framework, and a test passes a `Container` of in-memory fakes. No unit of work is in it until H2
+(MA-28): the api writes nothing yet. The registry's contracts above hold since MA-270, and the wealth contracts since MA-27.
+The composition root `api/container.py` is the api's one module that imports the registry and boto3 (MA-388); the seed's wiring, `seed/wiring.py`, is the other composition root and imports it since MA-110. The seed (`backend/src/mypaisa_agent/seed/`, MA-110) is a command, not a layer: `python -m mypaisa_agent.seed`, run only by `scripts/seed.sh` (§17.1), builds its own ports in `seed/wiring.py` and writes through the same write service; nothing in the package imports it. Who is asking is one dependency, `CurrentMember` (`api/deps.py`, built in MA-388), and no header path enters
+`backend/src`: it reads no header, cookie or query, and until MA-75's authorizer answers it (H4, Planned) it refuses
+every request with a 401, so a deployed app serves no household's figures yet. On the laptop the local app
+(`scripts/local/app.py`, which wraps `create_app`) overrides it from the stub's session, the
+`Authorization: Bearer local.<id>` header or the `mp_local_session` cookie that `POST /v1/auth/local` sets, for the
+seeded household's members (`backend/tests/local/test_local_home.py`); when MA-75 lands no router changes. Home's
+three reads are built (MA-388): `GET /v1/overview` and `GET /v1/own-owe` (query `view`,
+`household` by default, and `currency`, GBP, INR, USD or EUR), each through its service in `services/home.py`, and
+`GET /v1/rates`, the newest day's rates; their router is `api/routers/wealth.py`, and a viewer's two documents are masked by the api (`services/masking.py`,
+§4.8). **The backend composes each screen's document (§8.3)**, so both doors render it as given and
 work out no figure. It composes the words too (Arun, 10 Dec 2026, MA-388): the labels, captions and sentences a
 screen shows come in its document, so both doors show the same text and a wording change ships once. A
-golden test holds the backend's Home equal to the web stub's, figure for figure and word for word, on household-v5 in every view and currency, until the stub retires. An agent's tools (MA-271) call the
+golden test holds the backend's Home equal to the web stub's, figure for figure and word for word, on household-v5 in every view and currency, until the stub retires (MA-388: the stub writes the files in `backend/tests/golden/home/` from `web/src/lib/stub/golden-home.test.ts`, which the web gate runs against them, and `backend/tests/golden/test_home_parity.py` compares the api's documents with them). An agent's tools (MA-271) call the
 same services through the same container, so a figure has one code path whether a screen or the chat states it.
 
 ---
@@ -3482,8 +3505,12 @@ from `localhost` against `api-dev`, and the dev Cognito pool for sign-in.
 
 **Data.** The seed (MA-110) writes one illustrative household of every kind,
 in the UK and India, from household-v5 (`docs/design/figures/household-v5.json`),
-the web app's default figure set since MA-380: its 26 kinds as data (§4.8), its
-three members, the household's settings (its `HOUSEHOLD` item, §4.1) and its 103
+the web app's default figure set since MA-380: its 26 kinds as data (§4.8; each
+asset kind also at version 2, which adds an optional `valued` day, the day the
+record's figure is for, MA-388), its three members (each stamped with
+`joined_at`, MA-388), the household's settings (its `HOUSEHOLD` item, §4.1), the
+day's rates (its `FX#<day>` item, §4.1: the pound's rate to the rupee, the dollar
+and the euro from the file's `fx`, which must give all three, MA-388) and its 103
 records with their history. Each record opens on the earliest of its dated
 figures and flows (a property's purchase, a deposit's or policy's principal on
 its opening day, a loan's principal on its first payment, as its draw date is

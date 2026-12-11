@@ -7,10 +7,11 @@ a viewer sees only those of members who share their detail.
 No member or principal id starts with `system:` (`SYSTEM_PREFIX`, in any case): that prefix names the system writing on
 its own account (`domain/system.py`, MA-110), so no member, and no authorizer, can pass for it."""
 
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import AfterValidator, Field
+from pydantic import AfterValidator, Field, field_validator
 
 from mypaisa_agent.domain.base import DomainModel
 
@@ -43,12 +44,22 @@ WRITERS = frozenset({Role.OWNER, Role.ADMIN})
 class Member(DomainModel):
     """A person in one household. `share_detail` lets the other members see their records. `display_name` is the name
     the household knows them by (§4.1), written by the seed (MA-110); a member with none is stored without it, so the
-    members MA-27 wrote still read back."""
+    members MA-27 wrote still read back. `joined_at` is when the write service added them, with its time zone
+    (§4.1, MA-388): the household's members are ordered by it, then by id; a member written before MA-388 has none."""
 
     member_id: MemberId
     role: Role
     share_detail: bool = False
     display_name: str | None = Field(default=None, min_length=1, max_length=MAX_DISPLAY_NAME)
+    joined_at: datetime | None = None
+
+    @field_validator("joined_at")
+    @classmethod
+    def _with_its_time_zone(cls, joined_at: datetime | None) -> datetime | None:
+        if joined_at is not None and (joined_at.tzinfo is None or joined_at.utcoffset() is None):
+            msg = "joined_at carries its time zone"
+            raise ValueError(msg)
+        return joined_at
 
     @property
     def writes(self) -> bool:

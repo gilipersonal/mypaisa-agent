@@ -23,6 +23,15 @@ class Settings(BaseSettings):
     environment: Environment = "local"
     version: str = __version__
     readiness_timeout_s: float = Field(default=2.0, gt=0, le=30)
+    # Where the api's DynamoDB is (MA-388): an endpoint only for DynamoDB Local on the laptop; deployed, AWS's own.
+    dynamodb_endpoint: str | None = None
+    table_name: str | None = None  # None: mypaisa-{environment}-core, the table Terraform makes
+    aws_region: str = "us-east-1"
+
+    @property
+    def table(self) -> str:
+        """The single table's name: `table_name` if set, else `mypaisa-{environment}-core`."""
+        return self.table_name or f"mypaisa-{self.environment}-core"
 
 
 @lru_cache(maxsize=1)

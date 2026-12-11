@@ -1,14 +1,25 @@
-"""Dependency wiring: how each controller gets its service. Everything comes from the app the request reached,
-so a test builds an app with its own settings and probes, or swaps a provider through
-`app.dependency_overrides`."""
+"""Dependency wiring: how each controller gets its service. Everything comes from the app the request reached (its
+settings and its `Container`, `api/container.py`), so a test builds an app with its own, or swaps a provider through
+`app.dependency_overrides`.
+
+Who is asking is one dependency, `CurrentMember` (MA-388 AC5). Deployed, MA-75's authorizer will answer it (H4); until
+then it refuses every request. It reads no header, cookie or query parameter, so there is no other way in. On the
+laptop, `scripts/local/app.py` overrides it from the local stand-in's session; that shortcut lives beside the local
+app and never in this package (lesson 62)."""
 
 from typing import Annotated
 
 from fastapi import Depends, Request
 
+from mypaisa_agent.api.container import Container
 from mypaisa_agent.core.config import Settings
+from mypaisa_agent.core.errors import UnauthenticatedError
+from mypaisa_agent.domain.members import Principal
 from mypaisa_agent.repositories.probes import ReadinessProbe
 from mypaisa_agent.services.health import HealthService
+from mypaisa_agent.services.home import HomeReader, OverviewService, OwnOweService, RatesService
+
+SIGN_IN_FIRST = "Sign in first."
 
 
 def get_settings(request: Request) -> Settings:
@@ -16,9 +27,16 @@ def get_settings(request: Request) -> Settings:
     return settings
 
 
-def get_probes(request: Request) -> tuple[ReadinessProbe, ...]:
-    probes: tuple[ReadinessProbe, ...] = request.app.state.probes
-    return probes
+def get_container(request: Request) -> Container:
+    container: Container = request.app.state.container
+    return container
+
+
+ContainerDep = Annotated[Container, Depends(get_container)]
+
+
+def get_probes(container: ContainerDep) -> tuple[ReadinessProbe, ...]:
+    return container.probes
 
 
 def get_health_service(
@@ -29,3 +47,36 @@ def get_health_service(
 
 
 HealthServiceDep = Annotated[HealthService, Depends(get_health_service)]
+
+
+async def get_current_member() -> Principal:
+    """Who is asking. Deployed, MA-75's authorizer answers it (H4); until then every request is refused. On the laptop
+    scripts/local/app.py overrides this dependency. It reads no header, cookie or query: there is no other way in."""
+    raise UnauthenticatedError(SIGN_IN_FIRST)
+
+
+CurrentMember = Annotated[Principal, Depends(get_current_member)]
+
+
+def get_home_reader(c: ContainerDep) -> HomeReader:
+    return HomeReader(records=c.records, kinds=c.kinds, members=c.members, rates=c.rates, clock=c.clock)
+
+
+HomeReaderDep = Annotated[HomeReader, Depends(get_home_reader)]
+
+
+def get_overview_service(reader: HomeReaderDep) -> OverviewService:
+    return OverviewService(reader)
+
+
+def get_own_owe_service(reader: HomeReaderDep) -> OwnOweService:
+    return OwnOweService(reader)
+
+
+def get_rates_service(c: ContainerDep) -> RatesService:
+    return RatesService(members=c.members, rates=c.rates)
+
+
+OverviewServiceDep = Annotated[OverviewService, Depends(get_overview_service)]
+OwnOweServiceDep = Annotated[OwnOweService, Depends(get_own_owe_service)]
+RatesServiceDep = Annotated[RatesService, Depends(get_rates_service)]

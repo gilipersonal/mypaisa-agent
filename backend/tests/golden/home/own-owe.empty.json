@@ -1,0 +1,23 @@
+{
+  "aria": "Nothing owned or owed is on record yet",
+  "aside": "No records yet",
+  "key": "Outer ring: what is owned, by kind. Inner ring: what is owed, on the same scale.",
+  "kinds": [],
+  "loans": [],
+  "nothingOwed": true,
+  "ofOwn": "of what we own",
+  "owe": {
+    "amount": "0",
+    "currency": "GBP"
+  },
+  "oweLabel": "We owe",
+  "oweShare": 0,
+  "oweShareText": "0%",
+  "own": {
+    "amount": "0",
+    "currency": "GBP"
+  },
+  "ownLabel": "We own",
+  "paid": [],
+  "state": "empty"
+}

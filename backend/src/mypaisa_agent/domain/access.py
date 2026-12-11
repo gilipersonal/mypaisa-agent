@@ -7,9 +7,13 @@ household's members in hand, and the household itself is the key every read is m
   owns, unless the viewer shares too (§4.5: "Read the household overview and whatever members share; nothing else").
 
 Masking a viewer's figures is §11's, done at the API and on the screens (MA-388 on), not here: this rule decides only
-which records a reader may see at all. The household's totals come with MA-388."""
+which records a reader may see at all. The household's totals come with MA-388.
 
-from collections.abc import Iterable
+The tabs a reader has on Home (§4.5, Views; MA-388): the household's owner or an admin has a tab for every member who is
+not a viewer; a member has their own, then one for each other non-viewer who shares detail; a viewer one for each
+non-viewer who shares detail. Viewers never have a tab. The household view is everyone's, and is no tab."""
+
+from collections.abc import Iterable, Sequence
 
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.records import Record
@@ -26,3 +30,18 @@ def can_see(member: Member, record: Record, shared: frozenset[str]) -> bool:
     if any(o.member in shared for o in record.owners):
         return True
     return member.role is not Role.VIEWER and record.owned_by(member.member_id)
+
+
+def tabs(reader: Member, members: Sequence[Member]) -> tuple[str, ...]:
+    """The member ids `reader` has a tab for, in `members` order: the owner or an admin, every member who is not a
+    viewer; a member, themself and each other non-viewer who shares detail; a viewer, each non-viewer who shares
+    detail."""
+
+    def has_tab(member: Member) -> bool:
+        if member.role is Role.VIEWER:
+            return False
+        if reader.sees_everything or member.share_detail:
+            return True
+        return reader.role is not Role.VIEWER and member.member_id == reader.member_id
+
+    return tuple(m.member_id for m in members if has_tab(m))

@@ -1,0 +1,215 @@
+{
+  "aria": "What I own, by kind: Property 47.0%, Pensions 21.8%, Investments 23.0%, Deposits 6.6%, Cash 1.7%. What I owe is 29% of what I own: Mortgage 55.8% of it, Home loan · SBI (Tattvam) 11.7% of it, Home loan · SBI (Merlin Ivy, pre-EMI) 10.5% of it, Car finance 7.6% of it, HDFC loan 6.7% of it, Car loan 4.3% of it, Personal loan 3.4% of it.",
+  "aside": "29% of what I own is owed",
+  "key": "Outer ring: what is owned, by kind. Inner ring: what is owed, on the same scale.",
+  "kinds": [
+    {
+      "arc": 0.4700890792797838,
+      "fig": {
+        "amount": "381091",
+        "currency": "EUR"
+      },
+      "from": 0,
+      "href": "/assets",
+      "id": "property",
+      "label": "Property",
+      "note": "5 homes",
+      "share": 0.4700890792797838,
+      "shareText": "47.0%",
+      "tone": "c1"
+    },
+    {
+      "arc": 0.21763417768992424,
+      "fig": {
+        "amount": "176431",
+        "currency": "EUR"
+      },
+      "from": 0.4700890792797838,
+      "href": "/assets",
+      "id": "pensions",
+      "label": "Pensions",
+      "note": "2, locked until 57",
+      "share": 0.21763417768992424,
+      "shareText": "21.8%",
+      "tone": "c2"
+    },
+    {
+      "arc": 0.22984990371051328,
+      "fig": {
+        "amount": "186334",
+        "currency": "EUR"
+      },
+      "from": 0.687723256969708,
+      "href": "/assets",
+      "id": "investments",
+      "label": "Investments",
+      "note": "27 funds and shares",
+      "share": 0.22984990371051328,
+      "shareText": "23.0%",
+      "tone": "c4"
+    },
+    {
+      "arc": 0.06584520110825742,
+      "fig": {
+        "amount": "53379",
+        "currency": "EUR"
+      },
+      "from": 0.9175731606802213,
+      "href": "/assets",
+      "id": "deposits",
+      "label": "Deposits",
+      "note": "10 fixed terms",
+      "share": 0.06584520110825742,
+      "shareText": "6.6%",
+      "tone": "c5"
+    },
+    {
+      "arc": 0.01658163821152165,
+      "fig": {
+        "amount": "13443",
+        "currency": "EUR"
+      },
+      "from": 0.9834183617884787,
+      "href": "/assets",
+      "id": "cash",
+      "label": "Cash",
+      "note": "6 accounts and pots",
+      "share": 0.01658163821152165,
+      "shareText": "1.7%",
+      "tone": "c3"
+    }
+  ],
+  "loans": [
+    {
+      "arc": 0.16097833480504747,
+      "fig": {
+        "amount": "130502",
+        "currency": "EUR"
+      },
+      "from": 0,
+      "href": "/debts",
+      "id": "mortgage",
+      "label": "Mortgage",
+      "note": "Half · ends Oct 2045",
+      "share": 0.5576798805931836,
+      "shareText": "55.8%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.033899928416989696,
+      "fig": {
+        "amount": "27482",
+        "currency": "EUR"
+      },
+      "from": 0.16097833480504747,
+      "href": "/debts",
+      "id": "home_loan_1",
+      "label": "Home loan · SBI (Tattvam)",
+      "note": "No end date",
+      "share": 0.11744007698054229,
+      "shareText": "11.7%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.030285472988987195,
+      "fig": {
+        "amount": "24552",
+        "currency": "EUR"
+      },
+      "from": 0.19487826322203716,
+      "href": "/debts",
+      "id": "home_loan_2",
+      "label": "Home loan · SBI (Merlin Ivy, pre-EMI)",
+      "note": "No end date",
+      "share": 0.10491845987014703,
+      "shareText": "10.5%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.021802962428457556,
+      "fig": {
+        "amount": "17675",
+        "currency": "EUR"
+      },
+      "from": 0.22516373621102437,
+      "href": "/debts",
+      "id": "car_loan_1",
+      "label": "Car finance",
+      "note": "No end date",
+      "share": 0.07553235967066688,
+      "shareText": "7.6%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.019446438901009583,
+      "fig": {
+        "amount": "15765",
+        "currency": "EUR"
+      },
+      "from": 0.24696669863948192,
+      "href": "/debts",
+      "id": "hdfc",
+      "label": "HDFC loan",
+      "note": "Ends Jul 2030",
+      "share": 0.06736861663658869,
+      "shareText": "6.7%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.012474839096072114,
+      "fig": {
+        "amount": "10113",
+        "currency": "EUR"
+      },
+      "from": 0.2664131375404915,
+      "href": "/debts",
+      "id": "car",
+      "label": "Car loan",
+      "note": "Ends Feb 2029",
+      "share": 0.0432167893023735,
+      "shareText": "4.3%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.00976926277078369,
+      "fig": {
+        "amount": "7920",
+        "currency": "EUR"
+      },
+      "from": 0.2788879766365636,
+      "href": "/debts",
+      "id": "personal_loan_2",
+      "label": "Personal loan",
+      "note": "No end date",
+      "share": 0.03384381694649792,
+      "shareText": "3.4%",
+      "tone": "owed"
+    }
+  ],
+  "nothingOwed": false,
+  "ofOwn": "of what I own",
+  "owe": {
+    "amount": "234008",
+    "currency": "EUR"
+  },
+  "oweLabel": "I owe",
+  "oweShare": 0.28865723940734733,
+  "oweShareText": "29%",
+  "own": {
+    "amount": "810678",
+    "currency": "EUR"
+  },
+  "ownLabel": "I own",
+  "paid": [
+    {
+      "fig": {
+        "amount": "0",
+        "currency": "EUR"
+      },
+      "id": "card",
+      "label": "Barclaycard",
+      "note": "Paid in full on Fri 20 Nov"
+    }
+  ],
+  "state": "ready"
+}

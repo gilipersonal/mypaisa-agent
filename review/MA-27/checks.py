@@ -1039,23 +1039,45 @@ def _cases() -> list[Case]:
     # reversal and sharing: r2-b1, r3-b2, r2-b3, R4-a8, and the settled records (R4-a5)
     r = "r2-b1 r3-b2 r4-a1 r4-a8"
     q = "Reversal phase:"
-    add("MA-201's wording drifts", "reversal", r,
-        _notes("MA-201", lambda x: x.update(open=[_must(o, "Does the reversal", "Should the reversal")
-                                                  if o.startswith(q) else o for o in x["open"]])),
-        "worded differently")
-    add("settled on MA-205, open on MA-201 and MA-309", "reversal", r,
-        _notes("MA-205", lambda x: (x.update(open=[o for o in x.get("open", []) if not o.startswith(q)]),
-                                    x.update(notes=x["notes"] + " Settled: Reversal phase. Arun: with MA-201."))),
+    # Each case plants its fault in whichever state the question is in: open on every row until Arun answered, then
+    # settled on every row (Arun, 11 Dec 2026, MA-388: "MA-205 brings it"); lesson 22 keeps every refusal.
+    settled = "Settled: Reversal phase"
+    sq = "Reversal phase: phase 2's Undo comes before MA-205 (phase 4). Which story brings the reversal event type?"
+
+    def _drift(x: dict) -> None:
+        if any(o.startswith(q) for o in x.get("open", [])):
+            x.update(open=[_must(o, "Does the reversal", "Should the reversal") if o.startswith(q) else o
+                           for o in x["open"]])
+        else:  # settled: the question reopened on one row, worded its own way
+            x.update(open=[*x.get("open", []), sq])
+
+    def _unsettle(x: dict) -> None:
+        if any(o.startswith(q) for o in x.get("open", [])):
+            x.update(open=[o for o in x.get("open", []) if not o.startswith(q)])
+            x.update(notes=x["notes"] + " Settled: Reversal phase. Arun: with MA-201.")
+        else:  # settled everywhere: open it again on this row alone
+            x.update(open=[*x.get("open", []), sq], notes=x["notes"].replace(settled, "Asked: Reversal phase"))
+
+    def _drop(x: dict) -> None:
+        x.update(open=[o for o in x.get("open", []) if not o.startswith(q)],
+                 notes=x["notes"].replace(settled, "Asked: Reversal phase"))
+
+    def _no_wait(x: dict) -> None:
+        n = x["notes"]
+        if "waits on MA-205's open question" in n:
+            x.update(notes=_must(n, "waits on MA-205's open question", "follows MA-205"))
+        else:
+            x.update(notes=_must(n, settled, "Asked: Reversal phase"))
+
+    add("MA-201's wording drifts", "reversal", r, _notes("MA-201", _drift), "worded differently|not in one state")
+    add("settled on MA-205, open on MA-201 and MA-309 (or the reverse)", "reversal", r, _notes("MA-205", _unsettle),
         "not in one state")
     add("MA-34 brings the reversal", "reversal", r, _note_add("MA-34", "MA-34 brings the reversal event itself."),
         "give the reversal to MA-34")
     add("MA-34: the reversal comes with this story", "reversal", r,
         _note_add("MA-34", "The reversal event comes with this story."), "give the reversal")
-    add("MA-205 drops the question, no Settled note", "reversal", r,
-        _notes("MA-205", lambda x: x.update(open=[o for o in x.get("open", []) if not o.startswith(q)])),
-        "MA-205 neither lists")
-    add("MA-34 no longer waits", "reversal", r,
-        _note_sub("MA-34", "waits on MA-205's open question", "follows MA-205"), "MA-34's Undo neither waits")
+    add("MA-205 drops the question, no Settled note", "reversal", r, _notes("MA-205", _drop), "MA-205 neither lists")
+    add("MA-34 no longer waits", "reversal", r, _notes("MA-34", _no_wait), "MA-34's Undo neither waits")
     add("MA-395 drops the joint-record question", "sharing", "r2-b3 r4-a1",
         _notes("MA-395", lambda x: x.update(open=[o for o in x.get("open", []) if not o.startswith("Joint record:")])),
         "MA-395 neither lists")

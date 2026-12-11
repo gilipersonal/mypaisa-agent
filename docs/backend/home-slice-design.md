@@ -1,6 +1,6 @@
 # Home, end to end: the backend design
 
-10 Dec 2026 (MA-387, MA-388). Section 5a, the local stack in Docker, is built (MA-387), and so is the registry's core in section 3, with `Money` (MA-270, 10 Dec 2026). MA-27 and MA-33 (PR #206) built the household's records: the models in `domain/` (`KindSpec`, `Record` with its `owners`, `Event`, `RecordState`, `AuditEvent`, `Member`, and the read rule in `access.py`), the fold in `wealth/valuation.py` (`last_figure` and `fixed_maturity`), the ports in `repositories/records.py`, their adapters in `registry/records.py`, the one write service `services/records.py` and the reads in `services/record_queries.py`. The rest is not built yet. ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
+10 Dec 2026 (MA-387, MA-388). Section 5a, the local stack in Docker, is built (MA-387), and so is the registry's core in section 3, with `Money` (MA-270, 10 Dec 2026). MA-27 and MA-33 (PR #206) built the household's records: the models in `domain/` (`KindSpec`, `Record` with its `owners`, `Event`, `RecordState`, `AuditEvent`, `Member`, and the read rule in `access.py`), the fold in `wealth/valuation.py` (`last_figure` and `fixed_maturity`), the ports in `repositories/records.py`, their adapters in `registry/records.py`, the one write service `services/records.py` and the reads in `services/record_queries.py`. MA-110 built the seed (section 5). MA-388 built the rest of H1 (section 2), on the laptop: the composition root `api/container.py`, `CurrentMember` refusing every request until MA-75 with the local app's override beside it, the three routes in `api/routers/wealth.py`, the services in `services/home.py` and the viewer's mask in `services/masking.py`, the wealth maths and composers in `wealth/`, the rates item and the seed writing it, the parity gate (section 6) and the web app's switch (section 7). The rest (H2 to H4, and Assets in section 12) is not built yet. ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
 dependency injection, a repository layer and a service layer, and the best known techniques for agents.
 
 ## 1. What Home asks for
@@ -12,7 +12,7 @@ behind it today. Home calls five of its methods:
 | --- | --- | --- |
 | `overview(view, currency)` | the hero (net worth) and Home's cards | records, owners, FX, valuation |
 | `ownOwe(view, currency)` | the What we own and owe ring | the same |
-| `rates()` | the day's ECB rates the figures are at | FX |
+| `rates()` | the day's rates the figures are at: in H1 the figure set's, stored by the seed (section 5); ECB's from H3 | FX |
 | `investedOwed(view, currency)` | Invested against owed | the Projection (phase 7) |
 | `correctRecord(correction)` | an admin's correction in place | the write path, with its audit row |
 
@@ -60,26 +60,27 @@ api  ──►  services  ──►  repositories (ports: Protocols)  ──► 
                 │                                               ▲
                 └──────────►  wealth (pure maths, no I/O)  ─────┘
 
-registry (boto3: DynamoDB, later S3, SSM)  implements the ports; only the composition root will import it (MA-388)
+registry (boto3: DynamoDB, later S3, SSM)  implements the ports; only the composition roots import it:
+         api/container.py (MA-388) and seed/wiring.py (MA-110)
 ```
 
 | Layer | Package | Holds | May import |
 | --- | --- | --- | --- |
-| Domain | `domain/` | Frozen Pydantic v2 models. Built (MA-270, MA-27, MA-33): `Money` (a `Decimal` and a `Currency`), `Member`, `Role`, `KindSpec`, `Record`, `Owner`, `Event`, `RecordState`, `AuditEvent`. Planned (MA-388): `View`, `Rates`, and the Overview document's types (mirrored from `web/src/lib/wealth/overview.ts`) | nothing of ours |
-| Wealth maths | `wealth/` (MA-27) | Pure functions. Built (MA-27): the valuation method library's `last_figure` and `fixed_maturity`, with the fold of a record's events (`accrual`, `amortising` and `market_priced` in their phases). Planned (MA-388): FX conversion, owners' shares, totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the Overview document and the ring | `domain` |
-| Ports | `repositories/` | `Protocol`s. Built (MA-27): `RecordRepository`, `KindRepository`, `MemberRepository`, `EventQueries`, `UnitOfWork`, `Clock`, `IdSource`. Planned: `RatesRepository` (MA-388); `AuditLog`, reading the audit rows back (MA-28) | `domain` |
-| Adapters | `registry/` (MA-270, MA-27) | Built (MA-270): `keys.py`, `serde.py` (each field read from the model, so a `Decimal` stays a number, no float at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its hash-chained audit row), `pagination.py` (HMAC-signed cursors; the key's SSM parameter is MA-392). Built (MA-27): `records.py`, one class per records port (kinds, members, records, the history's questions, the unit of work), storing the records, kinds, events and views modelled in `domain/`; the one write service is `services/records.py`, with a minimal `AuditEvent` (`domain/audit.py`) that MA-28 completes. Planned: the rates port (MA-388) | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
-| Services | `services/` | The use cases. Built (MA-27): `RecordWriteService` (`services/records.py`), `RecordQueryService` (`services/record_queries.py`). Planned (MA-388): Overview, OwnOwe, Rates; H2's correction route calls the one write service. Each takes its ports by constructor and returns domain objects. They know nothing of HTTP | `repositories`, `wealth`, `domain`, `core` |
+| Domain | `domain/` | Frozen Pydantic v2 models. Built (MA-270, MA-27, MA-33): `Money` (a `Decimal` and a `Currency`), `Member`, `Role`, `KindSpec`, `Record`, `Owner`, `Event`, `RecordState`, `AuditEvent`. Built (MA-388): `DayRates` (`rates.py`), what Home is composed from (`home.py`: `Holding`, `HouseholdFigures`, `Reader`), the Overview and What we own and owe documents (`overview.py`, mirrored from `web/src/lib/wealth/overview.ts`), `Member.joined_at` and the reader's tabs (`access.py`, `tabs`) | nothing of ours |
+| Wealth maths | `wealth/` (MA-27) | Pure functions. Built (MA-27): the valuation method library's `last_figure` and `fixed_maturity`, with the fold of a record's events (`accrual`, `amortising` and `market_priced` in their phases). Built (MA-388): FX conversion (`fx.py`), the stub's rounding in Decimal (`rounding.py`), owners' shares (`shares.py`), totals by member, kind, country and liquidity (`totals.py`), the words (`words.py`, and `record_words.py`: household-v5's board words keyed to its record ids, ported as they are until they become record data), the rows (`rows.py`), and the composers that turn totals into the Overview document and the ring (`home.py`, `own_owe.py`) | `domain` |
+| Ports | `repositories/` | `Protocol`s. Built (MA-27): `RecordRepository`, `KindRepository`, `MemberRepository`, `EventQueries`, `UnitOfWork`, `Clock`, `IdSource`. Built (MA-110): `HouseholdRepository`. Built (MA-388): `RatesRepository`, `KindRepository.all`, `RecordRepository.states` and `UnitOfWork.put_rates`. Planned: `AuditLog`, reading the audit rows back (MA-28) | `domain` |
+| Adapters | `registry/` (MA-270, MA-27) | Built (MA-270): `keys.py`, `serde.py` (each field read from the model, so a `Decimal` stays a number, no float at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its hash-chained audit row), `pagination.py` (HMAC-signed cursors; the key's SSM parameter is MA-392). Built (MA-27): `records.py`, one class per records port (kinds, members, records, the history's questions, the unit of work), storing the records, kinds, events and views modelled in `domain/`; the one write service is `services/records.py`, with a minimal `AuditEvent` (`domain/audit.py`) that MA-28 completes. Built (MA-388): the rates port (`DynamoRates`, the `FX#<day>` item) and `put_rates` | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
+| Services | `services/` | The use cases. Built (MA-27): `RecordWriteService` (`services/records.py`), `RecordQueryService` (`services/record_queries.py`). Built (MA-388): `HomeReader`, `OverviewService`, `OwnOweService` and `RatesService` (`services/home.py`), the viewer's mask (`services/masking.py`), and `set_rates` in the write service. Planned: H2's correction route calls the one write service. Each takes its ports by constructor and returns domain objects. They know nothing of HTTP | `repositories`, `wealth`, `domain`, `core` |
 | Api | `api/` | Routers under `/v1/`, request and response schemas apart from the domain, dependency providers, RFC 9457 problems | everything above |
-| Composition root | `api/container.py` (new, Planned: MA-388) | Builds the one `Container` for the environment, holding every port's adapter | `registry` (the api's only module that will; the seed's `seed/wiring.py` is the other root, MA-110) |
+| Composition root | `api/container.py` (built, MA-388) | Builds the one `Container` for the environment, holding every port's adapter, the clock and the readiness probes | `registry` (the api's only module that does; the seed's `seed/wiring.py` is the other root, MA-110) |
 
 `lint-imports` contracts since MA-270, and the wealth contracts since MA-27: domain, services and repositories never
 import the registry; the registry never imports api or services; api and core never import the registry; services,
 repositories, domain and core never import boto3 or botocore; `wealth` imports only `domain` (MA-27); `domain`,
 `repositories`, `registry` and `core` never import `wealth` (MA-27); nothing imports the seed, `mypaisa_agent.seed`
-(MA-110); the api never imports `domain/system.py` directly (MA-110). Planned (MA-388): the composition root
-`api/container.py` will be the api's one module that imports the registry; the seed's wiring, `seed/wiring.py`, is the
-other composition root and imports it since MA-110. A breach fails the backend gate.
+(MA-110); the api never imports `domain/system.py` directly (MA-110). The composition root `api/container.py` is the api's one module that imports the registry and boto3 (MA-388); the seed's wiring, `seed/wiring.py`, is the other composition root
+and imports it since MA-110. A breach fails the backend gate; `backend/tests/unit/test_layer_contracts.py` proves each
+contract with a planted import.
 
 ## 4. Dependency injection
 
@@ -120,16 +121,24 @@ async def overview(service: OverviewServiceDep, me: CurrentMember, view: str, cu
     return OverviewOut.from_domain(await service.overview(me, view, currency))
 ```
 
-`create_app(settings, container)` replaces today's `create_app(settings, probes)`: the readiness probes move inside
-the container. A test builds `create_app(settings, Container(records=InMemoryRecords(...), ...))` from `tests/fakes.py`. No test
-reaches AWS: the adapters' own tests run against DynamoDB Local (section 5a).
+Built (MA-388): `create_app(settings, container)` replaced `create_app(settings, probes)`, and the readiness probes
+moved inside the container. As built, the `Container` also holds the household's settings port (`household`) and has
+no `uow` until H2 (MA-28), since the api writes nothing yet; `build_container(settings, *, dynamodb=None, clock=None)`
+takes a client and a clock of the caller's, or makes a client (the dummy pair `local`/`local` at an endpoint, the
+default credential chain without one) and calls nothing (`backend/tests/unit/test_container.py`); and one
+`HomeReader` reads the household once for the Overview and What we own and owe (`services/home.py`). A test builds
+`create_app(settings, Container(...))` from the fakes in `tests/fakes.py`. No test reaches AWS: the adapters' own
+tests run against DynamoDB Local (section 5a).
 
 **Who is asking (`CurrentMember`).** One dependency answers it everywhere, and no header path enters `backend/src`.
-On the laptop the local app (`scripts/local/app.py`, which wraps `create_app`) overrides `CurrentMember` from the
-stub's bearer token (`POST /v1/auth/local`), as the stub sign-in already works. Deployed apps answer it from
-Cognito's authorizer (MA-75, in H4), and no router changes. The service applies the view rule
-(§4.5): a member sees the household and their own tab, and a view they have no tab for is answered for the
-household.
+Built (MA-388, `api/deps.py`): until Cognito's authorizer answers it (MA-75, in H4, Planned) it refuses every request
+with a 401, reading no header, cookie or query. On the laptop the local app (`scripts/local/app.py`, which wraps
+`create_app`) overrides `CurrentMember` from the stub's session, `Authorization: Bearer local.<id>` or the
+`mp_local_session` cookie that `POST /v1/auth/local` sets, for the seeded household's members
+(`backend/tests/local/test_local_home.py`). When MA-75 lands, no router changes. The service applies the view rule
+(§4.5): the owner or an admin has a tab for every member who is not a viewer, a member their own and one for each
+member who shares detail, a viewer one for each member who shares detail (`domain/access.py`, `tabs`), and a view the
+reader has no tab for is answered for the household.
 
 ## 5. The data
 
@@ -151,8 +160,9 @@ household.
   It reads `docs/design/figures/household-v5.json`, the web app's default figure set since MA-380, made-up figures in
   the real household's shape, and writes through MA-27's write service as the system actor, so it comes after MA-27
   in phase 2 (Arun, 10 Dec 2026), and every seeded row has its audit row (`actor: system:migration`, `via:
-  migration`): the 26 kinds, the members, the household's settings (its `HOUSEHOLD` item: the default growth rate and
-  the property CAGR) and the 103 records with their history. Assets and debts only (Arun, 11 Dec 2026): salary
+  migration`): the 26 kinds (each asset kind also at version 2, which adds an optional `valued` day, MA-388), the
+  members (each stamped with `joined_at`, MA-388), the household's settings (its `HOUSEHOLD` item: the default growth
+  rate and the property CAGR), the day's rates (below) and the 103 records with their history. Assets and debts only (Arun, 11 Dec 2026): salary
   history comes with MA-96, EMIs paid with MA-209 and MA-204, statements with MA-210. A second run writes nothing,
   and nothing is wiped: a reseed on the laptop is `stack.sh reset`, `up`, then `seed`. `--dry-run` plans
   household-v5 and prints its counts, connecting to nothing; `seed.sh` never passes it. Data is written into dev only
@@ -162,9 +172,16 @@ household.
   or the repo: they reach prod only through the app's Excel importer (MA-111).
 - **Keys (single table).** As built by MA-270, MA-27 and MA-110, the key table in `ARCHITECTURE.md` §4.1: `pk =
   PORTFOLIO#<id>`, with `sk = RECORD#<id>`, `VIEW#RECORD#<id>`, `EVENT#<record>#<seq>`, `KIND#<kind>#<version>`,
-  `MEMBER#<id>`, `HOUSEHOLD` (MA-110), the event's index items (`TXN#`, `OWNTXN#`, `RECTXN#`, `TYPETXN#`, `RECVAL#`, `BYACTOR#`),
+  `MEMBER#<id>`, `HOUSEHOLD` (MA-110), `FX#<day>` (MA-388), the event's index items (`TXN#`, `OWNTXN#`, `RECTXN#`, `TYPETXN#`, `RECVAL#`, `BYACTOR#`),
   `AUDIT#<ts>#<seq>`, `AUDITHEAD` and `IDEMPOTENCY#<key>`. Every read stays in the household's partition, by key or by Query, and
   a `Scan` is refused in code.
+- **Rates (MA-388, built).** One item a day in the household's own partition, `sk = FX#<day>` (`registry/keys.py`; no
+  other `sk` begins with `F`), holding `DayRates` (`domain/rates.py`): the units of INR, USD and EUR to £1 as exact
+  decimals, the source, and the close the figures are at. Only the system writes it (`set_rates` in
+  `services/records.py`, with its audit row, `entity: rates`); the seed writes household-v5's from its `fx` (GBPINR
+  110.18, GBPUSD 1.2485, GBPEUR 1.17; Arun, 11 Dec 2026: "Add it to the figure set") and refuses a file without all
+  three, naming the key. Home's services read the newest day (`DynamoRates.latest`); none stored is a 503
+  (`no_rates`). Where ECB's shared daily series lives is H3's (MA-22).
 
 ## 5a. The local stack, all in Docker
 
@@ -226,7 +243,8 @@ About 0.9 GB to download the first time, all of it from Docker Hub, Amazon's pub
   is found by its volume, whatever the compose project's name; `stack.sh check`, the backend gate and the
   integration tests' conftest refuse while it is up, and shell tests with a fake `docker` prove each refusal. No
   agent reads the file or runs that seed, and nothing from it reaches the repo or AWS. `stack.sh up --owner` serves
-  his volume; plain `up` serves household-v5's. Home shows real figures once MA-388 lands. The
+  his volume; plain `up` serves household-v5's. Home shows his figures under `pnpm dev:api` (MA-388) once he seeds
+  his volume again from a file whose `fx` gives `as_of`, `source`, GBPINR, GBPUSD and GBPEUR. The
   threat model carries it as part of asset A12.
 - **MA-387** carries this (Phase 0, MA-9, beside MA-198). It is built first, before MA-270, because MA-270's tests
   need `ddb`.
@@ -236,7 +254,12 @@ About 0.9 GB to download the first time, all of it from Docker Hub, Amazon's pub
 The TypeScript stub already computes Home's document, and its tests pin it. To switch to the api without the
 screen changing, a vitest script writes the stub's `overview` and `ownOwe` for every view (household, each
 member) and currency (GBP, INR, USD, EUR) on household-v5 to `backend/tests/golden/home/*.json`. A pytest then
-asserts that the Python services return the same documents, figure for figure and word for word. Any difference
+asserts that the Python services return the same documents, figure for figure and word for word. Built (MA-388): the
+writer is `web/src/lib/stub/golden-home.test.ts` (`MP_WRITE_GOLDEN=1` writes the files; without it, run by the web
+gate, a stale file fails), asked as the household's admin (Akash, who has every tab), plus the empty household and the
+day's rates; the stub's overview is written with its five still-stubbed cards held in place by id; and
+`backend/tests/golden/test_home_parity.py` reads household-v5 as the seed writes it and names each JSON path where the
+api and the file differ, with both values. Any difference
 is a bug in one engine, found before a member sees it. When the stub retires, the golden files stay as the
 backend's own regression set.
 
@@ -244,12 +267,26 @@ backend's own regression set.
 
 - `ApiWealthSource` (`web/src/lib/api/wealth-api.ts`) implements `overview`, `ownOwe` and `rates` through the typed
   client (`openapi-fetch`, types generated from `backend/openapi.json`).
-- `CompositeWealthSource` routes each method to the api or to the stub. For `overview`, it puts the five
-  still-stubbed cards (`due`, `cash-flow`, `moved`, `saving`, `invested-owed`) back in their places by card id. The list of
-  stubbed cards is one constant, and it shrinks screen by screen.
-- A setting, `VITE_WEALTH_SOURCE=api|stub`, chooses the source. The dev server uses `api` when the local stack
-  runs. A build keeps `stub` until H4 puts the api on dev.
-- No page or component changes: the seam was built for exactly this (MA-208).
+- `CompositeWealthSource` (`web/src/lib/api/wealth-composite.ts`) routes each method to the api or to the stub. The api
+  answers `overview`, `ownOwe` and `rates`; every other method is the stub's. For `overview`, the api's document keeps
+  an empty held card (its `id` only) in the place of each card it does not compose, and the stub's card goes there:
+  the five still-stubbed cards (`due`, `cash-flow`, `moved`, `saving`, `invested-owed`) stay in their places by card
+  id, and every field beside the rows (the hero, the views, the head, the foot, `masked`) is the api's (Arun, 11 Dec
+  2026). The list of stubbed cards is one constant, `STUBBED_CARDS`, and it shrinks screen by screen. A correction in
+  place is refused in api mode until MA-28 brings its route, with "Saving a correction here comes with MA-28. Nothing
+  has changed; your figure is still here." (Arun, 11 Dec 2026: "Refuse with a line").
+- A setting, `VITE_WEALTH_SOURCE=api|stub`, chooses the source; `stub` is the default. `pnpm dev:api` sets `api` for
+  the dev server with the local stack up, signing in as the stub's member through `POST /v1/auth/local`
+  (`web/src/lib/local/session.ts`). A build with `api` is refused (`wealthSourceGuard` in `web/vite.config.ts`) until
+  H4 puts the api on dev.
+- Home never says its figures are illustrative, at either door: neither the api's document nor the stub's has that
+  line (Arun, 11 Dec 2026: "Never show the words").
+- A document the api masked for a viewer is drawn in privacy mode whatever the switch says
+  (`web/src/lib/components/shell/privacy.svelte.ts`).
+- The stub gives every member every tab; in api mode the api's views win. Aligning the stub's tabs for a member who
+  is not an admin is a follow-up story.
+- No page reads differently: the seam was built for exactly this (MA-208). The shell chooses the source
+  (`AppShell.svelte`), and Home's page and the own-owe card hold privacy mode on for a masked document (MA-388).
 
 ## 8. Testing and gates
 
@@ -260,7 +297,7 @@ backend's own regression set.
 - **Adapters:** against DynamoDB Local: round-trips, the `Scan` refusal, cursor tampering refused, and a change
   without its audit row refused (built in MA-270).
 - **Api:** httpx against `create_app` with fakes, `CurrentMember` overridden as the local app does: each route, each
-  problem (a view you may not see is a 404), and `openapi.json` not stale.
+  problem (a view you have no tab for is answered for the household), and `openapi.json` not stale.
 - **Golden parity:** section 6.
 - **Gates:** `scripts/backend_gates.sh` (lock, ruff, format, pyright strict, import layers, pytest with 90% branch
   coverage, audit), and the web gate for the web side.
@@ -274,7 +311,7 @@ lanes run in parallel, with one owner per file:
 | --- | --- | --- |
 | The registry and adapters | `crew:data` | `registry/`, `repositories/` |
 | The domain and wealth maths, the services | `crew:backend` | `domain/`, `wealth/`, `services/`, `api/` |
-| The golden fixtures and parity tests | `crew:tester` | `web/scripts/golden-home.ts`, `backend/tests/golden/` |
+| The golden fixtures and parity tests | `crew:tester` | `web/src/lib/stub/golden-home.test.ts` (built in MA-388 there, not as `web/scripts/golden-home.ts`), `backend/tests/golden/` |
 | The web app's source switch | `crew:frontend` | `web/src/lib/api/wealth-api.ts`, the composite |
 
 The ports and the domain models (sections 3 and 5) are the contract. They are written first, by me, so no lane

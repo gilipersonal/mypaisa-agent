@@ -4,7 +4,8 @@
  * set's own `home_charts` (MA-380: household-v5's base run of Wed 2 Dec, the plan's path, in `future-plans-v5.json`,
  * read through the household's `plansSet`): nothing on it is worked out here but its scale, its shares and its words. The
  * api replaces this; the cards do not change. */
-import { formatMoney } from '#lib/formatting/money.ts';
+import { convert } from '#lib/formatting/fx.ts';
+import { formatMoney, type Decimal } from '#lib/formatting/money.ts';
 import type {
 	AxisTick,
 	DisplayCurrency,
@@ -22,9 +23,9 @@ import type {
 } from '#lib/wealth/overview.ts';
 import { dayLabel, dayParts } from './dates.ts';
 import type { HomeCharts } from './figures-v5.ts';
-import type { RecordCurrency, StubAsset, StubDebt, StubHousehold } from './household.ts';
-import { inCurrency, MONEY_WORDS } from './rates.ts';
-import { HOUSEHOLD, largestRemainder, toGbp, weight, type View } from './sums.ts';
+import type { RecordCurrency, Share, StubAsset, StubDebt, StubHousehold } from './household.ts';
+import { MONEY_WORDS, plain } from './rates.ts';
+import { HOUSEHOLD, toGbp, weight, type View } from './sums.ts';
 
 type KindId = 'property' | 'pensions' | 'investments' | 'deposits' | 'cash';
 /** The kinds round the ring, in the board's order, each with its chart colour. */
@@ -106,11 +107,11 @@ function kindNote(id: KindId, held: readonly { a: StubAsset; w: number }[]): str
 	return n === 1 ? '1 account or pot' : `${String(n)} accounts and pots`;
 }
 
-function loanNote(debt: StubDebt, w: number): string {
+function loanNote(debt: StubDebt, w: Exact): string {
 	const end = debt.ends ? dayParts(debt.ends) : undefined;
 	const ends = end ? `ends ${end.month} ${end.year}` : 'no end date';
-	if (w === 1) return ends.charAt(0).toUpperCase() + ends.slice(1);
-	return `${w === 0.5 ? 'Half' : `${String(Math.round(w * 100))}%`} · ${ends}`;
+	if (compare(w, ONE) === 0) return ends.charAt(0).toUpperCase() + ends.slice(1);
+	return `${compare(w, HALF) === 0 ? 'Half' : `${String(roundOf(times(w, HUNDRED)))}%`} · ${ends}`;
 }
 
 function whose(h: StubHousehold, view: View) {
@@ -129,26 +130,137 @@ export function ratio(a: number, b: number): number {
 	return b === 0 ? 0 : a / b;
 }
 
+/** An amount exactly: a fraction of whole numbers in lowest terms, its denominator above 0. MA-388 (the parity gate,
+ * `docs/backend/home-slice-design.md` §6): every figure the own-and-owe card rounds, every remainder it shares out and
+ * every order it sorts by is worked out on these, as the backend's Decimal works them out, never on binary floats, so a
+ * float artefact is never the stub's answer. Two kinds whose rupees both end in .58 tie, and the tie goes to the kind
+ * listed first. The shares and arcs the ring draws stay floats: they are drawn, never rounded. */
+interface Exact {
+	n: bigint;
+	d: bigint;
+}
+
+function gcd(a: bigint, b: bigint): bigint {
+	let [x, y] = [a < 0n ? -a : a, b < 0n ? -b : b];
+	while (y !== 0n) [x, y] = [y, x % y];
+	return x;
+}
+
+/** `n` over `d` in lowest terms, the sign on the numerator. `d` is never 0: `ratioOf` answers nothing of nothing. */
+function exact(n: bigint, d = 1n): Exact {
+	const g = gcd(n, d) * (d < 0n ? -1n : 1n);
+	return { n: n / g, d: d / g };
+}
+
+const ZERO = exact(0n);
+const ONE = exact(1n);
+const HALF = exact(1n, 2n);
+const HUNDRED = exact(100n);
+const THOUSAND = exact(1000n);
+
+/** A number or a decimal string as the decimal it is written as (`plain`): 110.18 is 11018/100, never the binary float
+ * nearest it, as the backend reads the same figure from the same file. */
+function exactOf(value: number | Decimal): Exact {
+	const text = typeof value === 'number' ? plain(value) : value;
+	const parts = /^(-?)(\d+)(?:\.(\d+))?$/.exec(text);
+	if (!parts) throw new RangeError(`not a finite amount: ${text}`);
+	const [, sign, whole = '0', tail = ''] = parts;
+	const n = BigInt(whole + tail);
+	return exact(sign === '-' ? -n : n, 10n ** BigInt(tail.length));
+}
+
+const plus = (a: Exact, b: Exact) => exact(a.n * b.d + b.n * a.d, a.d * b.d);
+const times = (a: Exact, b: Exact) => exact(a.n * b.n, a.d * b.d);
+const total = (values: readonly Exact[]) => values.reduce(plus, ZERO);
+/** `a` of `b`, and nothing of nothing (`ratio`, exactly). */
+const ratioOf = (a: Exact, b: Exact) => (b.n === 0n ? ZERO : exact(a.n * b.d, a.d * b.n));
+/** -1, 0 or 1 as `a` is below, at or above `b`. */
+function compare(a: Exact, b: Exact): number {
+	const diff = a.n * b.d - b.n * a.d;
+	return diff < 0n ? -1 : diff > 0n ? 1 : 0;
+}
+
+/** `Math.floor`, exactly. */
+function floorOf(a: Exact): bigint {
+	const q = a.n / a.d; // truncates towards zero
+	return q * a.d > a.n ? q - 1n : q;
+}
+
+/** `Math.round`, exactly: the nearest whole number, a half rounded up (2.5 is 3, -2.5 is -2), as `js_round`. */
+const roundOf = (a: Exact) => floorOf(exact(2n * a.n + a.d, 2n * a.d));
+
+/** `largestRemainder` (`sums.ts`), exactly: each part rounded down, then the largest remainders take one each of what
+ * is left, a tie in the order the parts came (the sort is stable), as the backend's `largest_remainder`. */
+function largestRemainderOf(parts: readonly Exact[], whole: bigint): bigint[] {
+	const floors = parts.map(floorOf);
+	let left = whole - floors.reduce((a, b) => a + b, 0n);
+	const order = parts.map((p, i) => ({ i, r: plus(p, exact(-(floors[i] ?? 0n))) })).sort((a, b) => compare(b.r, a.r));
+	for (const { i } of order) {
+		if (left <= 0n) break;
+		floors[i] = (floors[i] ?? 0n) + 1n;
+		left -= 1n;
+	}
+	return floors;
+}
+
+/** `shareText`, from the exact share: one decimal, and never "0.0%" for something that is there. */
+function exactShareText(share: Exact): string {
+	const tenths = roundOf(times(share, THOUSAND));
+	if (share.n > 0n && tenths === 0n) return 'under 0.1%';
+	const size = tenths < 0n ? -tenths : tenths;
+	return `${tenths < 0n ? '-' : ''}${String(size / 10n)}.${String(size % 10n)}%`;
+}
+
+/** `weight` (`sums.ts`), exactly: all of a record for the household, the member's share of it in theirs. */
+function exactWeight(owners: readonly Share[], view: View): Exact {
+	if (view === HOUSEHOLD) return ONE;
+	const share = owners.find(([member]) => member === view)?.[1] ?? 0;
+	return ratioOf(exactOf(share), HUNDRED);
+}
+
+const exactFig = (n: Exact, currency: RecordCurrency): Fig => ({ amount: String(roundOf(n)), currency });
+
 /** What we own by kind and what we owe by loan, one ring on one scale, in the currency the member reads totals in. */
 export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurrency): OwnOwe {
 	const known = view === HOUSEHOLD || h.member(view) !== undefined ? view : HOUSEHOLD;
 	const words = whose(h, known);
 	// In pounds and rupees each record is taken in that money, a rupee record as its rupees; in dollars and euros
-	// (MA-213) each is its pounds at the day's rate, and the totals are the pound totals converted, as Home's are.
-	const rate = Number(h.rates.perPound[currency]);
+	// (MA-213) each is its pounds at the day's rate, and the totals are the pound totals converted, as Home's are. Every
+	// figure is worked out exactly (MA-388); the floats are only the shares and arcs the ring draws.
 	const native = currency === 'GBP' || currency === 'INR';
-	const inDisplay = (value: number, ccy: RecordCurrency) =>
-		ccy === currency ? value : toGbp(value, ccy, h.rates) * rate;
+	const perPound = (ccy: RecordCurrency) => exactOf(h.rates.perPound[ccy]);
+	const gbpOf = (value: number, ccy: RecordCurrency) =>
+		ccy === 'GBP' ? exactOf(value) : ratioOf(exactOf(value), perPound(ccy));
+	const shownOf = (value: number, ccy: RecordCurrency) =>
+		ccy === currency ? exactOf(value) : times(gbpOf(value, ccy), perPound(currency));
+	/** A record's part in the view: its pounds (`gbp` drawn, `pounds` exact) and its amount as the card counts it. */
+	const weigh = (owners: readonly Share[], value: number, ccy: RecordCurrency) => {
+		const w = weight(owners, known);
+		const we = exactWeight(owners, known);
+		return {
+			w,
+			we,
+			gbp: toGbp(value, ccy, h.rates) * w,
+			pounds: times(gbpOf(value, ccy), we),
+			counted: times(shownOf(value, ccy), we)
+		};
+	};
 
-	const held = h.assets.map((a) => ({ a, w: weight(a.owners, known) })).filter((x) => x.w > 0);
-	const owing = h.debts.map((d) => ({ d, w: weight(d.owners, known) })).filter((x) => x.w > 0);
-	const ownGbp = sum(held.map((x) => toGbp(x.a.value, x.a.ccy, h.rates) * x.w));
+	const held = h.assets.map((a) => ({ a, ...weigh(a.owners, a.value, a.ccy) })).filter((x) => x.w > 0);
+	const owing = h.debts.map((d) => ({ d, ...weigh(d.owners, d.balance, d.ccy) })).filter((x) => x.w > 0);
 	const live = owing.filter((x) => x.d.balance > 0);
-	const oweGbp = sum(live.map((x) => toGbp(x.d.balance, x.d.ccy, h.rates) * x.w));
-	const total = (raw: number, gbp: number) =>
-		native ? Math.round(raw) : inCurrency(Math.round(gbp), 'GBP', currency, h.rates);
-	const ownShown = total(sum(held.map((x) => inDisplay(x.a.value, x.a.ccy) * x.w)), ownGbp);
-	const oweShown = total(sum(live.map((x) => inDisplay(x.d.balance, x.d.ccy) * x.w)), oweGbp);
+	const ownGbp = sum(held.map((x) => x.gbp));
+	const oweGbp = sum(live.map((x) => x.gbp));
+	const ownPounds = total(held.map((x) => x.pounds));
+	const owePounds = total(live.map((x) => x.pounds));
+	/** A whole figure: in pounds and rupees the records' own sum, rounded once; in dollars and euros their pound sum,
+	 * rounded once, then converted, rounded once. */
+	const wholeOf = (items: readonly { pounds: Exact; counted: Exact }[], pounds: Exact): bigint =>
+		native
+			? roundOf(total(items.map((x) => x.counted)))
+			: BigInt(convert(String(roundOf(pounds)), 'GBP', currency, h.rates));
+	const ownShown = wholeOf(held, ownPounds);
+	const oweShown = wholeOf(live, owePounds);
 	const key = 'Outer ring: what is owned, by kind. Inner ring: what is owed, on the same scale.';
 
 	if (held.length === 0 && owing.length === 0) {
@@ -175,20 +287,21 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 	const groups = KINDS.map((k) => ({ k, items: held.filter((x) => kindOf(x.a) === k.id) })).filter(
 		(g) => g.items.length > 0
 	);
-	const rawGbp = groups.map((g) => sum(g.items.map((x) => toGbp(x.a.value, x.a.ccy, h.rates) * x.w)));
-	const rawShown = groups.map((g) => sum(g.items.map((x) => inDisplay(x.a.value, x.a.ccy) * x.w)));
-	const shown = largestRemainder(rawShown, ownShown);
+	const shown = largestRemainderOf(
+		groups.map((g) => total(g.items.map((x) => x.counted))),
+		ownShown
+	);
 	let at = 0;
 	const kinds: RingPart[] = groups.map((g, i) => {
-		const gbp = Number(rawGbp[i]);
+		const gbp = sum(g.items.map((x) => x.gbp));
 		const share = ratio(gbp, ownGbp);
 		const part: RingPart = {
 			id: g.k.id,
 			label: g.k.label,
 			note: kindNote(g.k.id, g.items),
-			fig: fig(Number(shown[i]), currency),
+			fig: { amount: String(shown[i] ?? 0n), currency },
 			share,
-			shareText: shareText(share),
+			shareText: exactShareText(ratioOf(total(g.items.map((x) => x.pounds)), ownPounds)),
 			from: at,
 			arc: ratio(gbp, scale),
 			tone: g.k.tone,
@@ -205,21 +318,20 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 		const own = SHORT_LOAN[d.id] ?? shortName(d.name);
 		return short.filter((n) => n === own).length > 1 ? d.name : own;
 	};
-	const loans: RingPart[] = live
-		.map((x) => ({ ...x, gbp: toGbp(x.d.balance, x.d.ccy, h.rates) * x.w }))
-		.sort((a, b) => b.gbp - a.gbp)
-		.map(({ d, w, gbp }) => {
+	const loans: RingPart[] = [...live]
+		.sort((a, b) => compare(b.pounds, a.pounds))
+		.map(({ d, we, gbp, pounds, counted }) => {
 			const share = ratio(gbp, oweGbp);
 			// In pounds a loan held in another currency keeps its own, its pounds beside it (the board's).
 			const own = currency === 'GBP' && d.ccy !== 'GBP';
 			const part: RingPart = {
 				id: d.id,
 				label: labelOf(d),
-				note: loanNote(d, w),
-				fig: own ? fig(d.balance * w, d.ccy) : fig(inDisplay(d.balance, d.ccy) * w, currency),
-				...(own ? { alt: fig(gbp, 'GBP') } : {}),
+				note: loanNote(d, we),
+				fig: own ? exactFig(times(exactOf(d.balance), we), d.ccy) : exactFig(counted, currency),
+				...(own ? { alt: exactFig(pounds, 'GBP') } : {}),
 				share,
-				shareText: shareText(share),
+				shareText: exactShareText(ratioOf(pounds, owePounds)),
 				from: at,
 				arc: ratio(gbp, scale),
 				tone: 'owed',
@@ -241,7 +353,7 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 					fig: fig(0, currency)
 				}));
 	const oweShare = ratio(oweGbp, ownGbp);
-	const oweShareText = `${String(Math.round(oweShare * 100))}%`;
+	const oweShareText = `${String(roundOf(times(ratioOf(owePounds, ownPounds), HUNDRED)))}%`;
 	const ownAria = `${capital(words.what)}, by kind: ${kinds.map((k) => `${k.label} ${k.shareText}`).join(', ')}.`;
 	const oweAria = nothingOwed
 		? ' Nothing is owed.'
@@ -252,8 +364,8 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 		ownLabel: words.own,
 		oweLabel: words.owe,
 		ofOwn: `of ${words.what}`,
-		own: fig(ownShown, currency),
-		owe: fig(oweShown, currency),
+		own: { amount: String(ownShown), currency },
+		owe: { amount: String(oweShown), currency },
 		oweShare,
 		oweShareText,
 		kinds,

@@ -5,7 +5,8 @@ It resolves and checks the target (`guards.py`, exit 2 on a refusal or a usage e
 reads and plans the whole file (exit 1 if it is refused, with nothing written), then connects (exit 2 if a dev client
 would not reach AWS's own DynamoDB in us-east-1; exit 1 if the endpoint does not answer, dev has no credentials, or
 there is no table; nothing written) and writes what is missing (`run.py`; exit 1 on a conflict with what is stored or a
-failed check after writing). `--dry-run` plans household-v5 and prints its counts, connecting to nothing.
+failed check after writing). `--dry-run` plans household-v5 and prints its counts, connecting to nothing; the rates are
+named by their key and the currencies they hold (MA-388), never their values.
 
 Its output is counts, ids and keys, never a figure, a name or anything else read from the file: one summary line and
 one "left out:" line on stdout, and each fault on its own line on stderr."""
@@ -19,6 +20,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from mypaisa_agent.core.errors import MyPaisaError
+from mypaisa_agent.domain.rates import CURRENCY_ORDER
 from mypaisa_agent.repositories.system import SystemClock
 from mypaisa_agent.seed.catalogue import load_catalogue
 from mypaisa_agent.seed.errors import (
@@ -36,7 +38,7 @@ from mypaisa_agent.seed.run import SeedReport, seed
 from mypaisa_agent.seed.wiring import connect
 
 LONDON = ZoneInfo("Europe/London")  # the household's day (lesson 58)
-ITEMS = ("household", "kinds", "members", "records", "events")
+ITEMS = ("household", "rates", "kinds", "members", "records", "events")
 EXIT_REFUSED = 2
 
 
@@ -68,11 +70,18 @@ def _left_out(left: Mapping[str, int]) -> str:
 
 def _planned(plan: SeedPlan, target: str) -> str:
     c = plan.counts()
+    rates = f"{_rates_key(plan)}: {' '.join(CURRENCY_ORDER)}"
     return (
-        f"seed plan for {target} (dry run, nothing written): household {c['household']}, kinds {c['kinds']}, "
+        f"seed plan for {target} (dry run, nothing written): household {c['household']}, "
+        f"rates {c['rates']} ({rates}), kinds {c['kinds']}, "
         f"members {c['members']}, records {c['records']}, events {c['events']} ({c['records']} openings, "
         f"{c['appended']} appended)"
     )
+
+
+def _rates_key(plan: SeedPlan) -> str:
+    """The key the plan's rates are written under, as `registry/keys.py` names it (`fx_sk`): `FX#<day>`."""
+    return f"FX#{plan.rates.day.isoformat()}"
 
 
 def _seeded(report: SeedReport, target: str, table: str) -> str:

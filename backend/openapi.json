@@ -1,6 +1,52 @@
 {
   "components": {
     "schemas": {
+      "AxisTick": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "at"
+        ],
+        "title": "AxisTick",
+        "type": "object"
+      },
+      "CardRow": {
+        "properties": {
+          "columns": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/WealthCard"
+              },
+              "type": "array"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "layout": {
+            "enum": [
+              "two",
+              "one"
+            ],
+            "title": "Layout",
+            "type": "string"
+          }
+        },
+        "required": [
+          "layout",
+          "columns"
+        ],
+        "title": "CardRow",
+        "type": "object"
+      },
       "CheckResult": {
         "description": "One dependency's answer to a readiness probe.",
         "properties": {
@@ -44,6 +90,109 @@
         "title": "CheckStatus",
         "type": "string"
       },
+      "Chip": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "pause",
+              "neutral",
+              "add"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tone",
+          "text"
+        ],
+        "title": "Chip",
+        "type": "object"
+      },
+      "DueItem": {
+        "properties": {
+          "chip": {
+            "$ref": "#/components/schemas/Chip"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "noteFig": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Notefig"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "today": {
+            "title": "Today",
+            "type": "boolean"
+          },
+          "weekday": {
+            "title": "Weekday",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "today",
+          "weekday",
+          "day",
+          "month",
+          "title",
+          "note",
+          "chip"
+        ],
+        "title": "DueItem",
+        "type": "object"
+      },
+      "DuePart": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DueItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "const": "due",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "items"
+        ],
+        "title": "DuePart",
+        "type": "object"
+      },
       "Environment": {
         "enum": [
           "local",
@@ -51,6 +200,124 @@
           "prod"
         ],
         "type": "string"
+      },
+      "Fig": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "currency": {
+            "enum": [
+              "GBP",
+              "INR",
+              "USD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "post": {
+            "title": "Post",
+            "type": "string"
+          },
+          "pre": {
+            "title": "Pre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "title": "Fig",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Hero": {
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "net": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Net"
+          },
+          "over": {
+            "title": "Over",
+            "type": "string"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "over",
+          "line",
+          "rate"
+        ],
+        "title": "Hero",
+        "type": "object"
+      },
+      "LinkPart": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "const": "link",
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text",
+          "href"
+        ],
+        "title": "LinkPart",
+        "type": "object"
+      },
+      "ListPart": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StartItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "const": "list",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "items"
+        ],
+        "title": "ListPart",
+        "type": "object"
       },
       "LivenessOut": {
         "properties": {
@@ -73,6 +340,388 @@
           "environment"
         ],
         "title": "LivenessOut",
+        "type": "object"
+      },
+      "Meter": {
+        "properties": {
+          "aria": {
+            "title": "Aria",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "noteFig": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Notefig"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "tone": {
+            "enum": [
+              "meter",
+              "owed"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "fig",
+          "share",
+          "tone",
+          "note",
+          "aria"
+        ],
+        "title": "Meter",
+        "type": "object"
+      },
+      "MetersPart": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Meter"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "const": "meters",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "items"
+        ],
+        "title": "MetersPart",
+        "type": "object"
+      },
+      "Overview": {
+        "description": "Home's Overview (GET /v1/overview). `masked` is present, and true, only when the api masked it for a viewer.",
+        "properties": {
+          "currency": {
+            "enum": [
+              "GBP",
+              "INR",
+              "USD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "empty": {
+            "title": "Empty",
+            "type": "boolean"
+          },
+          "foot": {
+            "title": "Foot",
+            "type": "string"
+          },
+          "head": {
+            "title": "Head",
+            "type": "string"
+          },
+          "hero": {
+            "$ref": "#/components/schemas/Hero"
+          },
+          "masked": {
+            "const": true,
+            "title": "Masked",
+            "type": "boolean"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CardRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "view": {
+            "title": "View",
+            "type": "string"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/ViewOption"
+            },
+            "title": "Views",
+            "type": "array"
+          }
+        },
+        "required": [
+          "empty",
+          "head",
+          "view",
+          "views",
+          "currency",
+          "hero",
+          "rows",
+          "foot"
+        ],
+        "title": "Overview",
+        "type": "object"
+      },
+      "OwnOwe": {
+        "description": "What we own and owe (GET /v1/own-owe). `masked` as on the Overview.",
+        "properties": {
+          "aria": {
+            "title": "Aria",
+            "type": "string"
+          },
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/RingPart"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "loans": {
+            "items": {
+              "$ref": "#/components/schemas/RingPart"
+            },
+            "title": "Loans",
+            "type": "array"
+          },
+          "masked": {
+            "const": true,
+            "title": "Masked",
+            "type": "boolean"
+          },
+          "nothingOwed": {
+            "title": "Nothingowed",
+            "type": "boolean"
+          },
+          "ofOwn": {
+            "title": "Ofown",
+            "type": "string"
+          },
+          "owe": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "oweLabel": {
+            "title": "Owelabel",
+            "type": "string"
+          },
+          "oweShare": {
+            "title": "Oweshare",
+            "type": "number"
+          },
+          "oweShareText": {
+            "title": "Owesharetext",
+            "type": "string"
+          },
+          "own": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "ownLabel": {
+            "title": "Ownlabel",
+            "type": "string"
+          },
+          "paid": {
+            "items": {
+              "$ref": "#/components/schemas/PaidRow"
+            },
+            "title": "Paid",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "ready",
+              "empty"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "aside",
+          "ownLabel",
+          "oweLabel",
+          "ofOwn",
+          "own",
+          "owe",
+          "oweShare",
+          "oweShareText",
+          "kinds",
+          "loans",
+          "paid",
+          "nothingOwed",
+          "key",
+          "aria"
+        ],
+        "title": "OwnOwe",
+        "type": "object"
+      },
+      "OwnOwePart": {
+        "properties": {
+          "currency": {
+            "enum": [
+              "GBP",
+              "INR",
+              "USD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "kind": {
+            "const": "ownowe",
+            "title": "Kind",
+            "type": "string"
+          },
+          "view": {
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "view",
+          "currency"
+        ],
+        "title": "OwnOwePart",
+        "type": "object"
+      },
+      "PaidRow": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "note",
+          "fig"
+        ],
+        "title": "PaidRow",
+        "type": "object"
+      },
+      "Part": {
+        "discriminator": {
+          "mapping": {
+            "due": "#/components/schemas/DuePart",
+            "link": "#/components/schemas/LinkPart",
+            "list": "#/components/schemas/ListPart",
+            "meters": "#/components/schemas/MetersPart",
+            "ownowe": "#/components/schemas/OwnOwePart",
+            "rows": "#/components/schemas/RowsPart",
+            "runoff": "#/components/schemas/RunoffPart",
+            "stack": "#/components/schemas/StackPart",
+            "text": "#/components/schemas/TextPart"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MetersPart"
+          },
+          {
+            "$ref": "#/components/schemas/StackPart"
+          },
+          {
+            "$ref": "#/components/schemas/DuePart"
+          },
+          {
+            "$ref": "#/components/schemas/RunoffPart"
+          },
+          {
+            "$ref": "#/components/schemas/RowsPart"
+          },
+          {
+            "$ref": "#/components/schemas/ListPart"
+          },
+          {
+            "$ref": "#/components/schemas/TextPart"
+          },
+          {
+            "$ref": "#/components/schemas/LinkPart"
+          },
+          {
+            "$ref": "#/components/schemas/OwnOwePart"
+          }
+        ]
+      },
+      "PerPound": {
+        "description": "Units of each currency to \u00a31, as decimal strings: GBP \"1\", INR \"110.18\", USD \"1.2485\", EUR \"1.17\".",
+        "properties": {
+          "EUR": {
+            "title": "Eur",
+            "type": "string"
+          },
+          "GBP": {
+            "title": "Gbp",
+            "type": "string"
+          },
+          "INR": {
+            "title": "Inr",
+            "type": "string"
+          },
+          "USD": {
+            "title": "Usd",
+            "type": "string"
+          }
+        },
+        "required": [
+          "GBP",
+          "INR",
+          "USD",
+          "EUR"
+        ],
+        "title": "PerPound",
+        "type": "object"
+      },
+      "Rates": {
+        "description": "The day's reference rates the household's figures are at (GET /v1/rates).",
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "perPound": {
+            "$ref": "#/components/schemas/PerPound"
+          }
+        },
+        "required": [
+          "day",
+          "perPound"
+        ],
+        "title": "Rates",
         "type": "object"
       },
       "ReadinessOut": {
@@ -98,6 +747,512 @@
           "checks"
         ],
         "title": "ReadinessOut",
+        "type": "object"
+      },
+      "RecordEdit": {
+        "properties": {
+          "currency": {
+            "enum": [
+              "GBP",
+              "INR",
+              "USD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "current": {
+            "title": "Current",
+            "type": "string"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "rate",
+              "amount",
+              "date",
+              "shares"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lead": {
+            "title": "Lead",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "recordId": {
+            "title": "Recordid",
+            "type": "string"
+          },
+          "sub": {
+            "title": "Sub",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordId",
+          "field",
+          "kind",
+          "label",
+          "current",
+          "note"
+        ],
+        "title": "RecordEdit",
+        "type": "object"
+      },
+      "RecordRow": {
+        "properties": {
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "edit": {
+            "$ref": "#/components/schemas/RecordEdit",
+            "title": "Edit"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "joint": {
+            "title": "Joint",
+            "type": "string"
+          },
+          "lead": {
+            "title": "Lead",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lead",
+          "name",
+          "place",
+          "note",
+          "fig"
+        ],
+        "title": "RecordRow",
+        "type": "object"
+      },
+      "RingPart": {
+        "properties": {
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "arc": {
+            "title": "Arc",
+            "type": "number"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "from": {
+            "title": "From",
+            "type": "number"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "shareText": {
+            "title": "Sharetext",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5",
+              "owed"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "note",
+          "fig",
+          "share",
+          "shareText",
+          "from",
+          "arc",
+          "tone",
+          "href"
+        ],
+        "title": "RingPart",
+        "type": "object"
+      },
+      "RowsPart": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecordRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "const": "rows",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "items"
+        ],
+        "title": "RowsPart",
+        "type": "object"
+      },
+      "RunoffItem": {
+        "properties": {
+          "aria": {
+            "title": "Aria",
+            "type": "string"
+          },
+          "ends": {
+            "title": "Ends",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "noteFig": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Notefig"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "fig",
+          "share",
+          "note",
+          "ends",
+          "aria"
+        ],
+        "title": "RunoffItem",
+        "type": "object"
+      },
+      "RunoffPart": {
+        "properties": {
+          "axis": {
+            "items": {
+              "$ref": "#/components/schemas/AxisTick"
+            },
+            "title": "Axis",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RunoffItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "const": "runoff",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "items",
+          "axis"
+        ],
+        "title": "RunoffPart",
+        "type": "object"
+      },
+      "StackItem": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "noteAfter": {
+            "title": "Noteafter",
+            "type": "string"
+          },
+          "noteFig": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Notefig"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "tone": {
+            "enum": [
+              "chart-2",
+              "chart-4",
+              "chart-5"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "fig",
+          "share",
+          "tone",
+          "note"
+        ],
+        "title": "StackItem",
+        "type": "object"
+      },
+      "StackPart": {
+        "properties": {
+          "aria": {
+            "title": "Aria",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StackItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "const": "stack",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "aria",
+          "items"
+        ],
+        "title": "StackPart",
+        "type": "object"
+      },
+      "StartItem": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "icon",
+          "title",
+          "note",
+          "action"
+        ],
+        "title": "StartItem",
+        "type": "object"
+      },
+      "TextPart": {
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "kind": {
+            "const": "text",
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "TextPart",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "ViewOption": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "ViewOption",
+        "type": "object"
+      },
+      "WealthCard": {
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "asideFig": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Asidefig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/Part"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "aside",
+          "parts"
+        ],
+        "title": "WealthCard",
         "type": "object"
       }
     }
@@ -157,6 +1312,182 @@
         "summary": "Every dependency the app needs answers",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/v1/overview": {
+      "get": {
+        "operationId": "overview_v1_overview_get",
+        "parameters": [
+          {
+            "description": "`household`, or a member's id for their tab",
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "default": "household",
+              "description": "`household`, or a member's id for their tab",
+              "pattern": "^[!\"$-~]{1,128}$",
+              "title": "View",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The currency every figure is shown in",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "GBP",
+              "description": "The currency every figure is shown in",
+              "enum": [
+                "GBP",
+                "INR",
+                "USD",
+                "EUR"
+              ],
+              "title": "Currency",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No member is signed in (unauthenticated)"
+          },
+          "403": {
+            "description": "The member is not one of the household's (not_a_member)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "No rates are stored (no_rates), or a record cannot be read (record_unreadable)"
+          }
+        },
+        "summary": "Home's Overview: the hero and its cards, for a view and a currency",
+        "tags": [
+          "wealth"
+        ]
+      }
+    },
+    "/v1/own-owe": {
+      "get": {
+        "operationId": "own_owe_v1_own_owe_get",
+        "parameters": [
+          {
+            "description": "`household`, or a member's id for their tab",
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "default": "household",
+              "description": "`household`, or a member's id for their tab",
+              "pattern": "^[!\"$-~]{1,128}$",
+              "title": "View",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The currency every figure is shown in",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "GBP",
+              "description": "The currency every figure is shown in",
+              "enum": [
+                "GBP",
+                "INR",
+                "USD",
+                "EUR"
+              ],
+              "title": "Currency",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnOwe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No member is signed in (unauthenticated)"
+          },
+          "403": {
+            "description": "The member is not one of the household's (not_a_member)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "No rates are stored (no_rates), or a record cannot be read (record_unreadable)"
+          }
+        },
+        "summary": "What we own and owe, for a view and a currency",
+        "tags": [
+          "wealth"
+        ]
+      }
+    },
+    "/v1/rates": {
+      "get": {
+        "operationId": "rates_v1_rates_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rates"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No member is signed in (unauthenticated)"
+          },
+          "403": {
+            "description": "The member is not one of the household's (not_a_member)"
+          },
+          "503": {
+            "description": "No rates are stored (no_rates)"
+          }
+        },
+        "summary": "The day's reference rates the household's figures are at",
+        "tags": [
+          "wealth"
         ]
       }
     }

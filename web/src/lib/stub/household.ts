@@ -389,7 +389,12 @@ export interface HouseholdV5 {
 	schema: 'household-v5';
 	about: string;
 	clock: { today: string; today_label?: string; prices_as_of?: string; prices_label?: string };
-	fx: { as_of: string; source: string; rates: { GBPINR: number; USDINR?: number; GBPUSD?: number; USDPLN?: number } };
+	fx: {
+		as_of: string;
+		source: string;
+		/** GBPEUR joined with MA-388 (D1): the euro rate the api's Home is at. */
+		rates: { GBPINR: number; USDINR?: number; GBPUSD?: number; GBPEUR?: number; USDPLN?: number };
+	};
 	members: StubMember[];
 	dependants: StubDependant[];
 	assets: StubAsset[];
@@ -731,12 +736,14 @@ export class StubHousehold {
 		this.plansSet = options.plans ?? PLANS;
 		this.members = set.members;
 		this.fx = set.fx?.rates.GBPINR ?? set.clock.fx.gbp_inr;
-		// The scenes' rates, with the set's own rupee rate, and its dollar rate and day where it holds them.
+		// The scenes' rates, with the set's own rupee rate, and its dollar and euro rates and day where it holds them
+		// (the euro's since MA-388 D1, so the api's Home and the stub's are at one rate).
 		const { clock } = this.scenes;
 		this.rates = stubRates({
 			...clock,
 			gbp_inr: this.fx,
 			usd_per_gbp: set.fx?.rates.GBPUSD ?? clock.usd_per_gbp,
+			eur_per_gbp: set.fx?.rates.GBPEUR ?? clock.eur_per_gbp,
 			rate_day: set.fx?.as_of ?? clock.rate_day
 		});
 		this.today = set.clock.today;

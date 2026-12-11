@@ -3,12 +3,12 @@ kind lists, the file's growth classes and every record in it, and the web stub's
 `record-correct.ts` corrects in place)."""
 
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from typing import cast
 
 import pytest
 
-from mypaisa_agent.domain.kinds import FieldType, GrowthMethod, KindSpec, Liquidity, Side, ValuationMethod
+from mypaisa_agent.domain.kinds import FieldSpec, FieldType, GrowthMethod, KindSpec, Liquidity, Side, ValuationMethod
 from mypaisa_agent.seed.catalogue import CatalogueError, load_catalogue, newest, parse_catalogue
 from mypaisa_agent.seed.plan import ASSET_KEYS, DEBT_KEYS
 from mypaisa_agent.wealth.valuation import check_kind
@@ -40,13 +40,28 @@ def catalogue() -> tuple[KindSpec, ...]:
 
 
 def test_the_catalogue_is_exactly_household_v5s_26_kinds(catalogue: tuple[KindSpec, ...]) -> None:
-    """MA-110 AC3: the kinds are data, exactly household-v5's."""
+    """MA-110 AC3: the kinds are data, exactly household-v5's: 26 kinds, each at version 1, and each asset kind at
+    version 2 as well (MA-388)."""
     asset_kinds, debt_kinds, _, _ = schema_lists()
-    assert len(catalogue) == 26
+    assert len({s.kind for s in catalogue}) == 26
     assert {s.kind for s in catalogue if s.side is Side.ASSET} == set(asset_kinds)
     assert {s.kind for s in catalogue if s.side is Side.DEBT} == set(debt_kinds)
     assert len(asset_kinds) + len(debt_kinds) == 26
-    assert all(s.version == 1 for s in catalogue)
+    assert Counter(s.version for s in catalogue) == {1: 26, 2: len(asset_kinds)}
+    assert {s.kind for s in catalogue if s.version == 2} == set(asset_kinds)
+
+
+def test_ma388_each_asset_kinds_version_2_is_version_1_with_an_optional_valued_day(
+    catalogue: tuple[KindSpec, ...],
+) -> None:
+    """MA-388 (S4): version 2 of every asset kind adds `valued`, the day its figure was valued, a date that is neither
+    required nor corrected in place; everything else is version 1's, which stays as it was written."""
+    first = {s.kind: s for s in catalogue if s.version == 1}
+    for spec in (s for s in catalogue if s.version == 2):
+        was = first[spec.kind]
+        assert spec.model_copy(update={"version": 1, "fields": spec.fields[:-1]}) == was, spec.kind
+        assert spec.fields[-1] == FieldSpec(name="valued", type=FieldType.DATE), spec.kind
+        assert was.field("valued") is None, spec.kind
 
 
 def test_every_kind_passes_check_kind_and_is_last_figure(catalogue: tuple[KindSpec, ...]) -> None:

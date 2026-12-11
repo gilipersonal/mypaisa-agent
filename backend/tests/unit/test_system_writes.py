@@ -1,11 +1,12 @@
 """MA-110: who writes as whom, on the in-memory fakes. The system writes as `system:migration`, `via: migration`, and
-nothing else; a member never writes as migration or system; only the system adds a member or sets the household's
-settings; and the owner-or-admin check on a member's write is as MA-27 left it. Each refusal is proved by what it
-refuses and by the store staying as it was: no item, no audit row, no idempotency key, and, where the rule says "before
-anything is read", no read of the household's members."""
+nothing else; a member never writes as migration or system; only the system adds a member (stamped with when it
+joined, MA-388), sets the household's settings or writes a day's rates (MA-388); and the owner-or-admin check on a
+member's write is as MA-27 left it. Each refusal is proved by what it refuses and by the store staying as it was: no
+item, no audit row, no idempotency key, and, where the rule says "before anything is read", no read of the
+household's members."""
 
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any, cast, override
 
@@ -23,6 +24,7 @@ from mypaisa_agent.domain.audit import AuditAction, AuditEntity
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import EventType
 from mypaisa_agent.domain.members import Member, Principal, Role
+from mypaisa_agent.domain.rates import DayRates
 from mypaisa_agent.domain.records import EventDraft, EventSource, RecordDraft
 from mypaisa_agent.domain.system import SystemActor, Writer
 from mypaisa_agent.services.records import RecordWriteService, request_hash
@@ -30,11 +32,13 @@ from tests.fakes import (
     CountingIds,
     FakeKinds,
     FakeMembers,
+    FakeRates,
     FakeRecords,
     FakeSettings,
     FakeStore,
     FakeUnitOfWork,
     FixedClock,
+    TickingClock,
 )
 from tests.household import (
     ARUN,
@@ -58,6 +62,12 @@ pytestmark = pytest.mark.anyio
 SYSTEM = SystemActor(portfolio_id=PID)
 SETTINGS = HouseholdSettings(default_growth_pct=Decimal(6), property_cagr_pct=Decimal("7.05"))
 NEWCOMER = Member(member_id="newcomer", role=Role.ADMIN, display_name="Newcomer")
+RATES = DayRates(
+    day=date(2026, 12, 1),
+    per_pound={"GBP": Decimal(1), "INR": Decimal("110.18"), "USD": Decimal("1.2485"), "EUR": Decimal("1.17")},
+    source="made-up rates for a test",
+    prices_close=date(2026, 12, 1),
+)
 MEMBER_SOURCES = (EventSource.CHAT, EventSource.INLINE_EDIT, EventSource.IMPORT)
 
 
@@ -94,6 +104,7 @@ class World:
         assert len(household.records) == records
         assert set(household.members) == {m.member_id for m in HOUSEHOLD}
         assert household.settings is None
+        assert household.rates == {}
         assert len(household.audit) == records
         assert len(household.requests) == records
 
@@ -194,9 +205,10 @@ async def test_only_the_system_adds_a_member_and_its_audit_row_says_entity_membe
             await world.writes.add_member(cast("Any", as_principal(who)), NEWCOMER, "seed:member:newcomer")
     world.unchanged()
     assert world.members.reads == []
-    assert await world.writes.add_member(SYSTEM, NEWCOMER, "seed:member:newcomer") == NEWCOMER
+    joined = NEWCOMER.model_copy(update={"joined_at": T0})  # stamped by the write service (MA-388)
+    assert await world.writes.add_member(SYSTEM, NEWCOMER, "seed:member:newcomer") == joined
     household = world.store.of(PID)
-    assert household.members["newcomer"] == NEWCOMER
+    assert household.members["newcomer"] == joined
     (row,) = household.audit
     assert (row.actor, row.via, row.action, row.entity, row.entity_id) == (
         "system:migration",
@@ -205,7 +217,12 @@ async def test_only_the_system_adds_a_member_and_its_audit_row_says_entity_membe
         AuditEntity.MEMBER,
         "newcomer",
     )
-    assert row.after == {"role": "admin", "share_detail": False, "display_name": "Newcomer"}
+    assert row.after == {
+        "role": "admin",
+        "share_detail": False,
+        "display_name": "Newcomer",
+        "joined_at": "2026-12-02T09:00:00+00:00",
+    }
     change = household.requests["seed:member:newcomer"]
     assert change.request_hash == request_hash("add_member", NEWCOMER.model_dump_json())
 
@@ -213,7 +230,91 @@ async def test_only_the_system_adds_a_member_and_its_audit_row_says_entity_membe
 async def test_a_member_with_no_display_name_is_added_without_one(world: World) -> None:
     await world.writes.add_member(SYSTEM, Member(member_id="quiet", role=Role.VIEWER), "seed:member:quiet")
     (row,) = world.store.of(PID).audit
-    assert row.after == {"role": "viewer", "share_detail": False}
+    assert row.after == {"role": "viewer", "share_detail": False, "joined_at": T0.isoformat()}
+
+
+async def test_ma388_a_member_given_with_when_they_joined_keeps_it(world: World) -> None:
+    """MA-388 (S3): `joined_at` is the clock's now only when the member given has none."""
+    earlier = datetime(2025, 4, 6, 8, 30, tzinfo=UTC)
+    given = Member(member_id="early", role=Role.MEMBER, joined_at=earlier)
+    assert await world.writes.add_member(SYSTEM, given, "seed:member:early") == given
+    assert world.store.of(PID).members["early"].joined_at == earlier
+    (row,) = world.store.of(PID).audit
+    assert row.after is not None
+    assert row.after["joined_at"] == "2025-04-06T08:30:00+00:00"
+
+
+async def test_ma388_members_added_one_after_another_are_ordered_by_when_they_joined() -> None:
+    """MA-388 (S3): on a clock that moves, each member is stamped apart, in the order the write service added them,
+    whatever their ids' order."""
+    store = FakeStore()
+    writes = RecordWriteService(
+        kinds=FakeKinds(store),
+        records=FakeRecords(store),
+        members=FakeMembers(store),
+        uow=FakeUnitOfWork(store),
+        clock=TickingClock(T0),
+        ids=CountingIds(),
+    )
+    for member_id in ("zed", "amy", "max"):
+        await writes.add_member(SYSTEM, Member(member_id=member_id, role=Role.MEMBER), f"seed:member:{member_id}")
+    stamped = {m.member_id: m.joined_at for m in store.of(PID).members.values()}
+    assert stamped == {
+        "zed": T0,
+        "amy": T0 + timedelta(milliseconds=1),
+        "max": T0 + timedelta(milliseconds=2),
+    }
+    by_joining = sorted(store.of(PID).members.values(), key=lambda m: (m.joined_at, m.member_id))
+    assert [m.member_id for m in by_joining] == ["zed", "amy", "max"]
+
+
+async def test_ma388_only_the_system_writes_a_days_rates_once_with_an_audit_row(world: World) -> None:
+    """MA-388: the rates are the system's to write (the seed's), once a day, with an audit row saying `entity: rates`,
+    the day as its id and every rate as its exact decimal text."""
+    for who in (ARUN, PRIYA):
+        with pytest.raises(SystemOnlyError, match="Only the seed sets the household's rates"):
+            await world.writes.set_rates(cast("Any", as_principal(who)), RATES, "seed:rates:2026-12-01")
+    world.unchanged()
+    assert world.members.reads == []
+    assert await world.writes.set_rates(SYSTEM, RATES, "seed:rates:2026-12-01") == RATES
+    assert await FakeRates(world.store).latest(PID) == RATES
+    (row,) = world.store.of(PID).audit
+    assert (row.actor, row.via, row.action, row.entity, row.entity_id) == (
+        "system:migration",
+        EventSource.MIGRATION,
+        AuditAction.CREATE,
+        AuditEntity.RATES,
+        "2026-12-01",
+    )
+    assert row.after == {
+        "day": "2026-12-01",
+        "GBP": "1",
+        "INR": "110.18",
+        "USD": "1.2485",
+        "EUR": "1.17",
+        "source": "made-up rates for a test",
+        "prices_close": "2026-12-01",
+    }
+    assert list(row.after or {}) == ["day", "GBP", "INR", "USD", "EUR", "source", "prices_close"]
+    change = world.store.of(PID).requests["seed:rates:2026-12-01"]
+    assert change.request_hash == request_hash("set_rates", RATES.model_dump_json())
+    assert change.result == {"rates": "2026-12-01"}
+    with pytest.raises(ConflictError):
+        await world.writes.set_rates(SYSTEM, RATES, "seed:rates:again")
+    with pytest.raises(DuplicateIdempotencyKeyError):
+        await world.writes.set_rates(SYSTEM, RATES, "seed:rates:2026-12-01")
+    assert len(world.store.of(PID).audit) == 1
+
+
+async def test_ma388_rates_with_no_close_leave_it_out_of_the_row_and_the_newest_day_is_read(world: World) -> None:
+    later = RATES.model_copy(update={"day": date(2026, 12, 2), "prices_close": None})
+    await world.writes.set_rates(SYSTEM, later, "seed:rates:2026-12-02")
+    await world.writes.set_rates(SYSTEM, RATES, "seed:rates:2026-12-01")
+    first = world.store.of(PID).audit[0]
+    assert first.after is not None
+    assert "prices_close" not in first.after
+    assert await FakeRates(world.store).latest(PID) == later
+    assert await FakeRates(FakeStore()).latest(PID) is None
 
 
 async def test_a_member_already_there_or_a_second_owner_is_refused(world: World) -> None:

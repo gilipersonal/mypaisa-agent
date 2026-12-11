@@ -165,14 +165,15 @@ source_modules = ["mypaisa_agent.registry"]
 forbidden_modules = ["mypaisa_agent.api", "mypaisa_agent.services"]
 
 # Only the composition roots import the registry (MA-270, R1-d1): api/container.py (MA-388) and the seed's wiring,
-# seed/wiring.py (MA-110), which sits outside api and core. Nothing in api or core does today; api/container.py gets
-# its own `ignore_imports` line on this contract when MA-388 brings it, so every other module of api and core stays
-# held to it.
+# seed/wiring.py (MA-110), which sits outside api and core. The container's own imports are the one exception here,
+# so every other module of api and core stays held to it, directly or through any module but the container. Proved by
+# planted imports in tests/unit/test_layer_contracts.py.
 [[tool.importlinter.contracts]]
-name = "The api and core never import the registry (MA-270; the composition root, MA-388, will be the one exception)"
+name = "The api and core never import the registry (MA-270; the composition root, api/container.py, is the one exception, MA-388)"
 type = "forbidden"
 source_modules = ["mypaisa_agent.api", "mypaisa_agent.core"]
 forbidden_modules = ["mypaisa_agent.registry"]
+ignore_imports = ["mypaisa_agent.api.container -> mypaisa_agent.registry.**"]
 
 # AWS's SDK and its type stubs stay inside the adapters (MA-270, R1-d1): the services, the ports, the domain and core
 # know nothing of boto3. Every mypy_boto3_* package boto3-stubs installs is named, since a stub import under
@@ -196,6 +197,31 @@ forbidden_modules = [
     "mypy_boto3_sqs",
     "mypy_boto3_ssm",
     "mypy_boto3_stepfunctions",
+]
+
+# In the api, AWS's SDK is the composition root's alone (MA-388, lesson 65): api/container.py makes the one client;
+# every other module of the api reaches DynamoDB only through the container's adapters, never boto3 or its stubs.
+# Proved by planted imports in tests/unit/test_layer_contracts.py.
+[[tool.importlinter.contracts]]
+name = "In the api, only api/container.py imports boto3 (MA-388)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.api"]
+forbidden_modules = [
+    "boto3",
+    "botocore",
+    "mypy_boto3_dynamodb",
+    "mypy_boto3_events",
+    "mypy_boto3_s3",
+    "mypy_boto3_sns",
+    "mypy_boto3_sqs",
+    "mypy_boto3_ssm",
+    "mypy_boto3_stepfunctions",
+]
+ignore_imports = [
+    "mypaisa_agent.api.container -> boto3",
+    "mypaisa_agent.api.container -> botocore",
+    "mypaisa_agent.api.container -> mypy_boto3_dynamodb",
+    "mypaisa_agent.api.container -> mypaisa_agent.registry.**",
 ]
 
 # The wealth maths reads the domain and none of the packages named below (MA-27, MA-388): none of our other layers,

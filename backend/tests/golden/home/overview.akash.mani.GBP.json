@@ -1,0 +1,707 @@
+{
+  "currency": "GBP",
+  "empty": false,
+  "foot": "Figures from the engine and the price registry; nothing here can trade.",
+  "head": "Mani · Wed 2 Dec",
+  "hero": {
+    "line": "Across 30 records in the UK and India",
+    "net": {
+      "amount": "106314",
+      "currency": "GBP"
+    },
+    "over": "Net worth · Wed 2 Dec",
+    "rate": "£1 = ₹110.18 · ECB reference rate, Tue 1 Dec · prices at the Tue 1 Dec close"
+  },
+  "rows": [
+    {
+      "columns": [
+        [
+          {
+            "aside": "",
+            "id": "own-owe",
+            "parts": [
+              {
+                "currency": "GBP",
+                "kind": "ownowe",
+                "view": "mani"
+              }
+            ],
+            "title": "What we own and owe"
+          }
+        ]
+      ],
+      "layout": "one"
+    },
+    {
+      "columns": [
+        [
+          {
+            "aside": "",
+            "id": "cash-flow",
+            "parts": [],
+            "title": ""
+          },
+          {
+            "aside": "in pounds",
+            "id": "by-country",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "aria": "United Kingdom 0%",
+                    "fig": {
+                      "amount": "0",
+                      "currency": "GBP"
+                    },
+                    "label": "United Kingdom",
+                    "note": "0% · 0 assets, 0 debts, held in pounds",
+                    "share": 0,
+                    "tone": "meter"
+                  },
+                  {
+                    "aria": "India 100%",
+                    "fig": {
+                      "amount": "106314",
+                      "currency": "GBP"
+                    },
+                    "label": "India",
+                    "note": "100% · 30 assets, 0 debts, held in rupees:",
+                    "noteFig": {
+                      "amount": "11713636",
+                      "currency": "INR"
+                    },
+                    "share": 1,
+                    "tone": "meter"
+                  }
+                ],
+                "kind": "meters"
+              }
+            ],
+            "title": "By country"
+          }
+        ],
+        [
+          {
+            "aside": "34% is locked",
+            "id": "liquidity",
+            "parts": [
+              {
+                "aria": "Liquid now 5.9%, fixed term 60.4%, locked 33.8% of what we own",
+                "items": [
+                  {
+                    "fig": {
+                      "amount": "6249",
+                      "currency": "GBP"
+                    },
+                    "label": "Liquid now",
+                    "note": "10 records: cash, savings, funds and shares",
+                    "share": 0.058778712116936624,
+                    "tone": "chart-2"
+                  },
+                  {
+                    "fig": {
+                      "amount": "64177",
+                      "currency": "GBP"
+                    },
+                    "label": "Fixed term",
+                    "note": "18 pay out at maturity; next Term Deposit 2 yr (7.6%) · Post Office,",
+                    "noteAfter": "on Thu 10 Dec",
+                    "noteFig": {
+                      "amount": "490576",
+                      "currency": "INR"
+                    },
+                    "share": 0.6036552100381888,
+                    "tone": "chart-5"
+                  },
+                  {
+                    "fig": {
+                      "amount": "35888",
+                      "currency": "GBP"
+                    },
+                    "label": "Locked",
+                    "note": "one home",
+                    "share": 0.33756607784487463,
+                    "tone": "chart-4"
+                  }
+                ],
+                "kind": "stack"
+              }
+            ],
+            "title": "Liquid and locked"
+          },
+          {
+            "aside": "",
+            "id": "due",
+            "parts": [],
+            "title": ""
+          },
+          {
+            "aside": "in all",
+            "asideFig": {
+              "amount": "0",
+              "currency": "GBP"
+            },
+            "id": "runoff",
+            "parts": [
+              {
+                "axis": [],
+                "items": [],
+                "kind": "runoff"
+              },
+              {
+                "kind": "text",
+                "text": "Each loan frees its payment when it ends."
+              }
+            ],
+            "title": "What we owe, and how it runs off"
+          }
+        ]
+      ],
+      "layout": "two"
+    },
+    {
+      "columns": [
+        [
+          {
+            "aside": "what the fixed terms pay",
+            "id": "maturing",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "10",
+                    "fig": {
+                      "amount": "490576",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_3",
+                    "month": "Dec",
+                    "note": "India · Mani · 7.6% · now",
+                    "noteFig": {
+                      "amount": "422000",
+                      "currency": "INR"
+                    },
+                    "title": "Term Deposit 2 yr (7.6%) · Post Office",
+                    "today": false,
+                    "weekday": "Thu",
+                    "year": "2026"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "25",
+                    "fig": {
+                      "amount": "510955",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_2",
+                    "month": "May",
+                    "note": "India · Mani · 0% · now",
+                    "noteFig": {
+                      "amount": "355000",
+                      "currency": "INR"
+                    },
+                    "title": "TD 5 yr · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "25",
+                    "fig": {
+                      "amount": "533984",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_4",
+                    "month": "May",
+                    "note": "India · Mani · 7.35% · now",
+                    "noteFig": {
+                      "amount": "371000",
+                      "currency": "INR"
+                    },
+                    "title": "Term Deposit 5 yr (7.35%) · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "25",
+                    "fig": {
+                      "amount": "692822",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_5",
+                    "month": "May",
+                    "note": "India · Mani · 7.75% · now",
+                    "noteFig": {
+                      "amount": "472000",
+                      "currency": "INR"
+                    },
+                    "title": "Term Deposit 5 yr (7.75%) · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "25",
+                    "fig": {
+                      "amount": "412644",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_6",
+                    "month": "May",
+                    "note": "India · Mani · 6.7% · now",
+                    "noteFig": {
+                      "amount": "296000",
+                      "currency": "INR"
+                    },
+                    "title": "Term Deposit 5 yr (6.7%) · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "25",
+                    "fig": {
+                      "amount": "415540",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_7",
+                    "month": "May",
+                    "note": "India · Mani · 7.4% · now",
+                    "noteFig": {
+                      "amount": "288000",
+                      "currency": "INR"
+                    },
+                    "title": "Term Deposit 5 yr (7.4%) · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "25",
+                    "fig": {
+                      "amount": "373820",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_8",
+                    "month": "May",
+                    "note": "India · Mani · 7.25% · now",
+                    "noteFig": {
+                      "amount": "261000",
+                      "currency": "INR"
+                    },
+                    "title": "Term Deposit 5 yr (7.25%) · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "24",
+                    "fig": {
+                      "amount": "175143",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_11",
+                    "month": "Aug",
+                    "note": "India · Mani · 7.25% · now",
+                    "noteFig": {
+                      "amount": "163000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit @7.25% · BOI",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "24",
+                    "fig": {
+                      "amount": "72027",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_13",
+                    "month": "Aug",
+                    "note": "India · Mani · 7.3% · now",
+                    "noteFig": {
+                      "amount": "67000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit @7.3% · BOI",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "24",
+                    "fig": {
+                      "amount": "352845",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_16",
+                    "month": "Aug",
+                    "note": "India · Mani · 6.75% · now",
+                    "noteFig": {
+                      "amount": "330000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit @6.75% for 1 year · BOI",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "3",
+                    "fig": {
+                      "amount": "218484",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_20",
+                    "month": "Mar",
+                    "note": "India · Mani · 7.6% · now",
+                    "noteFig": {
+                      "amount": "181000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit 2.5yrs @7.6% · SBI",
+                    "today": false,
+                    "weekday": "Fri",
+                    "year": "2028"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "24",
+                    "fig": {
+                      "amount": "77136",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_12",
+                    "month": "Mar",
+                    "note": "India · Mani · 6.95% · now",
+                    "noteFig": {
+                      "amount": "72000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit @6.95% · BOI",
+                    "today": false,
+                    "weekday": "Fri",
+                    "year": "2028"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "9",
+                    "fig": {
+                      "amount": "1272000",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_17",
+                    "month": "Apr",
+                    "note": "India · Mani · 7.3% · now",
+                    "noteFig": {
+                      "amount": "1272000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+                    "today": false,
+                    "weekday": "Sun",
+                    "year": "2028"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "31",
+                    "fig": {
+                      "amount": "93798",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_19",
+                    "month": "Aug",
+                    "note": "India · Mani · 7.75% · now",
+                    "noteFig": {
+                      "amount": "69000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit 4yrs @7.75% · SBI",
+                    "today": false,
+                    "weekday": "Thu",
+                    "year": "2028"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "22",
+                    "fig": {
+                      "amount": "649994",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_18",
+                    "month": "Dec",
+                    "note": "India · Mani · 7.65% · now",
+                    "noteFig": {
+                      "amount": "445000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit 5yrs @7.65% · SBI",
+                    "today": false,
+                    "weekday": "Fri",
+                    "year": "2028"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "2",
+                    "fig": {
+                      "amount": "825000",
+                      "currency": "INR"
+                    },
+                    "id": "mis_1",
+                    "month": "Apr",
+                    "note": "India · Mani · 7.3% · now",
+                    "noteFig": {
+                      "amount": "825000",
+                      "currency": "INR"
+                    },
+                    "title": "MIS 5 yrs · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2030"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "2",
+                    "fig": {
+                      "amount": "626000",
+                      "currency": "INR"
+                    },
+                    "id": "mis_2",
+                    "month": "Apr",
+                    "note": "India · Mani · 6.75% · now",
+                    "noteFig": {
+                      "amount": "626000",
+                      "currency": "INR"
+                    },
+                    "title": "MIS 5 yrs · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2030"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "2",
+                    "fig": {
+                      "amount": "556000",
+                      "currency": "INR"
+                    },
+                    "id": "mis_3",
+                    "month": "Apr",
+                    "note": "India · Mani · 6.75% · now",
+                    "noteFig": {
+                      "amount": "556000",
+                      "currency": "INR"
+                    },
+                    "title": "MIS 5 yrs · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2030"
+                  }
+                ],
+                "kind": "due"
+              }
+            ],
+            "title": "Maturing next"
+          }
+        ],
+        [
+          {
+            "aside": "each in its own currency",
+            "id": "largest",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "alt": {
+                      "amount": "25562",
+                      "currency": "GBP",
+                      "pre": "≈ "
+                    },
+                    "fig": {
+                      "amount": "2816385",
+                      "currency": "INR"
+                    },
+                    "id": "property_1",
+                    "joint": "Akash 33.34% · Mashu 33.33% · Mani 33.33%",
+                    "lead": "FL",
+                    "name": "Flat, Tattvam",
+                    "note": "joint",
+                    "place": "India · ₹"
+                  },
+                  {
+                    "alt": {
+                      "amount": "11545",
+                      "currency": "GBP",
+                      "pre": "≈ "
+                    },
+                    "fig": {
+                      "amount": "1272000",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_17",
+                    "lead": "FI",
+                    "name": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+                    "note": "Mani · SBI deposit",
+                    "place": "India · ₹"
+                  },
+                  {
+                    "alt": {
+                      "amount": "10327",
+                      "currency": "GBP",
+                      "pre": "≈ "
+                    },
+                    "fig": {
+                      "amount": "1137781",
+                      "currency": "INR"
+                    },
+                    "id": "property_under_construction_1",
+                    "joint": "Akash 33.34% · Mashu 33.33% · Mani 33.33%",
+                    "lead": "FL",
+                    "name": "Flat, Merlin Ivy (under construction)",
+                    "note": "valued 2 Dec",
+                    "place": "India · ₹"
+                  },
+                  {
+                    "alt": {
+                      "amount": "7488",
+                      "currency": "GBP",
+                      "pre": "≈ "
+                    },
+                    "fig": {
+                      "amount": "825000",
+                      "currency": "INR"
+                    },
+                    "id": "mis_1",
+                    "lead": "MI",
+                    "name": "MIS 5 yrs · Post Office",
+                    "note": "Mani · Post Office deposit",
+                    "place": "India · ₹"
+                  },
+                  {
+                    "alt": {
+                      "amount": "5682",
+                      "currency": "GBP",
+                      "pre": "≈ "
+                    },
+                    "fig": {
+                      "amount": "626000",
+                      "currency": "INR"
+                    },
+                    "id": "mis_2",
+                    "lead": "MI",
+                    "name": "MIS 5 yrs · Post Office",
+                    "note": "Mani · Post Office deposit",
+                    "place": "India · ₹"
+                  }
+                ],
+                "kind": "rows"
+              },
+              {
+                "after": "in all.",
+                "fig": {
+                  "amount": "45711",
+                  "currency": "GBP"
+                },
+                "kind": "text",
+                "text": "25 more records,"
+              },
+              {
+                "href": "/assets",
+                "kind": "link",
+                "text": "All assets"
+              }
+            ],
+            "title": "Largest assets"
+          }
+        ]
+      ],
+      "layout": "two"
+    }
+  ],
+  "view": "mani",
+  "views": [
+    {
+      "id": "household",
+      "label": "Household"
+    },
+    {
+      "id": "akash",
+      "label": "Me"
+    },
+    {
+      "id": "mashu",
+      "label": "Mashu"
+    },
+    {
+      "id": "mani",
+      "label": "Mani"
+    }
+  ]
+}

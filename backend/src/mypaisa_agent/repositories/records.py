@@ -12,6 +12,7 @@ from mypaisa_agent.domain.audit import AuditEvent
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import AttrValue, EventType, KindSpec
 from mypaisa_agent.domain.members import Member
+from mypaisa_agent.domain.rates import DayRates
 from mypaisa_agent.domain.records import Event, Record, RecordState
 
 DEFAULT_PAGE = 100
@@ -61,6 +62,10 @@ class KindRepository(Protocol):
         """The kind's newest version."""
         ...
 
+    async def all(self, portfolio_id: str) -> list[KindSpec]:
+        """Every version of every kind: one Query, begins_with KIND# (MA-388)."""
+        ...
+
 
 class MemberRepository(Protocol):
     async def get(self, portfolio_id: str, member_id: str) -> Member | None: ...
@@ -74,6 +79,12 @@ class HouseholdRepository(Protocol):
         ...
 
 
+class RatesRepository(Protocol):
+    async def latest(self, portfolio_id: str) -> DayRates | None:
+        """The household's newest FX#<day> item; None if none is stored (MA-388)."""
+        ...
+
+
 class RecordRepository(Protocol):
     async def get(self, portfolio_id: str, record_id: str) -> Record | None: ...
 
@@ -81,6 +92,10 @@ class RecordRepository(Protocol):
 
     async def state(self, portfolio_id: str, record_id: str) -> RecordState | None:
         """The record's view: its state as folded when its last event was written."""
+        ...
+
+    async def states(self, portfolio_id: str) -> list[RecordState]:
+        """Every record's view: one Query, begins_with VIEW#RECORD# (MA-388)."""
         ...
 
     async def events(self, portfolio_id: str, record_id: str) -> list[Event]:
@@ -197,4 +212,8 @@ class UnitOfWork(Protocol):
     ) -> None:
         """The household's new HOUSEHOLD item with its audit row; a `ConflictError` if it exists. The item is
         create-only here (MA-110)."""
+        ...
+
+    async def put_rates(self, portfolio_id: str, rates: DayRates, audit: AuditEvent, change: Change) -> None:
+        """A new FX#<day> item with its audit row; ConflictError if that day's item exists (create-only, MA-388)."""
         ...

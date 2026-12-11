@@ -1,0 +1,282 @@
+[
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.household.GBP.json",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.household.GBP.json",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.household.INR.json",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.household.INR.json",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.household.USD.json",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.household.USD.json",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.household.EUR.json",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.household.EUR.json",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.akash.GBP.json",
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.akash.GBP.json",
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.akash.INR.json",
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.akash.INR.json",
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.akash.USD.json",
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.akash.USD.json",
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.akash.EUR.json",
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.akash.EUR.json",
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.mashu.GBP.json",
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.mashu.GBP.json",
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.mashu.INR.json",
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.mashu.INR.json",
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.mashu.USD.json",
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.mashu.USD.json",
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.mashu.EUR.json",
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.mashu.EUR.json",
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.mani.GBP.json",
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.mani.GBP.json",
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.mani.INR.json",
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.mani.INR.json",
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.mani.USD.json",
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.mani.USD.json",
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "overview",
+    "empty": false,
+    "file": "overview.akash.mani.EUR.json",
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "own-owe",
+    "empty": false,
+    "file": "own-owe.akash.mani.EUR.json",
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "overview",
+    "empty": true,
+    "file": "overview.empty.json",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "own-owe",
+    "empty": true,
+    "file": "own-owe.empty.json",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "rates",
+    "empty": false,
+    "file": "rates.json",
+    "view": "household"
+  }
+]

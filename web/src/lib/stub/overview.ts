@@ -34,7 +34,8 @@ import { buildMoved, type MovedScenario } from './attribution.ts';
 import { buildBudget } from './budget-page.ts';
 import { FIRST_MONTH, OPEN_MONTH } from './budget-plan.ts';
 
-const FOOT = 'Illustrative figures. Figures from the engine and the price registry; nothing here can trade.';
+/** Home's foot. It never says the figures are illustrative, at either door (the owner, 11 Dec 2026, MA-388 D2). */
+const FOOT = 'Figures from the engine and the price registry; nothing here can trade.';
 const COUNTRY = { UK: 'UK', IN: 'India' } as const;
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
 
@@ -1184,7 +1185,7 @@ export function buildOverview(
 	const who = views.find((v) => v.id === known)?.label ?? 'Household';
 	const base = {
 		empty: h.empty,
-		head: `${who} · ${dayLabel(h.today)} · Illustrative figures`,
+		head: `${who} · ${dayLabel(h.today)}`,
 		view: known,
 		views,
 		currency,

@@ -1,0 +1,145 @@
+{
+  "aria": "What Mashu owns, by kind: Property 77.3%, Pensions 13.8%, Investments 4.4%, Deposits 3.4%, Cash 1.0%. What Mashu owes is 31% of what Mashu owns: Mortgage 93.5% of it, Personal loan 6.2% of it, Monzo Flex 0.3% of it.",
+  "aside": "31% of what Mashu owns is owed",
+  "key": "Outer ring: what is owned, by kind. Inner ring: what is owed, on the same scale.",
+  "kinds": [
+    {
+      "arc": 0.7732301373990841,
+      "fig": {
+        "amount": "32316516",
+        "currency": "INR"
+      },
+      "from": 0,
+      "href": "/assets",
+      "id": "property",
+      "label": "Property",
+      "note": "4 homes",
+      "share": 0.7732301373990841,
+      "shareText": "77.3%",
+      "tone": "c1"
+    },
+    {
+      "arc": 0.13752228066527575,
+      "fig": {
+        "amount": "5747630",
+        "currency": "INR"
+      },
+      "from": 0.7732301373990841,
+      "href": "/assets",
+      "id": "pensions",
+      "label": "Pensions",
+      "note": "3 pensions",
+      "share": 0.13752228066527575,
+      "shareText": "13.8%",
+      "tone": "c2"
+    },
+    {
+      "arc": 0.04428386537942619,
+      "fig": {
+        "amount": "1850808",
+        "currency": "INR"
+      },
+      "from": 0.9107524180643598,
+      "href": "/assets",
+      "id": "investments",
+      "label": "Investments",
+      "note": "9 funds and shares",
+      "share": 0.04428386537942619,
+      "shareText": "4.4%",
+      "tone": "c4"
+    },
+    {
+      "arc": 0.034497630138666815,
+      "fig": {
+        "amount": "1441800",
+        "currency": "INR"
+      },
+      "from": 0.955036283443786,
+      "href": "/assets",
+      "id": "deposits",
+      "label": "Deposits",
+      "note": "2 fixed terms",
+      "share": 0.034497630138666815,
+      "shareText": "3.4%",
+      "tone": "c5"
+    },
+    {
+      "arc": 0.010466086417547052,
+      "fig": {
+        "amount": "437421",
+        "currency": "INR"
+      },
+      "from": 0.9895339135824528,
+      "href": "/assets",
+      "id": "cash",
+      "label": "Cash",
+      "note": "3 accounts and pots",
+      "share": 0.010466086417547052,
+      "shareText": "1.0%",
+      "tone": "c3"
+    }
+  ],
+  "loans": [
+    {
+      "arc": 0.29404727696252436,
+      "fig": {
+        "amount": "12289463",
+        "currency": "INR"
+      },
+      "from": 0,
+      "href": "/debts",
+      "id": "mortgage",
+      "label": "Mortgage",
+      "note": "Half · ends Oct 2045",
+      "share": 0.9349851786576862,
+      "shareText": "93.5%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.019458179877468864,
+      "fig": {
+        "amount": "813239",
+        "currency": "INR"
+      },
+      "from": 0.29404727696252436,
+      "href": "/debts",
+      "id": "personal_loan_1",
+      "label": "Personal loan",
+      "note": "No end date",
+      "share": 0.06187137652496367,
+      "shareText": "6.2%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.0009885946963894897,
+      "fig": {
+        "amount": "41318",
+        "currency": "INR"
+      },
+      "from": 0.3135054568399932,
+      "href": "/debts",
+      "id": "bnpl_1",
+      "label": "Monzo Flex",
+      "note": "Ends May 2027",
+      "share": 0.003143444817350139,
+      "shareText": "0.3%",
+      "tone": "owed"
+    }
+  ],
+  "nothingOwed": false,
+  "ofOwn": "of what Mashu owns",
+  "owe": {
+    "amount": "13144020",
+    "currency": "INR"
+  },
+  "oweLabel": "Mashu owes",
+  "oweShare": 0.3144940515363827,
+  "oweShareText": "31%",
+  "own": {
+    "amount": "41794175",
+    "currency": "INR"
+  },
+  "ownLabel": "Mashu owns",
+  "paid": [],
+  "state": "ready"
+}

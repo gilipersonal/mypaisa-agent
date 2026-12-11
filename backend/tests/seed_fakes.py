@@ -9,6 +9,7 @@ from mypaisa_agent.domain.audit import AuditEvent
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import KindSpec
 from mypaisa_agent.domain.members import Member
+from mypaisa_agent.domain.rates import DayRates
 from mypaisa_agent.domain.records import Event, Record, RecordState
 from mypaisa_agent.repositories.records import Change
 from mypaisa_agent.seed.run import PlannedIds, SeedPorts
@@ -17,11 +18,12 @@ from tests.fakes import (
     FakeHousehold,
     FakeKinds,
     FakeMembers,
+    FakeRates,
     FakeRecords,
     FakeSettings,
     FakeStore,
     FakeUnitOfWork,
-    FixedClock,
+    TickingClock,
 )
 from tests.household import T0
 from tests.seedkit import PORTFOLIO
@@ -72,6 +74,11 @@ class Breaking(FakeUnitOfWork):
         await self._raced(change)
 
     @override
+    async def put_rates(self, portfolio_id: str, rates: DayRates, audit: AuditEvent, change: Change) -> None:
+        await super().put_rates(portfolio_id, rates, audit, change)
+        await self._raced(change)
+
+    @override
     async def create_record(
         self,
         portfolio_id: str,
@@ -114,7 +121,7 @@ class World:
             records=FakeRecords(self.store),
             members=FakeMembers(self.store),
             uow=self.uow,
-            clock=FixedClock(T0),  # the household's today is household-v5's, 2026-12-02 in London
+            clock=TickingClock(T0),  # 2026-12-02 in London, household-v5's today; each write stamped 1 ms apart (S3)
             ids=ids,
         )
         return SeedPorts(
@@ -123,6 +130,7 @@ class World:
             members=FakeMembers(self.store),
             records=FakeRecords(self.store),
             household=FakeSettings(self.store),
+            rates=FakeRates(self.store),
             ids=ids,
         )
 

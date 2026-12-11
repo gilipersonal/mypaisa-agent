@@ -7,14 +7,27 @@ import type { KeyValue } from '#lib/chat/outbox.ts';
 const STORE_KEY = 'mp.privacy';
 
 export class PrivacyMode {
-	on = $state(false);
+	/** The member's own choice, kept in this browser. */
+	#chosen = $state(false);
+	/** How many documents on the page are masked by the api (MA-388 AC4): while any is, every amount is hidden. */
+	#holds = $state(0);
 
 	constructor(private readonly store: KeyValue | undefined) {
 		try {
-			this.on = store?.getItem(STORE_KEY) === '1';
+			this.#chosen = store?.getItem(STORE_KEY) === '1';
 		} catch {
-			this.on = false;
+			this.#chosen = false;
 		}
+	}
+
+	/** Whether amounts are hidden: the member's choice, or a document the api masked for a viewer. */
+	get on(): boolean {
+		return this.#chosen || this.#holds > 0;
+	}
+
+	/** Whether a masked document holds it on, whatever the member chose; the switch cannot turn it off meanwhile. */
+	get forced(): boolean {
+		return this.#holds > 0;
 	}
 
 	toggle(): void {
@@ -23,13 +36,25 @@ export class PrivacyMode {
 
 	/** MA-35: "hide amounts" or /privacy in the chat sets it at once on this browser, with no audit row. */
 	set(on: boolean): void {
-		this.on = on;
+		this.#chosen = on;
 		try {
-			if (this.on) this.store?.setItem(STORE_KEY, '1');
+			if (on) this.store?.setItem(STORE_KEY, '1');
 			else this.store?.removeItem(STORE_KEY);
 		} catch {
 			// blocked storage: the choice lasts for this page only
 		}
+	}
+
+	/** Holds privacy mode on while a masked document is drawn (MA-388 AC4: the api masked it for a viewer), and gives
+	 * back what releases it; the member's own choice is neither read nor stored. A release counts once. */
+	hold(): () => void {
+		this.#holds += 1;
+		let held = true;
+		return () => {
+			if (!held) return;
+			held = false;
+			this.#holds -= 1;
+		};
 	}
 }
 

@@ -11,10 +11,14 @@ import json
 from mypaisa_agent.api.app import create_app
 from mypaisa_agent.core.config import Settings
 
+# Where DynamoDB Local would answer: the container is built (a client made with the dummy pair, so no credential is
+# looked up) and never called; the schema does not depend on it.
+NOWHERE = "http://127.0.0.1:8000"
+
 
 def schema() -> str:
     # A fixed version and environment, so the file changes only when the API does.
-    app = create_app(Settings(environment="local", version="0"))
+    app = create_app(Settings(environment="local", version="0", dynamodb_endpoint=NOWHERE))
     return json.dumps(app.openapi(), indent=2, sort_keys=True) + "\n"
 
 

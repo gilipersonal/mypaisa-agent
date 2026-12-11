@@ -75,6 +75,8 @@ services:
       MYPAISA_S3_ENDPOINT: http://aws:5000
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel:4318
       OTEL_SERVICE_NAME: mypaisa-local-api
+      # Home's day (MA-388): YYYY-MM-DD pins it (the stub's is 2026-12-02); empty, the system clock's.
+      MYPAISA_LOCAL_TODAY: ${MYPAISA_LOCAL_TODAY:-}
     ports:
       - "127.0.0.1:8787:8787"
     depends_on:

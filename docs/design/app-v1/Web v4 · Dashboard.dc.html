@@ -175,7 +175,7 @@ button.sendb::after { inset: -4px; }
 <!-- ================= INTRO ================= -->
 <section class="dv-turn" id="t0" data-screen-label="Web v4 dashboard: intro">
 <div class="dv-thd"><a class="dv-tid" href="#t0">W4</a><span class="dv-tname">Web v4 · Dashboard: the household's whole wealth across the UK and India</span></div>
-<p class="dv-intro">The Overview of MyPaisa v4 in a browser (MA-186): net worth in pounds or rupees, what we own and owe, each country and each member, liquid and locked, and what is due. One markup on the design system's adaptive shell, drawn at desktop 1440 (sidebar, the page, and the chat beside it, as it sits from about 1393 px; below that the chat is a drawer, drawn in Web v4 · Shell and chat) and at 390 (the phone-web door: one column, the chat is a tab). Anything new is made in the chat (a card, Confirm, the audit row); an existing figure is corrected in place. Every figure is the engine's, from the household figure set: today is Mon 26 Oct 2026, prices are at the Fri 23 Oct close, and £1 = ₹112.50 (ECB). Illustrative figures and names.</p>
+<p class="dv-intro">The Overview of MyPaisa v4 in a browser (MA-186): net worth in pounds or rupees, what we own and owe, each country and each member, liquid and locked, and what is due. One markup on the design system's adaptive shell, drawn at desktop 1440 (sidebar, the page, and the chat beside it, as it sits from about 1393 px; below that the chat is a drawer, drawn in Web v4 · Shell and chat) and at 390 (the phone-web door: one column, the chat is a tab). Anything new is made in the chat (a card, Confirm, the audit row); an existing figure is corrected in place. Every figure is the engine's, from the household figure set: today is Mon 26 Oct 2026, prices are at the Fri 23 Oct close, and £1 = ₹112.50 (ECB). Illustrative figures and names (the board’s label, not the app’s: Home shows no “Illustrative figures” line, in its head or its foot; Arun, 11 Dec 2026, MA-388 D2).</p>
 <p class="dv-intro">Superseded on 25 Nov 2026 (Arun, MA-355): the head’s Household, Me, Asha switch and eye button and the hero’s £ GBP, ₹ INR switch, by the four labelled pills on Web v4 · Header controls (b 1a); the What we own and owe meters card, by the two chart cards on Web v4 · Home charts (c 1a); and the chat column beside the page, by the sheet on Web v4 · Chat sheet (a 1a). The other cards and every figure stand.</p>
 <div class="plan"><sc-for list="{{ allKeys }}" as="kk" hint-placeholder-count="3"><span class="plan-k">{{ kk }}</span></sc-for><span>ARCHITECTURE §9.3, §9.4, §12</span><span class="plan-s">Planned.</span><span>Turn 1 is the options; turn 2 draws 1a's states ahead of the pick.</span></div>
 <div class="idx"><sc-for list="{{ index }}" as="ix" hint-placeholder-count="8"><span><a href="#{{ ix.id }}">{{ ix.n }}</a> <span class="nowrap">· {{ ix.k }}</span></span></sc-for></div>
@@ -258,7 +258,7 @@ button.sendb::after { inset: -4px; }
 </sc-for>
 </div>
 </sc-for>
-<span class="mp-foot mp-ink2">Illustrative figures. Figures from the engine and the price registry; nothing here can trade.</span>
+<span class="mp-foot mp-ink2">Figures from the engine and the price registry; nothing here can trade.</span>
 </div>
 <sc-if value="{{ f.p.hasToast }}" hint-placeholder-val="{{ false }}"><div class="mp-toast toast" data-mo="pop"><svg class="lc lc-s" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC.check_circle }}"></path></svg>{{ f.p.toast }}</div></sc-if>
 </main>
@@ -461,7 +461,7 @@ chat = [day('Today 09:30'), { isAi: true, hasText: true, t: 'Hello Arun. Let\'s 
 chips = [{ i: 'attach_file', t: 'Send a file' }, { i: 'help', t: 'How this works' }];
 ph = 'Tell MyPaisa what you have';
 }
-const head = 'Household · Mon 26 Oct · Illustrative figures';
+const head = 'Household · Mon 26 Oct';
 // a tile shows its year only when it has one
 rows.forEach((rw) => rw.cols.forEach((c) => c.cards.forEach((k) => k.parts.forEach((q) => { if (q.isDue) q.items = q.items.map((it) => Object.assign({}, it, { y: it.y || '', yc: it.y ? '' : 'hide' })); }))));
 const time = S.empty ? '9:30' : S.fig === 'before' ? '9:40' : S.edit || S.fig === 'saved' ? '9:52' : '9:41';

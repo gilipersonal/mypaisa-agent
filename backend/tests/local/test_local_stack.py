@@ -20,6 +20,7 @@ from local import aws, config
 from local.agents import NO_RECORDING, REFUSED, ClaudeAgent, Reply, ScriptedAgent, load_recordings
 from local.app import UnauthorisedError, create_local_app, member_from, resume_point
 from mypaisa_agent.api.app import create_app
+from tests.conftest import fake_container
 
 FAST = config.Pacing(active_poll_s=0.02, idle_poll_s=0.02, delta_flush_s=0.0, heartbeat_s=0.05)
 HELLO = "Hello, I'm MyPaisa. This reply came from a recording."
@@ -213,7 +214,7 @@ def test_a_page_rebinding_a_name_to_this_machine_is_refused(moto_endpoint: str) 
 
 
 def test_no_deployed_app_has_the_stub_or_the_stand_ins() -> None:
-    routes = {getattr(r, "path", "") for r in create_app().routes}
+    routes = {getattr(r, "path", "") for r in create_app(container=fake_container()).routes}
     assert not routes & {"/v1/auth/local", "/v1/chat/messages", "/v1/stream"}
 
 

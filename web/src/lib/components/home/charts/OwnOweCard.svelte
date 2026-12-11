@@ -35,6 +35,11 @@
 	const query = createQuery(() => ({ ...ownOweQuery(source, view, currency), placeholderData: keepPreviousData }));
 	const data = $derived(query.data);
 
+	// What we own and owe masked by the api for a viewer (MA-388 AC4) is drawn in privacy mode while it is shown.
+	$effect(() => {
+		if (data?.masked) return privacy.hold();
+	});
+
 	let hover = $state<string | undefined>();
 	let chosen = $state<string | undefined>();
 	let focused = $state<string | undefined>();

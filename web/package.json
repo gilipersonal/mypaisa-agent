@@ -14,6 +14,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"dev:local": "MYPAISA_FIGURES=local vite dev",
+		"dev:api": "VITE_WEALTH_SOURCE=api vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",

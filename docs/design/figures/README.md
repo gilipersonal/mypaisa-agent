@@ -276,6 +276,11 @@ made up too. **Every figure and every person here is made up.**
   - the two Indian flats are owned in thirds, 33.34, 33.33 and 33.33;
   - both SBI home loans are Akash's, `paid_from: "akash"`;
   - a holding Mani shares with Akash is hers outright, with Akash as a 0% joint holder (`joint_holders`).
+- **Rates.** `fx` holds made-up rates for Tue 1 Dec: £1 = ₹110.18, $1.2485 and, since MA-388, €1.17, the euro the
+  boards and the scenes show (Arun's answer D1, 11 Dec 2026), written as a constant so no other figure moves. The seed
+  stores the three pound rates (`GBPINR`, `GBPUSD`, `GBPEUR`) as the household's day rates and refuses a file without
+  any of them, naming the key; `USDINR` and `USDPLN` are cross rates it leaves out. The schema names `GBPEUR` as
+  optional, so an older file still passes `check`.
 - **Blocks.** Exactly the HouseholdV5 blocks: `schema`, `about`, `clock` (Wed 2 Dec 2026), `fx` (made-up rates),
   `members`, `dependants`, `assets`, `debts`, `income`, `budget` (December to June), `payment_schedules` (the two
   flats), `plans`, `pot_projection`, `growth_policy` and `totals`.

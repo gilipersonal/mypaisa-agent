@@ -43,6 +43,7 @@ if TYPE_CHECKING:
 ENDPOINT = os.environ.get("MYPAISA_TEST_DYNAMODB_ENDPOINT", f"http://{config.HOST}:8000")
 PK = keys.portfolio_pk(PORTFOLIO)
 SINCE = date(2023, 1, 1)
+WRITES = 1 + 1 + 46 + 3 + 179  # one audit row a write: settings, rates (MA-388), kinds, members, and every event
 
 
 @dataclass
@@ -116,6 +117,7 @@ def by_prefix(items: list[Item]) -> Counter[str]:
         keys.AUDIT_HEAD,
         keys.AUDIT,
         keys.HOUSEHOLD,
+        keys.FX,
         keys.IDEMPOTENCY,
         keys.OWNER_TXN,
         keys.TYPE_TXN,
@@ -131,28 +133,36 @@ def test_the_seed_writes_household_v5_through_the_write_service(seeded: Seeded) 
     code, out, err = seeded.first
     assert code == 0, err
     assert out.splitlines()[0] == (
-        f"seed local {seeded.table}: household 1 written, 0 found; kinds 26 written, 0 found; members 3 written, "
-        "0 found; records 103 written, 0 found; events 179 written, 0 found; 103 records verified"
+        f"seed local {seeded.table}: household 1 written, 0 found; rates 1 written, 0 found; kinds 46 written, "
+        "0 found; members 3 written, 0 found; records 103 written, 0 found; events 179 written, 0 found; "
+        "103 records verified"
     )
     items = seeded.items()
     counted = by_prefix(items)
-    assert counted[keys.KIND] == 26
+    assert counted[keys.KIND] == 46  # 26 kinds at version 1, and the 20 asset kinds at version 2 (MA-388)
     assert counted[keys.MEMBER] == 3
     assert counted[keys.HOUSEHOLD] == 1
+    assert counted[keys.FX] == 1
     assert counted[keys.RECORD] == 103
     assert counted[keys.VIEW_RECORD] == 103
     assert counted[keys.EVENT] == 179
-    assert counted[keys.AUDIT] == 209
+    assert counted[keys.AUDIT] == WRITES
     assert counted[keys.AUDIT_HEAD] == 1
-    assert counted[keys.IDEMPOTENCY] == 209
+    assert counted[keys.IDEMPOTENCY] == WRITES
     assert counted[keys.TXN] == 47
     assert counted[keys.OWNER_TXN] == 48
     assert counted[keys.RECORD_VALUE] == 126
     assert counted["other"] == 0
     rows = [from_attributes(i) for i in items if sk(i).startswith(keys.AUDIT) and sk(i) != keys.AUDIT_HEAD]
-    assert sorted(cast("Decimal", r["seq"]) for r in rows) == [Decimal(n) for n in range(1, 210)]
+    assert sorted(cast("Decimal", r["seq"]) for r in rows) == [Decimal(n) for n in range(1, WRITES + 1)]
     assert {(r["actor"], r["via"]) for r in rows} == {("system:migration", "migration")}
-    assert Counter(cast("str", r["entity"]) for r in rows) == {"record": 179, "kind": 26, "member": 3, "household": 1}
+    assert Counter(cast("str", r["entity"]) for r in rows) == {
+        "record": 179,
+        "kind": 46,
+        "member": 3,
+        "household": 1,
+        "rates": 1,
+    }
     assert_chain_holds([i for i in items if sk(i).startswith(keys.AUDIT) and sk(i) != keys.AUDIT_HEAD])
     members = [from_attributes(i) for i in items if sk(i).startswith(keys.MEMBER)]
     assert {cast("str", m["member_id"]): m.get("display_name") for m in members} == {
@@ -166,8 +176,9 @@ def test_a_second_run_writes_nothing(seeded: Seeded) -> None:
     code, out, err = seeded.main()
     assert code == 0, err
     assert out.splitlines()[0] == (
-        f"seed local {seeded.table}: household 0 written, 1 found; kinds 0 written, 26 found; members 0 written, "
-        "3 found; records 0 written, 103 found; events 0 written, 179 found; 103 records verified"
+        f"seed local {seeded.table}: household 0 written, 1 found; rates 0 written, 1 found; kinds 0 written, "
+        "46 found; members 0 written, 3 found; records 0 written, 103 found; events 0 written, 179 found; "
+        "103 records verified"
     )
     after = seeded.items()
     head = [i for i in after if sk(i) == keys.AUDIT_HEAD]

@@ -2,26 +2,28 @@
 11 Dec 2026): pure, with no I/O and no clock of its own. A file the seed cannot write in full is refused whole, with
 every fault named by the record's id and the key (or a key path), never a value, so nothing is written.
 
-**What it reads.** The household's settings (`growth_policy`'s rates, as percentages), its members, and each asset and
-debt as one record, its id the file's own. Every key of a member, an asset or a debt is in the household-v5 schema's
-closed lists or the record is refused; a key that is not a field of its kind is refused too (a new version of the kind
-takes it, never a dropped key). Keys worked out by code (an XIRR, a rate a maturity implies, the window a return is
-worked out over: `growth.from`, and `growth.to` unless it dates an XIRR record's figure) and keys other stories own are
-left out and counted in `left_out`, never dropped without a word; a left-out day is still checked as a day. Money with
-more than two decimal places is refused, never rounded; a rate is the file's fraction times 100, rounded half to even to
-6 places.
+**What it reads.** The household's settings (`growth_policy`'s rates, as percentages), the day's rates (`fx`: its day,
+its source, and the pound's rates to the rupee, the dollar and the euro, each required; with `clock.prices_as_of`, the
+close the figures are at; MA-388), its members, and each asset and debt as one record, its id the file's own. Every key
+of a member, an asset or a debt is in the household-v5 schema's closed lists or the record is refused; a key that is not
+a field of its kind is refused too (a new version of the kind takes it, never a dropped key). Keys worked out by code
+(an XIRR, a rate a maturity implies, the window a return is worked out over: `growth.from`, and `growth.to` unless it
+dates an XIRR record's figure) and keys other stories own are left out and counted in `left_out`, never dropped without
+a word; a left-out day is still checked as a day. Money with more than two decimal places is refused, never rounded; a
+rate is the file's fraction times 100, rounded half to even to 6 places.
 
 **The record's events, and their dates.** T is the clock's today, never after London's real today. F, the day of the
-record's figure, is `valued`; else, for a deposit or policy past its maturity, its maturity date (a `valued` it gives
-must be that day); else `growth.to` for an XIRR record; else T. Dated figures are a property's purchase, a deposit's or
-policy's principal on its opening day, a loan's principal on its first payment (its draw date is not on record), and a
-pension's or a property's dated earlier values (§12). Dated flows are the record's own `growth.flows` (positive put in:
-a contribution, or a buy with units; negative taken out: a withdrawal, or a sell with units) and a loan's overpayments,
-as prepayments. Nothing is dated after F, and F not after T. The opening is the earliest of them: a dated figure on that
-day (the first in file order), or an empty opening when a flow comes first, or else the file's figure on F. The rest
-follow by date, figures before flows on one day, then the file's figure on F, then, for a deposit or policy past its
-maturity, a `maturity` event: the record is matured, keeps its maturity value as its last figure, and leaves the totals
-(Arun's answer A5). Every event says `migration`."""
+record's figure, is `valued` (kept too as the record's `valued` field, kinds version 2, MA-388); else, for a deposit or
+policy past its maturity, its maturity date (a `valued` it gives must be that day); else `growth.to` for an XIRR record;
+else T. Dated figures are a property's purchase, a deposit's or policy's principal on its opening day, a loan's
+principal on its first payment (its draw date is not on record), and a pension's or a property's dated earlier values
+(§12). Dated flows are the record's own `growth.flows` (positive put in: a contribution, or a buy with units; negative
+taken out: a withdrawal, or a sell with units) and a loan's overpayments, as prepayments. Nothing is dated after F, and
+F not after T. The opening is the earliest of them: a dated figure on that day (the first in file order), or an empty
+opening when a flow comes first, or else the file's figure on F. The rest follow by date, figures before flows on one
+day, then the file's figure on F, then, for a deposit or policy past its maturity, a `maturity` event: the record is
+matured, keeps its maturity value as its last figure, and leaves the totals (Arun's answer A5). Every event says
+`migration`."""
 
 import json
 import re
@@ -52,6 +54,7 @@ from mypaisa_agent.domain.kinds import (
 )
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.money import MINOR_UNITS, Currency, Money
+from mypaisa_agent.domain.rates import POUND, DayRates
 from mypaisa_agent.domain.records import EventDraft, EventSource, OpeningDraft, Owner, RecordDraft, RecordStatus
 from mypaisa_agent.seed.catalogue import newest
 from mypaisa_agent.seed.errors import SeedFileError
@@ -71,10 +74,9 @@ WORKED_OUT = "worked out by code, MA-217"
 OWN_STORY = "no story seeds it yet"
 
 # The top of the file: what is read, and what is left out with its reason.
-TOP_READ = frozenset({"schema", "clock", "members", "assets", "debts", "growth_policy"})
+TOP_READ = frozenset({"schema", "clock", "fx", "members", "assets", "debts", "growth_policy"})
 TOP_LEFT: Mapping[str, str] = {
     "about": "text about the set",
-    "fx": "MA-388's rates",
     "totals": "read only by the tests",
     "dependants": OWN_STORY,
     "payment_schedules": OWN_STORY,
@@ -83,7 +85,12 @@ TOP_LEFT: Mapping[str, str] = {
     "plans": "MA-222",
     "pot_projection": "phase 7",
 }
-CLOCK_LEFT: Mapping[str, str] = {"today_label": "a label", "prices_label": "a label", "prices_as_of": "MA-388's prices"}
+CLOCK_LEFT: Mapping[str, str] = {"today_label": "a label", "prices_label": "a label"}
+CLOCK_READ = frozenset({"today", "prices_as_of"})
+# The day's rates (MA-388, Arun's answer D1): each pound rate the household's currencies need, by the file's pair name.
+FX_READ = frozenset({"as_of", "source", "rates"})
+FX_RATES: Mapping[str, Currency] = {"GBPINR": "INR", "GBPUSD": "USD", "GBPEUR": "EUR"}
+FX_LEFT: Mapping[str, str] = dict.fromkeys(("USDINR", "USDPLN"), "a cross rate: the household's rates are to the pound")
 POLICY_READ = frozenset({"default_rate", "property_cagr", "classes"})
 POLICY_LEFT: Mapping[str, str] = {"pot_simple_rate": "phase 7", "note": "a note"}
 MEMBER_READ = frozenset({"id", "name", "role", "admin", "access"})
@@ -259,6 +266,7 @@ class SeedPlan:
     portfolio_id: str
     today: date
     household: HouseholdSettings
+    rates: DayRates
     kinds: tuple[KindSpec, ...]
     members: tuple[Member, ...]
     records: tuple[PlannedRecord, ...]
@@ -269,6 +277,7 @@ class SeedPlan:
         events = sum(r.event_count for r in self.records)
         return {
             "household": 1,
+            "rates": 1,
             "kinds": len(self.kinds),
             "members": len(self.members),
             "records": len(self.records),
@@ -405,8 +414,9 @@ class _Planner:
     def plan(self, figures: Mapping[str, object], portfolio_id: str) -> SeedPlan:
         try:
             self._top(figures)
-            self.today = self._today(figures.get("clock"))
+            self.today, prices_close = self._clock(figures.get("clock"))
             household = self._household(figures.get("growth_policy"))
+            rates = self._rates(figures.get("fx"), prices_close)
             members = self._members(figures.get("members"))
         except _Stop:
             raise SeedFileError(self.faults) from None
@@ -417,6 +427,7 @@ class _Planner:
             portfolio_id=portfolio_id,
             today=self.today,
             household=household,
+            rates=rates,
             kinds=self.catalogue,
             members=members,
             records=records,
@@ -436,21 +447,76 @@ class _Planner:
         if self.faults:
             raise _Stop
 
-    def _today(self, raw: object) -> date:
+    def _clock(self, raw: object) -> tuple[date, date | None]:
+        """The clock's today, and the close the figures are at (`prices_as_of`, when given), neither after today."""
         clock = _obj(raw)
         if clock is None:
             self.stop("$.clock", "not an object")
         for key in clock:
             if key in CLOCK_LEFT:
                 self.leave(f"clock.{key}", CLOCK_LEFT[key])
-            elif key != "today":
+            elif key not in CLOCK_READ:
                 self.fault(f"$.clock.{key}", "a key the seed does not read")
         today = _day(clock.get("today"))
         if today is None:
             self.stop("$.clock.today", "not a day, YYYY-MM-DD")
         if today > self.real_today:
             self.stop("$.clock.today", "after today in London: the seed writes nothing dated in the future")
-        return today
+        if "prices_as_of" not in clock:
+            return today, None
+        prices = _day(clock["prices_as_of"])
+        if prices is None:
+            self.stop("$.clock.prices_as_of", "not a day, YYYY-MM-DD")
+        if prices > today:
+            self.stop("$.clock.prices_as_of", "after the clock's today")
+        return today, prices
+
+    def _rates(self, raw: object, prices_close: date | None) -> DayRates:
+        """The day's rates (MA-388): `fx.as_of`, not after the clock's today; `fx.source`; and each of `FX_RATES`, a
+        number above 0 the table stores, as units to £1. A cross rate is left out and counted; any other is refused."""
+        fx = _obj(raw)
+        if fx is None:
+            self.stop("$.fx", "not an object")
+        before = len(self.faults)
+        for key in fx:
+            if key not in FX_READ:
+                self.fault(f"$.fx.{key}", "a key the seed does not read")
+        for key in sorted(FX_READ - set(fx)):
+            self.fault(f"$.fx.{key}", "missing")
+        day = _day(fx.get("as_of"))
+        if "as_of" in fx and day is None:
+            self.fault("$.fx.as_of", "not a day, YYYY-MM-DD")
+        elif day is not None and day > self.today:
+            self.fault("$.fx.as_of", "after the clock's today")
+        source = fx.get("source")
+        if "source" in fx and (not isinstance(source, str) or not source.strip() or len(source) > MAX_TEXT):
+            self.fault("$.fx.source", "not text of 1 to 500 characters")
+        per_pound = self._pound_rates(fx.get("rates")) if "rates" in fx else None
+        if len(self.faults) > before or day is None or not isinstance(source, str) or per_pound is None:
+            raise _Stop
+        return DayRates(day=day, per_pound=per_pound, source=source, prices_close=prices_close)
+
+    def _pound_rates(self, raw: object) -> dict[Currency, Decimal] | None:
+        listed = _obj(raw)
+        if listed is None:
+            self.fault("$.fx.rates", "not an object")
+            return None
+        per_pound: dict[Currency, Decimal] = {POUND: Decimal(1)}
+        for pair, value in listed.items():
+            where = f"$.fx.rates.{pair}"
+            if pair in FX_LEFT:
+                self.leave(f"fx.rates.{pair}", FX_LEFT[pair])
+            elif pair not in FX_RATES:
+                self.fault(where, "a rate the seed does not read")
+            else:
+                number = _number(value)
+                if number is None or number <= 0 or not storable(number):
+                    self.fault(where, "a number above 0 the table stores")
+                else:
+                    per_pound[FX_RATES[pair]] = _plain(number)
+        for pair in sorted(set(FX_RATES) - set(listed)):
+            self.fault(f"$.fx.rates.{pair}", "missing: the seed needs the pound's rate to each currency it holds")
+        return per_pound
 
     def _household(self, raw: object) -> HouseholdSettings:
         policy = _obj(raw)
@@ -959,6 +1025,8 @@ class _Planner:
                 self.fault(rec.at("valued"), "not a day, YYYY-MM-DD")
             elif matured_on is not None and valued != matured_on:
                 self.fault(rec.at("valued"), "a matured record is valued on its maturity date (matures)")
+            else:
+                rec.attrs["valued"] = valued.isoformat()  # the kind's `valued` field (kinds version 2, MA-388)
             day, key = valued or self.today, "valued"
         elif matured_on is not None:
             day, key = matured_on, "matures"
