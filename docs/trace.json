@@ -302,6 +302,7 @@
         "backend/tests/unit/test_layer_contracts.py",
         "backend/tests/unit/test_money.py",
         "backend/tests/unit/test_numbers.py",
+        "backend/tests/local/test_pins.py",
         "backend/tests/integration/test_records.py",
         "backend/tests/integration/test_registry.py",
         "backend/tests/paging.py",
