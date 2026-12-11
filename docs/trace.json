@@ -302,7 +302,9 @@
         "backend/tests/unit/test_layer_contracts.py",
         "backend/tests/unit/test_money.py",
         "backend/tests/integration/test_records.py",
-        "backend/tests/integration/test_registry.py"
+        "backend/tests/integration/test_registry.py",
+        "backend/tests/paging.py",
+        "backend/uv.lock"
       ],
       "labels": [],
       "arch": [
@@ -701,7 +703,7 @@
       "type": "Story",
       "epic": "MA-187",
       "phase": 2,
-      "summary": "Each member's records have their owners, and a joint record has two owners with their shares",
+      "summary": "Each member's records have their owners, and a joint record has two or more owners with their shares",
       "status": "In Progress",
       "code": [
         "backend/src/mypaisa_agent/domain/records.py",
