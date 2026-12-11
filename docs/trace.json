@@ -8449,7 +8449,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "The Assets and one-asset screens show value, XIRR with its working, the event timeline and files, at every door",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -14989,6 +14989,29 @@
       "boards": [],
       "code": [],
       "notes": "Filed 11 Dec 2026 from MA-217 (Q4 a): fixed_maturity and valuation_cagr carry only their method now. No board yet: drawn on its own round before it starts (rule 2)."
+    },
+    {
+      "key": "MA-411",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "On the laptop the web app reads every finished screen from the database by default, and the stub only on request",
+      "status": "In Progress",
+      "labels": [],
+      "arch": [
+        "8.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [
+        "web/CLAUDE.md",
+        "web/src/lib/api/source-mode.ts",
+        "web/src/lib/api/source-mode.test.ts",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/package.json"
+      ],
+      "notes": "Filed 11 Dec 2026 on Arun's word: \"in future everything should load from DB for the screens completed\". pnpm dev reads Home (MA-388) and Assets and one asset (MA-217) from the local stack's api by default; pnpm dev:stub (and dev:local) read the stub; a build reads the stub and refuses api mode until MA-75. A story that finishes a screen's backend moves that screen's reads to the api in the same change (web/CLAUDE.md)."
     },
     {
       "key": "MA-384",

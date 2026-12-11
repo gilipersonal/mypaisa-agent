@@ -123,7 +123,7 @@ no session the reads are 401. The override that reads the cookie lives in `app.p
 
 `MYPAISA_LOCAL_TODAY=YYYY-MM-DD` pins the household's day for the api (anything else is refused); `compose.yaml`
 passes it to the `api` service, and unset it is the system clock's day in London. The web app reads Home from here
-under `corepack pnpm@12.16.1 --dir web dev:api` (`web/CLAUDE.md`).
+under `corepack pnpm@12.16.1 --dir web dev`, which reads the finished screens from the api by default since MA-411 (`web/CLAUDE.md`).
 
 **A laptop seeded before MA-388 is seeded again:** `stack.sh reset`, `stack.sh up`, then `stack.sh seed`. Its database
 has no rates, so Home's reads answer 503 (`no_rates`), and its members and records were written without the `joined_at`
@@ -138,7 +138,7 @@ The local app serves Assets' two reads through the same sign-in: `GET /v1/assets
 (`any`, `year`, `five`, `later`, `none`)) and `GET /v1/assets/{record_id}` (`currency`), one asset's sheet, an unknown id
 answered with the `missing` sheet. Any member of the household opens any open record's sheet; a viewer gets 403
 (`not_for_viewers`) until MA-396, and a database with no household settings 503 (`no_settings`). The web app reads both
-from here under `corepack pnpm@12.16.1 --dir web dev:api`.
+from here under `corepack pnpm@12.16.1 --dir web dev` (the default since MA-411).
 
 **Every laptop is seeded again after MA-217:** `stack.sh reset`, `stack.sh up`, then `stack.sh seed`. A database seeded
 before it has its kinds only to version 2, no `note` on its valuations, and no units or price on the four priced

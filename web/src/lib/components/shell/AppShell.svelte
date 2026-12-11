@@ -131,11 +131,15 @@
 		recordsMode(window.location.search),
 		homeReviewOf(window.location.search)
 	);
-	// MA-388: `pnpm dev:api` (VITE_WEALTH_SOURCE=api) reads Home's overview, What we own and owe and the rates from the
-	// local stack's api, signed in as the stub's member; the five cards the api does not compose yet, and every other
-	// page, stay on the stub. A build refuses api mode until MA-75's sign-in (vite.config.ts).
+	// MA-411: the dev server reads every finished screen from the local stack's api by default (Home's overview, What we
+	// own and owe and the rates since MA-388; Assets and one asset since MA-217), signed in as the stub's member; the
+	// cards the api does not compose yet, and every other page, stay on the stub. `pnpm dev:stub` reads only the stub. A
+	// build reads the stub, and refuses api mode until MA-75's sign-in (vite.config.ts). The rule is `sourceMode`'s, written
+	// inline on import.meta.env's constants so a build drops the api path and the local sign-in (source-mode.test.ts holds
+	// the two equal).
 	const wealth: WealthSource =
-		import.meta.env.VITE_WEALTH_SOURCE === 'api'
+		import.meta.env.VITE_WEALTH_SOURCE === 'api' ||
+		(import.meta.env.DEV && import.meta.env.VITE_WEALTH_SOURCE !== 'stub')
 			? new CompositeWealthSource(new ApiWealthSource(createApiClient(), () => signInLocal(household.me)), stubWealth)
 			: stubWealth;
 	provideWealth(wealth);

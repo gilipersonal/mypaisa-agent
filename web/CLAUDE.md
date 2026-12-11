@@ -83,8 +83,12 @@ Needs Node 24 or later with corepack (on Node 25 and later, `brew install corepa
 `corepack pnpm@12.16.1 --dir web dev`, with the local stack running (`scripts/local/README.md`): Vite proxies `/v1` to it on
 port 8787, or to `MYPAISA_API_PROXY`.
 
-**Where Home's and Assets' figures come from (MA-388, MA-217).** `VITE_WEALTH_SOURCE=api|stub` chooses the source; `stub` is the default.
-`corepack pnpm@12.16.1 --dir web dev:api` sets it to `api`, with the local stack up and seeded: Home's overview (the
+**Where Home's and Assets' figures come from (MA-388, MA-217, MA-411).** Every finished screen loads from the database
+on the laptop (Arun, 11 Dec 2026: "in future everything should load from DB for the screens completed"):
+`corepack pnpm@12.16.1 --dir web dev` reads them from the api by default, with the local stack up and seeded, and the
+stub only on request, `pnpm dev:stub` (or `VITE_WEALTH_SOURCE=stub`; `pnpm dev:local` is stub mode too), chosen in
+`#lib/api/source-mode.ts`; a build reads the stub. A story that finishes a screen's backend moves that screen's reads to
+the api in the same change. In api mode Home's overview (the
 hero and its seven cards), What we own and owe and the day's rates come from the api (`#lib/api/wealth-api.ts`),
 signed in as the stub's member through the local app's `POST /v1/auth/local` and its HttpOnly cookie
 (`#lib/local/session.ts`), while the five cards the api does not compose yet (`due`, `cash-flow`, `moved`, `saving`,
