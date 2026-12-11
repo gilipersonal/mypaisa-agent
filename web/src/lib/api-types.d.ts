@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who is signed in, and the household's members with their names */
+        get: operations["members_v1_members_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/overview": {
         parameters: {
             query?: never;
@@ -649,6 +666,28 @@ export interface components {
             foot: string;
             /** Rows */
             rows: components["schemas"]["DatedRow"][];
+        };
+        /** MemberOut */
+        MemberOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "owner" | "admin" | "member" | "viewer";
+        };
+        /**
+         * Members
+         * @description The signed-in member's id, and the household's members in Home's order (a viewer: themselves alone).
+         */
+        Members: {
+            /** Me */
+            me: string;
+            /** Members */
+            members: components["schemas"]["MemberOut"][];
         };
         /** Meter */
         Meter: {
@@ -1460,6 +1499,40 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReadinessOut"];
                 };
+            };
+        };
+    };
+    members_v1_members_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Members"];
+                };
+            };
+            /** @description No member is signed in (unauthenticated) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The member is not one of the household's (not_a_member) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -450,3 +450,42 @@ seed wrote are ported as they are (MA-407); the sheets' chart scales are househo
 **Your own figures.** Nothing in this changes where they live: the same seed reads your file only on your laptop, from
 `stack.sh seed --owner`, which only you run, and refuses any endpoint that is not loopback and any environment but
 `local`. No agent reads your file.
+
+## 13. Who is signed in, and the household's names, from the database (MA-412, 11 Dec 2026)
+
+Arun, 11 Dec 2026: the household's real names live only in his own figures file, loaded by `stack.sh seed --owner`;
+the repo keeps its stand-ins, Akash, Mashu and Mani (MA-378; his answer the same day: "Only my own file"). His file
+uses the stand-ins' member ids, so the local sign-in and the views already find his members. Home and Assets take every
+name from the database (the view tabs, "Akash 50% · Mashu 50%" on a joint record). What does not: the sidebar's name
+and the sign-out sheet, which read the stub household, so with his file loaded they would still say a stand-in's name.
+
+**The route.** `GET /v1/members`, behind `CurrentMember` like every read: the signed-in member's id and the household's
+members, each with their id, their name (`display_name`, or the id where a member has none) and their role, ordered as
+Home orders them (by `joined_at`, then id). A viewer is answered with themselves alone, as a viewer's Home has no member
+tabs. 401 with no sign-in, 403 `not_a_member` for someone the household does not hold. It is a real route, not a local
+one: deployed, MA-75's authorizer feeds `CurrentMember`, and the same route answers.
+
+```json
+{ "me": "akash",
+  "members": [ { "id": "akash", "name": "Akash", "role": "owner" },
+               { "id": "mashu", "name": "Mashu", "role": "member" },
+               { "id": "mani", "name": "Mani", "role": "member" } ] }
+```
+
+**The layers** (as sections 3 and 4). `services/members.py`, `MembersService`, reads `MemberRepository.all` (the port
+exists) and uses Home's `ordered_members` and `asker_of`, so the order and the refusal are Home's own.
+`api/schemas/members.py` holds the response; `api/routers/members.py` is a thin controller; `api/deps.py` gives the
+service. No new port, no new adapter, nothing new in the container, no write. `backend/openapi.json` and the web's
+`api-types.d.ts` are regenerated.
+
+**The web app.** A `membersQuery` in `#lib/api/queries.ts`, read through the api source. In api mode the shell's `who`
+(the sidebar's name and role, and the sign-out sheet) is the signed-in member from that answer, and "Signed in" while it
+loads; stub mode is unchanged. Nothing else moves: the shell's other stub reads (the You page, Admin) are their own
+stories' (MA-80, MA-76).
+
+**Tests.** The service: the order, the name falling back to the id, a viewer seeing themselves alone, a stranger
+refused. The route: 401 and 403 through the app. The local stack: signed in as `akash`, the seeded names come back. The
+web: the shell shows the api's name in api mode and the stub's in stub mode. Gates: backend and web.
+
+**Not in it.** Signing in as whoever the household's owner is when a file's ids differ from the stub's (Arun's do not);
+the You page's full name and household line; any change to a name (a correction comes with MA-28).

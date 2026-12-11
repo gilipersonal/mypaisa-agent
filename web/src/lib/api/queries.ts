@@ -11,6 +11,7 @@ import type { PlanChange, Plans } from '../wealth/plans.ts';
 import type { Portfolio } from '../wealth/portfolio.ts';
 import type { AssetFilters, AssetsPage, DebtsPage, RecordCorrection, RecordSheet } from '../wealth/records.ts';
 import { toApiError, type ApiClient } from './client.ts';
+import type { ApiWealthSource, Members } from './wealth-api.ts';
 import type { WealthSource } from './wealth.ts';
 
 export type Liveness = components['schemas']['LivenessOut'];
@@ -61,6 +62,16 @@ export const wealthKeys = {
 	correctBudget: ['wealth', 'budget', 'correct'] as const,
 	undoBudget: ['wealth', 'budget', 'undo'] as const
 };
+
+/** Who is signed in, and the household's members with their names (MA-412): the api's alone, so only api mode asks. */
+export const memberKeys = { all: ['members'] as const };
+
+export function membersQuery(source: Pick<ApiWealthSource, 'members'>) {
+	return {
+		queryKey: memberKeys.all,
+		queryFn: (): Promise<Members> => source.members()
+	};
+}
 
 /** The day's rates (MA-213): one entry, read again with the rest of the wealth. */
 export function ratesQuery(source: WealthSource) {

@@ -11,13 +11,13 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { useQueryClient } from '@tanstack/svelte-query';
+	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
 	import { auditKeys } from '#lib/api/audit.ts';
-	import { chatKeys, wealthKeys } from '#lib/api/queries.ts';
+	import { chatKeys, membersQuery, wealthKeys } from '#lib/api/queries.ts';
 	import { createApiClient } from '#lib/api/client.ts';
 	import type { WealthSource } from '#lib/api/wealth.ts';
-	import { ApiWealthSource } from '#lib/api/wealth-api.ts';
+	import { ApiWealthSource, signedInMember } from '#lib/api/wealth-api.ts';
 	import { CompositeWealthSource } from '#lib/api/wealth-composite.ts';
 	import { signInLocal } from '#lib/local/session.ts';
 	import { CheckInScript, checkInScenario } from '#lib/chat/checkins.ts';
@@ -137,11 +137,12 @@
 	// build reads the stub, and refuses api mode until MA-75's sign-in (vite.config.ts). The rule is `sourceMode`'s, written
 	// inline on import.meta.env's constants so a build drops the api path and the local sign-in (source-mode.test.ts holds
 	// the two equal).
-	const wealth: WealthSource =
+	const api =
 		import.meta.env.VITE_WEALTH_SOURCE === 'api' ||
 		(import.meta.env.DEV && import.meta.env.VITE_WEALTH_SOURCE !== 'stub')
-			? new CompositeWealthSource(new ApiWealthSource(createApiClient(), () => signInLocal(household.me)), stubWealth)
-			: stubWealth;
+			? new ApiWealthSource(createApiClient(), () => signInLocal(household.me))
+			: undefined;
+	const wealth: WealthSource = api ? new CompositeWealthSource(api, stubWealth) : stubWealth;
 	provideWealth(wealth);
 	/** MA-35: the household's clock (London's time on the figure set's day), shared by the chat, the pause's words and
 	 * Audit's lists (R2-f2: a resume after the household's midnight is in Audit's Today). */
@@ -324,7 +325,10 @@
 	const me = youId(signedIn);
 	provideMember(me);
 	// Sign out at the sidebar's foot (MA-185, the owner, 25 Nov 2026), from 1024 px; under it, on More.
-	const who = signedInLine(personOf(me));
+	// MA-412: in api mode the name and role are the signed-in member's as the database holds them ("Signed in" while
+	// they load); in stub mode they are the stub's.
+	const members = api ? createQuery(() => membersQuery(api)) : undefined;
+	const who = $derived(members ? signedInLine(signedInMember(members.data)) : signedInLine(personOf(me)));
 	// MA-390 (1c, t6): it asks first, then signs out behind the curtain.
 	let asking = $state(false);
 	async function signOut() {
