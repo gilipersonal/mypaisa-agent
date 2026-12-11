@@ -4,14 +4,19 @@ held to its minor units; a float is refused wherever it sits."""
 from datetime import UTC, date, datetime, timedelta, timezone
 from decimal import Decimal
 from enum import StrEnum
+from typing import TYPE_CHECKING, cast
 
 import pytest
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
+from mypaisa_agent.domain.kinds import storable
 from mypaisa_agent.domain.money import Money
 from mypaisa_agent.registry.errors import FloatNotAllowedError
 from mypaisa_agent.registry.keys import key
-from mypaisa_agent.registry.serde import attributes, from_item, number, plain, to_attribute, to_item
+from mypaisa_agent.registry.serde import attributes, from_attributes, from_item, number, plain, to_attribute, to_item
+
+if TYPE_CHECKING:
+    from mypy_boto3_dynamodb.type_defs import AttributeValueTypeDef
 
 KEY = key("PORTFOLIO#p1", "RECORD#r1")
 
@@ -100,6 +105,59 @@ def test_a_number_stays_a_decimal_both_ways() -> None:
     assert isinstance(back.owners[0].share_pct, Decimal)
 
 
+# How DynamoDB writes a top-level number back: in full, so 1E+38 is 39 digits and the largest 126 (MA-27 R3-f1).
+WRITTEN_OUT = [
+    ("1" + "0" * 38, Decimal("1E+38")),
+    ("9" * 38 + "0" * 88, Decimal("9." + "9" * 37 + "E+125")),
+    ("0." + "0" * 129 + "1", Decimal("1E-130")),
+    ("0." + "0" * 127 + "1" + "2" * 37, Decimal("1." + "2" * 37 + "E-128")),
+]
+
+
+@pytest.mark.parametrize(("text", "expected"), WRITTEN_OUT)
+def test_a_number_the_table_writes_out_in_full_is_read_exactly(text: str, expected: Decimal) -> None:
+    item: dict[str, AttributeValueTypeDef] = {
+        "pk": {"S": "p"},
+        "sk": {"S": "s"},
+        "n": {"N": text},
+        "ns": {"NS": [text]},
+        "l": {"L": [{"N": text}]},
+        "m": {"M": {"x": {"N": text}}},
+    }
+    values = from_attributes(item)
+    assert values == {"n": expected, "ns": {expected}, "l": [expected], "m": {"x": expected}}
+
+
+@pytest.mark.parametrize(("text", "expected"), WRITTEN_OUT)
+def test_a_number_read_in_full_is_storable_and_written_back(text: str, expected: Decimal) -> None:
+    """A number the table spells in full, in each shape it can sit in, reads back as a value `storable` passes and
+    the serializer writes again, so a record read back can be written again (MA-27 R4-f1): 1E+38 read as its 39
+    digits was refused by both."""
+    item: dict[str, AttributeValueTypeDef] = {
+        "n": {"N": text},
+        "ns": {"NS": [text]},
+        "l": {"L": [{"N": text}]},
+        "m": {"M": {"x": {"N": text}}},
+    }
+    values = from_attributes(item)
+    n, ns, lst, m = values["n"], values["ns"], values["l"], values["m"]
+    assert isinstance(ns, set)
+    assert isinstance(lst, list)
+    assert isinstance(m, dict)
+    read = [n, *cast("set[Decimal]", ns), *cast("list[Decimal]", lst), *cast("dict[str, Decimal]", m).values()]
+    assert read == [expected] * 4
+    for value in read:
+        assert isinstance(value, Decimal)
+        assert storable(value)
+        assert to_attribute(value) == {"N": str(expected)}
+    assert {k: to_attribute(v) for k, v in values.items()} == {
+        "n": {"N": str(expected)},
+        "ns": {"L": [{"N": str(expected)}]},  # serde writes a set as a list
+        "l": {"L": [{"N": str(expected)}]},
+        "m": {"M": {"x": {"N": str(expected)}}},
+    }
+
+
 def test_a_datetime_in_another_zone_is_stored_in_utc() -> None:
     india = timezone(timedelta(hours=5, minutes=30))
     item = to_item(a_record(updated_at=datetime(2026, 12, 2, 14, 30, tzinfo=india)), KEY)
@@ -173,6 +231,22 @@ def test_attributes_leave_out_none_fields_at_every_depth() -> None:
         z: str | None = None
 
     assert attributes(Outer(inner=Inner())) == {"inner": {"y": 1}}
+
+
+def test_a_none_whose_default_is_not_none_reads_back_as_none() -> None:
+    """MA-270 R1-f12: leaving the field out would read back its default."""
+
+    class Defaulted(BaseModel):
+        limit: Decimal | None = Decimal(5)
+        tags: list[str] | None = Field(default_factory=lambda: ["a"])
+        required: str | None
+
+    stored = to_item(Defaulted(limit=None, tags=None, required=None), KEY)
+    assert stored["limit"] == {"NULL": True}
+    assert stored["tags"] == {"NULL": True}
+    assert stored["required"] == {"NULL": True}
+    assert from_item(stored, Defaulted) == Defaulted(limit=None, tags=None, required=None)
+    assert from_item(to_item(Defaulted(required="x"), KEY), Defaulted) == Defaulted(required="x")
 
 
 def test_from_item_leaves_out_the_key() -> None:

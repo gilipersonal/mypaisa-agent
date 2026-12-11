@@ -1,0 +1,1435 @@
+{
+ "story": "MA-27",
+ "rounds": 4,
+ "reviewed_sha": "5b6b482",
+ "status": "round 4 fixed: 10 blocking and 20 others; R4-b3 (put to Arun on MA-400) and R4-b4 deferred to MA-400; round 5, the last of five, waits for Arun's yes",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "715cfb5",
+   "range": "b5f97c4..715cfb5 (everything)",
+   "review_approval": "Yes (Arun, 10 Dec 2026, to: run plan-sync and the scan, raise the PR, then review it first (code, trace, spec docs and rules lanes; one round) or merge straight after the checks? A bare yes reviews first, MA-157)",
+   "gate_results": [
+    {
+     "command": "scripts/backend_gates.sh --offline",
+     "result": "PASS: 473 tests, 99% branch coverage, pyright strict 0 errors, 8 import contracts kept"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py selftest && check && pr-files",
+     "result": "PASS: 0 wrong, 312 items, 0 drift, 0 unclaimed"
+    },
+    {
+     "command": "scripts/security_scan.sh",
+     "result": "PASS: gitleaks, semgrep, osv-scanner, zizmor, ios"
+    },
+    {
+     "command": "python3 scripts/review_regress.py --every",
+     "result": "PASS: 19 stories, 265 run, 265 passed, 116 retired, 31 manual"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "web gate",
+     "reason": "No file under web/ changed"
+    },
+    {
+     "gate": "ios gate",
+     "reason": "No file under ios/ changed"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-f1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f, d (R1-d4)",
+     "anchor": "backend/src/mypaisa_agent/services/record_queries.py:196",
+     "evidence": "_seen filtered a page after reading and passed its cursor on: the token (signed, not encrypted) names the last key read, often an event the member may not see; empty pages with a token told how many hidden events there were and when (probed on DynamoDB Local and the fakes).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f2",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/valuation.py:205",
+     "evidence": "A valuation dated in the future froze the figure (every later figure and correction kept but not winning); rate changes applied in recorded order, not by date; a valuation before the opening was taken.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b, c (R1-c1), d (R1-d3), f (R1-f6)",
+     "anchor": "backend/src/mypaisa_agent/domain/access.py:23",
+     "evidence": "A viewer saw no record in detail, against ARCHITECTURE §4.5 ('Read the household overview and whatever members share'); the threat model's E row restated the code, not §4.5; no record carried the call.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c, f (R1-f7)",
+     "anchor": "backend/src/mypaisa_agent/services/records.py:192",
+     "evidence": "The register audit row's after left out the kind and version, owners and shares, ccy, country, liquidity, parent, instrument and the opening date; an event's after left out seq and effective_date, so editing a stored event's date moved a figure without breaking the chain.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:302",
+     "evidence": "The PR renamed the Record status open to active; the web stub, the delete and restore cards and their tests still use open and cite §4.1 for it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:315",
+     "evidence": "MA-27's row had no notes: nothing said what was built, what is left or who owns it; Jira's acceptance still promised the seed (moved to MA-110) and its Where named registry/ only.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:735",
+     "evidence": "MA-33's Jira description still described accounts per member (ISA, GIA, SIPP, cash) and a holding landing in the adder's account; its row had no notes; PLAN gave a ui: false story 'the card names the owner'.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "d",
+     "anchor": "review/MA-270/fixed.json:53",
+     "evidence": "The narrowed r1-b3 check passed four rewordings of the fault (mode='json', model_dump_json(), 'model_dump with mode=\"json\"', 'dumped to JSON').",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "d",
+     "anchor": "docs/security/threat-model.md:32",
+     "evidence": "A5, :152 and :153 still said Planned for the AuditEvent model and the write service MA-27 built in part; :14 named only MA-270; the gap at :128 named MA-27 for a test it does not build.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d5",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "d, c",
+     "anchor": "ARCHITECTURE.md:2864",
+     "evidence": "The wealth rule read 'MA-388 adds that wealth imports only domain' in ARCHITECTURE and the design doc, while backend/CLAUDE.md and the contract say MA-27, built; the services row said 'wealth (from MA-388)'.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/services/records.py:274",
+     "evidence": "A back-dated correction changed nothing but its audit row said before/after.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/services/records.py:227",
+     "evidence": "A write that loses a race was a 500 'lost its view', not a 409.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/services/records.py:221",
+     "evidence": "The stored request hash is never read: a retry cannot learn what it made; a key reused with another body is told it was made.",
+     "status": "deferred MA-394"
+    },
+    {
+     "id": "R1-f8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/domain/kinds.py:155",
+     "evidence": "Numbers past 38 digits pass validation and fail in the serializer as a 500.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/services/records.py:165",
+     "evidence": "source set by the caller; define_kind's via always chat; changes_by leaves out kinds; made() skips schema_version; concrete adapters in repositories/system.py.",
+     "status": "deferred MA-28"
+    },
+    {
+     "id": "R1-b4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b, c (R1-c10)",
+     "anchor": "ARCHITECTURE.md:346",
+     "evidence": "MEMBER# writers named as MA-102 and MA-308; MA-32, MA-168, MA-185, MA-172 and MA-110 (the seed's members and their audit row) are not.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:706",
+     "evidence": "MA-33's code paths are a copy of MA-27's 19.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:11298",
+     "evidence": "MA-270's and MA-28's rows and home-slice-design lines 71, 78 describe what MA-27 has now built as planned; MA-270's state still lists four findings as deferred to MA-27.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "backend/src/mypaisa_agent/registry/uow.py:49",
+     "evidence": "The comment says the TTL clears the key; no TTL is on (MA-393).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:11266",
+     "evidence": "MA-270 still In Progress in the trace after its merge.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:363",
+     "evidence": "'one Query with no filter after reading' is not true for a member who is not an admin.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:691",
+     "evidence": "The method list leaves out fixed_maturity; no record says what the two built methods do.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:334",
+     "evidence": "Sign-in by sub, /join by token and shared Instrument/Valuation have no stated key; line 285's wording.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "PLAN.md:1423",
+     "evidence": "Retention phrased two ways; the TTL attribute is shared by five item types; TECH_STACK and README disagree.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:739",
+     "evidence": "The unit described is not define_kind's; a kind's proposal, status and second check are MA-197's.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:301",
+     "evidence": "Rows leave out version, recorded_at, side; two sentences overclaim.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:755",
+     "evidence": "'two owners' where the code takes one or more.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c12",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "README.md:119",
+     "evidence": "README, home-slice-design, RESEARCH §6.2 and a Terraform comment describe the old layout.",
+     "status": "deferred MA-393"
+    },
+    {
+     "id": "R1-c13",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:303",
+     "evidence": "'a reversal is a new event' with no reversal type.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/pyproject.toml:197",
+     "evidence": "wealth's contract does not forbid aws_lambda_powertools, httpx, socket, mangum, uvicorn or the stubs.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "ARCHITECTURE.md:2836",
+     "evidence": "Nothing stops domain, repositories, registry or core importing wealth.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "docs/security/threat-model.md:131",
+     "evidence": "MEMBER writers and define_kind's second check are not named as Planned; the E row's Where is empty.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "docs/design/tech-stack-observability.html:538",
+     "evidence": "Explainer, RESEARCH and the stack page repeat old serde wording.",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 2 reviews only the round 1 fixes (git diff 715cfb5..HEAD) and their joins, lanes b, c, d and f, with the gates again; it runs only on Arun's yes, which also names plan-sync (the re-rendered pages and the moved phase dates) and the scan."
+  },
+  {
+   "round": 2,
+   "reviewed_sha": "a4522d6",
+   "range": "715cfb5..a4522d6",
+   "review_approval": "Yes (Arun, 11 Dec 2026, to: Publish the 12 pages, re-run the scan, then review round 2 and merge if clean?)",
+   "gate_results": [
+    {
+     "command": "scripts/backend_gates.sh --offline",
+     "result": "PASS: 527 tests, 99.96% branch coverage, pyright strict 0 errors, 9 import contracts kept"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py selftest && check && pr-files",
+     "result": "PASS: 0 wrong, 313 items, 0 drift, 0 unclaimed"
+    },
+    {
+     "command": "scripts/security_scan.sh",
+     "result": "PASS: all passed"
+    },
+    {
+     "command": "python3 scripts/review_regress.py --every",
+     "result": "PASS (exit 3, manual checks left in other stories): 274 run, 274 passed"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "web gate",
+     "reason": "No file under web/ changed"
+    },
+    {
+     "gate": "ios gate",
+     "reason": "No file under ios/ changed"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R2-b1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b, c (R2-c7)",
+     "anchor": "docs/trace.json:317",
+     "evidence": "MA-27's row still said reversals had no story while MA-205's row, PLAN and ARCHITECTURE gave them to MA-205; phase 2's Undo (MA-34 e1, MA-309) comes before MA-205 (phase 4); MA-205's Jira had only a comment.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:317",
+     "evidence": "MA-27's row and Jira did not name MA-394, filed from its own review; Jira's Left list differed from the row.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:726",
+     "evidence": "No story owned a member's opt-in to share their detail, on which every member and viewer read turns.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b4",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:726",
+     "evidence": "MA-388 was handed a viewer's masked totals its row and design doc never take; masking elsewhere had no owner.",
+     "status": "fixed",
+     "ledger": "r2-b2"
+    },
+    {
+     "id": "R2-b5",
+     "severity": "P3",
+     "blocking": true,
+     "lane": "b, c (R2-c5)",
+     "anchor": "docs/trace.json:11360",
+     "evidence": "ARCHITECTURE gave MA-394 the idempotency item's schema check; its row, PLAN and Jira summary did not carry it; 4.1 had no Planned (MA-394) line for a replay told what it made.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-d1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "d",
+     "anchor": "review/MA-27/checks.py:73",
+     "evidence": "The threat check guarded two of the rows round 1 changed; line 14, row R's gap and a reworded A5 each passed when put back.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-d2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "d, c (R2-c1)",
+     "anchor": "docs/backend/home-slice-design.md:55",
+     "evidence": "The design doc still said backend/CLAUDE.md will set wealth/ (MA-388); the wealth check refused only one wording of the fault.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-d3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "d",
+     "anchor": "review/MA-27/fixed.json",
+     "evidence": "R1-b2 was fixed but had no ledger entry; its PLAN half (the card off MA-33) was unguarded.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/uow.py:103",
+     "evidence": "Decimal text was normalized under the 28-digit default context: shares and numbers of 29 to 38 digits wrote the same audit text and hash as their rounding (probed on DynamoDB Local).",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/domain/kinds.py:35",
+     "evidence": "storable took 1E+126 to 1E+164 and 1E-131 to 1E-165, which DynamoDB refuses: a 500 after every check passed (probed).",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/services/records.py:9",
+     "evidence": "The docstrings said an edit to a record's owners or an event's date in the table breaks the hash chain; the chain covers only audit rows.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:726",
+     "evidence": "MA-33's row and Jira Left lists differed.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:317",
+     "evidence": "Three owners and phases for the NetWorth view (MA-94, ARCHITECTURE phase 2, home-slice H3).",
+     "status": "open"
+    },
+    {
+     "id": "R2-b8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:317",
+     "evidence": "'an owner or an admin' read as a record's owner, not the household's.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:333",
+     "evidence": "MA-28's new sentence read as built and as the chain check's.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:3485",
+     "evidence": "MA-110 promises a member write and audit entity nothing builds yet.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:11343",
+     "evidence": "MA-393 (phase 2) owns a TTL phase-1 items rely on.",
+     "status": "open"
+    },
+    {
+     "id": "R2-b12",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b, d (R2-d8)",
+     "anchor": "docs/trace.json:333",
+     "evidence": "The weekly chain check had no story.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-slice-design.md:3",
+     "evidence": "The design doc called MA-27's work not built; :69 labelled unbuilt maths MA-27's; :152 'every read is a Query'.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:381",
+     "evidence": "The TTL list left out RunRecord, ChatTurn, MessageSeen and Powertools' records; an Invite's and a ChangeRequest's expires_at is a deadline.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:334",
+     "evidence": "A fourth lookup (a passkey by credential id); the price stories unnamed.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:340",
+     "evidence": "EVENT# and index items also start at version 1; MEMBER# reads check schema_version.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:567",
+     "evidence": "'Every item is keyed by the household' against shared instruments.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:794",
+     "evidence": "'every owner sees it pending' against the viewer rule and admins.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:705",
+     "evidence": "fixed_maturity is the principal only until a figure is recorded.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:739",
+     "evidence": "The row already carries a via, from the event's source, and an empty run_id.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/RESEARCH.md:494",
+     "evidence": "The superseded note leaves out the earlier table, item 4's names, its MA-28 and the line count.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c12",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/design/tech-stack-observability.html:564",
+     "evidence": "The figure still labels registry/repository.py (~180 lines).",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c13",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/design/agent-journey.html:910",
+     "evidence": "MA-33's old summary in the explainer and two pages it feeds.",
+     "status": "open"
+    },
+    {
+     "id": "R2-d4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "docs/security/threat-model.md:156",
+     "evidence": "via and run_id are fields already; what MA-28 owns is their values, the other actions, the run setting run_id.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-d5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "docs/security/threat-model.md:134",
+     "evidence": "Row E names no test; no ledger needle holds its viewer wording.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-d6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/pyproject.toml:231",
+     "evidence": "The wealth-callers contract's name, the wealth comment and backend/CLAUDE.md's FastAPI sentence claim more than the contracts hold.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-d7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "review/MA-270/fixed.json:53",
+     "evidence": "'dumped to JSON' still passes the r1-b3 check.",
+     "status": "open"
+    },
+    {
+     "id": "R2-f4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/pyproject.toml:198",
+     "evidence": "'Wealth imports only the domain' is a blocklist: os, subprocess, urllib pass.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/domain/records.py:75",
+     "evidence": "check_owners sums under the 28-digit context: (100, 1E-30) is accepted.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/services/record_queries.py:220",
+     "evidence": "A member's read has no bound and its timing tells the hidden count in steps of a page.",
+     "status": "deferred MA-398"
+    },
+    {
+     "id": "R2-f7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/valuation.py:272",
+     "evidence": "After a back-dated figure correction the valuation history's latest entry and the view disagree.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/services/records.py:250",
+     "evidence": "A view behind its record is an OptimisticLockError a client retries forever.",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 3 reviews only the round 2 fixes (git diff a4522d6..HEAD) and their joins, lanes a, b, c, d and f, with the gates again; it runs only on Arun's yes, which also names plan-sync (the re-rendered pages, the moved phase dates and the epics' due dates) and the scan. Open questions for Arun: MA-205 Reversal phase, MA-395 Joint record."
+  },
+  {
+   "round": 3,
+   "reviewed_sha": "e19fe96",
+   "range": "a4522d6..e19fe96",
+   "review_approval": "Yes (Arun, 11 Dec 2026, to: Publish the pages and pictures, update the epics' due dates, re-run the security scan, then run review round 3 on just these fixes and merge if it's clean?)",
+   "gate_results": [
+    {
+     "command": "scripts/backend_gates.sh --offline",
+     "result": "PASS: 587 tests, 99.96% branch coverage (at f161bd72; no backend change since)"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py selftest && check && pr-files",
+     "result": "PASS: 317 items, 0 drift, 0 claimed by another story, 0 by none"
+    },
+    {
+     "command": "scripts/security_scan.sh",
+     "result": "PASS: secrets, sast, deps, workflows, ios"
+    },
+    {
+     "command": "python3 scripts/review_regress.py --every",
+     "result": "PASS on the laptop: 285 run, 285 passed, 31 manual (other stories); CI fails r1-f1, r1-c3, r2-f1, r2-f2 for want of DynamoDB Local (R3-a1)"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "web gate",
+     "reason": "No file under web/ changed"
+    },
+    {
+     "gate": "ios gate",
+     "reason": "No file under ios/ changed"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R3-a1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "a",
+     "anchor": ".github/workflows/ci.yml:97",
+     "evidence": "CI Review tooling runs --every with no DynamoDB Local; r1-f1, r1-c3, r2-f1, r2-f2 select tests/integration/test_records.py and FAIL there (run 48687835483: \"DynamoDB Local is not answering\"); only the Backend job declares the ddb service.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-a2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a, d (R3-d1)",
+     "anchor": "scripts/review_regress.py:553",
+     "evidence": "unledgered_faults passes ledger \"none: <why>\": a fixed blocking finding with no check passes --state (planted copy of MA-194, rc=0); no selftest case; lesson 67 and r2-d3 allow no such escape.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-a3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:102",
+     "evidence": "threat check passes when R gap names MA-27, when row E says \"a viewer nothing\", and when the R edited row says an edit to owners breaks the chain (planted copies, rc=0).",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-a4",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:232",
+     "evidence": "docstrings check passes \"An edited record or event item in the table breaks the hash chain.\" and two other phrasings; reads only services/records.py, not ARCHITECTURE 4.6, the threat model or PLAN (lessons 2, 17).",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-a5",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:168",
+     "evidence": "reversal, sharing and ma394 checks fail once Arun settles the questions (Settled: notes), MA-395 is planned, or MA-394 is Built: lesson 6 and 40, every later PR red.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-a6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:118",
+     "evidence": "wealth check passes \"MA-388 sets wealth/\" and \"wealth/ comes with MA-388\".",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-a7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a, d (R3-d3)",
+     "anchor": "scripts/review_regress.py:532",
+     "evidence": "LEDGER_REF accepts only r<n>-<letter><n>; split ids (r1-b3a), r0-<n> and o<n> are refused as \"names no entry\" though present; no list form.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-a8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a, d (R3-d4)",
+     "anchor": "scripts/review_regress.py:56",
+     "evidence": "the --state docstring, independent-review.md \"The state file\" and review-brief.md do not name the new refusal or the ledger field (lessons 2, 23, 46).",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-a9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-27/fixed.json:57",
+     "evidence": "r1-b2 names a Jira half its check (plan_card, PLAN.md only) does not read.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-b1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:3486",
+     "evidence": "MA-110 notes made the seed wait on MA-28 and MA-32, so Home (MA-388) waits on H2: against home-slice-design section 9, PLAN and MA-388 Depends on; a call made in the owner's place (lesson 57, rule 6, lesson 7).",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-b2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:7558",
+     "evidence": "the reversal question names MA-34 (Done in Jira, a design story) as a phase-2 home; MA-201 (the one write service) never named; MA-309 holds it in notes only, not open; MA-34 two steps behind Jira (lessons 18, 54).",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-b3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:14401",
+     "evidence": "MA-396 promises masking on every screen from phase 2; later read stories do not name viewer masking (lessons 34, 54).",
+     "status": "deferred MA-400"
+    },
+    {
+     "id": "R3-b4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:318",
+     "evidence": "MA-398 says left by MA-27 but MA-27's left list (trace and Jira) does not name it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-b5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:11349",
+     "evidence": "MA-393 (phase 2) now clears phase-1 items (ChatTurn, RunRecord, MessageSeen); their stories do not name the TTL (lesson 34).",
+     "status": "deferred MA-400"
+    },
+    {
+     "id": "R3-b6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/jira-sync.json",
+     "evidence": "MA-388 and MA-393 to MA-398 have no jira-sync entry; never compared by /plan-sync.",
+     "status": "open"
+    },
+    {
+     "id": "R3-b7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b, c",
+     "anchor": "docs/trace.json:11312",
+     "evidence": "\"as privacy mode masks them\" (MA-388, MA-396, PLAN) against ARCHITECTURE 11 \"as the tracker masks them for a standard user\" (lesson 23).",
+     "status": "deferred MA-400"
+    },
+    {
+     "id": "R3-c1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:303",
+     "evidence": "Event row, 4.8 item 3, PLAN:1406 and agent-journey.html say events are \"hash-chained with the audit log\"; 4.6, the threat model and the code say the chain covers only audit rows (the fault r2-f3 fixed in code; lesson 17).",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-c2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:593",
+     "evidence": "the chain is keyless SHA-256 from GENESIS and AUDITHEAD is writable by the app's role: a re-chained rewrite verifies (ran chain_hash: True); no anchor named.",
+     "status": "deferred MA-397"
+    },
+    {
+     "id": "R3-c3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:595",
+     "evidence": "MA-397 reconciles records and events only: kind specs, views and index copies (TXN#, OWNTXN#) are not checked against anything.",
+     "status": "deferred MA-397"
+    },
+    {
+     "id": "R3-c4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:382",
+     "evidence": "the TTL clears Invites, ChangeRequests and PendingActions on their deadline expires_at, against expired-invite screens, ChangeRequest statuses and the refused-Confirm rule.",
+     "status": "deferred MA-400"
+    },
+    {
+     "id": "R3-c5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:384",
+     "evidence": "Powertools records in the core table have no schema_version and no named key; RunRecord, ChatTurn and MessageSeen rows lack expires_at.",
+     "status": "deferred MA-400"
+    },
+    {
+     "id": "R3-c6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:334",
+     "evidence": "\"Four lookups come before the household is known\" leaves out the sign-in nonce and the WebAuthn challenge; rates read first by MA-388.",
+     "status": "deferred MA-400"
+    },
+    {
+     "id": "R3-c7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:746",
+     "evidence": "define_kind writes via=chat hard-coded and the row has no run_id at all, not \"an empty run_id\".",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-c8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-slice-design.md:72",
+     "evidence": "Services row unlabelled and names a CorrectionService against the one write service.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-c9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:299",
+     "evidence": "NetWorth row says Phase 2; MA-94 (phase 3) builds the series.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-c10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/design/tech-stack-observability.html:564",
+     "evidence": "GIF 05 on the stack page still shows registry/repository.py; box says dict[str, Any] and one transaction committing S3 and DuckDB.",
+     "status": "deferred MA-400"
+    },
+    {
+     "id": "R3-c11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/security/standards-map.md:47",
+     "evidence": "V8 omits MA-388/396, MA-395, MA-398; V16 cites problems.py:59-60, the 500 is at 61-62.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-c12",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "PLAN.md:1746",
+     "evidence": "phase-4 test asks the joint record's payer and tells the other owner; check-ins go to admins only.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-c13",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md:134",
+     "evidence": "\"every item keyed by household\" survives the round-2 rewording (lesson 17).",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-c14",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:360",
+     "evidence": "a fixed_maturity principal correction moves the figure but writes no RECVAL# copy; valuation history misses it.",
+     "status": "deferred MA-400"
+    },
+    {
+     "id": "R3-d2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "scripts/review_regress.py:529",
+     "evidence": "unledgered_faults reads only history[].findings; top-level findings are never checked.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-d5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/rules/independent-review.md:413",
+     "evidence": "says the rule stays under 24 KB; it is 26,225 bytes (over since MA-387); PLAN and docs/qa/checklist.md repeat it.",
+     "status": "deferred MA-399"
+    },
+    {
+     "id": "R3-d6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/CLAUDE.md",
+     "evidence": "lesson 68's practice (decimal_text, storable) is not in the code's rules.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-f1",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/serde.py:28",
+     "evidence": "TypeDeserializer reads N with a 38-digit context: a top-level N of 1E+38 or the largest edge comes back in plain form from DynamoDB Local and raises Rounded (probe6/7); inside a map it reads; P0 if AWS returns plain form in a map.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-f2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/domain/kinds.py:43",
+     "evidence": "docstring omits the serializer floor 1E-165 and the zero exponent range.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-f3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/domain/records.py:30",
+     "evidence": "share digits run to 1E-165, so precision 200 holds below about 10**32 shares, not 10**60.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-f4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/tests/unit/test_record_services.py:866",
+     "evidence": "docstring says no storable share set holding 1E-130 sums to 100 (probe2 built one) and that the API answers 422 (no route yet).",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-f5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/uow.py:7",
+     "evidence": "\"where the weekly check reads it\": the weekly walk is MA-397, Planned.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-f6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/services/record_queries.py:217",
+     "evidence": "the timing note does not name MA-398.",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 4 reviews only the round 3 fixes (git diff e19fe96..HEAD) and their joins, lanes a, b, c, d and f, with the gates again; it runs only on Arun's yes, which also names plan-sync (the pages the fixes re-render, and the Jira compare R3-b6 asks for) and the scan. Open questions for Arun: MA-205/MA-201/MA-309 Reversal phase, MA-395 Joint record."
+  },
+  {
+   "round": 4,
+   "reviewed_sha": "5b6b482",
+   "range": "e19fe96..5b6b482",
+   "review_approval": "Yes (Arun, 11 Dec 2026, to: Publish the 12 pages and the story explorer, re-run the security scan, then run review round 4 on just these fixes and merge if it's clean?)",
+   "gate_results": [
+    {
+     "command": "scripts/backend_gates.sh --offline",
+     "result": "PASS: 594 tests, 99.96% branch coverage"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py selftest && check && pr-files",
+     "result": "PASS: 0 wrong, 319 items, 0 drift, 0 claimed by another story, 0 by none"
+    },
+    {
+     "command": "scripts/security_scan.sh",
+     "result": "PASS: secrets, sast, deps, workflows, ios"
+    },
+    {
+     "command": "python3 scripts/review_regress.py --every",
+     "result": "PASS: 293 run, 293 passed, 31 manual (other stories); CI Review tooling at 5b6b482 passed, MA-27 28 of 28"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "web gate",
+     "reason": "No file under web/ changed"
+    },
+    {
+     "gate": "ios gate",
+     "reason": "No file under ios/ changed"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R4-a1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-27/fixed.json:203",
+     "evidence": "r3-a3 and r3-a4 (and r1-d2, r2-d1, r2-f3, r1-d5, r2-d2) only run the checks on today's records: round 2's checks.py and a copy with R3-a3's refusals removed both pass; nothing plants the faults the rounds found.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:124",
+     "evidence": "\"audit row\" anywhere in a clause exempts it: \"An edit to a record's owners ... breaks the hash chain that runs through its audit row\" passes (round 2 refused it); \"invalidates the hash chain\" passes.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:112",
+     "evidence": "_prose reads each comment line alone: a two-line comment \"An edited record or event item in the table breaks / the hash chain.\" passes.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a4",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:150",
+     "evidence": "the round-3 threat check dropped round 2's whole-row refusal of MA-27 ... written around (lesson 22): MA-27 claiming the write-around refusal in the Built cell passes.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a5",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:454",
+     "evidence": "settled's drop case keeps any Settled: note already in the notes, so once Arun settles a question r3-a5 fails while its fix holds (lessons 6, 40).",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:367",
+     "evidence": "hashchain catches one wording only: \"hash-chained alongside the audit log\", \"a link in the audit chain\" pass.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:336",
+     "evidence": "docstrings reads five places; domain/audit.py, registry/records.py, repositories/records.py, ARCHITECTURE outside 4.6 and the trace notes describe the chain too.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:240",
+     "evidence": "reversal passes MA-205 settled while MA-201 and MA-309 stay open, and MA-34 bringing the reversal; seed_order passes \"waits for MA-28's audit entities\".",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:147",
+     "evidence": "E's needle fixes the key list \"(MA-27, MA-33)\"; a row moving on fails.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:150",
+     "evidence": "MA-27 matches inside MA-270; wealth skips backend wealth/ paths.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-27/checks.py:419",
+     "evidence": "ci_ddb's --every needle is met by a comment.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-b1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b, c (R4-c4)",
+     "anchor": "docs/trace.json:3487",
+     "evidence": "MA-110 seeds members with audit rows before MA-28, but no member audit entity, member write, system actor or migration via exists, and MA-28, MA-27's list, the threat model and audit.py still give that work to MA-28.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-b2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b, c (R4-c1)",
+     "anchor": "docs/trace.json:13941",
+     "evidence": "MA-397 checks each kind's spec against its audit row, which holds only kind, version and valuation; the dependency on MA-28 for the whole spec or its hash is in Jira only.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-b3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:14473",
+     "evidence": "a fixed_maturity principal correction writes no RECVAL# copy; MA-27's valuation history question misses it and no record says whether that is by design.",
+     "status": "deferred MA-400"
+    },
+    {
+     "id": "R4-b4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:14457",
+     "evidence": "MA-400 (phase 2) corrects phase-1 records (TTL items, early lookups) and explainers (MA-9's by the taxonomy).",
+     "status": "deferred MA-400"
+    },
+    {
+     "id": "R4-b5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:7561",
+     "evidence": "MA-205's notes say \"moves it earlier\"; Jira says \"moves it to MA-201 in phase 2\".",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-c2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:320",
+     "evidence": "the AuditEvent row says a missing or edited row shows, with no re-chain caveat and nothing walking the chain yet (lessons 17, 60).",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-c3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "docs/security/standards-map.md:50",
+     "evidence": "V11 calls the chain's algorithm planned and unstated; sha256 over the previous hash and canonical JSON is built (MA-270), the anchor Planned (MA-397).",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-c5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:594",
+     "evidence": "\"the weekly check walks them\" and \"MA-397 anchors the chain\" in the present tense with no Planned.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-c6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2482",
+     "evidence": "AuditChainOk row reconciles index copies and views with audit rows; 4.6 checks them against events and folds (lesson 23).",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-c7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:299",
+     "evidence": "NetWorth row repeats \"phase 3\"; home-slice-design ties the NetWorth view to H3, not MA-94.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-c8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "backend/src/mypaisa_agent/registry/uow.py:7",
+     "evidence": "the docstrings say an edited or removed audit row breaks the chain; 4.6 says the chain breaks only when a row is edited and a removed row leaves the next following nothing.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-d1",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/CLAUDE.md:53",
+     "evidence": "every number in a hash: the idempotency hash uses model_dump_json; every stored number bounded by storable: money by quantize, counters by nothing.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-d2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/rules/independent-review.md:420",
+     "evidence": "\"MA-399 moves lessons out and adds the check\" in the present tense; MA-399 is To Do (lesson 60).",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-d3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/rules/independent-review.md:404",
+     "evidence": "lesson 67's title says \"its own ledger check\"; the body allows another entry.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-d4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/rules/independent-review.md:76",
+     "evidence": "the state-file bullet says per-round fields are type-checked and required from MA-303 on; --state does neither for range or a missing field.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-d5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/src/mypaisa_agent/domain/numbers.py:5",
+     "evidence": "decimal_text writes a negative zero as 0 where it was -0; the docstring says every number of 28 digits or fewer is as before.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-f1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/serde.py:34",
+     "evidence": "the exact reader returns 1E+38 or LARGEST spelled in full (39 or 126 digits); storable refuses it and to_attribute raises Rounded, so the next append on that record is a 500 (probe on DynamoDB Local).",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-f2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/serde.py:9",
+     "evidence": "\"the table writes a large number out in full\" holds for top-level N and NS only; the unit test lacks M.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-f3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/tests/integration/test_records.py:687",
+     "evidence": "assert_chain_holds passes with uow.decimal_text = str and with the old reader: it proves no re-spelled row hashes the same.",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-f4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/tests/unit/test_record_services.py:868",
+     "evidence": "names a 422 on a record route; ARCHITECTURE 4.10 says adding goes through the chat (MA-197, MA-201).",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-f5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/tests/local/test_pins.py:13",
+     "evidence": "reads only image lines starting amazon/dynamodb-local: a quoted, prefixed or docker run pin drifts unseen (lesson 20).",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 5, the last of five, reviews only the round 4 fixes (git diff 5b6b482..HEAD) and their joins; it runs only on Arun's yes, which also names plan-sync and the scan."
+  }
+ ]
+}

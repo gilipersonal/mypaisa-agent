@@ -282,7 +282,32 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "The household's records live in one dynamic structure: kinds as data, records as documents, history as events, figures as views",
-      "status": "To Do",
+      "status": "In Progress",
+      "code": [
+        "backend/src/mypaisa_agent/domain/**",
+        "backend/src/mypaisa_agent/wealth/**",
+        "backend/src/mypaisa_agent/repositories/**",
+        "backend/src/mypaisa_agent/registry/**",
+        "backend/src/mypaisa_agent/services/records.py",
+        "backend/src/mypaisa_agent/services/record_queries.py",
+        "backend/src/mypaisa_agent/core/errors.py",
+        "backend/pyproject.toml",
+        "backend/CLAUDE.md",
+        "backend/tests/household.py",
+        "backend/tests/fakes.py",
+        "backend/tests/unit/test_records_domain.py",
+        "backend/tests/unit/test_wealth_valuation.py",
+        "backend/tests/unit/test_record_services.py",
+        "backend/tests/unit/test_registry_*.py",
+        "backend/tests/unit/test_layer_contracts.py",
+        "backend/tests/unit/test_money.py",
+        "backend/tests/unit/test_numbers.py",
+        "backend/tests/local/test_pins.py",
+        "backend/tests/integration/test_records.py",
+        "backend/tests/integration/test_registry.py",
+        "backend/tests/paging.py",
+        "backend/uv.lock"
+      ],
       "labels": [],
       "arch": [
         "4",
@@ -291,7 +316,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": ""
+      "notes": "Built 10 Dec 2026: the kinds, records, events and views as frozen models in backend/src/mypaisa_agent/domain/ (kinds.py, records.py, members.py, access.py, money.py, and audit.py with a minimal AuditEvent); wealth/valuation.py (the fold of a record's events: last_figure, the last dated figure, where money moving in or out moves no figure until the next one is recorded; fixed_maturity, the principal as recorded until a figure is recorded; no accrual); repositories/records.py (the ports); registry/records.py (their DynamoDB adapters); services/records.py (RecordWriteService: register and append_event each one TransactWriteUnit holding the record, its event, its view, the event's index items, the idempotency key and one audit row, define_kind's unit the kind item, the idempotency key and its audit row; only the household's owner or an admin writes; an event dated after the household's today (Europe/London) or before the record's opening is refused; a correction of the figure always wins, dated figures win by latest effective date and on the same day by recorded order; a rate change moves the rate only when dated on or after the current rate's date); services/record_queries.py (reads under ARCHITECTURE 4.5's rule from domain/access.py; for the household's owner or an admin each question is one Query, for any other member the service reads on, past events they may not see, until a page is full, and every token it hands back is positioned at an event they may see); the wealth import-linter contracts in backend/pyproject.toml (wealth imports only domain; domain, repositories, registry and core never import wealth). Record status values: open, closed, matured, sold, deleted. MA-270's deferred R1-b5, R1-b6 (its key table), R1-f10 and R1-f12 are fixed here. Tests: backend/tests/unit/test_records_domain.py, test_wealth_valuation.py, test_record_services.py, test_registry_records.py, test_layer_contracts.py, backend/tests/integration/test_records.py. Left: the seed, which loads the first records and members as the system actor (MA-110); the table's TTL on expires_at (MA-393); a retried write told what it made, a reused key refused, and the idempotency item's schema check (MA-394); the composition root (MA-388); a viewer's masked figures (MA-388 for Home, MA-396 for every other read); the principal from the authorizer (MA-75); the full AuditEvent (via values, run_id), the actions and entities beyond what the seed adds (MA-110), the kind's whole spec or its hash in the kind's audit row, and the audit head's schema check (MA-28); the walk of the anchored chain; records, events and kinds against their audit rows, index copies against their events, views against the fold of their events (MA-397, Planned); a member's history read bounded, so its time and cost tell nothing of what is hidden (MA-398); a kind's proposal, its status and the second check (MA-197); the reversal event type (MA-205, with the open question Reversal phase on its row, MA-201's and MA-309's, about phase 2's Undo); the daily NetWorth series (MA-94); whether a fixed_maturity principal correction writes a RECVAL# copy, so a holding's valuation history shows it: MA-400, put to Arun (R4-b3); valuation methods past last_figure and fixed_maturity: their phases."
     },
     {
       "key": "MA-28",
@@ -307,7 +332,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "MA-270 (10 Dec 2026) built the chain mechanism: TransactWriteUnit in backend/src/mypaisa_agent/registry/uow.py commits a change with one hash-chained audit row, moves the AUDITHEAD item under a condition and refuses a commit with no audit row. MA-28 builds the AuditEvent model with its 4.1 fields and the write path every change goes through (with MA-27's write service). Noted from MA-270's review: the weekly chain check (ARCHITECTURE 4.6, AuditChainOk in 9) has no story yet."
+      "notes": "MA-270 (10 Dec 2026) built the chain mechanism: TransactWriteUnit in backend/src/mypaisa_agent/registry/uow.py commits a change with one hash-chained audit row, moves the AUDITHEAD item under a condition and refuses a commit with no audit row. MA-27 (10 Dec 2026, PR #206) built a minimal AuditEvent (backend/src/mypaisa_agent/domain/audit.py) and the audit row on every records write (services/records.py); MA-28 completes the full AuditEvent: ARCHITECTURE 4.1's via values (today a via from the event's source, chat for a kind, and no run_id), the actions and entities beyond what the seed adds (MA-110), a run setting run_id, reading rows back, and the test that fails a write around the service. MA-28 puts the kind's whole spec, or its hash, in the kind's audit row (today a kind's row records its kind, version and valuation method). Noted from MA-270's review: the weekly chain check (ARCHITECTURE 4.6, AuditChainOk in 9) is MA-397's, with the reconciliation of records and events with their audit rows; the chain is unkeyed, so it finds an edit only by someone who does not re-chain the rows after it, and MA-397 anchors the chain. MA-28 also checks the audit head's schema_version on read (ARCHITECTURE 4.1; read without it today)."
     },
     {
       "key": "MA-29",
@@ -648,7 +673,7 @@
           "board": "Browser \u00b7 You, states \u00b7 Light"
         }
       ],
-      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: /invite is drawn behind a card, Confirm and the second check (as MA-102), while the Agent Journey page shows the link at once. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Its undrawn items still apply and are drawn on the iOS boards before it starts. Drawn: cancelling an invite: a card, Confirm, the second check and an audit row (b2 and c1 cancel at once; fix made, waiting on MA-160). Drawn: the invite page at dashboard(-dev).mypaisapp.com/join/<token> opened on a device without the app: what MyPaisa is, where to get it (TestFlight while it is private), and that the link works once (served by MA-73). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). MA-301 (Arun, 2 Nov 2026, e 1a; settled 23 Nov: \"Browser joins\"): the invite page a browser shows is now a join page, Continue with Apple and Continue with Google creating the member, then a passkey offer; it supersedes the page above that said where to get the app. Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-32/decision.md. Drawn: the web's cancel-an-invite card and the first-run setup row, which left Web v4 \u00b7 Login, invite and responsive when MA-185 redrew its section 1 as 1b (25 Nov 2026); iOS still draws iPhone \u00b7 Cancel invite confirm \u00b7 Dark (on Web v4 \u00b7 Members and invites 1a)",
+      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: /invite is drawn behind a card, Confirm and the second check (as MA-102), while the Agent Journey page shows the link at once. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Its undrawn items still apply and are drawn on the iOS boards before it starts. Drawn: cancelling an invite: a card, Confirm, the second check and an audit row (b2 and c1 cancel at once; fix made, waiting on MA-160). Drawn: the invite page at dashboard(-dev).mypaisapp.com/join/<token> opened on a device without the app: what MyPaisa is, where to get it (TestFlight while it is private), and that the link works once (served by MA-73). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). MA-301 (Arun, 2 Nov 2026, e 1a; settled 23 Nov: \"Browser joins\"): the invite page a browser shows is now a join page, Continue with Apple and Continue with Google creating the member, then a passkey offer; it supersedes the page above that said where to get the app. Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-32/decision.md. Drawn: the web's cancel-an-invite card and the first-run setup row, which left Web v4 \u00b7 Login, invite and responsive when MA-185 redrew its section 1 as 1b (25 Nov 2026); iOS still draws iPhone \u00b7 Cancel invite confirm \u00b7 Dark (on Web v4 \u00b7 Members and invites 1a). A lookup before the household is known (ARCHITECTURE 4.1, the keys): an invite by its token on /join/<token>, not keyed yet; the lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.",
       "undrawn": [],
       "code": [
         "web/src/lib/auth/invite.test.ts",
@@ -680,8 +705,18 @@
       "type": "Story",
       "epic": "MA-187",
       "phase": 2,
-      "summary": "Each member's records have their owners, and a joint record has two owners with their shares",
-      "status": "To Do",
+      "summary": "Each member's records have their owners, and a joint record has two or more owners with their shares",
+      "status": "In Progress",
+      "code": [
+        "backend/src/mypaisa_agent/domain/records.py",
+        "backend/src/mypaisa_agent/domain/members.py",
+        "backend/src/mypaisa_agent/domain/access.py",
+        "backend/src/mypaisa_agent/services/records.py",
+        "backend/src/mypaisa_agent/services/record_queries.py",
+        "backend/tests/unit/test_record_services.py",
+        "backend/tests/unit/test_records_domain.py",
+        "backend/tests/integration/test_records.py"
+      ],
       "labels": [],
       "arch": [
         "4.1",
@@ -690,7 +725,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": ""
+      "notes": "Built 10 Dec 2026: a record's owners are one or more owners, with exact shares summing to 100; with none given, the member it is registered for owns all of it (backend/src/mypaisa_agent/domain/records.py, domain/members.py, checked in services/records.py, whose register audit row records the owners with their shares); reads under ARCHITECTURE 4.5's rule (domain/access.py, services/record_queries.py): the household's owner or an admin sees every record, a member their own and those of members who share their detail, and a viewer the records of members who share their detail, nothing else. Tests: backend/tests/unit/test_record_services.py, backend/tests/unit/test_records_domain.py, backend/tests/integration/test_records.py. Left: a member turning sharing their detail on or off, and whether a joint record needs every owner to share (MA-395); members written by the app: MA-32 (the owner and invites), MA-168 and MA-185 (joining), MA-308 (the admin role), MA-102 (pausing) and MA-172 (leaving); the household's members seeded (MA-110); a viewer's masked figures (MA-388 for Home, MA-396 for every other read); the principal from the authorizer (MA-75); the ISA, GIA and SIPP kinds (MA-206, phase 5); the cash and savings kinds, and the card that names a record's owner (MA-203). Settled by the plan: the viewer reads whatever members share (ARCHITECTURE 4.5); the code had shown a viewer nothing, and now follows 4.5. Left (11 Dec 2026, round 2): a member's history read bounded, so its time and cost tell nothing of what is hidden (MA-398)."
     },
     {
       "key": "MA-34",
@@ -698,7 +733,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Design the Portfolio card and the Confirm card before they are built",
-      "status": "In Progress",
+      "status": "Done",
       "code": [
         "ios/MyPaisaCore/Testing/TestIDs.swift",
         "web/src/lib/api/queries.ts",
@@ -776,7 +811,7 @@
           "board": "iPhone · Guided flows & long-list picker · Light"
         }
       ],
-      "notes": "Both cards were drawn under MA-101 in Warm ledger (picked 24 Oct 2026): the Portfolio card as rich message, privacy mode and HTML fallback; the Confirm card with one unsure field. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). The content and order Arun picked for the earlier boards carry over; only the iOS rendering awaits his look. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; e1, the built Confirm card with the unsure mark, Undo and an offline Try again. Spec: Web v4 · Portfolio and Confirm cards.",
+      "notes": "Both cards were drawn under MA-101 in Warm ledger (picked 24 Oct 2026): the Portfolio card as rich message, privacy mode and HTML fallback; the Confirm card with one unsure field. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). The content and order Arun picked for the earlier boards carry over; only the iOS rendering awaits his look. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; e1, the built Confirm card with the unsure mark, Undo and an offline Try again. Spec: Web v4 · Portfolio and Confirm cards. Its Undo waits on MA-205's open question (Reversal phase): the reversal event type Undo writes comes in phase 2 with the one write service (MA-201), or in phase 4 with MA-205 (MA-27 review, 11 Dec 2026).",
       "undrawn": []
     },
     {
@@ -1570,7 +1605,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": ""
+      "notes": " The price lookup names its key in its own story before it is built: instruments and prices are shared across households, outside any one household's partition (ARCHITECTURE 4.1, MA-27 review)."
     },
     {
       "key": "MA-42",
@@ -1586,7 +1621,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": ""
+      "notes": " The price lookup names its key in its own story before it is built: instruments and prices are shared across households, outside any one household's partition (ARCHITECTURE 4.1, MA-27 review)."
     },
     {
       "key": "MA-43",
@@ -2179,7 +2214,7 @@
           "board": "Browser \u00b7 Login, Refusals & Invite Landing \u00b7 Phone 390"
         }
       ],
-      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Its undrawn items still apply and are drawn on the iOS boards before it starts. Settled: Second check to add a sign-in: no, a fresh sign-in only (Arun, 29 Oct 2026). The member completes the new provider's sign-in from You, the link is an audit row, and the first sign-in with it on a device the member has not used before sends the new-device message (ARCHITECTURE 4.5, \"More than one way in\"); the board iPhone \u00b7 Sign-in methods already draws it so. Drawn: the message Asha gets when the owner unlinks one of her sign-ins (a change to her sign-in is never silent; the owner can only unlink, ARCHITECTURE 4.5). Drawn: the Link a Google account page's refusal after a code, on the web's Telegram-era flow (Wealth): taken out with that flow, or redrawn for adding a second sign-in, as MA-185 lists it (fix made, waiting on MA-160). Drawn: iPhone \u00b7 Sign-in methods' Remove control, its Confirm, and its outcomes: removing the last method refused, and a method removed while a device uses it signing that device out; and adding a method already linked to someone else, refused. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279).",
+      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Its undrawn items still apply and are drawn on the iOS boards before it starts. Settled: Second check to add a sign-in: no, a fresh sign-in only (Arun, 29 Oct 2026). The member completes the new provider's sign-in from You, the link is an audit row, and the first sign-in with it on a device the member has not used before sends the new-device message (ARCHITECTURE 4.5, \"More than one way in\"); the board iPhone \u00b7 Sign-in methods already draws it so. Drawn: the message Asha gets when the owner unlinks one of her sign-ins (a change to her sign-in is never silent; the owner can only unlink, ARCHITECTURE 4.5). Drawn: the Link a Google account page's refusal after a code, on the web's Telegram-era flow (Wealth): taken out with that flow, or redrawn for adding a second sign-in, as MA-185 lists it (fix made, waiting on MA-160). Drawn: iPhone \u00b7 Sign-in methods' Remove control, its Confirm, and its outcomes: removing the last method refused, and a method removed while a device uses it signing that device out; and adding a method already linked to someone else, refused. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). A lookup before the household is known (ARCHITECTURE 4.1, the keys): a passkey by its credential id, not keyed yet; the lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.",
       "undrawn": [],
       "open": []
     },
@@ -3449,7 +3484,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "MA-387 (10 Dec 2026) hands this story the local seed: it seeds household-v5, the web app's default figure set since MA-380 (not household-v4), through MA-27's write service with its audit rows (actor system:migration), so it waits for MA-27; scripts/seed.sh local|dev, called by scripts/local/stack.sh seed with MYPAISA_DYNAMODB_ENDPOINT; and the owner's load behind stack.sh seed --owner (MYPAISA_SEED_FILE, his git-ignored .local/household-local.json, into the volume mypaisa-local-ddb-owner), which refuses any endpoint but loopback, any environment but local, and runs only by the owner (never under CLAUDECODE); stack.sh already refuses seed --owner unless that volume is up. Settled: Phase of the seed. Arun, 10 Dec 2026: MA-110 moves to phase 2 (MA-187), after MA-27's write service it writes through; phase 0's exit no longer waits for the seed household, and phase 2's exit has it loaded."
+      "notes": "MA-387 (10 Dec 2026) hands this story the local seed: it seeds household-v5, the web app's default figure set since MA-380 (not household-v4), through MA-27's write service with its audit rows (actor system:migration), so it waits for MA-27; scripts/seed.sh local|dev, called by scripts/local/stack.sh seed with MYPAISA_DYNAMODB_ENDPOINT; and the owner's load behind stack.sh seed --owner (MYPAISA_SEED_FILE, his git-ignored .local/household-local.json, into the volume mypaisa-local-ddb-owner), which refuses any endpoint but loopback, any environment but local, and runs only by the owner (never under CLAUDECODE); stack.sh already refuses seed --owner unless that volume is up. Settled: Phase of the seed. Arun, 10 Dec 2026: MA-110 moves to phase 2 (MA-187), after MA-27's write service it writes through; phase 0's exit no longer waits for the seed household, and phase 2's exit has it loaded. From MA-27 (10 Dec 2026): the write service takes only a member who is the household's owner or an admin; the seed writes as system:migration, so it needs a system actor in RecordWriteService. The seed writes household-v5's members (MEMBER# items) and its records through the write service, each with its audit row, as the system actor. It seeds the members and the first records as the system actor, each member with its own audit row; MA-28's full AuditEvent and MA-32's member write in the app come later, neither needed first (home-slice-design \u00a79: MA-270, MA-27 with MA-33, MA-110, then Home). MA-110 adds what the seed needs to the write service: the system actor (`system:migration`), a member write whose audit rows carry `entity: member`, and `via: migration` on the kinds and records it writes."
     },
     {
       "key": "MA-111",
@@ -4612,7 +4647,7 @@
           "board": "iPhone \u00b7 Sign-in refused & first-run setup \u00b7 Light"
         }
       ],
-      "notes": "Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279).",
+      "notes": "Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). A lookup before the household is known (ARCHITECTURE 4.1, the keys): a member by their Apple or Google sub at sign-in, not keyed yet; the lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.",
       "undrawn": []
     },
     {
@@ -5882,7 +5917,7 @@
           "board": "Browser \u00b7 Join, the link already used \u00b7 Phone 390 \u00b7 Light"
         }
       ],
-      "notes": "The login board was picked with Telegram's button on it; MA-161 redrew it (Browser \u00b7 Login in Browser 2.dc.html), so it is planned again until Arun looks at it in this story's options round. Drawn: the sign-in page with Sign in with Apple, Google and a passkey, without Telegram. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Drawn: the Prototype's Login link to the Telegram-era Link a Google account flow, removed or redrawn for adding a second sign-in (Prototype, Wealth; MA-161). Drawn: Browser \u00b7 Login's refusals: an account linked to nobody, and a member removed or paused (an invite link opened in a browser shows MA-32's invite page, not the login page; joining is in the iPhone app, ARCHITECTURE 4.5). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). MA-301 (23 Nov 2026): an invite link in a browser shows the join page, which creates the member; \"a browser never joins\" is overturned. Options round on 25 Nov 2026 (docs/design/reviews/MA-185/, the private Artifact https://claude.ai/artifact/3Qi16PACWiVmD4WAtYnqAs): 1a one card, 1b the navy door, 1c a sheet over the app. Picked by Arun on 25 Nov 2026: 1b (\"For login, I want Navy door option\"), carried into Web v4 \u00b7 Login, invite and responsive (sections 1 and 3 redrawn; the cited set names kept, now the eight 1b pages at 1440 and at 390) and the two sign-in boards of Web v4 \u00b7 Shell and chat. The round's four questions stand as drawn until Arun says otherwise: a removed member meets the isn't-linked page; the passkey offer once per browser, after the first Apple or Google sign-in there; no Get MyPaisa for iPhone link; Google's own button, the join page included. Built on stubbed data, web only (Arun, 25 Nov 2026: the web app first, then iOS): the sign-in and join pages of 1b without the shell; a stub session on the browser, so the app opens signed out on /sign-in, Apple, Google or a passkey (stubbed, no network) lands on Home, with the passkey offer once per browser after a first Apple or Google sign-in; an invite link (/join/<token>) shows the join page, then the offer (You're in the Dutta household), then Home as the member who joined; a Sign out row on More. Review switches: /sign-in?state=waiting|offline|noanswer|unlinked|paused|passkey, /join/used, /join/expired; ?as=, ?stub=, ?checkin=, ?forecast= and ?local count as signed in. Filled by judgement (Arun, 25 Nov 2026), to be checked by eye: the expired link's words; Joining\u2026 while joining; two halves from 1024 px, a band above the buttons below; a passkey sign-in skips the offer; the stub waits 700 ms so the waiting state shows. Not built here: real sign-in, the cookie and CORS (MA-109, MA-143, MA-73), iOS. Settled: the four defaults the pick left open (decision.md, For Arun to settle with the pick) stand as drawn, Arun, 25 Nov 2026: \"Keep all four\": a removed member meets the isn't-linked page with no line of its own; the passkey is offered once per browser; no Get MyPaisa for iPhone link; Google's own button everywhere, the join page included (ARCHITECTURE 4.5). Sign out at the sidebar's foot (Arun, 25 Nov 2026, on the built app: \"Where is logout button?\"; he picked the sidebar's foot): from 1024 px the member's name and role and a Sign out button under Admin center; under 1024 px the last row on More. Noted on Web v4 \u00b7 Shell and chat.",
+      "notes": "The login board was picked with Telegram's button on it; MA-161 redrew it (Browser \u00b7 Login in Browser 2.dc.html), so it is planned again until Arun looks at it in this story's options round. Drawn: the sign-in page with Sign in with Apple, Google and a passkey, without Telegram. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Drawn: the Prototype's Login link to the Telegram-era Link a Google account flow, removed or redrawn for adding a second sign-in (Prototype, Wealth; MA-161). Drawn: Browser \u00b7 Login's refusals: an account linked to nobody, and a member removed or paused (an invite link opened in a browser shows MA-32's invite page, not the login page; joining is in the iPhone app, ARCHITECTURE 4.5). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). MA-301 (23 Nov 2026): an invite link in a browser shows the join page, which creates the member; \"a browser never joins\" is overturned. Options round on 25 Nov 2026 (docs/design/reviews/MA-185/, the private Artifact https://claude.ai/artifact/3Qi16PACWiVmD4WAtYnqAs): 1a one card, 1b the navy door, 1c a sheet over the app. Picked by Arun on 25 Nov 2026: 1b (\"For login, I want Navy door option\"), carried into Web v4 \u00b7 Login, invite and responsive (sections 1 and 3 redrawn; the cited set names kept, now the eight 1b pages at 1440 and at 390) and the two sign-in boards of Web v4 \u00b7 Shell and chat. The round's four questions stand as drawn until Arun says otherwise: a removed member meets the isn't-linked page; the passkey offer once per browser, after the first Apple or Google sign-in there; no Get MyPaisa for iPhone link; Google's own button, the join page included. Built on stubbed data, web only (Arun, 25 Nov 2026: the web app first, then iOS): the sign-in and join pages of 1b without the shell; a stub session on the browser, so the app opens signed out on /sign-in, Apple, Google or a passkey (stubbed, no network) lands on Home, with the passkey offer once per browser after a first Apple or Google sign-in; an invite link (/join/<token>) shows the join page, then the offer (You're in the Dutta household), then Home as the member who joined; a Sign out row on More. Review switches: /sign-in?state=waiting|offline|noanswer|unlinked|paused|passkey, /join/used, /join/expired; ?as=, ?stub=, ?checkin=, ?forecast= and ?local count as signed in. Filled by judgement (Arun, 25 Nov 2026), to be checked by eye: the expired link's words; Joining\u2026 while joining; two halves from 1024 px, a band above the buttons below; a passkey sign-in skips the offer; the stub waits 700 ms so the waiting state shows. Not built here: real sign-in, the cookie and CORS (MA-109, MA-143, MA-73), iOS. Settled: the four defaults the pick left open (decision.md, For Arun to settle with the pick) stand as drawn, Arun, 25 Nov 2026: \"Keep all four\": a removed member meets the isn't-linked page with no line of its own; the passkey is offered once per browser; no Get MyPaisa for iPhone link; Google's own button everywhere, the join page included (ARCHITECTURE 4.5). Sign out at the sidebar's foot (Arun, 25 Nov 2026, on the built app: \"Where is logout button?\"; he picked the sidebar's foot): from 1024 px the member's name and role and a Sign out button under Admin center; under 1024 px the last row on More. Noted on Web v4 \u00b7 Shell and chat. Lookups before the household is known (ARCHITECTURE 4.1, the keys): a member by their Apple or Google sub at sign-in, and a passkey by its credential id, not keyed yet; each lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.",
       "undrawn": [
         "an expired invite link (a note on the board, not a frame; built by judgement as the used page with the time it ended)",
         "a passkey this device does not hold",
@@ -7046,8 +7081,11 @@
           "board": "Browser · Correct in place f1, a queued correction refused, phone · Dark"
         }
       ],
-      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; f1, in the row, the same on every page. Spec: Web v4 · Correct in place. Still to draw, from the pick's answers: a queued correction refused because the record moved while it waited. Drawn: a queued correction refused because the record moved while it waited (Web v4 · Correct in place, two frames added 1 Dec 2026 from the build: Budget's Eating out, refused once back online, \"Changed at another door\" over the other door's line).",
-      "undrawn": []
+      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; f1, in the row, the same on every page. Spec: Web v4 · Correct in place. Still to draw, from the pick's answers: a queued correction refused because the record moved while it waited. Drawn: a queued correction refused because the record moved while it waited (Web v4 · Correct in place, two frames added 1 Dec 2026 from the build: Budget's Eating out, refused once back online, \"Changed at another door\" over the other door's line). Reversal phase is open on this row as on MA-205's and MA-309's: the Undo phase 2 offers (MA-34 e1, MA-309's close) writes a reversal event, never a delete, through this write service, and which story brings that event type is Arun's to settle (MA-27 review round 3, R3-b2, 11 Dec 2026).",
+      "undrawn": [],
+      "open": [
+        "Reversal phase: phase 2's Undo (the one write service, MA-201; MA-309's close) comes before MA-205 (phase 4). Does the reversal event type come in phase 2 with MA-201, or does MA-205 bring it, with phase 2's Undo waiting for it?"
+      ]
     },
     {
       "key": "MA-203",
@@ -7520,7 +7558,10 @@
           "board": "Browser \u00b7 Check-ins: several due at once, phone"
         }
       ],
-      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Picked on MA-193 (26 Oct 2026): the web shell 1a Chat beside, the dashboard 1a Net worth first, the check-in card 1b Paid as the Confirm, the Projection 1a the fan first; this row lists the picked boards and the states drawn in those styles. Drawn: the check-in cards in the web chat at desktop and 390 (MA-193 drew them on iPhone; the card JSON is the same), on Web v4 \u00b7 Check-ins.dc.html (MA-227). Built on stubbed data, web only (Arun, 25 Nov 2026: the web app first, then iOS): the check-in card 1b in the scripted chat, from Web v4 \u00b7 Check-ins, with the iPhone board's wording for the states the web board leaves out (Not yet, Different amount, the card bill, the masked card): Paid as the Confirm with Undo, Something else's Not yet, Different amount and Paid off in full, several due at once with All paid and One by one, Asha's card with no buttons. A tap records it in the stub and Home moves (the HDFC EMI: net worth up \u00a3254, What's due ticks to Done). With no daily worker, a check-in arrives only with ?checkin=emi or ?checkin=several in the address. Not built here: the worker and push, the toast and the roll, a Different amount over the EMI (MA-209), the card bill's minimum and part payments (MA-210), iOS.",
+      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Picked on MA-193 (26 Oct 2026): the web shell 1a Chat beside, the dashboard 1a Net worth first, the check-in card 1b Paid as the Confirm, the Projection 1a the fan first; this row lists the picked boards and the states drawn in those styles. Drawn: the check-in cards in the web chat at desktop and 390 (MA-193 drew them on iPhone; the card JSON is the same), on Web v4 \u00b7 Check-ins.dc.html (MA-227). Built on stubbed data, web only (Arun, 25 Nov 2026: the web app first, then iOS): the check-in card 1b in the scripted chat, from Web v4 \u00b7 Check-ins, with the iPhone board's wording for the states the web board leaves out (Not yet, Different amount, the card bill, the masked card): Paid as the Confirm with Undo, Something else's Not yet, Different amount and Paid off in full, several due at once with All paid and One by one, Asha's card with no buttons. A tap records it in the stub and Home moves (the HDFC EMI: net worth up \u00a3254, What's due ticks to Done). With no daily worker, a check-in arrives only with ?checkin=emi or ?checkin=several in the address. Not built here: the worker and push, the toast and the roll, a Different amount over the EMI (MA-209), the card bill's minimum and part payments (MA-210), iOS. Reversals (10 Dec 2026, MA-27 review R1-c13): the Undo its picked boards draw writes a reversal event, never a delete, through the write service with its audit row; MA-27 built no reversal event type, so this story adds it, unless Arun's answer to the open question (Reversal phase) moves it to MA-201 in phase 2.",
+      "open": [
+        "Reversal phase: phase 2's Undo (the one write service, MA-201; MA-309's close) comes before MA-205 (phase 4). Does the reversal event type come in phase 2 with MA-201, or does MA-205 bring it, with phase 2's Undo waiting for it?"
+      ],
       "code": [
         "web/src/lib/cards/checkin.ts",
         "web/src/lib/cards/checkin.test.ts",
@@ -8264,7 +8305,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": ""
+      "notes": " The price lookup names its key in its own story before it is built: instruments and prices are shared across households, outside any one household's partition (ARCHITECTURE 4.1, MA-27 review)."
     },
     {
       "key": "MA-212",
@@ -11226,7 +11267,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A typed DynamoDB single-table repository wraps boto3 TypeSerializer, mypy-boto3-dynamodb and TransactWriteUnit with Pydantic v2 marshaling, scan guard and signed cursor pagination",
-      "status": "In Progress",
+      "status": "Done",
       "code": [
         "backend/src/mypaisa_agent/registry/**",
         "backend/src/mypaisa_agent/domain/money.py",
@@ -11253,7 +11294,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Filed from MA-265 and MA-272 (28 Oct 2026): backend/src/mypaisa_agent/registry/ (keys.py, serde.py, client.py, uow.py, pagination.py) implementing the typed single-table DynamoDB repository on Pydantic v2, boto3 TypeSerializer/TypeDeserializer, mypy-boto3-dynamodb, ForbiddenScanError guard, HMAC-signed cursor pagination and TransactWriteUnit ahead of MA-27 and MA-28. Build time is covered by MA-27 and MA-28. MA-387 (10 Dec 2026), found on DynamoDB Local: DynamoDB keeps a number's value, not its digits (2050.00 comes back 2050), so Money quantizes an amount read back to its own currency's minor units and nothing is formatted from the stored string; the serde does not quantize a bare Decimal, and formatting a bare figure by its kind's spec is MA-27's (backend/tests/integration/test_dynamodb_local.py, backend/tests/integration/test_registry.py). Built 10 Dec 2026: backend/src/mypaisa_agent/domain/money.py (Money: a float refused, quantized to its own currency's minor units by Money itself); registry/keys.py; registry/serde.py (Pydantic model_dump(mode=\"python\"), Decimal kept as a DynamoDB number, no float at the wire); registry/client.py (DynamoTable: a Scan refused, spans with no values; put writes one item with no audit row, for tests and items that are not a household's change); registry/uow.py (TransactWriteUnit: put_new, put_versioned, delete_versioned, idempotency, one hash-chained audit row moving the AUDITHEAD item under a condition; refused with no audit row, past 100 items, or into another portfolio's partition; a row's ts never earlier than the head's); registry/pagination.py (HMAC-signed cursors bound to a scope, the key injected at run time); core/errors.py (InvalidInputError, 400, and the three named conflicts) mapped in api/problems.py; import-linter contracts in backend/pyproject.toml: domain, services and repositories never import the registry; the registry never imports api or services; api and core never import the registry; services, repositories, domain and core never import boto3 or botocore. Tests: backend/tests/unit/test_money.py, test_registry_keys.py, test_registry_serde.py, test_registry_client.py, test_registry_uow.py, test_registry_pagination.py, backend/tests/integration/test_registry.py. Left: the per-port adapter classes and the composition root api/container.py (MA-388, MA-27); the AuditEvent model with its 4.1 fields and the write service (MA-27, MA-28); the weekly chain check (4.6) has no story yet and is noted on MA-28; spans reaching a collector (MA-266); the cursor key's SSM parameter (MA-392)."
+      "notes": "Filed from MA-265 and MA-272 (28 Oct 2026): backend/src/mypaisa_agent/registry/ (keys.py, serde.py, client.py, uow.py, pagination.py) implementing the typed single-table DynamoDB repository on Pydantic v2, boto3 TypeSerializer/TypeDeserializer, mypy-boto3-dynamodb, ForbiddenScanError guard, HMAC-signed cursor pagination and TransactWriteUnit ahead of MA-27 and MA-28. Build time is covered by MA-27 and MA-28. MA-387 (10 Dec 2026), found on DynamoDB Local: DynamoDB keeps a number's value, not its digits (2050.00 comes back 2050), so Money quantizes an amount read back to its own currency's minor units and nothing is formatted from the stored string; the serde does not quantize a bare Decimal, and formatting a bare figure by its kind's spec is MA-27's (backend/tests/integration/test_dynamodb_local.py, backend/tests/integration/test_registry.py). Built 10 Dec 2026: backend/src/mypaisa_agent/domain/money.py (Money: a float refused, quantized to its own currency's minor units by Money itself); registry/keys.py; registry/serde.py (each field read from the model, so a Decimal stays a number, no float at the wire); registry/client.py (DynamoTable: a Scan refused, spans with no values; put writes one item with no audit row, for tests and items that are not a household's change); registry/uow.py (TransactWriteUnit: put_new, put_versioned, delete_versioned, idempotency, one hash-chained audit row moving the AUDITHEAD item under a condition; refused with no audit row, past 100 items, or into another portfolio's partition; a row's ts never earlier than the head's); registry/pagination.py (HMAC-signed cursors bound to a scope, the key injected at run time); core/errors.py (InvalidInputError, 400, and the three named conflicts) mapped in api/problems.py; import-linter contracts in backend/pyproject.toml: domain, services and repositories never import the registry; the registry never imports api or services; api and core never import the registry; services, repositories, domain and core never import boto3 or botocore. Tests: backend/tests/unit/test_money.py, test_registry_keys.py, test_registry_serde.py, test_registry_client.py, test_registry_uow.py, test_registry_pagination.py, backend/tests/integration/test_registry.py. Left: the composition root api/container.py (MA-388); the full AuditEvent with via and run_id (MA-28); the weekly chain check (4.6) is MA-397's; spans reaching a collector (MA-266); the cursor key's SSM parameter (MA-392). Built by MA-27 (PR #206): the per-port adapter classes (registry/records.py) and the write service (services/records.py) with a minimal AuditEvent. Merged in PR #205 (10 Dec 2026)."
     },
     {
       "key": "MA-388",
@@ -11264,13 +11305,15 @@
       "status": "To Do",
       "labels": [],
       "arch": [
+        "4.5",
         "8.3",
+        "11",
         "12.1"
       ],
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "The first screen done end to end (Arun, 10 Dec 2026: \"Each screen end to end\", Home first). Design: docs/backend/home-slice-design.md, slice H1 (H2 to H4 follow). No new screen: it serves the picked Home boards' documents from the backend; the golden test holds them equal to the web stub's. Depends on MA-387, MA-270, MA-27, MA-33, MA-110. Left on the stub until their screens, by card id: due (phase 4's check-ins), cash-flow (the Budget, phase 6), moved and saving (the attribution engine, MA-315), invested-owed (the Projection, phase 7). Who is asking on the laptop: the local app overrides the CurrentMember dependency from the stub's bearer token, so no header path enters backend/src (review round 1 of MA-387, R1-c3). Settled: Server-composed screens. Arun, 10 Dec 2026: the backend composes each screen's document, words included (its labels, captions and sentences with its figures), so both doors show the same text; the golden test holds the documents equal to the stub's figure for figure and word for word (ARCHITECTURE 12.1)."
+      "notes": "The first screen done end to end (Arun, 10 Dec 2026: \"Each screen end to end\", Home first). Design: docs/backend/home-slice-design.md, slice H1 (H2 to H4 follow). No new screen: it serves the picked Home boards' documents from the backend; the golden test holds them equal to the web stub's. Depends on MA-387, MA-270, MA-27, MA-33, MA-110. Left on the stub until their screens, by card id: due (phase 4's check-ins), cash-flow (the Budget, phase 6), moved and saving (the attribution engine, MA-315), invested-owed (the Projection, phase 7). Who is asking on the laptop: the local app overrides the CurrentMember dependency from the stub's bearer token, so no header path enters backend/src (review round 1 of MA-387, R1-c3). Settled: Server-composed screens. Arun, 10 Dec 2026: the backend composes each screen's document, words included (its labels, captions and sentences with its figures), so both doors show the same text; the golden test holds the documents equal to the stub's figure for figure and word for word (ARCHITECTURE 12.1). A viewer gets the household's overview with its figures masked, as privacy mode masks them, applied by the api from the asker's role (ARCHITECTURE 4.5, 11); a test proves it. Masking every other read is MA-396's."
     },
     {
       "key": "MA-392",
@@ -11291,6 +11334,40 @@
       "boards": [],
       "notes": "Filed 10 Dec 2026 from MA-270's review round 1 (R1-b2): MA-270's CursorCodec (backend/src/mypaisa_agent/registry/pagination.py) takes its HMAC key at run time and no setting holds it; this task makes the key's SSM SecureString parameter per environment in Terraform with a write-only placeholder (value_wo), Arun puts the value by hand after the apply (.claude/rules/aws-changes.md), and the composition root (MA-388) reads it at run time. Infrastructure only, no product UI.",
       "code": []
+    },
+    {
+      "key": "MA-393",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A request's idempotency key expires after 30 days through the table's TTL, in Terraform and on the laptop alike",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "4.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Left by MA-27 (10 Dec 2026): every write keeps an IDEMPOTENCY item with expires_at 30 days on (IDEMPOTENCY_RETENTION in registry/uow.py), but the table has no TTL yet, so the keys are kept for good until this lands. The same TTL attribute, expires_at, also clears Presence, StreamEvent, PendingAction, RunRecord (90 days, \u00a79.1), ChatTurn (90 days) and MessageSeen items; Powertools' idempotency records must set expiry_attr=\"expires_at\". An Invite's and a ChangeRequest's expires_at is a deadline, and the TTL clears them only after it. The table's Terraform comment (infra/modules/mypaisa/main.tf) still says its access patterns come with the registry; this story words it as built when it adds the TTL (MA-27 review R1-c12)."
+    },
+    {
+      "key": "MA-394",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A retried write is told what it made, and a reused idempotency key with a different request is refused",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "4.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Left by MA-27 (10 Dec 2026, PR #206 review R1-f5): every write stores its request hash beside its idempotency key and nothing reads it yet, so a retry cannot learn the record it made and a key reused for another request is told it was made. This task tells a retry what it made, refuses another request under the same key, and checks the idempotency item's schema_version (made(), ARCHITECTURE 4.1; read without it today)."
     },
     {
       "key": "MA-271",
@@ -11976,7 +12053,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Arun, 2 Nov 2026: \"lets do this\" (refresh Antigravity's copy of the rules). agy-bridge refused: .claude/rules/independent-review.md was 28.5 KB, and a safety rule over 24,000 bytes cannot be always on in Antigravity. Its design-board lessons (1 and 21 in part, 9 to 11, 13, 19, 24 to 31, 37 to 39) move with their numbers to docs/qa/checklist.md, the checklist MA-304's QA applies; the rule points to it.",
+      "notes": "Arun, 2 Nov 2026: \"lets do this\" (refresh Antigravity's copy of the rules). agy-bridge refused: .claude/rules/independent-review.md was 28.5 KB, and a safety rule over 24,000 bytes cannot be always on in Antigravity. Its design-board lessons (1 and 21 in part, 9 to 11, 13, 19, 24 to 31, 37 to 39) move with their numbers to docs/qa/checklist.md, the checklist MA-304's QA applies; the rule points to it. MA-27 review round 3 (R3-d5, 11 Dec 2026): It passed 24 KB again at MA-387; Planned: MA-399 moves lessons out and adds the check that keeps it under.",
       "code": [
         ".claude/rules/independent-review.md",
         "docs/qa/checklist.md"
@@ -12082,8 +12159,11 @@
           "board": "Browser · Close the car loan g1, closed · Light"
         }
       ],
-      "notes": "MA-307: deletion only through the chat (Arun, 2 Nov 2026); the record is marked deleted, restorable, its history and files kept. Its card is still to draw (/design-first). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; g1, before → after line by line, a red Confirm for deletes, the second check for every delete. Spec: Web v4 · Delete and restore. Drawn: The delete card with what goes and what moves. Drawn: The restore card. Still to draw, from the pick's answers: the close card after Paid off. Drawn: the close card after Paid off (9 Dec 2026, section gclose: Browser · Close the car loan g1, paid off · Light; its phone frame; and closed). A close takes no second check (ARCHITECTURE 4.5 lists deleting and restoring, and nothing else) and offers Undo until the record next changes (4.10, MA-34 e1). Started 9 Dec 2026 without the start check, by Arun's choice. Built 9 Dec 2026 on stub data as drawn except: names and figures are household-v5's; the card's EMIs and left over read 'EMIs a month' (the budget's left over comes from the figure set, not the records); 'invested passes owed' reads invested against owed today (the crossing month is precomputed in the set's run); the Projection moves by a stub approximation (a deleted debt adds its balance now, rising to its payments left by its end), not the engine's run; the close card names no paying account (v5's car loan names none) and its Edit has nothing to edit yet; Audit's restore words name the record in full; the answered question folds to its answer; the later chip, Audit's 'Deleted, restorable' group and the Files states for a deleted record are not built; Home's hero shows the delete with its existing delta pill. Deleting an event is not built, and words that fit more than one record get 'no record called' rather than 'which one?'. Left for the backend, and MA-309 stays In Progress after its PR merges until it lands (Arun, 25 Nov 2026): the write service's delete and restore with the second check on the api, the status on the record, the audit rows in the store, the engine's Projection run without the record, and deleting an event.",
+      "notes": "MA-307: deletion only through the chat (Arun, 2 Nov 2026); the record is marked deleted, restorable, its history and files kept. Its card is still to draw (/design-first). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; g1, before → after line by line, a red Confirm for deletes, the second check for every delete. Spec: Web v4 · Delete and restore. Drawn: The delete card with what goes and what moves. Drawn: The restore card. Still to draw, from the pick's answers: the close card after Paid off. Drawn: the close card after Paid off (9 Dec 2026, section gclose: Browser · Close the car loan g1, paid off · Light; its phone frame; and closed). A close takes no second check (ARCHITECTURE 4.5 lists deleting and restoring, and nothing else) and offers Undo until the record next changes (4.10, MA-34 e1). Started 9 Dec 2026 without the start check, by Arun's choice. Built 9 Dec 2026 on stub data as drawn except: names and figures are household-v5's; the card's EMIs and left over read 'EMIs a month' (the budget's left over comes from the figure set, not the records); 'invested passes owed' reads invested against owed today (the crossing month is precomputed in the set's run); the Projection moves by a stub approximation (a deleted debt adds its balance now, rising to its payments left by its end), not the engine's run; the close card names no paying account (v5's car loan names none) and its Edit has nothing to edit yet; Audit's restore words name the record in full; the answered question folds to its answer; the later chip, Audit's 'Deleted, restorable' group and the Files states for a deleted record are not built; Home's hero shows the delete with its existing delta pill. Deleting an event is not built, and words that fit more than one record get 'no record called' rather than 'which one?'. Left for the backend, and MA-309 stays In Progress after its PR merges until it lands (Arun, 25 Nov 2026): the write service's delete and restore with the second check on the api, the status on the record, the audit rows in the store, the engine's Projection run without the record, and deleting an event. The close card's Undo waits on MA-205's open question (Reversal phase): the reversal event type Undo writes comes in phase 2 with the one write service (MA-201), or in phase 4 with MA-205 (MA-27 review, 11 Dec 2026).",
       "undrawn": [],
+      "open": [
+        "Reversal phase: phase 2's Undo (the one write service, MA-201; MA-309's close) comes before MA-205 (phase 4). Does the reversal event type come in phase 2 with MA-201, or does MA-205 bring it, with phase 2's Undo waiting for it?"
+      ],
       "code": [
         "ios/MyPaisaCore/Testing/TestIDs.swift",
         "web/src/lib/api/audit.ts",
@@ -13820,6 +13900,47 @@
       ]
     },
     {
+      "key": "MA-395",
+      "type": "Story",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "A member chooses in You whether the household sees their detail, and the choice decides what others read",
+      "status": "To Do",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "4.1",
+        "4.5"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 11 Dec 2026 from MA-27 and MA-33 (PR #206): a member's share_detail decides what other members and viewers read (ARCHITECTURE 4.5; services/record_queries.py since MA-33), and nothing lets a member set it yet. No board yet: its design-first round draws the setting in You at both doors before it starts.",
+      "open": [
+        "Joint record: a record owned jointly by a member who shares and one who does not is visible today to everyone who may see the sharer's records, the other owner's share included. Is that right, or does a joint record need every owner to share?"
+      ]
+    },
+    {
+      "key": "MA-397",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A weekly job walks the audit chain and checks every record and event against its audit row",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "4.6",
+        "9"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 11 Dec 2026 from MA-27's review (PR #206): the weekly check of ARCHITECTURE 4.6 (AuditChainOk in 9). It walks each household's audit chain from its head, so an edited or missing audit row is found, and checks every record and event item against its audit row, so an edited record or event, which leaves its audit row as it was, is found too. The chain is unkeyed, so it finds an edit only by someone who does not re-chain the rows after it: MA-397 anchors the chain (the head's hash copied where the app's role cannot write, or an HMAC key that role cannot read), and its walk also checks each event's index copies against the event, each view against the fold of its events, and each kind's spec against its audit row (once MA-28 puts the kind's whole spec or its hash in its row) (widened 11 Dec 2026, MA-27 review round 3, R3-c2 and R3-c3). MA-270's and MA-28's notes named the weekly chain check with no story until this task. No product UI. Moved to phase 2 (MA-187) on 11 Dec 2026: the audit rows it walks first exist in phase 2 (MA-27, MA-28)."
+    },
+    {
       "key": "MA-361",
       "type": "Task",
       "epic": "MA-9",
@@ -14277,6 +14398,81 @@
         "web/src/lib/stub/portfolio.test.ts",
         "web/src/lib/components/chat/portfolio.test.ts",
         "web/src/lib/chat/portfolio.test.ts"
+      ]
+    },
+    {
+      "key": "MA-396",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A viewer's figures come from the api masked, on every screen and in the chat",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "4.5",
+        "11"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 11 Dec 2026 from MA-27 and MA-33 (PR #206): a viewer reads the records of members who share their detail (ARCHITECTURE 4.5) with every figure masked, as privacy mode masks them, applied by the api from the asker's role (ARCHITECTURE 11). MA-388 masks Home's overview; this story masks every other read, on every screen and in the chat. No UI of its own: the screens draw masked figures as privacy mode does."
+    },
+    {
+      "key": "MA-398",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A member's history read is bounded, and its time and cost tell nothing of the records they may not see",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "4.1",
+        "4.5"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Left by MA-27 (11 Dec 2026, PR #206 review R2-f6): a member's read goes on past hidden events until a page is full, so no token sits on one; it has no bound, and its timing tells roughly how many hidden events it passed."
+    },
+    {
+      "key": "MA-399",
+      "type": "Task",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The review rule file is back under the 24 KB an Antigravity rule can hold, and a check keeps it there",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "15"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 11 Dec 2026 from MA-27's review round 3 (PR #206, R3-d5): .claude/rules/independent-review.md passed the 24 KB an Antigravity rule can hold at MA-387 (26,225 bytes at round 3), while the rule, PLAN and docs/qa/checklist.md said it stayed under. This task moves lessons out, as MA-306 moved the design-board lessons to docs/qa/checklist.md, and adds a check that fails when the rule passes 24 KB. No product UI."
+    },
+    {
+      "key": "MA-400",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "The records say what the registry does at its edges: TTL deadlines, Powertools items, early lookups, viewer masking by phase, valuation history and the explainers",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "4.1",
+        "4.5",
+        "11"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 11 Dec 2026 from MA-27's review round 3 (PR #206), the records half of findings no gate measures: the table's TTL clears Invites, ChangeRequests and PendingActions on their deadline expires_at, against the expired-invite screens, the ChangeRequest statuses and the refused Confirm (R3-c4); the Powertools idempotency items in the core table carry no schema_version and no named key, and the RunRecord, ChatTurn and MessageSeen rows no expires_at (R3-c5), while MA-393 (phase 2) clears phase-1 items whose stories do not name the TTL (R3-b5); the lookups made before the household is known leave out the sign-in nonce and the WebAuthn challenge, and MA-388 reads rates first (R3-c6); a viewer's masking is worded as privacy mode in MA-388, MA-396 and PLAN but as the tracker's standard user in ARCHITECTURE 11 (R3-b7), and the read stories after phase 2 do not name viewer masking (R3-b3); a fixed_maturity principal correction moves the figure but writes no RECVAL# copy, so the valuation history misses it (R3-c14), and whether a fixed_maturity principal correction writes a RECVAL# copy, so a holding's valuation history shows it: MA-400, put to Arun (R4-b3); the explainers: the stack page's GIF 05 still shows registry/repository.py (R3-c10), MA-33's old summary in the explainer and the pages it feeds (R2-c13), and docs/design/agent-journey.html still puts the events themselves in the audit chain (R3-c1's agent-journey half). No product UI.",
+      "open": [
+        "Valuation history: a correction of a fixed_maturity principal moves the figure but writes no RECVAL# copy. Should a holding's valuation history show it, or does it hold only recorded figures?"
       ]
     },
     {

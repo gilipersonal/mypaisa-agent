@@ -47,10 +47,10 @@
  {
   "id": "r1-b3",
   "finding": "PLAN.md said the serde uses model_dump(mode=\"json\"), which would store a Decimal as a string.",
-  "fix": "PLAN.md says mode=\"python\"; the serde's round trip keeps a Decimal as a DynamoDB number, held by its unit test.",
+  "fix": "PLAN.md says mode=\"python\"; the serde's round trip keeps a Decimal as a DynamoDB number, held by its unit test. Narrowed on 10 Dec 2026 (MA-27, lesson 40): MA-27 reworded the line to say each field is read from the model; the check holds what the fix holds, that PLAN never says mode=\"json\" and a Decimal stays a number. Tightened on 10 Dec 2026 (MA-27 review): the check refuses mode=\"json\" in either quote (spaces around the = allowed) and model_dump_json, and needs the phrase \"each field read from the model, so a `Decimal` stays a number\".",
   "check": {
    "type": "cmd",
-   "run": "python3 -c \"import sys; t=open('PLAN.md').read(); sys.exit(0 if 'model_dump(mode=\\\"json\\\")' not in t and 'model_dump(mode=\\\"python\\\")' in t else 1)\" && uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_registry_serde.py"
+   "run": "python3 -c \"import re,sys; q=chr(34)+chr(39); b=chr(96); t=open('PLAN.md').read(); bad=re.search('mode *= *['+q+']json|model_dump_json', t); sys.exit(0 if bad is None and 'each field read from the model, so a '+b+'Decimal'+b+' stays a number' in t else 1)\" && uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_registry_serde.py"
   }
  },
  {

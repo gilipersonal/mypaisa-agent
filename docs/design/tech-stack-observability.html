@@ -532,10 +532,10 @@ footer{color:var(--ink-3);font-size:14px;padding-block:24px 40px;border-top:1px 
   <div class="body">
     <div class="copy plain">
       <p><strong>Are we doing DocumentDB? No.</strong> Even though MyPaisa's records are flexible documents ("kinds are data"), Amazon DocumentDB is an instance-based cluster that costs <strong>£75 to £110 a month</strong> just to sit idle across dev and prod, plus VPC NAT overhead — blowing past the entire £50/month budget before a single Claude call is made. DynamoDB stores nested JSON maps natively inside AWS's permanent free tier (<strong>£0.00/month</strong>), with atomic multi-row transactions for the hash-chained audit log, while S3 Parquet and DuckDB handle analytical SQL queries in memory for free.</p>
-      <p>Instead of a heavy ORM like PynamoDB that expects fixed columns, our Python 3.14 backend uses a clean 180-line repository built on <strong>Pydantic v2</strong>, <strong>boto3</strong>'s native serializer and <strong>mypy-boto3-dynamodb</strong> for 100% static type checking in <code>pyright</code>.</p>
+      <p>Instead of a heavy ORM like PynamoDB that expects fixed columns, our Python 3.14 backend uses a typed repository, <code>registry/</code> (MA-270, MA-27), built on <strong>Pydantic v2</strong>, <strong>boto3</strong>'s native serializer and <strong>mypy-boto3-dynamodb</strong> for 100% static type checking in <code>pyright</code>.</p>
     </div>
     <div class="copy tech">
-      <p>See <code>docs/RESEARCH.md</code> §6.2 and <code>ARCHITECTURE.md</code> §4.8: <code>backend/src/mypaisa_agent/api/</code> defines the <strong>FastAPI 0.135+</strong> apps for <code>handlers/api.py</code> (<code>Mangum(app, lifespan="off")</code>) and <code>handlers/stream.py</code> (<code>Uvicorn</code> + Lambda Web Adapter 1.1 <code>StreamingResponse</code>). <code>backend/src/mypaisa_agent/registry/repository.py</code> pairs <strong>Pydantic v2</strong> (<code>model_dump(mode="json")</code>, <code>model_validate()</code>) with <code>boto3.dynamodb.types.TypeSerializer</code> / <code>TypeDeserializer</code>, <strong>boto3-stubs[dynamodb]</strong> (<code>mypy-boto3-dynamodb</code>) and a <code>TransactWriteUnit</code> helper wrapping <code>transact_write_items</code> so every <code>Record</code> + <code>Event</code> + hash-chained <code>AuditEvent</code> + view update commits atomically.</p>
+      <p>See <code>docs/RESEARCH.md</code> §6.2 and <code>ARCHITECTURE.md</code> §4.8: <code>backend/src/mypaisa_agent/api/</code> defines the <strong>FastAPI 0.135+</strong> apps for <code>handlers/api.py</code> (<code>Mangum(app, lifespan="off")</code>) and <code>handlers/stream.py</code> (<code>Uvicorn</code> + Lambda Web Adapter 1.1 <code>StreamingResponse</code>). <code>backend/src/mypaisa_agent/registry/</code> (MA-270) pairs <strong>Pydantic v2</strong> (each field read from the model, so a <code>Decimal</code> stays a number; <code>model_validate()</code>) with <code>boto3.dynamodb.types.TypeSerializer</code> / <code>TypeDeserializer</code>, <strong>boto3-stubs[dynamodb]</strong> (<code>mypy-boto3-dynamodb</code>) and a <code>TransactWriteUnit</code> helper wrapping <code>transact_write_items</code>. The records, kinds, events and views are modelled in <code>domain/</code> and stored by <code>registry/records.py</code>; the one write service, <code>services/records.py</code>, commits every <code>Record</code> + <code>Event</code> + view + hash-chained <code>AuditEvent</code> atomically, and the maths is in <code>wealth/</code> (MA-27).</p>
     </div>
     <figure class="fig" id="fig-backend">
       <div class="scroll">
@@ -561,7 +561,7 @@ footer{color:var(--ink-3);font-size:14px;padding-block:24px 40px;border-top:1px 
 
         <rect class="b2 s-box" x="334" y="24" width="312" height="352" rx="14"/>
         <text class="s-h" x="350" y="52">2 · Typed DynamoDB Repository</text>
-        <text class="s-upt" x="350" y="74">registry/repository.py (~180 lines)</text>
+        <text class="s-upt" x="350" y="74">registry/ (MA-270, MA-27)</text>
         <rect class="s-box2" x="348" y="90" width="284" height="74" rx="10"/>
         <text class="s-t" x="360" y="112">Pydantic v2 + KindSpec Validator</text>
         <text class="s-s" x="360" y="132">Dynamic attrs: dict[str, Any] checked</text>

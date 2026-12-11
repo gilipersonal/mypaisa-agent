@@ -52,3 +52,18 @@ class AuditChainMismatchError(ConflictError):
     """The audit head moved since it was read: another change took the next link in the chain."""
 
     code = "audit_chain_moved"
+
+
+# The write service raises these (MA-27); the api answers each with its parent's status.
+class DoesNotFitKindError(InvalidInputError):
+    """A record or an event that does not fit its kind's spec: a field it does not have, a value of the wrong type,
+    a field not editable in place, an event the kind does not take, owners whose shares do not add up to 100, or a
+    kind that does not exist."""
+
+    code = "does_not_fit_kind"
+
+
+class NotAWriterError(ForbiddenError):
+    """Only the household's owner or an admin writes (ARCHITECTURE §4.5, MA-307, MA-308)."""
+
+    code = "not_a_writer"

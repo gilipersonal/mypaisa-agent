@@ -18,6 +18,7 @@ dependencies = [
     "opentelemetry-sdk>=1.38",
     "pydantic>=2.12",
     "pydantic-settings>=2.11",
+    "tzdata>=2026.6",
     "uvicorn[standard]>=0.38",
 ]
 
@@ -138,6 +139,7 @@ type = "forbidden"
 source_modules = [
     "mypaisa_agent.services",
     "mypaisa_agent.repositories",
+    "mypaisa_agent.registry",
     "mypaisa_agent.domain",
     "mypaisa_agent.core",
 ]
@@ -193,3 +195,50 @@ forbidden_modules = [
     "mypy_boto3_ssm",
     "mypy_boto3_stepfunctions",
 ]
+
+# The wealth maths reads the domain and none of the packages named below (MA-27, MA-388): none of our other layers,
+# and none of the outside packages listed. The services call it; it calls nobody back. Proved by planted imports in
+# tests/unit/test_layer_contracts.py; the standard library it may import is held by the same file's ast test.
+[[tool.importlinter.contracts]]
+name = "Wealth imports only the domain (MA-27)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.wealth"]
+forbidden_modules = [
+    "mypaisa_agent.api",
+    "mypaisa_agent.services",
+    "mypaisa_agent.repositories",
+    "mypaisa_agent.registry",
+    "mypaisa_agent.core",
+    "boto3",
+    "botocore",
+    "anthropic",
+    "aws_lambda_powertools",
+    "fastapi",
+    "starlette",
+    "mangum",
+    "uvicorn",
+    "httpx",
+    "socket",
+    "pydantic_settings",
+    "opentelemetry",
+    "mypy_boto3_dynamodb",
+    "mypy_boto3_events",
+    "mypy_boto3_s3",
+    "mypy_boto3_sns",
+    "mypy_boto3_sqs",
+    "mypy_boto3_ssm",
+    "mypy_boto3_stepfunctions",
+]
+
+# The domain, the ports, the registry and core never import the wealth maths (MA-27), so the maths stays a leaf above
+# them. Proved by a planted import in tests/unit/test_layer_contracts.py.
+[[tool.importlinter.contracts]]
+name = "Domain, repositories, registry and core never import the wealth maths (MA-27)"
+type = "forbidden"
+source_modules = [
+    "mypaisa_agent.domain",
+    "mypaisa_agent.repositories",
+    "mypaisa_agent.registry",
+    "mypaisa_agent.core",
+]
+forbidden_modules = ["mypaisa_agent.wealth"]

@@ -25,10 +25,12 @@ def quantize(amount: Decimal, currency: Currency) -> Decimal:
         raise ValueError(msg)
     exponent = Decimal(1).scaleb(-MINOR_UNITS[currency])
     try:
-        return amount.quantize(exponent, rounding=ROUND_HALF_EVEN)
+        held = amount.quantize(exponent, rounding=ROUND_HALF_EVEN)
     except InvalidOperation as e:
         msg = "the amount has more digits than a figure can hold"
         raise ValueError(msg) from e
+    # -0.004 rounds to -0.00, which would show as "-£0.00": a zero has no sign (MA-270 R1-f12, fixed in MA-27).
+    return held.copy_abs() if held.is_zero() else held
 
 
 class Money(BaseModel):

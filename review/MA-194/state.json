@@ -340,7 +340,8 @@
      "lane": "f",
      "anchor": "web/src/lib/sw/shell.ts:7",
      "evidence": "fallback answered non-navigations",
-     "status": "fixed"
+     "status": "fixed",
+     "ledger": "r1-f1"
     },
     {
      "id": "R1-f3",
@@ -376,7 +377,8 @@
      "lane": "f,d",
      "anchor": "ApiStatus.svelte:29",
      "evidence": "button 36 px",
-     "status": "fixed"
+     "status": "fixed",
+     "ledger": "r1-f5"
     },
     {
      "id": "R1-f7",

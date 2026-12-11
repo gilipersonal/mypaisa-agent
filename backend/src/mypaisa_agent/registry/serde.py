@@ -1,13 +1,21 @@
 """Pydantic models to DynamoDB items and back, with `Decimal` at the wire (ARCHITECTURE §4.8).
 
 Going out, a model is dumped and every value normalised: a `float` anywhere is refused, a datetime becomes an ISO-8601
-UTC string, an enum its value, a set or tuple a list, and a `None` field is left out. Coming back, numbers are
+UTC string, an enum its value, a set or tuple a list, and a `None` field whose default is `None` is left out (one
+whose default is anything else is stored as a null, so it reads back as `None` and not as its default; MA-270
+R1-f12, fixed in MA-27). Coming back, numbers are
 `Decimal`s and the model validates them; every `Money` in it, nested or not, is quantized to its currency's minor units
-again by `Money` itself, since DynamoDB keeps a number's value and not its digits (2050.00 comes back as 2050)."""
+again by `Money` itself, since DynamoDB keeps a number's value and not its digits (2050.00 comes back as 2050).
+A number is read exactly, as the value as stored, in its shortest form past 38 digits: DynamoDB Local spells a
+top-level N and an NS in full (1E+38 comes back as a 1 and 38 zeros, 39 digits), which boto3's own 38-digit context
+refuses as a rounding (MA-27 R3-f1); the spelling inside a map or list is not relied on (MA-27 R4-f2). The table never
+holds more than 38 significant digits, so a number spelled with more has only trailing zeros past them, and those are
+dropped exactly (MA-27 R4-f1): the value read is the one stored, in a form `domain/kinds.storable` and the serializer
+accept, so a record read back can be written again."""
 
 from collections.abc import Mapping
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import Context, Decimal
 from enum import Enum
 from typing import TYPE_CHECKING, cast
 
@@ -21,9 +29,24 @@ if TYPE_CHECKING:
     from mypy_boto3_dynamodb.type_defs import AttributeValueTypeDef
 
 KEY_ATTRIBUTES = frozenset({"pk", "sk"})
+STORED_DIGITS = 38  # the most significant digits the table holds
+
+
+class _ExactDeserializer(TypeDeserializer):
+    """boto3's deserializer, with every number read exactly, never through boto3's 38-digit context."""
+
+    def _deserialize_n(self, value: str) -> Decimal:
+        """`value` exactly; spelled with more than 38 significant digits, its trailing zeros dropped exactly, in a
+        context as wide as its own digits (so nothing rounds)."""
+        number = Decimal(value)
+        digits = len(number.as_tuple().digits)
+        if digits > STORED_DIGITS:
+            return number.normalize(Context(prec=digits))
+        return number
+
 
 _serializer = TypeSerializer()
-_deserializer = TypeDeserializer()
+_deserializer = _ExactDeserializer()
 
 
 def plain(value: object, where: str = "$") -> object:
@@ -38,7 +61,7 @@ def plain(value: object, where: str = "$") -> object:
         case date():
             return _iso(value, where)
         case BaseModel():
-            return plain(value.model_dump(mode="python", exclude_none=True), where)
+            return _plain_model(value, where)
         case Mapping():
             return _plain_map(cast("Mapping[object, object]", value), where)
         case list() | tuple() | set() | frozenset():
@@ -56,6 +79,18 @@ def _iso(value: date, where: str) -> str:
         msg = f"a datetime with no time zone at {where}"
         raise ValueError(msg)
     return value.astimezone(UTC).isoformat()
+
+
+def _plain_model(model: BaseModel, where: str) -> dict[str, object]:
+    """A model's fields. A `None` is left out only where the field's default is `None`, so leaving it out reads back
+    the same; any other `None` is kept, and stored as a null."""
+    out: dict[str, object] = {}
+    for name, info in type(model).model_fields.items():
+        value: object = getattr(model, name)
+        if value is None and info.default is None:
+            continue
+        out[name] = plain(value, f"{where}.{name}")
+    return out
 
 
 def _plain_map(items: Mapping[object, object], where: str) -> dict[str, object]:

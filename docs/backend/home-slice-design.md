@@ -1,6 +1,6 @@
 # Home, end to end: the backend design
 
-10 Dec 2026 (MA-387, MA-388). Section 5a, the local stack in Docker, is built (MA-387), and so is the registry's core in section 3, with `Money` (MA-270, 10 Dec 2026); the rest is not built yet. ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
+10 Dec 2026 (MA-387, MA-388). Section 5a, the local stack in Docker, is built (MA-387), and so is the registry's core in section 3, with `Money` (MA-270, 10 Dec 2026). MA-27 and MA-33 (PR #206) built the household's records: the models in `domain/` (`KindSpec`, `Record` with its `owners`, `Event`, `RecordState`, `AuditEvent`, `Member`, and the read rule in `access.py`), the fold in `wealth/valuation.py` (`last_figure` and `fixed_maturity`), the ports in `repositories/records.py`, their adapters in `registry/records.py`, the one write service `services/records.py` and the reads in `services/record_queries.py`. The rest is not built yet. ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
 dependency injection, a repository layer and a service layer, and the best known techniques for agents.
 
 ## 1. What Home asks for
@@ -43,7 +43,7 @@ the stub until their screen's turn, by the same screen-by-screen rule; by card i
 
 | Slice | What lands | Stories |
 | --- | --- | --- |
-| **H1** | The local stack in Docker (MA-387); records in DynamoDB, seeded with household-v5; the Overview's hero and seven cards, What we own and owe among them, computed in Python; `GET /v1/overview`, `/v1/own-owe` and `/v1/rates`; the web app reads those three from the api | MA-387, MA-270, MA-27, MA-33, MA-110, MA-388 |
+| **H1** | The local stack in Docker (MA-387); records in DynamoDB, seeded with household-v5; the Overview's hero and seven cards, What we own and owe among them, computed in Python; `GET /v1/overview`, `/v1/own-owe` and `/v1/rates`; a viewer gets the household's overview with its figures masked, as privacy mode masks them, applied by the api from the asker's role (ARCHITECTURE §4.5, §11; masking every other read is MA-396's); the web app reads those three from the api | MA-387, MA-270, MA-27, MA-33, MA-110, MA-388 |
 | **H2** | A correction in place, for real: `PATCH /v1/records/{id}` through the one write service, the event and its hash-chained audit row in one transaction | MA-28, MA-74 |
 | **H3** | Live prices and rates: ECB's daily rates and Twelve Data's prices, fetched on a schedule and stored as `Valuation` rows | MA-22 (your free key into SSM), and the price story |
 | **H4** | Home on dev in AWS: the FastAPI Lambda, Cognito sign-in and the api domain | MA-266, MA-347, MA-109, MA-75, MA-144 |
@@ -52,7 +52,7 @@ H1 runs entirely on the laptop, on a local stack that runs all in Docker, with A
 
 ## 3. The layers
 
-`backend/CLAUDE.md` sets the four layers and `registry/` today (MA-270), and will set `wealth/` (MA-388), and
+`backend/CLAUDE.md` sets the four layers, `registry/` (MA-270) and `wealth/` (MA-27) today, and
 `lint-imports` enforces them. The arrows point one way only:
 
 ```
@@ -65,17 +65,18 @@ registry (boto3: DynamoDB, later S3, SSM)  implements the ports; only the compos
 
 | Layer | Package | Holds | May import |
 | --- | --- | --- | --- |
-| Domain | `domain/` | Frozen Pydantic v2 models: `Money` (a `Decimal` and a `Currency`), `Member`, `Role`, `View`, `KindSpec`, `Record`, `Owner`, `Event`, `AuditEvent`, `Rates`, and the Overview document's types (mirrored from `web/src/lib/wealth/overview.ts`) | nothing of ours |
-| Wealth maths | `wealth/` (new) | Pure functions: the valuation method library (`last_figure` and `fixed_maturity` in H1; `accrual`, `amortising` and `market_priced` later), FX conversion, owners' shares, totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the Overview document and the ring | `domain` |
-| Ports | `repositories/` | `Protocol`s: `RecordRepository`, `KindRepository`, `MemberRepository`, `RatesRepository`, `AuditLog`, `UnitOfWork`, `Clock` | `domain` |
-| Adapters | `registry/` (MA-270) | Built (MA-270): `keys.py`, `serde.py` (TypeSerializer with `Decimal` kept as a number, no float at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its hash-chained audit row; the `AuditEvent` model is MA-27's and MA-28's), `pagination.py` (HMAC-signed cursors; the key's SSM parameter is MA-392). Planned: one class per port (MA-388, MA-27) | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
-| Services | `services/` | The use cases: `OverviewService`, `OwnOweService`, `RatesService`; in H2, `CorrectionService`. Each takes its ports by constructor and returns domain objects. They know nothing of HTTP | `repositories`, `wealth`, `domain`, `core` |
+| Domain | `domain/` | Frozen Pydantic v2 models. Built (MA-270, MA-27, MA-33): `Money` (a `Decimal` and a `Currency`), `Member`, `Role`, `KindSpec`, `Record`, `Owner`, `Event`, `RecordState`, `AuditEvent`. Planned (MA-388): `View`, `Rates`, and the Overview document's types (mirrored from `web/src/lib/wealth/overview.ts`) | nothing of ours |
+| Wealth maths | `wealth/` (MA-27) | Pure functions. Built (MA-27): the valuation method library's `last_figure` and `fixed_maturity`, with the fold of a record's events (`accrual`, `amortising` and `market_priced` in their phases). Planned (MA-388): FX conversion, owners' shares, totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the Overview document and the ring | `domain` |
+| Ports | `repositories/` | `Protocol`s. Built (MA-27): `RecordRepository`, `KindRepository`, `MemberRepository`, `EventQueries`, `UnitOfWork`, `Clock`, `IdSource`. Planned: `RatesRepository` (MA-388); `AuditLog`, reading the audit rows back (MA-28) | `domain` |
+| Adapters | `registry/` (MA-270, MA-27) | Built (MA-270): `keys.py`, `serde.py` (each field read from the model, so a `Decimal` stays a number, no float at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its hash-chained audit row), `pagination.py` (HMAC-signed cursors; the key's SSM parameter is MA-392). Built (MA-27): `records.py`, one class per records port (kinds, members, records, the history's questions, the unit of work), storing the records, kinds, events and views modelled in `domain/`; the one write service is `services/records.py`, with a minimal `AuditEvent` (`domain/audit.py`) that MA-28 completes. Planned: the rates port (MA-388) | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
+| Services | `services/` | The use cases. Built (MA-27): `RecordWriteService` (`services/records.py`), `RecordQueryService` (`services/record_queries.py`). Planned (MA-388): Overview, OwnOwe, Rates; H2's correction route calls the one write service. Each takes its ports by constructor and returns domain objects. They know nothing of HTTP | `repositories`, `wealth`, `domain`, `core` |
 | Api | `api/` | Routers under `/v1/`, request and response schemas apart from the domain, dependency providers, RFC 9457 problems | everything above |
 | Composition root | `api/container.py` (new, Planned: MA-388) | Builds the one `Container` for the environment, holding every port's adapter | `registry` (the only module that will) |
 
-`lint-imports` contracts since MA-270: domain, services and repositories never import the registry; the registry
-never imports api or services; api and core never import the registry; services, repositories, domain and core never
-import boto3 or botocore. MA-388 adds that `wealth` imports only `domain`. Planned (MA-388): the composition root
+`lint-imports` contracts since MA-270, and the wealth contracts since MA-27: domain, services and repositories never
+import the registry; the registry never imports api or services; api and core never import the registry; services,
+repositories, domain and core never import boto3 or botocore; `wealth` imports only `domain` (MA-27); `domain`,
+`repositories`, `registry` and `core` never import `wealth` (MA-27). Planned (MA-388): the composition root
 `api/container.py` will be the one module that imports the registry. A breach fails the backend gate.
 
 ## 4. Dependency injection
@@ -138,16 +139,18 @@ household.
   shares. Its figure goes in an opening event, `balance_checkpoint` or `valuation`, dated v5's clock
   (2 Dec 2026). A record's state is the fold of its events through its kind's handler.
 - **Figures are views.** H1 computes them on read: 103 records (93 assets, 10 debts) take well under a millisecond. The materialised
-  `NetWorth` view arrives once prices and the nightly job do (H3).
+  `NetWorth` view arrives with MA-94's daily series (phase 3), once prices and the nightly job do (H3).
 - **The seed (MA-110)** will be `python -m mypaisa_agent.seed --target local|dev`. It will read
   `docs/design/figures/household-v5.json`, the web app's default figure set since MA-380, made-up figures in the real
   household's shape, and write through MA-27's write service, so it comes after MA-27 in phase 2 (Arun, 10 Dec 2026),
   and every seeded row has its audit row (`actor: system:migration`, `via: migration`). Dev is
   seeded only through `scripts/seed.sh dev` (`.claude/rules/aws-changes.md`). Your real figures never go to dev
   or the repo: they reach prod only through the app's Excel importer (MA-111).
-- **Keys (single table).** `pk = PORTFOLIO#<id>`, with `sk = RECORD#<id>`, `EVENT#<record>#<seq>`,
-  `KIND#<kind>#<version>`, `MEMBER#<id>`, `AUDIT#<ts>#<seq>`. Every read is a `Query` on the portfolio's
-  partition, and a `Scan` is refused in code.
+- **Keys (single table).** As built by MA-270 and MA-27, the key table in `ARCHITECTURE.md` §4.1: `pk =
+  PORTFOLIO#<id>`, with `sk = RECORD#<id>`, `VIEW#RECORD#<id>`, `EVENT#<record>#<seq>`, `KIND#<kind>#<version>`,
+  `MEMBER#<id>`, the event's index items (`TXN#`, `OWNTXN#`, `RECTXN#`, `TYPETXN#`, `RECVAL#`, `BYACTOR#`),
+  `AUDIT#<ts>#<seq>`, `AUDITHEAD` and `IDEMPOTENCY#<key>`. Every read stays in the household's partition, by key or by Query, and
+  a `Scan` is refused in code.
 
 ## 5a. The local stack, all in Docker
 

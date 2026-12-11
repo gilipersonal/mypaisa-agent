@@ -28,6 +28,8 @@ backend/src/mypaisa_agent/
                   Money quantizes itself), a table that refuses a Scan, the unit of work (versioned writes,
                   idempotency, the hash-chained audit row, never committed without it) and signed cursors; who may
                   import it is under "Imports point one way" below
+  wealth/         the wealth maths (MA-27): the valuation methods and the fold of a record's events; pure, and
+                  imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
 ```
@@ -35,9 +37,10 @@ backend/src/mypaisa_agent/
 - **Imports point one way:** `api -> services -> repositories -> domain`. Only `api` imports FastAPI or Starlette;
   `domain` imports no settings, no boto3 and no anthropic. The registry is an adapter: domain, services and
   repositories never import the registry; the registry never imports api or services; api and core never import the
-  registry; services, repositories, domain and core never import boto3 or botocore. `lint-imports` enforces every
-  one of these today. Planned (MA-388): the composition root `api/container.py` will be the one module that imports
-  the registry.
+  registry; services, repositories, domain and core never import boto3 or botocore; `wealth` imports only `domain`
+  (MA-27); `domain`, `repositories`, `registry` and `core` never import `wealth` (MA-27); the services call it.
+  `lint-imports` enforces every one of these today. Planned (MA-388): the composition root `api/container.py` will be
+  the one module that imports the registry.
 - **Controllers stay thin:** parse, call one service, shape the response. No business rule in a router.
 - **Services know nothing of HTTP:** they raise `NotFoundError`, `ConflictError`, `ForbiddenError`,
   `UnavailableError` or `InvalidInputError` (400: what the caller sent cannot be read, such as a tampered cursor or a
@@ -47,7 +50,9 @@ backend/src/mypaisa_agent/
 - **Dependencies come from the app:** `create_app(settings, probes)` builds a fresh app; `api/deps.py` reads
   everything from it. A test builds its own app or uses `app.dependency_overrides`; nothing is a module global.
 - **Every route is versioned** under `/v1/`. Prod serves no `/docs` and no `/openapi.json`.
-- **Money is `Decimal`,** never `float`, from the record to the reply (§4.8).
+- **Money is `Decimal`,** never `float`, from the record to the reply (§4.8). Every number in an audit row, its
+  owners text or the audit chain's hash goes through `domain/numbers.decimal_text`; every number a caller gives (a
+  field, a share, units, a rate) is bounded by `domain/kinds.storable`, and money by its currency's `quantize`.
 - **Async all the way:** handlers and services are `async`; boto3 calls run off the event loop.
 
 ## The gates

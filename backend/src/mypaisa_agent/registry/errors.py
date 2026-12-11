@@ -23,6 +23,7 @@ __all__ = [
     "InvalidKeyError",
     "MissingAuditError",
     "OptimisticLockError",
+    "SchemaVersionError",
 ]
 
 
@@ -54,3 +55,8 @@ class InvalidCursorError(InvalidInputError):
     """A page token that was tampered with, made for another query, or is not a token at all."""
 
     code = "invalid_cursor"
+
+
+class SchemaVersionError(RuntimeError):
+    """An item read back at a `schema_version` this code does not read: written by newer code, or older than the
+    migration that should have rewritten it (ARCHITECTURE §4.1). Never read as if it were current."""

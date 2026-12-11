@@ -18,13 +18,20 @@ def test_every_currency_has_two_minor_units() -> None:
         ("2050", "2050.00"),
         ("2.345", "2.34"),  # half to even: down to the even 4
         ("2.355", "2.36"),  # half to even: up to the even 6
-        ("-0.005", "-0.00"),
+        ("-0.005", "0.00"),  # a zero has no sign (MA-270 R1-f12, fixed in MA-27)
         ("1E+3", "1000.00"),
     ],
 )
 def test_an_amount_is_held_to_its_minor_units_rounding_half_to_even(given: str, held: str) -> None:
     money = Money(amount=Decimal(given), currency="GBP")
     assert money.amount.as_tuple() == Decimal(held).as_tuple()
+
+
+@pytest.mark.parametrize("given", ["-0.004", "-0", "-0.00", "0.004"])
+def test_a_zero_is_never_negative(given: str) -> None:
+    held = Money(amount=Decimal(given), currency="GBP").amount
+    assert held.as_tuple() == Decimal("0.00").as_tuple()
+    assert str(held) == "0.00"
 
 
 def test_an_amount_read_back_without_its_pence_gets_them_again() -> None:

@@ -69,11 +69,14 @@ As `ship-autopilot.md` "Review first" says, and `/autoship` step 3 does:
   (`file:line`), `evidence` and `status` (open, fixed, wontfix, or deferred
   with its issue key); and `next_round`, what the next round covers.
   `python3 scripts/review_regress.py --state MA-<n>` validates it, and a round
-  does not start on a state file it refuses. It may run before round 1: a
+  does not start on a state file it refuses. It refuses a fixed blocking
+  finding no ledger entry holds:
+  a fixed blocking finding needs its own ledger entry, or a `ledger` field naming the entry or entries that hold it.
+  It may run before round 1: a
   story with no state file has had no rounds yet, and that passes. The
   per-round fields (`range`, `review_approval`, `gate_results`,
-  `deferred_gates`, `findings`, `next_round`) are type-checked whenever
-  present, and required on every round from MA-303's own rounds on; older
+  `deferred_gates`, `findings`, `next_round`)
+  are type-checked when present (`range` excepted); the coordinator records them on every round from MA-303's own rounds on; older
   stories' rounds may lack them.
 - **Ledger ids.** An entry in `fixed.json` for a fixed finding has the id
   `r<round>-<lane letter><n>` (as `r1-d2`), matched in any case, so `R1-d2`
@@ -398,11 +401,21 @@ number, so a reference to it holds wherever it now sits.
 66. **A secret the code expects is filed and threat-modelled in the same PR:** its SSM parameter's story, its
     asset row and the line that says where it lives (MA-270 round 1: the cursor HMAC key, MA-392).
 
+67. **Every fixed blocking finding is held by a ledger check:** `review_regress.py --state` refuses one with none;
+    a fixed blocking finding needs its own ledger entry, or a `ledger` field naming the entry or entries that hold it (MA-27 round 2: R1-b2 fixed with no check).
+
+68. **A number in a hash or a store is checked at the store's own limits:** its text is written exactly, never under
+    Python's 28-digit context, and a range check is tested at each edge the store refuses (MA-27 round 2: 38-digit
+    shares hashed as their rounding; 1E+126 passed the check and failed the table).
+
+69. **A ledger check is proved where it runs:** a check that needs a service (DynamoDB Local) runs in a CI job that starts it, or CI fails it on every PR (MA-27 round 3: four checks failed in Review tooling for want of DynamoDB Local).
+
 ## The lessons from the design-board era
 
 Lessons 1 (its board half), 9 to 11, 13, 19, 21 (its board half), 24 to 31
 and 37 to 39 are kept, with their numbers, in `docs/qa/checklist.md`: the
 checklist for QA on the built code, which runs when Arun asks (MA-304 for the
-web app, MA-273 for the iOS app; axe only in CI, MA-362). They moved there so this rule stays
-under the 24 KB an Antigravity rule can hold (MA-306); nothing applies them
+web app, MA-273 for the iOS app; axe only in CI, MA-362). They moved there so this rule fitted
+the 24 KB an Antigravity rule can hold (MA-306); nothing applies them
 to boards.
+It passed 24 KB again at MA-387; Planned: MA-399 moves lessons out and adds the check that keeps it under.
