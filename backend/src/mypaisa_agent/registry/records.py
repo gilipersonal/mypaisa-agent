@@ -3,7 +3,7 @@
 
 Every item lives in its household's partition. A record is `RECORD#<id>`, its events `EVENT#<id>#<seq>`, its folded
 state `VIEW#RECORD#<id>`; a kind is `KIND#<kind>#<version>`, a member `MEMBER#<id>`, and the household's settings
-`HOUSEHOLD` (MA-110). Each event is written again as
+`HOUSEHOLD` (MA-110), and each day's rates `FX#<day>` (MA-388). Each event is written again as
 small index items in the same transaction (`registry/keys.py`), so every question on the history is one Query with a
 key condition, never a Scan and never a filter after reading. Every item carries `schema_version`, and one read back
 at another is refused (`SchemaVersionError`)."""
@@ -18,6 +18,7 @@ from mypaisa_agent.domain.audit import AuditEvent
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import TRANSACTIONS, AttrValue, EventType, KindSpec
 from mypaisa_agent.domain.members import Member
+from mypaisa_agent.domain.rates import DayRates
 from mypaisa_agent.domain.records import Event, Record, RecordState
 from mypaisa_agent.registry import keys
 from mypaisa_agent.registry.client import DynamoTable, Item
@@ -87,6 +88,11 @@ class DynamoKinds:
         )
         return load(page.items[0], _KindItem).spec if page.items else None
 
+    async def all(self, portfolio_id: str) -> list[KindSpec]:
+        """Every version of every kind, in key order (by kind, then version): one Query, page after page (MA-388)."""
+        items = await _every(self._table, keys.portfolio_pk(portfolio_id), keys.KIND)
+        return [load(i, _KindItem).spec for i in items]
+
 
 class DynamoMembers:
     __slots__ = ("_table",)
@@ -117,6 +123,21 @@ class DynamoHousehold:
         return None if item is None else load(item, HouseholdSettings)
 
 
+class DynamoRates:
+    """The household's day rates, one `FX#<day>` item a day (MA-388): the newest is the last in key order."""
+
+    __slots__ = ("_table",)
+
+    def __init__(self, table: DynamoTable) -> None:
+        self._table = table
+
+    async def latest(self, portfolio_id: str) -> DayRates | None:
+        page = await self._table.query(
+            keys.portfolio_pk(portfolio_id), sk_prefix=keys.FX, limit=1, forward=False, consistent_read=True
+        )
+        return load(page.items[0], DayRates) if page.items else None
+
+
 class DynamoRecords:
     __slots__ = ("_table",)
 
@@ -135,6 +156,11 @@ class DynamoRecords:
         k = keys.key(keys.portfolio_pk(portfolio_id), keys.view_sk(record_id))
         item = await self._table.get(k, consistent_read=True)
         return None if item is None else load(item, RecordState)
+
+    async def states(self, portfolio_id: str) -> list[RecordState]:
+        """Every record's view, in key order (by record id): one Query, page after page (MA-388)."""
+        items = await _every(self._table, keys.portfolio_pk(portfolio_id), keys.VIEW_RECORD)
+        return [load(i, RecordState) for i in items]
 
     async def events(self, portfolio_id: str, record_id: str) -> list[Event]:
         items = await _every(self._table, keys.portfolio_pk(portfolio_id), keys.event_prefix(record_id))
@@ -328,6 +354,13 @@ class DynamoUnitOfWork:
         pk = keys.portfolio_pk(portfolio_id)
         unit = TransactWriteUnit(self._table, portfolio_id)
         unit.put_new(to_item(settings, keys.key(pk, keys.household_sk())))
+        await self._commit(portfolio_id, unit, audit, change)
+
+    async def put_rates(self, portfolio_id: str, rates: DayRates, audit: AuditEvent, change: Change) -> None:
+        """The day's `FX#<day>` item, only if that day has none: a day's rates are create-only here (MA-388)."""
+        pk = keys.portfolio_pk(portfolio_id)
+        unit = TransactWriteUnit(self._table, portfolio_id)
+        unit.put_new(to_item(rates, keys.key(pk, keys.fx_sk(rates.day))))
         await self._commit(portfolio_id, unit, audit, change)
 
     async def _commit(self, portfolio_id: str, unit: TransactWriteUnit, audit: AuditEvent, change: Change) -> None:

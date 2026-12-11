@@ -39,7 +39,8 @@
 
     if (id === 'home') {
       pg.title = 'Home';
-      pg.sub = date + ' · prices at the Fri 23 Oct close · illustrative figures';
+      pg.sub = date + ' · prices at the Fri 23 Oct close';
+      pg.foot = 'Figures from the engine and the price registry; nothing here can trade.'; /* Home never says the figures are illustrative (Arun, 11 Dec 2026, MA-388 D2) */
       pg.ctrls = Object.assign({}, noCtl, eye, { hasWhose: web, whose: seg(['Household', 'Me', 'Asha'], 0, T, A), hasCcy: web, ccy: seg(['£ GBP', '₹ INR'], st.ccy === 'inr' ? 1 : 0, T, A, 'ccy') });
       var big = st.ccy === 'inr' ? inr(nw * FX) : gbp(nw);
       var dl = { hasDelta: false };

@@ -28,6 +28,13 @@ class UnavailableError(MyPaisaError):
     code = "unavailable"
 
 
+class UnauthenticatedError(MyPaisaError):
+    """No member is vouched for on the request (MA-388). Deployed, MA-75's authorizer vouches; until then every request
+    is refused with this. The api answers it with a 401."""
+
+    code = "unauthenticated"
+
+
 class InvalidInputError(MyPaisaError):
     """What the caller sent cannot be used: a page token that is not one this service signed for the query, or an id
     that cannot be part of a key (MA-270). The api answers it with a 400."""
@@ -75,3 +82,24 @@ class SystemOnlyError(ForbiddenError):
     claims `migration` or `system` as its source (MA-110). The api answers it with a 403."""
 
     code = "system_only"
+
+
+# Home's reads raise this one (MA-388); the api answers it with a 403, as its parent.
+class NotAMemberError(ForbiddenError):
+    """The member the request is made as is not one of the household's members (MA-388)."""
+
+    code = "not_a_member"
+
+
+# Home's reads raise these two too (MA-388); the api answers each with a 503, as its parent.
+class NoRatesError(UnavailableError):
+    """The household has no day's rates stored, so no figure can be put into another currency (MA-388)."""
+
+    code = "no_rates"
+
+
+class RecordUnreadableError(UnavailableError):
+    """A record whose view or kind cannot be read, or a view whose record is gone: the household's figures cannot be
+    composed without it, and none is left out unsaid (MA-388)."""
+
+    code = "record_unreadable"

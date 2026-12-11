@@ -8,7 +8,7 @@ import copy
 import json
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from decimal import Decimal, localcontext
 from pathlib import Path
@@ -56,7 +56,8 @@ def test_the_plan_for_household_v5_counts_what_the_seed_writes(plan: SeedPlan) -
     """MA-110 AC3: household-v5 as one household: its kinds, members, settings, and 103 records with their history."""
     assert plan.counts() == {
         "household": 1,
-        "kinds": 26,
+        "rates": 1,
+        "kinds": 46,
         "members": 3,
         "records": 103,
         "events": 179,
@@ -75,6 +76,7 @@ def test_the_plan_for_household_v5_counts_what_the_seed_writes(plan: SeedPlan) -
 def test_each_record_keeps_its_id_owners_country_and_currency(plan: SeedPlan) -> None:
     figures = v5()
     assert [r.record_id for r in plan.records] == [x["id"] for x in records(figures)]
+    asset_ids = {cast("str", a["id"]) for a in cast("list[Json]", figures["assets"])}
     for item, made in zip(records(figures), plan.records, strict=True):
         draft = made.draft
         owners = cast("list[list[object]]", item["owners"])
@@ -85,7 +87,7 @@ def test_each_record_keeps_its_id_owners_country_and_currency(plan: SeedPlan) ->
         assert draft.country == COUNTRY[cast("str", item["country"])]
         assert draft.ccy == item["ccy"]
         assert draft.kind == item["kind"]
-        assert draft.kind_version == 1
+        assert draft.kind_version == (2 if made.record_id in asset_ids else 1)  # asset kinds at version 2 (MA-388)
     assert {r.draft.country for r in plan.records} == {"GB", "IN"}, "UK is stored as ISO's GB (Arun's answer A4)"
 
 
@@ -251,7 +253,9 @@ def test_a_matured_deposit_valued_on_its_maturity_day_plans_as_one_with_no_value
     assert item.get("stale") is True
     assert "valued" not in item
     made = planned(plan_of(changed("fixed_deposit_1", valued=item["matures"])), "fixed_deposit_1")
-    assert made == planned(plan, "fixed_deposit_1")
+    attrs = dict(made.draft.attrs)
+    assert attrs.pop("valued") == item["matures"]  # kept too, as the kind's `valued` field (MA-388)
+    assert replace(made, draft=made.draft.model_copy(update={"attrs": attrs})) == planned(plan, "fixed_deposit_1")
 
 
 def test_every_event_is_dated_in_order_between_its_opening_and_today(plan: SeedPlan) -> None:
@@ -337,7 +341,6 @@ def test_every_left_out_key_is_counted(plan: SeedPlan) -> None:
     )
     for top in (
         "about",
-        "fx",
         "totals",
         "dependants",
         "payment_schedules",

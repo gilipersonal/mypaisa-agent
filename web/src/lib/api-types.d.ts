@@ -38,10 +38,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Home's Overview: the hero and its cards, for a view and a currency */
+        get: operations["overview_v1_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/own-owe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What we own and owe, for a view and a currency */
+        get: operations["own_owe_v1_own_owe_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The day's reference rates the household's figures are at */
+        get: operations["rates_v1_rates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AxisTick */
+        AxisTick: {
+            /** At */
+            at: number;
+            /** Label */
+            label: string;
+        };
+        /** CardRow */
+        CardRow: {
+            /** Columns */
+            columns: components["schemas"]["WealthCard"][][];
+            /**
+             * Layout
+             * @enum {string}
+             */
+            layout: "two" | "one";
+        };
         /**
          * CheckResult
          * @description One dependency's answer to a readiness probe.
@@ -60,8 +128,103 @@ export interface components {
          * @enum {string}
          */
         CheckStatus: "pass" | "fail";
+        /** Chip */
+        Chip: {
+            /** Text */
+            text: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "pause" | "neutral" | "add";
+        };
+        /** DueItem */
+        DueItem: {
+            chip: components["schemas"]["Chip"];
+            /** Day */
+            day: string;
+            fig?: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** Month */
+            month: string;
+            /** Note */
+            note: string;
+            /** Notefig */
+            noteFig?: components["schemas"]["Fig"];
+            /** Title */
+            title: string;
+            /** Today */
+            today: boolean;
+            /** Weekday */
+            weekday: string;
+            /** Year */
+            year?: string;
+        };
+        /** DuePart */
+        DuePart: {
+            /** Items */
+            items: components["schemas"]["DueItem"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "due";
+        };
         /** @enum {string} */
         Environment: "local" | "dev" | "prod";
+        /** Fig */
+        Fig: {
+            /** Amount */
+            amount: string;
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "GBP" | "INR" | "USD" | "EUR";
+            /** Post */
+            post?: string;
+            /** Pre */
+            pre?: string;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Hero */
+        Hero: {
+            /** Line */
+            line: string;
+            /** Net */
+            net?: components["schemas"]["Fig"];
+            /** Over */
+            over: string;
+            /** Rate */
+            rate: string;
+        };
+        /** LinkPart */
+        LinkPart: {
+            /** Href */
+            href: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "link";
+            /** Text */
+            text: string;
+        };
+        /** ListPart */
+        ListPart: {
+            /** Items */
+            items: components["schemas"]["StartItem"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "list";
+        };
         /** LivenessOut */
         LivenessOut: {
             environment: components["schemas"]["Environment"];
@@ -74,6 +237,158 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** Meter */
+        Meter: {
+            /** Aria */
+            aria: string;
+            fig: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+            /** Notefig */
+            noteFig?: components["schemas"]["Fig"];
+            /** Share */
+            share: number;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "meter" | "owed";
+        };
+        /** MetersPart */
+        MetersPart: {
+            /** Items */
+            items: components["schemas"]["Meter"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "meters";
+        };
+        /**
+         * Overview
+         * @description Home's Overview (GET /v1/overview). `masked` is present, and true, only when the api masked it for a viewer.
+         */
+        Overview: {
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "GBP" | "INR" | "USD" | "EUR";
+            /** Empty */
+            empty: boolean;
+            /** Foot */
+            foot: string;
+            /** Head */
+            head: string;
+            hero: components["schemas"]["Hero"];
+            /**
+             * Masked
+             * @constant
+             */
+            masked?: true;
+            /** Rows */
+            rows: components["schemas"]["CardRow"][];
+            /** View */
+            view: string;
+            /** Views */
+            views: components["schemas"]["ViewOption"][];
+        };
+        /**
+         * OwnOwe
+         * @description What we own and owe (GET /v1/own-owe). `masked` as on the Overview.
+         */
+        OwnOwe: {
+            /** Aria */
+            aria: string;
+            /** Aside */
+            aside: string;
+            /** Key */
+            key: string;
+            /** Kinds */
+            kinds: components["schemas"]["RingPart"][];
+            /** Loans */
+            loans: components["schemas"]["RingPart"][];
+            /**
+             * Masked
+             * @constant
+             */
+            masked?: true;
+            /** Nothingowed */
+            nothingOwed: boolean;
+            /** Ofown */
+            ofOwn: string;
+            owe: components["schemas"]["Fig"];
+            /** Owelabel */
+            oweLabel: string;
+            /** Oweshare */
+            oweShare: number;
+            /** Owesharetext */
+            oweShareText: string;
+            own: components["schemas"]["Fig"];
+            /** Ownlabel */
+            ownLabel: string;
+            /** Paid */
+            paid: components["schemas"]["PaidRow"][];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ready" | "empty";
+        };
+        /** OwnOwePart */
+        OwnOwePart: {
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "GBP" | "INR" | "USD" | "EUR";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "ownowe";
+            /** View */
+            view: string;
+        };
+        /** PaidRow */
+        PaidRow: {
+            fig: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+        };
+        Part: components["schemas"]["MetersPart"] | components["schemas"]["StackPart"] | components["schemas"]["DuePart"] | components["schemas"]["RunoffPart"] | components["schemas"]["RowsPart"] | components["schemas"]["ListPart"] | components["schemas"]["TextPart"] | components["schemas"]["LinkPart"] | components["schemas"]["OwnOwePart"];
+        /**
+         * PerPound
+         * @description Units of each currency to £1, as decimal strings: GBP "1", INR "110.18", USD "1.2485", EUR "1.17".
+         */
+        PerPound: {
+            /** Eur */
+            EUR: string;
+            /** Gbp */
+            GBP: string;
+            /** Inr */
+            INR: string;
+            /** Usd */
+            USD: string;
+        };
+        /**
+         * Rates
+         * @description The day's reference rates the household's figures are at (GET /v1/rates).
+         */
+        Rates: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            perPound: components["schemas"]["PerPound"];
+        };
         /** ReadinessOut */
         ReadinessOut: {
             /** Checks */
@@ -83,6 +398,212 @@ export interface components {
              * @enum {string}
              */
             status: "ready" | "not_ready";
+        };
+        /** RecordEdit */
+        RecordEdit: {
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency?: "GBP" | "INR" | "USD" | "EUR";
+            /** Current */
+            current: string;
+            /** Field */
+            field: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "rate" | "amount" | "date" | "shares";
+            /** Label */
+            label: string;
+            /** Lead */
+            lead?: string;
+            /** Note */
+            note: string;
+            /** Recordid */
+            recordId: string;
+            /** Sub */
+            sub?: string;
+            /** Unit */
+            unit?: string;
+        };
+        /** RecordRow */
+        RecordRow: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            /** Edit */
+            edit?: components["schemas"]["RecordEdit"];
+            fig: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** Joint */
+            joint?: string;
+            /** Lead */
+            lead: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+            /** Place */
+            place: string;
+        };
+        /** RingPart */
+        RingPart: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            /** Arc */
+            arc: number;
+            fig: components["schemas"]["Fig"];
+            /** From */
+            from: number;
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+            /** Share */
+            share: number;
+            /** Sharetext */
+            shareText: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "c1" | "c2" | "c3" | "c4" | "c5" | "owed";
+        };
+        /** RowsPart */
+        RowsPart: {
+            /** Items */
+            items: components["schemas"]["RecordRow"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "rows";
+        };
+        /** RunoffItem */
+        RunoffItem: {
+            /** Aria */
+            aria: string;
+            /** Ends */
+            ends: string;
+            fig: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+            /** Notefig */
+            noteFig?: components["schemas"]["Fig"];
+            /** Share */
+            share: number;
+        };
+        /** RunoffPart */
+        RunoffPart: {
+            /** Axis */
+            axis: components["schemas"]["AxisTick"][];
+            /** Items */
+            items: components["schemas"]["RunoffItem"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "runoff";
+        };
+        /** StackItem */
+        StackItem: {
+            fig: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+            /** Noteafter */
+            noteAfter?: string;
+            /** Notefig */
+            noteFig?: components["schemas"]["Fig"];
+            /** Share */
+            share: number;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "chart-2" | "chart-4" | "chart-5";
+        };
+        /** StackPart */
+        StackPart: {
+            /** Aria */
+            aria: string;
+            /** Items */
+            items: components["schemas"]["StackItem"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "stack";
+        };
+        /** StartItem */
+        StartItem: {
+            /** Action */
+            action: string;
+            /** Icon */
+            icon: string;
+            /** Id */
+            id: string;
+            /** Note */
+            note: string;
+            /** Title */
+            title: string;
+        };
+        /** TextPart */
+        TextPart: {
+            /** After */
+            after?: string;
+            fig?: components["schemas"]["Fig"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "text";
+            /** Text */
+            text: string;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+        };
+        /** ViewOption */
+        ViewOption: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /** WealthCard */
+        WealthCard: {
+            /** Aside */
+            aside: string;
+            /** Asidefig */
+            asideFig?: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** Parts */
+            parts: components["schemas"]["Part"][];
+            /** Title */
+            title: string;
         };
     };
     responses: never;
@@ -139,6 +660,157 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReadinessOut"];
                 };
+            };
+        };
+    };
+    overview_v1_overview_get: {
+        parameters: {
+            query?: {
+                /** @description `household`, or a member's id for their tab */
+                view?: string;
+                /** @description The currency every figure is shown in */
+                currency?: "GBP" | "INR" | "USD" | "EUR";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
+            };
+            /** @description No member is signed in (unauthenticated) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The member is not one of the household's (not_a_member) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No rates are stored (no_rates), or a record cannot be read (record_unreadable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    own_owe_v1_own_owe_get: {
+        parameters: {
+            query?: {
+                /** @description `household`, or a member's id for their tab */
+                view?: string;
+                /** @description The currency every figure is shown in */
+                currency?: "GBP" | "INR" | "USD" | "EUR";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnOwe"];
+                };
+            };
+            /** @description No member is signed in (unauthenticated) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The member is not one of the household's (not_a_member) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No rates are stored (no_rates), or a record cannot be read (record_unreadable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    rates_v1_rates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rates"];
+                };
+            };
+            /** @description No member is signed in (unauthenticated) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The member is not one of the household's (not_a_member) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No rates are stored (no_rates) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

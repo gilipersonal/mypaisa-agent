@@ -790,11 +790,12 @@ async def test_a_member_added_by_the_system_is_one_transaction_with_its_audit_ro
     quiet = Member(member_id="quiet", role=Role.VIEWER)
     before = len(audit_rows(await partition(stack)))
     stack.clock.tick()
-    await stack.writes.add_member(system, newcomer, "seed:member:newcomer")
+    newcomer = await stack.writes.add_member(system, newcomer, "seed:member:newcomer")
+    assert newcomer.joined_at == stack.clock.now(), "stamped with when it joined (MA-388)"
     stack.clock.tick()
-    await stack.writes.add_member(system, quiet, "seed:member:quiet")
+    quiet = await stack.writes.add_member(system, quiet, "seed:member:quiet")
     members = DynamoMembers(stack.table)
-    assert await members.get(PID, "newcomer") == newcomer
+    assert await members.get(PID, "newcomer") == newcomer, "its joined_at reads back with its time zone"
     assert await members.get(PID, "quiet") == quiet, "a member with no display name reads back"
     items = await partition(stack)
     rows = audit_rows(items)

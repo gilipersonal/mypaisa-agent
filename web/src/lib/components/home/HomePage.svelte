@@ -18,6 +18,7 @@
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
+	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import WealthCardView from '#lib/components/wealth/WealthCardView.svelte';
 	import { figureText, fromRecord } from '#lib/wealth/edit.ts';
@@ -28,6 +29,7 @@
 	const source = useWealth();
 	const shell = useShell();
 	const choice = useHeaderChoice();
+	const privacy = usePrivacy();
 
 	const overview = createQuery(() => ({
 		...overviewQuery(source, choice.view, choice.currency),
@@ -41,8 +43,14 @@
 		if (read && !overview.isPlaceholderData && read.view !== choice.view) choice.setView(read.view);
 	});
 
-	// The pill names whose view it is, so the line under the title keeps only the day: "Mon 26 Oct · Illustrative
-	// figures", as the board draws it.
+	// A document the api masked for a viewer (MA-388 AC4) is drawn in privacy mode, whatever the switch says, while it
+	// is on the page.
+	$effect(() => {
+		if (overview.data?.masked) return privacy.hold();
+	});
+
+	// The pill names whose view it is, so the line under the title keeps only the day: "Mon 26 Oct". It never says the
+	// figures are illustrative (the owner, 11 Dec 2026, MA-388 D2).
 	const sub = $derived.by(() => {
 		const read = overview.data;
 		if (!read) return '\u00a0'; // the line keeps its height while the figures are read

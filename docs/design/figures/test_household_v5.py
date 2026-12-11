@@ -665,5 +665,38 @@ class Overlay(unittest.TestCase):
         self.assertFalse(out.exists())
 
 
+
+class Rates(unittest.TestCase):
+    """MA-388 (Arun's answer D1, 11 Dec 2026): the figure set carries the euro, so the seed has every pound rate Home
+    needs (GBPINR, GBPUSD, GBPEUR), and the web's copy is the same file."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load(V5)
+
+    def test_ma388_the_euro_is_in_the_figure_set_beside_the_rupee_and_the_dollar(self):
+        rates = self.data['fx']['rates']
+        self.assertEqual(rates['GBPEUR'], 1.17)
+        self.assertEqual(rates['GBPINR'], 110.18)
+        self.assertEqual(rates['GBPUSD'], 1.2485)
+        self.assertEqual(self.data['fx']['as_of'], self.data['clock']['prices_as_of'])
+
+    def test_ma388_the_webs_copy_is_the_same_file(self):
+        web = HERE.parents[2] / 'web' / 'src' / 'lib' / 'stub' / 'household-v5.json'
+        self.assertEqual(web.read_bytes(), V5.read_bytes())
+
+    def test_ma388_a_euro_that_is_not_a_number_is_refused(self):
+        self.assertEqual(hv5.check(self.data), [])
+        data = copy.deepcopy(self.data)
+        data['fx']['rates']['GBPEUR'] = '1.17'
+        self.assertIn('$.fx.rates.GBPEUR: expected a number', hv5.check(data))
+
+    def test_ma388_a_rate_the_schema_does_not_name_is_refused(self):
+        self.assertEqual(hv5.check(self.data), [])
+        data = copy.deepcopy(self.data)
+        data['fx']['rates']['GBPCHF'] = 1.1
+        self.assertTrue(any(f.startswith('$.fx.rates') and 'GBPCHF' in f for f in hv5.check(data)), hv5.check(data))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

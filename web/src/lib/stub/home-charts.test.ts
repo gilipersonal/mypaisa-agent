@@ -245,6 +245,71 @@ describe('What we own and owe, as the board draws it', () => {
 		]);
 		expect(kindOf({ ...base, kind: 'cash' })).toBe('cash');
 	});
+
+	it('MA-388 AC6: in rupees a tie for the last rupee goes to the kind listed first', () => {
+		// household-v5 in rupees: the pensions (£198,581 at ₹110.18 and ₹482,679: ₹22,362,333.58) and the cash (£12,681
+		// at ₹110.18 and ₹994,580: ₹2,391,772.58) end in the same .58, so the one rupee left over goes to the pensions,
+		// listed first, as the backend's Decimal gives it. In binary floats the cash's .58 looked the larger.
+		const v5 = buildOwnOwe(new StubHousehold({ me: ADMIN.id }), HOUSEHOLD, 'INR');
+		const of = (o: typeof v5, id: string) => o.kinds.find((k) => k.id === id)?.fig.amount;
+		expect([of(v5, 'pensions'), of(v5, 'cash')]).toEqual(['22362334', '2391772']);
+		expect(amounts(v5.kinds)).toBe(Number(v5.own.amount));
+
+		// The same tie, alone: ₹100.36 of pension and £2 of cash (₹220.36) leave one rupee of ₹321 to share.
+		const h = new StubHousehold({ empty: true });
+		const pension: StubAsset = {
+			id: 'pension',
+			kind: 'nps',
+			name: 'Pension',
+			country: 'IN',
+			ccy: 'INR',
+			owners: [[ADMIN.id, 100]],
+			value: 100.36,
+			liquidity: 'locked',
+			unlocks_at: 60
+		};
+		const { unlocks_at: _unlocks, ...rest } = pension;
+		h.add(pension, AT, 'x');
+		h.add({ ...rest, id: 'cash', kind: 'cash', country: 'UK', ccy: 'GBP', value: 2, liquidity: 'liquid' }, AT, 'x');
+		const tie = buildOwnOwe(h, HOUSEHOLD, 'INR');
+		expect(tie.own.amount).toBe('321');
+		expect([of(tie, 'pensions'), of(tie, 'cash')]).toEqual(['101', '220']);
+	});
+
+	it('MA-388 AC6: every figure on the ring is rounded exactly: a half up, below nothing down, and nonsense refused', () => {
+		// £375 of BNPL at ₹110.18 is ₹41,317.50 exactly: a half, rounded up as `Math.round` and the backend's `js_round` do
+		const v5 = buildOwnOwe(new StubHousehold({ me: ADMIN.id }), HOUSEHOLD, 'INR');
+		expect(v5.loans.find((l) => l.id === 'bnpl_1')?.fig).toEqual({ amount: '41318', currency: 'INR' });
+
+		// Half of ₹1,000 of home (£4.54) and an account 70p overdrawn: £3.84 owned, so £4; the home's 0.54 is the larger
+		// remainder against the account's 0.30 (−0.70 is −1 and 0.30), and each share keeps its sign
+		const h = new StubHousehold({ empty: true });
+		const home: StubAsset = {
+			id: 'home',
+			kind: 'property',
+			name: 'Flat',
+			country: 'IN',
+			ccy: 'INR',
+			owners: [
+				[ADMIN.id, 50],
+				[OTHER.id, 50]
+			],
+			value: 1000,
+			liquidity: 'locked'
+		};
+		h.add(home, AT, 'x');
+		const account = { ...home, id: 'account', kind: 'current_account', country: 'UK' as const, ccy: 'GBP' as const };
+		h.add({ ...account, owners: [[ADMIN.id, 100]], value: -0.7, liquidity: 'liquid' }, AT, 'x');
+		const o = buildOwnOwe(h, ADMIN.id, 'GBP');
+		expect(o.own.amount).toBe('4');
+		expect(o.kinds.map((k) => [k.id, k.fig.amount, k.shareText])).toEqual([
+			['property', '5', '118.2%'],
+			['cash', '-1', '-18.2%']
+		]);
+
+		h.add({ ...home, id: 'nonsense', value: Number.NaN }, AT, 'x');
+		expect(() => buildOwnOwe(h, ADMIN.id, 'GBP')).toThrow(RangeError);
+	});
 });
 
 describe('shares and months in words', () => {

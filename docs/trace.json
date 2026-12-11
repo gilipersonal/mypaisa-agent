@@ -777,41 +777,41 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 · Chat and guided flows.dc.html",
-          "board": "Browser · Guided Flows & Currency Check 1b · Desktop"
+          "file": "Web v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "Browser \u00b7 Guided Flows & Currency Check 1b \u00b7 Desktop"
         },
         {
           "project": "app",
-          "file": "Web v4 · Chat and guided flows.dc.html",
-          "board": "Browser · Guided Flows & Currency Check 1b · Phone 390"
+          "file": "Web v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "Browser \u00b7 Guided Flows & Currency Check 1b \u00b7 Phone 390"
         },
         {
           "project": "app",
-          "file": "Web v4 · Portfolio and Confirm cards.dc.html",
-          "board": "Browser · Confirm card e1, a transaction to check at 1440 · Light"
+          "file": "Web v4 \u00b7 Portfolio and Confirm cards.dc.html",
+          "board": "Browser \u00b7 Confirm card e1, a transaction to check at 1440 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Portfolio and Confirm cards.dc.html",
-          "board": "Browser · Confirm card e1, saved with Undo at 1440 · Dark"
+          "file": "Web v4 \u00b7 Portfolio and Confirm cards.dc.html",
+          "board": "Browser \u00b7 Confirm card e1, saved with Undo at 1440 \u00b7 Dark"
         },
         {
           "project": "ds",
           "file": "iOS kit.dc.html",
-          "board": "6 · Messages and cards"
+          "board": "6 \u00b7 Messages and cards"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Chat and guided flows.dc.html",
-          "board": "iPhone · Chat home & Home sheet · Light"
+          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "iPhone \u00b7 Chat home & Home sheet \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Chat and guided flows.dc.html",
-          "board": "iPhone · Guided flows & long-list picker · Light"
+          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "iPhone \u00b7 Guided flows & long-list picker \u00b7 Light"
         }
       ],
-      "notes": "Both cards were drawn under MA-101 in Warm ledger (picked 24 Oct 2026): the Portfolio card as rich message, privacy mode and HTML fallback; the Confirm card with one unsure field. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). The content and order Arun picked for the earlier boards carry over; only the iOS rendering awaits his look. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; e1, the built Confirm card with the unsure mark, Undo and an offline Try again. Spec: Web v4 · Portfolio and Confirm cards. Its Undo waits on MA-205's open question (Reversal phase): the reversal event type Undo writes comes in phase 2 with the one write service (MA-201), or in phase 4 with MA-205 (MA-27 review, 11 Dec 2026).",
+      "notes": "Both cards were drawn under MA-101 in Warm ledger (picked 24 Oct 2026): the Portfolio card as rich message, privacy mode and HTML fallback; the Confirm card with one unsure field. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). The content and order Arun picked for the earlier boards carry over; only the iOS rendering awaits his look. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; e1, the built Confirm card with the unsure mark, Undo and an offline Try again. Spec: Web v4 \u00b7 Portfolio and Confirm cards. Its Undo waits on MA-205's open question (Reversal phase): the reversal event type Undo writes comes in phase 2 with the one write service (MA-201), or in phase 4 with MA-205 (MA-27 review, 11 Dec 2026).",
       "undrawn": []
     },
     {
@@ -905,51 +905,51 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 · Chat basics.dc.html",
-          "board": "Browser · Chat basics b1, first-run setup, 1 of 3 · Light"
+          "file": "Web v4 \u00b7 Chat basics.dc.html",
+          "board": "Browser \u00b7 Chat basics b1, first-run setup, 1 of 3 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Chat basics.dc.html",
-          "board": "Browser · Chat basics b1, help · Light"
+          "file": "Web v4 \u00b7 Chat basics.dc.html",
+          "board": "Browser \u00b7 Chat basics b1, help \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Chat basics.dc.html",
-          "board": "Browser · Chat basics b1, paused by Arun · Light"
+          "file": "Web v4 \u00b7 Chat basics.dc.html",
+          "board": "Browser \u00b7 Chat basics b1, paused by Arun \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Chat basics.dc.html",
-          "board": "Browser · Chat basics b1, invited member’s setup, how often to be told · Light"
+          "file": "Web v4 \u00b7 Chat basics.dc.html",
+          "board": "Browser \u00b7 Chat basics b1, invited member\u2019s setup, how often to be told \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Sign-in and invite.dc.html",
-          "board": "iPhone · Sign-in refused & first-run setup · Light"
+          "file": "iPhone v4 \u00b7 Sign-in and invite.dc.html",
+          "board": "iPhone \u00b7 Sign-in refused & first-run setup \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Chat and guided flows.dc.html",
-          "board": "iPhone · Chat home & Home sheet · Light"
+          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "iPhone \u00b7 Chat home & Home sheet \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Chat and guided flows.dc.html",
-          "board": "iPhone · Alerts & commands · Light"
+          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "iPhone \u00b7 Alerts & commands \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · You and settings.dc.html",
-          "board": "iPhone · You, Sign-ins & Device Check · Light"
+          "file": "iPhone v4 \u00b7 You and settings.dc.html",
+          "board": "iPhone \u00b7 You, Sign-ins & Device Check \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Holdings and India.dc.html",
-          "board": "1 · Home whole-wealth states: four currencies, privacy, stale prices, loading and empty"
+          "file": "iPhone v4 \u00b7 Holdings and India.dc.html",
+          "board": "1 \u00b7 Home whole-wealth states: four currencies, privacy, stale prices, loading and empty"
         }
       ],
-      "notes": "Arun kept /pause and /resume as the kill switch (24 Oct 2026); since MA-307 there is no PAUSE stance to confuse it with. The command menu board (ds-v1 Telegram kit controls · 8) is redrawn from /mute to /pause. Picked boards: Telegram kit controls · 8 · Reply keyboard and command menu; Telegram chats · b · Adding a holding from a factsheet. The onboarding message, the /help reply and the /pause and /resume replies were drawn in MA-158 (25 Oct 2026, Chat basics) and are planned, so its options round covers them. Options round: /pause and /privacy act at once with no Confirm (pause and resume audited; Hide amounts from the chat is not, per the pick b1); the setup answers (a3 to a5) are saved with no Confirm; whether a member may resume a pause the owner made (g2 says anyone may); /help lists /web, /link and /resume, which the kit's command menu (board 8) and ARCHITECTURE 8.1 do not have yet. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: the /pause and /resume replies in the chat. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Settled: Who may resume a pause: any admin (Arun, 1 Dec 2026, on MA-371), not the owner alone; the iPhone · Pause and resume board follows when iOS starts. Settled: Whether the first-run setup's answers need a Confirm: no, each answer is saved as it is given (Arun, 1 Dec 2026). Settled: Pause and privacy from You: both act at once, named in ARCHITECTURE 2 as the two exceptions to the card-and-Confirm rule (Arun, 1 Dec 2026). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; b1, a card per setup step and chips that follow the conversation. Spec: Web v4 · Chat basics. Drawn: an invited member's short setup: how often to be told things (8 Dec 2026, on MA-35: Web v4 · Chat basics, \"An invited member’s setup\", three boards: the question, saved on a phone, not saved). Picked with b1 (Arun, 1 Dec 2026): a holding named at setup step 2 gets its own card and Confirm; a member who is not an admin may not pause and is offered her own quiet hours; Hide amounts from the chat has no audit row, while pause and resume keep theirs; pause typed offline waits in the outbox. Arun, 8 Dec 2026 (yes on PR #194, keeping the drawn setup): the invited member's answers are As it happens, A daily summary, A weekly summary and Only when I ask; she is told what an admin adds or changes in what she may see and how the household's total moves (ARCHITECTURE 8.4); her answer writes no audit row; nothing reaches her unasked until she answers. Built on stub data (8 Dec 2026), as drawn except: the chips wrap to two rows at 1440 when four long ones do not fit (the sheet never cuts a chip); /add opens Add anything (MA-197's card); names and figures are household-v5's; Help's What's due row says this week, as the chat answers the week (the board says the next 30 days); the refusal of /add to a member and the re-ask when a holding is typed in another currency are worded in the build, not drawn; in the stub the first-run setup opens with ?setup=owner or ?setup=invited, since the stub household is never new. Built beyond the board in review round 2, for Arun's word at the merge: an amount typed beside the setup holding's open card changes its value there; /add typed during the setup points to step 2; a folded line that cannot reopen is drawn without its Change.",
+      "notes": "Arun kept /pause and /resume as the kill switch (24 Oct 2026); since MA-307 there is no PAUSE stance to confuse it with. The command menu board (ds-v1 Telegram kit controls \u00b7 8) is redrawn from /mute to /pause. Picked boards: Telegram kit controls \u00b7 8 \u00b7 Reply keyboard and command menu; Telegram chats \u00b7 b \u00b7 Adding a holding from a factsheet. The onboarding message, the /help reply and the /pause and /resume replies were drawn in MA-158 (25 Oct 2026, Chat basics) and are planned, so its options round covers them. Options round: /pause and /privacy act at once with no Confirm (pause and resume audited; Hide amounts from the chat is not, per the pick b1); the setup answers (a3 to a5) are saved with no Confirm; whether a member may resume a pause the owner made (g2 says anyone may); /help lists /web, /link and /resume, which the kit's command menu (board 8) and ARCHITECTURE 8.1 do not have yet. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: the /pause and /resume replies in the chat. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Settled: Who may resume a pause: any admin (Arun, 1 Dec 2026, on MA-371), not the owner alone; the iPhone \u00b7 Pause and resume board follows when iOS starts. Settled: Whether the first-run setup's answers need a Confirm: no, each answer is saved as it is given (Arun, 1 Dec 2026). Settled: Pause and privacy from You: both act at once, named in ARCHITECTURE 2 as the two exceptions to the card-and-Confirm rule (Arun, 1 Dec 2026). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; b1, a card per setup step and chips that follow the conversation. Spec: Web v4 \u00b7 Chat basics. Drawn: an invited member's short setup: how often to be told things (8 Dec 2026, on MA-35: Web v4 \u00b7 Chat basics, \"An invited member\u2019s setup\", three boards: the question, saved on a phone, not saved). Picked with b1 (Arun, 1 Dec 2026): a holding named at setup step 2 gets its own card and Confirm; a member who is not an admin may not pause and is offered her own quiet hours; Hide amounts from the chat has no audit row, while pause and resume keep theirs; pause typed offline waits in the outbox. Arun, 8 Dec 2026 (yes on PR #194, keeping the drawn setup): the invited member's answers are As it happens, A daily summary, A weekly summary and Only when I ask; she is told what an admin adds or changes in what she may see and how the household's total moves (ARCHITECTURE 8.4); her answer writes no audit row; nothing reaches her unasked until she answers. Built on stub data (8 Dec 2026), as drawn except: the chips wrap to two rows at 1440 when four long ones do not fit (the sheet never cuts a chip); /add opens Add anything (MA-197's card); names and figures are household-v5's; Help's What's due row says this week, as the chat answers the week (the board says the next 30 days); the refusal of /add to a member and the re-ask when a holding is typed in another currency are worded in the build, not drawn; in the stub the first-run setup opens with ?setup=owner or ?setup=invited, since the stub household is never new. Built beyond the board in review round 2, for Arun's word at the merge: an amount typed beside the setup holding's open card changes its value there; /add typed during the setup points to step 2; a folded line that cannot reopen is drawn without its Change.",
       "undrawn": [],
       "open": []
     },
@@ -1003,36 +1003,36 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 · Consolidated options.dc.html",
-          "board": "Browser · 1a Unified Whole-Wealth Web Shell & Register · Desktop Light"
+          "file": "Web v4 \u00b7 Consolidated options.dc.html",
+          "board": "Browser \u00b7 1a Unified Whole-Wealth Web Shell & Register \u00b7 Desktop Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Consolidated options.dc.html",
-          "board": "Browser · 1a Unified Whole-Wealth Web Shell & Register · Phone 390"
+          "file": "Web v4 \u00b7 Consolidated options.dc.html",
+          "board": "Browser \u00b7 1a Unified Whole-Wealth Web Shell & Register \u00b7 Phone 390"
         },
         {
           "project": "app",
-          "file": "Web v4 · Portfolio and Confirm cards.dc.html",
-          "board": "Browser · Portfolio card e1, household at 1440 · Light"
+          "file": "Web v4 \u00b7 Portfolio and Confirm cards.dc.html",
+          "board": "Browser \u00b7 Portfolio card e1, household at 1440 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Portfolio and Confirm cards.dc.html",
-          "board": "Browser · Portfolio card e1, Me, phone · Light"
+          "file": "Web v4 \u00b7 Portfolio and Confirm cards.dc.html",
+          "board": "Browser \u00b7 Portfolio card e1, Me, phone \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Consolidated options.dc.html",
-          "board": "iPhone · 1a Unified Whole-Wealth Ledger & Header 4-Currency Pill · Light"
+          "file": "iPhone v4 \u00b7 Consolidated options.dc.html",
+          "board": "iPhone \u00b7 1a Unified Whole-Wealth Ledger & Header 4-Currency Pill \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Holdings and India.dc.html",
-          "board": "iPhone · Home in INR (₹5,00,56,988) · Light"
+          "file": "iPhone v4 \u00b7 Holdings and India.dc.html",
+          "board": "iPhone \u00b7 Home in INR (\u20b95,00,56,988) \u00b7 Light"
         }
       ],
-      "notes": "Household and per-member views are drawn as the Portfolio card with its summary tile. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). The content and order Arun picked for the earlier boards carry over; only the iOS rendering awaits his look. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; e1, a compact list whose tabs follow the head's whose-view pill. Spec: Web v4 · Portfolio and Confirm cards.",
+      "notes": "Household and per-member views are drawn as the Portfolio card with its summary tile. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). The content and order Arun picked for the earlier boards carry over; only the iOS rendering awaits his look. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; e1, a compact list whose tabs follow the head's whose-view pill. Spec: Web v4 \u00b7 Portfolio and Confirm cards.",
       "undrawn": []
     },
     {
@@ -1056,56 +1056,56 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 · Audit, activity and files.dc.html",
-          "board": "Browser · Audit with files · PDF viewer open"
+          "file": "Web v4 \u00b7 Audit, activity and files.dc.html",
+          "board": "Browser \u00b7 Audit with files \u00b7 PDF viewer open"
         },
         {
           "project": "app",
-          "file": "Web v4 · Chat and guided flows.dc.html",
-          "board": "Browser · Guided Flows & Currency Check 1b · Desktop"
+          "file": "Web v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "Browser \u00b7 Guided Flows & Currency Check 1b \u00b7 Desktop"
         },
         {
           "project": "app",
-          "file": "Web v4 · A file in the chat.dc.html",
-          "board": "Browser · A file in the chat c2, a factsheet asks about the mix · Light"
+          "file": "Web v4 \u00b7 A file in the chat.dc.html",
+          "board": "Browser \u00b7 A file in the chat c2, a factsheet asks about the mix \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · A file in the chat.dc.html",
-          "board": "Browser · A file in the chat c2, What the file says open · Dark"
+          "file": "Web v4 \u00b7 A file in the chat.dc.html",
+          "board": "Browser \u00b7 A file in the chat c2, What the file says open \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 · A file in the chat.dc.html",
-          "board": "Browser · A file in the chat, a PDF with a password · Light"
+          "file": "Web v4 \u00b7 A file in the chat.dc.html",
+          "board": "Browser \u00b7 A file in the chat, a PDF with a password \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · A file in the chat.dc.html",
-          "board": "Browser · A file in the chat, the admin told of a member’s file · Light"
+          "file": "Web v4 \u00b7 A file in the chat.dc.html",
+          "board": "Browser \u00b7 A file in the chat, the admin told of a member\u2019s file \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · A file in the chat.dc.html",
-          "board": "Browser · A file in the chat, a file dropped on a page · Light"
+          "file": "Web v4 \u00b7 A file in the chat.dc.html",
+          "board": "Browser \u00b7 A file in the chat, a file dropped on a page \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · A file in the chat.dc.html",
-          "board": "Browser · A file in the chat, offline, Try again · Dark"
+          "file": "Web v4 \u00b7 A file in the chat.dc.html",
+          "board": "Browser \u00b7 A file in the chat, offline, Try again \u00b7 Dark"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Chat and guided flows.dc.html",
-          "board": "iPhone · Currency check 1b & screenshot confirm · Light"
+          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "iPhone \u00b7 Currency check 1b & screenshot confirm \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Audit, activity and files.dc.html",
-          "board": "iPhone · Audit, Activity, Files & Search · Light"
+          "file": "iPhone v4 \u00b7 Audit, activity and files.dc.html",
+          "board": "iPhone \u00b7 Audit, Activity, Files & Search \u00b7 Light"
         }
       ],
-      "notes": "Adding from a factsheet is drawn end to end and picked (Telegram kit · 5 · Confirm after a factsheet; Telegram chats · b · Adding a holding from a factsheet). Updating a valuation from a screenshot was drawn in MA-158 (Chat basics · Valuation from a screenshot) and is planned, so its options round covers it. With privacy on, its money cards follow Currency check options · 1b·4b. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Its iOS boards follow the web pick. Review round 1 of MA-245 (28 Oct 2026): the extractor has no tools and returns strict JSON with each field's source line and confidence; the file goes in as a labelled document or image block (ARCHITECTURE 21.2, MA-253). Drawn: Valuation from a screenshot h3: Leave it out shows the matched values to confirm, never saves on the tap, with the next state drawn (the board's copy says it saves; fix made, waiting on MA-160). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; c2, the register card with a \"What the file says\" fold. Spec: Web v4 · A file in the chat. Still to draw, from the pick's answers: the admin's side when a member who is not an admin sends a file: told, and reading it into a card from Files; a file dropped on a page with the chat closed, opening the chat; the offline frame for a file, with Try again. Drawn: the admin's side when a member who is not an admin sends a file: told, and reading it into a card from Files (9 Dec 2026, section cdraw: Browser · A file in the chat, the admin told of a member’s file · Light). Drawn: a file dropped on a page with the chat closed, opening the chat (section cdraw: Browser · A file in the chat, a file dropped on a page · Light). Drawn: the offline frame for a file, with Try again (section cdraw: Browser · A file in the chat, offline, Try again · Dark). Built 9 Dec 2026 on stub data as drawn except: names come from the household and pronouns are 'they'; the screenshot's town is the record's own (no county); the home estimate matches surely when the member's words name the record (the stub chat has no 09:00 check-in), else it asks which record; figures are the household's (Home \u00a3428,000 valued Sat 28 Nov; the SIPP grown at its own rate to 30 Nov; household-v5 already holds Balanced, so Confirm replaces it by id); the upload bar is indeterminate; a pasted image's size shows only when the browser can decode it; Don't read it and Leave it locked mark the chip chosen with no reply (none is drawn); copy no board draws, for Arun to read: the cannot-read line for a PDF, the account, value and whose questions with their hints, and 'Left out: nothing was saved.' after Neither; a member's waiting files are kept in the stub in this browser's storage (metadata only, never the file or a password). Left for the backend, and MA-37 stays In Progress after this PR merges until it lands (Arun, 25 Nov 2026: a story built on stubs goes back to In Progress, not Done, until its backend lands): the presigned upload into the documents bucket, the extractor on the Anthropic API (strict JSON with each field's source line and confidence, no tools, a labelled document or image block), the fixtures of three real factsheets and three screenshots with expected JSON, the Confirm state machine and the audit row in the store; a PDF's password, where the password goes with the read request straight to the code that opens the PDF in memory, before the extractor's model call, and is then forgotten; it never reaches the model, a queue, a dead-letter queue, a ChatTurn, a RunRecord, a span or a log, and a read that fails asks for it again rather than retrying; and refusing a member's read on the api. Open on MA-152, and deciding MA-37 too (review round 2, R2-c3): how a CAS statement sent in the chat is opened is an open question on MA-152, with three answers on record: §20.2 opens it on the device and never sends the password; the Agent Journey explainer takes it in a secure field in the app, never in the chat, and sends it with the file's id to the worker; MA-37's pick c2 takes it in the composer; until it is settled the stub takes every locked PDF's password in the composer, a CAS statement included. The acceptance in Jira is numbered AC1 to AC8 to match the tests (9 Dec 2026, review round 1). Calls made in Arun's place while building, for him to read (review round 1, R1-c5): Don't read it and Leave it locked mark the chip chosen with no reply; the stub matches a screenshot to a record surely only when the member's words name it, else it asks.",
+      "notes": "Adding from a factsheet is drawn end to end and picked (Telegram kit \u00b7 5 \u00b7 Confirm after a factsheet; Telegram chats \u00b7 b \u00b7 Adding a holding from a factsheet). Updating a valuation from a screenshot was drawn in MA-158 (Chat basics \u00b7 Valuation from a screenshot) and is planned, so its options round covers it. With privacy on, its money cards follow Currency check options \u00b7 1b\u00b74b. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Its iOS boards follow the web pick. Review round 1 of MA-245 (28 Oct 2026): the extractor has no tools and returns strict JSON with each field's source line and confidence; the file goes in as a labelled document or image block (ARCHITECTURE 21.2, MA-253). Drawn: Valuation from a screenshot h3: Leave it out shows the matched values to confirm, never saves on the tap, with the next state drawn (the board's copy says it saves; fix made, waiting on MA-160). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; c2, the register card with a \"What the file says\" fold. Spec: Web v4 \u00b7 A file in the chat. Still to draw, from the pick's answers: the admin's side when a member who is not an admin sends a file: told, and reading it into a card from Files; a file dropped on a page with the chat closed, opening the chat; the offline frame for a file, with Try again. Drawn: the admin's side when a member who is not an admin sends a file: told, and reading it into a card from Files (9 Dec 2026, section cdraw: Browser \u00b7 A file in the chat, the admin told of a member\u2019s file \u00b7 Light). Drawn: a file dropped on a page with the chat closed, opening the chat (section cdraw: Browser \u00b7 A file in the chat, a file dropped on a page \u00b7 Light). Drawn: the offline frame for a file, with Try again (section cdraw: Browser \u00b7 A file in the chat, offline, Try again \u00b7 Dark). Built 9 Dec 2026 on stub data as drawn except: names come from the household and pronouns are 'they'; the screenshot's town is the record's own (no county); the home estimate matches surely when the member's words name the record (the stub chat has no 09:00 check-in), else it asks which record; figures are the household's (Home \u00a3428,000 valued Sat 28 Nov; the SIPP grown at its own rate to 30 Nov; household-v5 already holds Balanced, so Confirm replaces it by id); the upload bar is indeterminate; a pasted image's size shows only when the browser can decode it; Don't read it and Leave it locked mark the chip chosen with no reply (none is drawn); copy no board draws, for Arun to read: the cannot-read line for a PDF, the account, value and whose questions with their hints, and 'Left out: nothing was saved.' after Neither; a member's waiting files are kept in the stub in this browser's storage (metadata only, never the file or a password). Left for the backend, and MA-37 stays In Progress after this PR merges until it lands (Arun, 25 Nov 2026: a story built on stubs goes back to In Progress, not Done, until its backend lands): the presigned upload into the documents bucket, the extractor on the Anthropic API (strict JSON with each field's source line and confidence, no tools, a labelled document or image block), the fixtures of three real factsheets and three screenshots with expected JSON, the Confirm state machine and the audit row in the store; a PDF's password, where the password goes with the read request straight to the code that opens the PDF in memory, before the extractor's model call, and is then forgotten; it never reaches the model, a queue, a dead-letter queue, a ChatTurn, a RunRecord, a span or a log, and a read that fails asks for it again rather than retrying; and refusing a member's read on the api. Open on MA-152, and deciding MA-37 too (review round 2, R2-c3): how a CAS statement sent in the chat is opened is an open question on MA-152, with three answers on record: \u00a720.2 opens it on the device and never sends the password; the Agent Journey explainer takes it in a secure field in the app, never in the chat, and sends it with the file's id to the worker; MA-37's pick c2 takes it in the composer; until it is settled the stub takes every locked PDF's password in the composer, a CAS statement included. The acceptance in Jira is numbered AC1 to AC8 to match the tests (9 Dec 2026, review round 1). Calls made in Arun's place while building, for him to read (review round 1, R1-c5): Don't read it and Leave it locked mark the chip chosen with no reply; the stub matches a screenshot to a record surely only when the member's words name it, else it asks.",
       "undrawn": [],
       "code": [
         "ios/MyPaisaCore/Testing/TestIDs.swift",
@@ -1528,46 +1528,46 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 · Audit, activity and files.dc.html",
-          "board": "Browser · Audit, Activity & Files · Desktop Light"
+          "file": "Web v4 \u00b7 Audit, activity and files.dc.html",
+          "board": "Browser \u00b7 Audit, Activity & Files \u00b7 Desktop Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Audit, activity and files.dc.html",
-          "board": "Browser · Audit, Activity & Files · Phone 390"
+          "file": "Web v4 \u00b7 Audit, activity and files.dc.html",
+          "board": "Browser \u00b7 Audit, Activity & Files \u00b7 Phone 390"
         },
         {
           "project": "app",
-          "file": "Web v4 · What changed this week.dc.html",
-          "board": "Browser · What changed this week d1 · Light"
+          "file": "Web v4 \u00b7 What changed this week.dc.html",
+          "board": "Browser \u00b7 What changed this week d1 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · What changed this week.dc.html",
-          "board": "Browser · What changed this week d1, phone · Dark"
+          "file": "Web v4 \u00b7 What changed this week.dc.html",
+          "board": "Browser \u00b7 What changed this week d1, phone \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 · What changed this week.dc.html",
-          "board": "Browser · What changed this week, offered as a chip · Light"
+          "file": "Web v4 \u00b7 What changed this week.dc.html",
+          "board": "Browser \u00b7 What changed this week, offered as a chip \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · What changed this week.dc.html",
-          "board": "Browser · What changed this week, offered as a chip, phone · Dark"
+          "file": "Web v4 \u00b7 What changed this week.dc.html",
+          "board": "Browser \u00b7 What changed this week, offered as a chip, phone \u00b7 Dark"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Audit, activity and files.dc.html",
-          "board": "iPhone · Audit, Activity, Files & Search · Light"
+          "file": "iPhone v4 \u00b7 Audit, activity and files.dc.html",
+          "board": "iPhone \u00b7 Audit, Activity, Files & Search \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Audit, activity and files.dc.html",
-          "board": "iPhone · Audit, Activity, Files & Search · Dark"
+          "file": "iPhone v4 \u00b7 Audit, activity and files.dc.html",
+          "board": "iPhone \u00b7 Audit, Activity, Files & Search \u00b7 Dark"
         }
       ],
-      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: the Open Activity and Open Audit page buttons are web_app buttons, while the kit says a web_app button is always Open dashboard. With privacy on, its money cards follow Currency check options · 1b·4b. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; d1, by day, every change. Spec: Web v4 · What changed this week. Still to draw, from the pick's answers: the chip row that offers What changed before the question is asked. Drawn: the chip row that offers What changed before the question is asked (9 Dec 2026, section doffer of Web v4 · What changed this week: the reply after a change you confirm leads with What changed, then Net worth, What's due and Help; no change to the chip rules, and the chip depends only on the member's own change, so it hints at nothing she cannot see). Built 9 Dec 2026 as drawn except: a row whose record has no page opens its audit row, and no record page opens at the change itself (none can yet); each row keeps Audit's own words, and the quiet week's pointer to the last change is built from its row; the line \"From the What changed chip\" under the question is not shown; an answer already in the conversation updates when the records change, as Audit does; the chip follows the chat's own Confirm and a confirmed register draft, not yet the saves inside plans, ways, budget, check-ins or guided flows. Merged 9 Dec 2026 (PR #195) and back In Progress, not Done, until its backend lands (Arun, 25 Nov 2026, for every story built on stubs): get_audit on the api, filtered by member and date. It was moved to Done after the merge by mistake and put back the same day.",
+      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: the Open Activity and Open Audit page buttons are web_app buttons, while the kit says a web_app button is always Open dashboard. With privacy on, its money cards follow Currency check options \u00b7 1b\u00b74b. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; d1, by day, every change. Spec: Web v4 \u00b7 What changed this week. Still to draw, from the pick's answers: the chip row that offers What changed before the question is asked. Drawn: the chip row that offers What changed before the question is asked (9 Dec 2026, section doffer of Web v4 \u00b7 What changed this week: the reply after a change you confirm leads with What changed, then Net worth, What's due and Help; no change to the chip rules, and the chip depends only on the member's own change, so it hints at nothing she cannot see). Built 9 Dec 2026 as drawn except: a row whose record has no page opens its audit row, and no record page opens at the change itself (none can yet); each row keeps Audit's own words, and the quiet week's pointer to the last change is built from its row; the line \"From the What changed chip\" under the question is not shown; an answer already in the conversation updates when the records change, as Audit does; the chip follows the chat's own Confirm and a confirmed register draft, not yet the saves inside plans, ways, budget, check-ins or guided flows. Merged 9 Dec 2026 (PR #195) and back In Progress, not Done, until its backend lands (Arun, 25 Nov 2026, for every story built on stubs): get_audit on the api, filtered by member and date. It was moved to Done after the merge by mistake and put back the same day.",
       "undrawn": [],
       "code": [
         "ios/MyPaisaCore/Testing/TestIDs.swift",
@@ -2315,56 +2315,56 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 · Login, invite and responsive.dc.html",
-          "board": "Browser · Responsive Overview & PWA · 1024"
+          "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
+          "board": "Browser \u00b7 Responsive Overview & PWA \u00b7 1024"
         },
         {
           "project": "app",
-          "file": "Web v4 · Ask and card links.dc.html",
-          "board": "Browser · Home, Ask a1 · Light"
+          "file": "Web v4 \u00b7 Ask and card links.dc.html",
+          "board": "Browser \u00b7 Home, Ask a1 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Ask and card links.dc.html",
-          "board": "Browser · Home, Ask a1, phone · Dark"
+          "file": "Web v4 \u00b7 Ask and card links.dc.html",
+          "board": "Browser \u00b7 Home, Ask a1, phone \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 · Ask and card links.dc.html",
-          "board": "Browser · One asset, Ask a1 · Dark"
+          "file": "Web v4 \u00b7 Ask and card links.dc.html",
+          "board": "Browser \u00b7 One asset, Ask a1 \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 · Ask and card links.dc.html",
-          "board": "Browser · Activity, Ask a1 · Light"
+          "file": "Web v4 \u00b7 Ask and card links.dc.html",
+          "board": "Browser \u00b7 Activity, Ask a1 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Ask and card links.dc.html",
-          "board": "Browser · Files, Ask a1, phone · Dark"
+          "file": "Web v4 \u00b7 Ask and card links.dc.html",
+          "board": "Browser \u00b7 Files, Ask a1, phone \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 · Ask and card links.dc.html",
-          "board": "Browser · Card opens its page a1, the answer card · Dark"
+          "file": "Web v4 \u00b7 Ask and card links.dc.html",
+          "board": "Browser \u00b7 Card opens its page a1, the answer card \u00b7 Dark"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Chat and guided flows.dc.html",
-          "board": "iPhone · Chat home & Home sheet · Light"
+          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "iPhone \u00b7 Chat home & Home sheet \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Chat and guided flows.dc.html",
-          "board": "iPhone · Alerts & commands · Light"
+          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "iPhone \u00b7 Alerts & commands \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Holdings and India.dc.html",
-          "board": "iPhone · Register, Holdings & India · Light"
+          "file": "iPhone v4 \u00b7 Holdings and India.dc.html",
+          "board": "iPhone \u00b7 Register, Holdings & India \u00b7 Light"
         }
       ],
-      "notes": "The Open dashboard web_app button is drawn and picked (Telegram kit · 1 · Portfolio card; Telegram kit controls · 7 · Inline keyboard patterns). The /web reply was drawn in MA-158 (Chat basics · The laptop address) and is planned, so its options round covers it. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). /web in the chat replies with the web app's address (the web app stays, MA-161). Drawn: the /web reply. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; a1, Ask in each page's head, filling the composer, and an \"Open it on …\" row on every card about a record. Spec: Web v4 · Ask and card links. Drawn: Activity's and Files' Ask, and the question each starts with (Web v4 \u00b7 Ask and card links, two frames added 1 Dec 2026, drawn from the build: \"What happened in my activity this week?\" and \"Which files have I sent?\").",
+      "notes": "The Open dashboard web_app button is drawn and picked (Telegram kit \u00b7 1 \u00b7 Portfolio card; Telegram kit controls \u00b7 7 \u00b7 Inline keyboard patterns). The /web reply was drawn in MA-158 (Chat basics \u00b7 The laptop address) and is planned, so its options round covers it. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). /web in the chat replies with the web app's address (the web app stays, MA-161). Drawn: the /web reply. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; a1, Ask in each page's head, filling the composer, and an \"Open it on \u2026\" row on every card about a record. Spec: Web v4 \u00b7 Ask and card links. Drawn: Activity's and Files' Ask, and the question each starts with (Web v4 \u00b7 Ask and card links, two frames added 1 Dec 2026, drawn from the build: \"What happened in my activity this week?\" and \"Which files have I sent?\").",
       "undrawn": []
     },
     {
@@ -2441,111 +2441,111 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 · Dashboard.dc.html",
-          "board": "Browser · Dashboard, net worth first"
+          "file": "Web v4 \u00b7 Dashboard.dc.html",
+          "board": "Browser \u00b7 Dashboard, net worth first"
         },
         {
           "project": "app",
-          "file": "Web v4 · Dashboard.dc.html",
-          "board": "Browser · Dashboard, net worth first, phone"
+          "file": "Web v4 \u00b7 Dashboard.dc.html",
+          "board": "Browser \u00b7 Dashboard, net worth first, phone"
         },
         {
           "project": "app",
-          "file": "Web v4 · Overview cards.dc.html",
-          "board": "Browser · Home, cash flow 1a · Light"
+          "file": "Web v4 \u00b7 Overview cards.dc.html",
+          "board": "Browser \u00b7 Home, cash flow 1a \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Overview cards.dc.html",
-          "board": "Browser · Home, cash flow 1a, phone · Light"
+          "file": "Web v4 \u00b7 Overview cards.dc.html",
+          "board": "Browser \u00b7 Home, cash flow 1a, phone \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Overview cards.dc.html",
-          "board": "Browser · Home, cash flow 1a, privacy on · Light"
+          "file": "Web v4 \u00b7 Overview cards.dc.html",
+          "board": "Browser \u00b7 Home, cash flow 1a, privacy on \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Overview cards.dc.html",
-          "board": "Browser · Home, growth 2b · Light"
+          "file": "Web v4 \u00b7 Overview cards.dc.html",
+          "board": "Browser \u00b7 Home, growth 2b \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Overview cards.dc.html",
-          "board": "Browser · Home, growth 2b, phone · Light"
+          "file": "Web v4 \u00b7 Overview cards.dc.html",
+          "board": "Browser \u00b7 Home, growth 2b, phone \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Overview cards.dc.html",
-          "board": "Browser · Home, growth 2b, privacy on, phone · Dark"
+          "file": "Web v4 \u00b7 Overview cards.dc.html",
+          "board": "Browser \u00b7 Home, growth 2b, privacy on, phone \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 · Overview cards.dc.html",
-          "board": "Browser · Growth 2b, Technical open · Light"
+          "file": "Web v4 \u00b7 Overview cards.dc.html",
+          "board": "Browser \u00b7 Growth 2b, Technical open \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Privacy on.dc.html",
-          "board": "Browser · Assets, privacy on"
+          "file": "Web v4 \u00b7 Privacy on.dc.html",
+          "board": "Browser \u00b7 Assets, privacy on"
         },
         {
           "project": "app",
-          "file": "Web v4 · Privacy on.dc.html",
-          "board": "Browser · Assets, privacy on, phone"
+          "file": "Web v4 \u00b7 Privacy on.dc.html",
+          "board": "Browser \u00b7 Assets, privacy on, phone"
         },
         {
           "project": "app",
-          "file": "Web v4 · Privacy on.dc.html",
-          "board": "Browser · An asset, privacy on"
+          "file": "Web v4 \u00b7 Privacy on.dc.html",
+          "board": "Browser \u00b7 An asset, privacy on"
         },
         {
           "project": "app",
-          "file": "Web v4 · Privacy on.dc.html",
-          "board": "Browser · An asset, privacy on, phone"
+          "file": "Web v4 \u00b7 Privacy on.dc.html",
+          "board": "Browser \u00b7 An asset, privacy on, phone"
         },
         {
           "project": "app",
-          "file": "Web v4 · Privacy on.dc.html",
-          "board": "Browser · Debts, privacy on"
+          "file": "Web v4 \u00b7 Privacy on.dc.html",
+          "board": "Browser \u00b7 Debts, privacy on"
         },
         {
           "project": "app",
-          "file": "Web v4 · Privacy on.dc.html",
-          "board": "Browser · Debts, privacy on, phone"
+          "file": "Web v4 \u00b7 Privacy on.dc.html",
+          "board": "Browser \u00b7 Debts, privacy on, phone"
         },
         {
           "project": "app",
-          "file": "Web v4 · Privacy on.dc.html",
-          "board": "Browser · A loan, privacy on"
+          "file": "Web v4 \u00b7 Privacy on.dc.html",
+          "board": "Browser \u00b7 A loan, privacy on"
         },
         {
           "project": "app",
-          "file": "Web v4 · Privacy on.dc.html",
-          "board": "Browser · A loan, privacy on, phone"
+          "file": "Web v4 \u00b7 Privacy on.dc.html",
+          "board": "Browser \u00b7 A loan, privacy on, phone"
         },
         {
           "project": "app",
-          "file": "Web v4 · Privacy on.dc.html",
-          "board": "Browser · Dashboard, privacy on, dark"
+          "file": "Web v4 \u00b7 Privacy on.dc.html",
+          "board": "Browser \u00b7 Dashboard, privacy on, dark"
         },
         {
           "project": "app",
-          "file": "Web v4 · Privacy on.dc.html",
-          "board": "Browser · Dashboard, privacy on, dark, phone"
+          "file": "Web v4 \u00b7 Privacy on.dc.html",
+          "board": "Browser \u00b7 Dashboard, privacy on, dark, phone"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Home.dc.html",
-          "board": "iPhone · Home, net worth first"
+          "file": "iPhone v4 \u00b7 Home.dc.html",
+          "board": "iPhone \u00b7 Home, net worth first"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Home.dc.html",
-          "board": "iPad · Whole wealth, the chat a sheet away"
+          "file": "iPhone v4 \u00b7 Home.dc.html",
+          "board": "iPad \u00b7 Whole wealth, the chat a sheet away"
         }
       ],
-      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: the Mini App tabs become Overview, Assets, Debts, Plan, More, and the browser sidebar gains Wealth, Investing and Records groups. Options round: the browser sidebar has no Admin entry for the owner (the picked Admin center and Audit and files show one; the Prototype adds one); the Undo buttons on saved cards (a8, u4, f2) each go through their own card, Confirm and the second check. MA-161: the web app stays (Arun, 25 Oct 2026), so its browser boards stay this story's web spec beside the iOS boards. Picked on MA-193 (26 Oct 2026): the web shell 1a Chat beside, the dashboard 1a Net worth first, the check-in card 1b Paid as the Confirm, the Projection 1a the fan first; this row lists the picked boards and the states drawn in those styles. It supersedes Wealth.dc.html's Browser · Household overview. MA-301 (23 Nov 2026): its iPad board, renamed from \"iPad · Whole wealth with the chat beside it\" to \"iPad · Whole wealth, the chat a sheet away\", draws the chat as a sheet (the chat sits beside only from about 1393 pt, Arun, 2 Nov 2026, c 1c). Options round (1 Dec 2026, docs/design/reviews/MA-95/decision.md): the two cards the spec lists that no board drew, this month's cash flow and where growth comes from, browser only. Picked by Arun, 1 Dec 2026: the cash flow card 1a, the month in one bar (the run-off card moves to the right column), and What moved net worth 2b, the parts ranked with the saving beside them (from the attribution engine, §6.2, MA-315), carried into Web v4 · Overview cards. Settled: how a hidden amount looks, one fixed text everywhere, £•••• (₹•••• for rupees), so neither a figure nor its length shows (ARCHITECTURE §13). Drawn: privacy on for Assets, An asset, Debts and A loan, at both doors (the browser door in Web v4 · Privacy on; the iOS door follows with its iOS screens). Drawn: the browser privacy board in dark (Web v4 · Privacy on, Browser · Dashboard, privacy on, dark).",
+      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: the Mini App tabs become Overview, Assets, Debts, Plan, More, and the browser sidebar gains Wealth, Investing and Records groups. Options round: the browser sidebar has no Admin entry for the owner (the picked Admin center and Audit and files show one; the Prototype adds one); the Undo buttons on saved cards (a8, u4, f2) each go through their own card, Confirm and the second check. MA-161: the web app stays (Arun, 25 Oct 2026), so its browser boards stay this story's web spec beside the iOS boards. Picked on MA-193 (26 Oct 2026): the web shell 1a Chat beside, the dashboard 1a Net worth first, the check-in card 1b Paid as the Confirm, the Projection 1a the fan first; this row lists the picked boards and the states drawn in those styles. It supersedes Wealth.dc.html's Browser \u00b7 Household overview. MA-301 (23 Nov 2026): its iPad board, renamed from \"iPad \u00b7 Whole wealth with the chat beside it\" to \"iPad \u00b7 Whole wealth, the chat a sheet away\", draws the chat as a sheet (the chat sits beside only from about 1393 pt, Arun, 2 Nov 2026, c 1c). Options round (1 Dec 2026, docs/design/reviews/MA-95/decision.md): the two cards the spec lists that no board drew, this month's cash flow and where growth comes from, browser only. Picked by Arun, 1 Dec 2026: the cash flow card 1a, the month in one bar (the run-off card moves to the right column), and What moved net worth 2b, the parts ranked with the saving beside them (from the attribution engine, \u00a76.2, MA-315), carried into Web v4 \u00b7 Overview cards. Settled: how a hidden amount looks, one fixed text everywhere, \u00a3\u2022\u2022\u2022\u2022 (\u20b9\u2022\u2022\u2022\u2022 for rupees), so neither a figure nor its length shows (ARCHITECTURE \u00a713). Drawn: privacy on for Assets, An asset, Debts and A loan, at both doors (the browser door in Web v4 \u00b7 Privacy on; the iOS door follows with its iOS screens). Drawn: the browser privacy board in dark (Web v4 \u00b7 Privacy on, Browser \u00b7 Dashboard, privacy on, dark).",
       "undrawn": [
         "its iOS screens, drawn in MyPaisa iOS v1 before it starts (MA-161)"
       ],
@@ -2558,11 +2558,11 @@
         "web/src/lib/stub/source*.ts",
         "web/src/lib/components/shell/AppShell.svelte",
         "web/src/lib/privacy/mask.ts",
-      "web/src/lib/privacy/mask.test.ts",
-      "web/src/lib/components/records/mask.ts",
-      "web/pnpm-workspace.yaml",
-      "web/pnpm-lock.yaml",
-      "web/osv-scanner.toml",
+        "web/src/lib/privacy/mask.test.ts",
+        "web/src/lib/components/records/mask.ts",
+        "web/pnpm-workspace.yaml",
+        "web/pnpm-lock.yaml",
+        "web/osv-scanner.toml",
         "web/src/lib/components/records/Money.svelte",
         "web/src/lib/components/records/Words.svelte",
         "web/src/lib/components/records/LineChart.svelte",
@@ -4280,7 +4280,7 @@
       "boards": [],
       "notes": "Drawn ahead of the story (MA-155, 24 Oct 2026); put through design-first's options round when it starts. Its Telegram and Mini App boards are superseded by the iOS app (MA-161), and any browser boards stay as the web app's spec (ARCHITECTURE 8.4); its iOS boards are drawn in MyPaisa iOS v1 with /design-first before it starts.",
       "open": [
-        "How is a CAS statement sent in the chat opened? Three answers are on record: ARCHITECTURE §20.2 (the app opens it on the device and the password is never sent); the Agent Journey explainer (docs/design/agent-journey.html, its India flow: the password typed in a secure field in the app, never in the chat, sent with the file's id to the worker, used in memory and never stored or logged); MA-37's pick c2 (the password typed in the composer, sent once to the reader and never stored). Raised by MA-37's review rounds 1 and 2 (R1-c1, R2-c2, 9 Dec 2026); ARCHITECTURE 8.4 names it as open."
+        "How is a CAS statement sent in the chat opened? Three answers are on record: ARCHITECTURE \u00a720.2 (the app opens it on the device and the password is never sent); the Agent Journey explainer (docs/design/agent-journey.html, its India flow: the password typed in a secure field in the app, never in the chat, sent with the file's id to the worker, used in memory and never stored or logged); MA-37's pick c2 (the password typed in the composer, sent once to the reader and never stored). Raised by MA-37's review rounds 1 and 2 (R1-c1, R2-c2, 9 Dec 2026); ARCHITECTURE 8.4 names it as open."
       ]
     },
     {
@@ -4360,43 +4360,43 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 · Chat and guided flows.dc.html",
-          "board": "Browser · Guided Flows & Currency Check 1b · Desktop"
+          "file": "Web v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "Browser \u00b7 Guided Flows & Currency Check 1b \u00b7 Desktop"
         },
         {
           "project": "app",
-          "file": "Web v4 · Chat and guided flows.dc.html",
-          "board": "Browser · Guided Flows & Currency Check 1b · Phone 390"
+          "file": "Web v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "Browser \u00b7 Guided Flows & Currency Check 1b \u00b7 Phone 390"
         },
         {
           "project": "app",
-          "file": "Web v4 · Currency check.dc.html",
-          "board": "Browser · Currency check h1, the question, at 1440 · Light"
+          "file": "Web v4 \u00b7 Currency check.dc.html",
+          "board": "Browser \u00b7 Currency check h1, the question, at 1440 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Currency check.dc.html",
-          "board": "Browser · Currency check h1, privacy on, a rupee holding instead, at 1440 · Dark"
+          "file": "Web v4 \u00b7 Currency check.dc.html",
+          "board": "Browser \u00b7 Currency check h1, privacy on, a rupee holding instead, at 1440 \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 · Currency check.dc.html",
-          "board": "Browser · Currency check h1, the answer to which currency, at 1440 · Light"
+          "file": "Web v4 \u00b7 Currency check.dc.html",
+          "board": "Browser \u00b7 Currency check h1, the answer to which currency, at 1440 \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Chat and guided flows.dc.html",
-          "board": "iPhone · Currency check 1b & screenshot confirm · Light"
+          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "iPhone \u00b7 Currency check 1b & screenshot confirm \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Chat and guided flows.dc.html",
-          "board": "iPhone · Currency check 1b · Privacy on"
+          "file": "iPhone v4 \u00b7 Chat and guided flows.dc.html",
+          "board": "iPhone \u00b7 Currency check 1b \u00b7 Privacy on"
         }
       ],
-      "notes": "Arun picked option 1b, Ask again, in pounds (25 Oct 2026; docs/design/reviews/MA-156/decision.md): the guided flow's amount question asked again in the holding's currency, the ECB estimate one tap, Confirm a separate tap; with privacy on, no amount and no rate on the card. Since MA-161 the spec is the iOS board iPhone · Currency check (planned), which carries 1b's content and order into the app's guided flow; the Telegram boards (Currency check options 1b, and boards 4 and 5 of Currency check.dc.html) stay in MyPaisa app v1 only as the record of the pick, and nothing is built from them (ARCHITECTURE 4.7). The undrawn states come before the build, which waits for MA-24's skeleton and MA-38's typed transactions (phases 0 and 5); the estimate button joins when MA-44 loads the daily ECB rates (phase 3), and until then it is left out. Settled: the HTML fallback: the app draws every card natively from its JSON (MA-174), so there is no HTML fallback to draw. Drawn: two or more rupee holdings. Drawn: the \"$\" that needs asking which dollar. Drawn: pounds typed against a rupee holding (phase 14). Drawn: the screenshot path for the pounds that arrived. Drawn: the ECB estimate's Confirm card with privacy on. Drawn: the question card before the daily rates load (MA-44): no estimate button. Drawn: what Cancel leaves on screen. Drawn: the audit row showing both amounts, typed and recorded. Drawn: the Prototype's currency chats clicking through 1b's boards, not the superseded Currency check boards 1 to 3 and 6 (fix made, waiting on MA-160). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Drawn: its web screens at desktop and 390, in the consolidated v4 design (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; h1, the 25 Oct pick 1b carried into today's sheet. Spec: Web v4 · Currency check. Drawn: a long holding name. Drawn: privacy on for boards 4 and 5 (no currency named; a rupee holding instead), drawn for the picked flow on iPhone · Currency check. Drawn: the Technical details fold open with privacy on. Drawn: the answer to \"Which currency is Balanced in?\". Still to draw, from the pick's answers: privacy on for boards 4 and 5 on iPhone · Currency check (the iPhone half; the browser half is drawn on Web v4 · Currency check).",
+      "notes": "Arun picked option 1b, Ask again, in pounds (25 Oct 2026; docs/design/reviews/MA-156/decision.md): the guided flow's amount question asked again in the holding's currency, the ECB estimate one tap, Confirm a separate tap; with privacy on, no amount and no rate on the card. Since MA-161 the spec is the iOS board iPhone \u00b7 Currency check (planned), which carries 1b's content and order into the app's guided flow; the Telegram boards (Currency check options 1b, and boards 4 and 5 of Currency check.dc.html) stay in MyPaisa app v1 only as the record of the pick, and nothing is built from them (ARCHITECTURE 4.7). The undrawn states come before the build, which waits for MA-24's skeleton and MA-38's typed transactions (phases 0 and 5); the estimate button joins when MA-44 loads the daily ECB rates (phase 3), and until then it is left out. Settled: the HTML fallback: the app draws every card natively from its JSON (MA-174), so there is no HTML fallback to draw. Drawn: two or more rupee holdings. Drawn: the \"$\" that needs asking which dollar. Drawn: pounds typed against a rupee holding (phase 14). Drawn: the screenshot path for the pounds that arrived. Drawn: the ECB estimate's Confirm card with privacy on. Drawn: the question card before the daily rates load (MA-44): no estimate button. Drawn: what Cancel leaves on screen. Drawn: the audit row showing both amounts, typed and recorded. Drawn: the Prototype's currency chats clicking through 1b's boards, not the superseded Currency check boards 1 to 3 and 6 (fix made, waiting on MA-160). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Drawn: its web screens at desktop and 390, in the consolidated v4 design (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; h1, the 25 Oct pick 1b carried into today's sheet. Spec: Web v4 \u00b7 Currency check. Drawn: a long holding name. Drawn: privacy on for boards 4 and 5 (no currency named; a rupee holding instead), drawn for the picked flow on iPhone \u00b7 Currency check. Drawn: the Technical details fold open with privacy on. Drawn: the answer to \"Which currency is Balanced in?\". Still to draw, from the pick's answers: privacy on for boards 4 and 5 on iPhone \u00b7 Currency check (the iPhone half; the browser half is drawn on Web v4 \u00b7 Currency check).",
       "undrawn": [
-        "privacy on for boards 4 and 5 on iPhone · Currency check (the iPhone half; the browser half is drawn on Web v4 · Currency check)"
+        "privacy on for boards 4 and 5 on iPhone \u00b7 Currency check (the iPhone half; the browser half is drawn on Web v4 \u00b7 Currency check)"
       ]
     },
     {
@@ -5996,118 +5996,118 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Hard refresh on Home, the whole launch, live · Light"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Hard refresh on Home, the whole launch, live \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Hard refresh on Home, phone, live · Dark"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Hard refresh on Home, phone, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Hard refresh, 4 s and What we owe still reading · Light"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Hard refresh, 4 s and What we owe still reading \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Home to Assets, live · Light"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Home to Assets, live \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Home to Assets, phone, live · Dark"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Home to Assets, phone, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Home, a refetch moves four figures, live · Dark"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Home, a refetch moves four figures, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Home, a refetch that failed · Dark"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Home, a refetch that failed \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Flat, Pune, opening, live · Light"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Flat, Pune, opening, live \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Budget, opening, phone, live · Light"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Budget, opening, phone, live \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Chat, opening its history, phone, live · Dark"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Chat, opening its history, phone, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Chat, a reply being written, phone, live · Dark"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Chat, a reply being written, phone, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Sign out, the question, live · Light"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Sign out, the question, live \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Sign out, the question, phone, live · Dark"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Sign out, the question, phone, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Signed out, the curtain falls, live · Light"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Signed out, the curtain falls, live \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Signing in, the whole moment, live · Dark"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Signing in, the whole moment, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Hard refresh under Reduce Motion, live · Light"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Hard refresh under Reduce Motion, live \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Splash and loading 1c.dc.html",
-          "board": "Browser · Audit, opening, live · Light"
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Audit, opening, live \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Theme change 2a.dc.html",
-          "board": "Browser · Home at 1440, Light to Dark from the appearance menu, live · Dark"
+          "file": "Web v5 \u00b7 Theme change 2a.dc.html",
+          "board": "Browser \u00b7 Home at 1440, Light to Dark from the appearance menu, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Theme change 2a.dc.html",
-          "board": "Browser · Home at 390, Dark to Light from the header’s appearance sheet, live · Light"
+          "file": "Web v5 \u00b7 Theme change 2a.dc.html",
+          "board": "Browser \u00b7 Home at 390, Dark to Light from the header\u2019s appearance sheet, live \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Theme change 2a.dc.html",
-          "board": "Browser · Home at 1440, Light to Dark from the ⌘K palette, live · Dark"
+          "file": "Web v5 \u00b7 Theme change 2a.dc.html",
+          "board": "Browser \u00b7 Home at 1440, Light to Dark from the \u2318K palette, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Theme change 2a.dc.html",
-          "board": "Browser · Home at 1440, the system turns Dark while the app is open, live · Dark"
+          "file": "Web v5 \u00b7 Theme change 2a.dc.html",
+          "board": "Browser \u00b7 Home at 1440, the system turns Dark while the app is open, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Theme change 2a.dc.html",
-          "board": "Browser · Home at 320, Light to Dark with Reduce Motion on, live · Dark"
+          "file": "Web v5 \u00b7 Theme change 2a.dc.html",
+          "board": "Browser \u00b7 Home at 320, Light to Dark with Reduce Motion on, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Theme change 2a.dc.html",
-          "board": "Browser · Home at 1920, Dark to Light in a browser without View Transitions, live · Light"
+          "file": "Web v5 \u00b7 Theme change 2a.dc.html",
+          "board": "Browser \u00b7 Home at 1920, Dark to Light in a browser without View Transitions, live \u00b7 Light"
         }
       ],
       "undrawn": [],
@@ -6138,7 +6138,7 @@
         "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Theme/MPColor.swift",
         "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/skel*.colorset/**"
       ],
-      "notes": "Arun, 10 Dec 2026: \"I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)\". Widened the same day: \"I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....\" Web app only: iOS waits for Arun's word (1 Dec 2026). Its options round is docs/design/reviews/MA-390/. Widened again the same day: \"Also I need a good looking animation/transition effect for light/dark mode\"; its own options round (Web v5 \u00b7 Theme change 2a to 2c). Arun picked 1c, the curtain, then one reveal, on Thu 10 Dec 2026 (docs/design/reviews/MA-390/decision.md); spec: Web v5 · Splash and loading 1c. Drawn: the splash on a hard refresh; Drawn: signing in and signing out; Drawn: the sign-out confirmation; Drawn: the loading animation on every screen: Home, a list, a record and the chat, and the rule the rest follow. Arun picked 2a, the light spreads from your tap, on Thu 10 Dec 2026; spec: Web v5 · Theme change 2a. Drawn: the change between light and dark."
+      "notes": "Arun, 10 Dec 2026: \"I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)\". Widened the same day: \"I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....\" Web app only: iOS waits for Arun's word (1 Dec 2026). Its options round is docs/design/reviews/MA-390/. Widened again the same day: \"Also I need a good looking animation/transition effect for light/dark mode\"; its own options round (Web v5 \u00b7 Theme change 2a to 2c). Arun picked 1c, the curtain, then one reveal, on Thu 10 Dec 2026 (docs/design/reviews/MA-390/decision.md); spec: Web v5 \u00b7 Splash and loading 1c. Drawn: the splash on a hard refresh; Drawn: signing in and signing out; Drawn: the sign-out confirmation; Drawn: the loading animation on every screen: Home, a list, a record and the chat, and the rule the rest follow. Arun picked 2a, the light spreads from your tap, on Thu 10 Dec 2026; spec: Web v5 \u00b7 Theme change 2a. Drawn: the change between light and dark."
     },
     {
       "key": "MA-391",
@@ -7043,86 +7043,86 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 · Dashboard.dc.html",
-          "board": "Browser · Correct a figure in place"
+          "file": "Web v4 \u00b7 Dashboard.dc.html",
+          "board": "Browser \u00b7 Correct a figure in place"
         },
         {
           "project": "app",
-          "file": "Web v4 · Dashboard.dc.html",
-          "board": "Browser · Correct a figure in place, phone"
+          "file": "Web v4 \u00b7 Dashboard.dc.html",
+          "board": "Browser \u00b7 Correct a figure in place, phone"
         },
         {
           "project": "app",
-          "file": "Web v4 · Assets and debts.dc.html",
-          "board": "Browser · Correct a value"
+          "file": "Web v4 \u00b7 Assets and debts.dc.html",
+          "board": "Browser \u00b7 Correct a value"
         },
         {
           "project": "app",
-          "file": "Web v4 · Assets and debts.dc.html",
-          "board": "Browser · Correct a value, phone"
+          "file": "Web v4 \u00b7 Assets and debts.dc.html",
+          "board": "Browser \u00b7 Correct a value, phone"
         },
         {
           "project": "app",
-          "file": "Web v4 · Budget.dc.html",
-          "board": "Browser · Budget, correct a plan amount"
+          "file": "Web v4 \u00b7 Budget.dc.html",
+          "board": "Browser \u00b7 Budget, correct a plan amount"
         },
         {
           "project": "app",
-          "file": "Web v4 · Budget.dc.html",
-          "board": "Browser · Budget, correct a plan amount, phone"
+          "file": "Web v4 \u00b7 Budget.dc.html",
+          "board": "Browser \u00b7 Budget, correct a plan amount, phone"
         },
         {
           "project": "app",
-          "file": "Web v4 · Correct in place.dc.html",
-          "board": "Browser · Home, correct in place f1, editing · Light"
+          "file": "Web v4 \u00b7 Correct in place.dc.html",
+          "board": "Browser \u00b7 Home, correct in place f1, editing \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Correct in place.dc.html",
-          "board": "Browser · One asset, correct in place f1, saved · Dark"
+          "file": "Web v4 \u00b7 Correct in place.dc.html",
+          "board": "Browser \u00b7 One asset, correct in place f1, saved \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 · Correct in place.dc.html",
-          "board": "Browser · Budget, correct in place f1, editing · Light"
+          "file": "Web v4 \u00b7 Correct in place.dc.html",
+          "board": "Browser \u00b7 Budget, correct in place f1, editing \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Correct in place.dc.html",
-          "board": "Browser · Projection, correct in place f1, saved · Dark"
+          "file": "Web v4 \u00b7 Correct in place.dc.html",
+          "board": "Browser \u00b7 Projection, correct in place f1, saved \u00b7 Dark"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Home.dc.html",
-          "board": "iPhone · Correct a figure in place"
+          "file": "iPhone v4 \u00b7 Home.dc.html",
+          "board": "iPhone \u00b7 Correct a figure in place"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Register.dc.html",
-          "board": "iPhone · Correct a figure in place: Home's value"
+          "file": "iPhone v4 \u00b7 Register.dc.html",
+          "board": "iPhone \u00b7 Correct a figure in place: Home's value"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Assets and debts.dc.html",
-          "board": "iPhone · Correct a value"
+          "file": "iPhone v4 \u00b7 Assets and debts.dc.html",
+          "board": "iPhone \u00b7 Correct a value"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 · Budget.dc.html",
-          "board": "iPhone · Budget, correct a plan amount"
+          "file": "iPhone v4 \u00b7 Budget.dc.html",
+          "board": "iPhone \u00b7 Budget, correct a plan amount"
         },
         {
           "project": "app",
-          "file": "Web v4 · Correct in place.dc.html",
-          "board": "Browser · Correct in place f1, a queued correction refused · Light"
+          "file": "Web v4 \u00b7 Correct in place.dc.html",
+          "board": "Browser \u00b7 Correct in place f1, a queued correction refused \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Correct in place.dc.html",
-          "board": "Browser · Correct in place f1, a queued correction refused, phone · Dark"
+          "file": "Web v4 \u00b7 Correct in place.dc.html",
+          "board": "Browser \u00b7 Correct in place f1, a queued correction refused, phone \u00b7 Dark"
         }
       ],
-      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; f1, in the row, the same on every page. Spec: Web v4 · Correct in place. Still to draw, from the pick's answers: a queued correction refused because the record moved while it waited. Drawn: a queued correction refused because the record moved while it waited (Web v4 · Correct in place, two frames added 1 Dec 2026 from the build: Budget's Eating out, refused once back online, \"Changed at another door\" over the other door's line). Reversal phase is open on this row as on MA-205's and MA-309's: the Undo phase 2 offers (MA-34 e1, MA-309's close) writes a reversal event, never a delete, through this write service, and which story brings that event type is Arun's to settle (MA-27 review round 3, R3-b2, 11 Dec 2026).",
+      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; f1, in the row, the same on every page. Spec: Web v4 \u00b7 Correct in place. Still to draw, from the pick's answers: a queued correction refused because the record moved while it waited. Drawn: a queued correction refused because the record moved while it waited (Web v4 \u00b7 Correct in place, two frames added 1 Dec 2026 from the build: Budget's Eating out, refused once back online, \"Changed at another door\" over the other door's line). Reversal phase is open on this row as on MA-205's and MA-309's: the Undo phase 2 offers (MA-34 e1, MA-309's close) writes a reversal event, never a delete, through this write service, and which story brings that event type is Arun's to settle (MA-27 review round 3, R3-b2, 11 Dec 2026).",
       "undrawn": [],
       "open": [
         "Reversal phase: phase 2's Undo (the one write service, MA-201; MA-309's close) comes before MA-205 (phase 4). Does the reversal event type come in phase 2 with MA-201, or does MA-205 bring it, with phase 2's Undo waiting for it?"
@@ -11324,7 +11324,7 @@
         "backend/tests/api/test_problems.py",
         "backend/tests/unit/test_money.py",
         "backend/tests/unit/test_registry_*.py",
-          "backend/tests/unit/test_layer_contracts.py",
+        "backend/tests/unit/test_layer_contracts.py",
         "backend/tests/integration/test_registry.py"
       ],
       "labels": [],
@@ -11339,7 +11339,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Filed from MA-265 and MA-272 (28 Oct 2026): backend/src/mypaisa_agent/registry/ (keys.py, serde.py, client.py, uow.py, pagination.py) implementing the typed single-table DynamoDB repository on Pydantic v2, boto3 TypeSerializer/TypeDeserializer, mypy-boto3-dynamodb, ForbiddenScanError guard, HMAC-signed cursor pagination and TransactWriteUnit ahead of MA-27 and MA-28. Build time is covered by MA-27 and MA-28. MA-387 (10 Dec 2026), found on DynamoDB Local: DynamoDB keeps a number's value, not its digits (2050.00 comes back 2050), so Money quantizes an amount read back to its own currency's minor units and nothing is formatted from the stored string; the serde does not quantize a bare Decimal, and formatting a bare figure by its kind's spec is MA-27's (backend/tests/integration/test_dynamodb_local.py, backend/tests/integration/test_registry.py). Built 10 Dec 2026: backend/src/mypaisa_agent/domain/money.py (Money: a float refused, quantized to its own currency's minor units by Money itself); registry/keys.py; registry/serde.py (each field read from the model, so a Decimal stays a number, no float at the wire); registry/client.py (DynamoTable: a Scan refused, spans with no values; put writes one item with no audit row, for tests and items that are not a household's change); registry/uow.py (TransactWriteUnit: put_new, put_versioned, delete_versioned, idempotency, one hash-chained audit row moving the AUDITHEAD item under a condition; refused with no audit row, past 100 items, or into another portfolio's partition; a row's ts never earlier than the head's); registry/pagination.py (HMAC-signed cursors bound to a scope, the key injected at run time); core/errors.py (InvalidInputError, 400, and the three named conflicts) mapped in api/problems.py; import-linter contracts in backend/pyproject.toml: domain, services and repositories never import the registry; the registry never imports api or services; api and core never import the registry; services, repositories, domain and core never import boto3 or botocore. Tests: backend/tests/unit/test_money.py, test_registry_keys.py, test_registry_serde.py, test_registry_client.py, test_registry_uow.py, test_registry_pagination.py, backend/tests/integration/test_registry.py. Left: the composition root api/container.py (MA-388); the full AuditEvent with via and run_id (MA-28); the weekly chain check (4.6) is MA-397's; spans reaching a collector (MA-266); the cursor key's SSM parameter (MA-392). Built by MA-27 (PR #206): the per-port adapter classes (registry/records.py) and the write service (services/records.py) with a minimal AuditEvent. Merged in PR #205 (10 Dec 2026)."
+      "notes": "Filed from MA-265 and MA-272 (28 Oct 2026): backend/src/mypaisa_agent/registry/ (keys.py, serde.py, client.py, uow.py, pagination.py) implementing the typed single-table DynamoDB repository on Pydantic v2, boto3 TypeSerializer/TypeDeserializer, mypy-boto3-dynamodb, ForbiddenScanError guard, HMAC-signed cursor pagination and TransactWriteUnit ahead of MA-27 and MA-28. Build time is covered by MA-27 and MA-28. MA-387 (10 Dec 2026), found on DynamoDB Local: DynamoDB keeps a number's value, not its digits (2050.00 comes back 2050), so Money quantizes an amount read back to its own currency's minor units and nothing is formatted from the stored string; the serde does not quantize a bare Decimal, and formatting a bare figure by its kind's spec is MA-27's (backend/tests/integration/test_dynamodb_local.py, backend/tests/integration/test_registry.py). Built 10 Dec 2026: backend/src/mypaisa_agent/domain/money.py (Money: a float refused, quantized to its own currency's minor units by Money itself); registry/keys.py; registry/serde.py (each field read from the model, so a Decimal stays a number, no float at the wire); registry/client.py (DynamoTable: a Scan refused, spans with no values; put writes one item with no audit row, for tests and items that are not a household's change); registry/uow.py (TransactWriteUnit: put_new, put_versioned, delete_versioned, idempotency, one hash-chained audit row moving the AUDITHEAD item under a condition; refused with no audit row, past 100 items, or into another portfolio's partition; a row's ts never earlier than the head's); registry/pagination.py (HMAC-signed cursors bound to a scope, the key injected at run time); core/errors.py (InvalidInputError, 400, and the three named conflicts) mapped in api/problems.py; import-linter contracts in backend/pyproject.toml: domain, services and repositories never import the registry; the registry never imports api or services; api and core never import the registry; services, repositories, domain and core never import boto3 or botocore. Tests: backend/tests/unit/test_money.py, test_registry_keys.py, test_registry_serde.py, test_registry_client.py, test_registry_uow.py, test_registry_pagination.py, backend/tests/integration/test_registry.py. Left: the full AuditEvent with via and run_id (MA-28); the weekly chain check (4.6) is MA-397's; spans reaching a collector (MA-266); the cursor key's SSM parameter (MA-392). Built by MA-27 (PR #206): the per-port adapter classes (registry/records.py) and the write service (services/records.py) with a minimal AuditEvent. Merged in PR #205 (10 Dec 2026). Built by MA-388: the composition root api/container.py."
     },
     {
       "key": "MA-388",
@@ -11347,7 +11347,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Home reads the api: its hero and seven cards, What we own and owe among them, are served by the backend from the household's records, and the web app reads them",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [],
       "arch": [
         "4.5",
@@ -11358,7 +11358,143 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "The first screen done end to end (Arun, 10 Dec 2026: \"Each screen end to end\", Home first). Design: docs/backend/home-slice-design.md, slice H1 (H2 to H4 follow). No new screen: it serves the picked Home boards' documents from the backend; the golden test holds them equal to the web stub's. Depends on MA-387, MA-270, MA-27, MA-33, MA-110. Left on the stub until their screens, by card id: due (phase 4's check-ins), cash-flow (the Budget, phase 6), moved and saving (the attribution engine, MA-315), invested-owed (the Projection, phase 7). Who is asking on the laptop: the local app overrides the CurrentMember dependency from the stub's bearer token, so no header path enters backend/src (review round 1 of MA-387, R1-c3). Settled: Server-composed screens. Arun, 10 Dec 2026: the backend composes each screen's document, words included (its labels, captions and sentences with its figures), so both doors show the same text; the golden test holds the documents equal to the stub's figure for figure and word for word (ARCHITECTURE 12.1). A viewer gets the household's overview with its figures masked, as privacy mode masks them, applied by the api from the asker's role (ARCHITECTURE 4.5, 11); a test proves it. Masking every other read is MA-396's. From MA-110's seed (11 Dec 2026): Home's totals leave out a matured record (the seed records a deposit or policy past its maturity matured, Arun: \"Status matured\"), and a record stored as GB is shown as UK (Arun: \"Store UK as GB\")."
+      "notes": "The first screen done end to end (Arun, 10 Dec 2026: \"Each screen end to end\", Home first). Design: docs/backend/home-slice-design.md, slice H1 (H2 to H4 follow). No new screen: it serves the picked Home boards' documents from the backend; the golden test holds them equal to the web stub's. Depends on MA-387, MA-270, MA-27, MA-33, MA-110. Left on the stub until their screens, by card id: due (phase 4's check-ins), cash-flow (the Budget, phase 6), moved and saving (the attribution engine, MA-315), invested-owed (the Projection, phase 7). Who is asking on the laptop: the local app overrides the CurrentMember dependency from the stub's bearer token, so no header path enters backend/src (review round 1 of MA-387, R1-c3). Settled: Server-composed screens. Arun, 10 Dec 2026: the backend composes each screen's document, words included (its labels, captions and sentences with its figures), so both doors show the same text; the golden test holds the documents equal to the stub's figure for figure and word for word (ARCHITECTURE 12.1). A viewer gets the household's overview with its figures masked, as privacy mode masks them, applied by the api from the asker's role (ARCHITECTURE 4.5, 11); a test proves it. Masking every other read is MA-396's. From MA-110's seed (11 Dec 2026): Home's totals leave out a matured record (the seed records a deposit or policy past its maturity matured, Arun: \"Status matured\"), and a record stored as GB is shown as UK (Arun: \"Store UK as GB\"). Settled: D1 the euro rate. Arun, 11 Dec 2026: \"Add it to the figure set\": household-v5's fx gains GBPEUR 1.17 and the seed requires GBPINR, GBPUSD and GBPEUR. Settled: D2 \"Illustrative figures\". Arun, 11 Dec 2026: \"Never show the words\": Home never shows the line, at either door; the boards that drew it (app-v1, ds-v1 Mark in motion, ios-v1 iPhone v4 Home) were changed first, each board's own illustrative label kept. Settled: D3 short names keyed to record ids. Arun, 11 Dec 2026: \"Port as-is, follow-up\": wealth/record_words.py ports the stub's rules; short names as record data is MA-403. Settled: D4 the pencil before H2. Arun, 11 Dec 2026: \"Refuse with a line\": in api mode Save says \"Saving a correction here comes with MA-28. Nothing has changed; your figure is still here.\" Built 11 Dec 2026: GET /v1/overview, /v1/own-owe and /v1/rates (api/routers/wealth.py, api/schemas/wealth.py) through services/home.py and services/masking.py over the wealth composers (wealth/home.py, own_owe.py, totals.py, rows.py, words.py, record_words.py, fx.py, rounding.py, shares.py); the composition root api/container.py, the api's one importer of the registry and boto3 (import-linter, planted imports in tests/unit/test_layer_contracts.py); CurrentMember refusing every request until MA-75, overridden only by scripts/local/app.py; the rates (FX#<day>, set_rates, the seed's fx), Member.joined_at, kinds version 2 with valued; the goldens (web/src/lib/stub/golden-home.test.ts writes backend/tests/golden/home/, backend/tests/golden/test_home_parity.py compares) and the web switch (VITE_WEALTH_SOURCE, web/src/lib/api/wealth-api.ts, wealth-composite.ts, lib/local/session.ts). The stub's own-and-owe split now rounds on exact fractions (home-charts.ts), so a tied last rupee goes to the kind listed first as the backend's does. Left: short names as record data (MA-403); the stub's tabs for a member who is not an admin (MA-404); the hero's last change from the api (MA-405); the rest of the stub's sums on exact fractions (MA-406); corrections in place (MA-28, MA-74); live rates and prices (MA-22); the authorizer and deployment (MA-75); masking every other read (MA-396); Assets (MA-217); iOS on the api.",
+      "code": [
+        "backend/CLAUDE.md",
+        "backend/openapi.json",
+        "backend/pyproject.toml",
+        "backend/src/mypaisa_agent/api/app.py",
+        "backend/src/mypaisa_agent/api/container.py",
+        "backend/src/mypaisa_agent/api/deps.py",
+        "backend/src/mypaisa_agent/api/openapi.py",
+        "backend/src/mypaisa_agent/api/problems.py",
+        "backend/src/mypaisa_agent/api/routers/wealth.py",
+        "backend/src/mypaisa_agent/api/schemas/wealth.py",
+        "backend/src/mypaisa_agent/core/config.py",
+        "backend/src/mypaisa_agent/core/errors.py",
+        "backend/src/mypaisa_agent/domain/access.py",
+        "backend/src/mypaisa_agent/domain/audit.py",
+        "backend/src/mypaisa_agent/domain/home.py",
+        "backend/src/mypaisa_agent/domain/members.py",
+        "backend/src/mypaisa_agent/domain/overview.py",
+        "backend/src/mypaisa_agent/domain/rates.py",
+        "backend/src/mypaisa_agent/registry/keys.py",
+        "backend/src/mypaisa_agent/registry/records.py",
+        "backend/src/mypaisa_agent/repositories/records.py",
+        "backend/src/mypaisa_agent/seed/cli.py",
+        "backend/src/mypaisa_agent/seed/kinds.json",
+        "backend/src/mypaisa_agent/seed/plan.py",
+        "backend/src/mypaisa_agent/seed/run.py",
+        "backend/src/mypaisa_agent/seed/wiring.py",
+        "backend/src/mypaisa_agent/services/home.py",
+        "backend/src/mypaisa_agent/services/masking.py",
+        "backend/src/mypaisa_agent/services/records.py",
+        "backend/src/mypaisa_agent/wealth/fx.py",
+        "backend/src/mypaisa_agent/wealth/home.py",
+        "backend/src/mypaisa_agent/wealth/own_owe.py",
+        "backend/src/mypaisa_agent/wealth/record_words.py",
+        "backend/src/mypaisa_agent/wealth/rounding.py",
+        "backend/src/mypaisa_agent/wealth/rows.py",
+        "backend/src/mypaisa_agent/wealth/shares.py",
+        "backend/src/mypaisa_agent/wealth/totals.py",
+        "backend/src/mypaisa_agent/wealth/words.py",
+        "backend/tests/api/test_health.py",
+        "backend/tests/api/test_problems.py",
+        "backend/tests/api/test_wealth_routes.py",
+        "backend/tests/api/test_wealth_schemas.py",
+        "backend/tests/conftest.py",
+        "backend/tests/fakes.py",
+        "backend/tests/golden/__init__.py",
+        "backend/tests/golden/home/cases.json",
+        "backend/tests/golden/home/overview.akash.akash.EUR.json",
+        "backend/tests/golden/home/overview.akash.akash.GBP.json",
+        "backend/tests/golden/home/overview.akash.akash.INR.json",
+        "backend/tests/golden/home/overview.akash.akash.USD.json",
+        "backend/tests/golden/home/overview.akash.household.EUR.json",
+        "backend/tests/golden/home/overview.akash.household.GBP.json",
+        "backend/tests/golden/home/overview.akash.household.INR.json",
+        "backend/tests/golden/home/overview.akash.household.USD.json",
+        "backend/tests/golden/home/overview.akash.mani.EUR.json",
+        "backend/tests/golden/home/overview.akash.mani.GBP.json",
+        "backend/tests/golden/home/overview.akash.mani.INR.json",
+        "backend/tests/golden/home/overview.akash.mani.USD.json",
+        "backend/tests/golden/home/overview.akash.mashu.EUR.json",
+        "backend/tests/golden/home/overview.akash.mashu.GBP.json",
+        "backend/tests/golden/home/overview.akash.mashu.INR.json",
+        "backend/tests/golden/home/overview.akash.mashu.USD.json",
+        "backend/tests/golden/home/overview.empty.json",
+        "backend/tests/golden/home/own-owe.akash.akash.EUR.json",
+        "backend/tests/golden/home/own-owe.akash.akash.GBP.json",
+        "backend/tests/golden/home/own-owe.akash.akash.INR.json",
+        "backend/tests/golden/home/own-owe.akash.akash.USD.json",
+        "backend/tests/golden/home/own-owe.akash.household.EUR.json",
+        "backend/tests/golden/home/own-owe.akash.household.GBP.json",
+        "backend/tests/golden/home/own-owe.akash.household.INR.json",
+        "backend/tests/golden/home/own-owe.akash.household.USD.json",
+        "backend/tests/golden/home/own-owe.akash.mani.EUR.json",
+        "backend/tests/golden/home/own-owe.akash.mani.GBP.json",
+        "backend/tests/golden/home/own-owe.akash.mani.INR.json",
+        "backend/tests/golden/home/own-owe.akash.mani.USD.json",
+        "backend/tests/golden/home/own-owe.akash.mashu.EUR.json",
+        "backend/tests/golden/home/own-owe.akash.mashu.GBP.json",
+        "backend/tests/golden/home/own-owe.akash.mashu.INR.json",
+        "backend/tests/golden/home/own-owe.akash.mashu.USD.json",
+        "backend/tests/golden/home/own-owe.empty.json",
+        "backend/tests/golden/home/rates.json",
+        "backend/tests/golden/jsondiff.py",
+        "backend/tests/golden/seeded.py",
+        "backend/tests/golden/test_home_parity.py",
+        "backend/tests/home_docs.py",
+        "backend/tests/integration/test_rates.py",
+        "backend/tests/integration/test_records.py",
+        "backend/tests/integration/test_seed.py",
+        "backend/tests/local/test_local_home.py",
+        "backend/tests/local/test_local_stack.py",
+        "backend/tests/seed_fakes.py",
+        "backend/tests/unit/test_access_tabs.py",
+        "backend/tests/unit/test_container.py",
+        "backend/tests/unit/test_home_service.py",
+        "backend/tests/unit/test_layer_contracts.py",
+        "backend/tests/unit/test_masking.py",
+        "backend/tests/unit/test_seed_catalogue.py",
+        "backend/tests/unit/test_seed_guards.py",
+        "backend/tests/unit/test_seed_plan.py",
+        "backend/tests/unit/test_seed_rates.py",
+        "backend/tests/unit/test_seed_run.py",
+        "backend/tests/unit/test_system_writes.py",
+        "backend/tests/unit/test_wealth_fx.py",
+        "backend/tests/unit/test_wealth_home.py",
+        "backend/tests/unit/test_wealth_own_owe.py",
+        "backend/tests/unit/test_wealth_rounding.py",
+        "backend/tests/unit/test_wealth_rows.py",
+        "backend/tests/unit/test_wealth_totals.py",
+        "backend/tests/unit/test_wealth_words.py",
+        "web/CLAUDE.md",
+        "web/package.json",
+        "web/src/app.d.ts",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/api/wealth-api.test.ts",
+        "web/src/lib/api/wealth-api.ts",
+        "web/src/lib/api/wealth-composite.test.ts",
+        "web/src/lib/api/wealth-composite.ts",
+        "web/src/lib/components/home/HomePage.svelte",
+        "web/src/lib/components/home/charts/OwnOweCard.svelte",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/components/shell/privacy.svelte.test.ts",
+        "web/src/lib/components/shell/privacy.svelte.ts",
+        "web/src/lib/local/session.test.ts",
+        "web/src/lib/local/session.ts",
+        "web/src/lib/stub/golden-home.test.ts",
+        "web/src/lib/stub/home-charts.test.ts",
+        "web/src/lib/stub/home-charts.ts",
+        "web/src/lib/stub/household-v5.json",
+        "web/src/lib/stub/household.test.ts",
+        "web/src/lib/stub/household.ts",
+        "web/src/lib/stub/overview.test.ts",
+        "web/src/lib/stub/overview.ts",
+        "web/src/lib/wealth/overview.ts",
+        "web/vite.config.ts"
+      ]
     },
     {
       "key": "MA-392",
@@ -12175,36 +12311,36 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 · Delete and restore.dc.html",
-          "board": "Browser · Delete the car loan g1 · Light"
+          "file": "Web v4 \u00b7 Delete and restore.dc.html",
+          "board": "Browser \u00b7 Delete the car loan g1 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Delete and restore.dc.html",
-          "board": "Browser · Delete the car loan g1, paid off or added by mistake · Dark"
+          "file": "Web v4 \u00b7 Delete and restore.dc.html",
+          "board": "Browser \u00b7 Delete the car loan g1, paid off or added by mistake \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 · Delete and restore.dc.html",
-          "board": "Browser · Restore the car loan g1 · Dark"
+          "file": "Web v4 \u00b7 Delete and restore.dc.html",
+          "board": "Browser \u00b7 Restore the car loan g1 \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 · Delete and restore.dc.html",
-          "board": "Browser · Close the car loan g1, paid off · Light"
+          "file": "Web v4 \u00b7 Delete and restore.dc.html",
+          "board": "Browser \u00b7 Close the car loan g1, paid off \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Delete and restore.dc.html",
-          "board": "Browser · Close the car loan g1, paid off, phone · Dark"
+          "file": "Web v4 \u00b7 Delete and restore.dc.html",
+          "board": "Browser \u00b7 Close the car loan g1, paid off, phone \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 · Delete and restore.dc.html",
-          "board": "Browser · Close the car loan g1, closed · Light"
+          "file": "Web v4 \u00b7 Delete and restore.dc.html",
+          "board": "Browser \u00b7 Close the car loan g1, closed \u00b7 Light"
         }
       ],
-      "notes": "MA-307: deletion only through the chat (Arun, 2 Nov 2026); the record is marked deleted, restorable, its history and files kept. Its card is still to draw (/design-first). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; g1, before → after line by line, a red Confirm for deletes, the second check for every delete. Spec: Web v4 · Delete and restore. Drawn: The delete card with what goes and what moves. Drawn: The restore card. Still to draw, from the pick's answers: the close card after Paid off. Drawn: the close card after Paid off (9 Dec 2026, section gclose: Browser · Close the car loan g1, paid off · Light; its phone frame; and closed). A close takes no second check (ARCHITECTURE 4.5 lists deleting and restoring, and nothing else) and offers Undo until the record next changes (4.10, MA-34 e1). Started 9 Dec 2026 without the start check, by Arun's choice. Built 9 Dec 2026 on stub data as drawn except: names and figures are household-v5's; the card's EMIs and left over read 'EMIs a month' (the budget's left over comes from the figure set, not the records); 'invested passes owed' reads invested against owed today (the crossing month is precomputed in the set's run); the Projection moves by a stub approximation (a deleted debt adds its balance now, rising to its payments left by its end), not the engine's run; the close card names no paying account (v5's car loan names none) and its Edit has nothing to edit yet; Audit's restore words name the record in full; the answered question folds to its answer; the later chip, Audit's 'Deleted, restorable' group and the Files states for a deleted record are not built; Home's hero shows the delete with its existing delta pill. Deleting an event is not built, and words that fit more than one record get 'no record called' rather than 'which one?'. Left for the backend, and MA-309 stays In Progress after its PR merges until it lands (Arun, 25 Nov 2026): the write service's delete and restore with the second check on the api, the status on the record, the audit rows in the store, the engine's Projection run without the record, and deleting an event. The close card's Undo waits on MA-205's open question (Reversal phase): the reversal event type Undo writes comes in phase 2 with the one write service (MA-201), or in phase 4 with MA-205 (MA-27 review, 11 Dec 2026).",
+      "notes": "MA-307: deletion only through the chat (Arun, 2 Nov 2026); the record is marked deleted, restorable, its history and files kept. Its card is still to draw (/design-first). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; g1, before \u2192 after line by line, a red Confirm for deletes, the second check for every delete. Spec: Web v4 \u00b7 Delete and restore. Drawn: The delete card with what goes and what moves. Drawn: The restore card. Still to draw, from the pick's answers: the close card after Paid off. Drawn: the close card after Paid off (9 Dec 2026, section gclose: Browser \u00b7 Close the car loan g1, paid off \u00b7 Light; its phone frame; and closed). A close takes no second check (ARCHITECTURE 4.5 lists deleting and restoring, and nothing else) and offers Undo until the record next changes (4.10, MA-34 e1). Started 9 Dec 2026 without the start check, by Arun's choice. Built 9 Dec 2026 on stub data as drawn except: names and figures are household-v5's; the card's EMIs and left over read 'EMIs a month' (the budget's left over comes from the figure set, not the records); 'invested passes owed' reads invested against owed today (the crossing month is precomputed in the set's run); the Projection moves by a stub approximation (a deleted debt adds its balance now, rising to its payments left by its end), not the engine's run; the close card names no paying account (v5's car loan names none) and its Edit has nothing to edit yet; Audit's restore words name the record in full; the answered question folds to its answer; the later chip, Audit's 'Deleted, restorable' group and the Files states for a deleted record are not built; Home's hero shows the delete with its existing delta pill. Deleting an event is not built, and words that fit more than one record get 'no record called' rather than 'which one?'. Left for the backend, and MA-309 stays In Progress after its PR merges until it lands (Arun, 25 Nov 2026): the write service's delete and restore with the second check on the api, the status on the record, the audit rows in the store, the engine's Projection run without the record, and deleting an event. The close card's Undo waits on MA-205's open question (Reversal phase): the reversal event type Undo writes comes in phase 2 with the one write service (MA-201), or in phase 4 with MA-205 (MA-27 review, 11 Dec 2026).",
       "undrawn": [],
       "open": [
         "Reversal phase: phase 2's Undo (the one write service, MA-201; MA-309's close) comes before MA-205 (phase 4). Does the reversal event type come in phase 2 with MA-201, or does MA-205 bring it, with phase 2's Undo waiting for it?"
@@ -14168,7 +14304,7 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Found by the MA-95 lane drawing the Hide amounts states (1 Dec 2026): mo-lblrise in docs/design/ds-v1/motion.css forces translate(-50%,-100%) on chart labels, overriding an end label's own alignment on the picked Web v4 · Assets and debts 1a board. Placed under MA-9 with the other board-file faults (MA-356); the shared motion's copies in app-v1, ios-v1 and web follow the fix. A motion fix, not a new screen; estimate 0, as for MA-356, since it is a few lines and moves no date."
+      "notes": "Found by the MA-95 lane drawing the Hide amounts states (1 Dec 2026): mo-lblrise in docs/design/ds-v1/motion.css forces translate(-50%,-100%) on chart labels, overriding an end label's own alignment on the picked Web v4 \u00b7 Assets and debts 1a board. Placed under MA-9 with the other board-file faults (MA-356); the shared motion's copies in app-v1, ios-v1 and web follow the fix. A motion fix, not a new screen; estimate 0, as for MA-356, since it is a few lines and moves no date."
     },
     {
       "key": "MA-370",
@@ -14215,43 +14351,43 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 · Ask and card links.dc.html",
-          "board": "Browser · Home, Ask a1 · Light"
+          "file": "Web v4 \u00b7 Ask and card links.dc.html",
+          "board": "Browser \u00b7 Home, Ask a1 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Chat basics.dc.html",
-          "board": "Browser · Chat basics b1, help · Light"
+          "file": "Web v4 \u00b7 Chat basics.dc.html",
+          "board": "Browser \u00b7 Chat basics b1, help \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · A file in the chat.dc.html",
-          "board": "Browser · A file in the chat c2, a factsheet asks about the mix · Light"
+          "file": "Web v4 \u00b7 A file in the chat.dc.html",
+          "board": "Browser \u00b7 A file in the chat c2, a factsheet asks about the mix \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · What changed this week.dc.html",
-          "board": "Browser · What changed this week d1 · Light"
+          "file": "Web v4 \u00b7 What changed this week.dc.html",
+          "board": "Browser \u00b7 What changed this week d1 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Portfolio and Confirm cards.dc.html",
-          "board": "Browser · Portfolio card e1, household at 1440 · Light"
+          "file": "Web v4 \u00b7 Portfolio and Confirm cards.dc.html",
+          "board": "Browser \u00b7 Portfolio card e1, household at 1440 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Correct in place.dc.html",
-          "board": "Browser · Home, correct in place f1, editing · Light"
+          "file": "Web v4 \u00b7 Correct in place.dc.html",
+          "board": "Browser \u00b7 Home, correct in place f1, editing \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Delete and restore.dc.html",
-          "board": "Browser · Delete the car loan g1 · Light"
+          "file": "Web v4 \u00b7 Delete and restore.dc.html",
+          "board": "Browser \u00b7 Delete the car loan g1 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v4 · Currency check.dc.html",
-          "board": "Browser · Currency check h1, the question, at 1440 · Light"
+          "file": "Web v4 \u00b7 Currency check.dc.html",
+          "board": "Browser \u00b7 Currency check h1, the question, at 1440 \u00b7 Light"
         }
       ]
     },
@@ -14293,7 +14429,7 @@
         "web/src/lib/privacy/mask.ts",
         "web/src/lib/stub/register.ts"
       ],
-      "notes": "Found by MA-371's lanes (1 Dec 2026): ConfirmCard.svelte masks only signed amounts, so the Technical fold's Units row (flows.ts:1032, :1088) and Rate row (:1036) give the amount away; a bare '200' in a member's message is not masked (mask.ts:19); the in-place editor fills its field with the real figure (EditField.svelte:42-49). Fixes the built code to the picked boards; no new screen. Fixed 9 Dec 2026: the Technical fold, with Hide amounts on, hides the units, the rate and the sum and keeps the NAV or price with its day and source, as Web v4 · Currency check board 4 draws it (Arun's pick: the NAV, a public price, stays); DraftCard's Details and technical and its quoted words go through the member-words rules. A member's own message hides every amount the chat reads from it (each parser reports the figure it read, and the fake marks its place on the message), and also a bare figure after a verb that moves money, before 'into' or 'in' a named place, with a scale word or a currency word; other numbers stay (days, ordinals, counts, ids, record names). Left: a bare figure the chat did not read and that fits none of those contexts still shows ('EMI 39390'), and a figure read later shows until the answer comes; how wide 'a money context' is was decided in Arun's place and is put to him on MA-372 (review round 1, R1-c1). The in-place editor was already fixed by MA-201. Started without the start check, by Arun's choice. The card bodies' unit counts are MA-386."
+      "notes": "Found by MA-371's lanes (1 Dec 2026): ConfirmCard.svelte masks only signed amounts, so the Technical fold's Units row (flows.ts:1032, :1088) and Rate row (:1036) give the amount away; a bare '200' in a member's message is not masked (mask.ts:19); the in-place editor fills its field with the real figure (EditField.svelte:42-49). Fixes the built code to the picked boards; no new screen. Fixed 9 Dec 2026: the Technical fold, with Hide amounts on, hides the units, the rate and the sum and keeps the NAV or price with its day and source, as Web v4 \u00b7 Currency check board 4 draws it (Arun's pick: the NAV, a public price, stays); DraftCard's Details and technical and its quoted words go through the member-words rules. A member's own message hides every amount the chat reads from it (each parser reports the figure it read, and the fake marks its place on the message), and also a bare figure after a verb that moves money, before 'into' or 'in' a named place, with a scale word or a currency word; other numbers stay (days, ordinals, counts, ids, record names). Left: a bare figure the chat did not read and that fits none of those contexts still shows ('EMI 39390'), and a figure read later shows until the answer comes; how wide 'a money context' is was decided in Arun's place and is put to him on MA-372 (review round 1, R1-c1). The in-place editor was already fixed by MA-201. Started without the start check, by Arun's choice. The card bodies' unit counts are MA-386."
     },
     {
       "key": "MA-374",
@@ -14365,7 +14501,7 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Cut from MA-372's finding (MA-371's decision.md line 43 named the guided purchase's Units row; MA-372 covered the Technical fold and a member's own message): the transaction Confirm card's Units row, open and saved, and the register draft card's unit and share counts show with Hide amounts on. The rule is settled: Web v4 · Privacy on hides 'a holding's units, since units × NAV is its value', and Web v4 · Currency check section 3 (privacy on, no currency named) draws the transaction card with Units hidden; the NAV, a public price, stays (section 4, Arun's pick). Fixes the built code; no new screen."
+      "notes": "Cut from MA-372's finding (MA-371's decision.md line 43 named the guided purchase's Units row; MA-372 covered the Technical fold and a member's own message): the transaction Confirm card's Units row, open and saved, and the register draft card's unit and share counts show with Hide amounts on. The rule is settled: Web v4 \u00b7 Privacy on hides 'a holding's units, since units \u00d7 NAV is its value', and Web v4 \u00b7 Currency check section 3 (privacy on, no currency named) draws the transaction card with Units hidden; the NAV, a public price, stays (section 4, Arun's pick). Fixes the built code; no new screen."
     },
     {
       "key": "MA-373",
@@ -14382,7 +14518,7 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Found by MA-371's lane a (1 Dec 2026): Web v4 · Assets and debts 1a's Parag Parikh sheet (₹4,38,897 against ₹5,61,995) and Web v4 · Overview cards' phone Home (£286,772 against £444,951). A board fix; estimate 0."
+      "notes": "Found by MA-371's lane a (1 Dec 2026): Web v4 \u00b7 Assets and debts 1a's Parag Parikh sheet (\u20b94,38,897 against \u20b95,61,995) and Web v4 \u00b7 Overview cards' phone Home (\u00a3286,772 against \u00a3444,951). A board fix; estimate 0."
     },
     {
       "key": "MA-377",
@@ -14406,7 +14542,7 @@
       "type": "Bug",
       "epic": "MA-189",
       "phase": 5,
-      "summary": "The chat's Portfolio card opens every holding in place, 32 rows on household-v5, and a member's tab with no holdings shows £0 instead of the empty state",
+      "summary": "The chat's Portfolio card opens every holding in place, 32 rows on household-v5, and a member's tab with no holdings shows \u00a30 instead of the empty state",
       "status": "To Do",
       "labels": [
         "bug",
@@ -14418,7 +14554,7 @@
       "ui": true,
       "design": "todo",
       "boards": [],
-      "notes": "Found bringing MA-36 onto household-v5 (8 Dec 2026): More opens all 32 rows in the chat card, against MA-381's pick a (no list more than eight rows before the reader asks; none runs on without end); Mani's tab shows £0 across 0 holdings. The Portfolio card's boards (Web v4 · Portfolio and Confirm cards, e1, drawn for six holdings) are carried to MA-381's pick before the fix (rule 4). Estimate 0."
+      "notes": "Found bringing MA-36 onto household-v5 (8 Dec 2026): More opens all 32 rows in the chat card, against MA-381's pick a (no list more than eight rows before the reader asks; none runs on without end); Mani's tab shows \u00a30 across 0 holdings. The Portfolio card's boards (Web v4 \u00b7 Portfolio and Confirm cards, e1, drawn for six holdings) are carried to MA-381's pick before the fix (rule 4). Estimate 0."
     },
     {
       "key": "MA-383",
@@ -14435,7 +14571,7 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Found bringing MA-36 onto household-v5 (8 Dec 2026). Fixed 10 Dec 2026: Home's kindOf reads the record's kind first, so a fixed deposit, a tenancy deposit, a fixed-rate saver, a recurring deposit, KVP, MIS and PPF are Deposits whatever fields they carry; the tenancy deposit and the HDFC fixed deposits leave Investments and the Portfolio card (30 holdings, £176,058 on household-v5). Settled: where a deposit with no maturity day sits on Deposits' page of its own: a last group after the latest period, headed 'No maturity day', with its count and total, so the groups still add up to the kind (the owner, 10 Dec 2026, 'A last group, no date'); a note on Web v5 · Lists 1a's All of one kind board says so. Started without the start check, by the owner's choice; the first story of Home end to end.",
+      "notes": "Found bringing MA-36 onto household-v5 (8 Dec 2026). Fixed 10 Dec 2026: Home's kindOf reads the record's kind first, so a fixed deposit, a tenancy deposit, a fixed-rate saver, a recurring deposit, KVP, MIS and PPF are Deposits whatever fields they carry; the tenancy deposit and the HDFC fixed deposits leave Investments and the Portfolio card (30 holdings, \u00a3176,058 on household-v5). Settled: where a deposit with no maturity day sits on Deposits' page of its own: a last group after the latest period, headed 'No maturity day', with its count and total, so the groups still add up to the kind (the owner, 10 Dec 2026, 'A last group, no date'); a note on Web v5 \u00b7 Lists 1a's All of one kind board says so. Started without the start check, by the owner's choice; the first story of Home end to end.",
       "code": [
         "web/src/lib/stub/home-charts.ts",
         "web/src/lib/stub/assets.ts",
@@ -14556,6 +14692,74 @@
       "notes": "Filed 11 Dec 2026 from MA-110's review round 1 (R1-b2, R1-f10), Left on MA-110: the Dockerfile copies backend/src whole, so the Lambda images carry mypaisa_agent.seed and its kinds.json, though nothing deployed imports it (an import-linter contract, MA-110). This task leaves the seed out of every deployed image. The seed runs only through scripts/seed.sh on the laptop (MA-110, MA-401)."
     },
     {
+      "key": "MA-403",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Home's short record names and leads come from each record's own data, not from rules keyed to household-v5's record ids",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "12.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 11 Dec 2026 from MA-388 (Arun, D3: \"Port as-is, follow-up\"): wealth/record_words.py and the stub key short names and leads to eight v4-era record ids; they become record or kind data."
+    },
+    {
+      "key": "MA-404",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "The web stub gives a member who is not an admin only the Home tabs the api gives them",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "4.5"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 11 Dec 2026 from MA-388 (S1): the api follows ARCHITECTURE 4.5's tabs (domain/access.py tabs); the stub still gives every member every tab. The goldens gain a non-admin asker."
+    },
+    {
+      "key": "MA-405",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Home's hero says what last moved the net worth, from the api, once writes reach the household's records",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "12.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 11 Dec 2026 from MA-388: the api answers the hero's no-change path only; the last change (delta, rollFrom, changedAt) follows the chat's write path through the write service (MA-28)."
+    },
+    {
+      "key": "MA-406",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "The web stub's Home and Assets sums round on exact fractions, so a tie never splits from the backend's answer",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "12.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 11 Dec 2026 from MA-388: home-charts.ts's own-and-owe split rounds on exact fractions since MA-388; sums.ts, overview.ts, assets.ts, budget-plan.ts, budget-page.ts and attribution.ts still round floats."
+    },
+    {
       "key": "MA-384",
       "type": "Bug",
       "epic": "MA-9",
@@ -14570,7 +14774,7 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Found bringing MA-36 onto household-v5 (8 Dec 2026): record-parts.ts HOLDINGS prices only balanced, nasdaq, robotics and silver; 27 of 32 holdings show No buy history; UJAAS (share_12) is ₹0. A figure-set fix under MA-380's generators, the privacy gate kept green. No new screen; estimate 0."
+      "notes": "Found bringing MA-36 onto household-v5 (8 Dec 2026): record-parts.ts HOLDINGS prices only balanced, nasdaq, robotics and silver; 27 of 32 holdings show No buy history; UJAAS (share_12) is \u20b90. A figure-set fix under MA-380's generators, the privacy gate kept green. No new screen; estimate 0."
     },
     {
       "key": "MA-385",
@@ -14921,14 +15125,46 @@
       "ui": true,
       "design": "picked",
       "boards": [
-        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "Assets: the kinds first, one opened in the page"},
-        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "All of one kind, a page of its own"},
-        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "Assets in the phone’s browser, 390"},
-        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "Budget: the spending plan as tiles, largest first"},
-        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "Budget in the phone’s browser, 390"},
-        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "Audit: today open, every day before it one line"},
-        {"project": "app", "file": "Web v5 · Lists 1a.dc.html", "board": "The smallest household: five records"},
-        {"project": "ios", "file": "iPhone v5 · Lists 1a.dc.html", "board": "Assets on iPhone: overview first, open a group"}
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Lists 1a.dc.html",
+          "board": "Assets: the kinds first, one opened in the page"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Lists 1a.dc.html",
+          "board": "All of one kind, a page of its own"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Lists 1a.dc.html",
+          "board": "Assets in the phone\u2019s browser, 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Lists 1a.dc.html",
+          "board": "Budget: the spending plan as tiles, largest first"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Lists 1a.dc.html",
+          "board": "Budget in the phone\u2019s browser, 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Lists 1a.dc.html",
+          "board": "Audit: today open, every day before it one line"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Lists 1a.dc.html",
+          "board": "The smallest household: five records"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Lists 1a.dc.html",
+          "board": "Assets on iPhone: overview first, open a group"
+        }
       ],
       "notes": "Arun, 2 Dec 2026: the scroll pane inside a card (Assets' grouped list) \"is not looking good, I need a different approach. Check all places where we have used this kind of concept and give a different approach, more human centric\", and \"All list views seem to go on forever\". A design-first round draws 2 or 3 options for every page with an inner-scrolling or long flat list, at both doors; the boards are this round's work. Picked 2 Dec 2026: option a, overview first, open a group (docs/design/reviews/MA-381/decision.md). Settled: record view: keep the side-by-side split on wide screens (MA-217 1a), only the list's scroll box goes. Settled: hidden amounts: group tiles keep their shares and bars."
     }

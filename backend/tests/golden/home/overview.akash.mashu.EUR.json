@@ -1,0 +1,425 @@
+{
+  "currency": "EUR",
+  "empty": false,
+  "foot": "Figures from the engine and the price registry; nothing here can trade.",
+  "head": "Mashu · Wed 2 Dec",
+  "hero": {
+    "line": "Across 24 records in the UK and India",
+    "net": {
+      "amount": "304235",
+      "currency": "EUR"
+    },
+    "over": "Net worth · Wed 2 Dec",
+    "rate": "£1 = €1.17 · ECB reference rate, Tue 1 Dec · prices at the Tue 1 Dec close"
+  },
+  "rows": [
+    {
+      "columns": [
+        [
+          {
+            "aside": "",
+            "id": "own-owe",
+            "parts": [
+              {
+                "currency": "EUR",
+                "kind": "ownowe",
+                "view": "mashu"
+              }
+            ],
+            "title": "What we own and owe"
+          }
+        ]
+      ],
+      "layout": "one"
+    },
+    {
+      "columns": [
+        [
+          {
+            "aside": "",
+            "id": "cash-flow",
+            "parts": [],
+            "title": ""
+          },
+          {
+            "aside": "in euros",
+            "id": "by-country",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "aria": "United Kingdom 58%",
+                    "fig": {
+                      "amount": "175737",
+                      "currency": "EUR"
+                    },
+                    "label": "United Kingdom",
+                    "note": "58% · 7 assets, 3 debts, held in pounds",
+                    "share": 0.5776371957081875,
+                    "tone": "meter"
+                  },
+                  {
+                    "aria": "India 42%",
+                    "fig": {
+                      "amount": "128498",
+                      "currency": "EUR"
+                    },
+                    "label": "India",
+                    "note": "42% · 14 assets, 0 debts, held in rupees:",
+                    "noteFig": {
+                      "amount": "12100720",
+                      "currency": "INR"
+                    },
+                    "share": 0.4223628042918125,
+                    "tone": "meter"
+                  }
+                ],
+                "kind": "meters"
+              }
+            ],
+            "title": "By country"
+          }
+        ],
+        [
+          {
+            "aside": "91% is locked",
+            "id": "liquidity",
+            "parts": [
+              {
+                "aria": "Liquid now 5.5%, fixed term 3.4%, locked 91.1% of what we own",
+                "items": [
+                  {
+                    "fig": {
+                      "amount": "24299",
+                      "currency": "EUR"
+                    },
+                    "label": "Liquid now",
+                    "note": "12 records: cash, savings, funds and shares",
+                    "share": 0.054749740328899156,
+                    "tone": "chart-2"
+                  },
+                  {
+                    "fig": {
+                      "amount": "15311",
+                      "currency": "EUR"
+                    },
+                    "label": "Fixed term",
+                    "note": "2 pay out at maturity; next the saver,",
+                    "noteAfter": "on Mon 14 Dec",
+                    "noteFig": {
+                      "amount": "10460",
+                      "currency": "GBP"
+                    },
+                    "share": 0.03449803071764129,
+                    "tone": "chart-5"
+                  },
+                  {
+                    "fig": {
+                      "amount": "404201",
+                      "currency": "EUR"
+                    },
+                    "label": "Locked",
+                    "note": "three homes, and three pensions that unlock at 57",
+                    "share": 0.9107522289534595,
+                    "tone": "chart-4"
+                  }
+                ],
+                "kind": "stack"
+              }
+            ],
+            "title": "Liquid and locked"
+          },
+          {
+            "aside": "",
+            "id": "due",
+            "parts": [],
+            "title": ""
+          },
+          {
+            "aside": "in all",
+            "asideFig": {
+              "amount": "139576",
+              "currency": "EUR"
+            },
+            "id": "runoff",
+            "parts": [
+              {
+                "axis": [
+                  {
+                    "at": 0,
+                    "label": "Now"
+                  },
+                  {
+                    "at": 0.16371681415929204,
+                    "label": "2030"
+                  },
+                  {
+                    "at": 0.42920353982300885,
+                    "label": "2035"
+                  },
+                  {
+                    "at": 0.6946902654867256,
+                    "label": "2040"
+                  },
+                  {
+                    "at": 1,
+                    "label": "Oct 2045"
+                  }
+                ],
+                "items": [
+                  {
+                    "aria": "Monzo Flex, 5 months left",
+                    "ends": "paid off Sat 1 May 2027",
+                    "fig": {
+                      "amount": "375",
+                      "currency": "GBP"
+                    },
+                    "id": "bnpl_1",
+                    "name": "Monzo Flex",
+                    "note": "UK · Mashu ·",
+                    "noteFig": {
+                      "amount": "125",
+                      "currency": "GBP",
+                      "post": " a month"
+                    },
+                    "share": 0.022123893805309734
+                  },
+                  {
+                    "aria": "Mortgage, 226 months left",
+                    "ends": "paid off Sun 1 Oct 2045",
+                    "fig": {
+                      "amount": "111540",
+                      "currency": "GBP"
+                    },
+                    "id": "mortgage",
+                    "name": "Mortgage · Nationwide",
+                    "note": "UK · joint 50% each · fixed 4.39% to 30 Jun 2028 ·",
+                    "noteFig": {
+                      "amount": "1456",
+                      "currency": "GBP",
+                      "post": " a month"
+                    },
+                    "share": 1
+                  }
+                ],
+                "kind": "runoff"
+              },
+              {
+                "kind": "text",
+                "text": "Each loan frees its payment when it ends."
+              }
+            ],
+            "title": "What we owe, and how it runs off"
+          }
+        ]
+      ],
+      "layout": "two"
+    },
+    {
+      "columns": [
+        [
+          {
+            "aside": "what the fixed terms pay",
+            "id": "maturing",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "14",
+                    "fig": {
+                      "amount": "10460",
+                      "currency": "GBP"
+                    },
+                    "id": "saver",
+                    "month": "Dec",
+                    "note": "UK · Mashu · 4.6% · now",
+                    "noteFig": {
+                      "amount": "10000",
+                      "currency": "GBP"
+                    },
+                    "title": "Fixed-rate saver · Nationwide",
+                    "today": false,
+                    "weekday": "Mon",
+                    "year": "2026"
+                  },
+                  {
+                    "chip": {
+                      "text": "Policy",
+                      "tone": "neutral"
+                    },
+                    "day": "28",
+                    "id": "lic",
+                    "month": "Mar",
+                    "note": "India · Mashu · sum assured",
+                    "noteFig": {
+                      "amount": "1000000",
+                      "currency": "INR"
+                    },
+                    "title": "LIC Jeevan Anand",
+                    "today": false,
+                    "weekday": "Fri",
+                    "year": "2031"
+                  }
+                ],
+                "kind": "due"
+              }
+            ],
+            "title": "Maturing next"
+          }
+        ],
+        [
+          {
+            "aside": "each in its own currency",
+            "id": "largest",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "alt": {
+                      "amount": "242775",
+                      "currency": "EUR"
+                    },
+                    "fig": {
+                      "amount": "207500",
+                      "currency": "GBP"
+                    },
+                    "id": "home",
+                    "joint": "Akash 50% · Mashu 50%",
+                    "lead": "HM",
+                    "name": "Home, Reading",
+                    "note": "valued 30 Apr",
+                    "place": "UK · £"
+                  },
+                  {
+                    "alt": {
+                      "amount": "58404",
+                      "currency": "EUR"
+                    },
+                    "fig": {
+                      "amount": "5500000",
+                      "currency": "INR"
+                    },
+                    "id": "pune",
+                    "joint": "Akash 50% · Mashu 50%",
+                    "lead": "FP",
+                    "name": "Flat, Pune",
+                    "note": "valued 15 Jan · overdue",
+                    "place": "India · ₹"
+                  },
+                  {
+                    "alt": {
+                      "amount": "36563",
+                      "currency": "EUR"
+                    },
+                    "edit": {
+                      "currency": "GBP",
+                      "current": "31250",
+                      "field": "value",
+                      "kind": "amount",
+                      "label": "Value of SIPP · Vanguard",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. Net worth follows, the engine’s figure.",
+                      "recordId": "sipp_asha",
+                      "sub": "Valued Wed 30 Sep 2026"
+                    },
+                    "fig": {
+                      "amount": "31250",
+                      "currency": "GBP"
+                    },
+                    "id": "sipp_asha",
+                    "lead": "VG",
+                    "name": "SIPP · Vanguard",
+                    "note": "Mashu · unlocks at 57",
+                    "place": "UK · £"
+                  },
+                  {
+                    "alt": {
+                      "amount": "29907",
+                      "currency": "EUR"
+                    },
+                    "fig": {
+                      "amount": "2816385",
+                      "currency": "INR"
+                    },
+                    "id": "property_1",
+                    "joint": "Akash 33.34% · Mashu 33.33% · Mani 33.33%",
+                    "lead": "FL",
+                    "name": "Flat, Tattvam",
+                    "note": "joint",
+                    "place": "India · ₹"
+                  },
+                  {
+                    "alt": {
+                      "amount": "19346",
+                      "currency": "EUR"
+                    },
+                    "edit": {
+                      "currency": "GBP",
+                      "current": "16535",
+                      "field": "value",
+                      "kind": "amount",
+                      "label": "Value of Workplace pension",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. Net worth follows, the engine’s figure.",
+                      "recordId": "workplace_pension_2",
+                      "sub": "Valued Wed 4 Nov 2026"
+                    },
+                    "fig": {
+                      "amount": "16535",
+                      "currency": "GBP"
+                    },
+                    "id": "workplace_pension_2",
+                    "lead": "WO",
+                    "name": "Workplace pension",
+                    "note": "Mashu · unlocks at 57",
+                    "place": "UK · £"
+                  }
+                ],
+                "kind": "rows"
+              },
+              {
+                "after": "in all.",
+                "fig": {
+                  "amount": "56816",
+                  "currency": "EUR"
+                },
+                "kind": "text",
+                "text": "16 more records,"
+              },
+              {
+                "href": "/assets",
+                "kind": "link",
+                "text": "All assets"
+              }
+            ],
+            "title": "Largest assets"
+          }
+        ]
+      ],
+      "layout": "two"
+    }
+  ],
+  "view": "mashu",
+  "views": [
+    {
+      "id": "household",
+      "label": "Household"
+    },
+    {
+      "id": "akash",
+      "label": "Me"
+    },
+    {
+      "id": "mashu",
+      "label": "Mashu"
+    },
+    {
+      "id": "mani",
+      "label": "Mani"
+    }
+  ]
+}

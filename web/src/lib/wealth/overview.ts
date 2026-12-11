@@ -165,7 +165,7 @@ export interface ViewOption {
 
 export interface Overview {
 	empty: boolean;
-	/** "Household · Wed 2 Dec · Illustrative figures". */
+	/** "Household · Wed 2 Dec": whose view and the day, never "Illustrative figures" (MA-388 D2). */
 	head: string;
 	view: string;
 	views: ViewOption[];
@@ -173,6 +173,9 @@ export interface Overview {
 	hero: Hero;
 	rows: CardRow[];
 	foot: string;
+	/** The api masked it for a viewer (MA-388 AC4): every amount is "0", and the page draws it in privacy mode. The
+	 * stub never sets it. */
+	masked?: true;
 }
 
 /* ---------- Home's chart cards (MA-359; board Web v4 · Home charts, MA-355 c 1a) ---------- */
@@ -233,6 +236,8 @@ export interface OwnOwe {
 	key: string;
 	/** What a screen reader hears for the ring: shares only, so it holds in privacy mode. */
 	aria: string;
+	/** The api masked it for a viewer (MA-388 AC4): the card draws it in privacy mode. The stub never sets it. */
+	masked?: true;
 }
 
 /** One month of the plan's path: what is invested and what is owed, in whole pounds. `label` is "Nov 2026" (or "Today"),

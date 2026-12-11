@@ -21,7 +21,8 @@ from tests.seedkit import plan_of
 
 pytestmark = pytest.mark.anyio
 
-ITEMS = ("household", "kinds", "members", "records", "events")
+ITEMS = ("household", "rates", "kinds", "members", "records", "events")
+WRITES = 1 + 1 + 46 + 3 + 179  # one audit row a write: settings, rates, kinds, members, and every event
 
 
 @pytest.fixture(scope="module")
@@ -47,6 +48,7 @@ async def test_the_seed_writes_household_v5_as_the_system_with_an_audit_row_for_
     c = plan.counts()
     assert counted(report, "written") == {
         "household": 1,
+        "rates": 1,
         "kinds": c["kinds"],
         "members": c["members"],
         "records": c["records"],
@@ -56,12 +58,19 @@ async def test_the_seed_writes_household_v5_as_the_system_with_an_audit_row_for_
     assert report.verified == 103
     assert report.left_out == plan.left_out
     audit = world.household.audit
-    assert len(audit) == 1 + 26 + 3 + 179
-    assert Counter(a.entity.value for a in audit) == {"household": 1, "kind": 26, "member": 3, "record": 179}
+    assert len(audit) == WRITES
+    assert Counter(a.entity.value for a in audit) == {
+        "household": 1,
+        "rates": 1,
+        "kind": 46,
+        "member": 3,
+        "record": 179,
+    }
     assert {(a.actor, a.via) for a in audit} == {("system:migration", EventSource.MIGRATION)}
     assert len(world.household.records) == 103
     assert sum(len(e) for e in world.household.events.values()) == 179
     assert world.household.settings == plan.household
+    assert world.household.rates == {plan.rates.day: plan.rates}
     assert {r.created_by for r in world.household.records.values()} == {"system:migration"}
 
 
@@ -74,6 +83,7 @@ async def test_seeding_twice_writes_nothing_the_second_time(world: World, plan: 
     c = plan.counts()
     assert counted(again, "found") == {
         "household": 1,
+        "rates": 1,
         "kinds": c["kinds"],
         "members": c["members"],
         "records": c["records"],
@@ -84,11 +94,11 @@ async def test_seeding_twice_writes_nothing_the_second_time(world: World, plan: 
     assert again.verified == 103
 
 
-@pytest.mark.parametrize("allowed", [0, 1, 20, 31, 32, 40, 120, 208])
+@pytest.mark.parametrize("allowed", [0, 1, 2, 20, 48, 51, 52, 53, 61, 141, 229])
 async def test_a_seed_stopped_part_way_finishes_on_the_next_run(world: World, plan: SeedPlan, allowed: int) -> None:
-    """MA-110 AC4: a stopped run finishes on the next. Stopped after `allowed` writes: in the settings, the kinds, the
-    members, a record's opening, or part way through a record's events (ppfas's 46 SIPs among them); the next run
-    writes the rest and the check passes."""
+    """MA-110 AC4: a stopped run finishes on the next. Stopped after `allowed` writes: in the settings, the rates
+    (MA-388), the kinds, the members, a record's opening, or part way through a record's events (ppfas's 46 SIPs among
+    them); the next run writes the rest and the check passes."""
     world.uow.allowed = allowed
     with pytest.raises(UnavailableError):
         await seed(plan, world.ports())
@@ -96,10 +106,10 @@ async def test_a_seed_stopped_part_way_finishes_on_the_next_run(world: World, pl
     world.uow.allowed = None
     report = await seed(plan, world.ports())
     # one audit row a write: a record's registration is its opening event's row
-    assert sum(report.written.values()) - report.written["records"] == 209 - allowed
+    assert sum(report.written.values()) - report.written["records"] == WRITES - allowed
     assert sum(report.found.values()) - report.found["records"] == allowed
     assert report.verified == 103
-    assert len(world.household.audit) == 209
+    assert len(world.household.audit) == WRITES
 
 
 async def test_a_racing_seeds_writes_are_read_and_counted_as_found(world: World, plan: SeedPlan) -> None:
@@ -107,6 +117,7 @@ async def test_a_racing_seeds_writes_are_read_and_counted_as_found(world: World,
     counted as found, never written twice."""
     world.uow.race = {
         "seed:household",
+        "seed:rates:2026-12-01",
         "seed:kind:cash:1",
         "seed:member:mashu",
         "seed:record:ppfas",
@@ -114,9 +125,9 @@ async def test_a_racing_seeds_writes_are_read_and_counted_as_found(world: World,
         "seed:event:mortgage:3",
     }
     report = await seed(plan, world.ports())
-    assert report.found == Counter({"household": 1, "kinds": 1, "members": 1, "records": 1, "events": 3})
+    assert report.found == Counter({"household": 1, "rates": 1, "kinds": 1, "members": 1, "records": 1, "events": 3})
     assert report.written["events"] + report.found["events"] == 179
-    assert len(world.household.audit) == 209
+    assert len(world.household.audit) == WRITES
     assert world.uow.race == set()
 
 
@@ -140,7 +151,7 @@ async def written_then(world: World, plan: SeedPlan) -> int:
     ("change", "says"),
     [
         ({"kind": "savings_account"}, "record cash_1: its kind is stored differently"),
-        ({"kind_version": 2}, "record cash_1: its kind_version is stored differently"),
+        ({"kind_version": 1}, "record cash_1: its kind_version is stored differently"),
         ({"country": "IN"}, "record cash_1: its country is stored differently"),
         ({"ccy": "INR"}, "record cash_1: its ccy is stored differently"),
         ({"liquidity": "locked"}, "record cash_1: its liquidity is stored differently"),

@@ -4,8 +4,10 @@ prev_hash, hash, schema_version) are written by the unit of work around it.
 Minimal on purpose: it holds what MA-27 and MA-110 write. MA-27 creates and updates records and kinds. Built (MA-110):
 the seed writes through the write service (`services/records.py`) as the system actor (`system:migration`,
 `domain/system.py`): its member writes carry `entity: member`, its household's settings `entity: household`, and every
-row it writes `via: migration`. Planned (MA-28): MA-28 completes the audit model: every `via` of §4.1, the actions and
-entities beyond what the seed adds (MA-110), and the reading of rows back for the Audit screen and `get_audit`."""
+row it writes `via: migration`. MA-388 adds `entity: rates`, for the day's rates the seed writes through the write
+service's `set_rates`, as part of what the seed adds. Planned (MA-28): MA-28 completes the audit model: every `via`
+of §4.1, the actions and entities beyond what the seed adds (MA-110), and the reading of rows back for the Audit screen
+and `get_audit`."""
 
 from enum import StrEnum
 
@@ -27,6 +29,7 @@ class AuditEntity(StrEnum):
     KIND = "kind"
     MEMBER = "member"
     HOUSEHOLD = "household"
+    RATES = "rates"
 
 
 class AuditEvent(DomainModel):

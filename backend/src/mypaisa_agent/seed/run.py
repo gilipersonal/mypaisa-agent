@@ -1,16 +1,20 @@
 """Writing a plan into the household (MA-110): read first, write only what is missing, never rewrite, and check every
 record after writing.
 
-Everything goes through the one write service, as the system (`SystemActor`, `system:migration`), so every write
-leaves its audit row. In order: the household's settings; every kind version of the catalogue; the members; then each
-record: missing, it is registered (its opening) and its events appended from seq 2; present, its kind, owners,
-country, currency and liquidity, and each stored event, must be the plan's, and only the events after the last stored
-one are appended. Anything stored that differs from the plan is refused (`SeedConflictError`), naming the item, never
-rewritten. So a seed stopped part way finishes on the next run, and a second run writes nothing.
+Everything goes through the one write service, as the system (`SystemActor`, `system:migration`), so every write leaves
+its audit row. In order: the household's settings; the day's rates (MA-388); every kind version of the catalogue; the
+members, in the file's order, each stamped by the write service with when it joined; then each record: missing, it is
+registered (its opening) and its events appended from seq 2; present, its kind, owners, country, currency and liquidity,
+and each stored event, must be the plan's, and only the events after the last stored one are appended. Anything stored
+that differs from the plan is refused (`SeedConflictError`), naming the item, never rewritten. A stored member is
+compared without its `joined_at`, which the write service stamps and the file never gives; the stored rates are the
+household's newest day, compared whole. So a seed stopped part way finishes on the next run, and a second run writes
+nothing.
 
 Each write carries an idempotency key the seed makes from what it writes (`seed:kind:<kind>:<version>`,
-`seed:member:<id>`, `seed:household`, `seed:record:<id>`, `seed:event:<id>:<seq>`), so a second seed racing this one
-cannot write anything twice: its write is a `DuplicateIdempotencyKeyError`, read again and counted as found.
+`seed:member:<id>`, `seed:household`, `seed:rates:<day>`, `seed:record:<id>`, `seed:event:<id>:<seq>`), so a second seed
+racing this one cannot write anything twice: its write is a `DuplicateIdempotencyKeyError`, read again and counted as
+found.
 
 After writing, every record's view must hold the file's figure, dated F, at the planned status; any other is a
 `SeedVerifyError` naming the records."""
@@ -23,7 +27,13 @@ from mypaisa_agent.core.errors import DuplicateIdempotencyKeyError
 from mypaisa_agent.domain.kinds import EventType, KindSpec
 from mypaisa_agent.domain.records import Event, EventSource, Record
 from mypaisa_agent.domain.system import SystemActor
-from mypaisa_agent.repositories.records import HouseholdRepository, KindRepository, MemberRepository, RecordRepository
+from mypaisa_agent.repositories.records import (
+    HouseholdRepository,
+    KindRepository,
+    MemberRepository,
+    RatesRepository,
+    RecordRepository,
+)
 from mypaisa_agent.seed.errors import SeedConflictError, SeedVerifyError
 from mypaisa_agent.seed.plan import PlannedRecord, SeedPlan
 from mypaisa_agent.services.records import RecordWriteService
@@ -53,7 +63,7 @@ class PlannedIds:
 
 @dataclass
 class SeedReport:
-    """What one run wrote and found, by item kind (household, kinds, members, records, events: every event, its
+    """What one run wrote and found, by item kind (household, rates, kinds, members, records, events: every event, its
     opening included), what the file held that the seed left out, and how many records were checked after."""
 
     written: Counter[str] = field(default_factory=Counter[str])
@@ -71,6 +81,7 @@ class SeedPorts:
     members: MemberRepository
     records: RecordRepository
     household: HouseholdRepository
+    rates: RatesRepository
     ids: PlannedIds
 
 
@@ -78,6 +89,7 @@ async def seed(plan: SeedPlan, ports: SeedPorts) -> SeedReport:
     """Write what of `plan` is missing, then check every record; the report says what was written and found."""
     run = _Run(plan, ports)
     await run.household()
+    await run.rates()
     await run.kinds()
     await run.members()
     for planned in plan.records:
@@ -113,6 +125,23 @@ class _Run:
             raise SeedConflictError(msg)
         self._count("household", written=False)
 
+    async def rates(self) -> None:
+        """The day's rates, written once; the household's newest stored day must be the plan's, whole (MA-388)."""
+        stored = await self.ports.rates.latest(self.pid)
+        if stored is None:
+            key = f"{KEY}:rates:{self.plan.rates.day.isoformat()}"
+            try:
+                await self.ports.service.set_rates(self.actor, self.plan.rates, key)
+            except DuplicateIdempotencyKeyError:
+                stored = await self.ports.rates.latest(self.pid)
+            else:
+                self._count("rates", written=True)
+                return
+        if stored != self.plan.rates:
+            msg = "the household's rates differ from the file's fx"
+            raise SeedConflictError(msg)
+        self._count("rates", written=False)
+
     async def kinds(self) -> None:
         for spec in self.plan.kinds:
             stored = await self.ports.kinds.get(self.pid, spec.kind, spec.version)
@@ -140,7 +169,7 @@ class _Run:
                 else:
                     self._count("members", written=True)
                     continue
-            if stored != member:
+            if stored is None or stored.model_copy(update={"joined_at": None}) != member:
                 msg = f"member {member.member_id} is stored differently from the file's"
                 raise SeedConflictError(msg)
             self._count("members", written=False)

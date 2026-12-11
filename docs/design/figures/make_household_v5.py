@@ -26,6 +26,7 @@ GBPINR = round(rng.uniform(110.0, 118.0), 2)
 USDINR = round(rng.uniform(84.0, 90.0), 2)
 GBPUSD = round(GBPINR / USDINR, 4)
 USDPLN = round(rng.uniform(3.85, 4.20), 4)
+GBPEUR = 1.17  # MA-388 (Arun's answer D1): the scenes' euro, a constant, never drawn, so no other figure moves
 
 
 # --- Helpers ---------------------------------------------------------------------------------------------------------
@@ -940,7 +941,7 @@ out = {
     'clock': {'today': TODAY.isoformat(), 'today_label': 'Wed 2 Dec', 'prices_as_of': CLOSE.isoformat(),
               'prices_label': 'Tue 1 Dec close'},
     'fx': {'as_of': CLOSE.isoformat(), 'source': 'made-up rates for the figure set',
-           'rates': {'GBPINR': GBPINR, 'USDINR': USDINR, 'GBPUSD': GBPUSD, 'USDPLN': USDPLN}},
+           'rates': {'GBPINR': GBPINR, 'USDINR': USDINR, 'GBPUSD': GBPUSD, 'USDPLN': USDPLN, 'GBPEUR': GBPEUR}},
     'members': members, 'dependants': dependants, 'assets': assets, 'debts': debts, 'income': income,
     'budget': budget, 'payment_schedules': payment_schedules, 'plans': plans, 'pot_projection': pot_projection,
     'growth_policy': growth_policy, 'totals': compute_totals(),

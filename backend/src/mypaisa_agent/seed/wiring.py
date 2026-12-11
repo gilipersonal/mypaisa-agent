@@ -17,7 +17,14 @@ from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError, NoCredentialsError
 
 from mypaisa_agent.registry.client import DynamoTable, error_code
-from mypaisa_agent.registry.records import DynamoHousehold, DynamoKinds, DynamoMembers, DynamoRecords, DynamoUnitOfWork
+from mypaisa_agent.registry.records import (
+    DynamoHousehold,
+    DynamoKinds,
+    DynamoMembers,
+    DynamoRates,
+    DynamoRecords,
+    DynamoUnitOfWork,
+)
 from mypaisa_agent.repositories.records import Clock
 from mypaisa_agent.repositories.system import SystemClock
 from mypaisa_agent.seed.errors import NoTableError, SeedRefusedError, UnreachableError
@@ -97,5 +104,11 @@ def connect(target: SeedTarget, *, client: DynamoDBClient | None = None, clock: 
         ids=ids,
     )
     return SeedPorts(
-        service=service, kinds=kinds, members=members, records=records, household=DynamoHousehold(table), ids=ids
+        service=service,
+        kinds=kinds,
+        members=members,
+        records=records,
+        household=DynamoHousehold(table),
+        rates=DynamoRates(table),
+        ids=ids,
     )

@@ -121,7 +121,7 @@ describe('the Overview before the first record', () => {
 	const o = buildOverview(h, HOUSEHOLD, 'GBP');
 
 	it('MA-380 AC2: says whose it is, on the scenes’ day, and offers Household, Me and each other member', () => {
-		expect(o.head).toBe(`Household · ${SCENES.clock.today_label} · Illustrative figures`);
+		expect(o.head).toBe(`Household · ${SCENES.clock.today_label}`);
 		expect(o.views.map((v) => v.label)).toEqual(['Household', 'Me', ...nonAdmins().map((m) => m.name)]);
 		expect(o.views.map((v) => v.id)).toEqual([HOUSEHOLD, ADMIN.id, ...nonAdmins().map((m) => m.id)]);
 		expect(o.empty).toBe(false);
@@ -431,7 +431,7 @@ describe('a member’s own view', () => {
 		const h = after();
 		for (const m of nonAdmins()) {
 			const o = buildOverview(h, m.id, 'GBP');
-			expect(o.head).toBe(`${m.name} · ${SCENES.clock.today_label} · Illustrative figures`);
+			expect(o.head).toBe(`${m.name} · ${SCENES.clock.today_label}`);
 			expect(o.hero.net?.amount).toBe(String(expectAt('after_first_record').by_member_gbp[m.id]));
 			expect(o.hero.delta).toBeUndefined();
 			const ids = o.rows.flatMap((r) => r.columns.flat()).map((c) => c.id);

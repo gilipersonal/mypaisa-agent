@@ -1,0 +1,578 @@
+{
+  "currency": "EUR",
+  "empty": false,
+  "foot": "Figures from the engine and the price registry; nothing here can trade.",
+  "head": "Me · Wed 2 Dec",
+  "hero": {
+    "line": "Across 58 records in the UK and India",
+    "net": {
+      "amount": "576670",
+      "currency": "EUR"
+    },
+    "over": "Net worth · Wed 2 Dec",
+    "rate": "£1 = €1.17 · ECB reference rate, Tue 1 Dec · prices at the Tue 1 Dec close"
+  },
+  "rows": [
+    {
+      "columns": [
+        [
+          {
+            "aside": "",
+            "id": "own-owe",
+            "parts": [
+              {
+                "currency": "EUR",
+                "kind": "ownowe",
+                "view": "akash"
+              }
+            ],
+            "title": "What we own and owe"
+          }
+        ]
+      ],
+      "layout": "one"
+    },
+    {
+      "columns": [
+        [
+          {
+            "aside": "",
+            "id": "cash-flow",
+            "parts": [],
+            "title": ""
+          },
+          {
+            "aside": "in euros",
+            "id": "by-country",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "aria": "United Kingdom 58%",
+                    "fig": {
+                      "amount": "336664",
+                      "currency": "EUR"
+                    },
+                    "label": "United Kingdom",
+                    "note": "58% · 11 assets, 5 debts, held in pounds",
+                    "share": 0.5838074176270086,
+                    "tone": "meter"
+                  },
+                  {
+                    "aria": "India 42%",
+                    "fig": {
+                      "amount": "240006",
+                      "currency": "EUR"
+                    },
+                    "label": "India",
+                    "note": "42% · 39 assets, 3 debts, held in rupees:",
+                    "noteFig": {
+                      "amount": "22601613",
+                      "currency": "INR"
+                    },
+                    "share": 0.4161925823729914,
+                    "tone": "meter"
+                  }
+                ],
+                "kind": "meters"
+              }
+            ],
+            "title": "By country"
+          }
+        ],
+        [
+          {
+            "aside": "70% is locked",
+            "id": "liquidity",
+            "parts": [
+              {
+                "aria": "Liquid now 24.6%, fixed term 5.8%, locked 69.5% of what we own",
+                "items": [
+                  {
+                    "fig": {
+                      "amount": "199776",
+                      "currency": "EUR"
+                    },
+                    "label": "Liquid now",
+                    "note": "33 records: cash, savings, funds and shares",
+                    "share": 0.24643123626218993,
+                    "tone": "chart-2"
+                  },
+                  {
+                    "fig": {
+                      "amount": "47286",
+                      "currency": "EUR"
+                    },
+                    "label": "Fixed term",
+                    "note": "8 pay out at maturity; next the SBI deposit,",
+                    "noteAfter": "on Sat 10 Mar",
+                    "noteFig": {
+                      "amount": "617538",
+                      "currency": "INR"
+                    },
+                    "share": 0.05832841430132186,
+                    "tone": "chart-5"
+                  },
+                  {
+                    "fig": {
+                      "amount": "563616",
+                      "currency": "EUR"
+                    },
+                    "label": "Locked",
+                    "note": "four homes, and two pensions that unlock at 57",
+                    "share": 0.6952403494364882,
+                    "tone": "chart-4"
+                  }
+                ],
+                "kind": "stack"
+              }
+            ],
+            "title": "Liquid and locked"
+          },
+          {
+            "aside": "",
+            "id": "due",
+            "parts": [],
+            "title": ""
+          },
+          {
+            "aside": "in all",
+            "asideFig": {
+              "amount": "234008",
+              "currency": "EUR"
+            },
+            "id": "runoff",
+            "parts": [
+              {
+                "axis": [
+                  {
+                    "at": 0,
+                    "label": "Now"
+                  },
+                  {
+                    "at": 0.16371681415929204,
+                    "label": "2030"
+                  },
+                  {
+                    "at": 0.42920353982300885,
+                    "label": "2035"
+                  },
+                  {
+                    "at": 0.6946902654867256,
+                    "label": "2040"
+                  },
+                  {
+                    "at": 1,
+                    "label": "Oct 2045"
+                  }
+                ],
+                "items": [
+                  {
+                    "aria": "Car loan, 26 months left",
+                    "ends": "paid off Tue 20 Feb 2029",
+                    "fig": {
+                      "amount": "8644",
+                      "currency": "GBP"
+                    },
+                    "id": "car",
+                    "name": "Car loan · Close Brothers",
+                    "note": "UK · Akash ·",
+                    "noteFig": {
+                      "amount": "347",
+                      "currency": "GBP",
+                      "post": " a month"
+                    },
+                    "share": 0.11504424778761062
+                  },
+                  {
+                    "aria": "Home loan, 43 months left",
+                    "ends": "paid off Fri 5 Jul 2030",
+                    "fig": {
+                      "amount": "1484587",
+                      "currency": "INR"
+                    },
+                    "id": "hdfc",
+                    "name": "Home loan · HDFC, the Pune flat",
+                    "note": "India · Akash ·",
+                    "noteFig": {
+                      "amount": "39390",
+                      "currency": "INR",
+                      "post": " a month"
+                    },
+                    "share": 0.1902654867256637
+                  },
+                  {
+                    "aria": "Mortgage, 226 months left",
+                    "ends": "paid off Sun 1 Oct 2045",
+                    "fig": {
+                      "amount": "111540",
+                      "currency": "GBP"
+                    },
+                    "id": "mortgage",
+                    "name": "Mortgage · Nationwide",
+                    "note": "UK · joint 50% each · fixed 4.39% to 30 Jun 2028 ·",
+                    "noteFig": {
+                      "amount": "1456",
+                      "currency": "GBP",
+                      "post": " a month"
+                    },
+                    "share": 1
+                  }
+                ],
+                "kind": "runoff"
+              },
+              {
+                "after": "was paid in full on Fri 20 Nov. Each loan frees its payment when it ends.",
+                "fig": {
+                  "amount": "1458",
+                  "currency": "GBP"
+                },
+                "kind": "text",
+                "text": "Barclaycard: nothing owed; October's"
+              }
+            ],
+            "title": "What we owe, and how it runs off"
+          }
+        ]
+      ],
+      "layout": "two"
+    },
+    {
+      "columns": [
+        [
+          {
+            "aside": "what the fixed terms pay",
+            "id": "maturing",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "10",
+                    "fig": {
+                      "amount": "617538",
+                      "currency": "INR"
+                    },
+                    "id": "sbi_fd",
+                    "month": "Mar",
+                    "note": "India · Akash · 7.1% · now",
+                    "noteFig": {
+                      "amount": "517908",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed deposit · SBI",
+                    "today": false,
+                    "weekday": "Sat",
+                    "year": "2029"
+                  },
+                  {
+                    "chip": {
+                      "text": "PPF",
+                      "tone": "neutral"
+                    },
+                    "day": "31",
+                    "id": "ppf",
+                    "month": "Mar",
+                    "note": "India · Akash · 7.1% · now",
+                    "noteFig": {
+                      "amount": "680000",
+                      "currency": "INR"
+                    },
+                    "title": "PPF · SBI",
+                    "today": false,
+                    "weekday": "Mon",
+                    "year": "2031"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "7",
+                    "fig": {
+                      "amount": "1989000",
+                      "currency": "INR"
+                    },
+                    "id": "endowment_5",
+                    "month": "Dec",
+                    "note": "India · Akash · 0% · now",
+                    "noteFig": {
+                      "amount": "445000",
+                      "currency": "INR"
+                    },
+                    "title": "LIC New Endowment Plan",
+                    "today": false,
+                    "weekday": "Wed",
+                    "year": "2033"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "29",
+                    "fig": {
+                      "amount": "1165000",
+                      "currency": "INR"
+                    },
+                    "id": "endowment_1",
+                    "month": "Apr",
+                    "note": "India · Akash · 0% · now",
+                    "noteFig": {
+                      "amount": "601000",
+                      "currency": "INR"
+                    },
+                    "title": "LIC Jeevan Labh",
+                    "today": false,
+                    "weekday": "Sat",
+                    "year": "2034"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "8",
+                    "fig": {
+                      "amount": "675000",
+                      "currency": "INR"
+                    },
+                    "id": "ulip_1",
+                    "month": "Oct",
+                    "note": "India · Akash · 0% · now",
+                    "noteFig": {
+                      "amount": "374000",
+                      "currency": "INR"
+                    },
+                    "title": "HDFC Life Combo Sanchay (ULIP)",
+                    "today": false,
+                    "weekday": "Mon",
+                    "year": "2035"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "13",
+                    "fig": {
+                      "amount": "1288000",
+                      "currency": "INR"
+                    },
+                    "id": "endowment_2",
+                    "month": "Mar",
+                    "note": "India · Akash · 0% · now",
+                    "noteFig": {
+                      "amount": "634000",
+                      "currency": "INR"
+                    },
+                    "title": "LIC Jeevan Anand",
+                    "today": false,
+                    "weekday": "Wed",
+                    "year": "2041"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "9",
+                    "fig": {
+                      "amount": "2341000",
+                      "currency": "INR"
+                    },
+                    "id": "endowment_3",
+                    "month": "Sep",
+                    "note": "India · Akash · 0% · now",
+                    "noteFig": {
+                      "amount": "526000",
+                      "currency": "INR"
+                    },
+                    "title": "LIC New Money Back Policy",
+                    "today": false,
+                    "weekday": "Mon",
+                    "year": "2041"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "22",
+                    "fig": {
+                      "amount": "2101000",
+                      "currency": "INR"
+                    },
+                    "id": "endowment_4",
+                    "month": "Dec",
+                    "note": "India · Akash · 0% · now",
+                    "noteFig": {
+                      "amount": "675000",
+                      "currency": "INR"
+                    },
+                    "title": "LIC Jeevan Anand, second policy",
+                    "today": false,
+                    "weekday": "Fri",
+                    "year": "2045"
+                  }
+                ],
+                "kind": "due"
+              }
+            ],
+            "title": "Maturing next"
+          }
+        ],
+        [
+          {
+            "aside": "each in its own currency",
+            "id": "largest",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "alt": {
+                      "amount": "242775",
+                      "currency": "EUR"
+                    },
+                    "fig": {
+                      "amount": "207500",
+                      "currency": "GBP"
+                    },
+                    "id": "home",
+                    "joint": "Akash 50% · Mashu 50%",
+                    "lead": "HM",
+                    "name": "Home, Reading",
+                    "note": "valued 30 Apr",
+                    "place": "UK · £"
+                  },
+                  {
+                    "alt": {
+                      "amount": "101088",
+                      "currency": "EUR"
+                    },
+                    "edit": {
+                      "currency": "GBP",
+                      "current": "86400",
+                      "field": "value",
+                      "kind": "amount",
+                      "label": "Value of Workplace pension · Aviva",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. Net worth follows, the engine’s figure.",
+                      "recordId": "pension_arun",
+                      "sub": "Valued Wed 30 Sep 2026"
+                    },
+                    "fig": {
+                      "amount": "86400",
+                      "currency": "GBP"
+                    },
+                    "id": "pension_arun",
+                    "lead": "AV",
+                    "name": "Workplace pension · Aviva",
+                    "note": "Akash · unlocks at 57",
+                    "place": "UK · £"
+                  },
+                  {
+                    "alt": {
+                      "amount": "75343",
+                      "currency": "EUR"
+                    },
+                    "edit": {
+                      "currency": "GBP",
+                      "current": "64396",
+                      "field": "value",
+                      "kind": "amount",
+                      "label": "Value of Workplace pension · Aviva",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. Net worth follows, the engine’s figure.",
+                      "recordId": "workplace_pension_1",
+                      "sub": "Valued Wed 2 Sep 2026"
+                    },
+                    "fig": {
+                      "amount": "64396",
+                      "currency": "GBP"
+                    },
+                    "id": "workplace_pension_1",
+                    "lead": "WO",
+                    "name": "Workplace pension · Aviva",
+                    "note": "Akash · unlocks at 57",
+                    "place": "UK · £"
+                  },
+                  {
+                    "alt": {
+                      "amount": "58404",
+                      "currency": "EUR"
+                    },
+                    "fig": {
+                      "amount": "5500000",
+                      "currency": "INR"
+                    },
+                    "id": "pune",
+                    "joint": "Akash 50% · Mashu 50%",
+                    "lead": "FP",
+                    "name": "Flat, Pune",
+                    "note": "valued 15 Jan · overdue",
+                    "place": "India · ₹"
+                  },
+                  {
+                    "alt": {
+                      "amount": "43366",
+                      "currency": "EUR"
+                    },
+                    "fig": {
+                      "amount": "37065",
+                      "currency": "GBP"
+                    },
+                    "id": "share_1",
+                    "lead": "ST",
+                    "name": "Stocks and shares ISA",
+                    "note": "Akash · ISA",
+                    "place": "UK · £"
+                  }
+                ],
+                "kind": "rows"
+              },
+              {
+                "after": "in all.",
+                "fig": {
+                  "amount": "289701",
+                  "currency": "EUR"
+                },
+                "kind": "text",
+                "text": "45 more records,"
+              },
+              {
+                "href": "/assets",
+                "kind": "link",
+                "text": "All assets"
+              }
+            ],
+            "title": "Largest assets"
+          }
+        ]
+      ],
+      "layout": "two"
+    }
+  ],
+  "view": "akash",
+  "views": [
+    {
+      "id": "household",
+      "label": "Household"
+    },
+    {
+      "id": "akash",
+      "label": "Me"
+    },
+    {
+      "id": "mashu",
+      "label": "Mashu"
+    },
+    {
+      "id": "mani",
+      "label": "Mani"
+    }
+  ]
+}

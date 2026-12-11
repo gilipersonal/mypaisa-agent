@@ -1,0 +1,1103 @@
+{
+  "currency": "GBP",
+  "empty": false,
+  "foot": "Figures from the engine and the price registry; nothing here can trade.",
+  "head": "Household · Wed 2 Dec",
+  "hero": {
+    "line": "Across 97 records in the UK and India",
+    "net": {
+      "amount": "859224",
+      "currency": "GBP"
+    },
+    "over": "Net worth · Wed 2 Dec",
+    "rate": "£1 = ₹110.18 · ECB reference rate, Tue 1 Dec · prices at the Tue 1 Dec close"
+  },
+  "rows": [
+    {
+      "columns": [
+        [
+          {
+            "aside": "",
+            "id": "own-owe",
+            "parts": [
+              {
+                "currency": "GBP",
+                "kind": "ownowe",
+                "view": "household"
+              }
+            ],
+            "title": "What we own and owe"
+          }
+        ]
+      ],
+      "layout": "one"
+    },
+    {
+      "columns": [
+        [
+          {
+            "aside": "",
+            "id": "cash-flow",
+            "parts": [],
+            "title": ""
+          },
+          {
+            "aside": "in pounds",
+            "id": "by-country",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "aria": "United Kingdom 51%",
+                    "fig": {
+                      "amount": "437950",
+                      "currency": "GBP"
+                    },
+                    "label": "United Kingdom",
+                    "note": "51% · 16 assets, 7 debts, held in pounds",
+                    "share": 0.5097041050994852,
+                    "tone": "meter"
+                  },
+                  {
+                    "aria": "India 49%",
+                    "fig": {
+                      "amount": "421274",
+                      "currency": "GBP"
+                    },
+                    "label": "India",
+                    "note": "49% · 71 assets, 3 debts, held in rupees:",
+                    "noteFig": {
+                      "amount": "46415969",
+                      "currency": "INR"
+                    },
+                    "share": 0.4902958949005149,
+                    "tone": "meter"
+                  }
+                ],
+                "kind": "meters"
+              }
+            ],
+            "title": "By country"
+          },
+          {
+            "aside": "joint records by share",
+            "id": "by-member",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "aria": "Akash 57%",
+                    "fig": {
+                      "amount": "492880",
+                      "currency": "GBP"
+                    },
+                    "label": "Akash",
+                    "note": "57% · their own records and their share of the joint ones",
+                    "share": 0.5736338835972924,
+                    "tone": "meter"
+                  },
+                  {
+                    "aria": "Mashu 30%",
+                    "fig": {
+                      "amount": "260030",
+                      "currency": "GBP"
+                    },
+                    "label": "Mashu",
+                    "note": "30% · their own records and their share of the joint ones",
+                    "share": 0.3026335391003976,
+                    "tone": "meter"
+                  },
+                  {
+                    "aria": "Mani 12%",
+                    "fig": {
+                      "amount": "106314",
+                      "currency": "GBP"
+                    },
+                    "label": "Mani",
+                    "note": "12% · their own records and their share of the joint ones",
+                    "share": 0.12373257730230999,
+                    "tone": "meter"
+                  }
+                ],
+                "kind": "meters"
+              },
+              {
+                "kind": "text",
+                "text": "Joint, by share: Home, Reading, 50% each; Mortgage · Nationwide, 50% each; Flat, Pune, 50% each; and 10 more records."
+              }
+            ],
+            "title": "By member"
+          }
+        ],
+        [
+          {
+            "aside": "73% is locked",
+            "id": "liquidity",
+            "parts": [
+              {
+                "aria": "Liquid now 16.8%, fixed term 10%, locked 73.2% of what we own",
+                "items": [
+                  {
+                    "fig": {
+                      "amount": "197766",
+                      "currency": "GBP"
+                    },
+                    "label": "Liquid now",
+                    "note": "47 records: cash, savings, funds and shares",
+                    "share": 0.16780778039026684,
+                    "tone": "chart-2"
+                  },
+                  {
+                    "fig": {
+                      "amount": "117678",
+                      "currency": "GBP"
+                    },
+                    "label": "Fixed term",
+                    "note": "28 pay out at maturity; next Term Deposit 2 yr (7.6%) · Post Office,",
+                    "noteAfter": "on Thu 10 Dec",
+                    "noteFig": {
+                      "amount": "490576",
+                      "currency": "INR"
+                    },
+                    "share": 0.09985176410892581,
+                    "tone": "chart-5"
+                  },
+                  {
+                    "fig": {
+                      "amount": "863083",
+                      "currency": "GBP"
+                    },
+                    "label": "Locked",
+                    "note": "four homes, and five pensions that unlock at 57",
+                    "share": 0.7323404555008074,
+                    "tone": "chart-4"
+                  }
+                ],
+                "kind": "stack"
+              }
+            ],
+            "title": "Liquid and locked"
+          },
+          {
+            "aside": "",
+            "id": "due",
+            "parts": [],
+            "title": ""
+          },
+          {
+            "aside": "in all",
+            "asideFig": {
+              "amount": "319303",
+              "currency": "GBP"
+            },
+            "id": "runoff",
+            "parts": [
+              {
+                "axis": [
+                  {
+                    "at": 0,
+                    "label": "Now"
+                  },
+                  {
+                    "at": 0.16371681415929204,
+                    "label": "2030"
+                  },
+                  {
+                    "at": 0.42920353982300885,
+                    "label": "2035"
+                  },
+                  {
+                    "at": 0.6946902654867256,
+                    "label": "2040"
+                  },
+                  {
+                    "at": 1,
+                    "label": "Oct 2045"
+                  }
+                ],
+                "items": [
+                  {
+                    "aria": "Monzo Flex, 5 months left",
+                    "ends": "paid off Sat 1 May 2027",
+                    "fig": {
+                      "amount": "375",
+                      "currency": "GBP"
+                    },
+                    "id": "bnpl_1",
+                    "name": "Monzo Flex",
+                    "note": "UK · Mashu ·",
+                    "noteFig": {
+                      "amount": "125",
+                      "currency": "GBP",
+                      "post": " a month"
+                    },
+                    "share": 0.022123893805309734
+                  },
+                  {
+                    "aria": "Car loan, 26 months left",
+                    "ends": "paid off Tue 20 Feb 2029",
+                    "fig": {
+                      "amount": "8644",
+                      "currency": "GBP"
+                    },
+                    "id": "car",
+                    "name": "Car loan · Close Brothers",
+                    "note": "UK · Akash ·",
+                    "noteFig": {
+                      "amount": "347",
+                      "currency": "GBP",
+                      "post": " a month"
+                    },
+                    "share": 0.11504424778761062
+                  },
+                  {
+                    "aria": "Home loan, 43 months left",
+                    "ends": "paid off Fri 5 Jul 2030",
+                    "fig": {
+                      "amount": "1484587",
+                      "currency": "INR"
+                    },
+                    "id": "hdfc",
+                    "name": "Home loan · HDFC, the Pune flat",
+                    "note": "India · Akash ·",
+                    "noteFig": {
+                      "amount": "39390",
+                      "currency": "INR",
+                      "post": " a month"
+                    },
+                    "share": 0.1902654867256637
+                  },
+                  {
+                    "aria": "Mortgage, 226 months left",
+                    "ends": "paid off Sun 1 Oct 2045",
+                    "fig": {
+                      "amount": "223080",
+                      "currency": "GBP"
+                    },
+                    "id": "mortgage",
+                    "name": "Mortgage · Nationwide",
+                    "note": "UK · joint 50% each · fixed 4.39% to 30 Jun 2028 ·",
+                    "noteFig": {
+                      "amount": "1456",
+                      "currency": "GBP",
+                      "post": " a month"
+                    },
+                    "share": 1
+                  }
+                ],
+                "kind": "runoff"
+              },
+              {
+                "after": "was paid in full on Fri 20 Nov. Each loan frees its payment when it ends.",
+                "fig": {
+                  "amount": "1458",
+                  "currency": "GBP"
+                },
+                "kind": "text",
+                "text": "Barclaycard: nothing owed; October's"
+              }
+            ],
+            "title": "What we owe, and how it runs off"
+          }
+        ]
+      ],
+      "layout": "two"
+    },
+    {
+      "columns": [
+        [
+          {
+            "aside": "what the fixed terms pay",
+            "id": "maturing",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "10",
+                    "fig": {
+                      "amount": "490576",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_3",
+                    "month": "Dec",
+                    "note": "India · Mani · 7.6% · now",
+                    "noteFig": {
+                      "amount": "422000",
+                      "currency": "INR"
+                    },
+                    "title": "Term Deposit 2 yr (7.6%) · Post Office",
+                    "today": false,
+                    "weekday": "Thu",
+                    "year": "2026"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "14",
+                    "fig": {
+                      "amount": "10460",
+                      "currency": "GBP"
+                    },
+                    "id": "saver",
+                    "month": "Dec",
+                    "note": "UK · Mashu · 4.6% · now",
+                    "noteFig": {
+                      "amount": "10000",
+                      "currency": "GBP"
+                    },
+                    "title": "Fixed-rate saver · Nationwide",
+                    "today": false,
+                    "weekday": "Mon",
+                    "year": "2026"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "25",
+                    "fig": {
+                      "amount": "510955",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_2",
+                    "month": "May",
+                    "note": "India · Mani · 0% · now",
+                    "noteFig": {
+                      "amount": "355000",
+                      "currency": "INR"
+                    },
+                    "title": "TD 5 yr · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "25",
+                    "fig": {
+                      "amount": "533984",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_4",
+                    "month": "May",
+                    "note": "India · Mani · 7.35% · now",
+                    "noteFig": {
+                      "amount": "371000",
+                      "currency": "INR"
+                    },
+                    "title": "Term Deposit 5 yr (7.35%) · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "25",
+                    "fig": {
+                      "amount": "692822",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_5",
+                    "month": "May",
+                    "note": "India · Mani · 7.75% · now",
+                    "noteFig": {
+                      "amount": "472000",
+                      "currency": "INR"
+                    },
+                    "title": "Term Deposit 5 yr (7.75%) · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "25",
+                    "fig": {
+                      "amount": "412644",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_6",
+                    "month": "May",
+                    "note": "India · Mani · 6.7% · now",
+                    "noteFig": {
+                      "amount": "296000",
+                      "currency": "INR"
+                    },
+                    "title": "Term Deposit 5 yr (6.7%) · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "25",
+                    "fig": {
+                      "amount": "415540",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_7",
+                    "month": "May",
+                    "note": "India · Mani · 7.4% · now",
+                    "noteFig": {
+                      "amount": "288000",
+                      "currency": "INR"
+                    },
+                    "title": "Term Deposit 5 yr (7.4%) · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "25",
+                    "fig": {
+                      "amount": "373820",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_8",
+                    "month": "May",
+                    "note": "India · Mani · 7.25% · now",
+                    "noteFig": {
+                      "amount": "261000",
+                      "currency": "INR"
+                    },
+                    "title": "Term Deposit 5 yr (7.25%) · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "24",
+                    "fig": {
+                      "amount": "175143",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_11",
+                    "month": "Aug",
+                    "note": "India · Mani · 7.25% · now",
+                    "noteFig": {
+                      "amount": "163000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit @7.25% · BOI",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "24",
+                    "fig": {
+                      "amount": "72027",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_13",
+                    "month": "Aug",
+                    "note": "India · Mani · 7.3% · now",
+                    "noteFig": {
+                      "amount": "67000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit @7.3% · BOI",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "24",
+                    "fig": {
+                      "amount": "352845",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_16",
+                    "month": "Aug",
+                    "note": "India · Mani · 6.75% · now",
+                    "noteFig": {
+                      "amount": "330000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit @6.75% for 1 year · BOI",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2027"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "3",
+                    "fig": {
+                      "amount": "218484",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_20",
+                    "month": "Mar",
+                    "note": "India · Mani · 7.6% · now",
+                    "noteFig": {
+                      "amount": "181000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit 2.5yrs @7.6% · SBI",
+                    "today": false,
+                    "weekday": "Fri",
+                    "year": "2028"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "24",
+                    "fig": {
+                      "amount": "77136",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_12",
+                    "month": "Mar",
+                    "note": "India · Mani · 6.95% · now",
+                    "noteFig": {
+                      "amount": "72000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit @6.95% · BOI",
+                    "today": false,
+                    "weekday": "Fri",
+                    "year": "2028"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "9",
+                    "fig": {
+                      "amount": "1272000",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_17",
+                    "month": "Apr",
+                    "note": "India · Mani · 7.3% · now",
+                    "noteFig": {
+                      "amount": "1272000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+                    "today": false,
+                    "weekday": "Sun",
+                    "year": "2028"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "31",
+                    "fig": {
+                      "amount": "93798",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_19",
+                    "month": "Aug",
+                    "note": "India · Mani · 7.75% · now",
+                    "noteFig": {
+                      "amount": "69000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit 4yrs @7.75% · SBI",
+                    "today": false,
+                    "weekday": "Thu",
+                    "year": "2028"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "22",
+                    "fig": {
+                      "amount": "649994",
+                      "currency": "INR"
+                    },
+                    "id": "fixed_deposit_18",
+                    "month": "Dec",
+                    "note": "India · Mani · 7.65% · now",
+                    "noteFig": {
+                      "amount": "445000",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed Deposit 5yrs @7.65% · SBI",
+                    "today": false,
+                    "weekday": "Fri",
+                    "year": "2028"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "10",
+                    "fig": {
+                      "amount": "617538",
+                      "currency": "INR"
+                    },
+                    "id": "sbi_fd",
+                    "month": "Mar",
+                    "note": "India · Akash · 7.1% · now",
+                    "noteFig": {
+                      "amount": "517908",
+                      "currency": "INR"
+                    },
+                    "title": "Fixed deposit · SBI",
+                    "today": false,
+                    "weekday": "Sat",
+                    "year": "2029"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "2",
+                    "fig": {
+                      "amount": "825000",
+                      "currency": "INR"
+                    },
+                    "id": "mis_1",
+                    "month": "Apr",
+                    "note": "India · Mani · 7.3% · now",
+                    "noteFig": {
+                      "amount": "825000",
+                      "currency": "INR"
+                    },
+                    "title": "MIS 5 yrs · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2030"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "2",
+                    "fig": {
+                      "amount": "626000",
+                      "currency": "INR"
+                    },
+                    "id": "mis_2",
+                    "month": "Apr",
+                    "note": "India · Mani · 6.75% · now",
+                    "noteFig": {
+                      "amount": "626000",
+                      "currency": "INR"
+                    },
+                    "title": "MIS 5 yrs · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2030"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "2",
+                    "fig": {
+                      "amount": "556000",
+                      "currency": "INR"
+                    },
+                    "id": "mis_3",
+                    "month": "Apr",
+                    "note": "India · Mani · 6.75% · now",
+                    "noteFig": {
+                      "amount": "556000",
+                      "currency": "INR"
+                    },
+                    "title": "MIS 5 yrs · Post Office",
+                    "today": false,
+                    "weekday": "Tue",
+                    "year": "2030"
+                  },
+                  {
+                    "chip": {
+                      "text": "Policy",
+                      "tone": "neutral"
+                    },
+                    "day": "28",
+                    "id": "lic",
+                    "month": "Mar",
+                    "note": "India · Mashu · sum assured",
+                    "noteFig": {
+                      "amount": "1000000",
+                      "currency": "INR"
+                    },
+                    "title": "LIC Jeevan Anand",
+                    "today": false,
+                    "weekday": "Fri",
+                    "year": "2031"
+                  },
+                  {
+                    "chip": {
+                      "text": "PPF",
+                      "tone": "neutral"
+                    },
+                    "day": "31",
+                    "id": "ppf",
+                    "month": "Mar",
+                    "note": "India · Akash · 7.1% · now",
+                    "noteFig": {
+                      "amount": "680000",
+                      "currency": "INR"
+                    },
+                    "title": "PPF · SBI",
+                    "today": false,
+                    "weekday": "Mon",
+                    "year": "2031"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "7",
+                    "fig": {
+                      "amount": "1989000",
+                      "currency": "INR"
+                    },
+                    "id": "endowment_5",
+                    "month": "Dec",
+                    "note": "India · Akash · 0% · now",
+                    "noteFig": {
+                      "amount": "445000",
+                      "currency": "INR"
+                    },
+                    "title": "LIC New Endowment Plan",
+                    "today": false,
+                    "weekday": "Wed",
+                    "year": "2033"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "29",
+                    "fig": {
+                      "amount": "1165000",
+                      "currency": "INR"
+                    },
+                    "id": "endowment_1",
+                    "month": "Apr",
+                    "note": "India · Akash · 0% · now",
+                    "noteFig": {
+                      "amount": "601000",
+                      "currency": "INR"
+                    },
+                    "title": "LIC Jeevan Labh",
+                    "today": false,
+                    "weekday": "Sat",
+                    "year": "2034"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "8",
+                    "fig": {
+                      "amount": "675000",
+                      "currency": "INR"
+                    },
+                    "id": "ulip_1",
+                    "month": "Oct",
+                    "note": "India · Akash · 0% · now",
+                    "noteFig": {
+                      "amount": "374000",
+                      "currency": "INR"
+                    },
+                    "title": "HDFC Life Combo Sanchay (ULIP)",
+                    "today": false,
+                    "weekday": "Mon",
+                    "year": "2035"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "13",
+                    "fig": {
+                      "amount": "1288000",
+                      "currency": "INR"
+                    },
+                    "id": "endowment_2",
+                    "month": "Mar",
+                    "note": "India · Akash · 0% · now",
+                    "noteFig": {
+                      "amount": "634000",
+                      "currency": "INR"
+                    },
+                    "title": "LIC Jeevan Anand",
+                    "today": false,
+                    "weekday": "Wed",
+                    "year": "2041"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "9",
+                    "fig": {
+                      "amount": "2341000",
+                      "currency": "INR"
+                    },
+                    "id": "endowment_3",
+                    "month": "Sep",
+                    "note": "India · Akash · 0% · now",
+                    "noteFig": {
+                      "amount": "526000",
+                      "currency": "INR"
+                    },
+                    "title": "LIC New Money Back Policy",
+                    "today": false,
+                    "weekday": "Mon",
+                    "year": "2041"
+                  },
+                  {
+                    "chip": {
+                      "text": "Asks you",
+                      "tone": "pause"
+                    },
+                    "day": "22",
+                    "fig": {
+                      "amount": "2101000",
+                      "currency": "INR"
+                    },
+                    "id": "endowment_4",
+                    "month": "Dec",
+                    "note": "India · Akash · 0% · now",
+                    "noteFig": {
+                      "amount": "675000",
+                      "currency": "INR"
+                    },
+                    "title": "LIC Jeevan Anand, second policy",
+                    "today": false,
+                    "weekday": "Fri",
+                    "year": "2045"
+                  }
+                ],
+                "kind": "due"
+              }
+            ],
+            "title": "Maturing next"
+          }
+        ],
+        [
+          {
+            "aside": "each in its own currency",
+            "id": "largest",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "edit": {
+                      "currency": "GBP",
+                      "current": "415000",
+                      "field": "value",
+                      "kind": "amount",
+                      "label": "Value of Home, Reading",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. Net worth follows, the engine’s figure.",
+                      "recordId": "home",
+                      "sub": "Valued Thu 30 Apr 2026"
+                    },
+                    "fig": {
+                      "amount": "415000",
+                      "currency": "GBP"
+                    },
+                    "id": "home",
+                    "joint": "Akash 50% · Mashu 50%",
+                    "lead": "HM",
+                    "name": "Home, Reading",
+                    "note": "valued 30 Apr",
+                    "place": "UK · £"
+                  },
+                  {
+                    "alt": {
+                      "amount": "99837",
+                      "currency": "GBP",
+                      "pre": "≈ "
+                    },
+                    "edit": {
+                      "currency": "INR",
+                      "current": "11000000",
+                      "field": "value",
+                      "kind": "amount",
+                      "label": "Value of Flat, Pune",
+                      "lead": "₹",
+                      "note": "Save writes a correction with its audit row. Net worth follows, the engine’s figure.",
+                      "recordId": "pune",
+                      "sub": "Valued Thu 15 Jan 2026"
+                    },
+                    "fig": {
+                      "amount": "11000000",
+                      "currency": "INR"
+                    },
+                    "id": "pune",
+                    "joint": "Akash 50% · Mashu 50%",
+                    "lead": "FP",
+                    "name": "Flat, Pune",
+                    "note": "valued 15 Jan · overdue",
+                    "place": "India · ₹"
+                  },
+                  {
+                    "edit": {
+                      "currency": "GBP",
+                      "current": "86400",
+                      "field": "value",
+                      "kind": "amount",
+                      "label": "Value of Workplace pension · Aviva",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. Net worth follows, the engine’s figure.",
+                      "recordId": "pension_arun",
+                      "sub": "Valued Wed 30 Sep 2026"
+                    },
+                    "fig": {
+                      "amount": "86400",
+                      "currency": "GBP"
+                    },
+                    "id": "pension_arun",
+                    "lead": "AV",
+                    "name": "Workplace pension · Aviva",
+                    "note": "Akash · unlocks at 57",
+                    "place": "UK · £"
+                  },
+                  {
+                    "alt": {
+                      "amount": "76693",
+                      "currency": "GBP",
+                      "pre": "≈ "
+                    },
+                    "edit": {
+                      "currency": "INR",
+                      "current": "8450000",
+                      "field": "value",
+                      "kind": "amount",
+                      "label": "Value of Flat, Tattvam",
+                      "lead": "₹",
+                      "note": "Save writes a correction with its audit row. Net worth follows, the engine’s figure.",
+                      "recordId": "property_1"
+                    },
+                    "fig": {
+                      "amount": "8450000",
+                      "currency": "INR"
+                    },
+                    "id": "property_1",
+                    "joint": "Akash 33.34% · Mashu 33.33% · Mani 33.33%",
+                    "lead": "FL",
+                    "name": "Flat, Tattvam",
+                    "note": "joint",
+                    "place": "India · ₹"
+                  },
+                  {
+                    "edit": {
+                      "currency": "GBP",
+                      "current": "64396",
+                      "field": "value",
+                      "kind": "amount",
+                      "label": "Value of Workplace pension · Aviva",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. Net worth follows, the engine’s figure.",
+                      "recordId": "workplace_pension_1",
+                      "sub": "Valued Wed 2 Sep 2026"
+                    },
+                    "fig": {
+                      "amount": "64396",
+                      "currency": "GBP"
+                    },
+                    "id": "workplace_pension_1",
+                    "lead": "WO",
+                    "name": "Workplace pension · Aviva",
+                    "note": "Akash · unlocks at 57",
+                    "place": "UK · £"
+                  }
+                ],
+                "kind": "rows"
+              },
+              {
+                "after": "in all.",
+                "fig": {
+                  "amount": "436202",
+                  "currency": "GBP"
+                },
+                "kind": "text",
+                "text": "82 more records,"
+              },
+              {
+                "href": "/assets",
+                "kind": "link",
+                "text": "All assets"
+              }
+            ],
+            "title": "Largest assets"
+          }
+        ]
+      ],
+      "layout": "two"
+    }
+  ],
+  "view": "household",
+  "views": [
+    {
+      "id": "household",
+      "label": "Household"
+    },
+    {
+      "id": "akash",
+      "label": "Me"
+    },
+    {
+      "id": "mashu",
+      "label": "Mashu"
+    },
+    {
+      "id": "mani",
+      "label": "Mani"
+    }
+  ]
+}

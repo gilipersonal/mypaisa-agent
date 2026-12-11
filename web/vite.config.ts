@@ -1,13 +1,29 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { localFigures } from './local-figures.ts';
+
+/** MA-388: Home reads the api only on the laptop (`pnpm dev:api`), signed in by the local stack's stub sign-in. A build
+ * that would ship api mode is refused until MA-75's sign-in (H4); the dev server, vitest and stub builds pass. */
+export function wealthSourceGuard(): Plugin {
+	return {
+		name: 'mypaisa:wealth-source',
+		configResolved(config) {
+			if (config.command === 'build' && config.env.VITE_WEALTH_SOURCE === 'api')
+				throw new Error(
+					'VITE_WEALTH_SOURCE=api is for the laptop (pnpm dev:api): a build reads the stub until MA-75 signs members in.'
+				);
+		}
+	};
+}
 
 export default defineConfig({
 	plugins: [
 		// MA-378: the owner's own figures under `pnpm dev:local` alone; null in every build, preview and test.
 		localFigures(),
+		wealthSourceGuard(),
 		tailwindcss(),
 		// SvelteKit 3 takes its configuration here. The web app is a single-page app on S3 and CloudFront
 		// (ARCHITECTURE §8.4, MA-73): adapter-static with an index.html fallback, every page rendered in the browser.

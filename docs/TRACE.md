@@ -241,7 +241,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-376 | The Confirm card's new lines and the Portfolio card's notes are drawn without the Hide amounts mask | To Do | §13 | none |  |
 | MA-383 | A tenancy deposit and a fixed deposit are counted as investments, on Home's Investments kind and on the Portfolio card | In Progress | §8.3 | none |  |
 | MA-386 | With Hide amounts on, a transaction card's Units row and a draft card's unit and share counts still show, and units times the price give the amount away | To Do | §13 | none |  |
-| MA-388 | Home reads the api: its hero and seven cards, What we own and owe among them, are served by the backend from the household's records, and the web app reads them | To Do | §4.5, §8.3, §11, §12.1 | none |  |
+| MA-388 | Home reads the api: its hero and seven cards, What we own and owe among them, are served by the backend from the household's records, and the web app reads them | In Progress | §4.5, §8.3, §11, §12.1 | none |  |
 | MA-392 | The page cursors are signed with a key kept in SSM, made by Terraform and put by Arun by hand | To Do | §4.8, §13 | none |  |
 | MA-393 | A request's idempotency key expires after 30 days through the table's TTL, in Terraform and on the laptop alike | To Do | §4.1 | none |  |
 | MA-394 | A retried write is told what it made, and a reused idempotency key with a different request is refused | To Do | §4.1 | none |  |
@@ -251,6 +251,10 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-400 | The records say what the registry does at its edges: TTL deadlines, Powertools items, early lookups, viewer masking by phase, valuation history and the explainers | To Do | §4.1, §4.5, §11 | none |  |
 | MA-401 | Dev's database is seeded with the made-up household, once its table exists and on Arun's word | To Do | §17.1 | none |  |
 | MA-402 | The deployed api image carries no seed: the seed package and its kinds stay on the laptop and in CI | To Do | §12, §17.4 | none |  |
+| MA-403 | Home's short record names and leads come from each record's own data, not from rules keyed to household-v5's record ids | To Do | §12.1 | none |  |
+| MA-404 | The web stub gives a member who is not an admin only the Home tabs the api gives them | To Do | §4.5 | none |  |
+| MA-405 | Home's hero says what last moved the net worth, from the api, once writes reach the household's records | To Do | §12.1 | none |  |
+| MA-406 | The web stub's Home and Assets sums round on exact fractions, so a tie never splits from the backend's answer | To Do | §12.1 | none |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 

@@ -49,6 +49,35 @@ describe('privacy mode', () => {
 		expect(mode.on).toBe(false);
 	});
 
+	it('MA-388 AC4: a masked document holds it on, whatever the member chose, and stores nothing', () => {
+		const store = memory();
+		const mode = new PrivacyMode(store);
+		const release = mode.hold();
+		expect(mode.on).toBe(true);
+		expect(mode.forced).toBe(true);
+		expect(store.data.size).toBe(0);
+		mode.toggle();
+		expect(mode.on).toBe(true);
+		const second = mode.hold();
+		release();
+		release();
+		expect(mode.on).toBe(true);
+		second();
+		expect(mode.on).toBe(false);
+		expect(mode.forced).toBe(false);
+		expect(store.data.size).toBe(0);
+	});
+
+	it('MA-388 AC4: the member’s own choice stands when the hold is released', () => {
+		const store = memory();
+		const mode = new PrivacyMode(store);
+		mode.set(true);
+		const release = mode.hold();
+		release();
+		expect(mode.on).toBe(true);
+		expect(new PrivacyMode(store).on).toBe(true);
+	});
+
 	it('is provided only inside the shell', () => {
 		expect(() => usePrivacy()).toThrow();
 		expect(() => {

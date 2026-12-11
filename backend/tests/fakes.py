@@ -12,6 +12,7 @@ from mypaisa_agent.domain.audit import AuditEvent
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import TRANSACTIONS, AttrValue, EventType, KindSpec
 from mypaisa_agent.domain.members import Member
+from mypaisa_agent.domain.rates import DayRates
 from mypaisa_agent.domain.records import Event, Record, RecordState
 from mypaisa_agent.registry import keys
 from mypaisa_agent.registry.pagination import CursorCodec
@@ -86,6 +87,7 @@ class FakeHousehold:
     requests: dict[str, Change] = field(default_factory=dict[str, Change])
     audit: list[AuditEvent] = field(default_factory=list[AuditEvent])
     settings: HouseholdSettings | None = None  # the HOUSEHOLD item (MA-110)
+    rates: dict[date, DayRates] = field(default_factory=dict[date, DayRates])  # each FX#<day> item (MA-388)
 
 
 @dataclass
@@ -112,6 +114,11 @@ class FakeKinds:
         versions = [s for (k, _), s in self.store.of(portfolio_id).kinds.items() if k == kind]
         return max(versions, key=lambda s: s.version, default=None)
 
+    async def all(self, portfolio_id: str) -> list[KindSpec]:
+        """Every version of every kind, in the table's key order (`KIND#<kind>#<version>`), as one Query reads them."""
+        specs = self.store.of(portfolio_id).kinds.values()
+        return sorted(specs, key=lambda s: keys.kind_sk(s.kind, s.version))
+
 
 @dataclass
 class FakeMembers:
@@ -135,6 +142,17 @@ class FakeSettings:
 
 
 @dataclass
+class FakeRates:
+    """The household's day rates, as `registry/records.py`'s `DynamoRates` reads its newest `FX#<day>` item."""
+
+    store: FakeStore
+
+    async def latest(self, portfolio_id: str) -> DayRates | None:
+        rates = self.store.of(portfolio_id).rates
+        return rates[max(rates)] if rates else None
+
+
+@dataclass
 class FakeRecords:
     store: FakeStore
 
@@ -146,6 +164,10 @@ class FakeRecords:
 
     async def state(self, portfolio_id: str, record_id: str) -> RecordState | None:
         return self.store.of(portfolio_id).states.get(record_id)
+
+    async def states(self, portfolio_id: str) -> list[RecordState]:
+        """Every record's view, in the table's key order (`VIEW#RECORD#<id>`), as one Query reads them."""
+        return sorted(self.store.of(portfolio_id).states.values(), key=lambda s: keys.view_sk(s.record_id))
 
     async def events(self, portfolio_id: str, record_id: str) -> list[Event]:
         return list(self.store.of(portfolio_id).events.get(record_id, []))
@@ -324,6 +346,16 @@ class FakeUnitOfWork:
         household.requests[change.idempotency_key] = change
         household.audit.append(audit)
 
+    async def put_rates(self, portfolio_id: str, rates: DayRates, audit: AuditEvent, change: Change) -> None:
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        if rates.day in household.rates:
+            msg = "The item already exists."
+            raise ConflictError(msg)
+        household.rates[rates.day] = rates
+        household.requests[change.idempotency_key] = change
+        household.audit.append(audit)
+
     async def create_record(  # noqa: PLR0913 - the port's own parameters
         self,
         portfolio_id: str,
@@ -377,6 +409,20 @@ class FixedClock:
 
     def tick(self, by: timedelta = timedelta(seconds=1)) -> None:
         self.at += by
+
+
+@dataclass
+class TickingClock:
+    """A clock that moves on 1 ms after every `now()`, so each write a run makes is stamped apart and the orders built
+    on those stamps (members by `joined_at`, records by `created_at`: MA-388's S3) never fall back to ids."""
+
+    at: datetime
+    step: timedelta = timedelta(milliseconds=1)
+
+    def now(self) -> datetime:
+        at = self.at
+        self.at += self.step
+        return at
 
 
 @dataclass

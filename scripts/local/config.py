@@ -3,6 +3,7 @@ this process, or since MA-387 the containers of `compose.yaml` (DynamoDB Local, 
 
 import os
 from dataclasses import dataclass
+from datetime import date
 from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -29,8 +30,32 @@ DEAD_LETTER_QUEUES = {
 }
 QUEUES = (UPDATES_QUEUE, OUTBOX_QUEUE, WORK_QUEUE, *DEAD_LETTER_QUEUES.values())
 
-# The stub's members, as `docs/RESEARCH.md` §8.4 names them for MYPAISA_AUTH_STUB.
+# The stub's members, as `docs/RESEARCH.md` §8.4 names them for MYPAISA_AUTH_STUB. They stand in for the chat's journey;
+# they are no member of the seeded household, so Home's reads answer them 403 (MA-388).
 MEMBERS = {"owner_arun": "owner", "member_asha": "member", "viewer_guest": "viewer"}
+
+# The household the seed writes by default (MA-110), whose members also sign in here and read Home (MA-388).
+PORTFOLIO = "household"
+
+# The household's day on the laptop (MA-388, S6): MYPAISA_LOCAL_TODAY=YYYY-MM-DD pins it, so Home on the laptop can be
+# set beside the stub's day (the lead sets 2026-12-02); unset, the system clock's.
+LOCAL_TODAY = "MYPAISA_LOCAL_TODAY"
+
+
+def local_today() -> date | None:
+    """The day MYPAISA_LOCAL_TODAY pins, or None when it is unset or empty. Anything but an ISO day is refused."""
+    text = os.environ.get(LOCAL_TODAY, "")
+    if not text:
+        return None
+    try:
+        day = date.fromisoformat(text)
+    except ValueError:
+        day = None
+    if day is None or day.isoformat() != text:  # fromisoformat also reads 20261202 and 2026-W49-3
+        message = f"{LOCAL_TODAY} is a day as YYYY-MM-DD, not {text!r}"
+        raise ValueError(message)
+    return day
+
 
 # The single table's shape, the one Terraform makes (infra/modules/mypaisa/main.tf); a test holds the two equal.
 TABLE_KEYS = (("pk", "HASH"), ("sk", "RANGE"))

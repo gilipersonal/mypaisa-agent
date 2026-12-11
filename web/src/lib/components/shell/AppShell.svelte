@@ -15,6 +15,11 @@
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
 	import { auditKeys } from '#lib/api/audit.ts';
 	import { chatKeys, wealthKeys } from '#lib/api/queries.ts';
+	import { createApiClient } from '#lib/api/client.ts';
+	import type { WealthSource } from '#lib/api/wealth.ts';
+	import { ApiWealthSource } from '#lib/api/wealth-api.ts';
+	import { CompositeWealthSource } from '#lib/api/wealth-composite.ts';
+	import { signInLocal } from '#lib/local/session.ts';
 	import { CheckInScript, checkInScenario } from '#lib/chat/checkins.ts';
 	import { askAboutOf } from '#lib/chat/chips.ts';
 	import { FakeTransport, basicsOptionsOf } from '#lib/chat/fake.ts';
@@ -118,7 +123,7 @@
 	// ?statements= and ?budget= open the Budget page on one of its review states (MA-96).
 	// ?records=slow, fail or behind shows Assets and Debts loading, unread, or three prices a close behind (MA-217).
 	// ?home=markets-fell, net-fell, no-prices or first-day opens Home's two new cards on that state (MA-95).
-	const wealth = new StubWealthSource(
+	const stubWealth = new StubWealthSource(
 		household,
 		undefined,
 		forecastRunOf(window.location.search),
@@ -126,6 +131,13 @@
 		recordsMode(window.location.search),
 		homeReviewOf(window.location.search)
 	);
+	// MA-388: `pnpm dev:api` (VITE_WEALTH_SOURCE=api) reads Home's overview, What we own and owe and the rates from the
+	// local stack's api, signed in as the stub's member; the five cards the api does not compose yet, and every other
+	// page, stay on the stub. A build refuses api mode until MA-75's sign-in (vite.config.ts).
+	const wealth: WealthSource =
+		import.meta.env.VITE_WEALTH_SOURCE === 'api'
+			? new CompositeWealthSource(new ApiWealthSource(createApiClient(), () => signInLocal(household.me)), stubWealth)
+			: stubWealth;
 	provideWealth(wealth);
 	/** MA-35: the household's clock (London's time on the figure set's day), shared by the chat, the pause's words and
 	 * Audit's lists (R2-f2: a resume after the household's midnight is in Audit's Today). */

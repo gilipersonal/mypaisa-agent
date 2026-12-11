@@ -11,7 +11,10 @@ of one portfolio's partition. A date in a key is ISO (YYYY-MM-DD), so key order 
 ARCHITECTURE §4.1.
 
 The household's own settings are one item, `sk = HOUSEHOLD` (MA-110). No other prefix begins with `H`, so no
-`begins_with` read takes it in."""
+`begins_with` read takes it in.
+
+The day's rates are one item a day, `sk = FX#<day>` (MA-388), so the newest is the last in key order. No other prefix
+begins with `F`, so `begins_with(sk, "FX#")` reads the rates and nothing else."""
 
 from datetime import UTC, date, datetime
 from typing import NamedTuple, TypedDict
@@ -31,6 +34,7 @@ MEMBER = "MEMBER#"
 AUDIT = "AUDIT#"
 AUDIT_HEAD = "AUDITHEAD"
 HOUSEHOLD = "HOUSEHOLD"  # the household's settings, one item per partition (MA-110)
+FX = "FX#"  # the day's rates, one item per day (MA-388)
 IDEMPOTENCY = "IDEMPOTENCY#"
 VIEW_RECORD = "VIEW#RECORD#"  # a record's folded state
 TXN = "TXN#"  # every transaction, by date
@@ -154,6 +158,11 @@ def audit_head_sk() -> str:
 
 def household_sk() -> str:
     return HOUSEHOLD
+
+
+def fx_sk(day: date) -> str:
+    """The day's rates' key: `FX#2026-12-01`."""
+    return FX + _day(day)
 
 
 def idempotency_sk(idempotency_key: str) -> str:

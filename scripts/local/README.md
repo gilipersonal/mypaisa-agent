@@ -52,8 +52,10 @@ scripts/local/stack.sh seed
 
 `seed` runs `scripts/seed.sh local`, which writes household-v5 into the household `household` through the write service
 (MA-27's), as the system: every write says `system:migration` and `via: migration` and leaves its audit row. It writes
-the household's growth settings, the 26 kinds (`backend/src/mypaisa_agent/seed/kinds.json`), the members, and each
-asset and debt as a record with its dated events, then checks that every record holds the file's figure on the file's
+the household's growth settings, the day's rates (one `FX#<day>` item: the pound's rate to the rupee, the dollar and
+the euro, from the file's `fx`; MA-388), the 26 kinds (`backend/src/mypaisa_agent/seed/kinds.json`; each asset kind
+also at version 2, which adds an optional `valued` day, MA-388), the members (each stamped with when it joined,
+`joined_at`), and each asset and debt as a record with its dated events, then checks that every record holds the file's figure on the file's
 date. It writes only what is missing and never rewrites: a second run writes nothing, a run stopped part way finishes on
 the next, and a record that differs from the file is refused. A reseed is `stack.sh reset`, `stack.sh up`, then
 `stack.sh seed`; nothing is wiped any other way. It prints counts and key paths only, never a figure or a name: what it
@@ -95,6 +97,33 @@ The owner's database is found by its volume, whatever the compose project's name
 when it is not answering and stops it if it started it; it, `check` and the integration tests' conftest refuse while
 the owner's database is up. Shell tests with a fake `docker` prove each refusal.
 
+## Home on the api (MA-388)
+
+The local app serves Home's three reads, `GET /v1/overview`, `GET /v1/own-owe` (each with `view`, `household` or a
+member's id, and `currency`, `GBP`, `INR`, `USD` or `EUR`) and `GET /v1/rates`, through the real routes and the
+stack's DynamoDB. Sign in as a member of the seeded household:
+
+```bash
+curl -s -c /tmp/mp-cookie -X POST http://127.0.0.1:8787/v1/auth/local -H 'Content-Type: application/json' -d '{"member": "akash"}'
+```
+
+It answers that member's role and sets the `mp_local_session` cookie (HttpOnly); a later request carries the cookie,
+or `Authorization: Bearer local.<id>`. household-v5's members are `akash` (the owner), `mashu` and `mani` (members who
+share nothing, so each sees the household and their own tab); it has no viewer, so a viewer's masked Home is proved
+by tests only. A view the member has no tab for is answered for the household. The chat's stand-ins (`owner_arun`,
+`member_asha`, `viewer_guest`) still sign in for the chat journey, and get 403 (`not_a_member`) on Home's reads; with
+no session the reads are 401. The override that reads the cookie lives in `app.py`, never in `backend/src`.
+
+`MYPAISA_LOCAL_TODAY=YYYY-MM-DD` pins the household's day for the api (anything else is refused); `compose.yaml`
+passes it to the `api` service, and unset it is the system clock's day in London. The web app reads Home from here
+under `corepack pnpm@12.16.1 --dir web dev:api` (`web/CLAUDE.md`).
+
+**A laptop seeded before MA-388 is seeded again:** `stack.sh reset`, `stack.sh up`, then `stack.sh seed`. Its database
+has no rates, so Home's reads answer 503 (`no_rates`), and its members and records were written without the `joined_at`
+and `valued` this story adds. The owner's own file
+needs `fx.as_of`, `fx.source` and the pound's rates `GBPINR`, `GBPUSD` and `GBPEUR` in its `fx.rates` before he seeds it
+again himself; the seed refuses it otherwise, naming each missing key.
+
 ## Without Docker (MA-198)
 
 ```bash
@@ -123,7 +152,7 @@ The hero shows the reply. Members are `owner_arun`, `member_asha` and `viewer_gu
 | Piece | Here | Real one |
 | --- | --- | --- |
 | DynamoDB, S3, SQS | DynamoDB Local, moto and ElasticMQ in Docker (or moto in process), `mypaisa-local-*` names | Terraform, MA-26 |
-| Sign-in | `POST /v1/auth/local`, this machine only | Cognito, MA-102 |
+| Sign-in | `POST /v1/auth/local`, this machine only: the chat's stand-ins, and the seeded household's members for Home's reads (MA-388) | Cognito, MA-102; the api's `CurrentMember` from MA-75's authorizer |
 | Chat api | `POST /v1/chat/messages`: `202`, then `updates.fifo` | MA-31 |
 | The stream | `GET /v1/stream`, §19.5's wire | MA-30, after the spike MA-195 |
 | The agent | `ScriptedAgent` replays `recordings/` | `AnthropicAgentRunner`, MA-271 |

@@ -1,0 +1,257 @@
+{
+  "aria": "What we own, by kind: Property 55.6%, Pensions 17.2%, Investments 14.9%, Deposits 10.4%, Cash 1.8%. What we owe is 27% of what we own: Mortgage 69.9% of it, Home loan · SBI (Tattvam) 7.4% of it, Home loan · SBI (Merlin Ivy, pre-EMI) 6.6% of it, Car finance 4.7% of it, HDFC loan 4.2% of it, Car loan 2.7% of it, Personal loan · HSBC 2.3% of it, Personal loan · Monzo 2.1% of it, Monzo Flex 0.1% of it.",
+  "aside": "27% of what we own is owed",
+  "key": "Outer ring: what is owned, by kind. Inner ring: what is owed, on the same scale.",
+  "kinds": [
+    {
+      "arc": 0.5557050268610604,
+      "fig": {
+        "amount": "654913",
+        "currency": "GBP"
+      },
+      "from": 0,
+      "href": "/assets",
+      "id": "property",
+      "label": "Property",
+      "note": "5 homes",
+      "share": 0.5557050268610604,
+      "shareText": "55.6%",
+      "tone": "c1"
+    },
+    {
+      "arc": 0.17221645627138615,
+      "fig": {
+        "amount": "202962",
+        "currency": "GBP"
+      },
+      "from": 0.5557050268610604,
+      "href": "/assets",
+      "id": "pensions",
+      "label": "Pensions",
+      "note": "5 pensions",
+      "share": 0.17221645627138615,
+      "shareText": "17.2%",
+      "tone": "c2"
+    },
+    {
+      "arc": 0.149388254759039,
+      "fig": {
+        "amount": "176058",
+        "currency": "GBP"
+      },
+      "from": 0.7279214831324465,
+      "href": "/assets",
+      "id": "investments",
+      "label": "Investments",
+      "note": "30 funds and shares",
+      "share": 0.149388254759039,
+      "shareText": "14.9%",
+      "tone": "c4"
+    },
+    {
+      "arc": 0.10427078023909728,
+      "fig": {
+        "amount": "122886",
+        "currency": "GBP"
+      },
+      "from": 0.8773097378914856,
+      "href": "/assets",
+      "id": "deposits",
+      "label": "Deposits",
+      "note": "30 fixed terms",
+      "share": 0.10427078023909728,
+      "shareText": "10.4%",
+      "tone": "c5"
+    },
+    {
+      "arc": 0.01841948186941724,
+      "fig": {
+        "amount": "21708",
+        "currency": "GBP"
+      },
+      "from": 0.9815805181305829,
+      "href": "/assets",
+      "id": "cash",
+      "label": "Cash",
+      "note": "17 accounts and pots",
+      "share": 0.01841948186941724,
+      "shareText": "1.8%",
+      "tone": "c3"
+    }
+  ],
+  "loans": [
+    {
+      "arc": 0.1892868499961669,
+      "fig": {
+        "amount": "223080",
+        "currency": "GBP"
+      },
+      "from": 0,
+      "href": "/debts",
+      "id": "mortgage",
+      "label": "Mortgage",
+      "note": "Ends Oct 2045",
+      "share": 0.6986462496173167,
+      "shareText": "69.9%",
+      "tone": "owed"
+    },
+    {
+      "alt": {
+        "amount": "23489",
+        "currency": "GBP"
+      },
+      "arc": 0.01993066543059534,
+      "fig": {
+        "amount": "2588000",
+        "currency": "INR"
+      },
+      "from": 0.1892868499961669,
+      "href": "/debts",
+      "id": "home_loan_1",
+      "label": "Home loan · SBI (Tattvam)",
+      "note": "No end date",
+      "share": 0.07356287378518322,
+      "shareText": "7.4%",
+      "tone": "owed"
+    },
+    {
+      "alt": {
+        "amount": "20984",
+        "currency": "GBP"
+      },
+      "arc": 0.017805631390310658,
+      "fig": {
+        "amount": "2312064",
+        "currency": "INR"
+      },
+      "from": 0.20921751542676226,
+      "href": "/debts",
+      "id": "home_loan_2",
+      "label": "Home loan · SBI (Merlin Ivy, pre-EMI)",
+      "note": "No end date",
+      "share": 0.06571950240157104,
+      "shareText": "6.6%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.012818538853894598,
+      "fig": {
+        "amount": "15107",
+        "currency": "GBP"
+      },
+      "from": 0.22702314681707292,
+      "href": "/debts",
+      "id": "car_loan_1",
+      "label": "Car finance",
+      "note": "No end date",
+      "share": 0.04731244719867582,
+      "shareText": "4.7%",
+      "tone": "owed"
+    },
+    {
+      "alt": {
+        "amount": "13474",
+        "currency": "GBP"
+      },
+      "arc": 0.011433076282199217,
+      "fig": {
+        "amount": "1484587",
+        "currency": "INR"
+      },
+      "from": 0.23984168567096753,
+      "href": "/debts",
+      "id": "hdfc",
+      "label": "HDFC loan",
+      "note": "Ends Jul 2030",
+      "share": 0.042198789119840756,
+      "shareText": "4.2%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.007334288180966081,
+      "fig": {
+        "amount": "8644",
+        "currency": "GBP"
+      },
+      "from": 0.2512747619531667,
+      "href": "/debts",
+      "id": "car",
+      "label": "Car loan",
+      "note": "Ends Feb 2029",
+      "share": 0.02707041155446523,
+      "shareText": "2.7%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.006262900329687961,
+      "fig": {
+        "amount": "7381",
+        "currency": "GBP"
+      },
+      "from": 0.2586090501341328,
+      "href": "/debts",
+      "id": "personal_loan_1",
+      "label": "Personal loan · HSBC",
+      "note": "No end date",
+      "share": 0.023115984164521496,
+      "shareText": "2.3%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.005743608228107006,
+      "fig": {
+        "amount": "6769",
+        "currency": "GBP"
+      },
+      "from": 0.2648719504638208,
+      "href": "/debts",
+      "id": "personal_loan_2",
+      "label": "Personal loan · Monzo",
+      "note": "No end date",
+      "share": 0.021199308604477173,
+      "shareText": "2.1%",
+      "tone": "owed"
+    },
+    {
+      "arc": 0.0003181936896942129,
+      "fig": {
+        "amount": "375",
+        "currency": "GBP"
+      },
+      "from": 0.27061555869192777,
+      "href": "/debts",
+      "id": "bnpl_1",
+      "label": "Monzo Flex",
+      "note": "Ends May 2027",
+      "share": 0.001174433553948728,
+      "shareText": "0.1%",
+      "tone": "owed"
+    }
+  ],
+  "nothingOwed": false,
+  "ofOwn": "of what we own",
+  "owe": {
+    "amount": "319303",
+    "currency": "GBP"
+  },
+  "oweLabel": "We owe",
+  "oweShare": 0.270933752381622,
+  "oweShareText": "27%",
+  "own": {
+    "amount": "1178527",
+    "currency": "GBP"
+  },
+  "ownLabel": "We own",
+  "paid": [
+    {
+      "fig": {
+        "amount": "0",
+        "currency": "GBP"
+      },
+      "id": "card",
+      "label": "Barclaycard",
+      "note": "Paid in full on Fri 20 Nov"
+    }
+  ],
+  "state": "ready"
+}

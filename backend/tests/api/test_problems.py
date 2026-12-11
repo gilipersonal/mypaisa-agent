@@ -7,9 +7,19 @@ from httpx import ASGITransport, AsyncClient
 from mypaisa_agent.api.app import create_app
 from mypaisa_agent.api.problems import PROBLEM_JSON, status_of
 from mypaisa_agent.core.config import Settings
-from mypaisa_agent.core.errors import ConflictError, InvalidInputError, MyPaisaError, NotFoundError
+from mypaisa_agent.core.errors import (
+    ConflictError,
+    InvalidInputError,
+    MyPaisaError,
+    NoRatesError,
+    NotAMemberError,
+    NotFoundError,
+    RecordUnreadableError,
+    UnauthenticatedError,
+)
 from mypaisa_agent.registry.errors import CrossPartitionWriteError
 from mypaisa_agent.registry.keys import portfolio_pk
+from tests.conftest import fake_container
 
 pytestmark = pytest.mark.anyio
 
@@ -19,7 +29,7 @@ class StaleVersionError(ConflictError):
 
 
 def app_raising(exc: Exception, settings: Settings) -> FastAPI:
-    app = create_app(settings)
+    app = create_app(settings, fake_container())
 
     @app.get("/v1/boom")
     async def boom() -> None:
@@ -45,6 +55,10 @@ async def get(app: FastAPI, path: str) -> tuple[int, str, dict[str, object]]:
         (NotFoundError("No such holding."), 404, "not_found"),
         (StaleVersionError("The record changed; read it again."), 409, "stale_version"),
         (InvalidInputError("The page token is not valid."), 400, "invalid"),
+        (UnauthenticatedError("Sign in first."), 401, "unauthenticated"),
+        (NotAMemberError("You are not a member of this household."), 403, "not_a_member"),
+        (NoRatesError("No rates yet."), 503, "no_rates"),
+        (RecordUnreadableError("A record cannot be read."), 503, "record_unreadable"),
         (MyPaisaError("Unmapped."), 500, "error"),
     ],
 )
@@ -72,7 +86,7 @@ async def test_an_invalid_request_lists_what_is_wrong(settings: Settings) -> Non
 
 async def test_a_malformed_id_is_the_callers_fault_a_400_naming_invalid_id(settings: Settings) -> None:
     """MA-270 R1-f4: an id the keys refuse, sent by the caller, is a 400 problem, not a 500."""
-    app = create_app(settings)
+    app = create_app(settings, fake_container())
 
     @app.get("/v1/portfolios/{portfolio_id}")
     async def portfolio(portfolio_id: str) -> str:

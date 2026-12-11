@@ -65,7 +65,7 @@ describe('the stub household', () => {
 		const given = new StubHousehold({ scenes, plans });
 		expect(given.scenes).toBe(scenes);
 		expect(given.plansSet).toBe(plans);
-		expect(given.rates.perPound.EUR).toBe('1.2');
+		expect(given.rates.perPound.EUR).toBe('1.17'); // the figure set's GBPEUR wins over the scenes' rate (MA-388 D1)
 		expect('projection' in h).toBe(false);
 		expect('projectionStartInr' in h).toBe(false);
 	});

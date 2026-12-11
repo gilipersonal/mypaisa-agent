@@ -1,9 +1,11 @@
 """The layer contracts bite (MA-270 round 1, R1-d1; lesson 65): a planted import of the registry into the api or core,
 of boto3 into a service, and of anything but the domain into the wealth maths (MA-27) breaks its import-linter
 contract, and so does an import of the wealth maths from the domain, the ports, the registry or core, and of FastAPI or
-Starlette into the registry (MA-27 review, R2-d6), while the tree as it is keeps every contract. Run on a copy of the
-package, so the repo is never touched. The wealth maths' standard library is held by an ast walk (R2-f4): import-linter
-names what is forbidden, so the walk names what is allowed.
+Starlette into the registry (MA-27 review, R2-d6), while the tree as it is keeps every contract. MA-388's (AC8): in the
+api only the composition root, api/container.py, imports the registry; a planted import in a router, the deps, the app
+or a schema breaks the rule, the container's keeps it, and a service importing the registry breaks the adapter rule.
+Run on a copy of the package, so the repo is never touched. The wealth maths' standard library is held by an ast walk
+(R2-f4): import-linter names what is forbidden, so the walk names what is allowed.
 
 The seed's (MA-110 round 1): an import of the registry, boto3, botocore or a boto3 stub from any module of the seed but
 `seed/wiring.py` breaks its contract (R1-d1); the api names neither `SystemActor` nor `Writer`, whatever module they
@@ -24,12 +26,14 @@ BACKEND = Path(__file__).resolve().parents[2]
 LINT_IMPORTS = shutil.which("lint-imports") or str(BACKEND / ".venv" / "bin" / "lint-imports")
 
 REGISTRY_RULE = "The api and core never import the registry"
+ADAPTER_RULE = "The registry is an adapter: domain, services and repositories never import it"
 BOTO3_RULE = "Services, repositories, domain and core never import boto3"
 WEALTH_RULE = "Wealth imports only the domain"
 WEALTH_CALLERS_RULE = "Domain, repositories, registry and core never import the wealth maths"
 HTTP_RULE = "Only the api layer knows HTTP"
 SEED_RULE = "Nothing imports the seed (MA-110)"
 SYSTEM_RULE = "The api never acts as the system (MA-110)"
+API_AWS_RULE = "In the api, only api/container.py imports boto3 (MA-388)"
 WIRING_RULE = "In the seed, only seed/wiring.py imports the registry and boto3 (MA-110)"
 
 
@@ -79,11 +83,76 @@ def test_a_router_importing_the_registry_breaks_the_composition_root_rule(tree: 
     assert not broken(done.stdout, BOTO3_RULE)
 
 
+@pytest.mark.parametrize(
+    ("planted", "line"),
+    [
+        ("api/routers/wealth.py", "from mypaisa_agent.registry import records"),
+        ("api/deps.py", "from mypaisa_agent.registry.client import DynamoTable"),
+        ("api/app.py", "import mypaisa_agent.registry.keys"),
+        ("api/schemas/wealth.py", "from mypaisa_agent.registry import serde"),
+    ],
+)
+def test_only_the_container_imports_the_registry_in_the_api(tree: Path, planted: str, line: str) -> None:
+    """MA-388 AC8 (lesson 65): the composition root, api/container.py, is the api's one module that imports the
+    registry; the routers, the deps and the app reach it only through the container's adapters."""
+    plant(tree / "src/mypaisa_agent" / planted, line)
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, REGISTRY_RULE)
+
+
+def test_the_container_importing_the_registry_keeps_the_rule(tree: Path) -> None:
+    plant(tree / "src/mypaisa_agent/api/container.py", "from mypaisa_agent.registry import keys, serde")
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, REGISTRY_RULE)
+
+
+def test_the_container_is_the_rules_only_exception() -> None:
+    """The exception names the container alone: widening it to the api, or to a glob over it, is caught here."""
+    contracts = tomllib.loads((BACKEND / "pyproject.toml").read_text())["tool"]["importlinter"]["contracts"]
+    (rule,) = [c for c in contracts if c["name"].startswith(REGISTRY_RULE)]
+    assert rule["ignore_imports"] == ["mypaisa_agent.api.container -> mypaisa_agent.registry.**"]
+    assert not rule.get("allow_indirect_imports", False)
+
+
+def test_a_service_importing_the_registry_breaks_the_adapter_rule(tree: Path) -> None:
+    """MA-388 AC8: Home's services read through the ports, never the registry."""
+    plant(tree / "src/mypaisa_agent/services/home.py", "from mypaisa_agent.registry import records")
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, ADAPTER_RULE)
+
+
 def test_core_importing_the_registry_breaks_it_too(tree: Path) -> None:
     plant(tree / "src/mypaisa_agent/core/errors.py", "from mypaisa_agent.registry import keys")
     done = lint(tree)
     assert done.returncode == 1
     assert broken(done.stdout, REGISTRY_RULE)
+
+
+@pytest.mark.parametrize(
+    ("planted", "line"),
+    [
+        ("api/routers/wealth.py", "import boto3"),
+        ("api/deps.py", "from botocore.config import Config"),
+        ("api/app.py", "from mypy_boto3_dynamodb import DynamoDBClient"),
+    ],
+)
+def test_only_the_container_imports_boto3_in_the_api(tree: Path, planted: str, line: str) -> None:
+    """MA-388 (lesson 65): api/container.py makes the api's one AWS client; any other module of the api importing
+    boto3, botocore or a boto3 stub breaks the rule."""
+    plant(tree / "src/mypaisa_agent" / planted, line)
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, API_AWS_RULE)
+
+
+def test_the_container_importing_boto3_keeps_the_api_aws_rule(tree: Path) -> None:
+    plant(tree / "src/mypaisa_agent/api/container.py", "import botocore.exceptions")
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, API_AWS_RULE)
 
 
 def test_a_service_importing_boto3_breaks_the_aws_rule(tree: Path) -> None:

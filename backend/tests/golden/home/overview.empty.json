@@ -1,0 +1,117 @@
+{
+  "currency": "GBP",
+  "empty": true,
+  "foot": "Figures from the engine and the price registry; nothing here can trade.",
+  "head": "Household · Wed 2 Dec",
+  "hero": {
+    "line": "Tell MyPaisa about one thing you own or owe, in your own words. The engine does the sums.",
+    "over": "Net worth · Wed 2 Dec",
+    "rate": "£1 = ₹110.18 · ECB reference rate, Tue 1 Dec · prices at the Tue 1 Dec close"
+  },
+  "rows": [
+    {
+      "columns": [
+        [
+          {
+            "aside": "",
+            "id": "own-owe",
+            "parts": [
+              {
+                "currency": "GBP",
+                "kind": "ownowe",
+                "view": "household"
+              }
+            ],
+            "title": "What we own and owe"
+          }
+        ]
+      ],
+      "layout": "one"
+    },
+    {
+      "columns": [
+        [
+          {
+            "aside": "in the chat",
+            "id": "say-it",
+            "parts": [
+              {
+                "kind": "text",
+                "text": "\"£5,000 in Monzo savings, instant access.\" \"Our flat in Pune, bought for 65 lakh in 2015.\" \"The mortgage with Nationwide, £1,456 a month.\" The agent asks only what is missing, one thing at a time, and nothing is saved until you Confirm."
+              },
+              {
+                "kind": "text",
+                "text": "Your net worth, each country, each member, what is liquid and what is due will build here as records arrive, in pounds or rupees."
+              }
+            ],
+            "title": "Say it the way you would to a friend"
+          },
+          {
+            "aside": "each opens the chat",
+            "id": "start",
+            "parts": [
+              {
+                "items": [
+                  {
+                    "action": "Open in chat",
+                    "icon": "piggy-bank",
+                    "id": "savings",
+                    "note": "Which bank, and roughly how much",
+                    "title": "A savings account or cash"
+                  },
+                  {
+                    "action": "Open in chat",
+                    "icon": "house",
+                    "id": "property",
+                    "note": "Where, whose, and what it is worth to you",
+                    "title": "A property, in the UK or India"
+                  },
+                  {
+                    "action": "Open in chat",
+                    "icon": "landmark",
+                    "id": "debt",
+                    "note": "Who lends, the payment, and when it ends",
+                    "title": "A loan, a mortgage or a card"
+                  },
+                  {
+                    "action": "Open in chat",
+                    "icon": "file-text",
+                    "id": "statement",
+                    "note": "A PDF, CSV or picture; the agent reads it and asks",
+                    "title": "A statement or a screenshot"
+                  }
+                ],
+                "kind": "list"
+              },
+              {
+                "kind": "text",
+                "text": "No form here creates a record: each of these starts a conversation, and only Confirm saves."
+              }
+            ],
+            "title": "Or start from one of these"
+          }
+        ]
+      ],
+      "layout": "one"
+    }
+  ],
+  "view": "household",
+  "views": [
+    {
+      "id": "household",
+      "label": "Household"
+    },
+    {
+      "id": "akash",
+      "label": "Me"
+    },
+    {
+      "id": "mashu",
+      "label": "Mashu"
+    },
+    {
+      "id": "mani",
+      "label": "Mani"
+    }
+  ]
+}

@@ -20,7 +20,8 @@ ship-autopilot, independent-review, aws-changes). This file is how the code unde
 ```
 backend/src/mypaisa_agent/
   api/            controllers: FastAPI routers (routers/), request and response bodies (schemas/),
-                  dependency wiring (deps.py), service errors as RFC 9457 problems (problems.py), the app factory
+                  dependency wiring (deps.py), service errors as RFC 9457 problems (problems.py), the app factory,
+                  and the composition root (container.py, MA-388)
   services/       use cases: take repositories by constructor, return domain objects, raise core.errors
   repositories/   ports: Protocols the services read and write through; adapters implement them
                   (the DynamoDB single-table registry, MA-270; S3; SSM)
@@ -28,8 +29,9 @@ backend/src/mypaisa_agent/
                   Money quantizes itself), a table that refuses a Scan, the unit of work (versioned writes,
                   idempotency, the hash-chained audit row, never committed without it) and signed cursors; who may
                   import it is under "Imports point one way" below
-  wealth/         the wealth maths (MA-27): the valuation methods and the fold of a record's events; pure, and
-                  imports only domain
+  wealth/         the wealth maths (MA-27): the valuation methods and the fold of a record's events; since MA-388
+                  FX, owners' shares, the totals and the composers of Home's documents (home.py, own_owe.py);
+                  pure, and imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
   seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop, written through the write
@@ -44,9 +46,8 @@ backend/src/mypaisa_agent/
   imports api or services; api and core never import the registry; services, repositories, domain and core never import
   boto3 or botocore; `wealth` imports only `domain` (MA-27); `domain`, `repositories`, `registry` and `core`
   never import `wealth` (MA-27); nothing imports the seed, `mypaisa_agent.seed` (MA-110); the api never imports
-  `domain/system.py` directly (MA-110). Planned (MA-388): the composition root `api/container.py` will be the api's one
-  module that imports the registry; the seed's wiring, `seed/wiring.py`, is the other composition root and imports it
-  since MA-110.
+  `domain/system.py` directly (MA-110). The composition root `api/container.py` is the api's one module that imports the registry and boto3 (MA-388); the seed's wiring, `seed/wiring.py`, is the other composition root and imports it since
+  MA-110.
 - **The seed stands apart** (MA-110), and every line of this is enforced: `lint-imports` holds that nothing imports
   `seed` (its contract names every other top-level package of `mypaisa_agent`, and `tests/unit/test_layer_contracts.py`
   fails when one is missing), that `seed` knows no HTTP, that in `seed` only `seed/wiring.py` imports the registry,
@@ -59,14 +60,21 @@ backend/src/mypaisa_agent/
   the system (`domain/system.py`'s `SystemActor`, recorded as `system:migration`). The write service keeps the two
   apart: no member id starts with `system:`, the system's drafts say `migration` and nothing else, and a member's
   never say `migration` or `system` (`SystemOnlyError`). Adding a member directly and setting the household's
-  settings are the system's alone until the stories that change members bring their own writes (MA-32).
+  settings are the system's alone until the stories that change members bring their own writes (MA-32); so is
+  setting the day's rates (`set_rates`, MA-388) until ECB's daily rates bring theirs (MA-22).
 - **Services know nothing of HTTP:** they raise `NotFoundError`, `ConflictError`, `ForbiddenError`,
   `UnavailableError` or `InvalidInputError` (400: what the caller sent cannot be read, such as a tampered cursor or a
   malformed id), subclassing them for a sharper `code`; `api/problems.py` maps each to its status.
 - **The wire is not the domain:** a response body is an `api/schemas` model built from domain objects, so the API
   can change without the domain.
-- **Dependencies come from the app:** `create_app(settings, probes)` builds a fresh app; `api/deps.py` reads
-  everything from it. A test builds its own app or uses `app.dependency_overrides`; nothing is a module global.
+- **Dependencies come from the app:** `create_app(settings, container)` builds a fresh app (MA-388). Its `Container`
+  (`api/container.py`) holds one adapter per port and the readiness probes; with none given, `build_container` makes
+  it from the settings, building a DynamoDB client and calling nothing. `api/deps.py` reads everything from the app. A
+  test builds its own app with a `Container` of fakes, or uses `app.dependency_overrides`; nothing is a module global.
+- **Who is asking is one dependency,** `CurrentMember` (`api/deps.py`, MA-388). Until MA-75's authorizer answers it
+  (H4), it refuses every request with a 401 (`unauthenticated`); it reads no header, cookie or query, so there is no
+  other way in. On the laptop `scripts/local/app.py` overrides it; that shortcut never enters `backend/src`
+  (lesson 62).
 - **Every route is versioned** under `/v1/`. Prod serves no `/docs` and no `/openapi.json`.
 - **Money is `Decimal`,** never `float`, from the record to the reply (§4.8). Every number in an audit row, its
   owners text or the audit chain's hash goes through `domain/numbers.decimal_text`; every number a caller gives (a

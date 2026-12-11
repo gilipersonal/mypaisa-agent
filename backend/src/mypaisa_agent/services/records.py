@@ -16,8 +16,11 @@ principal id starts with `system:` (`domain/members.py`); the system is a type o
 
 **The source rule** (MA-110). The system's drafts say `migration` and nothing else (an `InvalidInputError`); a member's
 drafts never say `migration` or `system` (a `SystemOnlyError`). Both are refused before anything is read or written.
-Adding a member directly and setting the household's settings are the system's alone too (a `SystemOnlyError` for a
-member): a member joins by invite (MA-32). Members and the household's settings are only ever created here.
+Adding a member directly, setting the household's settings and writing a day's rates are the system's alone too (a
+`SystemOnlyError` for a member): a member joins by invite (MA-32), and the rates come from the seed until ECB's own
+daily series does (MA-22). Members, the household's settings and each day's rates are only ever created here. A member
+added here is stamped with when they joined (`joined_at`, the clock's now, MA-388), unless the member given carries
+one; the household's members are ordered by it.
 
 No event, the opening included, is dated after the household's today, worked out from the clock on Europe/London
 (lesson 58), nor before its record's opening.
@@ -53,6 +56,7 @@ from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import FIGURE, AttrValue, EventType, KindSpec, KindViolation
 from mypaisa_agent.domain.members import Member, Principal, Role
 from mypaisa_agent.domain.numbers import decimal_text
+from mypaisa_agent.domain.rates import CURRENCY_ORDER, DayRates
 from mypaisa_agent.domain.records import Event, EventDraft, EventSource, Owner, Record, RecordDraft, RecordState
 from mypaisa_agent.domain.system import SystemActor, Writer
 from mypaisa_agent.repositories.records import (
@@ -363,7 +367,10 @@ class RecordWriteService:
     async def add_member(self, who: SystemActor, member: Member, idempotency_key: str) -> Member:
         """Add a member directly, with an audit row saying `entity: member`: the system's alone (the seed, MA-110).
         A member joins by invite (MA-32), so a `Principal` passed here is a `SystemOnlyError`. A member already in
-        the household, or a second owner, is a `ConflictError`; members are only ever created here."""
+        the household, or a second owner, is a `ConflictError`; members are only ever created here. The member is
+        written with `joined_at`, the clock's now unless the member given carries one (MA-388), and its audit row
+        says when, as ISO text; the member as written is returned. The request's hash is of the member as given, so a
+        retry of the same request with the same key is the same request whatever the clock says."""
         system = _system_only(who, "Members join by invite (MA-32); only the seed adds one directly.")
         pid = system.portfolio_id
         household = await self._members.all(pid)
@@ -373,10 +380,13 @@ class RecordWriteService:
         if member.role is Role.OWNER and any(m.role is Role.OWNER for m in household):
             msg = "The household already has its owner."
             raise ConflictError(msg)
+        now = self._clock.now()
+        joined_at = member.joined_at or now
+        joined = member.model_copy(update={"joined_at": joined_at})
         after: dict[str, AttrValue] = {"role": member.role.value, "share_detail": member.share_detail}
         if member.display_name is not None:
             after["display_name"] = member.display_name
-        now = self._clock.now()
+        after["joined_at"] = joined_at.isoformat()
         audit = AuditEvent(
             actor=system.actor_id,
             via=system.via,
@@ -391,8 +401,8 @@ class RecordWriteService:
             at=now,
             result={"member_id": member.member_id},
         )
-        await self._uow.add_member(pid, member, audit, change)
-        return member
+        await self._uow.add_member(pid, joined, audit, change)
+        return joined
 
     async def set_household(
         self, who: SystemActor, settings: HouseholdSettings, idempotency_key: str
@@ -422,6 +432,39 @@ class RecordWriteService:
         )
         await self._uow.put_household(pid, settings, audit, change)
         return settings
+
+    async def set_rates(self, who: SystemActor, rates: DayRates, idempotency_key: str) -> DayRates:
+        """Write one day's rates, its `FX#<day>` item, with an audit row saying `entity: rates` and the day as its id:
+        the system's alone (the seed, MA-388; ECB's daily series is MA-22's), so anyone else is a `SystemOnlyError`.
+        A day's item is only ever created here: one already written for that day is a `ConflictError`, from the unit
+        of work. The row's `after` holds the day, each currency's rate to the pound as its exact decimal text, the
+        source and the close the figures are at."""
+        system = _system_only(who, "Only the seed sets the household's rates.")
+        pid = system.portfolio_id
+        now = self._clock.now()
+        after: dict[str, AttrValue] = {
+            "day": rates.day.isoformat(),
+            **{ccy: decimal_text(rates.per_pound[ccy]) for ccy in CURRENCY_ORDER},
+            "source": rates.source,
+        }
+        if rates.prices_close is not None:
+            after["prices_close"] = rates.prices_close.isoformat()
+        audit = AuditEvent(
+            actor=system.actor_id,
+            via=system.via,
+            action=AuditAction.CREATE,
+            entity=AuditEntity.RATES,
+            entity_id=rates.day.isoformat(),
+            after=after,
+        )
+        change = Change(
+            idempotency_key=idempotency_key,
+            request_hash=request_hash("set_rates", rates.model_dump_json()),
+            at=now,
+            result={"rates": rates.day.isoformat()},
+        )
+        await self._uow.put_rates(pid, rates, audit, change)
+        return rates
 
 
 def owners_text(owners: Sequence[Owner]) -> str:

@@ -154,7 +154,7 @@ HOUSEHOLD_V5 = obj({
     'schema': ('enum', ['household-v5']), 'about': STR,
     'clock': obj({'today': STR}, {'today_label': STR, 'prices_as_of': STR, 'prices_label': STR}),
     'fx': obj({'as_of': STR, 'source': STR,
-               'rates': obj({'GBPINR': NUM}, {'USDINR': NUM, 'GBPUSD': NUM, 'USDPLN': NUM})}),
+               'rates': obj({'GBPINR': NUM}, {'USDINR': NUM, 'GBPUSD': NUM, 'USDPLN': NUM, 'GBPEUR': NUM})}),
     'members': ('list', MEMBER), 'dependants': ('list', DEPENDANT), 'assets': ('list', ASSET),
     'debts': ('list', DEBT), 'income': ('list', INCOME), 'budget': BUDGET,
     'payment_schedules': ('map', PAYMENT_SCHEDULE), 'plans': ('list', PLAN), 'pot_projection': POT_PROJECTION,

@@ -4,6 +4,7 @@ from httpx import ASGITransport, AsyncClient
 
 from mypaisa_agent.api.app import create_app
 from mypaisa_agent.core.config import Settings
+from tests.conftest import fake_container
 from tests.fakes import FakeProbe
 
 pytestmark = pytest.mark.anyio
@@ -22,7 +23,7 @@ async def test_ready_with_no_dependencies(client: AsyncClient) -> None:
 
 
 async def test_not_ready_is_a_503_naming_the_failed_check(settings: Settings) -> None:
-    app = create_app(settings, probes=[FakeProbe("table"), FakeProbe("bucket", fails=True)])
+    app = create_app(settings, fake_container(probes=[FakeProbe("table"), FakeProbe("bucket", fails=True)]))
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         r = await c.get("/v1/health/ready")
     assert r.status_code == 503
@@ -32,7 +33,7 @@ async def test_not_ready_is_a_503_naming_the_failed_check(settings: Settings) ->
 
 
 def test_prod_hides_the_docs_and_the_schema() -> None:
-    app = create_app(Settings(environment="prod"))
+    app = create_app(Settings(environment="prod"), fake_container())
     paths = {getattr(r, "path", "") for r in app.routes}
     assert "/docs" not in paths
     assert "/openapi.json" not in paths

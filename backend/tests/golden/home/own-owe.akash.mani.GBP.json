@@ -1,0 +1,69 @@
+{
+  "aria": "What Mani owns, by kind: Property 33.8%, Deposits 60.4%, Cash 5.9%. Nothing is owed.",
+  "aside": "Nothing is owed",
+  "key": "Outer ring: what is owned, by kind. Nothing is owed, so the inner ring is empty.",
+  "kinds": [
+    {
+      "arc": 0.33756947190893855,
+      "fig": {
+        "amount": "35888",
+        "currency": "GBP"
+      },
+      "from": 0,
+      "href": "/assets",
+      "id": "property",
+      "label": "Property",
+      "note": "2 homes",
+      "share": 0.33756947190893855,
+      "shareText": "33.8%",
+      "tone": "c1"
+    },
+    {
+      "arc": 0.6036554383394608,
+      "fig": {
+        "amount": "64177",
+        "currency": "GBP"
+      },
+      "from": 0.33756947190893855,
+      "href": "/assets",
+      "id": "deposits",
+      "label": "Deposits",
+      "note": "18 fixed terms",
+      "share": 0.6036554383394608,
+      "shareText": "60.4%",
+      "tone": "c5"
+    },
+    {
+      "arc": 0.05877508975160069,
+      "fig": {
+        "amount": "6249",
+        "currency": "GBP"
+      },
+      "from": 0.9412249102483994,
+      "href": "/assets",
+      "id": "cash",
+      "label": "Cash",
+      "note": "10 accounts and pots",
+      "share": 0.05877508975160069,
+      "shareText": "5.9%",
+      "tone": "c3"
+    }
+  ],
+  "loans": [],
+  "nothingOwed": true,
+  "ofOwn": "of what Mani owns",
+  "owe": {
+    "amount": "0",
+    "currency": "GBP"
+  },
+  "oweLabel": "Mani owes",
+  "oweShare": 0,
+  "oweShareText": "0%",
+  "own": {
+    "amount": "106314",
+    "currency": "GBP"
+  },
+  "ownLabel": "Mani owns",
+  "paid": [],
+  "state": "ready"
+}
