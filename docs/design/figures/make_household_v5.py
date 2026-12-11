@@ -303,8 +303,9 @@ asset('workplace_pension', 'Workplace pension · Aviva', 'GBP', [[A, 100]], _pen
                             'the default 6% a year (the owner, 2 Dec 2026)', 'cashflows': flows_note(_cfs),
        'valuations': 2},
       value_note='the newest statement', unlocks_at=57,
+      # MA-217 (Arun's Q1 b, 11 Dec 2026): the undated one's `what` is the words the sheet shows beside it
       earlier_values=[{'what': 'an earlier statement', 'value': float(_earlier), 'as_of': _earlier_day.isoformat()},
-                      {'what': 'an undated figure from an old sheet', 'value': float(round(_earlier * 0.8)),
+                      {'what': 'a figure from an old sheet', 'value': float(round(_earlier * 0.8)),
                        'as_of': None}],
       valued=_valued.isoformat())
 _valued_b = day(date(2026, 6, 1), date(2026, 11, 30))
@@ -532,10 +533,30 @@ def rolled_valuation_due(a: dict) -> str:
     return (TODAY + (date.fromisoformat(a['valuation_due']) - V4_TODAY)).isoformat()
 
 
+# MA-217 (Arun's Q1 a, 11 Dec 2026): the four priced holdings carry their units and price from prices-v5.json, the
+# figures the stub's HOLDINGS table read, so the seed stores them (`units_held`, `price`) and the api can say them.
+PRICED = json.loads((HERE / 'prices-v5.json').read_text(encoding='utf-8'))['instruments']
+
+
+def priced(a: dict) -> dict:
+    """`a` with its units and price beside its value, in that order; they must make its value to the pound."""
+    held = PRICED[a['id']]
+    if round(held['units'] * held['price']) != a['value']:
+        raise SystemExit(f'{a["id"]}: its units at its price do not make its value')
+    out = {}
+    for k, v in a.items():
+        out[k] = v
+        if k == 'value':
+            out['units'], out['price'] = held['units'], held['price']
+    return out
+
+
 for a in v4['assets']:
     a = json.loads(json.dumps(a))
     a['owners'] = [[REMAP[o], p] for o, p in a['owners']]
     a['growth'] = v4_growth(a)
+    if a['id'] in PRICED:
+        a = priced(a)
     if a['id'] == 'home':
         a['valuation_due'] = rolled_valuation_due(a)
     assets.append(a)

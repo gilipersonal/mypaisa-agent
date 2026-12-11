@@ -164,7 +164,7 @@ a { color: #C2381F; } a:not([class]):hover { color: #8F2915; }
 <div class="dv-thd"><a class="dv-tid" href="#p4">P4</a><span class="dv-tname">Assets and debts, on iPhone</span></div>
 <p class="dv-intro">{{ intro1 }}</p>
 <p class="dv-intro">{{ intro2 }}</p>
-<div class="plan"><sc-for list="{{ allKeys }}" as="kk" hint-placeholder-count="8"><a class="plan-k" href="{{ kk.href }}">{{ kk.k }}</a></sc-for><span>ARCHITECTURE.md §9.1, §9.3, §4.8, §4.9, §4.10, §6.6</span><span class="plan-s">Planned.</span><span>Put through design-first's options round when the story starts.</span><span>Illustrative figures from the household figure set.</span></div>
+<div class="plan"><sc-for list="{{ allKeys }}" as="kk" hint-placeholder-count="8"><a class="plan-k" href="{{ kk.href }}">{{ kk.k }}</a></sc-for><span>ARCHITECTURE.md §9.1, §9.3, §4.8, §4.9, §4.10, §6.6</span><span class="plan-s">Planned.</span><span>Put through design-first's options round when the story starts.</span><span>Illustrative figures from the household figure set (the board’s label, not the app’s: Assets, its kind pages, one asset, Debts and one loan show no “Illustrative figures” line, in a head or a foot, in any state; Arun, 11 Dec 2026, MA-217 Q3).</span></div>
 <div class="idx"><sc-for list="{{ index }}" as="ix" hint-placeholder-count="8"><span><a href="#{{ ix.id }}">{{ ix.name }}</a> · {{ ix.keys }}</span></sc-for></div>
 </section>
 
@@ -482,9 +482,9 @@ if (f) {
 const rs = [REC.dep[1], REC.dep[2], REC.pol[0]], tr = sum(rs.map((r) => r.v));
 const hero = blk('Hero', { over: 'Matching · 3 of 17 records', right: 'India · matures in 1 to 5 years', big: V(inr(tr), priv), hasBigSub: true, bigSub: V(gbp(tr / R), priv), sub: 'In rupees, their own currency; pounds at ' + RATE + ' (' + RDAY + ')', hasChips: false, chips: [], hasSplit: true,
 split: [{ l: 'Liquid', a: V('₹0', priv), s: 'none' }, { l: 'Notice', a: V('₹0', priv), s: 'none' }, { l: 'Locked', a: V(inr(tr), priv), s: 'all 3' }], hasChart: false, ch: {} });
-return { title: 'Assets', meta: 'Filtered: Country India, Matures in 1 to 5 years · Mon 26 Oct, 09:41 · Illustrative figures', filters: filt(true), cols: [[hero, grpSect('dep', priv, [REC.dep[1], REC.dep[2]]), grpSect('pol', priv)], [matCard(priv, true), card('', '', [F('Filters only change the view. Clear them to see all 17 records again; nothing here changes a record.', 'filter_alt')])]] };
+return { title: 'Assets', meta: 'Filtered: Country India, Matures in 1 to 5 years · Mon 26 Oct, 09:41', filters: filt(true), cols: [[hero, grpSect('dep', priv, [REC.dep[1], REC.dep[2]]), grpSect('pol', priv)], [matCard(priv, true), card('', '', [F('Filters only change the view. Clear them to see all 17 records again; nothing here changes a record.', 'filter_alt')])]] };
 }
-return { title: 'Assets', meta: 'Mon 26 Oct, 09:41 · investments at the Fri 23 Oct close, the rest as last recorded · Illustrative figures', filters: filt(false),
+return { title: 'Assets', meta: 'Mon 26 Oct, 09:41 · investments at the Fri 23 Oct close, the rest as last recorded', filters: filt(false),
 cols: [[ownHero(priv), discKinds(priv, 'inv'), whereCard(priv)], [matCard(priv)]] };
 };
 
@@ -645,10 +645,10 @@ const comingCard = (priv) => card('Coming up', 'payments and check-ins', [list([
 { hasI: true, i: 'notifications', name: 'Fri 20 Nov · Barclaycard bill', sub: 'MyPaisa asks: in full, the minimum, or part? The amount comes from the Sun 1 Nov statement' }
 ])]);
 PG.debts = (o) => { o = o || {}; const priv = !!o.priv, ph = o.phase || 'all';
-if (ph === 'top') return { title: 'Debts', meta: 'Mon 26 Oct · after each loan’s last payment · Illustrative figures', cols: [[oweHero(priv, false), memCard(priv)]] };
+if (ph === 'top') return { title: 'Debts', meta: 'Mon 26 Oct · after each loan’s last payment', cols: [[oweHero(priv, false), memCard(priv)]] };
 if (ph === 'mid') return { title: 'Debts', meta: '', cols: [[loanSect(priv), cardCard(priv)]], end: true };
 if (ph === 'end') return { title: 'Debts', meta: '', cols: [[cardCard(priv), runCard(priv), comingCard(priv)]], end: true, bottom: true };
-return { title: 'Debts', meta: 'Mon 26 Oct · balances after each loan’s last payment · ' + RATE + ' (' + RDAY + ') · Illustrative figures', cols: [[oweHero(priv, true), memCard(priv)], [loanSect(priv), cardCard(priv), comingCard(priv)]] };
+return { title: 'Debts', meta: 'Mon 26 Oct · balances after each loan’s last payment · ' + RATE + ' (' + RDAY + ')', cols: [[oweHero(priv, true), memCard(priv)], [loanSect(priv), cardCard(priv), comingCard(priv)]] };
 };
 
 /* ---------- one loan ---------- */

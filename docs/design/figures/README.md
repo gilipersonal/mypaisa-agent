@@ -293,7 +293,11 @@ made up too. **Every figure and every person here is made up.**
   - owners remapped arun → akash and asha → mashu;
   - each with the growth method its class implies;
   - three v4 debt keys the v5 schema does not name are left out: `balance_after`, `balance_after_nov_emi` and
-    `balance_note`.
+    `balance_note`;
+  - the four priced holdings, `balanced`, `nasdaq`, `robotics` and `silver`, carry their `units` and `price` from
+    `prices-v5.json`, placed after `value` (MA-217, Arun's Q1 a, 11 Dec 2026), so the seed stores them as
+    `units_held` and `price` and the api can say them. The generator stops unless the units at the price make the
+    value to the pound.
 
   v4's scene blocks (check-ins, statements, the what-if and the totals after each frame) are not in v5; MA-380 rebuilds
   them in `scenes-v5.json` (below). `household-v4.json` and `make_household.py` are unchanged.
@@ -316,7 +320,10 @@ made up too. **Every figure and every person here is made up.**
   from v4's £4,000 on 2 Dec 2026: £4,000 drove the UK pot below zero, and no way could cover it.
 - **Workplace pension · Aviva** (`workplace_pension_1`, Arun, 2 Dec 2026): its rate is null, so it grows at the 6%
   default, as a pension with no reliable history does. Its made-up XIRR over two valuations (18.79%) compounded to
-  about £11M; the valuations and their cash flows stay, as information.
+  about £11M; the valuations and their cash flows stay, as information. Its earlier values say what each is: "an
+  earlier statement" (dated) and "a figure from an old sheet" (undated; MA-217, Arun's Q1 b, 11 Dec 2026). The seed
+  writes a dated one's `what` as its valuation's `note`, and a valuation record's one undated value as its kind's
+  `undated_value` and `undated_note` (kinds version 3).
 - **Totals** count every non-stale record, v4's extras included, per member and per currency, in each record's own
   currency. Six matured deposits are stale and left out.
 
@@ -332,11 +339,13 @@ file cannot be read or parsed. It refuses:
 - an owner, `member_id`, `paid_from` or joint holder who is not a member;
 - a `linked` id, which may name several ids separated by commas, that is not a record;
 - a dependant's plan, a plan's dependant or a schedule's property that does not exist;
-- a growth method outside its class in `growth_policy`.
+- a growth method outside its class in `growth_policy`;
 - a `growth.flows` entry in any shape but `[date, amount]`, `[date, amount, units]` or `{date, amount, units}` (units
   optional, or null), an amount of zero or with more than two decimal places, or a flow dated after the record's figure
   date (`valued`, else `matures` once past, else an XIRR record's `growth.to`, else `clock.today`) (MA-110);
-- a `clock.today` that is not a day, `YYYY-MM-DD`, and NaN or Infinity anywhere in the file (exit 2) (MA-110).
+- a `clock.today` that is not a day, `YYYY-MM-DD`, and NaN or Infinity anywhere in the file (exit 2) (MA-110);
+- an earlier value's `what` that is not text of 1 to 500 characters, and a second undated earlier value on a
+  `valuation_xirr` or `valuation_cagr` record, which keeps one (MA-217; the seed refuses the same).
 
 `test_household_v5.py` (stdlib, `python3 -I`) holds the cases. Each refusal mutates a copy and expects its own message.
 

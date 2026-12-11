@@ -698,5 +698,57 @@ class Rates(unittest.TestCase):
         self.assertTrue(any(f.startswith('$.fx.rates') and 'GBPCHF' in f for f in hv5.check(data)), hv5.check(data))
 
 
+class StoredForAssets(unittest.TestCase):
+    """MA-217 (Arun's Q1 a and b, 11 Dec 2026): the four priced holdings carry their units and price, and a valuation
+    record's earlier values carry the words the sheet shows, with one undated value at most."""
+
+    PRICED = ('balanced', 'nasdaq', 'robotics', 'silver')
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load(V5)
+        cls.prices = load(HERE / 'prices-v5.json')['instruments']
+        cls.assets = {a['id']: a for a in cls.data['assets']}
+
+    def test_ma217_the_four_priced_holdings_carry_units_and_price_from_prices_v5(self):
+        for rid in self.PRICED:
+            a, held = self.assets[rid], self.prices[rid]
+            self.assertEqual((a['units'], a['price']), (held['units'], held['price']), rid)
+            self.assertEqual(round(a['units'] * a['price']), a['value'], rid)
+        self.assertEqual(sorted(r for r, a in self.assets.items() if 'price' in a and r in self.prices),
+                         sorted(self.PRICED))
+
+    def test_ma217_the_aviva_pensions_earlier_values_say_what_each_is(self):
+        pension = self.assets['workplace_pension_1']
+        self.assertEqual([(e['what'], e['as_of'] is None) for e in pension['earlier_values']],
+                         [('an earlier statement', False), ('a figure from an old sheet', True)])
+
+    def test_ma217_check_refuses_a_second_undated_value_on_a_valuation_record(self):
+        self.assertEqual(hv5.check(self.data), [])
+        data = copy.deepcopy(self.data)
+        i = next(i for i, a in enumerate(data['assets']) if a['id'] == 'workplace_pension_1')
+        data['assets'][i]['earlier_values'].append({'what': 'another', 'value': 1.0, 'as_of': None})
+        self.assertIn(f'$.assets[{i}] (workplace_pension_1).earlier_values[2]: a second undated value; a valuation '
+                      'record keeps one', hv5.check(data))
+
+    def test_ma217_a_second_undated_value_on_a_record_that_is_not_valued_is_no_fault(self):
+        data = copy.deepcopy(self.data)
+        i = next(i for i, a in enumerate(data['assets']) if a['id'] == 'share_1')
+        data['assets'][i]['earlier_values'].append({'what': 'another', 'value': 1.0, 'as_of': None})
+        self.assertEqual(hv5.check(data), [])
+
+    def test_ma217_check_refuses_an_earlier_values_what_that_is_empty_or_too_long(self):
+        self.assertEqual(hv5.check(self.data), [])
+        i = next(i for i, a in enumerate(self.data['assets']) if a['id'] == 'workplace_pension_1')
+        for bad in ('  ', 'x' * 501):
+            data = copy.deepcopy(self.data)
+            data['assets'][i]['earlier_values'][0]['what'] = bad
+            self.assertIn(f'$.assets[{i}] (workplace_pension_1).earlier_values[0].what: not text of 1 to 500 '
+                          'characters', hv5.check(data))
+        data = copy.deepcopy(self.data)
+        data['assets'][i]['earlier_values'][0]['what'] = 'x' * 500
+        self.assertEqual(hv5.check(data), [])
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -387,6 +387,19 @@ def check(data) -> list[str]:
         g = a.get('growth')
         if g and a['kind'] not in policy[method_class[g['method']]] and a['id'] not in policy[method_class[g['method']]]:
             errors.append(f'$.assets[{i}] ({a["id"]}): growth {g["method"]} is not its class in growth_policy')
+    # MA-217 (Arun's Q1 b): a valuation record's one undated earlier value is stored (kinds version 3's
+    # `undated_value` and `undated_note`), and each earlier value's `what` as its valuation's note, text of 1 to 500
+    # characters; the seed refuses a second undated one and any other `what`, so the file does too.
+    for i, a in enumerate(data['assets']):
+        earlier = a.get('earlier_values', [])
+        for j, e in enumerate(earlier):
+            if 'what' in e and not (e['what'].strip() and len(e['what']) <= 500):
+                errors.append(f'$.assets[{i}] ({a["id"]}).earlier_values[{j}].what: not text of 1 to 500 characters')
+        undated = [j for j, e in enumerate(earlier) if e['as_of'] is None]
+        method = (a.get('growth') or {}).get('method')
+        if method in ('valuation_xirr', 'valuation_cagr') and len(undated) > 1:
+            errors.append(f'$.assets[{i}] ({a["id"]}).earlier_values[{undated[1]}]: a second undated value; a '
+                          f'valuation record keeps one')
 
     for i, r in enumerate(data['income']):
         need_member(r['member_id'], f'$.income[{i}].member_id')
