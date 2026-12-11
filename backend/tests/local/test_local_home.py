@@ -92,6 +92,16 @@ def test_ma388_ac5_a_chat_stand_in_signs_in_but_is_no_member_of_the_household(cl
     assert response.json()["type"] == "about:blank#not_a_member"
 
 
+def test_ma412_the_signed_in_member_and_the_households_names_come_from_the_database(client: TestClient) -> None:
+    """The web shell's name in api mode (MA-412): signed in on the laptop, the members route names the household as
+    the seed stored it."""
+    client.post("/v1/auth/local", json={"member": "mashu"})
+    response = client.get("/v1/members")
+    assert response.status_code == 200
+    assert response.json()["me"] == "mashu"
+    assert [(m["id"], m["name"]) for m in response.json()["members"]][:2] == [("akash", "Akash"), ("mashu", "Mashu")]
+
+
 def test_ma388_ac1_a_signed_in_member_reads_home_through_the_real_routes(client: TestClient) -> None:
     """The seeded household holds members and rates and no records yet: Home answers its empty documents."""
     client.post("/v1/auth/local", json={"member": "akash"})

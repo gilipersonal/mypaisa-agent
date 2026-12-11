@@ -28,6 +28,15 @@ type WireSheet = components['schemas']['RecordSheet'];
 export const assetsSeam = (page: WireAssets): AssetsPage => page;
 export const sheetSeam = (sheet: WireSheet): RecordSheet => sheet;
 
+/** Who is signed in, and the household's members with the names the database holds (MA-412, GET /v1/members). */
+export type Members = components['schemas']['Members'];
+export type MemberName = components['schemas']['MemberOut'];
+
+/** The signed-in member's own entry in a members answer, or undefined while it is not there. */
+export function signedInMember(answer: Members | undefined): MemberName | undefined {
+	return answer?.members.find((m) => m.id === answer.me);
+}
+
 /** The reads the api answers today. */
 export type ApiReads = Pick<WealthSource, 'overview' | 'ownOwe' | 'rates' | 'assets' | 'asset'>;
 
@@ -83,5 +92,13 @@ export class ApiWealthSource implements ApiReads {
 		});
 		if (data === undefined) throw toApiError(response.status, error);
 		return sheetSeam(data as WireSheet);
+	}
+
+	/** Who is signed in, and the household's members, named as the database holds them (MA-412). */
+	async members(): Promise<Members> {
+		await this.ready();
+		const { data, error, response } = await this.client.GET('/v1/members');
+		if (data === undefined) throw toApiError(response.status, error);
+		return data;
 	}
 }

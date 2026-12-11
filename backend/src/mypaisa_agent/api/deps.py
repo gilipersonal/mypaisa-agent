@@ -19,6 +19,7 @@ from mypaisa_agent.repositories.probes import ReadinessProbe
 from mypaisa_agent.services.assets import AssetsReader, AssetsService
 from mypaisa_agent.services.health import HealthService
 from mypaisa_agent.services.home import HomeReader, OverviewService, OwnOweService, RatesService
+from mypaisa_agent.services.members import MembersService
 
 SIGN_IN_FIRST = "Sign in first."
 
@@ -97,3 +98,10 @@ def get_assets_service(reader: AssetsReaderDep) -> AssetsService:
 
 
 AssetsServiceDep = Annotated[AssetsService, Depends(get_assets_service)]
+
+
+def get_members_service(c: ContainerDep) -> MembersService:
+    return MembersService(members=c.members)
+
+
+MembersServiceDep = Annotated[MembersService, Depends(get_members_service)]

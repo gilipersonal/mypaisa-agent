@@ -259,7 +259,8 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-408 | A property being built keeps its payment stages, seeded from the figure set, and its sheet shows them again | To Do | §4.8, §12.1 | none |  |
 | MA-409 | An asset's charts scale to its own figures, not to the made-up household's fixed axes | To Do | §12.1 | none |  |
 | MA-410 | A deposit's implied rate and a property's yearly growth show how they are worked out, like an XIRR | To Do | §6, §8.3 | todo |  |
-| MA-411 | On the laptop the web app reads every finished screen from the database by default, and the stub only on request | In Progress | §8.4 | none |  |
+| MA-411 | On the laptop the web app reads every finished screen from the database by default, and the stub only on request | Done | §8.4 | none |  |
+| MA-412 | In api mode the web app takes who is signed in, and every member's name, from the database | In Progress | §4.5, §8.4 | none |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 

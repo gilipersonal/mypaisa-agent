@@ -14,7 +14,7 @@ from fastapi import FastAPI
 
 from mypaisa_agent.api import problems
 from mypaisa_agent.api.container import Container, build_container
-from mypaisa_agent.api.routers import assets, health, wealth
+from mypaisa_agent.api.routers import assets, health, members, wealth
 from mypaisa_agent.core.config import Settings, get_settings
 
 
@@ -34,4 +34,5 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     app.include_router(health.router)
     app.include_router(wealth.router)
     app.include_router(assets.router)
+    app.include_router(members.router)
     return app
