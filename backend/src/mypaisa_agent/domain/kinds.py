@@ -41,7 +41,8 @@ LARGEST_EXPONENT = 125  # 9.99...E+125, the largest
 
 def storable(number: Decimal) -> bool:
     """Whether `number` goes to the table as it is: finite, at most 38 significant digits, and zero or of a magnitude
-    from 1E-130 to 9.99...E+125, DynamoDB's own range."""
+    from 1E-130 to 9.99...E+125, DynamoDB's own range; and no digit below 1E-165, the serializer's own floor (so fewer
+    digits below 1E-128); a zero's exponent within the serializer's range."""
     if not number.is_finite():
         return False
     try:

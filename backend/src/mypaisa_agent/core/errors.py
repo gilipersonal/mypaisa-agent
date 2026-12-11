@@ -64,6 +64,6 @@ class DoesNotFitKindError(InvalidInputError):
 
 
 class NotAWriterError(ForbiddenError):
-    """Only an owner or an admin writes (ARCHITECTURE §4.5, MA-307, MA-308)."""
+    """Only the household's owner or an admin writes (ARCHITECTURE §4.5, MA-307, MA-308)."""
 
     code = "not_a_writer"

@@ -5,7 +5,10 @@ UTC string, an enum its value, a set or tuple a list, and a `None` field whose d
 whose default is anything else is stored as a null, so it reads back as `None` and not as its default; MA-270
 R1-f12, fixed in MA-27). Coming back, numbers are
 `Decimal`s and the model validates them; every `Money` in it, nested or not, is quantized to its currency's minor units
-again by `Money` itself, since DynamoDB keeps a number's value and not its digits (2050.00 comes back as 2050)."""
+again by `Money` itself, since DynamoDB keeps a number's value and not its digits (2050.00 comes back as 2050).
+A number is read exactly, as the text the table sends: the table writes a large number out in full (1E+38 comes back
+as a 1 and 38 zeros, 39 digits), which boto3's own 38-digit context refuses as a rounding (MA-27 R3-f1). The table
+never holds more than 38 significant digits, so the text is the number as it was stored."""
 
 from collections.abc import Mapping
 from datetime import UTC, date, datetime
@@ -24,8 +27,16 @@ if TYPE_CHECKING:
 
 KEY_ATTRIBUTES = frozenset({"pk", "sk"})
 
+
+class _ExactDeserializer(TypeDeserializer):
+    """boto3's deserializer, with every number read as its own text, never through boto3's 38-digit context."""
+
+    def _deserialize_n(self, value: str) -> Decimal:
+        return Decimal(value)
+
+
 _serializer = TypeSerializer()
-_deserializer = TypeDeserializer()
+_deserializer = _ExactDeserializer()
 
 
 def plain(value: object, where: str = "$") -> object:

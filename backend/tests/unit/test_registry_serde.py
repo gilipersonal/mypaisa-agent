@@ -4,6 +4,7 @@ held to its minor units; a float is refused wherever it sits."""
 from datetime import UTC, date, datetime, timedelta, timezone
 from decimal import Decimal
 from enum import StrEnum
+from typing import TYPE_CHECKING
 
 import pytest
 from pydantic import BaseModel, ConfigDict, Field
@@ -11,7 +12,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from mypaisa_agent.domain.money import Money
 from mypaisa_agent.registry.errors import FloatNotAllowedError
 from mypaisa_agent.registry.keys import key
-from mypaisa_agent.registry.serde import attributes, from_item, number, plain, to_attribute, to_item
+from mypaisa_agent.registry.serde import attributes, from_attributes, from_item, number, plain, to_attribute, to_item
+
+if TYPE_CHECKING:
+    from mypy_boto3_dynamodb.type_defs import AttributeValueTypeDef
 
 KEY = key("PORTFOLIO#p1", "RECORD#r1")
 
@@ -98,6 +102,28 @@ def test_a_number_stays_a_decimal_both_ways() -> None:
     assert back.attrs["rate"] == Decimal("4.15")
     assert isinstance(back.attrs["rate"], Decimal)
     assert isinstance(back.owners[0].share_pct, Decimal)
+
+
+# How DynamoDB writes a top-level number back: in full, so 1E+38 is 39 digits and the largest 126 (MA-27 R3-f1).
+WRITTEN_OUT = [
+    ("1" + "0" * 38, Decimal("1E+38")),
+    ("9" * 38 + "0" * 88, Decimal("9." + "9" * 37 + "E+125")),
+    ("0." + "0" * 129 + "1", Decimal("1E-130")),
+    ("0." + "0" * 127 + "1" + "2" * 37, Decimal("1." + "2" * 37 + "E-128")),
+]
+
+
+@pytest.mark.parametrize(("text", "expected"), WRITTEN_OUT)
+def test_a_number_the_table_writes_out_in_full_is_read_exactly(text: str, expected: Decimal) -> None:
+    item: dict[str, AttributeValueTypeDef] = {
+        "pk": {"S": "p"},
+        "sk": {"S": "s"},
+        "n": {"N": text},
+        "ns": {"NS": [text]},
+        "l": {"L": [{"N": text}]},
+    }
+    values = from_attributes(item)
+    assert values == {"n": expected, "ns": {expected}, "l": [expected]}
 
 
 def test_a_datetime_in_another_zone_is_stored_in_utc() -> None:

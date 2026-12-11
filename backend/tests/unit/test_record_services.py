@@ -1,8 +1,9 @@
 """MA-27, MA-33: the one write service and the reads under §4.5's rule, on the in-memory fakes."""
 
+import itertools
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from decimal import Decimal
+from decimal import Context, Decimal, Inexact, Rounded
 from typing import override
 
 import pytest
@@ -20,7 +21,7 @@ from mypaisa_agent.core.errors import (
     OptimisticLockError,
 )
 from mypaisa_agent.domain.audit import AuditAction, AuditEntity
-from mypaisa_agent.domain.kinds import EventType, KindSpec
+from mypaisa_agent.domain.kinds import EventType, KindSpec, storable
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.records import EventDraft, EventSource, Owner, RecordDraft, RecordStatus
 from mypaisa_agent.registry.serde import attributes
@@ -863,9 +864,9 @@ async def test_a_rate_at_the_tables_smallest_is_kept_and_past_either_edge_is_the
 
 
 def test_a_share_past_the_tables_edges_is_refused_where_the_caller_sends_it() -> None:
-    """A share is read where the draft is built, at the boundary (the API answers it as the caller's, a 422), so the
-    service never sees one. The smallest edge is a share the table stores, but no set of storable shares that holds
-    it sums to 100; the largest edges are past 100."""
+    """A share is read where the draft is built, at the boundary, so the service never sees one; the API's answer to
+    it, a 422, is Planned with the record routes (MA-201). The smallest edge is a share the table stores (the next
+    test sums five storable shares that hold it to exactly 100); the largest edges are past 100."""
     for share, says in ((TOO_SMALL, TABLES_RANGE), (TOO_LARGE, "less than or equal"), (LARGEST, "less than or equal")):
         with pytest.raises(ValidationError, match=says):
             RecordDraft.model_validate(
@@ -875,6 +876,24 @@ def test_a_share_past_the_tables_edges_is_refused_where_the_caller_sends_it() ->
                 }
             )
     assert Owner(member="arun", share_pct=SMALLEST).share_pct == SMALLEST
+
+
+def test_five_storable_shares_holding_the_smallest_edge_sum_to_exactly_100() -> None:
+    """100 - 1E-36, 1E-36 - 1E-74, 1E-74 - 1E-112, 1E-112 - 1E-130 and 1E-130: each at most 38 digits, together 100."""
+    cuts = [Decimal(1).scaleb(e) for e in (2, -36, -74, -112, -130)]
+    exact = Context(prec=200, traps=[Inexact, Rounded])
+    shares = [exact.subtract(hi, lo) for hi, lo in itertools.pairwise(cuts)] + [cuts[-1]]
+    assert all(storable(s) for s in shares)
+    assert shares[-1] == SMALLEST
+    members = ["arun", "meera", "kabir", "priya", "guest"]
+    draft = RecordDraft.model_validate(
+        {
+            **savings_draft().model_dump(),
+            "owners": [{"member": m, "share_pct": s} for m, s in zip(members, shares, strict=True)],
+        }
+    )
+    assert draft.owners is not None
+    assert [o.share_pct for o in draft.owners] == shares
 
 
 async def test_a_view_behind_its_record_is_corruption_not_a_lost_race(world: World) -> None:

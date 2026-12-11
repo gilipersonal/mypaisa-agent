@@ -41,7 +41,7 @@ from mypaisa_agent.registry.records import (
     DynamoUnitOfWork,
 )
 from mypaisa_agent.registry.serde import from_attributes, to_item
-from mypaisa_agent.registry.uow import IDEMPOTENCY_RETENTION
+from mypaisa_agent.registry.uow import GENESIS, IDEMPOTENCY_RETENTION, chain_hash
 from mypaisa_agent.repositories.records import Change
 from mypaisa_agent.services.record_queries import RecordQueryService
 from mypaisa_agent.services.records import RecordWriteService
@@ -681,6 +681,31 @@ async def test_numbers_at_the_tables_edges_go_in_and_come_back_as_they_went(stac
     opened = rows[-4]["after"]
     assert isinstance(opened, dict)
     assert (opened["attr.high"], opened["attr.low"]) == (LARGEST, SMALLEST)
+    assert_chain_holds(rows)
+
+
+def assert_chain_holds(rows: list[dict[str, object]]) -> None:
+    """Each audit row, as read back, hashes to its own `hash`, chained to the row before it (MA-27 R3-f1)."""
+    prev = GENESIS
+    for row in sorted(rows, key=lambda r: cast("Decimal", r["seq"])):
+        assert row["prev_hash"] == prev
+        content = {k: v for k, v in row.items() if k not in {"prev_hash", "hash"}}
+        assert chain_hash(prev, content) == row["hash"]
+        prev = cast("str", row["hash"])
+
+
+async def test_a_number_the_table_writes_out_in_full_reads_back_exactly(stack: Stack) -> None:
+    """DynamoDB writes a top-level number back in full (1E+38 as 39 digits, the largest as 126); boto3's own
+    38-digit context refused those as a rounding, so serde reads a number exactly as its text (MA-27 R3-f1)."""
+    numbers = {"big": Decimal("1E+38"), "largest": LARGEST, "smallest": SMALLEST, "zero": Decimal(0)}
+    k = keys.key("EDGE", "numbers")
+    await stack.table.put(
+        {"pk": {"S": k["pk"]}, "sk": {"S": k["sk"]}, **{n: {"N": str(v)} for n, v in numbers.items()}}
+    )
+    item = await stack.table.get(k, consistent_read=True)
+    assert item is not None
+    assert len(item["big"].get("N", "")) == 39  # the table wrote it out in full, as this test means it to
+    assert from_attributes(item) == numbers
 
 
 async def test_a_32_digit_share_pair_is_stored_and_audited_as_it_was_sent(stack: Stack) -> None:

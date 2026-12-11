@@ -56,7 +56,7 @@
  {
   "id": "r1-b2",
   "finding": "MA-33's Jira and PLAN still described accounts per member and gave a story with no UI 'the card names the owner'.",
-  "fix": "MA-33's PLAN bullet no longer carries the owner card, MA-203's does; MA-33's row says what was built and left (r1-b1's check). Jira's description is MA-33's acceptance as built.",
+  "fix": "MA-33's PLAN bullet no longer carries the owner card, and MA-203's does (this check reads PLAN.md only; MA-33's row is r1-b1's check).",
   "check": {
    "type": "cmd",
    "run": "python3 review/MA-27/checks.py plan_card"
@@ -173,10 +173,90 @@
  {
   "id": "r2-d3",
   "finding": "A fixed blocking finding (R1-b2) had no ledger entry, and nothing refused that.",
-  "fix": "review_regress.py --state refuses a fixed blocking finding with no ledger entry unless a ledger field names the entry that holds it; its selftest plants each case.",
+  "fix": "review_regress.py --state refuses a fixed blocking finding with no ledger entry unless a ledger field names the entry or entries that hold it (no other way out, round 3); its selftest plants each case.",
   "check": {
    "type": "cmd",
    "run": "python3 scripts/review_regress.py --selftest"
+  }
+ },
+ {
+  "id": "r3-a1",
+  "round": 3,
+  "finding": "CI's Review tooling job ran every ledger with no DynamoDB Local, so the four checks that run the integration tests (r1-f1, r1-c3, r2-f1, r2-f2) failed there on every PR.",
+  "fix": "Review tooling starts the Backend job's DynamoDB Local as its ddb service, the same image digest on port 8000, which the integration tests reach at 127.0.0.1:8000; the check reads ci.yml and fails unless the two jobs' services match.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py ci_ddb"
+  }
+ },
+ {
+  "id": "r3-a2",
+  "round": 3,
+  "finding": "--state took a ledger field saying 'none: <why>' as holding a fixed blocking finding, so a finding with no check passed; a ledger field could name only r<n>-<letter><n> ids, one at a time, and was read only on a finding with no entry of its own, and only in the history's rounds.",
+  "fix": "A fixed blocking finding needs its own ledger entry, or a `ledger` field naming the entry or entries that hold it; there is no other way out. The field is an entry's id or a list of them, any id the ledger holds (r1-b3a, r0-2, o1), type-checked and checked against the ledger wherever it is present, on the history's findings and the top-level findings alike (R3-a2, R3-a7, R3-d2). The selftest plants each case and expects the refusal.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/review_regress.py --selftest"
+  }
+ },
+ {
+  "id": "r3-a3",
+  "round": 3,
+  "finding": "The threat check passed with row R's gap giving the write-around test to MA-27, row E saying a viewer reads nothing, and the edited-row R row saying an edit to owners breaks the chain.",
+  "fix": "It reads row R's gap cell on its own (MA-28's, never MA-27), row E for 'a viewer the records of members who share their detail', and the edited-row R row for 'breaks only when an audit row is edited', 're-chain' and no clause that says the chain breaks without an audit row; a row may say Built or Built in part, each followed by (MA-27.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py threat"
+  }
+ },
+ {
+  "id": "r3-a4",
+  "round": 3,
+  "finding": "The docstrings check read only services/records.py and refused one wording; 'An edited record or event item in the table breaks the hash chain.' passed.",
+  "fix": "It reads the strings and comments of services/records.py and registry/uow.py, ARCHITECTURE 4.6, the threat model's R rows and PLAN's MA-397 bullet, refuses any clause that says the chain breaks (or is broken) without saying it of an audit row, and needs 4.6 to hold 'The chain itself breaks only when an audit row is edited.'",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py docstrings"
+  }
+ },
+ {
+  "id": "r3-a5",
+  "round": 3,
+  "finding": "The reversal, sharing, ma394 and threat checks failed once Arun settled their questions or the planned work landed (lessons 6, 40).",
+  "fix": "Each accepts the settled or landed form: a question listed in open, or 'Settled: <its words up to the first colon>' in the row's notes; MA-395's design todo, planned or picked; Planned or Built (MA-394); Built or Built in part, each followed by (MA-27, in the threat model. The check plants the settled and landed records in a copy and expects all four to pass, and a question dropped with no Settled note to fail.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py settled"
+  }
+ },
+ {
+  "id": "r3-b1",
+  "round": 3,
+  "finding": "MA-110's notes made the seed wait on MA-28's audit entities and MA-32's member write, against home-slice-design 9: a call made in the owner's place.",
+  "fix": "MA-110's notes seed the members and the first records as the system actor, each member with its own audit row; MA-28's full AuditEvent and MA-32's member write come later, neither needed first.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py seed_order"
+  }
+ },
+ {
+  "id": "r3-b2",
+  "round": 3,
+  "finding": "The reversal question named MA-34 (Done, a design story) as a phase-2 home and never MA-201, the one write service; MA-309 held it in its notes only.",
+  "fix": "The one Reversal phase question, word for word, is open on MA-205, MA-201 and MA-309 alike (or settled on each); MA-34's Undo waits on MA-205's open question and its notes no longer say 'with this story'.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py reversal"
+  }
+ },
+ {
+  "id": "r3-c1",
+  "round": 3,
+  "finding": "ARCHITECTURE's Event row and 4.8 and PLAN said events are 'hash-chained with the audit log', while the chain covers only the audit rows.",
+  "fix": "Each says events are each written with their hash-chained audit row (4.6), and that the chain covers the audit rows only; no record in ARCHITECTURE or PLAN says hash-chained with the audit log, in any spacing.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py hashchain"
   }
  }
 ]

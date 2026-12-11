@@ -9,7 +9,8 @@ MA-194; axe and Argos run only in `qa-web.yml` on GitHub, never on the laptop,
 MA-362), and MA-273 for the iOS app (Maestro on the laptop). The
 active review checklist is in `.claude/rules/independent-review.md`, where
 these numbers are pointed here from. Moved out of that rule by MA-306 so it
-fits an Antigravity rule (24 KB).
+fitted an Antigravity rule (24 KB); it passed 24 KB again at MA-387, and
+MA-399 moves lessons out and adds the check that keeps it under.
 
 Lessons 1 and 21 are split: their record halves stay in the review rule.
 

@@ -61,7 +61,12 @@ while the history is empty; every ledger id `r<k>-...` or `R<k>-...` names round
 round in the history (owner decisions such as `o1` or `d1-...` carry no round); more than five rounds only where each round past five records
 Arun's word (its `review_approval`, `asked` or `arun`, or a top `note` naming that round). The optional fields
 `review_approval`, `gate_results`, `deferred_gates`, `findings`, `next_round` (top level or per round) and
-`owner_decisions` are type-checked when present.
+`owner_decisions` are type-checked when present. And the one refusal (MA-27 rounds 2 and 3):
+a fixed blocking finding needs its own ledger entry, or a `ledger` field naming the entry or entries that hold it.
+Its own id, in any case, is an entry of fixed.json, or its `ledger` field (an entry's id, or a list of them) names
+only entries fixed.json holds, matched in any case (`r1-b3a`, `r0-2` and `o1` alike); there is no other way out. A
+`ledger` field is checked wherever it is present, on any finding, in the history's rounds and in the top-level
+`findings` alike.
 
 `REVIEW_REGRESS_DIR` points the runner at another review folder (the selftest's temporary ledgers); commands still
 run from the repo's root.
@@ -450,6 +455,8 @@ def optional_faults(where: str, d: dict, round_no: int | None) -> list[str]:
                         out.append(f"{at}: {k} must be a non-empty string")
                 if not (isinstance(f.get("status"), str) and STATUS.match(f["status"])):
                     out.append(f"{at}: status must be open, fixed, wontfix or deferred with its issue key, got {f.get('status')!r}")
+                if "ledger" in f and _ledger_refs(f["ledger"]) is None:
+                    out.append(f"{at}: ledger must be a ledger entry's id or a non-empty list of them, got {f['ledger']!r}")
     if round_no is not None and "blocking" in d and (isinstance(d["blocking"], bool) or not isinstance(d["blocking"], int)
                                                      or d["blocking"] < 0):
         out.append(f"{where}: blocking must be a whole number of blocking findings, got {d['blocking']!r}")
@@ -526,35 +533,46 @@ def state_faults(key: str) -> list[str]:
         if not (own or noted):
             out.append(f"round {i} is past five with no record of Arun's word (review_approval, asked, arun, or the note)")
     out += optional_faults("state", s, None)
-    return out + ledger_round_faults(folder, len(hist)) + unledgered_faults(folder, hist)
+    tops = [s] if isinstance(s.get("findings"), list) else []
+    return out + ledger_round_faults(folder, len(hist)) + unledgered_faults(folder, hist + tops)
 
 
-LEDGER_REF = re.compile(r"^r\d+-[a-z]\d+$", re.I)
+def _ledger_refs(v) -> list[str] | None:
+    """A finding's `ledger` field as a list of entry ids: one id, or a non-empty list of them; None if it is neither."""
+    if _nonempty(v):
+        return [v]
+    if isinstance(v, list) and v and all(_nonempty(x) for x in v):
+        return list(v)
+    return None
 
 
-def unledgered_faults(folder: Path, hist: list) -> list[str]:
-    """Each fixed blocking finding has its own check in the ledger (the global rule: "Every fixed blocking finding goes
-    into the project's review/fixed.json"), under its own id in any case, or a `ledger` field naming the entry that
-    holds it or saying `none: <why>` (MA-27 round 2, R2-d3)."""
+def unledgered_faults(folder: Path, groups: list) -> list[str]:
+    """A fixed blocking finding needs its own ledger entry, or a `ledger` field naming the entry or entries that hold
+    it (the global rule: "Every fixed blocking finding goes into the project's review/fixed.json"; MA-27 rounds 2 and 3,
+    R2-d3, R3-a2, R3-a7). Its own id, in any case, is an entry, or its `ledger` field names only entries the ledger
+    holds; there is no other way out. A `ledger` field is checked wherever it is present, on any finding. `groups` are
+    the history's rounds and the state file itself, each read for its `findings` (R3-d2)."""
     ids = set()
     ledger = folder / "fixed.json"
     if ledger.is_file():
         entries, _ = load_ledger(ledger)
         ids = {e["id"].lower() for e in entries if isinstance(e, dict) and isinstance(e.get("id"), str)}
     out = []
-    for h in hist:
+    for h in groups:
         for f in h.get("findings", []) if isinstance(h.get("findings"), list) else []:
-            if not (isinstance(f, dict) and f.get("blocking") is True and f.get("status") == "fixed"):
+            if not isinstance(f, dict):
                 continue
             fid = f.get("id", "")
-            ref = f.get("ledger")
-            if isinstance(fid, str) and fid.lower() in ids:
+            refs = _ledger_refs(f["ledger"]) if "ledger" in f else None
+            missing = [r for r in refs if r.lower() not in ids] if refs else []
+            for r in missing:
+                out.append(f"finding {fid} has a ledger field that names no entry: {r!r} is not in fixed.json")
+            if not (f.get("blocking") is True and f.get("status") == "fixed"):
                 continue
-            if isinstance(ref, str) and ref.lower().startswith("none:") and ref[5:].strip():
-                continue
-            if isinstance(ref, str) and LEDGER_REF.match(ref) and ref.lower() in ids:
-                continue
-            why = f"its ledger field {ref!r} names no entry" if ref is not None else "no ledger entry holds it"
+            if (isinstance(fid, str) and fid.lower() in ids) or refs:
+                continue  # held by its own entry, or by the entries its ledger field names (any it lacks, refused above)
+            why = ("its ledger field is not an entry's id or a list of them" if "ledger" in f
+                   else "no ledger entry holds it")
             out.append(f"fixed blocking finding {fid} has no check: {why} (add one to fixed.json, or set ledger)")
     return out
 
@@ -713,6 +731,49 @@ def selftest() -> int:
         ledger("MA-T12b", [], held)
         r = run("--state", "MA-T12b")
         case("--state needs no entry for a finding that is not blocking or not fixed", r.returncode == 0, r.stdout + r.stderr)
+
+        # 5c. MA-27 round 3: no `none:` way out (R3-a2); a ledger field names any entry, split, round 0 or owner
+        # decision ids and lists included, and is checked wherever present (R3-a7); top-level findings too (R3-d2)
+        held["history"][0]["findings"] = [dict(found, ledger="none: covered elsewhere")]
+        ledger("MA-T12c", [], held)
+        r = run("--state", "MA-T12c")
+        case("--state refuses a fixed blocking finding whose ledger says none: <why>",
+             r.returncode == 1 and "names no entry" in r.stdout, r.stdout + r.stderr)
+        odd = [{"id": i, "finding": "f", "check": {"type": "manual", "what": "w"}} for i in ("r1-b3a", "r0-2", "o1")]
+        for ref in ("r1-b3a", "R0-2", "o1", ["r1-B3A", "o1"]):
+            held["history"][0]["findings"] = [dict(found, id="R1-a2", ledger=ref)]
+            ledger("MA-T12c", odd, held)
+            r = run("--state", "MA-T12c")
+            case(f"--state accepts a ledger field naming {ref!r}, which the ledger holds", r.returncode == 0,
+                 r.stdout + r.stderr)
+        odd.append(entry)  # r1-a1: R1-a1's own entry
+        for name, f in (("a list naming one entry the ledger lacks", dict(found, id="R1-a2", ledger=["r1-b3a", "r1-b9"])),
+                        ("a field naming an entry the ledger lacks, on a finding its own entry holds",
+                         dict(found, ledger="r1-b9")),
+                        ("a field naming an entry the ledger lacks, on a finding that is not blocking",
+                         dict(found, blocking=False, ledger="r1-b9"))):
+            held["history"][0]["findings"] = [f]
+            ledger("MA-T12c", odd, held)
+            r = run("--state", "MA-T12c")
+            case(f"--state refuses {name}", r.returncode == 1 and "'r1-b9' is not in fixed.json" in r.stdout,
+                 r.stdout + r.stderr)
+        for bad_ref in (3, [], [""], ["o1", 2]):
+            held["history"][0]["findings"] = [dict(found, ledger=bad_ref)]
+            ledger("MA-T12c", odd, held)
+            r = run("--state", "MA-T12c")
+            case(f"--state refuses a ledger field of {bad_ref!r}", r.returncode == 1 and "ledger must be" in r.stdout,
+                 r.stdout + r.stderr)
+        held["history"][0]["findings"] = []
+        odd.remove(entry)
+        top = dict(held, findings=[found])
+        ledger("MA-T12c", odd, top)
+        r = run("--state", "MA-T12c")
+        case("--state refuses a top-level fixed blocking finding with no ledger entry",
+             r.returncode == 1 and "R1-a1 has no check" in r.stdout, r.stdout + r.stderr)
+        ledger("MA-T12c", odd, dict(held, findings=[dict(found, ledger="o1")]))
+        r = run("--state", "MA-T12c")
+        case("--state accepts a top-level fixed blocking finding its ledger field holds", r.returncode == 0,
+             r.stdout + r.stderr)
 
         # 6. R1-a109, R1-d5, R1-d7: no state file is no rounds yet; a top reviewed_sha with no rounds, an R<k>- ledger
         # id past the history, and a round's blocking that is not a whole number are refused

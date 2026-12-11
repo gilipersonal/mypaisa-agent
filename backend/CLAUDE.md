@@ -50,7 +50,8 @@ backend/src/mypaisa_agent/
 - **Dependencies come from the app:** `create_app(settings, probes)` builds a fresh app; `api/deps.py` reads
   everything from it. A test builds its own app or uses `app.dependency_overrides`; nothing is a module global.
 - **Every route is versioned** under `/v1/`. Prod serves no `/docs` and no `/openapi.json`.
-- **Money is `Decimal`,** never `float`, from the record to the reply (§4.8).
+- **Money is `Decimal`,** never `float`, from the record to the reply (§4.8). Every number written into a hash or
+  audit text goes through `domain/numbers.decimal_text`, and every stored number is bounded by `domain/kinds.storable`.
 - **Async all the way:** handlers and services are `async`; boto3 calls run off the event loop.
 
 ## The gates

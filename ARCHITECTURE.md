@@ -296,11 +296,11 @@ beside it, and say where a v3 entity now lives inside that structure.
 | **Document** | `document_id`, `kind` (`factsheet` · `kiid` · `annual_report` · `screenshot` · `cas` · `broker_export` · `statement` · `payslip` · `spreadsheet` · `other`), `s3_key`, `sha256`, `mime`, `bytes`, `original_name`, `sent_by`, `sent_at`, `message_id`, `instrument_id?`, `import_id?`, `as_of`, `extracted` (JSON, with the source line for each figure), `confirmed_by_user` | **One row for every file a member sends, kept in S3 for good** (§4.6, MA-148). The factsheet is the source of what a fund holds (§5.2). |
 | **Transaction** | `position_id` or `liability_id`, `date`, `type` (`buy` · `sell` · `dividend` · `fee` · `interest` · `rent` · `repayment` · `prepayment` · `rate_change` · `maturity`), `units?`, `amount`, `ccy` (always the position's), `amount_gbp`, `orig_amount?`, `orig_ccy?`, `fx_rate?`, `fx_source?` (`as_credited` · `ecb` · `statement`), `fx_date?` | The dated cashflow ledger. From "I put £200 in", or extracted from a screenshot. For the household's own records these are `Event`s of the record's kind (§4.8), with these fields in their payload; XIRR, payoff curves and the Projection are computed from them, so every money movement is recorded with its date. |
 | **Liability** | `account_id`, `kind` (`mortgage` · `loan` · `card`), `principal`, `rate`, `term_months`, `started_at`, `emi`, `schedule[]` (computed), `ccy` | A debt: the balance against the original plan, the interest and principal split, the payoff date. For the household's own records a mortgage, a loan or a card is a `Record` of a debt kind (§4.8) with dated terms (a floating-rate reset, a fixed rate that ends), a prepay mode (a shorter term or a lower EMI, by country), balance checkpoints and, for a card, revolving debt from its statements; its schedule is computed (§6). Phase 4. |
-| **NetWorth** | `portfolio_id`, `date`, `assets_gbp`, `debts_gbp`, by member, by category, by currency, by country | A view, materialised from the records' events and the prices and rebuilt after a kind changes (§4.8); the series the dashboard and the Projection read. Phase 2, in GBP, INR, USD or EUR from phase 3. |
+| **NetWorth** | `portfolio_id`, `date`, `assets_gbp`, `debts_gbp`, by member, by category, by currency, by country | A view, materialised from the records' events and the prices and rebuilt after a kind changes (§4.8); the series the dashboard and the Projection read. Phase 3 (MA-94), in GBP, INR, USD or EUR from phase 3. |
 | **Budget**, **ProjectionAssumptions**, **ProjectionRun** | per member; per portfolio; per run: `inputs_hash`, `seed`, `engine_version`, `horizon`, `percentiles` (p10, p50, p90), `milestones[]`, `goal_odds{}` (each goal's chance, §6.1), `sensitivity[]` (§6.4), `short_odds` (the chance cash or a pool runs out, §6.4) | Income with its history and dated future changes, a monthly plan per category (each with its `inflation_key`) and plan against actual, the actuals from statements and check-ins, every amount take-home (phase 6, §11, MA-96, MA-261); the assumption set the Projection runs on, each figure with its source, saved by an admin alone (§4.5); one row per Projection run, so any curve can be reproduced (§6, phase 7). Renamed from `ForecastAssumptions`. |
 | **Kind** | `kind`, `version`, `side` (an asset or a debt), `fields[]` (typed; required, optional or derived; `editable` or not), `valuation` (a method from the library), `events[]`, `commitments[]` and `checkins[]` (templates), `grouping` {class, liquidity, country}, `presentation`, `status` (`proposed` · `approved`) | A kind of asset or debt, as data, versioned (§4.8). An admin approves a new one; it adds no screen, form or tool. |
 | **Record** | `portfolio_id`, `record_id`, `kind`, `kind_version`, `owners[]` ({member, share_pct}), `country`, `ccy`, `liquidity`, `status` (`open` · `closed` · `matured` · `sold` · `deleted`), `parent_id?`, `instrument_id?`, `attrs{}`, `version`, `created_at`, `created_by` | One thing the household owns or owes, as a document (§4.8). Never erased: closing it is a status, and so is deleting it. `deleted` hides the record from every view and total; its events, audit rows and files are kept for good, and an admin restores it through the chat (MA-309, §4.10). |
-| **Event** | `record_id`, `seq`, `type` (one the kind accepts), `effective_date`, `payload{}`, `source`, `actor`, `document_id?`, `recorded_at` | A record's history, append-only and hash-chained with the audit log; a correction is a new event, and a reversal will be one too: a check-in's Undo writes it (MA-205, its picked boards) (§4.8, §4.10). |
+| **Event** | `record_id`, `seq`, `type` (one the kind accepts), `effective_date`, `payload{}`, `source`, `actor`, `document_id?`, `recorded_at` | A record's history, append-only, each written with its hash-chained audit row (§4.6); the chain covers the audit rows only; a correction is a new event, and a reversal will be one too: a check-in's Undo writes it (MA-205, its picked boards) (§4.8, §4.10). |
 | **Commitment** | `commitment_id`, `record_id?` or `member_id`, `type` (`emi` · `card_bill` · `sip` · `rent` · `premium` · `salary` · `maturity` · `valuation_due` · …), `amount?`, `ccy`, `schedule`, `autopay`, `grace_days`, `payer?`, `ends_at?` | Any expected, dated money tied to a record or a member (§4.9); income commitments accept dated future changes (§11, MA-96). |
 | **CheckIn** | `id` (`commitment#due_date`), `status` (`open` · `answered` · `assumed` · `overdue`), `message_id`, `answer?`, `answered_by?`, `event_id?` | One occurrence of a commitment, created once by a conditional put; answered by a tap, a short flow or a statement (§4.9). |
 | **PlanItem** | `plan_item_id`, `effect` (`new_flow` · `change_flow` · `record_event`), `type` (`income` · `spend`), `member_id`, `for_member?`, `category`, `one_off` or `recurring` (`monthly` · `termly` · `yearly`), `start`, `end?` (a date, after N months, until an age, or open), `amount`, `ccy`, `growth` (a fixed `growth_pct`, the category's prior, or none), `target_ref?` (the commitment, record or category a `change_flow` changes and how: set to, or changed by an amount or a percentage; the record a `record_event` acts on), `funded_from?`, `source_text`, `status` (`active` · `paused` · `done`), `version`, `created_by` | A future change for the Projection, an admin's alone (§4.5, §6): a new flow, a change to an existing flow from a date, or an event on a record such as a loan prepaid or closed. Every amount is take-home. `source_text` keeps the admin's own words (MA-261). |
@@ -591,11 +591,17 @@ without its audit row cannot happen. Each row says who (the member, or the
 system job), when, through what (a typed sentence, a button, a screenshot, a
 factsheet, a proposal from the agent, a schedule), which record, what it was
 before and what it is after, and which run made it. Rows are chained by hash,
-so a deleted or edited row breaks the chain and the weekly check says so.
+each row's hash taken over the last row's hash and its own content, and the weekly check walks them.
+The chain itself breaks only when an audit row is edited.
+A removed row leaves the next one following nothing, and the walk finds that
+too. An edit to a record or event item leaves its audit row as it was, so the
+chain stays whole and the reconciliation finds the disagreement. The chain is
+unkeyed, so it finds an edit only by someone who does not re-chain the rows
+after it. MA-397 anchors the chain (the head's hash copied where the app's role cannot write, or an HMAC key that role cannot read).
 The weekly walk of the chain, and the reconciliation that checks every record
-and event against its audit row, are MA-397's (Planned): an edit to a record
-or event item leaves its audit row as it was, so the chain stays whole and
-the reconciliation finds the disagreement.
+and event against its audit row, are MA-397's (Planned); its walk also checks
+each event's index copies against the event, each view against the fold of its
+events, and each kind's spec against its audit row.
 
 What counts as a change: records and their events, holdings, positions,
 transactions, accounts, corrections in place (`via: inline_edit`), check-in
@@ -724,7 +730,7 @@ phase 2 (MA-27, MA-28, MA-197) and every wealth phase after it adds only kinds.
 3. **History is events.** `Event {record, type, effective_date, payload{},
    source, actor, document_id?}`:
    - append-only;
-   - hash-chained with the audit log (§4.6);
+   - each written with its hash-chained audit row (§4.6); the chain covers the audit rows only;
    - never edited: a correction is a new event, and a reversal will be one
      too: a check-in's Undo writes it (MA-205) (§4.10);
    - a record's current state is the fold of its events through its kind's
@@ -744,8 +750,8 @@ with `Decimal` conversion at the wire boundary) and `mypy-boto3-dynamodb`
 (`boto3-stubs[dynamodb]`) under strict `pyright`, with a `TransactWriteUnit`
 builder that refuses to commit a mutation without its hash-chained audit row
 (built in MA-270; MA-27 built the write service and a minimal `AuditEvent`,
-whose row today carries a `via` taken from the event's source, not yet
-§4.1's values, and an empty `run_id`; MA-28 brings both, with the test that
+whose row today carries a `via` from the event's source (`chat` for a kind), and no `run_id`,
+not yet §4.1's values; MA-28 brings both, with the test that
 fails a write around the service), a client guard that refuses `Scan`, and HMAC-signed opaque cursor
 tokens for pagination. The key that signs the cursors is a secret: an SSM
 SecureString made by Terraform with a write-only placeholder and put by Arun by
@@ -781,9 +787,9 @@ review round 2, R2-f7).
 `register`'s audit row records the kind and its version, the owners with
 their shares, `ccy`, `country`, `liquidity`, the parent, the instrument, the
 opening date, the attributes and the figure; an event's row records its seq,
-its effective date, its type and its payload. Today the row carries a `via`
-taken from the event's source, not yet §4.1's values, and an empty
-`run_id`; MA-28 brings both.
+its effective date, its type and its payload. Today the row carries
+a `via` from the event's source (`chat` for a kind), and no `run_id`,
+not yet §4.1's values; MA-28 brings both.
 
 `services/record_queries.py` reads under §4.5's rule, from `domain/access.py`:
 the household's owner or an admin sees every record, a member their own and those of
@@ -942,7 +948,10 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   a plan item's included, takes the second check; a plan item that pays the
   deleted record pauses with it and returns on restore; Audit offers an
   admin "Restore it in the chat" (MA-309 g1, Arun, 1 Dec 2026). A saved
-  change offers Undo to admins until the record next changes (MA-34 e1).
+  change offers Undo to admins until the record next changes (MA-34 e1); that
+  Undo, and a close's (MA-309), waits on MA-205's open question (Reversal
+  phase): whether the reversal event it writes comes in phase 2 with the one
+  write service (MA-201), or in phase 4 with MA-205.
   Nothing is ever erased.
 - **Nothing can be added or deleted in place,** and a derived figure (an
   EMI, a maturity value, net worth) is not editable: its inputs are.
@@ -2470,7 +2479,7 @@ Terraform module (MA-231), so code and the dashboard name them once.
 | Tools | `ToolErrors` (the tool in the line; latency from the spans) | errors above 5% of calls in an hour; a tool's p95 over 10 s, from the spans |
 | Quality | `ProposalsCancelled` (confirmed in the line) | cancelled above a third of proposals in a day |
 | Delivery | `StreamResyncs`, `PushFailures` | any resync; push failures over 5 in an hour |
-| Data | `PriceFreshnessDays` (the oldest; the instrument in the line), `AuditChainOk` | a price older than two days; the chain failing its weekly check (the walk and the reconciliation of records and events with their audit rows, MA-397, Planned) |
+| Data | `PriceFreshnessDays` (the oldest; the instrument in the line), `AuditChainOk` | a price older than two days; the chain failing its weekly check (the walk of the anchored chain and the reconciliation of records, events, index copies, views and kinds with their audit rows, MA-397, Planned) |
 | The doors (MA-234) | `ClientFirstWord` (ms; the door and the version in the line), `ClientErrors`, `ClientCrashes` | first word p95 over 5 s for an hour; any crash in prod |
 
 **One dashboard per environment** (three are free), eight panels: *today*
@@ -3264,7 +3273,7 @@ a daily digest instead.
 | Batch judging | Message Batches for the overnight eval judges (§21.4) | Half price; overnight latency is fine |
 | Data feeds | One `PriceSource` contract, a plugin per feed, the chain per kind a setting, prices only to value holdings; yfinance and Twelve Data's free tier first, free websites where their terms allow, EODHD only as a last resort on an admin's approval | Local development is free and keyless; a paid feed is a configuration change, not a code change; two configured feeds can be compared before one is trusted |
 | Conversation | Guided flows with buttons, one question per message, `ask_user` and a `PendingAction` row per open flow, keyed by flow id, with a day's expiry; Confirm before every write; a plan with one Confirm for multi-record changes | A layman answers taps, not forms; nothing is saved by surprise |
-| Audit | An append-only, hash-chained `AuditEvent` in the same transaction as every record change; an Audit page and `get_audit` | A change without an audit row cannot happen; the chain shows tampering |
+| Audit | An append-only, hash-chained `AuditEvent` in the same transaction as every record change; an Audit page and `get_audit` | A change without an audit row cannot happen; the chain shows an edited audit row, and MA-397 anchors the chain so a re-chained rewrite shows too (Planned) |
 | Observability | A `RunRecord` per run of every Lambda, with tokens and cost from the API's own counts; one OpenTelemetry trace from the door through the queues and the agent to the model and back, continued by every hop and never sampled; the AWS Lambda Layer for OpenTelemetry in the image, Transaction Search and Application Signals; model and tool spans in the open GenAI conventions, with no prompt, reply, figure or name in CloudWatch; Powertools for logs and metrics, not its Tracer; sixteen metrics, one dashboard per environment; alarms to the chat; an Activity page (§9; MA-230, 26 Oct 2026) | What the agent did and spent is visible without opening the AWS console, a message can be followed from the tap to the push, and the watching costs about £2.50 a month |
 | App sessions | In the web app, v2's `HttpOnly`, `SameSite=Strict` session cookie on the api's host. In the iOS app, Cognito tokens in the Keychain, this device only; five-minute access tokens, rotating refresh tokens; a `Device` row per signed-in device; the api's authorizer checks token, status and epoch on every call and when a stream opens, and the stream again every 60 seconds; the second check a fresh, server-verified assertion | Sign-out and pause take effect on the next request; nothing a lost phone holds outlives a sign-out |
 | Apple and Google sign-in | Native Sign in with Apple and Google's iOS SDK, one Google iOS client per environment; a second sign-in added from You while signed in | One identity per member across Apple, Google and passkeys; Apple's own button first, as its guidelines ask of an app that offers Google |

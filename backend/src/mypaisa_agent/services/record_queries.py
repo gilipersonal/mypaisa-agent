@@ -1,9 +1,10 @@
 """Reading the household's records and their history, under §4.5's rule (MA-27, MA-33).
 
 Every read is made under the asker's own household, so another household is never read; within it, `can_see`
-decides: an owner and an admin see every record, a member sees their own and those of members who share their
-detail, a viewer sees only those of members who share their detail. A record the asker may not see is not found, so
-its existence is not told. Masking a viewer's figures is §11's, at the API and on the screens (MA-388 on), not here.
+decides: the household's owner and an admin see every record, a member sees their own and those of members who share
+their detail, a viewer sees only those of members who share their detail. A record the asker may not see is not
+found, so its existence is not told. Masking a viewer's figures is §11's, at the API and on the screens (MA-388 on),
+not here.
 
 A question on the household's history is one Query for an asker who sees everything. For anyone else, the service
 reads on until it holds a page of events the asker may see, and the page token it hands back is always positioned at
@@ -208,15 +209,15 @@ class RecordQueryService:
         return await self._seen(asker, pid, ask, limit, cursor)
 
     async def _seen(self, asker: _Asker, portfolio_id: str, ask: Ask, limit: int, cursor: str | None) -> EventPage:
-        """A page of up to `limit` events the asker may see, in key order. An owner or an admin sees every event: one
-        Query, its page as it comes. Anyone else: pages of up to `MAX_PAGE` are read until `limit` visible events are
-        held or the index ends. The token handed back is the mark of the last event returned when the read stopped
-        inside a page, else that page's own cursor, which is then positioned at that same event; `None` at the end.
-        So no token is ever positioned at an event the asker may not see, and no page is empty while carrying one.
+        """A page of up to `limit` events the asker may see, in key order. The household's owner or an admin sees every
+        event: one Query, its page as it comes. Anyone else: pages of up to `MAX_PAGE` are read until `limit` visible
+        events are held or the index ends. The token handed back is the mark of the last event returned when the read
+        stopped inside a page, else that page's own cursor, which is then positioned at that same event; `None` at the
+        end. So no token is ever positioned at an event the asker may not see, and no page is empty while carrying one.
 
         What it does not hide: a member's read costs, in latency and in read capacity, every event it passes over,
         those the member may not see included. So how long a read takes tells roughly how many hidden events it
-        passed."""
+        passed. Planned: MA-398 bounds the read and hides its cost."""
         if asker.member.sees_everything:
             return _bare(await ask(limit, cursor))
         visible = {r.record_id for r in await self._records.all(portfolio_id) if asker.sees(r)}

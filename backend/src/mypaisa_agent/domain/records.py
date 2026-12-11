@@ -28,7 +28,8 @@ from mypaisa_agent.domain.money import Currency, Money
 
 FULL_SHARE = Decimal(100)
 # Shares are added in this context, which traps any rounding. Every share is storable and in (0, 100], so its digits
-# run from the hundreds down to 1E-130: a sum of fewer than 10**60 of them needs at most about 193 digits, and is exact.
+# run from the hundreds down to 1E-165, the serializer's floor (`storable`): a sum of fewer than 10**32 of them stays
+# below 10**34, so its digits run from 1E+33 down to 1E-165, at most 199 of them, and it is exact.
 _EXACT = Context(prec=200, traps=[Inexact, Rounded])
 
 

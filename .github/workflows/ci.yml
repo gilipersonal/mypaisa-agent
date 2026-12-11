@@ -100,6 +100,13 @@ jobs:
     # Every ledger runs here (review_regress.py --every); MA-194's alone takes about 7 minutes, and on 1 Dec 2026 a clean
     # run of all 205 checks was cancelled three seconds after its summary at 10 minutes (MA-370). 20 leaves room.
     timeout-minutes: 20
+    # AWS's own DynamoDB Local, as the Backend job has it: ledger checks that run the integration tests (MA-27's
+    # r1-f1, r1-c3, r2-f1, r2-f2) reach it on 127.0.0.1:8000 (MA-27 round 3, R3-a1).
+    services:
+      ddb:
+        image: amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86
+        ports:
+          - "8000:8000" # the runner is ephemeral and holds no data; the laptop binds 127.0.0.1 alone (compose.yaml)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

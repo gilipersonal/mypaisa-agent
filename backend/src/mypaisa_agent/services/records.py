@@ -1,9 +1,9 @@
 """The one write service (ARCHITECTURE §4.10; MA-27, MA-33): every change to the household's records goes through it.
 
-It checks who is writing (only an owner or an admin, MA-307 and MA-308), checks the change against its kind's spec
-(the fields, their types, what may be corrected in place, the events the kind takes, the owners and their shares),
-folds the change into the record's view with the wealth library, and hands the record, its event, its view and its
-audit row to the unit of work, which writes them in one transaction or not at all. Nothing is overwritten: a
+It checks who is writing (only the household's owner or an admin, MA-307 and MA-308), checks the change against its
+kind's spec (the fields, their types, what may be corrected in place, the events the kind takes, the owners and their
+shares), folds the change into the record's view with the wealth library, and hands the record, its event, its view
+and its audit row to the unit of work, which writes them in one transaction or not at all. Nothing is overwritten: a
 correction in place is an event like any other.
 
 No event, the opening included, is dated after the household's today, worked out from the clock on Europe/London
@@ -96,7 +96,7 @@ class RecordWriteService:
             msg = "You are not a member of this household."
             raise ForbiddenError(msg)
         if not member.writes:
-            msg = "Only an owner or an admin changes the records."
+            msg = "Only the household's owner or an admin changes the records."
             raise NotAWriterError(msg)
         return member
 

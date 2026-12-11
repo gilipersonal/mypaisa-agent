@@ -60,7 +60,9 @@ Give the reviewer this, word for word:
   `severity`, `blocking`, `lane`, `anchor`, `evidence`, `status`), with the
   round's `review_approval`, `gate_results`, `deferred_gates` and
   `next_round`, and the round's `range` (the `git diff` range it covered),
-  then runs `python3 scripts/review_regress.py --state MA-<n>`. Those
+  then runs `python3 scripts/review_regress.py --state MA-<n>`, which
+  refuses a fixed blocking finding no ledger entry holds:
+  a fixed blocking finding needs its own ledger entry, or a `ledger` field naming the entry or entries that hold it. Those
   per-round fields are type-checked whenever present and required on every
   round from MA-303's own rounds on; `--state` may run before round 1, since
   a story with no state file has had no rounds yet.

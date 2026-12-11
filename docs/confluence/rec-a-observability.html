@@ -80,7 +80,7 @@
 <tr><td>Tools</td><td><code>ToolErrors</code> (the tool in the line; latency from the spans)</td><td>errors above 5% of calls in an hour; a tool&#x27;s p95 over 10 s, from the spans</td></tr>
 <tr><td>Quality</td><td><code>ProposalsCancelled</code> (confirmed in the line)</td><td>cancelled above a third of proposals in a day</td></tr>
 <tr><td>Delivery</td><td><code>StreamResyncs</code>, <code>PushFailures</code></td><td>any resync; push failures over 5 in an hour</td></tr>
-<tr><td>Data</td><td><code>PriceFreshnessDays</code> (the oldest; the instrument in the line), <code>AuditChainOk</code></td><td>a price older than two days; the chain failing its weekly check (the walk and the reconciliation of records and events with their audit rows, MA-397, Planned)</td></tr>
+<tr><td>Data</td><td><code>PriceFreshnessDays</code> (the oldest; the instrument in the line), <code>AuditChainOk</code></td><td>a price older than two days; the chain failing its weekly check (the walk of the anchored chain and the reconciliation of records, events, index copies, views and kinds with their audit rows, MA-397, Planned)</td></tr>
 <tr><td>The doors (MA-234)</td><td><code>ClientFirstWord</code> (ms; the door and the version in the line), <code>ClientErrors</code>, <code>ClientCrashes</code></td><td>first word p95 over 5 s for an hour; any crash in prod</td></tr>
 </tbody>
 </table>

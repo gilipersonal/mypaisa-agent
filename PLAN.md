@@ -847,7 +847,9 @@ Claude's:
 - **The review rule fits Antigravity (MA-306):** the design-board lessons
   move, with their numbers, from `.claude/rules/independent-review.md` to
   `docs/qa/checklist.md`, the checklist MA-304's QA applies, so the rule
-  stays under the 24 KB an Antigravity rule holds (Arun, 2 Nov 2026).
+  fitted the 24 KB an Antigravity rule holds (Arun, 2 Nov 2026). It passed
+  24 KB again at MA-387; MA-399 moves lessons out and adds the check that
+  keeps it under.
 - **MyPaisa is a wealth tracker only (MA-307):** Arun, 2 Nov 2026: "remove
   the Holding market forecast and prediction part completely. Including
   signs of buy/add/sell call." The rules engine, stances and every buy,
@@ -980,6 +982,10 @@ Claude's:
   (MA-34, MA-36), the currency check (MA-156), corrections (MA-201) and deleting
   in the chat (MA-309); each built on its own branch from its pick (Arun, 1 Dec
   2026: "lets build all the UI for webapp and PWA").
+- **The review rule back under 24 KB (MA-399):** `.claude/rules/independent-review.md`
+  passed the 24 KB an Antigravity rule can hold at MA-387; lessons move out,
+  as MA-306 moved the design-board ones, and a check keeps the rule under it;
+  found in MA-27's review.
 - **Already done:** the architecture and its records (MA-106, MA-112,
   MA-138, MA-141, MA-150), plan-sync (MA-155) and the opt-in review (MA-157).
 
@@ -1403,9 +1409,9 @@ maths arrives.
   attrs{}}`; an ISA account is a record and its funds are child records;
   `Instrument` stays the shared market reference. History is events: `Event
   {record, type, effective_date, payload{}, source, actor, document_id?}`,
-  append-only, hash-chained with the audit log and never edited (a
-  correction is a new event, and a reversal will be one too: a check-in's
-  Undo writes it, MA-205);
+  append-only and never edited (a correction is a new event, and a
+  reversal will be one too: a check-in's Undo writes it, MA-205),
+  each written with its hash-chained audit row (§4.6); the chain covers the audit rows only;
   current state is the fold of its
   events through the kind's handlers. Figures are views: each record's value
   series, `NetWorth`, the budget month, commitments due and projection runs
@@ -1599,8 +1605,17 @@ maths arrives.
   token still sits on an event they may see.
 - **The weekly audit walk (MA-397, `ARCHITECTURE.md` §4.6, §9):** a weekly
   job walks the audit chain and checks every record and event against its
-  audit row, so an edited audit row breaks the chain and an edited record or
-  event is found by its audit row.
+  audit row, so an edited audit row is found by the chain and an edited
+  record or event by its audit row. The chain is unkeyed, so it finds an edit
+  only by someone who does not re-chain the rows after it; MA-397 anchors the chain
+  (the head's hash copied where the app's role cannot write, or an HMAC key
+  that role cannot read), and its walk also checks each event's index copies
+  against the event, each view against the fold of its events, and each
+  kind's spec against its audit row.
+- **The registry's edges in the records (MA-400, `ARCHITECTURE.md` §4.1,
+  §4.5, §11):** the records say what the registry does at its edges: TTL
+  deadlines, Powertools items, early lookups, viewer masking by phase,
+  valuation history and the explainers; found in MA-27's review.
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the
@@ -1743,8 +1758,7 @@ amortisation cases to the penny; events replayed in order, with hypothesis;
 preclosure and prepayment what-ifs; a loan started from a balance checkpoint;
 one check-in per due occurrence, however often the job runs; Paid with Undo;
 Not yet asking again, then overdue; Paid off in full closing the record and
-ending the commitment; several due on one card; a joint record's payer asked
-and the other owner told; no amount on the lock screen; an autopay
+ending the commitment; several due on one card; for a joint record, the admins asked, the card naming the payer; every other owner who may see the record sees it pending; no amount on the lock screen; an autopay
 commitment assumed paid and listed in the digest; notifications near ten a
 week on the seeded household; a card payment counted as a transfer; the Debts
 and one-loan screens at both doors, including local Maestro `p04` simulated APNs
