@@ -3493,6 +3493,8 @@
         "backend/pyproject.toml",
         "backend/CLAUDE.md",
         "backend/tests/fakes.py",
+        "backend/tests/seed_fakes.py",
+        "backend/tests/seedkit.py",
         "backend/tests/unit/test_seed_*.py",
         "backend/tests/unit/test_system_writes.py",
         "backend/tests/unit/test_layer_contracts.py",
