@@ -487,10 +487,11 @@
 	box-sizing: border-box;
 	padding: 6px;
 	border-radius: 14px;
-	background: var(--mp-surface);
+	/* a menu's raised paper (MA-413 1a) */
+	background: var(--mp-raised);
 	box-shadow:
-		0 0 0 1px var(--mp-line),
-		0 18px 44px rgba(0, 0, 0, 0.2);
+		0 0 0 1px var(--mp-raised-line),
+		var(--mp-shadow-raised);
 	display: flex;
 	flex-direction: column;
 }
@@ -512,7 +513,7 @@
 	color: var(--mp-ink-2);
 }
 .pmi[data-highlighted] {
-	background: var(--mp-surface-2);
+	background: var(--mp-raised-hover);
 	font-weight: 600;
 }
 .pmi[data-highlighted] .lc {

@@ -202,7 +202,8 @@
 	}
 }
 
-/* a menu on the web: a popover on paper, never glass (as the Projection's title menu, MA-301 a 1b) */
+/* a menu on the web: a popover on paper, never glass (as the Projection's title menu, MA-301 a 1b), on its own raised
+   paper with a firmer edge and a deeper shadow, so it reads as a layer above the cards in light and dark (MA-413 1a) */
 .vpop {
 	z-index: 30;
 	width: 296px;
@@ -210,12 +211,11 @@
 	box-sizing: border-box;
 	padding: 6px;
 	border-radius: 14px;
-	background: var(--mp-surface);
+	background: var(--mp-raised);
 	color: var(--mp-ink);
 	box-shadow:
-		0 0 0 1px var(--mp-line),
-		var(--mp-shadow),
-		var(--mp-shadow);
+		0 0 0 1px var(--mp-raised-line),
+		var(--mp-shadow-raised);
 	display: flex;
 	flex-direction: column;
 	outline: none;
@@ -266,6 +266,15 @@
 		background: var(--mp-surface-2);
 	}
 }
+/* on a menu's raised paper a row lifts to its own hover (surface-2 would look like a dent in dark, MA-413 1a) */
+:is(.vpop, .vsheet) .vm-i:is([data-highlighted], :active:not(:disabled)) {
+	background: var(--mp-raised-hover);
+}
+@media (hover: hover) {
+	:is(.vpop, .vsheet) .vm-i:hover:not(:disabled, [data-disabled]) {
+		background: var(--mp-raised-hover);
+	}
+}
 /* a currency the records cannot show yet: listed, named as not available, never chosen */
 .vm-i:disabled,
 .vm-i[data-disabled] {
@@ -314,7 +323,7 @@
 .vm-f {
 	margin: 4px 6px 0;
 	padding: 10px 6px 6px;
-	border-top: 1px solid var(--mp-line);
+	border-top: 1px solid var(--mp-raised-line);
 	font: 400 13px/18px var(--mp-font);
 	color: var(--mp-ink-2);
 	text-wrap: pretty;
@@ -337,6 +346,11 @@
 	flex-direction: column;
 	color: var(--mp-ink);
 	outline: none;
+	/* the menu's raised paper, as a sheet (MA-413 1a) */
+	background: var(--mp-raised);
+	box-shadow:
+		0 -1px 0 var(--mp-raised-line),
+		0 -8px 40px rgba(0, 0, 0, 0.18);
 }
 /* a swipe down from the sheet's top closes it; the rows below still scroll */
 .vsheet > .mp-grabber,
@@ -369,7 +383,7 @@
 	.vpop {
 		box-shadow:
 			0 0 0 1px var(--mp-ink-3),
-			var(--mp-shadow);
+			var(--mp-shadow-raised);
 	}
 	.vm-f {
 		border-top-color: var(--mp-ink-3);

@@ -15027,7 +15027,7 @@
         "8.4"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "app",
@@ -15038,30 +15038,19 @@
           "project": "app",
           "file": "Web v5 · Menus 1a.dc.html",
           "board": "Browser · Menus 1a, whose view open over Home, Reading · Dark"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 · Menus 1b.dc.html",
-          "board": "Browser · Menus 1b, whose view open over Home, Reading · Light"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 · Menus 1b.dc.html",
-          "board": "Browser · Menus 1b, whose view open over Home, Reading · Dark"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 · Menus 1c.dc.html",
-          "board": "Browser · Menus 1c, whose view open over Home, Reading · Light"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 · Menus 1c.dc.html",
-          "board": "Browser · Menus 1c, whose view open over Home, Reading · Dark"
         }
       ],
-      "code": [],
-      "notes": "Filed 11 Dec 2026 on Arun's word, with a screenshot of Whose view open over one asset's sheet in dark: \"When drop downs appear, it seems to get lost in the background for visibility... can we do something (both in light and dark mode\". Every .vpop menu is drawn on --mp-surface, the cards' own paper. Options round: docs/design/reviews/MA-413/ (1a raised paper, recommended; 1b dim the page; 1c edge and band); no code before Arun's pick."
+      "code": [
+        "web/src/lib/styles/tokens.css",
+        "web/src/lib/components/header/header.css",
+        "web/src/lib/styles/audit.css",
+        "web/src/lib/styles/projection.css",
+        "web/src/lib/styles/plans.css",
+        "web/src/lib/styles/admin.css",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Theme/MPColor.swift",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/raised*.colorset/**"
+      ],
+      "notes": "Filed 11 Dec 2026 on Arun's word, with a screenshot of Whose view open over one asset's sheet in dark: \"When drop downs appear, it seems to get lost in the background for visibility... can we do something (both in light and dark mode\". Every .vpop menu is drawn on --mp-surface, the cards' own paper. Options round: docs/design/reviews/MA-413/ (1a raised paper, recommended; 1b dim the page; 1c edge and band). Picked: 1a (Arun, 11 Dec 2026: \"1a\"): four tokens and every web menu on the raised paper, the phone sheet too; the iOS colour assets made."
     },
     {
       "key": "MA-384",

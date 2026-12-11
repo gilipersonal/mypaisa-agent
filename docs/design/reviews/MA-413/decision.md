@@ -103,4 +103,11 @@ popover (`.xw-pop`) and the ⌘K palette, which float on their own styles; the p
 
 ## The pick
 
-Pick: pending.
+Pick: **1a, raised paper** (Arun, 11 Dec 2026: "1a").
+
+Built on this branch: the four tokens (`--mp-raised`, `--mp-raised-line`, `--mp-raised-hover`, `--mp-shadow-raised`)
+in `ds-v1/tokens.css`, its app-v1 and ios-v1 copies and `web/src/lib/styles/tokens.css`, and the iOS colour assets
+(`scripts/ios_tokens.py`, which skips the shadow as it skips the card's); every web menu on the raised paper: the
+header's and Audit's (`.vpop`, `header.css`, `audit.css`), the phone sheet (`.vsheet`, Audit's `.au-fsheet`), the
+Projection's title menu (`.tpop`), the Plans row menu (`.pmenu`) and the Admin people menu (`.ad-menu`), each row's
+hover on `--mp-raised-hover`. The XIRR popover (`.xw-pop`) is a small dialog, not a menu, and keeps its paper.

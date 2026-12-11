@@ -1648,11 +1648,13 @@
 	padding-top: 14px;
 	border-top: 1px solid var(--mp-line);
 }
-/* a menu or a sheet drawn outside the page keeps its own paper, not the page's ground */
-.mp.vpop,
+/* a menu or a sheet drawn outside the page keeps its own paper, not the page's ground: a menu's is raised (MA-413 1a) */
+.mp.vpop {
+	background: var(--mp-raised);
+}
 .mp.au-viewer {
 	background: var(--mp-surface);
 }
 .mp.au-fsheet {
-	background: var(--mp-surface);
+	background: var(--mp-raised);
 }
