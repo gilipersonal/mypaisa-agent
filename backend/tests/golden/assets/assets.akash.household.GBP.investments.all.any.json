@@ -1,0 +1,1165 @@
+{
+  "admin": true,
+  "adminName": "Akash",
+  "currency": "GBP",
+  "empty": false,
+  "filters": {
+    "country": "all",
+    "kind": "investments",
+    "matures": "any"
+  },
+  "groups": [
+    {
+      "all": {
+        "href": "/assets/kind/investments",
+        "label": "Show all 30 investments"
+      },
+      "count": 30,
+      "id": "investments",
+      "label": "Investments · 30",
+      "line": "1 from pay-ins · 29 at the default",
+      "name": "Investments",
+      "noun": {
+        "many": "investments",
+        "one": "investment"
+      },
+      "rest": {
+        "narrow": {
+          "label": "The other 25 investments",
+          "total": {
+            "amount": "78440",
+            "currency": "GBP"
+          }
+        },
+        "wide": {
+          "label": "The other 22 investments",
+          "total": {
+            "amount": "55010",
+            "currency": "GBP"
+          }
+        }
+      },
+      "rows": [
+        {
+          "fig": {
+            "amount": "37065",
+            "currency": "GBP"
+          },
+          "href": "/assets/share_1",
+          "id": "share_1",
+          "lead": "ST",
+          "name": "Stocks and shares ISA",
+          "note": "Akash · ISA",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "22925",
+            "currency": "GBP"
+          },
+          "href": "/assets/balanced",
+          "id": "balanced",
+          "lead": "BA",
+          "name": "Balanced (BlackRock MyMap 5)",
+          "note": "Akash · ISA · Monzo",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "15949",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "1757273",
+            "currency": "INR"
+          },
+          "href": "/assets/share_14",
+          "id": "share_14",
+          "lead": "WE",
+          "name": "Websol",
+          "note": "Akash · India",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "10977",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "1209408",
+            "currency": "INR"
+          },
+          "href": "/assets/share_11",
+          "id": "share_11",
+          "lead": "TC",
+          "name": "TCS",
+          "note": "Joint · India",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "10702",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "1179201",
+            "currency": "INR"
+          },
+          "href": "/assets/share_18",
+          "id": "share_18",
+          "lead": "AD",
+          "name": "Adani Ports & SEZ",
+          "note": "Akash · India",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "8982",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "989634",
+            "currency": "INR"
+          },
+          "href": "/assets/share_7",
+          "id": "share_7",
+          "lead": "IN",
+          "name": "Infosys",
+          "note": "Joint · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "69458",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "7577",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "834874",
+            "currency": "INR"
+          },
+          "href": "/assets/share_5",
+          "id": "share_5",
+          "lead": "CI",
+          "name": "Cipla",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "70862",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "6871",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "757018",
+            "currency": "INR"
+          },
+          "href": "/assets/share_17",
+          "id": "share_17",
+          "lead": "TA",
+          "name": "Tata Steel",
+          "note": "Joint · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "71569",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "5775",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "636274",
+            "currency": "INR"
+          },
+          "href": "/assets/mutual_fund_1",
+          "id": "mutual_fund_1",
+          "lead": "MU",
+          "name": "Mutual funds · Akash",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "72665",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "49235",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "5101",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "561995",
+            "currency": "INR"
+          },
+          "href": "/assets/ppfas",
+          "id": "ppfas",
+          "lead": "PP",
+          "name": "Parag Parikh Flexi Cap",
+          "note": "Mashu · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "73339",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "49909",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "xirr",
+            "text": "XIRR 10.7% · From pay-ins",
+            "tone": "neutral"
+          }
+        },
+        {
+          "alt": {
+            "amount": "5026",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "553743",
+            "currency": "INR"
+          },
+          "href": "/assets/share_3",
+          "id": "share_3",
+          "lead": "AX",
+          "name": "Axis Bank",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "73414",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "49984",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "4971",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "547689",
+            "currency": "INR"
+          },
+          "href": "/assets/share_22",
+          "id": "share_22",
+          "lead": "LA",
+          "name": "Laurus Labs",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "73469",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "50039",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "4517",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "497642",
+            "currency": "INR"
+          },
+          "href": "/assets/share_2",
+          "id": "share_2",
+          "lead": "AU",
+          "name": "Aurobindo Pharma",
+          "note": "Joint · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "73923",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "50493",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "4175",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "459949",
+            "currency": "INR"
+          },
+          "href": "/assets/share_4",
+          "id": "share_4",
+          "lead": "BI",
+          "name": "Biocon",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "74265",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "50835",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "3678",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "405251",
+            "currency": "INR"
+          },
+          "href": "/assets/share_20",
+          "id": "share_20",
+          "lead": "UT",
+          "name": "UTI AMC",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "74762",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "51332",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "3511",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "386808",
+            "currency": "INR"
+          },
+          "href": "/assets/mutual_fund_2",
+          "id": "mutual_fund_2",
+          "lead": "MU",
+          "name": "Mutual funds · Mashu",
+          "note": "Mashu · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "74929",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "51499",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "3127",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "344571",
+            "currency": "INR"
+          },
+          "href": "/assets/share_10",
+          "id": "share_10",
+          "lead": "SU",
+          "name": "Suzlon",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "75312",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "51882",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "3074",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "338739",
+            "currency": "INR"
+          },
+          "href": "/assets/share_9",
+          "id": "share_9",
+          "lead": "RE",
+          "name": "Reliance",
+          "note": "Joint · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "75365",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "51935",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "2822",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "310910",
+            "currency": "INR"
+          },
+          "href": "/assets/share_8",
+          "id": "share_8",
+          "lead": "IR",
+          "name": "IRCTC",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "75618",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "52188",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "2554",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "281349",
+            "currency": "INR"
+          },
+          "href": "/assets/share_19",
+          "id": "share_19",
+          "lead": "VO",
+          "name": "Vodafone Idea",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "75886",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "52456",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "2344",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "258290",
+            "currency": "INR"
+          },
+          "href": "/assets/share_6",
+          "id": "share_6",
+          "lead": "HD",
+          "name": "HDFC Bank",
+          "note": "Joint · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "76095",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "52665",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "1612",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "177660",
+            "currency": "INR"
+          },
+          "href": "/assets/infosys",
+          "id": "infosys",
+          "lead": "IF",
+          "name": "Infosys",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "76827",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "53397",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "1304",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "143719",
+            "currency": "INR"
+          },
+          "href": "/assets/share_15",
+          "id": "share_15",
+          "lead": "LA",
+          "name": "Larsen & Toubro",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "77135",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "53705",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "512",
+            "currency": "GBP"
+          },
+          "href": "/assets/nasdaq",
+          "id": "nasdaq",
+          "lead": "NQ",
+          "name": "NASDAQ 100 ETF",
+          "note": "Mashu · ISA",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "77928",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "54498",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "304",
+            "currency": "GBP"
+          },
+          "href": "/assets/robotics",
+          "id": "robotics",
+          "lead": "RB",
+          "name": "Robotics ETF",
+          "note": "Akash · GIA",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "78136",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "54706",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "212",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "23369",
+            "currency": "INR"
+          },
+          "href": "/assets/share_16",
+          "id": "share_16",
+          "lead": "LU",
+          "name": "Lupin",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "78228",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "54798",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "190",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "20918",
+            "currency": "INR"
+          },
+          "href": "/assets/share_21",
+          "id": "share_21",
+          "lead": "IC",
+          "name": "ICICI Bank",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "78250",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "54820",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "188",
+            "currency": "GBP"
+          },
+          "href": "/assets/silver",
+          "id": "silver",
+          "lead": "AG",
+          "name": "Silver ETC",
+          "note": "Akash · GIA",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "78252",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "54822",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "13",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "1486",
+            "currency": "INR"
+          },
+          "href": "/assets/share_13",
+          "id": "share_13",
+          "lead": "UR",
+          "name": "URJA Global",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "78426",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "54996",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "0",
+            "currency": "INR"
+          },
+          "href": "/assets/share_12",
+          "id": "share_12",
+          "lead": "UJ",
+          "name": "UJAAS",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 investments",
+              "total": {
+                "amount": "78440",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "55010",
+                "currency": "GBP"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        }
+      ],
+      "share": 0.149388254759039,
+      "shareText": "14.9%",
+      "tone": "c4",
+      "total": {
+        "amount": "176058",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "head": "87 assets in the UK and India",
+  "matching": "30 of 87 records",
+  "menus": [
+    {
+      "heading": "Kind",
+      "id": "kind",
+      "label": "Kind",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "All kinds"
+        },
+        {
+          "count": 5,
+          "id": "property",
+          "title": "Property"
+        },
+        {
+          "count": 5,
+          "id": "pensions",
+          "title": "Pensions"
+        },
+        {
+          "count": 30,
+          "id": "investments",
+          "title": "Investments"
+        },
+        {
+          "count": 30,
+          "id": "deposits",
+          "title": "Deposits"
+        },
+        {
+          "count": 17,
+          "id": "cash",
+          "title": "Cash"
+        }
+      ],
+      "value": "investments",
+      "valueLabel": "Investments"
+    },
+    {
+      "footer": "Where a record is held. Each is counted in its own currency; the totals are in the head’s.",
+      "heading": "Country",
+      "id": "country",
+      "label": "Country",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "UK and India"
+        },
+        {
+          "count": 16,
+          "id": "UK",
+          "sub": "held in pounds",
+          "title": "United Kingdom"
+        },
+        {
+          "count": 71,
+          "id": "IN",
+          "sub": "held in rupees",
+          "title": "India"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.",
+      "heading": "Matures or unlocks",
+      "id": "matures",
+      "label": "Matures",
+      "options": [
+        {
+          "count": 87,
+          "id": "any",
+          "title": "Any time"
+        },
+        {
+          "count": 11,
+          "id": "year",
+          "sub": "by Thu 2 Dec 2027",
+          "title": "Within a year"
+        },
+        {
+          "count": 11,
+          "id": "five",
+          "sub": "by Tue 2 Dec 2031",
+          "title": "1 to 5 years"
+        },
+        {
+          "count": 11,
+          "id": "later",
+          "sub": "5 pensions, at 57 and 60",
+          "title": "After 5 years"
+        },
+        {
+          "count": 54,
+          "id": "none",
+          "sub": "nothing matures or unlocks",
+          "title": "No date"
+        }
+      ],
+      "value": "any"
+    }
+  ],
+  "summary": {
+    "foot": "Filters only change the view. Clear them to see all 87 records again; nothing here changes a record.",
+    "hero": {
+      "aside": "",
+      "line": "In pounds at £1 = ₹110.18 (ECB, Tue 1 Dec)",
+      "over": "Matching · 30 of 87 records",
+      "parts": [
+        {
+          "fig": {
+            "amount": "176058",
+            "currency": "GBP"
+          },
+          "id": "liquid",
+          "label": "Liquid now",
+          "note": "all 30"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "fixed",
+          "label": "Fixed term",
+          "note": "none"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "locked",
+          "label": "Locked",
+          "note": "none"
+        }
+      ],
+      "total": {
+        "amount": "176058",
+        "currency": "GBP"
+      },
+      "under": "Investments"
+    },
+    "maturing": {
+      "foot": "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.",
+      "rows": []
+    }
+  }
+}

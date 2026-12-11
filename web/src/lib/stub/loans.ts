@@ -108,9 +108,25 @@ export function depositValue(principal: number, rate: number, opened: string, ma
 	return done.at(-1)?.value ?? principal;
 }
 
+/** Why an XIRR has no rate (MA-217 Q4 c): the flows all go one way, or no yearly rate between −99% and 1,000% makes them
+ * meet. */
+export type NoRate = 'one_sided' | 'no_root';
+
+/** What solving dated flows gives: the rate, or none with its reason, and every step taken, as the working shows. */
+export interface Solve {
+	rate: number | null;
+	steps: number[];
+	reason?: NoRate;
+}
+
 /** XIRR (ARCHITECTURE §6): the yearly rate at which dated flows net to nothing, years counted as 365.25 days, by
- * Newton's method from 8%, with bisection if a step strays. Returns the rate and each Newton step, as the working shows. */
-export function xirr(flows: readonly { day: string; amount: number }[]): { rate: number; steps: number[] } {
+ * Newton's method from 8%, with bisection between −99% and 1,000% if a step strays. Returns the rate and each step,
+ * bisection's included, as the working shows. No rate (MA-217 Q4 c, the lead's rule of 11 Dec 2026, the same at both
+ * doors) when the flows lack money in or money out (`one_sided`), or (`no_root`) when the bisection's two ends have the
+ * same sign, when 50 steps end unconverged, or when the rate it converges to lies outside −99% to 1,000%. */
+export function xirr(flows: readonly { day: string; amount: number }[]): Solve {
+	if (!flows.some((f) => f.amount < 0) || !flows.some((f) => f.amount > 0))
+		return { rate: null, steps: [], reason: 'one_sided' };
 	const t0 = Date.parse(flows[0]?.day ?? '2000-01-01');
 	const years = flows.map((f) => (Date.parse(f.day) - t0) / (365.25 * 86_400_000));
 	const npv = (r: number) => sum(flows.map((f, i) => f.amount / Math.pow(1 + r, years[i] ?? 0)));
@@ -118,10 +134,12 @@ export function xirr(flows: readonly { day: string; amount: number }[]): { rate:
 		sum(flows.map((f, i) => (-(years[i] ?? 0) * f.amount) / Math.pow(1 + r, (years[i] ?? 0) + 1)));
 	let r = 0.08;
 	const steps = [r];
+	let converged = false;
 	for (let k = 0; k < 50; k++) {
 		let next = r - npv(r) / slope(r);
 		if (!Number.isFinite(next) || next <= -0.99) {
-			// bisection between -99% and 1000%
+			// bisection between -99% and 1000%, only where the flows change sign between them
+			if (npv(-0.99) * npv(10) > 0) return { rate: null, steps, reason: 'no_root' };
 			let lo = -0.99;
 			let hi = 10;
 			for (let j = 0; j < 200; j++) {
@@ -132,8 +150,13 @@ export function xirr(flows: readonly { day: string; amount: number }[]): { rate:
 			next = (lo + hi) / 2;
 		}
 		steps.push(next);
-		if (Math.abs(next - r) < 1e-9) break;
+		if (Math.abs(next - r) < 1e-9) {
+			converged = true;
+			break;
+		}
 		r = next;
 	}
-	return { rate: steps.at(-1) ?? r, steps };
+	const rate = steps.at(-1) ?? r;
+	if (!converged || rate < -0.99 || rate > 10) return { rate: null, steps, reason: 'no_root' };
+	return { rate, steps };
 }

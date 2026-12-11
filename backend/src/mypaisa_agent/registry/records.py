@@ -166,6 +166,12 @@ class DynamoRecords:
         items = await _every(self._table, keys.portfolio_pk(portfolio_id), keys.event_prefix(record_id))
         return [load(i, Event) for i in items]
 
+    async def all_events(self, portfolio_id: str) -> list[Event]:
+        """Every event of every record, in key order (record id, then seq): one Query, begins_with EVENT#, page after
+        page. The index items have their own prefixes, none beginning with EVENT#, so none is read here (MA-217)."""
+        items = await _every(self._table, keys.portfolio_pk(portfolio_id), keys.EVENT)
+        return [load(i, Event) for i in items]
+
 
 class DynamoEventQueries:
     """The six questions on the history, each one Query. A page's cursor is signed for its question and its range,

@@ -103,3 +103,18 @@ class RecordUnreadableError(UnavailableError):
     composed without it, and none is left out unsaid (MA-388)."""
 
     code = "record_unreadable"
+
+
+# Assets' reads raise these two (MA-217); the api answers each with its parent's status.
+class NoSettingsError(UnavailableError):
+    """The household has no settings stored, so no record's growth can be worked out: the default rate and the
+    property CAGR are the household's, never code's (MA-217 S12). The api answers it with a 503."""
+
+    code = "no_settings"
+
+
+class ViewerNotYetError(ForbiddenError):
+    """Assets are not shown to a viewer until MA-396 masks them: their words carry amounts, which masking the figures
+    alone would leave in sight (MA-217 S2). The api answers it with a 403."""
+
+    code = "not_for_viewers"

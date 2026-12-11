@@ -1,0 +1,79 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "1101800",
+    "currency": "INR"
+  },
+  "ask": "Ask about Fixed-rate saver · Nationwide",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked until Mon 14 Dec 2026",
+      "tone": "neutral"
+    }
+  ],
+  "id": "saver",
+  "kind": "asset",
+  "over": "Fixed-rate saver · UK · Mashu’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "10460",
+            "currency": "GBP"
+          },
+          "id": "at",
+          "label": "At maturity",
+          "note": "₹11,52,483 at today’s rate"
+        },
+        {
+          "id": "rate",
+          "label": "Rate",
+          "note": "a year",
+          "text": "4.6%"
+        },
+        {
+          "id": "matures",
+          "label": "Matures",
+          "note": "within the year",
+          "text": "Mon 14 Dec 2026"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Mashu’s"
+        }
+      ],
+      "title": "The record"
+    },
+    {
+      "kind": "callout",
+      "text": "Renew it, or pay it out: nothing is decided yet. MyPaisa asks Mashu on the day, Mon 14 Dec 2026.",
+      "title": "Still to be asked",
+      "tone": "ask"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Locked until Mon 14 Dec 2026 · UK",
+  "title": "Fixed-rate saver · Nationwide",
+  "update": "Update Fixed-rate saver · Nationwide",
+  "value": {
+    "amount": "10000",
+    "currency": "GBP"
+  }
+}

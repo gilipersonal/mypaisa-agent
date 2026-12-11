@@ -1,0 +1,298 @@
+{
+  "admin": true,
+  "ask": "Ask about Workplace pension · Aviva",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked until 57",
+      "tone": "neutral"
+    }
+  ],
+  "id": "workplace_pension_1",
+  "kind": "asset",
+  "over": "Workplace pension · UK · Akash’s",
+  "sections": [
+    {
+      "chart": {
+        "aria": "The two dated valuations from Mon 6 Jan 2025 to Wed 2 Sep 2026, joined at 18.8% a year",
+        "dots": [
+          {
+            "amount": {
+              "amount": "48440",
+              "currency": "GBP"
+            },
+            "x": 0,
+            "y": 0.41292936043686634
+          },
+          {
+            "amount": {
+              "amount": "64396",
+              "currency": "GBP"
+            },
+            "x": 1,
+            "y": 0.7529737904085136
+          }
+        ],
+        "kind": "line",
+        "legend": [
+          {
+            "key": "line",
+            "text": "The two dated valuations, joined at 18.8% a year"
+          }
+        ],
+        "value": [
+          [
+            0,
+            0.41292936043686634
+          ],
+          [
+            0.05132450331125828,
+            0.42812588124645
+          ],
+          [
+            0.09768211920529801,
+            0.4420439579069333
+          ],
+          [
+            0.1490066225165563,
+            0.4576690659071674
+          ],
+          [
+            0.1986754966887417,
+            0.47300910616067676
+          ],
+          [
+            0.25,
+            0.48909004275039347
+          ],
+          [
+            0.2996688741721854,
+            0.504877595361018
+          ],
+          [
+            0.3509933774834437,
+            0.521427658349294
+          ],
+          [
+            0.402317880794702,
+            0.5382213498132352
+          ],
+          [
+            0.4519867549668874,
+            0.5547086536487038
+          ],
+          [
+            0.5033112582781457,
+            0.571992264586616
+          ],
+          [
+            0.5529801324503312,
+            0.5889605497024433
+          ],
+          [
+            0.6043046357615894,
+            0.6067483724509157
+          ],
+          [
+            0.6556291390728477,
+            0.6247980443624201
+          ],
+          [
+            0.7019867549668874,
+            0.6413292438724062
+          ],
+          [
+            0.7533112582781457,
+            0.6598879703414401
+          ],
+          [
+            0.8029801324503312,
+            0.6781081075132651
+          ],
+          [
+            0.8543046357615894,
+            0.6972082445190356
+          ],
+          [
+            0.9039735099337748,
+            0.7159599146202391
+          ],
+          [
+            0.9552980132450332,
+            0.7356172566392571
+          ],
+          [
+            1,
+            0.7529737904085136
+          ]
+        ],
+        "xs": [
+          {
+            "at": 0,
+            "label": "Jan 2025"
+          },
+          {
+            "at": 0.5960264900662252,
+            "label": "2026"
+          },
+          {
+            "at": 1,
+            "label": "Sep 2026"
+          }
+        ],
+        "ys": [
+          {
+            "amount": true,
+            "at": 0.233061286423285,
+            "label": "£40k"
+          },
+          {
+            "amount": true,
+            "at": 0.6592889499625773,
+            "label": "£60k"
+          }
+        ]
+      },
+      "kind": "chart"
+    },
+    {
+      "aside": "tap the value to correct it",
+      "cols": 3,
+      "kind": "stats",
+      "note": "A pension counts as locked until the age it unlocks.",
+      "noteIcon": "info",
+      "stats": [
+        {
+          "id": "unlocks",
+          "label": "Unlocks",
+          "note": "at the age the scheme sets",
+          "text": "At 57"
+        },
+        {
+          "id": "valued",
+          "label": "Last valued",
+          "note": "the newer of 2 dated valuations",
+          "text": "Wed 2 Sep"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Akash’s"
+        }
+      ],
+      "title": "The pension"
+    },
+    {
+      "aside": "3 on record",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "64396",
+            "currency": "GBP"
+          },
+          "icon": "calendar-check",
+          "id": "valued-2026-09-02",
+          "note": "the newest statement",
+          "title": "Valuation · Wed 2 Sep 2026"
+        },
+        {
+          "fig": {
+            "amount": "48440",
+            "currency": "GBP"
+          },
+          "icon": "calendar-check",
+          "id": "valued-2025-01-06",
+          "note": "an earlier statement",
+          "title": "Valuation · Mon 6 Jan 2025"
+        },
+        {
+          "fig": {
+            "amount": "38752",
+            "currency": "GBP"
+          },
+          "icon": "file-question-mark",
+          "id": "undated",
+          "note": "a figure from an old sheet; XIRR leaves it out",
+          "title": "A figure with no date"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A pension statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Locked until 57 · valued Wed 2 Sep",
+  "title": "Workplace pension · Aviva",
+  "update": "Update Workplace pension · Aviva",
+  "value": {
+    "amount": "64396",
+    "currency": "GBP"
+  },
+  "valueEdit": {
+    "currency": "GBP",
+    "current": "64396",
+    "field": "value",
+    "kind": "amount",
+    "label": "Value of Workplace pension · Aviva",
+    "lead": "£",
+    "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+    "recordId": "workplace_pension_1",
+    "sub": "Valued Wed 2 Sep 2026"
+  },
+  "valueNote": "valued Wed 2 Sep",
+  "xirr": {
+    "method": "valuation_xirr",
+    "text": "XIRR 18.8% · From valuations",
+    "tone": "neutral",
+    "working": {
+      "heads": [
+        "Date and valuation",
+        "Amount",
+        "Years"
+      ],
+      "intro": "Each dated valuation, the first as money in and the newest as money out. The engine finds the yearly rate that makes them meet.",
+      "note": "Whatever was paid in between the two valuations counts as growth here, so this is the pension’s growth with its contributions in it. Years count 365.25 days; Claude only puts it into words.",
+      "rows": [
+        {
+          "fig": {
+            "amount": "48440",
+            "currency": "GBP",
+            "pre": "−"
+          },
+          "label": "Mon 6 Jan 2025 · an earlier statement",
+          "years": "0.00"
+        },
+        {
+          "fig": {
+            "amount": "64396",
+            "currency": "GBP",
+            "pre": "+"
+          },
+          "label": "Wed 2 Sep 2026 · the newest statement",
+          "years": "1.65"
+        },
+        {
+          "fig": {
+            "amount": "38752",
+            "currency": "GBP"
+          },
+          "label": "No date · a figure from an old sheet",
+          "years": "left out"
+        }
+      ],
+      "solve": [
+        "solve  Σ flow ÷ (1 + r)^years = 0",
+        "newton 8% → 17.515% → 18.771% → 18.789%",
+        "check  at r = 18.789% the 2 valuations net to £0",
+        "shown  18.8% a year"
+      ],
+      "title": "XIRR 18.8% a year, from valuations"
+    }
+  }
+}

@@ -1,0 +1,715 @@
+"""Assets' documents on the wire (MA-217, home-slice-design §12): `AssetsPage` and `RecordSheet`, as the web's types
+name them (`web/src/lib/wealth/records.ts`), so the generated client reads `components['schemas']['AssetsPage']` where
+the web expects its own `AssetsPage`, with no cast.
+
+As Home's (`api/schemas/wealth.py`): the wire is the web's camelCase; a ratio and a chart's place are JSON numbers; an
+optional field is omitted, never null, and its schema is not nullable, so the generated TypeScript is `field?: T`.
+`missing` and `strong` are present only when true. An amount is a decimal string: a whole amount as `decimal_text`
+writes it ("4175"), a price or NAV to its 2 places ("87.30"); any other amount is a fault of the composer and is
+refused, never rounded here. Built from the domain's documents (`domain/assets.py`, `domain/asset_sheet.py`) by the
+`*_out` functions below, so the API can change without the domain."""
+
+from decimal import Decimal
+from typing import Annotated, Literal
+
+from pydantic import Field
+from pydantic.json_schema import SkipJsonSchema
+
+from mypaisa_agent.api.schemas.wealth import Fig, RecordEdit, Wire, edit_out
+from mypaisa_agent.domain import asset_sheet as s
+from mypaisa_agent.domain import assets as d
+from mypaisa_agent.domain import overview as o
+from mypaisa_agent.domain.money import Currency
+from mypaisa_agent.domain.numbers import decimal_text
+
+TWO_PLACES = -2
+
+type KindId = Literal["property", "pensions", "investments", "deposits", "cash"]
+type GroupTone = Literal["c1", "c2", "c3", "c4", "c5"]
+type XirrMethod = Literal["xirr", "valuation_xirr", "default"]
+
+
+# ---------- an XIRR and how it was worked out (2c) ----------
+
+
+class RecChip(Wire):
+    tone: Literal["pause", "add", "neutral", "liquid", "hold"]
+    icon: str | SkipJsonSchema[None] = None
+    text: str
+    hidden: str | SkipJsonSchema[None] = None
+
+
+class XirrMark(Wire):
+    method: XirrMethod
+    text: str
+    tone: Literal["neutral", "pause"]
+
+
+class WorkingRow(Wire):
+    label: str
+    fig: Fig | SkipJsonSchema[None] = None
+    text: str | SkipJsonSchema[None] = None
+    years: str
+    strong: Literal[True] | SkipJsonSchema[None] = None
+
+
+class XirrOffer(Wire):
+    label: str
+    note: str
+    ask: str
+
+
+class XirrWorking(Wire):
+    title: str
+    intro: str
+    heads: tuple[str, str, str] | SkipJsonSchema[None] = None
+    rows: list[WorkingRow]
+    solve: list[str]
+    note: str | SkipJsonSchema[None] = None
+    offer: XirrOffer | SkipJsonSchema[None] = None
+    lock: str | SkipJsonSchema[None] = None
+
+
+class XirrChip(XirrMark):
+    working: XirrWorking
+
+
+# ---------- the list ----------
+
+
+class GroupRest(Wire):
+    label: str
+    total: Fig
+
+
+class RowRest(Wire):
+    wide: GroupRest | SkipJsonSchema[None] = None
+    narrow: GroupRest | SkipJsonSchema[None] = None
+
+
+class ListRow(Wire):
+    id: str
+    href: str
+    lead: str
+    name: str
+    note: str
+    chip: RecChip | SkipJsonSchema[None] = None
+    xirr: XirrMark | SkipJsonSchema[None] = None
+    fig: Fig
+    alt: Fig | SkipJsonSchema[None] = None
+    when: str | SkipJsonSchema[None] = None
+    period: str | SkipJsonSchema[None] = None
+    rest_if: RowRest | SkipJsonSchema[None] = None
+
+
+class KindNoun(Wire):
+    one: str
+    many: str
+
+
+class ShowAll(Wire):
+    label: str
+    href: str
+
+
+class ListGroup(Wire):
+    id: KindId
+    label: str
+    tone: GroupTone
+    total: Fig
+    rows: list[ListRow]
+    name: str
+    noun: KindNoun
+    count: int
+    share: float
+    share_text: str
+    line: str
+    rest: RowRest | SkipJsonSchema[None] = None
+    all: ShowAll | SkipJsonSchema[None] = None
+
+
+class AssetFilters(Wire):
+    kind: KindId | Literal["all"]
+    country: Literal["all", "UK", "IN"]
+    matures: Literal["any", "year", "five", "later", "none"]
+
+
+class FilterOption(Wire):
+    id: str
+    title: str
+    sub: str | SkipJsonSchema[None] = None
+    count: int
+
+
+class FilterMenu(Wire):
+    id: Literal["kind", "country", "matures"]
+    label: str
+    heading: str
+    value: str
+    value_label: str | SkipJsonSchema[None] = None
+    options: list[FilterOption]
+    footer: str | SkipJsonSchema[None] = None
+
+
+# ---------- the summary ----------
+
+
+class Stat(Wire):
+    id: str
+    label: str
+    fig: Fig | SkipJsonSchema[None] = None
+    text: str | SkipJsonSchema[None] = None
+    up: bool | SkipJsonSchema[None] = None
+    note: str
+    edit: RecordEdit | SkipJsonSchema[None] = None
+
+
+class SummaryHero(Wire):
+    over: str
+    aside: str
+    under: str | SkipJsonSchema[None] = None
+    total: Fig
+    alt: Fig | SkipJsonSchema[None] = None
+    line: str
+    parts: list[Stat]
+
+
+class KindBar(Wire):
+    id: KindId
+    label: str
+    tone: GroupTone
+    fig: Fig
+    share: float
+    share_text: str
+
+
+class DatedChip(Wire):
+    tone: Literal["info", "add", "pause"]
+    text: str
+
+
+class DatedRow(Wire):
+    id: str
+    icon: str
+    title: str
+    note: str
+    fig: Fig | SkipJsonSchema[None] = None
+    sub: Fig | SkipJsonSchema[None] = None
+    sub_text: str | SkipJsonSchema[None] = None
+    text: str | SkipJsonSchema[None] = None
+    chip: DatedChip | SkipJsonSchema[None] = None
+
+
+class Split(Wire):
+    label: str
+    fig: Fig
+    note: str
+
+
+class Maturing(Wire):
+    rows: list[DatedRow]
+    foot: str
+
+
+class Whose(Wire):
+    title: str
+    members: list[Split]
+    places: list[Split]
+    foot: str | SkipJsonSchema[None] = None
+
+
+class RecordTo(Wire):
+    record: str
+
+
+class KindTo(Wire):
+    kind: str
+
+
+class LookRow(Wire):
+    id: str
+    icon: str
+    title: str
+    note: str
+    to: RecordTo | KindTo
+
+
+class MethodRow(Wire):
+    method: XirrMethod
+    label: str
+    count: str
+    note: str
+
+
+class XirrMethods(Wire):
+    title: str
+    aside: str
+    rows: list[MethodRow]
+    foot: str | SkipJsonSchema[None] = None
+
+
+class AssetsSummary(Wire):
+    hero: SummaryHero
+    by_kind: list[KindBar] | SkipJsonSchema[None] = None
+    methods: XirrMethods | SkipJsonSchema[None] = None
+    maturing: Maturing
+    whose: Whose | SkipJsonSchema[None] = None
+    foot: str | SkipJsonSchema[None] = None
+    look: list[LookRow] | SkipJsonSchema[None] = None
+
+
+# ---------- the page ----------
+
+
+class NoMatch(Wire):
+    line: str
+    text: str
+
+
+class Few(Wire):
+    title: str
+    text: str
+
+
+class KindPeriod(Wire):
+    id: str
+    label: str
+    short: str
+    count: int
+    total: Fig
+    share: float
+
+
+class AssetsPage(Wire):
+    """The Assets page (GET /v1/assets), and a kind's page of its own when the Kind filter is set."""
+
+    empty: bool
+    head: str
+    admin: bool
+    admin_name: str
+    filters: AssetFilters
+    menus: list[FilterMenu]
+    matching: str | SkipJsonSchema[None] = None
+    no_match: NoMatch | SkipJsonSchema[None] = None
+    groups: list[ListGroup]
+    summary: AssetsSummary
+    currency: Currency
+    few: Few | SkipJsonSchema[None] = None
+    periods: list[KindPeriod] | SkipJsonSchema[None] = None
+
+
+# ---------- the sheet ----------
+
+
+class ChartTick(Wire):
+    label: str
+    at: float
+    amount: bool | SkipJsonSchema[None] = None
+
+
+class ChartDot(Wire):
+    x: float
+    y: float
+    label: str | SkipJsonSchema[None] = None
+    amount: Fig | SkipJsonSchema[None] = None
+    pre: str | SkipJsonSchema[None] = None
+    below: bool | SkipJsonSchema[None] = None
+
+
+class LegendItem(Wire):
+    key: Literal["line", "dash", "dot"]
+    text: str
+
+
+class LineChart(Wire):
+    kind: Literal["line"]
+    value: list[tuple[float, float]]
+    steps: bool | SkipJsonSchema[None] = None
+    dashed: list[tuple[float, float]] | SkipJsonSchema[None] = None
+    ys: list[ChartTick]
+    xs: list[ChartTick]
+    scale_right: bool | SkipJsonSchema[None] = None
+    dots: list[ChartDot]
+    legend: list[LegendItem]
+    aria: str
+
+
+class ChartSection(Wire):
+    kind: Literal["chart"]
+    chart: LineChart
+
+
+class SingleSection(Wire):
+    kind: Literal["single"]
+    title: str
+    text: str
+
+
+class StatsSection(Wire):
+    kind: Literal["stats"]
+    title: str | SkipJsonSchema[None] = None
+    aside: str | SkipJsonSchema[None] = None
+    cols: Literal[2, 3, 4]
+    stats: list[Stat]
+    note: str | SkipJsonSchema[None] = None
+    note_icon: str | SkipJsonSchema[None] = None
+
+
+class CalloutSection(Wire):
+    kind: Literal["callout"]
+    tone: Literal["ask", "warn"]
+    title: str
+    text: str
+
+
+class EventsSection(Wire):
+    kind: Literal["events"]
+    title: str
+    aside: str
+    rows: list[DatedRow]
+    link: str | SkipJsonSchema[None] = None
+    foot: str | SkipJsonSchema[None] = None
+
+
+class FileRow(Wire):
+    name: str
+    note: str
+
+
+class FilesSection(Wire):
+    kind: Literal["files"]
+    aside: str
+    rows: list[FileRow]
+    empty: str | SkipJsonSchema[None] = None
+
+
+type SheetSection = Annotated[
+    ChartSection | SingleSection | StatsSection | CalloutSection | EventsSection | FilesSection,
+    Field(discriminator="kind"),
+]
+
+
+class RecordSheet(Wire):
+    """One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id with no record,
+    or a deleted one."""
+
+    id: str
+    kind: Literal["asset"]
+    missing: Literal[True] | SkipJsonSchema[None] = None
+    over: str
+    title: str
+    sub: str
+    value: Fig
+    alt: Fig | SkipJsonSchema[None] = None
+    value_note: str | SkipJsonSchema[None] = None
+    value_edit: RecordEdit | SkipJsonSchema[None] = None
+    line: str | SkipJsonSchema[None] = None
+    secret: str | SkipJsonSchema[None] = None
+    chips: list[RecChip]
+    xirr: XirrChip | SkipJsonSchema[None] = None
+    sections: list[SheetSection]
+    admin: bool
+    lock: str | SkipJsonSchema[None] = None
+    ask: str
+    update: str
+
+
+# ---------- from the domain's documents ----------
+
+
+def amount_text(amount: Decimal) -> str:
+    """An amount as the web reads it: whole as `decimal_text` writes it, a price or NAV to its 2 places ("87.30").
+    Any other amount is refused: the composers write no other, and the wire rounds nothing."""
+    exponent = amount.as_tuple().exponent
+    if exponent == TWO_PLACES:
+        return format(amount, "f")
+    if amount.is_finite() and amount != amount.to_integral_value():
+        msg = f"an amount on the wire is whole or to 2 places, not {amount!r}"
+        raise ValueError(msg)
+    return decimal_text(amount)
+
+
+def fig_out(f: o.Fig) -> Fig:
+    return Fig(amount=amount_text(f.amount), currency=f.currency, pre=f.pre, post=f.post)
+
+
+def _fig_or_none(f: o.Fig | None) -> Fig | None:
+    return None if f is None else fig_out(f)
+
+
+def _true_or_none(flag: bool) -> Literal[True] | None:  # noqa: FBT001 - a flag in, its wire form out
+    return True if flag else None
+
+
+def chip_out(c: d.RecChip) -> RecChip:
+    return RecChip(tone=c.tone, icon=c.icon, text=c.text, hidden=c.hidden)
+
+
+def mark_out(m: d.XirrMark) -> XirrMark:
+    return XirrMark(method=m.method, text=m.text, tone=m.tone)
+
+
+def _working_row(r: d.WorkingRow) -> WorkingRow:
+    return WorkingRow(
+        label=r.label, fig=_fig_or_none(r.fig), text=r.text, years=r.years, strong=_true_or_none(r.strong)
+    )
+
+
+def working_out(w: d.XirrWorking) -> XirrWorking:
+    return XirrWorking(
+        title=w.title,
+        intro=w.intro,
+        heads=w.heads,
+        rows=[_working_row(r) for r in w.rows],
+        solve=list(w.solve),
+        note=w.note,
+        offer=None if w.offer is None else XirrOffer(label=w.offer.label, note=w.offer.note, ask=w.offer.ask),
+        lock=w.lock,
+    )
+
+
+def xirr_chip_out(c: d.XirrChip) -> XirrChip:
+    return XirrChip(method=c.method, text=c.text, tone=c.tone, working=working_out(c.working))
+
+
+def _rest(r: d.GroupRest | None) -> GroupRest | None:
+    return None if r is None else GroupRest(label=r.label, total=fig_out(r.total))
+
+
+def _row_rest(r: d.RowRest | None) -> RowRest | None:
+    return None if r is None else RowRest(wide=_rest(r.wide), narrow=_rest(r.narrow))
+
+
+def _list_row(r: d.ListRow) -> ListRow:
+    return ListRow(
+        id=r.id,
+        href=r.href,
+        lead=r.lead,
+        name=r.name,
+        note=r.note,
+        chip=None if r.chip is None else chip_out(r.chip),
+        xirr=None if r.xirr is None else mark_out(r.xirr),
+        fig=fig_out(r.fig),
+        alt=_fig_or_none(r.alt),
+        when=r.when,
+        period=r.period,
+        rest_if=_row_rest(r.rest_if),
+    )
+
+
+def _group(g: d.ListGroup) -> ListGroup:
+    return ListGroup(
+        id=g.id,
+        label=g.label,
+        tone=g.tone,
+        total=fig_out(g.total),
+        rows=[_list_row(r) for r in g.rows],
+        name=g.name,
+        noun=KindNoun(one=g.noun.one, many=g.noun.many),
+        count=g.count,
+        share=float(g.share),
+        share_text=g.share_text,
+        line=g.line,
+        rest=_row_rest(g.rest),
+        all=None if g.all is None else ShowAll(label=g.all.label, href=g.all.href),
+    )
+
+
+def _menu(m: d.FilterMenu) -> FilterMenu:
+    return FilterMenu(
+        id=m.id,
+        label=m.label,
+        heading=m.heading,
+        value=m.value,
+        value_label=m.value_label,
+        options=[FilterOption(id=o.id, title=o.title, sub=o.sub, count=o.count) for o in m.options],
+        footer=m.footer,
+    )
+
+
+def stat_out(t: d.Stat) -> Stat:
+    return Stat(
+        id=t.id,
+        label=t.label,
+        fig=_fig_or_none(t.fig),
+        text=t.text,
+        up=t.up,
+        note=t.note,
+        edit=None if t.edit is None else edit_out(t.edit),
+    )
+
+
+def dated_out(r: d.DatedRow) -> DatedRow:
+    return DatedRow(
+        id=r.id,
+        icon=r.icon,
+        title=r.title,
+        note=r.note,
+        fig=_fig_or_none(r.fig),
+        sub=_fig_or_none(r.sub),
+        sub_text=r.sub_text,
+        text=r.text,
+        chip=None if r.chip is None else DatedChip(tone=r.chip.tone, text=r.chip.text),
+    )
+
+
+def _split(p: d.Split) -> Split:
+    return Split(label=p.label, fig=fig_out(p.fig), note=p.note)
+
+
+def _look(r: d.LookRow) -> LookRow:
+    to = RecordTo(record=r.to.record) if isinstance(r.to, d.RecordTo) else KindTo(kind=r.to.kind)
+    return LookRow(id=r.id, icon=r.icon, title=r.title, note=r.note, to=to)
+
+
+def _methods(m: d.XirrMethods) -> XirrMethods:
+    return XirrMethods(
+        title=m.title,
+        aside=m.aside,
+        rows=[MethodRow(method=r.method, label=r.label, count=r.count, note=r.note) for r in m.rows],
+        foot=m.foot,
+    )
+
+
+def _summary(m: d.AssetsSummary) -> AssetsSummary:
+    hero = m.hero
+    return AssetsSummary(
+        hero=SummaryHero(
+            over=hero.over,
+            aside=hero.aside,
+            under=hero.under,
+            total=fig_out(hero.total),
+            alt=_fig_or_none(hero.alt),
+            line=hero.line,
+            parts=[stat_out(t) for t in hero.parts],
+        ),
+        by_kind=None
+        if m.by_kind is None
+        else [
+            KindBar(
+                id=k.id, label=k.label, tone=k.tone, fig=fig_out(k.fig), share=float(k.share), share_text=k.share_text
+            )
+            for k in m.by_kind
+        ],
+        methods=None if m.methods is None else _methods(m.methods),
+        maturing=Maturing(rows=[dated_out(r) for r in m.maturing.rows], foot=m.maturing.foot),
+        whose=None
+        if m.whose is None
+        else Whose(
+            title=m.whose.title,
+            members=[_split(p) for p in m.whose.members],
+            places=[_split(p) for p in m.whose.places],
+            foot=m.whose.foot,
+        ),
+        foot=m.foot,
+        look=None if m.look is None else [_look(r) for r in m.look],
+    )
+
+
+def assets_page_out(doc: d.AssetsPage) -> AssetsPage:
+    return AssetsPage(
+        empty=doc.empty,
+        head=doc.head,
+        admin=doc.admin,
+        admin_name=doc.admin_name,
+        filters=AssetFilters(kind=doc.filters.kind, country=doc.filters.country, matures=doc.filters.matures),
+        menus=[_menu(m) for m in doc.menus],
+        matching=doc.matching,
+        no_match=None if doc.no_match is None else NoMatch(line=doc.no_match.line, text=doc.no_match.text),
+        groups=[_group(g) for g in doc.groups],
+        summary=_summary(doc.summary),
+        currency=doc.currency,
+        few=None if doc.few is None else Few(title=doc.few.title, text=doc.few.text),
+        periods=None
+        if doc.periods is None
+        else [
+            KindPeriod(
+                id=p.id, label=p.label, short=p.short, count=p.count, total=fig_out(p.total), share=float(p.share)
+            )
+            for p in doc.periods
+        ],
+    )
+
+
+def _points(points: tuple[tuple[Decimal, Decimal], ...]) -> list[tuple[float, float]]:
+    return [(float(x), float(y)) for x, y in points]
+
+
+def _tick(t: s.ChartTick) -> ChartTick:
+    return ChartTick(label=t.label, at=float(t.at), amount=t.amount)
+
+
+def _dot(p: s.ChartDot) -> ChartDot:
+    return ChartDot(x=float(p.x), y=float(p.y), label=p.label, amount=_fig_or_none(p.amount), pre=p.pre, below=p.below)
+
+
+def chart_out(c: s.LineChart) -> LineChart:
+    return LineChart(
+        kind=c.kind,
+        value=_points(c.value),
+        steps=c.steps,
+        dashed=None if c.dashed is None else _points(c.dashed),
+        ys=[_tick(t) for t in c.ys],
+        xs=[_tick(t) for t in c.xs],
+        scale_right=c.scale_right,
+        dots=[_dot(p) for p in c.dots],
+        legend=[LegendItem(key=i.key, text=i.text) for i in c.legend],
+        aria=c.aria,
+    )
+
+
+def section_out(x: s.SheetSection) -> SheetSection:
+    match x:
+        case s.ChartSection():
+            return ChartSection(kind=x.kind, chart=chart_out(x.chart))
+        case s.SingleSection():
+            return SingleSection(kind=x.kind, title=x.title, text=x.text)
+        case s.StatsSection():
+            return StatsSection(
+                kind=x.kind,
+                title=x.title,
+                aside=x.aside,
+                cols=x.cols,
+                stats=[stat_out(t) for t in x.stats],
+                note=x.note,
+                note_icon=x.note_icon,
+            )
+        case s.CalloutSection():
+            return CalloutSection(kind=x.kind, tone=x.tone, title=x.title, text=x.text)
+        case s.EventsSection():
+            return EventsSection(
+                kind=x.kind,
+                title=x.title,
+                aside=x.aside,
+                rows=[dated_out(r) for r in x.rows],
+                link=x.link,
+                foot=x.foot,
+            )
+        case s.FilesSection():
+            return FilesSection(
+                kind=x.kind, aside=x.aside, rows=[FileRow(name=f.name, note=f.note) for f in x.rows], empty=x.empty
+            )
+
+
+def record_sheet_out(doc: s.AssetSheet) -> RecordSheet:
+    return RecordSheet(
+        id=doc.id,
+        kind=doc.kind,
+        missing=_true_or_none(doc.missing),
+        over=doc.over,
+        title=doc.title,
+        sub=doc.sub,
+        value=fig_out(doc.value),
+        alt=_fig_or_none(doc.alt),
+        value_note=doc.value_note,
+        value_edit=None if doc.value_edit is None else edit_out(doc.value_edit),
+        line=doc.line,
+        secret=doc.secret,
+        chips=[chip_out(c) for c in doc.chips],
+        xirr=None if doc.xirr is None else xirr_chip_out(doc.xirr),
+        sections=[section_out(x) for x in doc.sections],
+        admin=doc.admin,
+        lock=doc.lock,
+        ask=doc.ask,
+        update=doc.update,
+    )

@@ -1,10 +1,14 @@
-/** The Assets page from the stub household (MA-217; board Web v4 · Assets and debts 1a): the list of what is owned in
- * Home's five kinds, largest first, with its three filters, and the summary beside it: what we own, by kind, what
- * matures next, and whose and where. The sums are the figure set's (`sums.ts`): each split rounded so it adds up to
- * the total shown, which is Home's ring total. The api's assets read replaces this, and the page does not change. */
-import { ratePair } from '#lib/formatting/fx.ts';
-import { formatMoney } from '#lib/formatting/money.ts';
-import type { DisplayCurrency } from '#lib/wealth/overview.ts';
+/** The Assets page from the stub household (MA-217; board Web v4 · Assets and debts 1a, with round 2's pick 2c): the
+ * list of what is owned in Home's five kinds, largest first, with its three filters, and the summary beside it: what we
+ * own, by kind, how each XIRR is worked out, what matures next, and whose and where. Every XIRR wears its method chip
+ * (From pay-ins, From valuations or Default), worked out here from the records as the backend works it out
+ * (`wealth/returns.py`): the record's dated flows, or a pension's dated valuations, solved by `xirr()`, else the
+ * household's default rate; never the figure set's own `growth.rate` (MA-217 S11). Every figure is worked out exactly
+ * (`./exact.ts`, MA-217 AC5), each split rounded so it adds up to the total shown, which is Home's ring total. This is
+ * the reference the api's goldens are written from; the api's assets read replaces it, and the page does not change. */
+import { convert, ratePair } from '#lib/formatting/fx.ts';
+import { currencySymbol, formatMoney } from '#lib/formatting/money.ts';
+import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import {
 	NO_FILTERS,
 	type AssetFilters,
@@ -23,11 +27,35 @@ import {
 	type MaturesFilter,
 	type RecChip,
 	type Split,
-	type Stat
+	type Stat,
+	type WorkingRow,
+	type XirrChip,
+	type XirrMark,
+	type XirrMethods,
+	type XirrWorking
 } from '#lib/wealth/records.ts';
 import { dayLabel, dayParts, shortDay } from './dates.ts';
-import { kindOf, shareText } from './home-charts.ts';
-import type { Share, StubAsset, StubHousehold } from './household.ts';
+import {
+	compare,
+	exactFig,
+	exactOf,
+	exactShareText,
+	exactWeight,
+	inHeadOf,
+	largestRemainderOf,
+	pctText,
+	poundsOf,
+	ratePctText,
+	ratioOf,
+	roundOf,
+	times,
+	toNumber,
+	total,
+	type Exact
+} from './exact.ts';
+import { kindOf } from './home-charts.ts';
+import type { GrowthFlow as FigureFlow, Share, StubAsset, StubGrowthPolicy, StubHousehold } from './household.ts';
+import { xirr, type Solve } from './loans.ts';
 import { MONEY_WORDS } from './rates.ts';
 import {
 	BEHIND_DAY,
@@ -37,17 +65,16 @@ import {
 	besideFig,
 	count,
 	fig,
-	inHead,
 	isAdmin,
 	adminName,
+	kindWord,
 	knownView,
 	leadOf,
 	listWords,
 	nameOf,
-	totalIn,
 	viewWords
 } from './record-parts.ts';
-import { HOUSEHOLD, largestRemainder, liquidityOf, toGbp, weight, type View } from './sums.ts';
+import { HOUSEHOLD, liquidityOf, weight, type View } from './sums.ts';
 
 export const KINDS: readonly { id: KindId; label: string; tone: GroupTone }[] = [
 	{ id: 'property', label: 'Property', tone: 'c1' },
@@ -114,6 +141,459 @@ export function atMaturityOf(a: StubAsset): number | undefined {
 export function xirrOf(a: StubAsset): number | undefined {
 	if (a.growth) return a.growth.method === 'xirr' && typeof a.growth.rate === 'number' ? a.growth.rate : undefined;
 	return typeof a.xirr === 'number' ? a.xirr : undefined;
+}
+
+/* ---------- growth: how each record's XIRR comes (MA-217, §12; the backend's `wealth/returns.py` `growth_of`) ---------- */
+
+/** How a record grows, as the household's growth policy names it for its kind; `xirr_or_default` and `valuation_xirr`
+ * give way to `default` when there is nothing to solve. */
+export type ShownMethod = 'xirr' | 'default' | 'fixed_maturity' | 'valuation_xirr' | 'valuation_cagr' | 'none';
+/** The policy's classes. */
+type GrowthClass = keyof StubGrowthPolicy['classes'];
+
+/** One dated flow as it is solved: money in is below nothing, money out and the closing value above it. */
+export interface Flow {
+	day: string;
+	amount: number;
+	what: 'in' | 'out' | 'value';
+	/** A buy or a sell, with units; else a pay-in or a pay-out. */
+	units: boolean;
+}
+
+/** A dated valuation, oldest first; its note is the statement's (`what`), the newest's the record's `value_note`. */
+export interface Valuation {
+	day: string;
+	amount: number;
+	note: string;
+}
+
+export interface Growth {
+	method: ShownMethod;
+	/** The class the policy puts the record's kind in. */
+	takes: GrowthClass | undefined;
+	/** A yearly rate as a fraction: the solve's, or the household's default; none for the other methods (Q4 a) or for an
+	 * XIRR that cannot be solved (Q4 c). */
+	rate: number | undefined;
+	/** What was solved, the closing figure last. */
+	flows: Flow[];
+	/** A valuation kind's dated figures, oldest first. */
+	valuations: Valuation[];
+	/** A valuation kind's one figure with no date (Q1 b): listed, never solved. */
+	undated: { amount: number; note: string } | undefined;
+	solve: Solve | undefined;
+}
+
+const GROWTH_CLASSES: readonly GrowthClass[] = [
+	'fixed_maturity',
+	'xirr_or_default',
+	'valuation_xirr',
+	'valuation_cagr',
+	'none'
+];
+
+/** The class a kind takes under the household's growth policy; none when the policy does not name it. */
+function classOf(policy: StubGrowthPolicy | undefined, kind: string): GrowthClass | undefined {
+	return policy ? GROWTH_CLASSES.find((c) => policy.classes[c].includes(kind)) : undefined;
+}
+
+/** A figure set's flow as day, amount (positive for money put in) and whether units came with it. */
+function flowParts(f: FigureFlow): { day: string; amount: number; units: boolean } {
+	if (Array.isArray(f)) {
+		const [day, amount, units] = f as readonly [string, number, (number | null)?];
+		return { day, amount, units: units !== undefined && units !== null };
+	}
+	const o = f as { date: string; amount: number; units?: number | null };
+	return { day: o.date, amount: o.amount, units: o.units !== undefined && o.units !== null };
+}
+
+/** The day a record's figure is at: its valuation's (the one a correction replaced, which keeps its day), a matured
+ * record's maturity, an XIRR record's growth end, or today. */
+export function figureDay(h: StubHousehold, a: StubAsset): string {
+	const corrected = h.recordCorrections.some((c) => c.recordId === a.id && c.field === 'value');
+	const valued = corrected ? (a.valued_was ?? a.valued) : a.valued;
+	if (valued) return valued;
+	if (a.liquidity === 'matured' && a.matures) return a.matures;
+	if (classOf(h.figures.growth_policy, a.kind) === 'xirr_or_default' && a.growth?.to) return a.growth.to;
+	return h.today;
+}
+
+/** How a record grows and how its XIRR comes, from its records as the seed stores them (§6.2's table): its dated flows
+ * with its value on its day as the last; a valuation kind's dated valuations, the first as money in and the newest as
+ * money out (Q4 b); else the household's default rate. */
+export function growthOf(h: StubHousehold, a: StubAsset): Growth {
+	const policy = h.figures.growth_policy;
+	const takes = classOf(policy, a.kind);
+	const day = figureDay(h, a);
+	const none = { takes, flows: [], valuations: [], undated: undefined, solve: undefined };
+	if (takes === 'xirr_or_default') {
+		const flows: Flow[] = (a.growth?.flows ?? []).map(flowParts).map((f) => ({
+			day: f.day,
+			amount: -f.amount,
+			what: f.amount > 0 ? 'in' : 'out',
+			units: f.units
+		}));
+		if (flows.length === 0) return { ...none, method: 'default', rate: policy?.default_rate };
+		const all: Flow[] = [...flows, { day, amount: a.value, what: 'value', units: false }];
+		const solve = xirr(all);
+		return { ...none, method: 'xirr', rate: solve.rate ?? undefined, flows: all, solve };
+	}
+	if (takes === 'valuation_xirr') {
+		const earlier = a.earlier_values ?? [];
+		const dated: Valuation[] = earlier.flatMap((v) =>
+			v.as_of === null ? [] : [{ day: v.as_of, amount: v.value, note: v.what ?? 'a valuation' }]
+		);
+		dated.push({ day, amount: a.value, note: a.value_note ?? 'a valuation' });
+		const valuations = dated
+			.map((v, i) => ({ v, i }))
+			.sort((x, y) => (x.v.day < y.v.day ? -1 : x.v.day > y.v.day ? 1 : x.i - y.i))
+			.map(({ v }) => v);
+		const loose = earlier.find((v) => v.as_of === null);
+		const undated = loose ? { amount: loose.value, note: loose.what ?? 'a figure with no date' } : undefined;
+		const first = valuations[0];
+		const newest = valuations.at(-1);
+		if (valuations.length < 2 || !first || !newest)
+			return { ...none, method: 'default', rate: policy?.default_rate, valuations, undated };
+		const flows: Flow[] = [
+			{ day: first.day, amount: -first.amount, what: 'in', units: false },
+			{ day: newest.day, amount: newest.amount, what: 'value', units: false }
+		];
+		const solve = xirr(flows);
+		return { ...none, method: 'valuation_xirr', rate: solve.rate ?? undefined, flows, valuations, undated, solve };
+	}
+	return { ...none, method: takes ?? 'none', rate: undefined };
+}
+
+/** True when the method is one that shows an XIRR: from pay-ins, from valuations, or the default. */
+export const takesXirr = (g: Growth): boolean =>
+	g.method === 'xirr' || g.method === 'valuation_xirr' || g.method === 'default';
+
+/** True when an XIRR was asked of the records and they could not give one (Q4 c). */
+const unsolved = (g: Growth): boolean => (g.method === 'xirr' || g.method === 'valuation_xirr') && g.rate === undefined;
+
+/** A rate as an XIRR shows it (S13): the household's default as it is set ("6%"); a measured one to one place, a
+ * whole one without it ("10.7%", "10%"). */
+export function rateShown(g: Growth): string {
+	const r = g.rate ?? 0;
+	return g.method === 'default' ? ratePctText(r) : `${String(Number((r * 100).toFixed(1)))}%`;
+}
+
+const METHOD_WORD = { xirr: 'From pay-ins', valuation_xirr: 'From valuations', default: 'Default' } as const;
+
+/** The method chip as a row wears it (2c): "XIRR 6% · Default", amber; "XIRR 10.7% · From pay-ins"; an XIRR the
+ * records cannot give, "XIRR · Not worked out", amber. None for a record that takes no XIRR. */
+export function xirrMark(g: Growth): XirrMark | undefined {
+	if (g.method !== 'xirr' && g.method !== 'valuation_xirr' && g.method !== 'default') return undefined;
+	if (unsolved(g)) return { method: g.method, text: 'XIRR · Not worked out', tone: 'pause' };
+	return {
+		method: g.method,
+		text: `XIRR ${rateShown(g)} · ${METHOD_WORD[g.method]}`,
+		tone: g.method === 'default' ? 'pause' : 'neutral'
+	};
+}
+
+/** A day of the month as a true ordinal: "1st", "2nd", "3rd", "10th", "22nd" (S19). */
+export function ordinal(n: number): string {
+	const tens = n % 100;
+	const end = tens >= 11 && tens <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+	return `${String(n)}${end}`;
+}
+
+/** A number as a word in a sentence, "two"; past twelve, its digits. */
+export function numberWord(n: number): string {
+	return n >= 1 && n <= 12 ? (NUMBER_WORDS[n] ?? String(n)).toLowerCase() : String(n);
+}
+
+/** What only an admin may do with an XIRR, said to a member who is not one. */
+export const XIRR_LOCK = 'Only an admin adds pay-ins or valuations; ask one in the chat.';
+const XIRR_NOTE =
+	'Years count 365.25 days. Newton’s method, with bisection if it ever strays. Claude only puts it into words.';
+/** S17: the footnote under a pension's XIRR over its valuations (the owner: "Show it, with a footnote"). */
+const VALUATIONS_NOTE =
+	'Whatever was paid in between the two valuations counts as growth here, so this is the pension’s growth with its contributions in it. Years count 365.25 days; Claude only puts it into words.';
+const MONEY_WORD = (ccy: StubAsset['ccy']) => MONEY_WORDS[ccy].one;
+
+/** The offer under a default, or an XIRR not worked out, for an admin: it opens the chat on the record. */
+function offerOf(g: Growth, name: string): NonNullable<XirrWorking['offer']> {
+	return g.takes === 'valuation_xirr'
+		? {
+				label: 'Send MyPaisa an earlier statement',
+				note: 'Opens the chat: an earlier statement with its date. It comes back as a card to confirm.',
+				ask: `Send an earlier statement for ${name}`
+			}
+		: {
+				label: 'Give MyPaisa the past pay-ins',
+				note: 'Opens the chat: a statement, the pay-ins with their dates, or an estimate. Each comes back as a card to confirm.',
+				ask: `Give the past pay-ins for ${name}`
+			};
+}
+
+/** Each Newton step to three places, a repeat of the one before left out: "8% → 10.501% → 10.686% → 10.687%". */
+function stepsText(steps: readonly number[]): string[] {
+	return steps
+		.map((s) => `${String(Number((s * 100).toFixed(3)))}%`)
+		.filter((s, i, all) => i === 0 || s !== all[i - 1]);
+}
+
+/** Years from the first flow, to two places. */
+const yearsFrom = (first: string, day: string) =>
+	((Date.parse(day) - Date.parse(first)) / (365.25 * 86_400_000)).toFixed(2);
+
+/** How a flow is named in the working: a SIP when it is the SIP's amount on its day, else a pay-in or a pay-out, a buy
+ * or a sell. */
+function flowWord(a: StubAsset, f: Flow): string {
+	const [sipAmount, sipDay] = a.sip ?? [];
+	if (f.what === 'in' && -f.amount === sipAmount && Number(f.day.slice(8, 10)) === sipDay) return 'SIP';
+	if (f.units) return f.what === 'in' ? 'buy' : 'sell';
+	return f.what === 'in' ? 'pay-in' : 'pay-out';
+}
+
+/** The working of an XIRR from dated flows (§6.4, From pay-ins): up to six flows one by one, else the first two, the
+ * rest in one line, and the last two; then the value at the close. */
+function payInsWorking(a: StubAsset, g: Growth): XirrWorking {
+	const shown = rateShown(g);
+	const closing = g.flows.at(-1);
+	const before = g.flows.slice(0, -1);
+	const first = g.flows[0]?.day ?? '';
+	const row = (f: Flow): WorkingRow => ({
+		label: `${dayLabel(f.day, true)} · ${flowWord(a, f)}`,
+		fig: fig(Math.abs(f.amount), a.ccy, f.amount < 0 ? '−' : '+'),
+		years: yearsFrom(first, f.day)
+	});
+	let rows: WorkingRow[];
+	if (before.length <= 6) rows = before.map(row);
+	else {
+		const middle = before.slice(2, -2);
+		const sips = middle.every((f) => flowWord(a, f) === 'SIP');
+		const ins = middle.every((f) => f.amount < 0);
+		const outs = middle.every((f) => f.amount > 0);
+		rows = [
+			...before.slice(0, 2).map(row),
+			{
+				label: sips
+					? `${String(middle.length)} more SIPs, one on each ${ordinal(a.sip?.[1] ?? 1)}`
+					: `${String(middle.length)} more pay-ins and pay-outs`,
+				fig: fig(
+					middle.reduce((s, f) => s + Math.abs(f.amount), 0),
+					a.ccy,
+					ins ? '−' : outs ? '+' : undefined
+				),
+				years: '…'
+			},
+			...before.slice(-2).map(row)
+		];
+	}
+	if (closing) {
+		rows.push({
+			label: `${dayLabel(closing.day, true)} · value at the close`,
+			fig: fig(closing.amount, a.ccy, '+'),
+			years: yearsFrom(first, closing.day),
+			strong: true
+		});
+	}
+	const steps = stepsText(g.solve?.steps ?? []);
+	return {
+		title: `XIRR ${shown} a year, from pay-ins`,
+		intro: `Every ${MONEY_WORD(a.ccy)} in and out, dated, with today’s value as the last flow. The engine finds the yearly rate at which they net to nothing.`,
+		heads: ['Date and flow', 'Amount', 'Years'],
+		rows,
+		solve: [
+			'solve  Σ flow ÷ (1 + r)^years = 0',
+			`newton ${steps.join(' → ')}`,
+			`check  at r = ${steps.at(-1) ?? ''} the ${String(g.flows.length)} flows net to ${currencySymbol(a.ccy)}0`,
+			`shown  ${shown} a year`
+		],
+		note: XIRR_NOTE
+	};
+}
+
+/** The working of a pension's XIRR over its dated valuations (§6.4, From valuations): the first as money in, the
+ * newest as money out, and a figure with no date listed and left out. */
+function valuationsWorking(a: StubAsset, g: Growth): XirrWorking {
+	const shown = rateShown(g);
+	const first = g.valuations[0];
+	const newest = g.valuations.at(-1);
+	const rows: WorkingRow[] = [];
+	if (first && newest) {
+		rows.push(
+			{
+				label: `${dayLabel(first.day, true)} · ${first.note}`,
+				fig: fig(first.amount, a.ccy, '−'),
+				years: yearsFrom(first.day, first.day)
+			},
+			{
+				label: `${dayLabel(newest.day, true)} · ${newest.note}`,
+				fig: fig(newest.amount, a.ccy, '+'),
+				years: yearsFrom(first.day, newest.day)
+			}
+		);
+	}
+	if (g.undated)
+		rows.push({ label: `No date · ${g.undated.note}`, fig: fig(g.undated.amount, a.ccy), years: 'left out' });
+	const steps = stepsText(g.solve?.steps ?? []);
+	return {
+		title: `XIRR ${shown} a year, from valuations`,
+		intro:
+			'Each dated valuation, the first as money in and the newest as money out. The engine finds the yearly rate that makes them meet.',
+		heads: ['Date and valuation', 'Amount', 'Years'],
+		rows,
+		solve: [
+			'solve  Σ flow ÷ (1 + r)^years = 0',
+			`newton ${steps.join(' → ')}`,
+			`check  at r = ${steps.at(-1) ?? ''} the ${String(g.flows.length)} valuations net to ${currencySymbol(a.ccy)}0`,
+			`shown  ${shown} a year`
+		],
+		note: VALUATIONS_NOTE
+	};
+}
+
+/** The working of the household's default (§6.4; a pension's words are decision.md's, S16 and the addendum). */
+function defaultWorking(g: Growth): XirrWorking {
+	const shown = rateShown(g);
+	const pension = g.takes === 'valuation_xirr';
+	const one = g.valuations[0];
+	return {
+		title: `XIRR ${shown} a year, the default`,
+		intro: pension
+			? `No second dated valuation is on record, so this uses the household’s default growth of ${shown} a year. Send an earlier statement with its date and the real XIRR replaces it.`
+			: `No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of ${shown} a year. Add a pay-in with its date and the real XIRR replaces it.`,
+		rows: [],
+		solve: pension
+			? [
+					'rule   2 or more dated valuations → XIRR',
+					one ? `found  ${String(g.valuations.length)}, ${dayLabel(one.day, true)}` : 'found  none',
+					`shown  ${shown} a year, the default`
+				]
+			: ['rule   dated flows → XIRR over them', 'found  no dated flow on record', `shown  ${shown} a year, the default`]
+	};
+}
+
+/** The working of an XIRR the records cannot give (Q4 c). */
+function unsolvedWorking(g: Growth): XirrWorking {
+	return {
+		title: 'XIRR not worked out',
+		intro:
+			g.solve?.reason === 'one_sided'
+				? 'The flows on record all go one way, so no XIRR can be worked out.'
+				: 'The dated flows on record do not meet at one yearly rate between −99% and 1,000%, so no XIRR is shown.',
+		rows: [],
+		solve: []
+	};
+}
+
+/** The method chip on the record (2c): the button that opens its working, with an admin's offer to replace a default
+ * (or an XIRR not worked out) through the chat, or the lock line for a member who is not an admin. */
+export function xirrChip(h: StubHousehold, a: StubAsset, g: Growth): XirrChip | undefined {
+	const mark = xirrMark(g);
+	if (!mark) return undefined;
+	const name = nameOf(a);
+	const asks = g.method === 'default' || unsolved(g);
+	const working = unsolved(g)
+		? unsolvedWorking(g)
+		: g.method === 'xirr'
+			? payInsWorking(a, g)
+			: g.method === 'valuation_xirr'
+				? valuationsWorking(a, g)
+				: defaultWorking(g);
+	if (asks) {
+		if (isAdmin(h)) working.offer = offerOf(g, name);
+		else working.lock = XIRR_LOCK;
+	}
+	return { ...mark, working };
+}
+
+/** The kind line's count of each method (§6.4): "1 from pay-ins", "1 from valuations", "29 at the default", and an XIRR
+ * the records cannot give, "1 not worked out" (the board's frame of Q4 c). */
+export function methodParts(growths: readonly Growth[]): string[] {
+	const n = (test: (g: Growth) => boolean) => growths.filter(test).length;
+	const parts: [number, string][] = [
+		[n((g) => g.method === 'xirr' && !unsolved(g)), 'from pay-ins'],
+		[n((g) => g.method === 'valuation_xirr' && !unsolved(g)), 'from valuations'],
+		[n((g) => g.method === 'default'), 'at the default'],
+		[n(unsolved), 'not worked out']
+	];
+	return parts.filter(([k]) => k > 0).map(([k, words]) => `${String(k)} ${words}`);
+}
+
+/** "How each XIRR is worked out" (§6.4, the summary card): each method's records counted, from pay-ins, from
+ * valuations and the default, and what takes none. Absent when no record shown takes an XIRR. */
+export function methodsCard(
+	h: StubHousehold,
+	shown: readonly { a: StubAsset; growth: Growth }[]
+): XirrMethods | undefined {
+	const takers = shown.filter((x) => takesXirr(x.growth));
+	if (takers.length === 0) return undefined;
+	const policy = h.figures.growth_policy;
+	const by = (m: ShownMethod) => takers.filter((x) => x.growth.method === m);
+	const who = (a: StubAsset) => {
+		const name = nameOf(a);
+		const twin = shown.some((x) => x.a.id !== a.id && nameOf(x.a) === name);
+		return twin ? `${h.member(a.owners[0]?.[0] ?? '')?.name ?? ''}’s ${name}` : name;
+	};
+	const rows: XirrMethods['rows'] = [];
+	const payIns = by('xirr');
+	const [onePayIn] = payIns;
+	if (onePayIn) {
+		rows.push({
+			method: 'xirr',
+			label: 'From pay-ins',
+			count: count(payIns.length, 'record'),
+			note:
+				payIns.length === 1
+					? `${nameOf(onePayIn.a)}: XIRR over ${String(onePayIn.growth.flows.length)} dated flows`
+					: 'XIRR over each one’s dated flows'
+		});
+	}
+	const valued = by('valuation_xirr');
+	const [oneValued] = valued;
+	if (oneValued) {
+		rows.push({
+			method: 'valuation_xirr',
+			label: 'From valuations',
+			count: count(valued.length, 'record'),
+			note:
+				valued.length === 1
+					? `${who(oneValued.a)}: XIRR over ${String(oneValued.growth.flows.length)} dated valuations`
+					: 'XIRR over each one’s dated valuations'
+		});
+	}
+	const defaults = by('default');
+	if (defaults.length > 0) {
+		const rate = ratePctText(policy?.default_rate ?? 0);
+		const kinds = new Map<KindId, StubAsset[]>();
+		for (const x of defaults.filter((y) => y.growth.takes === 'xirr_or_default')) {
+			const k = kindOf(x.a);
+			kinds.set(k, [...(kinds.get(k) ?? []), x.a]);
+		}
+		const groups = [...kinds.entries()]
+			.map(([k, items]) => ({
+				n: items.length,
+				word: items.length === 1 ? kindWord(items[0]?.kind ?? '') : KIND_NOUN[k].many
+			}))
+			.sort((x, y) => y.n - x.n || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0))
+			.map((g) => (g.n === 1 ? `the ${g.word}` : `${String(g.n)} ${g.word}`));
+		const m = defaults.filter((y) => y.growth.takes === 'valuation_xirr').length;
+		const pensions = m === 1 ? 'a pension with one valuation' : `${String(m)} pensions with one valuation`;
+		rows.push({
+			method: 'default',
+			label: 'Default',
+			count: count(defaults.length, 'record'),
+			note:
+				groups.length > 0
+					? `${rate} a year: ${listWords(groups)} with no dated pay-ins${m > 0 ? `, and ${pensions}` : ''}`
+					: `${rate} a year: ${pensions}`
+		});
+	}
+	const rest = shown.length - takers.length;
+	return {
+		title: 'How each XIRR is worked out',
+		aside: `${count(takers.length, 'record')} ${takers.length === 1 ? 'takes' : 'take'} one`,
+		rows,
+		...(rest > 0
+			? {
+					foot: `Property grows at its valuations or the household’s ${ratePctText(policy?.property_cagr ?? 0)} CAGR, a deposit by its terms, and cash not at all: ${count(rest, 'record')} ${rest === 1 ? 'takes' : 'take'} no XIRR.`
+				}
+			: {})
+	};
 }
 
 /** A day's weekday in full: "Monday". */
@@ -192,8 +672,6 @@ const FOOT_MATURES =
 	'A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.';
 const MENU_MATURES_FOOT = 'A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.';
 
-const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
-
 /** A year after a day, and five: the Matures filter's edges. */
 function yearsOn(day: string, years: number): string {
 	return `${String(Number(day.slice(0, 4)) + years)}${day.slice(4, 10)}`;
@@ -215,18 +693,45 @@ export function valueOf(a: StubAsset, behind: boolean): number {
 	return behind && held?.listed ? Math.round(a.value - held.move) : a.value;
 }
 
-/** The household's records in this view, each with its share and its value in the head's currency. */
+/** The household's records in this view, each with its share, its value in its own currency, in pounds and in the
+ * head's (MA-217 AC5: exactly, as the backend's Decimal works them out; `value`, `gbp` and `shown` are the same as floats,
+ * for what is drawn), and how it grows. */
 export function heldIn(h: StubHousehold, view: View, head: DisplayCurrency, behind: boolean) {
 	return h.assets
 		.map((a) => {
 			const w = weight(a.owners, view);
-			const value = valueOf(a, behind) * w;
-			return { a, w, value, gbp: toGbp(value, a.ccy, h.rates), shown: inHead(value, a.ccy, head, h.rates) };
+			const own = times(exactOf(valueOf(a, behind)), exactWeight(a.owners, view));
+			const pounds = poundsOf(own, a.ccy, h.rates);
+			const counted = inHeadOf(own, a.ccy, head, h.rates);
+			return {
+				a,
+				w,
+				own,
+				pounds,
+				counted,
+				value: toNumber(own),
+				gbp: toNumber(pounds),
+				shown: toNumber(counted),
+				growth: growthOf(h, a)
+			};
 		})
 		.filter((x) => x.w > 0);
 }
 
 type Held = ReturnType<typeof heldIn>[number];
+
+const sumOf = (items: readonly Held[], key: 'own' | 'pounds' | 'counted'): Exact => total(items.map((x) => x[key]));
+
+/** A whole total in the head's currency (`totalIn`, exactly): in pounds and rupees the records' own amounts added and
+ * rounded once; in dollars and euros their pounds added, rounded once, then converted and rounded once, as Home's are. */
+function wholeIn(items: readonly Held[], head: DisplayCurrency, h: StubHousehold): bigint {
+	if (head === 'GBP' || head === 'INR') return roundOf(sumOf(items, 'counted'));
+	return BigInt(convert(String(roundOf(sumOf(items, 'pounds'))), 'GBP', head, h.rates));
+}
+
+const figOf = (n: bigint, currency: DisplayCurrency): Fig => ({ amount: String(n), currency });
+/** `a` of `b` as the float a bar draws, and nothing of nothing. */
+const shareOf = (a: Exact, b: Exact): number => toNumber(ratioOf(a, b));
 
 function matches(x: Held, f: AssetFilters, today: string): boolean {
 	return (
@@ -236,6 +741,7 @@ function matches(x: Held, f: AssetFilters, today: string): boolean {
 	);
 }
 
+/** A row's chip, what needs a look about it; its XIRR wears a chip of its own (2c: "No buy history" gives way to it). */
 function chipOf(h: StubHousehold, a: StubAsset, behind: boolean): RecChip | undefined {
 	const corrected = [...h.recordCorrections].reverse().find((c) => c.recordId === a.id);
 	if (corrected) return { tone: 'add', icon: 'check', text: `Corrected today, ${clock(corrected.at)}` };
@@ -247,7 +753,6 @@ function chipOf(h: StubHousehold, a: StubAsset, behind: boolean): RecChip | unde
 			? { tone: 'pause', icon: 'clock', text: `Valuation overdue since ${shortDay(a.valuation_due)}` }
 			: { tone: 'pause', icon: 'clock', text: `Valuation due ${dayLabel(a.valuation_due)}` };
 	}
-	if (a.xirr === null) return { tone: 'pause', icon: 'circle-question-mark', text: 'No buy history' };
 	return undefined;
 }
 
@@ -256,8 +761,9 @@ export function clock(at: Date): string {
 	return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
 }
 
-/** The line under a record's name: whose, where, the account, and when it matures or unlocks. */
-export function noteOf(h: StubHousehold, a: StubAsset, view: View): string {
+/** The line under a record's name: whose, where, the account, and when it matures or unlocks. The Portfolio card's
+ * rows add the record's XIRR (`withXirr`); Assets' rows wear it as a chip instead (2c). */
+export function noteOf(h: StubHousehold, a: StubAsset, view: View, withXirr = true): string {
 	const joint = a.owners.length > 1;
 	const parts: string[] = [];
 	if (view === HOUSEHOLD) parts.push(joint ? 'Joint' : (h.member(a.owners[0]?.[0] ?? '')?.name ?? ''));
@@ -265,7 +771,7 @@ export function noteOf(h: StubHousehold, a: StubAsset, view: View): string {
 	if (a.country === 'IN' || a.kind === 'property') parts.push(COUNTRY_WORD[a.country]);
 	if (kindOf(a) === 'investments' && a.country === 'UK' && a.account) parts.push(a.account);
 	if (a.unlocks_at !== undefined) parts.push(`unlocks at ${String(a.unlocks_at)}`);
-	const xirr = xirrOf(a);
+	const xirr = withXirr ? xirrOf(a) : undefined;
 	if (xirr !== undefined) parts.push(`XIRR ${(xirr * 100).toFixed(1)}%`);
 	if (a.matures) {
 		const p = dayParts(a.matures);
@@ -278,16 +784,17 @@ export function noteOf(h: StubHousehold, a: StubAsset, view: View): string {
 
 function rowOf(h: StubHousehold, x: Held, view: View, head: DisplayCurrency, behind: boolean): ListRow {
 	const chip = chipOf(h, x.a, behind);
-	const beside = besideFig(x.value, x.a.ccy, head, h.rates);
+	const mark = xirrMark(x.growth);
 	return {
 		id: x.a.id,
 		href: `/assets/${x.a.id}`,
 		lead: leadOf(x.a.id, x.a.name),
 		name: nameOf(x.a),
-		note: noteOf(h, x.a, view),
+		note: noteOf(h, x.a, view, false),
 		...(chip ? { chip } : {}),
-		fig: fig(x.value, x.a.ccy),
-		...(beside ? { alt: beside } : {}),
+		...(mark ? { xirr: mark } : {}),
+		fig: exactFig(x.own, x.a.ccy),
+		...(x.a.ccy === head ? {} : { alt: exactFig(x.counted, head) }),
 		...(x.a.matures
 			? { when: x.a.matures, period: periodOf(x.a.matures, h.today).id }
 			: kindOf(x.a) === 'deposits'
@@ -321,9 +828,11 @@ export function periodOf(day: string, today: string): { id: string; label: strin
 	return { id: 'later', label: later, short: later };
 }
 
-/** One plain line for a kind, what needs a look first: a valuation overdue, a price with no buy history, what matures
- * this month; then what is plain about the rest: when they unlock, how many next year, how many in India. */
-export function kindLine(h: StubHousehold, id: KindId, items: readonly Held[]): string {
+/** One plain line for a kind, what needs a look first: a valuation overdue, what matures this month; then what is plain
+ * about the rest: how many next year, how each XIRR comes (2c: "1 from pay-ins · 29 at the default"), when they unlock,
+ * how many in India. The first two parts are the line, and the count of the methods whole when it starts within them.
+ * Each item's method is counted from the growth it carries. */
+export function kindLine(h: StubHousehold, id: KindId, items: readonly { a: StubAsset; growth?: Growth }[]): string {
 	const n = items.length;
 	const parts: string[] = [];
 	const overdue = items.filter((x) => x.a.valuation_due !== undefined && x.a.valuation_due < h.today);
@@ -337,6 +846,9 @@ export function kindLine(h: StubHousehold, id: KindId, items: readonly Held[]): 
 	const next = String(Number(h.today.slice(0, 4)) + 1);
 	const nextYear = items.filter((x) => x.a.matures?.startsWith(next)).length;
 	if (nextYear > 0) parts.push(`${String(nextYear)} in ${next}`);
+	const from = parts.length;
+	const methods = methodParts(items.flatMap((x) => (x.growth ? [x.growth] : [])));
+	parts.push(...methods);
 	const ages = [...new Set(items.flatMap((x) => (x.a.unlocks_at === undefined ? [] : [String(x.a.unlocks_at)])))];
 	if (ages.length > 0)
 		parts.push(ages.length === 1 && n > 1 ? `All unlock at ${ages[0] ?? ''}` : `Unlock at ${listWords(ages)}`);
@@ -344,9 +856,10 @@ export function kindLine(h: StubHousehold, id: KindId, items: readonly Held[]): 
 	const india = items.filter((x) => x.a.country === 'IN').length;
 	if (india > 0 && india < n) parts.push(`${String(india)} in India`);
 	else if (india > 0) parts.push(n === 1 ? 'In India' : 'All in India');
-	const unpriced = items.filter((x) => x.a.xirr === null).length;
-	if (unpriced > 0) parts.push(`${String(unpriced)} with no buy history`);
-	return parts.slice(0, 2).join(' · ') || (n === 1 ? 'In the UK' : 'All in the UK');
+	// The first two parts; a count of the methods that starts within them is kept whole (the board's "1 from pay-ins ·
+	// 29 at the default · 1 not worked out").
+	const keep = from < 2 && methods.length > 0 ? Math.max(2, from + methods.length) : 2;
+	return parts.slice(0, keep).join(' · ') || (n === 1 ? 'In the UK' : 'All in the UK');
 }
 
 /** The joint records a member holds, each at their share of it (MA-380: the real split, so a third reads as a third):
@@ -372,48 +885,67 @@ function jointWords(joint: readonly StubAsset[], view: View): string {
 function groupsOf(
 	h: StubHousehold,
 	held: readonly Held[],
-	total: number,
+	whole: bigint,
 	view: View,
 	head: DisplayCurrency,
 	behind: boolean,
-	allGbp: number
+	allPounds: Exact
 ) {
 	const kinds = KINDS.map((k) => ({ k, items: held.filter((x) => kindOf(x.a) === k.id) })).filter(
 		(g) => g.items.length > 0
 	);
-	const totals = largestRemainder(
-		kinds.map((g) => sum(g.items.map((x) => x.shown))),
-		total
+	const totals = largestRemainderOf(
+		kinds.map((g) => sumOf(g.items, 'counted')),
+		whole
 	);
 	return kinds.map((g, i): ListGroup => {
-		const items = [...g.items].sort((a, b) => b.gbp - a.gbp);
+		// Largest first in pounds, a tie in the records' order (the sort is stable).
+		const items = [...g.items].sort((a, b) => compare(b.pounds, a.pounds));
 		const noun = KIND_NOUN[g.k.id];
-		const kindTotal = totals[i] ?? 0;
-		// The rest after the first rows, in the head's currency, so the shown rows and the rest add up to the kind's total.
+		const kindTotal = totals[i] ?? 0n;
+		const other = (left: number) => `The other ${String(left)} ${left === 1 ? noun.one : noun.many}`;
+		/** What the rest come to in the head's currency, so the rows shown and the rest add up to the kind's total. */
+		const restOf = (shown: Exact): Fig => {
+			const left = kindTotal - roundOf(shown);
+			return figOf(left > 0n ? left : 0n, head);
+		};
+		// The rest after the first rows.
 		const restAfter = (shown: number): GroupRest | undefined => {
-			const left = items.slice(shown);
-			if (left.length === 0) return undefined;
-			const firstPart = Math.round(sum(items.slice(0, shown).map((x) => x.shown)));
-			return {
-				label: `The other ${String(left.length)} ${left.length === 1 ? noun.one : noun.many}`,
-				total: fig(Math.max(0, kindTotal - firstPart), head)
-			};
+			const left = items.length - shown;
+			if (left <= 0) return undefined;
+			return { label: other(left), total: restOf(sumOf(items.slice(0, shown), 'counted')) };
+		};
+		// S14: the rest a row past the first rows leaves when it is chosen and shown above the fold.
+		const restIf = (index: number, shown: number): GroupRest | undefined => {
+			const left = items.length - shown - 1;
+			if (index < shown || left <= 0) return undefined;
+			const row = items[index];
+			if (!row) return undefined;
+			return { label: other(left), total: restOf(total([sumOf(items.slice(0, shown), 'counted'), row.counted])) };
 		};
 		const wide = restAfter(SHOW_WIDE);
 		const narrow = restAfter(SHOW_NARROW);
-		const share = pc(sum(items.map((x) => x.gbp)), allGbp);
+		const kindPounds = sumOf(items, 'pounds');
+		const share = shareOf(kindPounds, allPounds);
 		return {
 			id: g.k.id,
 			label: `${g.k.label} · ${String(items.length)}`,
 			name: g.k.label,
 			noun,
 			tone: g.k.tone,
-			total: fig(kindTotal, head),
+			total: figOf(kindTotal, head),
 			count: items.length,
 			share,
-			shareText: shareText(share),
+			shareText: exactShareText(ratioOf(kindPounds, allPounds)),
 			line: kindLine(h, g.k.id, items),
-			rows: items.map((x) => rowOf(h, x, view, head, behind)),
+			rows: items.map((x, at) => {
+				const row = rowOf(h, x, view, head, behind);
+				const ifWide = restIf(at, SHOW_WIDE);
+				const ifNarrow = restIf(at, SHOW_NARROW);
+				return ifWide || ifNarrow
+					? { ...row, restIf: { ...(ifWide ? { wide: ifWide } : {}), ...(ifNarrow ? { narrow: ifNarrow } : {}) } }
+					: row;
+			}),
 			...(wide || narrow ? { rest: { ...(wide ? { wide } : {}), ...(narrow ? { narrow } : {}) } } : {}),
 			...(narrow
 				? { all: { label: `Show all ${String(items.length)} ${noun.many}`, href: `/assets/kind/${g.k.id}` } }
@@ -429,7 +961,7 @@ const NO_DAY = { id: 'none', label: 'No maturity day', short: 'No maturity day' 
 /** The periods one kind's records mature in, soonest first, each with its count and its total in the head's currency;
  * a deposit with no maturity day is in a last group of its own; the totals add up to the kind's. Absent when none of
  * them has a date. */
-function periodsOf(h: StubHousehold, items: readonly Held[], total: number, head: DisplayCurrency): KindPeriod[] {
+function periodsOf(h: StubHousehold, items: readonly Held[], total: bigint, head: DisplayCurrency): KindPeriod[] {
 	const dated = items.filter((x) => x.a.matures !== undefined);
 	if (dated.length === 0) return [];
 	const undated = items.filter((x) => x.a.matures === undefined && kindOf(x.a) === 'deposits');
@@ -445,8 +977,8 @@ function periodsOf(h: StubHousehold, items: readonly Held[], total: number, head
 	const list = [...byId.entries()].sort((a, b) => a[1].first.localeCompare(b[1].first));
 	if (undated.length > 0)
 		list.push([NO_DAY.id, { label: NO_DAY.label, short: NO_DAY.short, first: '', items: undated }]);
-	const totals = largestRemainder(
-		list.map(([, p]) => sum(p.items.map((x) => x.shown))),
+	const totals = largestRemainderOf(
+		list.map(([, p]) => sumOf(p.items, 'counted')),
 		total
 	);
 	return list.map(([id, p], i) => ({
@@ -454,12 +986,13 @@ function periodsOf(h: StubHousehold, items: readonly Held[], total: number, head
 		label: p.label,
 		short: p.short,
 		count: p.items.length,
-		total: fig(totals[i] ?? 0, head),
-		share: pc(totals[i] ?? 0, total)
+		total: figOf(totals[i] ?? 0n, head),
+		share: total === 0n ? 0 : Number(totals[i] ?? 0n) / Number(total)
 	}));
 }
 
-/** Needs a look: a valuation overdue or due, the deposits maturing this month, a holding with no buy history. */
+/** Needs a look: a valuation overdue or due, and the deposits maturing this month. A record at the default XIRR is
+ * counted in "How each XIRR is worked out" instead (S5). */
 function lookOf(h: StubHousehold, held: readonly Held[], view: View): LookRow[] {
 	const rows: LookRow[] = [];
 	for (const x of held.filter((y) => y.a.valuation_due !== undefined)) {
@@ -486,15 +1019,6 @@ function lookOf(h: StubHousehold, held: readonly Held[], view: View): LookRow[] 
 					: `${String(maturing.length)} deposits mature this month`,
 			note: `${listWords(maturing.map((x) => `${nameOf(x.a).split(' · ').at(-1) ?? ''} ${dayLabel(x.a.matures ?? h.today)}`))} · MyPaisa asks on the day`,
 			to: { kind: 'deposits' }
-		});
-	}
-	for (const x of held.filter((y) => y.a.xirr === null)) {
-		rows.push({
-			id: `look-${x.a.id}`,
-			icon: 'circle-question-mark',
-			title: `${nameOf(x.a)} has no buy history`,
-			note: 'Its gain cannot be worked out until it does',
-			to: { record: x.a.id }
 		});
 	}
 	return rows;
@@ -600,12 +1124,10 @@ function menus(h: StubHousehold, held: readonly Held[], f: AssetFilters): Filter
 	];
 }
 
-const pc = (a: number, b: number) => (b === 0 ? 0 : a / b);
-
-function heroParts(held: readonly Held[], total: number, head: DisplayCurrency, filtered: boolean): Stat[] {
+function heroParts(held: readonly Held[], total: bigint, head: DisplayCurrency, filtered: boolean): Stat[] {
 	const of = (k: 'liquid' | 'fixed' | 'locked') => held.filter((x) => liquidityOf(x.a) === k);
-	const liquid = Math.round(sum(of('liquid').map((x) => x.shown)));
-	const fixed = Math.round(sum(of('fixed').map((x) => x.shown)));
+	const liquid = roundOf(sumOf(of('liquid'), 'counted'));
+	const fixed = roundOf(sumOf(of('fixed'), 'counted'));
 	const n = (k: 'liquid' | 'fixed' | 'locked') => of(k).length;
 	const filteredNote = (k: number) => (k === 0 ? 'none' : k === held.length ? `all ${String(k)}` : count(k, 'record'));
 	const locked = of('locked');
@@ -619,19 +1141,19 @@ function heroParts(held: readonly Held[], total: number, head: DisplayCurrency, 
 		{
 			id: 'liquid',
 			label: 'Liquid now',
-			fig: fig(liquid, head),
+			fig: figOf(liquid, head),
 			note: filtered ? filteredNote(n('liquid')) : count(n('liquid'), 'record')
 		},
 		{
 			id: 'fixed',
 			label: 'Fixed term',
-			fig: fig(fixed, head),
+			fig: figOf(fixed, head),
 			note: filtered ? filteredNote(n('fixed')) : `${String(n('fixed'))} pay out at maturity`
 		},
 		{
 			id: 'locked',
 			label: 'Locked',
-			fig: fig(total - liquid - fixed, head),
+			fig: figOf(total - liquid - fixed, head),
 			note: filtered ? filteredNote(n('locked')) : lockedNote
 		}
 	];
@@ -671,7 +1193,7 @@ function maturing(h: StubHousehold, held: readonly Held[], head: DisplayCurrency
 					...(beside ? { sub: beside } : { subText: 'at maturity' })
 				};
 			}
-			const rate = a.rate === undefined ? '' : ` · ${String(Number((a.rate * 100).toFixed(2)))}%`;
+			const rate = a.rate === undefined ? '' : ` · ${ratePctText(a.rate)}`;
 			return { ...base, note: `${when} · ${who}${rate}`, fig: fig(a.value, a.ccy), subText: 'today' };
 		});
 }
@@ -680,40 +1202,54 @@ function rateLine(h: StubHousehold, head: DisplayCurrency): string {
 	return `${ratePair(head === 'GBP' ? 'INR' : head, h.rates)} (ECB, ${dayLabel(h.rates.day)})`;
 }
 
+/** Each member's own records and their share of each joint one, in the head's currency, before they are rounded. */
+function memberRaw(h: StubHousehold, head: DisplayCurrency, behind: boolean): Exact[] {
+	return h.members.map((m) =>
+		total(
+			h.assets.map((a) =>
+				inHeadOf(times(exactOf(valueOf(a, behind)), exactWeight(a.owners, m.id)), a.ccy, head, h.rates)
+			)
+		)
+	);
+}
+
 function whose(
 	h: StubHousehold,
 	view: View,
 	held: readonly Held[],
-	total: number,
+	whole: bigint,
 	head: DisplayCurrency,
 	behind: boolean
 ): NonNullable<AssetsSummary['whose']> {
 	const members: Split[] = [];
+	const ofWhole = (n: bigint) => pctText(ratioOf(exactOf(String(n)), exactOf(String(whole))));
 	if (view === HOUSEHOLD) {
-		const raw = h.members.map((m) =>
-			sum(h.assets.map((a) => inHead(valueOf(a, behind) * weight(a.owners, m.id), a.ccy, head, h.rates)))
-		);
-		const split = largestRemainder(raw, total);
+		const split = largestRemainderOf(memberRaw(h, head, behind), whole);
 		h.members.forEach((m, i) => {
 			// "their", never a pronoun picked by a name (MA-380, Q9); a joint record at the member's own share of it.
 			members.push({
 				label: m.name,
-				fig: fig(split[i] ?? 0, head),
-				note: `${(pc(split[i] ?? 0, total) * 100).toFixed(1)}% · their own, and their share of each joint record`
+				fig: figOf(split[i] ?? 0n, head),
+				note: `${ofWhole(split[i] ?? 0n)} · their own, and their share of each joint record`
 			});
 		});
 	}
 	const countries = (['UK', 'IN'] as const).map((c) => held.filter((x) => x.a.country === c));
-	const places = largestRemainder(
-		countries.map((xs) => sum(xs.map((x) => x.shown))),
-		total
+	const places = largestRemainderOf(
+		countries.map((xs) => sumOf(xs, 'counted')),
+		whole
 	);
-	const inr = Math.round(sum((countries[1] ?? []).filter((x) => x.a.ccy === 'INR').map((x) => x.value)));
+	const inr = roundOf(
+		sumOf(
+			(countries[1] ?? []).filter((x) => x.a.ccy === 'INR'),
+			'own'
+		)
+	);
 	const placeSplits: Split[] = (['United Kingdom', 'India'] as const).map((label, i) => ({
 		label,
-		fig: fig(places[i] ?? 0, head),
-		note: `${(pc(places[i] ?? 0, total) * 100).toFixed(1)}% · ${count(countries[i]?.length ?? 0, 'record')}${
-			i === 1 && head !== 'INR' && inr > 0 ? ` · ${formatMoney(String(inr), 'INR', { whole: true })}` : ''
+		fig: figOf(places[i] ?? 0n, head),
+		note: `${ofWhole(places[i] ?? 0n)} · ${count(countries[i]?.length ?? 0, 'record')}${
+			i === 1 && head !== 'INR' && inr > 0n ? ` · ${formatMoney(String(inr), 'INR', { whole: true })}` : ''
 		}`
 	}));
 	const joint = h.assets.filter((a) => a.owners.length > 1 && weight(a.owners, view) > 0);
@@ -764,24 +1300,18 @@ export function buildAssets(
 	const known = knownView(h, view);
 	const words = viewWords(h, known);
 	const all = heldIn(h, known, head, behind);
-	const allGbp = sum(all.map((x) => x.gbp));
-	const total =
-		known === HOUSEHOLD
-			? totalIn(sum(all.map((x) => x.shown)), allGbp, head, h.rates)
-			: memberTotal(h, known, head, behind);
+	const allPounds = sumOf(all, 'pounds');
+	const total = known === HOUSEHOLD ? wholeIn(all, head, h) : memberTotal(h, known, head, behind);
 	const filtered = filters.kind !== 'all' || filters.country !== 'all' || filters.matures !== 'any';
 	const shown = filtered ? all.filter((x) => matches(x, filters, h.today)) : all;
-	const shownTotal = filtered
-		? totalIn(sum(shown.map((x) => x.shown)), sum(shown.map((x) => x.gbp)), head, h.rates)
-		: total;
+	const shownTotal = filtered ? wholeIn(shown, head, h) : total;
 	const places = [...new Set(all.map((x) => x.a.country))];
 	const where = places.length > 1 ? 'in the UK and India' : places[0] === 'IN' ? 'in India' : 'in the UK';
 	const who = known === HOUSEHOLD ? '' : `${words.who} · `;
 	const base = {
 		head:
-			all.length === 0
-				? 'No assets yet · Illustrative figures'
-				: `${who}${count(all.length, 'asset')} ${where} · Illustrative figures`,
+			// MA-217 Q3 (the owner, 11 Dec 2026): never "Illustrative figures" on Assets.
+			all.length === 0 ? 'No assets yet' : `${who}${count(all.length, 'asset')} ${where}`,
 		admin: isAdmin(h),
 		adminName: adminName(h),
 		filters,
@@ -797,7 +1327,7 @@ export function buildAssets(
 	if (filtered) {
 		const ccys = [...new Set(shown.map((x) => x.a.ccy))];
 		const one = ccys.length === 1 && ccys[0] !== head ? ccys[0] : undefined;
-		const alt = one ? fig(sum(shown.map((x) => x.value)), one) : undefined;
+		const alt = one ? exactFig(sumOf(shown, 'own'), one) : undefined;
 		hero = {
 			over: `Matching · ${String(shown.length)} of ${count(all.length, 'record')}`,
 			aside: '',
@@ -820,7 +1350,7 @@ export function buildAssets(
 		hero = {
 			over: known === HOUSEHOLD ? `${words.own} · Household` : words.own,
 			aside: count(all.length, 'record'),
-			total: fig(total, head),
+			total: figOf(total, head),
 			line: `UK and India, in ${money} at ${rate}${late.length > 0 ? `. ${staleWords(late).title}.` : half ? `.${half}` : ''}`,
 			parts: heroParts(all, total, head, false)
 		};
@@ -829,21 +1359,22 @@ export function buildAssets(
 	const kinds = KINDS.map((k) => ({ k, items: all.filter((x) => kindOf(x.a) === k.id) })).filter(
 		(g) => g.items.length > 0
 	);
-	const kindTotals = largestRemainder(
-		kinds.map((g) => sum(g.items.map((x) => x.shown))),
+	const kindTotals = largestRemainderOf(
+		kinds.map((g) => sumOf(g.items, 'counted')),
 		total
 	);
 	const byKind: KindBar[] = kinds.map((g, i) => {
-		const share = pc(sum(g.items.map((x) => x.gbp)), allGbp);
+		const pounds = sumOf(g.items, 'pounds');
 		return {
 			id: g.k.id,
 			label: g.k.label,
 			tone: g.k.tone,
-			fig: fig(kindTotals[i] ?? 0, head),
-			share,
-			shareText: shareText(share)
+			fig: figOf(kindTotals[i] ?? 0n, head),
+			share: shareOf(pounds, allPounds),
+			shareText: exactShareText(ratioOf(pounds, allPounds))
 		};
 	});
+	const methods = methodsCard(h, all);
 
 	const summary: AssetsSummary = filtered
 		? {
@@ -855,6 +1386,7 @@ export function buildAssets(
 				hero,
 				...(behind && late.length > 0 ? { stale: staleWords(late) } : {}),
 				byKind,
+				...(methods ? { methods } : {}),
 				maturing: { rows: maturing(h, all, head), foot: FOOT_MATURES },
 				whose: whose(h, known, all, total, head, behind),
 				look: lookOf(h, all, known)
@@ -876,7 +1408,7 @@ export function buildAssets(
 		...(filters.kind !== 'all' && shown.some((x) => x.a.matures !== undefined)
 			? { periods: periodsOf(h, shown, shownTotal, head) }
 			: {}),
-		groups: groupsOf(h, shown, shownTotal, known, head, behind, allGbp),
+		groups: groupsOf(h, shown, shownTotal, known, head, behind, allPounds),
 		summary
 	};
 }
@@ -893,13 +1425,9 @@ function staleWords(late: readonly StubAsset[]): { title: string; text: string }
 }
 
 /** A member's total, the same figure as their share in the household's Whose and where: the household's total split by
- * largest remainder, so the two members' views add up to it. */
-function memberTotal(h: StubHousehold, view: View, head: DisplayCurrency, behind: boolean): number {
-	const all = heldIn(h, HOUSEHOLD, head, behind);
-	const total = totalIn(sum(all.map((x) => x.shown)), sum(all.map((x) => x.gbp)), head, h.rates);
-	const raw = h.members.map((m) =>
-		sum(h.assets.map((a) => inHead(valueOf(a, behind) * weight(a.owners, m.id), a.ccy, head, h.rates)))
-	);
-	const split = largestRemainder(raw, total);
-	return split[h.members.findIndex((m) => m.id === view)] ?? 0;
+ * largest remainder, so the members' views add up to it. */
+function memberTotal(h: StubHousehold, view: View, head: DisplayCurrency, behind: boolean): bigint {
+	const whole = wholeIn(heldIn(h, HOUSEHOLD, head, behind), head, h);
+	const split = largestRemainderOf(memberRaw(h, head, behind), whole);
+	return split[h.members.findIndex((m) => m.id === view)] ?? 0n;
 }

@@ -48,6 +48,57 @@ export interface ListRow {
 	when?: string;
 	/** MA-381: the id of the period it matures in, on its kind's page of its own (`KindPeriod`). */
 	period?: string;
+	/** MA-217 (2c): the method chip, a mark beside the row's figure. */
+	xirr?: XirrMark;
+	/** MA-217: the rest line its group leaves when this row, past the first 8 (or 5), is shown above the fold. */
+	restIf?: { wide?: GroupRest; narrow?: GroupRest };
+}
+
+/** MA-217 (2c): how an XIRR came. */
+export type XirrMethod = 'xirr' | 'valuation_xirr' | 'default';
+
+/** The method chip as a row wears it: a mark, never a button (the row is one link). */
+export interface XirrMark {
+	method: XirrMethod;
+	/** "XIRR 6% · Default" */
+	text: string;
+	tone: 'neutral' | 'pause';
+}
+
+export interface WorkingRow {
+	label: string;
+	fig?: Fig;
+	text?: string;
+	years: string;
+	strong?: boolean;
+}
+
+/** What the chip's popover (a sheet on a phone) shows: every word the backend's. */
+export interface XirrWorking {
+	title: string;
+	intro: string;
+	/** The table's three heads: "Date and flow", "Amount", "Years". */
+	heads?: readonly [string, string, string];
+	rows: WorkingRow[];
+	solve: string[];
+	note?: string;
+	/** An admin's: opens the chat on the record with `ask`. */
+	offer?: { label: string; note: string; ask: string };
+	/** A member who is not an admin: "Only an admin adds pay-ins or valuations; ask one in the chat." */
+	lock?: string;
+}
+
+/** The method chip on the record: the button that opens its working. */
+export interface XirrChip extends XirrMark {
+	working: XirrWorking;
+}
+
+/** The summary card "How each XIRR is worked out". */
+export interface XirrMethods {
+	title: string;
+	aside: string;
+	rows: { method: XirrMethod; label: string; count: string; note: string }[];
+	foot?: string;
 }
 
 /** MA-381: an opened group's line for the rows after its first ones: "The other 26 deposits" and what they hold. */
@@ -190,6 +241,8 @@ export interface AssetsSummary {
 	stale?: { title: string; text: string };
 	byKind?: KindBar[];
 	maturing: { rows: DatedRow[]; foot: string };
+	/** MA-217 (2c): how each XIRR is worked out, counted by method. */
+	methods?: XirrMethods;
 	/** "Whose and where", or "Where" in a member's view. */
 	whose?: { title: string; members: Split[]; places: Split[]; foot?: string };
 	/** Under the summary while filtered. */
@@ -201,7 +254,7 @@ export interface AssetsSummary {
 export interface AssetsPage {
 	/** No asset is on record: the page says how to begin in the chat. */
 	empty: boolean;
-	/** Under the title: "17 assets in the UK and India · Illustrative figures". */
+	/** Under the title: "17 assets in the UK and India"; never "Illustrative figures" (MA-217 Q3). */
 	head: string;
 	admin: boolean;
 	/** The household's admin, by name, named to a member on the empty page. */
@@ -312,15 +365,6 @@ export interface RunoffChart extends Omit<LineChart, 'kind'> {
 	kind: 'runoff';
 }
 
-export interface Working {
-	label: string;
-	open: string;
-	intro: string;
-	rows: { label: string; fig?: Fig; text?: string; years: string; strong?: boolean }[];
-	solve: string[];
-	note: string;
-}
-
 export interface BarYear {
 	label: string;
 	/** Of the tallest year's EMIs, 0 to 1. */
@@ -336,7 +380,6 @@ export type SheetSection =
 	| { kind: 'chart'; chart: LineChart }
 	| { kind: 'single'; title: string; text: string }
 	| { kind: 'stats'; title?: string; aside?: string; cols: 2 | 3 | 4; stats: Stat[]; note?: string; noteIcon?: string }
-	| { kind: 'working'; working: Working }
 	/** `ask`: a question MyPaisa will put on a day; `warn`: a figure to read with care (a price a close behind). */
 	| { kind: 'callout'; tone: 'ask' | 'warn'; title: string; text: string }
 	| {
@@ -382,6 +425,8 @@ export interface RecordSheet {
 	line?: string;
 	secret?: string;
 	chips: RecChip[];
+	/** MA-217 (2c): the method chip, the button that opens how its XIRR is worked out. */
+	xirr?: XirrChip;
 	saved?: SavedNote;
 	sections: SheetSection[];
 	admin: boolean;

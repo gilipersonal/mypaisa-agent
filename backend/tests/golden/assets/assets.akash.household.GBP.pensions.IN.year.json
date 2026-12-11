@@ -1,0 +1,171 @@
+{
+  "admin": true,
+  "adminName": "Akash",
+  "currency": "GBP",
+  "empty": false,
+  "filters": {
+    "country": "IN",
+    "kind": "pensions",
+    "matures": "year"
+  },
+  "groups": [],
+  "head": "87 assets in the UK and India",
+  "matching": "0 of 87 records",
+  "menus": [
+    {
+      "heading": "Kind",
+      "id": "kind",
+      "label": "Kind",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "All kinds"
+        },
+        {
+          "count": 5,
+          "id": "property",
+          "title": "Property"
+        },
+        {
+          "count": 5,
+          "id": "pensions",
+          "title": "Pensions"
+        },
+        {
+          "count": 30,
+          "id": "investments",
+          "title": "Investments"
+        },
+        {
+          "count": 30,
+          "id": "deposits",
+          "title": "Deposits"
+        },
+        {
+          "count": 17,
+          "id": "cash",
+          "title": "Cash"
+        }
+      ],
+      "value": "pensions",
+      "valueLabel": "Pensions"
+    },
+    {
+      "footer": "Where a record is held. Each is counted in its own currency; the totals are in the head’s.",
+      "heading": "Country",
+      "id": "country",
+      "label": "Country",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "UK and India"
+        },
+        {
+          "count": 16,
+          "id": "UK",
+          "sub": "held in pounds",
+          "title": "United Kingdom"
+        },
+        {
+          "count": 71,
+          "id": "IN",
+          "sub": "held in rupees",
+          "title": "India"
+        }
+      ],
+      "value": "IN",
+      "valueLabel": "India"
+    },
+    {
+      "footer": "A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.",
+      "heading": "Matures or unlocks",
+      "id": "matures",
+      "label": "Matures",
+      "options": [
+        {
+          "count": 87,
+          "id": "any",
+          "title": "Any time"
+        },
+        {
+          "count": 11,
+          "id": "year",
+          "sub": "by Thu 2 Dec 2027",
+          "title": "Within a year"
+        },
+        {
+          "count": 11,
+          "id": "five",
+          "sub": "by Tue 2 Dec 2031",
+          "title": "1 to 5 years"
+        },
+        {
+          "count": 11,
+          "id": "later",
+          "sub": "5 pensions, at 57 and 60",
+          "title": "After 5 years"
+        },
+        {
+          "count": 54,
+          "id": "none",
+          "sub": "nothing matures or unlocks",
+          "title": "No date"
+        }
+      ],
+      "value": "year",
+      "valueLabel": "Within a year"
+    }
+  ],
+  "noMatch": {
+    "line": "No record is both Pensions, held in India and maturing within a year.",
+    "text": "Kind is Pensions, Country is India and Matures is Within a year. The filters only change the view; nothing here changes a record."
+  },
+  "summary": {
+    "foot": "Filters only change the view. Clear them to see all 87 records again; nothing here changes a record.",
+    "hero": {
+      "aside": "",
+      "line": "In pounds at £1 = ₹110.18 (ECB, Tue 1 Dec)",
+      "over": "Matching · 0 of 87 records",
+      "parts": [
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "liquid",
+          "label": "Liquid now",
+          "note": "none"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "fixed",
+          "label": "Fixed term",
+          "note": "none"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "locked",
+          "label": "Locked",
+          "note": "none"
+        }
+      ],
+      "total": {
+        "amount": "0",
+        "currency": "GBP"
+      },
+      "under": "Pensions · India · matures within a year"
+    },
+    "maturing": {
+      "foot": "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.",
+      "rows": []
+    }
+  }
+}

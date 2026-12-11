@@ -1,0 +1,616 @@
+{
+  "admin": true,
+  "adminName": "Akash",
+  "currency": "GBP",
+  "empty": false,
+  "filters": {
+    "country": "all",
+    "kind": "cash",
+    "matures": "any"
+  },
+  "groups": [
+    {
+      "all": {
+        "href": "/assets/kind/cash",
+        "label": "Show all 17 cash accounts"
+      },
+      "count": 17,
+      "id": "cash",
+      "label": "Cash · 17",
+      "line": "Ready today · 13 in India",
+      "name": "Cash",
+      "noun": {
+        "many": "cash accounts",
+        "one": "cash account"
+      },
+      "rest": {
+        "narrow": {
+          "label": "The other 12 cash accounts",
+          "total": {
+            "amount": "5722",
+            "currency": "GBP"
+          }
+        },
+        "wide": {
+          "label": "The other 9 cash accounts",
+          "total": {
+            "amount": "3257",
+            "currency": "GBP"
+          }
+        }
+      },
+      "rows": [
+        {
+          "fig": {
+            "amount": "7852",
+            "currency": "GBP"
+          },
+          "href": "/assets/cash_2",
+          "id": "cash_2",
+          "lead": "UK",
+          "name": "UK savings · Akash",
+          "note": "Akash"
+        },
+        {
+          "fig": {
+            "amount": "3612",
+            "currency": "GBP"
+          },
+          "href": "/assets/cash_1",
+          "id": "cash_1",
+          "lead": "UK",
+          "name": "UK savings · Mashu",
+          "note": "Mashu"
+        },
+        {
+          "alt": {
+            "amount": "1951",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "215000",
+            "currency": "INR"
+          },
+          "href": "/assets/nre",
+          "id": "nre",
+          "lead": "NR",
+          "name": "NRE savings · HDFC",
+          "note": "Akash · India"
+        },
+        {
+          "alt": {
+            "amount": "1309",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "144280",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_5",
+          "id": "savings_account_5",
+          "lead": "SA",
+          "name": "Savings · BOI",
+          "note": "Mani · India"
+        },
+        {
+          "alt": {
+            "amount": "1262",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "139000",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_4",
+          "id": "savings_account_4",
+          "lead": "SA",
+          "name": "Savings · BOI",
+          "note": "Mani · India"
+        },
+        {
+          "fig": {
+            "amount": "1036",
+            "currency": "GBP"
+          },
+          "href": "/assets/savings_account_13",
+          "id": "savings_account_13",
+          "lead": "SA",
+          "name": "Savings · Monzo",
+          "note": "Akash",
+          "restIf": {
+            "narrow": {
+              "label": "The other 11 cash accounts",
+              "total": {
+                "amount": "4686",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "787",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "86660",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_6",
+          "id": "savings_account_6",
+          "lead": "SA",
+          "name": "Savings · SBI",
+          "note": "Mani · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 11 cash accounts",
+              "total": {
+                "amount": "4935",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "642",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "70750",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_8",
+          "id": "savings_account_8",
+          "lead": "SA",
+          "name": "Savings · SBI",
+          "note": "Mani · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 11 cash accounts",
+              "total": {
+                "amount": "5079",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "632",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "69650",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_3",
+          "id": "savings_account_3",
+          "lead": "SA",
+          "name": "Savings · BOI",
+          "note": "Mani · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 11 cash accounts",
+              "total": {
+                "amount": "5089",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 8 cash accounts",
+              "total": {
+                "amount": "2625",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "540",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "59500",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_9",
+          "id": "savings_account_9",
+          "lead": "PE",
+          "name": "Pension Savings · SBI",
+          "note": "Mani · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 11 cash accounts",
+              "total": {
+                "amount": "5182",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 8 cash accounts",
+              "total": {
+                "amount": "2717",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "535",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "58960",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_12",
+          "id": "savings_account_12",
+          "lead": "OT",
+          "name": "Other Indian bank balances",
+          "note": "Joint · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 11 cash accounts",
+              "total": {
+                "amount": "5186",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 8 cash accounts",
+              "total": {
+                "amount": "2722",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "338",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "37290",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_1",
+          "id": "savings_account_1",
+          "lead": "SA",
+          "name": "Savings Bank · Post Office",
+          "note": "Mani · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 11 cash accounts",
+              "total": {
+                "amount": "5383",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 8 cash accounts",
+              "total": {
+                "amount": "2918",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "321",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "35390",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_2",
+          "id": "savings_account_2",
+          "lead": "SA",
+          "name": "Savings Bank · Post Office",
+          "note": "Mani · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 11 cash accounts",
+              "total": {
+                "amount": "5400",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 8 cash accounts",
+              "total": {
+                "amount": "2936",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "320",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "35220",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_7",
+          "id": "savings_account_7",
+          "lead": "SA",
+          "name": "Savings [Debit card] · SBI",
+          "note": "Mani · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 11 cash accounts",
+              "total": {
+                "amount": "5402",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 8 cash accounts",
+              "total": {
+                "amount": "2937",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "292",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "32150",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_11",
+          "id": "savings_account_11",
+          "lead": "SA",
+          "name": "Savings · SBI",
+          "note": "Akash · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 11 cash accounts",
+              "total": {
+                "amount": "5430",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 8 cash accounts",
+              "total": {
+                "amount": "2965",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "fig": {
+            "amount": "181",
+            "currency": "GBP"
+          },
+          "href": "/assets/pot",
+          "id": "pot",
+          "lead": "MP",
+          "name": "Monzo pot",
+          "note": "Joint",
+          "restIf": {
+            "narrow": {
+              "label": "The other 11 cash accounts",
+              "total": {
+                "amount": "5541",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 8 cash accounts",
+              "total": {
+                "amount": "3076",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "97",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "10730",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_10",
+          "id": "savings_account_10",
+          "lead": "SA",
+          "name": "Savings · Allahabad Bank",
+          "note": "Mani · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 11 cash accounts",
+              "total": {
+                "amount": "5624",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 8 cash accounts",
+              "total": {
+                "amount": "3160",
+                "currency": "GBP"
+              }
+            }
+          }
+        }
+      ],
+      "share": 0.018419481869417244,
+      "shareText": "1.8%",
+      "tone": "c3",
+      "total": {
+        "amount": "21708",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "head": "87 assets in the UK and India",
+  "matching": "17 of 87 records",
+  "menus": [
+    {
+      "heading": "Kind",
+      "id": "kind",
+      "label": "Kind",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "All kinds"
+        },
+        {
+          "count": 5,
+          "id": "property",
+          "title": "Property"
+        },
+        {
+          "count": 5,
+          "id": "pensions",
+          "title": "Pensions"
+        },
+        {
+          "count": 30,
+          "id": "investments",
+          "title": "Investments"
+        },
+        {
+          "count": 30,
+          "id": "deposits",
+          "title": "Deposits"
+        },
+        {
+          "count": 17,
+          "id": "cash",
+          "title": "Cash"
+        }
+      ],
+      "value": "cash",
+      "valueLabel": "Cash"
+    },
+    {
+      "footer": "Where a record is held. Each is counted in its own currency; the totals are in the head’s.",
+      "heading": "Country",
+      "id": "country",
+      "label": "Country",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "UK and India"
+        },
+        {
+          "count": 16,
+          "id": "UK",
+          "sub": "held in pounds",
+          "title": "United Kingdom"
+        },
+        {
+          "count": 71,
+          "id": "IN",
+          "sub": "held in rupees",
+          "title": "India"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.",
+      "heading": "Matures or unlocks",
+      "id": "matures",
+      "label": "Matures",
+      "options": [
+        {
+          "count": 87,
+          "id": "any",
+          "title": "Any time"
+        },
+        {
+          "count": 11,
+          "id": "year",
+          "sub": "by Thu 2 Dec 2027",
+          "title": "Within a year"
+        },
+        {
+          "count": 11,
+          "id": "five",
+          "sub": "by Tue 2 Dec 2031",
+          "title": "1 to 5 years"
+        },
+        {
+          "count": 11,
+          "id": "later",
+          "sub": "5 pensions, at 57 and 60",
+          "title": "After 5 years"
+        },
+        {
+          "count": 54,
+          "id": "none",
+          "sub": "nothing matures or unlocks",
+          "title": "No date"
+        }
+      ],
+      "value": "any"
+    }
+  ],
+  "summary": {
+    "foot": "Filters only change the view. Clear them to see all 87 records again; nothing here changes a record.",
+    "hero": {
+      "aside": "",
+      "line": "In pounds at £1 = ₹110.18 (ECB, Tue 1 Dec)",
+      "over": "Matching · 17 of 87 records",
+      "parts": [
+        {
+          "fig": {
+            "amount": "21708",
+            "currency": "GBP"
+          },
+          "id": "liquid",
+          "label": "Liquid now",
+          "note": "all 17"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "fixed",
+          "label": "Fixed term",
+          "note": "none"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "locked",
+          "label": "Locked",
+          "note": "none"
+        }
+      ],
+      "total": {
+        "amount": "21708",
+        "currency": "GBP"
+      },
+      "under": "Cash"
+    },
+    "maturing": {
+      "foot": "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.",
+      "rows": []
+    }
+  }
+}

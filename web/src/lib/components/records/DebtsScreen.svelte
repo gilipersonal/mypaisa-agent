@@ -82,14 +82,14 @@
 				<h1 id="page-title" class="mp-large ttl">
 					{record.data?.missing ? 'Not found' : (record.data?.title ?? chosenRow?.name ?? 'Debts')}
 				</h1>
-				<p class="mp-foot mp-ink2 pp">
-					{record.data ? record.data.sub : record.isError ? 'Illustrative figures' : 'Reading the record'}
-				</p>
+				{#if record.data !== undefined || !record.isError}
+					<p class="mp-foot mp-ink2 pp">{record.data ? record.data.sub : 'Reading the record'}</p>
+				{/if}
 			{:else}
 				<h1 id="page-title" class="mp-large ttl">Debts</h1>
-				<p class="mp-foot mp-ink2 pp">
-					{data ? data.head : page.isError ? 'Illustrative figures' : 'Reading the records · Illustrative figures'}
-				</p>
+				{#if data !== undefined || !page.isError}
+					<p class="mp-foot mp-ink2 pp">{data ? data.head : 'Reading the records'}</p>
+				{/if}
 			{/if}
 		</div>
 		<HeaderControls

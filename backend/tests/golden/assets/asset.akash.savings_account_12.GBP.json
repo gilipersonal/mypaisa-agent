@@ -1,0 +1,86 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "535",
+    "currency": "GBP"
+  },
+  "ask": "Ask about Other Indian bank balances",
+  "chips": [
+    {
+      "icon": "droplet",
+      "text": "Liquid",
+      "tone": "liquid"
+    }
+  ],
+  "id": "savings_account_12",
+  "kind": "asset",
+  "over": "Savings account · India · Akash and Mashu, half each",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "tap the balance to correct it",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "id": "access",
+          "label": "Access",
+          "note": "liquid now",
+          "text": "Instant"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "shared",
+          "text": "Akash and Mashu, half each"
+        }
+      ],
+      "title": "The account"
+    },
+    {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "58960",
+            "currency": "INR"
+          },
+          "icon": "wallet",
+          "id": "balance",
+          "note": "the figure the records hold",
+          "title": "Balance on record"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Liquid · India",
+  "title": "Other Indian bank balances",
+  "update": "Update Other Indian bank balances",
+  "value": {
+    "amount": "58960",
+    "currency": "INR"
+  },
+  "valueEdit": {
+    "currency": "INR",
+    "current": "58960",
+    "field": "value",
+    "kind": "amount",
+    "label": "Value of Other Indian bank balances",
+    "lead": "₹",
+    "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+    "recordId": "savings_account_12"
+  },
+  "valueNote": "as recorded"
+}

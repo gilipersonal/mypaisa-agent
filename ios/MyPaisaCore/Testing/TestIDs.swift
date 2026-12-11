@@ -80,6 +80,12 @@ public enum TestIDs {
   public static let kindSearch = "mp.kind.search"
   public static let kindOrder = "mp.kind.order"
   public static let kindNext = "mp.kind.next"
+  // MA-217 How each XIRR is worked out (2c)
+  public static let xirrMark = "mp.xirr.mark"
+  public static let xirrChip = "mp.xirr.chip"
+  public static let xirrWorking = "mp.xirr.working"
+  public static let xirrOffer = "mp.xirr.offer"
+  public static let xirrMethods = "mp.xirr.methods"
   // MA-381 Budget
   public static let budgetTiles = "mp.budget.tiles"
   public static let budgetTile = "mp.budget.tile"

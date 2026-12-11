@@ -1,0 +1,294 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "4701",
+    "currency": "GBP"
+  },
+  "ask": "Ask about Fixed deposit · SBI",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked until Sat 10 Mar 2029",
+      "tone": "neutral"
+    }
+  ],
+  "id": "sbi_fd",
+  "kind": "asset",
+  "line": "₹5,00,000 at 7.1%, compounded each quarter since Tue 10 Mar 2026. Interest was last added on Thu 10 Sep.",
+  "over": "Fixed deposit · India · Akash’s",
+  "sections": [
+    {
+      "chart": {
+        "aria": "The value from Tue 10 Mar 2026 to Sat 10 Mar 2029, a step each quarter",
+        "dots": [
+          {
+            "amount": {
+              "amount": "517908",
+              "currency": "INR"
+            },
+            "below": true,
+            "pre": "Now ",
+            "x": 0.24361313868613138,
+            "y": 0.26143125
+          },
+          {
+            "amount": {
+              "amount": "617538",
+              "currency": "INR"
+            },
+            "x": 1,
+            "y": 0.9485344990720418
+          }
+        ],
+        "kind": "line",
+        "legend": [
+          {
+            "key": "line",
+            "text": "Value, a step each quarter as interest is added"
+          }
+        ],
+        "steps": true,
+        "value": [
+          [
+            0,
+            0.13793103448275862
+          ],
+          [
+            0.08394160583941605,
+            0.19913793103448277
+          ],
+          [
+            0.1678832116788321,
+            0.26143125
+          ],
+          [
+            0.2509124087591241,
+            0.3248302753771551
+          ],
+          [
+            0.333029197080292,
+            0.38935463345475446
+          ],
+          [
+            0.416970802919708,
+            0.4550242988882313
+          ],
+          [
+            0.5009124087591241,
+            0.5218596008831523
+          ],
+          [
+            0.583941605839416,
+            0.5898812294884834
+          ],
+          [
+            0.666970802919708,
+            0.659110242001559
+          ],
+          [
+            0.7509124087591241,
+            0.7295680694867416
+          ],
+          [
+            0.8348540145985401,
+            0.8012765234097863
+          ],
+          [
+            0.9178832116788321,
+            0.8742578023899652
+          ],
+          [
+            1,
+            0.9485344990720418
+          ]
+        ],
+        "xs": [
+          {
+            "at": 0,
+            "label": "Mar 2026"
+          },
+          {
+            "at": 0.333029197080292,
+            "label": "Mar 2027"
+          },
+          {
+            "at": 0.666970802919708,
+            "label": "Mar 2028"
+          },
+          {
+            "at": 1,
+            "label": "Mar 2029"
+          }
+        ],
+        "ys": [
+          {
+            "amount": true,
+            "at": 0.4827586206896552,
+            "label": "₹5.5 lakh"
+          },
+          {
+            "amount": true,
+            "at": 0.8275862068965517,
+            "label": "₹6 lakh"
+          }
+        ]
+      },
+      "kind": "chart"
+    },
+    {
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "617538",
+            "currency": "INR"
+          },
+          "id": "at",
+          "label": "At maturity",
+          "note": "£5,605 at today’s rate"
+        },
+        {
+          "fig": {
+            "amount": "117538",
+            "currency": "INR"
+          },
+          "id": "interest",
+          "label": "Interest by then",
+          "note": "on ₹5,00,000"
+        },
+        {
+          "id": "matures",
+          "label": "Matures",
+          "note": "3 years from opening",
+          "text": "Sat 10 Mar 2029"
+        }
+      ]
+    },
+    {
+      "aside": "tap a figure to correct it",
+      "cols": 4,
+      "kind": "stats",
+      "note": "The maturity value is worked out from the rate and the dates, so it is not edited itself: correct the rate or a date and it follows.",
+      "noteIcon": "square-function",
+      "stats": [
+        {
+          "edit": {
+            "currency": "INR",
+            "current": "500000",
+            "field": "principal",
+            "kind": "amount",
+            "label": "Put in",
+            "lead": "₹",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "sbi_fd"
+          },
+          "fig": {
+            "amount": "500000",
+            "currency": "INR"
+          },
+          "id": "principal",
+          "label": "Put in",
+          "note": "the principal"
+        },
+        {
+          "edit": {
+            "current": "7.1",
+            "field": "rate",
+            "kind": "rate",
+            "label": "Rate, a year",
+            "note": "Save writes a correction with its audit row. The value today and at maturity follow from the rate.",
+            "recordId": "sbi_fd",
+            "unit": "%"
+          },
+          "id": "rate",
+          "label": "Rate",
+          "note": "a year, compounded quarterly",
+          "text": "7.1%"
+        },
+        {
+          "edit": {
+            "current": "2026-03-10",
+            "field": "opened",
+            "kind": "date",
+            "label": "Opened on",
+            "note": "Save writes a correction with its audit row. The term and the interest dates follow from it.",
+            "recordId": "sbi_fd"
+          },
+          "id": "opened",
+          "label": "Opened",
+          "note": "Tue 10 Mar 2026",
+          "text": "10 Mar 2026"
+        },
+        {
+          "id": "term",
+          "label": "Term",
+          "note": "to Sat 10 Mar 2029",
+          "text": "3 years"
+        }
+      ],
+      "title": "Terms"
+    },
+    {
+      "kind": "callout",
+      "text": "Renew it, renew it with the interest, or pay it out: nothing is decided yet. MyPaisa asks Akash on the day, Sat 10 Mar 2029, and a renewal starts a new deposit that follows this one.",
+      "title": "Still to be asked",
+      "tone": "ask"
+    },
+    {
+      "aside": "3 events",
+      "foot": "Next interest: Thu 10 Dec 2026.",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "9033",
+            "currency": "INR",
+            "pre": "+"
+          },
+          "icon": "banknote",
+          "id": "2026-09-10",
+          "note": "second quarter",
+          "sub": {
+            "amount": "517908",
+            "currency": "INR"
+          },
+          "title": "Interest added · Thu 10 Sep 2026"
+        },
+        {
+          "fig": {
+            "amount": "8875",
+            "currency": "INR",
+            "pre": "+"
+          },
+          "icon": "banknote",
+          "id": "2026-06-10",
+          "note": "first quarter",
+          "sub": {
+            "amount": "508875",
+            "currency": "INR"
+          },
+          "title": "Interest added · Wed 10 Jun 2026"
+        },
+        {
+          "fig": {
+            "amount": "500000",
+            "currency": "INR"
+          },
+          "icon": "flag",
+          "id": "opened",
+          "note": "for 3 years at 7.1%",
+          "title": "Opened · Tue 10 Mar 2026"
+        }
+      ],
+      "title": "Events"
+    }
+  ],
+  "sub": "Locked until Sat 10 Mar 2029 · India",
+  "title": "Fixed deposit · SBI",
+  "update": "Update Fixed deposit · SBI",
+  "value": {
+    "amount": "517908",
+    "currency": "INR"
+  }
+}

@@ -1,0 +1,2636 @@
+[
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.json",
+    "filters": null,
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.json",
+    "filters": null,
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.USD.json",
+    "filters": null,
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.EUR.json",
+    "filters": null,
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.akash.GBP.json",
+    "filters": null,
+    "id": null,
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.akash.INR.json",
+    "filters": null,
+    "id": null,
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.akash.USD.json",
+    "filters": null,
+    "id": null,
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.akash.EUR.json",
+    "filters": null,
+    "id": null,
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.mashu.GBP.json",
+    "filters": null,
+    "id": null,
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.mashu.INR.json",
+    "filters": null,
+    "id": null,
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.mashu.USD.json",
+    "filters": null,
+    "id": null,
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.mashu.EUR.json",
+    "filters": null,
+    "id": null,
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.mani.GBP.json",
+    "filters": null,
+    "id": null,
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.mani.INR.json",
+    "filters": null,
+    "id": null,
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.mani.USD.json",
+    "filters": null,
+    "id": null,
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.mani.EUR.json",
+    "filters": null,
+    "id": null,
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.property.all.any.json",
+    "filters": {
+      "country": "all",
+      "kind": "property",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.pensions.all.any.json",
+    "filters": {
+      "country": "all",
+      "kind": "pensions",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.investments.all.any.json",
+    "filters": {
+      "country": "all",
+      "kind": "investments",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.deposits.all.any.json",
+    "filters": {
+      "country": "all",
+      "kind": "deposits",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.cash.all.any.json",
+    "filters": {
+      "country": "all",
+      "kind": "cash",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.all.UK.any.json",
+    "filters": {
+      "country": "UK",
+      "kind": "all",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.all.IN.any.json",
+    "filters": {
+      "country": "IN",
+      "kind": "all",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.all.all.year.json",
+    "filters": {
+      "country": "all",
+      "kind": "all",
+      "matures": "year"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.all.all.five.json",
+    "filters": {
+      "country": "all",
+      "kind": "all",
+      "matures": "five"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.all.all.later.json",
+    "filters": {
+      "country": "all",
+      "kind": "all",
+      "matures": "later"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.all.all.none.json",
+    "filters": {
+      "country": "all",
+      "kind": "all",
+      "matures": "none"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.deposits.IN.year.json",
+    "filters": {
+      "country": "IN",
+      "kind": "deposits",
+      "matures": "year"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.GBP.pensions.IN.year.json",
+    "filters": {
+      "country": "IN",
+      "kind": "pensions",
+      "matures": "year"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.property.all.any.json",
+    "filters": {
+      "country": "all",
+      "kind": "property",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.pensions.all.any.json",
+    "filters": {
+      "country": "all",
+      "kind": "pensions",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.investments.all.any.json",
+    "filters": {
+      "country": "all",
+      "kind": "investments",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.deposits.all.any.json",
+    "filters": {
+      "country": "all",
+      "kind": "deposits",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.cash.all.any.json",
+    "filters": {
+      "country": "all",
+      "kind": "cash",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.all.UK.any.json",
+    "filters": {
+      "country": "UK",
+      "kind": "all",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.all.IN.any.json",
+    "filters": {
+      "country": "IN",
+      "kind": "all",
+      "matures": "any"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.all.all.year.json",
+    "filters": {
+      "country": "all",
+      "kind": "all",
+      "matures": "year"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.all.all.five.json",
+    "filters": {
+      "country": "all",
+      "kind": "all",
+      "matures": "five"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.all.all.later.json",
+    "filters": {
+      "country": "all",
+      "kind": "all",
+      "matures": "later"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.all.all.none.json",
+    "filters": {
+      "country": "all",
+      "kind": "all",
+      "matures": "none"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.deposits.IN.year.json",
+    "filters": {
+      "country": "IN",
+      "kind": "deposits",
+      "matures": "year"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.akash.household.INR.pensions.IN.year.json",
+    "filters": {
+      "country": "IN",
+      "kind": "pensions",
+      "matures": "year"
+    },
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "mashu",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": false,
+    "file": "assets.mashu.household.GBP.json",
+    "filters": null,
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "mashu",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.mashu.mutual_fund_1.GBP.json",
+    "filters": null,
+    "id": "mutual_fund_1",
+    "view": null
+  },
+  {
+    "asker": "mashu",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.mashu.workplace_pension_1.GBP.json",
+    "filters": null,
+    "id": "workplace_pension_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "assets",
+    "empty": true,
+    "file": "assets.empty.json",
+    "filters": null,
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.endowment_1.GBP.json",
+    "filters": null,
+    "id": "endowment_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.endowment_1.INR.json",
+    "filters": null,
+    "id": "endowment_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.endowment_2.GBP.json",
+    "filters": null,
+    "id": "endowment_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.endowment_2.INR.json",
+    "filters": null,
+    "id": "endowment_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.endowment_3.GBP.json",
+    "filters": null,
+    "id": "endowment_3",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.endowment_3.INR.json",
+    "filters": null,
+    "id": "endowment_3",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.endowment_4.GBP.json",
+    "filters": null,
+    "id": "endowment_4",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.endowment_4.INR.json",
+    "filters": null,
+    "id": "endowment_4",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.endowment_5.GBP.json",
+    "filters": null,
+    "id": "endowment_5",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.endowment_5.INR.json",
+    "filters": null,
+    "id": "endowment_5",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_1.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_1.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.ulip_1.GBP.json",
+    "filters": null,
+    "id": "ulip_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.ulip_1.INR.json",
+    "filters": null,
+    "id": "ulip_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_2.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_2.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_1.GBP.json",
+    "filters": null,
+    "id": "savings_account_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_1.INR.json",
+    "filters": null,
+    "id": "savings_account_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_2.GBP.json",
+    "filters": null,
+    "id": "savings_account_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_2.INR.json",
+    "filters": null,
+    "id": "savings_account_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.kvp_1.GBP.json",
+    "filters": null,
+    "id": "kvp_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.kvp_1.INR.json",
+    "filters": null,
+    "id": "kvp_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_3.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_3",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_3.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_3",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_4.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_4",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_4.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_4",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_5.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_5",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_5.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_5",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_6.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_6",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_6.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_6",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_7.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_7",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_7.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_7",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_8.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_8",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_8.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_8",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.mis_1.GBP.json",
+    "filters": null,
+    "id": "mis_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.mis_1.INR.json",
+    "filters": null,
+    "id": "mis_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.mis_2.GBP.json",
+    "filters": null,
+    "id": "mis_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.mis_2.INR.json",
+    "filters": null,
+    "id": "mis_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.mis_3.GBP.json",
+    "filters": null,
+    "id": "mis_3",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.mis_3.INR.json",
+    "filters": null,
+    "id": "mis_3",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_3.GBP.json",
+    "filters": null,
+    "id": "savings_account_3",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_3.INR.json",
+    "filters": null,
+    "id": "savings_account_3",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_4.GBP.json",
+    "filters": null,
+    "id": "savings_account_4",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_4.INR.json",
+    "filters": null,
+    "id": "savings_account_4",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_5.GBP.json",
+    "filters": null,
+    "id": "savings_account_5",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_5.INR.json",
+    "filters": null,
+    "id": "savings_account_5",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_9.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_9",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_9.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_9",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_10.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_10",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_10.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_10",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_11.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_11",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_11.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_11",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_12.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_12",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_12.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_12",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_13.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_13",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_13.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_13",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_14.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_14",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_14.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_14",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_15.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_15",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_15.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_15",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_16.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_16",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_16.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_16",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_6.GBP.json",
+    "filters": null,
+    "id": "savings_account_6",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_6.INR.json",
+    "filters": null,
+    "id": "savings_account_6",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_7.GBP.json",
+    "filters": null,
+    "id": "savings_account_7",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_7.INR.json",
+    "filters": null,
+    "id": "savings_account_7",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_8.GBP.json",
+    "filters": null,
+    "id": "savings_account_8",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_8.INR.json",
+    "filters": null,
+    "id": "savings_account_8",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_9.GBP.json",
+    "filters": null,
+    "id": "savings_account_9",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_9.INR.json",
+    "filters": null,
+    "id": "savings_account_9",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_17.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_17",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_17.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_17",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_18.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_18",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_18.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_18",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_19.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_19",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_19.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_19",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_20.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_20",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_20.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_20",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_10.GBP.json",
+    "filters": null,
+    "id": "savings_account_10",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_10.INR.json",
+    "filters": null,
+    "id": "savings_account_10",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.workplace_pension_1.GBP.json",
+    "filters": null,
+    "id": "workplace_pension_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.workplace_pension_1.INR.json",
+    "filters": null,
+    "id": "workplace_pension_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.workplace_pension_2.GBP.json",
+    "filters": null,
+    "id": "workplace_pension_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.workplace_pension_2.INR.json",
+    "filters": null,
+    "id": "workplace_pension_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_1.GBP.json",
+    "filters": null,
+    "id": "share_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_1.INR.json",
+    "filters": null,
+    "id": "share_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.rent_deposit_1.GBP.json",
+    "filters": null,
+    "id": "rent_deposit_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.rent_deposit_1.INR.json",
+    "filters": null,
+    "id": "rent_deposit_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.cash_1.GBP.json",
+    "filters": null,
+    "id": "cash_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.cash_1.INR.json",
+    "filters": null,
+    "id": "cash_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.cash_2.GBP.json",
+    "filters": null,
+    "id": "cash_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.cash_2.INR.json",
+    "filters": null,
+    "id": "cash_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.nps_1.GBP.json",
+    "filters": null,
+    "id": "nps_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.nps_1.INR.json",
+    "filters": null,
+    "id": "nps_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.mutual_fund_1.GBP.json",
+    "filters": null,
+    "id": "mutual_fund_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.mutual_fund_1.INR.json",
+    "filters": null,
+    "id": "mutual_fund_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.mutual_fund_2.GBP.json",
+    "filters": null,
+    "id": "mutual_fund_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.mutual_fund_2.INR.json",
+    "filters": null,
+    "id": "mutual_fund_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_21.GBP.json",
+    "filters": null,
+    "id": "fixed_deposit_21",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.fixed_deposit_21.INR.json",
+    "filters": null,
+    "id": "fixed_deposit_21",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_11.GBP.json",
+    "filters": null,
+    "id": "savings_account_11",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_11.INR.json",
+    "filters": null,
+    "id": "savings_account_11",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_12.GBP.json",
+    "filters": null,
+    "id": "savings_account_12",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_12.INR.json",
+    "filters": null,
+    "id": "savings_account_12",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.property_1.GBP.json",
+    "filters": null,
+    "id": "property_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.property_1.INR.json",
+    "filters": null,
+    "id": "property_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.property_under_construction_1.GBP.json",
+    "filters": null,
+    "id": "property_under_construction_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.property_under_construction_1.INR.json",
+    "filters": null,
+    "id": "property_under_construction_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.property_2.GBP.json",
+    "filters": null,
+    "id": "property_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.property_2.INR.json",
+    "filters": null,
+    "id": "property_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_13.GBP.json",
+    "filters": null,
+    "id": "savings_account_13",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_13.INR.json",
+    "filters": null,
+    "id": "savings_account_13",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_2.GBP.json",
+    "filters": null,
+    "id": "share_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_2.INR.json",
+    "filters": null,
+    "id": "share_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_3.GBP.json",
+    "filters": null,
+    "id": "share_3",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_3.INR.json",
+    "filters": null,
+    "id": "share_3",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_4.GBP.json",
+    "filters": null,
+    "id": "share_4",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_4.INR.json",
+    "filters": null,
+    "id": "share_4",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_5.GBP.json",
+    "filters": null,
+    "id": "share_5",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_5.INR.json",
+    "filters": null,
+    "id": "share_5",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_6.GBP.json",
+    "filters": null,
+    "id": "share_6",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_6.INR.json",
+    "filters": null,
+    "id": "share_6",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_7.GBP.json",
+    "filters": null,
+    "id": "share_7",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_7.INR.json",
+    "filters": null,
+    "id": "share_7",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_8.GBP.json",
+    "filters": null,
+    "id": "share_8",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_8.INR.json",
+    "filters": null,
+    "id": "share_8",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_9.GBP.json",
+    "filters": null,
+    "id": "share_9",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_9.INR.json",
+    "filters": null,
+    "id": "share_9",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_10.GBP.json",
+    "filters": null,
+    "id": "share_10",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_10.INR.json",
+    "filters": null,
+    "id": "share_10",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_11.GBP.json",
+    "filters": null,
+    "id": "share_11",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_11.INR.json",
+    "filters": null,
+    "id": "share_11",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_12.GBP.json",
+    "filters": null,
+    "id": "share_12",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_12.INR.json",
+    "filters": null,
+    "id": "share_12",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_13.GBP.json",
+    "filters": null,
+    "id": "share_13",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_13.INR.json",
+    "filters": null,
+    "id": "share_13",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_14.GBP.json",
+    "filters": null,
+    "id": "share_14",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_14.INR.json",
+    "filters": null,
+    "id": "share_14",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_15.GBP.json",
+    "filters": null,
+    "id": "share_15",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_15.INR.json",
+    "filters": null,
+    "id": "share_15",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_16.GBP.json",
+    "filters": null,
+    "id": "share_16",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_16.INR.json",
+    "filters": null,
+    "id": "share_16",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_17.GBP.json",
+    "filters": null,
+    "id": "share_17",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_17.INR.json",
+    "filters": null,
+    "id": "share_17",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_18.GBP.json",
+    "filters": null,
+    "id": "share_18",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_18.INR.json",
+    "filters": null,
+    "id": "share_18",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_19.GBP.json",
+    "filters": null,
+    "id": "share_19",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_19.INR.json",
+    "filters": null,
+    "id": "share_19",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_20.GBP.json",
+    "filters": null,
+    "id": "share_20",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_20.INR.json",
+    "filters": null,
+    "id": "share_20",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_21.GBP.json",
+    "filters": null,
+    "id": "share_21",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_21.INR.json",
+    "filters": null,
+    "id": "share_21",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_22.GBP.json",
+    "filters": null,
+    "id": "share_22",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.share_22.INR.json",
+    "filters": null,
+    "id": "share_22",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.balanced.GBP.json",
+    "filters": null,
+    "id": "balanced",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.balanced.INR.json",
+    "filters": null,
+    "id": "balanced",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.nasdaq.GBP.json",
+    "filters": null,
+    "id": "nasdaq",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.nasdaq.INR.json",
+    "filters": null,
+    "id": "nasdaq",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.robotics.GBP.json",
+    "filters": null,
+    "id": "robotics",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.robotics.INR.json",
+    "filters": null,
+    "id": "robotics",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.silver.GBP.json",
+    "filters": null,
+    "id": "silver",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.silver.INR.json",
+    "filters": null,
+    "id": "silver",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.pot.GBP.json",
+    "filters": null,
+    "id": "pot",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.pot.INR.json",
+    "filters": null,
+    "id": "pot",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.home.GBP.json",
+    "filters": null,
+    "id": "home",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.home.INR.json",
+    "filters": null,
+    "id": "home",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.saver.GBP.json",
+    "filters": null,
+    "id": "saver",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.saver.INR.json",
+    "filters": null,
+    "id": "saver",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.pension_arun.GBP.json",
+    "filters": null,
+    "id": "pension_arun",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.pension_arun.INR.json",
+    "filters": null,
+    "id": "pension_arun",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.sipp_asha.GBP.json",
+    "filters": null,
+    "id": "sipp_asha",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.sipp_asha.INR.json",
+    "filters": null,
+    "id": "sipp_asha",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.pune.GBP.json",
+    "filters": null,
+    "id": "pune",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.pune.INR.json",
+    "filters": null,
+    "id": "pune",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.sbi_fd.GBP.json",
+    "filters": null,
+    "id": "sbi_fd",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.sbi_fd.INR.json",
+    "filters": null,
+    "id": "sbi_fd",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.ppf.GBP.json",
+    "filters": null,
+    "id": "ppf",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.ppf.INR.json",
+    "filters": null,
+    "id": "ppf",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.lic.GBP.json",
+    "filters": null,
+    "id": "lic",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.lic.INR.json",
+    "filters": null,
+    "id": "lic",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.ppfas.GBP.json",
+    "filters": null,
+    "id": "ppfas",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.ppfas.INR.json",
+    "filters": null,
+    "id": "ppfas",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.infosys.GBP.json",
+    "filters": null,
+    "id": "infosys",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.infosys.INR.json",
+    "filters": null,
+    "id": "infosys",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.nre.GBP.json",
+    "filters": null,
+    "id": "nre",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.nre.INR.json",
+    "filters": null,
+    "id": "nre",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.ppfas.USD.json",
+    "filters": null,
+    "id": "ppfas",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.ppfas.EUR.json",
+    "filters": null,
+    "id": "ppfas",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.sbi_fd.USD.json",
+    "filters": null,
+    "id": "sbi_fd",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.sbi_fd.EUR.json",
+    "filters": null,
+    "id": "sbi_fd",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.home.USD.json",
+    "filters": null,
+    "id": "home",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.home.EUR.json",
+    "filters": null,
+    "id": "home",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.property_under_construction_1.USD.json",
+    "filters": null,
+    "id": "property_under_construction_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.property_under_construction_1.EUR.json",
+    "filters": null,
+    "id": "property_under_construction_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.nasdaq.USD.json",
+    "filters": null,
+    "id": "nasdaq",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.nasdaq.EUR.json",
+    "filters": null,
+    "id": "nasdaq",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.workplace_pension_1.USD.json",
+    "filters": null,
+    "id": "workplace_pension_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.workplace_pension_1.EUR.json",
+    "filters": null,
+    "id": "workplace_pension_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.nps_1.USD.json",
+    "filters": null,
+    "id": "nps_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.nps_1.EUR.json",
+    "filters": null,
+    "id": "nps_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_1.USD.json",
+    "filters": null,
+    "id": "savings_account_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.savings_account_1.EUR.json",
+    "filters": null,
+    "id": "savings_account_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.mutual_fund_1.USD.json",
+    "filters": null,
+    "id": "mutual_fund_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.mutual_fund_1.EUR.json",
+    "filters": null,
+    "id": "mutual_fund_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.lic.USD.json",
+    "filters": null,
+    "id": "lic",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.akash.lic.EUR.json",
+    "filters": null,
+    "id": "lic",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "asset",
+    "empty": false,
+    "file": "asset.missing.json",
+    "filters": null,
+    "id": "no_such_record",
+    "view": null
+  }
+]

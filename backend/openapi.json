@@ -1,6 +1,172 @@
 {
   "components": {
     "schemas": {
+      "AssetFilters": {
+        "properties": {
+          "country": {
+            "enum": [
+              "all",
+              "UK",
+              "IN"
+            ],
+            "title": "Country",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KindId"
+              },
+              {
+                "const": "all",
+                "type": "string"
+              }
+            ],
+            "title": "Kind"
+          },
+          "matures": {
+            "enum": [
+              "any",
+              "year",
+              "five",
+              "later",
+              "none"
+            ],
+            "title": "Matures",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "country",
+          "matures"
+        ],
+        "title": "AssetFilters",
+        "type": "object"
+      },
+      "AssetsPage": {
+        "description": "The Assets page (GET /v1/assets), and a kind's page of its own when the Kind filter is set.",
+        "properties": {
+          "admin": {
+            "title": "Admin",
+            "type": "boolean"
+          },
+          "adminName": {
+            "title": "Adminname",
+            "type": "string"
+          },
+          "currency": {
+            "enum": [
+              "GBP",
+              "INR",
+              "USD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "empty": {
+            "title": "Empty",
+            "type": "boolean"
+          },
+          "few": {
+            "$ref": "#/components/schemas/Few"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/AssetFilters"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ListGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "head": {
+            "title": "Head",
+            "type": "string"
+          },
+          "matching": {
+            "title": "Matching",
+            "type": "string"
+          },
+          "menus": {
+            "items": {
+              "$ref": "#/components/schemas/FilterMenu"
+            },
+            "title": "Menus",
+            "type": "array"
+          },
+          "noMatch": {
+            "$ref": "#/components/schemas/NoMatch",
+            "title": "Nomatch"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/KindPeriod"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AssetsSummary"
+          }
+        },
+        "required": [
+          "empty",
+          "head",
+          "admin",
+          "adminName",
+          "filters",
+          "menus",
+          "groups",
+          "summary",
+          "currency"
+        ],
+        "title": "AssetsPage",
+        "type": "object"
+      },
+      "AssetsSummary": {
+        "properties": {
+          "byKind": {
+            "items": {
+              "$ref": "#/components/schemas/KindBar"
+            },
+            "title": "Bykind",
+            "type": "array"
+          },
+          "foot": {
+            "title": "Foot",
+            "type": "string"
+          },
+          "hero": {
+            "$ref": "#/components/schemas/SummaryHero"
+          },
+          "look": {
+            "items": {
+              "$ref": "#/components/schemas/LookRow"
+            },
+            "title": "Look",
+            "type": "array"
+          },
+          "maturing": {
+            "$ref": "#/components/schemas/Maturing"
+          },
+          "methods": {
+            "$ref": "#/components/schemas/XirrMethods",
+            "title": "Methods"
+          },
+          "whose": {
+            "$ref": "#/components/schemas/Whose"
+          }
+        },
+        "required": [
+          "hero",
+          "maturing"
+        ],
+        "title": "AssetsSummary",
+        "type": "object"
+      },
       "AxisTick": {
         "properties": {
           "at": {
@@ -17,6 +183,39 @@
           "at"
         ],
         "title": "AxisTick",
+        "type": "object"
+      },
+      "CalloutSection": {
+        "properties": {
+          "kind": {
+            "const": "callout",
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "ask",
+              "warn"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "tone",
+          "title",
+          "text"
+        ],
+        "title": "CalloutSection",
         "type": "object"
       },
       "CardRow": {
@@ -45,6 +244,80 @@
           "columns"
         ],
         "title": "CardRow",
+        "type": "object"
+      },
+      "ChartDot": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Amount"
+          },
+          "below": {
+            "title": "Below",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pre": {
+            "title": "Pre",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "ChartDot",
+        "type": "object"
+      },
+      "ChartSection": {
+        "properties": {
+          "chart": {
+            "$ref": "#/components/schemas/LineChart"
+          },
+          "kind": {
+            "const": "chart",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "chart"
+        ],
+        "title": "ChartSection",
+        "type": "object"
+      },
+      "ChartTick": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "boolean"
+          },
+          "at": {
+            "title": "At",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "at"
+        ],
+        "title": "ChartTick",
         "type": "object"
       },
       "CheckResult": {
@@ -111,6 +384,76 @@
           "text"
         ],
         "title": "Chip",
+        "type": "object"
+      },
+      "DatedChip": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "info",
+              "add",
+              "pause"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tone",
+          "text"
+        ],
+        "title": "DatedChip",
+        "type": "object"
+      },
+      "DatedRow": {
+        "properties": {
+          "chip": {
+            "$ref": "#/components/schemas/DatedChip",
+            "title": "Chip"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "sub": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Sub"
+          },
+          "subText": {
+            "title": "Subtext",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "icon",
+          "title",
+          "note"
+        ],
+        "title": "DatedRow",
         "type": "object"
       },
       "DueItem": {
@@ -201,6 +544,64 @@
         ],
         "type": "string"
       },
+      "EventsSection": {
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "foot": {
+            "title": "Foot",
+            "type": "string"
+          },
+          "kind": {
+            "const": "events",
+            "title": "Kind",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/DatedRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "aside",
+          "rows"
+        ],
+        "title": "EventsSection",
+        "type": "object"
+      },
+      "Few": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text"
+        ],
+        "title": "Few",
+        "type": "object"
+      },
       "Fig": {
         "properties": {
           "amount": {
@@ -232,6 +633,158 @@
         ],
         "title": "Fig",
         "type": "object"
+      },
+      "FileRow": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "note"
+        ],
+        "title": "FileRow",
+        "type": "object"
+      },
+      "FilesSection": {
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "empty": {
+            "title": "Empty",
+            "type": "string"
+          },
+          "kind": {
+            "const": "files",
+            "title": "Kind",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/FileRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "aside",
+          "rows"
+        ],
+        "title": "FilesSection",
+        "type": "object"
+      },
+      "FilterMenu": {
+        "properties": {
+          "footer": {
+            "title": "Footer",
+            "type": "string"
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "kind",
+              "country",
+              "matures"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/FilterOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          },
+          "valueLabel": {
+            "title": "Valuelabel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "heading",
+          "value",
+          "options"
+        ],
+        "title": "FilterMenu",
+        "type": "object"
+      },
+      "FilterOption": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "sub": {
+            "title": "Sub",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "count"
+        ],
+        "title": "FilterOption",
+        "type": "object"
+      },
+      "GroupRest": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Fig"
+          }
+        },
+        "required": [
+          "label",
+          "total"
+        ],
+        "title": "GroupRest",
+        "type": "object"
+      },
+      "GroupTone": {
+        "enum": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "type": "string"
       },
       "HTTPValidationError": {
         "properties": {
@@ -273,6 +826,236 @@
         "title": "Hero",
         "type": "object"
       },
+      "KindBar": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "$ref": "#/components/schemas/KindId"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "shareText": {
+            "title": "Sharetext",
+            "type": "string"
+          },
+          "tone": {
+            "$ref": "#/components/schemas/GroupTone"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "tone",
+          "fig",
+          "share",
+          "shareText"
+        ],
+        "title": "KindBar",
+        "type": "object"
+      },
+      "KindId": {
+        "enum": [
+          "property",
+          "pensions",
+          "investments",
+          "deposits",
+          "cash"
+        ],
+        "type": "string"
+      },
+      "KindNoun": {
+        "properties": {
+          "many": {
+            "title": "Many",
+            "type": "string"
+          },
+          "one": {
+            "title": "One",
+            "type": "string"
+          }
+        },
+        "required": [
+          "one",
+          "many"
+        ],
+        "title": "KindNoun",
+        "type": "object"
+      },
+      "KindPeriod": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Fig"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "short",
+          "count",
+          "total",
+          "share"
+        ],
+        "title": "KindPeriod",
+        "type": "object"
+      },
+      "KindTo": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "KindTo",
+        "type": "object"
+      },
+      "LegendItem": {
+        "properties": {
+          "key": {
+            "enum": [
+              "line",
+              "dash",
+              "dot"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text"
+        ],
+        "title": "LegendItem",
+        "type": "object"
+      },
+      "LineChart": {
+        "properties": {
+          "aria": {
+            "title": "Aria",
+            "type": "string"
+          },
+          "dashed": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Dashed",
+            "type": "array"
+          },
+          "dots": {
+            "items": {
+              "$ref": "#/components/schemas/ChartDot"
+            },
+            "title": "Dots",
+            "type": "array"
+          },
+          "kind": {
+            "const": "line",
+            "title": "Kind",
+            "type": "string"
+          },
+          "legend": {
+            "items": {
+              "$ref": "#/components/schemas/LegendItem"
+            },
+            "title": "Legend",
+            "type": "array"
+          },
+          "scaleRight": {
+            "title": "Scaleright",
+            "type": "boolean"
+          },
+          "steps": {
+            "title": "Steps",
+            "type": "boolean"
+          },
+          "value": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Value",
+            "type": "array"
+          },
+          "xs": {
+            "items": {
+              "$ref": "#/components/schemas/ChartTick"
+            },
+            "title": "Xs",
+            "type": "array"
+          },
+          "ys": {
+            "items": {
+              "$ref": "#/components/schemas/ChartTick"
+            },
+            "title": "Ys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "ys",
+          "xs",
+          "dots",
+          "legend",
+          "aria"
+        ],
+        "title": "LineChart",
+        "type": "object"
+      },
       "LinkPart": {
         "properties": {
           "href": {
@@ -297,6 +1080,76 @@
         "title": "LinkPart",
         "type": "object"
       },
+      "ListGroup": {
+        "properties": {
+          "all": {
+            "$ref": "#/components/schemas/ShowAll",
+            "title": "All"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "id": {
+            "$ref": "#/components/schemas/KindId"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "noun": {
+            "$ref": "#/components/schemas/KindNoun"
+          },
+          "rest": {
+            "$ref": "#/components/schemas/RowRest",
+            "title": "Rest"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ListRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "shareText": {
+            "title": "Sharetext",
+            "type": "string"
+          },
+          "tone": {
+            "$ref": "#/components/schemas/GroupTone"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Fig"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "tone",
+          "total",
+          "rows",
+          "name",
+          "noun",
+          "count",
+          "share",
+          "shareText",
+          "line"
+        ],
+        "title": "ListGroup",
+        "type": "object"
+      },
       "ListPart": {
         "properties": {
           "items": {
@@ -317,6 +1170,67 @@
           "items"
         ],
         "title": "ListPart",
+        "type": "object"
+      },
+      "ListRow": {
+        "properties": {
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "chip": {
+            "$ref": "#/components/schemas/RecChip",
+            "title": "Chip"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lead": {
+            "title": "Lead",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "restIf": {
+            "$ref": "#/components/schemas/RowRest",
+            "title": "Restif"
+          },
+          "when": {
+            "title": "When",
+            "type": "string"
+          },
+          "xirr": {
+            "$ref": "#/components/schemas/XirrMark",
+            "title": "Xirr"
+          }
+        },
+        "required": [
+          "id",
+          "href",
+          "lead",
+          "name",
+          "note",
+          "fig"
+        ],
+        "title": "ListRow",
         "type": "object"
       },
       "LivenessOut": {
@@ -340,6 +1254,67 @@
           "environment"
         ],
         "title": "LivenessOut",
+        "type": "object"
+      },
+      "LookRow": {
+        "properties": {
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordTo"
+              },
+              {
+                "$ref": "#/components/schemas/KindTo"
+              }
+            ],
+            "title": "To"
+          }
+        },
+        "required": [
+          "id",
+          "icon",
+          "title",
+          "note",
+          "to"
+        ],
+        "title": "LookRow",
+        "type": "object"
+      },
+      "Maturing": {
+        "properties": {
+          "foot": {
+            "title": "Foot",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/DatedRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows",
+          "foot"
+        ],
+        "title": "Maturing",
         "type": "object"
       },
       "Meter": {
@@ -407,6 +1382,51 @@
           "items"
         ],
         "title": "MetersPart",
+        "type": "object"
+      },
+      "MethodRow": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "method": {
+            "$ref": "#/components/schemas/XirrMethod"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "label",
+          "count",
+          "note"
+        ],
+        "title": "MethodRow",
+        "type": "object"
+      },
+      "NoMatch": {
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "text"
+        ],
+        "title": "NoMatch",
         "type": "object"
       },
       "Overview": {
@@ -749,6 +1769,39 @@
         "title": "ReadinessOut",
         "type": "object"
       },
+      "RecChip": {
+        "properties": {
+          "hidden": {
+            "title": "Hidden",
+            "type": "string"
+          },
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "pause",
+              "add",
+              "neutral",
+              "liquid",
+              "hold"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tone",
+          "text"
+        ],
+        "title": "RecChip",
+        "type": "object"
+      },
       "RecordEdit": {
         "properties": {
           "currency": {
@@ -864,6 +1917,122 @@
         "title": "RecordRow",
         "type": "object"
       },
+      "RecordSheet": {
+        "description": "One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id with no record,\nor a deleted one.",
+        "properties": {
+          "admin": {
+            "title": "Admin",
+            "type": "boolean"
+          },
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "ask": {
+            "title": "Ask",
+            "type": "string"
+          },
+          "chips": {
+            "items": {
+              "$ref": "#/components/schemas/RecChip"
+            },
+            "title": "Chips",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "asset",
+            "title": "Kind",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "lock": {
+            "title": "Lock",
+            "type": "string"
+          },
+          "missing": {
+            "const": true,
+            "title": "Missing",
+            "type": "boolean"
+          },
+          "over": {
+            "title": "Over",
+            "type": "string"
+          },
+          "secret": {
+            "title": "Secret",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SheetSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "sub": {
+            "title": "Sub",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "update": {
+            "title": "Update",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "valueEdit": {
+            "$ref": "#/components/schemas/RecordEdit",
+            "title": "Valueedit"
+          },
+          "valueNote": {
+            "title": "Valuenote",
+            "type": "string"
+          },
+          "xirr": {
+            "$ref": "#/components/schemas/XirrChip",
+            "title": "Xirr"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "over",
+          "title",
+          "sub",
+          "value",
+          "chips",
+          "sections",
+          "admin",
+          "ask",
+          "update"
+        ],
+        "title": "RecordSheet",
+        "type": "object"
+      },
+      "RecordTo": {
+        "properties": {
+          "record": {
+            "title": "Record",
+            "type": "string"
+          }
+        },
+        "required": [
+          "record"
+        ],
+        "title": "RecordTo",
+        "type": "object"
+      },
       "RingPart": {
         "properties": {
           "alt": {
@@ -931,6 +2100,20 @@
           "href"
         ],
         "title": "RingPart",
+        "type": "object"
+      },
+      "RowRest": {
+        "properties": {
+          "narrow": {
+            "$ref": "#/components/schemas/GroupRest",
+            "title": "Narrow"
+          },
+          "wide": {
+            "$ref": "#/components/schemas/GroupRest",
+            "title": "Wide"
+          }
+        },
+        "title": "RowRest",
         "type": "object"
       },
       "RowsPart": {
@@ -1029,6 +2212,103 @@
           "axis"
         ],
         "title": "RunoffPart",
+        "type": "object"
+      },
+      "SheetSection": {
+        "discriminator": {
+          "mapping": {
+            "callout": "#/components/schemas/CalloutSection",
+            "chart": "#/components/schemas/ChartSection",
+            "events": "#/components/schemas/EventsSection",
+            "files": "#/components/schemas/FilesSection",
+            "single": "#/components/schemas/SingleSection",
+            "stats": "#/components/schemas/StatsSection"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ChartSection"
+          },
+          {
+            "$ref": "#/components/schemas/SingleSection"
+          },
+          {
+            "$ref": "#/components/schemas/StatsSection"
+          },
+          {
+            "$ref": "#/components/schemas/CalloutSection"
+          },
+          {
+            "$ref": "#/components/schemas/EventsSection"
+          },
+          {
+            "$ref": "#/components/schemas/FilesSection"
+          }
+        ]
+      },
+      "ShowAll": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "href"
+        ],
+        "title": "ShowAll",
+        "type": "object"
+      },
+      "SingleSection": {
+        "properties": {
+          "kind": {
+            "const": "single",
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "text"
+        ],
+        "title": "SingleSection",
+        "type": "object"
+      },
+      "Split": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "fig",
+          "note"
+        ],
+        "title": "Split",
         "type": "object"
       },
       "StackItem": {
@@ -1134,6 +2414,135 @@
           "action"
         ],
         "title": "StartItem",
+        "type": "object"
+      },
+      "Stat": {
+        "properties": {
+          "edit": {
+            "$ref": "#/components/schemas/RecordEdit",
+            "title": "Edit"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "up": {
+            "title": "Up",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "note"
+        ],
+        "title": "Stat",
+        "type": "object"
+      },
+      "StatsSection": {
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "cols": {
+            "enum": [
+              2,
+              3,
+              4
+            ],
+            "title": "Cols",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "stats",
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "noteIcon": {
+            "title": "Noteicon",
+            "type": "string"
+          },
+          "stats": {
+            "items": {
+              "$ref": "#/components/schemas/Stat"
+            },
+            "title": "Stats",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "cols",
+          "stats"
+        ],
+        "title": "StatsSection",
+        "type": "object"
+      },
+      "SummaryHero": {
+        "properties": {
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "over": {
+            "title": "Over",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/Stat"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "under": {
+            "title": "Under",
+            "type": "string"
+          }
+        },
+        "required": [
+          "over",
+          "aside",
+          "total",
+          "line",
+          "parts"
+        ],
+        "title": "SummaryHero",
         "type": "object"
       },
       "TextPart": {
@@ -1254,6 +2663,249 @@
         ],
         "title": "WealthCard",
         "type": "object"
+      },
+      "Whose": {
+        "properties": {
+          "foot": {
+            "title": "Foot",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/Split"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/Split"
+            },
+            "title": "Places",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "members",
+          "places"
+        ],
+        "title": "Whose",
+        "type": "object"
+      },
+      "WorkingRow": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "strong": {
+            "const": true,
+            "title": "Strong",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "years": {
+            "title": "Years",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "years"
+        ],
+        "title": "WorkingRow",
+        "type": "object"
+      },
+      "XirrChip": {
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/XirrMethod"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "neutral",
+              "pause"
+            ],
+            "title": "Tone",
+            "type": "string"
+          },
+          "working": {
+            "$ref": "#/components/schemas/XirrWorking"
+          }
+        },
+        "required": [
+          "method",
+          "text",
+          "tone",
+          "working"
+        ],
+        "title": "XirrChip",
+        "type": "object"
+      },
+      "XirrMark": {
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/XirrMethod"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "neutral",
+              "pause"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "text",
+          "tone"
+        ],
+        "title": "XirrMark",
+        "type": "object"
+      },
+      "XirrMethod": {
+        "enum": [
+          "xirr",
+          "valuation_xirr",
+          "default"
+        ],
+        "type": "string"
+      },
+      "XirrMethods": {
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "foot": {
+            "title": "Foot",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/MethodRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "aside",
+          "rows"
+        ],
+        "title": "XirrMethods",
+        "type": "object"
+      },
+      "XirrOffer": {
+        "properties": {
+          "ask": {
+            "title": "Ask",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "note",
+          "ask"
+        ],
+        "title": "XirrOffer",
+        "type": "object"
+      },
+      "XirrWorking": {
+        "properties": {
+          "heads": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Heads",
+            "type": "array"
+          },
+          "intro": {
+            "title": "Intro",
+            "type": "string"
+          },
+          "lock": {
+            "title": "Lock",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "offer": {
+            "$ref": "#/components/schemas/XirrOffer",
+            "title": "Offer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/WorkingRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "solve": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Solve",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "intro",
+          "rows",
+          "solve"
+        ],
+        "title": "XirrWorking",
+        "type": "object"
       }
     }
   },
@@ -1263,6 +2915,207 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/assets": {
+      "get": {
+        "operationId": "assets_v1_assets_get",
+        "parameters": [
+          {
+            "description": "`household`, or a member's id for their tab",
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "default": "household",
+              "description": "`household`, or a member's id for their tab",
+              "pattern": "^[!\"$-~]{1,128}$",
+              "title": "View",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The currency every figure is shown in",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "GBP",
+              "description": "The currency every figure is shown in",
+              "enum": [
+                "GBP",
+                "INR",
+                "USD",
+                "EUR"
+              ],
+              "title": "Currency",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One kind's page of its own, or `all`",
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "description": "One kind's page of its own, or `all`",
+              "enum": [
+                "all",
+                "property",
+                "pensions",
+                "investments",
+                "deposits",
+                "cash"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The records held in one country, or `all`",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "description": "The records held in one country, or `all`",
+              "enum": [
+                "all",
+                "UK",
+                "IN"
+              ],
+              "title": "Country",
+              "type": "string"
+            }
+          },
+          {
+            "description": "When a record matures or unlocks: within a year, in one to five, after five, or never",
+            "in": "query",
+            "name": "matures",
+            "required": false,
+            "schema": {
+              "default": "any",
+              "description": "When a record matures or unlocks: within a year, in one to five, after five, or never",
+              "enum": [
+                "any",
+                "year",
+                "five",
+                "later",
+                "none"
+              ],
+              "title": "Matures",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetsPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No member is signed in (unauthenticated)"
+          },
+          "403": {
+            "description": "The member is not one of the household's (not_a_member), or is a viewer (not_for_viewers)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "No rates are stored (no_rates), no settings are (no_settings), or a record cannot be read (record_unreadable)"
+          }
+        },
+        "summary": "The Assets page: the records by kind, the filters and the summary, for a view and a currency",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/v1/assets/{record_id}": {
+      "get": {
+        "operationId": "asset_v1_assets__record_id__get",
+        "parameters": [
+          {
+            "description": "The record's id",
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "description": "The record's id",
+              "pattern": "^[!\"$-~]{1,128}$",
+              "title": "Record Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The currency every figure is shown in",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "GBP",
+              "description": "The currency every figure is shown in",
+              "enum": [
+                "GBP",
+                "INR",
+                "USD",
+                "EUR"
+              ],
+              "title": "Currency",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordSheet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No member is signed in (unauthenticated)"
+          },
+          "403": {
+            "description": "The member is not one of the household's (not_a_member), or is a viewer (not_for_viewers)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "No rates are stored (no_rates), no settings are (no_settings), or a record cannot be read (record_unreadable)"
+          }
+        },
+        "summary": "One asset's sheet, with its XIRR and how it was worked out, in a currency",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
     "/v1/health": {
       "get": {
         "operationId": "liveness_v1_health_get",

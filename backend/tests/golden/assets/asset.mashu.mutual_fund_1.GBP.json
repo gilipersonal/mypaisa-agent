@@ -1,0 +1,78 @@
+{
+  "admin": false,
+  "alt": {
+    "amount": "5775",
+    "currency": "GBP"
+  },
+  "ask": "Ask about Mutual funds · Akash",
+  "chips": [
+    {
+      "icon": "droplet",
+      "text": "Liquid",
+      "tone": "liquid"
+    }
+  ],
+  "id": "mutual_fund_1",
+  "kind": "asset",
+  "lock": "Only an admin corrects a figure; Akash is one. Ask about any figure in the chat.",
+  "over": "Mutual fund · India · Akash’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "636274",
+            "currency": "INR"
+          },
+          "id": "value",
+          "label": "Value",
+          "note": "the newest consolidated statement"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Akash’s"
+        }
+      ],
+      "title": "The record"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Liquid · MF folios",
+  "title": "Mutual funds · Akash",
+  "update": "Update Mutual funds · Akash",
+  "value": {
+    "amount": "636274",
+    "currency": "INR"
+  },
+  "xirr": {
+    "method": "default",
+    "text": "XIRR 6% · Default",
+    "tone": "pause",
+    "working": {
+      "intro": "No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it.",
+      "lock": "Only an admin adds pay-ins or valuations; ask one in the chat.",
+      "rows": [],
+      "solve": [
+        "rule   dated flows → XIRR over them",
+        "found  no dated flow on record",
+        "shown  6% a year, the default"
+      ],
+      "title": "XIRR 6% a year, the default"
+    }
+  }
+}

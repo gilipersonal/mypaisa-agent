@@ -22,7 +22,8 @@ backend/src/mypaisa_agent/
   api/            controllers: FastAPI routers (routers/), request and response bodies (schemas/),
                   dependency wiring (deps.py), service errors as RFC 9457 problems (problems.py), the app factory,
                   and the composition root (container.py, MA-388)
-  services/       use cases: take repositories by constructor, return domain objects, raise core.errors
+  services/       use cases: take repositories by constructor, return domain objects, raise core.errors; Home's reads
+                  (home.py, MA-388) and Assets' (assets.py, MA-217)
   repositories/   ports: Protocols the services read and write through; adapters implement them
                   (the DynamoDB single-table registry, MA-270; S3; SSM)
   registry/       the DynamoDB single-table adapters (MA-270): keys, serde (Decimal kept as a number, no float;
@@ -31,7 +32,9 @@ backend/src/mypaisa_agent/
                   import it is under "Imports point one way" below
   wealth/         the wealth maths (MA-27): the valuation methods and the fold of a record's events; since MA-388
                   FX, owners' shares, the totals and the composers of Home's documents (home.py, own_owe.py);
-                  pure, and imports only domain
+                  since MA-217 a record's XIRR or its default (returns.py), its words (xirr_words.py,
+                  money_text.py) and the composers of Assets and one asset's sheet (assets.py, asset_sheet.py,
+                  charts.py, deposits.py); pure, and imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
   seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop, written through the write

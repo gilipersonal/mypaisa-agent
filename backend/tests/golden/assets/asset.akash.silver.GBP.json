@@ -1,0 +1,112 @@
+{
+  "admin": true,
+  "ask": "Ask about Silver ETC",
+  "chips": [
+    {
+      "icon": "droplet",
+      "text": "Liquid",
+      "tone": "liquid"
+    }
+  ],
+  "id": "silver",
+  "kind": "asset",
+  "line": "6.0006 shares × £31.33, the price at the Tue 1 Dec close.",
+  "over": "ETC · UK · Akash’s",
+  "secret": "6.0006",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "tap the shares to correct them",
+      "cols": 3,
+      "kind": "stats",
+      "note": "The price comes from the market each day and the value is shares × price, so neither is edited: correct the shares and the value follows.",
+      "noteIcon": "square-function",
+      "stats": [
+        {
+          "edit": {
+            "current": "6.0006",
+            "field": "units",
+            "kind": "shares",
+            "label": "Shares",
+            "note": "Save writes a correction with its audit row. The value follows at the same price.",
+            "recordId": "silver"
+          },
+          "id": "units",
+          "label": "Shares",
+          "note": "in the general investment account",
+          "text": "6.0006"
+        },
+        {
+          "fig": {
+            "amount": "31.33",
+            "currency": "GBP"
+          },
+          "id": "price",
+          "label": "Price",
+          "note": "the Tue 1 Dec close"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Akash’s"
+        }
+      ],
+      "title": "The holding"
+    },
+    {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "188",
+            "currency": "GBP"
+          },
+          "icon": "chart-line",
+          "id": "price",
+          "note": "6.0006 shares × £31.33",
+          "title": "Priced · Tue 1 Dec 2026 close"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Liquid · GIA",
+  "title": "Silver ETC",
+  "update": "Update Silver ETC",
+  "value": {
+    "amount": "188",
+    "currency": "GBP"
+  },
+  "xirr": {
+    "method": "default",
+    "text": "XIRR 6% · Default",
+    "tone": "pause",
+    "working": {
+      "intro": "No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it.",
+      "offer": {
+        "ask": "Give the past pay-ins for Silver ETC",
+        "label": "Give MyPaisa the past pay-ins",
+        "note": "Opens the chat: a statement, the pay-ins with their dates, or an estimate. Each comes back as a card to confirm."
+      },
+      "rows": [],
+      "solve": [
+        "rule   dated flows → XIRR over them",
+        "found  no dated flow on record",
+        "shown  6% a year, the default"
+      ],
+      "title": "XIRR 6% a year, the default"
+    }
+  }
+}

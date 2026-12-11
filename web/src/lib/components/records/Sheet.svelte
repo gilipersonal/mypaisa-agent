@@ -1,6 +1,7 @@
 <script lang="ts">
 	// One record on one sheet (MA-217, MA-214; boards One asset, A deposit, Correcting a value, One loan, The other
-	// records): what it is and whose, its value, the line it draws, its figures, XIRR with its working one tap away,
+	// records): what it is and whose, its value, the line it draws, its figures, its XIRR's method chip (2c), the button
+	// that opens how it is worked out,
 	// a loan's split by year and its what-ifs, its events and its files. An admin corrects an editable figure in place,
 	// the one way every page does (MA-201, f1): its row opens into the editor, and once saved keeps the audit line; saved
 	// offline, it waits in this browser. A member who is not one sees no pencil and no Update, and a line saying who
@@ -9,7 +10,6 @@
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
@@ -38,6 +38,7 @@
 	import RecChip from './RecChip.svelte';
 	import RecIcon from './RecIcon.svelte';
 	import Words from './Words.svelte';
+	import XirrChip from './XirrChip.svelte';
 
 	let { sheet, back }: { sheet: RecordSheet; back: { href: '/assets' | '/debts'; label: string } } = $props();
 
@@ -49,7 +50,6 @@
 	const uid = $props.id();
 	/** The figure being corrected: one at a time on the sheet. */
 	let editing = $state<string | undefined>();
-	let working = $state(false);
 
 	const correct = createMutation(() => ({
 		...correctRecordMutation(source),
@@ -200,9 +200,10 @@
 		{#if sheet.line}<p class="mp-sub pp">
 				<Words text={sheet.line} secrets={sheet.secret ? [sheet.secret] : []} />
 			</p>{/if}
-		{#if sheet.chips.length > 0}
+		{#if sheet.chips.length > 0 || sheet.xirr}
 			<div class="chipr">
 				{#each sheet.chips as chip (chip.text)}<RecChip {chip} />{/each}
+				{#if sheet.xirr}<XirrChip chip={sheet.xirr} />{/if}
 			</div>
 		{/if}
 		{#if sheet.lock}
@@ -280,45 +281,6 @@
 					/>{/if}
 				{#if s.note}
 					<p class="ftn mp-foot mp-ink2 pp"><RecIcon name={s.noteIcon ?? 'info'} small /><span>{s.note}</span></p>
-				{/if}
-			</section>
-		{:else if s.kind === 'working'}
-			<section class="sec">
-				<button
-					type="button"
-					class="disc"
-					aria-expanded={working}
-					aria-controls="{uid}-w"
-					onclick={() => (working = !working)}
-				>
-					<span>{working ? s.working.open : s.working.label}</span><ChevronDown class="lc" aria-hidden="true" />
-				</button>
-				{#if working}
-					<div id="{uid}-w" class="flex flex-col gap-3">
-						<p class="mp-sub pp">{s.working.intro}</p>
-						<div class="tb4" role="table" aria-label="Every dated flow">
-							<div role="row" class="contents">
-								<span role="columnheader" class="th4">Date and flow</span>
-								<span role="columnheader" class="th4 r">Amount</span>
-								<span role="columnheader" class="th4 r">Years</span>
-							</div>
-							{#each s.working.rows as r, k (k)}
-								<div role="row" class="contents">
-									<span role="cell" class="td4" class:w6={r.strong} class:last={k === s.working.rows.length - 1}>
-										{r.label}
-									</span>
-									<span role="cell" class="td4 r" class:w6={r.strong} class:last={k === s.working.rows.length - 1}>
-										{#if r.fig}<Money fig={r.fig} />{:else}{r.text}{/if}
-									</span>
-									<span role="cell" class="td4 r s" class:w6={r.strong} class:last={k === s.working.rows.length - 1}>
-										{r.years}
-									</span>
-								</div>
-							{/each}
-						</div>
-						<pre class="code4">{#each s.working.solve as line (line)}<span><Words text={line} /></span>{/each}</pre>
-						<p class="ftn mp-foot mp-ink2 pp"><RecIcon name="square-function" small /><span>{s.working.note}</span></p>
-					</div>
 				{/if}
 			</section>
 		{:else if s.kind === 'callout'}

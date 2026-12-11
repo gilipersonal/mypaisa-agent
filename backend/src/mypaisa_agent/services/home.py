@@ -55,8 +55,15 @@ def asker_of(principal: Principal, members: list[Member]) -> Member:
     return me
 
 
-def holdings_of(records: list[Record], states: list[RecordState], specs: list[KindSpec]) -> tuple[Holding, ...]:
-    """Every open record with its view and its spec, by `created_at`, then `record_id` (S3)."""
+OPEN_ONLY = frozenset({RecordStatus.OPEN})
+
+
+def holdings_of(
+    records: list[Record], states: list[RecordState], specs: list[KindSpec], keep: frozenset[RecordStatus] = OPEN_ONLY
+) -> tuple[Holding, ...]:
+    """Every record whose view's status is in `keep` (the open ones, unless told), with its view and its spec, by
+    `created_at`, then `record_id` (S3). Every record is joined whatever its status, so one that cannot be read is a
+    `RecordUnreadableError` on every read (MA-217 reads the matured, closed and sold ones too)."""
     by_id = {s.record_id: s for s in states}
     spec_at = {(s.kind, s.version): s for s in specs}
     known = {r.record_id for r in records}
@@ -68,7 +75,7 @@ def holdings_of(records: list[Record], states: list[RecordState], specs: list[Ki
         spec = spec_at.get((record.kind, record.kind_version))
         if state is None or spec is None:
             raise RecordUnreadableError(UNREADABLE)
-        if state.status is RecordStatus.OPEN:
+        if state.status in keep:
             held.append(Holding(record=record, state=state, spec=spec))
     return tuple(held)
 

@@ -1,0 +1,1316 @@
+{
+  "admin": true,
+  "adminName": "Akash",
+  "currency": "USD",
+  "empty": false,
+  "filters": {
+    "country": "all",
+    "kind": "all",
+    "matures": "any"
+  },
+  "groups": [
+    {
+      "count": 2,
+      "id": "property",
+      "label": "Property · 2",
+      "line": "All in India",
+      "name": "Property",
+      "noun": {
+        "many": "properties",
+        "one": "property"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "31914",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "2816385",
+            "currency": "INR"
+          },
+          "href": "/assets/property_1",
+          "id": "property_1",
+          "lead": "FL",
+          "name": "Flat, Tattvam",
+          "note": "Mani’s third · India"
+        },
+        {
+          "alt": {
+            "amount": "12893",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "1137781",
+            "currency": "INR"
+          },
+          "href": "/assets/property_under_construction_1",
+          "id": "property_under_construction_1",
+          "lead": "FL",
+          "name": "Flat, Merlin Ivy (under construction)",
+          "note": "Mani’s third · India"
+        }
+      ],
+      "share": 0.33756947190893855,
+      "shareText": "33.8%",
+      "tone": "c1",
+      "total": {
+        "amount": "44806",
+        "currency": "USD"
+      }
+    },
+    {
+      "all": {
+        "href": "/assets/kind/deposits",
+        "label": "Show all 18 deposits"
+      },
+      "count": 18,
+      "id": "deposits",
+      "label": "Deposits · 18",
+      "line": "1 matures this month · 9 in 2027",
+      "name": "Deposits",
+      "noun": {
+        "many": "deposits",
+        "one": "deposit"
+      },
+      "rest": {
+        "narrow": {
+          "label": "The other 13 deposits",
+          "total": {
+            "amount": "37621",
+            "currency": "USD"
+          }
+        },
+        "wide": {
+          "label": "The other 10 deposits",
+          "total": {
+            "amount": "23592",
+            "currency": "USD"
+          }
+        }
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "14414",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "1272000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_17",
+          "id": "fixed_deposit_17",
+          "lead": "FI",
+          "name": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+          "note": "India · matures Apr 2028",
+          "period": "y2028",
+          "when": "2028-04-09"
+        },
+        {
+          "alt": {
+            "amount": "9348",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "825000",
+            "currency": "INR"
+          },
+          "href": "/assets/mis_1",
+          "id": "mis_1",
+          "lead": "MI",
+          "name": "MIS 5 yrs · Post Office",
+          "note": "India · matures Apr 2030",
+          "period": "later",
+          "when": "2030-04-02"
+        },
+        {
+          "alt": {
+            "amount": "7093",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "626000",
+            "currency": "INR"
+          },
+          "href": "/assets/mis_2",
+          "id": "mis_2",
+          "lead": "MI",
+          "name": "MIS 5 yrs · Post Office",
+          "note": "India · matures Apr 2030",
+          "period": "later",
+          "when": "2030-04-02"
+        },
+        {
+          "alt": {
+            "amount": "6300",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "556000",
+            "currency": "INR"
+          },
+          "href": "/assets/mis_3",
+          "id": "mis_3",
+          "lead": "MI",
+          "name": "MIS 5 yrs · Post Office",
+          "note": "India · matures Apr 2030",
+          "period": "later",
+          "when": "2030-04-02"
+        },
+        {
+          "alt": {
+            "amount": "5348",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "472000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_5",
+          "id": "fixed_deposit_5",
+          "lead": "TE",
+          "name": "Term Deposit 5 yr (7.75%) · Post Office",
+          "note": "India · matures Tue 25 May",
+          "period": "q2027-2",
+          "when": "2027-05-25"
+        },
+        {
+          "alt": {
+            "amount": "5042",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "445000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_18",
+          "id": "fixed_deposit_18",
+          "lead": "FI",
+          "name": "Fixed Deposit 5yrs @7.65% · SBI",
+          "note": "India · matures Dec 2028",
+          "period": "y2028",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "32578",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2028-12-22"
+        },
+        {
+          "alt": {
+            "amount": "4782",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "422000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_3",
+          "id": "fixed_deposit_3",
+          "lead": "TE",
+          "name": "Term Deposit 2 yr (7.6%) · Post Office",
+          "note": "India · matures Thu 10 Dec",
+          "period": "m0",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "32839",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2026-12-10"
+        },
+        {
+          "alt": {
+            "amount": "4204",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "371000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_4",
+          "id": "fixed_deposit_4",
+          "lead": "TE",
+          "name": "Term Deposit 5 yr (7.35%) · Post Office",
+          "note": "India · matures Tue 25 May",
+          "period": "q2027-2",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "33417",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2027-05-25"
+        },
+        {
+          "alt": {
+            "amount": "4023",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "355000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_2",
+          "id": "fixed_deposit_2",
+          "lead": "TD",
+          "name": "TD 5 yr · Post Office",
+          "note": "India · matures Tue 25 May",
+          "period": "q2027-2",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "33598",
+                "currency": "USD"
+              }
+            },
+            "wide": {
+              "label": "The other 9 deposits",
+              "total": {
+                "amount": "19570",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2027-05-25"
+        },
+        {
+          "alt": {
+            "amount": "3739",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "330000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_16",
+          "id": "fixed_deposit_16",
+          "lead": "FI",
+          "name": "Fixed Deposit @6.75% for 1 year · BOI",
+          "note": "India · matures Tue 24 Aug",
+          "period": "q2027-3",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "33881",
+                "currency": "USD"
+              }
+            },
+            "wide": {
+              "label": "The other 9 deposits",
+              "total": {
+                "amount": "19853",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2027-08-24"
+        },
+        {
+          "alt": {
+            "amount": "3354",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "296000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_6",
+          "id": "fixed_deposit_6",
+          "lead": "TE",
+          "name": "Term Deposit 5 yr (6.7%) · Post Office",
+          "note": "India · matures Tue 25 May",
+          "period": "q2027-2",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "34267",
+                "currency": "USD"
+              }
+            },
+            "wide": {
+              "label": "The other 9 deposits",
+              "total": {
+                "amount": "20238",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2027-05-25"
+        },
+        {
+          "alt": {
+            "amount": "3263",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "288000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_7",
+          "id": "fixed_deposit_7",
+          "lead": "TE",
+          "name": "Term Deposit 5 yr (7.4%) · Post Office",
+          "note": "India · matures Tue 25 May",
+          "period": "q2027-2",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "34357",
+                "currency": "USD"
+              }
+            },
+            "wide": {
+              "label": "The other 9 deposits",
+              "total": {
+                "amount": "20329",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2027-05-25"
+        },
+        {
+          "alt": {
+            "amount": "2958",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "261000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_8",
+          "id": "fixed_deposit_8",
+          "lead": "TE",
+          "name": "Term Deposit 5 yr (7.25%) · Post Office",
+          "note": "India · matures Tue 25 May",
+          "period": "q2027-2",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "34663",
+                "currency": "USD"
+              }
+            },
+            "wide": {
+              "label": "The other 9 deposits",
+              "total": {
+                "amount": "20635",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2027-05-25"
+        },
+        {
+          "alt": {
+            "amount": "2051",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "181000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_20",
+          "id": "fixed_deposit_20",
+          "lead": "FI",
+          "name": "Fixed Deposit 2.5yrs @7.6% · SBI",
+          "note": "India · matures Mar 2028",
+          "period": "y2028",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "35570",
+                "currency": "USD"
+              }
+            },
+            "wide": {
+              "label": "The other 9 deposits",
+              "total": {
+                "amount": "21541",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2028-03-03"
+        },
+        {
+          "alt": {
+            "amount": "1847",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "163000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_11",
+          "id": "fixed_deposit_11",
+          "lead": "FI",
+          "name": "Fixed Deposit @7.25% · BOI",
+          "note": "India · matures Tue 24 Aug",
+          "period": "q2027-3",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "35774",
+                "currency": "USD"
+              }
+            },
+            "wide": {
+              "label": "The other 9 deposits",
+              "total": {
+                "amount": "21745",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2027-08-24"
+        },
+        {
+          "alt": {
+            "amount": "816",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "72000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_12",
+          "id": "fixed_deposit_12",
+          "lead": "FI",
+          "name": "Fixed Deposit @6.95% · BOI",
+          "note": "India · matures Mar 2028",
+          "period": "y2028",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "36805",
+                "currency": "USD"
+              }
+            },
+            "wide": {
+              "label": "The other 9 deposits",
+              "total": {
+                "amount": "22776",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2028-03-24"
+        },
+        {
+          "alt": {
+            "amount": "782",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "69000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_19",
+          "id": "fixed_deposit_19",
+          "lead": "FI",
+          "name": "Fixed Deposit 4yrs @7.75% · SBI",
+          "note": "India · matures Aug 2028",
+          "period": "y2028",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "36839",
+                "currency": "USD"
+              }
+            },
+            "wide": {
+              "label": "The other 9 deposits",
+              "total": {
+                "amount": "22810",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2028-08-31"
+        },
+        {
+          "alt": {
+            "amount": "759",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "67000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_13",
+          "id": "fixed_deposit_13",
+          "lead": "FI",
+          "name": "Fixed Deposit @7.3% · BOI",
+          "note": "India · matures Tue 24 Aug",
+          "period": "q2027-3",
+          "restIf": {
+            "narrow": {
+              "label": "The other 12 deposits",
+              "total": {
+                "amount": "36861",
+                "currency": "USD"
+              }
+            },
+            "wide": {
+              "label": "The other 9 deposits",
+              "total": {
+                "amount": "22833",
+                "currency": "USD"
+              }
+            }
+          },
+          "when": "2027-08-24"
+        }
+      ],
+      "share": 0.6036554383394608,
+      "shareText": "60.4%",
+      "tone": "c5",
+      "total": {
+        "amount": "80125",
+        "currency": "USD"
+      }
+    },
+    {
+      "all": {
+        "href": "/assets/kind/cash",
+        "label": "Show all 10 cash accounts"
+      },
+      "count": 10,
+      "id": "cash",
+      "label": "Cash · 10",
+      "line": "Ready today · All in India",
+      "name": "Cash",
+      "noun": {
+        "many": "cash accounts",
+        "one": "cash account"
+      },
+      "rest": {
+        "narrow": {
+          "label": "The other 5 cash accounts",
+          "total": {
+            "amount": "2018",
+            "currency": "USD"
+          }
+        },
+        "wide": {
+          "label": "The other 2 cash accounts",
+          "total": {
+            "amount": "520",
+            "currency": "USD"
+          }
+        }
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "1635",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "144280",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_5",
+          "id": "savings_account_5",
+          "lead": "SA",
+          "name": "Savings · BOI",
+          "note": "India"
+        },
+        {
+          "alt": {
+            "amount": "1575",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "139000",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_4",
+          "id": "savings_account_4",
+          "lead": "SA",
+          "name": "Savings · BOI",
+          "note": "India"
+        },
+        {
+          "alt": {
+            "amount": "982",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "86660",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_6",
+          "id": "savings_account_6",
+          "lead": "SA",
+          "name": "Savings · SBI",
+          "note": "India"
+        },
+        {
+          "alt": {
+            "amount": "802",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "70750",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_8",
+          "id": "savings_account_8",
+          "lead": "SA",
+          "name": "Savings · SBI",
+          "note": "India"
+        },
+        {
+          "alt": {
+            "amount": "789",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "69650",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_3",
+          "id": "savings_account_3",
+          "lead": "SA",
+          "name": "Savings · BOI",
+          "note": "India"
+        },
+        {
+          "alt": {
+            "amount": "674",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "59500",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_9",
+          "id": "savings_account_9",
+          "lead": "PE",
+          "name": "Pension Savings · SBI",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 4 cash accounts",
+              "total": {
+                "amount": "1344",
+                "currency": "USD"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "423",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "37290",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_1",
+          "id": "savings_account_1",
+          "lead": "SA",
+          "name": "Savings Bank · Post Office",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 4 cash accounts",
+              "total": {
+                "amount": "1596",
+                "currency": "USD"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "401",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "35390",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_2",
+          "id": "savings_account_2",
+          "lead": "SA",
+          "name": "Savings Bank · Post Office",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 4 cash accounts",
+              "total": {
+                "amount": "1617",
+                "currency": "USD"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "399",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "35220",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_7",
+          "id": "savings_account_7",
+          "lead": "SA",
+          "name": "Savings [Debit card] · SBI",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 4 cash accounts",
+              "total": {
+                "amount": "1619",
+                "currency": "USD"
+              }
+            },
+            "wide": {
+              "label": "The other 1 cash account",
+              "total": {
+                "amount": "121",
+                "currency": "USD"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "122",
+            "currency": "USD"
+          },
+          "fig": {
+            "amount": "10730",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_10",
+          "id": "savings_account_10",
+          "lead": "SA",
+          "name": "Savings · Allahabad Bank",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 4 cash accounts",
+              "total": {
+                "amount": "1897",
+                "currency": "USD"
+              }
+            },
+            "wide": {
+              "label": "The other 1 cash account",
+              "total": {
+                "amount": "399",
+                "currency": "USD"
+              }
+            }
+          }
+        }
+      ],
+      "share": 0.0587750897516007,
+      "shareText": "5.9%",
+      "tone": "c3",
+      "total": {
+        "amount": "7801",
+        "currency": "USD"
+      }
+    }
+  ],
+  "head": "Mani · 30 assets in India",
+  "menus": [
+    {
+      "heading": "Kind",
+      "id": "kind",
+      "label": "Kind",
+      "options": [
+        {
+          "count": 30,
+          "id": "all",
+          "title": "All kinds"
+        },
+        {
+          "count": 2,
+          "id": "property",
+          "title": "Property"
+        },
+        {
+          "count": 0,
+          "id": "pensions",
+          "title": "Pensions"
+        },
+        {
+          "count": 0,
+          "id": "investments",
+          "title": "Investments"
+        },
+        {
+          "count": 18,
+          "id": "deposits",
+          "title": "Deposits"
+        },
+        {
+          "count": 10,
+          "id": "cash",
+          "title": "Cash"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "Where a record is held. Each is counted in its own currency; the totals are in the head’s.",
+      "heading": "Country",
+      "id": "country",
+      "label": "Country",
+      "options": [
+        {
+          "count": 30,
+          "id": "all",
+          "title": "UK and India"
+        },
+        {
+          "count": 0,
+          "id": "UK",
+          "sub": "held in pounds",
+          "title": "United Kingdom"
+        },
+        {
+          "count": 30,
+          "id": "IN",
+          "sub": "held in rupees",
+          "title": "India"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.",
+      "heading": "Matures or unlocks",
+      "id": "matures",
+      "label": "Matures",
+      "options": [
+        {
+          "count": 30,
+          "id": "any",
+          "title": "Any time"
+        },
+        {
+          "count": 10,
+          "id": "year",
+          "sub": "by Thu 2 Dec 2027",
+          "title": "Within a year"
+        },
+        {
+          "count": 8,
+          "id": "five",
+          "sub": "by Tue 2 Dec 2031",
+          "title": "1 to 5 years"
+        },
+        {
+          "count": 0,
+          "id": "later",
+          "sub": "nothing yet",
+          "title": "After 5 years"
+        },
+        {
+          "count": 12,
+          "id": "none",
+          "sub": "nothing matures or unlocks",
+          "title": "No date"
+        }
+      ],
+      "value": "any"
+    }
+  ],
+  "summary": {
+    "byKind": [
+      {
+        "fig": {
+          "amount": "44806",
+          "currency": "USD"
+        },
+        "id": "property",
+        "label": "Property",
+        "share": 0.33756947190893855,
+        "shareText": "33.8%",
+        "tone": "c1"
+      },
+      {
+        "fig": {
+          "amount": "80125",
+          "currency": "USD"
+        },
+        "id": "deposits",
+        "label": "Deposits",
+        "share": 0.6036554383394608,
+        "shareText": "60.4%",
+        "tone": "c5"
+      },
+      {
+        "fig": {
+          "amount": "7801",
+          "currency": "USD"
+        },
+        "id": "cash",
+        "label": "Cash",
+        "share": 0.0587750897516007,
+        "shareText": "5.9%",
+        "tone": "c3"
+      }
+    ],
+    "hero": {
+      "aside": "30 records",
+      "line": "UK and India, in dollars at £1 = $1.2485 (ECB, Tue 1 Dec). Joint records at Mani’s third.",
+      "over": "What Mani owns",
+      "parts": [
+        {
+          "fig": {
+            "amount": "7801",
+            "currency": "USD"
+          },
+          "id": "liquid",
+          "label": "Liquid now",
+          "note": "10 records"
+        },
+        {
+          "fig": {
+            "amount": "80125",
+            "currency": "USD"
+          },
+          "id": "fixed",
+          "label": "Fixed term",
+          "note": "18 pay out at maturity"
+        },
+        {
+          "fig": {
+            "amount": "44806",
+            "currency": "USD"
+          },
+          "id": "locked",
+          "label": "Locked",
+          "note": "1 home"
+        }
+      ],
+      "total": {
+        "amount": "132732",
+        "currency": "USD"
+      }
+    },
+    "look": [
+      {
+        "icon": "calendar",
+        "id": "look-maturing",
+        "note": "Post Office Thu 10 Dec · MyPaisa asks on the day",
+        "title": "Term Deposit 2 yr (7.6%) · Post Office matures this month",
+        "to": {
+          "kind": "deposits"
+        }
+      }
+    ],
+    "maturing": {
+      "foot": "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.",
+      "rows": [
+        {
+          "fig": {
+            "amount": "490576",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_3",
+          "note": "Thu 10 Dec · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "5559",
+            "currency": "USD"
+          },
+          "title": "Term Deposit 2 yr (7.6%) · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "510955",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_2",
+          "note": "Tue 25 May · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "5790",
+            "currency": "USD"
+          },
+          "title": "TD 5 yr · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "533984",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_4",
+          "note": "Tue 25 May · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "6051",
+            "currency": "USD"
+          },
+          "title": "Term Deposit 5 yr (7.35%) · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "692822",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_5",
+          "note": "Tue 25 May · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "7851",
+            "currency": "USD"
+          },
+          "title": "Term Deposit 5 yr (7.75%) · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "412644",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_6",
+          "note": "Tue 25 May · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "4676",
+            "currency": "USD"
+          },
+          "title": "Term Deposit 5 yr (6.7%) · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "415540",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_7",
+          "note": "Tue 25 May · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "4709",
+            "currency": "USD"
+          },
+          "title": "Term Deposit 5 yr (7.4%) · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "373820",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_8",
+          "note": "Tue 25 May · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "4236",
+            "currency": "USD"
+          },
+          "title": "Term Deposit 5 yr (7.25%) · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "175143",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_11",
+          "note": "Tue 24 Aug · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "1985",
+            "currency": "USD"
+          },
+          "title": "Fixed Deposit @7.25% · BOI"
+        },
+        {
+          "fig": {
+            "amount": "72027",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_13",
+          "note": "Tue 24 Aug · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "816",
+            "currency": "USD"
+          },
+          "title": "Fixed Deposit @7.3% · BOI"
+        },
+        {
+          "fig": {
+            "amount": "352845",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_16",
+          "note": "Tue 24 Aug · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "3998",
+            "currency": "USD"
+          },
+          "title": "Fixed Deposit @6.75% for 1 year · BOI"
+        },
+        {
+          "fig": {
+            "amount": "218484",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_20",
+          "note": "Fri 3 Mar 2028 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "2476",
+            "currency": "USD"
+          },
+          "title": "Fixed Deposit 2.5yrs @7.6% · SBI"
+        },
+        {
+          "fig": {
+            "amount": "77136",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_12",
+          "note": "Fri 24 Mar 2028 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "874",
+            "currency": "USD"
+          },
+          "title": "Fixed Deposit @6.95% · BOI"
+        },
+        {
+          "fig": {
+            "amount": "1272000",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_17",
+          "note": "Sun 9 Apr 2028 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "14414",
+            "currency": "USD"
+          },
+          "title": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI"
+        },
+        {
+          "fig": {
+            "amount": "93798",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_19",
+          "note": "Thu 31 Aug 2028 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "1063",
+            "currency": "USD"
+          },
+          "title": "Fixed Deposit 4yrs @7.75% · SBI"
+        },
+        {
+          "fig": {
+            "amount": "649994",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_18",
+          "note": "Fri 22 Dec 2028 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "7365",
+            "currency": "USD"
+          },
+          "title": "Fixed Deposit 5yrs @7.65% · SBI"
+        },
+        {
+          "fig": {
+            "amount": "825000",
+            "currency": "INR"
+          },
+          "icon": "calendar",
+          "id": "mis_1",
+          "note": "Tue 2 Apr 2030 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "9348",
+            "currency": "USD"
+          },
+          "title": "MIS 5 yrs · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "626000",
+            "currency": "INR"
+          },
+          "icon": "calendar",
+          "id": "mis_2",
+          "note": "Tue 2 Apr 2030 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "7093",
+            "currency": "USD"
+          },
+          "title": "MIS 5 yrs · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "556000",
+            "currency": "INR"
+          },
+          "icon": "calendar",
+          "id": "mis_3",
+          "note": "Tue 2 Apr 2030 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "6300",
+            "currency": "USD"
+          },
+          "title": "MIS 5 yrs · Post Office"
+        }
+      ]
+    },
+    "whose": {
+      "foot": "A joint record counts at this member’s share: the home and the Flat, Merlin Ivy (under construction) are a third theirs. The household’s view shows them whole.",
+      "members": [],
+      "places": [
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "USD"
+          },
+          "label": "United Kingdom",
+          "note": "0.0% · 0 records"
+        },
+        {
+          "fig": {
+            "amount": "132732",
+            "currency": "USD"
+          },
+          "label": "India",
+          "note": "100.0% · 30 records · ₹1,17,13,636"
+        }
+      ],
+      "title": "Where"
+    }
+  }
+}

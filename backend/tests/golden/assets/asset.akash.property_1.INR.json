@@ -1,0 +1,198 @@
+{
+  "admin": true,
+  "ask": "Ask about Flat, Tattvam",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked",
+      "tone": "neutral"
+    }
+  ],
+  "id": "property_1",
+  "kind": "asset",
+  "over": "Property · India · Akash, Mashu and Mani, a third each",
+  "sections": [
+    {
+      "chart": {
+        "aria": "The value from Wed 2 Dec 2026, a step at each valuation",
+        "dots": [
+          {
+            "amount": {
+              "amount": "8450000",
+              "currency": "INR"
+            },
+            "pre": "Bought ",
+            "x": 0,
+            "y": 0.75
+          },
+          {
+            "amount": {
+              "amount": "8450000",
+              "currency": "INR"
+            },
+            "x": 0,
+            "y": 0.75
+          }
+        ],
+        "kind": "line",
+        "legend": [
+          {
+            "key": "line",
+            "text": "Value as recorded, a step at each valuation"
+          }
+        ],
+        "steps": false,
+        "value": [
+          [
+            0,
+            0.75
+          ],
+          [
+            0,
+            0.75
+          ],
+          [
+            0,
+            0.75
+          ],
+          [
+            0,
+            0.75
+          ]
+        ],
+        "xs": [
+          {
+            "at": 0,
+            "label": "Dec 2026"
+          },
+          {
+            "at": 0,
+            "label": "2026"
+          },
+          {
+            "at": 0,
+            "label": "Dec 2026"
+          }
+        ],
+        "ys": []
+      },
+      "kind": "chart"
+    },
+    {
+      "aside": "tap a figure to correct it",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "edit": {
+            "currency": "INR",
+            "current": "8450000",
+            "field": "bought",
+            "kind": "amount",
+            "label": "Bought for",
+            "lead": "₹",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "property_1"
+          },
+          "fig": {
+            "amount": "8450000",
+            "currency": "INR"
+          },
+          "id": "bought",
+          "label": "Bought",
+          "note": "Wed 2 Dec 2026"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "INR",
+            "pre": "▲ "
+          },
+          "id": "gain",
+          "label": "Gain on paper",
+          "note": "▲ 0.0% on the price",
+          "up": true
+        },
+        {
+          "fig": {
+            "amount": "2588000",
+            "currency": "INR"
+          },
+          "id": "mortgage",
+          "label": "Loan on it",
+          "note": "SBI, Akash’s"
+        },
+        {
+          "fig": {
+            "amount": "5862000",
+            "currency": "INR"
+          },
+          "id": "equity",
+          "label": "Equity",
+          "note": "value less the mortgage"
+        },
+        {
+          "fig": {
+            "amount": "2816667",
+            "currency": "INR"
+          },
+          "id": "half",
+          "label": "Each third",
+          "note": "Akash’s, Mashu’s and Mani’s"
+        },
+        {
+          "id": "valued",
+          "label": "Last valued",
+          "note": "the one valuation on record",
+          "text": "Wed 2 Dec"
+        }
+      ],
+      "title": "The property"
+    },
+    {
+      "aside": "2 events",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "8450000",
+            "currency": "INR"
+          },
+          "icon": "house",
+          "id": "valued",
+          "note": "Akash, in the chat",
+          "title": "Valuation · Wed 2 Dec 2026"
+        },
+        {
+          "fig": {
+            "amount": "8450000",
+            "currency": "INR"
+          },
+          "icon": "flag",
+          "id": "bought",
+          "note": "Akash, Mashu and Mani, a third each",
+          "title": "Bought · Wed 2 Dec 2026"
+        }
+      ],
+      "title": "Events"
+    }
+  ],
+  "sub": "Locked · valued Wed 2 Dec",
+  "title": "Flat, Tattvam",
+  "update": "Update Flat, Tattvam",
+  "value": {
+    "amount": "8450000",
+    "currency": "INR"
+  },
+  "valueEdit": {
+    "currency": "INR",
+    "current": "8450000",
+    "field": "value",
+    "kind": "amount",
+    "label": "Value of Flat, Tattvam",
+    "lead": "₹",
+    "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+    "recordId": "property_1"
+  },
+  "valueNote": "valued Wed 2 Dec"
+}

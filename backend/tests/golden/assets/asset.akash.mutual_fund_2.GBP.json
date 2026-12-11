@@ -1,0 +1,81 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "3511",
+    "currency": "GBP"
+  },
+  "ask": "Ask about Mutual funds · Mashu",
+  "chips": [
+    {
+      "icon": "droplet",
+      "text": "Liquid",
+      "tone": "liquid"
+    }
+  ],
+  "id": "mutual_fund_2",
+  "kind": "asset",
+  "over": "Mutual fund · India · Mashu’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "386808",
+            "currency": "INR"
+          },
+          "id": "value",
+          "label": "Value",
+          "note": "the newest consolidated statement"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Mashu’s"
+        }
+      ],
+      "title": "The record"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Liquid · MF folios",
+  "title": "Mutual funds · Mashu",
+  "update": "Update Mutual funds · Mashu",
+  "value": {
+    "amount": "386808",
+    "currency": "INR"
+  },
+  "xirr": {
+    "method": "default",
+    "text": "XIRR 6% · Default",
+    "tone": "pause",
+    "working": {
+      "intro": "No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it.",
+      "offer": {
+        "ask": "Give the past pay-ins for Mutual funds · Mashu",
+        "label": "Give MyPaisa the past pay-ins",
+        "note": "Opens the chat: a statement, the pay-ins with their dates, or an estimate. Each comes back as a card to confirm."
+      },
+      "rows": [],
+      "solve": [
+        "rule   dated flows → XIRR over them",
+        "found  no dated flow on record",
+        "shown  6% a year, the default"
+      ],
+      "title": "XIRR 6% a year, the default"
+    }
+  }
+}

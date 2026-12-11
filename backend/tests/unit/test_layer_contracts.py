@@ -1,11 +1,12 @@
 """The layer contracts bite (MA-270 round 1, R1-d1; lesson 65): a planted import of the registry into the api or core,
-of boto3 into a service, and of anything but the domain into the wealth maths (MA-27) breaks its import-linter
-contract, and so does an import of the wealth maths from the domain, the ports, the registry or core, and of FastAPI or
-Starlette into the registry (MA-27 review, R2-d6), while the tree as it is keeps every contract. MA-388's (AC8): in the
-api only the composition root, api/container.py, imports the registry; a planted import in a router, the deps, the app
-or a schema breaks the rule, the container's keeps it, and a service importing the registry breaks the adapter rule.
-Run on a copy of the package, so the repo is never touched. The wealth maths' standard library is held by an ast walk
-(R2-f4): import-linter names what is forbidden, so the walk names what is allowed.
+of boto3 into a service, and of anything but the domain into the wealth maths (MA-27) breaks its import-linter contract,
+and so does an import of the wealth maths from the domain, the ports, the registry or core, and of FastAPI or Starlette
+into the registry (MA-27 review, R2-d6), while the tree as it is keeps every contract. MA-388's (AC8): in the api only
+the composition root, api/container.py, imports the registry; a planted import in a router, the deps, the app or a
+schema breaks the rule, the container's keeps it, and a service importing the registry breaks the adapter rule. MA-217's
+(AC10): the same holds for Assets' router, schemas and service, each proved by a planted import. Run on a copy of the
+package, so the repo is never touched. The wealth maths' standard library is held by an ast walk (R2-f4): import-linter
+names what is forbidden, so the walk names what is allowed.
 
 The seed's (MA-110 round 1): an import of the registry, boto3, botocore or a boto3 stub from any module of the seed but
 `seed/wiring.py` breaks its contract (R1-d1); the api names neither `SystemActor` nor `Writer`, whatever module they
@@ -90,6 +91,8 @@ def test_a_router_importing_the_registry_breaks_the_composition_root_rule(tree: 
         ("api/deps.py", "from mypaisa_agent.registry.client import DynamoTable"),
         ("api/app.py", "import mypaisa_agent.registry.keys"),
         ("api/schemas/wealth.py", "from mypaisa_agent.registry import serde"),
+        ("api/routers/assets.py", "from mypaisa_agent.registry import records"),
+        ("api/schemas/assets.py", "from mypaisa_agent.registry.records import DynamoRecords"),
     ],
 )
 def test_only_the_container_imports_the_registry_in_the_api(tree: Path, planted: str, line: str) -> None:
@@ -116,9 +119,10 @@ def test_the_container_is_the_rules_only_exception() -> None:
     assert not rule.get("allow_indirect_imports", False)
 
 
-def test_a_service_importing_the_registry_breaks_the_adapter_rule(tree: Path) -> None:
-    """MA-388 AC8: Home's services read through the ports, never the registry."""
-    plant(tree / "src/mypaisa_agent/services/home.py", "from mypaisa_agent.registry import records")
+@pytest.mark.parametrize("planted", ["services/home.py", "services/assets.py"])
+def test_a_service_importing_the_registry_breaks_the_adapter_rule(tree: Path, planted: str) -> None:
+    """MA-388 AC8, MA-217 AC10: Home's and Assets' services read through the ports, never the registry."""
+    plant(tree / "src/mypaisa_agent" / planted, "from mypaisa_agent.registry import records")
     done = lint(tree)
     assert done.returncode == 1
     assert broken(done.stdout, ADAPTER_RULE)
@@ -137,6 +141,7 @@ def test_core_importing_the_registry_breaks_it_too(tree: Path) -> None:
         ("api/routers/wealth.py", "import boto3"),
         ("api/deps.py", "from botocore.config import Config"),
         ("api/app.py", "from mypy_boto3_dynamodb import DynamoDBClient"),
+        ("api/routers/assets.py", "import boto3"),
     ],
 )
 def test_only_the_container_imports_boto3_in_the_api(tree: Path, planted: str, line: str) -> None:
@@ -155,8 +160,9 @@ def test_the_container_importing_boto3_keeps_the_api_aws_rule(tree: Path) -> Non
     assert not broken(done.stdout, API_AWS_RULE)
 
 
-def test_a_service_importing_boto3_breaks_the_aws_rule(tree: Path) -> None:
-    plant(tree / "src/mypaisa_agent/services/health.py", "import boto3")
+@pytest.mark.parametrize("planted", ["services/health.py", "services/assets.py"])
+def test_a_service_importing_boto3_breaks_the_aws_rule(tree: Path, planted: str) -> None:
+    plant(tree / "src/mypaisa_agent" / planted, "import boto3")
     done = lint(tree)
     assert done.returncode == 1
     assert broken(done.stdout, BOTO3_RULE)

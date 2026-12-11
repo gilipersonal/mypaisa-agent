@@ -1,0 +1,17 @@
+{
+  "admin": true,
+  "ask": "",
+  "chips": [],
+  "id": "no_such_record",
+  "kind": "asset",
+  "missing": true,
+  "over": "",
+  "sections": [],
+  "sub": "",
+  "title": "Not found",
+  "update": "",
+  "value": {
+    "amount": "0",
+    "currency": "GBP"
+  }
+}

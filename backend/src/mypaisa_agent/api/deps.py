@@ -16,6 +16,7 @@ from mypaisa_agent.core.config import Settings
 from mypaisa_agent.core.errors import UnauthenticatedError
 from mypaisa_agent.domain.members import Principal
 from mypaisa_agent.repositories.probes import ReadinessProbe
+from mypaisa_agent.services.assets import AssetsReader, AssetsService
 from mypaisa_agent.services.health import HealthService
 from mypaisa_agent.services.home import HomeReader, OverviewService, OwnOweService, RatesService
 
@@ -80,3 +81,19 @@ def get_rates_service(c: ContainerDep) -> RatesService:
 OverviewServiceDep = Annotated[OverviewService, Depends(get_overview_service)]
 OwnOweServiceDep = Annotated[OwnOweService, Depends(get_own_owe_service)]
 RatesServiceDep = Annotated[RatesService, Depends(get_rates_service)]
+
+
+def get_assets_reader(c: ContainerDep) -> AssetsReader:
+    return AssetsReader(
+        records=c.records, kinds=c.kinds, members=c.members, household=c.household, rates=c.rates, clock=c.clock
+    )
+
+
+AssetsReaderDep = Annotated[AssetsReader, Depends(get_assets_reader)]
+
+
+def get_assets_service(reader: AssetsReaderDep) -> AssetsService:
+    return AssetsService(reader)
+
+
+AssetsServiceDep = Annotated[AssetsService, Depends(get_assets_service)]

@@ -1,0 +1,1158 @@
+"""The Assets page, composed from the household's figures (MA-217, home-slice-design §12): what is owned in Home's five
+kinds, largest first, with its three filters, and the summary beside it (what we own, by kind, how each XIRR is worked
+out, what matures next, whose and where, what needs a look). A port of the stub's `buildAssets`
+(`web/src/lib/stub/assets.ts`), function for function and word for word, with the picked option 2c and Arun's answers
+of 11 Dec 2026:
+
+- every record that takes an XIRR wears its method chip (`xirr_words.py`), in place of "No buy history" and of the
+  note's "XIRR x%" (S5); the kind lines count the methods, and Needs a look no longer lists records with no buy history;
+- a row past the first rows carries the rest line it leaves when chosen (S14), so the door works out no figure;
+- the head never says "Illustrative figures" (Q3);
+- prices are never a close behind in the api (S10), and the stub's session marks ("Corrected today", "Added today")
+  are the stub's own, so neither is emitted.
+
+The sums are Home's (`totals.py`): each record in the head's currency (in pounds and rupees each record counts in that
+money; in dollars and euros a total is the pound total converted), each split rounded by largest remainder so it adds
+up to the total shown. A day is compared as ISO text, as the stub compares it."""
+
+from collections.abc import Callable, Mapping, Sequence
+from datetime import date
+from decimal import Decimal
+from typing import Literal, NamedTuple
+
+from mypaisa_agent.domain.assets import (
+    AssetFigures,
+    AssetFilters,
+    AssetsPage,
+    AssetsSummary,
+    DatedRow,
+    Few,
+    FilterMenu,
+    FilterOption,
+    GroupRest,
+    GroupTone,
+    KindBar,
+    KindId,
+    KindNoun,
+    KindPeriod,
+    KindTo,
+    ListGroup,
+    ListRow,
+    LookRow,
+    Maturing,
+    NoMatch,
+    RecChip,
+    RecordTo,
+    RowRest,
+    ShowAll,
+    Split,
+    Stat,
+    SummaryHero,
+    Whose,
+)
+from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, Reader
+from mypaisa_agent.domain.kinds import Liquidity
+from mypaisa_agent.domain.members import Role
+from mypaisa_agent.domain.money import Currency
+from mypaisa_agent.domain.numbers import decimal_text
+from mypaisa_agent.domain.overview import Fig
+from mypaisa_agent.domain.rates import POUND, DayRates
+from mypaisa_agent.domain.records import Owner
+from mypaisa_agent.wealth.fx import MONEY_WORDS, convert, rate_pair, to_gbp
+from mypaisa_agent.wealth.home import resolve_view
+from mypaisa_agent.wealth.money_text import format_money
+from mypaisa_agent.wealth.own_owe import ring_class, share_text
+from mypaisa_agent.wealth.record_words import KIND_NOUNS, record_lead_of, shown_name
+from mypaisa_agent.wealth.returns import Growth, growth_of
+from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, largest_remainder, ratio, sum_of
+from mypaisa_agent.wealth.rows import money_attr, name_of, name_of_member, number_attr, text_attr
+from mypaisa_agent.wealth.shares import weight
+from mypaisa_agent.wealth.totals import RUPEE, amount_of, assets_of, member_name
+from mypaisa_agent.wealth.words import (
+    MONTH_NAMES,
+    day_label,
+    day_parts,
+    fixed_pct,
+    list_words,
+    plural,
+    short_day,
+    tenths_text,
+)
+from mypaisa_agent.wealth.xirr_words import method_parts, methods_card, xirr_mark
+
+type MaturesId = Literal["year", "five", "later", "none"]
+type LiquidityKind = Literal["liquid", "fixed", "locked"]
+
+APOSTROPHE = "\u2019"  # the board's apostrophe, U+2019
+UK = "GB"  # the seed writes the United Kingdom by its ISO code; the filters and the stub say UK
+INDIA = "IN"
+
+
+class Kind(NamedTuple):
+    id: KindId
+    label: str
+    tone: GroupTone
+
+
+KINDS: tuple[Kind, ...] = (
+    Kind("property", "Property", "c1"),
+    Kind("pensions", "Pensions", "c2"),
+    Kind("investments", "Investments", "c4"),
+    Kind("deposits", "Deposits", "c5"),
+    Kind("cash", "Cash", "c3"),
+)
+# MA-381 (board Web v5 · Lists 1a): an opened kind shows its eight largest, five under 600 px, then one line for
+# the rest.
+SHOW_WIDE = 8
+SHOW_NARROW = 5
+# Up to twelve records the page lists them all under their kinds, with nothing to fold (board 7).
+FEW = 12
+KIND_NOUN: Mapping[str, KindNoun] = KIND_NOUNS  # what one and many of a kind are called (`assets.ts`)
+NUMBER_WORDS = (
+    "No",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "Eleven",
+    "Twelve",
+)
+COUNTRY_WORD: Mapping[str, str] = {UK: "UK", INDIA: "India"}
+FILTER_COUNTRY: Mapping[str, str] = {"UK": UK, "IN": INDIA}  # a filter's country as the records hold it
+KIND_LABEL: Mapping[str, str] = {
+    "all": "All kinds",
+    "property": "Property",
+    "pensions": "Pensions",
+    "investments": "Investments",
+    "deposits": "Deposits",
+    "cash": "Cash",
+}
+MATURES_TITLE: Mapping[str, str] = {
+    "any": "Any time",
+    "year": "Within a year",
+    "five": "1 to 5 years",
+    "later": "After 5 years",
+    "none": "No date",
+}
+MATURES_WORDS: Mapping[str, str] = {
+    "any": "",
+    "year": "matures within a year",
+    "five": "matures in 1 to 5 years",
+    "later": "matures or unlocks after 5 years",
+    "none": "nothing matures or unlocks",
+}
+MATURES_BOTH: Mapping[str, str] = {
+    "any": "",
+    "year": "maturing within a year",
+    "five": "maturing in 1 to 5 years",
+    "later": "maturing or unlocking after 5 years",
+    "none": "with no maturity date",
+}
+FOOT_MATURES = (
+    "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved."
+)
+MENU_MATURES_FOOT = f"A maturity is a date the records hold: a deposit{APOSTROPHE}s end, or the age a pension unlocks."
+COUNTRY_FOOT = f"Where a record is held. Each is counted in its own currency; the totals are in the head{APOSTROPHE}s."
+MATURING_ICON: Mapping[str, str] = {
+    "fixed_saver": "piggy-bank",
+    "endowment": "shield",
+    "ppf": "landmark",
+    "fixed_deposit": "landmark",
+}
+# The last period on Deposits' page of its own: a deposit with no maturity day (MA-383).
+NO_DAY = ("none", "No maturity day", "No maturity day")
+PROPERTY_KIND = "property"
+MATURITY_DATE = "maturity_date"
+UNLOCKS_AT = "unlocks_at"
+VALUATION_DUE = "valuation_due"
+# The shares a record splits into that have a word: the noun after "Your" and as said of each owner.
+FRACTIONS: tuple[tuple[Decimal, str, str], ...] = (
+    (Decimal(50), "half", "half"),
+    (WIDE.divide(Decimal(100), Decimal(3)), "third", "a third"),
+    (Decimal(25), "quarter", "a quarter"),
+    (Decimal(20), "fifth", "a fifth"),
+    (WIDE.divide(Decimal(200), Decimal(3)), "two thirds", "two thirds"),
+    (Decimal(75), "three quarters", "three quarters"),
+)
+FRACTION_WITHIN = Decimal("0.01")
+NAMED_JOINT = 3  # past this many shares, or records at one share, the foot counts them
+THOUSAND = Decimal(1000)
+
+
+# ---------- reading a record ----------
+
+
+def matures(holding: Holding) -> str | None:
+    """The day the record matures, as ISO text, when it has one."""
+    return text_attr(holding, MATURITY_DATE)
+
+
+def unlocks_at(holding: Holding) -> Decimal | None:
+    return number_attr(holding, UNLOCKS_AT)
+
+
+def kind_of(holding: Holding) -> KindId:
+    """Home's kind for the record (`home-charts.ts` `kindOf`, the ring's class)."""
+    kind = ring_class(holding)
+    return next(k.id for k in KINDS if k.id == kind)
+
+
+def owner_name(a: AssetFigures, owners: Sequence[Owner]) -> str:
+    """The first owner's name, as the household calls them."""
+    return name_of_member(a.figures, owners[0].member) if owners else ""
+
+
+def shown(holding: Holding) -> str:
+    """The record's name on the page (`nameOf`)."""
+    return shown_name(holding.record.record_id, name_of(holding))
+
+
+# ---------- figures ----------
+
+
+def fig(n: Decimal, currency: Currency, pre: str | None = None, post: str | None = None) -> Fig:
+    """A whole figure (`record-parts.ts` `fig`): an empty word is left out."""
+    return Fig(amount=js_round(n), currency=currency, pre=pre or None, post=post or None)
+
+
+def in_head(value: Decimal, ccy: Currency, head: Currency, rates: DayRates) -> Decimal:
+    """An amount of a record's own currency in the head's: as it is, or through the pound, never rounded here."""
+    if ccy == head:
+        return value
+    return WIDE.multiply(to_gbp(value, ccy, rates), rates.per_pound[head])
+
+
+def total_in(raw: Decimal, gbp: Decimal, head: Currency, rates: DayRates) -> Decimal:
+    """A total in the head's currency: in pounds and rupees the sum of what each record is in it, rounded once; in
+    dollars and euros the pound total converted (`totalIn`)."""
+    if head in {POUND, RUPEE}:
+        return js_round(raw)
+    return convert(js_round(gbp), POUND, head, rates)
+
+
+def beside_fig(value: Decimal, ccy: Currency, head: Currency, rates: DayRates) -> Fig | None:
+    """The figure beside a record's own: the head's currency, when it is not the record's."""
+    return None if ccy == head else fig(in_head(value, ccy, head, rates), head)
+
+
+def pct_text(share: Decimal) -> str:
+    """A share as a percentage to one place, its zero kept, a half rounded up: "58.8%", "9.0%" (`exact.ts`
+    `pctText`)."""
+    return f"{tenths_text(js_round(WIDE.multiply(share, THOUSAND)))}%"
+
+
+# ---------- whose ----------
+
+
+def _fraction(percent: Decimal) -> tuple[Decimal, str, str] | None:
+    return next((f for f in FRACTIONS if abs(WIDE.subtract(f[0], percent)) < FRACTION_WITHIN), None)
+
+
+def share_noun(percent: Decimal) -> str:
+    """A member's share of a record as the noun after "Your": "half", "third", "quarter", or "74.51%"."""
+    found = _fraction(percent)
+    return found[1] if found is not None else fixed_pct(percent, 2)
+
+
+def share_word(percent: Decimal) -> str:
+    """A share as said of one owner: "half", "a third", "74.51%"."""
+    found = _fraction(percent)
+    return found[2] if found is not None else fixed_pct(percent, 2)
+
+
+def _share_of(owners: Sequence[Owner], member_id: str) -> Decimal:
+    return next((o.share_pct for o in owners if o.member == member_id), ZERO)
+
+
+def whose_split(a: AssetFigures, owners: Sequence[Owner]) -> str:
+    """Whose a record is, with its real split: "A\u2019s", "A and B, half each", "A, B and C, a third each", "A 74.51%
+    and B 25.49%"."""
+    if len(owners) <= 1:
+        return f"{owner_name(a, owners)}{APOSTROPHE}s"
+    words = [share_word(o.share_pct) for o in owners]
+    names = list_words([name_of_member(a.figures, o.member) for o in owners])
+    if all(w == words[0] for w in words):
+        return f"{names}, {words[0]} each"
+    return list_words([f"{name_of_member(a.figures, o.member)} {share_word(o.share_pct)}" for o in owners])
+
+
+def view_owner(a: AssetFigures, reader: Reader, view: str) -> str:
+    """Whose a view's share is, inside a sentence: "your", "Mashu\u2019s"."""
+    return "your" if view == reader.member.member_id else f"{name_of_member(a.figures, view)}{APOSTROPHE}s"
+
+
+def view_share(a: AssetFigures, reader: Reader, view: str, owners: Sequence[Owner]) -> str:
+    """A view's share of a joint record, at the start of a line: "Your half", "Mashu\u2019s third"."""
+    whose = view_owner(a, reader, view)
+    return f"{whose[:1].upper()}{whose[1:]} {share_noun(_share_of(owners, view))}"
+
+
+def joint_share(a: AssetFigures, reader: Reader, view: str, holdings: Sequence[Holding]) -> str:
+    """The share a view holds of its joint records: "your half" when every one is a half, "Mashu\u2019s share of each"
+    when they differ; nothing when the view holds no joint record."""
+    joint = [h for h in holdings if len(h.record.owners) > 1 and weight(h.record.owners, view) > 0]
+    if not joint:
+        return ""
+    nouns = list(dict.fromkeys(share_noun(_share_of(h.record.owners, view)) for h in joint))
+    owner = view_owner(a, reader, view)
+    return f"{owner} {nouns[0]}" if len(nouns) == 1 else f"{owner} share of each"
+
+
+def _joint_words(joint: Sequence[Holding], view: str) -> str:
+    """The joint records a member holds, each at their share of it: "the home is half theirs"; past three shares, a
+    count."""
+    homes = [h for h in joint if h.record.kind == PROPERTY_KIND]
+
+    def what(h: Holding) -> str:
+        if h.record.kind == PROPERTY_KIND:
+            return "the home" if len(homes) == 1 else shown(h)
+        return f"the {shown(h)}"
+
+    by_share: dict[str, list[Holding]] = {}
+    for h in joint:
+        by_share.setdefault(share_word(_share_of(h.record.owners, view)), []).append(h)
+    if len(by_share) > NAMED_JOINT:
+        return f"{plural(len(joint), 'joint record')}, each at its own share"
+    said: list[str] = []
+    for i, (word, items) in enumerate(by_share.items()):
+        names = plural(len(items), "record") if len(items) > NAMED_JOINT else list_words([what(h) for h in items])
+        verb = "is" if len(items) == 1 else "are"
+        said.append(f"{names} {verb} {word} theirs" if i == 0 else f"{names} {word}")
+    return list_words(said)
+
+
+# ---------- the records in a view ----------
+
+
+class Held(NamedTuple):
+    """A record in the view: how much of it counts, that part in its own currency, in pounds and in the head's
+    currency (unrounded), and how it grows."""
+
+    holding: Holding
+    weight: Decimal
+    value: Decimal
+    gbp: Decimal
+    shown: Decimal
+    growth: Growth
+
+
+class Page(NamedTuple):
+    """Who reads the page, in which view and currency, and what it is composed from."""
+
+    a: AssetFigures
+    reader: Reader
+    view: str
+    head: Currency
+
+
+def held_in(a: AssetFigures, view: str, head: Currency, growths: Mapping[str, Growth]) -> list[Held]:
+    """The household's open assets that count in `view`, in their order (`heldIn`)."""
+    rates = a.figures.rates
+    out: list[Held] = []
+    for h in assets_of(a.figures):
+        w = weight(h.record.owners, view)
+        if w <= 0:
+            continue
+        value = WIDE.multiply(amount_of(h), w)
+        out.append(
+            Held(
+                holding=h,
+                weight=w,
+                value=value,
+                gbp=to_gbp(value, h.record.ccy, rates),
+                shown=in_head(value, h.record.ccy, head, rates),
+                growth=growths[h.record.record_id],
+            )
+        )
+    return out
+
+
+def _years_on(day: str, years: int) -> str:
+    """A day some years on, as ISO text (`yearsOn`): the Matures filter's edges."""
+    return f"{int(day[:4]) + years}{day[4:10]}"
+
+
+def _calendar(iso: str) -> str:
+    """`iso` as the calendar reads it: a 29 February in a year with none is 1 March, as JavaScript's `Date.UTC` has
+    it."""
+    try:
+        date.fromisoformat(iso)
+    except ValueError:
+        if iso[5:] != "02-29":
+            raise
+        return f"{iso[:4]}-03-01"
+    return iso
+
+
+def matures_of(holding: Holding, today: str) -> MaturesId:
+    """When the record matures, seen from `today`: within a year, in one to five years, or later; a pension unlocks
+    later; anything else has no date (`maturesOf`)."""
+    day = matures(holding)
+    if day:
+        if day <= _years_on(today, 1):
+            return "year"
+        if day <= _years_on(today, 5):
+            return "five"
+        return "later"
+    return "later" if unlocks_at(holding) is not None else "none"
+
+
+def _matches(x: Held, f: AssetFilters, today: str) -> bool:
+    return (
+        (f.kind == "all" or kind_of(x.holding) == f.kind)
+        and (f.country == "all" or x.holding.record.country == FILTER_COUNTRY[f.country])
+        and (f.matures == "any" or matures_of(x.holding, today) == f.matures)
+    )
+
+
+def _chip(holding: Holding, today: str) -> RecChip | None:
+    """A valuation overdue or due (`chipOf`; the stub's session marks and its prices behind are its own)."""
+    due = text_attr(holding, VALUATION_DUE)
+    if due is None:
+        return None
+    if due < today:
+        return RecChip(tone="pause", icon="clock", text=f"Valuation overdue since {short_day(due)}")
+    return RecChip(tone="pause", icon="clock", text=f"Valuation due {day_label(due)}")
+
+
+def note_of(a: AssetFigures, reader: Reader, holding: Holding, view: str) -> str:
+    """The line under a record's name (`noteOf`, without its XIRR: the chip says it, S5): whose, where, the account,
+    and when it matures or unlocks."""
+    record = holding.record
+    joint = len(record.owners) > 1
+    parts: list[str] = []
+    if view == HOUSEHOLD_VIEW:
+        parts.append("Joint" if joint else owner_name(a, record.owners))
+    elif joint:
+        parts.append(view_share(a, reader, view, record.owners))
+    if record.country == INDIA or record.kind == PROPERTY_KIND:
+        parts.append(COUNTRY_WORD.get(record.country, record.country))
+    account = text_attr(holding, "account")
+    if kind_of(holding) == "investments" and record.country == UK and account:
+        parts.append(account)
+    unlocks = unlocks_at(holding)
+    if unlocks is not None:
+        parts.append(f"unlocks at {decimal_text(unlocks)}")
+    day = matures(holding)
+    if day:
+        today = a.figures.today.isoformat()
+        p = day_parts(day)
+        parts.append(
+            f"matures {day_label(day)}" if matures_of(holding, today) == "year" else f"matures {p.month} {p.year}"
+        )
+    line = " · ".join(p for p in parts if p)
+    if line:
+        return line
+    return "Yours" if view == reader.member.member_id else f"{name_of_member(a.figures, view)}{APOSTROPHE}s"
+
+
+class Period(NamedTuple):
+    id: str
+    label: str
+    short: str
+
+
+def period_of(day: str, today: str) -> Period:
+    """The period a day falls in, seen from today: this month, then the quarters to the end of next year, then the
+    year after, then everything later; a quarter already begun starts at next month (`periodOf`)."""
+    ty, tm = int(today[:4]), int(today[5:7])
+    y, m = int(day[:4]), int(day[5:7])
+
+    def month(k: int) -> str:
+        return day_parts(f"2000-{k:02d}-01").month
+
+    if y < ty or (y == ty and m <= tm):
+        return Period("m0", f"This month, {MONTH_NAMES[tm - 1]} {ty}", f"{month(tm)} {ty}")
+    if y <= ty + 1:
+        q = (m - 1) // 3
+        start = max(q * 3 + 1, tm + 1) if y == ty else q * 3 + 1
+        end = q * 3 + 3
+        span = month(start) if start == end else f"{month(start)} to {month(end)}"
+        return Period(f"q{y}-{q + 1}", f"{span} {y}", f"{span} {y}")
+    if y == ty + 2:
+        return Period(f"y{y}", str(y), str(y))
+    later = f"{ty + 3} and later"
+    return Period("later", later, later)
+
+
+def row_of(p: Page, x: Held) -> ListRow:
+    """A record's row (`rowOf`), with its method chip (2c)."""
+    a, reader, view, head = p
+    h, rates = x.holding, a.figures.rates
+    today = a.figures.today.isoformat()
+    day = matures(h)
+    period = period_of(day, today).id if day else (NO_DAY[0] if kind_of(h) == "deposits" else None)
+    return ListRow(
+        id=h.record.record_id,
+        href=f"/assets/{h.record.record_id}",
+        lead=record_lead_of(h.record.record_id, name_of(h)),
+        name=shown(h),
+        note=note_of(a, reader, h, view),
+        chip=_chip(h, today),
+        xirr=xirr_mark(x.growth),
+        fig=fig(x.value, h.record.ccy),
+        alt=beside_fig(x.value, h.record.ccy, head, rates),
+        when=day or None,
+        period=period,
+    )
+
+
+def _valuation_parts(items: Sequence[Held], today: str) -> list[str]:
+    """What needs a look first on a kind line: one valuation overdue by name, several by count, or the first due."""
+    dues = [(x, text_attr(x.holding, VALUATION_DUE)) for x in items]
+    overdue = [x for x, due in dues if due is not None and due < today]
+    due = [(x, d) for x, d in dues if d is not None and d >= today]
+    if len(overdue) == 1:
+        return [f"{shown(overdue[0].holding)}{APOSTROPHE}s valuation is overdue"]
+    if len(overdue) > 1:
+        return [f"{len(overdue)} valuations are overdue"]
+    if due:
+        return [f"{shown(due[0][0].holding)}{APOSTROPHE}s valuation is due {day_label(due[0][1])}"]
+    return []
+
+
+def kind_line(a: AssetFigures, kind: KindId, items: Sequence[Held]) -> str:
+    """One plain line for a kind (`kindLine`, with 2c's counts): what needs a look first, a valuation overdue or due,
+    what matures this month, how many next year, how each XIRR came, when they unlock, cash ready today, how many in
+    India; the first two of these, the methods' counts kept whole when they start within them."""
+    today = a.figures.today.isoformat()
+    n = len(items)
+    parts = _valuation_parts(items, today)
+    month = today[:7]
+    this_month = sum(1 for x in items if (d := matures(x.holding)) and d[:7] <= month)
+    if this_month > 0:
+        parts.append(f"{this_month} {'matures' if this_month == 1 else 'mature'} this month")
+    next_year = str(int(today[:4]) + 1)
+    in_next = sum(1 for x in items if (matures(x.holding) or "").startswith(next_year))
+    if in_next > 0:
+        parts.append(f"{in_next} in {next_year}")
+    start = len(parts)
+    methods = method_parts([x.growth for x in items])
+    parts.extend(methods)
+    ages = list(dict.fromkeys(decimal_text(u) for x in items if (u := unlocks_at(x.holding)) is not None))
+    if ages:
+        parts.append(f"All unlock at {ages[0]}" if len(ages) == 1 and n > 1 else f"Unlock at {list_words(ages)}")
+    if kind == "cash":
+        parts.append("Ready today")
+    india = sum(1 for x in items if x.holding.record.country == INDIA)
+    if 0 < india < n:
+        parts.append(f"{india} in India")
+    elif india > 0:
+        parts.append("In India" if n == 1 else "All in India")
+    # The first two parts; the methods' counts, when they start within them, are kept whole (the board's "1 from
+    # pay-ins · 29 at the default · 1 not worked out").
+    keep = max(2, start + len(methods)) if start < 2 and methods else 2  # noqa: PLR2004 - the line's two parts
+    kept = parts[:keep]
+    return " · ".join(kept) or ("In the UK" if n == 1 else "All in the UK")
+
+
+class _Fold(NamedTuple):
+    """A kind's rows, largest first, what one and many are called, and the kind's total in the head's currency."""
+
+    items: Sequence[Held]
+    noun: KindNoun
+    total: Decimal
+    head: Currency
+
+    def rest(self, left: int, total: Decimal) -> GroupRest:
+        return GroupRest(
+            label=f"The other {left} {self.noun.one if left == 1 else self.noun.many}",
+            total=fig(max(ZERO, total), self.head),
+        )
+
+    def after(self, n: int) -> GroupRest | None:
+        """The line for the rows after the first `n`: so many more, and the kind's total less the first rows'."""
+        left = len(self.items) - n
+        if left <= 0:
+            return None
+        return self.rest(left, WIDE.subtract(self.total, js_round(sum_of([x.shown for x in self.items[:n]]))))
+
+    def chosen(self, i: int, n: int) -> GroupRest | None:
+        """The rest line row `i` leaves when it is chosen and shown after the first `n` (S14): one fewer below the
+        fold, and the kind's total less the first rows and the chosen one, rounded once; none for a row among the
+        first, or for the last row left."""
+        left = len(self.items) - n - 1
+        if i < n or left <= 0:
+            return None
+        shown_above = js_round(WIDE.add(sum_of([x.shown for x in self.items[:n]]), self.items[i].shown))
+        return self.rest(left, WIDE.subtract(self.total, shown_above))
+
+
+def _group(p: Page, kind: Kind, unsorted: Sequence[Held], kind_total: Decimal, all_gbp: Decimal) -> ListGroup:
+    items = sorted(unsorted, key=lambda x: x.gbp, reverse=True)  # stable: ties keep their order
+    noun = KIND_NOUN[kind.id]
+    fold = _Fold(items, noun, kind_total, p.head)
+    rows: list[ListRow] = []
+    for i, x in enumerate(items):
+        row = row_of(p, x)
+        wide, narrow = fold.chosen(i, SHOW_WIDE), fold.chosen(i, SHOW_NARROW)
+        if wide is not None or narrow is not None:
+            row = row.model_copy(update={"rest_if": RowRest(wide=wide, narrow=narrow)})
+        rows.append(row)
+    wide, narrow = fold.after(SHOW_WIDE), fold.after(SHOW_NARROW)
+    share = ratio(sum_of([x.gbp for x in items]), all_gbp)
+    return ListGroup(
+        id=kind.id,
+        label=f"{kind.label} \u00b7 {len(items)}",
+        tone=kind.tone,
+        total=fig(kind_total, p.head),
+        rows=tuple(rows),
+        name=kind.label,
+        noun=noun,
+        count=len(items),
+        share=share,
+        share_text=share_text(share),
+        line=kind_line(p.a, kind.id, items),
+        rest=RowRest(wide=wide, narrow=narrow) if wide is not None or narrow is not None else None,
+        all=ShowAll(label=f"Show all {len(items)} {noun.many}", href=f"/assets/kind/{kind.id}")
+        if narrow is not None
+        else None,
+    )
+
+
+def groups_of(p: Page, held: Sequence[Held], total: Decimal, all_gbp: Decimal) -> tuple[ListGroup, ...]:
+    """The kinds with their rows, largest first, each with the line for the rows below the fold, and on every row past
+    the first rows the line it leaves when chosen (S14). The kinds' totals add up to `total`."""
+    kinds = [(k, [x for x in held if kind_of(x.holding) == k.id]) for k in KINDS]
+    kinds = [(k, items) for k, items in kinds if items]
+    totals = largest_remainder([sum_of([x.shown for x in items]) for _, items in kinds], total)
+    return tuple(_group(p, k, items, part, all_gbp) for (k, items), part in zip(kinds, totals, strict=True))
+
+
+def periods_of(a: AssetFigures, items: Sequence[Held], total: Decimal, head: Currency) -> tuple[KindPeriod, ...]:
+    """The periods one kind's records mature in, soonest first, each with its count and total; a deposit with no
+    maturity day in a last group of its own; the totals add up to the kind's (`periodsOf`)."""
+    today = a.figures.today.isoformat()
+    dated = [x for x in items if matures(x.holding)]
+    if not dated:
+        return ()
+    undated = [x for x in items if not matures(x.holding) and kind_of(x.holding) == "deposits"]
+    by_id: dict[str, tuple[Period, list[str], list[Held]]] = {}
+    for x in dated:
+        day = matures(x.holding) or today
+        p = period_of(day, today)
+        _, first, members = by_id.setdefault(p.id, (p, [day], []))
+        members.append(x)
+        first[0] = min(first[0], day)
+    listed = sorted(by_id.values(), key=lambda v: v[1][0])
+    if undated:
+        listed.append((Period(*NO_DAY), [""], undated))
+    totals = largest_remainder([sum_of([x.shown for x in members]) for _, _, members in listed], total)
+    return tuple(
+        KindPeriod(
+            id=p.id,
+            label=p.label,
+            short=p.short,
+            count=len(members),
+            total=fig(part, head),
+            share=ratio(part, total),
+        )
+        for (p, _, members), part in zip(listed, totals, strict=True)
+    )
+
+
+def look_of(a: AssetFigures, reader: Reader, held: Sequence[Held], view: str) -> tuple[LookRow, ...]:
+    """Needs a look: a valuation overdue or due, then the deposits maturing this month (`lookOf`; 2c moves the records
+    with no buy history to the methods card, S5)."""
+    today = a.figures.today.isoformat()
+    rows: list[LookRow] = []
+    for x in held:
+        day = text_attr(x.holding, VALUATION_DUE)
+        if day is None:
+            continue
+        said = f"Valuation overdue since {day_label(day)}" if day < today else f"Valuation due {day_label(day)}"
+        rows.append(
+            LookRow(
+                id=f"look-{x.holding.record.record_id}",
+                icon="clock",
+                title=shown(x.holding),
+                note=f"{said} · {note_of(a, reader, x.holding, view)}",
+                to=RecordTo(record=x.holding.record.record_id),
+            )
+        )
+    month = today[:7]
+    maturing = sorted(
+        (x for x in held if (d := matures(x.holding)) and d[:7] == month and d >= today),
+        key=lambda x: matures(x.holding) or "",
+    )
+    if maturing:
+        title = (
+            f"{shown(maturing[0].holding)} matures this month"
+            if len(maturing) == 1
+            else f"{len(maturing)} deposits mature this month"
+        )
+        days = [f"{shown(x.holding).split(' · ')[-1]} {day_label(matures(x.holding) or today)}" for x in maturing]
+        rows.append(
+            LookRow(
+                id="look-maturing",
+                icon="calendar",
+                title=title,
+                note=f"{list_words(days)} · MyPaisa asks on the day",
+                to=KindTo(kind="deposits"),
+            )
+        )
+    return tuple(rows)
+
+
+# ---------- the filters ----------
+
+
+def menus(a: AssetFigures, held: Sequence[Held], f: AssetFilters) -> tuple[FilterMenu, ...]:
+    """The three filters with their counts (`menus`)."""
+    today = a.figures.today.isoformat()
+
+    def n(test: Callable[[Held], bool]) -> int:
+        return sum(1 for x in held if test(x))
+
+    ages = list(dict.fromkeys(decimal_text(u) for x in held if (u := unlocks_at(x.holding)) is not None))
+    pensions = n(lambda x: unlocks_at(x.holding) is not None)
+    if pensions > 0:
+        later = f"{'the two pensions' if pensions == 2 else plural(pensions, 'pension')}, at {' and '.join(ages)}"  # noqa: PLR2004 - the stub's words for two
+    else:
+        later = "nothing yet"
+    country_label = {"UK": "UK", "IN": "India"}
+    return (
+        FilterMenu(
+            id="kind",
+            label="Kind",
+            heading="Kind",
+            value=f.kind,
+            value_label=None if f.kind == "all" else KIND_LABEL[f.kind],
+            options=(
+                FilterOption(id="all", title="All kinds", count=len(held)),
+                *(
+                    FilterOption(id=k.id, title=k.label, count=n(lambda x, k=k: kind_of(x.holding) == k.id))
+                    for k in KINDS
+                ),
+            ),
+        ),
+        FilterMenu(
+            id="country",
+            label="Country",
+            heading="Country",
+            value=f.country,
+            value_label=None if f.country == "all" else country_label[f.country],
+            options=(
+                FilterOption(id="all", title="UK and India", count=len(held)),
+                FilterOption(
+                    id="UK",
+                    title="United Kingdom",
+                    sub="held in pounds",
+                    count=n(lambda x: x.holding.record.country == UK),
+                ),
+                FilterOption(
+                    id="IN", title="India", sub="held in rupees", count=n(lambda x: x.holding.record.country == INDIA)
+                ),
+            ),
+            footer=COUNTRY_FOOT,
+        ),
+        FilterMenu(
+            id="matures",
+            label="Matures",
+            heading="Matures or unlocks",
+            value=f.matures,
+            value_label=None if f.matures == "any" else MATURES_TITLE[f.matures],
+            options=(
+                FilterOption(id="any", title="Any time", count=len(held)),
+                FilterOption(
+                    id="year",
+                    title="Within a year",
+                    sub=f"by {day_label(_calendar(_years_on(today, 1)), with_year=True)}",
+                    count=n(lambda x: matures_of(x.holding, today) == "year"),
+                ),
+                FilterOption(
+                    id="five",
+                    title="1 to 5 years",
+                    sub=f"by {day_label(_calendar(_years_on(today, 5)), with_year=True)}",
+                    count=n(lambda x: matures_of(x.holding, today) == "five"),
+                ),
+                FilterOption(
+                    id="later",
+                    title="After 5 years",
+                    sub=later,
+                    count=n(lambda x: matures_of(x.holding, today) == "later"),
+                ),
+                FilterOption(
+                    id="none",
+                    title="No date",
+                    sub="nothing matures or unlocks",
+                    count=n(lambda x: matures_of(x.holding, today) == "none"),
+                ),
+            ),
+            footer=MENU_MATURES_FOOT,
+        ),
+    )
+
+
+def filter_words(f: AssetFilters) -> str:
+    """What the filters chose, in words: "Deposits · India · matures within a year"."""
+    words = [
+        "" if f.kind == "all" else KIND_LABEL[f.kind],
+        "" if f.country == "all" else COUNTRY_WORD[FILTER_COUNTRY[f.country]],
+        MATURES_WORDS[f.matures],
+    ]
+    return " · ".join(w for w in words if w)
+
+
+def no_match(f: AssetFilters) -> NoMatch:
+    """What the page says when the filters match nothing (`noMatch`)."""
+    held_in_words = {"UK": "the UK", "IN": "India"}
+    said = [
+        "" if f.kind == "all" else f"Kind is {KIND_LABEL[f.kind]}",
+        "" if f.country == "all" else f"Country is {held_in_words[f.country]}",
+        "" if f.matures == "any" else f"Matures is {MATURES_TITLE[f.matures]}",
+    ]
+    both = [
+        "" if f.kind == "all" else KIND_LABEL[f.kind],
+        "" if f.country == "all" else f"held in {held_in_words[f.country]}",
+        MATURES_BOTH[f.matures],
+    ]
+    said = [s for s in said if s]
+    both = [b for b in both if b]
+    line = f"No record is both {list_words(both)}." if len(both) > 1 else f"No record is {both[0] if both else 'here'}."
+    return NoMatch(
+        line=line, text=f"{list_words(said)}. The filters only change the view; nothing here changes a record."
+    )
+
+
+# ---------- the summary ----------
+
+
+def _liquidity(holding: Holding) -> LiquidityKind:
+    match holding.record.liquidity:
+        case Liquidity.LIQUID:
+            return "liquid"
+        case Liquidity.FIXED_TERM:
+            return "fixed"
+        case Liquidity.LOCKED:
+            return "locked"
+
+
+def hero_parts(held: Sequence[Held], total: Decimal, head: Currency, *, filtered: bool) -> tuple[Stat, ...]:
+    """Liquid now, fixed term and locked (`heroParts`): the three add up to the total."""
+
+    def of(k: LiquidityKind) -> list[Held]:
+        return [x for x in held if _liquidity(x.holding) == k]
+
+    liquid = js_round(sum_of([x.shown for x in of("liquid")]))
+    fixed = js_round(sum_of([x.shown for x in of("fixed")]))
+
+    def filtered_note(k: int) -> str:
+        if k == 0:
+            return "none"
+        return f"all {k}" if k == len(held) else plural(k, "record")
+
+    locked = of("locked")
+    homes = sum(1 for x in locked if x.holding.record.kind == PROPERTY_KIND)
+    pensions = sum(1 for x in locked if unlocks_at(x.holding) is not None)
+    locked_note = ", ".join(
+        w for w in (plural(homes, "home") if homes else "", plural(pensions, "pension") if pensions else "") if w
+    ) or plural(len(locked), "record")
+    n_liquid, n_fixed = len(of("liquid")), len(of("fixed"))
+    return (
+        Stat(
+            id="liquid",
+            label="Liquid now",
+            fig=fig(liquid, head),
+            note=filtered_note(n_liquid) if filtered else plural(n_liquid, "record"),
+        ),
+        Stat(
+            id="fixed",
+            label="Fixed term",
+            fig=fig(fixed, head),
+            note=filtered_note(n_fixed) if filtered else f"{n_fixed} pay out at maturity",
+        ),
+        Stat(
+            id="locked",
+            label="Locked",
+            fig=fig(WIDE.subtract(WIDE.subtract(total, liquid), fixed), head),
+            note=filtered_note(len(locked)) if filtered else locked_note,
+        ),
+    )
+
+
+def maturing(a: AssetFigures, held: Sequence[Held], head: Currency) -> tuple[DatedRow, ...]:
+    """What matures next, soonest first, each record whole (`maturing`): a policy's sum assured, a deposit's value at
+    maturity, or its value today."""
+    today = a.figures.today.isoformat()
+    rates = a.figures.rates
+    rows: list[DatedRow] = []
+    for x in sorted((x for x in held if matures(x.holding)), key=lambda x: matures(x.holding) or ""):
+        h, ccy = x.holding, x.holding.record.ccy
+        day = matures(h) or today
+        soon = matures_of(h, today) == "year"
+        who = owner_name(a, h.record.owners)
+        icon = MATURING_ICON.get(h.record.kind, "calendar")
+        when = day_label(day) if soon else day_label(day, with_year=True)
+        assured = money_attr(h, "sum_assured")
+        if assured is not None:
+            premium_year = money_attr(h, "premium_year")
+            premium = "" if premium_year is None else f" · premium {format_money(premium_year, ccy, whole=True)} a year"
+            rows.append(
+                DatedRow(
+                    id=h.record.record_id,
+                    icon=icon,
+                    title=shown(h),
+                    note=f"{when} · {who}{premium}",
+                    fig=fig(assured, ccy),
+                    sub_text="sum assured",
+                )
+            )
+            continue
+        at_maturity = money_attr(h, "at_maturity")
+        if at_maturity is not None:
+            asks = "MyPaisa asks then" if soon else "outcome still to be asked"
+            beside = beside_fig(at_maturity, ccy, head, rates)
+            rows.append(
+                DatedRow(
+                    id=h.record.record_id,
+                    icon=icon,
+                    title=shown(h),
+                    note=f"{when} · {who} · {asks}",
+                    fig=fig(at_maturity, ccy),
+                    sub=beside,
+                    sub_text=None if beside is not None else "at maturity",
+                )
+            )
+            continue
+        rate = number_attr(h, "rate")
+        said = "" if rate is None else f" · {fixed_pct(rate, 2)}"
+        rows.append(
+            DatedRow(
+                id=h.record.record_id,
+                icon=icon,
+                title=shown(h),
+                note=f"{when} · {who}{said}",
+                fig=fig(amount_of(h), ccy),
+                sub_text="today",
+            )
+        )
+    return tuple(rows)
+
+
+def rate_line(a: AssetFigures, head: Currency) -> str:
+    """The rate the totals are at, and its day: "£1 = ₹110.18 (ECB, Tue 1 Dec)"."""
+    rates = a.figures.rates
+    return f"{rate_pair(RUPEE if head == POUND else head, rates)} (ECB, {day_label(rates.day.isoformat())})"
+
+
+def _member_split(a: AssetFigures, head: Currency, total: Decimal) -> tuple[Decimal, ...]:
+    """The household's total split by member, each their own and their share of each joint record, rounded so the
+    parts add up to it."""
+    rates = a.figures.rates
+    raw = [
+        sum_of(
+            [
+                in_head(WIDE.multiply(amount_of(h), weight(h.record.owners, m.member_id)), h.record.ccy, head, rates)
+                for h in assets_of(a.figures)
+            ]
+        )
+        for m in a.figures.members
+    ]
+    return largest_remainder(raw, total)
+
+
+def whose(p: Page, held: Sequence[Held], total: Decimal) -> Whose:
+    """Whose and where (`whose`): each member's part of the household's total, then the UK and India."""
+    a, _, view, head = p
+    members: list[Split] = []
+    if view == HOUSEHOLD_VIEW:
+        split = _member_split(a, head, total)
+        members = [
+            Split(
+                label=member_name(m),
+                fig=fig(part, head),
+                note=f"{pct_text(ratio(part, total))} · their own, and their share of each joint record",
+            )
+            for m, part in zip(a.figures.members, split, strict=True)
+            if m.role is not Role.VIEWER
+        ]
+    countries = [[x for x in held if x.holding.record.country == c] for c in (UK, INDIA)]
+    places = largest_remainder([sum_of([x.shown for x in xs]) for xs in countries], total)
+    inr = js_round(sum_of([x.value for x in countries[1] if x.holding.record.ccy == RUPEE]))
+    splits: list[Split] = []
+    for i, (label, xs, part) in enumerate(zip(("United Kingdom", "India"), countries, places, strict=True)):
+        rupees = f" · {format_money(inr, RUPEE, whole=True)}" if i == 1 and head != RUPEE and inr > 0 else ""
+        splits.append(
+            Split(
+                label=label,
+                fig=fig(part, head),
+                note=f"{pct_text(ratio(part, total))} · {plural(len(xs), 'record')}{rupees}",
+            )
+        )
+    joint = [h for h in assets_of(a.figures) if len(h.record.owners) > 1 and weight(h.record.owners, view) > 0]
+    foot = (
+        None
+        if view == HOUSEHOLD_VIEW or not joint
+        else f"A joint record counts at this member{APOSTROPHE}s share: {_joint_words(joint, view)}. The "
+        f"household{APOSTROPHE}s view shows them whole."
+    )
+    return Whose(
+        title="Whose and where" if view == HOUSEHOLD_VIEW else "Where",
+        members=tuple(members),
+        places=tuple(splits),
+        foot=foot,
+    )
+
+
+def member_total(a: AssetFigures, view: str, head: Currency, growths: Mapping[str, Growth]) -> Decimal:
+    """A member's total, the same figure as their part of Whose and where: the household's total split by largest
+    remainder."""
+    rates = a.figures.rates
+    every = held_in(a, HOUSEHOLD_VIEW, head, growths)
+    total = total_in(sum_of([x.shown for x in every]), sum_of([x.gbp for x in every]), head, rates)
+    split = _member_split(a, head, total)
+    return next((part for m, part in zip(a.figures.members, split, strict=True) if m.member_id == view), ZERO)
+
+
+class ViewWords(NamedTuple):
+    who: str
+    own: str
+
+
+def view_words(a: AssetFigures, reader: Reader, view: str) -> ViewWords:
+    if view == HOUSEHOLD_VIEW:
+        return ViewWords("Household", "What we own")
+    if view == reader.member.member_id:
+        return ViewWords("Me", "What I own")
+    name = name_of_member(a.figures, view)
+    return ViewWords(name, f"What {name} owns")
+
+
+def admin_name(a: AssetFigures) -> str:
+    """The admin a member who is not one is pointed to."""
+    return next((member_name(m) for m in a.figures.members if m.writes), "An admin")
+
+
+def growths_of(a: AssetFigures) -> dict[str, Growth]:
+    """Each open asset's growth, by record id."""
+    return {
+        h.record.record_id: growth_of(h, a.history.get(h.record.record_id, ()), a.settings)
+        for h in assets_of(a.figures)
+    }
+
+
+def compose_assets(a: AssetFigures, reader: Reader, view: str, currency: Currency, filters: AssetFilters) -> AssetsPage:
+    """The Assets page for `reader`, in `view` (the household when the reader has no tab for it), in `currency` and
+    with `filters` (`buildAssets`, with 2c)."""
+    head = currency
+    rates = a.figures.rates
+    today = a.figures.today.isoformat()
+    known = resolve_view(reader, view)
+    page = Page(a, reader, known, head)
+    words = view_words(a, reader, known)
+    growths = growths_of(a)
+    every = held_in(a, known, head, growths)
+    all_gbp = sum_of([x.gbp for x in every])
+    total = (
+        total_in(sum_of([x.shown for x in every]), all_gbp, head, rates)
+        if known == HOUSEHOLD_VIEW
+        else member_total(a, known, head, growths)
+    )
+    filtered = filters.kind != "all" or filters.country != "all" or filters.matures != "any"
+    shown_held = [x for x in every if _matches(x, filters, today)] if filtered else every
+    shown_total = (
+        total_in(sum_of([x.shown for x in shown_held]), sum_of([x.gbp for x in shown_held]), head, rates)
+        if filtered
+        else total
+    )
+    places = list(dict.fromkeys(x.holding.record.country for x in every))
+    where = "in the UK and India" if len(places) > 1 else ("in India" if places and places[0] == INDIA else "in the UK")
+    who = "" if known == HOUSEHOLD_VIEW else f"{words.who} · "
+    head_words = f"{who}{plural(len(every), 'asset')} {where}" if every else "No assets yet"
+    rate = rate_line(a, head)
+    money = MONEY_WORDS[head][0]
+
+    if filtered:
+        ccys: list[Currency] = list(dict.fromkeys(x.holding.record.ccy for x in shown_held))
+        one = ccys[0] if len(ccys) == 1 and ccys[0] != head else None
+        hero = SummaryHero(
+            over=f"Matching · {len(shown_held)} of {plural(len(every), 'record')}",
+            aside="",
+            under=filter_words(filters),
+            total=fig(shown_total, head),
+            alt=fig(sum_of([x.value for x in shown_held]), one) if one is not None else None,
+            line=f"Held in {MONEY_WORDS[one][0]}; the total is in {money} at {rate}"
+            if one is not None
+            else f"In {money} at {rate}",
+            parts=hero_parts(shown_held, shown_total, head, filtered=True),
+        )
+    else:
+        share = "" if known == HOUSEHOLD_VIEW else joint_share(a, reader, known, [x.holding for x in every])
+        half = f" Joint records at {share}." if share else ""
+        hero = SummaryHero(
+            over=f"{words.own} · Household" if known == HOUSEHOLD_VIEW else words.own,
+            aside=plural(len(every), "record"),
+            total=fig(total, head),
+            line=f"UK and India, in {money} at {rate}{f'.{half}' if half else ''}",
+            parts=hero_parts(every, total, head, filtered=False),
+        )
+
+    if filtered:
+        summary = AssetsSummary(
+            hero=hero,
+            maturing=Maturing(rows=maturing(a, shown_held, head), foot=FOOT_MATURES),
+            foot=f"Filters only change the view. Clear them to see all {plural(len(every), 'record')} again; nothing "
+            "here changes a record.",
+        )
+    else:
+        kinds = [(k, [x for x in every if kind_of(x.holding) == k.id]) for k in KINDS]
+        kinds = [(k, items) for k, items in kinds if items]
+        kind_totals = largest_remainder([sum_of([x.shown for x in items]) for _, items in kinds], total)
+        by_kind = tuple(
+            KindBar(
+                id=k.id,
+                label=k.label,
+                tone=k.tone,
+                fig=fig(part, head),
+                share=(share := ratio(sum_of([x.gbp for x in items]), all_gbp)),
+                share_text=share_text(share),
+            )
+            for (k, items), part in zip(kinds, kind_totals, strict=True)
+        )
+        summary = AssetsSummary(
+            hero=hero,
+            by_kind=by_kind,
+            methods=methods_card(a, known, [(x.holding, x.growth) for x in every]),
+            maturing=Maturing(rows=maturing(a, every, head), foot=FOOT_MATURES),
+            whose=whose(page, every, total),
+            look=look_of(a, reader, every, known),
+        )
+
+    n = len(every)
+    few = (
+        Few(
+            title=f"{NUMBER_WORDS[n] if n < len(NUMBER_WORDS) else n} {'record' if n == 1 else 'records'}, so no kinds "
+            "to open",
+            text=f"Up to {FEW} records the page lists them all, as here. From {FEW + 1} it opens on its kinds. New "
+            "records are added in the chat.",
+        )
+        if 0 < n <= FEW
+        else None
+    )
+    periods = (
+        periods_of(a, shown_held, shown_total, head)
+        if filters.kind != "all" and any(matures(x.holding) for x in shown_held)
+        else None
+    )
+    return AssetsPage(
+        empty=n == 0,
+        head=head_words,
+        admin=reader.member.writes,
+        admin_name=admin_name(a),
+        filters=filters,
+        menus=menus(a, every, filters),
+        matching=f"{len(shown_held)} of {plural(n, 'record')}" if filtered else None,
+        no_match=no_match(filters) if filtered and not shown_held else None,
+        groups=groups_of(page, shown_held, shown_total, all_gbp),
+        summary=summary,
+        currency=head,
+        few=few,
+        periods=periods,
+    )

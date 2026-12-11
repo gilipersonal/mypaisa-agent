@@ -51,7 +51,7 @@ function missesDebts(v5: HouseholdV5, set: FigureSet): string[] {
 describe('the Debts page on stub data', () => {
 	it('MA-214 AC1: what we owe, with each month, the interest left and the day it is all paid', () => {
 		const p = buildDebts(new StubHousehold(), HOUSEHOLD, 'GBP');
-		expect(p.head).toBe(`${String(LOANS)} loans and a card · ${TODAY} · Illustrative figures`);
+		expect(p.head).toBe(`${String(LOANS)} loans and a card · ${TODAY}`);
 		expect(amount(p.summary.hero.total)).toBe(`GBP ${String(expectAt('start').owe_gbp)}`);
 		const [month, interest, free] = p.summary.hero.parts;
 		// Each month counts the loans with a payment of record.
@@ -126,7 +126,7 @@ describe('the Debts page on stub data', () => {
 		const mortgage = debtOf('mortgage');
 		const p = buildDebts(new StubHousehold(), MEMBER, 'GBP');
 		const mine = V5.debts.filter((d) => d.owners.some(([id]) => id === MEMBER));
-		expect(p.head).toBe(`${name} · ${String(mine.length)} loans · ${TODAY} · Illustrative figures`);
+		expect(p.head).toBe(`${name} · ${String(mine.length)} loans · ${TODAY}`);
 		expect(p.summary.hero.line).toBe(
 			`After each loan’s last payment. The joint mortgage at ${name}’s half. Rupees in pounds at ${RATE}.`
 		);
@@ -153,7 +153,7 @@ describe('the Debts page on stub data', () => {
 	it('MA-214 AC1: with no debts the page says nothing is owed', () => {
 		const p = buildDebts(new StubHousehold({ empty: true }), HOUSEHOLD, 'GBP');
 		expect(p.empty).toBe(true);
-		expect(p.head).toBe(`No debts on record · ${TODAY} · Illustrative figures`);
+		expect(p.head).toBe(`No debts on record · ${TODAY}`);
 	});
 
 	it('MA-380 AC2: the page holds household-v5’s own owed figures and shares, and the check names a planted fault', () => {
@@ -246,6 +246,18 @@ describe('a loan’s sheet', () => {
 		]);
 		expect(card.sections.some((x) => x.kind === 'stats' && x.stats.some((st) => st.edit))).toBe(false);
 		expect(buildDebtSheet(new StubHousehold(), 'nowhere', 'GBP').missing).toBe(true);
+	});
+
+	it('MA-217 AC9: Debts never says "Illustrative figures": its heads, a member’s, the empty page and the missing sheet', () => {
+		const heads = [
+			buildDebts(new StubHousehold(), HOUSEHOLD, 'GBP').head,
+			buildDebts(new StubHousehold(), MEMBER, 'GBP').head,
+			buildDebts(new StubHousehold({ empty: true }), HOUSEHOLD, 'GBP').head
+		];
+		expect(heads.filter((x) => x.includes('Illustrative'))).toEqual([]);
+		expect(heads[2]).toBe(`No debts on record · ${TODAY}`);
+		const missing = buildDebtSheet(new StubHousehold(), 'nowhere', 'GBP');
+		expect([missing.title, missing.sub]).toEqual(['Not found', '']);
 	});
 
 	it('MA-380 AC2: a loan with no history has a sheet of what the records hold: its payment, rate and payoff', () => {

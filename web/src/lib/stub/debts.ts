@@ -432,10 +432,11 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 	const onlyJoint = known !== HOUSEHOLD && mine.length > 0 && mine.every((d) => d.owners.length > 1);
 	const who = known === HOUSEHOLD ? '' : `${words.who} · `;
 	const day = dayLabel(h.today);
+	// MA-217 Q3 (the owner, 11 Dec 2026): never "Illustrative figures" on Debts either, so the records pages agree.
 	const head_ =
 		mine.length === 0
-			? `No debts on record · ${day} · Illustrative figures`
-			: `${who}${what.charAt(0).toUpperCase()}${what.slice(1)}${onlyJoint ? `, at ${jointShare(h, known, mine)}` : ''} · ${day} · Illustrative figures`;
+			? `No debts on record · ${day}`
+			: `${who}${what.charAt(0).toUpperCase()}${what.slice(1)}${onlyJoint ? `, at ${jointShare(h, known, mine)}` : ''} · ${day}`;
 	const groups: ListGroup[] = [];
 	const allGbp = sum(mine.map(gbp));
 	const kindTotal = (items: readonly StubDebt[]) => totalIn(sum(items.map(shown)), sum(items.map(gbp)), head, h.rates);
@@ -1258,7 +1259,8 @@ export function buildDebtSheet(h: StubHousehold, id: string, head: DisplayCurren
 			missing: true,
 			over: '',
 			title: 'Not found',
-			sub: 'Illustrative figures',
+			// MA-217 Q3: never "Illustrative figures" on Debts, the missing sheet included.
+			sub: '',
 			value: fig(0, head),
 			chips: [],
 			sections: [],

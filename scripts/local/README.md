@@ -54,7 +54,8 @@ scripts/local/stack.sh seed
 (MA-27's), as the system: every write says `system:migration` and `via: migration` and leaves its audit row. It writes
 the household's growth settings, the day's rates (one `FX#<day>` item: the pound's rate to the rupee, the dollar and
 the euro, from the file's `fx`; MA-388), the 26 kinds (`backend/src/mypaisa_agent/seed/kinds.json`; each asset kind
-also at version 2, which adds an optional `valued` day, MA-388), the members (each stamped with when it joined,
+also at version 2, which adds an optional `valued` day, MA-388; the workplace pension, the NPS, property and property
+under construction also at version 3, which adds `undated_value` and `undated_note`, MA-217), the members (each stamped with when it joined,
 `joined_at`), and each asset and debt as a record with its dated events, then checks that every record holds the file's figure on the file's
 date. It writes only what is missing and never rewrites: a second run writes nothing, a run stopped part way finishes on
 the next, and a record that differs from the file is refused. A reseed is `stack.sh reset`, `stack.sh up`, then
@@ -93,6 +94,12 @@ are optional and more than zero:
 The record's kind must take what a flow makes: a property takes a contribution but no withdrawal, and a buy or a sell is
 a fund's or a share's.
 
+An earlier value (`earlier_values`, each `{value, as_of, what}`) of a pension or a property (a `valuation_xirr` or
+`valuation_cagr` kind) is stored since MA-217: a dated one as a valuation whose `note` is its `what`, and the one with
+no date (`"as_of": null`) as the record's `undated_value` and `undated_note`, which Assets lists and leaves out of the
+XIRR. The seed refuses the whole file on a second undated value on such a record, and on a `what`, on any record, that
+is not text of 1 to 500 characters (a blank one included).
+
 The owner's database is found by its volume, whatever the compose project's name. The backend gate starts `ddb` only
 when it is not answering and stops it if it started it; it, `check` and the integration tests' conftest refuse while
 the owner's database is up. Shell tests with a fake `docker` prove each refusal.
@@ -123,6 +130,20 @@ has no rates, so Home's reads answer 503 (`no_rates`), and its members and recor
 and `valued` this story adds. The owner's own file
 needs `fx.as_of`, `fx.source` and the pound's rates `GBPINR`, `GBPUSD` and `GBPEUR` in its `fx.rates` before he seeds it
 again himself; the seed refuses it otherwise, naming each missing key.
+
+## Assets on the api (MA-217)
+
+The local app serves Assets' two reads through the same sign-in: `GET /v1/assets` (`view`, `currency`, and the filters
+`kind` (`all`, `property`, `pensions`, `investments`, `deposits`, `cash`), `country` (`all`, `UK`, `IN`) and `matures`
+(`any`, `year`, `five`, `later`, `none`)) and `GET /v1/assets/{record_id}` (`currency`), one asset's sheet, an unknown id
+answered with the `missing` sheet. Any member of the household opens any open record's sheet; a viewer gets 403
+(`not_for_viewers`) until MA-396, and a database with no household settings 503 (`no_settings`). The web app reads both
+from here under `corepack pnpm@12.16.1 --dir web dev:api`.
+
+**Every laptop is seeded again after MA-217:** `stack.sh reset`, `stack.sh up`, then `stack.sh seed`. A database seeded
+before it has its kinds only to version 2, no `note` on its valuations, and no units or price on the four priced
+holdings, and the seed never rewrites a stored record, so it is reset rather than seeded over. The owner's own database
+is seeded again by him alone, the same way with `--owner`, once his file passes the refusals above.
 
 ## Without Docker (MA-198)
 

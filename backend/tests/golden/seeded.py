@@ -1,12 +1,15 @@
 """Home's api over household-v5, seeded as the laptop seeds it (MA-388 AC6): the seed's own plan (`build_plan`) run
 through `seed.run.seed` into the in-memory fakes, with a clock that starts on the stub's day (2 Dec 2026, 09:00 UTC) and
 moves on 1 ms a write, so members and records keep the file's order (S3). The services read the same clock, so the
-household's today is the stub's. Who asks is set as the local app sets it: by overriding `CurrentMember`."""
+household's today is the stub's. Who asks is set as the local app sets it: by overriding `CurrentMember`, for any
+member (`asking`'s `member_id`: Akash for Home, Akash or Mashu for Assets, MA-217); `with_viewer` adds the viewer the
+seed never writes."""
 
 import asyncio
 import copy
 from collections.abc import Generator
 from contextlib import contextmanager
+from datetime import timedelta
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -15,7 +18,7 @@ from mypaisa_agent.api.app import create_app
 from mypaisa_agent.api.container import Container
 from mypaisa_agent.api.deps import get_current_member
 from mypaisa_agent.core.config import Settings
-from mypaisa_agent.domain.members import Principal
+from mypaisa_agent.domain.members import Member, Principal, Role
 from mypaisa_agent.seed.run import PlannedIds, SeedPorts, seed
 from mypaisa_agent.services.records import RecordWriteService
 from tests.fakes import (
@@ -61,6 +64,17 @@ def seeded(*, empty: bool = False) -> tuple[FakeStore, TickingClock]:
     )
     asyncio.run(seed(plan, ports))
     return store, clock
+
+
+def with_viewer(store: FakeStore, member_id: str = "guest", portfolio_id: str = PORTFOLIO) -> str:
+    """Joins a viewer to the household, a second after the last member the seed wrote (so the members' order holds),
+    and answers their id."""
+    members = store.of(portfolio_id).members.values()
+    joined = max(m.joined_at for m in members if m.joined_at) + timedelta(seconds=1)
+    store.add_member(
+        portfolio_id, Member(member_id=member_id, role=Role.VIEWER, display_name="Guest", joined_at=joined)
+    )
+    return member_id
 
 
 def container(store: FakeStore, clock: TickingClock) -> Container:

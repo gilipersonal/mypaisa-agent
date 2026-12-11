@@ -32,8 +32,8 @@ copy() {
   # the design figure set, its scenes and its future plans: the stub's tests hold web/src/lib/stub's copies of them
   # equal, byte for byte (MA-380)
   mkdir -p "$dir/docs/design/figures" && cp docs/design/figures/household-v5.json docs/design/figures/scenes-v5.json docs/design/figures/future-plans-v5.json "$dir/docs/design/figures/"
-  # Home's goldens: the web suite's golden test reads them from the backend's folder (MA-388)
-  mkdir -p "$dir/backend/tests/golden" && cp -R backend/tests/golden/home "$dir/backend/tests/golden/"
+  # Home's and Assets' goldens: the web suite's golden tests read them from the backend's folder (MA-388, MA-217)
+  mkdir -p "$dir/backend/tests/golden" && cp -R backend/tests/golden/home backend/tests/golden/assets "$dir/backend/tests/golden/"
   locked cp -c -R web "$dir/web" 2>/dev/null || locked cp -R web "$dir/web"
   rm -rf "$dir/web/build" "$dir/web/.svelte-kit"
   echo "$dir"

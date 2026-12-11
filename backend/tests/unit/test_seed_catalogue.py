@@ -20,6 +20,8 @@ DEPOSITS = frozenset({"fixed_deposit", "rent_deposit", "fixed_saver", "recurring
 CASH = frozenset({"cash", "savings_account", "current_account"})
 # The fields the stub corrects in place (record-correct.ts FIELDS, less the figure), as the kinds name them.
 CORRECTED_IN_PLACE = frozenset({"principal", "rate", "opened", "units_held", "bought_for"})
+# The kinds that grow by their valuations, which keep one undated earlier value at version 3 (MA-217, Arun's Q1 b).
+VALUED = frozenset({"workplace_pension", "nps", "property", "property_under_construction"})
 
 
 def kind_of(asset: Json) -> str:
@@ -40,15 +42,16 @@ def catalogue() -> tuple[KindSpec, ...]:
 
 
 def test_the_catalogue_is_exactly_household_v5s_26_kinds(catalogue: tuple[KindSpec, ...]) -> None:
-    """MA-110 AC3: the kinds are data, exactly household-v5's: 26 kinds, each at version 1, and each asset kind at
-    version 2 as well (MA-388)."""
+    """MA-110 AC3: the kinds are data, exactly household-v5's: 26 kinds, each at version 1, each asset kind at
+    version 2 as well (MA-388), and the four valuation kinds at version 3 (MA-217)."""
     asset_kinds, debt_kinds, _, _ = schema_lists()
     assert len({s.kind for s in catalogue}) == 26
     assert {s.kind for s in catalogue if s.side is Side.ASSET} == set(asset_kinds)
     assert {s.kind for s in catalogue if s.side is Side.DEBT} == set(debt_kinds)
     assert len(asset_kinds) + len(debt_kinds) == 26
-    assert Counter(s.version for s in catalogue) == {1: 26, 2: len(asset_kinds)}
+    assert Counter(s.version for s in catalogue) == {1: 26, 2: len(asset_kinds), 3: len(VALUED)}
     assert {s.kind for s in catalogue if s.version == 2} == set(asset_kinds)
+    assert {s.kind for s in catalogue if s.version == 3} == VALUED
 
 
 def test_ma388_each_asset_kinds_version_2_is_version_1_with_an_optional_valued_day(
@@ -62,6 +65,24 @@ def test_ma388_each_asset_kinds_version_2_is_version_1_with_an_optional_valued_d
         assert spec.model_copy(update={"version": 1, "fields": spec.fields[:-1]}) == was, spec.kind
         assert spec.fields[-1] == FieldSpec(name="valued", type=FieldType.DATE), spec.kind
         assert was.field("valued") is None, spec.kind
+
+
+def test_ma217_each_valuation_kinds_version_3_is_version_2_with_its_one_undated_value_and_its_words(
+    catalogue: tuple[KindSpec, ...],
+) -> None:
+    """MA-217 (Arun's Q1 b): version 3 of each kind that grows by its valuations adds `undated_value` (money) and
+    `undated_note` (text), neither required nor corrected in place; version 2 stays as it was written."""
+    second = {s.kind: s for s in catalogue if s.version == 2}
+    for spec in (s for s in catalogue if s.version == 3):
+        was = second[spec.kind]
+        assert spec.model_copy(update={"version": 2, "fields": spec.fields[:-2]}) == was, spec.kind
+        assert spec.fields[-2:] == (
+            FieldSpec(name="undated_value", type=FieldType.MONEY),
+            FieldSpec(name="undated_note", type=FieldType.TEXT),
+        ), spec.kind
+        assert was.field("undated_value") is None, spec.kind
+    valued = {GrowthMethod.VALUATION_XIRR, GrowthMethod.VALUATION_CAGR}
+    assert {s.kind for s in catalogue if s.growth in valued} == VALUED
 
 
 def test_every_kind_passes_check_kind_and_is_last_figure(catalogue: tuple[KindSpec, ...]) -> None:

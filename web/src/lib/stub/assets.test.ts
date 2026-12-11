@@ -3,11 +3,18 @@
 import { describe, expect, it } from 'vitest';
 import { formatMoney } from '#lib/formatting/money.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
-import { buildAssets, SHOW_WIDE } from './assets.ts';
+import { buildAssets, growthOf, kindLine, methodsCard, ordinal, SHOW_NARROW, SHOW_WIDE } from './assets.ts';
 import { dayLabel, shortDay } from './dates.ts';
 import { SCENES } from './figures-v5.ts';
 import { buildOwnOwe } from './home-charts.ts';
-import { StubHousehold, v5Figures, type FigureSet, type HouseholdV5 } from './household.ts';
+import {
+	StubHousehold,
+	v5Figures,
+	type FigureSet,
+	type GrowthFlow,
+	type HouseholdV5,
+	type StubAsset
+} from './household.ts';
 import { V5, adminOf, assetOf, expectAt, figuresWith, nameOf, nonAdmins } from './oracle.ts';
 import { BEHIND_DAY, HOLDINGS, nameOf as recordName } from './record-parts.ts';
 import { monzoSavings } from './records.ts';
@@ -60,7 +67,7 @@ describe('the Assets page on stub data', () => {
 	it('MA-217 AC1: what we own, across every record, split liquid, fixed and locked as the board draws', () => {
 		const p = buildAssets(boards(), HOUSEHOLD, 'GBP');
 		const e = expectAt('after_first_record');
-		expect(p.head).toBe(`${String(COUNT)} assets in the UK and India · Illustrative figures`);
+		expect(p.head).toBe(`${String(COUNT)} assets in the UK and India`);
 		expect(amount(p.summary.hero.total)).toBe(`GBP ${String(e.own_gbp)}`);
 		expect(p.summary.hero.aside).toBe(`${String(COUNT)} records`);
 		const [liquid, fixed, locked] = p.summary.hero.parts;
@@ -93,10 +100,13 @@ describe('the Assets page on stub data', () => {
 			`INR ${String(pune.value)}`
 		]);
 		const ppfas = assetOf('ppfas');
-		expect(row('ppfas')?.note).toBe(
-			`${nameOf(ppfas.owners[0]?.[0] ?? '')} · India · XIRR ${((ppfas.growth?.rate ?? 0) * 100).toFixed(1)}%`
-		);
-		expect(row('infosys')?.chip?.text).toBe('No buy history');
+		// 2c: the XIRR is the row's chip, not its note, and "No buy history" gives way to the default's chip.
+		expect([row('ppfas')?.note, row('ppfas')?.xirr]).toEqual([
+			`${nameOf(ppfas.owners[0]?.[0] ?? '')} · India`,
+			{ method: 'xirr', text: 'XIRR 10.7% · From pay-ins', tone: 'neutral' }
+		]);
+		expect([row('infosys')?.chip, row('infosys')?.xirr?.text]).toEqual([undefined, 'XIRR 6% · Default']);
+		expect(rows.some((r) => r.chip?.text === 'No buy history')).toBe(false);
 		expect(row('monzo_savings')?.chip?.text).toBe('Added today, 09:41');
 		// Each kind is largest first, in pounds.
 		for (const g of p.groups) {
@@ -255,7 +265,7 @@ describe('the Assets page on stub data', () => {
 	it('MA-217 AC1: with no records the page says so, and names the admin to a member', () => {
 		const p = buildAssets(new StubHousehold({ empty: true, me: MEMBER }), HOUSEHOLD, 'GBP');
 		expect(p.empty).toBe(true);
-		expect(p.head).toBe('No assets yet · Illustrative figures');
+		expect(p.head).toBe('No assets yet');
 		expect([p.admin, p.adminName]).toEqual([false, adminOf().name]);
 	});
 
@@ -276,5 +286,278 @@ describe('the Assets page on stub data', () => {
 		const GBP = { ...V5.totals.by_ccy.GBP, own: V5.totals.by_ccy.GBP.own + 1000 };
 		const off: HouseholdV5 = { ...V5, totals: { ...V5.totals, by_ccy: { ...V5.totals.by_ccy, GBP } } };
 		expect(missesAssets(off, v5Figures(V5))).toEqual([expect.stringMatching(/^own: shows /)]);
+	});
+});
+
+/** household-v5 as the 2c board draws it (round 2, picked Fri 11 Dec 2026): its 87 counted records, nothing added. */
+const v5 = (options: { me?: string; figures?: FigureSet } = {}) => new StubHousehold(options);
+const groupOf = (p: ReturnType<typeof buildAssets>, id: string) => p.groups.find((g) => g.id === id);
+const rowOf = (p: ReturnType<typeof buildAssets>, id: string) =>
+	p.groups.flatMap((g) => g.rows).find((r) => r.id === id);
+
+/** A made-up share, as the board's "Not worked out" frame draws it: one buy and its value, in rupees. */
+function share(id: string, flows: readonly GrowthFlow[], value: number, to: string): StubAsset {
+	return {
+		id,
+		kind: 'share',
+		name: 'IPO allotment · Zerodha',
+		country: 'IN',
+		ccy: 'INR',
+		owners: [[ADMIN, 100]],
+		value,
+		liquidity: 'liquid',
+		growth: { method: 'xirr', rate: null, to, flows }
+	};
+}
+
+describe('2c on the Assets page: every XIRR wears its method, on household-v5 as the board draws it', () => {
+	it('MA-217 AC4: the board’s heads, kinds and lines, with no "Illustrative figures" (Q3)', () => {
+		const p = buildAssets(v5(), HOUSEHOLD, 'GBP');
+		expect(p.head).toBe('87 assets in the UK and India');
+		expect(amount(p.summary.hero.total)).toBe('GBP 1178527');
+		expect(p.groups.map((g) => [g.label, g.line, amount(g.total), g.shareText])).toEqual([
+			['Property · 5', 'Flat, Pune’s valuation is overdue · 4 in India', 'GBP 654913', '55.6%'],
+			['Pensions · 5', '1 from valuations · 4 at the default', 'GBP 202962', '17.2%'],
+			['Investments · 30', '1 from pay-ins · 29 at the default', 'GBP 176058', '14.9%'],
+			['Deposits · 30', '2 mature this month · 9 in 2027', 'GBP 122886', '10.4%'],
+			['Cash · 17', 'Ready today · 13 in India', 'GBP 21708', '1.8%']
+		]);
+		for (const view of [HOUSEHOLD, ...V5.members.map((m) => m.id)]) {
+			expect(buildAssets(v5(), view, 'GBP').head).not.toContain('Illustrative');
+		}
+	});
+
+	it('MA-217 AC4: each pension’s row wears its method: one from its two dated valuations, four at the default', () => {
+		const p = buildAssets(v5(), HOUSEHOLD, 'GBP');
+		expect(
+			groupOf(p, 'pensions')?.rows.map((r) => [
+				r.name,
+				r.note,
+				r.xirr?.text,
+				r.xirr?.tone,
+				amount(r.fig),
+				amount(r.alt)
+			])
+		).toEqual([
+			['Workplace pension · Aviva', 'Akash · unlocks at 57', 'XIRR 6% · Default', 'pause', 'GBP 86400', undefined],
+			[
+				'Workplace pension · Aviva',
+				'Akash · unlocks at 57',
+				'XIRR 18.8% · From valuations',
+				'neutral',
+				'GBP 64396',
+				undefined
+			],
+			['SIPP · Vanguard', 'Mashu · unlocks at 57', 'XIRR 6% · Default', 'pause', 'GBP 31250', undefined],
+			['Workplace pension', 'Mashu · unlocks at 57', 'XIRR 6% · Default', 'pause', 'GBP 16535', undefined],
+			['NPS · Mashu', 'Mashu · India · unlocks at 60', 'XIRR 6% · Default', 'pause', 'INR 482679', 'GBP 4381']
+		]);
+		// Only a record that takes an XIRR wears one: no property or cash row, and of the deposits only the PPF.
+		for (const id of ['property', 'cash']) expect(groupOf(p, id)?.rows.some((r) => r.xirr)).toBe(false);
+		expect(
+			groupOf(p, 'deposits')
+				?.rows.filter((r) => r.xirr)
+				.map((r) => [r.id, r.xirr?.text])
+		).toEqual([['ppf', 'XIRR 6% · Default']]);
+	});
+
+	it('MA-217 AC9: the fold under the eight largest, and the rest each row leaves when it is chosen above it (S14)', () => {
+		const inv = groupOf(buildAssets(v5(), HOUSEHOLD, 'GBP'), 'investments');
+		const rows = inv?.rows ?? [];
+		expect(rows.slice(0, SHOW_WIDE).every((r) => r.xirr?.text === 'XIRR 6% · Default')).toBe(true);
+		expect([inv?.rest?.wide?.label, amount(inv?.rest?.wide?.total)]).toEqual(['The other 22 investments', 'GBP 55010']);
+		const chosen = (id: string) => rows.find((r) => r.id === id)?.restIf;
+		// The board's checks: 21 and £49,909 with Parag Parikh shown above, 21 and £49,235 with Mutual funds · Akash.
+		expect([chosen('ppfas')?.wide?.label, amount(chosen('ppfas')?.wide?.total)]).toEqual([
+			'The other 21 investments',
+			'GBP 49909'
+		]);
+		expect(amount(chosen('mutual_fund_1')?.wide?.total)).toBe('GBP 49235');
+		expect(amount(chosen('ppfas')?.narrow?.total)).toBe('GBP 73339');
+		// A row inside the first rows leaves the fold as it is; one past five and inside eight changes only the phone's.
+		expect(rows.slice(0, SHOW_NARROW).every((r) => r.restIf === undefined)).toBe(true);
+		expect(rows.slice(SHOW_NARROW, SHOW_WIDE).every((r) => r.restIf?.wide === undefined && r.restIf?.narrow)).toBe(
+			true
+		);
+		// The rows shown and the rest add up to the kind, whichever row is chosen.
+		const shownOf = (r: (typeof rows)[number]) => Number(r.alt?.amount ?? r.fig.amount);
+		for (const [i, r] of rows.entries()) {
+			if (i < SHOW_WIDE || !r.restIf?.wide) continue;
+			const shown = rows.slice(0, SHOW_WIDE).reduce((a, x) => a + shownOf(x), 0) + shownOf(r);
+			expect(Math.abs(shown + n(r.restIf.wide.total) - n(inv?.total))).toBeLessThanOrEqual(SHOW_WIDE + 1);
+		}
+		// The last row past the fold leaves nothing to fold: no rest line.
+		const small = new StubHousehold({ empty: true });
+		for (let i = 1; i <= 9; i++)
+			small.add({ ...assetOf('balanced'), id: `f${String(i)}`, value: i * 10 }, FIRST, 'confirmed in the chat');
+		const nine = groupOf(buildAssets(small, HOUSEHOLD, 'GBP'), 'investments');
+		expect(nine?.rows.at(-1)?.restIf?.wide).toBeUndefined();
+		expect(nine?.rows.at(-1)?.restIf?.narrow?.label).toBe('The other 3 investments');
+	});
+
+	it('MA-217 AC4: the summary card counts how each XIRR is worked out (§6.4, the board’s words)', () => {
+		const p = buildAssets(v5(), HOUSEHOLD, 'GBP');
+		expect(p.summary.methods).toEqual({
+			title: 'How each XIRR is worked out',
+			aside: '36 records take one',
+			rows: [
+				{
+					method: 'xirr',
+					label: 'From pay-ins',
+					count: '1 record',
+					note: 'Parag Parikh Flexi Cap: XIRR over 47 dated flows'
+				},
+				{
+					method: 'valuation_xirr',
+					label: 'From valuations',
+					count: '1 record',
+					note: 'Akash’s Workplace pension · Aviva: XIRR over 2 dated valuations'
+				},
+				{
+					method: 'default',
+					label: 'Default',
+					count: '34 records',
+					note: '6% a year: 29 investments, the PPF and the SIPP with no dated pay-ins, and 3 pensions with one valuation'
+				}
+			],
+			foot: 'Property grows at its valuations or the household’s 6% CAGR, a deposit by its terms, and cash not at all: 51 records take no XIRR.'
+		});
+		// Mashu's own view: her records only, no twin name to tell apart.
+		expect(buildAssets(v5(), 'mashu', 'GBP').summary.methods?.rows.map((r) => [r.count, r.note])).toEqual([
+			['1 record', 'Parag Parikh Flexi Cap: XIRR over 47 dated flows'],
+			['11 records', '6% a year: 8 investments and the SIPP with no dated pay-ins, and 2 pensions with one valuation']
+		]);
+		// Filtered, the card is not shown; nor where no record takes an XIRR.
+		expect(
+			buildAssets(v5(), HOUSEHOLD, 'GBP', { kind: 'pensions', country: 'all', matures: 'any' }).summary.methods
+		).toBeUndefined();
+		const h = v5();
+		expect(
+			methodsCard(
+				h,
+				h.assets.filter((a) => a.kind === 'cash').map((a) => ({ a, growth: growthOf(h, a) }))
+			)
+		).toBeUndefined();
+	});
+
+	it('MA-217 AC4: the card in the singular and plural (Q4 d), a pension alone, and the household’s own default rate', () => {
+		const h = new StubHousehold({
+			figures: figuresWith((set) => {
+				set.growth_policy.default_rate = 0.07;
+				set.growth_policy.property_cagr = 0.055;
+				const ppfas = set.assets.find((a) => a.id === 'ppfas');
+				const wp = set.assets.find((a) => a.id === 'workplace_pension_1');
+				if (!ppfas || !wp) throw new Error('household-v5 has no ppfas or workplace_pension_1');
+				set.assets.push(
+					{ ...ppfas, id: 'ppfas_2', name: 'Parag Parikh again' },
+					{ ...wp, id: 'wp_2', name: 'Another pension' }
+				);
+			})
+		});
+		const card = buildAssets(h, HOUSEHOLD, 'GBP').summary.methods;
+		expect(card?.rows.map((r) => [r.count, r.note])).toEqual([
+			['2 records', 'XIRR over each one’s dated flows'],
+			['2 records', 'XIRR over each one’s dated valuations'],
+			[
+				'34 records',
+				'7% a year: 29 investments, the PPF and the SIPP with no dated pay-ins, and 3 pensions with one valuation'
+			]
+		]);
+		expect(card?.foot?.startsWith('Property grows at its valuations or the household’s 5.5% CAGR')).toBe(true);
+		expect(rowOf(buildAssets(h, HOUSEHOLD, 'GBP'), 'mutual_fund_1')?.xirr?.text).toBe('XIRR 7% · Default');
+		// Only pensions at the default, one of them: "a pension with one valuation"; one record takes one.
+		const one = v5();
+		const nps = one.assets.find((a) => a.id === 'nps_1');
+		if (!nps) throw new Error('household-v5 has no nps_1');
+		expect(methodsCard(one, [{ a: nps, growth: growthOf(one, nps) }])).toEqual({
+			title: 'How each XIRR is worked out',
+			aside: '1 record takes one',
+			rows: [
+				{ method: 'default', label: 'Default', count: '1 record', note: '6% a year: a pension with one valuation' }
+			]
+		});
+	});
+
+	it('MA-217 AC9: Needs a look no longer lists a record with no buy history; the card counts it (S5)', () => {
+		const look = buildAssets(v5(), HOUSEHOLD, 'GBP').summary.look ?? [];
+		expect(look.map((r) => r.title)).toEqual(['Home, Reading', 'Flat, Pune', '2 deposits mature this month']);
+		expect(look.some((r) => r.title.includes('buy history'))).toBe(false);
+	});
+
+	it('MA-217 AC3: an XIRR the records cannot give is "Not worked out", and the kind line counts it (Q4 c)', () => {
+		// The board's made-up share: −₹1,40,000 on Mon 16 Nov and ₹1,96,000 on Tue 1 Dec solve to 361,491% a year,
+		// outside −99% to 1,000%.
+		const h = new StubHousehold({
+			figures: figuresWith((set) => {
+				set.assets.push(share('ipo', [['2026-11-16', 140000, 1000]], 196000, '2026-12-01'));
+			})
+		});
+		const p = buildAssets(h, HOUSEHOLD, 'GBP');
+		expect(rowOf(p, 'ipo')?.xirr).toEqual({ method: 'xirr', text: 'XIRR · Not worked out', tone: 'pause' });
+		expect(groupOf(p, 'investments')?.line).toBe('1 from pay-ins · 29 at the default · 1 not worked out');
+		// The card counts it with its method, and the kind line keeps "0 not worked out" out.
+		expect(p.summary.methods?.rows[0]?.count).toBe('2 records');
+		expect(groupOf(buildAssets(v5(), HOUSEHOLD, 'GBP'), 'investments')?.line).not.toContain('not worked out');
+		const g = growthOf(h, h.assets.find((a) => a.id === 'ipo') ?? assetOf('ppfas'));
+		expect([g.method, g.rate, g.solve?.reason]).toEqual(['xirr', undefined, 'no_root']);
+		// A near-total loss: the bisection's two ends have the same sign, so no rate.
+		const loss = new StubHousehold({
+			figures: figuresWith((set) => {
+				set.assets.push(share('loss', [['2025-01-01', 100000]], 50, '2026-01-01'));
+			})
+		});
+		expect(rowOf(buildAssets(loss, HOUSEHOLD, 'GBP'), 'loss')?.xirr?.text).toBe('XIRR · Not worked out');
+		// Money only taken out: the flows all go one way.
+		const out = new StubHousehold({
+			figures: figuresWith((set) => {
+				set.assets.push(share('out', [['2025-01-01', -1000]], 5000, '2026-01-01'));
+			})
+		});
+		expect(growthOf(out, out.assets.find((a) => a.id === 'out') ?? assetOf('ppfas')).solve?.reason).toBe('one_sided');
+	});
+
+	it('MA-217 AC5: a share split to a tie is rounded as the backend rounds it, never as the float lands', () => {
+		// 25.49% of £5,000 is exactly £1,274.50, which binary floats hold as 1,274.4999…: the share reads £1,275.
+		const [first, second] = V5.members;
+		const h = new StubHousehold({ empty: true });
+		h.add(
+			{
+				...assetOf('balanced'),
+				id: 'tie',
+				value: 5000,
+				owners: [
+					[first?.id ?? '', 74.51],
+					[second?.id ?? '', 25.49]
+				]
+			},
+			FIRST,
+			'confirmed in the chat'
+		);
+		const p = buildAssets(h, second?.id ?? '', 'GBP');
+		expect(amount(rowOf(p, 'tie')?.fig)).toBe('GBP 1275');
+		// The member's total is their part of the household's £5,000 split by largest remainder, the tie of the two
+		// halves going to the member listed first: £3,726 and £1,274.
+		expect(amount(p.summary.hero.total)).toBe('GBP 1274');
+		expect(amount(buildAssets(h, first?.id ?? '', 'GBP').summary.hero.total)).toBe('GBP 3726');
+	});
+
+	it('MA-217 AC4: a kind line with no method counted reads as before, and ordinals are true ones (S19)', () => {
+		const h = v5();
+		const cash = h.assets.filter((a) => a.kind === 'savings_account').map((a) => ({ a, growth: growthOf(h, a) }));
+		expect(kindLine(h, 'cash', cash)).toMatch(/^Ready today/);
+		expect([1, 2, 3, 4, 10, 11, 12, 13, 21, 22, 23, 31].map(ordinal)).toEqual([
+			'1st',
+			'2nd',
+			'3rd',
+			'4th',
+			'10th',
+			'11th',
+			'12th',
+			'13th',
+			'21st',
+			'22nd',
+			'23rd',
+			'31st'
+		]);
 	});
 });

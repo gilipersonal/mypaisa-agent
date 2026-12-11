@@ -43,7 +43,7 @@ if TYPE_CHECKING:
 ENDPOINT = os.environ.get("MYPAISA_TEST_DYNAMODB_ENDPOINT", f"http://{config.HOST}:8000")
 PK = keys.portfolio_pk(PORTFOLIO)
 SINCE = date(2023, 1, 1)
-WRITES = 1 + 1 + 46 + 3 + 179  # one audit row a write: settings, rates (MA-388), kinds, members, and every event
+WRITES = 1 + 1 + 50 + 3 + 180  # one audit row a write: settings, rates (MA-388), kinds, members, and every event
 
 
 @dataclass
@@ -133,32 +133,32 @@ def test_the_seed_writes_household_v5_through_the_write_service(seeded: Seeded) 
     code, out, err = seeded.first
     assert code == 0, err
     assert out.splitlines()[0] == (
-        f"seed local {seeded.table}: household 1 written, 0 found; rates 1 written, 0 found; kinds 46 written, "
-        "0 found; members 3 written, 0 found; records 103 written, 0 found; events 179 written, 0 found; "
+        f"seed local {seeded.table}: household 1 written, 0 found; rates 1 written, 0 found; kinds 50 written, "
+        "0 found; members 3 written, 0 found; records 103 written, 0 found; events 180 written, 0 found; "
         "103 records verified"
     )
     items = seeded.items()
     counted = by_prefix(items)
-    assert counted[keys.KIND] == 46  # 26 kinds at version 1, and the 20 asset kinds at version 2 (MA-388)
+    assert counted[keys.KIND] == 50  # 26 kinds at version 1, the 20 asset kinds at 2 (MA-388), 4 at 3 (MA-217)
     assert counted[keys.MEMBER] == 3
     assert counted[keys.HOUSEHOLD] == 1
     assert counted[keys.FX] == 1
     assert counted[keys.RECORD] == 103
     assert counted[keys.VIEW_RECORD] == 103
-    assert counted[keys.EVENT] == 179
+    assert counted[keys.EVENT] == 180
     assert counted[keys.AUDIT] == WRITES
     assert counted[keys.AUDIT_HEAD] == 1
     assert counted[keys.IDEMPOTENCY] == WRITES
     assert counted[keys.TXN] == 47
     assert counted[keys.OWNER_TXN] == 48
-    assert counted[keys.RECORD_VALUE] == 126
+    assert counted[keys.RECORD_VALUE] == 127  # the pension's noted statement is a valuation of its own (MA-217)
     assert counted["other"] == 0
     rows = [from_attributes(i) for i in items if sk(i).startswith(keys.AUDIT) and sk(i) != keys.AUDIT_HEAD]
     assert sorted(cast("Decimal", r["seq"]) for r in rows) == [Decimal(n) for n in range(1, WRITES + 1)]
     assert {(r["actor"], r["via"]) for r in rows} == {("system:migration", "migration")}
     assert Counter(cast("str", r["entity"]) for r in rows) == {
-        "record": 179,
-        "kind": 46,
+        "record": 180,
+        "kind": 50,
         "member": 3,
         "household": 1,
         "rates": 1,
@@ -177,7 +177,7 @@ def test_a_second_run_writes_nothing(seeded: Seeded) -> None:
     assert code == 0, err
     assert out.splitlines()[0] == (
         f"seed local {seeded.table}: household 0 written, 1 found; rates 0 written, 1 found; kinds 0 written, "
-        "46 found; members 0 written, 3 found; records 0 written, 103 found; events 0 written, 179 found; "
+        "50 found; members 0 written, 3 found; records 0 written, 103 found; events 0 written, 180 found; "
         "103 records verified"
     )
     after = seeded.items()
@@ -297,13 +297,18 @@ def test_the_ma_27_questions_answer_on_the_seeded_household(seeded: Seeded) -> N
         prepaid = await reads.transactions_of_type(akash, EventType.PREPAYMENT, SINCE, today)
         assert [e.record_id for e in prepaid.events] == ["mortgage"]
         pension = await reads.valuation_history(akash, "workplace_pension_1")
-        assert [e.effective_date for e in pension.events] == [date(2025, 1, 6), date(2026, 9, 2)]
+        # MA-217: it opens empty on 6 Jan 2025 and its noted statement follows that day, then the newest
+        assert [(e.type, e.effective_date, e.payload.get("note")) for e in pension.events] == [
+            (EventType.OPENING, date(2025, 1, 6), None),
+            (EventType.VALUATION, date(2025, 1, 6), "an earlier statement"),
+            (EventType.VALUATION, date(2026, 9, 2), None),
+        ]
         ppfas = await walk(lambda n, at: reads.record_transactions(akash, "ppfas", limit=n, cursor=at), 20)
         assert len(events_of(ppfas)) == 46
         changes = await walk(
             lambda n, at: reads.changes_by(akash, "system:migration", limit=n, cursor=at), DEFAULT_PAGE
         )
-        assert len(events_of(changes)) == 179
+        assert len(events_of(changes)) == 180
         assert len(changes) > 1, "the changes were read over more than one page"
         hers = await reads.records(mashu)
         assert hers

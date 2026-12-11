@@ -47,6 +47,7 @@ from mypaisa_agent.domain.records import Event, RecordState, RecordStatus
 PRINCIPAL = "principal"
 RATE = "rate"
 MATURITY_DATE = "maturity_date"
+NOTE = "note"
 
 # The events each method handles; a kind accepts a subset of its method's. A last_figure kind that carries a maturity
 # date takes a maturity as well (`handled`, MA-110).
@@ -144,8 +145,9 @@ def _payload(
 ) -> dict[str, AttrValue]:
     match event_type:
         case EventType.BALANCE_CHECKPOINT | EventType.VALUATION:
-            _keys(payload, {FIGURE})
-            return {FIGURE: _money(FIGURE, payload[FIGURE], ccy)}
+            # a valuation may say what it was, in words (MA-217); the fold reads only the figure
+            _keys(payload, {FIGURE}, frozenset({NOTE}) if event_type is EventType.VALUATION else frozenset())
+            return {FIGURE: _money(FIGURE, payload[FIGURE], ccy)} | _note(payload)
         case EventType.CORRECTION:
             return _correction(spec, payload, ccy)
         case EventType.RATE_CHANGE:
@@ -209,7 +211,7 @@ def _correction(spec: KindSpec, payload: Mapping[str, object], ccy: Currency) ->
 
 
 def _transaction(payload: Mapping[str, object], ccy: Currency) -> dict[str, AttrValue]:
-    _keys(payload, {"amount"}, frozenset({"units", "note"}))
+    _keys(payload, {"amount"}, frozenset({"units", NOTE}))
     amount = _money("amount", payload["amount"], ccy)
     if amount.amount <= 0:
         msg = "a transaction's amount is more than zero; its type says which way it moves"
@@ -224,13 +226,18 @@ def _transaction(payload: Mapping[str, object], ccy: Currency) -> dict[str, Attr
             msg = "units have at most 38 significant digits, in the range the table stores"
             raise KindViolation(msg)
         out["units"] = Decimal(units)
-    note = payload.get("note")
-    if note is not None:
-        if not isinstance(note, str) or len(note) > MAX_TEXT:
-            msg = "a note is text of at most 500 characters"
-            raise KindViolation(msg)
-        out["note"] = note
-    return out
+    return out | _note(payload)
+
+
+def _note(payload: Mapping[str, object]) -> dict[str, AttrValue]:
+    """The event's note, when it carries one: text of at most 500 characters."""
+    note = payload.get(NOTE)
+    if note is None:
+        return {}
+    if not isinstance(note, str) or len(note) > MAX_TEXT:
+        msg = "a note is text of at most 500 characters"
+        raise KindViolation(msg)
+    return {NOTE: note}
 
 
 # ---------- the fold ----------

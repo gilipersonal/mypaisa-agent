@@ -1,0 +1,578 @@
+{
+  "admin": true,
+  "adminName": "Akash",
+  "currency": "INR",
+  "empty": false,
+  "filters": {
+    "country": "UK",
+    "kind": "all",
+    "matures": "any"
+  },
+  "groups": [
+    {
+      "count": 1,
+      "id": "property",
+      "label": "Property · 1",
+      "line": "Home, Reading’s valuation is due Sun 6 Dec",
+      "name": "Property",
+      "noun": {
+        "many": "properties",
+        "one": "property"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "45724700",
+            "currency": "INR"
+          },
+          "chip": {
+            "icon": "clock",
+            "text": "Valuation due Sun 6 Dec",
+            "tone": "pause"
+          },
+          "fig": {
+            "amount": "415000",
+            "currency": "GBP"
+          },
+          "href": "/assets/home",
+          "id": "home",
+          "lead": "HM",
+          "name": "Home, Reading",
+          "note": "Joint · UK"
+        }
+      ],
+      "share": 0.3521343499282623,
+      "shareText": "35.2%",
+      "tone": "c1",
+      "total": {
+        "amount": "45724700",
+        "currency": "INR"
+      }
+    },
+    {
+      "count": 4,
+      "id": "pensions",
+      "label": "Pensions · 4",
+      "line": "1 from valuations · 3 at the default",
+      "name": "Pensions",
+      "noun": {
+        "many": "pensions",
+        "one": "pension"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "9519552",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "86400",
+            "currency": "GBP"
+          },
+          "href": "/assets/pension_arun",
+          "id": "pension_arun",
+          "lead": "AV",
+          "name": "Workplace pension · Aviva",
+          "note": "Akash · unlocks at 57",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "7095151",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "64396",
+            "currency": "GBP"
+          },
+          "href": "/assets/workplace_pension_1",
+          "id": "workplace_pension_1",
+          "lead": "WO",
+          "name": "Workplace pension · Aviva",
+          "note": "Akash · unlocks at 57",
+          "xirr": {
+            "method": "valuation_xirr",
+            "text": "XIRR 18.8% · From valuations",
+            "tone": "neutral"
+          }
+        },
+        {
+          "alt": {
+            "amount": "3443125",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "31250",
+            "currency": "GBP"
+          },
+          "href": "/assets/sipp_asha",
+          "id": "sipp_asha",
+          "lead": "VG",
+          "name": "SIPP · Vanguard",
+          "note": "Mashu · unlocks at 57",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "1821826",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "16535",
+            "currency": "GBP"
+          },
+          "href": "/assets/workplace_pension_2",
+          "id": "workplace_pension_2",
+          "lead": "WO",
+          "name": "Workplace pension",
+          "note": "Mashu · unlocks at 57",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        }
+      ],
+      "share": 0.168499256248444,
+      "shareText": "16.8%",
+      "tone": "c2",
+      "total": {
+        "amount": "21879655",
+        "currency": "INR"
+      }
+    },
+    {
+      "count": 5,
+      "id": "investments",
+      "label": "Investments · 5",
+      "line": "5 at the default",
+      "name": "Investments",
+      "noun": {
+        "many": "investments",
+        "one": "investment"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "4083822",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "37065",
+            "currency": "GBP"
+          },
+          "href": "/assets/share_1",
+          "id": "share_1",
+          "lead": "ST",
+          "name": "Stocks and shares ISA",
+          "note": "Akash · ISA",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "2525877",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "22925",
+            "currency": "GBP"
+          },
+          "href": "/assets/balanced",
+          "id": "balanced",
+          "lead": "BA",
+          "name": "Balanced (BlackRock MyMap 5)",
+          "note": "Akash · ISA · Monzo",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "56412",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "512",
+            "currency": "GBP"
+          },
+          "href": "/assets/nasdaq",
+          "id": "nasdaq",
+          "lead": "NQ",
+          "name": "NASDAQ 100 ETF",
+          "note": "Mashu · ISA",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "33495",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "304",
+            "currency": "GBP"
+          },
+          "href": "/assets/robotics",
+          "id": "robotics",
+          "lead": "RB",
+          "name": "Robotics ETF",
+          "note": "Akash · GIA",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "20714",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "188",
+            "currency": "GBP"
+          },
+          "href": "/assets/silver",
+          "id": "silver",
+          "lead": "AG",
+          "name": "Silver ETC",
+          "note": "Akash · GIA",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        }
+      ],
+      "share": 0.05175441575789019,
+      "shareText": "5.2%",
+      "tone": "c4",
+      "total": {
+        "amount": "6720319",
+        "currency": "INR"
+      }
+    },
+    {
+      "count": 2,
+      "id": "deposits",
+      "label": "Deposits · 2",
+      "line": "1 matures this month",
+      "name": "Deposits",
+      "noun": {
+        "many": "deposits",
+        "one": "deposit"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "1101800",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "10000",
+            "currency": "GBP"
+          },
+          "href": "/assets/saver",
+          "id": "saver",
+          "lead": "FS",
+          "name": "Fixed-rate saver · Nationwide",
+          "note": "Mashu · matures Mon 14 Dec",
+          "period": "m0",
+          "when": "2026-12-14"
+        },
+        {
+          "alt": {
+            "amount": "225869",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "2050",
+            "currency": "GBP"
+          },
+          "href": "/assets/rent_deposit_1",
+          "id": "rent_deposit_1",
+          "lead": "TE",
+          "name": "Tenancy deposit · Scotland safe deposit scheme",
+          "note": "Akash",
+          "period": "none"
+        }
+      ],
+      "share": 0.010224623895507375,
+      "shareText": "1.0%",
+      "tone": "c5",
+      "total": {
+        "amount": "1327669",
+        "currency": "INR"
+      }
+    },
+    {
+      "count": 4,
+      "id": "cash",
+      "label": "Cash · 4",
+      "line": "Ready today",
+      "name": "Cash",
+      "noun": {
+        "many": "cash accounts",
+        "one": "cash account"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "865133",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "7852",
+            "currency": "GBP"
+          },
+          "href": "/assets/cash_2",
+          "id": "cash_2",
+          "lead": "UK",
+          "name": "UK savings · Akash",
+          "note": "Akash"
+        },
+        {
+          "alt": {
+            "amount": "397970",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "3612",
+            "currency": "GBP"
+          },
+          "href": "/assets/cash_1",
+          "id": "cash_1",
+          "lead": "UK",
+          "name": "UK savings · Mashu",
+          "note": "Mashu"
+        },
+        {
+          "alt": {
+            "amount": "114146",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "1036",
+            "currency": "GBP"
+          },
+          "href": "/assets/savings_account_13",
+          "id": "savings_account_13",
+          "lead": "SA",
+          "name": "Savings · Monzo",
+          "note": "Akash"
+        },
+        {
+          "alt": {
+            "amount": "19943",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "181",
+            "currency": "GBP"
+          },
+          "href": "/assets/pot",
+          "id": "pot",
+          "lead": "MP",
+          "name": "Monzo pot",
+          "note": "Joint"
+        }
+      ],
+      "share": 0.010760037810699504,
+      "shareText": "1.1%",
+      "tone": "c3",
+      "total": {
+        "amount": "1397192",
+        "currency": "INR"
+      }
+    }
+  ],
+  "head": "87 assets in the UK and India",
+  "matching": "16 of 87 records",
+  "menus": [
+    {
+      "heading": "Kind",
+      "id": "kind",
+      "label": "Kind",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "All kinds"
+        },
+        {
+          "count": 5,
+          "id": "property",
+          "title": "Property"
+        },
+        {
+          "count": 5,
+          "id": "pensions",
+          "title": "Pensions"
+        },
+        {
+          "count": 30,
+          "id": "investments",
+          "title": "Investments"
+        },
+        {
+          "count": 30,
+          "id": "deposits",
+          "title": "Deposits"
+        },
+        {
+          "count": 17,
+          "id": "cash",
+          "title": "Cash"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "Where a record is held. Each is counted in its own currency; the totals are in the head’s.",
+      "heading": "Country",
+      "id": "country",
+      "label": "Country",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "UK and India"
+        },
+        {
+          "count": 16,
+          "id": "UK",
+          "sub": "held in pounds",
+          "title": "United Kingdom"
+        },
+        {
+          "count": 71,
+          "id": "IN",
+          "sub": "held in rupees",
+          "title": "India"
+        }
+      ],
+      "value": "UK",
+      "valueLabel": "UK"
+    },
+    {
+      "footer": "A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.",
+      "heading": "Matures or unlocks",
+      "id": "matures",
+      "label": "Matures",
+      "options": [
+        {
+          "count": 87,
+          "id": "any",
+          "title": "Any time"
+        },
+        {
+          "count": 11,
+          "id": "year",
+          "sub": "by Thu 2 Dec 2027",
+          "title": "Within a year"
+        },
+        {
+          "count": 11,
+          "id": "five",
+          "sub": "by Tue 2 Dec 2031",
+          "title": "1 to 5 years"
+        },
+        {
+          "count": 11,
+          "id": "later",
+          "sub": "5 pensions, at 57 and 60",
+          "title": "After 5 years"
+        },
+        {
+          "count": 54,
+          "id": "none",
+          "sub": "nothing matures or unlocks",
+          "title": "No date"
+        }
+      ],
+      "value": "any"
+    }
+  ],
+  "summary": {
+    "foot": "Filters only change the view. Clear them to see all 87 records again; nothing here changes a record.",
+    "hero": {
+      "alt": {
+        "amount": "699306",
+        "currency": "GBP"
+      },
+      "aside": "",
+      "line": "Held in pounds; the total is in rupees at £1 = ₹110.18 (ECB, Tue 1 Dec)",
+      "over": "Matching · 16 of 87 records",
+      "parts": [
+        {
+          "fig": {
+            "amount": "8117512",
+            "currency": "INR"
+          },
+          "id": "liquid",
+          "label": "Liquid now",
+          "note": "9 records"
+        },
+        {
+          "fig": {
+            "amount": "1101800",
+            "currency": "INR"
+          },
+          "id": "fixed",
+          "label": "Fixed term",
+          "note": "1 record"
+        },
+        {
+          "fig": {
+            "amount": "67830223",
+            "currency": "INR"
+          },
+          "id": "locked",
+          "label": "Locked",
+          "note": "6 records"
+        }
+      ],
+      "total": {
+        "amount": "77049535",
+        "currency": "INR"
+      },
+      "under": "UK"
+    },
+    "maturing": {
+      "foot": "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.",
+      "rows": [
+        {
+          "fig": {
+            "amount": "10460",
+            "currency": "GBP"
+          },
+          "icon": "piggy-bank",
+          "id": "saver",
+          "note": "Mon 14 Dec · Mashu · MyPaisa asks then",
+          "sub": {
+            "amount": "1152483",
+            "currency": "INR"
+          },
+          "title": "Fixed-rate saver · Nationwide"
+        }
+      ]
+    }
+  }
+}

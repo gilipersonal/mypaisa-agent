@@ -1,11 +1,13 @@
 <script lang="ts">
 	// One record in a list (MA-217, MA-214, MA-381): its two letters, its name and the line under it, a loan's progress,
-	// its chip, and its figure in its own currency with the head's beside it; a link to its own address, marked while it
-	// is the one open beside the list.
+	// its chip and how its XIRR came (2c: a mark, never a button, as the row is one link, S18), and its figure in its own
+	// currency with the head's beside it; a link to its own address, marked while it is the one open beside the list.
 	import { resolve } from '$app/paths';
+	import { TestIDs } from '#lib/test-ids.ts';
 	import type { ListRow } from '#lib/wealth/records.ts';
 	import Money from './Money.svelte';
 	import RecChip from './RecChip.svelte';
+	import RecIcon from './RecIcon.svelte';
 	import Words from './Words.svelte';
 
 	let {
@@ -35,7 +37,19 @@
 				</span><span class="mp-cap mp-ink2">{row.repaid.text}</span>
 			</span>
 		{/if}
-		{#if row.chip}<span class="tags"><RecChip chip={row.chip} small /></span>{/if}
+		{#if row.chip !== undefined || row.xirr !== undefined}
+			<span class="tags">
+				{#if row.chip}<RecChip chip={row.chip} small />{/if}
+				{#if row.xirr}
+					<span
+						class="mp-chip chip-s mchip {row.xirr.tone === 'pause' ? 'mp-pause' : 'mp-neutral'}"
+						data-testid={TestIDs.xirrMark}
+					>
+						<RecIcon name="info" small />{row.xirr.text}
+					</span>
+				{/if}
+			</span>
+		{/if}
 	</div>
 	<div class="rv">
 		<span class="mp-sub mp-w6 nowrap"><Money fig={row.fig} /></span>

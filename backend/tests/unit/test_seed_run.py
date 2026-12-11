@@ -22,7 +22,7 @@ from tests.seedkit import plan_of
 pytestmark = pytest.mark.anyio
 
 ITEMS = ("household", "rates", "kinds", "members", "records", "events")
-WRITES = 1 + 1 + 46 + 3 + 179  # one audit row a write: settings, rates, kinds, members, and every event
+WRITES = 1 + 1 + 50 + 3 + 180  # one audit row a write: settings, rates, kinds, members, and every event
 
 
 @pytest.fixture(scope="module")
@@ -62,13 +62,13 @@ async def test_the_seed_writes_household_v5_as_the_system_with_an_audit_row_for_
     assert Counter(a.entity.value for a in audit) == {
         "household": 1,
         "rates": 1,
-        "kind": 46,
+        "kind": 50,
         "member": 3,
-        "record": 179,
+        "record": 180,
     }
     assert {(a.actor, a.via) for a in audit} == {("system:migration", EventSource.MIGRATION)}
     assert len(world.household.records) == 103
-    assert sum(len(e) for e in world.household.events.values()) == 179
+    assert sum(len(e) for e in world.household.events.values()) == 180
     assert world.household.settings == plan.household
     assert world.household.rates == {plan.rates.day: plan.rates}
     assert {r.created_by for r in world.household.records.values()} == {"system:migration"}
@@ -94,7 +94,7 @@ async def test_seeding_twice_writes_nothing_the_second_time(world: World, plan: 
     assert again.verified == 103
 
 
-@pytest.mark.parametrize("allowed", [0, 1, 2, 20, 48, 51, 52, 53, 61, 141, 229])
+@pytest.mark.parametrize("allowed", [0, 1, 2, 20, 52, 55, 56, 57, 65, 146, 234])
 async def test_a_seed_stopped_part_way_finishes_on_the_next_run(world: World, plan: SeedPlan, allowed: int) -> None:
     """MA-110 AC4: a stopped run finishes on the next. Stopped after `allowed` writes: in the settings, the rates
     (MA-388), the kinds, the members, a record's opening, or part way through a record's events (ppfas's 46 SIPs among
@@ -126,7 +126,7 @@ async def test_a_racing_seeds_writes_are_read_and_counted_as_found(world: World,
     }
     report = await seed(plan, world.ports())
     assert report.found == Counter({"household": 1, "rates": 1, "kinds": 1, "members": 1, "records": 1, "events": 3})
-    assert report.written["events"] + report.found["events"] == 179
+    assert report.written["events"] + report.found["events"] == 180
     assert len(world.household.audit) == WRITES
     assert world.uow.race == set()
 

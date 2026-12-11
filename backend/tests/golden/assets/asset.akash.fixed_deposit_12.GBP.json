@@ -1,0 +1,82 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "653",
+    "currency": "GBP"
+  },
+  "ask": "Ask about Fixed Deposit @6.95% · BOI",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked until Fri 24 Mar 2028",
+      "tone": "neutral"
+    }
+  ],
+  "id": "fixed_deposit_12",
+  "kind": "asset",
+  "over": "Fixed deposit · India · Mani’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "77136",
+            "currency": "INR"
+          },
+          "id": "at",
+          "label": "At maturity",
+          "note": "£700 at today’s rate"
+        },
+        {
+          "id": "rate",
+          "label": "Rate",
+          "note": "a year",
+          "text": "6.95%"
+        },
+        {
+          "id": "matures",
+          "label": "Matures",
+          "note": "MyPaisa asks on the day",
+          "text": "Fri 24 Mar 2028"
+        },
+        {
+          "fig": {
+            "amount": "72000",
+            "currency": "INR"
+          },
+          "id": "value",
+          "label": "Value",
+          "note": "fixed at maturity: the principal until the maturity day, then the maturity value"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Mani’s"
+        }
+      ],
+      "title": "The record"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Locked until Fri 24 Mar 2028 · BOI deposit",
+  "title": "Fixed Deposit @6.95% · BOI",
+  "update": "Update Fixed Deposit @6.95% · BOI",
+  "value": {
+    "amount": "72000",
+    "currency": "INR"
+  }
+}

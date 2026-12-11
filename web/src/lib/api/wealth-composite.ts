@@ -1,7 +1,8 @@
-/** Home on the api, with the stub beside it (MA-388, H1): the api answers the overview, What we own and owe and the
- * rates; five cards it does not compose yet stay on the stub, each in its own place on the page. The api names the
- * place of the cards it keeps for the stub with a held card (`id` only); the stub's card goes in there. Every other
- * method is the stub's, except a correction in place, which waits for MA-28 (the owner, 11 Dec 2026, D4).
+/** Home and Assets on the api, with the stub beside it (MA-388, H1; MA-217, AC8): the api answers the overview, What
+ * we own and owe, the rates, Assets and one asset's sheet; five Home cards it does not compose yet stay on the stub,
+ * each in its own place on the page. The api names the place of the cards it keeps for the stub with a held card (`id`
+ * only); the stub's card goes in there. Every other method is the stub's (Debts, the Portfolio card and the rest),
+ * except a correction in place, which waits for MA-28 (the owner, 11 Dec 2026, D4).
  * Shared by both doors (lesson 48): no Svelte, no Svelte Query, no `import.meta.env`, nothing from `#lib/stub/`. */
 import type { Rates } from '../formatting/fx.ts';
 import type { BudgetAsk, BudgetCorrection, BudgetMonth, BudgetView } from '../wealth/budget.ts';
@@ -11,6 +12,7 @@ import type { PlanChange, Plans } from '../wealth/plans.ts';
 import type { Portfolio } from '../wealth/portfolio.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
 import type { AssetFilters, AssetsPage, DebtsPage, RecordSheet } from '../wealth/records.ts';
+import type { ApiReads } from './wealth-api.ts';
 import type { WealthSource } from './wealth.ts';
 
 /** The cards the stub still draws on Home in api mode, by id: what's due, the month's cash flow, what moved net worth,
@@ -89,7 +91,7 @@ export function composeOverview(api: Overview, stub: Overview): Overview {
 /** The wealth seam in api mode (`AppShell.svelte` chooses it when `VITE_WEALTH_SOURCE` is `api`). */
 export class CompositeWealthSource implements WealthSource {
 	constructor(
-		private readonly api: Pick<WealthSource, 'overview' | 'ownOwe' | 'rates'>,
+		private readonly api: ApiReads,
 		private readonly stub: WealthSource
 	) {}
 
@@ -143,16 +145,18 @@ export class CompositeWealthSource implements WealthSource {
 		return this.stub.budgetForecast(horizon, money, currency, year);
 	}
 
+	/** The api's (MA-217): a viewer is refused with 403 `not_for_viewers` until MA-396, and the page shows its refusal. */
 	assets(view: string, currency: DisplayCurrency, filters: AssetFilters): Promise<AssetsPage> {
-		return this.stub.assets(view, currency, filters);
+		return this.api.assets(view, currency, filters);
 	}
 
 	portfolio(view: string, currency: DisplayCurrency): Promise<Portfolio> {
 		return this.stub.portfolio(view, currency);
 	}
 
+	/** The api's (MA-217), as Assets is. */
 	asset(id: string, currency: DisplayCurrency): Promise<RecordSheet> {
-		return this.stub.asset(id, currency);
+		return this.api.asset(id, currency);
 	}
 
 	debts(view: string, currency: DisplayCurrency): Promise<DebtsPage> {

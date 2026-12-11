@@ -1,0 +1,82 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "3047",
+    "currency": "GBP"
+  },
+  "ask": "Ask about Fixed Deposit 444 days @6.7% · BOI",
+  "chips": [
+    {
+      "icon": "droplet",
+      "text": "Matured",
+      "tone": "liquid"
+    }
+  ],
+  "id": "fixed_deposit_10",
+  "kind": "asset",
+  "over": "Fixed deposit · India · Mani’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "335730",
+            "currency": "INR"
+          },
+          "id": "at",
+          "label": "At maturity",
+          "note": "£3,047 at today’s rate"
+        },
+        {
+          "id": "rate",
+          "label": "Rate",
+          "note": "a year",
+          "text": "6.7%"
+        },
+        {
+          "id": "matures",
+          "label": "Matures",
+          "note": "matured",
+          "text": "Fri 7 Nov 2025"
+        },
+        {
+          "fig": {
+            "amount": "335730",
+            "currency": "INR"
+          },
+          "id": "value",
+          "label": "Value",
+          "note": "matured before today; kept out of the totals"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Mani’s"
+        }
+      ],
+      "title": "The record"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Matured · BOI deposit",
+  "title": "Fixed Deposit 444 days @6.7% · BOI",
+  "update": "Update Fixed Deposit 444 days @6.7% · BOI",
+  "value": {
+    "amount": "335730",
+    "currency": "INR"
+  }
+}

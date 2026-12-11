@@ -102,6 +102,11 @@ class RecordRepository(Protocol):
         """Every event of the record, in the order recorded."""
         ...
 
+    async def all_events(self, portfolio_id: str) -> list[Event]:
+        """Every event of every record in the household: one paged Query, begins_with EVENT#, in key order
+        (record id, then seq). No other sort key begins with EVENT# (MA-217)."""
+        ...
+
 
 class EventQueries(Protocol):
     """The questions asked of the history (MA-27). Each is one Query on the household's partition with a key

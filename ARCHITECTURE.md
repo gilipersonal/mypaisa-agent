@@ -349,12 +349,12 @@ chain.
 | `sk` | Item | Written |
 | --- | --- | --- |
 | `MEMBER#<member>` | A `Member`: role, `share_detail`, `display_name`, `joined_at` (MA-388) | Built (MA-110): the seed adds household-v5's members as the system, each with its audit row (`entity: member`), create only (`add_member`), which stamps `joined_at` (MA-388); Planned: MA-32 (the owner and invites), MA-168 and MA-185 (joining), MA-308 (the admin role), MA-102 (pausing and restoring), MA-172 (leaving) and MA-395 (a member's own `share_detail`, set in You); read by every service, and the role and `share_detail` decide every read |
-| `HOUSEHOLD` | The household's settings (`HouseholdSettings`, `domain/household.py`): `default_growth_pct` and `property_cagr_pct`, each a percentage a year from 0 to 100; no other `sk` begins with `H` | Built (MA-110): written once by the seed as the system, with its audit row (`entity: household`), create only (`set_household`); read by MA-217's growth (Planned) |
+| `HOUSEHOLD` | The household's settings (`HouseholdSettings`, `domain/household.py`): `default_growth_pct` and `property_cagr_pct`, each a percentage a year from 0 to 100; no other `sk` begins with `H` | Built (MA-110): written once by the seed as the system, with its audit row (`entity: household`), create only (`set_household`); read by Assets (Built, MA-217): `services/assets.py` reads it with every Assets read, and a household without it is answered 503 `no_settings`; `default_growth_pct` is the rate of a record that takes an XIRR and has no dated flow, and `property_cagr_pct` is only named in Assets' words until a property's CAGR is worked out (MA-410) |
 | `FX#<day>` | One day's rates (`DayRates`, `domain/rates.py`): the units of INR, USD and EUR to £1 as exact decimals (the pound's own is 1), their source, and the close the figures are at when known; no other `sk` begins with `F` | Built (MA-388): written by the seed as the system from its file's `fx`, with its audit row (`entity: rates`), once a day, create only (`set_rates`); Home's services read the newest day, one `Query` newest first (`DynamoRates.latest`, `registry/records.py`); Planned: ECB's daily series (MA-22, H3) |
 | `KIND#<kind>#<version>` | One version of a `Kind` spec | `define_kind`, with its audit row; never rewritten |
 | `RECORD#<record>` | A `Record`, at its `version` | `register` (version 1), then each event moves it on by one |
 | `VIEW#RECORD#<record>` | The record's folded `RecordState`: its figure, the day it is for, its status and attributes | beside the record, at the same version |
-| `EVENT#<record>#<seq>` | An `Event`; seq 1 is the opening, and the record's version is its newest seq | appended, never rewritten |
+| `EVENT#<record>#<seq>` | An `Event`; seq 1 is the opening, and the record's version is its newest seq | appended, never rewritten; read whole per household by Assets (Built, MA-217): `RecordRepository.all_events`, one paged `Query` on `EVENT#` in key order (`DynamoRecords.all_events` in `registry/records.py`, proved by `backend/tests/integration/test_records.py`) |
 | `TXN#<day>#<record>#<seq>` | A copy of a transaction event | with the event: the household's transactions by date |
 | `OWNTXN#<member>#<day>#<record>#<seq>` | The same, once per owner of its record when it was written | a member's transactions by date |
 | `RECTXN#<record>#<day>#<seq>` | The same | one holding's or loan's transactions by date |
@@ -556,7 +556,7 @@ the chat, with Confirm, the second check and an audit row. This supersedes
 | --- | --- |
 | owner | Everything an admin can; and alone grants or takes back the admin role (MA-308), invites and removes members, and takes the security actions (sign out, pause, restore, unlink; MA-102). Never loses the admin role |
 | admin | Add, correct and delete any member's records: adding and deleting only in the chat, correcting in the chat or in place (§4.10); add plan items, apply a rearrangement of the budget and save the Projection's assumptions (§6); set the household budget and settings; see every member's detail; the Admin center, the agents' requests in the chat and the admin desk (§18.3) |
-| member | View only, their own preferences aside: the household overview, their own detail and whatever others share; the Projection, asking what-ifs and saving nothing; opt in to sharing their detail with the household (in You, MA-395) |
+| member | View only, their own preferences aside: the household overview, their own detail and whatever others share, and on Assets every open record's sheet (MA-217, below); the Projection, asking what-ifs and saving nothing; opt in to sharing their detail with the household (in You, MA-395) |
 | viewer | Read the household overview and whatever members share; nothing else |
 
 **Views.** The Portfolio card and Home have a switch: **Household**
@@ -570,6 +570,12 @@ answered for the household, never refused (`wealth/home.py`, proved by
 `backend/tests/unit/test_access_tabs.py` and `test_wealth_home.py`).
 The household view is the household's: its named rows (the largest assets, what matures next, what is owed)
 are shown to every member, one who shares nothing included (Arun, 11 Dec 2026, MA-388: "Keep it").
+Assets is the same (Arun, 11 Dec 2026, MA-217: "Yes, as on Home"): its household view lists every open record, and any
+member opens any open record's sheet, one who shares nothing included (`services/assets.py`, proved by
+`backend/tests/api/test_assets_routes.py`, `test_ma217_ac6_a_member_opens_any_open_record`). A viewer is refused
+Assets, the page and every sheet, with a 403 (`not_for_viewers`) until MA-396 masks it, because its sentences carry
+amounts (`services/assets.py`, proved by `test_ma217_ac6_a_viewer_is_refused_until_ma396` in the same file and
+`backend/tests/unit/test_assets_service.py`).
 A check-in goes to the admins and is answered by admins only; a member who
 is not an admin sees it pending, with no buttons (§4.9). A budget alert goes to the admins
 (§14.2). An alert about a record goes to the admins and to the members who
@@ -826,8 +832,9 @@ the household's owner or an admin sees every record, a member their own and thos
 members who share their detail, and a viewer the records of members who share
 their detail, nothing else; masking a viewer's figures is §11's, at the API
 (Built for Home's two documents in MA-388: `services/masking.py`, proved by
-`backend/tests/unit/test_masking.py` and `test_home_service.py`; Planned:
-MA-396 for every other read) and the screens. For
+`backend/tests/unit/test_masking.py` and `test_home_service.py`; Assets is
+refused to a viewer until then, MA-217; Planned: MA-396 for every other read)
+and the screens. For
 the household's owner or an admin each question is one `Query`; for
 any other member the service reads on, past events they may not see, until a
 page is full, and every token it hands back is positioned at an event they
@@ -875,8 +882,10 @@ the seed defines household-v5's 26 kinds (20 asset kinds and 6 debt kinds) from
 is written in Python, and a changed kind is a new version, never an edit. Each
 names its fields (a new field type, `month`, is a calendar month, `YYYY-MM`), its
 events, its grouping and its growth method (`KindSpec.growth`: `xirr_or_default`,
-`fixed_maturity`, `valuation_xirr`, `valuation_cagr` or `none`, worked out by
-MA-217, Planned), and each is valued `last_figure` until its phase brings its
+`fixed_maturity`, `valuation_xirr`, `valuation_cagr` or `none`; the two that take
+an XIRR, `xirr_or_default` and `valuation_xirr`, are worked out since MA-217;
+`wealth/returns.py` solves them; `fixed_maturity` and `valuation_cagr` carry only
+their name until MA-410), and each is valued `last_figure` until its phase brings its
 method: savings, cash, a property's value and a pension's value in phase 2;
 savers, fixed and recurring deposits, PPF, EPF, NPS and policies in phase 3 (accrual);
 loans, mortgages, EMIs and cards in phase 4 (amortising, MA-204); shares, ETFs,
@@ -1183,6 +1192,23 @@ phase 3), and extends it:
   them in the working, and the default 6% when it has fewer than two ("XIRR
   from its valuations"). When dated flows cannot be solved it returns
   nothing, with the reason (`docs/backend/home-slice-design.md` §12).
+  A holding's is built (MA-217); `wealth/returns.py` solves it exactly as
+  the web stub does, in Decimal to 60 digits: years of 365.25 days, Newton's
+  method from 8% for at most 50 steps, stopping when a step moves less than
+  1E-9, and 200 halvings of −99% to 1,000% when a step is not a number or
+  falls to −99% or below. It gives no rate, and says why, when the flows all
+  go one way, or meet at no rate from −99% to 1,000% (a rate found outside
+  that range, a range whose two ends have the same sign, or 50 steps that
+  never settle). A pension's flows are its first and newest dated valuations;
+  one undated earlier figure is shown and left out. Each result names its
+  method, which the screens show as a chip on every XIRR (From pay-ins, From
+  valuations, Default; Arun's pick 2c, 11 Dec 2026), with the working behind
+  it; a deposit's implied rate and a property's CAGR carry only their method
+  until MA-410. `backend/tests/unit/test_wealth_returns.py` holds the board's
+  two solves (10.7% over 47 flows, 18.8% over two valuations) and every way
+  to no rate, and the parity gate (§12.1) holds the solve equal to the
+  stub's. Matching a spreadsheet's XIRR on fixture ledgers, and the old
+  tracker's cases, is MA-212's.
 - **CAGR** beside it (phase 5): the compound yearly growth between two dated
   values, (end ÷ start)^(1 ÷ years) − 1, for a unit price, an asset's value,
   a member's or the household's net worth. XIRR is the return on the money
@@ -2022,7 +2048,20 @@ figure its kind marks editable in place; every other member views (§4.10):
   says so, and the agent offers to replace it with past transactions or an
   estimate (Arun, 11 Dec 2026: "6% shown, agent offers"); a pension's XIRR
   is over its dated valuations ("XIRR from its valuations"; MA-217,
-  `docs/backend/home-slice-design.md` §12).
+  `docs/backend/home-slice-design.md` §12). Built in the browser (MA-217, on
+  the laptop): the backend composes Assets and one asset's sheet, words
+  included (`GET /v1/assets`, `GET /v1/assets/{record_id}`, §12.1), and the
+  web app reads both from the api under `VITE_WEALTH_SOURCE=api`. Every XIRR
+  wears its method chip (Arun's pick 2c, 11 Dec 2026): a mark in the list,
+  and on the record a button that opens the working, a popover from 600 px
+  and a sheet from the bottom below (`web/src/lib/components/records/XirrChip.svelte`,
+  `XirrWorking.svelte`), and the summary card counts the methods
+  (`MethodsCard.svelte`). Neither Assets nor Debts says "Illustrative
+  figures", at either door (Arun, 11 Dec 2026). A property's CAGR and a
+  deposit's implied rate have no working yet (MA-410), the payment stages of
+  a flat being built wait for a story that stores them (MA-408), and the
+  sheets' chart scales are household-v5's until MA-409 works them out from
+  the figures. iOS reads them from the api when its phase starts.
 - **Debts and one loan** (phase 4): the outstanding total, the EMIs and the
   interest left, by member; one loan's balance against its plan, the yearly
   split, the end date, prepayment what-ifs from the engine, its events and
@@ -2839,7 +2878,7 @@ stays fixed:
 | --- | --- |
 | **Admins write: add and delete in the chat, correct in the chat or in place** | Anything new (a record, an event, a kind, a plan item) is added only in the chat, with a Confirm tap and an audit row (§8.1): every property valuation, EMI, rent, maturity, prepayment and plan item; a delete too, with the second check, marking the record `deleted` (MA-309). An existing figure its kind marks editable is corrected in the chat or in place on any screen, through the same write service and with its audit row (§4.10). Only admins write; every other member views (MA-308). The api's data routes stay GET only, apart from the correction route, `PATCH /v1/records/{id}`. The Admin center holds only the admin settings and operations (§8.3): the security actions, the ceiling and caps, replays, agents' requests and settings, incidents, each behind a second check. Years of history come in through the Excel importer, sent in the chat (MA-111). |
 | **One backend** | The same DynamoDB table, entities (§4.1), identity (§4.5), audit log (§4.6) and observability (§9). The first savings record of phase 2 and the household's property, deposits, policies, pensions, investments and loans are records of one structure (§4.8). |
-| **One identity** | The members and roles of §4.5, with figures masked for a `viewer` as the tracker masks them for a standard user: built for Home's two documents in MA-388, where the api masks a viewer's from the role the household's members give them (every amount 0, no correction, `masked: true`; `services/masking.py`, `backend/tests/unit/test_masking.py`), and the screens draw a masked document in privacy mode; Planned: MA-396 for every other read. Apple, Google or a passkey to sign in, through each environment's Cognito pool. |
+| **One identity** | The members and roles of §4.5, with figures masked for a `viewer` as the tracker masks them for a standard user: built for Home's two documents in MA-388, where the api masks a viewer's from the role the household's members give them (every amount 0, no correction, `masked: true`; `services/masking.py`, `backend/tests/unit/test_masking.py`), and the screens draw a masked document in privacy mode; built for Assets in MA-217 as a refusal: a viewer gets 403 `not_for_viewers` on the page and every sheet, and the web app says so in the page's place (`services/assets.py`, `backend/tests/api/test_assets_routes.py`), because Assets' sentences carry amounts the mask cannot reach; Planned: MA-396 masks Assets and every other read. Apple, Google or a passkey to sign in, through each environment's Cognito pool. |
 | **Four currencies** | GBP, INR, USD and EUR, from the ECB's daily rates, chosen per member for every figure (phase 3, Arun, 29 Oct 2026, MA-275); each record keeps its own currency. |
 | **Numbers from code** | XIRR, schedules, net worth, the budget and the Projection from §6; Claude writes the words around them and answers "why is my net worth down this month?" from the same tools (`explain_change`, §6.2). |
 
@@ -2986,8 +3025,8 @@ service layer"; `docs/backend/home-slice-design.md`).** Two packages join the fo
 
 | Package | Holds | May import |
 | --- | --- | --- |
-| `wealth/` | The pure maths: the valuation method library, FX conversion, owners' shares, the totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the documents the doors render (Home's Overview, What we own and owe). Built (MA-27): the valuation methods and the fold (`valuation.py`). Built (MA-388): `rounding.py`, `fx.py`, `shares.py`, `totals.py`, `words.py`, `record_words.py` (household-v5's board words keyed to its record ids, ported from the stub as they are until they become record data), `rows.py`, and the composers `home.py` and `own_owe.py` | `domain` only |
-| `registry/` | The adapters. Built (MA-270, §4.8): the DynamoDB single-table registry's keys, serde, the table that refuses a Scan, the unit of work with the hash-chained audit row, and signed cursors. Built (MA-27): one class per records port (kinds, members, records, the history's questions, the unit of work), in `registry/records.py`. Built (MA-110): the household's settings (`DynamoHousehold`) and the unit of work's `add_member` and `put_household`. Built (MA-388): the rates port (`DynamoRates`) and the unit of work's `put_rates`, every kind version and every record's view in one paged `Query` each (`DynamoKinds.all`, `DynamoRecords.states`). Planned: S3 and SSM | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
+| `wealth/` | The pure maths: the valuation method library, FX conversion, owners' shares, the totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the documents the doors render (Home's Overview, What we own and owe). Built (MA-27): the valuation methods and the fold (`valuation.py`). Built (MA-388): `rounding.py`, `fx.py`, `shares.py`, `totals.py`, `words.py`, `record_words.py` (household-v5's board words keyed to its record ids, ported from the stub as they are until they become record data), `rows.py`, and the composers `home.py` and `own_owe.py`. Built (MA-217): a record's growth, its XIRR over dated flows or dated valuations or the household's default (`returns.py`); the method chip, its working and the summary's methods card (`xirr_words.py`); money as words (`money_text.py`); the composers of the Assets page and one asset's sheet (`assets.py`, `asset_sheet.py`), with their charts (`charts.py`) and a deposit's quarters (`deposits.py`) | `domain` only |
+| `registry/` | The adapters. Built (MA-270, §4.8): the DynamoDB single-table registry's keys, serde, the table that refuses a Scan, the unit of work with the hash-chained audit row, and signed cursors. Built (MA-27): one class per records port (kinds, members, records, the history's questions, the unit of work), in `registry/records.py`. Built (MA-110): the household's settings (`DynamoHousehold`) and the unit of work's `add_member` and `put_household`. Built (MA-388): the rates port (`DynamoRates`) and the unit of work's `put_rates`, every kind version and every record's view in one paged `Query` each (`DynamoKinds.all`, `DynamoRecords.states`). Built (MA-217): every event of every record in the household in one paged `Query` (`DynamoRecords.all_events`). Planned: S3 and SSM | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
 
 Dependencies are injected by constructor, wired once. `api/container.py` is the composition root (built in
 MA-388): a frozen `Container` holds one adapter per port for the environment (DynamoDB Local on the laptop, the real
@@ -3006,10 +3045,17 @@ seeded household's members (`backend/tests/local/test_local_home.py`); when MA-7
 three reads are built (MA-388): `GET /v1/overview` and `GET /v1/own-owe` (query `view`,
 `household` by default, and `currency`, GBP, INR, USD or EUR), each through its service in `services/home.py`, and
 `GET /v1/rates`, the newest day's rates; their router is `api/routers/wealth.py`, and a viewer's two documents are masked by the api (`services/masking.py`,
-§4.8). **The backend composes each screen's document (§8.3)**, so both doors render it as given and
+§4.8). Assets' two reads are built (MA-217): `GET /v1/assets` (query `view`, `currency`, and the filters `kind`,
+`country` and `matures`) answers the Assets page, and `GET /v1/assets/{record_id}` (query `currency`) one asset's
+sheet, an id with no record, or a deleted one, answered with its `missing` sheet; their router is
+`api/routers/assets.py`, their wire `api/schemas/assets.py`, and both go through `AssetsService` and `AssetsReader`
+in `services/assets.py`, which reads the members, the day's rates, the household's settings, the kinds, the records,
+their views and every record's events, all in the household's partition. Any member reads every open record there
+(§4.5); a viewer is refused with a 403 (`not_for_viewers`) until MA-396, and a household with no settings is a 503
+(`no_settings`) (`backend/tests/api/test_assets_routes.py`, `backend/tests/unit/test_assets_service.py`). **The backend composes each screen's document (§8.3)**, so both doors render it as given and
 work out no figure. It composes the words too (Arun, 10 Dec 2026, MA-388): the labels, captions and sentences a
 screen shows come in its document, so both doors show the same text and a wording change ships once. A
-golden test holds the backend's Home equal to the web stub's, figure for figure and word for word, on household-v5 in every view and currency, until the stub retires (MA-388: the stub writes the files in `backend/tests/golden/home/` from `web/src/lib/stub/golden-home.test.ts`, which the web gate runs against them, and `backend/tests/golden/test_home_parity.py` compares the api's documents with them). An agent's tools (MA-271) call the
+golden test holds the backend's Home equal to the web stub's, figure for figure and word for word, on household-v5 in every view and currency, until the stub retires (MA-388: the stub writes the files in `backend/tests/golden/home/` from `web/src/lib/stub/golden-home.test.ts`, which the web gate runs against them, and `backend/tests/golden/test_home_parity.py` compares the api's documents with them). Assets is held the same way (MA-217): the stub writes `backend/tests/golden/assets/` from `web/src/lib/stub/golden-assets.test.ts`, every view and currency, the filters and every one of household-v5's assets' sheets, and `backend/tests/golden/test_assets_parity.py` compares the api's documents with them; where the stub's float maths split from exact Decimal, the stub was made exact (`web/src/lib/stub/exact.ts`), never the backend made to match it. An agent's tools (MA-271) call the
 same services through the same container, so a figure has one code path whether a screen or the chat states it.
 
 ---
@@ -3507,7 +3553,9 @@ from `localhost` against `api-dev`, and the dev Cognito pool for sign-in.
 in the UK and India, from household-v5 (`docs/design/figures/household-v5.json`),
 the web app's default figure set since MA-380: its 26 kinds as data (§4.8; each
 asset kind also at version 2, which adds an optional `valued` day, the day the
-record's figure is for, MA-388), its three members (each stamped with
+record's figure is for, MA-388; and the workplace pension, the NPS, property and
+property under construction at version 3, which adds `undated_value` and
+`undated_note` for one earlier value with no date, MA-217), its three members (each stamped with
 `joined_at`, MA-388), the household's settings (its `HOUSEHOLD` item, §4.1), the
 day's rates (its `FX#<day>` item, §4.1: the pound's rate to the rupee, the dollar
 and the euro from the file's `fx`, which must give all three, MA-388) and its 103
@@ -3516,7 +3564,9 @@ figures and flows (a property's purchase, a deposit's or policy's principal on
 its opening day, a loan's principal on its first payment, as its draw date is
 not on record), with an empty opening when a flow comes first. The rest follow
 by date, a dated figure before a flow on the same day: a pension's or a
-property's dated valuations, its dated flows and a mortgage's overpayments (as
+property's dated valuations (each saying what it was, the file's `what`, as its
+`note`, MA-217; a noted first one follows an empty opening, as an opening holds
+no note), its dated flows and a mortgage's overpayments (as
 prepayments). Then comes the record's figure, on the day the file says it is
 for; and last, for a deposit or policy past its maturity, a `maturity` event,
 so the record is `matured` (Arun, 11 Dec 2026: "Status matured"). A dated flow is `[date, amount]`,

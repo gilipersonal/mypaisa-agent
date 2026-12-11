@@ -157,24 +157,30 @@ describe('CompositeWealthSource', () => {
 				return Promise.resolve(heldOverview(stubPage));
 			},
 			ownOwe: () => Promise.reject(new Error('unused')),
-			rates: () => Promise.reject(new Error('unused'))
+			rates: () => Promise.reject(new Error('unused')),
+			assets: () => Promise.reject(new Error('unused')),
+			asset: () => Promise.reject(new Error('unused'))
 		};
 		const out = await new CompositeWealthSource(api, stub).overview('someone-else', 'USD');
 		expect(asked).toEqual(['someone-else']);
 		expect(out).toStrictEqual(stubPage);
 	});
 
-	it('MA-388 AC7: own and owe and the rates are the api’s; every other read is the stub’s', async () => {
+	it('MA-388 AC7, MA-217 AC8: own and owe, the rates, Assets and one asset are the api’s; every other read is the stub’s', async () => {
 		const api = recording();
 		const stub = recording();
 		const c = new CompositeWealthSource(api.source, stub.source);
 		await expect(c.ownOwe('mashu', 'INR')).resolves.toBe('ownOwe');
 		await expect(c.rates()).resolves.toBe('rates');
+		const filters = { kind: 'all', country: 'all', matures: 'any' } as never;
+		await expect(c.assets('mashu', 'EUR', filters)).resolves.toBe('assets');
+		await expect(c.asset('ppfas', 'INR')).resolves.toBe('asset');
 		expect(api.calls).toEqual([
 			['ownOwe', ['mashu', 'INR']],
-			['rates', []]
+			['rates', []],
+			['assets', ['mashu', 'EUR', filters]],
+			['asset', ['ppfas', 'INR']]
 		]);
-		const filters = { kind: 'all', country: 'all', matures: 'any' } as never;
 		const correction = { id: 'x' } as never;
 		await Promise.all([
 			c.investedOwed('household', 'GBP'),
@@ -183,9 +189,7 @@ describe('CompositeWealthSource', () => {
 			c.plans(10, 'today', 'GBP'),
 			c.changePlan(correction),
 			c.budgetForecast(10, 'today', 'GBP', 2030),
-			c.assets('household', 'GBP', filters),
 			c.portfolio('household', 'GBP'),
-			c.asset('a1', 'GBP'),
 			c.debts('household', 'GBP'),
 			c.debt('d1', 'GBP'),
 			c.budgetMonth('GBP'),
@@ -201,9 +205,7 @@ describe('CompositeWealthSource', () => {
 			'plans',
 			'changePlan',
 			'budgetForecast',
-			'assets',
 			'portfolio',
-			'asset',
 			'debts',
 			'debt',
 			'budgetMonth',
@@ -213,7 +215,7 @@ describe('CompositeWealthSource', () => {
 			'undoBudget'
 		]);
 		expect(stub.calls[5]).toEqual(['budgetForecast', [10, 'today', 'GBP', 2030]]);
-		expect(api.calls).toHaveLength(2);
+		expect(api.calls).toHaveLength(4);
 	});
 
 	it('MA-388 AC7: a correction in place is refused until MA-28, and reaches neither source (D4)', async () => {
