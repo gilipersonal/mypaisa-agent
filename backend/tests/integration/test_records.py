@@ -48,7 +48,7 @@ from mypaisa_agent.registry.uow import GENESIS, IDEMPOTENCY_RETENTION, chain_has
 from mypaisa_agent.repositories.records import Change
 from mypaisa_agent.services.record_queries import RecordQueryService
 from mypaisa_agent.services.records import RecordWriteService
-from tests.fakes import CountingIds, FixedClock
+from tests.fakes import CountingIds, FakeRecords, FakeStore, FixedClock
 from tests.household import (
     ARUN,
     DAY0,
@@ -440,6 +440,30 @@ async def test_a_question_pages_with_a_cursor_signed_for_it_alone(history: Stack
 
 
 # ---------- isolation (§4.5, MA-33) ----------
+
+
+async def test_ma217_every_event_of_the_household_is_one_query_in_key_order_holding_only_events(
+    history: Stack,
+) -> None:
+    """MA-217 (§5): `all_events` reads every event of every record in one Query on EVENT#, in key order (record id,
+    then seq); none of the index items written beside each event (TXN#, RECVAL#, BYACTOR# and the rest) and nothing of
+    another household's. The in-memory fake answers the same."""
+    every = await history.records.all_events(PID)
+    assert prefix(one_query(history)) == keys.EVENT
+    by_record = [e for rid in sorted(history.ids.values()) for e in await history.records.events(PID, rid)]
+    history.client.calls.clear()
+    assert every == by_record
+    assert [keys.event_sk(e.record_id, e.seq) for e in every] == sorted(
+        keys.event_sk(e.record_id, e.seq) for e in every
+    )
+    assert len(every) == 4 + 8  # four openings and the eight events appended in `history`
+    index_items = [i for i in await partition(history) if not sk(i).startswith(keys.EVENT) and "seq" in i]
+    assert index_items, "the history writes index items beside its events, so their absence above means something"
+    store = FakeStore()
+    for event in reversed(every):  # out of order, so the fake's own key order is what is checked
+        store.of(PID).events.setdefault(event.record_id, []).append(event)
+    assert await FakeRecords(store).all_events(PID) == every
+    assert await history.records.all_events(OTHER_PID) == []
 
 
 async def test_a_member_cannot_read_another_members_unshared_record(history: Stack) -> None:

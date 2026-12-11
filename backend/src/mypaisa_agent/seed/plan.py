@@ -17,10 +17,13 @@ record's figure, is `valued` (kept too as the record's `valued` field, kinds ver
 policy past its maturity, its maturity date (a `valued` it gives must be that day); else `growth.to` for an XIRR record;
 else T. Dated figures are a property's purchase, a deposit's or policy's principal on its opening day, a loan's
 principal on its first payment (its draw date is not on record), and a pension's or a property's dated earlier values
-(§12). Dated flows are the record's own `growth.flows` (positive put in: a contribution, or a buy with units; negative
-taken out: a withdrawal, or a sell with units) and a loan's overpayments, as prepayments. Nothing is dated after F, and
+(§12), each with what it was (`what`) as its valuation's `note` (MA-217, Arun's Q1 b). Such a record's one undated
+earlier value is kept as its kind's `undated_value` and `undated_note` (kinds version 3); a second is refused. Dated
+flows are the record's own `growth.flows` (positive put in: a contribution, or a buy with units; negative taken out: a
+withdrawal, or a sell with units) and a loan's overpayments, as prepayments. Nothing is dated after F, and
 F not after T. The opening is the earliest of them: a dated figure on that day (the first in file order), or an empty
-opening when a flow comes first, or else the file's figure on F. The rest follow by date, figures before flows on one
+opening when a flow comes first or that figure carries a note (an opening holds none, so the figure follows it as a
+valuation the same day, MA-217), or else the file's figure on F. The rest follow by date, figures before flows on one
 day, then the file's figure on F, then, for a deposit or policy past its maturity, a `maturity` event: the record is
 matured, keeps its maturity value as its last figure, and leaves the totals (Arun's answer A5). Every event says
 `migration`."""
@@ -58,7 +61,7 @@ from mypaisa_agent.domain.rates import POUND, DayRates
 from mypaisa_agent.domain.records import EventDraft, EventSource, OpeningDraft, Owner, RecordDraft, RecordStatus
 from mypaisa_agent.seed.catalogue import newest
 from mypaisa_agent.seed.errors import SeedFileError
-from mypaisa_agent.wealth.valuation import MATURITY_DATE, carries_maturity
+from mypaisa_agent.wealth.valuation import MATURITY_DATE, NOTE, carries_maturity
 
 SOURCE = EventSource.MIGRATION
 # A record's or member's id: printable ASCII with no space and no '#', as ID_PATTERN says, and at most 96 characters,
@@ -240,6 +243,7 @@ VALUATION_GROWTH = frozenset({GrowthMethod.VALUATION_XIRR, GrowthMethod.VALUATIO
 FLOW_KEYS = frozenset({"date", "amount", "units"})
 FIGURE_KEY: Mapping[Side, str] = {Side.ASSET: "value", Side.DEBT: "balance"}  # the record's figure in the file
 EARLIER_KEYS = frozenset({"value", "as_of", "what"})
+UNDATED_VALUE, UNDATED_NOTE = "undated_value", "undated_note"  # a valuation record's one undated value (kinds v3)
 
 
 @dataclass(frozen=True, slots=True)
@@ -856,11 +860,17 @@ class _Planner:
                 self._add_figure(rec, date.fromisoformat(day), key, money)
         self._earlier_values(rec)
 
-    def _add_figure(self, rec: _Record, day: date, key: str, money: Money) -> None:
+    def _add_figure(self, rec: _Record, day: date, key: str, money: Money, note: str | None = None) -> None:
         event = EventType.VALUATION if rec.side is Side.ASSET else EventType.BALANCE_CHECKPOINT
-        rec.figures.append(_Dated(day, rec.next(), key, event, {FIGURE: money}))
+        payload: dict[str, DraftValue] = {FIGURE: money}
+        if note is not None:  # only an asset's earlier value carries one, so only a valuation does (MA-217)
+            payload[NOTE] = note
+        rec.figures.append(_Dated(day, rec.next(), key, event, payload))
 
     def _earlier_values(self, rec: _Record) -> None:
+        """A valuation record's earlier values (§12): each dated one a valuation with its `what` as its note, and its
+        one undated one kept as `undated_value` and `undated_note` (MA-217, Arun's Q1 b). Any other record's are left
+        out and counted. A `what` is text of 1 to 500 characters wherever it is given."""
         raw = rec.item.get("earlier_values")
         if raw is None:
             return
@@ -868,23 +878,47 @@ class _Planner:
         if listed is None:
             self.fault(rec.at("earlier_values"), "not a list")
             return
+        undated = False
         for index, entry in enumerate(listed):
             key = f"earlier_values[{index}]"
             item = _obj(entry)
             if item is None or not {"value", "as_of"} <= set(item) <= EARLIER_KEYS:
                 self.fault(rec.at(key), "not {value, as_of, what}")
                 continue
-            money = self._money(rec.at(f"{key}.value"), item["value"], rec.ccy)
-            if item["as_of"] is None:
-                self.leave(f"{rec.block}[].earlier_values[]", "undated")
-            elif rec.spec.growth not in VALUATION_GROWTH:
-                self.leave(f"{rec.block}[].earlier_values[]", "only a pension's or a property's dated values, §12")
-            else:
-                day = _day(item["as_of"])
-                if day is None:
-                    self.fault(rec.at(f"{key}.as_of"), "not a day, YYYY-MM-DD")
-                elif money is not None:
-                    self._add_figure(rec, day, key, money)
+            undated = self._earlier(rec, key, item, undated=undated)
+
+    def _earlier(self, rec: _Record, key: str, item: Mapping[str, object], *, undated: bool) -> bool:
+        """One earlier value; whether an undated one of a valuation record has been read, this one included."""
+        money = self._money(rec.at(f"{key}.value"), item["value"], rec.ccy)
+        what = self._value(rec.at(f"{key}.what"), FieldType.TEXT, item["what"], rec.ccy) if "what" in item else None
+        note = what if isinstance(what, str) else None
+        valued = rec.spec.growth in VALUATION_GROWTH
+        if item["as_of"] is None and valued:
+            if undated:
+                self.fault(rec.at(key), f"a second undated value: a {rec.spec.kind} keeps one ({UNDATED_VALUE})")
+            self._undated(rec, key, money, note)
+            return True
+        if item["as_of"] is None:
+            self.leave(f"{rec.block}[].earlier_values[]", "undated")
+        elif not valued:
+            self.leave(f"{rec.block}[].earlier_values[]", "only a pension's or a property's dated values, §12")
+        else:
+            day = _day(item["as_of"])
+            if day is None:
+                self.fault(rec.at(f"{key}.as_of"), "not a day, YYYY-MM-DD")
+            elif money is not None:
+                self._add_figure(rec, day, key, money, note)
+        return undated
+
+    def _undated(self, rec: _Record, key: str, money: Money | None, note: str | None) -> None:
+        """A valuation record's one undated earlier value, as its kind's fields (kinds version 3, MA-217)."""
+        if rec.spec.field(UNDATED_VALUE) is None or rec.spec.field(UNDATED_NOTE) is None:
+            self.fault(rec.at(key), f"not a field of {rec.spec.kind}: a new version of the kind takes it")
+            return
+        if money is not None and UNDATED_VALUE not in rec.attrs:
+            rec.attrs[UNDATED_VALUE] = money
+            if note is not None:
+                rec.attrs[UNDATED_NOTE] = note
 
     def _flows(self, rec: _Record) -> None:
         if rec.side is Side.ASSET:
@@ -1047,10 +1081,12 @@ class _Planner:
         flows = sorted(rec.flows, key=lambda d: (d.day, d.order))
         opening_day = min([d.day for d in (*figures, *flows)] + [figure_on])
         rest: list[_Dated] = []
-        if figures and figures[0].day == opening_day:
-            opening_value = cast("Money", figures[0].payload[FIGURE])
+        first = figures[0] if figures and figures[0].day == opening_day else None
+        if first is not None and NOTE not in first.payload:
+            opening_value = cast("Money", first.payload[FIGURE])
             rest, carries_figure = figures[1:], False
-        elif flows and flows[0].day == opening_day:
+        elif first is not None or (flows and flows[0].day == opening_day):
+            # an empty opening: a flow comes first, or the first figure carries a note, which an opening cannot hold
             opening_value, rest, carries_figure = Money(amount=Decimal(0), currency=rec.ccy), figures, False
         else:
             opening_value, carries_figure = figure, True

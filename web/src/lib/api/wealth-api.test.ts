@@ -7,8 +7,8 @@ import { buildOwnOwe } from '#lib/stub/home-charts.ts';
 import { buildOverview } from '#lib/stub/overview.ts';
 import { HOUSEHOLD } from '#lib/stub/sums.ts';
 import { ApiError, createApiClient } from './client.ts';
-import { overviewQuery } from './queries.ts';
-import { ApiWealthSource } from './wealth-api.ts';
+import { assetQuery, assetsQuery, overviewQuery } from './queries.ts';
+import { ApiWealthSource, viewerRefusal } from './wealth-api.ts';
 import { heldOverview } from './wealth-composite.ts';
 
 const json = (status: number, body: unknown, type = 'application/json') =>
@@ -94,6 +94,98 @@ describe('ApiWealthSource', () => {
 			'Not a member.'
 		);
 		expect(urls).toHaveLength(1);
+	});
+});
+
+describe('ApiWealthSource on Assets', () => {
+	const filters = { kind: 'deposits', country: 'IN', matures: 'year' } as const;
+	const viewer = () =>
+		json(
+			403,
+			{
+				type: 'https://mypaisapp.com/problems#not_for_viewers',
+				status: 403,
+				detail: 'Assets are not shown to a viewer yet.'
+			},
+			'application/problem+json'
+		);
+
+	it('MA-217 AC8: reads Assets for the view, the currency and every filter, and passes the body on unchanged', async () => {
+		const body = { empty: false, head: '87 assets in the UK and India', beyond: 'kept as it came', groups: [] };
+		const { fetchImpl, urls } = answering(json(200, body));
+		const out = await new ApiWealthSource(createApiClient('http://api.test', fetchImpl)).assets(
+			'mashu',
+			'INR',
+			filters
+		);
+		expect(urls).toEqual(['http://api.test/v1/assets?view=mashu&currency=INR&kind=deposits&country=IN&matures=year']);
+		expect(out).toStrictEqual(body);
+	});
+
+	it('MA-217 AC8: reads one asset’s sheet in a currency, the missing sheet as a document, not an error', async () => {
+		const sheet = { id: 'ppfas', kind: 'asset', title: 'Parag Parikh Flexi Cap', xirr: { method: 'xirr' } };
+		const missing = { id: 'gone', kind: 'asset', missing: true };
+		const { fetchImpl, urls } = answering(json(200, sheet), json(200, missing));
+		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
+		await expect(api.asset('ppfas', 'USD')).resolves.toStrictEqual(sheet);
+		await expect(api.asset('gone', 'GBP')).resolves.toStrictEqual(missing);
+		expect(urls).toEqual([
+			'http://api.test/v1/assets/ppfas?currency=USD',
+			'http://api.test/v1/assets/gone?currency=GBP'
+		]);
+	});
+
+	it('MA-217 AC8: signs in before each read, and a refused sign-in reads nothing', async () => {
+		const order: string[] = [];
+		const fetchImpl = vi.fn(() => {
+			order.push('read');
+			return Promise.resolve(json(200, {}));
+		}) as unknown as typeof fetch;
+		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl), () => {
+			order.push('sign in');
+			return Promise.resolve();
+		});
+		await api.assets(HOUSEHOLD, 'GBP', filters);
+		await api.asset('home', 'GBP');
+		expect(order).toEqual(['sign in', 'read', 'sign in', 'read']);
+		const none = answering();
+		const refused = new ApiWealthSource(createApiClient('http://api.test', none.fetchImpl), () =>
+			Promise.reject(new Error('answered 401'))
+		);
+		await expect(refused.asset('home', 'GBP')).rejects.toThrow('answered 401');
+		expect(none.urls).toEqual([]);
+	});
+
+	it.each(['assets', 'asset'] as const)(
+		'MA-217 AC6: a viewer’s %s is a 403 not_for_viewers ApiError, said in place and never retried',
+		async (read) => {
+			const { fetchImpl, urls } = answering(viewer(), viewer());
+			const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
+			const err = await (read === 'assets' ? api.assets(HOUSEHOLD, 'GBP', filters) : api.asset('home', 'GBP')).catch(
+				(e: unknown) => e
+			);
+			expect(err).toBeInstanceOf(ApiError);
+			expect(err).toMatchObject({ status: 403, code: 'not_for_viewers' });
+			expect(viewerRefusal(err)).toBe('Assets are not shown to a viewer yet.');
+			const queries = createQueryClient();
+			const source = {
+				assets: (v: string, c: 'GBP', f: typeof filters) => api.assets(v, c, f),
+				asset: (id: string, c: 'GBP') => api.asset(id, c)
+			} as never;
+			const asking =
+				read === 'assets'
+					? queries.query({ ...assetsQuery(source, HOUSEHOLD, 'GBP', filters), retry: shouldRetry })
+					: queries.query({ ...assetQuery(source, 'home', 'GBP'), retry: shouldRetry });
+			await expect(asking).rejects.toThrow('Assets are not shown to a viewer yet.');
+			expect(urls).toHaveLength(2);
+		}
+	);
+
+	it('MA-217 AC6: only a viewer’s refusal is said in place; any other error is could not be read', () => {
+		expect(viewerRefusal(new ApiError(403, 'not_a_member', 'Not a member.'))).toBeUndefined();
+		expect(viewerRefusal(new ApiError(503, 'not_for_viewers', 'x'))).toBeUndefined();
+		expect(viewerRefusal(new Error('Assets are not shown to a viewer yet.'))).toBeUndefined();
+		expect(viewerRefusal(null)).toBeUndefined();
 	});
 });
 

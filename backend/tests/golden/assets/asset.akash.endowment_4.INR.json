@@ -1,0 +1,91 @@
+{
+  "admin": true,
+  "ask": "Ask about LIC Jeevan Anand, second policy",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked until Fri 22 Dec 2045",
+      "tone": "neutral"
+    }
+  ],
+  "id": "endowment_4",
+  "kind": "asset",
+  "over": "Endowment policy · India · Akash’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "2101000",
+            "currency": "INR"
+          },
+          "id": "at",
+          "label": "At maturity",
+          "note": "the engine’s"
+        },
+        {
+          "fig": {
+            "amount": "1350000",
+            "currency": "INR"
+          },
+          "id": "assured",
+          "label": "Sum assured",
+          "note": "paid at maturity"
+        },
+        {
+          "fig": {
+            "amount": "57500",
+            "currency": "INR",
+            "post": " a year"
+          },
+          "id": "premium",
+          "label": "Premium",
+          "note": "each year"
+        },
+        {
+          "id": "matures",
+          "label": "Matures",
+          "note": "MyPaisa asks on the day",
+          "text": "Fri 22 Dec 2045"
+        },
+        {
+          "fig": {
+            "amount": "675000",
+            "currency": "INR"
+          },
+          "id": "value",
+          "label": "Value",
+          "note": "the surrender value on the last statement"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Akash’s"
+        }
+      ],
+      "title": "The record"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Locked until Fri 22 Dec 2045 · LIC policy",
+  "title": "LIC Jeevan Anand, second policy",
+  "update": "Update LIC Jeevan Anand, second policy",
+  "value": {
+    "amount": "675000",
+    "currency": "INR"
+  }
+}

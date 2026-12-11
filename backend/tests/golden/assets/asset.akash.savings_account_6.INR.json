@@ -1,0 +1,82 @@
+{
+  "admin": true,
+  "ask": "Ask about Savings · SBI",
+  "chips": [
+    {
+      "icon": "droplet",
+      "text": "Liquid",
+      "tone": "liquid"
+    }
+  ],
+  "id": "savings_account_6",
+  "kind": "asset",
+  "over": "Savings account · India · Mani’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "tap the balance to correct it",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "id": "access",
+          "label": "Access",
+          "note": "liquid now",
+          "text": "Instant"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Mani’s"
+        }
+      ],
+      "title": "The account"
+    },
+    {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "86660",
+            "currency": "INR"
+          },
+          "icon": "wallet",
+          "id": "balance",
+          "note": "the figure the records hold",
+          "title": "Balance on record"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Liquid · SBI account",
+  "title": "Savings · SBI",
+  "update": "Update Savings · SBI",
+  "value": {
+    "amount": "86660",
+    "currency": "INR"
+  },
+  "valueEdit": {
+    "currency": "INR",
+    "current": "86660",
+    "field": "value",
+    "kind": "amount",
+    "label": "Value of Savings · SBI",
+    "lead": "₹",
+    "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+    "recordId": "savings_account_6"
+  },
+  "valueNote": "as recorded"
+}

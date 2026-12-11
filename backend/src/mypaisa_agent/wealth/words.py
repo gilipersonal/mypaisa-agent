@@ -1,11 +1,13 @@
 """Home's small words (MA-388, home-slice-design §6.2), as the stub writes them: dates as the boards write them
 (`web/src/lib/stub/dates.ts`: "Wed 2 Dec", "Sat 10 Mar 2029"), the month before a day (`checkins.ts` `monthBefore`),
-counts, percentages and rates (`overview.ts` lines 56 to 67).
+counts, percentages and rates (`overview.ts` lines 56 to 67). Since MA-217 also Assets' words: a weekday in full
+(`assets.ts` `weekdayOf`), a list in words (`record-parts.ts` `listWords`), an ordinal, a measured rate to a fixed
+number of places (JavaScript's `Number(x.toFixed(n))`) and units grouped as the stub groups them (`grouped`).
 
 A day is ISO text, "YYYY-MM-DD", or a month, "YYYY-MM", which reads as its 1st; anything else is refused. A calendar
 day is the same day everywhere: no time zone is read."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import NamedTuple
@@ -133,3 +135,66 @@ def tenths_text(tenths: Decimal) -> str:
 def capital(text: str) -> str:
     """`text` with its first letter capital."""
     return text[:1].upper() + text[1:]
+
+
+# ---------- Assets' words (MA-217) ----------
+
+WEEKDAY_LONG: Mapping[str, str] = {
+    "Mon": "Monday",
+    "Tue": "Tuesday",
+    "Wed": "Wednesday",
+    "Thu": "Thursday",
+    "Fri": "Friday",
+    "Sat": "Saturday",
+    "Sun": "Sunday",
+}
+_TEENS = range(11, 14)  # 11th, 12th and 13th, never 11st
+_SUFFIXES: Mapping[int, str] = {1: "st", 2: "nd", 3: "rd"}
+_GROUP = 3
+
+
+def weekday_long(iso: str) -> str:
+    """A day's weekday in full: "Monday" (`assets.ts` `weekdayOf`)."""
+    return WEEKDAY_LONG[day_parts(iso).weekday]
+
+
+def list_words(items: Sequence[str]) -> str:
+    """ "A", "A and B", "A, B and C"; nothing for none (`record-parts.ts` `listWords`)."""
+    if len(items) <= 1:
+        return items[0] if items else ""
+    return f"{', '.join(items[:-1])} and {items[-1]}"
+
+
+def ordinal(n: int) -> str:
+    """A whole number as an ordinal: "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "112th"."""
+    suffix = "th" if abs(n) % 100 in _TEENS else _SUFFIXES.get(abs(n) % 10, "th")
+    return f"{n}{suffix}"
+
+
+def fixed_pct(pct: Decimal, places: int) -> str:
+    """A percentage to `places` decimals, a half rounded away from zero, then trailing zeros dropped, as JavaScript's
+    `Number(x.toFixed(places))` writes it: 10.6865 to 3 places is "10.687%", 10.0 to 1 place "10%"; a rate that
+    rounds to nothing is "0%", never "-0%"."""
+    held = pct.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP, context=WIDE)
+    return f"{decimal_text(held)}%"
+
+
+def one_place_pct(pct: Decimal) -> str:
+    """A measured rate (a percentage) to one place (MA-217 S13): "10.7%", "18.8%", "10%" for 10.0."""
+    return fixed_pct(pct, 1)
+
+
+def _thousands(digits: str) -> str:
+    groups: list[str] = []
+    while len(digits) > _GROUP:
+        groups.insert(0, digits[-_GROUP:])
+        digits = digits[:-_GROUP]
+    return ",".join([digits, *groups])
+
+
+def grouped_units(units: Decimal) -> str:
+    """Units with their thousands grouped and their decimals as written (`record-parts.ts` `grouped`): 6437.512 is
+    "6,437.512", 1234.5180 is "1,234.518"."""
+    whole, dot, fraction = decimal_text(units).partition(".")
+    sign = "-" if whole.startswith("-") else ""
+    return f"{sign}{_thousands(whole.removeprefix('-'))}{dot}{fraction}"

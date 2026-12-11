@@ -172,6 +172,12 @@ class FakeRecords:
     async def events(self, portfolio_id: str, record_id: str) -> list[Event]:
         return list(self.store.of(portfolio_id).events.get(record_id, []))
 
+    async def all_events(self, portfolio_id: str) -> list[Event]:
+        """Every event of every record, in the table's key order (`EVENT#<record>#<seq>`), as one Query reads them
+        (MA-217)."""
+        events = [e for record_events in self.store.of(portfolio_id).events.values() for e in record_events]
+        return sorted(events, key=lambda e: keys.event_sk(e.record_id, e.seq))
+
 
 FAKE_CURSOR_KEY = b"f" * 32
 

@@ -1,0 +1,353 @@
+"""The Assets page, and the parts one asset's sheet shares with it (MA-217, home-slice-design §12), mirroring the web's
+`web/src/lib/wealth/records.ts` for what the api emits.
+
+Names are snake_case here; the wire (`api/schemas/assets.py`) is the web's camelCase. An amount is a `Fig` with its
+currency; a ratio (a share) is a `Decimal` here and a JSON number on the wire; an optional field is `None` here and
+omitted on the wire. The wealth maths composes the page (`wealth/assets.py`) and each XIRR's words
+(`wealth/xirr_words.py`) from `AssetFigures`. The stub's `stale` (prices behind) is never emitted by the api, so it has
+no field here. Pure: no I/O."""
+
+from collections.abc import Mapping
+from decimal import Decimal
+from typing import Literal
+
+from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.home import Holding, HouseholdFigures
+from mypaisa_agent.domain.household import HouseholdSettings
+from mypaisa_agent.domain.money import Currency
+from mypaisa_agent.domain.overview import Fig, RecordEdit
+from mypaisa_agent.domain.records import Event
+
+KindId = Literal["property", "pensions", "investments", "deposits", "cash"]
+GroupTone = Literal["c1", "c2", "c3", "c4", "c5"]
+# The methods that take an XIRR.
+XirrMethod = Literal["xirr", "valuation_xirr", "default"]
+# How a record's growth is shown: an XIRR method, or a kind's growth that takes none (MA-217 Q4 a).
+ShownMethod = Literal["xirr", "default", "fixed_maturity", "valuation_xirr", "valuation_cagr", "none"]
+
+
+class AssetFilters(DomainModel):
+    kind: KindId | Literal["all"] = "all"
+    country: Literal["all", "UK", "IN"] = "all"
+    matures: Literal["any", "year", "five", "later", "none"] = "any"
+
+
+class RecChip(DomainModel):
+    """A record's chip; `hidden` is what a screen reader hears in its place, when that differs from `text`."""
+
+    tone: Literal["pause", "add", "neutral", "liquid", "hold"]
+    icon: str | None = None
+    text: str
+    hidden: str | None = None
+
+
+# ---------- an XIRR and how it was worked out (2c) ----------
+
+
+class XirrMark(DomainModel):
+    """The method chip as a row wears it: a mark, never a button (the row is one link). `text` is "XIRR 6% · Default";
+    `tone` is `pause` for the default and for an XIRR that could not be worked out (MA-217 Q4 c), else `neutral`."""
+
+    method: XirrMethod
+    text: str
+    tone: Literal["neutral", "pause"]
+
+
+class WorkingRow(DomainModel):
+    """One line of the working's table: a flow or a valuation. `fig` is its amount, or `text` stands in its place;
+    `years` how far it sits from the first flow ("1.65", "…", "left out")."""
+
+    label: str
+    fig: Fig | None = None
+    text: str | None = None
+    years: str
+    strong: bool = False
+
+
+class XirrOffer(DomainModel):
+    """An admin's offer: it opens the chat on the record with `ask`, never a form."""
+
+    label: str
+    note: str
+    ask: str
+
+
+class XirrWorking(DomainModel):
+    """What the chip's popover (a sheet on a phone) shows, every word the backend's. `heads` and `rows` are absent for
+    the default; an admin gets `offer`, a member who is not an admin `lock`."""
+
+    title: str
+    intro: str
+    heads: tuple[str, str, str] | None = None
+    rows: tuple[WorkingRow, ...]
+    solve: tuple[str, ...]
+    note: str | None = None
+    offer: XirrOffer | None = None
+    lock: str | None = None
+
+
+class XirrChip(XirrMark):
+    """The method chip on the record: the button that opens its working."""
+
+    working: XirrWorking
+
+
+# ---------- the list ----------
+
+
+class GroupRest(DomainModel):
+    """The line under a kind's first rows for the rows below the fold: "The other 21 funds", with their total."""
+
+    label: str
+    total: Fig
+
+
+class RowRest(DomainModel):
+    """The rest line a row leaves when it is chosen and shown above the fold: past the first 8 rows (`wide`) and past
+    the first 5 (`narrow`). The door works out no figure (MA-217 S14)."""
+
+    wide: GroupRest | None = None
+    narrow: GroupRest | None = None
+
+
+class ListRow(DomainModel):
+    """`lead` is the two letters that stand for the record until it has an icon (MA-241); `alt` the value in the other
+    currency; `rest_if` set on a row past the first rows."""
+
+    id: str
+    href: str
+    lead: str
+    name: str
+    note: str
+    chip: RecChip | None = None
+    xirr: XirrMark | None = None
+    fig: Fig
+    alt: Fig | None = None
+    when: str | None = None
+    period: str | None = None
+    rest_if: RowRest | None = None
+
+
+class KindNoun(DomainModel):
+    one: str
+    many: str
+
+
+class ShowAll(DomainModel):
+    label: str
+    href: str
+
+
+class ListGroup(DomainModel):
+    """A kind's rows. `share` is the kind's part of what the view owns, 0 to 1, and `share_text` it in words; `line`
+    the kind line ("1 from pay-ins · 29 at the default"); `rest` the line for the rows below the fold."""
+
+    id: KindId
+    label: str
+    tone: GroupTone
+    total: Fig
+    rows: tuple[ListRow, ...]
+    name: str
+    noun: KindNoun
+    count: int
+    share: Decimal
+    share_text: str
+    line: str
+    rest: RowRest | None = None
+    all: ShowAll | None = None
+
+
+class FilterOption(DomainModel):
+    id: str
+    title: str
+    sub: str | None = None
+    count: int
+
+
+class FilterMenu(DomainModel):
+    id: Literal["kind", "country", "matures"]
+    label: str
+    heading: str
+    value: str
+    value_label: str | None = None
+    options: tuple[FilterOption, ...]
+    footer: str | None = None
+
+
+# ---------- the summary ----------
+
+
+class Stat(DomainModel):
+    """A figure and its name: `fig`, or `text` in its place; `up` whether a change went up; `edit` set when the reader
+    corrects it in place."""
+
+    id: str
+    label: str
+    fig: Fig | None = None
+    text: str | None = None
+    up: bool | None = None
+    note: str
+    edit: RecordEdit | None = None
+
+
+class SummaryHero(DomainModel):
+    over: str
+    aside: str
+    under: str | None = None
+    total: Fig
+    alt: Fig | None = None
+    line: str
+    parts: tuple[Stat, ...]
+
+
+class KindBar(DomainModel):
+    """`share` is the kind's part of the total, 0 to 1."""
+
+    id: KindId
+    label: str
+    tone: GroupTone
+    fig: Fig
+    share: Decimal
+    share_text: str
+
+
+class DatedChip(DomainModel):
+    tone: Literal["info", "add", "pause"]
+    text: str
+
+
+class DatedRow(DomainModel):
+    """A dated line, on Maturing next and in a sheet's Events: `fig` its amount and `sub` the same in another currency
+    (or `sub_text` in words); `text` stands where there is no figure."""
+
+    id: str
+    icon: str
+    title: str
+    note: str
+    fig: Fig | None = None
+    sub: Fig | None = None
+    sub_text: str | None = None
+    text: str | None = None
+    chip: DatedChip | None = None
+
+
+class Split(DomainModel):
+    label: str
+    fig: Fig
+    note: str
+
+
+class Maturing(DomainModel):
+    rows: tuple[DatedRow, ...]
+    foot: str
+
+
+class Whose(DomainModel):
+    title: str
+    members: tuple[Split, ...]
+    places: tuple[Split, ...]
+    foot: str | None = None
+
+
+class RecordTo(DomainModel):
+    record: str
+
+
+class KindTo(DomainModel):
+    kind: str
+
+
+class LookRow(DomainModel):
+    """A line of Needs a look, and where a press goes: a record's sheet or a kind's page."""
+
+    id: str
+    icon: str
+    title: str
+    note: str
+    to: RecordTo | KindTo
+
+
+class MethodRow(DomainModel):
+    method: XirrMethod
+    label: str
+    count: str
+    note: str
+
+
+class XirrMethods(DomainModel):
+    """The summary card "How each XIRR is worked out": one row per method with a count over 0, pay-ins, valuations,
+    then the default; `foot` counts the records that take no XIRR, absent when none do."""
+
+    title: str
+    aside: str
+    rows: tuple[MethodRow, ...]
+    foot: str | None = None
+
+
+class AssetsSummary(DomainModel):
+    hero: SummaryHero
+    by_kind: tuple[KindBar, ...] | None = None
+    methods: XirrMethods | None = None
+    maturing: Maturing
+    whose: Whose | None = None
+    foot: str | None = None
+    look: tuple[LookRow, ...] | None = None
+
+
+# ---------- the page ----------
+
+
+class NoMatch(DomainModel):
+    line: str
+    text: str
+
+
+class Few(DomainModel):
+    title: str
+    text: str
+
+
+class KindPeriod(DomainModel):
+    """A kind page's period: `share` is its part of the kind's total, 0 to 1."""
+
+    id: str
+    label: str
+    short: str
+    count: int
+    total: Fig
+    share: Decimal
+
+
+class AssetsPage(DomainModel):
+    """`empty` while the household has no assets; `matching` the words over a filtered list, and `no_match` set when
+    the filters match nothing; `few` set for a household with few records; `periods` set on a kind's page."""
+
+    empty: bool
+    head: str
+    admin: bool
+    admin_name: str
+    filters: AssetFilters
+    menus: tuple[FilterMenu, ...]
+    matching: str | None = None
+    no_match: NoMatch | None = None
+    groups: tuple[ListGroup, ...]
+    summary: AssetsSummary
+    currency: Currency
+    few: Few | None = None
+    periods: tuple[KindPeriod, ...] | None = None
+
+
+# ---------- what the page is composed from ----------
+
+
+class AssetFigures(DomainModel):
+    """What Assets is composed from: Home's read plus the household's settings and every record's events.
+
+    `figures` holds the members (ordered), the open holdings (assets and debts), the rates and today; `history` each
+    non-deleted record's events, in `seq` order, by record id; `others` the matured, closed or sold records, reachable
+    by the sheet only. A deleted record is in neither."""
+
+    figures: HouseholdFigures
+    settings: HouseholdSettings
+    history: Mapping[str, tuple[Event, ...]]
+    others: tuple[Holding, ...]

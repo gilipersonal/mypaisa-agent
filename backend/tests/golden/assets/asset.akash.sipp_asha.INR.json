@@ -1,0 +1,119 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "3443125",
+    "currency": "INR"
+  },
+  "ask": "Ask about SIPP · Vanguard",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked until 57",
+      "tone": "neutral"
+    }
+  ],
+  "id": "sipp_asha",
+  "kind": "asset",
+  "over": "SIPP · UK · Mashu’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "tap the value to correct it",
+      "cols": 3,
+      "kind": "stats",
+      "note": "A pension counts as locked until the age it unlocks.",
+      "noteIcon": "info",
+      "stats": [
+        {
+          "id": "unlocks",
+          "label": "Unlocks",
+          "note": "at the age the scheme sets",
+          "text": "At 57"
+        },
+        {
+          "id": "valued",
+          "label": "Last valued",
+          "note": "the one valuation on record",
+          "text": "Wed 30 Sep"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Mashu’s"
+        }
+      ],
+      "title": "The pension"
+    },
+    {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "31250",
+            "currency": "GBP"
+          },
+          "icon": "calendar-check",
+          "id": "valued-2026-09-30",
+          "note": "the value on record",
+          "sub": {
+            "amount": "3443125",
+            "currency": "INR"
+          },
+          "title": "Valuation · Wed 30 Sep 2026"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A pension statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Locked until 57 · valued Wed 30 Sep",
+  "title": "SIPP · Vanguard",
+  "update": "Update SIPP · Vanguard",
+  "value": {
+    "amount": "31250",
+    "currency": "GBP"
+  },
+  "valueEdit": {
+    "currency": "GBP",
+    "current": "31250",
+    "field": "value",
+    "kind": "amount",
+    "label": "Value of SIPP · Vanguard",
+    "lead": "£",
+    "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+    "recordId": "sipp_asha",
+    "sub": "Valued Wed 30 Sep 2026"
+  },
+  "valueNote": "valued Wed 30 Sep",
+  "xirr": {
+    "method": "default",
+    "text": "XIRR 6% · Default",
+    "tone": "pause",
+    "working": {
+      "intro": "No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it.",
+      "offer": {
+        "ask": "Give the past pay-ins for SIPP · Vanguard",
+        "label": "Give MyPaisa the past pay-ins",
+        "note": "Opens the chat: a statement, the pay-ins with their dates, or an estimate. Each comes back as a card to confirm."
+      },
+      "rows": [],
+      "solve": [
+        "rule   dated flows → XIRR over them",
+        "found  no dated flow on record",
+        "shown  6% a year, the default"
+      ],
+      "title": "XIRR 6% a year, the default"
+    }
+  }
+}

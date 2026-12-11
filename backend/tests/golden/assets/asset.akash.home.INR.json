@@ -1,0 +1,221 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "45724700",
+    "currency": "INR"
+  },
+  "ask": "Ask about Home, Reading",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked",
+      "tone": "neutral"
+    },
+    {
+      "icon": "clock",
+      "text": "Valuation due Sun 6 Dec",
+      "tone": "pause"
+    }
+  ],
+  "id": "home",
+  "kind": "asset",
+  "over": "Property · UK · Akash and Mashu, half each",
+  "sections": [
+    {
+      "chart": {
+        "aria": "The value from Fri 18 Jun 2021, a step at each valuation",
+        "dots": [
+          {
+            "amount": {
+              "amount": "330000",
+              "currency": "GBP"
+            },
+            "pre": "Bought ",
+            "x": 0,
+            "y": 0.35085646780862373
+          },
+          {
+            "amount": {
+              "amount": "415000",
+              "currency": "GBP"
+            },
+            "x": 1,
+            "y": 0.8529238038984052
+          }
+        ],
+        "kind": "line",
+        "legend": [
+          {
+            "key": "line",
+            "text": "Value as recorded, a step at each valuation"
+          }
+        ],
+        "steps": false,
+        "value": [
+          [
+            0,
+            0.35085646780862373
+          ],
+          [
+            0.8916206723532363,
+            0.35085646780862373
+          ],
+          [
+            0.8916206723532363,
+            0.8529238038984052
+          ],
+          [
+            1,
+            0.8529238038984052
+          ]
+        ],
+        "xs": [
+          {
+            "at": 0,
+            "label": "Jun 2021"
+          },
+          {
+            "at": 0.4651279478173608,
+            "label": "2024"
+          },
+          {
+            "at": 1,
+            "label": "Dec 2026"
+          }
+        ],
+        "ys": [
+          {
+            "amount": true,
+            "at": 0.7643236857649144,
+            "label": "£400k"
+          }
+        ]
+      },
+      "kind": "chart"
+    },
+    {
+      "aside": "tap a figure to correct it",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "edit": {
+            "currency": "GBP",
+            "current": "330000",
+            "field": "bought",
+            "kind": "amount",
+            "label": "Bought for",
+            "lead": "£",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "home"
+          },
+          "fig": {
+            "amount": "330000",
+            "currency": "GBP"
+          },
+          "id": "bought",
+          "label": "Bought",
+          "note": "Fri 18 Jun 2021"
+        },
+        {
+          "fig": {
+            "amount": "85000",
+            "currency": "GBP",
+            "pre": "▲ "
+          },
+          "id": "gain",
+          "label": "Gain on paper",
+          "note": "▲ 25.8% on the price",
+          "up": true
+        },
+        {
+          "fig": {
+            "amount": "223080",
+            "currency": "GBP"
+          },
+          "id": "mortgage",
+          "label": "Mortgage on it",
+          "note": "Nationwide, joint"
+        },
+        {
+          "fig": {
+            "amount": "191920",
+            "currency": "GBP"
+          },
+          "id": "equity",
+          "label": "Equity",
+          "note": "value less the mortgage"
+        },
+        {
+          "fig": {
+            "amount": "207500",
+            "currency": "GBP"
+          },
+          "id": "half",
+          "label": "Each half",
+          "note": "Akash’s and Mashu’s"
+        },
+        {
+          "id": "valued",
+          "label": "Last valued",
+          "note": "due again Sun 6 Dec",
+          "text": "Thu 30 Apr"
+        }
+      ],
+      "title": "The property"
+    },
+    {
+      "aside": "3 events",
+      "kind": "events",
+      "rows": [
+        {
+          "icon": "bell",
+          "id": "checkin",
+          "note": "Is £415,000 still about right? Not answered yet",
+          "text": "open",
+          "title": "Check-in · Wed 2 Dec, 09:00"
+        },
+        {
+          "fig": {
+            "amount": "415000",
+            "currency": "GBP"
+          },
+          "icon": "house",
+          "id": "valued",
+          "note": "Akash, in the chat",
+          "title": "Valuation · Thu 30 Apr 2026"
+        },
+        {
+          "fig": {
+            "amount": "330000",
+            "currency": "GBP"
+          },
+          "icon": "flag",
+          "id": "bought",
+          "note": "Akash and Mashu, half each",
+          "title": "Bought · Fri 18 Jun 2021"
+        }
+      ],
+      "title": "Events"
+    }
+  ],
+  "sub": "Locked · valued Thu 30 Apr",
+  "title": "Home, Reading",
+  "update": "Update Home, Reading",
+  "value": {
+    "amount": "415000",
+    "currency": "GBP"
+  },
+  "valueEdit": {
+    "currency": "GBP",
+    "current": "415000",
+    "field": "value",
+    "kind": "amount",
+    "label": "Value of Home, Reading",
+    "lead": "£",
+    "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+    "recordId": "home",
+    "sub": "Valued Thu 30 Apr 2026"
+  },
+  "valueNote": "valued Thu 30 Apr"
+}

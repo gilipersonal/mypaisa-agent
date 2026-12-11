@@ -1,0 +1,86 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "19943",
+    "currency": "INR"
+  },
+  "ask": "Ask about Monzo pot",
+  "chips": [
+    {
+      "icon": "droplet",
+      "text": "Liquid",
+      "tone": "liquid"
+    }
+  ],
+  "id": "pot",
+  "kind": "asset",
+  "over": "Cash pot · UK · Akash and Mashu, half each",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "tap the balance to correct it",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "id": "access",
+          "label": "Access",
+          "note": "liquid now",
+          "text": "A pot"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "shared",
+          "text": "Akash and Mashu, half each"
+        }
+      ],
+      "title": "The account"
+    },
+    {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "181",
+            "currency": "GBP"
+          },
+          "icon": "wallet",
+          "id": "balance",
+          "note": "the figure the records hold",
+          "title": "Balance on record"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Liquid · Cash · Monzo",
+  "title": "Monzo pot",
+  "update": "Update Monzo pot",
+  "value": {
+    "amount": "181",
+    "currency": "GBP"
+  },
+  "valueEdit": {
+    "currency": "GBP",
+    "current": "181",
+    "field": "value",
+    "kind": "amount",
+    "label": "Value of Monzo pot",
+    "lead": "£",
+    "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+    "recordId": "pot"
+  },
+  "valueNote": "as recorded"
+}

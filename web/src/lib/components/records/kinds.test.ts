@@ -16,6 +16,7 @@ import {
 	kindTitle,
 	kindNoun,
 	ordersFor,
+	restOf,
 	rowText
 } from './kinds.ts';
 import { pieces } from './mask.ts';
@@ -52,6 +53,38 @@ describe('MA-390 AC3: a kind’s page names its kind at once', () => {
 	});
 });
 
+describe('MA-217 S14: the rest line with a record chosen past the first rows', () => {
+	const rest = (label: string, amount: string) => ({ label, total: gbp(amount) });
+	// Ten investments: the rest after 8 and after 5; the ninth carries what its group leaves once it is shown above it.
+	const rows = Array.from({ length: 10 }, (_, i) => row(`r${String(i)}`, `R${String(i)}`));
+	const ninth = { ...(rows[8] ?? row('r8', 'R8')), restIf: { wide: rest('The other 1 investments', '40') } };
+	const sixth = {
+		...(rows[5] ?? row('r5', 'R5')),
+		restIf: { narrow: rest('The other 3 investments', '310') }
+	};
+	const group: ListGroup = {
+		...deposits,
+		id: 'investments',
+		rows: [...rows.slice(0, 5), sixth, ...rows.slice(6, 8), ninth, ...rows.slice(9)],
+		rest: { wide: rest('The other 2 investments', '200'), narrow: rest('The other 5 investments', '500') }
+	};
+
+	it('MA-217 AC9: the group’s own line while nothing, or a row above the fold, is chosen', () => {
+		expect(restOf(group, false, undefined)).toEqual(rest('The other 2 investments', '200'));
+		expect(restOf(group, true, 'r1')).toEqual(rest('The other 5 investments', '500'));
+		expect(restOf(group, false, 'r5')).toEqual(rest('The other 2 investments', '200'));
+	});
+
+	it('MA-217 AC9: the chosen row’s line, at its width, when it sits past the first rows', () => {
+		expect(restOf(group, false, 'r8')).toEqual(rest('The other 1 investments', '40'));
+		expect(restOf(group, true, 'r5')).toEqual(rest('The other 3 investments', '310'));
+		// Chosen past the fold with nothing left once it is shown: no line at all, never the group's.
+		expect(restOf(group, false, 'r9')).toBeUndefined();
+		const { rest: _rest, ...bare } = group;
+		expect(restOf(bare, false, 'r2')).toBeUndefined();
+	});
+});
+
 describe('a kind’s orders and words', () => {
 	it('MA-381 AC2: an order only reorders: largest first as given, matures soonest with the undated last, by name', () => {
 		expect(ordersFor(deposits.rows)).toEqual(['largest', 'soonest', 'name']);
@@ -73,11 +106,9 @@ describe('a kind’s orders and words', () => {
 		expect([kindName(deposits), kindCount(deposits), kindNoun(deposits).many]).toEqual(['Deposits', 3, 'deposits']);
 		const bare: ListGroup = { id: 'loans', label: 'Loans · 2', tone: 'owed', total: gbp('1'), rows: [row('a', 'A')] };
 		expect([kindName(bare), kindCount(bare), kindNoun(bare)]).toEqual(['Loans', 1, { one: 'record', many: 'records' }]);
-		expect(kindHead(deposits, true, 'soonest')).toBe('3 deposits · grouped by when they mature · Illustrative figures');
-		expect(kindHead(deposits, false, 'name')).toBe('3 deposits · by name · Illustrative figures');
-		expect(kindHead({ ...deposits, count: 1 }, false, 'largest')).toBe(
-			'1 deposit · largest first · Illustrative figures'
-		);
+		expect(kindHead(deposits, true, 'soonest')).toBe('3 deposits · grouped by when they mature');
+		expect(kindHead(deposits, false, 'name')).toBe('3 deposits · by name');
+		expect(kindHead({ ...deposits, count: 1 }, false, 'largest')).toBe('1 deposit · largest first');
 		expect(rowText(deposits.rows[0] ?? row('x', 'X'))).toBe('SBI SBI note');
 		expect([isAssetKind('deposits'), isAssetKind('loans'), isDebtKind('cards'), isDebtKind('cash')]).toEqual([
 			true,

@@ -1,0 +1,718 @@
+"""MA-217: one asset's sheet (`wealth/asset_sheet.py`), a port of `web/src/lib/stub/asset-sheet.ts` with 2c, read from
+household-v5 as the seed writes it (the seed's own plan run into the in-memory fakes, then read as the service reads it:
+`services/assets.py`'s `AssetsReader`). Every sheet the stub draws is covered: the fund, the deposit, the property, the
+flat being built, the pension, cash, the priced holding and the rest; and the missing sheet. The words are the board's;
+the parity goldens (`tests/golden/`) hold every sheet whole against the stub's."""
+
+import asyncio
+from collections import Counter
+from collections.abc import Iterator
+from datetime import date, datetime
+from decimal import Decimal
+from functools import cache
+
+import pytest
+from pydantic import BaseModel
+
+from mypaisa_agent.domain.asset_sheet import (
+    AssetSheet,
+    CalloutSection,
+    ChartSection,
+    EventsSection,
+    FilesSection,
+    SheetSection,
+    SingleSection,
+    StatsSection,
+)
+from mypaisa_agent.domain.assets import AssetFigures, Stat
+from mypaisa_agent.domain.home import Holding, Reader
+from mypaisa_agent.domain.kinds import EventType, Liquidity
+from mypaisa_agent.domain.members import Member, Principal, Role
+from mypaisa_agent.domain.money import Currency, Money
+from mypaisa_agent.domain.overview import Fig
+from mypaisa_agent.domain.records import Event, EventSource, Owner
+from mypaisa_agent.services.assets import AssetsReader
+from mypaisa_agent.wealth.asset_sheet import (
+    asset_of,
+    builder_of,
+    compose_asset,
+    count_word,
+    lender_of,
+    liquid_chip,
+    lock_line,
+    pct_of,
+)
+from mypaisa_agent.wealth.rounding import WIDE
+from tests.fakes import FakeKinds, FakeMembers, FakeRates, FakeRecords, FakeSettings
+from tests.golden.seeded import seeded
+from tests.seedkit import PORTFOLIO
+
+CURRENCIES: tuple[Currency, ...] = ("GBP", "INR", "USD", "EUR")
+AT = datetime(2026, 12, 2, 9, 0).astimezone()
+
+
+@cache
+def read(member_id: str = "akash") -> tuple[Reader, AssetFigures]:
+    """household-v5 as the seed writes it, read for `member_id` as the service reads it."""
+    store, clock = seeded()
+    reader = AssetsReader(
+        records=FakeRecords(store),
+        kinds=FakeKinds(store),
+        members=FakeMembers(store),
+        household=FakeSettings(store),
+        rates=FakeRates(store),
+        clock=clock,
+    )
+    return asyncio.run(reader.read(Principal(portfolio_id=PORTFOLIO, member_id=member_id)))
+
+
+def sheet(record_id: str, currency: Currency = "GBP", member_id: str = "akash") -> AssetSheet:
+    reader, a = read(member_id)
+    return compose_asset(a, reader, record_id, currency)
+
+
+def holding(record_id: str) -> Holding:
+    found = asset_of(read()[1], record_id)
+    assert found is not None
+    return found
+
+
+def changed(
+    a: AssetFigures, record_id: str, *, attrs: dict[str, object] | None = None, **record: object
+) -> AssetFigures:
+    """`a` with one record's view attributes changed (None removes one) and its record's fields replaced."""
+
+    def change(x: Holding) -> Holding:
+        if x.record.record_id != record_id:
+            return x
+        state = x.state
+        if attrs is not None:
+            merged = {k: v for k, v in {**state.attrs, **attrs}.items() if v is not None}
+            state = state.model_copy(update={"attrs": merged})
+        return x.model_copy(update={"state": state, "record": x.record.model_copy(update=record)})
+
+    figures = a.figures.model_copy(update={"holdings": tuple(change(x) for x in a.figures.holdings)})
+    return a.model_copy(update={"figures": figures, "others": tuple(change(x) for x in a.others)})
+
+
+def with_history(a: AssetFigures, record_id: str, events: tuple[Event, ...]) -> AssetFigures:
+    return a.model_copy(update={"history": {**a.history, record_id: events}})
+
+
+def event(record_id: str, seq: int, kind: EventType, day: date, **payload: Money | str) -> Event:
+    return Event(
+        record_id=record_id,
+        seq=seq,
+        type=kind,
+        effective_date=day,
+        payload=dict(payload),
+        source=EventSource.MIGRATION,
+        actor="system:migration",
+        recorded_at=AT,
+    )
+
+
+def gbp(amount: str) -> Money:
+    return Money(amount=Decimal(amount), currency="GBP")
+
+
+def sections(s: AssetSheet, kind: type[SheetSection]) -> list[SheetSection]:
+    return [x for x in s.sections if isinstance(x, kind)]
+
+
+def stats_of(s: AssetSheet, title: str | None = None) -> StatsSection:
+    found = [x for x in s.sections if isinstance(x, StatsSection) and x.title == title]
+    assert len(found) == 1
+    return found[0]
+
+
+def stat(section: StatsSection, stat_id: str) -> Stat:
+    (found,) = [x for x in section.stats if x.id == stat_id]
+    return found
+
+
+def events_of(s: AssetSheet) -> EventsSection:
+    (found,) = sections(s, EventsSection)
+    assert isinstance(found, EventsSection)
+    return found
+
+
+def chart_of(s: AssetSheet) -> ChartSection:
+    (found,) = sections(s, ChartSection)
+    assert isinstance(found, ChartSection)
+    return found
+
+
+def figs(node: object) -> Iterator[Fig]:
+    """Every amount in a sheet, wherever it sits."""
+    if isinstance(node, Fig):
+        yield node
+    elif isinstance(node, BaseModel):
+        for name in type(node).model_fields:
+            yield from figs(getattr(node, name))
+    elif isinstance(node, tuple):
+        parts: tuple[object, ...] = node  # pyright: ignore[reportUnknownVariableType] - a sheet's tuples hold its parts
+        for item in parts:
+            yield from figs(item)
+
+
+def asset_ids() -> list[str]:
+    _, a = read()
+    return [x.record.record_id for x in (*a.figures.holdings, *a.others) if x.spec.side.value == "asset"]
+
+
+# ---------- which sheet, and every one of them ----------
+
+
+def test_ma217_ac2_each_asset_is_drawn_by_its_kinds_sheet_in_the_stubs_order() -> None:
+    assert Counter(builder_of(holding(i)) for i in asset_ids()) == {
+        "other": 38,
+        "holding": 26,
+        "cash": 17,
+        "pension": 5,
+        "property": 4,
+        "building": 1,
+        "deposit": 1,
+        "fund": 1,
+    }
+    expected = {
+        "ppfas": "fund",
+        "sbi_fd": "deposit",
+        "home": "property",
+        "property_under_construction_1": "building",
+        "workplace_pension_1": "pension",
+        "sipp_asha": "pension",
+        "savings_account_1": "cash",
+        "cash_1": "cash",
+        "nasdaq": "holding",
+        "balanced": "holding",
+        "share_2": "holding",
+        "lic": "other",
+        "mutual_fund_1": "other",
+        "fixed_deposit_1": "other",
+    }
+    assert {i: builder_of(holding(i)) for i in expected} == expected
+
+
+@pytest.mark.parametrize("currency", CURRENCIES)
+def test_ma217_ac5_every_asset_answers_its_sheet_with_whole_figures(currency: Currency) -> None:
+    ids = asset_ids()
+    assert len(ids) == 93  # 87 open and 6 matured
+    for record_id in ids:
+        s = sheet(record_id, currency)
+        x = holding(record_id)
+        assert not s.missing
+        assert s.value == Fig(amount=x.state.value.amount.quantize(Decimal(1)), currency=x.record.ccy)
+        assert (s.alt is None) == (x.record.ccy == currency)
+        assert s.ask == f"Ask about {s.title}"
+        assert s.update == f"Update {s.title}"
+        assert s.sections
+        assert s.over.startswith(f"{s.over.split(' · ')[0]} · ")
+        for f in figs(s):
+            # A price or a NAV has its pence or paise; every other figure is whole.
+            assert f.amount.as_tuple().exponent in {0, -2}
+        priced = [st.fig for sec in sections(s, StatsSection) if isinstance(sec, StatsSection) for st in sec.stats]
+        exact = [f for f in figs(s) if f.amount.as_tuple().exponent == -2]
+        assert all(f in priced for f in exact)  # only the price or NAV stat is to the penny
+
+
+def test_ma217_ac2_an_id_with_no_asset_is_the_missing_sheet() -> None:
+    for record_id in ("no_such_record", "hdfc"):  # nothing there, and a debt
+        s = sheet(record_id, "INR")
+        assert s.missing
+        assert s.title == "Not found"
+        assert s.sub == ""  # Q3: never "Illustrative figures"
+        assert s.value == Fig(amount=Decimal(0), currency="INR")
+        assert (s.chips, s.sections, s.xirr, s.lock, s.ask, s.update) == ((), (), None, None, "", "")
+        assert s.admin
+    assert not sheet("no_such_record", member_id="mashu").admin
+
+
+def test_ma217_ac4_only_a_record_that_takes_an_xirr_wears_the_chip() -> None:
+    wears = {i for i in asset_ids() if sheet(i).xirr is not None}
+    for i in ("ppfas", "workplace_pension_1", "nps_1", "sipp_asha", "nasdaq", "mutual_fund_1", "ppf"):
+        assert i in wears
+    for i in ("home", "property_under_construction_1", "sbi_fd", "lic", "savings_account_1", "fixed_deposit_1"):
+        assert i not in wears  # Q4 a: a property's CAGR and a deposit's terms carry only their method
+
+
+def test_ma217_ac4_a_member_who_is_not_an_admin_reads_the_lock_and_no_pencil() -> None:
+    s = sheet("home", member_id="mashu")
+    assert not s.admin
+    assert s.lock == "Only an admin corrects a figure; Akash is one. Ask about any figure in the chat."
+    assert s.value_edit is None
+    assert stats_of(s, "The property").aside == "as recorded"
+    assert all(x.edit is None for x in stats_of(s, "The property").stats)
+    admin = sheet("home")
+    assert admin.lock is None
+    assert admin.value_edit is not None
+    assert stats_of(admin, "The property").aside == "tap a figure to correct it"
+
+
+def test_ma217_ac4_who_to_ask_when_there_are_two_admins_or_none() -> None:
+    reader, a = read()
+    h = a.figures
+    two = h.model_copy(update={"members": tuple(m.model_copy(update={"role": Role.ADMIN}) for m in h.members[:2])})
+    assert lock_line(two) == "Only an admin corrects a figure; Akash and Mashu are. Ask about any figure in the chat."
+    none = a.model_copy(
+        update={"figures": h.model_copy(update={"members": (Member(member_id="x", role=Role.MEMBER),)})}
+    )
+    fund = compose_asset(none, reader, "ppfas", "GBP")
+    assert events_of(fund).rows[1].note == "went through, An admin said so"
+    (ask,) = sections(compose_asset(none, reader, "saver", "GBP"), CalloutSection)
+    assert isinstance(ask, CalloutSection)
+    assert "MyPaisa asks an admin on the day" in ask.text
+
+
+# ---------- a fund on a SIP ----------
+
+
+def test_ma217_ac9_the_fund_grows_its_own_dated_flows_at_their_xirr() -> None:
+    s = sheet("ppfas")
+    assert s.title == "Parag Parikh Flexi Cap"
+    assert s.sub == "Direct Growth · MF folio · CAMS"
+    assert s.over == "Mutual fund · India · Mashu\u2019s"
+    assert s.line == "6,437.512 units \u00d7 ₹87.30, the NAV at the Fri 23 Oct close."  # S15: the figure day's close
+    assert s.secret == "6,437.512"  # noqa: S105 - the units a privacy screen hides, not a password
+    assert [c.text for c in s.chips] == ["Liquid", "SIP ₹10,000 on the 10th"]
+    assert s.chips[1].hidden == "SIP on the 10th"
+    assert s.xirr is not None
+    assert s.xirr.text == "XIRR 10.7% · From pay-ins"
+    assert [x.kind for x in s.sections] == ["chart", "stats", "events", "files"]  # no working section (2c)
+
+    chart = chart_of(s).chart
+    assert len(chart.value) == 46
+    # Each SIP grown at the XIRR they solve to ends at the value on record: the rate is what makes them meet.
+    assert abs(chart.value[-1][1] - WIDE.divide(Decimal(561_995), Decimal(600_000))) < Decimal("1E-15")
+    assert chart.dashed is not None
+    assert chart.dashed[-1] == (Decimal(1), WIDE.divide(Decimal(460_000), Decimal(600_000)))
+    assert [t.label for t in chart.ys] == ["₹2 lakh", "₹4 lakh", "₹6 lakh"]
+    assert [t.label for t in chart.xs] == ["Jan 2023", "2024", "2025", "2026", "Oct"]
+    assert [x.text for x in chart.legend] == ["Value, each SIP grown at its XIRR", "Paid in, ₹10,000 a month"]
+
+    stats = stats_of(s)
+    assert stats.cols == 3
+    assert [x.id for x in stats.stats] == ["paid", "gain", "head"]  # the XIRR stat went (S5)
+    assert stat(stats, "paid").note == "46 SIPs since Jan 2023"
+    assert stat(stats, "gain").note == "▲ 22.2% on what went in"
+    assert stat(stats, "head").label == "In pounds"
+    assert stat(stats, "head").note == "paid in £4,175"
+
+    events = events_of(s)
+    assert events.aside == "46 SIPs so far"
+    assert events.link == "All 46 in Activity"
+    assert [(e.id, e.title, e.note) for e in events.rows] == [
+        ("next", "Next: Thu 10 Dec", "MyPaisa asks an admin whether it went through"),
+        ("sip-1", "SIP · Sat 10 Oct 2026", "went through, Akash said so"),
+        ("sip-2", "SIP · Thu 10 Sep 2026", "went through"),
+        ("first", "First SIP · Tue 10 Jan 2023", "46 in all, ₹10,000 each"),
+    ]
+    (files,) = sections(s, FilesSection)
+    assert isinstance(files, FilesSection)
+    assert files.rows == ()  # S6: the made-up statement went
+
+
+def test_ma217_ac9_the_funds_stats_in_its_own_money_or_another() -> None:
+    assert [x.id for x in stats_of(sheet("ppfas", "INR")).stats] == ["paid", "gain"]
+    assert stats_of(sheet("ppfas", "INR")).cols == 2
+    assert stat(stats_of(sheet("ppfas", "EUR")), "head").label == "In euros"
+
+
+def test_ma217_ac2_a_fund_with_no_dated_flow_is_one_value_on_record() -> None:
+    reader, a = read()
+    opening = a.history["ppfas"][0]
+    s = compose_asset(with_history(a, "ppfas", (opening,)), reader, "ppfas", "GBP")
+    assert isinstance(s.sections[0], SingleSection)
+    assert stat(stats_of(s), "paid").note == "as recorded"
+    events = events_of(s)
+    assert [e.id for e in events.rows] == ["next"]
+    assert events.link is None
+    assert events.aside == "0 SIPs so far"
+    assert s.xirr is not None
+    assert s.xirr.method == "default"
+
+
+def test_ma217_ac2_a_fund_with_no_invested_figure_counts_its_flows() -> None:
+    reader, a = read()
+    s = compose_asset(changed(a, "ppfas", attrs={"invested": None}), reader, "ppfas", "GBP")
+    assert stat(stats_of(s), "paid").fig == Fig(amount=Decimal(460_000), currency="INR")
+
+
+def test_ma217_ac2_a_fund_with_no_nav_keeps_its_own_line_and_hides_its_units() -> None:
+    reader, a = read()
+    s = compose_asset(changed(a, "ppfas", attrs={"nav": None}), reader, "ppfas", "GBP")
+    assert s.line is None
+    assert s.secret == "6,437.512"  # noqa: S105 - the units a privacy screen hides, not a password
+
+
+def test_ma217_ac2_a_funds_next_sip_is_this_month_or_the_next() -> None:
+    reader, a = read()
+    later = changed(a, "ppfas", attrs={"sip_day": Decimal(28)})
+    assert events_of(compose_asset(later, reader, "ppfas", "GBP")).rows[0].title == "Next: Mon 28 Dec"
+    earlier = changed(a, "ppfas", attrs={"sip_day": Decimal(1)})
+    assert events_of(compose_asset(earlier, reader, "ppfas", "GBP")).rows[0].title == "Next: Fri 1 Jan"
+
+
+# ---------- a fixed deposit ----------
+
+
+def test_ma217_ac2_the_deposit_steps_each_quarter_to_its_maturity_value() -> None:
+    s = sheet("sbi_fd")
+    assert s.line == (
+        "₹5,00,000 at 7.1%, compounded each quarter since Tue 10 Mar 2026. Interest was last added on Thu 10 Sep."
+    )
+    assert [c.text for c in s.chips] == ["Locked until Sat 10 Mar 2029"]
+    chart = chart_of(s).chart
+    assert chart.steps is True
+    assert len(chart.value) == 13  # the principal and twelve quarters
+    assert [(d.amount, d.pre, d.below) for d in chart.dots] == [
+        (Fig(amount=Decimal(517_908), currency="INR"), "Now ", True),
+        (Fig(amount=Decimal(617_538), currency="INR"), None, None),
+    ]
+    assert [t.label for t in chart.xs] == ["Mar 2026", "Mar 2027", "Mar 2028", "Mar 2029"]
+
+    figures = stats_of(s)
+    assert stat(figures, "at").note == "£5,605 at today\u2019s rate"
+    assert stat(figures, "interest").fig == Fig(amount=Decimal(117_538), currency="INR")
+    assert stat(figures, "matures").note == "3 years from opening"
+    assert stat(stats_of(sheet("sbi_fd", "INR")), "at").note == "the engine\u2019s"
+
+    terms = stats_of(s, "Terms")
+    assert [(x.id, x.text) for x in terms.stats] == [
+        ("principal", None),
+        ("rate", "7.1%"),
+        ("opened", "10 Mar 2026"),
+        ("term", "3 years"),
+    ]
+    rate = stat(terms, "rate").edit
+    assert rate is not None
+    assert (rate.current, rate.unit) == ("7.1", "%")
+    assert all(x.edit is None for x in stats_of(sheet("sbi_fd", member_id="mashu"), "Terms").stats)
+
+    events = events_of(s)
+    assert [(e.title, e.note) for e in events.rows] == [
+        ("Interest added · Thu 10 Sep 2026", "second quarter"),
+        ("Interest added · Wed 10 Jun 2026", "first quarter"),
+        ("Opened · Tue 10 Mar 2026", "for 3 years at 7.1%"),
+    ]
+    assert events.foot == "Next interest: Thu 10 Dec 2026."
+    (ask,) = sections(s, CalloutSection)
+    assert isinstance(ask, CalloutSection)
+    assert "MyPaisa asks Akash on the day, Sat 10 Mar 2029" in ask.text
+
+
+def test_ma217_ac2_a_deposit_past_its_fourth_quarter_or_its_end() -> None:
+    reader, a = read()
+    long_ago = changed(a, "sbi_fd", attrs={"opened": "2024-03-10", "maturity_date": "2026-09-10"})
+    s = compose_asset(long_ago, reader, "sbi_fd", "GBP")
+    events = events_of(s)
+    notes = [e.note for e in events.rows]
+    assert notes[:6] == ["a quarter"] * 6  # the tenth to the fifth, newest first
+    assert notes[6:] == [
+        "fourth quarter",
+        "third quarter",
+        "second quarter",
+        "first quarter",
+        "for 3 years at 7.1%",
+    ]  # 30 months: 2.5 years, a half up
+    assert events.foot is None  # nothing left to add
+
+
+# ---------- a property ----------
+
+
+def test_ma217_ac2_a_home_its_mortgage_its_halves_and_its_next_valuation() -> None:
+    s = sheet("home")
+    assert s.sub == "Locked · valued Thu 30 Apr"
+    assert s.value_note == "valued Thu 30 Apr"
+    assert [c.text for c in s.chips] == ["Locked", "Valuation due Sun 6 Dec"]
+    stats = stats_of(s, "The property")
+    assert [x.id for x in stats.stats] == ["bought", "gain", "mortgage", "equity", "half", "valued"]
+    assert stat(stats, "gain").note == "▲ 25.8% on the price"
+    assert stat(stats, "mortgage").label == "Mortgage on it"
+    assert stat(stats, "mortgage").note == "Nationwide, joint"  # the board's link by id (S9)
+    assert stat(stats, "half").note == "Akash\u2019s and Mashu\u2019s"
+    assert stat(stats, "valued").note == "due again Sun 6 Dec"
+    assert [(e.id, e.note) for e in events_of(s).rows] == [
+        ("checkin", "Is £415,000 still about right? Not answered yet"),
+        ("valued", "Akash, in the chat"),
+        ("bought", "Akash and Mashu, half each"),
+    ]
+    chart = chart_of(s).chart
+    assert chart.steps is False
+    assert [t.label for t in chart.ys] == ["£400k"]
+    assert [t.label for t in chart.xs] == ["Jun 2021", "2024", "Dec 2026"]
+
+
+def test_ma217_ac2_a_property_overdue_its_loan_and_one_bought_unrecorded() -> None:
+    pune = sheet("pune")
+    assert [c.text for c in pune.chips] == ["Locked", "Valuation overdue since 15 Jul"]
+    stats = stats_of(pune, "The property")
+    assert stat(stats, "mortgage").label == "Loan on it"
+    assert stat(stats, "mortgage").note == "HDFC, Akash\u2019s"
+    assert stat(stats, "valued").note == "overdue since Wed 15 Jul"
+    tattvam = stats_of(sheet("property_1"), "The property")
+    assert stat(tattvam, "gain").note == "▲ 0.0% on the price"  # bought on no recorded day: at its value, today
+    assert stat(tattvam, "mortgage").note == "SBI, Akash\u2019s"
+    assert stat(tattvam, "valued").note == "the one valuation on record"
+    assert stat(stats_of(sheet("property_2"), "The property"), "mortgage").note == "none on record"
+
+
+def test_ma217_ac2_a_property_below_its_price_shows_the_loss() -> None:
+    reader, a = read()
+    s = compose_asset(changed(a, "home", attrs={"bought_for": gbp("500000")}), reader, "home", "GBP")
+    gain = stat(stats_of(s, "The property"), "gain")
+    assert gain.up is False
+    assert gain.fig == Fig(amount=Decimal(-85_000), currency="GBP", pre="▼ ")
+    assert gain.note == "▼ 17.0% on the price"
+
+
+# ---------- a flat being built ----------
+
+
+def test_ma217_ac2_a_flat_being_built_shows_what_is_paid_and_no_stages() -> None:
+    s = sheet("property_under_construction_1")
+    assert s.sub == "Being built · possession 2029"
+    assert s.line == (
+        "₹34,13,684 paid towards ₹98,30,000 so far: the stages due by the end of 2026 are assumed paid by today."
+    )
+    assert [c.text for c in s.chips] == ["Locked", "Possession 2029", "An estimate"]
+    assert [x.kind for x in s.sections] == ["single", "stats", "files"]  # Q1 c: no payment schedule
+    stats = stats_of(s, "The flat")
+    assert [(x.id, x.note) for x in stats.stats] == [
+        ("paid", "towards the price"),
+        ("price", "£89,218 at today\u2019s rate"),
+        ("left", "by possession, 2029"),
+        ("loan", "drawn of ₹71,40,000 sanctioned"),
+        ("half", "Akash\u2019s, Mashu\u2019s and Mani\u2019s"),
+    ]
+    assert s.value_edit is None  # paid stage by stage: nothing to correct
+
+
+def test_ma217_ac2_a_flat_being_built_with_little_on_record() -> None:
+    reader, a = read()
+    bare = changed(
+        a,
+        "property_under_construction_1",
+        attrs={"at_completion": None, "expected_possession": None, "estimate": None, "estimate_basis": None},
+    )
+    bare = changed(bare, "home_loan_2", attrs={"sanctioned": None})
+    s = compose_asset(bare, reader, "property_under_construction_1", "INR")
+    assert s.sub == "Being built"
+    assert s.line is not None
+    assert s.line.startswith("₹34,13,684 paid towards the price so far: paid towards the price so far")
+    stats = stats_of(s, "The flat")
+    assert [x.id for x in stats.stats] == ["paid", "loan", "half"]
+    assert stat(stats, "loan").note == "Home loan · SBI (Merlin Ivy, pre-EMI), Akash\u2019s"
+    assert [c.text for c in s.chips] == ["Locked"]
+    alone = changed(bare, "home_loan_2", attrs={"linked": None})
+    alone = changed(alone, "property_under_construction_1", owners=(Owner(member="akash", share_pct=Decimal(100)),))
+    stats = stats_of(compose_asset(alone, reader, "property_under_construction_1", "INR"), "The flat")
+    assert [x.id for x in stats.stats] == ["paid"]
+
+
+# ---------- a pension ----------
+
+
+def test_ma217_ac3_a_pension_joins_its_two_dated_valuations_at_their_xirr() -> None:
+    s = sheet("workplace_pension_1")
+    assert s.sub == "Locked until 57 · valued Wed 2 Sep"
+    chart = chart_of(s).chart
+    assert [t.label for t in chart.ys] == ["£40k", "£60k"]
+    assert [t.label for t in chart.xs] == ["Jan 2025", "2026", "Sep 2026"]
+    assert [d.amount for d in chart.dots] == [
+        Fig(amount=Decimal(48_440), currency="GBP"),
+        Fig(amount=Decimal(64_396), currency="GBP"),
+    ]
+    assert [x.text for x in chart.legend] == ["The two dated valuations, joined at 18.8% a year"]
+    assert chart.aria == "The two dated valuations from Mon 6 Jan 2025 to Wed 2 Sep 2026, joined at 18.8% a year"
+    assert len(chart.value) == 21  # the first, each month between, the newest
+    assert stat(stats_of(s, "The pension"), "valued").note == "the newer of 2 dated valuations"
+    assert stats_of(s, "The pension").note == "A pension counts as locked until the age it unlocks."
+    events = events_of(s)
+    assert events.aside == "3 on record"
+    # The seed's empty opening on 6 Jan 2025 is not a valuation: only the figures are listed (Q1 b).
+    assert [(e.id, e.title, e.note, e.fig) for e in events.rows] == [
+        (
+            "valued-2026-09-02",
+            "Valuation · Wed 2 Sep 2026",
+            "the newest statement",
+            Fig(amount=Decimal(64_396), currency="GBP"),
+        ),
+        (
+            "valued-2025-01-06",
+            "Valuation · Mon 6 Jan 2025",
+            "an earlier statement",
+            Fig(amount=Decimal(48_440), currency="GBP"),
+        ),
+        (
+            "undated",
+            "A figure with no date",
+            "a figure from an old sheet; XIRR leaves it out",
+            Fig(amount=Decimal(38_752), currency="GBP"),
+        ),
+    ]
+    assert all(e.sub is not None for e in events_of(sheet("workplace_pension_1", "INR")).rows)
+
+
+def test_ma217_ac3_a_pension_with_one_valuation_is_one_value() -> None:
+    s = sheet("nps_1")
+    assert isinstance(s.sections[0], SingleSection)
+    assert stat(stats_of(s, "The pension"), "valued").note == "the one valuation on record"
+    events = events_of(s)
+    assert events.aside == "1 event"
+    (row,) = events.rows
+    assert (row.title, row.note) == ("Valuation · Thu 8 Oct 2026", "the value on record")
+    assert row.sub == Fig(amount=Decimal(4381), currency="GBP")
+    assert s.xirr is not None
+    assert s.xirr.method == "default"
+    sipp = sheet("sipp_asha")  # a pension that grows from pay-ins: its figure is its one valuation
+    (only,) = events_of(sipp).rows
+    assert only.title == "Valuation · Wed 30 Sep 2026"
+
+
+def test_ma217_ac3_three_dated_valuations_join_the_first_and_the_newest() -> None:
+    reader, a = read()
+    history = a.history["workplace_pension_1"]
+    between = event("workplace_pension_1", len(history) + 1, EventType.VALUATION, date(2025, 9, 1), value=gbp("55000"))
+    s = compose_asset(with_history(a, "workplace_pension_1", (*history, between)), reader, "workplace_pension_1", "GBP")
+    assert stat(stats_of(s, "The pension"), "valued").note == "the newest of 3 dated valuations"
+    chart = chart_of(s).chart
+    assert len(chart.dots) == 3
+    assert chart.legend[0].text.startswith("The three dated valuations, joined at ")
+    assert events_of(s).aside == "4 on record"
+
+
+def test_ma217_ac3_valuations_with_no_xirr_are_joined_as_they_are() -> None:
+    reader, a = read()
+    opening = event("workplace_pension_1", 1, EventType.OPENING, date(2026, 8, 1), value=gbp("100"))
+    newest = event("workplace_pension_1", 2, EventType.VALUATION, date(2026, 9, 2), value=gbp("64396"))
+    s = compose_asset(with_history(a, "workplace_pension_1", (opening, newest)), reader, "workplace_pension_1", "GBP")
+    chart = chart_of(s).chart
+    assert len(chart.value) == 2
+    assert chart.legend[0].text == "The two dated valuations"
+    assert s.xirr is not None
+    assert s.xirr.text == "XIRR · Not worked out"
+
+
+# ---------- a priced holding, cash and the rest ----------
+
+
+def test_ma217_ac2_a_priced_holding_is_its_units_times_the_close() -> None:
+    nasdaq = sheet("nasdaq")
+    assert nasdaq.line == "0.4983 shares \u00d7 £1,027.40, the price at the Tue 1 Dec close."
+    assert nasdaq.secret == "0.4983"  # noqa: S105 - the units, not a password
+    stats = stats_of(nasdaq, "The holding")
+    assert stats.aside == "tap the shares to correct them"
+    assert [(x.label, x.note) for x in stats.stats] == [
+        ("Shares", "in the ISA"),
+        ("Price", "the Tue 1 Dec close"),
+        ("Whose", "all of it"),
+    ]
+    assert stat(stats, "price").fig == Fig(amount=Decimal("1027.40"), currency="GBP")
+    assert events_of(nasdaq).rows[0].note == "0.4983 shares \u00d7 £1,027.40"
+    balanced = sheet("balanced")
+    assert balanced.line == "1234.518 units \u00d7 £18.57, the NAV at the Tue 1 Dec close."
+    assert stat(stats_of(balanced, "The holding"), "units").label == "Units"
+    assert stat(stats_of(sheet("robotics"), "The holding"), "units").note == "in the general investment account"
+    assert stat(stats_of(sheet("share_2"), "The holding"), "units").note == "in the Demat · HDFC Securities"
+    assert stat(stats_of(sheet("share_2"), "The holding"), "whose").note == "shared"
+    member = stats_of(sheet("nasdaq", member_id="mashu"), "The holding")
+    assert member.aside == "as recorded"
+    assert stat(member, "units").edit is None
+
+
+def test_ma217_ac2_a_holding_with_no_account_and_no_price_day() -> None:
+    reader, a = read()
+    bare = changed(a, "nasdaq", attrs={"account": None})
+    rates = bare.figures.rates.model_copy(update={"prices_close": None})
+    bare = bare.model_copy(update={"figures": bare.figures.model_copy(update={"rates": rates})})
+    s = compose_asset(bare, reader, "nasdaq", "GBP")
+    assert stat(stats_of(s, "The holding"), "units").note == "in the account"
+    assert s.line == "0.4983 shares \u00d7 £1,027.40, the price at the Tue 1 Dec close."  # the rates' own day
+
+
+def test_ma217_ac2_cash_is_liquid_now_as_recorded() -> None:
+    account = sheet("savings_account_1")
+    assert account.value_note == "as recorded"
+    assert stat(stats_of(account, "The account"), "access").text == "Instant"
+    assert stats_of(account, "The account").aside == "tap the balance to correct it"
+    assert events_of(account).rows[0].title == "Balance on record"
+    assert stat(stats_of(sheet("cash_1"), "The account"), "access").text == "A pot"
+    assert stat(stats_of(sheet("savings_account_12"), "The account"), "whose").note == "shared"
+
+
+def test_ma217_ac2_any_other_record_shows_the_figures_it_holds() -> None:
+    lic = stats_of(sheet("lic", "INR"), "The record")
+    assert [(x.id, x.note) for x in lic.stats] == [
+        ("assured", "paid at maturity"),
+        ("premium", "next Sun 28 Mar 2027"),
+        ("matures", "MyPaisa asks on the day"),
+        ("value", "surrender value"),
+        ("whose", "all of it"),
+    ]
+    assert stat(lic, "premium").fig == Fig(amount=Decimal(42_000), currency="INR", post=" a year")
+    fund = stats_of(sheet("mutual_fund_1"), "The record")
+    assert [x.id for x in fund.stats] == ["value", "whose"]  # "XIRR Not yet" went (S5)
+    saver = sheet("saver")
+    assert stat(stats_of(saver, "The record"), "matures").note == "within the year"
+    (ask,) = sections(saver, CalloutSection)
+    assert isinstance(ask, CalloutSection)
+    assert (
+        ask.text == "Renew it, or pay it out: nothing is decided yet. MyPaisa asks Mashu on the day, Mon 14 Dec 2026."
+    )
+    ppf = stats_of(sheet("ppf"), "The record")
+    assert stat(ppf, "rate").text == "7.1%"
+    assert stat(ppf, "rate").note == "a year, credited each 31 Mar"
+    matured = sheet("fixed_deposit_1", "INR")
+    assert [c.text for c in matured.chips] == ["Matured"]
+    assert matured.sub == "Matured · SBI FD"
+    assert stat(stats_of(matured, "The record"), "matures").note == "matured"
+    assert stat(stats_of(matured, "The record"), "at").note == "the engine\u2019s"
+
+
+def test_ma217_ac2_a_records_premium_rate_and_maturity_when_it_holds_less() -> None:
+    reader, a = read()
+    bare = changed(a, "lic", attrs={"premium_due": None})
+    bare = changed(bare, "ppf", attrs={"credited": None})
+    assert stat(stats_of(compose_asset(bare, reader, "lic", "GBP"), "The record"), "premium").note == "each year"
+    assert stat(stats_of(compose_asset(bare, reader, "ppf", "GBP"), "The record"), "rate").note == "a year"
+
+
+# ---------- the small words ----------
+
+
+def test_ma217_ac2_the_liquid_chip_names_how_a_record_can_be_reached() -> None:
+    assert liquid_chip(holding("nasdaq")).text == "Liquid"
+    assert liquid_chip(holding("kvp_1")).text == "Matured"  # from its status, though the seed holds it liquid
+    assert liquid_chip(holding("nps_1")).text == "Locked until 60"
+    assert liquid_chip(holding("lic")).text == "Locked until Fri 28 Mar 2031"
+    assert liquid_chip(holding("home")).text == "Locked"
+    locked = holding("nasdaq").model_copy(
+        update={"record": holding("nasdaq").record.model_copy(update={"liquidity": Liquidity.LOCKED})}
+    )
+    assert liquid_chip(locked).text == "Locked"
+
+
+def test_ma217_ac2_whose_a_record_is_with_its_real_split() -> None:
+    assert sheet("share_2").over == "Share · India · Akash 74.51% and Mashu 25.49%"
+    assert sheet("property_under_construction_1").over.endswith("Akash, Mashu and Mani, a third each")
+    assert stat(stats_of(sheet("savings_account_12"), "The account"), "whose") == Stat(
+        id="whose", label="Whose", text="Akash and Mashu, half each", note="shared"
+    )
+
+
+def test_ma217_ac2_a_loans_lender_comes_from_its_name() -> None:
+    assert lender_of("Home loan · SBI (Tattvam)") == "SBI"
+    assert lender_of("Mortgage · Nationwide") == "Nationwide"
+    assert lender_of("Mortgage") == "Mortgage"
+    assert lender_of("Loan · HDFC (Pune) · joint") == "HDFC"
+    assert lender_of("Loan · HDFC ()") == "HDFC ()"  # an empty note is not one
+    assert lender_of("Loan · HDFC (a\nb)") == "HDFC (a\nb)"  # nor one across a line
+
+
+def test_ma217_ac2_counts_percentages_and_the_year_ahead_in_words() -> None:
+    assert [count_word(n) for n in (1, 2, 12, 13, 0)] == ["one", "two", "twelve", "13", "0"]
+    assert pct_of(Decimal(101_995), Decimal(460_000)) == "22.2%"
+    assert pct_of(Decimal(1), Decimal(0)) == "0.0%"
+    assert pct_of(Decimal(-1), Decimal(40)) == "-2.5%"

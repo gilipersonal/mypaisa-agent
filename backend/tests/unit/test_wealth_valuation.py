@@ -168,6 +168,9 @@ def test_an_event_the_kind_does_not_take_is_refused(savings: RecordState) -> Non
         (EventType.BUY, {"amount": gbp("1"), "units": Decimal(0)}, "units"),
         (EventType.BUY, {"amount": gbp("1"), "units": True}, "units"),
         (EventType.FEE, {"amount": gbp("1"), "note": 5}, "note"),
+        (EventType.VALUATION, {"value": gbp("1"), "note": 5}, "a note is text"),
+        (EventType.VALUATION, {"value": gbp("1"), "note": "n" * 501}, "at most 500"),
+        (EventType.BALANCE_CHECKPOINT, {"value": gbp("1"), "note": "a statement"}, "takes no note"),
         (EventType.CLOSURE, {"status": "deleted"}, "closed or sold"),
         (EventType.RATE_CHANGE, {"rate": "high"}, "a number"),
     ],
@@ -197,6 +200,18 @@ def test_payloads_that_fit_come_back_in_their_stored_shapes(savings: RecordState
     assert check_event(SAVINGS, savings, EventType.CLOSURE, {"status": "sold"}, "GBP") == {"status": "sold"}
     deposit = apply(FIXED_DEPOSIT, None, opened_deposit())
     assert check_event(FIXED_DEPOSIT, deposit, EventType.MATURITY, {}, "INR") == {}
+
+
+def test_ma217_a_valuation_says_what_it_was_and_the_fold_reads_only_its_figure(savings: RecordState) -> None:
+    """MA-217 (Arun's Q1 b): a valuation takes an optional note, text of at most 500 characters, stored as sent; the
+    fold leaves the state as the same valuation with no note leaves it."""
+    noted: dict[str, object] = {"value": gbp("2100.00"), "note": "n" * 500}
+    assert check_event(SAVINGS, savings, EventType.VALUATION, noted, "GBP") == noted
+    assert check_event(SAVINGS, savings, EventType.VALUATION, {"value": gbp("1")}, "GBP") == {"value": gbp("1")}
+    with_note = fold(SAVINGS, [opened_savings(), event(2, EventType.VALUATION, noted)])
+    without = fold(SAVINGS, [opened_savings(), event(2, EventType.VALUATION, {"value": gbp("2100.00")})])
+    assert with_note == without
+    assert "note" not in with_note.attrs
 
 
 def test_a_rate_change_on_a_kind_written_without_a_rate_is_refused(savings: RecordState) -> None:

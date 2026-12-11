@@ -1,0 +1,475 @@
+{
+  "admin": true,
+  "adminName": "Akash",
+  "currency": "GBP",
+  "empty": false,
+  "filters": {
+    "country": "all",
+    "kind": "all",
+    "matures": "later"
+  },
+  "groups": [
+    {
+      "count": 5,
+      "id": "pensions",
+      "label": "Pensions · 5",
+      "line": "1 from valuations · 4 at the default",
+      "name": "Pensions",
+      "noun": {
+        "many": "pensions",
+        "one": "pension"
+      },
+      "rows": [
+        {
+          "fig": {
+            "amount": "86400",
+            "currency": "GBP"
+          },
+          "href": "/assets/pension_arun",
+          "id": "pension_arun",
+          "lead": "AV",
+          "name": "Workplace pension · Aviva",
+          "note": "Akash · unlocks at 57",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "64396",
+            "currency": "GBP"
+          },
+          "href": "/assets/workplace_pension_1",
+          "id": "workplace_pension_1",
+          "lead": "WO",
+          "name": "Workplace pension · Aviva",
+          "note": "Akash · unlocks at 57",
+          "xirr": {
+            "method": "valuation_xirr",
+            "text": "XIRR 18.8% · From valuations",
+            "tone": "neutral"
+          }
+        },
+        {
+          "fig": {
+            "amount": "31250",
+            "currency": "GBP"
+          },
+          "href": "/assets/sipp_asha",
+          "id": "sipp_asha",
+          "lead": "VG",
+          "name": "SIPP · Vanguard",
+          "note": "Mashu · unlocks at 57",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "16535",
+            "currency": "GBP"
+          },
+          "href": "/assets/workplace_pension_2",
+          "id": "workplace_pension_2",
+          "lead": "WO",
+          "name": "Workplace pension",
+          "note": "Mashu · unlocks at 57",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "4381",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "482679",
+            "currency": "INR"
+          },
+          "href": "/assets/nps_1",
+          "id": "nps_1",
+          "lead": "NP",
+          "name": "NPS · Mashu",
+          "note": "Mashu · India · unlocks at 60",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        }
+      ],
+      "share": 0.17221645627138615,
+      "shareText": "17.2%",
+      "tone": "c2",
+      "total": {
+        "amount": "202962",
+        "currency": "GBP"
+      }
+    },
+    {
+      "all": {
+        "href": "/assets/kind/deposits",
+        "label": "Show all 6 deposits"
+      },
+      "count": 6,
+      "id": "deposits",
+      "label": "Deposits · 6",
+      "line": "All in India",
+      "name": "Deposits",
+      "noun": {
+        "many": "deposits",
+        "one": "deposit"
+      },
+      "rest": {
+        "narrow": {
+          "label": "The other 1 deposit",
+          "total": {
+            "amount": "3394",
+            "currency": "GBP"
+          }
+        }
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "6126",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "675000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_4",
+          "id": "endowment_4",
+          "lead": "LI",
+          "name": "LIC Jeevan Anand, second policy",
+          "note": "Akash · India · matures Dec 2045",
+          "period": "later",
+          "when": "2045-12-22"
+        },
+        {
+          "alt": {
+            "amount": "5754",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "634000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_2",
+          "id": "endowment_2",
+          "lead": "LI",
+          "name": "LIC Jeevan Anand",
+          "note": "Akash · India · matures Mar 2041",
+          "period": "later",
+          "when": "2041-03-13"
+        },
+        {
+          "alt": {
+            "amount": "5455",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "601000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_1",
+          "id": "endowment_1",
+          "lead": "LI",
+          "name": "LIC Jeevan Labh",
+          "note": "Akash · India · matures Apr 2034",
+          "period": "later",
+          "when": "2034-04-29"
+        },
+        {
+          "alt": {
+            "amount": "4774",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "526000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_3",
+          "id": "endowment_3",
+          "lead": "LI",
+          "name": "LIC New Money Back Policy",
+          "note": "Akash · India · matures Sep 2041",
+          "period": "later",
+          "when": "2041-09-09"
+        },
+        {
+          "alt": {
+            "amount": "4039",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "445000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_5",
+          "id": "endowment_5",
+          "lead": "LI",
+          "name": "LIC New Endowment Plan",
+          "note": "Akash · India · matures Dec 2033",
+          "period": "later",
+          "when": "2033-12-07"
+        },
+        {
+          "alt": {
+            "amount": "3394",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "374000",
+            "currency": "INR"
+          },
+          "href": "/assets/ulip_1",
+          "id": "ulip_1",
+          "lead": "HD",
+          "name": "HDFC Life Combo Sanchay (ULIP)",
+          "note": "Akash · India · matures Oct 2035",
+          "period": "later",
+          "when": "2035-10-08"
+        }
+      ],
+      "share": 0.025067355477816012,
+      "shareText": "2.5%",
+      "tone": "c5",
+      "total": {
+        "amount": "29542",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "head": "87 assets in the UK and India",
+  "matching": "11 of 87 records",
+  "menus": [
+    {
+      "heading": "Kind",
+      "id": "kind",
+      "label": "Kind",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "All kinds"
+        },
+        {
+          "count": 5,
+          "id": "property",
+          "title": "Property"
+        },
+        {
+          "count": 5,
+          "id": "pensions",
+          "title": "Pensions"
+        },
+        {
+          "count": 30,
+          "id": "investments",
+          "title": "Investments"
+        },
+        {
+          "count": 30,
+          "id": "deposits",
+          "title": "Deposits"
+        },
+        {
+          "count": 17,
+          "id": "cash",
+          "title": "Cash"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "Where a record is held. Each is counted in its own currency; the totals are in the head’s.",
+      "heading": "Country",
+      "id": "country",
+      "label": "Country",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "UK and India"
+        },
+        {
+          "count": 16,
+          "id": "UK",
+          "sub": "held in pounds",
+          "title": "United Kingdom"
+        },
+        {
+          "count": 71,
+          "id": "IN",
+          "sub": "held in rupees",
+          "title": "India"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.",
+      "heading": "Matures or unlocks",
+      "id": "matures",
+      "label": "Matures",
+      "options": [
+        {
+          "count": 87,
+          "id": "any",
+          "title": "Any time"
+        },
+        {
+          "count": 11,
+          "id": "year",
+          "sub": "by Thu 2 Dec 2027",
+          "title": "Within a year"
+        },
+        {
+          "count": 11,
+          "id": "five",
+          "sub": "by Tue 2 Dec 2031",
+          "title": "1 to 5 years"
+        },
+        {
+          "count": 11,
+          "id": "later",
+          "sub": "5 pensions, at 57 and 60",
+          "title": "After 5 years"
+        },
+        {
+          "count": 54,
+          "id": "none",
+          "sub": "nothing matures or unlocks",
+          "title": "No date"
+        }
+      ],
+      "value": "later",
+      "valueLabel": "After 5 years"
+    }
+  ],
+  "summary": {
+    "foot": "Filters only change the view. Clear them to see all 87 records again; nothing here changes a record.",
+    "hero": {
+      "aside": "",
+      "line": "In pounds at £1 = ₹110.18 (ECB, Tue 1 Dec)",
+      "over": "Matching · 11 of 87 records",
+      "parts": [
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "liquid",
+          "label": "Liquid now",
+          "note": "none"
+        },
+        {
+          "fig": {
+            "amount": "29543",
+            "currency": "GBP"
+          },
+          "id": "fixed",
+          "label": "Fixed term",
+          "note": "6 records"
+        },
+        {
+          "fig": {
+            "amount": "202961",
+            "currency": "GBP"
+          },
+          "id": "locked",
+          "label": "Locked",
+          "note": "5 records"
+        }
+      ],
+      "total": {
+        "amount": "232504",
+        "currency": "GBP"
+      },
+      "under": "matures or unlocks after 5 years"
+    },
+    "maturing": {
+      "foot": "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.",
+      "rows": [
+        {
+          "fig": {
+            "amount": "1125000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_5",
+          "note": "Wed 7 Dec 2033 · Akash · premium ₹27,000 a year",
+          "subText": "sum assured",
+          "title": "LIC New Endowment Plan"
+        },
+        {
+          "fig": {
+            "amount": "650000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_1",
+          "note": "Sat 29 Apr 2034 · Akash · premium ₹45,000 a year",
+          "subText": "sum assured",
+          "title": "LIC Jeevan Labh"
+        },
+        {
+          "fig": {
+            "amount": "675000",
+            "currency": "INR"
+          },
+          "icon": "calendar",
+          "id": "ulip_1",
+          "note": "Mon 8 Oct 2035 · Akash · outcome still to be asked",
+          "sub": {
+            "amount": "6126",
+            "currency": "GBP"
+          },
+          "title": "HDFC Life Combo Sanchay (ULIP)"
+        },
+        {
+          "fig": {
+            "amount": "725000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_2",
+          "note": "Wed 13 Mar 2041 · Akash · premium ₹18,000 a year",
+          "subText": "sum assured",
+          "title": "LIC Jeevan Anand"
+        },
+        {
+          "fig": {
+            "amount": "1350000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_3",
+          "note": "Mon 9 Sep 2041 · Akash · premium ₹49,000 a year",
+          "subText": "sum assured",
+          "title": "LIC New Money Back Policy"
+        },
+        {
+          "fig": {
+            "amount": "1350000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_4",
+          "note": "Fri 22 Dec 2045 · Akash · premium ₹57,500 a year",
+          "subText": "sum assured",
+          "title": "LIC Jeevan Anand, second policy"
+        }
+      ]
+    }
+  }
+}

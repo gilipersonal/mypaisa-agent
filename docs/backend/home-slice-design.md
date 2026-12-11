@@ -1,6 +1,6 @@
 # Home, end to end: the backend design
 
-10 Dec 2026 (MA-387, MA-388). Section 5a, the local stack in Docker, is built (MA-387), and so is the registry's core in section 3, with `Money` (MA-270, 10 Dec 2026). MA-27 and MA-33 (PR #206) built the household's records: the models in `domain/` (`KindSpec`, `Record` with its `owners`, `Event`, `RecordState`, `AuditEvent`, `Member`, and the read rule in `access.py`), the fold in `wealth/valuation.py` (`last_figure` and `fixed_maturity`), the ports in `repositories/records.py`, their adapters in `registry/records.py`, the one write service `services/records.py` and the reads in `services/record_queries.py`. MA-110 built the seed (section 5). MA-388 built the rest of H1 (section 2), on the laptop: the composition root `api/container.py`, `CurrentMember` refusing every request until MA-75 with the local app's override beside it, the three routes in `api/routers/wealth.py`, the services in `services/home.py` and the viewer's mask in `services/masking.py`, the wealth maths and composers in `wealth/`, the rates item and the seed writing it, the parity gate (section 6) and the web app's switch (section 7). The rest (H2 to H4, and Assets in section 12) is not built yet. ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
+10 Dec 2026 (MA-387, MA-388). Section 5a, the local stack in Docker, is built (MA-387), and so is the registry's core in section 3, with `Money` (MA-270, 10 Dec 2026). MA-27 and MA-33 (PR #206) built the household's records: the models in `domain/` (`KindSpec`, `Record` with its `owners`, `Event`, `RecordState`, `AuditEvent`, `Member`, and the read rule in `access.py`), the fold in `wealth/valuation.py` (`last_figure` and `fixed_maturity`), the ports in `repositories/records.py`, their adapters in `registry/records.py`, the one write service `services/records.py` and the reads in `services/record_queries.py`. MA-110 built the seed (section 5). MA-388 built the rest of H1 (section 2), on the laptop: the composition root `api/container.py`, `CurrentMember` refusing every request until MA-75 with the local app's override beside it, the three routes in `api/routers/wealth.py`, the services in `services/home.py` and the viewer's mask in `services/masking.py`, the wealth maths and composers in `wealth/`, the rates item and the seed writing it, the parity gate (section 6) and the web app's switch (section 7). MA-217 built Assets on the same layers, on the laptop (section 12, 11 Dec 2026). The rest (H2 to H4) is not built yet. ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
 dependency injection, a repository layer and a service layer, and the best known techniques for agents.
 
 ## 1. What Home asks for
@@ -66,11 +66,11 @@ registry (boto3: DynamoDB, later S3, SSM)  implements the ports; only the compos
 
 | Layer | Package | Holds | May import |
 | --- | --- | --- | --- |
-| Domain | `domain/` | Frozen Pydantic v2 models. Built (MA-270, MA-27, MA-33): `Money` (a `Decimal` and a `Currency`), `Member`, `Role`, `KindSpec`, `Record`, `Owner`, `Event`, `RecordState`, `AuditEvent`. Built (MA-388): `DayRates` (`rates.py`), what Home is composed from (`home.py`: `Holding`, `HouseholdFigures`, `Reader`), the Overview and What we own and owe documents (`overview.py`, mirrored from `web/src/lib/wealth/overview.ts`), `Member.joined_at` and the reader's tabs (`access.py`, `tabs`) | nothing of ours |
-| Wealth maths | `wealth/` (MA-27) | Pure functions. Built (MA-27): the valuation method library's `last_figure` and `fixed_maturity`, with the fold of a record's events (`accrual`, `amortising` and `market_priced` in their phases). Built (MA-388): FX conversion (`fx.py`), the stub's rounding in Decimal (`rounding.py`), owners' shares (`shares.py`), totals by member, kind, country and liquidity (`totals.py`), the words (`words.py`, and `record_words.py`: household-v5's board words keyed to its record ids, ported as they are until they become record data), the rows (`rows.py`), and the composers that turn totals into the Overview document and the ring (`home.py`, `own_owe.py`) | `domain` |
-| Ports | `repositories/` | `Protocol`s. Built (MA-27): `RecordRepository`, `KindRepository`, `MemberRepository`, `EventQueries`, `UnitOfWork`, `Clock`, `IdSource`. Built (MA-110): `HouseholdRepository`. Built (MA-388): `RatesRepository`, `KindRepository.all`, `RecordRepository.states` and `UnitOfWork.put_rates`. Planned: `AuditLog`, reading the audit rows back (MA-28) | `domain` |
-| Adapters | `registry/` (MA-270, MA-27) | Built (MA-270): `keys.py`, `serde.py` (each field read from the model, so a `Decimal` stays a number, no float at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its hash-chained audit row), `pagination.py` (HMAC-signed cursors; the key's SSM parameter is MA-392). Built (MA-27): `records.py`, one class per records port (kinds, members, records, the history's questions, the unit of work), storing the records, kinds, events and views modelled in `domain/`; the one write service is `services/records.py`, with a minimal `AuditEvent` (`domain/audit.py`) that MA-28 completes. Built (MA-388): the rates port (`DynamoRates`, the `FX#<day>` item) and `put_rates` | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
-| Services | `services/` | The use cases. Built (MA-27): `RecordWriteService` (`services/records.py`), `RecordQueryService` (`services/record_queries.py`). Built (MA-388): `HomeReader`, `OverviewService`, `OwnOweService` and `RatesService` (`services/home.py`), the viewer's mask (`services/masking.py`), and `set_rates` in the write service. Planned: H2's correction route calls the one write service. Each takes its ports by constructor and returns domain objects. They know nothing of HTTP | `repositories`, `wealth`, `domain`, `core` |
+| Domain | `domain/` | Frozen Pydantic v2 models. Built (MA-270, MA-27, MA-33): `Money` (a `Decimal` and a `Currency`), `Member`, `Role`, `KindSpec`, `Record`, `Owner`, `Event`, `RecordState`, `AuditEvent`. Built (MA-388): `DayRates` (`rates.py`), what Home is composed from (`home.py`: `Holding`, `HouseholdFigures`, `Reader`), the Overview and What we own and owe documents (`overview.py`, mirrored from `web/src/lib/wealth/overview.ts`), `Member.joined_at` and the reader's tabs (`access.py`, `tabs`). Built (MA-217): the Assets page and one asset's sheet (`assets.py`, `asset_sheet.py`, mirrored from `web/src/lib/wealth/records.ts`) | nothing of ours |
+| Wealth maths | `wealth/` (MA-27) | Pure functions. Built (MA-27): the valuation method library's `last_figure` and `fixed_maturity`, with the fold of a record's events (`accrual`, `amortising` and `market_priced` in their phases). Built (MA-388): FX conversion (`fx.py`), the stub's rounding in Decimal (`rounding.py`), owners' shares (`shares.py`), totals by member, kind, country and liquidity (`totals.py`), the words (`words.py`, and `record_words.py`: household-v5's board words keyed to its record ids, ported as they are until they become record data), the rows (`rows.py`), and the composers that turn totals into the Overview document and the ring (`home.py`, `own_owe.py`). Built (MA-217): a record's growth (`returns.py`, section 12), the method chip, its working and the methods card (`xirr_words.py`), money as words (`money_text.py`), and the composers of the Assets page and one asset's sheet (`assets.py`, `asset_sheet.py`), with their charts (`charts.py`) and a deposit's quarters (`deposits.py`) | `domain` |
+| Ports | `repositories/` | `Protocol`s. Built (MA-27): `RecordRepository`, `KindRepository`, `MemberRepository`, `EventQueries`, `UnitOfWork`, `Clock`, `IdSource`. Built (MA-110): `HouseholdRepository`. Built (MA-388): `RatesRepository`, `KindRepository.all`, `RecordRepository.states` and `UnitOfWork.put_rates`. Built (MA-217): `RecordRepository.all_events`. Planned: `AuditLog`, reading the audit rows back (MA-28) | `domain` |
+| Adapters | `registry/` (MA-270, MA-27) | Built (MA-270): `keys.py`, `serde.py` (each field read from the model, so a `Decimal` stays a number, no float at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its hash-chained audit row), `pagination.py` (HMAC-signed cursors; the key's SSM parameter is MA-392). Built (MA-27): `records.py`, one class per records port (kinds, members, records, the history's questions, the unit of work), storing the records, kinds, events and views modelled in `domain/`; the one write service is `services/records.py`, with a minimal `AuditEvent` (`domain/audit.py`) that MA-28 completes. Built (MA-388): the rates port (`DynamoRates`, the `FX#<day>` item) and `put_rates`. Built (MA-217): every event of the household in one paged Query (`DynamoRecords.all_events`) | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
+| Services | `services/` | The use cases. Built (MA-27): `RecordWriteService` (`services/records.py`), `RecordQueryService` (`services/record_queries.py`). Built (MA-388): `HomeReader`, `OverviewService`, `OwnOweService` and `RatesService` (`services/home.py`), the viewer's mask (`services/masking.py`), and `set_rates` in the write service. Built (MA-217): `AssetsReader` and `AssetsService` (`services/assets.py`), with `holdings_of` in `services/home.py` taking which statuses it keeps. Planned: H2's correction route calls the one write service. Each takes its ports by constructor and returns domain objects. They know nothing of HTTP | `repositories`, `wealth`, `domain`, `core` |
 | Api | `api/` | Routers under `/v1/`, request and response schemas apart from the domain, dependency providers, RFC 9457 problems | everything above |
 | Composition root | `api/container.py` (built, MA-388) | Builds the one `Container` for the environment, holding every port's adapter, the clock and the readiness probes | `registry` (the api's only module that does; the seed's `seed/wiring.py` is the other root, MA-110) |
 
@@ -378,37 +378,74 @@ under construction; `none` for cash, savings accounts and rent deposits. Its `po
 buy or a sell where units are given), after its opening event, through the write service with their audit rows; a
 pension's dated valuations become `valuation` events. The growth policy becomes data: each kind spec names its growth
 method, and the default rate (6%) and the property CAGR (6%) are the household's settings in its `HOUSEHOLD` item, so
-no rate is written in code. The seed writes that item; nothing reads it yet, and MA-217's returns are its first
-reader.
+no rate is written in code. The seed writes that item, and Assets is its first reader (Built, MA-217): every Assets read
+takes it (`services/assets.py`), and a household without it is answered 503 `no_settings`.
 
 **XIRR is the backend's (MA-217).** The web app shows the figure; it works out none (§8.3, §8.4). A pure function in
 `wealth/returns.py` takes a record's dated flows, from its events, and its value today, from its view, and solves XIRR
 the way the stub does today (years of 365.25 days; Newton's method, with bisection if it strays), so the parity gate
-holds. What it returns says how the figure came:
+holds. Built (MA-217, 11 Dec 2026): `growth_of` and `xirr` in exact Decimal to 60 digits, Newton from 8% for at most 50
+steps, stopping when a step moves less than 1E-9, and 200 halvings of −99% to 1,000% when a step is not a number or falls
+to −99% or below; `backend/tests/unit/test_wealth_returns.py` holds the board's two solves (Parag Parikh 10.7% over 47
+flows, the workplace pension 18.8% over two valuations) and every way to no rate. What it returns says how the figure
+came:
 
 | `method` | When | What the sheet says under "show the working" |
 | --- | --- | --- |
 | `xirr` | the record has dated flows | the flows, each with its date and amount, today's value, and the rate that makes them meet |
 | `default` | a kind that takes XIRR, with no dated flow on record | "No dated pay-ins or pay-outs are on record, so this uses the household's default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it." |
-| `fixed_maturity` | a deposit or policy | the maturity value and date, and the rate they imply (information only) |
-| `valuation_xirr` | a pension (the workplace pension, the NPS) | its dated valuations, each with its date and figure, and the rate that makes them meet: the XIRR over them (Arun, 11 Dec 2026: "XIRR from its valuations"); with fewer than two, the default 6% a year, with the `default` row's words |
-| `valuation_cagr` | property | the dated valuations and the yearly growth between them, or the household's property CAGR (6%) |
+| `fixed_maturity` | a deposit or policy | the maturity value and date, and the rate they imply (information only). Planned (MA-410): built today it carries only its method, with no chip and no working, and is counted among the records that take no XIRR (Arun, 11 Dec 2026, Q4 a) |
+| `valuation_xirr` | a pension (the workplace pension, the NPS) | its dated valuations, each with its date and figure, and the rate that makes them meet: the XIRR over its first and newest (Arun, 11 Dec 2026: "XIRR from its valuations"), with the footnote "Whatever was paid in between the two valuations counts as growth here, so this is the pension's growth with its contributions in it. Years count 365.25 days; Claude only puts it into words." (Arun: "Show it, with a footnote"); the ones between the first and the newest show in its events only, and "Last valued" says "the newest of N dated valuations" (Q4 b); one earlier value with no date is listed as "No date", left out; with fewer than two, the default 6% a year, in the pension's own words: "No second dated valuation is on record, so this uses the household's default growth of 6% a year. Send an earlier statement with its date and the real XIRR replaces it." (`docs/design/reviews/MA-217/round-2/decision.md`) |
+| `valuation_cagr` | property | the dated valuations and the yearly growth between them, or the household's property CAGR (6%). Planned (MA-410): built today it carries only its method, as `fixed_maturity` does |
 | `none` | cash and savings | nothing to show |
 
-**The routes.** `GET /v1/assets?view&currency&<filters>` serves the Assets page's document, and
-`GET /v1/assets/{id}?currency` one asset's sheet: what it is and whose, its value, its growth with its working, its
+Built (MA-217) for `xirr`, `default` and `valuation_xirr`: `wealth/returns.py` works the figure out and `wealth/xirr_words.py`
+words it. Each wears its method chip wherever it shows, Arun's pick 2c (11 Dec 2026): "XIRR 10.7% · From pay-ins", "XIRR
+18.8% · From valuations", or "XIRR 6% · Default" in amber. In the list the chip is a mark; on the record it is a button
+that opens the working, a popover from 600 px and a sheet from the bottom below, shut by Escape or its close button,
+with focus back on the chip (`web/src/lib/components/records/XirrChip.svelte`, `XirrWorking.svelte`; Escape and the
+focus return are bits-ui's, and no test of ours proves them yet). The summary has a
+card, "How each XIRR is worked out", that counts the methods (`MethodsCard.svelte`). Hide amounts masks every amount in
+the working; the rates stay. The PPF keeps the default, as the rules say: "6% · Default" beside its credited 7.1%.
+
+**No rate.** Flows that all go one way, or that meet at no rate from −99% to 1,000%, give no XIRR. The chip then reads
+"XIRR · Not worked out" in amber, and the working, titled "XIRR not worked out", says why: "The dated flows on record do
+not meet at one yearly rate between −99% and 1,000%, so no XIRR is shown.", or "The flows on record all go one way, so no
+XIRR can be worked out." (Arun, 11 Dec 2026, Q4 c).
+
+**The routes.** Built (MA-217): `GET /v1/assets?view&currency&kind&country&matures` serves the Assets page's document, and
+`GET /v1/assets/{record_id}?currency` one asset's sheet (`api/routers/assets.py`, `api/schemas/assets.py`, through
+`services/assets.py`): what it is and whose, its value, its growth with its working, its
 events. Files stay empty until phase 8 (MA-80). Both are composed in Python from the records, in the shape the web
 app's `WealthSource.assets` and `asset` read today, and the parity gate (section 6) covers them as it covers Home:
-golden files written by the stub on household-v5, every view and currency, figure for figure.
+golden files written by the stub on household-v5, every view and currency, figure for figure (`backend/tests/golden/assets/`,
+written by `web/src/lib/stub/golden-assets.test.ts` and compared by `backend/tests/golden/test_assets_parity.py`). Any
+member opens any open record's sheet, as on Home (Arun, 11 Dec 2026: "Yes, as on Home"; ARCHITECTURE.md §4.5). A viewer
+is refused both with a 403 (`not_for_viewers`) until MA-396 masks Assets, whose sentences carry amounts
+(`backend/tests/api/test_assets_routes.py`, `test_ma217_ac6_a_viewer_is_refused_until_ma396`). The web app reads both
+from the api under `VITE_WEALTH_SOURCE=api` (`web/src/lib/api/wealth-api.ts`, `wealth-composite.ts`); Debts and every
+other read stay on the stub. Neither Assets nor Debts says "Illustrative figures", at either door (Arun, 11 Dec 2026).
 
 **No history** (Arun, 11 Dec 2026: "6% shown, agent offers"): the `default` figure is shown, labelled as the default
 with its working, and the agent still offers to take past transactions or an estimate to replace it (MA-215 keeps the
-asking). MA-212 keeps XIRR at account, member and household scope, CAGR beside it, and the spreadsheet fixtures.
+asking). Built (MA-217): an admin's working offers "Give MyPaisa the past pay-ins" (a pension's, "Send MyPaisa an earlier
+statement"), which opens the chat with its ask, never a form; a member who is not an admin reads "Only an admin adds
+pay-ins or valuations; ask one in the chat." MA-212 keeps XIRR at account, member and household scope, CAGR beside it,
+and the spreadsheet fixtures.
 
 **The board.** MA-217's picked boards draw the working for an XIRR worked out from flows. The default case's
-words, and a pension's working over its valuations, are new states of the same panel, so the board gets them first
-(rule 4, MA-217's `undrawn`), then the code. The figure set's note that a workplace pension grows at the default, and
-the stub's pension sheet with no return, are superseded by "XIRR from its valuations"; the stub follows in MA-217.
+words, and a pension's working over its valuations, were new states of the same panel, so the board got them first
+(rule 4), then the code: options round 2 drew them, and Arun picked 2c, a method chip on every XIRR (11 Dec 2026,
+`docs/design/reviews/MA-217/round-2/decision.md`). The figure set's note that a workplace pension grows at the default, and
+the stub's pension sheet with no return, are superseded by "XIRR from its valuations"; the stub follows it (MA-217).
+
+**What the records could not carry, and what the seed stores since (Arun, 11 Dec 2026, Q1).** The four priced holdings
+(`balanced`, `nasdaq`, `robotics`, `silver`) store their units and price (`units_held`, `price`). A valuation says what it
+was in an optional `note` (text, at most 500 characters; `wealth/valuation.py`), and the seed writes a dated earlier
+value's `what` there. The workplace pension, the NPS, property and property under construction are at kinds version 3,
+whose `undated_value` and `undated_note` keep one earlier value with no date; a second is refused. A flat being built
+shows no payment stages until a story stores its schedule (MA-408); words that say who did something on records the
+seed wrote are ported as they are (MA-407); the sheets' chart scales are household-v5's until MA-409.
 
 **Your own figures.** Nothing in this changes where they live: the same seed reads your file only on your laptop, from
 `stack.sh seed --owner`, which only you run, and refuses any endpoint that is not loopback and any environment but

@@ -358,7 +358,8 @@
 	gap: 14px;
 	padding: 18px 20px;
 }
-.adp .pp {
+.adp .pp,
+.xw .pp {
 	margin: 0;
 	text-wrap: pretty;
 }
@@ -549,12 +550,14 @@
 	gap: 10px;
 	min-height: 56px;
 }
-.adp .ftn {
+.adp .ftn,
+.xw .ftn {
 	display: flex;
 	gap: 8px;
 	align-items: flex-start;
 }
-.adp .ftn > .lc {
+.adp .ftn > .lc,
+.xw .ftn > .lc {
 	margin-top: 1px;
 	color: var(--mp-ink-2);
 	flex: none;
@@ -598,19 +601,22 @@
 .adp .disc[aria-expanded='true'] .lc {
 	transform: rotate(180deg);
 }
-.adp .tb4 {
+.adp .tb4,
+.xw .tb4 {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto auto;
 	align-items: stretch;
 }
-.adp .tb4 .th4 {
+.adp .tb4 .th4,
+.xw .tb4 .th4 {
 	white-space: nowrap;
 	font: 600 12px/16px var(--mp-font);
 	color: var(--mp-ink-2);
 	padding: 0 0 8px;
 	border-bottom: 1px solid var(--mp-line);
 }
-.adp .tb4 .td4 {
+.adp .tb4 .td4,
+.xw .tb4 .td4 {
 	font: 14px/19px var(--mp-font);
 	color: var(--mp-ink);
 	padding: 9px 0;
@@ -619,18 +625,22 @@
 	display: flex;
 	align-items: center;
 }
-.adp .tb4 .r {
+.adp .tb4 .r,
+.xw .tb4 .r {
 	justify-content: flex-end;
 	text-align: right;
 	padding-left: 16px;
 }
-.adp .tb4 .w6 {
+.adp .tb4 .w6,
+.xw .tb4 .w6 {
 	font-weight: 600;
 }
-.adp .tb4 .last {
+.adp .tb4 .last,
+.xw .tb4 .last {
 	border-bottom: 0;
 }
-.adp .code4 {
+.adp .code4,
+.xw .code4 {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
@@ -1547,4 +1557,119 @@
 	gap: 6px;
 	padding: 4px 0 8px;
 	text-align: center;
+}
+
+/* MA-217 (2c, board Web v4 · Assets and debts 1a, t4): how each XIRR came. The method chip, a mark in a row and the
+   button on a record (26 px, a 44 px target); its working in a popover under it from 600 px and a sheet from the bottom
+   under 600 px (header.css's .vsheet and .vscrim place the sheet); the summary's card counting the methods. Tokens
+   only. The working is portalled out of the page, so its parts are styled under .xw as well as .adp. */
+.mchip {
+	position: relative;
+	gap: 4px;
+}
+button.mchip {
+	cursor: pointer;
+	border: 0;
+	font-family: var(--mp-font);
+}
+button.mchip::after {
+	content: '';
+	position: absolute;
+	inset: -9px -2px;
+}
+button.mchip[aria-expanded='true'] {
+	box-shadow: inset 0 0 0 2px var(--mp-focus);
+}
+button.mchip:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.mchip .lc {
+	flex: none;
+}
+.xw {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	color: var(--mp-ink);
+}
+.xw-h {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 44px;
+}
+.xw-h .iconbtn {
+	border-radius: 999px;
+}
+.xw .xw-tb {
+	grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 72px;
+}
+.xw .xw-tb .s {
+	color: var(--mp-ink-2);
+}
+.xw .xw-code {
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: var(--mp-surface-2);
+}
+.xw-offer {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+}
+.xw-offer .mp-btn {
+	gap: 6px;
+}
+.xw-offer .mp-btn .lc {
+	width: 18px;
+	height: 18px;
+}
+.xw-lock {
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: var(--mp-surface-2);
+}
+.xw-pop {
+	z-index: 30;
+	width: min(470px, calc(100vw - 32px));
+	box-sizing: border-box;
+	padding: 12px 18px 18px;
+	border-radius: var(--mp-r-card);
+	background: var(--mp-surface);
+	color: var(--mp-ink);
+	box-shadow:
+		0 0 0 1px var(--mp-line),
+		var(--mp-shadow),
+		var(--mp-shadow);
+	outline: none;
+}
+.xw-sheet {
+	padding-left: 20px;
+	padding-right: 20px;
+	background: var(--mp-bg);
+	border-radius: 28px 28px 0 0;
+}
+.xw-sheet .tb4 > .td4 {
+	padding: 7px 0;
+}
+.adp .xw-mlist .li4 .mp-chip {
+	flex: none;
+	width: 150px;
+	justify-content: flex-start;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.xw-pop[data-state='open'] {
+		animation: mo-menu var(--mo-base) var(--mo-snappy) both;
+	}
+}
+/* not drawn: Increase Contrast, the popover's hairline steps up to --mp-ink-3, as the header's menus do */
+@media (prefers-contrast: more) {
+	.xw-pop {
+		box-shadow:
+			0 0 0 1px var(--mp-ink-3),
+			var(--mp-shadow);
+	}
 }

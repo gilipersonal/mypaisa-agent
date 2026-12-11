@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/v1/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Assets page: the records by kind, the filters and the summary, for a view and a currency */
+        get: operations["assets_v1_assets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/assets/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One asset's sheet, with its XIRR and how it was worked out, in a currency */
+        get: operations["asset_v1_assets__record_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -93,12 +127,90 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AssetFilters */
+        AssetFilters: {
+            /**
+             * Country
+             * @enum {string}
+             */
+            country: "all" | "UK" | "IN";
+            /** Kind */
+            kind: components["schemas"]["KindId"] | "all";
+            /**
+             * Matures
+             * @enum {string}
+             */
+            matures: "any" | "year" | "five" | "later" | "none";
+        };
+        /**
+         * AssetsPage
+         * @description The Assets page (GET /v1/assets), and a kind's page of its own when the Kind filter is set.
+         */
+        AssetsPage: {
+            /** Admin */
+            admin: boolean;
+            /** Adminname */
+            adminName: string;
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "GBP" | "INR" | "USD" | "EUR";
+            /** Empty */
+            empty: boolean;
+            few?: components["schemas"]["Few"];
+            filters: components["schemas"]["AssetFilters"];
+            /** Groups */
+            groups: components["schemas"]["ListGroup"][];
+            /** Head */
+            head: string;
+            /** Matching */
+            matching?: string;
+            /** Menus */
+            menus: components["schemas"]["FilterMenu"][];
+            /** Nomatch */
+            noMatch?: components["schemas"]["NoMatch"];
+            /** Periods */
+            periods?: components["schemas"]["KindPeriod"][];
+            summary: components["schemas"]["AssetsSummary"];
+        };
+        /** AssetsSummary */
+        AssetsSummary: {
+            /** Bykind */
+            byKind?: components["schemas"]["KindBar"][];
+            /** Foot */
+            foot?: string;
+            hero: components["schemas"]["SummaryHero"];
+            /** Look */
+            look?: components["schemas"]["LookRow"][];
+            maturing: components["schemas"]["Maturing"];
+            /** Methods */
+            methods?: components["schemas"]["XirrMethods"];
+            whose?: components["schemas"]["Whose"];
+        };
         /** AxisTick */
         AxisTick: {
             /** At */
             at: number;
             /** Label */
             label: string;
+        };
+        /** CalloutSection */
+        CalloutSection: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "callout";
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "ask" | "warn";
         };
         /** CardRow */
         CardRow: {
@@ -109,6 +221,39 @@ export interface components {
              * @enum {string}
              */
             layout: "two" | "one";
+        };
+        /** ChartDot */
+        ChartDot: {
+            /** Amount */
+            amount?: components["schemas"]["Fig"];
+            /** Below */
+            below?: boolean;
+            /** Label */
+            label?: string;
+            /** Pre */
+            pre?: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /** ChartSection */
+        ChartSection: {
+            chart: components["schemas"]["LineChart"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "chart";
+        };
+        /** ChartTick */
+        ChartTick: {
+            /** Amount */
+            amount?: boolean;
+            /** At */
+            at: number;
+            /** Label */
+            label: string;
         };
         /**
          * CheckResult
@@ -137,6 +282,36 @@ export interface components {
              * @enum {string}
              */
             tone: "pause" | "neutral" | "add";
+        };
+        /** DatedChip */
+        DatedChip: {
+            /** Text */
+            text: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "info" | "add" | "pause";
+        };
+        /** DatedRow */
+        DatedRow: {
+            /** Chip */
+            chip?: components["schemas"]["DatedChip"];
+            fig?: components["schemas"]["Fig"];
+            /** Icon */
+            icon: string;
+            /** Id */
+            id: string;
+            /** Note */
+            note: string;
+            /** Sub */
+            sub?: components["schemas"]["Fig"];
+            /** Subtext */
+            subText?: string;
+            /** Text */
+            text?: string;
+            /** Title */
+            title: string;
         };
         /** DueItem */
         DueItem: {
@@ -173,6 +348,31 @@ export interface components {
         };
         /** @enum {string} */
         Environment: "local" | "dev" | "prod";
+        /** EventsSection */
+        EventsSection: {
+            /** Aside */
+            aside: string;
+            /** Foot */
+            foot?: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "events";
+            /** Link */
+            link?: string;
+            /** Rows */
+            rows: components["schemas"]["DatedRow"][];
+            /** Title */
+            title: string;
+        };
+        /** Few */
+        Few: {
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
         /** Fig */
         Fig: {
             /** Amount */
@@ -187,6 +387,66 @@ export interface components {
             /** Pre */
             pre?: string;
         };
+        /** FileRow */
+        FileRow: {
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+        };
+        /** FilesSection */
+        FilesSection: {
+            /** Aside */
+            aside: string;
+            /** Empty */
+            empty?: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "files";
+            /** Rows */
+            rows: components["schemas"]["FileRow"][];
+        };
+        /** FilterMenu */
+        FilterMenu: {
+            /** Footer */
+            footer?: string;
+            /** Heading */
+            heading: string;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "kind" | "country" | "matures";
+            /** Label */
+            label: string;
+            /** Options */
+            options: components["schemas"]["FilterOption"][];
+            /** Value */
+            value: string;
+            /** Valuelabel */
+            valueLabel?: string;
+        };
+        /** FilterOption */
+        FilterOption: {
+            /** Count */
+            count: number;
+            /** Id */
+            id: string;
+            /** Sub */
+            sub?: string;
+            /** Title */
+            title: string;
+        };
+        /** GroupRest */
+        GroupRest: {
+            /** Label */
+            label: string;
+            total: components["schemas"]["Fig"];
+        };
+        /** @enum {string} */
+        GroupTone: "c1" | "c2" | "c3" | "c4" | "c5";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -203,6 +463,88 @@ export interface components {
             /** Rate */
             rate: string;
         };
+        /** KindBar */
+        KindBar: {
+            fig: components["schemas"]["Fig"];
+            id: components["schemas"]["KindId"];
+            /** Label */
+            label: string;
+            /** Share */
+            share: number;
+            /** Sharetext */
+            shareText: string;
+            tone: components["schemas"]["GroupTone"];
+        };
+        /** @enum {string} */
+        KindId: "property" | "pensions" | "investments" | "deposits" | "cash";
+        /** KindNoun */
+        KindNoun: {
+            /** Many */
+            many: string;
+            /** One */
+            one: string;
+        };
+        /** KindPeriod */
+        KindPeriod: {
+            /** Count */
+            count: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Share */
+            share: number;
+            /** Short */
+            short: string;
+            total: components["schemas"]["Fig"];
+        };
+        /** KindTo */
+        KindTo: {
+            /** Kind */
+            kind: string;
+        };
+        /** LegendItem */
+        LegendItem: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "line" | "dash" | "dot";
+            /** Text */
+            text: string;
+        };
+        /** LineChart */
+        LineChart: {
+            /** Aria */
+            aria: string;
+            /** Dashed */
+            dashed?: [
+                number,
+                number
+            ][];
+            /** Dots */
+            dots: components["schemas"]["ChartDot"][];
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "line";
+            /** Legend */
+            legend: components["schemas"]["LegendItem"][];
+            /** Scaleright */
+            scaleRight?: boolean;
+            /** Steps */
+            steps?: boolean;
+            /** Value */
+            value: [
+                number,
+                number
+            ][];
+            /** Xs */
+            xs: components["schemas"]["ChartTick"][];
+            /** Ys */
+            ys: components["schemas"]["ChartTick"][];
+        };
         /** LinkPart */
         LinkPart: {
             /** Href */
@@ -215,6 +557,31 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** ListGroup */
+        ListGroup: {
+            /** All */
+            all?: components["schemas"]["ShowAll"];
+            /** Count */
+            count: number;
+            id: components["schemas"]["KindId"];
+            /** Label */
+            label: string;
+            /** Line */
+            line: string;
+            /** Name */
+            name: string;
+            noun: components["schemas"]["KindNoun"];
+            /** Rest */
+            rest?: components["schemas"]["RowRest"];
+            /** Rows */
+            rows: components["schemas"]["ListRow"][];
+            /** Share */
+            share: number;
+            /** Sharetext */
+            shareText: string;
+            tone: components["schemas"]["GroupTone"];
+            total: components["schemas"]["Fig"];
+        };
         /** ListPart */
         ListPart: {
             /** Items */
@@ -224,6 +591,32 @@ export interface components {
              * @enum {string}
              */
             kind: "list";
+        };
+        /** ListRow */
+        ListRow: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            /** Chip */
+            chip?: components["schemas"]["RecChip"];
+            fig: components["schemas"]["Fig"];
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Lead */
+            lead: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+            /** Period */
+            period?: string;
+            /** Restif */
+            restIf?: components["schemas"]["RowRest"];
+            /** When */
+            when?: string;
+            /** Xirr */
+            xirr?: components["schemas"]["XirrMark"];
         };
         /** LivenessOut */
         LivenessOut: {
@@ -236,6 +629,26 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /** LookRow */
+        LookRow: {
+            /** Icon */
+            icon: string;
+            /** Id */
+            id: string;
+            /** Note */
+            note: string;
+            /** Title */
+            title: string;
+            /** To */
+            to: components["schemas"]["RecordTo"] | components["schemas"]["KindTo"];
+        };
+        /** Maturing */
+        Maturing: {
+            /** Foot */
+            foot: string;
+            /** Rows */
+            rows: components["schemas"]["DatedRow"][];
         };
         /** Meter */
         Meter: {
@@ -265,6 +678,23 @@ export interface components {
              * @enum {string}
              */
             kind: "meters";
+        };
+        /** MethodRow */
+        MethodRow: {
+            /** Count */
+            count: string;
+            /** Label */
+            label: string;
+            method: components["schemas"]["XirrMethod"];
+            /** Note */
+            note: string;
+        };
+        /** NoMatch */
+        NoMatch: {
+            /** Line */
+            line: string;
+            /** Text */
+            text: string;
         };
         /**
          * Overview
@@ -399,6 +829,20 @@ export interface components {
              */
             status: "ready" | "not_ready";
         };
+        /** RecChip */
+        RecChip: {
+            /** Hidden */
+            hidden?: string;
+            /** Icon */
+            icon?: string;
+            /** Text */
+            text: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "pause" | "add" | "neutral" | "liquid" | "hold";
+        };
         /** RecordEdit */
         RecordEdit: {
             /**
@@ -448,6 +892,61 @@ export interface components {
             /** Place */
             place: string;
         };
+        /**
+         * RecordSheet
+         * @description One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id with no record,
+         *     or a deleted one.
+         */
+        RecordSheet: {
+            /** Admin */
+            admin: boolean;
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            /** Ask */
+            ask: string;
+            /** Chips */
+            chips: components["schemas"]["RecChip"][];
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "asset";
+            /** Line */
+            line?: string;
+            /** Lock */
+            lock?: string;
+            /**
+             * Missing
+             * @constant
+             */
+            missing?: true;
+            /** Over */
+            over: string;
+            /** Secret */
+            secret?: string;
+            /** Sections */
+            sections: components["schemas"]["SheetSection"][];
+            /** Sub */
+            sub: string;
+            /** Title */
+            title: string;
+            /** Update */
+            update: string;
+            value: components["schemas"]["Fig"];
+            /** Valueedit */
+            valueEdit?: components["schemas"]["RecordEdit"];
+            /** Valuenote */
+            valueNote?: string;
+            /** Xirr */
+            xirr?: components["schemas"]["XirrChip"];
+        };
+        /** RecordTo */
+        RecordTo: {
+            /** Record */
+            record: string;
+        };
         /** RingPart */
         RingPart: {
             /** Alt */
@@ -474,6 +973,13 @@ export interface components {
              * @enum {string}
              */
             tone: "c1" | "c2" | "c3" | "c4" | "c5" | "owed";
+        };
+        /** RowRest */
+        RowRest: {
+            /** Narrow */
+            narrow?: components["schemas"]["GroupRest"];
+            /** Wide */
+            wide?: components["schemas"]["GroupRest"];
         };
         /** RowsPart */
         RowsPart: {
@@ -514,6 +1020,34 @@ export interface components {
              * @enum {string}
              */
             kind: "runoff";
+        };
+        SheetSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["EventsSection"] | components["schemas"]["FilesSection"];
+        /** ShowAll */
+        ShowAll: {
+            /** Href */
+            href: string;
+            /** Label */
+            label: string;
+        };
+        /** SingleSection */
+        SingleSection: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "single";
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /** Split */
+        Split: {
+            fig: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
         };
         /** StackItem */
         StackItem: {
@@ -558,6 +1092,61 @@ export interface components {
             note: string;
             /** Title */
             title: string;
+        };
+        /** Stat */
+        Stat: {
+            /** Edit */
+            edit?: components["schemas"]["RecordEdit"];
+            fig?: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+            /** Text */
+            text?: string;
+            /** Up */
+            up?: boolean;
+        };
+        /** StatsSection */
+        StatsSection: {
+            /** Aside */
+            aside?: string;
+            /**
+             * Cols
+             * @enum {integer}
+             */
+            cols: 2 | 3 | 4;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "stats";
+            /** Note */
+            note?: string;
+            /** Noteicon */
+            noteIcon?: string;
+            /** Stats */
+            stats: components["schemas"]["Stat"][];
+            /** Title */
+            title?: string;
+        };
+        /** SummaryHero */
+        SummaryHero: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            /** Aside */
+            aside: string;
+            /** Line */
+            line: string;
+            /** Over */
+            over: string;
+            /** Parts */
+            parts: components["schemas"]["Stat"][];
+            total: components["schemas"]["Fig"];
+            /** Under */
+            under?: string;
         };
         /** TextPart */
         TextPart: {
@@ -605,6 +1194,100 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** Whose */
+        Whose: {
+            /** Foot */
+            foot?: string;
+            /** Members */
+            members: components["schemas"]["Split"][];
+            /** Places */
+            places: components["schemas"]["Split"][];
+            /** Title */
+            title: string;
+        };
+        /** WorkingRow */
+        WorkingRow: {
+            fig?: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /**
+             * Strong
+             * @constant
+             */
+            strong?: true;
+            /** Text */
+            text?: string;
+            /** Years */
+            years: string;
+        };
+        /** XirrChip */
+        XirrChip: {
+            method: components["schemas"]["XirrMethod"];
+            /** Text */
+            text: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "neutral" | "pause";
+            working: components["schemas"]["XirrWorking"];
+        };
+        /** XirrMark */
+        XirrMark: {
+            method: components["schemas"]["XirrMethod"];
+            /** Text */
+            text: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "neutral" | "pause";
+        };
+        /** @enum {string} */
+        XirrMethod: "xirr" | "valuation_xirr" | "default";
+        /** XirrMethods */
+        XirrMethods: {
+            /** Aside */
+            aside: string;
+            /** Foot */
+            foot?: string;
+            /** Rows */
+            rows: components["schemas"]["MethodRow"][];
+            /** Title */
+            title: string;
+        };
+        /** XirrOffer */
+        XirrOffer: {
+            /** Ask */
+            ask: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+        };
+        /** XirrWorking */
+        XirrWorking: {
+            /** Heads */
+            heads?: [
+                string,
+                string,
+                string
+            ];
+            /** Intro */
+            intro: string;
+            /** Lock */
+            lock?: string;
+            /** Note */
+            note?: string;
+            /** Offer */
+            offer?: components["schemas"]["XirrOffer"];
+            /** Rows */
+            rows: components["schemas"]["WorkingRow"][];
+            /** Solve */
+            solve: string[];
+            /** Title */
+            title: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -614,6 +1297,123 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    assets_v1_assets_get: {
+        parameters: {
+            query?: {
+                /** @description `household`, or a member's id for their tab */
+                view?: string;
+                /** @description The currency every figure is shown in */
+                currency?: "GBP" | "INR" | "USD" | "EUR";
+                /** @description One kind's page of its own, or `all` */
+                kind?: "all" | "property" | "pensions" | "investments" | "deposits" | "cash";
+                /** @description The records held in one country, or `all` */
+                country?: "all" | "UK" | "IN";
+                /** @description When a record matures or unlocks: within a year, in one to five, after five, or never */
+                matures?: "any" | "year" | "five" | "later" | "none";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetsPage"];
+                };
+            };
+            /** @description No member is signed in (unauthenticated) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The member is not one of the household's (not_a_member), or is a viewer (not_for_viewers) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No rates are stored (no_rates), no settings are (no_settings), or a record cannot be read (record_unreadable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    asset_v1_assets__record_id__get: {
+        parameters: {
+            query?: {
+                /** @description The currency every figure is shown in */
+                currency?: "GBP" | "INR" | "USD" | "EUR";
+            };
+            header?: never;
+            path: {
+                /** @description The record's id */
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordSheet"];
+                };
+            };
+            /** @description No member is signed in (unauthenticated) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The member is not one of the household's (not_a_member), or is a viewer (not_for_viewers) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No rates are stored (no_rates), no settings are (no_settings), or a record cannot be read (record_unreadable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     liveness_v1_health_get: {
         parameters: {
             query?: never;

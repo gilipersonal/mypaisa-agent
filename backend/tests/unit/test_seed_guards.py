@@ -263,7 +263,7 @@ def test_a_dry_run_prints_the_plans_counts_and_nothing_from_the_file(capsys: pyt
     out = capsys.readouterr().out.splitlines()
     assert out[0] == (
         "seed plan for local (dry run, nothing written): household 1, rates 1 (FX#2026-12-01: GBP INR USD EUR), "
-        "kinds 46, members 3, records 103, events 179 (103 openings, 76 appended)"
+        "kinds 50, members 3, records 103, events 180 (103 openings, 77 appended)"
     )
     assert out[1].startswith("left out: about (text about the set) 1; ")
     said = "\n".join(out)
@@ -320,8 +320,8 @@ def test_a_run_prints_what_it_wrote_and_a_second_run_what_it_found(
     assert run("--target", "local", "--file", str(V5), env=LOCAL_ENV) == 0
     first = capsys.readouterr().out.splitlines()
     assert first[0] == (
-        "seed local mypaisa-local-core: household 1 written, 0 found; rates 1 written, 0 found; kinds 46 written, "
-        "0 found; members 3 written, 0 found; records 103 written, 0 found; events 179 written, 0 found; "
+        "seed local mypaisa-local-core: household 1 written, 0 found; rates 1 written, 0 found; kinds 50 written, "
+        "0 found; members 3 written, 0 found; records 103 written, 0 found; events 180 written, 0 found; "
         "103 records verified"
     )
     assert first[1].startswith("left out: ")
@@ -329,7 +329,7 @@ def test_a_run_prints_what_it_wrote_and_a_second_run_what_it_found(
     second = capsys.readouterr().out.splitlines()
     assert second[0] == (
         "seed local mypaisa-local-core: household 0 written, 1 found; rates 0 written, 1 found; kinds 0 written, "
-        "46 found; members 0 written, 3 found; records 0 written, 103 found; events 0 written, 179 found; "
+        "50 found; members 0 written, 3 found; records 0 written, 103 found; events 0 written, 180 found; "
         "103 records verified"
     )
     assert [t.table for t in fake_target] == [LOCAL_TABLE, LOCAL_TABLE]

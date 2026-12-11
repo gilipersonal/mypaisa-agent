@@ -1,0 +1,193 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "32402",
+    "currency": "GBP"
+  },
+  "ask": "Ask about Property, India (third)",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked",
+      "tone": "neutral"
+    }
+  ],
+  "id": "property_2",
+  "kind": "asset",
+  "over": "Property · India · Akash’s",
+  "sections": [
+    {
+      "chart": {
+        "aria": "The value from Wed 2 Dec 2026, a step at each valuation",
+        "dots": [
+          {
+            "amount": {
+              "amount": "3570000",
+              "currency": "INR"
+            },
+            "pre": "Bought ",
+            "x": 0,
+            "y": 0.75
+          },
+          {
+            "amount": {
+              "amount": "3570000",
+              "currency": "INR"
+            },
+            "x": 0,
+            "y": 0.75
+          }
+        ],
+        "kind": "line",
+        "legend": [
+          {
+            "key": "line",
+            "text": "Value as recorded, a step at each valuation"
+          }
+        ],
+        "steps": false,
+        "value": [
+          [
+            0,
+            0.75
+          ],
+          [
+            0,
+            0.75
+          ],
+          [
+            0,
+            0.75
+          ],
+          [
+            0,
+            0.75
+          ]
+        ],
+        "xs": [
+          {
+            "at": 0,
+            "label": "Dec 2026"
+          },
+          {
+            "at": 0,
+            "label": "2026"
+          },
+          {
+            "at": 0,
+            "label": "Dec 2026"
+          }
+        ],
+        "ys": []
+      },
+      "kind": "chart"
+    },
+    {
+      "aside": "tap a figure to correct it",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "edit": {
+            "currency": "INR",
+            "current": "3570000",
+            "field": "bought",
+            "kind": "amount",
+            "label": "Bought for",
+            "lead": "₹",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "property_2"
+          },
+          "fig": {
+            "amount": "3570000",
+            "currency": "INR"
+          },
+          "id": "bought",
+          "label": "Bought",
+          "note": "Wed 2 Dec 2026"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "INR",
+            "pre": "▲ "
+          },
+          "id": "gain",
+          "label": "Gain on paper",
+          "note": "▲ 0.0% on the price",
+          "up": true
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "INR"
+          },
+          "id": "mortgage",
+          "label": "Loan on it",
+          "note": "none on record"
+        },
+        {
+          "fig": {
+            "amount": "3570000",
+            "currency": "INR"
+          },
+          "id": "equity",
+          "label": "Equity",
+          "note": "value less the mortgage"
+        },
+        {
+          "id": "valued",
+          "label": "Last valued",
+          "note": "the one valuation on record",
+          "text": "Wed 2 Dec"
+        }
+      ],
+      "title": "The property"
+    },
+    {
+      "aside": "2 events",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "3570000",
+            "currency": "INR"
+          },
+          "icon": "house",
+          "id": "valued",
+          "note": "Akash, in the chat",
+          "title": "Valuation · Wed 2 Dec 2026"
+        },
+        {
+          "fig": {
+            "amount": "3570000",
+            "currency": "INR"
+          },
+          "icon": "flag",
+          "id": "bought",
+          "note": "Akash",
+          "title": "Bought · Wed 2 Dec 2026"
+        }
+      ],
+      "title": "Events"
+    }
+  ],
+  "sub": "Locked · valued Wed 2 Dec",
+  "title": "Property, India (third)",
+  "update": "Update Property, India (third)",
+  "value": {
+    "amount": "3570000",
+    "currency": "INR"
+  },
+  "valueEdit": {
+    "currency": "INR",
+    "current": "3570000",
+    "field": "value",
+    "kind": "amount",
+    "label": "Value of Property, India (third)",
+    "lead": "₹",
+    "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+    "recordId": "property_2"
+  },
+  "valueNote": "valued Wed 2 Dec"
+}

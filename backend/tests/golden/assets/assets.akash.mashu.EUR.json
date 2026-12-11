@@ -1,0 +1,861 @@
+{
+  "admin": true,
+  "adminName": "Akash",
+  "currency": "EUR",
+  "empty": false,
+  "filters": {
+    "country": "all",
+    "kind": "all",
+    "matures": "any"
+  },
+  "groups": [
+    {
+      "count": 4,
+      "id": "property",
+      "label": "Property · 4",
+      "line": "Flat, Pune’s valuation is overdue · 3 in India",
+      "name": "Property",
+      "noun": {
+        "many": "properties",
+        "one": "property"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "242775",
+            "currency": "EUR"
+          },
+          "chip": {
+            "icon": "clock",
+            "text": "Valuation due Sun 6 Dec",
+            "tone": "pause"
+          },
+          "fig": {
+            "amount": "207500",
+            "currency": "GBP"
+          },
+          "href": "/assets/home",
+          "id": "home",
+          "lead": "HM",
+          "name": "Home, Reading",
+          "note": "Mashu’s half · UK"
+        },
+        {
+          "alt": {
+            "amount": "58404",
+            "currency": "EUR"
+          },
+          "chip": {
+            "icon": "clock",
+            "text": "Valuation overdue since 15 Jul",
+            "tone": "pause"
+          },
+          "fig": {
+            "amount": "5500000",
+            "currency": "INR"
+          },
+          "href": "/assets/pune",
+          "id": "pune",
+          "lead": "FP",
+          "name": "Flat, Pune",
+          "note": "Mashu’s half · India"
+        },
+        {
+          "alt": {
+            "amount": "29907",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "2816385",
+            "currency": "INR"
+          },
+          "href": "/assets/property_1",
+          "id": "property_1",
+          "lead": "FL",
+          "name": "Flat, Tattvam",
+          "note": "Mashu’s third · India"
+        },
+        {
+          "alt": {
+            "amount": "12082",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "1137781",
+            "currency": "INR"
+          },
+          "href": "/assets/property_under_construction_1",
+          "id": "property_under_construction_1",
+          "lead": "FL",
+          "name": "Flat, Merlin Ivy (under construction)",
+          "note": "Mashu’s third · India"
+        }
+      ],
+      "share": 0.7732301373990842,
+      "shareText": "77.3%",
+      "tone": "c1",
+      "total": {
+        "amount": "343169",
+        "currency": "EUR"
+      }
+    },
+    {
+      "count": 3,
+      "id": "pensions",
+      "label": "Pensions · 3",
+      "line": "3 at the default · Unlock at 57 and 60",
+      "name": "Pensions",
+      "noun": {
+        "many": "pensions",
+        "one": "pension"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "36563",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "31250",
+            "currency": "GBP"
+          },
+          "href": "/assets/sipp_asha",
+          "id": "sipp_asha",
+          "lead": "VG",
+          "name": "SIPP · Vanguard",
+          "note": "unlocks at 57",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "19346",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "16535",
+            "currency": "GBP"
+          },
+          "href": "/assets/workplace_pension_2",
+          "id": "workplace_pension_2",
+          "lead": "WO",
+          "name": "Workplace pension",
+          "note": "unlocks at 57",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "5126",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "482679",
+            "currency": "INR"
+          },
+          "href": "/assets/nps_1",
+          "id": "nps_1",
+          "lead": "NP",
+          "name": "NPS · Mashu",
+          "note": "India · unlocks at 60",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        }
+      ],
+      "share": 0.13752228066527578,
+      "shareText": "13.8%",
+      "tone": "c2",
+      "total": {
+        "amount": "61034",
+        "currency": "EUR"
+      }
+    },
+    {
+      "all": {
+        "href": "/assets/kind/investments",
+        "label": "Show all 9 investments"
+      },
+      "count": 9,
+      "id": "investments",
+      "label": "Investments · 9",
+      "line": "1 from pay-ins · 8 at the default",
+      "name": "Investments",
+      "noun": {
+        "many": "investments",
+        "one": "investment"
+      },
+      "rest": {
+        "narrow": {
+          "label": "The other 4 investments",
+          "total": {
+            "amount": "3420",
+            "currency": "EUR"
+          }
+        },
+        "wide": {
+          "label": "The other 1 investment",
+          "total": {
+            "amount": "505",
+            "currency": "EUR"
+          }
+        }
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "5968",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "561995",
+            "currency": "INR"
+          },
+          "href": "/assets/ppfas",
+          "id": "ppfas",
+          "lead": "PP",
+          "name": "Parag Parikh Flexi Cap",
+          "note": "India",
+          "xirr": {
+            "method": "xirr",
+            "text": "XIRR 10.7% · From pay-ins",
+            "tone": "neutral"
+          }
+        },
+        {
+          "alt": {
+            "amount": "4108",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "386808",
+            "currency": "INR"
+          },
+          "href": "/assets/mutual_fund_2",
+          "id": "mutual_fund_2",
+          "lead": "MU",
+          "name": "Mutual funds · Mashu",
+          "note": "India",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "2145",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "201972",
+            "currency": "INR"
+          },
+          "href": "/assets/share_17",
+          "id": "share_17",
+          "lead": "TA",
+          "name": "Tata Steel",
+          "note": "Mashu’s 26.68% · India",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "2104",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "198125",
+            "currency": "INR"
+          },
+          "href": "/assets/share_7",
+          "id": "share_7",
+          "lead": "IN",
+          "name": "Infosys",
+          "note": "Mashu’s 20.02% · India",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "1910",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "179839",
+            "currency": "INR"
+          },
+          "href": "/assets/share_11",
+          "id": "share_11",
+          "lead": "TC",
+          "name": "TCS",
+          "note": "Mashu’s 14.87% · India",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "1347",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "126849",
+            "currency": "INR"
+          },
+          "href": "/assets/share_2",
+          "id": "share_2",
+          "lead": "AU",
+          "name": "Aurobindo Pharma",
+          "note": "Mashu’s 25.49% · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 3 investments",
+              "total": {
+                "amount": "2073",
+                "currency": "EUR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "969",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "91256",
+            "currency": "INR"
+          },
+          "href": "/assets/share_9",
+          "id": "share_9",
+          "lead": "RE",
+          "name": "Reliance",
+          "note": "Mashu’s 26.94% · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 3 investments",
+              "total": {
+                "amount": "2451",
+                "currency": "EUR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "599",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "512",
+            "currency": "GBP"
+          },
+          "href": "/assets/nasdaq",
+          "id": "nasdaq",
+          "lead": "NQ",
+          "name": "NASDAQ 100 ETF",
+          "note": "ISA",
+          "restIf": {
+            "narrow": {
+              "label": "The other 3 investments",
+              "total": {
+                "amount": "2821",
+                "currency": "EUR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "505",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "47551",
+            "currency": "INR"
+          },
+          "href": "/assets/share_6",
+          "id": "share_6",
+          "lead": "HD",
+          "name": "HDFC Bank",
+          "note": "Mashu’s 18.41% · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 3 investments",
+              "total": {
+                "amount": "2915",
+                "currency": "EUR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        }
+      ],
+      "share": 0.0442838653794262,
+      "shareText": "4.4%",
+      "tone": "c4",
+      "total": {
+        "amount": "19654",
+        "currency": "EUR"
+      }
+    },
+    {
+      "count": 2,
+      "id": "deposits",
+      "label": "Deposits · 2",
+      "line": "1 matures this month · 1 in India",
+      "name": "Deposits",
+      "noun": {
+        "many": "deposits",
+        "one": "deposit"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "11700",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "10000",
+            "currency": "GBP"
+          },
+          "href": "/assets/saver",
+          "id": "saver",
+          "lead": "FS",
+          "name": "Fixed-rate saver · Nationwide",
+          "note": "matures Mon 14 Dec",
+          "period": "m0",
+          "when": "2026-12-14"
+        },
+        {
+          "alt": {
+            "amount": "3610",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "340000",
+            "currency": "INR"
+          },
+          "href": "/assets/lic",
+          "id": "lic",
+          "lead": "LC",
+          "name": "LIC Jeevan Anand",
+          "note": "India · matures Mar 2031",
+          "period": "later",
+          "when": "2031-03-28"
+        }
+      ],
+      "share": 0.03449763013866682,
+      "shareText": "3.4%",
+      "tone": "c5",
+      "total": {
+        "amount": "15310",
+        "currency": "EUR"
+      }
+    },
+    {
+      "count": 3,
+      "id": "cash",
+      "label": "Cash · 3",
+      "line": "Ready today · 1 in India",
+      "name": "Cash",
+      "noun": {
+        "many": "cash accounts",
+        "one": "cash account"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "4226",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "3612",
+            "currency": "GBP"
+          },
+          "href": "/assets/cash_1",
+          "id": "cash_1",
+          "lead": "UK",
+          "name": "UK savings · Mashu",
+          "note": "Mashu’s"
+        },
+        {
+          "alt": {
+            "amount": "313",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "29480",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_12",
+          "id": "savings_account_12",
+          "lead": "OT",
+          "name": "Other Indian bank balances",
+          "note": "Mashu’s half · India"
+        },
+        {
+          "alt": {
+            "amount": "106",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "91",
+            "currency": "GBP"
+          },
+          "href": "/assets/pot",
+          "id": "pot",
+          "lead": "MP",
+          "name": "Monzo pot",
+          "note": "Mashu’s half"
+        }
+      ],
+      "share": 0.010466086417547054,
+      "shareText": "1.0%",
+      "tone": "c3",
+      "total": {
+        "amount": "4645",
+        "currency": "EUR"
+      }
+    }
+  ],
+  "head": "Mashu · 21 assets in the UK and India",
+  "menus": [
+    {
+      "heading": "Kind",
+      "id": "kind",
+      "label": "Kind",
+      "options": [
+        {
+          "count": 21,
+          "id": "all",
+          "title": "All kinds"
+        },
+        {
+          "count": 4,
+          "id": "property",
+          "title": "Property"
+        },
+        {
+          "count": 3,
+          "id": "pensions",
+          "title": "Pensions"
+        },
+        {
+          "count": 9,
+          "id": "investments",
+          "title": "Investments"
+        },
+        {
+          "count": 2,
+          "id": "deposits",
+          "title": "Deposits"
+        },
+        {
+          "count": 3,
+          "id": "cash",
+          "title": "Cash"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "Where a record is held. Each is counted in its own currency; the totals are in the head’s.",
+      "heading": "Country",
+      "id": "country",
+      "label": "Country",
+      "options": [
+        {
+          "count": 21,
+          "id": "all",
+          "title": "UK and India"
+        },
+        {
+          "count": 7,
+          "id": "UK",
+          "sub": "held in pounds",
+          "title": "United Kingdom"
+        },
+        {
+          "count": 14,
+          "id": "IN",
+          "sub": "held in rupees",
+          "title": "India"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.",
+      "heading": "Matures or unlocks",
+      "id": "matures",
+      "label": "Matures",
+      "options": [
+        {
+          "count": 21,
+          "id": "any",
+          "title": "Any time"
+        },
+        {
+          "count": 1,
+          "id": "year",
+          "sub": "by Thu 2 Dec 2027",
+          "title": "Within a year"
+        },
+        {
+          "count": 1,
+          "id": "five",
+          "sub": "by Tue 2 Dec 2031",
+          "title": "1 to 5 years"
+        },
+        {
+          "count": 3,
+          "id": "later",
+          "sub": "3 pensions, at 57 and 60",
+          "title": "After 5 years"
+        },
+        {
+          "count": 16,
+          "id": "none",
+          "sub": "nothing matures or unlocks",
+          "title": "No date"
+        }
+      ],
+      "value": "any"
+    }
+  ],
+  "summary": {
+    "byKind": [
+      {
+        "fig": {
+          "amount": "343169",
+          "currency": "EUR"
+        },
+        "id": "property",
+        "label": "Property",
+        "share": 0.7732301373990842,
+        "shareText": "77.3%",
+        "tone": "c1"
+      },
+      {
+        "fig": {
+          "amount": "61034",
+          "currency": "EUR"
+        },
+        "id": "pensions",
+        "label": "Pensions",
+        "share": 0.13752228066527578,
+        "shareText": "13.8%",
+        "tone": "c2"
+      },
+      {
+        "fig": {
+          "amount": "19654",
+          "currency": "EUR"
+        },
+        "id": "investments",
+        "label": "Investments",
+        "share": 0.0442838653794262,
+        "shareText": "4.4%",
+        "tone": "c4"
+      },
+      {
+        "fig": {
+          "amount": "15310",
+          "currency": "EUR"
+        },
+        "id": "deposits",
+        "label": "Deposits",
+        "share": 0.03449763013866682,
+        "shareText": "3.4%",
+        "tone": "c5"
+      },
+      {
+        "fig": {
+          "amount": "4645",
+          "currency": "EUR"
+        },
+        "id": "cash",
+        "label": "Cash",
+        "share": 0.010466086417547054,
+        "shareText": "1.0%",
+        "tone": "c3"
+      }
+    ],
+    "hero": {
+      "aside": "21 records",
+      "line": "UK and India, in euros at £1 = €1.17 (ECB, Tue 1 Dec). Joint records at Mashu’s share of each.",
+      "over": "What Mashu owns",
+      "parts": [
+        {
+          "fig": {
+            "amount": "24299",
+            "currency": "EUR"
+          },
+          "id": "liquid",
+          "label": "Liquid now",
+          "note": "12 records"
+        },
+        {
+          "fig": {
+            "amount": "15310",
+            "currency": "EUR"
+          },
+          "id": "fixed",
+          "label": "Fixed term",
+          "note": "2 pay out at maturity"
+        },
+        {
+          "fig": {
+            "amount": "404203",
+            "currency": "EUR"
+          },
+          "id": "locked",
+          "label": "Locked",
+          "note": "3 homes, 3 pensions"
+        }
+      ],
+      "total": {
+        "amount": "443812",
+        "currency": "EUR"
+      }
+    },
+    "look": [
+      {
+        "icon": "clock",
+        "id": "look-home",
+        "note": "Valuation due Sun 6 Dec · Mashu’s half · UK",
+        "title": "Home, Reading",
+        "to": {
+          "record": "home"
+        }
+      },
+      {
+        "icon": "clock",
+        "id": "look-pune",
+        "note": "Valuation overdue since Wed 15 Jul · Mashu’s half · India",
+        "title": "Flat, Pune",
+        "to": {
+          "record": "pune"
+        }
+      },
+      {
+        "icon": "calendar",
+        "id": "look-maturing",
+        "note": "Nationwide Mon 14 Dec · MyPaisa asks on the day",
+        "title": "Fixed-rate saver · Nationwide matures this month",
+        "to": {
+          "kind": "deposits"
+        }
+      }
+    ],
+    "maturing": {
+      "foot": "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.",
+      "rows": [
+        {
+          "fig": {
+            "amount": "10460",
+            "currency": "GBP"
+          },
+          "icon": "piggy-bank",
+          "id": "saver",
+          "note": "Mon 14 Dec · Mashu · MyPaisa asks then",
+          "sub": {
+            "amount": "12238",
+            "currency": "EUR"
+          },
+          "title": "Fixed-rate saver · Nationwide"
+        },
+        {
+          "fig": {
+            "amount": "1000000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "lic",
+          "note": "Fri 28 Mar 2031 · Mashu · premium ₹42,000 a year",
+          "subText": "sum assured",
+          "title": "LIC Jeevan Anand"
+        }
+      ]
+    },
+    "methods": {
+      "aside": "12 records take one",
+      "foot": "Property grows at its valuations or the household’s 6% CAGR, a deposit by its terms, and cash not at all: 9 records take no XIRR.",
+      "rows": [
+        {
+          "count": "1 record",
+          "label": "From pay-ins",
+          "method": "xirr",
+          "note": "Parag Parikh Flexi Cap: XIRR over 47 dated flows"
+        },
+        {
+          "count": "11 records",
+          "label": "Default",
+          "method": "default",
+          "note": "6% a year: 8 investments and the SIPP with no dated pay-ins, and 2 pensions with one valuation"
+        }
+      ],
+      "title": "How each XIRR is worked out"
+    },
+    "whose": {
+      "foot": "A joint record counts at this member’s share: 12 joint records, each at its own share. The household’s view shows them whole.",
+      "members": [],
+      "places": [
+        {
+          "fig": {
+            "amount": "315315",
+            "currency": "EUR"
+          },
+          "label": "United Kingdom",
+          "note": "71.0% · 7 records"
+        },
+        {
+          "fig": {
+            "amount": "128497",
+            "currency": "EUR"
+          },
+          "label": "India",
+          "note": "29.0% · 14 records · ₹1,21,00,720"
+        }
+      ],
+      "title": "Where"
+    }
+  }
+}

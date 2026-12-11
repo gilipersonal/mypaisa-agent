@@ -133,7 +133,7 @@ describe('loans and cards shaped unlike the figure set’s', () => {
 		});
 		const h = new Shapes([], [card('a'), card('b')]);
 		const p = buildDebts(h, HOUSEHOLD, 'GBP');
-		expect(p.head).toBe(`2 cards · ${dayLabel(TODAY)} · Illustrative figures`);
+		expect(p.head).toBe(`2 cards · ${dayLabel(TODAY)}`);
 		expect(p.comingUp).toEqual([]);
 		expect([p.summary.card?.rows, p.summary.card?.text]).toEqual([[], '£0 is on the statement.']);
 		const s = buildDebtSheet(h, 'a', 'GBP');
@@ -195,7 +195,6 @@ describe('assets shaped unlike the figure set’s', () => {
 		const flat = without({ ...fd, id: 'flat' }, 'compounding');
 		const done = { ...fd, id: 'done', opened: '2023-01-10', matures: '2026-01-10' };
 		const h = new Shapes([fresh, old, done, flat], []);
-		expect(section(buildAssetSheet(h, 'flat', 'GBP'), 'working')).toBeUndefined();
 		expect(stats(buildAssetSheet(h, 'flat', 'GBP'))?.[0]?.[0]).toBe('At maturity');
 		const f = buildAssetSheet(h, 'fresh', 'GBP');
 		expect(f.line).toBe('£500,000 at 7.1%, compounded each quarter since Thu 1 Oct 2026.');
@@ -225,7 +224,8 @@ describe('assets shaped unlike the figure set’s', () => {
 				units: 10,
 				nav: 2.5
 			},
-			'account'
+			'account',
+			'price'
 		);
 		const h = new Shapes([pension, held], []);
 		expect(stats(buildAssetSheet(h, 'p2', 'GBP'))?.[0]).toEqual(['Unlocks', 'At 57', 'at the age the scheme sets']);

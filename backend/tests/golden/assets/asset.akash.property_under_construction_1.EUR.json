@@ -1,0 +1,103 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "36250",
+    "currency": "EUR"
+  },
+  "ask": "Ask about Flat, Merlin Ivy (under construction)",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked",
+      "tone": "neutral"
+    },
+    {
+      "icon": "calendar",
+      "text": "Possession 2029",
+      "tone": "neutral"
+    },
+    {
+      "icon": "circle-question-mark",
+      "text": "An estimate",
+      "tone": "pause"
+    }
+  ],
+  "id": "property_under_construction_1",
+  "kind": "asset",
+  "line": "₹34,13,684 paid towards ₹98,30,000 so far: the stages due by the end of 2026 are assumed paid by today.",
+  "over": "Flat being built · India · Akash, Mashu and Mani, a third each",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "3413684",
+            "currency": "INR"
+          },
+          "id": "paid",
+          "label": "Paid so far",
+          "note": "towards the price"
+        },
+        {
+          "fig": {
+            "amount": "9830000",
+            "currency": "INR"
+          },
+          "id": "price",
+          "label": "At completion",
+          "note": "€104,385 at today’s rate"
+        },
+        {
+          "fig": {
+            "amount": "6416316",
+            "currency": "INR"
+          },
+          "id": "left",
+          "label": "Still to pay",
+          "note": "by possession, 2029"
+        },
+        {
+          "fig": {
+            "amount": "2312064",
+            "currency": "INR"
+          },
+          "id": "loan",
+          "label": "Loan on it",
+          "note": "drawn of ₹71,40,000 sanctioned"
+        },
+        {
+          "fig": {
+            "amount": "1137895",
+            "currency": "INR"
+          },
+          "id": "half",
+          "label": "Each third",
+          "note": "Akash’s, Mashu’s and Mani’s"
+        }
+      ],
+      "title": "The flat"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A demand letter sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Being built · possession 2029",
+  "title": "Flat, Merlin Ivy (under construction)",
+  "update": "Update Flat, Merlin Ivy (under construction)",
+  "value": {
+    "amount": "3413684",
+    "currency": "INR"
+  },
+  "valueNote": "paid so far"
+}

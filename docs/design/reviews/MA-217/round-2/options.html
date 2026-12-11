@@ -1,0 +1,108 @@
+<meta charset="utf-8">
+<title>XIRR Default Options</title>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Layout: one reading column of items, each with its options as tabs over a framed board. Warm ledger tokens (MyPaisa DS v1). */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 70ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.1); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+.nav a:focus-visible, .tabs button:focus-visible, .open a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.item { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.prob { margin: 4px 0 0; color: var(--ink2); max-width: 75ch; }
+.prob b { color: var(--ink); }
+.prob code { font: 13px/18px var(--mono); background: var(--fill); padding: 1px 5px; border-radius: 5px; color: var(--ink); overflow-wrap: anywhere; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.opt { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.opt.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.opt p { margin: 0; font-size: 15px; line-height: 21px; }
+.opt .cost { margin-top: 6px; color: var(--ink2); }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(980px, 88vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; max-width: 90ch; }
+.tbl { overflow-x: auto; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.tbl table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; line-height: 20px; }
+.tbl th, .tbl td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font-weight: 600; color: var(--ink2); font-size: 13px; }
+.tbl td:first-child { font-weight: 600; min-width: 11em; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl th.pick, .tbl td.pick { background: color-mix(in srgb, var(--good-bg) 55%, var(--surface)); }
+@media (max-width: 520px) { .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-217 · options round 2 · Fri 11 Dec 2026</span>
+    <h1>XIRR at the default, and a pension’s XIRR, three ways</h1>
+    <p>You asked: <q>I need the UI to calculate 6% default XIRR if no pay-in/pay-outs are defined. On UI show a provision somehow to show an info how XIRR is calculated and defaulted to 6% if nothing is present.</q> On pensions, <q>XIRR from its valuations</q>; on no history, <q>6% shown, agent offers</q>. The backend works out every figure; the page only shows it.</p>
+    <p>Each option is drawn in the layout you picked in round 1 (1a, the list and the record beside it), at 1440 and 390, light and dark, on the household-v5 figure set. Nothing is built, and the picked board has not changed.</p>
+    <p>Pick one option, or say “none of these” and what to change. The first tab is the one I would pick.</p>
+    <nav class="nav" aria-label="Items"><a href="#c">c · How an XIRR came</a><a href="#compare">Side by side</a></nav>
+  </header>
+<section class="item" id="c">
+  <div class="ihead"><span class="ikey">c</span><div><h2>Saying how each XIRR came, and why a default is 6%</h2><p class="prob">MA-217, docs/backend/home-slice-design.md §12. Each option draws: the Assets list with XIRRs from flows (Parag Parikh Flexi Cap, 10.7%), from valuations (Akash’s Workplace pension · Aviva, 18.8%) and at the default; one fund at the default (Mutual funds · Akash) with its explanation and the agent’s offer, which opens the chat sheet; a pension over its two dated valuations; a pension with one valuation (NPS · Mashu); and amounts hidden, and a member who is not an admin. The default’s words are §12’s, word for word: <q>No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it.</q></p></div></div>
+  <div class="tabs" role="tablist" aria-label="Options for item c"><button type="button" role="tab" id="t-c-2a" aria-selected="true" data-panel="c" data-opt="2a">2a · Named beside the figure, explained one tap away <span class="rec">Recommended</span></button><button type="button" role="tab" id="t-c-2b" aria-selected="false" data-panel="c" data-opt="2b">2b · The working always open, a line in each row</button><button type="button" role="tab" id="t-c-2c" aria-selected="false" data-panel="c" data-opt="2c">2c · A method chip on every XIRR, the working in a popover</button></div>
+  <div class="opts"><div class="opt on" data-panel="c" data-opt="2a"><p class="why"><b>2a · Named beside the figure, explained one tap away.</b> An XIRR at the default reads <b>6% Default</b>, with an info button that opens the working in place: the same panel 1a already opens for an XIRR from flows, now with a default state (§12’s words, the rule and what it found) and, for an admin, <b>Give MyPaisa the past pay-ins</b>, which opens the chat sheet. A list row’s line ends “XIRR 6% default”, “XIRR 18.8% from valuations” or “XIRR 10.7%”.</p><p class="cost"><b>Trade-off:</b> The reason is a tap away, and in the list a default differs from a measured rate only by its word. In return the page stays as quiet as 1a, although 29 of 30 investments are at the default.</p></div><div class="opt" data-panel="c" data-opt="2b"><p class="why"><b>2b · The working always open.</b> “How this XIRR is worked out” is its own section, first under the value: the rate in large figures, a tinted band marked Default when it is one, then the working and the offer, never folded. Each list row gets a line saying how its XIRR came.</p><p class="cost"><b>Trade-off:</b> Impossible to miss, but a record is about 270 to 430 px longer than 2a’s with its panel shut, a fund’s flows table is always on view, and each row gets a third line (80 px against 60), so a kind’s list is a third longer.</p></div><div class="opt" data-panel="c" data-opt="2c"><p class="why"><b>2c · A chip on every XIRR.</b> From pay-ins, From valuations or Default, in the list, on the record and in a new summary card that counts all 36 records that take an XIRR. The chip opens the working in a popover at 1440 and a sheet on a phone.</p><p class="cost"><b>Trade-off:</b> Best for scanning, but 29 of 30 investment rows wear the same amber chip, which reads as a list of warnings; the popover is a new component to build; the chip is a 26 px mark with its hit area stretched to 44 px, and a row with a chip is 83 px against 60.</p></div></div>
+  <p class="prob"><b>If picked, it changes:</b> the record sheet’s XIRR figure and working panel (<code>web/src/lib/components/records/</code>: <code>Sheet.svelte</code>, <code>RecordRow.svelte</code>, the kind lines), the words the backend composes for each method (MA-217’s <code>/v1/assets</code> and <code>/v1/assets/{id}</code>, §12), the stub’s sheets until the api serves them (<code>web/src/lib/stub/asset-sheet.ts</code>, <code>assets.ts</code>), and the picked board Web v4 · Assets and debts 1a, which gets these states first. 2c adds a popover and a summary card.</p>
+  <p class="prob"><b>Yours to settle with the pick:</b> §12’s default words end “Add a pay-in with its date”, but what replaces a pension’s default is a second dated valuation (every option keeps the words and offers an earlier statement); a pension’s valuations carry its contributions, so 18.8% is growth with pay-ins in it, and the figure set’s note of 2 Dec said not to use these two valuations; the default is drawn as “6%”, a measured rate to one decimal.</p>
+  <div class="frame"><iframe id="f-c" title="XIRR options" loading="lazy" src="reviews/MA-217/round-2/c%20%C2%B7%20XIRR%20default%20and%20pension.dc.html?embed=2a"></iframe></div>
+  <p class="open"><a id="o-c" href="reviews/MA-217/round-2/c%20%C2%B7%20XIRR%20default%20and%20pension.dc.html?embed=2a" target="_blank" rel="noopener">Open this option’s boards on their own</a> · the whole canvas: <a href="reviews/MA-217/round-2/c%20%C2%B7%20XIRR%20default%20and%20pension.dc.html" target="_blank" rel="noopener">c · XIRR default and pension.dc.html</a></p>
+</section>
+<section class="item" id="compare">
+  <div class="ihead"><span class="ikey">=</span><div><h2>The three, side by side</h2><p class="prob">The records, the figures and the words are the same in all three. These are the differences.</p></div></div>
+  <div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col" class="pick">2a · Beside the figure</th><th scope="col">2b · Always open</th><th scope="col">2c · Method chip</th></tr></thead><tbody><tr><td>A default in the list</td><td class="pick">“XIRR 6% default” in the row’s line</td><td>A line of its own</td><td>An amber chip</td></tr><tr><td>Why it is 6%</td><td class="pick">One tap: the info button or the panel’s line</td><td>Always on the sheet</td><td>One tap: the chip, in a popover or sheet</td></tr><tr><td>The agent’s offer</td><td class="pick">In the opened panel, admins only</td><td>Always on the sheet, admins only</td><td>In the popover, admins only</td></tr><tr><td>Sheet length</td><td class="pick">As 1a until opened</td><td>About 270 to 430 px longer</td><td>As 1a</td></tr><tr><td>Counts of each method</td><td class="pick">The Investments line: 29 at the default</td><td>The same</td><td>Investments and Pensions lines, and a summary card</td></tr><tr><td>New to build</td><td class="pick">A default state in the panel 1a has; an info button</td><td>A section and a band</td><td>A chip, a popover, a summary card</td></tr></tbody></table></div>
+  <p class="prob"><b>Why 2a:</b> you asked for “an info” on how XIRR is worked out; 2a is exactly that, beside the figure, and it reuses the working panel 1a already has, so one pattern explains all three methods. With 29 of 30 investments at the default, a word in the row says enough without turning the list amber, and the offer sits where the reason is read.</p>
+</section>
+  <p class="foot">Nothing here is built. After your pick the chosen states move into Web v4 · Assets and debts 1a, the trace marks the undrawn states drawn, and the build follows on the api of §12. In every option the figure shown is 6%, the words are §12’s, the agent’s offer opens the chat (never a form) and only an admin sees it. Illustrative figures and names only.</p>
+</div>
+<script>
+(function () {
+  // each tab's board, written here when the page is built; never read back from the page
+  var SRC = {
+    "t-c-2a": "reviews/MA-217/round-2/c%20%C2%B7%20XIRR%20default%20and%20pension.dc.html?embed=2a",
+    "t-c-2b": "reviews/MA-217/round-2/c%20%C2%B7%20XIRR%20default%20and%20pension.dc.html?embed=2b",
+    "t-c-2c": "reviews/MA-217/round-2/c%20%C2%B7%20XIRR%20default%20and%20pension.dc.html?embed=2c"
+  };
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-panel'), o = b.getAttribute('data-opt');
+      document.querySelectorAll('.tabs button[data-panel="' + k + '"]').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.opt[data-panel="' + k + '"]').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-opt') === o); });
+      var f = document.getElementById('f-' + k), a = document.getElementById('o-' + k);
+      var s = Object.prototype.hasOwnProperty.call(SRC, b.id) ? SRC[b.id] : null;
+      if (s) { f.src = s; a.href = s; }
+    });
+  });
+  var h = (location.hash || '').slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>

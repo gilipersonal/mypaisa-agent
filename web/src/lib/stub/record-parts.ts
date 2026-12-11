@@ -7,6 +7,7 @@ import type { Fig } from '#lib/wealth/overview.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 import type { RecordCurrency, StubAsset, StubDebt, StubHousehold } from './household.ts';
 import { closeBefore } from './dates.ts';
+import { exactFig, exactOf, inHeadOf } from './exact.ts';
 import { SCENES } from './figures-v5.ts';
 import { inCurrency } from './rates.ts';
 import { HOUSEHOLD, toGbp, type View } from './sums.ts';
@@ -164,9 +165,10 @@ export function totalIn(raw: number, gbp: number, head: DisplayCurrency, rates: 
 	return head === 'GBP' || head === 'INR' ? Math.round(raw) : inCurrency(Math.round(gbp), 'GBP', head, rates);
 }
 
-/** The figure beside a record's own: the head's currency, when it is not the record's. */
+/** The figure beside a record's own: the head's currency, when it is not the record's, worked out exactly and rounded
+ * once (MA-217 AC5: a pound figure whose rupees end in exactly .5 rounds up, as the backend's does). */
 export function besideFig(value: number, ccy: RecordCurrency, head: DisplayCurrency, rates: Rates): Fig | undefined {
-	return ccy === head ? undefined : fig(inHead(value, ccy, head, rates), head);
+	return ccy === head ? undefined : exactFig(inHeadOf(exactOf(value), ccy, head, rates), head);
 }
 
 /** A number with its thousands grouped and its decimals as written: 6437.512 is "6,437.512". */

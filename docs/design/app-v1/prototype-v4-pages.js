@@ -71,8 +71,8 @@
       pg.colsCls = 'toprow';
     }
 
-    else if (id === 'assets') {
-      pg.title = 'Assets'; pg.sub = date + ', ' + (date === D1 ? '09:41' : '09:00') + ' · investments at the Fri 23 Oct close, the rest as last recorded · Illustrative figures';
+    else if (id === 'assets') { pg.foot = 'Figures from the engine and the price registry.'; /* Assets and Debts never say the figures are illustrative (Arun, 11 Dec 2026, MA-217 Q3) */
+      pg.title = 'Assets'; pg.sub = date + ', ' + (date === D1 ? '09:41' : '09:00') + ' · investments at the Fri 23 Oct close, the rest as last recorded';
       pg.ctrls = Object.assign({}, noCtl, eye);
       var newRec = ph !== 'b';
       var g = function (t, total, rows) { return card(t, total, rows); };
@@ -86,7 +86,7 @@
       if (!web) pg.cols = [pg.cols[0].concat(pg.cols[1])];
     }
 
-    else if (id === 'homeval') {
+    else if (id === 'homeval') { pg.foot = 'Figures from the engine and the price registry.'; /* Assets and Debts never say the figures are illustrative (Arun, 11 Dec 2026, MA-217 Q3) */
       var st4 = w.at('s4e') ? 'saved' : w.is('s4d') ? 'edit' : 'before';
       pg.title = 'Home, Reading'; pg.sub = 'Property · UK · Arun and Asha, half each · locked'; pg.hasCrumb = true; pg.crumb = 'Assets';
       pg.ctrls = Object.assign({}, noCtl, eye);
@@ -114,10 +114,10 @@
       pg.cols = web ? [[top], [prop, ev]] : [[top, prop, ev]];
     }
 
-    else if (id === 'debts') {
+    else if (id === 'debts') { pg.foot = 'Figures from the engine and the price registry.'; /* Assets and Debts never say the figures are illustrative (Arun, 11 Dec 2026, MA-217 Q3) */
       var afterE = w.at('s7b');
       var owe = F.owe;   /* the figure set: the card's £1,458 counts from Sun 1 Nov 08:44; the HDFC EMI of Thu 5 Nov after it */
-      pg.title = 'Debts'; pg.sub = date + ' · after each loan\'s last payment · Illustrative figures';
+      pg.title = 'Debts'; pg.sub = date + ' · after each loan\'s last payment';
       pg.ctrls = Object.assign({}, noCtl, eye);
       var cardS = w.at('s6g');
       pg.cols = [[hero({ over: 'What you owe · household', hasRight: true, right: '4 debts', big: gbp(owe), hasSub: true,
@@ -131,7 +131,7 @@
       if (!web) pg.cols = [pg.cols[0].concat(pg.cols[1])];
     }
 
-    else if (id === 'hdfc') {
+    else if (id === 'hdfc') { pg.foot = 'Figures from the engine and the price registry.'; /* Assets and Debts never say the figures are illustrative (Arun, 11 Dec 2026, MA-217 Q3) */
       var af = w.at('s7b');
       pg.title = 'Home loan · HDFC'; pg.sub = 'On the Pune flat · India · Arun\'s · rupees first, pounds beside at £1 = ₹112.50'; pg.hasCrumb = true; pg.crumb = 'Debts';
       pg.ctrls = Object.assign({}, noCtl, eye);

@@ -1,0 +1,255 @@
+{
+  "admin": true,
+  "adminName": "Akash",
+  "currency": "INR",
+  "empty": false,
+  "filters": {
+    "country": "all",
+    "kind": "property",
+    "matures": "any"
+  },
+  "groups": [
+    {
+      "count": 5,
+      "id": "property",
+      "label": "Property · 5",
+      "line": "Flat, Pune’s valuation is overdue · 4 in India",
+      "name": "Property",
+      "noun": {
+        "many": "properties",
+        "one": "property"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "45724700",
+            "currency": "INR"
+          },
+          "chip": {
+            "icon": "clock",
+            "text": "Valuation due Sun 6 Dec",
+            "tone": "pause"
+          },
+          "fig": {
+            "amount": "415000",
+            "currency": "GBP"
+          },
+          "href": "/assets/home",
+          "id": "home",
+          "lead": "HM",
+          "name": "Home, Reading",
+          "note": "Joint · UK"
+        },
+        {
+          "chip": {
+            "icon": "clock",
+            "text": "Valuation overdue since 15 Jul",
+            "tone": "pause"
+          },
+          "fig": {
+            "amount": "11000000",
+            "currency": "INR"
+          },
+          "href": "/assets/pune",
+          "id": "pune",
+          "lead": "FP",
+          "name": "Flat, Pune",
+          "note": "Joint · India"
+        },
+        {
+          "fig": {
+            "amount": "8450000",
+            "currency": "INR"
+          },
+          "href": "/assets/property_1",
+          "id": "property_1",
+          "lead": "FL",
+          "name": "Flat, Tattvam",
+          "note": "Joint · India"
+        },
+        {
+          "fig": {
+            "amount": "3570000",
+            "currency": "INR"
+          },
+          "href": "/assets/property_2",
+          "id": "property_2",
+          "lead": "PR",
+          "name": "Property, India (third)",
+          "note": "Akash · India"
+        },
+        {
+          "fig": {
+            "amount": "3413684",
+            "currency": "INR"
+          },
+          "href": "/assets/property_under_construction_1",
+          "id": "property_under_construction_1",
+          "lead": "FL",
+          "name": "Flat, Merlin Ivy (under construction)",
+          "note": "Joint · India"
+        }
+      ],
+      "share": 0.5557050268610603,
+      "shareText": "55.6%",
+      "tone": "c1",
+      "total": {
+        "amount": "72158384",
+        "currency": "INR"
+      }
+    }
+  ],
+  "head": "87 assets in the UK and India",
+  "matching": "5 of 87 records",
+  "menus": [
+    {
+      "heading": "Kind",
+      "id": "kind",
+      "label": "Kind",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "All kinds"
+        },
+        {
+          "count": 5,
+          "id": "property",
+          "title": "Property"
+        },
+        {
+          "count": 5,
+          "id": "pensions",
+          "title": "Pensions"
+        },
+        {
+          "count": 30,
+          "id": "investments",
+          "title": "Investments"
+        },
+        {
+          "count": 30,
+          "id": "deposits",
+          "title": "Deposits"
+        },
+        {
+          "count": 17,
+          "id": "cash",
+          "title": "Cash"
+        }
+      ],
+      "value": "property",
+      "valueLabel": "Property"
+    },
+    {
+      "footer": "Where a record is held. Each is counted in its own currency; the totals are in the head’s.",
+      "heading": "Country",
+      "id": "country",
+      "label": "Country",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "UK and India"
+        },
+        {
+          "count": 16,
+          "id": "UK",
+          "sub": "held in pounds",
+          "title": "United Kingdom"
+        },
+        {
+          "count": 71,
+          "id": "IN",
+          "sub": "held in rupees",
+          "title": "India"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.",
+      "heading": "Matures or unlocks",
+      "id": "matures",
+      "label": "Matures",
+      "options": [
+        {
+          "count": 87,
+          "id": "any",
+          "title": "Any time"
+        },
+        {
+          "count": 11,
+          "id": "year",
+          "sub": "by Thu 2 Dec 2027",
+          "title": "Within a year"
+        },
+        {
+          "count": 11,
+          "id": "five",
+          "sub": "by Tue 2 Dec 2031",
+          "title": "1 to 5 years"
+        },
+        {
+          "count": 11,
+          "id": "later",
+          "sub": "5 pensions, at 57 and 60",
+          "title": "After 5 years"
+        },
+        {
+          "count": 54,
+          "id": "none",
+          "sub": "nothing matures or unlocks",
+          "title": "No date"
+        }
+      ],
+      "value": "any"
+    }
+  ],
+  "summary": {
+    "foot": "Filters only change the view. Clear them to see all 87 records again; nothing here changes a record.",
+    "hero": {
+      "aside": "",
+      "line": "In rupees at £1 = ₹110.18 (ECB, Tue 1 Dec)",
+      "over": "Matching · 5 of 87 records",
+      "parts": [
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "INR"
+          },
+          "id": "liquid",
+          "label": "Liquid now",
+          "note": "none"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "INR"
+          },
+          "id": "fixed",
+          "label": "Fixed term",
+          "note": "none"
+        },
+        {
+          "fig": {
+            "amount": "72158384",
+            "currency": "INR"
+          },
+          "id": "locked",
+          "label": "Locked",
+          "note": "all 5"
+        }
+      ],
+      "total": {
+        "amount": "72158384",
+        "currency": "INR"
+      },
+      "under": "Property"
+    },
+    "maturing": {
+      "foot": "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.",
+      "rows": []
+    }
+  }
+}

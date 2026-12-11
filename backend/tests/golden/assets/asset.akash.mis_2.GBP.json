@@ -1,0 +1,73 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "5682",
+    "currency": "GBP"
+  },
+  "ask": "Ask about MIS 5 yrs · Post Office",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked until Tue 2 Apr 2030",
+      "tone": "neutral"
+    }
+  ],
+  "id": "mis_2",
+  "kind": "asset",
+  "over": "Monthly income scheme · India · Mani’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "626000",
+            "currency": "INR"
+          },
+          "id": "at",
+          "label": "At maturity",
+          "note": "£5,682 at today’s rate"
+        },
+        {
+          "id": "rate",
+          "label": "Rate",
+          "note": "a year",
+          "text": "6.75%"
+        },
+        {
+          "id": "matures",
+          "label": "Matures",
+          "note": "MyPaisa asks on the day",
+          "text": "Tue 2 Apr 2030"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Mani’s"
+        }
+      ],
+      "title": "The record"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Locked until Tue 2 Apr 2030 · Post Office deposit",
+  "title": "MIS 5 yrs · Post Office",
+  "update": "Update MIS 5 yrs · Post Office",
+  "value": {
+    "amount": "626000",
+    "currency": "INR"
+  }
+}

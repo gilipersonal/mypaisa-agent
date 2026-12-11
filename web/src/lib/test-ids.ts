@@ -81,6 +81,12 @@ export const TestIDs = {
 	kindSearch: 'mp.kind.search',
 	kindOrder: 'mp.kind.order',
 	kindNext: 'mp.kind.next',
+	// MA-217 How each XIRR is worked out (2c)
+	xirrMark: 'mp.xirr.mark',
+	xirrChip: 'mp.xirr.chip',
+	xirrWorking: 'mp.xirr.working',
+	xirrOffer: 'mp.xirr.offer',
+	xirrMethods: 'mp.xirr.methods',
 	// MA-381 Budget
 	budgetTiles: 'mp.budget.tiles',
 	budgetTile: 'mp.budget.tile',

@@ -7,7 +7,8 @@
 	// own page under it; each has its own address, so Back works. Every figure is read through the wealth source's
 	// queries, in the view and currency the head's pills set. Nothing is created or deleted here: that is the chat's.
 	// While it is read it shows its own cards' shapes, a record its name at once, then each column reveals in one
-	// cascade (MA-390 1c).
+	// cascade (MA-390 1c). The summary counts how each XIRR is worked out (MA-217, 2c). It never says its figures are
+	// illustrative (MA-217 Q3). In api mode a viewer is refused Assets until MA-396 (S2), and the page says so in place.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
@@ -17,6 +18,7 @@
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { assetQuery, assetsQuery, overviewQuery } from '#lib/api/queries.ts';
+	import { viewerRefusal } from '#lib/api/wealth-api.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { afterReveal } from '#lib/components/home/count.ts';
 	import { PAGE_ASKS, assetAsk } from '#lib/components/header/ask.ts';
@@ -33,6 +35,7 @@
 	import KindsPane from './KindsPane.svelte';
 	import KindsShape from './KindsShape.svelte';
 	import ListPane from './ListPane.svelte';
+	import MethodsCard from './MethodsCard.svelte';
 	import Money from './Money.svelte';
 	import Words from './Words.svelte';
 	import Msg from './Msg.svelte';
@@ -85,6 +88,8 @@
 	const reveal = $derived(data !== undefined && !settled);
 	/** Needs a look: the few things to look at first; the rest wait in their kinds. */
 	const look = $derived<LookRow[]>(data?.summary.look?.slice(0, 3) ?? []);
+	/** A viewer's refusal (403 `not_for_viewers`, MA-217 S2), said in the page's place: trying again changes nothing. */
+	const refused = $derived(viewerRefusal(page.error) ?? viewerRefusal(record.error));
 </script>
 
 {#snippet empty(admin: boolean, adminName: string)}
@@ -248,14 +253,14 @@
 				<h1 id="page-title" class="mp-large ttl">
 					{record.data?.missing ? 'Not found' : (record.data?.title ?? chosenRow?.name ?? 'Assets')}
 				</h1>
-				<p class="mp-foot mp-ink2 pp">
-					{record.data ? record.data.sub : record.isError ? 'Illustrative figures' : 'Reading the record'}
-				</p>
+				{#if record.data !== undefined || !record.isError}
+					<p class="mp-foot mp-ink2 pp">{record.data ? record.data.sub : 'Reading the record'}</p>
+				{/if}
 			{:else}
 				<h1 id="page-title" class="mp-large ttl">Assets</h1>
-				<p class="mp-foot mp-ink2 pp">
-					{data ? data.head : page.isError ? 'Illustrative figures' : 'Reading the records · Illustrative figures'}
-				</p>
+				{#if data !== undefined || !page.isError}
+					<p class="mp-foot mp-ink2 pp">{data ? data.head : 'Reading the records'}</p>
+				{/if}
 			{/if}
 		</div>
 		<HeaderControls
@@ -267,7 +272,17 @@
 	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
 	<PauseBanner />
 
-	{#if !data && page.isError}
+	{#if refused !== undefined}
+		<div class="solo">
+			<Msg
+				icon="lock"
+				title={refused}
+				text="Home shows what the household owns and owes. Ask about any figure in the chat."
+			>
+				<a class="mp-btn mp-btn-tinted min-h-11" href={resolve('/')}>Home</a>
+			</Msg>
+		</div>
+	{:else if !data && page.isError}
 		<div class="solo">
 			<Msg
 				icon="refresh-cw"
@@ -316,6 +331,7 @@
 						</div>
 					{/if}
 					{@render needsLook()}
+					{#if s.methods}<MethodsCard methods={s.methods} />{/if}
 					{#if s.maturing.rows.length > 0}
 						<section class="mp-card cpad" aria-labelledby="ad-maturing">
 							<div class="ctl">

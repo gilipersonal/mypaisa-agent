@@ -1,27 +1,38 @@
 /** One asset's sheet from the stub household (MA-217; board Web v4 · Assets and debts 1a, One asset, A deposit,
- * Correcting a value and The other records): its value and the line it draws, its figures with the ones an admin may
- * correct, XIRR with its working, its events and its files. Every figure is the figure set's or worked out from it here,
- * as the engine would (`loans.ts`); the words are the board's. The api's record read replaces this. */
+ * Correcting a value and The other records, with round 2's pick 2c): its value and the line it draws, its figures with
+ * the ones an admin may correct, the method chip on its XIRR that opens the working (`xirrChip`), its events and its
+ * files. Every figure is the figure set's or worked out from it here, as the engine would (`loans.ts`, `./exact.ts`);
+ * the words are the board's. It is the reference the api's goldens are written from; the api's record read replaces
+ * it. */
 import { formatMoney } from '#lib/formatting/money.ts';
 import { auditLine } from '#lib/wealth/edit.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 import type { Saved } from '#lib/wealth/projection.ts';
-import type {
-	DatedRow,
-	LineChart,
-	RecChip,
-	RecordEdit,
-	RecordSheet,
-	SheetSection,
-	Stat,
-	Working
-} from '#lib/wealth/records.ts';
-import { atMaturityOf, clock, maturesOf, shareNoun, valueOf, weekdayOf, whoseSplit, xirrOf } from './assets.ts';
+import type { DatedRow, LineChart, RecChip, RecordEdit, RecordSheet, SheetSection, Stat } from '#lib/wealth/records.ts';
+import {
+	atMaturityOf,
+	clock,
+	figureDay,
+	growthOf,
+	maturesOf,
+	numberWord,
+	ordinal,
+	rateShown,
+	shareNoun,
+	valueOf,
+	weekdayOf,
+	whoseSplit,
+	xirrChip,
+	type Growth,
+	type Valuation
+} from './assets.ts';
 import { daysBetween, dot, points, xTicks, yTicks, type Axis } from './charts.ts';
 import { dayLabel, dayParts, shortDay } from './dates.ts';
+import { exactOf, pctText, ratePctText, ratioOf } from './exact.ts';
 import { kindOf } from './home-charts.ts';
 import { linkedIds, type StubAsset, type StubHousehold, type StubRecordCorrection } from './household.ts';
-import { addMonths, depositValue, monthsFrom, quarters, xirr } from './loans.ts';
+import { addMonths, depositValue, monthsFrom, quarters } from './loans.ts';
+import { MONEY_WORDS } from './rates.ts';
 import {
 	BEHIND_DAY,
 	COUNTRY_WORD,
@@ -49,7 +60,9 @@ const LONG: Record<string, { sub: string }> = {
 	ppfas: { sub: 'Direct Growth · MF folio · CAMS' }
 };
 
-const rate = (r: number) => `${String(Number((r * 100).toFixed(2)))}%`;
+const rate = (r: number) => ratePctText(r);
+/** `a` of `b` as a percentage to one place, worked out exactly: "22.2%". */
+const pctOf = (a: number, b: number) => pctText(ratioOf(exactOf(a), exactOf(b)));
 const money = (n: number, ccy: StubAsset['ccy']) => formatMoney(String(Math.round(n)), ccy, { whole: true });
 /** Whose a record is, with its real split (MA-380). */
 const whoseWords = whoseSplit;
@@ -134,129 +147,92 @@ function savedText(h: StubHousehold, a: StubAsset, c: StubRecordCorrection): Sav
 	return { audit, follow: follow[c.field] ?? '' };
 }
 
-/* ---------- a mutual fund on a SIP: its value grown at its XIRR, and the working ---------- */
+/* ---------- a mutual fund on a SIP: its value grown at its XIRR from its own dated flows ---------- */
 
-/** A fund's SIPs and the day its value is at. MA-380: the dated flows its growth's XIRR was worked out from, from its
- * first SIP to the day of the value on record; without them, the SIPs up to this month and the price day. */
-function sipFlows(a: StubAsset, today: string) {
-	const [amount = 0, day = 1] = a.sip ?? [];
-	const n = Math.round((a.invested ?? 0) / amount);
-	const g = a.growth?.method === 'xirr' ? a.growth : undefined;
-	const first = g?.from ?? `${addMonths(today.slice(0, 7), -(n - 1))}-${String(day).padStart(2, '0')}`;
-	const days = Array.from({ length: n }, (_, i) => `${addMonths(first.slice(0, 7), i)}-${first.slice(8, 10)}`);
-	return { amount, day, n, days, valued: g?.to ?? PRICE_DAY };
-}
-
+/** A fund on a SIP (MA-217 §12.2): its dated flows are its records' own (`growth.flows`), never made up from its SIP and
+ * what it holds; the value line grows each one at the XIRR they solve to, above what was paid in. Its XIRR's working is
+ * the chip's (`xirrChip`), not a section. */
 function fundSections(
 	h: StubHousehold,
 	a: StubAsset,
-	head: DisplayCurrency
+	head: DisplayCurrency,
+	g: Growth
 ): { sections: SheetSection[]; chips: RecChip[] } {
-	const { amount, day, n, days, valued } = sipFlows(a, h.today);
-	const flows = [...days.map((d) => ({ day: d, amount: -amount })), { day: valued, amount: a.value }];
-	const solved = xirr(flows);
-	// The rate shown is the record's growth's (MA-380); the working solves the same flows to it.
-	const r = xirrOf(a) ?? solved.rate;
-	const first = days[0] ?? h.today;
-	const axis: Axis = { from: first, to: valued, min: 0, max: 600_000 };
-	const months = monthsFrom(first, valued);
-	const valueAt = (t: string) =>
-		days.filter((d) => d <= t).reduce((s, d) => s + amount * Math.pow(1 + r, daysBetween(d, t) / 365.25), 0);
-	const series: [string, number][] = [];
-	const paid: [string, number][] = [];
-	for (let m = 0; m <= months; m++) {
-		const t = m === months ? valued : `${addMonths(first.slice(0, 7), m)}-${first.slice(8, 10)}`;
-		series.push([t, valueAt(t)]);
-		paid.push([t, days.filter((d) => d <= t).length * amount]);
-	}
-	const end = dayParts(valued);
-	const startYear = Number(first.slice(0, 4));
-	const chart: LineChart = {
-		kind: 'line',
-		value: points(axis, series),
-		dashed: points(axis, paid),
-		ys: yTicks(axis, [200_000, 400_000, 600_000], a.ccy),
-		xs: xTicks(axis, [
-			[first, `${dayParts(first).month} ${String(startYear)}`],
-			...[1, 2, 3].map((k) => [`${String(startYear + k)}-01-01`, String(startYear + k)] as const),
-			[valued, end.month]
-		]),
-		dots: [{ ...dot(axis, valued, a.value, fig(a.value, a.ccy)) }],
-		legend: [
-			{ key: 'line', text: 'Value, each SIP grown at its XIRR' },
-			{ key: 'dash', text: `Paid in, ${money(amount, a.ccy)} a month` }
-		],
-		aria: `The value from ${dayLabel(first, true)} to ${dayLabel(valued, true)}, each SIP grown at its XIRR, above what was paid in`
-	};
-	const invested = a.invested ?? 0;
+	const [amount = 0, day = 1] = a.sip ?? [];
+	const flows = g.method === 'xirr' ? g.flows.filter((f) => f.what !== 'value') : [];
+	const days = flows.filter((f) => f.what === 'in').map((f) => f.day);
+	const n = flows.length;
+	const valued = g.flows.at(-1)?.day ?? figureDay(h, a);
+	const first = days[0] ?? valued;
+	const r = g.rate ?? 0;
+	const invested = a.invested ?? flows.reduce((s, f) => s - f.amount, 0);
+	const sections: SheetSection[] = [];
+	if (n > 0) {
+		const axis: Axis = { from: first, to: valued, min: 0, max: 600_000 };
+		const months = monthsFrom(first, valued);
+		const valueAt = (t: string) =>
+			flows
+				.filter((f) => f.day <= t)
+				.reduce((s, f) => s - f.amount * Math.pow(1 + r, daysBetween(f.day, t) / 365.25), 0);
+		const paidBy = (t: string) => flows.filter((f) => f.day <= t).reduce((s, f) => s - f.amount, 0);
+		const series: [string, number][] = [];
+		const paid: [string, number][] = [];
+		for (let m = 0; m <= months; m++) {
+			const t = m === months ? valued : `${addMonths(first.slice(0, 7), m)}-${first.slice(8, 10)}`;
+			series.push([t, valueAt(t)]);
+			paid.push([t, paidBy(t)]);
+		}
+		const startYear = Number(first.slice(0, 4));
+		sections.push({
+			kind: 'chart',
+			chart: {
+				kind: 'line',
+				value: points(axis, series),
+				dashed: points(axis, paid),
+				ys: yTicks(axis, [200_000, 400_000, 600_000], a.ccy),
+				xs: xTicks(axis, [
+					[first, `${dayParts(first).month} ${String(startYear)}`],
+					...[1, 2, 3].map((k) => [`${String(startYear + k)}-01-01`, String(startYear + k)] as const),
+					[valued, dayParts(valued).month]
+				]),
+				dots: [{ ...dot(axis, valued, a.value, fig(a.value, a.ccy)) }],
+				legend: [
+					{ key: 'line', text: 'Value, each SIP grown at its XIRR' },
+					{ key: 'dash', text: `Paid in, ${money(amount, a.ccy)} a month` }
+				],
+				aria: `The value from ${dayLabel(first, true)} to ${dayLabel(valued, true)}, each SIP grown at its XIRR, above what was paid in`
+			}
+		});
+	} else sections.push(single());
 	const gain = a.value - invested;
-	const shown = Number((r * 100).toFixed(1));
 	const stats: Stat[] = [
 		{
 			id: 'paid',
 			label: 'Paid in',
 			fig: fig(invested, a.ccy),
-			note: `${String(n)} SIPs since ${dayParts(first).month} ${String(startYear)}`
+			note: n > 0 ? `${String(n)} SIPs since ${dayParts(first).month} ${first.slice(0, 4)}` : 'as recorded'
 		},
 		{
 			id: 'gain',
 			label: 'Gain',
 			fig: fig(gain, a.ccy, '▲ '),
 			up: true,
-			note: `▲ ${((gain / invested) * 100).toFixed(1)}% on what went in`
-		},
-		{ id: 'xirr', label: 'XIRR', text: `${String(shown)}%`, note: 'a year, the engine’s' }
+			note: `▲ ${invested === 0 ? '0.0%' : pctOf(gain, invested)} on what went in`
+		}
 	];
 	const beside = besideFig(a.value, a.ccy, head, h.rates);
 	const paidBeside = besideFig(invested, a.ccy, head, h.rates);
 	if (beside && paidBeside) {
 		stats.push({
 			id: 'head',
-			label: `In ${head === 'GBP' ? 'pounds' : head === 'USD' ? 'dollars' : head === 'EUR' ? 'euros' : 'rupees'}`,
+			label: `In ${MONEY_WORDS[head].many}`,
 			fig: beside,
 			note: `paid in ${formatMoney(paidBeside.amount, head, { whole: true })}`
 		});
 	}
-	const years = (d: string) => (daysBetween(first, d) / 365.25).toFixed(2);
-	const steps = solved.steps
-		.map((s) => `${String(Number((s * 100).toFixed(3)))}%`)
-		.filter((s, i, all) => i === 0 || s !== all[i - 1]);
-	const sip = (d: string): Working['rows'][number] => ({
-		label: `${dayLabel(d, true)} · SIP`,
-		fig: fig(amount, a.ccy, '−'),
-		years: years(d)
-	});
-	const working: Working = {
-		label: `XIRR ${String(shown)}% a year: show the working`,
-		open: `XIRR ${String(shown)}% a year: hide the working`,
-		intro:
-			'Every rupee in and out, dated, with today’s value as the last flow. The engine finds the yearly rate at which they net to nothing.',
-		rows: [
-			sip(days[0] ?? first),
-			sip(days[1] ?? first),
-			{
-				label: `${String(n - 4)} more SIPs, one on each ${String(day)}th`,
-				fig: fig(amount * (n - 4), a.ccy, '−'),
-				years: '…'
-			},
-			sip(days[n - 2] ?? first),
-			sip(days[n - 1] ?? first),
-			{
-				label: `${dayLabel(valued, true)} · value at the close`,
-				fig: fig(a.value, a.ccy, '+'),
-				years: years(valued),
-				strong: true
-			}
-		],
-		solve: [
-			'solve  Σ flow ÷ (1 + r)^years = 0',
-			`newton ${steps.join(' → ')}`,
-			`check  at r = ${steps.at(-1) ?? ''} the ${String(flows.length)} flows net to ₹0`,
-			`shown  ${String(shown)}% a year`
-		],
-		note: 'Years count 365.25 days. Newton’s method, with bisection if it ever strays; the same code checks every fixture against a spreadsheet’s XIRR. Claude only puts it into words.'
-	};
-	const next = `${addMonths(h.today.slice(0, 7), h.today.slice(8, 10) > String(day).padStart(2, '0') ? 1 : 0)}-${String(day).padStart(2, '0')}`;
+	sections.push({ kind: 'stats', cols: stats.length === 3 ? 3 : 2, stats });
+	const sipDay = String(day).padStart(2, '0');
+	const next = `${addMonths(h.today.slice(0, 7), h.today.slice(8, 10) > sipDay ? 1 : 0)}-${sipDay}`;
 	const nextBeside = besideFig(amount, a.ccy, head, h.rates);
 	const events: DatedRow[] = [
 		{
@@ -267,61 +243,58 @@ function fundSections(
 			chip: { tone: 'info', text: 'Due' },
 			fig: fig(amount, a.ccy),
 			...(nextBeside ? { sub: nextBeside } : {})
-		},
-		{
+		}
+	];
+	const [newest, before] = [...days].reverse();
+	if (newest) {
+		events.push({
 			id: 'sip-1',
 			icon: 'calendar-check',
-			title: `SIP · ${dayLabel(days[n - 1] ?? first, true)}`,
+			title: `SIP · ${dayLabel(newest, true)}`,
 			note: `went through, ${adminName(h)} said so`,
 			fig: fig(amount, a.ccy, '−')
-		},
-		{
+		});
+	}
+	if (before) {
+		events.push({
 			id: 'sip-2',
 			icon: 'calendar-check',
-			title: `SIP · ${dayLabel(days[n - 2] ?? first, true)}`,
+			title: `SIP · ${dayLabel(before, true)}`,
 			note: 'went through',
 			fig: fig(amount, a.ccy, '−')
-		},
-		{
+		});
+	}
+	if (n > 0) {
+		events.push({
 			id: 'first',
 			icon: 'flag',
 			title: `First SIP · ${dayLabel(first, true)}`,
 			note: `${String(n)} in all, ${money(amount, a.ccy)} each`,
 			fig: fig(amount, a.ccy, '−')
-		}
-	];
+		});
+	}
+	sections.push(
+		{
+			kind: 'events',
+			title: 'Events',
+			aside: `${String(n)} SIPs so far`,
+			rows: events,
+			...(n > 0 ? { link: `All ${String(n)} in Activity` } : {})
+		},
+		// S6: files are empty until MA-80; the fund's made-up statement went.
+		noFiles('A statement')
+	);
 	return {
 		chips: [
 			liquidChip(a),
 			{
 				tone: 'neutral',
 				icon: 'repeat',
-				text: `SIP ${money(amount, a.ccy)} on the ${String(day)}th`,
-				hidden: `SIP on the ${String(day)}th`
+				text: `SIP ${money(amount, a.ccy)} on the ${ordinal(day)}`,
+				hidden: `SIP on the ${ordinal(day)}`
 			}
 		],
-		sections: [
-			{ kind: 'chart', chart },
-			{ kind: 'stats', cols: stats.length === 4 ? 4 : 3, stats },
-			{ kind: 'working', working },
-			{
-				kind: 'events',
-				title: 'Events',
-				aside: `${String(n)} SIPs so far`,
-				rows: events,
-				link: `All ${String(n)} in Activity`
-			},
-			{
-				kind: 'files',
-				aside: '1 file',
-				rows: [
-					{
-						name: `CAMS statement, ${dayParts(addMonths(h.today.slice(0, 7), -1)).month} ${h.today.slice(0, 4)}.pdf`,
-						note: 'PDF · the folio’s units and NAV'
-					}
-				]
-			}
-		]
+		sections
 	};
 }
 
@@ -539,7 +512,7 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 			label: 'Gain on paper',
 			fig: fig(gain, a.ccy, gain >= 0 ? '▲ ' : '▼ '),
 			up: gain >= 0,
-			note: `${gain >= 0 ? '▲' : '▼'} ${((Math.abs(gain) / boughtFor) * 100).toFixed(1)}% on the price`
+			note: `${gain >= 0 ? '▲' : '▼'} ${pctOf(Math.abs(gain), boughtFor)} on the price`
 		},
 		{
 			id: 'mortgage',
@@ -656,18 +629,14 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	};
 }
 
-/* ---------- a flat being built: what is paid so far against its price, and its payment stages ---------- */
+/* ---------- a flat being built: what is paid so far against its price ---------- */
 
 /** A property under construction (MA-380, following the property's sheet): its value is what is paid towards the price
- * so far, its stages from the payment schedule the records hold, each paid by its year or still to come, the loan drawn
- * against it, and what each owner's share is. Nothing on it is corrected in place: the stages are the builder's. */
+ * so far, the loan drawn against it, and what each owner's share is. Nothing on it is corrected in place. Its payment
+ * stages and "N of M stages" wait for a story that stores the schedule (MA-217 Q1 c: no record holds it yet, so
+ * neither door shows it). */
 function buildingSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency) {
-	const plan = h.figures.payment_schedules?.[a.id];
-	const stages = plan?.stages ?? [];
-	const year = Number(h.today.slice(0, 4));
-	const paid = stages.filter((st) => st.year <= year);
-	const ahead = stages.filter((st) => st.year > year);
-	const price = a.at_completion ?? plan?.figures.total;
+	const price = a.at_completion;
 	const loan = h.debts.find((d) => linkedIds(d.linked).includes(a.id));
 	const nouns = a.owners.map(([, pc]) => shareNoun(pc));
 	const equal = a.owners.length > 1 && nouns.every((x) => x === nouns[0]) ? nouns[0] : undefined;
@@ -677,7 +646,7 @@ function buildingSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency)
 			id: 'paid',
 			label: 'Paid so far',
 			fig: fig(a.value, a.ccy),
-			note: `${count(paid.length, 'stage')} of ${String(stages.length)}`
+			note: 'towards the price'
 		}
 	];
 	if (price !== undefined) {
@@ -718,18 +687,6 @@ function buildingSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency)
 			note: listWords(a.owners.map(([id]) => `${h.member(id)?.name ?? id}’s`))
 		});
 	}
-	const next = ahead[0];
-	const rows: DatedRow[] = stages.map((st, i) => {
-		const due = st.year > year;
-		return {
-			id: `stage-${String(i + 1)}`,
-			icon: due ? 'calendar-clock' : 'calendar-check',
-			title: `${st.stage} · ${String(st.year)}`,
-			note: `${String(st.pct)}% of the price${st.pre_emi !== undefined ? ` · then a pre-EMI of ${money(st.pre_emi, a.ccy)} a month` : ''}`,
-			...(st === next ? { chip: { tone: 'info' as const, text: 'Next' } } : {}),
-			fig: fig(st.amount, a.ccy)
-		};
-	});
 	const chips: RecChip[] = [{ tone: 'neutral', icon: 'lock', text: 'Locked' }];
 	if (possession) chips.push({ tone: 'neutral', icon: 'calendar', text: `Possession ${possession}` });
 	if (a.estimate) chips.push({ tone: 'pause', icon: 'circle-question-mark', text: 'An estimate' });
@@ -742,13 +699,6 @@ function buildingSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency)
 		sections: [
 			single(),
 			{ kind: 'stats', title: 'The flat', aside: 'as recorded', cols: 3, stats },
-			{
-				kind: 'events',
-				title: 'Payment schedule',
-				aside: `${String(paid.length)} of ${count(stages.length, 'stage')} paid`,
-				rows,
-				...(next ? { foot: `Next stage: ${next.stage}, ${String(next.year)}.` } : {})
-			},
 			noFiles('A demand letter')
 		] satisfies SheetSection[]
 	};
@@ -771,8 +721,10 @@ function gridFor(axis: Axis, ccy: StubAsset['ccy']): number[] {
 
 function holdingSections(h: StubHousehold, a: StubAsset, admin: boolean, behind: boolean) {
 	const held = HOLDINGS[a.id];
+	// MA-217 Q1 a: the record's own units and price first, as the seed stores them; the prices file's only where the
+	// record holds none.
 	const units = a.units ?? held?.units ?? 0;
-	const price = held?.price ?? a.price ?? a.nav ?? 0;
+	const price = a.price ?? a.nav ?? held?.price ?? 0;
 	const stale = behind && (held?.listed ?? false);
 	const c = last(h, a.id);
 	const word = held?.word ?? 'shares';
@@ -853,53 +805,140 @@ function holdingSections(h: StubHousehold, a: StubAsset, admin: boolean, behind:
 	};
 }
 
-function pensionSections(h: StubHousehold, a: StubAsset, admin: boolean) {
+/** A pension (2c): its dated valuations, the line joining the first and the newest at their XIRR when there are two or
+ * more (Q4 b: those between show in Events only), and a figure with no date listed and left out (Q1 b). */
+function pensionSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency, admin: boolean, g: Growth) {
 	const owner = a.owners[0]?.[0] ?? '';
 	const member = h.members.find((m) => m.id === owner) as { born?: number; name: string } | undefined;
 	const year = member?.born !== undefined && a.unlocks_at !== undefined ? member.born + a.unlocks_at : undefined;
 	const valued = a.valued ?? h.today;
+	const dated: Valuation[] =
+		g.valuations.length > 0
+			? g.valuations
+			: [{ day: figureDay(h, a), amount: a.value, note: a.value_note ?? 'a valuation' }];
+	const n = dated.length;
+	const sections: SheetSection[] = [n >= 2 ? { kind: 'chart', chart: valuationsChart(a, g, dated) } : single()];
+	const beside = (v: number) => besideFig(v, a.ccy, head, h.rates);
+	const rows: DatedRow[] = [...dated].reverse().map((v) => {
+		const sub = beside(v.amount);
+		return {
+			id: `valued-${v.day}`,
+			icon: 'calendar-check',
+			title: `Valuation · ${dayLabel(v.day, true)}`,
+			note: n === 1 ? 'the value on record' : v.note,
+			fig: fig(v.amount, a.ccy),
+			...(sub ? { sub } : {})
+		};
+	});
+	if (g.undated) {
+		const sub = beside(g.undated.amount);
+		rows.push({
+			id: 'undated',
+			icon: 'file-question-mark',
+			title: 'A figure with no date',
+			note: `${g.undated.note}; XIRR leaves it out`,
+			fig: fig(g.undated.amount, a.ccy),
+			...(sub ? { sub } : {})
+		});
+	}
+	sections.push(
+		{
+			kind: 'stats',
+			title: 'The pension',
+			aside: aside(admin, last(h, a.id) !== undefined, 'the value'),
+			cols: 3,
+			stats: [
+				{
+					id: 'unlocks',
+					label: 'Unlocks',
+					text: `At ${String(a.unlocks_at ?? '')}`,
+					note: year
+						? `in ${String(year)}, when ${member?.name ?? ''} is ${String(a.unlocks_at)}`
+						: 'at the age the scheme sets'
+				},
+				{
+					id: 'valued',
+					label: 'Last valued',
+					text: dayLabel(valued),
+					note:
+						n === 1
+							? 'the one valuation on record'
+							: n === 2
+								? 'the newer of 2 dated valuations'
+								: `the newest of ${String(n)} dated valuations`
+				},
+				{ id: 'whose', label: 'Whose', text: whoseWords(h, a.owners), note: 'all of it' }
+			],
+			note: 'A pension counts as locked until the age it unlocks.',
+			noteIcon: 'info'
+		},
+		{
+			kind: 'events',
+			title: 'Events',
+			aside: rows.length === 1 ? '1 event' : `${String(rows.length)} on record`,
+			rows
+		},
+		noFiles('A pension statement')
+	);
 	return {
 		chips: [liquidChip(a)],
 		valueNote: `valued ${dayLabel(valued)}`,
 		sub: `Locked until ${String(a.unlocks_at ?? '')} · valued ${dayLabel(valued)}`,
-		sections: [
-			single(),
-			{
-				kind: 'stats',
-				title: 'The pension',
-				aside: aside(admin, last(h, a.id) !== undefined, 'the value'),
-				cols: 3,
-				stats: [
-					{
-						id: 'unlocks',
-						label: 'Unlocks',
-						text: `At ${String(a.unlocks_at ?? '')}`,
-						note: year
-							? `in ${String(year)}, when ${member?.name ?? ''} is ${String(a.unlocks_at)}`
-							: 'at the age the scheme sets'
-					},
-					{ id: 'valued', label: 'Last valued', text: dayLabel(valued), note: 'the one valuation on record' },
-					{ id: 'whose', label: 'Whose', text: whoseWords(h, a.owners), note: 'all of it' }
-				],
-				note: 'XIRR needs dated contributions, and none are on record for this pension, so no return is shown. A pension counts as locked until the age it unlocks.',
-				noteIcon: 'info'
-			},
-			{
-				kind: 'events',
-				title: 'Events',
-				aside: '1 event',
-				rows: [
-					{
-						id: 'valued',
-						icon: 'calendar-check',
-						title: `Valuation · ${dayLabel(valued, true)}`,
-						note: 'the value on record',
-						fig: fig(a.value, a.ccy)
-					}
-				]
-			},
-			noFiles('A pension statement')
-		] satisfies SheetSection[]
+		sections
+	};
+}
+
+/** The line through a pension's dated valuations (2c): the first grown each month at the XIRR they solve to, up to the
+ * newest, a dot at each valuation; without a rate, the valuations joined as they are. */
+function valuationsChart(a: StubAsset, g: Growth, dated: readonly Valuation[]): LineChart {
+	const first = dated[0] ?? { day: '', amount: 0, note: '' };
+	const newest = dated.at(-1) ?? first;
+	const amounts = dated.map((v) => v.amount);
+	const axis: Axis = {
+		from: first.day,
+		to: newest.day,
+		min: Math.min(...amounts) * 0.6,
+		max: Math.max(...amounts) * 1.18
+	};
+	const r = g.method === 'valuation_xirr' ? g.rate : undefined;
+	const series: [string, number][] = [];
+	if (r === undefined) for (const v of dated) series.push([v.day, v.amount]);
+	else {
+		const months = monthsFrom(first.day, newest.day);
+		const dom = String(Math.min(Number(first.day.slice(8, 10)), 28)).padStart(2, '0');
+		series.push([first.day, first.amount]);
+		for (let m = 1; m < months; m++) {
+			const t = `${addMonths(first.day.slice(0, 7), m)}-${dom}`;
+			series.push([t, first.amount * Math.pow(1 + r, daysBetween(first.day, t) / 365.25)]);
+		}
+		series.push([newest.day, newest.amount]);
+	}
+	// The scale's step: 1, 2 or 5 of a power of ten, about half the span; its lines inside the axis.
+	const half = (axis.max - axis.min) / 2;
+	let mag = 1;
+	while (mag * 10 <= half) mag *= 10;
+	const step = ([5, 2, 1].find((k) => k * mag <= half) ?? 1) * mag;
+	const ticks: number[] = [];
+	for (let v = Math.ceil(axis.min / step) * step; v <= axis.max; v += step) ticks.push(v);
+	const years: (readonly [string, string])[] = [];
+	for (let y = Number(first.day.slice(0, 4)) + 1; y <= Number(newest.day.slice(0, 4)); y++) {
+		const jan = `${String(y)}-01-01`;
+		if (jan > first.day && jan < newest.day) years.push([jan, String(y)]);
+	}
+	const word = numberWord(dated.length);
+	const joined = r === undefined ? '' : `, joined at ${rateShown(g)} a year`;
+	return {
+		kind: 'line',
+		value: points(axis, series),
+		ys: yTicks(axis, ticks, a.ccy),
+		xs: xTicks(axis, [
+			[first.day, `${dayParts(first.day).month} ${first.day.slice(0, 4)}`],
+			...years,
+			[newest.day, `${dayParts(newest.day).month} ${newest.day.slice(0, 4)}`]
+		]),
+		dots: dated.map((v) => dot(axis, v.day, v.amount, fig(v.amount, a.ccy))),
+		legend: [{ key: 'line', text: `The ${word} dated valuations${joined}` }],
+		aria: `The ${word} dated valuations from ${dayLabel(first.day, true)} to ${dayLabel(newest.day, true)}${joined}`
 	};
 }
 
@@ -999,8 +1038,6 @@ function otherSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency) {
 						: 'MyPaisa asks on the day'
 		});
 	if (a.value_note) stats.push({ id: 'value', label: 'Value', fig: fig(a.value, a.ccy), note: a.value_note });
-	if (typeof a.xirr !== 'number' && a.xirr_note)
-		stats.push({ id: 'xirr', label: 'XIRR', text: 'Not yet', note: a.xirr_note });
 	stats.push({
 		id: 'whose',
 		label: 'Whose',
@@ -1061,7 +1098,8 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 			missing: true,
 			over: '',
 			title: 'Not found',
-			sub: 'Illustrative figures',
+			// MA-217 Q3: never "Illustrative figures" on Assets, the missing sheet included.
+			sub: '',
 			value: fig(0, head),
 			chips: [],
 			sections: [],
@@ -1076,6 +1114,8 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 	const name = nameOf(a);
 	const c = last(h, a.id);
 	const valueEdit = valueEditOf(h, a);
+	const g = growthOf(h, a);
+	const xirr = xirrChip(h, a, g);
 	let built: {
 		chips: RecChip[];
 		sections: SheetSection[];
@@ -1084,11 +1124,11 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 		valueNote?: string;
 		sub?: string;
 	};
-	if (a.sip) built = fundSections(h, a, head);
+	if (a.sip) built = fundSections(h, a, head, g);
 	else if (a.kind === 'fixed_deposit' && a.compounding !== undefined) built = depositSections(h, a, head, admin);
 	else if (a.kind === 'property') built = propertySections(h, a, admin);
 	else if (a.kind === 'property_under_construction') built = buildingSections(h, a, head);
-	else if (a.unlocks_at !== undefined) built = pensionSections(h, a, admin);
+	else if (a.unlocks_at !== undefined) built = pensionSections(h, a, head, admin, g);
 	else if (['cash', 'savings_account', 'current_account'].includes(a.kind)) built = cashSections(h, a, admin);
 	else if (HOLDINGS[a.id] || a.units !== undefined) built = holdingSections(h, a, admin, behind);
 	else built = otherSections(h, a, head);
@@ -1099,7 +1139,8 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 		[built.chips[0]?.text, a.account ?? COUNTRY_WORD[a.country]].filter(Boolean).join(' · ');
 	let line = built.line;
 	if (a.sip && a.units !== undefined && a.nav !== undefined) {
-		line = `${grouped(a.units)} units × ${formatMoney(a.nav.toFixed(2), a.ccy)}, the NAV at the ${dayLabel(PRICE_DAY)} close.`;
+		// S15: the close of the record's figure day, the day its value is at.
+		line = `${grouped(a.units)} units × ${formatMoney(a.nav.toFixed(2), a.ccy)}, the NAV at the ${dayLabel(figureDay(h, a))} close.`;
 	}
 	const secret = a.sip && a.units !== undefined ? grouped(a.units) : built.secret;
 	const savedSection =
@@ -1117,6 +1158,7 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 		...(line ? { line } : {}),
 		...(secret ? { secret } : {}),
 		chips: built.chips,
+		...(xirr ? { xirr } : {}),
 		...(c
 			? {
 					saved:

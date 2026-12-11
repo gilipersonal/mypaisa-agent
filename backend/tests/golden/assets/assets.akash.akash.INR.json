@@ -1,0 +1,1685 @@
+{
+  "admin": true,
+  "adminName": "Akash",
+  "currency": "INR",
+  "empty": false,
+  "filters": {
+    "country": "all",
+    "kind": "all",
+    "matures": "any"
+  },
+  "groups": [
+    {
+      "count": 5,
+      "id": "property",
+      "label": "Property · 5",
+      "line": "Flat, Pune’s valuation is overdue · 4 in India",
+      "name": "Property",
+      "noun": {
+        "many": "properties",
+        "one": "property"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "22862350",
+            "currency": "INR"
+          },
+          "chip": {
+            "icon": "clock",
+            "text": "Valuation due Sun 6 Dec",
+            "tone": "pause"
+          },
+          "fig": {
+            "amount": "207500",
+            "currency": "GBP"
+          },
+          "href": "/assets/home",
+          "id": "home",
+          "lead": "HM",
+          "name": "Home, Reading",
+          "note": "Your half · UK"
+        },
+        {
+          "chip": {
+            "icon": "clock",
+            "text": "Valuation overdue since 15 Jul",
+            "tone": "pause"
+          },
+          "fig": {
+            "amount": "5500000",
+            "currency": "INR"
+          },
+          "href": "/assets/pune",
+          "id": "pune",
+          "lead": "FP",
+          "name": "Flat, Pune",
+          "note": "Your half · India"
+        },
+        {
+          "fig": {
+            "amount": "3570000",
+            "currency": "INR"
+          },
+          "href": "/assets/property_2",
+          "id": "property_2",
+          "lead": "PR",
+          "name": "Property, India (third)",
+          "note": "India"
+        },
+        {
+          "fig": {
+            "amount": "2817230",
+            "currency": "INR"
+          },
+          "href": "/assets/property_1",
+          "id": "property_1",
+          "lead": "FL",
+          "name": "Flat, Tattvam",
+          "note": "Your third · India"
+        },
+        {
+          "fig": {
+            "amount": "1138122",
+            "currency": "INR"
+          },
+          "href": "/assets/property_under_construction_1",
+          "id": "property_under_construction_1",
+          "lead": "FL",
+          "name": "Flat, Merlin Ivy (under construction)",
+          "note": "Your third · India"
+        }
+      ],
+      "share": 0.4700890792797836,
+      "shareText": "47.0%",
+      "tone": "c1",
+      "total": {
+        "amount": "35887702",
+        "currency": "INR"
+      }
+    },
+    {
+      "count": 2,
+      "id": "pensions",
+      "label": "Pensions · 2",
+      "line": "1 from valuations · 1 at the default",
+      "name": "Pensions",
+      "noun": {
+        "many": "pensions",
+        "one": "pension"
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "9519552",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "86400",
+            "currency": "GBP"
+          },
+          "href": "/assets/pension_arun",
+          "id": "pension_arun",
+          "lead": "AV",
+          "name": "Workplace pension · Aviva",
+          "note": "unlocks at 57",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "7095151",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "64396",
+            "currency": "GBP"
+          },
+          "href": "/assets/workplace_pension_1",
+          "id": "workplace_pension_1",
+          "lead": "WO",
+          "name": "Workplace pension · Aviva",
+          "note": "unlocks at 57",
+          "xirr": {
+            "method": "valuation_xirr",
+            "text": "XIRR 18.8% · From valuations",
+            "tone": "neutral"
+          }
+        }
+      ],
+      "share": 0.21763417768992416,
+      "shareText": "21.8%",
+      "tone": "c2",
+      "total": {
+        "amount": "16614703",
+        "currency": "INR"
+      }
+    },
+    {
+      "all": {
+        "href": "/assets/kind/investments",
+        "label": "Show all 27 investments"
+      },
+      "count": 27,
+      "id": "investments",
+      "label": "Investments · 27",
+      "line": "27 at the default · 23 in India",
+      "name": "Investments",
+      "noun": {
+        "many": "investments",
+        "one": "investment"
+      },
+      "rest": {
+        "narrow": {
+          "label": "The other 22 investments",
+          "total": {
+            "amount": "6971540",
+            "currency": "INR"
+          }
+        },
+        "wide": {
+          "label": "The other 19 investments",
+          "total": {
+            "amount": "4708883",
+            "currency": "INR"
+          }
+        }
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "4083822",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "37065",
+            "currency": "GBP"
+          },
+          "href": "/assets/share_1",
+          "id": "share_1",
+          "lead": "ST",
+          "name": "Stocks and shares ISA",
+          "note": "ISA",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "2525877",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "22925",
+            "currency": "GBP"
+          },
+          "href": "/assets/balanced",
+          "id": "balanced",
+          "lead": "BA",
+          "name": "Balanced (BlackRock MyMap 5)",
+          "note": "ISA · Monzo",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "1757273",
+            "currency": "INR"
+          },
+          "href": "/assets/share_14",
+          "id": "share_14",
+          "lead": "WE",
+          "name": "Websol",
+          "note": "India",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "1179201",
+            "currency": "INR"
+          },
+          "href": "/assets/share_18",
+          "id": "share_18",
+          "lead": "AD",
+          "name": "Adani Ports & SEZ",
+          "note": "India",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "1029569",
+            "currency": "INR"
+          },
+          "href": "/assets/share_11",
+          "id": "share_11",
+          "lead": "TC",
+          "name": "TCS",
+          "note": "Your 85.13% · India",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "834874",
+            "currency": "INR"
+          },
+          "href": "/assets/share_5",
+          "id": "share_5",
+          "lead": "CI",
+          "name": "Cipla",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6136666",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "791509",
+            "currency": "INR"
+          },
+          "href": "/assets/share_7",
+          "id": "share_7",
+          "lead": "IN",
+          "name": "Infosys",
+          "note": "Your 79.98% · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6180031",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "636274",
+            "currency": "INR"
+          },
+          "href": "/assets/mutual_fund_1",
+          "id": "mutual_fund_1",
+          "lead": "MU",
+          "name": "Mutual funds · Akash",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6335266",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "555046",
+            "currency": "INR"
+          },
+          "href": "/assets/share_17",
+          "id": "share_17",
+          "lead": "TA",
+          "name": "Tata Steel",
+          "note": "Your 73.32% · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6416494",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4153837",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "553743",
+            "currency": "INR"
+          },
+          "href": "/assets/share_3",
+          "id": "share_3",
+          "lead": "AX",
+          "name": "Axis Bank",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6417797",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4155139",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "547689",
+            "currency": "INR"
+          },
+          "href": "/assets/share_22",
+          "id": "share_22",
+          "lead": "LA",
+          "name": "Laurus Labs",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6423851",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4161194",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "459949",
+            "currency": "INR"
+          },
+          "href": "/assets/share_4",
+          "id": "share_4",
+          "lead": "BI",
+          "name": "Biocon",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6511591",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4248934",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "405251",
+            "currency": "INR"
+          },
+          "href": "/assets/share_20",
+          "id": "share_20",
+          "lead": "UT",
+          "name": "UTI AMC",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6566289",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4303632",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "370793",
+            "currency": "INR"
+          },
+          "href": "/assets/share_2",
+          "id": "share_2",
+          "lead": "AU",
+          "name": "Aurobindo Pharma",
+          "note": "Your 74.51% · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6600747",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4338090",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "344571",
+            "currency": "INR"
+          },
+          "href": "/assets/share_10",
+          "id": "share_10",
+          "lead": "SU",
+          "name": "Suzlon",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6626969",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4364312",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "310910",
+            "currency": "INR"
+          },
+          "href": "/assets/share_8",
+          "id": "share_8",
+          "lead": "IR",
+          "name": "IRCTC",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6660630",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4397973",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "281349",
+            "currency": "INR"
+          },
+          "href": "/assets/share_19",
+          "id": "share_19",
+          "lead": "VO",
+          "name": "Vodafone Idea",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6690191",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4427534",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "247483",
+            "currency": "INR"
+          },
+          "href": "/assets/share_9",
+          "id": "share_9",
+          "lead": "RE",
+          "name": "Reliance",
+          "note": "Your 73.06% · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6724057",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4461400",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "210739",
+            "currency": "INR"
+          },
+          "href": "/assets/share_6",
+          "id": "share_6",
+          "lead": "HD",
+          "name": "HDFC Bank",
+          "note": "Your 81.59% · India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6760801",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4498144",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "177660",
+            "currency": "INR"
+          },
+          "href": "/assets/infosys",
+          "id": "infosys",
+          "lead": "IF",
+          "name": "Infosys",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6793880",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4531223",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "143719",
+            "currency": "INR"
+          },
+          "href": "/assets/share_15",
+          "id": "share_15",
+          "lead": "LA",
+          "name": "Larsen & Toubro",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6827821",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4565163",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "33495",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "304",
+            "currency": "GBP"
+          },
+          "href": "/assets/robotics",
+          "id": "robotics",
+          "lead": "RB",
+          "name": "Robotics ETF",
+          "note": "GIA",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6938045",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4675388",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "23369",
+            "currency": "INR"
+          },
+          "href": "/assets/share_16",
+          "id": "share_16",
+          "lead": "LU",
+          "name": "Lupin",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6948171",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4685514",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "20918",
+            "currency": "INR"
+          },
+          "href": "/assets/share_21",
+          "id": "share_21",
+          "lead": "IC",
+          "name": "ICICI Bank",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6950622",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4687965",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "20714",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "188",
+            "currency": "GBP"
+          },
+          "href": "/assets/silver",
+          "id": "silver",
+          "lead": "AG",
+          "name": "Silver ETC",
+          "note": "GIA",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6950826",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4688169",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "1486",
+            "currency": "INR"
+          },
+          "href": "/assets/share_13",
+          "id": "share_13",
+          "lead": "UR",
+          "name": "URJA Global",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6970054",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4707397",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "INR"
+          },
+          "href": "/assets/share_12",
+          "id": "share_12",
+          "lead": "UJ",
+          "name": "UJAAS",
+          "note": "India",
+          "restIf": {
+            "narrow": {
+              "label": "The other 21 investments",
+              "total": {
+                "amount": "6971540",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 18 investments",
+              "total": {
+                "amount": "4708883",
+                "currency": "INR"
+              }
+            }
+          },
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        }
+      ],
+      "share": 0.2298499037105132,
+      "shareText": "23.0%",
+      "tone": "c4",
+      "total": {
+        "amount": "17547281",
+        "currency": "INR"
+      }
+    },
+    {
+      "all": {
+        "href": "/assets/kind/deposits",
+        "label": "Show all 10 deposits"
+      },
+      "count": 10,
+      "id": "deposits",
+      "label": "Deposits · 10",
+      "line": "1 at the default · 9 in India",
+      "name": "Deposits",
+      "noun": {
+        "many": "deposits",
+        "one": "deposit"
+      },
+      "rest": {
+        "narrow": {
+          "label": "The other 5 deposits",
+          "total": {
+            "amount": "1910777",
+            "currency": "INR"
+          }
+        },
+        "wide": {
+          "label": "The other 2 deposits",
+          "total": {
+            "amount": "573869",
+            "currency": "INR"
+          }
+        }
+      },
+      "rows": [
+        {
+          "fig": {
+            "amount": "680000",
+            "currency": "INR"
+          },
+          "href": "/assets/ppf",
+          "id": "ppf",
+          "lead": "PF",
+          "name": "PPF · SBI",
+          "note": "India · matures Mar 2031",
+          "period": "later",
+          "when": "2031-03-31",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "675000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_4",
+          "id": "endowment_4",
+          "lead": "LI",
+          "name": "LIC Jeevan Anand, second policy",
+          "note": "India · matures Dec 2045",
+          "period": "later",
+          "when": "2045-12-22"
+        },
+        {
+          "fig": {
+            "amount": "634000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_2",
+          "id": "endowment_2",
+          "lead": "LI",
+          "name": "LIC Jeevan Anand",
+          "note": "India · matures Mar 2041",
+          "period": "later",
+          "when": "2041-03-13"
+        },
+        {
+          "fig": {
+            "amount": "601000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_1",
+          "id": "endowment_1",
+          "lead": "LI",
+          "name": "LIC Jeevan Labh",
+          "note": "India · matures Apr 2034",
+          "period": "later",
+          "when": "2034-04-29"
+        },
+        {
+          "fig": {
+            "amount": "526000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_3",
+          "id": "endowment_3",
+          "lead": "LI",
+          "name": "LIC New Money Back Policy",
+          "note": "India · matures Sep 2041",
+          "period": "later",
+          "when": "2041-09-09"
+        },
+        {
+          "fig": {
+            "amount": "517908",
+            "currency": "INR"
+          },
+          "href": "/assets/sbi_fd",
+          "id": "sbi_fd",
+          "lead": "FD",
+          "name": "Fixed deposit · SBI",
+          "note": "India · matures Mar 2029",
+          "period": "later",
+          "restIf": {
+            "narrow": {
+              "label": "The other 4 deposits",
+              "total": {
+                "amount": "1392869",
+                "currency": "INR"
+              }
+            }
+          },
+          "when": "2029-03-10"
+        },
+        {
+          "fig": {
+            "amount": "445000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_5",
+          "id": "endowment_5",
+          "lead": "LI",
+          "name": "LIC New Endowment Plan",
+          "note": "India · matures Dec 2033",
+          "period": "later",
+          "restIf": {
+            "narrow": {
+              "label": "The other 4 deposits",
+              "total": {
+                "amount": "1465777",
+                "currency": "INR"
+              }
+            }
+          },
+          "when": "2033-12-07"
+        },
+        {
+          "fig": {
+            "amount": "374000",
+            "currency": "INR"
+          },
+          "href": "/assets/ulip_1",
+          "id": "ulip_1",
+          "lead": "HD",
+          "name": "HDFC Life Combo Sanchay (ULIP)",
+          "note": "India · matures Oct 2035",
+          "period": "later",
+          "restIf": {
+            "narrow": {
+              "label": "The other 4 deposits",
+              "total": {
+                "amount": "1536777",
+                "currency": "INR"
+              }
+            }
+          },
+          "when": "2035-10-08"
+        },
+        {
+          "fig": {
+            "amount": "348000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_21",
+          "id": "fixed_deposit_21",
+          "lead": "FI",
+          "name": "Fixed deposits · HDFC",
+          "note": "India",
+          "period": "none",
+          "restIf": {
+            "narrow": {
+              "label": "The other 4 deposits",
+              "total": {
+                "amount": "1562777",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 1 deposit",
+              "total": {
+                "amount": "225869",
+                "currency": "INR"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "225869",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "2050",
+            "currency": "GBP"
+          },
+          "href": "/assets/rent_deposit_1",
+          "id": "rent_deposit_1",
+          "lead": "TE",
+          "name": "Tenancy deposit · Scotland safe deposit scheme",
+          "note": "Yours",
+          "period": "none",
+          "restIf": {
+            "narrow": {
+              "label": "The other 4 deposits",
+              "total": {
+                "amount": "1684908",
+                "currency": "INR"
+              }
+            },
+            "wide": {
+              "label": "The other 1 deposit",
+              "total": {
+                "amount": "348000",
+                "currency": "INR"
+              }
+            }
+          }
+        }
+      ],
+      "share": 0.06584520110825741,
+      "shareText": "6.6%",
+      "tone": "c5",
+      "total": {
+        "amount": "5026777",
+        "currency": "INR"
+      }
+    },
+    {
+      "all": {
+        "href": "/assets/kind/cash",
+        "label": "Show all 6 cash accounts"
+      },
+      "count": 6,
+      "id": "cash",
+      "label": "Cash · 6",
+      "line": "Ready today · 3 in India",
+      "name": "Cash",
+      "noun": {
+        "many": "cash accounts",
+        "one": "cash account"
+      },
+      "rest": {
+        "narrow": {
+          "label": "The other 1 cash account",
+          "total": {
+            "amount": "9971",
+            "currency": "INR"
+          }
+        }
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "865133",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "7852",
+            "currency": "GBP"
+          },
+          "href": "/assets/cash_2",
+          "id": "cash_2",
+          "lead": "UK",
+          "name": "UK savings · Akash",
+          "note": "Yours"
+        },
+        {
+          "fig": {
+            "amount": "215000",
+            "currency": "INR"
+          },
+          "href": "/assets/nre",
+          "id": "nre",
+          "lead": "NR",
+          "name": "NRE savings · HDFC",
+          "note": "India"
+        },
+        {
+          "alt": {
+            "amount": "114146",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "1036",
+            "currency": "GBP"
+          },
+          "href": "/assets/savings_account_13",
+          "id": "savings_account_13",
+          "lead": "SA",
+          "name": "Savings · Monzo",
+          "note": "Yours"
+        },
+        {
+          "fig": {
+            "amount": "32150",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_11",
+          "id": "savings_account_11",
+          "lead": "SA",
+          "name": "Savings · SBI",
+          "note": "India"
+        },
+        {
+          "fig": {
+            "amount": "29480",
+            "currency": "INR"
+          },
+          "href": "/assets/savings_account_12",
+          "id": "savings_account_12",
+          "lead": "OT",
+          "name": "Other Indian bank balances",
+          "note": "Your half · India"
+        },
+        {
+          "alt": {
+            "amount": "9971",
+            "currency": "INR"
+          },
+          "fig": {
+            "amount": "91",
+            "currency": "GBP"
+          },
+          "href": "/assets/pot",
+          "id": "pot",
+          "lead": "MP",
+          "name": "Monzo pot",
+          "note": "Your half"
+        }
+      ],
+      "share": 0.016581638211521643,
+      "shareText": "1.7%",
+      "tone": "c3",
+      "total": {
+        "amount": "1265881",
+        "currency": "INR"
+      }
+    }
+  ],
+  "head": "Me · 50 assets in the UK and India",
+  "menus": [
+    {
+      "heading": "Kind",
+      "id": "kind",
+      "label": "Kind",
+      "options": [
+        {
+          "count": 50,
+          "id": "all",
+          "title": "All kinds"
+        },
+        {
+          "count": 5,
+          "id": "property",
+          "title": "Property"
+        },
+        {
+          "count": 2,
+          "id": "pensions",
+          "title": "Pensions"
+        },
+        {
+          "count": 27,
+          "id": "investments",
+          "title": "Investments"
+        },
+        {
+          "count": 10,
+          "id": "deposits",
+          "title": "Deposits"
+        },
+        {
+          "count": 6,
+          "id": "cash",
+          "title": "Cash"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "Where a record is held. Each is counted in its own currency; the totals are in the head’s.",
+      "heading": "Country",
+      "id": "country",
+      "label": "Country",
+      "options": [
+        {
+          "count": 50,
+          "id": "all",
+          "title": "UK and India"
+        },
+        {
+          "count": 11,
+          "id": "UK",
+          "sub": "held in pounds",
+          "title": "United Kingdom"
+        },
+        {
+          "count": 39,
+          "id": "IN",
+          "sub": "held in rupees",
+          "title": "India"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.",
+      "heading": "Matures or unlocks",
+      "id": "matures",
+      "label": "Matures",
+      "options": [
+        {
+          "count": 50,
+          "id": "any",
+          "title": "Any time"
+        },
+        {
+          "count": 0,
+          "id": "year",
+          "sub": "by Thu 2 Dec 2027",
+          "title": "Within a year"
+        },
+        {
+          "count": 2,
+          "id": "five",
+          "sub": "by Tue 2 Dec 2031",
+          "title": "1 to 5 years"
+        },
+        {
+          "count": 8,
+          "id": "later",
+          "sub": "the two pensions, at 57",
+          "title": "After 5 years"
+        },
+        {
+          "count": 40,
+          "id": "none",
+          "sub": "nothing matures or unlocks",
+          "title": "No date"
+        }
+      ],
+      "value": "any"
+    }
+  ],
+  "summary": {
+    "byKind": [
+      {
+        "fig": {
+          "amount": "35887702",
+          "currency": "INR"
+        },
+        "id": "property",
+        "label": "Property",
+        "share": 0.4700890792797836,
+        "shareText": "47.0%",
+        "tone": "c1"
+      },
+      {
+        "fig": {
+          "amount": "16614703",
+          "currency": "INR"
+        },
+        "id": "pensions",
+        "label": "Pensions",
+        "share": 0.21763417768992416,
+        "shareText": "21.8%",
+        "tone": "c2"
+      },
+      {
+        "fig": {
+          "amount": "17547281",
+          "currency": "INR"
+        },
+        "id": "investments",
+        "label": "Investments",
+        "share": 0.2298499037105132,
+        "shareText": "23.0%",
+        "tone": "c4"
+      },
+      {
+        "fig": {
+          "amount": "5026777",
+          "currency": "INR"
+        },
+        "id": "deposits",
+        "label": "Deposits",
+        "share": 0.06584520110825741,
+        "shareText": "6.6%",
+        "tone": "c5"
+      },
+      {
+        "fig": {
+          "amount": "1265881",
+          "currency": "INR"
+        },
+        "id": "cash",
+        "label": "Cash",
+        "share": 0.016581638211521643,
+        "shareText": "1.7%",
+        "tone": "c3"
+      }
+    ],
+    "hero": {
+      "aside": "50 records",
+      "line": "UK and India, in rupees at £1 = ₹110.18 (ECB, Tue 1 Dec). Joint records at your share of each.",
+      "over": "What I own",
+      "parts": [
+        {
+          "fig": {
+            "amount": "18813162",
+            "currency": "INR"
+          },
+          "id": "liquid",
+          "label": "Liquid now",
+          "note": "33 records"
+        },
+        {
+          "fig": {
+            "amount": "4452908",
+            "currency": "INR"
+          },
+          "id": "fixed",
+          "label": "Fixed term",
+          "note": "8 pay out at maturity"
+        },
+        {
+          "fig": {
+            "amount": "53076274",
+            "currency": "INR"
+          },
+          "id": "locked",
+          "label": "Locked",
+          "note": "4 homes, 2 pensions"
+        }
+      ],
+      "total": {
+        "amount": "76342344",
+        "currency": "INR"
+      }
+    },
+    "look": [
+      {
+        "icon": "clock",
+        "id": "look-home",
+        "note": "Valuation due Sun 6 Dec · Your half · UK",
+        "title": "Home, Reading",
+        "to": {
+          "record": "home"
+        }
+      },
+      {
+        "icon": "clock",
+        "id": "look-pune",
+        "note": "Valuation overdue since Wed 15 Jul · Your half · India",
+        "title": "Flat, Pune",
+        "to": {
+          "record": "pune"
+        }
+      }
+    ],
+    "maturing": {
+      "foot": "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.",
+      "rows": [
+        {
+          "fig": {
+            "amount": "617538",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "sbi_fd",
+          "note": "Sat 10 Mar 2029 · Akash · outcome still to be asked",
+          "subText": "at maturity",
+          "title": "Fixed deposit · SBI"
+        },
+        {
+          "fig": {
+            "amount": "680000",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "ppf",
+          "note": "Mon 31 Mar 2031 · Akash · 7.1%",
+          "subText": "today",
+          "title": "PPF · SBI"
+        },
+        {
+          "fig": {
+            "amount": "1125000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_5",
+          "note": "Wed 7 Dec 2033 · Akash · premium ₹27,000 a year",
+          "subText": "sum assured",
+          "title": "LIC New Endowment Plan"
+        },
+        {
+          "fig": {
+            "amount": "650000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_1",
+          "note": "Sat 29 Apr 2034 · Akash · premium ₹45,000 a year",
+          "subText": "sum assured",
+          "title": "LIC Jeevan Labh"
+        },
+        {
+          "fig": {
+            "amount": "675000",
+            "currency": "INR"
+          },
+          "icon": "calendar",
+          "id": "ulip_1",
+          "note": "Mon 8 Oct 2035 · Akash · outcome still to be asked",
+          "subText": "at maturity",
+          "title": "HDFC Life Combo Sanchay (ULIP)"
+        },
+        {
+          "fig": {
+            "amount": "725000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_2",
+          "note": "Wed 13 Mar 2041 · Akash · premium ₹18,000 a year",
+          "subText": "sum assured",
+          "title": "LIC Jeevan Anand"
+        },
+        {
+          "fig": {
+            "amount": "1350000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_3",
+          "note": "Mon 9 Sep 2041 · Akash · premium ₹49,000 a year",
+          "subText": "sum assured",
+          "title": "LIC New Money Back Policy"
+        },
+        {
+          "fig": {
+            "amount": "1350000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_4",
+          "note": "Fri 22 Dec 2045 · Akash · premium ₹57,500 a year",
+          "subText": "sum assured",
+          "title": "LIC Jeevan Anand, second policy"
+        }
+      ]
+    },
+    "methods": {
+      "aside": "30 records take one",
+      "foot": "Property grows at its valuations or the household’s 6% CAGR, a deposit by its terms, and cash not at all: 20 records take no XIRR.",
+      "rows": [
+        {
+          "count": "1 record",
+          "label": "From valuations",
+          "method": "valuation_xirr",
+          "note": "Akash’s Workplace pension · Aviva: XIRR over 2 dated valuations"
+        },
+        {
+          "count": "29 records",
+          "label": "Default",
+          "method": "default",
+          "note": "6% a year: 27 investments and the PPF with no dated pay-ins, and a pension with one valuation"
+        }
+      ],
+      "title": "How each XIRR is worked out"
+    },
+    "whose": {
+      "foot": "A joint record counts at this member’s share: 12 joint records, each at its own share. The household’s view shows them whole.",
+      "members": [],
+      "places": [
+        {
+          "fig": {
+            "amount": "47356080",
+            "currency": "INR"
+          },
+          "label": "United Kingdom",
+          "note": "62.0% · 11 records"
+        },
+        {
+          "fig": {
+            "amount": "28986264",
+            "currency": "INR"
+          },
+          "label": "India",
+          "note": "38.0% · 39 records"
+        }
+      ],
+      "title": "Where"
+    }
+  }
+}

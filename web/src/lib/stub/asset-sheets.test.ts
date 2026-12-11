@@ -64,10 +64,12 @@ describe('every asset’s sheet', () => {
 
 	it('MA-217 AC2: in dollars the fund’s figures read “In dollars”; in rupees, a rupee fund has nothing beside it', () => {
 		const h = new StubHousehold();
-		expect(stats(buildAssetSheet(h, 'ppfas', 'USD'))?.[3]?.[0]).toBe('In dollars');
-		expect(stats(buildAssetSheet(h, 'ppfas', 'EUR'))?.[3]?.[0]).toBe('In euros');
+		// 2c: the XIRR is the chip's, so the fund's stats are Paid in, Gain and the head's money: three, or two in rupees.
+		expect(stats(buildAssetSheet(h, 'ppfas', 'USD'))?.[2]?.[0]).toBe('In dollars');
+		expect(stats(buildAssetSheet(h, 'ppfas', 'EUR'))?.[2]?.[0]).toBe('In euros');
+		expect(section(buildAssetSheet(h, 'ppfas', 'USD'), 'stats')?.cols).toBe(3);
 		const inr = buildAssetSheet(h, 'ppfas', 'INR');
-		expect([section(inr, 'stats')?.cols, stats(inr)?.length]).toEqual([3, 3]);
+		expect([section(inr, 'stats')?.cols, stats(inr)?.length]).toEqual([2, 2]);
 		expect(section(inr, 'events')?.rows[0]?.sub).toBeUndefined();
 		expect(stats(buildAssetSheet(h, 'sbi_fd', 'INR'))?.[0]).toEqual([
 			'At maturity',
@@ -207,10 +209,9 @@ describe('every asset’s sheet', () => {
 			'Locked · UK',
 			`GBP ${String(Math.round(2000 / SCENES.clock.usd_per_gbp))}`
 		]);
-		expect(stats(s)).toEqual([
-			['XIRR', 'Not yet', 'no history yet'],
-			['Whose', whose, 'shared']
-		]);
+		// Its kind is in no class of the growth policy, so it takes no XIRR: no chip, and no "XIRR Not yet" (§12).
+		expect(stats(s)).toEqual([['Whose', whose, 'shared']]);
+		expect(s.xirr).toBeUndefined();
 		expect(s.sections[0]?.kind).toBe('single');
 	});
 });

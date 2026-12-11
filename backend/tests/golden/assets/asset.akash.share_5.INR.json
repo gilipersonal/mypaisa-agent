@@ -1,0 +1,112 @@
+{
+  "admin": true,
+  "ask": "Ask about Cipla",
+  "chips": [
+    {
+      "icon": "droplet",
+      "text": "Liquid",
+      "tone": "liquid"
+    }
+  ],
+  "id": "share_5",
+  "kind": "asset",
+  "line": "349 shares × ₹2,392.19, the price at the Tue 1 Dec close.",
+  "over": "Share · India · Akash’s",
+  "secret": "349",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "tap the shares to correct them",
+      "cols": 3,
+      "kind": "stats",
+      "note": "The price comes from the market each day and the value is shares × price, so neither is edited: correct the shares and the value follows.",
+      "noteIcon": "square-function",
+      "stats": [
+        {
+          "edit": {
+            "current": "349",
+            "field": "units",
+            "kind": "shares",
+            "label": "Shares",
+            "note": "Save writes a correction with its audit row. The value follows at the same price.",
+            "recordId": "share_5"
+          },
+          "id": "units",
+          "label": "Shares",
+          "note": "in the Demat · HDFC Securities",
+          "text": "349"
+        },
+        {
+          "fig": {
+            "amount": "2392.19",
+            "currency": "INR"
+          },
+          "id": "price",
+          "label": "Price",
+          "note": "the Tue 1 Dec close"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Akash’s"
+        }
+      ],
+      "title": "The holding"
+    },
+    {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "834874",
+            "currency": "INR"
+          },
+          "icon": "chart-line",
+          "id": "price",
+          "note": "349 shares × ₹2,392.19",
+          "title": "Priced · Tue 1 Dec 2026 close"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Liquid · Demat · HDFC Securities",
+  "title": "Cipla",
+  "update": "Update Cipla",
+  "value": {
+    "amount": "834874",
+    "currency": "INR"
+  },
+  "xirr": {
+    "method": "default",
+    "text": "XIRR 6% · Default",
+    "tone": "pause",
+    "working": {
+      "intro": "No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it.",
+      "offer": {
+        "ask": "Give the past pay-ins for Cipla",
+        "label": "Give MyPaisa the past pay-ins",
+        "note": "Opens the chat: a statement, the pay-ins with their dates, or an estimate. Each comes back as a card to confirm."
+      },
+      "rows": [],
+      "solve": [
+        "rule   dated flows → XIRR over them",
+        "found  no dated flow on record",
+        "shown  6% a year, the default"
+      ],
+      "title": "XIRR 6% a year, the default"
+    }
+  }
+}

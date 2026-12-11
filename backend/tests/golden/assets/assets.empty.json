@@ -1,0 +1,210 @@
+{
+  "admin": true,
+  "adminName": "Akash",
+  "currency": "GBP",
+  "empty": true,
+  "filters": {
+    "country": "all",
+    "kind": "all",
+    "matures": "any"
+  },
+  "groups": [],
+  "head": "No assets yet",
+  "menus": [
+    {
+      "heading": "Kind",
+      "id": "kind",
+      "label": "Kind",
+      "options": [
+        {
+          "count": 0,
+          "id": "all",
+          "title": "All kinds"
+        },
+        {
+          "count": 0,
+          "id": "property",
+          "title": "Property"
+        },
+        {
+          "count": 0,
+          "id": "pensions",
+          "title": "Pensions"
+        },
+        {
+          "count": 0,
+          "id": "investments",
+          "title": "Investments"
+        },
+        {
+          "count": 0,
+          "id": "deposits",
+          "title": "Deposits"
+        },
+        {
+          "count": 0,
+          "id": "cash",
+          "title": "Cash"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "Where a record is held. Each is counted in its own currency; the totals are in the head’s.",
+      "heading": "Country",
+      "id": "country",
+      "label": "Country",
+      "options": [
+        {
+          "count": 0,
+          "id": "all",
+          "title": "UK and India"
+        },
+        {
+          "count": 0,
+          "id": "UK",
+          "sub": "held in pounds",
+          "title": "United Kingdom"
+        },
+        {
+          "count": 0,
+          "id": "IN",
+          "sub": "held in rupees",
+          "title": "India"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.",
+      "heading": "Matures or unlocks",
+      "id": "matures",
+      "label": "Matures",
+      "options": [
+        {
+          "count": 0,
+          "id": "any",
+          "title": "Any time"
+        },
+        {
+          "count": 0,
+          "id": "year",
+          "sub": "by Thu 2 Dec 2027",
+          "title": "Within a year"
+        },
+        {
+          "count": 0,
+          "id": "five",
+          "sub": "by Tue 2 Dec 2031",
+          "title": "1 to 5 years"
+        },
+        {
+          "count": 0,
+          "id": "later",
+          "sub": "nothing yet",
+          "title": "After 5 years"
+        },
+        {
+          "count": 0,
+          "id": "none",
+          "sub": "nothing matures or unlocks",
+          "title": "No date"
+        }
+      ],
+      "value": "any"
+    }
+  ],
+  "summary": {
+    "byKind": [],
+    "hero": {
+      "aside": "0 records",
+      "line": "UK and India, in pounds at £1 = ₹110.18 (ECB, Tue 1 Dec)",
+      "over": "What we own · Household",
+      "parts": [
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "liquid",
+          "label": "Liquid now",
+          "note": "0 records"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "fixed",
+          "label": "Fixed term",
+          "note": "0 pay out at maturity"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "locked",
+          "label": "Locked",
+          "note": "0 records"
+        }
+      ],
+      "total": {
+        "amount": "0",
+        "currency": "GBP"
+      }
+    },
+    "look": [],
+    "maturing": {
+      "foot": "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.",
+      "rows": []
+    },
+    "whose": {
+      "members": [
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "label": "Akash",
+          "note": "0.0% · their own, and their share of each joint record"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "label": "Mashu",
+          "note": "0.0% · their own, and their share of each joint record"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "label": "Mani",
+          "note": "0.0% · their own, and their share of each joint record"
+        }
+      ],
+      "places": [
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "label": "United Kingdom",
+          "note": "0.0% · 0 records"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "label": "India",
+          "note": "0.0% · 0 records"
+        }
+      ],
+      "title": "Whose and where"
+    }
+  }
+}

@@ -72,6 +72,8 @@ job. In order:
    `src/lib/stub/golden-home.test.ts`), which the backend's parity test holds the api to: a change to Home's stub that
    moves one fails until the files are written again with
    `MP_WRITE_GOLDEN=1 corepack pnpm@12.16.1 --dir web exec vitest run src/lib/stub/golden-home.test.ts`;
+   it holds Assets and every asset's sheet the same way, against `backend/tests/golden/assets/` (MA-217,
+   `src/lib/stub/golden-assets.test.ts`, written again with `MP_WRITE_GOLDEN=1` on that file);
 7. the build, which must emit the CSP and the service worker;
 8. `pnpm audit` at high.
 
@@ -81,13 +83,16 @@ Needs Node 24 or later with corepack (on Node 25 and later, `brew install corepa
 `corepack pnpm@12.16.1 --dir web dev`, with the local stack running (`scripts/local/README.md`): Vite proxies `/v1` to it on
 port 8787, or to `MYPAISA_API_PROXY`.
 
-**Where Home's figures come from (MA-388).** `VITE_WEALTH_SOURCE=api|stub` chooses the source; `stub` is the default.
+**Where Home's and Assets' figures come from (MA-388, MA-217).** `VITE_WEALTH_SOURCE=api|stub` chooses the source; `stub` is the default.
 `corepack pnpm@12.16.1 --dir web dev:api` sets it to `api`, with the local stack up and seeded: Home's overview (the
 hero and its seven cards), What we own and owe and the day's rates come from the api (`#lib/api/wealth-api.ts`),
 signed in as the stub's member through the local app's `POST /v1/auth/local` and its HttpOnly cookie
 (`#lib/local/session.ts`), while the five cards the api does not compose yet (`due`, `cash-flow`, `moved`, `saving`,
-`invested-owed`) stay on the stub in their places, and every other read is the stub's (`#lib/api/wealth-composite.ts`;
-Arun, 11 Dec 2026). A correction's Save is refused in api mode with "Saving a correction here comes with MA-28.
+`invested-owed`) stay on the stub in their places. Since MA-217 the Assets page and one asset's sheet come from the
+api too (`GET /v1/assets`, `GET /v1/assets/{record_id}`), each XIRR with its method chip and working as the api composes
+them; Debts, the Portfolio card and every other read are the stub's (`#lib/api/wealth-composite.ts`; Arun, 11 Dec
+2026). A viewer is refused Assets by the api until MA-396 (403 `not_for_viewers`), and the page says so in its place
+(`viewerRefusal` in `#lib/api/wealth-api.ts`). A correction's Save is refused in api mode with "Saving a correction here comes with MA-28.
 Nothing has changed; your figure is still here." A document the api masked for a viewer holds privacy mode on while it
 is drawn (`components/shell/privacy.svelte.ts`). A build with `VITE_WEALTH_SOURCE=api` is refused (`wealthSourceGuard`
 in `vite.config.ts`) until MA-75 signs members in.

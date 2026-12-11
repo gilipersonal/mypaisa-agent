@@ -1,0 +1,119 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "1821826",
+    "currency": "INR"
+  },
+  "ask": "Ask about Workplace pension",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked until 57",
+      "tone": "neutral"
+    }
+  ],
+  "id": "workplace_pension_2",
+  "kind": "asset",
+  "over": "Workplace pension · UK · Mashu’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "tap the value to correct it",
+      "cols": 3,
+      "kind": "stats",
+      "note": "A pension counts as locked until the age it unlocks.",
+      "noteIcon": "info",
+      "stats": [
+        {
+          "id": "unlocks",
+          "label": "Unlocks",
+          "note": "at the age the scheme sets",
+          "text": "At 57"
+        },
+        {
+          "id": "valued",
+          "label": "Last valued",
+          "note": "the one valuation on record",
+          "text": "Wed 4 Nov"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Mashu’s"
+        }
+      ],
+      "title": "The pension"
+    },
+    {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "16535",
+            "currency": "GBP"
+          },
+          "icon": "calendar-check",
+          "id": "valued-2026-11-04",
+          "note": "the value on record",
+          "sub": {
+            "amount": "1821826",
+            "currency": "INR"
+          },
+          "title": "Valuation · Wed 4 Nov 2026"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A pension statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Locked until 57 · valued Wed 4 Nov",
+  "title": "Workplace pension",
+  "update": "Update Workplace pension",
+  "value": {
+    "amount": "16535",
+    "currency": "GBP"
+  },
+  "valueEdit": {
+    "currency": "GBP",
+    "current": "16535",
+    "field": "value",
+    "kind": "amount",
+    "label": "Value of Workplace pension",
+    "lead": "£",
+    "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+    "recordId": "workplace_pension_2",
+    "sub": "Valued Wed 4 Nov 2026"
+  },
+  "valueNote": "valued Wed 4 Nov",
+  "xirr": {
+    "method": "default",
+    "text": "XIRR 6% · Default",
+    "tone": "pause",
+    "working": {
+      "intro": "No second dated valuation is on record, so this uses the household’s default growth of 6% a year. Send an earlier statement with its date and the real XIRR replaces it.",
+      "offer": {
+        "ask": "Send an earlier statement for Workplace pension",
+        "label": "Send MyPaisa an earlier statement",
+        "note": "Opens the chat: an earlier statement with its date. It comes back as a card to confirm."
+      },
+      "rows": [],
+      "solve": [
+        "rule   2 or more dated valuations → XIRR",
+        "found  1, Wed 4 Nov 2026",
+        "shown  6% a year, the default"
+      ],
+      "title": "XIRR 6% a year, the default"
+    }
+  }
+}

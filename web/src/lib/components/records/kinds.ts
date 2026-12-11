@@ -1,7 +1,8 @@
 /** The kinds of Assets and Debts (MA-381, board Web v5 · Lists 1a): the orders a kind's rows take, and the words of a
  * kind's page of its own. The rows come largest first from the data; an order only reorders them, and works out no
  * figure. */
-import type { ListGroup, ListRow } from '#lib/wealth/records.ts';
+import { shownCount } from '#lib/components/lists/paging.ts';
+import type { GroupRest, ListGroup, ListRow } from '#lib/wealth/records.ts';
 
 export type RowOrder = 'largest' | 'soonest' | 'name';
 
@@ -60,12 +61,22 @@ export function kindCount(group: ListGroup): number {
 	return group.count ?? group.rows.length;
 }
 
-/** Under a kind page's title: "34 deposits · grouped by when they mature · Illustrative figures". */
+/** Under a kind page's title: "34 deposits · grouped by when they mature". Never "Illustrative figures" (MA-217
+ * Q3). */
 export function kindHead(group: ListGroup, grouped: boolean, order: RowOrder): string {
 	const n = kindCount(group);
 	const noun = kindNoun(group);
 	const how = grouped ? 'grouped by when they mature' : ORDER_TITLE[order].toLowerCase();
-	return `${String(n)} ${n === 1 ? noun.one : noun.many} · ${how} · Illustrative figures`;
+	return `${String(n)} ${n === 1 ? noun.one : noun.many} · ${how}`;
+}
+
+/** An opened kind's rest line at a width (MA-381; MA-217 S14): the group's own, or, while the chosen record sits past
+ * the first rows and is shown above the fold, the line that row's document says its group then leaves (absent when
+ * nothing is left). The door works out no figure. */
+export function restOf(group: ListGroup, narrow: boolean, chosen: string | undefined): GroupRest | undefined {
+	const width = narrow ? 'narrow' : 'wide';
+	const pick = chosen === undefined ? undefined : group.rows.slice(shownCount(narrow)).find((r) => r.id === chosen);
+	return pick ? pick.restIf?.[width] : group.rest?.[width];
 }
 
 /** The kinds a page of its own can be for: Home's five on Assets, loans and cards on Debts. */

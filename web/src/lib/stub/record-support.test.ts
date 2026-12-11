@@ -272,7 +272,7 @@ describe('the Assets page in other views', () => {
 			'x'
 		);
 		const p = buildAssets(h, ADMIN.id, 'GBP');
-		expect(p.head).toBe('Me · 1 asset in the UK · Illustrative figures');
+		expect(p.head).toBe('Me · 1 asset in the UK');
 		expect(p.summary.whose?.foot).toBe(
 			'A joint record counts at this member’s share: the Monzo pot is half theirs. The household’s view shows them whole.'
 		);
@@ -280,7 +280,7 @@ describe('the Assets page in other views', () => {
 		expect(p.summary.hero.parts[2]?.note).toBe('0 records');
 		const india = new StubHousehold({ empty: true });
 		india.add({ ...fund('nre', 1000), country: 'IN', ccy: 'INR' }, at9, 'x');
-		expect(buildAssets(india, HOUSEHOLD, 'GBP').head).toBe('1 asset in India · Illustrative figures');
+		expect(buildAssets(india, HOUSEHOLD, 'GBP').head).toBe('1 asset in India');
 		expect(buildAssets(india, HOUSEHOLD, 'GBP').menus[2]?.options[3]?.sub).toBe('nothing yet');
 	});
 });

@@ -1,0 +1,1527 @@
+{
+  "admin": true,
+  "adminName": "Akash",
+  "currency": "GBP",
+  "empty": false,
+  "filters": {
+    "country": "all",
+    "kind": "deposits",
+    "matures": "any"
+  },
+  "groups": [
+    {
+      "all": {
+        "href": "/assets/kind/deposits",
+        "label": "Show all 30 deposits"
+      },
+      "count": 30,
+      "id": "deposits",
+      "label": "Deposits · 30",
+      "line": "2 mature this month · 9 in 2027",
+      "name": "Deposits",
+      "noun": {
+        "many": "deposits",
+        "one": "deposit"
+      },
+      "rest": {
+        "narrow": {
+          "label": "The other 25 deposits",
+          "total": {
+            "amount": "81555",
+            "currency": "GBP"
+          }
+        },
+        "wide": {
+          "label": "The other 22 deposits",
+          "total": {
+            "amount": "64665",
+            "currency": "GBP"
+          }
+        }
+      },
+      "rows": [
+        {
+          "alt": {
+            "amount": "11545",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "1272000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_17",
+          "id": "fixed_deposit_17",
+          "lead": "FI",
+          "name": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+          "note": "Mani · India · matures Apr 2028",
+          "period": "y2028",
+          "when": "2028-04-09"
+        },
+        {
+          "fig": {
+            "amount": "10000",
+            "currency": "GBP"
+          },
+          "href": "/assets/saver",
+          "id": "saver",
+          "lead": "FS",
+          "name": "Fixed-rate saver · Nationwide",
+          "note": "Mashu · matures Mon 14 Dec",
+          "period": "m0",
+          "when": "2026-12-14"
+        },
+        {
+          "alt": {
+            "amount": "7488",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "825000",
+            "currency": "INR"
+          },
+          "href": "/assets/mis_1",
+          "id": "mis_1",
+          "lead": "MI",
+          "name": "MIS 5 yrs · Post Office",
+          "note": "Mani · India · matures Apr 2030",
+          "period": "later",
+          "when": "2030-04-02"
+        },
+        {
+          "alt": {
+            "amount": "6172",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "680000",
+            "currency": "INR"
+          },
+          "href": "/assets/ppf",
+          "id": "ppf",
+          "lead": "PF",
+          "name": "PPF · SBI",
+          "note": "Akash · India · matures Mar 2031",
+          "period": "later",
+          "when": "2031-03-31",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "6126",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "675000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_4",
+          "id": "endowment_4",
+          "lead": "LI",
+          "name": "LIC Jeevan Anand, second policy",
+          "note": "Akash · India · matures Dec 2045",
+          "period": "later",
+          "when": "2045-12-22"
+        },
+        {
+          "alt": {
+            "amount": "5754",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "634000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_2",
+          "id": "endowment_2",
+          "lead": "LI",
+          "name": "LIC Jeevan Anand",
+          "note": "Akash · India · matures Mar 2041",
+          "period": "later",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "75801",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2041-03-13"
+        },
+        {
+          "alt": {
+            "amount": "5682",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "626000",
+            "currency": "INR"
+          },
+          "href": "/assets/mis_2",
+          "id": "mis_2",
+          "lead": "MI",
+          "name": "MIS 5 yrs · Post Office",
+          "note": "Mani · India · matures Apr 2030",
+          "period": "later",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "75874",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2030-04-02"
+        },
+        {
+          "alt": {
+            "amount": "5455",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "601000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_1",
+          "id": "endowment_1",
+          "lead": "LI",
+          "name": "LIC Jeevan Labh",
+          "note": "Akash · India · matures Apr 2034",
+          "period": "later",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "76101",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2034-04-29"
+        },
+        {
+          "alt": {
+            "amount": "5046",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "556000",
+            "currency": "INR"
+          },
+          "href": "/assets/mis_3",
+          "id": "mis_3",
+          "lead": "MI",
+          "name": "MIS 5 yrs · Post Office",
+          "note": "Mani · India · matures Apr 2030",
+          "period": "later",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "76509",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "59619",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2030-04-02"
+        },
+        {
+          "alt": {
+            "amount": "4774",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "526000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_3",
+          "id": "endowment_3",
+          "lead": "LI",
+          "name": "LIC New Money Back Policy",
+          "note": "Akash · India · matures Sep 2041",
+          "period": "later",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "76781",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "59891",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2041-09-09"
+        },
+        {
+          "alt": {
+            "amount": "4701",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "517908",
+            "currency": "INR"
+          },
+          "href": "/assets/sbi_fd",
+          "id": "sbi_fd",
+          "lead": "FD",
+          "name": "Fixed deposit · SBI",
+          "note": "Akash · India · matures Mar 2029",
+          "period": "later",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "76855",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "59964",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2029-03-10"
+        },
+        {
+          "alt": {
+            "amount": "4284",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "472000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_5",
+          "id": "fixed_deposit_5",
+          "lead": "TE",
+          "name": "Term Deposit 5 yr (7.75%) · Post Office",
+          "note": "Mani · India · matures Tue 25 May",
+          "period": "q2027-2",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "77272",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "60381",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2027-05-25"
+        },
+        {
+          "alt": {
+            "amount": "4039",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "445000",
+            "currency": "INR"
+          },
+          "href": "/assets/endowment_5",
+          "id": "endowment_5",
+          "lead": "LI",
+          "name": "LIC New Endowment Plan",
+          "note": "Akash · India · matures Dec 2033",
+          "period": "later",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "77517",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "60626",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2033-12-07"
+        },
+        {
+          "alt": {
+            "amount": "4039",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "445000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_18",
+          "id": "fixed_deposit_18",
+          "lead": "FI",
+          "name": "Fixed Deposit 5yrs @7.65% · SBI",
+          "note": "Mani · India · matures Dec 2028",
+          "period": "y2028",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "77517",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "60626",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2028-12-22"
+        },
+        {
+          "alt": {
+            "amount": "3830",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "422000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_3",
+          "id": "fixed_deposit_3",
+          "lead": "TE",
+          "name": "Term Deposit 2 yr (7.6%) · Post Office",
+          "note": "Mani · India · matures Thu 10 Dec",
+          "period": "m0",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "77725",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "60835",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2026-12-10"
+        },
+        {
+          "alt": {
+            "amount": "3394",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "374000",
+            "currency": "INR"
+          },
+          "href": "/assets/ulip_1",
+          "id": "ulip_1",
+          "lead": "HD",
+          "name": "HDFC Life Combo Sanchay (ULIP)",
+          "note": "Akash · India · matures Oct 2035",
+          "period": "later",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "78161",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "61270",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2035-10-08"
+        },
+        {
+          "alt": {
+            "amount": "3367",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "371000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_4",
+          "id": "fixed_deposit_4",
+          "lead": "TE",
+          "name": "Term Deposit 5 yr (7.35%) · Post Office",
+          "note": "Mani · India · matures Tue 25 May",
+          "period": "q2027-2",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "78188",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "61298",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2027-05-25"
+        },
+        {
+          "alt": {
+            "amount": "3222",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "355000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_2",
+          "id": "fixed_deposit_2",
+          "lead": "TD",
+          "name": "TD 5 yr · Post Office",
+          "note": "Mani · India · matures Tue 25 May",
+          "period": "q2027-2",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "78333",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "61443",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2027-05-25"
+        },
+        {
+          "alt": {
+            "amount": "3158",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "348000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_21",
+          "id": "fixed_deposit_21",
+          "lead": "FI",
+          "name": "Fixed deposits · HDFC",
+          "note": "Akash · India",
+          "period": "none",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "78397",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "61506",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "3086",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "340000",
+            "currency": "INR"
+          },
+          "href": "/assets/lic",
+          "id": "lic",
+          "lead": "LC",
+          "name": "LIC Jeevan Anand",
+          "note": "Mashu · India · matures Mar 2031",
+          "period": "later",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "78470",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "61579",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2031-03-28"
+        },
+        {
+          "alt": {
+            "amount": "2995",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "330000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_16",
+          "id": "fixed_deposit_16",
+          "lead": "FI",
+          "name": "Fixed Deposit @6.75% for 1 year · BOI",
+          "note": "Mani · India · matures Tue 24 Aug",
+          "period": "q2027-3",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "78560",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "61670",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2027-08-24"
+        },
+        {
+          "alt": {
+            "amount": "2687",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "296000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_6",
+          "id": "fixed_deposit_6",
+          "lead": "TE",
+          "name": "Term Deposit 5 yr (6.7%) · Post Office",
+          "note": "Mani · India · matures Tue 25 May",
+          "period": "q2027-2",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "78869",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "61978",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2027-05-25"
+        },
+        {
+          "alt": {
+            "amount": "2614",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "288000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_7",
+          "id": "fixed_deposit_7",
+          "lead": "TE",
+          "name": "Term Deposit 5 yr (7.4%) · Post Office",
+          "note": "Mani · India · matures Tue 25 May",
+          "period": "q2027-2",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "78942",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "62051",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2027-05-25"
+        },
+        {
+          "alt": {
+            "amount": "2369",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "261000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_8",
+          "id": "fixed_deposit_8",
+          "lead": "TE",
+          "name": "Term Deposit 5 yr (7.25%) · Post Office",
+          "note": "Mani · India · matures Tue 25 May",
+          "period": "q2027-2",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "79187",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "62296",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2027-05-25"
+        },
+        {
+          "fig": {
+            "amount": "2050",
+            "currency": "GBP"
+          },
+          "href": "/assets/rent_deposit_1",
+          "id": "rent_deposit_1",
+          "lead": "TE",
+          "name": "Tenancy deposit · Scotland safe deposit scheme",
+          "note": "Akash",
+          "period": "none",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "79505",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "62615",
+                "currency": "GBP"
+              }
+            }
+          }
+        },
+        {
+          "alt": {
+            "amount": "1643",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "181000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_20",
+          "id": "fixed_deposit_20",
+          "lead": "FI",
+          "name": "Fixed Deposit 2.5yrs @7.6% · SBI",
+          "note": "Mani · India · matures Mar 2028",
+          "period": "y2028",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "79913",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "63022",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2028-03-03"
+        },
+        {
+          "alt": {
+            "amount": "1479",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "163000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_11",
+          "id": "fixed_deposit_11",
+          "lead": "FI",
+          "name": "Fixed Deposit @7.25% · BOI",
+          "note": "Mani · India · matures Tue 24 Aug",
+          "period": "q2027-3",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "80076",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "63186",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2027-08-24"
+        },
+        {
+          "alt": {
+            "amount": "653",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "72000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_12",
+          "id": "fixed_deposit_12",
+          "lead": "FI",
+          "name": "Fixed Deposit @6.95% · BOI",
+          "note": "Mani · India · matures Mar 2028",
+          "period": "y2028",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "80902",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "64011",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2028-03-24"
+        },
+        {
+          "alt": {
+            "amount": "626",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "69000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_19",
+          "id": "fixed_deposit_19",
+          "lead": "FI",
+          "name": "Fixed Deposit 4yrs @7.75% · SBI",
+          "note": "Mani · India · matures Aug 2028",
+          "period": "y2028",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "80929",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "64039",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2028-08-31"
+        },
+        {
+          "alt": {
+            "amount": "608",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "67000",
+            "currency": "INR"
+          },
+          "href": "/assets/fixed_deposit_13",
+          "id": "fixed_deposit_13",
+          "lead": "FI",
+          "name": "Fixed Deposit @7.3% · BOI",
+          "note": "Mani · India · matures Tue 24 Aug",
+          "period": "q2027-3",
+          "restIf": {
+            "narrow": {
+              "label": "The other 24 deposits",
+              "total": {
+                "amount": "80947",
+                "currency": "GBP"
+              }
+            },
+            "wide": {
+              "label": "The other 21 deposits",
+              "total": {
+                "amount": "64057",
+                "currency": "GBP"
+              }
+            }
+          },
+          "when": "2027-08-24"
+        }
+      ],
+      "share": 0.10427078023909729,
+      "shareText": "10.4%",
+      "tone": "c5",
+      "total": {
+        "amount": "122886",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "head": "87 assets in the UK and India",
+  "matching": "30 of 87 records",
+  "menus": [
+    {
+      "heading": "Kind",
+      "id": "kind",
+      "label": "Kind",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "All kinds"
+        },
+        {
+          "count": 5,
+          "id": "property",
+          "title": "Property"
+        },
+        {
+          "count": 5,
+          "id": "pensions",
+          "title": "Pensions"
+        },
+        {
+          "count": 30,
+          "id": "investments",
+          "title": "Investments"
+        },
+        {
+          "count": 30,
+          "id": "deposits",
+          "title": "Deposits"
+        },
+        {
+          "count": 17,
+          "id": "cash",
+          "title": "Cash"
+        }
+      ],
+      "value": "deposits",
+      "valueLabel": "Deposits"
+    },
+    {
+      "footer": "Where a record is held. Each is counted in its own currency; the totals are in the head’s.",
+      "heading": "Country",
+      "id": "country",
+      "label": "Country",
+      "options": [
+        {
+          "count": 87,
+          "id": "all",
+          "title": "UK and India"
+        },
+        {
+          "count": 16,
+          "id": "UK",
+          "sub": "held in pounds",
+          "title": "United Kingdom"
+        },
+        {
+          "count": 71,
+          "id": "IN",
+          "sub": "held in rupees",
+          "title": "India"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.",
+      "heading": "Matures or unlocks",
+      "id": "matures",
+      "label": "Matures",
+      "options": [
+        {
+          "count": 87,
+          "id": "any",
+          "title": "Any time"
+        },
+        {
+          "count": 11,
+          "id": "year",
+          "sub": "by Thu 2 Dec 2027",
+          "title": "Within a year"
+        },
+        {
+          "count": 11,
+          "id": "five",
+          "sub": "by Tue 2 Dec 2031",
+          "title": "1 to 5 years"
+        },
+        {
+          "count": 11,
+          "id": "later",
+          "sub": "5 pensions, at 57 and 60",
+          "title": "After 5 years"
+        },
+        {
+          "count": 54,
+          "id": "none",
+          "sub": "nothing matures or unlocks",
+          "title": "No date"
+        }
+      ],
+      "value": "any"
+    }
+  ],
+  "periods": [
+    {
+      "count": 2,
+      "id": "m0",
+      "label": "This month, December 2026",
+      "share": 0.11254333284507592,
+      "short": "Dec 2026",
+      "total": {
+        "amount": "13830",
+        "currency": "GBP"
+      }
+    },
+    {
+      "count": 6,
+      "id": "q2027-2",
+      "label": "Apr to Jun 2027",
+      "share": 0.15088781472258841,
+      "short": "Apr to Jun 2027",
+      "total": {
+        "amount": "18542",
+        "currency": "GBP"
+      }
+    },
+    {
+      "count": 3,
+      "id": "q2027-3",
+      "label": "Jul to Sep 2027",
+      "share": 0.041363540191722406,
+      "short": "Jul to Sep 2027",
+      "total": {
+        "amount": "5083",
+        "currency": "GBP"
+      }
+    },
+    {
+      "count": 5,
+      "id": "y2028",
+      "label": "2028",
+      "share": 0.1505948602770047,
+      "short": "2028",
+      "total": {
+        "amount": "18506",
+        "currency": "GBP"
+      }
+    },
+    {
+      "count": 12,
+      "id": "later",
+      "label": "2029 and later",
+      "share": 0.5022215712123431,
+      "short": "2029 and later",
+      "total": {
+        "amount": "61716",
+        "currency": "GBP"
+      }
+    },
+    {
+      "count": 2,
+      "id": "none",
+      "label": "No maturity day",
+      "share": 0.0423888807512654,
+      "short": "No maturity day",
+      "total": {
+        "amount": "5209",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "summary": {
+    "foot": "Filters only change the view. Clear them to see all 87 records again; nothing here changes a record.",
+    "hero": {
+      "aside": "",
+      "line": "In pounds at £1 = ₹110.18 (ECB, Tue 1 Dec)",
+      "over": "Matching · 30 of 87 records",
+      "parts": [
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "liquid",
+          "label": "Liquid now",
+          "note": "none"
+        },
+        {
+          "fig": {
+            "amount": "117678",
+            "currency": "GBP"
+          },
+          "id": "fixed",
+          "label": "Fixed term",
+          "note": "28 records"
+        },
+        {
+          "fig": {
+            "amount": "5208",
+            "currency": "GBP"
+          },
+          "id": "locked",
+          "label": "Locked",
+          "note": "2 records"
+        }
+      ],
+      "total": {
+        "amount": "122886",
+        "currency": "GBP"
+      },
+      "under": "Deposits"
+    },
+    "maturing": {
+      "foot": "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.",
+      "rows": [
+        {
+          "fig": {
+            "amount": "490576",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_3",
+          "note": "Thu 10 Dec · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "4452",
+            "currency": "GBP"
+          },
+          "title": "Term Deposit 2 yr (7.6%) · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "10460",
+            "currency": "GBP"
+          },
+          "icon": "piggy-bank",
+          "id": "saver",
+          "note": "Mon 14 Dec · Mashu · MyPaisa asks then",
+          "subText": "at maturity",
+          "title": "Fixed-rate saver · Nationwide"
+        },
+        {
+          "fig": {
+            "amount": "510955",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_2",
+          "note": "Tue 25 May · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "4637",
+            "currency": "GBP"
+          },
+          "title": "TD 5 yr · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "533984",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_4",
+          "note": "Tue 25 May · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "4846",
+            "currency": "GBP"
+          },
+          "title": "Term Deposit 5 yr (7.35%) · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "692822",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_5",
+          "note": "Tue 25 May · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "6288",
+            "currency": "GBP"
+          },
+          "title": "Term Deposit 5 yr (7.75%) · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "412644",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_6",
+          "note": "Tue 25 May · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "3745",
+            "currency": "GBP"
+          },
+          "title": "Term Deposit 5 yr (6.7%) · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "415540",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_7",
+          "note": "Tue 25 May · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "3771",
+            "currency": "GBP"
+          },
+          "title": "Term Deposit 5 yr (7.4%) · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "373820",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_8",
+          "note": "Tue 25 May · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "3393",
+            "currency": "GBP"
+          },
+          "title": "Term Deposit 5 yr (7.25%) · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "175143",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_11",
+          "note": "Tue 24 Aug · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "1590",
+            "currency": "GBP"
+          },
+          "title": "Fixed Deposit @7.25% · BOI"
+        },
+        {
+          "fig": {
+            "amount": "72027",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_13",
+          "note": "Tue 24 Aug · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "654",
+            "currency": "GBP"
+          },
+          "title": "Fixed Deposit @7.3% · BOI"
+        },
+        {
+          "fig": {
+            "amount": "352845",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_16",
+          "note": "Tue 24 Aug · Mani · MyPaisa asks then",
+          "sub": {
+            "amount": "3202",
+            "currency": "GBP"
+          },
+          "title": "Fixed Deposit @6.75% for 1 year · BOI"
+        },
+        {
+          "fig": {
+            "amount": "218484",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_20",
+          "note": "Fri 3 Mar 2028 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "1983",
+            "currency": "GBP"
+          },
+          "title": "Fixed Deposit 2.5yrs @7.6% · SBI"
+        },
+        {
+          "fig": {
+            "amount": "77136",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_12",
+          "note": "Fri 24 Mar 2028 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "700",
+            "currency": "GBP"
+          },
+          "title": "Fixed Deposit @6.95% · BOI"
+        },
+        {
+          "fig": {
+            "amount": "1272000",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_17",
+          "note": "Sun 9 Apr 2028 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "11545",
+            "currency": "GBP"
+          },
+          "title": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI"
+        },
+        {
+          "fig": {
+            "amount": "93798",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_19",
+          "note": "Thu 31 Aug 2028 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "851",
+            "currency": "GBP"
+          },
+          "title": "Fixed Deposit 4yrs @7.75% · SBI"
+        },
+        {
+          "fig": {
+            "amount": "649994",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "fixed_deposit_18",
+          "note": "Fri 22 Dec 2028 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "5899",
+            "currency": "GBP"
+          },
+          "title": "Fixed Deposit 5yrs @7.65% · SBI"
+        },
+        {
+          "fig": {
+            "amount": "617538",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "sbi_fd",
+          "note": "Sat 10 Mar 2029 · Akash · outcome still to be asked",
+          "sub": {
+            "amount": "5605",
+            "currency": "GBP"
+          },
+          "title": "Fixed deposit · SBI"
+        },
+        {
+          "fig": {
+            "amount": "825000",
+            "currency": "INR"
+          },
+          "icon": "calendar",
+          "id": "mis_1",
+          "note": "Tue 2 Apr 2030 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "7488",
+            "currency": "GBP"
+          },
+          "title": "MIS 5 yrs · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "626000",
+            "currency": "INR"
+          },
+          "icon": "calendar",
+          "id": "mis_2",
+          "note": "Tue 2 Apr 2030 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "5682",
+            "currency": "GBP"
+          },
+          "title": "MIS 5 yrs · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "556000",
+            "currency": "INR"
+          },
+          "icon": "calendar",
+          "id": "mis_3",
+          "note": "Tue 2 Apr 2030 · Mani · outcome still to be asked",
+          "sub": {
+            "amount": "5046",
+            "currency": "GBP"
+          },
+          "title": "MIS 5 yrs · Post Office"
+        },
+        {
+          "fig": {
+            "amount": "1000000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "lic",
+          "note": "Fri 28 Mar 2031 · Mashu · premium ₹42,000 a year",
+          "subText": "sum assured",
+          "title": "LIC Jeevan Anand"
+        },
+        {
+          "fig": {
+            "amount": "680000",
+            "currency": "INR"
+          },
+          "icon": "landmark",
+          "id": "ppf",
+          "note": "Mon 31 Mar 2031 · Akash · 7.1%",
+          "subText": "today",
+          "title": "PPF · SBI"
+        },
+        {
+          "fig": {
+            "amount": "1125000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_5",
+          "note": "Wed 7 Dec 2033 · Akash · premium ₹27,000 a year",
+          "subText": "sum assured",
+          "title": "LIC New Endowment Plan"
+        },
+        {
+          "fig": {
+            "amount": "650000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_1",
+          "note": "Sat 29 Apr 2034 · Akash · premium ₹45,000 a year",
+          "subText": "sum assured",
+          "title": "LIC Jeevan Labh"
+        },
+        {
+          "fig": {
+            "amount": "675000",
+            "currency": "INR"
+          },
+          "icon": "calendar",
+          "id": "ulip_1",
+          "note": "Mon 8 Oct 2035 · Akash · outcome still to be asked",
+          "sub": {
+            "amount": "6126",
+            "currency": "GBP"
+          },
+          "title": "HDFC Life Combo Sanchay (ULIP)"
+        },
+        {
+          "fig": {
+            "amount": "725000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_2",
+          "note": "Wed 13 Mar 2041 · Akash · premium ₹18,000 a year",
+          "subText": "sum assured",
+          "title": "LIC Jeevan Anand"
+        },
+        {
+          "fig": {
+            "amount": "1350000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_3",
+          "note": "Mon 9 Sep 2041 · Akash · premium ₹49,000 a year",
+          "subText": "sum assured",
+          "title": "LIC New Money Back Policy"
+        },
+        {
+          "fig": {
+            "amount": "1350000",
+            "currency": "INR"
+          },
+          "icon": "shield",
+          "id": "endowment_4",
+          "note": "Fri 22 Dec 2045 · Akash · premium ₹57,500 a year",
+          "subText": "sum assured",
+          "title": "LIC Jeevan Anand, second policy"
+        }
+      ]
+    }
+  }
+}

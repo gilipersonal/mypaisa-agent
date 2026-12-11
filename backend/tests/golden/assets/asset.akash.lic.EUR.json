@@ -1,0 +1,86 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "3610",
+    "currency": "EUR"
+  },
+  "ask": "Ask about LIC Jeevan Anand",
+  "chips": [
+    {
+      "icon": "lock",
+      "text": "Locked until Fri 28 Mar 2031",
+      "tone": "neutral"
+    }
+  ],
+  "id": "lic",
+  "kind": "asset",
+  "over": "Endowment policy · India · Mashu’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "1000000",
+            "currency": "INR"
+          },
+          "id": "assured",
+          "label": "Sum assured",
+          "note": "paid at maturity"
+        },
+        {
+          "fig": {
+            "amount": "42000",
+            "currency": "INR",
+            "post": " a year"
+          },
+          "id": "premium",
+          "label": "Premium",
+          "note": "next Sun 28 Mar 2027"
+        },
+        {
+          "id": "matures",
+          "label": "Matures",
+          "note": "MyPaisa asks on the day",
+          "text": "Fri 28 Mar 2031"
+        },
+        {
+          "fig": {
+            "amount": "340000",
+            "currency": "INR"
+          },
+          "id": "value",
+          "label": "Value",
+          "note": "surrender value"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Mashu’s"
+        }
+      ],
+      "title": "The record"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Locked until Fri 28 Mar 2031 · India",
+  "title": "LIC Jeevan Anand",
+  "update": "Update LIC Jeevan Anand",
+  "value": {
+    "amount": "340000",
+    "currency": "INR"
+  }
+}

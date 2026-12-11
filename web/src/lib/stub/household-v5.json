@@ -1516,7 +1516,7 @@
      "as_of": "2025-01-06"
     },
     {
-     "what": "an undated figure from an old sheet",
+     "what": "a figure from an old sheet",
      "value": 38752.0,
      "as_of": null
     }
@@ -2683,6 +2683,8 @@
     ]
    ],
    "value": 22925,
+   "units": 1234.518,
+   "price": 18.57,
    "liquidity": "liquid",
    "growth": {
     "method": "default",
@@ -2707,6 +2709,8 @@
     ]
    ],
    "value": 512,
+   "units": 0.4983,
+   "price": 1027.4,
    "liquidity": "liquid",
    "growth": {
     "method": "default",
@@ -2731,6 +2735,8 @@
     ]
    ],
    "value": 304,
+   "units": 24.0506,
+   "price": 12.64,
    "liquidity": "liquid",
    "growth": {
     "method": "default",
@@ -2755,6 +2761,8 @@
     ]
    ],
    "value": 188,
+   "units": 6.0006,
+   "price": 31.33,
    "liquidity": "liquid",
    "growth": {
     "method": "default",

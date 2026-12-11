@@ -1,0 +1,86 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "97",
+    "currency": "GBP"
+  },
+  "ask": "Ask about Savings · Allahabad Bank",
+  "chips": [
+    {
+      "icon": "droplet",
+      "text": "Liquid",
+      "tone": "liquid"
+    }
+  ],
+  "id": "savings_account_10",
+  "kind": "asset",
+  "over": "Savings account · India · Mani’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "tap the balance to correct it",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "id": "access",
+          "label": "Access",
+          "note": "liquid now",
+          "text": "Instant"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Mani’s"
+        }
+      ],
+      "title": "The account"
+    },
+    {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "10730",
+            "currency": "INR"
+          },
+          "icon": "wallet",
+          "id": "balance",
+          "note": "the figure the records hold",
+          "title": "Balance on record"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Liquid · Allahabad Bank account",
+  "title": "Savings · Allahabad Bank",
+  "update": "Update Savings · Allahabad Bank",
+  "value": {
+    "amount": "10730",
+    "currency": "INR"
+  },
+  "valueEdit": {
+    "currency": "INR",
+    "current": "10730",
+    "field": "value",
+    "kind": "amount",
+    "label": "Value of Savings · Allahabad Bank",
+    "lead": "₹",
+    "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+    "recordId": "savings_account_10"
+  },
+  "valueNote": "as recorded"
+}

@@ -1,0 +1,72 @@
+{
+  "admin": true,
+  "ask": "Ask about Fixed deposit · SBI",
+  "chips": [
+    {
+      "icon": "droplet",
+      "text": "Matured",
+      "tone": "liquid"
+    }
+  ],
+  "id": "fixed_deposit_1",
+  "kind": "asset",
+  "over": "Fixed deposit · India · Akash’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "365888",
+            "currency": "INR"
+          },
+          "id": "at",
+          "label": "At maturity",
+          "note": "the engine’s"
+        },
+        {
+          "id": "matures",
+          "label": "Matures",
+          "note": "matured",
+          "text": "Sun 30 Mar 2025"
+        },
+        {
+          "fig": {
+            "amount": "365888",
+            "currency": "INR"
+          },
+          "id": "value",
+          "label": "Value",
+          "note": "matured before today; kept out of the totals"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Akash’s"
+        }
+      ],
+      "title": "The record"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Matured · SBI FD",
+  "title": "Fixed deposit · SBI",
+  "update": "Update Fixed deposit · SBI",
+  "value": {
+    "amount": "365888",
+    "currency": "INR"
+  }
+}

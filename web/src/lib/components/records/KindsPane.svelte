@@ -2,8 +2,9 @@
 	// By kind (MA-381, board Web v5 · Lists 1a, 1 and 3): the page opens on its kinds, never its rows. Each kind is one
 	// line, its count, its total, its share in words and as a bar, and one plain line of what needs a look first; with
 	// amounts hidden the shares and bars stay. One kind open at a time, in the page's own flow: its eight largest (five
-	// under 600 px), an order that only reorders them, then one line for the rest and "Show all", its page of its own.
-	// Nothing here scrolls on its own. Keys: the arrows move between the kinds and the records, Escape goes back to the
+	// under 600 px), an order that only reorders them, then one line for the rest and "Show all", its page of its own;
+	// with a record chosen past them, the line its row's document says is left (MA-217 S14). Nothing here scrolls on its
+	// own. Keys: the arrows move between the kinds and the records, Escape goes back to the
 	// summary.
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -14,7 +15,7 @@
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { ListGroup } from '#lib/wealth/records.ts';
 	import { KEY_STOPS, stepTo } from './keys.ts';
-	import { ORDER_TITLE, groupOf, inOrder, ordersFor, type RowOrder } from './kinds.ts';
+	import { ORDER_TITLE, groupOf, inOrder, ordersFor, restOf, type RowOrder } from './kinds.ts';
 	import Money from './Money.svelte';
 	import RecordRow from './RecordRow.svelte';
 	import Words from './Words.svelte';
@@ -128,7 +129,7 @@
 			</div>
 			{#if open}
 				{@const orders = ordersFor(g.rows.slice(0, shownCount(narrow)))}
-				{@const rest = narrow ? g.rest?.narrow : g.rest?.wide}
+				{@const rest = restOf(g, narrow, chosen)}
 				<div class="l5-kbody" id="kb-{g.id}">
 					{#if orders.includes('soonest')}
 						<div class="l5-ktools">

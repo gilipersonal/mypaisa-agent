@@ -1,0 +1,82 @@
+{
+  "admin": true,
+  "ask": "Ask about NRE savings · HDFC",
+  "chips": [
+    {
+      "icon": "droplet",
+      "text": "Liquid",
+      "tone": "liquid"
+    }
+  ],
+  "id": "nre",
+  "kind": "asset",
+  "over": "Savings account · India · Akash’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
+    },
+    {
+      "aside": "tap the balance to correct it",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "id": "access",
+          "label": "Access",
+          "note": "liquid now",
+          "text": "Instant"
+        },
+        {
+          "id": "whose",
+          "label": "Whose",
+          "note": "all of it",
+          "text": "Akash’s"
+        }
+      ],
+      "title": "The account"
+    },
+    {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "215000",
+            "currency": "INR"
+          },
+          "icon": "wallet",
+          "id": "balance",
+          "note": "the figure the records hold",
+          "title": "Balance on record"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Liquid · India",
+  "title": "NRE savings · HDFC",
+  "update": "Update NRE savings · HDFC",
+  "value": {
+    "amount": "215000",
+    "currency": "INR"
+  },
+  "valueEdit": {
+    "currency": "INR",
+    "current": "215000",
+    "field": "value",
+    "kind": "amount",
+    "label": "Value of NRE savings · HDFC",
+    "lead": "₹",
+    "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+    "recordId": "nre"
+  },
+  "valueNote": "as recorded"
+}

@@ -16,6 +16,7 @@
 	import Search from '@lucide/svelte/icons/search';
 	import X from '@lucide/svelte/icons/x';
 	import { assetsQuery, debtsQuery, overviewQuery } from '#lib/api/queries.ts';
+	import { viewerRefusal } from '#lib/api/wealth-api.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { afterReveal } from '#lib/components/home/count.ts';
 	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
@@ -81,6 +82,8 @@
 	const periods = $derived<readonly KindPeriod[]>(which === 'assets' ? (assets.data?.periods ?? []) : []);
 	const countryMenu = $derived(which === 'assets' ? assets.data?.menus.find((m) => m.id === 'country') : undefined);
 	const noMatch = $derived(which === 'assets' ? assets.data?.noMatch : undefined);
+	/** A viewer's refusal on Assets in api mode (MA-217 S2, until MA-396), said in the page's place. */
+	const refused = $derived(which === 'assets' ? viewerRefusal(assets.error) : undefined);
 
 	let query = $state('');
 	let picked = $state<RowOrder | undefined>(undefined);
@@ -128,13 +131,9 @@
 				<ChevronLeft class="lc" aria-hidden="true" />{which === 'assets' ? 'Assets' : 'Debts'}
 			</a>
 			<h1 id="page-title" class="mp-large ttl">{known ? (group ? title : kindTitle(kind)) : 'Not found'}</h1>
-			<p class="mp-foot mp-ink2 pp">
-				{group
-					? kindHead(group, grouped, order)
-					: known && !page.data && !page.isError
-						? 'Reading the records · Illustrative figures'
-						: 'Illustrative figures'}
-			</p>
+			{#if group !== undefined || (known && !page.data && !page.isError)}
+				<p class="mp-foot mp-ink2 pp">{group ? kindHead(group, grouped, order) : 'Reading the records'}</p>
+			{/if}
 		</div>
 		<HeaderControls
 			views={people.data?.views}
@@ -145,7 +144,17 @@
 	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
 	<PauseBanner />
 
-	{#if !known || (page.data && !group && !noMatch)}
+	{#if refused !== undefined}
+		<div class="solo">
+			<Msg
+				icon="lock"
+				title={refused}
+				text="Home shows what the household owns and owes. Ask about any figure in the chat."
+			>
+				<a class="mp-btn mp-btn-tinted min-h-11" href={resolve('/')}>Home</a>
+			</Msg>
+		</div>
+	{:else if !known || (page.data && !group && !noMatch)}
 		<div class="solo">
 			<Msg
 				icon="file-question-mark"

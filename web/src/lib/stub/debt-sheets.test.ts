@@ -132,7 +132,7 @@ describe('the Debts page in other views', () => {
 
 	it('MA-214 AC1: a view this household does not know is answered for the household', () => {
 		expect(buildDebts(new StubHousehold(), 'nobody', 'GBP').head).toBe(
-			`${String(LOANS.length)} loans and a card · ${TODAY} · Illustrative figures`
+			`${String(LOANS.length)} loans and a card · ${TODAY}`
 		);
 	});
 
@@ -140,7 +140,7 @@ describe('the Debts page in other views', () => {
 		const h = new StubHousehold();
 		h.closeDebt('car');
 		const p = buildDebts(h, HOUSEHOLD, 'GBP');
-		expect(p.head).toBe(`${String(LOANS.length - 1)} loans and a card · ${TODAY} · Illustrative figures`);
+		expect(p.head).toBe(`${String(LOANS.length - 1)} loans and a card · ${TODAY}`);
 		expect(p.summary.runoff.legend[1]?.text).not.toContain('car loan,');
 	});
 
@@ -148,7 +148,7 @@ describe('the Debts page in other views', () => {
 		const h = new StubHousehold();
 		for (const d of LOANS) h.closeDebt(d.id);
 		const p = buildDebts(h, HOUSEHOLD, 'GBP');
-		expect(p.head).toBe(`A card · ${TODAY} · Illustrative figures`);
+		expect(p.head).toBe(`A card · ${TODAY}`);
 		expect(p.summary.hero.parts.map((s) => [amount(s.fig) ?? s.text, s.note])).toEqual([
 			['GBP 0', '0 loans'],
 			['GBP 0', 'at today’s rates'],

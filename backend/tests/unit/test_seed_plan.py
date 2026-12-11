@@ -1,6 +1,6 @@
 """MA-110: the seed's plan for household-v5 (`seed/plan.py`, pure). Every count and figure is worked out here from the
 generator's own files (household-v5, its schema, its scenes), never typed in from the code under test; the numbers
-that are written down (103 records, 179 events, 46 SIPs) are the story's own. Every refusal is planted in a copy of
+that are written down (103 records, 180 events, 46 SIPs) are the story's own. Every refusal is planted in a copy of
 the file and must bite, naming the record and the key (or a key path), never the planted value."""
 
 import calendar
@@ -23,11 +23,13 @@ from mypaisa_agent.domain.records import Event, EventSource, RecordState, Record
 from mypaisa_agent.seed.catalogue import load_catalogue
 from mypaisa_agent.seed.errors import SeedFileError
 from mypaisa_agent.seed.figures import parse_figures, read_figures
-from mypaisa_agent.seed.plan import PlannedRecord, SeedPlan
+from mypaisa_agent.seed.plan import PlannedRecord, SeedPlan, build_plan
 from mypaisa_agent.wealth.valuation import apply, check_event, fold, opening_payload
 from tests.seedkit import V5, Json, changed, plan_of, record, records, v5, v5_today
 
 COUNTRY = {"UK": "GB", "IN": "IN"}
+VALUATION_KINDS = frozenset({"workplace_pension", "nps", "property", "property_under_construction"})
+PRICED = ("balanced", "nasdaq", "robotics", "silver")
 
 
 @pytest.fixture(scope="module")
@@ -57,11 +59,11 @@ def test_the_plan_for_household_v5_counts_what_the_seed_writes(plan: SeedPlan) -
     assert plan.counts() == {
         "household": 1,
         "rates": 1,
-        "kinds": 46,
+        "kinds": 50,
         "members": 3,
         "records": 103,
-        "events": 179,
-        "appended": 76,
+        "events": 180,
+        "appended": 77,
     }
     types = Counter(e.type for r in plan.records for e in r.events)
     assert types[EventType.MATURITY] == 6
@@ -87,7 +89,9 @@ def test_each_record_keeps_its_id_owners_country_and_currency(plan: SeedPlan) ->
         assert draft.country == COUNTRY[cast("str", item["country"])]
         assert draft.ccy == item["ccy"]
         assert draft.kind == item["kind"]
-        assert draft.kind_version == (2 if made.record_id in asset_ids else 1)  # asset kinds at version 2 (MA-388)
+        # asset kinds at version 2 (MA-388), the four valuation kinds at version 3 (MA-217)
+        version = 3 if draft.kind in VALUATION_KINDS else 2 if made.record_id in asset_ids else 1
+        assert draft.kind_version == version, made.record_id
     assert {r.draft.country for r in plan.records} == {"GB", "IN"}, "UK is stored as ISO's GB (Arun's answer A4)"
 
 
@@ -182,18 +186,81 @@ def test_ppfas_holds_its_46_monthly_sips_and_they_solve_to_its_xirr(plan: SeedPl
     assert solved.quantize(Decimal("0.0001")) == item["xirr"]
 
 
-def test_the_pension_opens_at_its_dated_statement_and_its_undated_value_is_left_out(plan: SeedPlan) -> None:
+def test_ma217_the_pension_opens_empty_then_its_dated_statement_is_a_valuation_saying_what_it_was(
+    plan: SeedPlan,
+) -> None:
+    """MA-217 (Arun's Q1 b): the dated statement keeps its words as its valuation's note. An opening holds no note, so
+    the record opens empty on that day and the statement follows as a valuation the same day, then the figure on F."""
     item = record(v5(), "workplace_pension_1")
-    earlier = cast("list[Json]", item["earlier_values"])
-    dated = next(e for e in earlier if e["as_of"] is not None)
+    dated = next(e for e in cast("list[Json]", item["earlier_values"]) if e["as_of"] is not None)
     made = planned(plan, "workplace_pension_1")
     assert made.draft.opening.effective_date == day(dated["as_of"])
-    assert made.draft.opening.value == Money(amount=cast("Decimal", dated["value"]), currency="GBP")
-    assert [(e.type, e.effective_date) for e in made.events] == [(EventType.VALUATION, day(item["valued"]))]
-    undated = sum(
-        1 for r in records(v5()) for e in cast("list[Json]", r.get("earlier_values", [])) if e["as_of"] is None
+    assert made.draft.opening.value == Money(amount=Decimal(0), currency="GBP")
+    assert [(e.type, e.effective_date, e.payload) for e in made.events] == [
+        (
+            EventType.VALUATION,
+            day(dated["as_of"]),
+            {"value": Money(amount=cast("Decimal", dated["value"]), currency="GBP"), "note": dated["what"]},
+        ),
+        (
+            EventType.VALUATION,
+            day(item["valued"]),
+            {"value": Money(amount=cast("Decimal", item["value"]), currency="GBP")},
+        ),
+    ]
+    assert dated["what"] == "an earlier statement"
+
+
+def test_ma217_a_valuation_records_one_undated_value_is_kept_as_its_kinds_fields(plan: SeedPlan) -> None:
+    """MA-217 (Arun's Q1 b): workplace_pension_1's undated value and its words are kinds version 3's `undated_value`
+    and `undated_note`; nothing else in the file is a valuation record with one."""
+    item = record(v5(), "workplace_pension_1")
+    undated = next(e for e in cast("list[Json]", item["earlier_values"]) if e["as_of"] is None)
+    attrs = planned(plan, "workplace_pension_1").draft.attrs
+    assert attrs["undated_value"] == Money(amount=cast("Decimal", undated["value"]), currency="GBP")
+    assert attrs["undated_note"] == undated["what"] == "a figure from an old sheet"
+    holding = [r.record_id for r in plan.records if "undated_value" in r.draft.attrs]
+    assert holding == ["workplace_pension_1"]
+
+
+def test_ma217_undated_values_of_records_that_are_not_valued_are_still_left_out_and_counted(plan: SeedPlan) -> None:
+    left = sum(
+        1
+        for r in records(v5())
+        if r["kind"] not in VALUATION_KINDS
+        for e in cast("list[Json]", r.get("earlier_values", []))
+        if e["as_of"] is None
     )
-    assert plan.left_out["assets[].earlier_values[] (undated)"] == undated
+    assert left == 2  # share_1's and fixed_deposit_21's
+    assert plan.left_out["assets[].earlier_values[] (undated)"] == left
+
+
+def test_ma217_a_property_with_a_noted_valuation_after_its_purchase_keeps_its_purchase_as_its_opening() -> None:
+    """A note moves the opening only when the noted figure would be the opening: a later one is a valuation."""
+    figures = changed("home", earlier_values=[{"value": 300000, "as_of": "2024-05-01", "what": "a survey"}])
+    made = planned(plan_of(figures), "home")
+    bought_on, bought_for = cast("list[object]", record(v5(), "home")["bought"])
+    assert made.draft.opening.effective_date == day(bought_on)
+    assert made.draft.opening.value == Money(amount=Decimal(cast("int", bought_for)), currency="GBP")
+    assert made.events[0].payload == {"value": Money(amount=Decimal(300000), currency="GBP"), "note": "a survey"}
+
+
+def test_ma217_the_four_priced_holdings_store_their_units_and_price(plan: SeedPlan) -> None:
+    """MA-217 (Arun's Q1 a): the file's `units` and `price` are stored as `units_held` and `price`."""
+    for rid in PRICED:
+        item, attrs = record(v5(), rid), planned(plan, rid).draft.attrs
+        assert (attrs["units_held"], attrs["price"]) == (item["units"], item["price"]), rid
+
+
+def test_ma217_a_valuation_record_without_kinds_version_3_cannot_keep_its_undated_value() -> None:
+    """The fields are kinds version 3's alone: a catalogue that stops at version 2 refuses the file, naming the key."""
+    figures = v5()
+    older = tuple(spec for spec in load_catalogue() if spec.version < 3)
+    with pytest.raises(SeedFileError) as refused:
+        build_plan(figures, older, portfolio_id="household", real_today=v5_today())
+    assert refused.value.faults == (
+        "workplace_pension_1.earlier_values[1]: not a field of workplace_pension: a new version of the kind takes it",
+    )
 
 
 def test_the_home_opens_on_its_bought_day_at_its_price(plan: SeedPlan) -> None:
@@ -703,6 +770,30 @@ CASES = [
         on("workplace_pension_1", earlier_values=[{"value": 100, "as_of": "Jan 2025"}]),
         "workplace_pension_1.earlier_values[0].as_of: not a day",
         "Jan 2025",
+    ),
+    Case(
+        "a second undated value on a valuation record (MA-217)",
+        on(
+            "workplace_pension_1",
+            earlier_values=[{"value": 1, "as_of": None, "what": "one"}, {"value": 2, "as_of": None, "what": "two"}],
+        ),
+        "workplace_pension_1.earlier_values[1]: a second undated value: a workplace_pension keeps one (undated_value)",
+    ),
+    Case(
+        "an earlier value's words that are empty (MA-217)",
+        on("workplace_pension_1", earlier_values=[{"value": 1, "as_of": "2025-01-06", "what": " "}]),
+        "workplace_pension_1.earlier_values[0].what: not text of 1 to 500 characters",
+    ),
+    Case(
+        "an earlier value's words past 500 characters (MA-217)",
+        on("share_1", earlier_values=[{"value": 1, "as_of": None, "what": "w" * 501}]),
+        "share_1.earlier_values[0].what: not text of 1 to 500 characters",
+        "w" * 501,
+    ),
+    Case(
+        "an earlier value's words that are not text (MA-217)",
+        on("workplace_pension_1", earlier_values=[{"value": 1, "as_of": None, "what": 7}]),
+        "workplace_pension_1.earlier_values[0].what: not text of 1 to 500 characters",
     ),
     Case(
         "a dated figure after the record's figure",
