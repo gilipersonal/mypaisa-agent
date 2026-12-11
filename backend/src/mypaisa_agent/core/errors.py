@@ -67,3 +67,11 @@ class NotAWriterError(ForbiddenError):
     """Only the household's owner or an admin writes (ARCHITECTURE §4.5, MA-307, MA-308)."""
 
     code = "not_a_writer"
+
+
+# The write service raises this one too (MA-110); the api answers it with a 403, as its parent.
+class SystemOnlyError(ForbiddenError):
+    """A change only the system makes: adding a member directly, setting the household's settings, or any write that
+    claims `migration` or `system` as its source (MA-110). The api answers it with a 403."""
+
+    code = "system_only"

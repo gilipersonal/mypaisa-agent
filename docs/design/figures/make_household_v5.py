@@ -494,8 +494,8 @@ def v4_growth(a: dict) -> dict:
         return {'method': 'valuation_xirr', 'rate': None, 'from': a['valued'], 'to': a['valued'], 'flows': [],
                 'note': v4_note + 'one dated valuation only, so no rate yet', 'valuations': 1}
     if method == 'xirr':
-        return {'method': 'xirr', 'rate': a['xirr'], 'from': '2023-01-10', 'to': '2026-10-23', 'flows': [],
-                'note': v4_note + 'XIRR over the dated monthly SIPs'}
+        return {'method': 'xirr', 'rate': a['xirr'], 'from': '2023-01-10', 'to': '2026-10-23',
+                'flows': sip_flows(a, '2023-01-10', '2026-10-23'), 'note': v4_note + 'XIRR over the dated monthly SIPs'}
     g = fixed(a['value'], a.get('at_maturity'), date.fromisoformat(a.get('opened', TODAY.isoformat())),
               date.fromisoformat(a['matures']), a.get('rate'), a['ccy'])
     g['note'] = v4_note + g['note']
@@ -503,6 +503,26 @@ def v4_growth(a: dict) -> dict:
 
 
 V4_TODAY = date.fromisoformat(v4['clock']['today'])
+
+
+def sip_flows(a: dict, start: str, end: str) -> list:
+    """The record's monthly SIP as dated pay-ins (MA-110, Arun's answer of 11 Dec 2026: derive them, for this made-up
+    set only): its `sip` amount on its `sip` day (a short month's last day) in every month from `start` to `end`, both
+    included, each [date, amount] with the amount positive, money put in. They must add up to what it says was
+    invested, and their XIRR, with the record's value at `end`, must be its rate, or the generator stops."""
+    amount_each, day_of_month = a['sip']
+    first, last = date.fromisoformat(start), date.fromisoformat(end)
+    days, d = [], date(first.year, first.month, 1)
+    while d <= last:
+        paid = date(d.year, d.month, min(int(day_of_month), calendar.monthrange(d.year, d.month)[1]))
+        if first <= paid <= last:
+            days.append(paid)
+        d = add_months(d, 1)
+    if amount_each * len(days) != a['invested']:
+        raise SystemExit(f'{a["id"]}: {len(days)} SIPs do not add up to what was invested')
+    if xirr([(paid, -amount_each) for paid in days] + [(last, a['value'])]) != a['xirr']:
+        raise SystemExit(f'{a["id"]}: the XIRR over its SIPs is not its rate')
+    return [[paid.isoformat(), amount_each] for paid in days]
 
 
 def rolled_valuation_due(a: dict) -> str:

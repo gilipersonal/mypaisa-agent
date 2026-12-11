@@ -282,8 +282,8 @@ beside it, and say where a v3 entity now lives inside that structure.
 
 | Entity | Key fields | Notes |
 | --- | --- | --- |
-| **Portfolio** (household) | `id`, `name`, `base_ccy`, `created_by`, `budget_tokens_per_day` | The tenant. Every other item of the household lives in its partition, `PORTFOLIO#<id>`. |
-| **Member** | `portfolio_id`, `member_id`, `cognito_sub`, `display_name`, `role` (`owner` · `admin` · `member` · `viewer`; the owner is always an admin, MA-308), `share_detail` (let other members see my accounts), `prefs` (thresholds, quiet hours, ping budget, how often to be told things (MA-35), simple/technical; privacy mode is each device's own, not a pref, §2), `joined_at`, `invited_by`, `apple_sub?`, `google_sub?`, `google_email?`, `linked_at{}`, `status` (`active` · `paused` · `left`), `session_epoch` | A person, identified by their Apple or Google account (one or both, and passkeys), linked to one Cognito user (§4.5). One conversation with MyPaisa per member. |
+| **Portfolio** (household) | `id`, `name`, `base_ccy`, `created_by`, `budget_tokens_per_day` | The tenant. Every other item of the household lives in its partition, `PORTFOLIO#<id>`. Its `HOUSEHOLD` item holds the household's settings: the default growth rate and the property CAGR, each a percentage a year (MA-110, the key table below). |
+| **Member** | `portfolio_id`, `member_id`, `cognito_sub`, `display_name`, `role` (`owner` · `admin` · `member` · `viewer`; the owner is always an admin, MA-308), `share_detail` (let other members see my accounts), `prefs` (thresholds, quiet hours, ping budget, how often to be told things (MA-35), simple/technical; privacy mode is each device's own, not a pref, §2), `joined_at`, `invited_by`, `apple_sub?`, `google_sub?`, `google_email?`, `linked_at{}`, `status` (`active` · `paused` · `left`), `session_epoch` | A person, identified by their Apple or Google account (one or both, and passkeys), linked to one Cognito user (§4.5). One conversation with MyPaisa per member. Built so far (MA-27, MA-110): `member_id`, `role`, `share_detail` and `display_name`, which only the seed writes today; no member id starts with `system:` (§4.10). |
 | **Invite** | `portfolio_id`, `token`, `role`, `created_by`, `expires_at`, `used_by?` | Single use, 24-hour expiry, bound to one portfolio and role; opened as `https://dashboard.mypaisapp.com/join/<token>` (`dashboard-dev` for dev). |
 | **Device** | `member_id`, `device_id`, `name`, `model`, `os`, `push_token?`, `push_env` (`sandbox` · `production`), `web_push?` (an installed web app's push subscription), `signed_in_at`, `last_seen_at` | One per signed-in iPhone, iPad or browser: the sender pushes to its token or its Web Push subscription when it has no fresh `Presence` (MA-170, §10); the owner signs it out (MA-102); the member signs it out from You (MA-172). |
 | **Presence** | `member_id`, `device_id`, `door` (`ios` · `web`), `stream_id`, `seen_at`, `expires_at` | One per open stream (§19.5), refreshed while it is open; push goes only to a device with no fresh presence. A TTL clears it. Replaces v3's `Connection`, which held a WebSocket connection. |
@@ -317,7 +317,7 @@ beside it, and say where a v3 entity now lives inside that structure.
 | **SpendMonth** | `portfolio_id`, `cycle` (its start date), `total_usd`, `by_member{}`, `by_feature{}`, `by_agent{}`, `by_model{}`, `by_day{}`, `step` | The running meter for one cycle, added to atomically after every model call and read before every call (§14.1). |
 | **MessageSeen** | per member (the client ids already taken, §19.2) | |
 | **PendingAction** | `member_id`, `flow_id`, `kind` (`log_transaction` · `add_holding` · `update_valuation` · `register_record` · `record_event` · `delete_record` · `restore_record` · `checkin` · `statement` · `plan_item` · `rearrange_budget` · `goal` · `scenario` · `plan_with_me` · `settings` · `confirm`), `step`, `collected` (the answers so far), `draft_hash?`, `message_id`, `expires_at` (24 h) | The state of the guided flows: what MyPaisa is waiting for from this member. Several can be open at once, keyed by flow id, so a check-in arriving mid-way does not wipe a half-registered FD. A draft (§4.8) is hashed here, and Confirm commits exactly that draft. The next message or tap resumes its flow; expiry clears it. |
-| **AuditEvent** | `portfolio_id`, `ts`, `seq`, `actor` (a member id, or `system:ingest`, `system:engine`, `system:migration`), `via` (`typed` · `button` · `screenshot` · `factsheet` · `cas` · `broker_export` · `statement` · `checkin` · `inline_edit` · `agent_proposal` · `schedule` · `migration`), `document_id?` (the file a change came from), `entity`, `entity_id`, `action` (`create` · `update` · `delete` · `restore` · `confirm` · `reject`), `before`, `after`, `run_id`, `prev_hash`, `hash` | Append-only, one row per change to the records, written in the same transaction as the change. Hash-chained, so a missing or edited row shows to the weekly walk (MA-397, Planned) unless the rows after it are re-chained; MA-397 anchors the chain (Planned). See §4.6. |
+| **AuditEvent** | `portfolio_id`, `ts`, `seq`, `actor` (a member id, or `system:ingest`, `system:engine`, `system:migration`), `via` (`typed` · `button` · `screenshot` · `factsheet` · `cas` · `broker_export` · `statement` · `checkin` · `inline_edit` · `agent_proposal` · `schedule` · `migration`), `document_id?` (the file a change came from), `entity`, `entity_id`, `action` (`create` · `update` · `delete` · `restore` · `confirm` · `reject`), `before`, `after`, `run_id`, `prev_hash`, `hash` | Append-only, one row per change to the records, written in the same transaction as the change. Built so far (MA-27, MA-110): the entities `kind`, `record`, `member` and `household`, and the actor `system:migration` with `via: migration`, which only the seed writes as (§4.10). Hash-chained, so a missing or edited row shows to the weekly walk (MA-397, Planned) unless the rows after it are re-chained; MA-397 anchors the chain (Planned). See §4.6. |
 | **RunRecord** | `run_id`, `trace_id`, `build`, `version`, `function`, `trigger` (`message` · `action` · `schedule:<name>` · `alarm` · `deploy`), `member_id?`, `started_at`, `finished_at`, `status`, `model_calls[]` (model, input, output, cache-read and cache-write tokens, cost, ms, time to the first token, stop reason, refused or fell back), `tool_calls[]` (name, ms, ok, error class, input and output sizes, the truncated input and output), `messages_sent`, `checks[]` (the policy gate's decisions, the figure check, the member's signals; §21.4), `outcome`, `error?` | What one run of any Lambda did and cost, and the trace it is on. 90-day TTL. Activity at every door and the cost guard rails read these; the only place a tool's input and output are kept outside `ChatTurn`. See §9. |
 | **MemoryNote** | `agent`, `scope` (`member` · `household` · `self`), `member_id?`, `path` (under `/memories/<agent>/`), `text`, `written_by` (the run), `created_at`, `updated_at` | One file of an agent's memory, read and written only through Claude's memory tool and the policy gate; never a figure, a record, a setting or a secret; each write an audit row; a member's notes deleted when they forget them or leave (§22). |
 | **EvalResult**, **EvalLabel** | `run_id` or `case_id`, `judge`, `judge_version`, `verdict` (`pass` · `fail` · `unknown`), `reason`, `flags[]`, `at`; the admin's `label` per failure mode with a one-line critique, the labelled run's transcript, `labelled_at` | A judge's verdict on a live run or a case, and the admin's own reading that calibrates it (§21.4, §21.5). A label keeps its run's transcript past the run's ninety days, so a changed judge is measured again on the same runs. Kept beside the runs, in the household's own table, and stored nowhere else. |
@@ -330,7 +330,7 @@ items of an older version, run once from a script, never by hand. The
 household's records need none: a kind's new version is data, and its views are
 rebuilt from the events (§4.8).
 
-**The keys** (built in MA-270 and MA-27, `backend/src/mypaisa_agent/registry/keys.py`).
+**The keys** (built in MA-270, MA-27 and MA-110, `backend/src/mypaisa_agent/registry/keys.py`).
 One table, `mypaisa-<env>-core`, with `pk` and `sk` and no secondary index. Four lookups come before the household is known, and none is keyed yet: a member by their Apple or Google `sub` at sign-in (MA-168, MA-185), a passkey by its credential id (MA-77, MA-185), an invite by its token on `/join/<token>` (MA-32), and the instruments and prices shared across households (the price stories MA-41, MA-207 and MA-42). Each lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.
 Every item of a household lives in its partition, `pk = PORTFOLIO#<portfolio>`,
 and its `sk` says what it is. A seq is ten digits and a kind's version six,
@@ -338,7 +338,7 @@ zero-padded, so string order is number order; a day is ISO `YYYY-MM-DD` and a
 time ISO-8601 UTC at a fixed 27 characters, so key order is date order. An id
 is printable ASCII, at most 128 characters, never holding `#`. Every item
 carries `schema_version` (1 today), written by the unit of work and checked
-when a member, a kind, a record, an event or a view is read back (an idempotency item is read
+when a member, a kind, a record, an event, a view or the household's settings are read back (an idempotency item is read
 without it until MA-394, the audit head until MA-28); every item the unit
 writes new starts at `version` 1 (an event and its index items too), and only
 records and views move on: a versioned write moves one on by one only from
@@ -348,7 +348,8 @@ chain.
 
 | `sk` | Item | Written |
 | --- | --- | --- |
-| `MEMBER#<member>` | A `Member`: role, `share_detail` | by MA-32 (the owner and invites), MA-168 and MA-185 (joining), MA-308 (the admin role), MA-102 (pausing and restoring), MA-172 (leaving), MA-395 (a member's own `share_detail`, set in You) and MA-110 (the seed writes household-v5's members); read by every service, and the role and `share_detail` decide every read |
+| `MEMBER#<member>` | A `Member`: role, `share_detail`, `display_name` | Built (MA-110): the seed adds household-v5's members as the system, each with its audit row (`entity: member`), create only (`add_member`); Planned: MA-32 (the owner and invites), MA-168 and MA-185 (joining), MA-308 (the admin role), MA-102 (pausing and restoring), MA-172 (leaving) and MA-395 (a member's own `share_detail`, set in You); read by every service, and the role and `share_detail` decide every read |
+| `HOUSEHOLD` | The household's settings (`HouseholdSettings`, `domain/household.py`): `default_growth_pct` and `property_cagr_pct`, each a percentage a year from 0 to 100; no other `sk` begins with `H` | Built (MA-110): written once by the seed as the system, with its audit row (`entity: household`), create only (`set_household`); read by MA-217's growth (Planned) |
 | `KIND#<kind>#<version>` | One version of a `Kind` spec | `define_kind`, with its audit row; never rewritten |
 | `RECORD#<record>` | A `Record`, at its `version` | `register` (version 1), then each event moves it on by one |
 | `VIEW#RECORD#<record>` | The record's folded `RecordState`: its figure, the day it is for, its status and attributes | beside the record, at the same version |
@@ -421,7 +422,7 @@ the registry; the table below is the valuation side of those specs.
 | `bond_etf` | exchange close | duration, credit quality, currency from the holdings file | value at the close; XIRR and CAGR |
 | `commodity_etc` (a metal, oil, or a basket) | exchange close; spot price as check | the metal and its pricing currency (usually USD) | value at the close; XIRR and CAGR |
 | `cash` | FX only | the currency | its interest; it is the thing contributions come from |
-| `property`, `deposit`, `policy`, `pension` (phases 2 and 3, §4.8) | none; the last user figure, or a formula (a deposit accrues at its rate to maturity, a policy follows its schedule) | the asset itself: country, currency, institution | XIRR from the ledger; maturity and growth-rate panels; MyPaisa asks for a valuation when one is due and announces a maturity before it lands, through the kind's check-ins (§4.9) |
+| `property`, `deposit`, `policy`, `pension` (phases 2 and 3, §4.8) | none; the last user figure, or a formula (a deposit accrues at its rate to maturity, a policy follows its schedule) | the asset itself: country, currency, institution | XIRR from the ledger (a pension's over its dated valuations, the household's default 6% a year with fewer than two, §6); maturity and growth-rate panels; MyPaisa asks for a valuation when one is due and announces a maturity before it lands, through the kind's check-ins (§4.9) |
 | `debt` (`mortgage` · `loan` · `card`; phase 4, §4.8) | none; the balance from the schedule and the logged events; a card's from its statements | the lender; currency | interest split, payoff date, prepayment what-ifs; MyPaisa asks when an EMI, a card bill, a rate change or a preclosure is due, through the kind's check-ins (§4.9) |
 
 Adding a kind that is not here (a gilt held directly, crypto, a Sukanya
@@ -607,12 +608,18 @@ What counts as a change: records and their events, holdings, positions,
 transactions, accounts, corrections in place (`via: inline_edit`), check-in
 answers, kinds, commitments, plan items and saved assumptions, a record
 deleted or restored (MA-309), members, invites and the admin role (MA-308),
+the household's settings (its growth rates, MA-110),
 preferences (except two that write none: a member's how-often answer at her
 setup, and privacy mode, each device's own setting; MA-35), and every
 valuation a person supplied. The
 nightly computed valuations are a time series, not audit rows;
 they are already dated and sourced, and logging each one would bury the rows
 that matter.
+
+The seed's rows (MA-110, built) carry the actor `system:migration` and
+`via: migration`: a member's row says `entity: member` and holds the role,
+`share_detail` and the display name; the settings' row says `entity: household`
+and holds both rates; a kind's and a record's rows are as §4.8 says.
 
 Who sees what follows the roles in §4.5: a member sees the rows for their own
 accounts and for the household-level records; an admin sees every row. The
@@ -717,6 +724,9 @@ phase 2 (MA-27, MA-28, MA-197) and every wealth phase after it adds only kinds.
    and the PPF, EPF, NPS, SGB and LIC schedules. Built so far (MA-27):
    `last_figure`: the last dated figure; money moving in or out moves no figure until the next one is recorded;
    `fixed_maturity`: the principal as recorded until a figure is recorded; no accrual (accrual is a later method).
+   Since MA-110 a `last_figure` kind that carries a maturity date (a deposit's or a policy's) takes a `maturity`
+   event: folding it sets the record's status to `matured` and keeps the maturity value as its last figure (Arun,
+   11 Dec 2026: "Status matured"); a `last_figure` kind with no maturity field still refuses one.
    A spec only combines them (§6). A new
    kind, or a new field on a kind, is data: the agent can propose one from the
    templates ("Sukanya Samriddhi: accrual at its rate to 21 years"), an admin
@@ -750,7 +760,7 @@ with `Decimal` conversion at the wire boundary) and `mypy-boto3-dynamodb`
 (`boto3-stubs[dynamodb]`) under strict `pyright`, with a `TransactWriteUnit`
 builder that refuses to commit a mutation without its hash-chained audit row
 (built in MA-270; MA-27 built the write service and a minimal `AuditEvent`,
-whose row today carries a `via` from the event's source (`chat` for a kind), and no `run_id`,
+whose row today carries a `via` from the event's source (`chat` for a member's kind, `migration` for the seed's), and no `run_id`,
 not yet §4.1's values; MA-28 brings both, with the test that
 fails a write around the service), a client guard that refuses `Scan`, and HMAC-signed opaque cursor
 tokens for pagination. The key that signs the cursors is a secret: an SSM
@@ -763,7 +773,8 @@ free tier over stateless HTTPS (`docs/RESEARCH.md` §6.2).
 
 The household's records are built so (MA-27, MA-33): `domain/` holds the
 models (`KindSpec`, `Record` with its `owners`, `Event`, `RecordState`,
-`AuditEvent`, `Member`), `wealth/valuation.py` the fold (`last_figure` and
+`AuditEvent`, `Member`; since MA-110 `SystemActor` in `domain/system.py` and
+`HouseholdSettings` in `domain/household.py`), `wealth/valuation.py` the fold (`last_figure` and
 `fixed_maturity` so far), `repositories/records.py` the ports,
 `registry/records.py` their DynamoDB adapters, and `services/records.py` the
 one write service: `register` and `append_event` (a correction in place
@@ -772,7 +783,10 @@ its view, the event's index items, the idempotency key and one audit row;
 `define_kind`'s unit holds the kind item, the idempotency key and its audit
 row. A kind's proposal, its `proposed` status and the second check before an
 admin approves it are MA-197's, Planned. Only the household's owner or an admin writes, and
-a member of another household writes nothing.
+a member of another household writes nothing; the system writes only as the seed
+(§4.10), and only the system adds a member (`add_member`) or sets the
+household's settings (`set_household`), each one item and its audit row, create
+only (MA-110).
 
 Every event is dated. One dated after the household's today (Europe/London)
 or before the record's opening is refused. A correction of the figure always
@@ -789,9 +803,10 @@ their shares, `ccy`, `country`, `liquidity`, the parent, the instrument, the
 opening date, the attributes and the figure; an event's row records its seq,
 its effective date, its type and its payload; a kind's row records its
 kind, version and valuation method. Today the row carries
-a `via` from the event's source (`chat` for a kind), and no `run_id`,
+a `via` from the event's source (`chat` for a member's kind, `migration` for the seed's), and no `run_id`,
 not yet §4.1's values; MA-28 brings both, and the actions and entities beyond
-what the seed adds (MA-110). MA-28 puts the kind's whole spec, or its hash, in
+what the seed adds (MA-110). The seed adds the entities `member` and
+`household` and writes every row as the system actor (§4.10). MA-28 puts the kind's whole spec, or its hash, in
 the kind's audit row.
 
 `services/record_queries.py` reads under §4.5's rule, from `domain/access.py`:
@@ -840,11 +855,19 @@ member who is not an admin views only. `PendingAction` holds several open
 flows, keyed by flow id, so a check-in arriving mid-way does not wipe a
 half-registered FD.
 
-The kinds arrive layer by layer: savings, cash, a property's value and a
-pension's value in phase 2; savers, fixed and recurring deposits, PPF, EPF,
-NPS and policies in phase 3; loans, mortgages, EMIs and cards in phase 4;
-shares, ETFs, OEICs, mutual funds, bonds and gold, in the UK and India, in
-phase 5.
+The kinds arrive as data first, then layer by layer as methods. Since MA-110
+the seed defines household-v5's 26 kinds (20 asset kinds and 6 debt kinds) from
+`backend/src/mypaisa_agent/seed/kinds.json`, a JSON array of kind specs; no kind
+is written in Python, and a changed kind is a new version, never an edit. Each
+names its fields (a new field type, `month`, is a calendar month, `YYYY-MM`), its
+events, its grouping and its growth method (`KindSpec.growth`: `xirr_or_default`,
+`fixed_maturity`, `valuation_xirr`, `valuation_cagr` or `none`, worked out by
+MA-217, Planned), and each is valued `last_figure` until its phase brings its
+method: savings, cash, a property's value and a pension's value in phase 2;
+savers, fixed and recurring deposits, PPF, EPF, NPS and policies in phase 3 (accrual);
+loans, mortgages, EMIs and cards in phase 4 (amortising, MA-204); shares, ETFs,
+OEICs, mutual funds, bonds and gold, in the UK and India, in phase 5 (market-priced),
+each a new version of its kind.
 
 ### 4.9 Commitments and check-ins
 
@@ -977,6 +1000,21 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   own preferences aside; every write tool and route refuses them, in code.
 - **The Admin center** stays the one other exception: admin settings and
   operations, never a record, each behind the second check (§8.3).
+- **The system writes only as the seed** (built, MA-110). `SystemActor`
+  (`domain/system.py`) writes as `system:migration` with `via: migration`, and
+  only the seed (`backend/src/mypaisa_agent/seed/`) acts as it. Four things hold
+  it together: no member or principal id starts with `system:`, in any case
+  (`domain/members.py`); the system is its own type, never a member, so it
+  passes no member check and no member passes as it; a member's write that
+  claims `migration` or `system` as its source is refused (`SystemOnlyError`,
+  `services/records.py`), and the system writes only as `migration`; and the
+  api never names the system: it never imports `domain/system.py` (an
+  import-linter contract), and no module under `api/` names `SystemActor` or
+  `Writer` by any import path, `services.records` included (an AST test in
+  `test_layer_contracts.py`). Members are
+  added directly only by the seed, until MA-32's invites, and the household's
+  settings are set only by the seed (tests: `backend/tests/unit/test_system_writes.py`,
+  `test_seed_domain.py` and `test_layer_contracts.py`).
 
 ---
 
@@ -1119,13 +1157,19 @@ phase 3), and extends it:
   through. **Cards** are revolving debt: the balance, the due date and the
   minimum come from statements; a payment is a transfer, and only interest
   and fees are spending. Every figure matches the fixtures to the penny.
-- **XIRR** (phase 5, MA-212) on the dated events of a holding, an account, a
-  member or the household, with the current value as the closing flow:
-  Newton's method with a bisection fallback, matched to a spreadsheet's XIRR
-  on fixture ledgers to the penny, the old tracker's cases included. When it
-  cannot be computed it returns nothing, with the reason, and the agent asks
-  for past transactions or an estimate, marked as an estimate wherever the
-  return shows (MA-215).
+- **XIRR** (a holding's in phase 2, MA-217; an account's, a member's and the
+  household's in phase 5, MA-212) on the dated events of a holding, an
+  account, a member or the household, with the current value as the closing
+  flow: Newton's method with a bisection fallback, matched to a spreadsheet's
+  XIRR on fixture ledgers to the penny, the old tracker's cases included.
+  With no dated pay-in or pay-out on record it shows the household's default
+  6% a year with its working, and the agent still offers to take past
+  transactions or an estimate to replace it, an estimate marked as one
+  wherever the return shows (Arun, 11 Dec 2026: "6% shown, agent offers";
+  MA-217, MA-215). A pension's is the XIRR over its dated valuations, with
+  them in the working, and the default 6% when it has fewer than two ("XIRR
+  from its valuations"). When dated flows cannot be solved it returns
+  nothing, with the reason (`docs/backend/home-slice-design.md` §12).
 - **CAGR** beside it (phase 5): the compound yearly growth between two dated
   values, (end ÷ start)^(1 ÷ years) − 1, for a unit price, an asset's value,
   a member's or the household's net worth. XIRR is the return on the money
@@ -1658,7 +1702,7 @@ replies to it (§6.2).
 | `compare_scenarios(scenarios[≤4])` | The base and up to four scenarios side by side, one inputs hash and seed (§6.3) | 7, MA-317 |
 | `get_calendar(window)` | Tax-year ends and deadlines, maturities, fixed-rate ends and resets, commitments due, goal dates, and each allowance used and left in the asker's scope (§6.5) | 9, MA-320 |
 | `get_projection(run?)` | A stored `ProjectionRun` as it is (the current one by default): the path, the fan, the milestones, `goal_odds`, `sensitivity[]` and `short_odds`, with no override; `run_projection` stays for a what-if | 11, MA-321 |
-| `get_returns(scope, from, to)` | XIRR and CAGR for a holding, an account, a member or the household over a window, with their working, or nothing with the reason (§6, MA-212, MA-215): the tool for "what has the ISA returned since 2021?" | 11, MA-321 |
+| `get_returns(scope, from, to)` | XIRR and CAGR for a holding, an account, a member or the household over a window, with their working: the household's default 6% a year where no dated pay-in or pay-out is on record, or nothing with the reason when dated flows cannot be solved (§6, MA-212, MA-215, MA-217): the tool for "what has the ISA returned since 2021?" | 11, MA-321 |
 | `get_wealth(scope, view, period)` | One read for what five did: net worth by member, category, currency or country; a holding or record with its events; its history; and the series a card's chart is drawn from | 11, MA-321 |
 
 **`get_wealth` replaces** `get_portfolio`, `get_holding(id)`,
@@ -1960,7 +2004,12 @@ figure its kind marks editable in place; every other member views (§4.10):
 - **Assets and one asset** (savings, property and pensions from phase 2,
   deposits and policies from phase 3, investments in phase 5): filters by
   kind, member, country and maturity window; one asset's value, its XIRR and
-  CAGR with the working, its event timeline and its files.
+  CAGR with the working, its event timeline and its files. With no dated
+  pay-in or pay-out the working shows the household's default 6% a year and
+  says so, and the agent offers to replace it with past transactions or an
+  estimate (Arun, 11 Dec 2026: "6% shown, agent offers"); a pension's XIRR
+  is over its dated valuations ("XIRR from its valuations"; MA-217,
+  `docs/backend/home-slice-design.md` §12).
 - **Debts and one loan** (phase 4): the outstanding total, the EMIs and the
   interest left, by member; one loan's balance against its plan, the yearly
   split, the end date, prepayment what-ifs from the engine, its events and
@@ -2133,7 +2182,8 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   v5's figures with MA-379; Prototype v5 stays on household-v4 (plan-sync
   rule 5).
 - **The owner's real figures, on the laptop only** (MA-378): the real figures
-  load only in the dev server on the owner's laptop, from a file git ignores.
+  load only on the owner's laptop, from a file git ignores, by his own hand:
+  in the web app's dev server and in his Docker stack's owner database (MA-110).
   `python3 -I docs/design/figures/household_v5.py overlay` turns the owner's
   file into `.local/household-local.json` (`.local/` is git-ignored; the
   adapter refuses any key v5's schema does not name, and writes only to a
@@ -2149,10 +2199,9 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   random marker, and fails if the marker, or a file named
   `household-local*`, is in the build (`scripts/web_gates.sh`, its selftest
   cases in `scripts/web_gates_selftest.sh`; the plugin's own cases in
-  `web/src/lib/stub/local-figures.test.ts`). The same file will also seed
+  `web/src/lib/stub/local-figures.test.ts`). The same file also seeds
   the Docker stack's owner database (`stack.sh seed --owner`, run by the
-  owner alone, §17.1) once MA-110 builds the seed: MA-387 made the database,
-  and until then the seed loads nothing. Home read from the api will show
+  owner alone, §17.1) through MA-110's seed, into the database MA-387 made. Home read from the api will show
   his figures on his laptop once MA-388 lands too. In CI, `scripts/privacy_gate.py
   ci` runs in the Security job after its `selftest`: it refuses a tracked
   file under `.local/` or named `household-real*`, `household-local*` or
@@ -2808,10 +2857,10 @@ Order of work, as PLAN's phases:
 
 | Phase | Layer |
 | --- | --- |
-| 2 | The first record: the dynamic structure (§4.8), the write service with correction in place and delete through the chat (§4.10, MA-309), savings, cash, a property's value and a pension's value, and the first dashboard |
+| 2 | The first record: the dynamic structure (§4.8), the write service with correction in place and delete through the chat (§4.10, MA-309), savings, cash, a property's value and a pension's value, and the first dashboard; the seed household (MA-110); Assets and one asset with a holding's XIRR, the household's default 6% a year where no dated pay-in or pay-out is on record and a pension's over its dated valuations (MA-217) |
 | 3 | Deposits, policies and four currencies: the accrual kinds, the maturity outcomes, GBP, INR, USD or EUR, and the old tracker's maths as golden fixtures |
 | 4 | Debts and check-ins: loans, mortgages, EMIs and cards; commitments and check-ins (§4.9); Debts and one loan |
-| 5 | Investments, priced: UK and Indian holdings, daily prices to value them (MA-42, MA-43, MA-45 and MA-46, moved here by MA-307), XIRR and CAGR, SIPs as commitments; Assets and one asset |
+| 5 | Investments, priced: UK and Indian holdings, daily prices to value them (MA-42, MA-43, MA-45 and MA-46, moved here by MA-307), XIRR at account, member and household scope with CAGR beside it (MA-212), the agent's offer to replace the default with past transactions or an estimate (MA-215), SIPs as commitments; investments on Assets and one asset |
 | 6 | Budget: statements and the check-in on the 1st |
 | 7 | The Projection (§6) |
 | 8 | Audit, Search and the Admin center at every door; several admins, everyone else views (MA-308) |
@@ -2907,7 +2956,9 @@ import in `domain/`, since MA-270 an import against the registry's contracts, an
 the wealth contracts: domain, services and repositories never import the registry; the registry never imports api
 or services; api and core never import the registry; services, repositories, domain and core never import boto3 or
 botocore; `wealth` imports only `domain` (MA-27); `domain`, `repositories`, `registry` and `core` never import
-`wealth` (MA-27). The gates are one script, `scripts/backend_gates.sh`, run by the jira-flow `backend`
+`wealth` (MA-27); nothing imports the seed, `mypaisa_agent.seed` (MA-110); the api never imports `domain/system.py`
+directly (MA-110), and an AST test beside the contracts refuses any module under `api/` that names `SystemActor` or
+`Writer` by any import path (MA-110). The gates are one script, `scripts/backend_gates.sh`, run by the jira-flow `backend`
 gate, by CI's Backend job and by hand: `uv lock --check`, `ruff check` with every rule on and a few named
 exceptions, `ruff format --check` (Black-compatible, so Black itself is not run), pyright strict on the
 package and the tests, `lint-imports`, pytest with branch coverage of at least 90%, and `pip-audit`;
@@ -2922,14 +2973,14 @@ service layer"; `docs/backend/home-slice-design.md`).** Two packages join the fo
 | Package | Holds | May import |
 | --- | --- | --- |
 | `wealth/` | The pure maths: the valuation method library, FX conversion, owners' shares, the totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the documents the doors render (Home's Overview, What we own and owe) | `domain` only |
-| `registry/` | The adapters. Built (MA-270, §4.8): the DynamoDB single-table registry's keys, serde, the table that refuses a Scan, the unit of work with the hash-chained audit row, and signed cursors. Built (MA-27): one class per records port (kinds, members, records, the history's questions, the unit of work), in `registry/records.py`. Planned: the rates port Home needs (MA-388), and later S3 and SSM | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
+| `registry/` | The adapters. Built (MA-270, §4.8): the DynamoDB single-table registry's keys, serde, the table that refuses a Scan, the unit of work with the hash-chained audit row, and signed cursors. Built (MA-27): one class per records port (kinds, members, records, the history's questions, the unit of work), in `registry/records.py`. Built (MA-110): the household's settings (`DynamoHousehold`) and the unit of work's `add_member` and `put_household`. Planned: the rates port Home needs (MA-388), and later S3 and SSM | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
 
 Dependencies are injected by constructor, wired once. `api/container.py` is the composition root: a frozen
 `Container` holds one adapter per port for the environment (DynamoDB Local on the laptop, the real table in AWS),
 `create_app(settings, container)` keeps it on the app in place of today's `create_app(settings, probes)`, the
 readiness probes moving inside the container, and FastAPI's `Depends` builds each service from it per request; there is no module global, no service locator and no DI framework, and a test passes a `Container` of
 in-memory fakes. The registry's contracts above hold since MA-270, and the wealth contracts since MA-27.
-Planned (MA-388): the composition root `api/container.py` will be the one module that imports the registry. Who is asking is one dependency, `CurrentMember`, and no header path enters `backend/src`: on the
+Planned (MA-388): the composition root `api/container.py` will be the api's one module that imports the registry; the seed's wiring, `seed/wiring.py`, is the other composition root and imports it since MA-110. The seed (`backend/src/mypaisa_agent/seed/`, MA-110) is a command, not a layer: `python -m mypaisa_agent.seed`, run only by `scripts/seed.sh` (§17.1), builds its own ports in `seed/wiring.py` and writes through the same write service; nothing in the package imports it. Who is asking is one dependency, `CurrentMember`, and no header path enters `backend/src`: on the
 laptop the local app (`scripts/local/app.py`, which wraps `create_app`) overrides it from the stub's bearer token
 (`POST /v1/auth/local`), as the stub sign-in already works; deployed apps answer it from the authorizer of MA-75,
 and no router changes. **The backend composes each screen's document (§8.3)**, so both doors render it as given and
@@ -3429,32 +3480,71 @@ on the wire of §19, which MA-30 and MA-31 replace. The same code also runs agai
 MyPaisa Dev build on the simulator or a device against `api-dev`, the web app
 from `localhost` against `api-dev`, and the dev Cognito pool for sign-in.
 
-**Data.** Dev and the laptop will be seeded and hydrated by MA-110 with one
-illustrative household of every kind, in the UK and India, with years of
-events (salary history, EMIs paid, valuations, SIPs, statements), from
-household-v5 (`docs/design/figures/household-v5.json`), the web app's
-default figure set since MA-380. MA-110 writes through MA-27's write
-service, so it sits in phase 2 after MA-27 (Arun, 10 Dec 2026).
+**Data.** The seed (MA-110) writes one illustrative household of every kind,
+in the UK and India, from household-v5 (`docs/design/figures/household-v5.json`),
+the web app's default figure set since MA-380: its 26 kinds as data (§4.8), its
+three members, the household's settings (its `HOUSEHOLD` item, §4.1) and its 103
+records with their history. Each record opens on the earliest of its dated
+figures and flows (a property's purchase, a deposit's or policy's principal on
+its opening day, a loan's principal on its first payment, as its draw date is
+not on record), with an empty opening when a flow comes first. The rest follow
+by date, a dated figure before a flow on the same day: a pension's or a
+property's dated valuations, its dated flows and a mortgage's overpayments (as
+prepayments). Then comes the record's figure, on the day the file says it is
+for; and last, for a deposit or policy past its maturity, a `maturity` event,
+so the record is `matured` (Arun, 11 Dec 2026: "Status matured"). A dated flow is `[date, amount]`,
+`[date, amount, units]` or the same as an object with `units` optional, a
+positive amount paid in and a negative one taken out (Arun, 11 Dec 2026: "mainly
+I will give date and amount.. units are not mandatory"); it becomes a
+`contribution` or a `withdrawal`, or a `buy` or a `sell` where units are given.
+household-v5's one fund with an XIRR carries its monthly SIPs as dated flows,
+worked out by its generator so its XIRR is the file's (household-v5 only; an
+owner's file is read as written). A UK record
+is stored with the ISO code `GB` (MA-388's documents write "UK", as the stub
+does). The seed writes everything through MA-27's write service as the system
+actor (§4.10), each change with its audit row (`actor: system:migration`,
+`via: migration`), so it sits in phase 2 after MA-27 (Arun, 10 Dec 2026).
+Assets and debts only (Arun, 11 Dec 2026: "Assets and debts only"): salary
+history comes with MA-96, EMIs paid with MA-209 and MA-204, statements with
+MA-210, and SIPs as commitments with MA-216.
+
+`scripts/seed.sh local|dev` runs it (`python -m mypaisa_agent.seed`). Data is
+written into dev only through the seed (`scripts/seed.sh dev`; its first run
+waits for Arun's word, MA-401) or the app. A second run writes nothing: the seed reads
+first, writes only what is missing, refuses a stored item that differs from the
+file rather than rewrite it, and then checks that every record folds to the
+file's figure on its day. Nothing is wiped (Arun, 11 Dec 2026): a reseed on the
+laptop is `stack.sh reset`, `up`, then `seed`, and dev is never wiped, since
+audit rows are never deleted (§4.6). Its guards (`seed/guards.py`,
+`scripts/seed.sh`) run before anything is read or written: prod is refused as a
+target, an environment or a table name; `local` needs a loopback endpoint and a
+`mypaisa-local-*` or `mypaisa-test-*` table, with a dummy key pair; `dev` takes
+no endpoint, no other table than `mypaisa-dev-core` and no owner's file, only
+household-v5 as committed; and the module runs only through `seed.sh`
+(`backend/tests/unit/test_seed_guards.py`, `backend/tests/local/test_seed_sh.py`).
+The guards catch a mistake; IAM is the boundary. The seed prints counts, ids and
+keys, never a figure or a name. Dev is not seeded yet (Arun, 11 Dec 2026: "Not
+yet, laptop only"): `seed.sh dev` is built and tested against fakes and moto,
+asks him first ("Ask before seed.sh dev"), and its first run waits for his word
+and MA-26's dev table (MA-401). The deployed images still carry the seed's
+package, which nothing deployed imports; MA-402 leaves it out.
+
 household-v5 has the shape of the owner's own household with made-up
-figures (§8.4); the real figures load only in the dev server on the owner's
-laptop, from a file git ignores, and are never seed data for the repo, its
-tests, CI or dev. In the Docker stack (MA-387) they have a database of their
-own: the volume `mypaisa-local-ddb-owner`, served by DynamoDB Local on
-127.0.0.1:8000 with no sign-in while it is up. `stack.sh seed --owner`,
-which only the owner runs (Arun, 10 Dec 2026: "My real file, laptop only"),
-will read `.local/household-local.json` at run time into it once MA-110
-builds the seed; until then the seed exits 3 and loads nothing, and its
-refusals of an endpoint that is not loopback and of any environment but
-`local` are MA-110's to build. `--owner` needs an interactive terminal and
-is refused inside Claude Code and its agents; `seed --owner` refuses unless
-the owner's volume is up, and plain `seed` refuses while it is. The owner's
-database is found by its volume, whatever the compose project's name:
-`stack.sh check`, the backend gate and the integration tests' conftest
-refuse while it is up, and shell tests with a fake `docker` prove each
-refusal. The default volume, which agents, tests and CI use, will hold
-household-v5. A generator writes it through the write service, and
-`scripts/seed.sh local|dev` loads it and can wipe and reseed (MA-110); that is
-the only way dev data is written. Arun's samples (statements, a CAS, a broker
+figures (§8.4); the real figures load only on the owner's laptop, from a file
+git ignores, and are never seed data for the repo, its tests, CI or dev. In the
+Docker stack (MA-387) they have a database of their own: the volume
+`mypaisa-local-ddb-owner`, served by DynamoDB Local on 127.0.0.1:8000 with no
+sign-in while it is up. `stack.sh seed --owner`, which only the owner runs
+(Arun, 10 Dec 2026: "My real file, laptop only"), reads
+`.local/household-local.json` at run time into it through the same seed, with
+its refusals of an endpoint that is not loopback and of any environment but
+`local` (MA-110). `--owner` needs an interactive terminal and is refused inside
+Claude Code and its agents; `seed --owner` refuses unless the owner's volume is
+up, and plain `seed` refuses while it is. The owner's database is found by its
+volume, whatever the compose project's name: `stack.sh check`, the backend gate
+and the integration tests' conftest refuse while it is up, and shell tests with
+a fake `docker` prove each refusal. The default volume, which agents, tests and
+CI use, holds household-v5. Arun's samples (statements, a CAS, a broker
 export, payslips, an LIC statement) stay outside the repo and shape the
 statement parsers, anonymised; nothing personal is committed. Prod starts
 empty and fills only through the app: the chat, statements, and for years of

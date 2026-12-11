@@ -3,8 +3,17 @@
 Commands (stdlib only, run with python3 -I):
   check <file>          the schema check: every block and key the HouseholdV5 type names, and nothing else; the totals
                         recomputed from the records; every owners list sums to 100; every owner, member_id, paid_from
-                        and joint holder a member; every linked, dependant, plan and schedule id a record that exists.
-                        Exit 0 when it holds, 1 with each fault listed, 2 when the file cannot be read or parsed.
+                        and joint holder a member; every linked, dependant, plan and schedule id a record that exists;
+                        and each record's own dated flows (MA-110), as the seed reads them
+                        (backend/src/mypaisa_agent/seed/plan.py): [date, amount], [date, amount, units] or
+                        {date, amount, units}, where units may be left out or null in either form and null means not
+                        given (a contribution or a withdrawal, not a buy or a sell); the date a day, YYYY-MM-DD, never
+                        after the record's figure date (valued; else matures, once past; else growth.to for an xirr
+                        record; else the clock's today); the amount a number other than zero with at most two decimal
+                        places; units, when given, more than zero. clock.today must itself be a day, or every dated
+                        check would be skipped: it is a fault. NaN and Infinity are not JSON numbers and are refused.
+                        Exit 0 when it holds, 1 with each fault listed, 2 when the file cannot be read or parsed (NaN
+                        or Infinity included).
   overlay <real> <out>  turns the owner's real household file into the local overlay: renames and drops the keys the
                         MA-378 contract names, refuses any other key the schema does not name (exit 1, the key paths
                         printed to this terminal only), and writes only to a path `git check-ignore` passes (exit 2
@@ -16,14 +25,17 @@ change to the other.
 from __future__ import annotations
 
 import json
+import math
 import re
 import subprocess
 import sys
+from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 # --- The schema ------------------------------------------------------------------------------------------------------
 # A spec is: 'str' | 'num' | 'bool' | ('null', spec) | ('list', spec) | ('map', spec) | ('tuple', [spec, ...])
-#          | ('enum', [values]) | ('obj', {key: (spec, required)})
+#          | ('enum', [values]) | ('obj', {key: (spec, required)}) | ('flow',)
 
 GROWTH_METHODS = ['fixed_maturity', 'xirr', 'default', 'valuation_xirr', 'valuation_cagr', 'none']
 ASSET_KINDS_V5 = ['cash', 'savings_account', 'share', 'fixed_deposit', 'endowment', 'mutual_fund', 'property',
@@ -44,11 +56,20 @@ NUM, STR, BOOL = 'num', 'str', 'bool'
 NSTR, NNUM = ('null', STR), ('null', NUM)
 STRS = ('list', STR)
 FLOWS = ('list', ('tuple', [STR, NUM]))
+# One dated flow of a record's own (MA-110, Arun's answer of 11 Dec 2026: "mainly I will give date and amount.. units
+# are not mandatory"): [date, amount], [date, amount, units] or {"date", "amount", "units"?}; units null, in either form,
+# is units not given. The date is YYYY-MM-DD, not after the record's figure date, and the amount is in the record's
+# currency with at most two decimal places, positive for money put in (a pay-in: a contribution, or a buy with units)
+# and negative for money taken out (a pay-out: a withdrawal, or a sell with units); never zero. Units, when given, are
+# more than zero. The seed (backend/src/mypaisa_agent/seed/plan.py) reads the same shape and refuses the same.
+FLOW = ('flow',)
+FLOW_KEYS = {'date', 'amount', 'units'}
+ISO_DAY = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 SHARE = ('tuple', [STR, NUM])
 OWN = obj({'own': NUM, 'owe': NUM, 'net': NUM})
 
 GROWTH = obj({'method': ('enum', GROWTH_METHODS), 'rate': NNUM}, {
-    'from': NSTR, 'to': NSTR, 'note': STR, 'flows': STRS,
+    'from': NSTR, 'to': NSTR, 'note': STR, 'flows': ('list', FLOW),
     'value_until_maturity': NUM, 'at_maturity': NNUM, 'contract_rate': NNUM,
     'maturity_irr': obj({'rate': NUM, 'cashflows': FLOWS}, {'flows': STRS, 'note': STR}),
     'valuations': NUM, 'cashflows': FLOWS,
@@ -144,7 +165,69 @@ HOUSEHOLD_V5 = obj({
 
 
 def _is_num(v) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
+    """A finite number, never a bool: a NaN or an infinity is no figure (MA-110 R1-a3)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return False
+    return not isinstance(v, float) or math.isfinite(v)
+
+
+def _cents(v) -> bool:
+    """A number with at most two decimal places, as written: a float's shortest text is what the file held, so 1.005
+    is refused and 1.10 (read as 1.1) is not. The seed refuses money with more, never rounds it."""
+    return _is_num(v) and Decimal(str(v)).as_tuple().exponent >= -2
+
+
+def flow_parts(value):
+    """A flow's (date, amount, units), units None when not given; None when it is neither form."""
+    if isinstance(value, list) and len(value) in (2, 3):
+        return value[0], value[1], value[2] if len(value) == 3 else None
+    if isinstance(value, dict) and {'date', 'amount'} <= set(value) <= FLOW_KEYS:
+        return value['date'], value['amount'], value.get('units')
+    return None
+
+
+def is_day(text) -> bool:
+    """A calendar day written YYYY-MM-DD."""
+    if not isinstance(text, str) or not ISO_DAY.match(text):
+        return False
+    try:
+        date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
+
+
+def figure_day(asset: dict, today: str) -> tuple[str, str]:
+    """The day of the record's figure and the key it comes from, as the seed works it out (plan.py's F): `valued`;
+    else `matures`, once it is past (a matured deposit or policy); else `growth.to` of an xirr record; else the clock's
+    today. A day that is not YYYY-MM-DD comes back as it is, for the caller to refuse."""
+    growth = asset.get('growth') or {}
+    if 'valued' in asset:
+        return asset['valued'], 'valued'
+    matures = asset.get('matures')
+    if matures is not None and (not is_day(matures) or matures <= today):
+        return matures, 'matures'
+    if growth.get('method') == 'xirr' and growth.get('to') is not None:
+        return growth['to'], 'growth.to'
+    return today, 'clock.today'
+
+
+def flow_faults(value, path: str) -> list[str]:
+    """Each fault in one flow, by its path; never its value."""
+    parts = flow_parts(value)
+    if parts is None:
+        return [f'{path}: expected [date, amount], [date, amount, units] or {{date, amount, units}}']
+    day, amt, units = parts
+    errors = []
+    if not is_day(day):
+        errors.append(f'{path}: its date is not a day, YYYY-MM-DD')
+    if not _is_num(amt) or amt == 0:
+        errors.append(f'{path}: its amount is a number other than zero (positive put in, negative taken out)')
+    elif not _cents(amt):
+        errors.append(f'{path}: its amount has at most two decimal places (money is never rounded)')
+    if units is not None and (not _is_num(units) or units <= 0):
+        errors.append(f'{path}: its units are a number more than zero')
+    return errors
 
 
 def validate(value, spec, path: str, errors: list[str]) -> None:
@@ -161,6 +244,8 @@ def validate(value, spec, path: str, errors: list[str]) -> None:
     elif spec[0] == 'null':
         if value is not None:
             validate(value, spec[1], path, errors)
+    elif spec[0] == 'flow':
+        errors.extend(flow_faults(value, path))
     elif spec[0] == 'enum':
         if value not in spec[1]:
             errors.append(f'{path}: {value!r} is not one of {spec[1]}')
@@ -274,6 +359,26 @@ def check(data) -> list[str]:
             if 'paid_from' in r:
                 need_member(r['paid_from'], f'{where}.paid_from')
             need_record(r.get('linked'), f'{where}.linked')
+
+    today = data['clock']['today']
+    if not is_day(today):  # fail closed: with no today, no dated check below could run (MA-110 R1-a3)
+        errors.append('$.clock.today: not a day, YYYY-MM-DD')
+    else:
+        for i, a in enumerate(data['assets']):
+            flows = a.get('growth', {}).get('flows', [])
+            if not flows:
+                continue
+            where = f'$.assets[{i}] ({a["id"]})'
+            figure_on, figure_key = figure_day(a, today)
+            if not is_day(figure_on):  # fail closed: a flow cannot be placed against a figure date that is no day
+                errors.append(f'{where}.{figure_key}: not a day, YYYY-MM-DD, so its flows cannot be dated against it')
+                continue
+            for j, flow in enumerate(flows):
+                day = flow_parts(flow)[0]
+                if day > today:
+                    errors.append(f'{where}.growth.flows[{j}]: dated after the clock\'s today')
+                elif day > figure_on:
+                    errors.append(f'{where}.growth.flows[{j}]: dated after the record\'s figure ({figure_key})')
 
     policy = data['growth_policy']['classes']
     method_class = {'fixed_maturity': 'fixed_maturity', 'xirr': 'xirr_or_default', 'default': 'xirr_or_default',
@@ -509,9 +614,14 @@ def is_git_ignored(path: Path) -> bool:
 # --- The commands ----------------------------------------------------------------------------------------------------
 
 
+def _no_constant(name: str):
+    """NaN, Infinity and -Infinity are not JSON numbers (RFC 8259); the seed refuses them, and so does this."""
+    raise ValueError(f'{name} is not a JSON number')
+
+
 def _load(path: str):
     with open(path, encoding='utf-8') as f:
-        return json.load(f)
+        return json.load(f, parse_constant=_no_constant)
 
 
 def cmd_check(path: str) -> int:

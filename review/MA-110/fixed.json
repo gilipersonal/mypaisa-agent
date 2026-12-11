@@ -1,0 +1,92 @@
+[
+ {
+  "id": "r1-a1",
+  "finding": "seed.sh exported MYPAISA_ENVIRONMENT over any value already set, so the seed's environment guard never fired through the entry point (MYPAISA_ENVIRONMENT=prod seed.sh dev exited 0).",
+  "fix": "seed.sh refuses a MYPAISA_ENVIRONMENT already set that is not the target (exit 2, uv never called) and exports the target only when it is unset.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/local/test_seed_sh.py -k 'environment_that_is_not_the_target'"
+  }
+ },
+ {
+  "id": "r1-a2",
+  "finding": "The refusal of the owner's file while his database is down had no test that bit: deleting the guard's line left every case passing, since each stopped at the terminal check.",
+  "fix": "The owner's file is run on a pseudo-terminal against fake docker and uv: his database down is refused, docker ps failing is refused, his database up hands uv the file; a copy of seed.sh with the guard's line deleted shows the refusals fail without it.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/local/test_seed_sh.py -k 'owner_file_on_a_terminal'"
+  }
+ },
+ {
+  "id": "r1-b1",
+  "finding": "Jira's acceptance promised last month's transactions and dividends the seeded household does not hold, with no record of who owns them; the tests' AC1 to AC5 matched no Jira line.",
+  "fix": "The acceptance is narrowed (Arun, 11 Dec 2026: \"Narrow the acceptance\") to AC1 to AC6 in Jira and MA-110's row, dividends and last month's transactions left to MA-210 with statements; every test title names one of the six lines, and each line has a test.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-110/checks.py acceptance && python3 review/MA-110/checks.py bites r1-b1"
+  }
+ },
+ {
+  "id": "r1-b2",
+  "finding": "Two Left items had no issue: dev's first run, and keeping the seed out of the deployed image.",
+  "fix": "MA-401 (dev's first run, on Arun's word) and MA-402 (no seed in the deployed api image) are Tasks under MA-187 in phase 2, named in MA-110's Left.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-110/checks.py left_issues && python3 review/MA-110/checks.py bites r1-b2"
+  }
+ },
+ {
+  "id": "r1-b3",
+  "finding": "MA-217's default XIRR state was promised on its board first but was not in its undrawn list.",
+  "fix": "MA-217 lists XIRR's default state undrawn until its board draws it (lesson 6: listed, or its notes say Drawn).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-110/checks.py default_state && python3 review/MA-110/checks.py bites r1-b3"
+  }
+ },
+ {
+  "id": "r1-b4",
+  "finding": "Arun's XIRR decision was not in ARCHITECTURE 6, 8.3 and 11; MA-212 and MA-215 still said no return, the agent asks.",
+  "fix": "ARCHITECTURE 6, 8.3 and 11 give the household's default 6% where no dated pay-in or pay-out is on record, 6 and 8.3 quoting \"6% shown, agent offers\"; MA-212's and MA-215's rows carry the answer, and MA-217's gives the 6%.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-110/checks.py xirr_decision && python3 review/MA-110/checks.py bites r1-b4"
+  }
+ },
+ {
+  "id": "r1-b5",
+  "finding": "Phase 5's tests still held the Assets screens and the XIRR fold; phase 2's did not.",
+  "fix": "PLAN's phase 2 tests hold the Assets and one-asset screens with the XIRR Technical fold; phase 5's no longer do.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-110/checks.py phase_tests && python3 review/MA-110/checks.py bites r1-b5"
+  }
+ },
+ {
+  "id": "r1-b6",
+  "finding": "MA-110's code omitted scripts/seed.sh, stack.sh, the local README and the four figure-set files, and claimed a test file the story did not change.",
+  "fix": "MA-110's code claims seed.sh, stack.sh, scripts/local/README.md and the four figure-set files, and no longer backend/tests/unit/test_record_services.py.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-110/checks.py code_paths && python3 review/MA-110/checks.py bites r1-b6"
+  }
+ },
+ {
+  "id": "r1-c3",
+  "finding": "The api could name SystemActor through services.records, which re-exports it, while every import contract stayed kept; five records said it was enforced.",
+  "fix": "An ast walk in test_layer_contracts.py refuses the names SystemActor and Writer anywhere under api/, whatever module they come through (an import from the services, an attribute, a quoted annotation, getattr), proved by planting each in a copy; backend/CLAUDE.md says what enforces it.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_layer_contracts.py -k 'names_neither_the_system_actor or naming_the_system_through_any_module'"
+  }
+ },
+ {
+  "id": "r1-d1",
+  "finding": "\"seed/wiring.py is the one module that imports the registry and boto3\" was a sentence, not a contract: planted imports in seed/plan.py kept every contract.",
+  "fix": "An import-linter contract forbids the registry, boto3, botocore and every boto3 stub to the seed, wiring's own imports ignored and indirect imports allowed; planted imports in seven other modules of the seed break it, and the same imports in wiring keep it.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_layer_contracts.py -k 'importing_the_registry_or_aws_outside_its_wiring or seeds_wiring_importing_the_registry_or_aws_keeps'"
+  }
+ }
+]

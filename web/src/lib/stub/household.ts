@@ -78,6 +78,17 @@ export const DEBT_KINDS_V5 = [
 /** Dated amounts: a day and what went in (negative) or came out. */
 type Flows = readonly (readonly [day: string, amount: number])[];
 
+/** One of a record's own dated flows (MA-110, the owner's answer of 11 Dec 2026): `[day, amount]`,
+ * `[day, amount, units]` or `{ date, amount, units? }`; units null, in either form, is units not given. The day is
+ * YYYY-MM-DD, never after the record's figure date, and the amount is in the record's currency with at most two decimal
+ * places, positive for money put in (a contribution, or a buy with units) and negative for money taken out (a
+ * withdrawal, or a sell with units); never zero. Units, when given, are more than zero. The seed reads this shape
+ * (`backend/src/mypaisa_agent/seed/plan.py`), and the figure check (`docs/design/figures/household_v5.py`) the same. */
+export type GrowthFlow =
+	| readonly [day: string, amount: number]
+	| readonly [day: string, amount: number, units: number | null]
+	| { readonly date: string; readonly amount: number; readonly units?: number | null };
+
 /** A record's growth and the evidence behind its rate (MA-378). */
 export interface StubGrowth {
 	method: GrowthMethod;
@@ -85,7 +96,8 @@ export interface StubGrowth {
 	from?: string | null;
 	to?: string | null;
 	note?: string;
-	flows?: readonly string[];
+	/** The record's own dated flows (MA-110); empty when it has none. */
+	flows?: readonly GrowthFlow[];
 	/** fixed_maturity */
 	value_until_maturity?: number;
 	at_maturity?: number | null;

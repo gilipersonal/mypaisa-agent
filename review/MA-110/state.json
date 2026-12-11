@@ -1,0 +1,351 @@
+{
+ "story": "MA-110",
+ "rounds": 1,
+ "reviewed_sha": "556d630",
+ "status": "round 1 fixed: 10 blocking and 22 others; R1-f11 kept on Arun's answer (the rename not approved); R1-f8 open; round 2 waits for Arun's yes",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "556d630",
+   "range": "cb12208..556d630 (everything)",
+   "review_approval": "Yes (Arun, 11 Dec 2026, to: Shall I run plan-sync and the security scan, raise MA-110's PR and merge on green checks? Or review it first, then merge if the review comes back clean?)",
+   "gate_results": [
+    {
+     "command": "scripts/backend_gates.sh --offline",
+     "result": "PASS: 924 tests, 99.90% branch coverage, 11 import contracts"
+    },
+    {
+     "command": "scripts/web_gates.sh",
+     "result": "PASS"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py selftest && check && pr-files",
+     "result": "PASS: 0 wrong, 319 items, 0 drift, every file claimed"
+    },
+    {
+     "command": "scripts/security_scan.sh",
+     "result": "PASS"
+    },
+    {
+     "command": "review_regress.py MA-27, MA-387, MA-270",
+     "result": "PASS: 38/38, 18/18, 8/8"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "ios gate",
+     "reason": "No file under ios/ changed"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-a1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "scripts/seed.sh:56",
+     "evidence": "seed.sh exports MYPAISA_ENVIRONMENT over any set value, so the environment guard never fires through the entry point (MYPAISA_ENVIRONMENT=prod seed.sh dev exits 0).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "scripts/seed.sh:48",
+     "evidence": "the refusal of the owner file while his database is down has no test that bites: deleting line 48 leaves 17 of 17 passing (every case stops at the terminal check).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "docs/design/figures/household_v5.py:188",
+     "evidence": "the figure check passes flows the seed refuses (NaN, 3 decimals, after the figure date) and skips its after-today check on a malformed clock.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/seed.sh:63",
+     "evidence": "\"as committed\" uses git diff, which skip-worktree defeats; compare content hashes.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "backend/src/mypaisa_agent/seed/wiring.py:51",
+     "evidence": "a closed endpoint ends in a botocore traceback, not a refusal.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/local/README.md:65",
+     "evidence": "\"seed.sh dev runs only on Arun's word\" is not enforced (no ask rule).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b, c (R1-c2), f (R1-f1)",
+     "anchor": "docs/trace.json:3522",
+     "evidence": "Jira's acceptance promises last month's transactions and dividends; the seeded household has neither and no record says who owns them; the tests' AC1-AC5 match no Jira line.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b, f (R1-f10)",
+     "anchor": "docs/trace.json:3522",
+     "evidence": "two Left items have no issue: dev's first run, and keeping the seed out of the Lambda image.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:8447",
+     "evidence": "MA-217's default XIRR state is promised on its board first but is not in its undrawn list.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b4",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b, c (R1-c1)",
+     "anchor": "ARCHITECTURE.md:1157",
+     "evidence": "Arun's XIRR decision is not in ARCHITECTURE 6, 8.3, 11; MA-212 and MA-215 still say no return, the agent asks.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b5",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "PLAN.md:1875",
+     "evidence": "phase 5's tests still hold the Assets screens and XIRR fold; phase 2's do not.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b6",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:3480",
+     "evidence": "MA-110's code omits scripts/seed.sh, stack.sh, the README and the four figure-set files; claims an unchanged test file.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:319",
+     "evidence": "MA-27's and MA-110's notes name the renamed maturity test by its old name.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b8",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:3522",
+     "evidence": "derived SIPs (A2), GB storage (A4) and no wipe are called settled with Arun without his words.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:11335",
+     "evidence": "MA-110's Left items are not carried to the owning rows (MA-388, MA-96, MA-209, MA-204, MA-210, MA-216).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c, d (R1-d2), f (R1-f2)",
+     "anchor": "backend/pyproject.toml:264",
+     "evidence": "the api can name SystemActor through services.records and every contract stays kept; five records say it is enforced.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2170",
+     "evidence": "\"the real figures load only in the dev server\" is now false (the owner's laptop).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-slice-design.md:345",
+     "evidence": "pensions: valuation_xirr (~19%), the figure set's default 6% note and the stub's no return disagree.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:3472",
+     "evidence": "event order and loan opening worded unlike plan.py.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "README.md:119",
+     "evidence": "README and V8 omit seed/ and the system-only writes.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-slice-design.md:327",
+     "evidence": "small list and wording slips (growth_policy, HOUSEHOLD reader, dry-run, decision numbering).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "d, c (R1-c4), f (R1-f3)",
+     "anchor": "backend/CLAUDE.md:45",
+     "evidence": "\"wiring.py is the one module that imports the registry and boto3\" is a sentence, not a contract: planted imports in seed/plan.py keep 11 contracts.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/pyproject.toml:248",
+     "evidence": "the MA-110 contracts list today's packages; a new handlers/ escapes them.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "d, f (R1-f9)",
+     "anchor": ".claude/rules/testing.md:55",
+     "evidence": "test AC labels do not match Jira's lines.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/jira/taxonomy.md:63",
+     "evidence": "taxonomy still maps the seed to MA-9 and XIRR and Assets to MA-189.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/crew.json:7",
+     "evidence": "scripts/seed.sh is in the tooling area, not backend.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/rules/aws-changes.md:27",
+     "evidence": "dev data rule and the records disagree (\"or the app\"; the first run waits for Arun).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/CLAUDE.md:37",
+     "evidence": "\"run only through seed.sh\" omits the dry run.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/seed/plan.py:941",
+     "evidence": "a matured deposit with valued breaks the plan's date order.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/seed/plan.py:757",
+     "evidence": "1E+300 rate and a 5000-digit integer crash instead of being named.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/seed/plan.py:206",
+     "evidence": "growth.from and growth.to dropped without a word.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/seed/guards.py:127",
+     "evidence": "dev does not refuse AWS_ENDPOINT_URL overrides.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/seed/plan.py:780",
+     "evidence": "ppfas opens at zero; saver opens after its opened date: calls made in Arun's place.",
+     "status": "open"
+    },
+    {
+     "id": "R1-f11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f, c",
+     "anchor": "docs/design/figures/household-v5.json",
+     "evidence": "record ids pension_arun and sipp_asha carry real first names into dev.",
+     "status": "wontfix"
+    }
+   ],
+   "next_round": "Round 2 reviews only the round 1 fixes (git diff 556d630..HEAD) and their joins, on Arun's yes, which also names plan-sync (the pages the fixes re-render) and the scan."
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# The seed (MA-110, ARCHITECTURE §17.1): a household-v5 figure set written into a household through the write
+# service, as the system (system:migration), with an audit row for every write. Writes only what is missing and never
+# rewrites, so a second run writes nothing; a reseed of the local stack is stack.sh reset, up, then seed.
+#
+#   scripts/seed.sh local   into DynamoDB Local at MYPAISA_DYNAMODB_ENDPOINT (stack.sh seed sets it): household-v5,
+#                           or, with MYPAISA_SEED_FILE, the owner's own file (stack.sh seed --owner: the owner alone)
+#   scripts/seed.sh dev     household-v5, as committed, into AWS dev's table mypaisa-dev-core; never the owner's file
+#
+# prod is never seeded. Exit 0: seeded, or nothing left to do; 1: the file refused, a conflict with what is stored, a
+# failed check after writing, the table missing, or the endpoint not answering or no AWS credentials; 2: a refusal
+# here, in the seed's guards (backend/src/mypaisa_agent/seed/guards.py) or at connect (dev's client must be AWS's own
+# DynamoDB in us-east-1), with nothing written. The owner's figures, like stack.sh's --owner, are refused inside Claude Code and its
+# agents and go only into his own database, while it is up; household-v5 never goes into his. A MYPAISA_ENVIRONMENT
+# already set must be the target; unset, it is set to the target.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+repo="$(cd "$here/.." && pwd)"
+v5="$repo/docs/design/figures/household-v5.json"
+owner_volume=mypaisa-local-ddb-owner
+
+die() { printf 'seed: %s\n' "$1" >&2; exit "${2:-2}"; }
+
+usage() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+
+under_claude() { [[ -n "${CLAUDECODE:-}" || -n "${CLAUDE_CODE_ENTRYPOINT:-}" ]]; }
+
+interactive() { [[ -t 0 && -t 1 ]]; }
+
+environment_is() {
+  # A MYPAISA_ENVIRONMENT already set (empty included) that is not the target is refused, never overwritten, so
+  # MYPAISA_ENVIRONMENT=prod scripts/seed.sh dev stops here (MA-110 R1-a1); unset, it is exported as the target.
+  if [[ -n "${MYPAISA_ENVIRONMENT+set}" && "$MYPAISA_ENVIRONMENT" != "$1" ]]; then
+    die "MYPAISA_ENVIRONMENT is '$MYPAISA_ENVIRONMENT', not $1: unset it, or set it to $1"
+  fi
+  export MYPAISA_ENVIRONMENT="$1"
+}
+
+committed_as_head() {
+  # The file's content against the blob HEAD holds, by hash: `git diff` trusts the index, which skip-worktree or
+  # assume-unchanged blinds to an edit (MA-110 R1-a4); hash-object reads the file itself.
+  local path=$1 committed working
+  committed=$(git -C "$repo" rev-parse --verify --quiet "HEAD:$path") || return 1
+  working=$(git -C "$repo" hash-object -- "$repo/$path") || return 1
+  [[ -n "$committed" && "$working" == "$committed" ]]
+}
+
+owner_up() {
+  # The owner's database is up when a running container, of any compose project, mounts his volume: the same test as
+  # stack.sh's and the integration tests' conftest. `docker ps` must itself succeed, or this fails closed; each
+  # container is a line starting "container ", counted, never `| grep -q` under pipefail (lesson 49).
+  local listed n
+  listed=$(docker ps --filter "volume=$owner_volume" --format 'container {{.ID}}') ||
+    die "docker ps failed: cannot tell whether the owner's database is up"
+  n=$(printf '%s\n' "$listed" | grep -c '^container ' || true)
+  [[ "${n:-0}" -gt 0 ]]
+}
+
+target="${1:-}"
+[[ $# -le 1 ]] || usage
+case "$target" in
+  local)
+    environment_is local
+    [[ -n "${MYPAISA_DYNAMODB_ENDPOINT:-}" ]] ||
+      die "local needs MYPAISA_DYNAMODB_ENDPOINT, DynamoDB Local's address: run stack.sh seed"
+    if [[ -n "${MYPAISA_SEED_FILE:-}" ]]; then
+      if under_claude; then die "the owner's figures are his alone: refused inside Claude Code and its agents"; fi
+      interactive || die "the owner's figures are seeded only from an interactive terminal"
+      owner_up || die "the owner's database is not up: his figures go only into his own (stack.sh up --owner)"
+      file="$MYPAISA_SEED_FILE"
+    else
+      if owner_up; then
+        die "the owner's own database is up: household-v5 goes only into household-v5's (stack.sh down, then stack.sh up)"
+      fi
+      file="$v5"
+    fi
+    export MYPAISA_SEED_ENTRY=seed.sh
+    exec uv run --directory "$repo/backend" python -m mypaisa_agent.seed --target local --file "$file"
+    ;;
+  dev)
+    environment_is dev
+    [[ -z "${MYPAISA_SEED_FILE+set}" ]] || die "dev is seeded with household-v5 alone: unset MYPAISA_SEED_FILE"
+    [[ -z "${MYPAISA_DYNAMODB_ENDPOINT+set}" ]] ||
+      die "dev writes to AWS's own DynamoDB: unset MYPAISA_DYNAMODB_ENDPOINT"
+    committed_as_head docs/design/figures/household-v5.json ||
+      die "docs/design/figures/household-v5.json is not as committed: dev is seeded only with the committed file"
+    export MYPAISA_SEED_ENTRY=seed.sh
+    exec uv run --directory "$repo/backend" python -m mypaisa_agent.seed --target dev --file "$v5"
+    ;;
+  *) usage ;;
+esac

@@ -60,16 +60,18 @@ and the SwiftUI pieces, each hosted through a Fabric component, in
 | `infra/modules/mypaisa/`, `infra/dev/`, `infra/prod/`, `infra/modules/secrets/`, `infra/dev-secrets/`, `infra/prod-secrets/` | MA-9, then the story that adds the resource |
 | `ios/`: the app's skeleton and configurations, the shell's skeleton in `ios/src/`, the first SwiftUI piece and its Fabric host, `PERFORMANCE.md` and its benches (MA-165), the tests and lint config, the iOS CI and the TestFlight lanes in `.github/workflows/` | MA-9 |
 | `web/`: the SvelteKit skeleton and its CI, and the shared TypeScript in `web/src/lib/` | MA-9 |
-| `scripts/local/` (the local stack, in Docker since MA-387, and its scripted agent), `scripts/seed.sh` and the seed of household-v5 (MA-110) | MA-9 |
+| `scripts/local/` (the local stack, in Docker since MA-387, and its scripted agent) | MA-9 |
+| `backend/src/mypaisa_agent/seed/` and `scripts/seed.sh`, the seed of household-v5 (MA-110, in phase 2 since 10 Dec 2026) | MA-187 |
 | `audit.py`, `runs.py`, `handlers/{api,agent,sender,worker}` for the chat and push, the stream handler (SSE), the Cognito triggers, the docs job, the queues; the web app's hosting at `dashboard(-dev)`, the association file and the invite page (MA-73) | MA-10 |
 | the chat at both doors: in `ios/src/` sign-in, the api and SSE client, push and You, and in `ios/<App>/` the chat's SwiftUI pieces (the timeline and its cards, the composer); in `web/` the chat, its sign-in and session cookie and its PWA files (Web Push); `backend/src/mypaisa_agent/cards/schema/`; Activity at every door; the shared motion (MA-182) | MA-10 |
 | `backend/src/mypaisa_agent/registry/` (kinds, records, events and views), the write service and its admin-only check, delete through the chat (MA-309), the read and `PATCH` routes of `handlers/api` | MA-187 |
 | `wealth/` accrual | MA-188 |
 | `wealth/` schedules (loans and cards), the commitments and check-ins | MA-192 |
-| `wealth/` XIRR and CAGR; `backend/src/mypaisa_agent/prices/` and `data/` (the price plugins, the chain, input hygiene and the source-comparison report, to value holdings) | MA-189 |
+| `wealth/` a holding's XIRR, its default and a pension's over its valuations, with the Assets and one-asset screens (MA-217, in phase 2 since 11 Dec 2026) | MA-187 |
+| `wealth/` XIRR at account, member and household scope, and CAGR (MA-212); `backend/src/mypaisa_agent/prices/` and `data/` (the price plugins, the chain, input hygiene and the source-comparison report, to value holdings) | MA-189 |
 | `importers/statements/` (bank and card statements), the budget | MA-190 |
 | `wealth/` projection, its priors | MA-191 |
-| a dashboard screen or page at either door (a SwiftUI piece in `ios/`, a route in `web/`) | the story's phase: the first dashboard MA-187, assets MA-189, debts MA-192, Budget MA-190, Projection MA-191, the complete Overview MA-18 |
+| a dashboard screen or page at either door (a SwiftUI piece in `ios/`, a route in `web/`) | the story's phase: the first dashboard MA-187, assets MA-187 (MA-217) and investments on them MA-189, debts MA-192, Budget MA-190, Projection MA-191, the complete Overview MA-18 |
 | the Anthropic client and validator, the alert cards, `alerts/`, charts | MA-12 |
 | `tools/` for asking about the household's wealth, the `scenario` card | MA-13 |
 | Audit and Files, Search and the Admin center at both doors; the admin role and its grant through the chat (MA-308) | MA-14 |

@@ -372,7 +372,9 @@
   "MA-397": 1,
   "MA-398": 1,
   "MA-399": 0,
-  "MA-400": 0
+  "MA-400": 0,
+  "MA-401": 0.5,
+  "MA-402": 0.5
  },
  "schedule": {
   "0": {
@@ -396,11 +398,11 @@
   "2": {
    "epic": "MA-187",
    "title": "The first record: one dynamic structure, one write path",
-   "lane_days": 65.0,
+   "lane_days": 71.0,
    "arun_days": 0,
-   "working_days": 52,
+   "working_days": 57,
    "start": "2027-06-29",
-   "end": "2027-09-09"
+   "end": "2027-09-16"
   },
   "3": {
    "epic": "MA-188",
@@ -408,8 +410,8 @@
    "lane_days": 18,
    "arun_days": 0,
    "working_days": 15,
-   "start": "2027-09-10",
-   "end": "2027-09-30"
+   "start": "2027-09-17",
+   "end": "2027-10-07"
   },
   "4": {
    "epic": "MA-192",
@@ -417,17 +419,17 @@
    "lane_days": 19,
    "arun_days": 0,
    "working_days": 16,
-   "start": "2027-10-01",
-   "end": "2027-10-22"
+   "start": "2027-10-08",
+   "end": "2027-10-29"
   },
   "5": {
    "epic": "MA-189",
    "title": "Investments, priced",
-   "lane_days": 32,
+   "lane_days": 27,
    "arun_days": 0,
-   "working_days": 26,
-   "start": "2027-10-25",
-   "end": "2027-11-29"
+   "working_days": 22,
+   "start": "2027-11-01",
+   "end": "2027-11-30"
   },
   "6": {
    "epic": "MA-190",
@@ -435,8 +437,8 @@
    "lane_days": 12.5,
    "arun_days": 0,
    "working_days": 10,
-   "start": "2027-11-30",
-   "end": "2027-12-13"
+   "start": "2027-12-01",
+   "end": "2027-12-14"
   },
   "7": {
    "epic": "MA-191",
@@ -444,8 +446,8 @@
    "lane_days": 36.5,
    "arun_days": 0,
    "working_days": 30,
-   "start": "2027-12-14",
-   "end": "2028-02-02"
+   "start": "2027-12-15",
+   "end": "2028-02-03"
   },
   "8": {
    "epic": "MA-14",
@@ -453,8 +455,8 @@
    "lane_days": 29,
    "arun_days": 0,
    "working_days": 24,
-   "start": "2028-02-03",
-   "end": "2028-03-07"
+   "start": "2028-02-04",
+   "end": "2028-03-08"
   },
   "9": {
    "epic": "MA-18",
@@ -462,8 +464,8 @@
    "lane_days": 28,
    "arun_days": 0,
    "working_days": 23,
-   "start": "2028-03-08",
-   "end": "2028-04-07"
+   "start": "2028-03-09",
+   "end": "2028-04-10"
   },
   "10": {
    "epic": "MA-12",
@@ -471,8 +473,8 @@
    "lane_days": 15,
    "arun_days": 0,
    "working_days": 12,
-   "start": "2028-04-10",
-   "end": "2028-04-27"
+   "start": "2028-04-11",
+   "end": "2028-04-28"
   },
   "11": {
    "epic": "MA-13",
@@ -480,8 +482,8 @@
    "lane_days": 9.0,
    "arun_days": 0,
    "working_days": 8,
-   "start": "2028-04-28",
-   "end": "2028-05-10"
+   "start": "2028-05-02",
+   "end": "2028-05-11"
   },
   "12": {
    "epic": "MA-19",
@@ -497,8 +499,8 @@
    "lane_days": 20,
    "arun_days": 0,
    "working_days": 16,
-   "start": "2028-05-11",
-   "end": "2028-06-02"
+   "start": "2028-05-12",
+   "end": "2028-06-05"
   },
   "14": {
    "epic": "MA-147",
@@ -506,8 +508,8 @@
    "lane_days": 11,
    "arun_days": 0,
    "working_days": 9,
-   "start": "2028-06-05",
-   "end": "2028-06-15"
+   "start": "2028-06-06",
+   "end": "2028-06-16"
   },
   "15": {
    "epic": "MA-175",
@@ -515,8 +517,8 @@
    "lane_days": 10,
    "arun_days": 0,
    "working_days": 8,
-   "start": "2028-06-16",
-   "end": "2028-06-27"
+   "start": "2028-06-19",
+   "end": "2028-06-28"
   }
  }
 }

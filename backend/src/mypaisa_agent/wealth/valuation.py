@@ -17,7 +17,10 @@ before the opening too.
   ledger and moves nothing. A correction of a field always applies (it corrects what is there) and dates the field at
   the later of the field's date and its own.
 - **last_figure:** the figure is the one the rules above leave. Money moving in or out (a contribution, a fee) is kept
-  in the ledger and moves no figure until the next one is recorded.
+  in the ledger and moves no figure until the next one is recorded. A kind that carries a maturity date (a date field
+  named `maturity_date`: a deposit or a policy) takes a maturity event too, which marks the record matured and keeps
+  its last figure, the maturity value, as it is; a kind with no maturity date takes none (MA-110, Arun's answer of
+  11 Dec 2026).
 - **fixed_maturity:** the figure is the principal as recorded, at its rate, to its maturity date: no accrual is worked
   out (that is the accrual method's, a later phase). The first valuation, checkpoint or correction of the figure wins
   over the principal, and from then on the rules above hold; a correction of the principal moves the figure while
@@ -45,7 +48,8 @@ PRINCIPAL = "principal"
 RATE = "rate"
 MATURITY_DATE = "maturity_date"
 
-# The events each method handles; a kind accepts a subset of its method's.
+# The events each method handles; a kind accepts a subset of its method's. A last_figure kind that carries a maturity
+# date takes a maturity as well (`handled`, MA-110).
 HANDLED: Mapping[ValuationMethod, frozenset[EventType]] = {
     ValuationMethod.LAST_FIGURE: frozenset(EventType) - {EventType.MATURITY},
     ValuationMethod.FIXED_MATURITY: frozenset(EventType),
@@ -58,9 +62,25 @@ NEEDS: Mapping[ValuationMethod, Mapping[str, FieldType]] = {
 CLOSING_STATUSES = frozenset({RecordStatus.CLOSED, RecordStatus.SOLD})
 
 
+def carries_maturity(spec: KindSpec) -> bool:
+    """Whether the kind's records carry a maturity date: a date field named `maturity_date`, as `fixed_maturity` reads
+    it, required or not (MA-110)."""
+    field = spec.field(MATURITY_DATE)
+    return field is not None and field.type is FieldType.DATE
+
+
+def handled(spec: KindSpec) -> frozenset[EventType]:
+    """The events the kind's method handles for it: its method's, and a maturity for a last_figure kind that carries a
+    maturity date (MA-110)."""
+    events = HANDLED[spec.valuation]
+    if spec.valuation is ValuationMethod.LAST_FIGURE and carries_maturity(spec):
+        return events | {EventType.MATURITY}
+    return events
+
+
 def check_kind(spec: KindSpec) -> None:
     """A spec combines only what the library has: events its method handles, and the fields its method reads."""
-    unhandled = sorted(set(spec.events) - HANDLED[spec.valuation])
+    unhandled = sorted(set(spec.events) - handled(spec))
     if unhandled:
         msg = f"{spec.valuation} does not handle {', '.join(unhandled)}"
         raise KindViolation(msg)

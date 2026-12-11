@@ -40,11 +40,56 @@ data; S3's and the queues' data last until `down`. `reset` empties a database; `
 
 **Two databases.** `up` serves household-v5's database (the volume `mypaisa-local-ddb-v5`), which agents, tests and CI
 use. `up --owner` serves the owner's own (`mypaisa-local-ddb-owner`); while it is up, DynamoDB Local serves it on
-127.0.0.1:8000 with no sign-in. `seed --owner` will fill it from his git-ignored `.local/household-local.json`: his
+127.0.0.1:8000 with no sign-in. `seed --owner` fills it from his git-ignored `.local/household-local.json`: his
 alone, never in the repo or AWS. `--owner` needs an interactive terminal and is refused inside Claude Code and its
-agents; `seed --owner` refuses unless the owner's volume is up, and plain `seed` refuses while it is. The seeding
-itself is MA-110's, as it writes through MA-27's write service: until then `seed` says so, exits 3 and loads nothing,
-and the seed's refusals of an endpoint that is not loopback and of any environment but `local` are MA-110's to build.
+agents; `seed --owner` refuses unless the owner's volume is up, and plain `seed` refuses while it is.
+
+## Seeding (MA-110)
+
+```bash
+scripts/local/stack.sh seed
+```
+
+`seed` runs `scripts/seed.sh local`, which writes household-v5 into the household `household` through the write service
+(MA-27's), as the system: every write says `system:migration` and `via: migration` and leaves its audit row. It writes
+the household's growth settings, the 26 kinds (`backend/src/mypaisa_agent/seed/kinds.json`), the members, and each
+asset and debt as a record with its dated events, then checks that every record holds the file's figure on the file's
+date. It writes only what is missing and never rewrites: a second run writes nothing, a run stopped part way finishes on
+the next, and a record that differs from the file is refused. A reseed is `stack.sh reset`, `stack.sh up`, then
+`stack.sh seed`; nothing is wiped any other way. It prints counts and key paths only, never a figure or a name: what it
+wrote and found, and what of the file it left out and why (worked out by code, or another story's, such as the budget's).
+
+Its refusals are built: the seed's guards (`backend/src/mypaisa_agent/seed/guards.py`) refuse prod as a target, as
+`MYPAISA_ENVIRONMENT` or in a table's name, an endpoint that is not on this machine, a table that is not
+`mypaisa-local-*` or `mypaisa-test-*`, and any environment but the target's; `scripts/seed.sh` refuses the owner's file
+inside Claude Code and its agents, from a terminal that is not interactive, or while his database is down, and
+household-v5 while his database is up. `scripts/seed.sh dev` seeds AWS dev's table with household-v5 as committed, never
+the owner's file; it is built, and runs only on Arun's word.
+
+### The owner's file
+
+`stack.sh seed --owner` reads `.local/household-local.json` (made by `python3 -I docs/design/figures/household_v5.py
+overlay`) as it is written, and refuses the whole file, writing nothing, on any key the seed does not read, any key that
+is not a field of its record's kind (a new version of the kind takes it), money with more than two decimal places, or a
+date after the file's own `clock.today`. Each fault names the record's id and the key, never a value. `UK` is stored as
+`GB`. A deposit or policy whose maturity date has passed is recorded as matured and leaves the totals; the file marks it
+`"stale": true`, and the seed refuses a file where the two disagree.
+
+A record's own dated money is its `growth.flows`, each in either form. The date is `YYYY-MM-DD`, on or before the day
+the record's figure is for; the amount is in the record's currency, positive for money put in (a contribution, or a buy
+when units are given) and negative for money taken out (a withdrawal, or a sell when units are given), never zero; units
+are optional and more than zero:
+
+```json
+"flows": [["2024-04-10", 2500], ["2024-09-02", -800, 12.5]]
+```
+
+```json
+"flows": [{"date": "2024-04-10", "amount": 2500}, {"date": "2024-09-02", "amount": -800, "units": 12.5}]
+```
+
+The record's kind must take what a flow makes: a property takes a contribution but no withdrawal, and a buy or a sell is
+a fund's or a share's.
 
 The owner's database is found by its volume, whatever the compose project's name. The backend gate starts `ddb` only
 when it is not answering and stops it if it started it; it, `check` and the integration tests' conftest refuse while

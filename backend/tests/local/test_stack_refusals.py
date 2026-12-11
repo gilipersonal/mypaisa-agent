@@ -132,11 +132,20 @@ def test_seeding_household_v5_refuses_while_the_owners_database_is_up(fakes: Fak
     assert fakes.composed() == []
 
 
-def test_seeding_household_v5_says_the_seed_has_not_arrived(fakes: Fakes) -> None:
-    assert not (REPO / "scripts/seed.sh").exists(), "MA-110's seed has landed: this case changes with it"
+def test_seeding_household_v5_reaches_the_seed(fakes: Fakes) -> None:
+    """MA-110: stack.sh seed hands household-v5 to scripts/seed.sh local, on DynamoDB Local's loopback address, which
+    asks again that the owner's database is not up and runs the seed through uv (a fake here, which only logs)."""
+    assert os.access(REPO / "scripts/seed.sh", os.X_OK)
     done = fakes.run(STACK, "seed", ps="none")
-    assert done.returncode == 3
-    assert "the seed arrives with MA-110" in done.stderr
+    assert done.returncode == 0, done.stderr
+    assert "the seed arrives with MA-110" not in done.stderr
+    v5 = REPO / "docs/design/figures/household-v5.json"
+    seeded = [c for c in fakes.calls() if c.startswith("uv run")]
+    assert seeded == [f"uv run --directory {REPO}/backend python -m mypaisa_agent.seed --target local --file {v5}"], (
+        fakes.calls()
+    )
+    assert fakes.calls().count(f"docker ps --filter volume={OWNER_VOLUME} --format container {{{{.ID}}}}") == 2
+    assert fakes.composed() == []
 
 
 @pytest.mark.parametrize("args", [("typo",), ("--owner", "extra"), ("--Owner",)])

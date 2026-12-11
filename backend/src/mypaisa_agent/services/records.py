@@ -1,10 +1,23 @@
-"""The one write service (ARCHITECTURE §4.10; MA-27, MA-33): every change to the household's records goes through it.
+"""The one write service (ARCHITECTURE §4.10; MA-27, MA-33, MA-110): every change to the household's records goes
+through it.
 
-It checks who is writing (only the household's owner or an admin, MA-307 and MA-308), checks the change against its
-kind's spec (the fields, their types, what may be corrected in place, the events the kind takes, the owners and their
-shares), folds the change into the record's view with the wealth library, and hands the record, its event, its view
-and its audit row to the unit of work, which writes them in one transaction or not at all. Nothing is overwritten: a
-correction in place is an event like any other.
+It checks who is writing (only the household's owner or an admin, MA-307 and MA-308, or the system), checks the change
+against its kind's spec (the fields, their types, what may be corrected in place, the events the kind takes, the owners
+and their shares), folds the change into the record's view with the wealth library, and hands the record, its event,
+its view and its audit row to the unit of work, which writes them in one transaction or not at all. Nothing is
+overwritten: a correction in place is an event like any other.
+
+**Who writes** (MA-110). A writer (`domain/system.py`'s `Writer`) is a member, as the authorizer vouches for them (a
+`Principal`), or the system (a `SystemActor`). A member writes only as the household's owner or an admin, and their
+audit rows, records and events carry their member id. The system writes as `system:migration` with no member lookup:
+today only the seed does (MA-110). Four things together keep a member from passing for the system: no member or
+principal id starts with `system:` (`domain/members.py`); the system is a type of its own; the api never imports it
+(import-linter, `backend/pyproject.toml`); and the source rule.
+
+**The source rule** (MA-110). The system's drafts say `migration` and nothing else (an `InvalidInputError`); a member's
+drafts never say `migration` or `system` (a `SystemOnlyError`). Both are refused before anything is read or written.
+Adding a member directly and setting the household's settings are the system's alone too (a `SystemOnlyError` for a
+member): a member joins by invite (MA-32). Members and the household's settings are only ever created here.
 
 No event, the opening included, is dated after the household's today, worked out from the clock on Europe/London
 (lesson 58), nor before its record's opening.
@@ -33,12 +46,15 @@ from mypaisa_agent.core.errors import (
     NotAWriterError,
     NotFoundError,
     OptimisticLockError,
+    SystemOnlyError,
 )
 from mypaisa_agent.domain.audit import AuditAction, AuditEntity, AuditEvent
+from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import FIGURE, AttrValue, EventType, KindSpec, KindViolation
-from mypaisa_agent.domain.members import Member, Principal
+from mypaisa_agent.domain.members import Member, Principal, Role
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.records import Event, EventDraft, EventSource, Owner, Record, RecordDraft, RecordState
+from mypaisa_agent.domain.system import SystemActor, Writer
 from mypaisa_agent.repositories.records import (
     Change,
     Clock,
@@ -52,6 +68,7 @@ from mypaisa_agent.wealth.valuation import apply, check_date, check_event, check
 
 HOUSEHOLD_ZONE = ZoneInfo("Europe/London")  # the household's day, for "not in the future" (lesson 58)
 ATTR = "attr."  # an attribute's key in a record's audit row; a kind's field name never holds a dot, so none clashes
+SYSTEM_SOURCES = frozenset({EventSource.MIGRATION, EventSource.SYSTEM})  # the system's alone: never a member's (MA-110)
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +83,34 @@ class RecordWritten:
 def request_hash(*parts: str) -> str:
     """The hash an idempotency key is kept with: what was asked, in full."""
     return hashlib.sha256("\x1f".join(parts).encode()).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class _Author:
+    """Who a write is recorded as: the member's id, or the system's `system:migration` (MA-110)."""
+
+    actor: str
+    system: bool
+
+
+def _check_source(who: Writer, source: EventSource) -> None:
+    """The source rule (MA-110), checked before anything is read or written: the system writes as `migration` and
+    nothing else; a member never writes as `migration` or `system`."""
+    if isinstance(who, SystemActor):
+        if source is not who.via:
+            msg = "The system writes as migration."
+            raise InvalidInputError(msg)
+    elif source in SYSTEM_SOURCES:
+        msg = "Only the system writes as migration or system."
+        raise SystemOnlyError(msg)
+
+
+def _system_only(who: object, msg: str) -> SystemActor:
+    """`who`, if it is the system; a `SystemOnlyError` saying `msg` for anyone else, a member's `Principal` included.
+    Typed `object` because the check is for callers outside pyright's reach."""
+    if not isinstance(who, SystemActor):
+        raise SystemOnlyError(msg)
+    return who
 
 
 class RecordWriteService:
@@ -90,27 +135,38 @@ class RecordWriteService:
         """The household's today: the clock's now, on Europe/London."""
         return self._clock.now().astimezone(HOUSEHOLD_ZONE).date()
 
-    async def _writer(self, principal: Principal) -> Member:
-        member = await self._members.get(principal.portfolio_id, principal.member_id)
-        if member is None:
-            msg = "You are not a member of this household."
-            raise ForbiddenError(msg)
-        if not member.writes:
-            msg = "Only the household's owner or an admin changes the records."
-            raise NotAWriterError(msg)
-        return member
+    async def _writer(self, who: Writer) -> _Author:
+        """Who is writing. The system needs no lookup (MA-110). A member must be in the household and be its owner or
+        an admin, read from the household's members, never from the caller (MA-307, MA-308)."""
+        match who:
+            case SystemActor():
+                return _Author(actor=who.actor_id, system=True)
+            case Principal():
+                member = await self._members.get(who.portfolio_id, who.member_id)
+                if member is None:
+                    msg = "You are not a member of this household."
+                    raise ForbiddenError(msg)
+                if not member.writes:
+                    msg = "Only the household's owner or an admin changes the records."
+                    raise NotAWriterError(msg)
+                return _Author(actor=member.member_id, system=False)
+            case _:  # a caller outside pyright's reach passed neither: refused, never treated as either
+                msg = "a write is made by a member or by the system"
+                raise TypeError(msg)
 
     # ---------- kinds ----------
 
-    async def define_kind(self, principal: Principal, spec: KindSpec, idempotency_key: str) -> KindSpec:
+    async def define_kind(self, who: Writer, spec: KindSpec, idempotency_key: str) -> KindSpec:
         """Add a kind, or the next version of one: data only, no table and no code (§4.8). Its approval behind the
-        second check is `propose_kind`'s (MA-197)."""
-        member = await self._writer(principal)
+        second check is `propose_kind`'s (MA-197). The audit row says `via: chat` for a member's kind and `via:
+        migration` for the system's (MA-110)."""
+        author = await self._writer(who)
+        pid = who.portfolio_id
         try:
             check_kind(spec)
         except KindViolation as e:
             raise DoesNotFitKindError(str(e)) from e
-        latest = await self._kinds.latest(principal.portfolio_id, spec.kind)
+        latest = await self._kinds.latest(pid, spec.kind)
         if latest is not None and spec.version <= latest.version:
             msg = f"{spec.kind} is already at version {latest.version}."
             raise ConflictError(msg)
@@ -121,8 +177,8 @@ class RecordWriteService:
         now = self._clock.now()
         entity_id = f"{spec.kind}:{spec.version}"
         audit = AuditEvent(
-            actor=member.member_id,
-            via=EventSource.CHAT,
+            actor=author.actor,
+            via=EventSource.MIGRATION if author.system else EventSource.CHAT,
             action=AuditAction.CREATE,
             entity=AuditEntity.KIND,
             entity_id=entity_id,
@@ -134,7 +190,7 @@ class RecordWriteService:
             at=now,
             result={"kind": spec.kind, "version": Decimal(spec.version)},
         )
-        await self._uow.define_kind(principal.portfolio_id, spec, audit, change)
+        await self._uow.define_kind(pid, spec, audit, change)
         return spec
 
     async def _kind(self, portfolio_id: str, kind: str, version: int | None) -> KindSpec:
@@ -150,11 +206,12 @@ class RecordWriteService:
 
     # ---------- records ----------
 
-    async def register(self, principal: Principal, draft: RecordDraft, idempotency_key: str) -> RecordWritten:
+    async def register(self, who: Writer, draft: RecordDraft, idempotency_key: str) -> RecordWritten:
         """Register a record for a member: the record, its opening event, its view, its index items and one audit
         row, in one transaction. With no joint owners, the member it is registered for owns all of it (MA-33)."""
-        member = await self._writer(principal)
-        pid = principal.portfolio_id
+        _check_source(who, draft.opening.source)
+        author = await self._writer(who)
+        pid = who.portfolio_id
         spec = await self._kind(pid, draft.kind, draft.kind_version)
         owners = draft.resolved_owners()
         household = {m.member_id for m in await self._members.all(pid)}
@@ -186,7 +243,7 @@ class RecordWriteService:
             effective_date=draft.opening.effective_date,
             payload=payload,
             source=draft.opening.source,
-            actor=member.member_id,
+            actor=author.actor,
             document_id=draft.opening.document_id,
             recorded_at=now,
         )
@@ -204,10 +261,10 @@ class RecordWriteService:
             attrs=state.attrs,
             version=1,
             created_at=now,
-            created_by=member.member_id,
+            created_by=author.actor,
         )
         audit = AuditEvent(
-            actor=member.member_id,
+            actor=author.actor,
             via=opening.source,
             action=AuditAction.CREATE,
             entity=AuditEntity.RECORD,
@@ -226,7 +283,7 @@ class RecordWriteService:
 
     async def append_event(
         self,
-        principal: Principal,
+        who: Writer,
         record_id: str,
         draft: EventDraft,
         expected_version: int,
@@ -235,8 +292,9 @@ class RecordWriteService:
         """Append an event to a record, a correction in place included: the event, the record at its next version,
         its view and its index items, and one audit row. Refused if the record has moved past `expected_version`
         (two doors never overwrite each other) or the request was already made."""
-        member = await self._writer(principal)
-        pid = principal.portfolio_id
+        _check_source(who, draft.source)
+        author = await self._writer(who)
+        pid = who.portfolio_id
         record = await self._records.get(pid, record_id)
         if record is None:
             msg = "There is no such record."
@@ -272,14 +330,14 @@ class RecordWriteService:
             effective_date=draft.effective_date,
             payload=payload,
             source=draft.source,
-            actor=member.member_id,
+            actor=author.actor,
             document_id=draft.document_id,
             recorded_at=now,
         )
         after = apply(spec, state, event)
         moved = record.model_copy(update={"version": event.seq, "attrs": after.attrs, "status": after.status})
         audit = AuditEvent(
-            actor=member.member_id,
+            actor=author.actor,
             via=event.source,
             action=AuditAction.UPDATE,
             entity=AuditEntity.RECORD,
@@ -299,6 +357,71 @@ class RecordWriteService:
 
     async def _records_made(self, portfolio_id: str, idempotency_key: str) -> bool:
         return await self._uow.made(portfolio_id, idempotency_key) is not None
+
+    # ---------- the household: the system's alone (MA-110) ----------
+
+    async def add_member(self, who: SystemActor, member: Member, idempotency_key: str) -> Member:
+        """Add a member directly, with an audit row saying `entity: member`: the system's alone (the seed, MA-110).
+        A member joins by invite (MA-32), so a `Principal` passed here is a `SystemOnlyError`. A member already in
+        the household, or a second owner, is a `ConflictError`; members are only ever created here."""
+        system = _system_only(who, "Members join by invite (MA-32); only the seed adds one directly.")
+        pid = system.portfolio_id
+        household = await self._members.all(pid)
+        if any(m.member_id == member.member_id for m in household):
+            msg = "That member is already in the household."
+            raise ConflictError(msg)
+        if member.role is Role.OWNER and any(m.role is Role.OWNER for m in household):
+            msg = "The household already has its owner."
+            raise ConflictError(msg)
+        after: dict[str, AttrValue] = {"role": member.role.value, "share_detail": member.share_detail}
+        if member.display_name is not None:
+            after["display_name"] = member.display_name
+        now = self._clock.now()
+        audit = AuditEvent(
+            actor=system.actor_id,
+            via=system.via,
+            action=AuditAction.CREATE,
+            entity=AuditEntity.MEMBER,
+            entity_id=member.member_id,
+            after=after,
+        )
+        change = Change(
+            idempotency_key=idempotency_key,
+            request_hash=request_hash("add_member", member.model_dump_json()),
+            at=now,
+            result={"member_id": member.member_id},
+        )
+        await self._uow.add_member(pid, member, audit, change)
+        return member
+
+    async def set_household(
+        self, who: SystemActor, settings: HouseholdSettings, idempotency_key: str
+    ) -> HouseholdSettings:
+        """Write the household's settings, its HOUSEHOLD item, with an audit row saying `entity: household`: the
+        system's alone (the seed, MA-110), so anyone else is a `SystemOnlyError`. The item is only ever created here:
+        one already written is a `ConflictError`, from the unit of work."""
+        system = _system_only(who, "Only the seed sets the household's settings.")
+        pid = system.portfolio_id
+        now = self._clock.now()
+        audit = AuditEvent(
+            actor=system.actor_id,
+            via=system.via,
+            action=AuditAction.CREATE,
+            entity=AuditEntity.HOUSEHOLD,
+            entity_id=pid,
+            after={
+                "default_growth_pct": settings.default_growth_pct,
+                "property_cagr_pct": settings.property_cagr_pct,
+            },
+        )
+        change = Change(
+            idempotency_key=idempotency_key,
+            request_hash=request_hash("set_household", settings.model_dump_json()),
+            at=now,
+            result={"household": pid},
+        )
+        await self._uow.put_household(pid, settings, audit, change)
+        return settings
 
 
 def owners_text(owners: Sequence[Owner]) -> str:

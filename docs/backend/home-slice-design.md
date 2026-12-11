@@ -71,13 +71,15 @@ registry (boto3: DynamoDB, later S3, SSM)  implements the ports; only the compos
 | Adapters | `registry/` (MA-270, MA-27) | Built (MA-270): `keys.py`, `serde.py` (each field read from the model, so a `Decimal` stays a number, no float at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its hash-chained audit row), `pagination.py` (HMAC-signed cursors; the key's SSM parameter is MA-392). Built (MA-27): `records.py`, one class per records port (kinds, members, records, the history's questions, the unit of work), storing the records, kinds, events and views modelled in `domain/`; the one write service is `services/records.py`, with a minimal `AuditEvent` (`domain/audit.py`) that MA-28 completes. Planned: the rates port (MA-388) | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
 | Services | `services/` | The use cases. Built (MA-27): `RecordWriteService` (`services/records.py`), `RecordQueryService` (`services/record_queries.py`). Planned (MA-388): Overview, OwnOwe, Rates; H2's correction route calls the one write service. Each takes its ports by constructor and returns domain objects. They know nothing of HTTP | `repositories`, `wealth`, `domain`, `core` |
 | Api | `api/` | Routers under `/v1/`, request and response schemas apart from the domain, dependency providers, RFC 9457 problems | everything above |
-| Composition root | `api/container.py` (new, Planned: MA-388) | Builds the one `Container` for the environment, holding every port's adapter | `registry` (the only module that will) |
+| Composition root | `api/container.py` (new, Planned: MA-388) | Builds the one `Container` for the environment, holding every port's adapter | `registry` (the api's only module that will; the seed's `seed/wiring.py` is the other root, MA-110) |
 
 `lint-imports` contracts since MA-270, and the wealth contracts since MA-27: domain, services and repositories never
 import the registry; the registry never imports api or services; api and core never import the registry; services,
 repositories, domain and core never import boto3 or botocore; `wealth` imports only `domain` (MA-27); `domain`,
-`repositories`, `registry` and `core` never import `wealth` (MA-27). Planned (MA-388): the composition root
-`api/container.py` will be the one module that imports the registry. A breach fails the backend gate.
+`repositories`, `registry` and `core` never import `wealth` (MA-27); nothing imports the seed, `mypaisa_agent.seed`
+(MA-110); the api never imports `domain/system.py` directly (MA-110). Planned (MA-388): the composition root
+`api/container.py` will be the api's one module that imports the registry; the seed's wiring, `seed/wiring.py`, is the
+other composition root and imports it since MA-110. A breach fails the backend gate.
 
 ## 4. Dependency injection
 
@@ -136,19 +138,31 @@ household.
   names its valuation method, its grouping (class, liquidity, country) and which fields are editable.
   `kindOf`'s rule (MA-383) becomes each kind's `grouping.class`, so the maths keeps no list of kinds in code.
 - **Records are documents and history is events.** Each v5 asset and debt becomes a `Record` with its owners and
-  shares. Its figure goes in an opening event, `balance_checkpoint` or `valuation`, dated v5's clock
-  (2 Dec 2026). A record's state is the fold of its events through its kind's handler.
+  shares. It opens on the earliest of its dated figures and flows (a property's purchase, a deposit's or policy's
+  principal on its opening day, a loan's principal on its first payment, as its draw date is not on record), with an
+  empty opening when a flow comes first. The rest follow by date, a dated figure before a flow on the same day: its
+  dated valuations, flows and overpayments (as prepayments), as section 12 says. Then comes its figure, on the day the
+  file says it is for (else v5's clock, 2 Dec 2026); and last, for a deposit or policy past its maturity, a
+  `maturity` event, so it is `matured` (Arun, 11 Dec 2026: "Status matured"). A record's state is the fold of its events through its
+  kind's handler.
 - **Figures are views.** H1 computes them on read: 103 records (93 assets, 10 debts) take well under a millisecond. The materialised
   `NetWorth` view arrives with MA-94's daily series (phase 3), once prices and the nightly job do (H3).
-- **The seed (MA-110)** will be `python -m mypaisa_agent.seed --target local|dev`. It will read
-  `docs/design/figures/household-v5.json`, the web app's default figure set since MA-380, made-up figures in the real
-  household's shape, and write through MA-27's write service, so it comes after MA-27 in phase 2 (Arun, 10 Dec 2026),
-  and every seeded row has its audit row (`actor: system:migration`, `via: migration`). Dev is
-  seeded only through `scripts/seed.sh dev` (`.claude/rules/aws-changes.md`). Your real figures never go to dev
+- **The seed (MA-110)** is `python -m mypaisa_agent.seed --target local|dev`, run only by `scripts/seed.sh local|dev`.
+  It reads `docs/design/figures/household-v5.json`, the web app's default figure set since MA-380, made-up figures in
+  the real household's shape, and writes through MA-27's write service as the system actor, so it comes after MA-27
+  in phase 2 (Arun, 10 Dec 2026), and every seeded row has its audit row (`actor: system:migration`, `via:
+  migration`): the 26 kinds, the members, the household's settings (its `HOUSEHOLD` item: the default growth rate and
+  the property CAGR) and the 103 records with their history. Assets and debts only (Arun, 11 Dec 2026): salary
+  history comes with MA-96, EMIs paid with MA-209 and MA-204, statements with MA-210. A second run writes nothing,
+  and nothing is wiped: a reseed on the laptop is `stack.sh reset`, `up`, then `seed`. `--dry-run` plans
+  household-v5 and prints its counts, connecting to nothing; `seed.sh` never passes it. Data is written into dev only
+  through the seed (`scripts/seed.sh dev`; its first run waits for Arun's word, MA-401) or the app
+  (`.claude/rules/aws-changes.md`); not yet (11 Dec 2026: "Not yet, laptop only"), and `seed.sh dev` asks him first.
+  The deployed images carry no seed once MA-402 lands. Your real figures never go to dev
   or the repo: they reach prod only through the app's Excel importer (MA-111).
-- **Keys (single table).** As built by MA-270 and MA-27, the key table in `ARCHITECTURE.md` §4.1: `pk =
+- **Keys (single table).** As built by MA-270, MA-27 and MA-110, the key table in `ARCHITECTURE.md` §4.1: `pk =
   PORTFOLIO#<id>`, with `sk = RECORD#<id>`, `VIEW#RECORD#<id>`, `EVENT#<record>#<seq>`, `KIND#<kind>#<version>`,
-  `MEMBER#<id>`, the event's index items (`TXN#`, `OWNTXN#`, `RECTXN#`, `TYPETXN#`, `RECVAL#`, `BYACTOR#`),
+  `MEMBER#<id>`, `HOUSEHOLD` (MA-110), the event's index items (`TXN#`, `OWNTXN#`, `RECTXN#`, `TYPETXN#`, `RECVAL#`, `BYACTOR#`),
   `AUDIT#<ts>#<seq>`, `AUDITHEAD` and `IDEMPOTENCY#<key>`. Every read stays in the household's partition, by key or by Query, and
   a `Scan` is refused in code.
 
@@ -174,8 +188,7 @@ only.
 About 0.9 GB to download the first time, all of it from Docker Hub, Amazon's public ECR and GitHub's registry.
 
 - **`scripts/local/stack.sh up | down | reset | seed | check | ps | logs`** starts and stops the stack, empties a
-  database, seeds it (through MA-110's seed, once MA-27's records exist; until then `seed` exits 3 and loads
-  nothing), checks it, shows its containers and follows the logs. `check` reads only: it proves each service answers
+  database, seeds it (through MA-110's seed, `scripts/seed.sh local`), checks it, shows its containers and follows the logs. `check` reads only: it proves each service answers
   and runs the chat journey, matched to its own message, through them. Only `ddb` and `api` have health checks, so
   `up` waits for those two to be healthy and for the others to have started. DynamoDB Local's data lives in a named
   volume, so `down` and `up` keep it; S3's and the queues' data last until `down`.
@@ -203,17 +216,17 @@ About 0.9 GB to download the first time, all of it from Docker Hub, Amazon's pub
     Hub; moto covers S3).
 - **IAM and throughput limits** are not simulated either. H4 runs the integration tests once against dev's real
   resources.
-- **Two databases, kept apart** (Arun, 10 Dec 2026: "My real file, laptop only"). The default volume will hold
-  household-v5; agents, tests and CI use only it. The owner's volume, `mypaisa-local-ddb-owner`, will hold his own
+- **Two databases, kept apart** (Arun, 10 Dec 2026: "My real file, laptop only"). The default volume holds
+  household-v5; agents, tests and CI use only it. The owner's volume, `mypaisa-local-ddb-owner`, holds his own
   figures and names, seeded by `stack.sh seed --owner` from his git-ignored `.local/household-local.json` at run
-  time, once MA-110 builds the seed; while it is up, DynamoDB Local serves it on 127.0.0.1:8000 with no sign-in.
+  time, through MA-110's seed; while it is up, DynamoDB Local serves it on 127.0.0.1:8000 with no sign-in.
   Only he runs it: `--owner` needs an interactive terminal and is refused inside Claude Code and its agents;
-  `seed --owner` refuses unless the owner's volume is up, and plain `seed` refuses while it is. The seed's refusals
-  of an endpoint that is not loopback and of any environment but `local` are MA-110's to build. The owner's database
+  `seed --owner` refuses unless the owner's volume is up, and plain `seed` refuses while it is. The seed refuses
+  an endpoint that is not loopback and any environment but `local` (MA-110, `seed/guards.py`). The owner's database
   is found by its volume, whatever the compose project's name; `stack.sh check`, the backend gate and the
   integration tests' conftest refuse while it is up, and shell tests with a fake `docker` prove each refusal. No
   agent reads the file or runs that seed, and nothing from it reaches the repo or AWS. `stack.sh up --owner` serves
-  his volume; plain `up` serves household-v5's. Home shows real figures only once MA-110 and MA-388 land. The
+  his volume; plain `up` serves household-v5's. Home shows real figures once MA-388 lands. The
   threat model carries it as part of asset A12.
 - **MA-387** carries this (Phase 0, MA-9, beside MA-198). It is built first, before MA-270, because MA-270's tests
   need `ddb`.
@@ -295,8 +308,71 @@ then. The outline:
 1. **The layers and DI** of sections 3 and 4: recorded in ARCHITECTURE.md §12.1.
 2. **Server-composed screens, words included:** the backend composes each screen's document, its words with its
    figures (§8.3, §12.1); Arun, 10 Dec 2026, on MA-388.
-6. **The seed in phase 2:** MA-110 moves from phase 0 to phase 2, after MA-27's write service (Arun, 10 Dec 2026).
 3. **The stories:** MA-387 (the local stack in Docker, Phase 0) and MA-388 (Home reads the api, Phase 2), with
    their plan bullets, trace rows and estimates.
 4. **DynamoDB Local** over moto, and **the whole local stack in Docker** (section 5a, ARCHITECTURE.md §17.1).
 5. **The owner's own figures** in the Docker stack, on his laptop only, in their own volume (section 5a).
+6. **The seed in phase 2:** MA-110 moves from phase 0 to phase 2, after MA-27's write service (Arun, 10 Dec 2026).
+7. **Home and Assets with real figures, on the laptop (Arun, 11 Dec 2026):** section 12. MA-217 moves to phase 2; XIRR
+   is the backend's, from dated flows, or the household's default 6% a year with the working saying so, and the
+   agent still offers to replace it ("6% shown, agent offers"); a pension's over its dated valuations ("XIRR from its
+   valuations").
+
+## 12. Assets with XIRR, and the seed that feeds it (11 Dec 2026)
+
+Arun, 11 Dec 2026: "focus on completing the Home and Assets with actual names and data". His answers: his own figures
+load only on his laptop, from his own file, which he loads himself (`stack.sh seed --owner`); Assets shows XIRR but no
+live market prices; Home's five later-phase cards stay on the stub; everything runs on the laptop first. On XIRR: "I need
+the UI to calculate 6% default XIRR if no pay-in/pay-outs are defined. On UI show a provision somehow to show an info how
+XIRR is calculated and defaulted to 6% if nothing is present." The order: MA-110 (the seed), MA-388 (Home on the api),
+MA-217 (Assets on the api), which moves from phase 5 to phase 2 for this. Daily market prices (MA-42) and registering a
+holding in the chat (MA-206) stay in phase 5.
+
+**What the file already holds.** household-v5, and the owner's file in the same shape, gives each asset a `growth`:
+its `method`, its `flows` (dated pay-ins and pay-outs), and for a fixed-maturity record its maturity figures. Its
+`growth_policy` names the household's rules, each class a list of kinds: `xirr_or_default` (XIRR where flows are
+dated, or else the default 6% a year) for shares, mutual funds, OEICs, ETFs, commodity ETCs, the SIPP and the PPF;
+`fixed_maturity` for the fixed deposits, fixed savers, KVP, MIS, endowment policies and ULIPs; `valuation_xirr` (XIRR
+over dated valuations) for the workplace pension and the NPS; `valuation_cagr` (a 6% CAGR) for property and property
+under construction; `none` for cash, savings accounts and rent deposits. Its `pot_simple_rate` (3%) is the Projection's
+(phase 7), and the seed leaves it out, saying so.
+
+**The seed writes it as history (MA-110).** Each asset's flows become dated `contribution` and `withdrawal` events (a
+buy or a sell where units are given), after its opening event, through the write service with their audit rows; a
+pension's dated valuations become `valuation` events. The growth policy becomes data: each kind spec names its growth
+method, and the default rate (6%) and the property CAGR (6%) are the household's settings in its `HOUSEHOLD` item, so
+no rate is written in code. The seed writes that item; nothing reads it yet, and MA-217's returns are its first
+reader.
+
+**XIRR is the backend's (MA-217).** The web app shows the figure; it works out none (§8.3, §8.4). A pure function in
+`wealth/returns.py` takes a record's dated flows, from its events, and its value today, from its view, and solves XIRR
+the way the stub does today (years of 365.25 days; Newton's method, with bisection if it strays), so the parity gate
+holds. What it returns says how the figure came:
+
+| `method` | When | What the sheet says under "show the working" |
+| --- | --- | --- |
+| `xirr` | the record has dated flows | the flows, each with its date and amount, today's value, and the rate that makes them meet |
+| `default` | a kind that takes XIRR, with no dated flow on record | "No dated pay-ins or pay-outs are on record, so this uses the household's default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it." |
+| `fixed_maturity` | a deposit or policy | the maturity value and date, and the rate they imply (information only) |
+| `valuation_xirr` | a pension (the workplace pension, the NPS) | its dated valuations, each with its date and figure, and the rate that makes them meet: the XIRR over them (Arun, 11 Dec 2026: "XIRR from its valuations"); with fewer than two, the default 6% a year, with the `default` row's words |
+| `valuation_cagr` | property | the dated valuations and the yearly growth between them, or the household's property CAGR (6%) |
+| `none` | cash and savings | nothing to show |
+
+**The routes.** `GET /v1/assets?view&currency&<filters>` serves the Assets page's document, and
+`GET /v1/assets/{id}?currency` one asset's sheet: what it is and whose, its value, its growth with its working, its
+events. Files stay empty until phase 8 (MA-80). Both are composed in Python from the records, in the shape the web
+app's `WealthSource.assets` and `asset` read today, and the parity gate (section 6) covers them as it covers Home:
+golden files written by the stub on household-v5, every view and currency, figure for figure.
+
+**No history** (Arun, 11 Dec 2026: "6% shown, agent offers"): the `default` figure is shown, labelled as the default
+with its working, and the agent still offers to take past transactions or an estimate to replace it (MA-215 keeps the
+asking). MA-212 keeps XIRR at account, member and household scope, CAGR beside it, and the spreadsheet fixtures.
+
+**The board.** MA-217's picked boards draw the working for an XIRR worked out from flows. The default case's
+words, and a pension's working over its valuations, are new states of the same panel, so the board gets them first
+(rule 4, MA-217's `undrawn`), then the code. The figure set's note that a workplace pension grows at the default, and
+the stub's pension sheet with no return, are superseded by "XIRR from its valuations"; the stub follows in MA-217.
+
+**Your own figures.** Nothing in this changes where they live: the same seed reads your file only on your laptop, from
+`stack.sh seed --owner`, which only you run, and refuses any endpoint that is not loopback and any environment but
+`local`. No agent reads your file.

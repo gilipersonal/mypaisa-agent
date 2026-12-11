@@ -398,7 +398,7 @@ Claude's:
   volume `mypaisa-local-ddb-owner`, to be seeded only by him
   (`stack.sh seed --owner`) from his git-ignored file, on his laptop only;
   the seeding itself is MA-110's, in phase 2, as it writes through MA-27's
-  write service, and until then the seed loads nothing. The adapters' integration
+  write service. The adapters' integration
   tests run against DynamoDB Local on the laptop and in CI.
 - **Large Confluence pages published whole (MA-389):** a page over about
   100 KB (Phase 0's is 163 KB) is sent from its generated file's bytes, not
@@ -966,8 +966,9 @@ Claude's:
   a new figure set, household-v5, built on the shape of the owner's own
   household (its members, a dependant, its kinds, counts, plans and growth
   rules) with made-up figures and test names, keeping household-v4's scene
-  records as made-up extras (MA-378); the real figures load only in the dev
-  server on the owner's laptop, from a file git ignores. The boards then draw
+  records as made-up extras (MA-378); the real figures load only on the
+  owner's laptop, from a file git ignores, by his own hand: in the web app's
+  dev server and in his Docker stack's owner database (MA-110). The boards then draw
   v5's figures, the same screens (MA-379), and the web app runs on v5 by
   default, every test on its figures (MA-380).
 - **Long lists read at a glance (MA-381):** no list scrolls inside its own
@@ -1444,15 +1445,33 @@ maths arrives.
   the idempotency item's schema_version: the same request gets back what it made, with no new write; another request under the
   same key is refused.
 - **The seed (MA-110):** dev and the laptop seeded and hydrated with one
-  illustrative household of every kind, in the UK and India, with years of
-  events (salary history, EMIs paid, valuations, SIPs, statements), from
+  illustrative household of every kind, in the UK and India, from
   household-v5 (`docs/design/figures/household-v5.json`), the web app's
-  default figure set since MA-380. A generator writes it through MA-27's
-  write service, so it lands in this phase after MA-27 (Arun, 10 Dec 2026,
-  moved from phase 0); `scripts/seed.sh local|dev` loads it, the only way
-  dev data is written; one command wipes and reseeds, and it refuses to run
-  against prod. The owner's own figures load into his Docker database only
-  through `stack.sh seed --owner`, which he alone runs (MA-387).
+  default figure set since MA-380: its kinds as data, its members, the
+  household's settings (the default growth rate and the property CAGR), and
+  its assets and debts with their history: openings, dated figures and
+  valuations, dated flows and the SIPs, overpayments, and a `maturity` event
+  that marks a deposit or policy past its maturity `matured` (Arun, 11 Dec
+  2026). Assets and debts only (Arun, 11 Dec 2026): salary history comes with
+  MA-96, EMIs paid with MA-209 and MA-204, statements with MA-210. It writes
+  through MA-27's write service as the system actor, so it lands in this
+  phase after MA-27 (Arun, 10 Dec 2026, moved from phase 0);
+  `scripts/seed.sh local|dev` loads it. Data is written into dev only through
+  the seed (`scripts/seed.sh dev`; its first run waits for Arun's word,
+  MA-401) or the app. A second run writes nothing, nothing is wiped (a reseed
+  on the laptop is `stack.sh reset`, `up`, then `seed`; dev is never wiped),
+  and it refuses to run against prod. The owner's own figures load into his
+  Docker database only through `stack.sh seed --owner`, which he alone runs
+  (MA-387). Its acceptance was narrowed to what the seed holds (Arun, 11 Dec
+  2026: "Narrow the acceptance"): dividends and last month's transactions
+  come with statements (MA-210), and the seeded household nets the stub's
+  Home figure.
+- **Dev seeded (MA-401, `ARCHITECTURE.md` §17.1):** dev's database is seeded
+  with the made-up household, once its table exists (MA-26) and on Arun's
+  word (11 Dec 2026: "Not yet, laptop only"; "Ask before seed.sh dev").
+- **No seed in the deployed image (MA-402, `ARCHITECTURE.md` §12, §17.4):**
+  the deployed api image carries no seed; today the Dockerfile copies
+  `backend/src` whole, the seed with it.
 - **Home reads the api (MA-388, `ARCHITECTURE.md` §8.3, §12.1,
   `docs/backend/home-slice-design.md` H1):** the first screen done end to end
   (Arun, 10 Dec 2026). `GET /v1/overview`, `/v1/own-owe` and `/v1/rates` serve
@@ -1616,6 +1635,18 @@ maths arrives.
   §4.5, §11):** the records say what the registry does at its edges: TTL
   deadlines, Powertools items, early lookups, viewer masking by phase,
   valuation history and the explainers; found in MA-27's review.
+- **The Assets and one-asset screens (MA-217, `ARCHITECTURE.md` §8.3, §11):**
+  Assets filtered by kind, member, country and maturity window; one asset
+  with its value series, XIRR with its working, its events and files, and
+  in-place correction of its editable figures, at both doors. Moved from
+  phase 5 (Arun, 11 Dec 2026): served by the backend from the seeded records,
+  XIRR worked out from each holding's dated pay-ins and pay-outs, or the
+  household's default 6% a year where none is on record, the working saying
+  which, and the agent still offers to take past transactions or an estimate
+  to replace it (Arun, 11 Dec 2026: "6% shown, agent offers"); a pension's
+  XIRR over its dated valuations, the default 6% with fewer than two ("XIRR
+  from its valuations"; `docs/backend/home-slice-design.md` §12); daily
+  market prices stay in phase 5 (MA-42).
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the
@@ -1640,9 +1671,13 @@ Playwright and XCUITest for the in-place edit, plus local Maestro `p02` flows
 and iPad `1376`, and currency mismatch `1b`, MA-273); the iOS scroll bench at 120 Hz
 with no dropped frames; every poisoned file passing all three trials with no
 tool reached (MA-253); each kind's generated cases in the regression suite
-(MA-254).
+(MA-254); the Assets and one-asset screens at both doors, with the XIRR
+Technical fold in each state: worked out from dated flows, the household's
+default 6% a year when none is on record, and a pension's over its dated
+valuations (MA-217).
 
-**Exit:** dev and the laptop have the seed household loaded (MA-110), and
+**Exit:** dev and the laptop have the seed household loaded (MA-110; dev's
+load is MA-401's, on Arun's word), and
 Home reads it from the api (MA-388); you type "£5,000 in Monzo savings" on the iPhone; MyPaisa asks
 whose it is and shows the Confirm card, and on Confirm the net worth on the
 laptop's dashboard moves with no reload; you correct the figure in place on
@@ -1819,13 +1854,20 @@ the dated ledger. Prices exist only to value what the household holds.
 - **Plain-English transactions (MA-38):** "I put £200 into Balanced" via a
   strict `propose_change` tool and Confirm.
 - **XIRR to the penny (MA-212, `ARCHITECTURE.md` §6):** for a holding, an
-  account, a member and the household, from the dated ledger, against the
-  old tracker's cases (MA-105); nothing returned, with the reason, when it
-  cannot be computed. Split from MA-94.
-- **No history, no invented return (MA-215):** a holding with no ledger is
-  flagged, and the agent asks for past transactions (typed, a statement or a
-  CAS) or an estimate; an estimate is labelled wherever the return shows and
-  can be corrected in place.
+  account, a member and the household, from the dated ledger, with CAGR
+  beside it, against spreadsheet fixtures and the old tracker's cases
+  (MA-105); nothing returned, with the reason, when dated flows cannot be
+  solved. With no dated pay-in or pay-out it shows the household's default
+  6% a year with its working, and a pension its XIRR over its dated
+  valuations, the default with fewer than two (Arun, 11 Dec 2026: "6% shown,
+  agent offers"; "XIRR from its valuations"), both built in phase 2 by
+  MA-217. Split from MA-94.
+- **No history, no invented return (MA-215):** a holding with no dated pay-in
+  or pay-out shows the household's default 6% a year, labelled as the
+  default with its working, and the agent offers to take past transactions
+  (typed, a statement or a CAS) or an estimate to replace it (Arun, 11 Dec
+  2026: "6% shown, agent offers"); an estimate is labelled wherever the
+  return shows and can be corrected in place.
 - **SIPs and regular contributions (MA-216):** commitments that write a buy,
   not spending, for each instalment, with an annual step-up; the check-in
   asks whether it went through, was skipped or was stopped.
@@ -1836,10 +1878,6 @@ the dated ledger. Prices exist only to value what the household holds.
   More opens all 32 holdings in place, past MA-381's eight rows, and a
   member with no holdings shows £0 instead of the empty state; its board is
   carried to MA-381's pick first.
-- **The Assets and one-asset screens (MA-217, `ARCHITECTURE.md` §8.3, §11):**
-  Assets filtered by kind, member, country and maturity window; one asset
-  with its value series, XIRR with its working, its events and files, and
-  in-place correction of its editable figures, at both doors.
 - **What changed and why (MA-315, `ARCHITECTURE.md` §6.2, §7.1, §21.2):**
   the `Attribution` view splits any change in net worth, by member, record,
   class and country, into saved, markets, currency, accrual, revaluations,
@@ -1855,17 +1893,19 @@ per date, a clean failure when the source is down), with the recordings
 refreshed only by a deliberate command; the chain falling through to stale;
 input hygiene on recorded bad bars; the source-comparison report on two
 recorded feeds; XIRR against spreadsheet fixtures to the
-penny, the old tracker's cases included, and the reason given when it cannot
-be computed, with hypothesis; a typed transaction through Confirm; a fixture
+penny, the old tracker's cases included, at account, member and household
+scope, the household's default with its working when no dated flow is on
+record, and the reason given when dated flows cannot be solved, with
+hypothesis; a typed transaction through Confirm; a fixture
 per investment kind, each holding inside its account; an estimate labelled
 wherever the return shows; a SIP instalment written as a buy, with its
-step-up; the Assets and one-asset screens at both doors, including local Maestro
-`p05` Photos `addMedia` valuation screenshot extraction and XIRR Technical fold
-(MA-273).
+step-up; local Maestro `p05` Photos `addMedia` valuation screenshot
+extraction (MA-273).
 
 **Exit:** an ISA fund, an Indian mutual fund and a share are registered
 through the chat and priced every day; each shows its XIRR with its working,
-or, with no history, the agent asks for past transactions or an estimate.
+or, with no history, the household's default 6% a year with its working, and
+the agent offers to take past transactions or an estimate to replace it.
 
 **Cost:** £0 for prices: yfinance, Twelve Data's free tier and AMFI's NAV
 file are free (£20 a month more only if EODHD Historian is chosen on the
@@ -2556,20 +2596,20 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 80.5 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 118.25 (and 0.5 of yours) | 95 | Wed 10 Feb 2027 | Mon 28 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 65 | 52 | Tue 29 Jun 2027 | Thu 9 Sep 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Fri 10 Sep 2027 | Thu 30 Sep 2027 |
-| 4 Debts and check-ins | 19 | 16 | Fri 1 Oct 2027 | Fri 22 Oct 2027 |
-| 5 Investments, priced | 32 | 26 | Mon 25 Oct 2027 | Mon 29 Nov 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 30 Nov 2027 | Mon 13 Dec 2027 |
-| 7 Projection | 36.5 | 30 | Tue 14 Dec 2027 | Wed 2 Feb 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Thu 3 Feb 2028 | Tue 7 Mar 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Wed 8 Mar 2028 | Fri 7 Apr 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Mon 10 Apr 2028 | Thu 27 Apr 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Fri 28 Apr 2028 | Wed 10 May 2028 |
+| 2 The first record: one dynamic structure, one write path | 71 | 57 | Tue 29 Jun 2027 | Thu 16 Sep 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Fri 17 Sep 2027 | Thu 7 Oct 2027 |
+| 4 Debts and check-ins | 19 | 16 | Fri 8 Oct 2027 | Fri 29 Oct 2027 |
+| 5 Investments, priced | 27 | 22 | Mon 1 Nov 2027 | Tue 30 Nov 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Wed 1 Dec 2027 | Tue 14 Dec 2027 |
+| 7 Projection | 36.5 | 30 | Wed 15 Dec 2027 | Thu 3 Feb 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Fri 4 Feb 2028 | Wed 8 Mar 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 9 Mar 2028 | Mon 10 Apr 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 11 Apr 2028 | Fri 28 Apr 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Tue 2 May 2028 | Thu 11 May 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Thu 11 May 2028 | Fri 2 Jun 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Mon 5 Jun 2028 | Thu 15 Jun 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Fri 16 Jun 2028 | Tue 27 Jun 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Fri 12 May 2028 | Mon 5 Jun 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 6 Jun 2028 | Fri 16 Jun 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 19 Jun 2028 | Wed 28 Jun 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

@@ -96,10 +96,8 @@ case "$cmd" in
     elif owner_up; then
       die "the owner's own database is up: seed loads household-v5 into household-v5's (stack.sh down, then stack.sh up)"
     fi
-    # The household is written through the write service, with its audit rows, by MA-110's seed; it needs MA-27's
-    # records first. Until then there is nothing to load, and this says so rather than writing a shape that would
-    # have to be thrown away.
-    [[ -x "$repo/scripts/seed.sh" ]] || die "the seed arrives with MA-110 (it needs MA-27's records); nothing loaded" 3
+    # The household is written through the write service, with its audit rows, by MA-110's seed (scripts/seed.sh).
+    [[ -x "$repo/scripts/seed.sh" ]] || die "scripts/seed.sh is missing or not executable; nothing loaded" 3
     if [[ "${1:-}" == "--owner" ]]; then
       MYPAISA_SEED_FILE="$owner_file" MYPAISA_DYNAMODB_ENDPOINT=http://127.0.0.1:8000 "$repo/scripts/seed.sh" local
     else
