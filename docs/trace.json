@@ -282,7 +282,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "The household's records live in one dynamic structure: kinds as data, records as documents, history as events, figures as views",
-      "status": "In Progress",
+      "status": "Done",
       "code": [
         "backend/src/mypaisa_agent/domain/**",
         "backend/src/mypaisa_agent/wealth/**",
@@ -412,7 +412,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The first person to sign in owns the household and invites and removes members with one-time links",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -706,7 +706,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Each member's records have their owners, and a joint record has two or more owners with their shares",
-      "status": "In Progress",
+      "status": "Done",
       "code": [
         "backend/src/mypaisa_agent/domain/records.py",
         "backend/src/mypaisa_agent/domain/members.py",
@@ -811,7 +811,7 @@
           "board": "iPhone \u00b7 Guided flows & long-list picker \u00b7 Light"
         }
       ],
-      "notes": "Both cards were drawn under MA-101 in Warm ledger (picked 24 Oct 2026): the Portfolio card as rich message, privacy mode and HTML fallback; the Confirm card with one unsure field. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). The content and order Arun picked for the earlier boards carry over; only the iOS rendering awaits his look. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; e1, the built Confirm card with the unsure mark, Undo and an offline Try again. Spec: Web v4 \u00b7 Portfolio and Confirm cards. Its Undo waits on MA-205's open question (Reversal phase): the reversal event type Undo writes comes in phase 2 with the one write service (MA-201), or in phase 4 with MA-205 (MA-27 review, 11 Dec 2026).",
+      "notes": "Both cards were drawn under MA-101 in Warm ledger (picked 24 Oct 2026): the Portfolio card as rich message, privacy mode and HTML fallback; the Confirm card with one unsure field. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). The content and order Arun picked for the earlier boards carry over; only the iOS rendering awaits his look. Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; e1, the built Confirm card with the unsure mark, Undo and an offline Try again. Spec: Web v4 \u00b7 Portfolio and Confirm cards. Its Undo waits for MA-205, which brings the reversal event type in phase 4. Settled: Reversal phase. Arun, 11 Dec 2026 (asked at MA-388's plan-sync): \"MA-205 brings it\": the reversal event type comes in phase 4 with MA-205, through the one write service with its audit row; phase 2's Undo (MA-34 e1's saved change, MA-309's close) waits for it, and MA-201 stays Done without it.",
       "undrawn": []
     },
     {
@@ -820,7 +820,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "The chat answers onboarding, add, update, privacy, pause, resume and help, typed or from its shortcut chips",
-      "status": "In Review",
+      "status": "Done",
       "code": [
         "ios/MyPaisaCore/Testing/TestIDs.swift",
         "web/CLAUDE.md",
@@ -959,7 +959,7 @@
       "epic": "MA-189",
       "phase": 5,
       "summary": "The Portfolio card shows the household and each member's holdings",
-      "status": "In Progress",
+      "status": "Done",
       "code": [
         "ios/MyPaisaCore/Testing/TestIDs.swift",
         "web/src/lib/api/queries.ts",
@@ -1211,7 +1211,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Guided flows with buttons log a transaction, add a holding, update a valuation or change a setting",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -2261,7 +2261,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Each card opens its dashboard screen, and each screen's Ask opens the chat about it",
-      "status": "In Progress",
+      "status": "Done",
       "code": [
         "ios/MyPaisaCore/Testing/TestIDs.swift",
         "web/src/lib/cards/draft.ts",
@@ -2588,7 +2588,7 @@
       "epic": "MA-190",
       "phase": 6,
       "summary": "Budget: each member's income with its history, a monthly plan per category, and plan against actual, set through the chat",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -3476,7 +3476,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Dev and the laptop are seeded and hydrated with one illustrative household of every kind, from the design figure set",
-      "status": "In Progress",
+      "status": "Done",
       "code": [
         "backend/src/mypaisa_agent/seed/**",
         "backend/src/mypaisa_agent/domain/system.py",
@@ -4610,7 +4610,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The iOS app is built, tested and analysed only on the laptop: GitHub Actions runs no iOS build and CodeQL Swift is off",
-      "status": "To Do",
+      "status": "Done",
       "labels": [],
       "arch": [
         "17.4",
@@ -5069,7 +5069,7 @@
       "epic": "MA-14",
       "phase": 8,
       "summary": "The web app's Audit, Files and Admin center pages work in a browser, with the second check for the owner's actions",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -5983,7 +5983,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The web app opens behind a branded splash, fills its pages with a loading animation, and asks before signing out",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -6356,7 +6356,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The local stack runs in Docker: DynamoDB Local, ElasticMQ, moto, the OpenTelemetry Collector and Jaeger, WireMock and the api's own image, with the owner's own figures on his laptop only",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [
         "8.4",
@@ -6687,7 +6687,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Kind specs and the generic draft tools let the agent register any kind of asset or debt, asking only what is missing",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -6979,7 +6979,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "One write service takes the chat's Confirm and an in-place correction alike, checked against the kind and audited",
-      "status": "In Progress",
+      "status": "Done",
       "code": [
         "ios/MyPaisaCore/Testing/TestIDs.swift",
         "web/src/app.css",
@@ -7122,11 +7122,8 @@
           "board": "Browser \u00b7 Correct in place f1, a queued correction refused, phone \u00b7 Dark"
         }
       ],
-      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; f1, in the row, the same on every page. Spec: Web v4 \u00b7 Correct in place. Still to draw, from the pick's answers: a queued correction refused because the record moved while it waited. Drawn: a queued correction refused because the record moved while it waited (Web v4 \u00b7 Correct in place, two frames added 1 Dec 2026 from the build: Budget's Eating out, refused once back online, \"Changed at another door\" over the other door's line). Reversal phase is open on this row as on MA-205's and MA-309's: the Undo phase 2 offers (MA-34 e1, MA-309's close) writes a reversal event, never a delete, through this write service, and which story brings that event type is Arun's to settle (MA-27 review round 3, R3-b2, 11 Dec 2026).",
-      "undrawn": [],
-      "open": [
-        "Reversal phase: phase 2's Undo (the one write service, MA-201; MA-309's close) comes before MA-205 (phase 4). Does the reversal event type come in phase 2 with MA-201, or does MA-205 bring it, with phase 2's Undo waiting for it?"
-      ]
+      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; f1, in the row, the same on every page. Spec: Web v4 \u00b7 Correct in place. Still to draw, from the pick's answers: a queued correction refused because the record moved while it waited. Drawn: a queued correction refused because the record moved while it waited (Web v4 \u00b7 Correct in place, two frames added 1 Dec 2026 from the build: Budget's Eating out, refused once back online, \"Changed at another door\" over the other door's line). Reversal phase is open on this row as on MA-205's and MA-309's: the Undo phase 2 offers (MA-34 e1, MA-309's close) writes a reversal event, never a delete, through this write service, and which story brings that event type is Arun's to settle (MA-27 review round 3, R3-b2, 11 Dec 2026). Settled: Reversal phase. Arun, 11 Dec 2026 (asked at MA-388's plan-sync): \"MA-205 brings it\": the reversal event type comes in phase 4 with MA-205, through the one write service with its audit row; phase 2's Undo (MA-34 e1's saved change, MA-309's close) waits for it, and MA-201 stays Done without it.",
+      "undrawn": []
     },
     {
       "key": "MA-203",
@@ -7297,7 +7294,7 @@
       "epic": "MA-188",
       "phase": 3,
       "summary": "Net worth and every figure show in pounds, rupees, dollars or euros at the day's ECB rate, at every door",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -7599,10 +7596,7 @@
           "board": "Browser \u00b7 Check-ins: several due at once, phone"
         }
       ],
-      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Picked on MA-193 (26 Oct 2026): the web shell 1a Chat beside, the dashboard 1a Net worth first, the check-in card 1b Paid as the Confirm, the Projection 1a the fan first; this row lists the picked boards and the states drawn in those styles. Drawn: the check-in cards in the web chat at desktop and 390 (MA-193 drew them on iPhone; the card JSON is the same), on Web v4 \u00b7 Check-ins.dc.html (MA-227). Built on stubbed data, web only (Arun, 25 Nov 2026: the web app first, then iOS): the check-in card 1b in the scripted chat, from Web v4 \u00b7 Check-ins, with the iPhone board's wording for the states the web board leaves out (Not yet, Different amount, the card bill, the masked card): Paid as the Confirm with Undo, Something else's Not yet, Different amount and Paid off in full, several due at once with All paid and One by one, Asha's card with no buttons. A tap records it in the stub and Home moves (the HDFC EMI: net worth up \u00a3254, What's due ticks to Done). With no daily worker, a check-in arrives only with ?checkin=emi or ?checkin=several in the address. Not built here: the worker and push, the toast and the roll, a Different amount over the EMI (MA-209), the card bill's minimum and part payments (MA-210), iOS. Reversals (10 Dec 2026, MA-27 review R1-c13): the Undo its picked boards draw writes a reversal event, never a delete, through the write service with its audit row; MA-27 built no reversal event type, so this story adds it, unless Arun's answer to the open question (Reversal phase) moves it to MA-201 in phase 2.",
-      "open": [
-        "Reversal phase: phase 2's Undo (the one write service, MA-201; MA-309's close) comes before MA-205 (phase 4). Does the reversal event type come in phase 2 with MA-201, or does MA-205 bring it, with phase 2's Undo waiting for it?"
-      ],
+      "notes": "Drawn on MA-193, the whole-wealth design round (MA-186), before it starts. Picked on MA-193 (26 Oct 2026): the web shell 1a Chat beside, the dashboard 1a Net worth first, the check-in card 1b Paid as the Confirm, the Projection 1a the fan first; this row lists the picked boards and the states drawn in those styles. Drawn: the check-in cards in the web chat at desktop and 390 (MA-193 drew them on iPhone; the card JSON is the same), on Web v4 \u00b7 Check-ins.dc.html (MA-227). Built on stubbed data, web only (Arun, 25 Nov 2026: the web app first, then iOS): the check-in card 1b in the scripted chat, from Web v4 \u00b7 Check-ins, with the iPhone board's wording for the states the web board leaves out (Not yet, Different amount, the card bill, the masked card): Paid as the Confirm with Undo, Something else's Not yet, Different amount and Paid off in full, several due at once with All paid and One by one, Asha's card with no buttons. A tap records it in the stub and Home moves (the HDFC EMI: net worth up \u00a3254, What's due ticks to Done). With no daily worker, a check-in arrives only with ?checkin=emi or ?checkin=several in the address. Not built here: the worker and push, the toast and the roll, a Different amount over the EMI (MA-209), the card bill's minimum and part payments (MA-210), iOS. Reversals (10 Dec 2026, MA-27 review R1-c13): the Undo its picked boards draw writes a reversal event, never a delete, through the write service with its audit row; MA-27 built no reversal event type, so this story adds it, unless Arun's answer to the open question (Reversal phase) moves it to MA-201 in phase 2. Settled: Reversal phase. Arun, 11 Dec 2026 (asked at MA-388's plan-sync): \"MA-205 brings it\": the reversal event type comes in phase 4 with MA-205, through the one write service with its audit row; phase 2's Undo (MA-34 e1's saved change, MA-309's close) waits for it, and MA-201 stays Done without it.",
       "code": [
         "web/src/lib/cards/checkin.ts",
         "web/src/lib/cards/checkin.test.ts",
@@ -9779,7 +9773,7 @@
       "type": "Story",
       "epic": "MA-191",
       "phase": 7,
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -11358,7 +11352,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "The first screen done end to end (Arun, 10 Dec 2026: \"Each screen end to end\", Home first). Design: docs/backend/home-slice-design.md, slice H1 (H2 to H4 follow). No new screen: it serves the picked Home boards' documents from the backend; the golden test holds them equal to the web stub's. Depends on MA-387, MA-270, MA-27, MA-33, MA-110. Left on the stub until their screens, by card id: due (phase 4's check-ins), cash-flow (the Budget, phase 6), moved and saving (the attribution engine, MA-315), invested-owed (the Projection, phase 7). Who is asking on the laptop: the local app overrides the CurrentMember dependency from the stub's bearer token, so no header path enters backend/src (review round 1 of MA-387, R1-c3). Settled: Server-composed screens. Arun, 10 Dec 2026: the backend composes each screen's document, words included (its labels, captions and sentences with its figures), so both doors show the same text; the golden test holds the documents equal to the stub's figure for figure and word for word (ARCHITECTURE 12.1). A viewer gets the household's overview with its figures masked, as privacy mode masks them, applied by the api from the asker's role (ARCHITECTURE 4.5, 11); a test proves it. Masking every other read is MA-396's. From MA-110's seed (11 Dec 2026): Home's totals leave out a matured record (the seed records a deposit or policy past its maturity matured, Arun: \"Status matured\"), and a record stored as GB is shown as UK (Arun: \"Store UK as GB\"). Settled: D1 the euro rate. Arun, 11 Dec 2026: \"Add it to the figure set\": household-v5's fx gains GBPEUR 1.17 and the seed requires GBPINR, GBPUSD and GBPEUR. Settled: D2 \"Illustrative figures\". Arun, 11 Dec 2026: \"Never show the words\": Home never shows the line, at either door; the boards that drew it (app-v1, ds-v1 Mark in motion, ios-v1 iPhone v4 Home) were changed first, each board's own illustrative label kept. Settled: D3 short names keyed to record ids. Arun, 11 Dec 2026: \"Port as-is, follow-up\": wealth/record_words.py ports the stub's rules; short names as record data is MA-403. Settled: D4 the pencil before H2. Arun, 11 Dec 2026: \"Refuse with a line\": in api mode Save says \"Saving a correction here comes with MA-28. Nothing has changed; your figure is still here.\" Built 11 Dec 2026: GET /v1/overview, /v1/own-owe and /v1/rates (api/routers/wealth.py, api/schemas/wealth.py) through services/home.py and services/masking.py over the wealth composers (wealth/home.py, own_owe.py, totals.py, rows.py, words.py, record_words.py, fx.py, rounding.py, shares.py); the composition root api/container.py, the api's one importer of the registry and boto3 (import-linter, planted imports in tests/unit/test_layer_contracts.py); CurrentMember refusing every request until MA-75, overridden only by scripts/local/app.py; the rates (FX#<day>, set_rates, the seed's fx), Member.joined_at, kinds version 2 with valued; the goldens (web/src/lib/stub/golden-home.test.ts writes backend/tests/golden/home/, backend/tests/golden/test_home_parity.py compares) and the web switch (VITE_WEALTH_SOURCE, web/src/lib/api/wealth-api.ts, wealth-composite.ts, lib/local/session.ts). The stub's own-and-owe split now rounds on exact fractions (home-charts.ts), so a tied last rupee goes to the kind listed first as the backend's does. Left: short names as record data (MA-403); the stub's tabs for a member who is not an admin (MA-404); the hero's last change from the api (MA-405); the rest of the stub's sums on exact fractions (MA-406); corrections in place (MA-28, MA-74); live rates and prices (MA-22); the authorizer and deployment (MA-75); masking every other read (MA-396); Assets (MA-217); iOS on the api.",
+      "notes": "The first screen done end to end (Arun, 10 Dec 2026: \"Each screen end to end\", Home first). Design: docs/backend/home-slice-design.md, slice H1 (H2 to H4 follow). No new screen: it serves the picked Home boards' documents from the backend; the golden test holds them equal to the web stub's. Depends on MA-387, MA-270, MA-27, MA-33, MA-110. Left on the stub until their screens, by card id: due (phase 4's check-ins), cash-flow (the Budget, phase 6), moved and saving (the attribution engine, MA-315), invested-owed (the Projection, phase 7). Who is asking on the laptop: the local app overrides the CurrentMember dependency from the stub's bearer token, so no header path enters backend/src (review round 1 of MA-387, R1-c3). Settled: Server-composed screens. Arun, 10 Dec 2026: the backend composes each screen's document, words included (its labels, captions and sentences with its figures), so both doors show the same text; the golden test holds the documents equal to the stub's figure for figure and word for word (ARCHITECTURE 12.1). A viewer gets the household's overview with its figures masked, as privacy mode masks them, applied by the api from the asker's role (ARCHITECTURE 4.5, 11); a test proves it. Masking every other read is MA-396's. From MA-110's seed (11 Dec 2026): Home's totals leave out a matured record (the seed records a deposit or policy past its maturity matured, Arun: \"Status matured\"), and a record stored as GB is shown as UK (Arun: \"Store UK as GB\"). Settled: D1 the euro rate. Arun, 11 Dec 2026: \"Add it to the figure set\": household-v5's fx gains GBPEUR 1.17 and the seed requires GBPINR, GBPUSD and GBPEUR. Settled: D2 \"Illustrative figures\". Arun, 11 Dec 2026: \"Never show the words\": Home never shows the line, at either door; the boards that drew it (app-v1, ds-v1 Mark in motion, ios-v1 iPhone v4 Home) were changed first, each board's own illustrative label kept. Settled: D3 short names keyed to record ids. Arun, 11 Dec 2026: \"Port as-is, follow-up\": wealth/record_words.py ports the stub's rules; short names as record data is MA-403. Settled: D4 the pencil before H2. Arun, 11 Dec 2026: \"Refuse with a line\": in api mode Save says \"Saving a correction here comes with MA-28. Nothing has changed; your figure is still here.\" Built 11 Dec 2026: GET /v1/overview, /v1/own-owe and /v1/rates (api/routers/wealth.py, api/schemas/wealth.py) through services/home.py and services/masking.py over the wealth composers (wealth/home.py, own_owe.py, totals.py, rows.py, words.py, record_words.py, fx.py, rounding.py, shares.py); the composition root api/container.py, the api's one importer of the registry and boto3 (import-linter, planted imports in tests/unit/test_layer_contracts.py); CurrentMember refusing every request until MA-75, overridden only by scripts/local/app.py; the rates (FX#<day>, set_rates, the seed's fx), Member.joined_at, kinds version 2 with valued; the goldens (web/src/lib/stub/golden-home.test.ts writes backend/tests/golden/home/, backend/tests/golden/test_home_parity.py compares) and the web switch (VITE_WEALTH_SOURCE, web/src/lib/api/wealth-api.ts, wealth-composite.ts, lib/local/session.ts). The stub's own-and-owe split now rounds on exact fractions (home-charts.ts), so a tied last rupee goes to the kind listed first as the backend's does. Left: short names as record data (MA-403); the stub's tabs for a member who is not an admin (MA-404); the hero's last change from the api (MA-405); the rest of the stub's sums on exact fractions (MA-406); corrections in place (MA-28, MA-74); live rates and prices (MA-22); the authorizer and deployment (MA-75); masking every other read (MA-396); Assets (MA-217); iOS on the api. Settled: S2 the household overview is the household's. Arun, 11 Dec 2026: \"Keep it\": the household view's named rows (the largest assets, what matures next, what is owed) are shown to every member, a member who shares nothing included, as the stub has always shown them (ARCHITECTURE 4.5).",
       "code": [
         "backend/CLAUDE.md",
         "backend/openapi.json",
@@ -11601,7 +11595,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "A local Maestro workspace, a simulator pool and the Maestro MCP let crew:qa-ios test the iOS and iPadOS app across the size bands, with accessibility audits in XCUITest",
-      "status": "To Do",
+      "status": "Done",
       "labels": [],
       "arch": [
         "8.1",
@@ -12170,7 +12164,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Web QA on request: Playwright functional tests run locally by crew:qa-web, and Argos visual and ARIA diffs with axe run only in a manually started GitHub workflow",
-      "status": "To Do",
+      "status": "Done",
       "labels": [],
       "arch": [
         "8.1",
@@ -12340,11 +12334,8 @@
           "board": "Browser \u00b7 Close the car loan g1, closed \u00b7 Light"
         }
       ],
-      "notes": "MA-307: deletion only through the chat (Arun, 2 Nov 2026); the record is marked deleted, restorable, its history and files kept. Its card is still to draw (/design-first). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; g1, before \u2192 after line by line, a red Confirm for deletes, the second check for every delete. Spec: Web v4 \u00b7 Delete and restore. Drawn: The delete card with what goes and what moves. Drawn: The restore card. Still to draw, from the pick's answers: the close card after Paid off. Drawn: the close card after Paid off (9 Dec 2026, section gclose: Browser \u00b7 Close the car loan g1, paid off \u00b7 Light; its phone frame; and closed). A close takes no second check (ARCHITECTURE 4.5 lists deleting and restoring, and nothing else) and offers Undo until the record next changes (4.10, MA-34 e1). Started 9 Dec 2026 without the start check, by Arun's choice. Built 9 Dec 2026 on stub data as drawn except: names and figures are household-v5's; the card's EMIs and left over read 'EMIs a month' (the budget's left over comes from the figure set, not the records); 'invested passes owed' reads invested against owed today (the crossing month is precomputed in the set's run); the Projection moves by a stub approximation (a deleted debt adds its balance now, rising to its payments left by its end), not the engine's run; the close card names no paying account (v5's car loan names none) and its Edit has nothing to edit yet; Audit's restore words name the record in full; the answered question folds to its answer; the later chip, Audit's 'Deleted, restorable' group and the Files states for a deleted record are not built; Home's hero shows the delete with its existing delta pill. Deleting an event is not built, and words that fit more than one record get 'no record called' rather than 'which one?'. Left for the backend, and MA-309 stays In Progress after its PR merges until it lands (Arun, 25 Nov 2026): the write service's delete and restore with the second check on the api, the status on the record, the audit rows in the store, the engine's Projection run without the record, and deleting an event. The close card's Undo waits on MA-205's open question (Reversal phase): the reversal event type Undo writes comes in phase 2 with the one write service (MA-201), or in phase 4 with MA-205 (MA-27 review, 11 Dec 2026).",
+      "notes": "MA-307: deletion only through the chat (Arun, 2 Nov 2026); the record is marked deleted, restorable, its history and files kept. Its card is still to draw (/design-first). Arun picked on Tue 1 Dec 2026 (MA-371, wave 1; docs/design/reviews/MA-371/decision.md), browser only; g1, before \u2192 after line by line, a red Confirm for deletes, the second check for every delete. Spec: Web v4 \u00b7 Delete and restore. Drawn: The delete card with what goes and what moves. Drawn: The restore card. Still to draw, from the pick's answers: the close card after Paid off. Drawn: the close card after Paid off (9 Dec 2026, section gclose: Browser \u00b7 Close the car loan g1, paid off \u00b7 Light; its phone frame; and closed). A close takes no second check (ARCHITECTURE 4.5 lists deleting and restoring, and nothing else) and offers Undo until the record next changes (4.10, MA-34 e1). Started 9 Dec 2026 without the start check, by Arun's choice. Built 9 Dec 2026 on stub data as drawn except: names and figures are household-v5's; the card's EMIs and left over read 'EMIs a month' (the budget's left over comes from the figure set, not the records); 'invested passes owed' reads invested against owed today (the crossing month is precomputed in the set's run); the Projection moves by a stub approximation (a deleted debt adds its balance now, rising to its payments left by its end), not the engine's run; the close card names no paying account (v5's car loan names none) and its Edit has nothing to edit yet; Audit's restore words name the record in full; the answered question folds to its answer; the later chip, Audit's 'Deleted, restorable' group and the Files states for a deleted record are not built; Home's hero shows the delete with its existing delta pill. Deleting an event is not built, and words that fit more than one record get 'no record called' rather than 'which one?'. Left for the backend, and MA-309 stays In Progress after its PR merges until it lands (Arun, 25 Nov 2026): the write service's delete and restore with the second check on the api, the status on the record, the audit rows in the store, the engine's Projection run without the record, and deleting an event. The close card's Undo waits on MA-205's open question (Reversal phase): the reversal event type Undo writes comes in phase 2 with the one write service (MA-201), or in phase 4 with MA-205 (MA-27 review, 11 Dec 2026). Settled: Reversal phase. Arun, 11 Dec 2026 (asked at MA-388's plan-sync): \"MA-205 brings it\": the reversal event type comes in phase 4 with MA-205, through the one write service with its audit row; phase 2's Undo (MA-34 e1's saved change, MA-309's close) waits for it, and MA-201 stays Done without it.",
       "undrawn": [],
-      "open": [
-        "Reversal phase: phase 2's Undo (the one write service, MA-201; MA-309's close) comes before MA-205 (phase 4). Does the reversal event type come in phase 2 with MA-201, or does MA-205 bring it, with phase 2's Undo waiting for it?"
-      ],
       "code": [
         "ios/MyPaisaCore/Testing/TestIDs.swift",
         "web/src/lib/api/audit.ts",
@@ -14154,7 +14145,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Testing rules: every QA check has a place, a dedicated crew agent and a guard, with axe only in CI",
-      "status": "To Do",
+      "status": "Done",
       "labels": [],
       "arch": [
         "15",
@@ -14184,7 +14175,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Confluence publishes need no read-back: plan-sync's check and CI stop requiring the receipt",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [
         "15"
@@ -14200,7 +14191,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The crew agents run on Opus 5.5; Fable 5.2 only on Arun's yes, for innovative research or high-level conceptual design",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [],
       "ui": false,
@@ -14214,7 +14205,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Security framework: local scans, a threat model, OWASP ASVS and MASVS mapping, and crew agents that triage and verify every finding",
-      "status": "To Do",
+      "status": "Done",
       "labels": [],
       "arch": [
         "13",
@@ -14260,7 +14251,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The web app's Home hero and the Projection's starting point disagree by 18,000 pounds on the stub household",
-      "status": "To Do",
+      "status": "Done",
       "labels": [
         "bug"
       ],
@@ -14312,7 +14303,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "CI's Review tooling job reaches its 10-minute limit as it finishes, so a clean run is cancelled",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug"
       ],
@@ -14332,7 +14323,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Design options for wave 1 of the web UI: cards that open their pages, the chat's basics, files in the chat, what changed this week, the Portfolio and Confirm cards, the currency check, corrections and deleting in the chat",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -14397,7 +14388,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "With Hide amounts on, a guided Confirm card's Technical fold still shows the units sum and the exchange rate, and a typed amount with no currency sign is not hidden",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug",
         "security"
@@ -14562,7 +14553,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A tenancy deposit and a fixed deposit are counted as investments, on Home's Investments kind and on the Portfolio card",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug"
       ],
@@ -14782,7 +14773,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "CI's Backend and Security scans jobs fail every pull request: filelock 4.2.7's new advisories and glob's GHSA-c6wh-w8c3-cv3g",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug",
         "security"
@@ -14805,7 +14796,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The stub household takes the real household's shape with made-up figures, and the real figures load only on the owner's laptop",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "code": [
         "docs/design/figures/make_household_v5.py",
@@ -14860,7 +14851,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The web app runs on household-v5 by default, every page and test on its figures",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "code": [
         "docs/design/figures/future-plans-v5.json",
@@ -15062,7 +15053,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Long lists read at a glance: no scroll box inside a card, and no list that runs on without end",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],

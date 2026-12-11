@@ -568,6 +568,8 @@ shares detail, a viewer one for each member who shares detail
 (`domain/access.py`, `tabs`), and a view the reader has no tab for is
 answered for the household, never refused (`wealth/home.py`, proved by
 `backend/tests/unit/test_access_tabs.py` and `test_wealth_home.py`).
+The household view is the household's: its named rows (the largest assets, what matures next, what is owed)
+are shown to every member, one who shares nothing included (Arun, 11 Dec 2026, MA-388: "Keep it").
 A check-in goes to the admins and is answered by admins only; a member who
 is not an admin sees it pending, with no buttons (§4.9). A budget alert goes to the admins
 (§14.2). An alert about a record goes to the admins and to the members who
@@ -987,9 +989,8 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   deleted record pauses with it and returns on restore; Audit offers an
   admin "Restore it in the chat" (MA-309 g1, Arun, 1 Dec 2026). A saved
   change offers Undo to admins until the record next changes (MA-34 e1); that
-  Undo, and a close's (MA-309), waits on MA-205's open question (Reversal
-  phase): whether the reversal event it writes comes in phase 2 with the one
-  write service (MA-201), or in phase 4 with MA-205.
+  Undo, and a close's (MA-309), waits for the reversal event MA-205 brings in
+  phase 4 (Arun, 11 Dec 2026: "MA-205 brings it").
   Nothing is ever erased.
 - **Nothing can be added or deleted in place,** and a derived figure (an
   EMI, a maturity value, net worth) is not editable: its inputs are.
