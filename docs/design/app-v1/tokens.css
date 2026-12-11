@@ -69,6 +69,11 @@
   --mp-skel-fill: #DEDFE0;   /* a placeholder before its figures (MA-390 1c): ink at 14% over the surface; seen at 25%, never read */
   --mp-skel-hero: #39455A;   /* the same on the hero: its ink at 16% over the navy */
   --mp-shadow: 0 1px 2px rgba(20, 23, 31, 0.06), 0 8px 24px rgba(20, 23, 31, 0.06);
+  /* a menu's own paper, a layer above the cards (MA-413 1a, Arun's pick, 11 Dec 2026) */
+  --mp-raised: #FFFFFF;
+  --mp-raised-line: #C9C2B7;
+  --mp-raised-hover: #F0EDE8;
+  --mp-shadow-raised: 0 1px 2px rgba(20, 23, 31, 0.10), 0 6px 14px rgba(20, 23, 31, 0.10), 0 18px 44px rgba(20, 23, 31, 0.16);
   color-scheme: light;
 }
 
@@ -121,6 +126,11 @@
   --mp-skel-fill: #363D46;   /* a placeholder before its figures (MA-390 1c): ink at 15% over the surface; seen at 25%, never read */
   --mp-skel-hero: #3F4B62;   /* the same on the hero: its ink at 16% over the navy */
   --mp-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  /* a menu's own paper, lighter than a card (MA-413 1a) */
+  --mp-raised: #263041;
+  --mp-raised-line: #4C576B;
+  --mp-raised-hover: #303A4A;
+  --mp-shadow-raised: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 18px rgba(0, 0, 0, 0.45), 0 22px 52px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 
@@ -173,6 +183,11 @@
     --mp-skel-fill: #363D46;   /* a placeholder before its figures (MA-390 1c): ink at 15% over the surface; seen at 25%, never read */
     --mp-skel-hero: #3F4B62;   /* the same on the hero: its ink at 16% over the navy */
     --mp-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+    /* a menu's own paper, lighter than a card (MA-413 1a) */
+    --mp-raised: #263041;
+    --mp-raised-line: #4C576B;
+    --mp-raised-hover: #303A4A;
+    --mp-shadow-raised: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 18px rgba(0, 0, 0, 0.45), 0 22px 52px rgba(0, 0, 0, 0.6);
     color-scheme: dark;
   }
 }

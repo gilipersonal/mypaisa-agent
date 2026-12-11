@@ -15019,7 +15019,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "In api mode the web app takes who is signed in, and every member's name, from the database",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [
         "4.5",
@@ -15045,6 +15045,45 @@
         "web/src/lib/components/shell/AppShell.svelte"
       ],
       "notes": "Filed 11 Dec 2026: the household's real names live only in Arun's own figures file (his answer: \"Only my own file\"; MA-378 keeps the repo's stand-ins). Home and Assets take names from the database already; the sidebar's name and the sign-out sheet come from the stub. A read route answers the signed-in member and the household's members, and the shell reads it in api mode. Backend design shown to Arun before code."
+    },
+    {
+      "key": "MA-413",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "An open menu stands clear of the page it opens over, in light and in dark",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.4"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 · Menus 1a.dc.html",
+          "board": "Browser · Menus 1a, whose view open over Home, Reading · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Menus 1a.dc.html",
+          "board": "Browser · Menus 1a, whose view open over Home, Reading · Dark"
+        }
+      ],
+      "code": [
+        "web/src/lib/styles/tokens.css",
+        "web/src/lib/components/header/header.css",
+        "web/src/lib/styles/audit.css",
+        "web/src/lib/styles/projection.css",
+        "web/src/lib/styles/plans.css",
+        "web/src/lib/styles/admin.css",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Theme/MPColor.swift",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/raised*.colorset/**"
+      ],
+      "notes": "Filed 11 Dec 2026 on Arun's word, with a screenshot of Whose view open over one asset's sheet in dark: \"When drop downs appear, it seems to get lost in the background for visibility... can we do something (both in light and dark mode\". Every .vpop menu is drawn on --mp-surface, the cards' own paper. Options round: docs/design/reviews/MA-413/ (1a raised paper, recommended; 1b dim the page; 1c edge and band). Picked: 1a (Arun, 11 Dec 2026: \"1a\"): four tokens and every web menu on the raised paper, the phone sheet too; the iOS colour assets made."
     },
     {
       "key": "MA-384",

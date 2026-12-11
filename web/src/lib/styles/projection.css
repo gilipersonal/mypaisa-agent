@@ -57,10 +57,11 @@
 	box-sizing: border-box;
 	padding: 6px;
 	border-radius: 14px;
-	background: var(--mp-surface);
+	/* a menu's raised paper (MA-413 1a) */
+	background: var(--mp-raised);
 	box-shadow:
-		0 0 0 1px var(--mp-line),
-		var(--mp-shadow);
+		0 0 0 1px var(--mp-raised-line),
+		var(--mp-shadow-raised);
 	display: flex;
 	flex-direction: column;
 	outline: none;
@@ -84,7 +85,7 @@
 }
 .tm-i:hover,
 .tm-i[data-highlighted] {
-	background: var(--mp-surface-2);
+	background: var(--mp-raised-hover);
 }
 .tm-i .lc {
 	width: 20px;

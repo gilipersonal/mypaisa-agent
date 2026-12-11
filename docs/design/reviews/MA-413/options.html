@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menus that stand clear</title>
+<meta name="claude:search" content="A design options round for a personal finance web app: three ways to make an open dropdown menu stand clear of the page under it, in light and dark. Each option opens its drawn boards in a tabbed frame with what it is best at and what it gives up.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column; the request and today's look, then each option (recommended first) with what it is best at,
+   what it gives up, and its boards in a frame switched by tabs. Warm ledger tokens (MyPaisa DS v1). */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 36px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 78ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.12); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+section { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); vertical-align: 3px; margin-left: 6px; }
+.lead { margin: 4px 0 0; color: var(--ink2); max-width: 82ch; }
+.lead b { color: var(--ink); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.card p { margin: 0; font-size: 15px; line-height: 21px; }
+.card .h { font: 600 13px/18px var(--ui); color: var(--ink2); margin-bottom: 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(940px, 86vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.now figure { margin: 0; background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; min-width: 0; }
+.now img { display: block; width: 100%; height: auto; max-width: 100%; }
+.now figcaption { padding: 10px 14px; font-size: 14px; color: var(--ink2); }
+.rule { background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; max-width: 86ch; }
+.rule p { margin: 0; }
+#options { display: flex; flex-direction: column; gap: 40px; }
+.now img[hidden] { display: none; }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+@media (max-width: 640px) { .two, .now { grid-template-columns: minmax(0, 1fr); } .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-413 · options round · Fri 11 Dec 2026</span>
+    <h1>Menus that stand clear of the page</h1>
+    <p>Your words, 11 Dec 2026: <q>When drop downs appear, it seems to get lost in the background for visibility... can we do something (both in light and dark mode</q>.</p>
+    <p>Three options for every menu in the web app, each drawn at 1440 in light and dark (Whose view over one asset's sheet on Assets, the currency menu over a card's edge on Audit), the sheet at 390 and 320, and one note with the CSS in words, any new token, the contrast numbers and what Increase Contrast and Reduce Transparency do. Figures are illustrative.</p>
+    <nav class="nav" aria-label="Sections"><a href="#today">Today</a><a href="#opt-1a">1a · Raised paper (recommended)</a><a href="#opt-1b">1b · Dim the page</a><a href="#opt-1c">1c · Edge and band</a></nav>
+  </header>
+
+  <section id="today" aria-labelledby="today-h">
+    <h2 id="today-h">Today</h2>
+    <p class="lead">Every web menu is one popover on the cards' own paper, edged by a 1 px hairline and a soft shadow. The card under it is the same paper, so in dark the hairline (1.31:1) and a black shadow on near-black vanish, and the menu's rows run into the sheet's own title and figures behind them; in light it is white on white. It opens from the header's pills (whose view, currency, appearance), the Assets and Audit filter pills, Activity's day menu and the Projection's title menu. Under 600 px each menu is already a sheet over a scrim.</p>
+    <div class="now" id="now"></div>
+  </section>
+
+  <div id="options"></div>
+
+  <div class="rule"><p><b>What every option keeps.</b> The menus' rows, sizes, keys and motion stay as they are; under 600 px a menu is still a sheet over a scrim; every menu changes with one rule, so the header, Assets, Audit, Activity and the Projection agree; primary text on every menu stays over 7:1, and 4.5:1 at 25% brightness.</p></div>
+
+  <p class="foot">Waiting for your pick; nothing is built. The full record is decision.md in this round's folder.</p>
+</div>
+<script>
+(function () {
+  // every board path and picture is written here, in the page's own table; nothing is read back from the page
+  var OPTIONS = [
+    { k: "1a", name: "Raised paper", rec: true,
+      lead: "The menu gets its own paper: a step lighter than a card in dark (#263041 over the cards' #151C27), still white in light, with a firmer 1 px edge and a deeper three-layer shadow that reads on white, and in dark a faint lit top edge. Nothing behind it changes; it is still a popover you close by clicking anywhere. The phone's sheet takes the same paper.",
+      best: "Fixes the cause where you saw it: in dark the menu is no longer the card's colour, so its rows sit above the sheet instead of among its words. It stays light-weight (no scrim, no lock on the page) and every menu takes it from one rule; it is how Apple's dark mode shows something lifted.",
+      cost: "Four new tokens (with their copies and the iOS colour assets). Its edge is not 3:1 by itself (1.77:1 light, 2.35:1 dark): the separation is the paper and shadow together. In light the paper is still white, so on a white card it leans on the shadow.",
+      file: "app-v1/Web v5 \u00b7 Menus 1a.dc.html",
+      boards: [["Whose view, 1440", "t1"], ["Currency over a card's edge", "t2"], ["The sheet, 390 and 320", "t3"], ["What changes", "t4"]] },
+    { k: "1b", name: "Dim the page",
+      lead: "The menu keeps today's paper with a firmer edge, and while it is open the rest of the window dims under a light scrim (45% black in dark, 16% ink in light), as the phone's sheets already do. The pill that opened it stays lit. A click on the scrim only closes the menu.",
+      best: "The strongest quieting of what is behind in dark: the sheet's text falls from 15.7:1 to 5.3:1 while the menu's stays 15.7:1, so there is one thing to read. The same idea at every width, and only one new token.",
+      cost: "A menu becomes a small modal: no scrolling or clicking through while it is open, and the window flickers dark for every quick choice. In light it does least (the page's text barely dims). Every menu's component changes, not only the CSS.",
+      file: "app-v1/Web v5 \u00b7 Menus 1b.dc.html",
+      boards: [["Whose view, 1440", "t1"], ["Currency over a card's edge", "t2"], ["The sheet, 390 and 320", "t3"], ["What changes", "t4"]] },
+    { k: "1c", name: "Edge and band",
+      lead: "No new token: a crisp 1.5 px outline in the tertiary ink, the heading (Whose view, Show amounts in) on a filled band across the top, and the checked row tinted with the same blue tint a set filter pill wears. The shadow stays as today.",
+      best: "A measurable edge and the smallest change: the outline is 5.4:1 on a white card and 8.4:1 on a dark one, so the menu's boundary passes 3:1 wherever it lands; CSS only, in two files.",
+      cost: "It reads drawn, more wireframe than paper, and nothing else floating in the app has an outline; in dark the rows still sit on the sheet's own colour, fenced rather than lifted. Over the navy hero in light the outline is 2.97:1.",
+      file: "app-v1/Web v5 \u00b7 Menus 1c.dc.html",
+      boards: [["Whose view, 1440", "t1"], ["Currency over a card's edge", "t2"], ["The sheet, 390 and 320", "t3"], ["What changes", "t4"]] }
+  ];
+  var NOW = [
+    { img: "assets-sheet-whose-view-dark.png", cap: "Today, dark: Whose view open over one asset's sheet." },
+    { img: "assets-sheet-whose-view-light.png", cap: "Today, light: the same, white on white." }
+  ];
+  var enc = function (s) { return s.split("/").map(encodeURIComponent).join("/"); };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-413
+  var local = /\/reviews\/MA-413\/options\.html$/.test(location.pathname);
+  var base = local ? "../../" : "";
+  var shots = local ? "current/" : "reviews/MA-413/current/";
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  var now = document.getElementById("now");
+  NOW.forEach(function (n) {
+    var f = el("figure"), i = document.createElement("img"), c = el("figcaption", null, n.cap);
+    i.alt = n.cap; i.loading = "lazy";
+    i.addEventListener("error", function () { i.hidden = true; c.textContent = n.cap + " (the screenshot " + n.img + " is not in current/ yet)"; });
+    i.src = shots + n.img;
+    f.appendChild(i); f.appendChild(c); now.appendChild(f);
+  });
+  function render(list, root) {
+  list.forEach(function (o) {
+    var sec = el("section"); sec.id = "opt-" + o.k; sec.setAttribute("aria-labelledby", "h-" + o.k);
+    var head = el("div", "ihead"), key = el("span", "ikey", o.k), hd = el("div"), h2 = el("h2", null, o.name);
+    h2.id = "h-" + o.k;
+    if (o.rec) h2.appendChild(el("span", "rec", "Recommended"));
+    hd.appendChild(h2); hd.appendChild(el("p", "lead", o.lead));
+    head.appendChild(key); head.appendChild(hd); sec.appendChild(head);
+    var two = el("div", "two");
+    [["Best at", o.best], ["Gives up", o.cost]].forEach(function (c) { var d = el("div", "card"); d.appendChild(el("div", "h", c[0])); d.appendChild(el("p", null, c[1])); two.appendChild(d); });
+    sec.appendChild(two);
+    var tabs = el("div", "tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Boards of option " + o.k);
+    var frame = el("div", "frame"), ifr = document.createElement("iframe");
+    ifr.loading = "lazy"; ifr.title = "Option " + o.k + " boards"; frame.appendChild(ifr);
+    var open = el("p", "open");
+    function show(b, btn) {
+      ifr.src = base + enc(o.file) + "#" + b[1];
+      open.textContent = "";
+      var a = el("a", null, "Open " + o.file.split("/").pop() + " on its own");
+      a.href = base + enc(o.file); a.target = "_blank"; a.rel = "noopener";
+      open.appendChild(a);
+      Array.prototype.forEach.call(tabs.children, function (t) { t.setAttribute("aria-selected", t === btn ? "true" : "false"); });
+    }
+    o.boards.forEach(function (b) {
+      var t = el("button", null, b[0]); t.type = "button"; t.setAttribute("role", "tab");
+      t.addEventListener("click", function () { show(b, t); });
+      tabs.appendChild(t);
+    });
+    sec.appendChild(tabs); sec.appendChild(frame); sec.appendChild(open);
+    root.appendChild(sec);
+    show(o.boards[0], tabs.children[0]);
+  });
+  }
+  render(OPTIONS, document.getElementById("options"));
+  var h = (location.hash || "").slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>

@@ -25,8 +25,8 @@ SWIFT = PACKAGE / "Theme/MPColor.swift"
 DECLARATION = re.compile(r"--mp-([a-z0-9-]+):\s*([^;]+);")
 HEX = re.compile(r"^#([0-9a-fA-F]{6})$")
 RGBA = re.compile(r"^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\s*\)$")
-# Tokens that are not a single colour: a shadow and the type stacks.
-NOT_COLOURS = {"shadow", "font", "font-display", "font-num"}
+# Tokens that are not a single colour: the shadows (the card's, and a menu's, MA-413) and the type stacks.
+NOT_COLOURS = {"shadow", "shadow-raised", "font", "font-display", "font-num"}
 HIGH_CONTRAST = {"ink-3": "ink-2"}
 
 

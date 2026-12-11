@@ -670,12 +670,12 @@ button.ad-mc.chgd {
 	box-sizing: border-box;
 	padding: 6px;
 	border-radius: 14px;
-	background: var(--mp-surface);
+	/* a menu's raised paper (MA-413 1a) */
+	background: var(--mp-raised);
 	color: var(--mp-ink);
 	box-shadow:
-		0 0 0 1px var(--mp-line),
-		var(--mp-shadow),
-		var(--mp-shadow);
+		0 0 0 1px var(--mp-raised-line),
+		var(--mp-shadow-raised);
 	display: flex;
 	flex-direction: column;
 	font-family: var(--mp-font);
@@ -705,7 +705,7 @@ button.ad-mc.chgd {
 	color: var(--mp-ink-2);
 }
 .ad-menu .vm-i[data-highlighted] {
-	background: var(--mp-surface-2);
+	background: var(--mp-raised-hover);
 	box-shadow: inset 0 0 0 2px var(--mp-focus);
 }
 .ad-menu .vm-i.danger,

@@ -1,10 +1,8 @@
 {
  "version": 1,
  "about": "Jira read incrementally by /plan-sync (MA-303): the last sync's time, the keys still drifting, the trace keys Jira does not have (missing, kept out of the query and reported), the last query printed (its JQL, kind, the keys it names and its time), and per key a short hash of what Jira said (summary, parent, labels, status, due date) and of the trace's row. Written only by `python3 scripts/plan_sync.py jira-sync query` and `record`: `record <file> --for-query` moves last_sync to the query's time only when the file answers that query whole; `record <file> --keys MA-n` records those keys and never moves it. `/plan-sync --all` reads everything again.",
- "last_sync": "2026-12-11T22:03:54+00:00",
- "pending": [
-  "MA-413"
- ],
+ "last_sync": "2026-12-11T22:31:37+00:00",
+ "pending": [],
  "missing": [],
  "query": null,
  "issues": {
@@ -1653,8 +1651,12 @@
    "repo": "e45badccca97"
   },
   "MA-412": {
-   "jira": "890a77ff5df2",
-   "repo": "9d7c4a23faf3"
+   "jira": "26cf582b09ba",
+   "repo": "49f592155968"
+  },
+  "MA-413": {
+   "jira": "ed4a532ea1f8",
+   "repo": "2703f9c8cf90"
   }
  }
 }
