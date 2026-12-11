@@ -13,7 +13,8 @@
 	},
 	"scripts": {
 		"dev": "vite dev",
-		"dev:local": "MYPAISA_FIGURES=local vite dev",
+		"dev:local": "MYPAISA_FIGURES=local VITE_WEALTH_SOURCE=stub vite dev",
+		"dev:stub": "VITE_WEALTH_SOURCE=stub vite dev",
 		"dev:api": "VITE_WEALTH_SOURCE=api vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
