@@ -9,6 +9,7 @@ from botocore.exceptions import ClientError
 
 from mypaisa_agent.core.errors import ConflictError, DuplicateIdempotencyKeyError, OptimisticLockError
 from mypaisa_agent.domain.audit import AuditEvent
+from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import TRANSACTIONS, AttrValue, EventType, KindSpec
 from mypaisa_agent.domain.members import Member
 from mypaisa_agent.domain.records import Event, Record, RecordState
@@ -84,6 +85,7 @@ class FakeHousehold:
     events: dict[str, list[Event]] = field(default_factory=dict[str, list[Event]])
     requests: dict[str, Change] = field(default_factory=dict[str, Change])
     audit: list[AuditEvent] = field(default_factory=list[AuditEvent])
+    settings: HouseholdSettings | None = None  # the HOUSEHOLD item (MA-110)
 
 
 @dataclass
@@ -120,6 +122,16 @@ class FakeMembers:
 
     async def all(self, portfolio_id: str) -> list[Member]:
         return sorted(self.store.of(portfolio_id).members.values(), key=lambda m: m.member_id)
+
+
+@dataclass
+class FakeSettings:
+    """The household's settings, as `registry/records.py`'s `DynamoHousehold` reads its HOUSEHOLD item."""
+
+    store: FakeStore
+
+    async def get(self, portfolio_id: str) -> HouseholdSettings | None:
+        return self.store.of(portfolio_id).settings
 
 
 @dataclass
@@ -287,6 +299,28 @@ class FakeUnitOfWork:
             msg = "The item already exists."
             raise ConflictError(msg)
         household.kinds[spec.kind, spec.version] = spec
+        household.requests[change.idempotency_key] = change
+        household.audit.append(audit)
+
+    async def add_member(self, portfolio_id: str, member: Member, audit: AuditEvent, change: Change) -> None:
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        if member.member_id in household.members:
+            msg = "The item already exists."
+            raise ConflictError(msg)
+        household.members[member.member_id] = member
+        household.requests[change.idempotency_key] = change
+        household.audit.append(audit)
+
+    async def put_household(
+        self, portfolio_id: str, settings: HouseholdSettings, audit: AuditEvent, change: Change
+    ) -> None:
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        if household.settings is not None:
+            msg = "The item already exists."
+            raise ConflictError(msg)
+        household.settings = settings
         household.requests[change.idempotency_key] = change
         household.audit.append(audit)
 

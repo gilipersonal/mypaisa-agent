@@ -57,10 +57,32 @@ def test_the_households_kinds_combine_only_what_the_library_has() -> None:
     check_kind(FIXED_DEPOSIT)
 
 
-def test_a_last_figure_kind_cannot_take_a_maturity() -> None:
-    spec = SAVINGS.model_copy(update={"events": (EventType.OPENING, EventType.MATURITY)})
+def test_a_last_figure_kind_takes_a_maturity_only_when_it_carries_a_maturity_date() -> None:
+    """MA-110 reverses MA-27's `test_a_last_figure_kind_cannot_take_a_maturity` for the kinds that carry a maturity
+    date (Arun's answer A5, 11 Dec 2026: "Status matured"): their maturity marks the record matured and keeps its last
+    figure, the maturity value. A last_figure kind with no maturity date, or with one that is not a date, still
+    refuses it."""
+    no_date = SAVINGS.model_copy(update={"events": (EventType.OPENING, EventType.VALUATION, EventType.MATURITY)})
     with pytest.raises(KindViolation, match="does not handle maturity"):
-        check_kind(spec)
+        check_kind(no_date)
+    as_text = no_date.model_copy(
+        update={"fields": (*SAVINGS.fields, FieldSpec(name="maturity_date", type=FieldType.TEXT))}
+    )
+    with pytest.raises(KindViolation, match="does not handle maturity"):
+        check_kind(as_text)
+    deposit = no_date.model_copy(
+        update={"fields": (*SAVINGS.fields, FieldSpec(name="maturity_date", type=FieldType.DATE))}
+    )
+    check_kind(deposit)
+    matured_on = DAY0 + timedelta(days=30)
+    opened = opened_savings("2050.00")
+    assert check_event(deposit, apply(deposit, None, opened), EventType.MATURITY, {}, "GBP") == {}
+    valued = event(2, EventType.VALUATION, {"value": gbp("2100.00")}, matured_on)
+    state = fold(deposit, [opened, valued, event(3, EventType.MATURITY, {}, matured_on)])
+    assert state.status is RecordStatus.MATURED
+    assert (state.value, state.as_of, state.figure_seq) == (gbp("2100.00"), matured_on, 2)
+    with pytest.raises(KindViolation, match="only a correction"):
+        check_event(deposit, state, EventType.VALUATION, {"value": gbp("1.00")}, "GBP")
 
 
 def test_a_fixed_maturity_kind_declares_its_principal_rate_and_maturity_date() -> None:

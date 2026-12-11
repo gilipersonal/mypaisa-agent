@@ -1,11 +1,11 @@
 """What an audit row says about a change to the records (ARCHITECTURE §4.6). The chain's own fields (ts, seq,
 prev_hash, hash, schema_version) are written by the unit of work around it.
 
-Minimal on purpose: it holds what MA-27 writes, creating and updating records and kinds. Planned (MA-110): MA-110 adds
-what the seed needs to the write service: the system actor (`system:migration`), a member write whose audit rows carry
-`entity: member`, and `via: migration` on the kinds and records it writes. Planned (MA-28): MA-28 completes the audit
-model: every `via` of §4.1, the actions and entities beyond what the seed adds (MA-110), and the reading of rows back
-for the Audit screen and `get_audit`."""
+Minimal on purpose: it holds what MA-27 and MA-110 write. MA-27 creates and updates records and kinds. Built (MA-110):
+the seed writes through the write service (`services/records.py`) as the system actor (`system:migration`,
+`domain/system.py`): its member writes carry `entity: member`, its household's settings `entity: household`, and every
+row it writes `via: migration`. Planned (MA-28): MA-28 completes the audit model: every `via` of §4.1, the actions and
+entities beyond what the seed adds (MA-110), and the reading of rows back for the Audit screen and `get_audit`."""
 
 from enum import StrEnum
 
@@ -25,6 +25,8 @@ class AuditAction(StrEnum):
 class AuditEntity(StrEnum):
     RECORD = "record"
     KIND = "kind"
+    MEMBER = "member"
+    HOUSEHOLD = "household"
 
 
 class AuditEvent(DomainModel):

@@ -398,7 +398,7 @@ Claude's:
   volume `mypaisa-local-ddb-owner`, to be seeded only by him
   (`stack.sh seed --owner`) from his git-ignored file, on his laptop only;
   the seeding itself is MA-110's, in phase 2, as it writes through MA-27's
-  write service, and until then the seed loads nothing. The adapters' integration
+  write service. The adapters' integration
   tests run against DynamoDB Local on the laptop and in CI.
 - **Large Confluence pages published whole (MA-389):** a page over about
   100 KB (Phase 0's is 163 KB) is sent from its generated file's bytes, not
@@ -1444,15 +1444,23 @@ maths arrives.
   the idempotency item's schema_version: the same request gets back what it made, with no new write; another request under the
   same key is refused.
 - **The seed (MA-110):** dev and the laptop seeded and hydrated with one
-  illustrative household of every kind, in the UK and India, with years of
-  events (salary history, EMIs paid, valuations, SIPs, statements), from
+  illustrative household of every kind, in the UK and India, from
   household-v5 (`docs/design/figures/household-v5.json`), the web app's
-  default figure set since MA-380. A generator writes it through MA-27's
-  write service, so it lands in this phase after MA-27 (Arun, 10 Dec 2026,
-  moved from phase 0); `scripts/seed.sh local|dev` loads it, the only way
-  dev data is written; one command wipes and reseeds, and it refuses to run
-  against prod. The owner's own figures load into his Docker database only
-  through `stack.sh seed --owner`, which he alone runs (MA-387).
+  default figure set since MA-380: its kinds as data, its members, the
+  household's settings (the default growth rate and the property CAGR), and
+  its assets and debts with their history: openings, dated figures and
+  valuations, dated flows and the SIPs, overpayments, and a `maturity` event
+  that marks a deposit or policy past its maturity `matured` (Arun, 11 Dec
+  2026). Assets and debts only (Arun, 11 Dec 2026): salary history comes with
+  MA-96, EMIs paid with MA-209 and MA-204, statements with MA-210. It writes
+  through MA-27's write service as the system actor, so it lands in this
+  phase after MA-27 (Arun, 10 Dec 2026, moved from phase 0);
+  `scripts/seed.sh local|dev` loads it, the only way dev data is written; a
+  second run writes nothing, nothing is wiped (a reseed on the laptop is
+  `stack.sh reset`, `up`, then `seed`; dev is never wiped), and it refuses to
+  run against prod. Dev's first run waits for Arun's word (11 Dec 2026: the
+  laptop only, for now). The owner's own figures load into his Docker
+  database only through `stack.sh seed --owner`, which he alone runs (MA-387).
 - **Home reads the api (MA-388, `ARCHITECTURE.md` §8.3, §12.1,
   `docs/backend/home-slice-design.md` H1):** the first screen done end to end
   (Arun, 10 Dec 2026). `GET /v1/overview`, `/v1/own-owe` and `/v1/rates` serve

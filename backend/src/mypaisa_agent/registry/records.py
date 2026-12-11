@@ -2,7 +2,8 @@
 `repositories/records.py`.
 
 Every item lives in its household's partition. A record is `RECORD#<id>`, its events `EVENT#<id>#<seq>`, its folded
-state `VIEW#RECORD#<id>`; a kind is `KIND#<kind>#<version>`, a member `MEMBER#<id>`. Each event is written again as
+state `VIEW#RECORD#<id>`; a kind is `KIND#<kind>#<version>`, a member `MEMBER#<id>`, and the household's settings
+`HOUSEHOLD` (MA-110). Each event is written again as
 small index items in the same transaction (`registry/keys.py`), so every question on the history is one Query with a
 key condition, never a Scan and never a filter after reading. Every item carries `schema_version`, and one read back
 at another is refused (`SchemaVersionError`)."""
@@ -14,6 +15,7 @@ from typing import TYPE_CHECKING, cast
 from pydantic import BaseModel, ConfigDict
 
 from mypaisa_agent.domain.audit import AuditEvent
+from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import TRANSACTIONS, AttrValue, EventType, KindSpec
 from mypaisa_agent.domain.members import Member
 from mypaisa_agent.domain.records import Event, Record, RecordState
@@ -99,6 +101,20 @@ class DynamoMembers:
 
     async def all(self, portfolio_id: str) -> list[Member]:
         return [load(i, Member) for i in await _every(self._table, keys.portfolio_pk(portfolio_id), keys.MEMBER)]
+
+
+class DynamoHousehold:
+    """The household's settings, its one `HOUSEHOLD` item (MA-110)."""
+
+    __slots__ = ("_table",)
+
+    def __init__(self, table: DynamoTable) -> None:
+        self._table = table
+
+    async def get(self, portfolio_id: str) -> HouseholdSettings | None:
+        k = keys.key(keys.portfolio_pk(portfolio_id), keys.household_sk())
+        item = await self._table.get(k, consistent_read=True)
+        return None if item is None else load(item, HouseholdSettings)
 
 
 class DynamoRecords:
@@ -296,6 +312,22 @@ class DynamoUnitOfWork:
         view = to_item(state, keys.key(pk, keys.view_sk(record.record_id)))
         unit.put_versioned({**view, VERSION: number(record.version)}, before)
         _event(unit, pk, record, event)
+        await self._commit(portfolio_id, unit, audit, change)
+
+    async def add_member(self, portfolio_id: str, member: Member, audit: AuditEvent, change: Change) -> None:
+        """A new `MEMBER#` item, only if none has its key: members are create-only here (MA-110)."""
+        pk = keys.portfolio_pk(portfolio_id)
+        unit = TransactWriteUnit(self._table, portfolio_id)
+        unit.put_new(to_item(member, keys.key(pk, keys.member_sk(member.member_id))))
+        await self._commit(portfolio_id, unit, audit, change)
+
+    async def put_household(
+        self, portfolio_id: str, settings: HouseholdSettings, audit: AuditEvent, change: Change
+    ) -> None:
+        """The household's `HOUSEHOLD` item, only if it has none: the item is create-only here (MA-110)."""
+        pk = keys.portfolio_pk(portfolio_id)
+        unit = TransactWriteUnit(self._table, portfolio_id)
+        unit.put_new(to_item(settings, keys.key(pk, keys.household_sk())))
         await self._commit(portfolio_id, unit, audit, change)
 
     async def _commit(self, portfolio_id: str, unit: TransactWriteUnit, audit: AuditEvent, change: Change) -> None:

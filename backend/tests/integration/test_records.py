@@ -15,8 +15,9 @@ import pytest
 from botocore.exceptions import ClientError, EndpointConnectionError
 
 from local import aws, config
-from mypaisa_agent.core.errors import DuplicateIdempotencyKeyError, NotFoundError, OptimisticLockError
+from mypaisa_agent.core.errors import ConflictError, DuplicateIdempotencyKeyError, NotFoundError, OptimisticLockError
 from mypaisa_agent.domain.audit import AuditAction, AuditEntity, AuditEvent
+from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import (
     EventType,
     FieldSpec,
@@ -29,12 +30,14 @@ from mypaisa_agent.domain.kinds import (
 )
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.records import EventDraft, EventSource
+from mypaisa_agent.domain.system import SystemActor
 from mypaisa_agent.registry import keys
 from mypaisa_agent.registry.client import DynamoTable, Item
 from mypaisa_agent.registry.errors import InvalidCursorError, SchemaVersionError
 from mypaisa_agent.registry.pagination import CursorCodec
 from mypaisa_agent.registry.records import (
     DynamoEventQueries,
+    DynamoHousehold,
     DynamoKinds,
     DynamoMembers,
     DynamoRecords,
@@ -772,3 +775,73 @@ async def test_the_table_itself_refuses_a_number_just_past_its_edges(stack: Stac
     raw = cast("DynamoDBClient", stack.client)
     with pytest.raises(ClientError, match="ValidationException"):
         raw.put_item(TableName=stack.table.table_name, Item={"pk": {"S": "EDGE"}, "sk": {"S": "x"}, "n": {"N": number}})
+
+
+# ---------- the household's own items, the system's alone (MA-110) ----------
+
+
+def audit_rows(items: list[Item]) -> list[dict[str, object]]:
+    return [from_attributes(i) for i in items if sk(i).startswith(keys.AUDIT) and sk(i) != keys.AUDIT_HEAD]
+
+
+async def test_a_member_added_by_the_system_is_one_transaction_with_its_audit_row(stack: Stack) -> None:
+    system = SystemActor(portfolio_id=PID)
+    newcomer = Member(member_id="newcomer", role=Role.MEMBER, display_name="Newcomer")
+    quiet = Member(member_id="quiet", role=Role.VIEWER)
+    before = len(audit_rows(await partition(stack)))
+    stack.clock.tick()
+    await stack.writes.add_member(system, newcomer, "seed:member:newcomer")
+    stack.clock.tick()
+    await stack.writes.add_member(system, quiet, "seed:member:quiet")
+    members = DynamoMembers(stack.table)
+    assert await members.get(PID, "newcomer") == newcomer
+    assert await members.get(PID, "quiet") == quiet, "a member with no display name reads back"
+    items = await partition(stack)
+    rows = audit_rows(items)
+    assert len(rows) == before + 2
+    assert [(r["actor"], r["via"], r["entity"], r["entity_id"]) for r in rows[-2:]] == [
+        ("system:migration", "migration", "member", "newcomer"),
+        ("system:migration", "migration", "member", "quiet"),
+    ]
+    (quiet_item,) = [i for i in items if sk(i) == keys.member_sk("quiet")]
+    assert "display_name" not in quiet_item
+    writes = [c for c in stack.client.calls if c[0] == "transact_write_items"]
+    assert len(writes[-1][1]["TransactItems"]) == 4, "the member, its idempotency key, its audit row and the head"
+    stack.clock.tick()
+    with pytest.raises(ConflictError):
+        await DynamoUnitOfWork(stack.table).add_member(
+            PID,
+            newcomer.model_copy(update={"role": Role.ADMIN}),
+            AuditEvent(
+                actor="system:migration",
+                via=EventSource.MIGRATION,
+                action=AuditAction.CREATE,
+                entity=AuditEntity.MEMBER,
+                entity_id="newcomer",
+            ),
+            Change(idempotency_key="seed:member:again", request_hash="h" * 64, at=stack.clock.now(), result={}),
+        )
+    assert await members.get(PID, "newcomer") == newcomer
+    assert len(audit_rows(await partition(stack))) == before + 2
+
+
+async def test_the_households_settings_are_written_once_with_their_audit_row(stack: Stack) -> None:
+    system = SystemActor(portfolio_id=PID)
+    settings = HouseholdSettings(default_growth_pct=Decimal(6), property_cagr_pct=Decimal("7.05"))
+    household = DynamoHousehold(stack.table)
+    assert await household.get(PID) is None
+    before = len(audit_rows(await partition(stack)))
+    stack.clock.tick()
+    await stack.writes.set_household(system, settings, "seed:household")
+    assert await household.get(PID) == settings
+    rows = audit_rows(await partition(stack))
+    assert [(r["actor"], r["entity"], r["entity_id"]) for r in rows[len(rows) - 1 :]] == [
+        ("system:migration", "household", PID)
+    ]
+    stack.clock.tick()
+    with pytest.raises(ConflictError):
+        await stack.writes.set_household(system, settings.model_copy(update={"default_growth_pct": Decimal(9)}), "k2")
+    with pytest.raises(DuplicateIdempotencyKeyError):
+        await stack.writes.set_household(system, settings, "seed:household")
+    assert await household.get(PID) == settings
+    assert len(audit_rows(await partition(stack))) == before + 1

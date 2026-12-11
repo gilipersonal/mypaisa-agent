@@ -2,15 +2,32 @@
 
 Only the household's owner or an admin writes. Every read is decided by `can_see` (`domain/access.py`): the
 household's owner and an admin see every record; a member sees their own and those of members who share their detail;
-a viewer sees only those of members who share their detail."""
+a viewer sees only those of members who share their detail.
+
+No member or principal id starts with `system:` (`SYSTEM_PREFIX`, in any case): that prefix names the system writing on
+its own account (`domain/system.py`, MA-110), so no member, and no authorizer, can pass for it."""
 
 from enum import StrEnum
+from typing import Annotated
 
-from pydantic import Field
+from pydantic import AfterValidator, Field
 
 from mypaisa_agent.domain.base import DomainModel
 
 ID_PATTERN = r'^[!"$-~]{1,128}$'  # printable ASCII, no space and no '#', as a key's id is (registry/keys.py)
+SYSTEM_PREFIX = "system:"  # names the system (§4.1's AuditEvent actor), never a member
+MAX_DISPLAY_NAME = 100
+
+
+def not_the_system(member_id: str) -> str:
+    """`member_id` unchanged, or a `ValueError` if it names the system: a member id never starts with `system:`."""
+    if member_id.casefold().startswith(SYSTEM_PREFIX):
+        msg = f"a member id never starts with {SYSTEM_PREFIX!r}"
+        raise ValueError(msg)
+    return member_id
+
+
+type MemberId = Annotated[str, Field(pattern=ID_PATTERN), AfterValidator(not_the_system)]
 
 
 class Role(StrEnum):
@@ -24,11 +41,14 @@ WRITERS = frozenset({Role.OWNER, Role.ADMIN})
 
 
 class Member(DomainModel):
-    """A person in one household. `share_detail` lets the other members see their records."""
+    """A person in one household. `share_detail` lets the other members see their records. `display_name` is the name
+    the household knows them by (§4.1), written by the seed (MA-110); a member with none is stored without it, so the
+    members MA-27 wrote still read back."""
 
-    member_id: str = Field(pattern=ID_PATTERN)
+    member_id: MemberId
     role: Role
     share_detail: bool = False
+    display_name: str | None = Field(default=None, min_length=1, max_length=MAX_DISPLAY_NAME)
 
     @property
     def writes(self) -> bool:
@@ -41,7 +61,8 @@ class Member(DomainModel):
 
 class Principal(DomainModel):
     """Who is asking, as the authorizer vouches for them: a member id in one household. Their role is never taken from
-    the caller; the services read it from the household's members."""
+    the caller; the services read it from the household's members. No authorizer can vouch for a member named as the
+    system: its id never starts with `system:`."""
 
     portfolio_id: str = Field(pattern=ID_PATTERN)
-    member_id: str = Field(pattern=ID_PATTERN)
+    member_id: MemberId

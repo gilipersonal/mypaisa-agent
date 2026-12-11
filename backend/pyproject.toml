@@ -142,6 +142,7 @@ source_modules = [
     "mypaisa_agent.registry",
     "mypaisa_agent.domain",
     "mypaisa_agent.core",
+    "mypaisa_agent.seed",
 ]
 forbidden_modules = ["fastapi", "starlette", "mangum", "uvicorn"]
 
@@ -163,9 +164,10 @@ type = "forbidden"
 source_modules = ["mypaisa_agent.registry"]
 forbidden_modules = ["mypaisa_agent.api", "mypaisa_agent.services"]
 
-# Only the composition root imports the registry (MA-270, R1-d1). Nothing in api or core does today; the composition
-# root, api/container.py, comes with MA-388 and gets its own `ignore_imports` line on this contract then, so every
-# other module of api and core stays held to it.
+# Only the composition roots import the registry (MA-270, R1-d1): api/container.py (MA-388) and the seed's wiring,
+# seed/wiring.py (MA-110), which sits outside api and core. Nothing in api or core does today; api/container.py gets
+# its own `ignore_imports` line on this contract when MA-388 brings it, so every other module of api and core stays
+# held to it.
 [[tool.importlinter.contracts]]
 name = "The api and core never import the registry (MA-270; the composition root, MA-388, will be the one exception)"
 type = "forbidden"
@@ -242,3 +244,29 @@ source_modules = [
     "mypaisa_agent.core",
 ]
 forbidden_modules = ["mypaisa_agent.wealth"]
+
+# The seed is a laptop tool and its own composition root (MA-110): nothing in the app imports it, so no handler can
+# reach its system writes, its guards or its wiring. Proved by a planted import in tests/unit/test_layer_contracts.py.
+[[tool.importlinter.contracts]]
+name = "Nothing imports the seed (MA-110)"
+type = "forbidden"
+source_modules = [
+    "mypaisa_agent.api",
+    "mypaisa_agent.services",
+    "mypaisa_agent.repositories",
+    "mypaisa_agent.registry",
+    "mypaisa_agent.domain",
+    "mypaisa_agent.wealth",
+    "mypaisa_agent.core",
+]
+forbidden_modules = ["mypaisa_agent.seed"]
+
+# The api never acts as the system (MA-110): it names no SystemActor, so a request writes only as the member the
+# authorizer vouches for. The api imports the services, which import the actor, so only a direct import is a breach.
+# Proved by a planted import in tests/unit/test_layer_contracts.py.
+[[tool.importlinter.contracts]]
+name = "The api never acts as the system (MA-110)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.api"]
+forbidden_modules = ["mypaisa_agent.domain.system"]
+allow_indirect_imports = true

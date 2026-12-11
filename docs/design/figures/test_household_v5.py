@@ -386,6 +386,94 @@ class RolledForward(unittest.TestCase):
         self.assertEqual(len([a for a in self.data['assets'] if a['id'] not in V4_ASSET_IDS]), 77)
 
 
+class Flows(unittest.TestCase):
+    """MA-110: a record's own dated flows, in the form the seed reads (Arun's answers A1 and A2, 11 Dec 2026)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load(V5)
+        cls.by_id = {r['id']: r for r in cls.data['assets'] + cls.data['debts']}
+        cls.tmp = tempfile.TemporaryDirectory()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def check_copy(self, data: dict, name: str) -> subprocess.CompletedProcess:
+        path = Path(self.tmp.name) / f'{name}.json'
+        path.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding='utf-8')
+        return run(str(TOOL), 'check', str(path))
+
+    def test_ma110_ppfas_flows_are_its_46_monthly_sips(self):
+        """MA-110 (Arun's answer A2, 11 Dec 2026): ppfas's flows are its SIP, derived for this made-up set only:
+        ₹10,000 put in on the 10th of every month from Jan 2023 to Oct 2026, 46 pay-ins adding up to what it says was
+        invested, whose XIRR with its value on the day its growth runs to is its 10.69%. Every other record's flows
+        stay empty."""
+        a = self.by_id['ppfas']
+        g = a['growth']
+        flows = g['flows']
+        self.assertEqual(len(flows), 46)
+        self.assertEqual(flows[0], ['2023-01-10', 10000])
+        self.assertEqual(flows[-1], ['2026-10-10', 10000])
+        days = [date.fromisoformat(d) for d, _ in flows]
+        self.assertEqual({d.day for d in days}, {10})
+        self.assertEqual(len({(d.year, d.month) for d in days}), 46)
+        self.assertEqual(sum(amount for _, amount in flows), a['invested'])
+        end = date.fromisoformat(g['to'])
+        cash = [(d, -amount) for d, (_, amount) in zip(days, flows)] + [(end, a['value'])]
+
+        def npv(r: float) -> float:
+            return sum(v / (1 + r) ** ((d - days[0]).days / 365.25) for d, v in cash)
+
+        lo, hi = -0.99, 10.0  # this test's own XIRR: 365.25-day years, by bisection
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if npv(mid) > 0 else (lo, mid)
+        self.assertEqual(round(mid, 4), g['rate'])
+        self.assertEqual(g['rate'], 0.1069)
+        others = [x['id'] for x in self.data['assets'] if x['id'] != 'ppfas' and x['growth'].get('flows')]
+        self.assertEqual(others, [])
+
+    def test_ma110_check_reads_both_flow_forms_and_refuses_any_other(self):
+        """MA-110 (Arun's answer A1, 11 Dec 2026): a flow is [date, amount], [date, amount, units] or
+        {date, amount, units?}, positive put in and negative taken out; check passes each form, and refuses a zero
+        amount, a day that is not YYYY-MM-DD, any other shape, units that are not more than zero, and a day after the
+        clock's today, naming the flow's path and never its value."""
+        def with_flows(flows):
+            d = copy.deepcopy(self.data)
+            next(a for a in d['assets'] if a['id'] == 'nasdaq')['growth']['flows'] = flows
+            return d
+
+        where = next(i for i, a in enumerate(self.data['assets']) if a['id'] == 'nasdaq')
+        good = [['2024-05-01', 1200], ['2024-06-01', 1250.5, 3.25], ['2024-07-01', -400, 1],
+                {'date': '2024-08-01', 'amount': 300}, {'date': '2024-09-01', 'amount': -90.25, 'units': 0.5},
+                {'date': '2024-10-01', 'amount': 75, 'units': None}]
+        r = self.check_copy(with_flows(good), 'flows-both-forms')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        cases = [
+            ('zero', ['2024-05-01', 0], 'its amount is a number other than zero'),
+            ('amount-text', ['2024-05-01', '73519'], 'its amount is a number other than zero'),
+            ('day-shape', ['01/05/2024', 73519], 'its date is not a day, YYYY-MM-DD'),
+            ('no-such-day', ['2024-02-30', 73519], 'its date is not a day, YYYY-MM-DD'),
+            ('one-part', ['2024-05-01'], 'expected [date, amount]'),
+            ('four-parts', ['2024-05-01', 73519, 1, 2], 'expected [date, amount]'),
+            ('no-amount', {'date': '2024-05-01'}, 'expected [date, amount]'),
+            ('extra-key', {'date': '2024-05-01', 'amount': 73519, 'fee': 1}, 'expected [date, amount]'),
+            ('a-string', '2024-05-01 73519', 'expected [date, amount]'),
+            ('units-zero', ['2024-05-01', 73519, 0], 'its units are a number more than zero'),
+            ('units-negative', {'date': '2024-05-01', 'amount': -73519, 'units': -2}, 'its units are a number more'),
+            ('after-today', ['2026-12-03', 73519], "dated after the clock's today"),
+        ]
+        for name, flow, expect in cases:
+            with self.subTest(name):
+                r = self.check_copy(with_flows([['2024-04-01', 100], flow]), f'flow-{name}')
+                self.assertEqual(r.returncode, 1, name)
+                self.assertIn(f'$.assets[{where}]', r.stderr)
+                self.assertIn('growth.flows[1]', r.stderr)
+                self.assertIn(expect, r.stderr)
+                self.assertNotIn('73519', r.stderr)
+
+
 class Overlay(unittest.TestCase):
     """MA-378 AC2: the adapter from the owner's real file to the local overlay."""
 

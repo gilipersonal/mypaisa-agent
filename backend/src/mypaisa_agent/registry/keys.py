@@ -8,7 +8,10 @@ An id is non-empty, at most 128 characters of printable ASCII, and never holds `
 The questions asked of the history (MA-27) are each one Query: the table has no index, so each event is also written
 as small index items in the same transaction, keyed so the question is a `begins_with` or a `BETWEEN` on the sort key
 of one portfolio's partition. A date in a key is ISO (YYYY-MM-DD), so key order is date order. The key table is
-ARCHITECTURE §4.1."""
+ARCHITECTURE §4.1.
+
+The household's own settings are one item, `sk = HOUSEHOLD` (MA-110). No other prefix begins with `H`, so no
+`begins_with` read takes it in."""
 
 from datetime import UTC, date, datetime
 from typing import NamedTuple, TypedDict
@@ -27,6 +30,7 @@ KIND = "KIND#"
 MEMBER = "MEMBER#"
 AUDIT = "AUDIT#"
 AUDIT_HEAD = "AUDITHEAD"
+HOUSEHOLD = "HOUSEHOLD"  # the household's settings, one item per partition (MA-110)
 IDEMPOTENCY = "IDEMPOTENCY#"
 VIEW_RECORD = "VIEW#RECORD#"  # a record's folded state
 TXN = "TXN#"  # every transaction, by date
@@ -146,6 +150,10 @@ def audit_sk(ts: datetime, seq: int) -> str:
 
 def audit_head_sk() -> str:
     return AUDIT_HEAD
+
+
+def household_sk() -> str:
+    return HOUSEHOLD
 
 
 def idempotency_sk(idempotency_key: str) -> str:

@@ -9,6 +9,7 @@ from datetime import date, datetime
 from typing import Protocol
 
 from mypaisa_agent.domain.audit import AuditEvent
+from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import AttrValue, EventType, KindSpec
 from mypaisa_agent.domain.members import Member
 from mypaisa_agent.domain.records import Event, Record, RecordState
@@ -65,6 +66,12 @@ class MemberRepository(Protocol):
     async def get(self, portfolio_id: str, member_id: str) -> Member | None: ...
 
     async def all(self, portfolio_id: str) -> list[Member]: ...
+
+
+class HouseholdRepository(Protocol):
+    async def get(self, portfolio_id: str) -> HouseholdSettings | None:
+        """The household's settings, its HOUSEHOLD item (MA-110); `None` if none has been written."""
+        ...
 
 
 class RecordRepository(Protocol):
@@ -178,4 +185,16 @@ class UnitOfWork(Protocol):
     ) -> None:
         """Append `event` and write `record` and `state` at `record.version`, only if the stored record is still at
         the version before it."""
+        ...
+
+    async def add_member(self, portfolio_id: str, member: Member, audit: AuditEvent, change: Change) -> None:
+        """A new MEMBER# item with its audit row; a `ConflictError` if the member exists. Members are create-only here
+        (MA-110); the stories that change members bring their updates."""
+        ...
+
+    async def put_household(
+        self, portfolio_id: str, settings: HouseholdSettings, audit: AuditEvent, change: Change
+    ) -> None:
+        """The household's new HOUSEHOLD item with its audit row; a `ConflictError` if it exists. The item is
+        create-only here (MA-110)."""
         ...

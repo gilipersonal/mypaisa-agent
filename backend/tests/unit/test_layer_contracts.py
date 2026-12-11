@@ -20,6 +20,8 @@ BOTO3_RULE = "Services, repositories, domain and core never import boto3"
 WEALTH_RULE = "Wealth imports only the domain"
 WEALTH_CALLERS_RULE = "Domain, repositories, registry and core never import the wealth maths"
 HTTP_RULE = "Only the api layer knows HTTP"
+SEED_RULE = "Nothing imports the seed (MA-110)"
+SYSTEM_RULE = "The api never acts as the system (MA-110)"
 
 
 def lint(tree: Path) -> subprocess.CompletedProcess[str]:
@@ -131,6 +133,42 @@ def test_the_domain_ports_registry_or_core_importing_the_wealth_maths_breaks_its
 @pytest.mark.parametrize("line", ["import fastapi", "from starlette import status"])
 def test_the_registry_importing_fastapi_or_starlette_breaks_the_http_rule(tree: Path, line: str) -> None:
     plant(tree / "src/mypaisa_agent/registry/keys.py", line)
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, HTTP_RULE)
+
+
+# ---------- the seed (MA-110): nothing imports it, it knows no HTTP, and the api never acts as the system ----------
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "src/mypaisa_agent/services/records.py",
+        "src/mypaisa_agent/api/app.py",
+        "src/mypaisa_agent/registry/records.py",
+        "src/mypaisa_agent/domain/members.py",
+        "src/mypaisa_agent/core/errors.py",
+    ],
+)
+def test_importing_the_seed_breaks_its_rule(tree: Path, planted: str) -> None:
+    plant(tree / planted, "import mypaisa_agent.seed")
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, SEED_RULE)
+    assert not broken(done.stdout, SYSTEM_RULE)
+
+
+def test_the_api_naming_the_system_actor_breaks_its_rule(tree: Path) -> None:
+    plant(tree / "src/mypaisa_agent/api/routers/health.py", "from mypaisa_agent.domain.system import SystemActor")
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, SYSTEM_RULE)
+    assert not broken(done.stdout, SEED_RULE)
+
+
+def test_the_seed_importing_fastapi_breaks_the_http_rule(tree: Path) -> None:
+    plant(tree / "src/mypaisa_agent/seed/plan.py", "import fastapi")
     done = lint(tree)
     assert done.returncode == 1
     assert broken(done.stdout, HTTP_RULE)

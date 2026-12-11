@@ -71,13 +71,15 @@ registry (boto3: DynamoDB, later S3, SSM)  implements the ports; only the compos
 | Adapters | `registry/` (MA-270, MA-27) | Built (MA-270): `keys.py`, `serde.py` (each field read from the model, so a `Decimal` stays a number, no float at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its hash-chained audit row), `pagination.py` (HMAC-signed cursors; the key's SSM parameter is MA-392). Built (MA-27): `records.py`, one class per records port (kinds, members, records, the history's questions, the unit of work), storing the records, kinds, events and views modelled in `domain/`; the one write service is `services/records.py`, with a minimal `AuditEvent` (`domain/audit.py`) that MA-28 completes. Planned: the rates port (MA-388) | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
 | Services | `services/` | The use cases. Built (MA-27): `RecordWriteService` (`services/records.py`), `RecordQueryService` (`services/record_queries.py`). Planned (MA-388): Overview, OwnOwe, Rates; H2's correction route calls the one write service. Each takes its ports by constructor and returns domain objects. They know nothing of HTTP | `repositories`, `wealth`, `domain`, `core` |
 | Api | `api/` | Routers under `/v1/`, request and response schemas apart from the domain, dependency providers, RFC 9457 problems | everything above |
-| Composition root | `api/container.py` (new, Planned: MA-388) | Builds the one `Container` for the environment, holding every port's adapter | `registry` (the only module that will) |
+| Composition root | `api/container.py` (new, Planned: MA-388) | Builds the one `Container` for the environment, holding every port's adapter | `registry` (the api's only module that will; the seed's `seed/wiring.py` is the other root, MA-110) |
 
 `lint-imports` contracts since MA-270, and the wealth contracts since MA-27: domain, services and repositories never
 import the registry; the registry never imports api or services; api and core never import the registry; services,
 repositories, domain and core never import boto3 or botocore; `wealth` imports only `domain` (MA-27); `domain`,
-`repositories`, `registry` and `core` never import `wealth` (MA-27). Planned (MA-388): the composition root
-`api/container.py` will be the one module that imports the registry. A breach fails the backend gate.
+`repositories`, `registry` and `core` never import `wealth` (MA-27); nothing imports the seed, `mypaisa_agent.seed`
+(MA-110); the api never imports `domain/system.py` directly (MA-110). Planned (MA-388): the composition root
+`api/container.py` will be the api's one module that imports the registry; the seed's wiring, `seed/wiring.py`, is the
+other composition root and imports it since MA-110. A breach fails the backend gate.
 
 ## 4. Dependency injection
 
@@ -136,19 +138,27 @@ household.
   names its valuation method, its grouping (class, liquidity, country) and which fields are editable.
   `kindOf`'s rule (MA-383) becomes each kind's `grouping.class`, so the maths keeps no list of kinds in code.
 - **Records are documents and history is events.** Each v5 asset and debt becomes a `Record` with its owners and
-  shares. Its figure goes in an opening event, `balance_checkpoint` or `valuation`, dated v5's clock
-  (2 Dec 2026). A record's state is the fold of its events through its kind's handler.
+  shares. It opens on its earliest dated figure or flow (a purchase, a deposit's principal, a loan as drawn); its
+  dated valuations, flows and overpayments follow, as section 12 says; a deposit or policy past its maturity takes a
+  `maturity` event and is `matured` (Arun, 11 Dec 2026: "Status matured"); and its figure comes last, on the day
+  the file says it is for (else v5's clock, 2 Dec 2026). A record's state is the fold of its events through its
+  kind's handler.
 - **Figures are views.** H1 computes them on read: 103 records (93 assets, 10 debts) take well under a millisecond. The materialised
   `NetWorth` view arrives with MA-94's daily series (phase 3), once prices and the nightly job do (H3).
-- **The seed (MA-110)** will be `python -m mypaisa_agent.seed --target local|dev`. It will read
-  `docs/design/figures/household-v5.json`, the web app's default figure set since MA-380, made-up figures in the real
-  household's shape, and write through MA-27's write service, so it comes after MA-27 in phase 2 (Arun, 10 Dec 2026),
-  and every seeded row has its audit row (`actor: system:migration`, `via: migration`). Dev is
-  seeded only through `scripts/seed.sh dev` (`.claude/rules/aws-changes.md`). Your real figures never go to dev
+- **The seed (MA-110)** is `python -m mypaisa_agent.seed --target local|dev`, run only by `scripts/seed.sh local|dev`.
+  It reads `docs/design/figures/household-v5.json`, the web app's default figure set since MA-380, made-up figures in
+  the real household's shape, and writes through MA-27's write service as the system actor, so it comes after MA-27
+  in phase 2 (Arun, 10 Dec 2026), and every seeded row has its audit row (`actor: system:migration`, `via:
+  migration`): the 26 kinds, the members, the household's settings (its `HOUSEHOLD` item: the default growth rate and
+  the property CAGR) and the 103 records with their history. Assets and debts only (Arun, 11 Dec 2026): salary
+  history comes with MA-96, EMIs paid with MA-209 and MA-204, statements with MA-210. A second run writes nothing,
+  and nothing is wiped: a reseed on the laptop is `stack.sh reset`, `up`, then `seed`. Dev is seeded only through
+  `scripts/seed.sh dev` (`.claude/rules/aws-changes.md`), and not yet: its first run waits for Arun's word (11 Dec
+  2026: "Not yet, laptop only"). Your real figures never go to dev
   or the repo: they reach prod only through the app's Excel importer (MA-111).
-- **Keys (single table).** As built by MA-270 and MA-27, the key table in `ARCHITECTURE.md` §4.1: `pk =
+- **Keys (single table).** As built by MA-270, MA-27 and MA-110, the key table in `ARCHITECTURE.md` §4.1: `pk =
   PORTFOLIO#<id>`, with `sk = RECORD#<id>`, `VIEW#RECORD#<id>`, `EVENT#<record>#<seq>`, `KIND#<kind>#<version>`,
-  `MEMBER#<id>`, the event's index items (`TXN#`, `OWNTXN#`, `RECTXN#`, `TYPETXN#`, `RECVAL#`, `BYACTOR#`),
+  `MEMBER#<id>`, `HOUSEHOLD` (MA-110), the event's index items (`TXN#`, `OWNTXN#`, `RECTXN#`, `TYPETXN#`, `RECVAL#`, `BYACTOR#`),
   `AUDIT#<ts>#<seq>`, `AUDITHEAD` and `IDEMPOTENCY#<key>`. Every read stays in the household's partition, by key or by Query, and
   a `Scan` is refused in code.
 
@@ -174,8 +184,7 @@ only.
 About 0.9 GB to download the first time, all of it from Docker Hub, Amazon's public ECR and GitHub's registry.
 
 - **`scripts/local/stack.sh up | down | reset | seed | check | ps | logs`** starts and stops the stack, empties a
-  database, seeds it (through MA-110's seed, once MA-27's records exist; until then `seed` exits 3 and loads
-  nothing), checks it, shows its containers and follows the logs. `check` reads only: it proves each service answers
+  database, seeds it (through MA-110's seed, `scripts/seed.sh local`), checks it, shows its containers and follows the logs. `check` reads only: it proves each service answers
   and runs the chat journey, matched to its own message, through them. Only `ddb` and `api` have health checks, so
   `up` waits for those two to be healthy and for the others to have started. DynamoDB Local's data lives in a named
   volume, so `down` and `up` keep it; S3's and the queues' data last until `down`.
@@ -203,17 +212,17 @@ About 0.9 GB to download the first time, all of it from Docker Hub, Amazon's pub
     Hub; moto covers S3).
 - **IAM and throughput limits** are not simulated either. H4 runs the integration tests once against dev's real
   resources.
-- **Two databases, kept apart** (Arun, 10 Dec 2026: "My real file, laptop only"). The default volume will hold
-  household-v5; agents, tests and CI use only it. The owner's volume, `mypaisa-local-ddb-owner`, will hold his own
+- **Two databases, kept apart** (Arun, 10 Dec 2026: "My real file, laptop only"). The default volume holds
+  household-v5; agents, tests and CI use only it. The owner's volume, `mypaisa-local-ddb-owner`, holds his own
   figures and names, seeded by `stack.sh seed --owner` from his git-ignored `.local/household-local.json` at run
-  time, once MA-110 builds the seed; while it is up, DynamoDB Local serves it on 127.0.0.1:8000 with no sign-in.
+  time, through MA-110's seed; while it is up, DynamoDB Local serves it on 127.0.0.1:8000 with no sign-in.
   Only he runs it: `--owner` needs an interactive terminal and is refused inside Claude Code and its agents;
-  `seed --owner` refuses unless the owner's volume is up, and plain `seed` refuses while it is. The seed's refusals
-  of an endpoint that is not loopback and of any environment but `local` are MA-110's to build. The owner's database
+  `seed --owner` refuses unless the owner's volume is up, and plain `seed` refuses while it is. The seed refuses
+  an endpoint that is not loopback and any environment but `local` (MA-110, `seed/guards.py`). The owner's database
   is found by its volume, whatever the compose project's name; `stack.sh check`, the backend gate and the
   integration tests' conftest refuse while it is up, and shell tests with a fake `docker` prove each refusal. No
   agent reads the file or runs that seed, and nothing from it reaches the repo or AWS. `stack.sh up --owner` serves
-  his volume; plain `up` serves household-v5's. Home shows real figures only once MA-110 and MA-388 land. The
+  his volume; plain `up` serves household-v5's. Home shows real figures once MA-388 lands. The
   threat model carries it as part of asset A12.
 - **MA-387** carries this (Phase 0, MA-9, beside MA-198). It is built first, before MA-270, because MA-270's tests
   need `ddb`.

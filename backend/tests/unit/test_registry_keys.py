@@ -185,3 +185,14 @@ def test_an_index_key_checks_its_ids() -> None:
         keys.owner_txn_sk("m#1", DAY, "r1", 1)
     with pytest.raises(InvalidKeyError):
         keys.type_txn_prefix("")
+
+
+def test_the_households_settings_are_one_item_no_prefix_read_takes_in() -> None:
+    """MA-110: `HOUSEHOLD` is the household's settings, and no `begins_with` read of another prefix takes it in."""
+    assert keys.household_sk() == "HOUSEHOLD"
+    prefixes = [
+        value for name, value in vars(keys).items() if name.isupper() and isinstance(value, str) and value.endswith("#")
+    ]
+    assert len(prefixes) >= 13, prefixes
+    assert not [p for p in prefixes if keys.household_sk().startswith(p) or p.startswith(keys.household_sk())]
+    assert not keys.household_sk().startswith(keys.audit_head_sk())

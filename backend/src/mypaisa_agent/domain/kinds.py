@@ -6,6 +6,7 @@ The valuation methods and the event types are a fixed, tested library (`wealth/`
 value a record or an event holds is one of four shapes, `AttrValue`, so it goes to the table and comes back as it went:
 money is `Money`, a decimal, a rate or an int is a `Decimal`, a date is its ISO string, text is a `str`."""
 
+import re
 from collections.abc import Mapping
 from datetime import date, datetime
 from decimal import Clamped, Context, Decimal, DecimalException, Inexact, Overflow, Rounded, Underflow
@@ -21,6 +22,7 @@ NAME_PATTERN = r"^[a-z][a-z0-9_]{0,63}$"
 COUNTRY_PATTERN = r"^[A-Z]{2}$"  # ISO 3166-1 alpha-2, by its shape
 MAX_TEXT = 500
 MAX_RATE = Decimal(100)
+MONTH_PATTERN = re.compile(r"[0-9]{4}-(0[1-9]|1[0-2])")  # "YYYY-MM", ASCII digits only, matched in full
 
 # The figure is not a field of the kind: an opening, a valuation or a correction carries it as `value`, and a
 # correction names the field it corrects in `field`.
@@ -70,6 +72,7 @@ class FieldType(StrEnum):
     TEXT = "text"
     INT = "int"
     BOOL = "bool"
+    MONTH = "month"  # a calendar month, "YYYY-MM": a loan's planned payoff, a BNPL's last month (MA-110)
 
 
 class ValuationMethod(StrEnum):
@@ -77,6 +80,18 @@ class ValuationMethod(StrEnum):
 
     LAST_FIGURE = "last_figure"
     FIXED_MATURITY = "fixed_maturity"
+
+
+class GrowthMethod(StrEnum):
+    """How a kind's records grow (home-slice-design §12). Each kind names its method (MA-110); the household's rates
+    for `xirr_or_default` and `valuation_cagr` are data, in its HOUSEHOLD item (`domain/household.py`). Planned
+    (MA-217): `wealth/returns.py` works the growth out."""
+
+    XIRR_OR_DEFAULT = "xirr_or_default"
+    FIXED_MATURITY = "fixed_maturity"
+    VALUATION_XIRR = "valuation_xirr"
+    VALUATION_CAGR = "valuation_cagr"
+    NONE = "none"
 
 
 class Liquidity(StrEnum):
@@ -141,7 +156,7 @@ class FieldSpec(DomainModel):
 
     def coerce(self, value: object, ccy: Currency) -> AttrValue:
         """`value` in this field's stored shape, or a `KindViolation` naming the field. Money is in the record's
-        currency; a rate is from 0 to 100; an int is whole; a date is a date or its ISO string."""
+        currency; a rate is from 0 to 100; an int is whole; a date is a date or its ISO string; a month is "YYYY-MM"."""
         if value is None:
             msg = f"{self.name} has no value"
             raise KindViolation(msg)
@@ -160,6 +175,8 @@ class FieldSpec(DomainModel):
                 if not isinstance(value, bool):
                     self._refuse("true or false")
                 return value
+            case FieldType.MONTH:
+                return self._month(value)
 
     def _refuse(self, what: str) -> NoReturn:
         msg = f"{self.name} is {what}"
@@ -187,6 +204,11 @@ class FieldSpec(DomainModel):
             self._refuse("a rate from 0 to 100")
         return number
 
+    def _month(self, value: object) -> str:
+        if not isinstance(value, str) or MONTH_PATTERN.fullmatch(value) is None:
+            self._refuse("a month, YYYY-MM")
+        return value
+
     def _date(self, value: object) -> str:
         day: date | None = None
         if isinstance(value, date) and not isinstance(value, datetime):
@@ -210,7 +232,7 @@ class Grouping(DomainModel):
 
 
 class KindSpec(DomainModel):
-    """One version of one kind of asset or debt."""
+    """One version of one kind of asset or debt. `growth` defaults to `none`, so the specs MA-27 wrote still read."""
 
     kind: str = Field(pattern=NAME_PATTERN)
     version: int = Field(ge=1)
@@ -219,6 +241,7 @@ class KindSpec(DomainModel):
     valuation: ValuationMethod
     events: tuple[EventType, ...]
     grouping: Grouping
+    growth: GrowthMethod = GrowthMethod.NONE
 
     @model_validator(mode="after")
     def _consistent(self) -> KindSpec:

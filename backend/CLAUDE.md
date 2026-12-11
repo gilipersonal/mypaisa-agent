@@ -32,6 +32,9 @@ backend/src/mypaisa_agent/
                   imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
+  seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop, written through the write
+                  service as the system; the kinds as data (kinds.json), a pure plan, the guards, its own wiring.
+                  Run only through scripts/seed.sh local|dev; nothing imports it
 ```
 
 - **Imports point one way:** `api -> services -> repositories -> domain`. Only `api` imports FastAPI or Starlette;
@@ -39,9 +42,16 @@ backend/src/mypaisa_agent/
   repositories never import the registry; the registry never imports api or services; api and core never import the
   registry; services, repositories, domain and core never import boto3 or botocore; `wealth` imports only `domain`
   (MA-27); `domain`, `repositories`, `registry` and `core` never import `wealth` (MA-27); the services call it.
-  `lint-imports` enforces every one of these today. Planned (MA-388): the composition root `api/container.py` will be
-  the one module that imports the registry.
+  Nothing imports `seed` (MA-110), and `seed` knows no HTTP; its `seed/wiring.py` is the seed's composition root, the
+  one module of it that imports the registry and boto3. The api never imports `domain/system.py` (MA-110), so no
+  request can act as the system. `lint-imports` enforces every one of these today. Planned (MA-388): the composition
+  root `api/container.py` will be the api's one module that imports the registry.
 - **Controllers stay thin:** parse, call one service, shape the response. No business rule in a router.
+- **The system writes as itself, and only the seed does** (MA-110): a write is made by a member (a `Principal`) or by
+  the system (`domain/system.py`'s `SystemActor`, recorded as `system:migration`). The write service keeps the two
+  apart: no member id starts with `system:`, the system's drafts say `migration` and nothing else, and a member's
+  never say `migration` or `system` (`SystemOnlyError`). Adding a member directly and setting the household's
+  settings are the system's alone until the stories that change members bring their own writes (MA-32).
 - **Services know nothing of HTTP:** they raise `NotFoundError`, `ConflictError`, `ForbiddenError`,
   `UnavailableError` or `InvalidInputError` (400: what the caller sent cannot be read, such as a tampered cursor or a
   malformed id), subclassing them for a sharper `code`; `api/problems.py` maps each to its status.

@@ -19,11 +19,12 @@ import json
 import re
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 # --- The schema ------------------------------------------------------------------------------------------------------
 # A spec is: 'str' | 'num' | 'bool' | ('null', spec) | ('list', spec) | ('map', spec) | ('tuple', [spec, ...])
-#          | ('enum', [values]) | ('obj', {key: (spec, required)})
+#          | ('enum', [values]) | ('obj', {key: (spec, required)}) | ('flow',)
 
 GROWTH_METHODS = ['fixed_maturity', 'xirr', 'default', 'valuation_xirr', 'valuation_cagr', 'none']
 ASSET_KINDS_V5 = ['cash', 'savings_account', 'share', 'fixed_deposit', 'endowment', 'mutual_fund', 'property',
@@ -44,11 +45,19 @@ NUM, STR, BOOL = 'num', 'str', 'bool'
 NSTR, NNUM = ('null', STR), ('null', NUM)
 STRS = ('list', STR)
 FLOWS = ('list', ('tuple', [STR, NUM]))
+# One dated flow of a record's own (MA-110, Arun's answer of 11 Dec 2026: "mainly I will give date and amount.. units
+# are not mandatory"): [date, amount], [date, amount, units] or {"date", "amount", "units"?}. The date is YYYY-MM-DD and
+# the amount is in the record's currency, positive for money put in (a pay-in: a contribution, or a buy with units) and
+# negative for money taken out (a pay-out: a withdrawal, or a sell with units); never zero. Units, when given, are more
+# than zero. The seed (backend/src/mypaisa_agent/seed/plan.py) reads the same shape.
+FLOW = ('flow',)
+FLOW_KEYS = {'date', 'amount', 'units'}
+ISO_DAY = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 SHARE = ('tuple', [STR, NUM])
 OWN = obj({'own': NUM, 'owe': NUM, 'net': NUM})
 
 GROWTH = obj({'method': ('enum', GROWTH_METHODS), 'rate': NNUM}, {
-    'from': NSTR, 'to': NSTR, 'note': STR, 'flows': STRS,
+    'from': NSTR, 'to': NSTR, 'note': STR, 'flows': ('list', FLOW),
     'value_until_maturity': NUM, 'at_maturity': NNUM, 'contract_rate': NNUM,
     'maturity_irr': obj({'rate': NUM, 'cashflows': FLOWS}, {'flows': STRS, 'note': STR}),
     'valuations': NUM, 'cashflows': FLOWS,
@@ -147,6 +156,42 @@ def _is_num(v) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def flow_parts(value):
+    """A flow's (date, amount, units), units None when not given; None when it is neither form."""
+    if isinstance(value, list) and len(value) in (2, 3):
+        return value[0], value[1], value[2] if len(value) == 3 else None
+    if isinstance(value, dict) and {'date', 'amount'} <= set(value) <= FLOW_KEYS:
+        return value['date'], value['amount'], value.get('units')
+    return None
+
+
+def is_day(text) -> bool:
+    """A calendar day written YYYY-MM-DD."""
+    if not isinstance(text, str) or not ISO_DAY.match(text):
+        return False
+    try:
+        date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
+
+
+def flow_faults(value, path: str) -> list[str]:
+    """Each fault in one flow, by its path; never its value."""
+    parts = flow_parts(value)
+    if parts is None:
+        return [f'{path}: expected [date, amount], [date, amount, units] or {{date, amount, units}}']
+    day, amt, units = parts
+    errors = []
+    if not is_day(day):
+        errors.append(f'{path}: its date is not a day, YYYY-MM-DD')
+    if not _is_num(amt) or amt == 0:
+        errors.append(f'{path}: its amount is a number other than zero (positive put in, negative taken out)')
+    if units is not None and (not _is_num(units) or units <= 0):
+        errors.append(f'{path}: its units are a number more than zero')
+    return errors
+
+
 def validate(value, spec, path: str, errors: list[str]) -> None:
     """Type-check `value` against `spec`; every fault is appended to `errors` with its key path."""
     if spec == STR:
@@ -161,6 +206,8 @@ def validate(value, spec, path: str, errors: list[str]) -> None:
     elif spec[0] == 'null':
         if value is not None:
             validate(value, spec[1], path, errors)
+    elif spec[0] == 'flow':
+        errors.extend(flow_faults(value, path))
     elif spec[0] == 'enum':
         if value not in spec[1]:
             errors.append(f'{path}: {value!r} is not one of {spec[1]}')
@@ -274,6 +321,13 @@ def check(data) -> list[str]:
             if 'paid_from' in r:
                 need_member(r['paid_from'], f'{where}.paid_from')
             need_record(r.get('linked'), f'{where}.linked')
+
+    today = data['clock']['today']
+    for i, a in enumerate(data['assets']):
+        for j, flow in enumerate(a.get('growth', {}).get('flows', [])):
+            day = flow_parts(flow)[0]
+            if is_day(today) and day > today:
+                errors.append(f'$.assets[{i}] ({a["id"]}).growth.flows[{j}]: dated after the clock\'s today')
 
     policy = data['growth_policy']['classes']
     method_class = {'fixed_maturity': 'fixed_maturity', 'xirr': 'xirr_or_default', 'default': 'xirr_or_default',
