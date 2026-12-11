@@ -138,4 +138,43 @@ Contrast and 25% brightness, WebKit, the keyboard order and motion at full frame
 
 ## The pick
 
-Picked: (waiting for Arun)
+Picked: **2c · A method chip on every XIRR, the working in a popover**, by Arun on Fri 11 Dec 2026: "2c: Method chip
+on every XIRR" (not the recommended 2a). Every XIRR wears a chip, From pay-ins, From valuations or Default (amber), in
+the list and on the record; the chip opens the working in a popover at 1440 and a sheet on a phone; the kind lines
+count the methods, and the summary gains "How each XIRR is worked out", which counts them.
+
+His answers to the two questions above, the same day:
+
+- **A pension's XIRR over its valuations counts its contributions as growth:** "Show it, with a footnote". The 18.8%
+  over Akash's two dated valuations is shown, with the footnote under the working that whatever was paid in between
+  the two valuations counts as growth.
+- **A pension's default words:** "Say 'an earlier valuation'". A pension with fewer than two dated valuations keeps
+  the default figure, 6% a year, but its last sentence asks for an earlier valuation instead of "Add a pay-in with its
+  date". The words, exactly, wherever such a pension is drawn or built:
+
+  > No second dated valuation is on record, so this uses the household's default growth of 6% a year. Send an earlier
+  > statement with its date and the real XIRR replaces it.
+
+  These are the words Arun was shown with the option he picked ("For a pension: '...Send an earlier statement with its
+  date and the real XIRR replaces it.'"), so the boards use "statement"; an earlier statement is how an earlier
+  valuation arrives.
+
+  Every other kind that takes the default keeps §12's `default` row's words exactly. The offer under the pension's
+  words stays "Send MyPaisa an earlier statement".
+
+The pick gave no answer to the other two (three valuations or more; "6% or 6.0%"): the boards keep the two
+valuations the set holds, and "6%", as drawn.
+
+Carried out:
+
+- On this round's board, 2c's two frames of a pension with one valuation (`2c · Browser · A pension with one valuation,
+  the default · Dark` and `..., phone · Light`) now say the pension's words; 2a and 2b, not picked, stay as shown.
+  The board's plan line records the pick, and 2c carries a Picked mark beside 2a's Recommended.
+- The picked spec, `docs/design/app-v1/Web v4 · Assets and debts 1a.dc.html` (plan-sync rule 4), carries 2c: a new
+  part, "How each XIRR is worked out, as picked in round 2 (2c)" (groups 23 to 27, sixteen frames on household-v5),
+  and the chip on every record of the 1a frames that takes an XIRR (household-v4): Parag Parikh From pay-ins, its
+  working moved from the in-place panel into the chip's popover (a sheet on a phone); every other investment, the PPF,
+  the SIPP and the workplace pension valued once at the Default, the "No buy history" chip and the pension's "no
+  return is shown" giving way to it; the Investments and Pensions lines counting the methods; and the summary's new
+  card in the two-pane frames. No existing caption or canvas title changed. The iPhone and iPad boards follow when
+  iOS starts.
