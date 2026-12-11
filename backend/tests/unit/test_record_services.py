@@ -6,6 +6,7 @@ from decimal import Decimal
 from typing import override
 
 import pytest
+from pydantic import ValidationError
 
 from mypaisa_agent.core.errors import (
     AuditChainMismatchError,
@@ -19,7 +20,7 @@ from mypaisa_agent.core.errors import (
     OptimisticLockError,
 )
 from mypaisa_agent.domain.audit import AuditAction, AuditEntity
-from mypaisa_agent.domain.kinds import EventType
+from mypaisa_agent.domain.kinds import EventType, KindSpec
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.records import EventDraft, EventSource, Owner, RecordDraft, RecordStatus
 from mypaisa_agent.registry.serde import attributes
@@ -768,3 +769,120 @@ async def test_a_page_with_no_mark_for_an_event_is_a_loud_failure(world: World, 
         await reads.household_transactions(as_principal(MEERA), *EVER, limit=1)
     assert len((await reads.household_transactions(as_principal(ARUN), *EVER, limit=3)).events) == 3
     assert interleaved
+
+
+# ---------- numbers written exactly, numbers in the table's range, a view behind its record (MA-27 round 2) ----------
+
+FINE_SPLIT = ("50." + "0" * 29 + "1", "49." + "9" * 30)  # 32 significant digits each, summing to exactly 100
+
+
+async def test_a_32_digit_share_pair_is_written_and_hashed_apart_from_50_50(world: World) -> None:
+    fine, even = joint(ARUN, FINE_SPLIT[0], MEERA, FINE_SPLIT[1]), joint(ARUN, "50", MEERA, "50")
+    assert owners_text(fine) == f'[["arun","{FINE_SPLIT[0]}"],["meera","{FINE_SPLIT[1]}"]]'
+    assert owners_text(fine) != owners_text(even) == '[["arun","50"],["meera","50"]]'
+    for owners, key in ((fine, "k1"), (even, "k2")):
+        world.clock.at = T0
+        await world.writes.register(as_principal(ARUN), savings_draft(owners=owners), key)
+    rows = [a.model_copy(update={"entity_id": "x"}) for a in world.store.of(PID).audit]
+    assert rows[0].after is not None
+    assert rows[0].after["owners"] == owners_text(fine)
+    hashed = [chain_hash(GENESIS, {**attributes(a), "seq": 1}) for a in rows]
+    assert hashed[0] != hashed[1]
+
+
+LARGEST = Decimal("9." + "9" * 37 + "E+125")  # the table's largest magnitude
+SMALLEST = Decimal("1E-130")  # and its smallest
+TOO_LARGE, TOO_SMALL = Decimal("1E+126"), Decimal("1E-131")
+TABLES_RANGE = "in the range the table stores"
+
+FACTORS = KindSpec.model_validate(
+    {
+        **SAVINGS.model_dump(),
+        "kind": "factors",
+        "fields": (*SAVINGS.model_dump()["fields"], {"name": "factor", "type": "decimal"}),
+    }
+)
+
+
+@pytest.fixture
+def factors(world: World) -> World:
+    world.store.of(PID).kinds[FACTORS.kind, FACTORS.version] = FACTORS
+    return world
+
+
+def factors_draft(factor: Decimal) -> RecordDraft:
+    return savings_draft().model_copy(update={"kind": "factors", "attrs": {"institution": "Monzo", "factor": factor}})
+
+
+@pytest.mark.parametrize("number", [LARGEST, SMALLEST])
+async def test_a_field_value_at_the_tables_edges_is_kept(factors: World, number: Decimal) -> None:
+    done = await register(factors, factors_draft(number), "k1")
+    assert done.record.attrs["factor"] == number
+    after = factors.store.of(PID).audit[-1].after
+    assert after is not None
+    assert after["attr.factor"] == number
+
+
+@pytest.mark.parametrize("number", [TOO_LARGE, TOO_SMALL])
+async def test_a_field_value_past_the_tables_edges_is_the_callers_fault(factors: World, number: Decimal) -> None:
+    with pytest.raises(DoesNotFitKindError, match=TABLES_RANGE):
+        await register(factors, factors_draft(number), "k1")
+    assert factors.store.of(PID).audit == []
+
+
+def buy_units(units: Decimal) -> EventDraft:
+    return EventDraft(type=EventType.BUY, effective_date=DAY0, payload={"amount": gbp("1"), "units": units})
+
+
+@pytest.mark.parametrize("units", [LARGEST, SMALLEST])
+async def test_units_at_the_tables_edges_are_kept(world: World, units: Decimal) -> None:
+    rid = (await register(world, savings_draft(), "k1")).record.record_id
+    done = await world.writes.append_event(as_principal(ARUN), rid, buy_units(units), 1, "k2")
+    assert done.event.payload["units"] == units
+
+
+@pytest.mark.parametrize("units", [TOO_LARGE, TOO_SMALL])
+async def test_units_past_the_tables_edges_are_the_callers_fault(world: World, units: Decimal) -> None:
+    rid = (await register(world, savings_draft(), "k1")).record.record_id
+    with pytest.raises(DoesNotFitKindError, match=TABLES_RANGE):
+        await world.writes.append_event(as_principal(ARUN), rid, buy_units(units), 1, "k2")
+    assert len(world.store.of(PID).events[rid]) == 1
+
+
+async def test_a_rate_at_the_tables_smallest_is_kept_and_past_either_edge_is_the_callers_fault(world: World) -> None:
+    rid = (await register(world, savings_draft(), "k1")).record.record_id
+    world.clock.tick()
+    done = await world.writes.append_event(as_principal(ARUN), rid, rate_change("1E-130", DAY0), 1, "k2")
+    assert done.state.attrs["rate"] == SMALLEST
+    for i, rate in enumerate((TOO_SMALL, TOO_LARGE)):
+        with pytest.raises(DoesNotFitKindError, match=TABLES_RANGE):
+            await world.writes.append_event(as_principal(ARUN), rid, rate_change(str(rate), DAY0), 2, f"r{i}")
+    with pytest.raises(DoesNotFitKindError, match="a rate from 0 to 100"):  # the largest edge is no rate either
+        await world.writes.append_event(as_principal(ARUN), rid, rate_change(str(LARGEST), DAY0), 2, "r2")
+    assert len(world.store.of(PID).events[rid]) == 2
+
+
+def test_a_share_past_the_tables_edges_is_refused_where_the_caller_sends_it() -> None:
+    """A share is read where the draft is built, at the boundary (the API answers it as the caller's, a 422), so the
+    service never sees one. The smallest edge is a share the table stores, but no set of storable shares that holds
+    it sums to 100; the largest edges are past 100."""
+    for share, says in ((TOO_SMALL, TABLES_RANGE), (TOO_LARGE, "less than or equal"), (LARGEST, "less than or equal")):
+        with pytest.raises(ValidationError, match=says):
+            RecordDraft.model_validate(
+                {
+                    **savings_draft().model_dump(),
+                    "owners": [{"member": "arun", "share_pct": share}, {"member": "meera", "share_pct": Decimal(50)}],
+                }
+            )
+    assert Owner(member="arun", share_pct=SMALLEST).share_pct == SMALLEST
+
+
+async def test_a_view_behind_its_record_is_corruption_not_a_lost_race(world: World) -> None:
+    rid = (await register(world, savings_draft(), "k1")).record.record_id
+    await world.writes.append_event(as_principal(ARUN), rid, valuation("1", DAY0), 1, "k2")
+    household = world.store.of(PID)
+    household.states[rid] = household.states[rid].model_copy(update={"seq": 1})
+    with pytest.raises(RuntimeError, match=f"record {rid} is at version 2 but its view has read only 1"):
+        await world.writes.append_event(as_principal(ARUN), rid, valuation("2", DAY0), 2, "k3")
+    assert len(household.events[rid]) == 2
+    assert "k3" not in household.requests

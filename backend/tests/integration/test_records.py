@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 import boto3
 import pytest
-from botocore.exceptions import EndpointConnectionError
+from botocore.exceptions import ClientError, EndpointConnectionError
 
 from local import aws, config
 from mypaisa_agent.core.errors import DuplicateIdempotencyKeyError, NotFoundError, OptimisticLockError
@@ -631,3 +631,73 @@ async def test_a_view_that_moved_between_the_reads_is_a_stale_version(stack: Sta
     with pytest.raises(OptimisticLockError):
         await stack.writes.append_event(as_principal(ARUN), rid, valuation("1", DAY0), 1, "v-1")
     assert await partition(stack) == before
+
+
+# ---------- the table's edges round-trip, and a 32-digit share is stored as it is (MA-27 round 2) ----------
+
+LARGEST = Decimal("9." + "9" * 37 + "E+125")  # the table's largest magnitude, 38 nines
+SMALLEST = Decimal("1E-130")  # and its smallest
+
+
+async def test_numbers_at_the_tables_edges_go_in_and_come_back_as_they_went(stack: Stack) -> None:
+    factors = KindSpec(
+        kind="factors",
+        version=1,
+        side=Side.ASSET,
+        fields=(
+            FieldSpec(name="rate", type=FieldType.RATE, editable=True),
+            FieldSpec(name="high", type=FieldType.DECIMAL),
+            FieldSpec(name="low", type=FieldType.DECIMAL),
+        ),
+        valuation=ValuationMethod.LAST_FIGURE,
+        events=(EventType.OPENING, EventType.BUY, EventType.RATE_CHANGE),
+        grouping=Grouping(class_name="cash", liquidity=Liquidity.LIQUID, country="GB"),
+    )
+    await stack.writes.define_kind(as_principal(ARUN), factors, "kind-factors")
+    draft = savings_draft().model_copy(update={"kind": "factors", "attrs": {"high": LARGEST, "low": SMALLEST}})
+    stack.clock.tick()
+    rid = (await stack.writes.register(as_principal(ARUN), draft, "reg-f")).record.record_id
+    for version, payload in enumerate(
+        (
+            {"amount": gbp("1"), "units": LARGEST},
+            {"amount": gbp("1"), "units": SMALLEST},
+        ),
+        start=1,
+    ):
+        stack.clock.tick()
+        buy = EventDraft(type=EventType.BUY, effective_date=DAY0, payload=dict(payload))
+        await stack.writes.append_event(as_principal(ARUN), rid, buy, version, f"buy-{version}")
+    stack.clock.tick()
+    await stack.writes.append_event(as_principal(ARUN), rid, rate_change("1E-130", DAY0), 3, "rate-f")
+
+    record, state = await stack.records.get(PID, rid), await stack.records.state(PID, rid)
+    assert record is not None
+    assert state is not None
+    assert (record.attrs["high"], record.attrs["low"], record.attrs["rate"]) == (LARGEST, SMALLEST, SMALLEST)
+    assert state.attrs["rate"] == SMALLEST
+    units = [e.payload.get("units") for e in await stack.records.events(PID, rid)]
+    assert units == [None, LARGEST, SMALLEST, None]
+    rows = [from_attributes(i) for i in await partition(stack) if sk(i).startswith(keys.AUDIT)]
+    opened = rows[-4]["after"]
+    assert isinstance(opened, dict)
+    assert (opened["attr.high"], opened["attr.low"]) == (LARGEST, SMALLEST)
+
+
+async def test_a_32_digit_share_pair_is_stored_and_audited_as_it_was_sent(stack: Stack) -> None:
+    a, b = "50." + "0" * 29 + "1", "49." + "9" * 30
+    done = await stack.writes.register(as_principal(ARUN), savings_draft(owners=joint(ARUN, a, MEERA, b)), "r32")
+    record = await stack.records.get(PID, done.record.record_id)
+    assert record is not None
+    assert [o.share_pct for o in record.owners] == [Decimal(a), Decimal(b)]
+    rows = [from_attributes(i) for i in await partition(stack) if sk(i).startswith(keys.AUDIT)]
+    after = rows[-1]["after"]
+    assert isinstance(after, dict)
+    assert after["owners"] == f'[["arun","{a}"],["meera","{b}"]]'
+
+
+@pytest.mark.parametrize("number", ["1E+126", "1E-131"])
+async def test_the_table_itself_refuses_a_number_just_past_its_edges(stack: Stack, number: str) -> None:
+    """Why `storable` checks the magnitude on its own: boto3's serializer sends these, and the table refuses them."""
+    raw = cast("DynamoDBClient", stack.client)
+    with pytest.raises(ClientError, match="ValidationException"):
+        raw.put_item(TableName=stack.table.table_name, Item={"pk": {"S": "EDGE"}, "sk": {"S": "x"}, "n": {"N": number}})

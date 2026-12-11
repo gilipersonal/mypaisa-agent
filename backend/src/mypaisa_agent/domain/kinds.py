@@ -30,20 +30,25 @@ RESERVED_FIELDS = frozenset({FIGURE, "field", "amount", "units", "note", "status
 type AttrValue = Money | Decimal | bool | str
 type DraftValue = Money | Decimal | int | bool | str | date
 
-# What a DynamoDB number holds: 38 significant digits, within its exponent range. The same context boto3's serializer
-# writes through, so a number this refuses is one the serializer would have failed on, as a 500, after the checks.
+# What a DynamoDB number holds: 38 significant digits, and a magnitude from 1E-130 to 9.99...E+125 (38 nines), or zero.
+# The context is the one boto3's serializer writes through, so a number the serializer would fail on is refused here
+# first. The serializer's exponent range is wider than the table's (it lets through 1E+126 to 9.99...E+126 and 1E-131
+# down to 1E-165, which the table then refuses as a ValidationException, a 500), so the magnitude is checked as well.
 _STORABLE = Context(prec=38, Emin=-128, Emax=126, traps=[Clamped, Overflow, Inexact, Rounded, Underflow])
+SMALLEST_EXPONENT = -130  # 1E-130, the smallest magnitude the table stores
+LARGEST_EXPONENT = 125  # 9.99...E+125, the largest
 
 
 def storable(number: Decimal) -> bool:
-    """Whether `number` goes to the table as it is: finite, at most 38 significant digits, in DynamoDB's range."""
+    """Whether `number` goes to the table as it is: finite, at most 38 significant digits, and zero or of a magnitude
+    from 1E-130 to 9.99...E+125, DynamoDB's own range."""
     if not number.is_finite():
         return False
     try:
-        _STORABLE.create_decimal(number)
+        number = _STORABLE.create_decimal(number)
     except DecimalException:
         return False
-    return True
+    return number.is_zero() or SMALLEST_EXPONENT <= number.adjusted() <= LARGEST_EXPONENT
 
 
 class KindViolation(ValueError):  # noqa: N818 - a ValueError, named for what it is in the words of §4.8

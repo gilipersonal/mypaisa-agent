@@ -6,7 +6,7 @@
 <p>ARCHITECTURE.md as written, in full, below.</p>
 </div>
 </div>
-<div data-type="column"><div data-type="panel-custom" data-icon=":jigsaw:" data-color="#E3FCEF"><p><strong>27 stories</strong></p>
+<div data-type="column"><div data-type="panel-custom" data-icon=":jigsaw:" data-color="#E3FCEF"><p><strong>28 stories</strong></p>
 <p>Cite these sections, in phases 0, 1, 2, 8, 9, 10, 13.</p>
 </div>
 </div>
@@ -80,7 +80,7 @@
 <tr><td>Tools</td><td><code>ToolErrors</code> (the tool in the line; latency from the spans)</td><td>errors above 5% of calls in an hour; a tool&#x27;s p95 over 10 s, from the spans</td></tr>
 <tr><td>Quality</td><td><code>ProposalsCancelled</code> (confirmed in the line)</td><td>cancelled above a third of proposals in a day</td></tr>
 <tr><td>Delivery</td><td><code>StreamResyncs</code>, <code>PushFailures</code></td><td>any resync; push failures over 5 in an hour</td></tr>
-<tr><td>Data</td><td><code>PriceFreshnessDays</code> (the oldest; the instrument in the line), <code>AuditChainOk</code></td><td>a price older than two days; the chain failing its weekly check</td></tr>
+<tr><td>Data</td><td><code>PriceFreshnessDays</code> (the oldest; the instrument in the line), <code>AuditChainOk</code></td><td>a price older than two days; the chain failing its weekly check (the walk and the reconciliation of records and events with their audit rows, MA-397, Planned)</td></tr>
 <tr><td>The doors (MA-234)</td><td><code>ClientFirstWord</code> (ms; the door and the version in the line), <code>ClientErrors</code>, <code>ClientCrashes</code></td><td>first word p95 over 5 s for an hour; any crash in prod</td></tr>
 </tbody>
 </table>
@@ -92,7 +92,7 @@
 <li>the dead man&#x27;s switch, anchored to what the household is promised each day: at 07:45 when the views and the Projection run (after the night&#x27;s price ingest) were not current by 07:00, or the day&#x27;s check-ins (§4.9) and the insight job&#x27;s findings (§10.1) are not queued; and when a check-in due that day has not been sent by 09:00 outside the admin&#x27;s quiet hours (a check-in held by quiet hours is not late). Any schedule ten minutes late;</li>
 <li>each step of the Claude ladder and the daily guard (§14.1), and a day&#x27;s cost past the guard;</li>
 <li>refusals or template fallbacks above 5% of calls in an hour; a tool&#x27;s p95 over 10 s; no model call in an hour that had messages;</li>
-<li>any holding&#x27;s price older than two days; the audit chain failing its weekly check;</li>
+<li>any holding&#x27;s price older than two days; the audit chain failing its weekly check (MA-397);</li>
 <li>a burst of rejected api calls (401 and 403 over twenty in five minutes, with the access log saying from where); refused sign-ins over ten in five minutes;</li>
 <li>any stream resync; push failures over five in an hour; a door&#x27;s first word p95 over 5 s for an hour; any crash in prod;</li>
 <li>the AWS cap&#x27;s steps (§14.2) and the AWS Budgets backstop; and the watching itself: the <code>aws/spans</code> log group&#x27;s ingestion over 1 GB a day, so observability can never run away;</li>
@@ -157,7 +157,7 @@
 </tbody>
 </table>
 <h2>🧩 The stories that build it</h2>
-<p>Every story whose trace row cites §9, with its estimate, status and design. <a href="https://duttaarun2015.atlassian.net/issues/?jql=project%20%3D%20MA%20AND%20key%20in%20%28MA-112%2C%20MA-230%2C%20MA-231%2C%20MA-236%2C%20MA-244%2C%20MA-245%2C%20MA-265%2C%20MA-268%2C%20MA-272%2C%20MA-348%2C%20MA-387%2C%20MA-29%2C%20MA-196%2C%20MA-232%2C%20MA-233%2C%20MA-234%2C%20MA-252%2C%20MA-266%2C%20MA-271%2C%20MA-286%2C%20MA-347%2C%20MA-270%2C%20MA-71%2C%20MA-79%2C%20MA-277%2C%20MA-61%2C%20MA-235%29%20ORDER%20BY%20key">Open them in Jira</a>.</p>
+<p>Every story whose trace row cites §9, with its estimate, status and design. <a href="https://duttaarun2015.atlassian.net/issues/?jql=project%20%3D%20MA%20AND%20key%20in%20%28MA-112%2C%20MA-230%2C%20MA-231%2C%20MA-236%2C%20MA-244%2C%20MA-245%2C%20MA-265%2C%20MA-268%2C%20MA-272%2C%20MA-348%2C%20MA-387%2C%20MA-29%2C%20MA-196%2C%20MA-232%2C%20MA-233%2C%20MA-234%2C%20MA-252%2C%20MA-266%2C%20MA-271%2C%20MA-286%2C%20MA-347%2C%20MA-270%2C%20MA-397%2C%20MA-71%2C%20MA-79%2C%20MA-277%2C%20MA-61%2C%20MA-235%29%20ORDER%20BY%20key">Open them in Jira</a>.</p>
 <table data-layout="full-width"><thead><tr><th>Story</th><th>What it delivers</th><th>Type</th><th>Days</th><th>Status</th><th>Design</th><th>Boards</th><th>Architecture</th></tr>
 </thead>
 <tbody><tr><td><a href="https://duttaarun2015.atlassian.net/browse/MA-112" data-card-appearance="inline"></a></td><td>The architecture records the $100 Claude budget for prod, its ceiling ladder and the chat-memory rules</td><td>Task</td><td>0</td><td data-background="#E3FCEF"><span data-type="status" data-color="green">Done</span></td><td><span data-type="status" data-color="neutral">none</span></td><td></td><td>§4.5, §7, §8.3, §9, §11, §14, §15, §16, §17</td></tr>
@@ -182,6 +182,7 @@
 <tr><td><a href="https://duttaarun2015.atlassian.net/browse/MA-286" data-card-appearance="inline"></a></td><td>Every agent&#x27;s model calls are cached automatically: a frozen prefix, a lifetime per route, automatic caching for the tail, and an alarm when reads fall</td><td>Story</td><td>1.5</td><td><span data-type="status" data-color="neutral">To Do</span></td><td><span data-type="status" data-color="neutral">none</span></td><td></td><td>§22.1, §22.6, §7, §9.4, §14.1, §21.3</td></tr>
 <tr><td><a href="https://duttaarun2015.atlassian.net/browse/MA-347" data-card-appearance="inline"></a></td><td>The first release that ships a Lambda proves its Lambda stages: one image digest in dev and prod, aliases rolled back on a failed smoke, and prod refused while a value is a placeholder</td><td>Story</td><td>1</td><td><span data-type="status" data-color="neutral">To Do</span></td><td><span data-type="status" data-color="neutral">none</span></td><td></td><td>§17.4, §9.1</td></tr>
 <tr><td><a href="https://duttaarun2015.atlassian.net/browse/MA-270" data-card-appearance="inline"></a></td><td>A typed DynamoDB single-table repository wraps boto3 TypeSerializer, mypy-boto3-dynamodb and TransactWriteUnit with Pydantic v2 marshaling, scan guard and signed cursor pagination</td><td>Story</td><td>0</td><td data-background="#E3FCEF"><span data-type="status" data-color="green">Done</span></td><td><span data-type="status" data-color="neutral">none</span></td><td></td><td>§4.1, §4.6, §4.7, §4.8, §9.3, §12.1</td></tr>
+<tr><td><a href="https://duttaarun2015.atlassian.net/browse/MA-397" data-card-appearance="inline"></a></td><td>A weekly job walks the audit chain and checks every record and event against its audit row</td><td>Task</td><td>1</td><td><span data-type="status" data-color="neutral">To Do</span></td><td><span data-type="status" data-color="neutral">none</span></td><td></td><td>§4.6, §9</td></tr>
 <tr><td><a href="https://duttaarun2015.atlassian.net/browse/MA-71" data-card-appearance="inline"></a></td><td>Design the Audit and Activity screens on iPhone and iPad</td><td>Story</td><td>1</td><td><span data-type="status" data-color="neutral">To Do</span></td><td data-background="#DEEBFF"><span data-type="status" data-color="blue">planned</span></td><td>6</td><td>§8.3, §9</td></tr>
 <tr><td><a href="https://duttaarun2015.atlassian.net/browse/MA-79" data-card-appearance="inline"></a></td><td>The Audit screen shows every change with who, when and the file behind it, at every door</td><td>Story</td><td>3</td><td><span data-type="status" data-color="neutral">To Do</span></td><td data-background="#DEEBFF"><span data-type="status" data-color="blue">planned</span></td><td>3</td><td>§4.6, §8.3, §9</td></tr>
 <tr><td><a href="https://duttaarun2015.atlassian.net/browse/MA-277" data-card-appearance="inline"></a></td><td>E10: MyPaisa learns what each member needs from how they use it, reorders on its own, and asks before changing anything it sends</td><td>Story</td><td>4</td><td><span data-type="status" data-color="neutral">To Do</span></td><td data-background="#FFEBE6"><span data-type="status" data-color="red">todo</span></td><td></td><td>§18.8, §9.1, §21.5</td></tr>

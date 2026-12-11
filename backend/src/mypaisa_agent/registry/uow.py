@@ -6,8 +6,9 @@ refuses to commit a write that has no audit row beside it. The audit row is chai
 moved in the same transaction only if it still holds the hash the row was chained to. So two changes racing for the
 same link cannot both land, and a row edited or removed later breaks the chain where the weekly check reads it.
 
-The canonical JSON has sorted keys, no spaces, and every number as its value's plain decimal string (2050.00 and the
-2050 DynamoDB gives back are both "2050"), so a row read back hashes as it did when written.
+The canonical JSON has sorted keys, no spaces, and every number as its value's plain decimal string, written exactly
+at every number of digits the table stores (`domain/numbers.py`; 2050.00 and the 2050 DynamoDB gives back are both
+"2050"), so a row read back hashes as it did when written, and two numbers stored apart never hash alike.
 
 Every item a unit writes carries `schema_version` (ARCHITECTURE §4.1): the records, the audit row (inside its hash),
 the AUDITHEAD and the IDEMPOTENCY item. A new item starts at `version` 1. The IDEMPOTENCY item keeps the request's
@@ -27,6 +28,7 @@ from botocore.exceptions import ClientError
 from pydantic import BaseModel, ConfigDict
 
 from mypaisa_agent.core.errors import ConflictError, UnavailableError
+from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.registry.client import MAX_TRANSACT_ITEMS, DynamoTable, Item, error_code
 from mypaisa_agent.registry.errors import (
     AuditChainMismatchError,
@@ -90,7 +92,7 @@ def _canonical(value: object) -> object:
         case bool() | str() | None:
             return value
         case int() | Decimal():
-            return _decimal_text(Decimal(value))
+            return decimal_text(Decimal(value))
         case Mapping():
             return {str(k): _canonical(v) for k, v in cast("Mapping[object, object]", value).items()}
         case list() | tuple():
@@ -98,12 +100,6 @@ def _canonical(value: object) -> object:
         case _:
             msg = f"an audit row holds no {type(value).__name__}"
             raise TypeError(msg)
-
-
-def _decimal_text(d: Decimal) -> str:
-    if d.is_zero():
-        return "0"
-    return format(d.normalize(), "f")
 
 
 def chain_hash(prev_hash: str, row: Mapping[str, object]) -> str:

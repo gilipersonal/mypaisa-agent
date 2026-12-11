@@ -212,7 +212,11 @@ class RecordQueryService:
         Query, its page as it comes. Anyone else: pages of up to `MAX_PAGE` are read until `limit` visible events are
         held or the index ends. The token handed back is the mark of the last event returned when the read stopped
         inside a page, else that page's own cursor, which is then positioned at that same event; `None` at the end.
-        So no token is ever positioned at an event the asker may not see, and no page is empty while carrying one."""
+        So no token is ever positioned at an event the asker may not see, and no page is empty while carrying one.
+
+        What it does not hide: a member's read costs, in latency and in read capacity, every event it passes over,
+        those the member may not see included. So how long a read takes tells roughly how many hidden events it
+        passed."""
         if asker.member.sees_everything:
             return _bare(await ask(limit, cursor))
         visible = {r.record_id for r in await self._records.all(portfolio_id) if asker.sees(r)}

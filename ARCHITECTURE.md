@@ -331,23 +331,24 @@ household's records need none: a kind's new version is data, and its views are
 rebuilt from the events (§4.8).
 
 **The keys** (built in MA-270 and MA-27, `backend/src/mypaisa_agent/registry/keys.py`).
-One table, `mypaisa-<env>-core`, with `pk` and `sk` and no secondary index. Three lookups come before the household is known, and none is keyed yet: a member by their Apple or Google `sub` at sign-in (MA-168, MA-185), an invite by its token on `/join/<token>` (MA-32), and the instruments and prices shared across households (their phase's price stories). Each names its key in its own story, as an item under a lookup partition or a secondary index, before it is built.
+One table, `mypaisa-<env>-core`, with `pk` and `sk` and no secondary index. Four lookups come before the household is known, and none is keyed yet: a member by their Apple or Google `sub` at sign-in (MA-168, MA-185), a passkey by its credential id (MA-77, MA-185), an invite by its token on `/join/<token>` (MA-32), and the instruments and prices shared across households (the price stories MA-41, MA-207 and MA-42). Each lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.
 Every item of a household lives in its partition, `pk = PORTFOLIO#<portfolio>`,
 and its `sk` says what it is. A seq is ten digits and a kind's version six,
 zero-padded, so string order is number order; a day is ISO `YYYY-MM-DD` and a
 time ISO-8601 UTC at a fixed 27 characters, so key order is date order. An id
 is printable ASCII, at most 128 characters, never holding `#`. Every item
 carries `schema_version` (1 today), written by the unit of work and checked
-when a kind, a record, an event or a view is read back (an idempotency item is read
-without it until MA-394, the audit head until MA-28); a record, a view or a
-kind's item starts at `version` 1, and a versioned write moves it on by one
-only from the version it read. Audit rows, the audit head and idempotency
+when a member, a kind, a record, an event or a view is read back (an idempotency item is read
+without it until MA-394, the audit head until MA-28); every item the unit
+writes new starts at `version` 1 (an event and its index items too), and only
+records and views move on: a versioned write moves one on by one only from
+the version it read. Audit rows, the audit head and idempotency
 items carry no `version`: they are written once, or by a condition on the
 chain.
 
 | `sk` | Item | Written |
 | --- | --- | --- |
-| `MEMBER#<member>` | A `Member`: role, `share_detail` | by MA-32 (the owner and invites), MA-168 and MA-185 (joining), MA-308 (the admin role), MA-102 (pausing and restoring), MA-172 (leaving) and MA-110 (the seed writes household-v5's members); read by every service, and the role and `share_detail` decide every read |
+| `MEMBER#<member>` | A `Member`: role, `share_detail` | by MA-32 (the owner and invites), MA-168 and MA-185 (joining), MA-308 (the admin role), MA-102 (pausing and restoring), MA-172 (leaving), MA-395 (a member's own `share_detail`, set in You) and MA-110 (the seed writes household-v5's members); read by every service, and the role and `share_detail` decide every read |
 | `KIND#<kind>#<version>` | One version of a `Kind` spec | `define_kind`, with its audit row; never rewritten |
 | `RECORD#<record>` | A `Record`, at its `version` | `register` (version 1), then each event moves it on by one |
 | `VIEW#RECORD#<record>` | The record's folded `RecordState`: its figure, the day it is for, its status and attributes | beside the record, at the same version |
@@ -360,11 +361,11 @@ chain.
 | `BYACTOR#<member>#<time>#<record>#<seq>` | A copy of every event | the changes one member made, by when |
 | `AUDIT#<time>#<seq>` | An `AuditEvent` row, hash-chained (§4.6) | one per change, in its transaction |
 | `AUDITHEAD` | The chain's newest `hash`, `seq` and `ts` | moved by each audit row, only from the hash it was chained to |
-| `IDEMPOTENCY#<key>` | A request's key: the hash of what was asked, what it made, `expires_at` | one per change, in its transaction; a replay of the key is refused; kept at least 30 days; the table's TTL on `expires_at` (MA-393) clears it |
+| `IDEMPOTENCY#<key>` | A request's key: the hash of what was asked, what it made, `expires_at` | one per change, in its transaction; a replay of the key is refused; Planned (MA-394): the same request gets back what it made, and another request under the same key is refused; kept at least 30 days; the table's TTL on `expires_at` (MA-393) clears it |
 
 A transaction is an event of type contribution, withdrawal, buy, sell,
-dividend, fee, interest, rent, repayment or prepayment. For an owner or an
-admin each question on the history is one `Query` on the household's
+dividend, fee, interest, rent, repayment or prepayment. For the household's
+owner or an admin each question on the history is one `Query` on the household's
 partition, a `begins_with` or a `BETWEEN` on `sk`, with no filter after
 reading: last month's transactions
 (`TXN#`), a member's (`OWNTXN#<member>#`), one record's (`RECTXN#<record>#`),
@@ -378,9 +379,12 @@ code. An `IDEMPOTENCY#` key is kept at least 30 days; the table's TTL on
 `expires_at` (MA-393) clears it (`IDEMPOTENCY_RETENTION` in
 `registry/uow.py`). Until MA-393 turns the TTL on, in Terraform and in the
 local stack's table, the keys are kept for good, which refuses a replay
-longer and costs nothing at this size. `Invite`, `Presence`, `StreamEvent`,
-`PendingAction` and `ChangeRequest` items carry `expires_at` too, so the
-same TTL clears them.
+longer and costs nothing at this size. The same TTL attribute, `expires_at`,
+also clears `Presence`, `StreamEvent`, `PendingAction`, `RunRecord` (90
+days, §9.1), `ChatTurn` (90 days) and `MessageSeen` items; Powertools'
+idempotency records must set `expiry_attr="expires_at"`. An `Invite`'s and
+a `ChangeRequest`'s `expires_at` is a deadline, and the TTL clears them only
+after it.
 
 ### 4.2 Adding a holding, from the chat
 
@@ -550,7 +554,7 @@ the chat, with Confirm, the second check and an audit row. This supersedes
 | --- | --- |
 | owner | Everything an admin can; and alone grants or takes back the admin role (MA-308), invites and removes members, and takes the security actions (sign out, pause, restore, unlink; MA-102). Never loses the admin role |
 | admin | Add, correct and delete any member's records: adding and deleting only in the chat, correcting in the chat or in place (§4.10); add plan items, apply a rearrangement of the budget and save the Projection's assumptions (§6); set the household budget and settings; see every member's detail; the Admin center, the agents' requests in the chat and the admin desk (§18.3) |
-| member | View only, their own preferences aside: the household overview, their own detail and whatever others share; the Projection, asking what-ifs and saving nothing; opt in to sharing their detail with the household |
+| member | View only, their own preferences aside: the household overview, their own detail and whatever others share; the Projection, asking what-ifs and saving nothing; opt in to sharing their detail with the household (in You, MA-395) |
 | viewer | Read the household overview and whatever members share; nothing else |
 
 **Views.** The Portfolio card and Home have a switch: **Household**
@@ -564,7 +568,7 @@ changes in what she may see, and how the household's total moves, as it
 happens or in a daily or weekly summary, as she chose at her setup, or only
 when she asks (§8.4, §10; MA-35, Arun, 8 Dec 2026).
 
-**Isolation.** Every item is keyed by the household, every tool call carries
+**Isolation.** Every item of a household is keyed by it, every tool call carries
 the calling member as a principal, and the services refuse a read or
 write outside that member's rights. One DynamoDB table cannot enforce that
 with IAM alone, so it is enforced in code and covered by tests ("member A can
@@ -588,6 +592,10 @@ system job), when, through what (a typed sentence, a button, a screenshot, a
 factsheet, a proposal from the agent, a schedule), which record, what it was
 before and what it is after, and which run made it. Rows are chained by hash,
 so a deleted or edited row breaks the chain and the weekly check says so.
+The weekly walk of the chain, and the reconciliation that checks every record
+and event against its audit row, are MA-397's (Planned): an edit to a record
+or event item leaves its audit row as it was, so the chain stays whole and
+the reconciliation finds the disagreement.
 
 What counts as a change: records and their events, holdings, positions,
 transactions, accounts, corrections in place (`via: inline_edit`), check-in
@@ -702,7 +710,7 @@ phase 2 (MA-27, MA-28, MA-197) and every wealth phase after it adds only kinds.
    last figure, fixed maturity, accrual, amortising, revolving, market-priced,
    and the PPF, EPF, NPS, SGB and LIC schedules. Built so far (MA-27):
    `last_figure`: the last dated figure; money moving in or out moves no figure until the next one is recorded;
-   `fixed_maturity`: the principal as recorded, no accrual; accrual is a later method.
+   `fixed_maturity`: the principal as recorded until a figure is recorded; no accrual (accrual is a later method).
    A spec only combines them (§6). A new
    kind, or a new field on a kind, is data: the agent can propose one from the
    templates ("Sukanya Samriddhi: accrual at its rate to 21 years"), an admin
@@ -736,8 +744,9 @@ with `Decimal` conversion at the wire boundary) and `mypy-boto3-dynamodb`
 (`boto3-stubs[dynamodb]`) under strict `pyright`, with a `TransactWriteUnit`
 builder that refuses to commit a mutation without its hash-chained audit row
 (built in MA-270; MA-27 built the write service and a minimal `AuditEvent`,
-which MA-28 completes with `via`, `run_id` and the test that fails a write
-around the service), a client guard that refuses `Scan`, and HMAC-signed opaque cursor
+whose row today carries a `via` taken from the event's source, not yet
+§4.1's values, and an empty `run_id`; MA-28 brings both, with the test that
+fails a write around the service), a client guard that refuses `Scan`, and HMAC-signed opaque cursor
 tokens for pagination. The key that signs the cursors is a secret: an SSM
 SecureString made by Terraform with a write-only placeholder and put by Arun by
 hand, read at run time and handed to the codec, never held in a setting (MA-392). Amazon DocumentDB and ORM layers such
@@ -756,7 +765,7 @@ included) each write one `TransactWriteUnit` holding the record, its event,
 its view, the event's index items, the idempotency key and one audit row;
 `define_kind`'s unit holds the kind item, the idempotency key and its audit
 row. A kind's proposal, its `proposed` status and the second check before an
-admin approves it are MA-197's, Planned. Only an owner or an admin writes, and
+admin approves it are MA-197's, Planned. Only the household's owner or an admin writes, and
 a member of another household writes nothing.
 
 Every event is dated. One dated after the household's today (Europe/London)
@@ -764,19 +773,24 @@ or before the record's opening is refused. A correction of the figure always
 wins, whatever its date; the dated figures (the opening, a checkpoint, a
 valuation) win by latest effective date, and on the same day by recorded
 order. A rate change moves the rate only when it is dated on or after the
-current rate's date; a correction of a field always applies.
+current rate's date; a correction of a field always applies. So a reader of
+a value over time folds the events, and does not take the latest-dated
+valuation, because a correction of the figure wins whatever its date (MA-27
+review round 2, R2-f7).
 
 `register`'s audit row records the kind and its version, the owners with
 their shares, `ccy`, `country`, `liquidity`, the parent, the instrument, the
 opening date, the attributes and the figure; an event's row records its seq,
-its effective date, its type and its payload. The row's `via` and `run_id`
-are still MA-28's.
+its effective date, its type and its payload. Today the row carries a `via`
+taken from the event's source, not yet §4.1's values, and an empty
+`run_id`; MA-28 brings both.
 
 `services/record_queries.py` reads under §4.5's rule, from `domain/access.py`:
-an owner or an admin sees every record, a member their own and those of
+the household's owner or an admin sees every record, a member their own and those of
 members who share their detail, and a viewer the records of members who share
 their detail, nothing else; masking a viewer's figures is §11's, at the API
-and the screens. For an owner or an admin each question is one `Query`; for
+(Planned: MA-388 for Home, MA-396 for every other read) and the screens. For
+the household's owner or an admin each question is one `Query`; for
 any other member the service reads on, past events they may not see, until a
 page is full, and every token it hands back is positioned at an event they
 may see. A record's owners are one or more owners, with exact shares summing
@@ -791,7 +805,7 @@ The model covers these cases:
 | Prepayment | Shortens the term or lowers the EMI, defaulting by country |
 | A loan or a pot that started years ago | A balance checkpoint, so it can start part-way through without its history |
 | Cards | Revolving debt, kept from their statements (§4.9) |
-| Joint records | One or more owners, with exact shares summing to 100; a check-in, sent to the admins, names the payer, and every owner sees it pending |
+| Joint records | One or more owners, with exact shares summing to 100; a check-in, sent to the admins, names the payer, and every owner who may see the record (§4.5) sees it, pending unless an admin |
 | An FD's `on_maturity` | Renew, renew with interest, or pay out; a renewal starts a successor record linked to the old one |
 | SIPs and RDs | Commitments, with an annual step-up |
 | Closure | `closed`, `matured` or `sold`; separate from a delete |
@@ -2456,7 +2470,7 @@ Terraform module (MA-231), so code and the dashboard name them once.
 | Tools | `ToolErrors` (the tool in the line; latency from the spans) | errors above 5% of calls in an hour; a tool's p95 over 10 s, from the spans |
 | Quality | `ProposalsCancelled` (confirmed in the line) | cancelled above a third of proposals in a day |
 | Delivery | `StreamResyncs`, `PushFailures` | any resync; push failures over 5 in an hour |
-| Data | `PriceFreshnessDays` (the oldest; the instrument in the line), `AuditChainOk` | a price older than two days; the chain failing its weekly check |
+| Data | `PriceFreshnessDays` (the oldest; the instrument in the line), `AuditChainOk` | a price older than two days; the chain failing its weekly check (the walk and the reconciliation of records and events with their audit rows, MA-397, Planned) |
 | The doors (MA-234) | `ClientFirstWord` (ms; the door and the version in the line), `ClientErrors`, `ClientCrashes` | first word p95 over 5 s for an hour; any crash in prod |
 
 **One dashboard per environment** (three are free), eight panels: *today*
@@ -2497,7 +2511,7 @@ door; the doors' crashes by app version; deploys and alarms.
 - refusals or template fallbacks above 5% of calls in an hour; a tool's p95
   over 10 s; no model call in an hour that had messages;
 - any holding's price older than two days; the audit chain failing its weekly
-  check;
+  check (MA-397);
 - a burst of rejected api calls (401 and 403 over twenty in five minutes, with
   the access log saying from where); refused sign-ins over ten in five minutes;
 - any stream resync; push failures over five in an hour; a door's first word

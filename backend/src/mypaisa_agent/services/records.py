@@ -7,10 +7,14 @@ audit row to the unit of work, which writes them in one transaction or not at al
 correction in place is an event like any other.
 
 No event, the opening included, is dated after the household's today, worked out from the clock on Europe/London
-(lesson 58), nor before its record's opening. The audit row holds what the change made, so an edit made later in the
-table to a record's owners or an event's date breaks the hash chain: a record's kind and version, owners and shares,
-currency, country, liquidity, parent, instrument, opening date, attributes and figure; an event's type, seq,
-effective date and payload."""
+(lesson 58), nor before its record's opening.
+
+Each audit row records what its change made: a record's kind and version, owners and shares, currency, country,
+liquidity, parent, instrument, opening date, attributes and figure; an event's type, seq, effective date and payload.
+So an edit made later in the table to a record or an event item (its owners, its date) no longer agrees with its audit
+row. Nothing finds such a disagreement yet: the reconciliation that compares the items with their audit rows is
+Planned (MA-397, the weekly audit-chain walk). The hash chain covers only the audit rows, so the chain itself breaks
+only when an audit row is edited or removed."""
 
 import hashlib
 import json
@@ -33,6 +37,7 @@ from mypaisa_agent.core.errors import (
 from mypaisa_agent.domain.audit import AuditAction, AuditEntity, AuditEvent
 from mypaisa_agent.domain.kinds import FIGURE, AttrValue, EventType, KindSpec, KindViolation
 from mypaisa_agent.domain.members import Member, Principal
+from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.records import Event, EventDraft, EventSource, Owner, Record, RecordDraft, RecordState
 from mypaisa_agent.repositories.records import (
     Change,
@@ -247,9 +252,12 @@ class RecordWriteService:
         if spec is None or state is None:
             msg = f"record {record_id} has lost its kind or its view"
             raise RuntimeError(msg)
-        if state.seq != expected_version:  # the view moved between the two reads: another write won the race
+        if state.seq > expected_version:  # the view moved between the two reads: another write won the race
             msg = "The record changed since it was read; read it again."
             raise OptimisticLockError(msg)
+        if state.seq < expected_version:  # one transaction writes both, so a view behind its record is corruption
+            msg = f"record {record_id} is at version {expected_version} but its view has read only {state.seq} events"
+            raise RuntimeError(msg)
         try:
             check_date(draft.effective_date, today=self._today(), opened_on=state.opened_on)
             payload = check_event(spec, state, draft.type, draft.payload, record.ccy)
@@ -296,18 +304,17 @@ class RecordWriteService:
 def owners_text(owners: Sequence[Owner]) -> str:
     """The owners and their shares as one canonical string, for an audit row. A row's values are flat (`AttrValue`
     holds no list), so the owners go in as the JSON of `[[member, share], ...]` in member order, each share as its
-    plain decimal text (60 and 60.0 are the same share): JSON, not `member:share` joined by commas, because a member id
-    may itself hold a colon or a comma, and the row must read one way only."""
-    pairs = sorted((o.member, _decimal_text(o.share_pct)) for o in owners)
+    plain decimal text, exact at any number of digits (60 and 60.0 are the same share; 50.000...001 is not 50): JSON,
+    not `member:share` joined by commas, because a member id may itself hold a colon or a comma, and the row must read
+    one way only."""
+    pairs = sorted((o.member, decimal_text(o.share_pct)) for o in owners)
     return json.dumps(pairs, separators=(",", ":"), ensure_ascii=False)
 
 
-def _decimal_text(d: Decimal) -> str:
-    return "0" if d.is_zero() else format(d.normalize(), "f")
-
-
 def _registered(record: Record, opening: Event, state: RecordState) -> dict[str, AttrValue]:
-    """A new record's audit row: everything that makes it, so an edit in the table to any of it breaks the chain."""
+    """A new record's audit row: everything that makes it, so an edit in the table to any of it leaves the record
+    item disagreeing with this row (found by the reconciliation Planned in MA-397; the chain covers the audit rows
+    alone)."""
     after: dict[str, AttrValue] = {
         "kind": record.kind,
         "kind_version": Decimal(record.kind_version),

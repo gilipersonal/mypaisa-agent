@@ -8,7 +8,7 @@ screen reads, which can always be rebuilt from the events."""
 
 from collections.abc import Sequence
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import Context, Decimal, Inexact, Rounded
 from enum import StrEnum
 
 from pydantic import Field, field_validator, model_validator
@@ -27,6 +27,9 @@ from mypaisa_agent.domain.members import ID_PATTERN
 from mypaisa_agent.domain.money import Currency, Money
 
 FULL_SHARE = Decimal(100)
+# Shares are added in this context, which traps any rounding. Every share is storable and in (0, 100], so its digits
+# run from the hundreds down to 1E-130: a sum of fewer than 10**60 of them needs at most about 193 digits, and is exact.
+_EXACT = Context(prec=200, traps=[Inexact, Rounded])
 
 
 class RecordStatus(StrEnum):
@@ -58,7 +61,7 @@ class Owner(DomainModel):
     @classmethod
     def _storable(cls, share: Decimal) -> Decimal:
         if not storable(share):
-            msg = "a share has at most 38 significant digits"
+            msg = "a share has at most 38 significant digits, in the range the table stores"
             raise ValueError(msg)
         return share
 
@@ -72,7 +75,9 @@ def check_owners(owners: Sequence[Owner]) -> None:
     if len(set(members)) != len(members):
         msg = "an owner is named once"
         raise ValueError(msg)
-    total = sum((o.share_pct for o in owners), Decimal(0))
+    total = Decimal(0)
+    for owner in owners:  # added exactly: under the default 28 digits, (100, 1E-30) would round to 100
+        total = _EXACT.add(total, owner.share_pct)
     if total != FULL_SHARE:
         msg = "the owners' shares add up to 100"
         raise ValueError(msg)

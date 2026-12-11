@@ -398,6 +398,13 @@ number, so a reference to it holds wherever it now sits.
 66. **A secret the code expects is filed and threat-modelled in the same PR:** its SSM parameter's story, its
     asset row and the line that says where it lives (MA-270 round 1: the cursor HMAC key, MA-392).
 
+67. **Every fixed blocking finding has its own ledger check:** `review_regress.py --state` refuses one with none,
+    unless a `ledger` field names the entry that holds it (MA-27 round 2: R1-b2 fixed with no check).
+
+68. **A number in a hash or a store is checked at the store's own limits:** its text is written exactly, never under
+    Python's 28-digit context, and a range check is tested at each edge the store refuses (MA-27 round 2: 38-digit
+    shares hashed as their rounding; 1E+126 passed the check and failed the table).
+
 ## The lessons from the design-board era
 
 Lessons 1 (its board half), 9 to 11, 13, 19, 21 (its board half), 24 to 31

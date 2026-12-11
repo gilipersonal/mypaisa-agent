@@ -323,3 +323,53 @@ def test_a_principal_carries_ids_that_can_be_keys() -> None:
         Principal(portfolio_id="p#1", member_id="arun")
     with pytest.raises(ValidationError):
         Principal(portfolio_id="p1", member_id="")
+
+
+# ---------- the table's own range, and shares added exactly (MA-27 review, R2-f2 and R2-f5) ----------
+
+LARGEST = Decimal("9." + "9" * 37 + "E+125")  # the largest magnitude the table stores, 38 nines
+SMALLEST = Decimal("1E-130")  # the smallest
+TOO_LARGE = Decimal("1E+126")
+TOO_SMALL = Decimal("1E-131")
+
+
+@pytest.mark.parametrize("number", [LARGEST, SMALLEST, LARGEST.copy_negate(), -SMALLEST, Decimal(0), Decimal("0.00")])
+def test_a_number_at_the_edges_of_the_tables_range_is_kept(number: Decimal) -> None:
+    assert storable(number)
+    assert FieldSpec(name="f", type=FieldType.DECIMAL).coerce(number, "GBP") == number
+
+
+@pytest.mark.parametrize(
+    "number", [TOO_LARGE, TOO_SMALL, -TOO_LARGE, -TOO_SMALL, Decimal("9.9E+126"), Decimal("1E-160")]
+)
+def test_a_number_past_the_tables_range_is_refused_though_the_serializer_takes_it(number: Decimal) -> None:
+    assert TypeSerializer().serialize(number) == {"N": str(number)}  # boto3 would send it, and the table refuse it
+    assert not storable(number)
+    for kind in (FieldType.DECIMAL, FieldType.RATE, FieldType.INT):
+        with pytest.raises(KindViolation, match="in the range the table stores"):
+            FieldSpec(name="f", type=kind).coerce(number, "GBP")
+
+
+def test_a_share_at_the_tables_smallest_is_kept_and_one_below_it_refused() -> None:
+    assert Owner(member="arun", share_pct=SMALLEST).share_pct == SMALLEST
+    with pytest.raises(ValidationError, match="in the range the table stores"):
+        Owner(member="arun", share_pct=TOO_SMALL)
+    for share in (LARGEST, TOO_LARGE):  # the high edges are past 100 as well
+        with pytest.raises(ValidationError, match="less than or equal to 100"):
+            Owner(member="arun", share_pct=share)
+
+
+def test_shares_are_added_exactly_not_to_28_digits() -> None:
+    owners = (Owner(member="arun", share_pct=Decimal(100)), Owner(member="priya", share_pct=Decimal("1E-30")))
+    with pytest.raises(ValidationError, match="add up to 100"):
+        a_record(owners)
+    with pytest.raises(ValidationError, match="add up to 100"):
+        savings_draft(ARUN, owners=owners)
+
+
+def test_an_exact_38_digit_split_is_accepted() -> None:
+    a, b = Decimal("50." + "0" * 35 + "1"), Decimal("49." + "9" * 36)
+    assert len(a.as_tuple().digits) == len(b.as_tuple().digits) == 38
+    owners = savings_draft(ARUN, owners=joint(ARUN, str(a), PRIYA, str(b))).resolved_owners()
+    assert [o.share_pct for o in owners] == [a, b]
+    assert a_record(owners).owned_by("priya")

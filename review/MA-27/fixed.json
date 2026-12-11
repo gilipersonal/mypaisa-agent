@@ -54,6 +54,15 @@
   }
  },
  {
+  "id": "r1-b2",
+  "finding": "MA-33's Jira and PLAN still described accounts per member and gave a story with no UI 'the card names the owner'.",
+  "fix": "MA-33's PLAN bullet no longer carries the owner card, MA-203's does; MA-33's row says what was built and left (r1-b1's check). Jira's description is MA-33's acceptance as built.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py plan_card"
+  }
+ },
+ {
   "id": "r1-d1",
   "finding": "MA-270's narrowed r1-b3 check passed four rewordings of the fault.",
   "fix": "The check refuses mode='json' and mode=\"json\" in any spacing and model_dump_json, and needs PLAN's phrase; this check plants each fault in a copy of PLAN.",
@@ -78,6 +87,96 @@
   "check": {
    "type": "cmd",
    "run": "python3 review/MA-27/checks.py wealth"
+  }
+ },
+ {
+  "id": "r2-f1",
+  "finding": "Decimal text in the audit row was rounded to 28 digits, so shares and numbers of 29 to 38 digits hashed as their rounding.",
+  "fix": "One decimal_text (domain/numbers.py) writes every number exactly, with no context, in the audit row and the owners text; every number of 28 digits or fewer is written as before.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_numbers.py tests/unit/test_record_services.py tests/unit/test_records_domain.py tests/integration/test_records.py -k 'written_as_before or written_exactly_not_rounded or hashes_apart_from_its_28_digit or 32_digit_share_pair'"
+  }
+ },
+ {
+  "id": "r2-f2",
+  "finding": "storable took magnitudes DynamoDB refuses (1E+126 and up, 1E-131 and down), a 500 after every check passed.",
+  "fix": "A number is zero or has its exponent from -130 to 125; each field, share, unit and rate at the table's edges is kept and past them is the caller's fault; the table itself refuses just past the edges.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_numbers.py tests/unit/test_record_services.py tests/unit/test_records_domain.py tests/integration/test_records.py -k 'edges_of_the_tables_range or past_the_tables_range or tables_smallest or tables_edges or the_table_itself_refuses'"
+  }
+ },
+ {
+  "id": "r2-f3",
+  "finding": "The write service's docstrings said an edit to a record's owners or an event's date in the table breaks the hash chain.",
+  "fix": "They say each audit row records what its change made, so an edited record or event disagrees with its row, which MA-397's reconciliation is to find; the chain breaks only when an audit row is edited.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py docstrings"
+  }
+ },
+ {
+  "id": "r2-b1",
+  "finding": "MA-27's row said reversals had no story while MA-205's gave them to MA-205, and phase 2's Undo came before it.",
+  "fix": "MA-205 owns the reversal event with an open question on its phase (Reversal phase); MA-27's row names MA-205; MA-34's and MA-309's rows say their Undo waits on it.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py reversal"
+  }
+ },
+ {
+  "id": "r2-b2",
+  "finding": "MA-27's row and Jira did not name MA-394, filed from its own review; MA-388 was handed masking its records never took.",
+  "fix": "MA-27's and MA-33's rows and Jira name every story they leave work to, item for item; MA-388 takes Home's masked overview, MA-396 every other read.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py left_lists"
+  }
+ },
+ {
+  "id": "r2-b3",
+  "finding": "No story owned a member's opt-in to share their detail.",
+  "fix": "MA-395 owns it, a UI story waiting on its boards with the joint-record question open; ARCHITECTURE names it.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py sharing"
+  }
+ },
+ {
+  "id": "r2-b5",
+  "finding": "ARCHITECTURE gave MA-394 a schema check its own records did not carry.",
+  "fix": "MA-394's row and PLAN bullet carry the schema check, and 4.1 says Planned (MA-394) for a replay told what it made.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py ma394"
+  }
+ },
+ {
+  "id": "r2-d1",
+  "finding": "The threat check guarded two of the rows round 1 changed.",
+  "fix": "One needle per place: the opening, A5, row R's gap, T, the edited-row R row, and row E's viewer wording; each planted fault fails it.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py threat"
+  }
+ },
+ {
+  "id": "r2-d2",
+  "finding": "The design doc still gave wealth/ to MA-388, and the check refused one wording only.",
+  "fix": "The doc says MA-27; the check strips backticks and refuses every wording that gives wealth to MA-388.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py wealth"
+  }
+ },
+ {
+  "id": "r2-d3",
+  "finding": "A fixed blocking finding (R1-b2) had no ledger entry, and nothing refused that.",
+  "fix": "review_regress.py --state refuses a fixed blocking finding with no ledger entry unless a ledger field names the entry that holds it; its selftest plants each case.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/review_regress.py --selftest"
   }
  }
 ]

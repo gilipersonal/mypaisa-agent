@@ -139,6 +139,7 @@ type = "forbidden"
 source_modules = [
     "mypaisa_agent.services",
     "mypaisa_agent.repositories",
+    "mypaisa_agent.registry",
     "mypaisa_agent.domain",
     "mypaisa_agent.core",
 ]
@@ -195,8 +196,9 @@ forbidden_modules = [
     "mypy_boto3_stepfunctions",
 ]
 
-# The wealth maths is pure (MA-27, MA-388): it reads the domain and nothing else of ours, and no I/O, settings, HTTP,
-# sockets, the Lambda runtime, a model or AWS (its type stubs included). The services call it; it calls nobody back. Proved by planted imports in tests/unit/test_layer_contracts.py.
+# The wealth maths reads the domain and none of the packages named below (MA-27, MA-388): none of our other layers,
+# and none of the outside packages listed. The services call it; it calls nobody back. Proved by planted imports in
+# tests/unit/test_layer_contracts.py; the standard library it may import is held by the same file's ast test.
 [[tool.importlinter.contracts]]
 name = "Wealth imports only the domain (MA-27)"
 type = "forbidden"
@@ -228,10 +230,10 @@ forbidden_modules = [
     "mypy_boto3_stepfunctions",
 ]
 
-# Nothing beneath the services calls the wealth maths (MA-27): the domain, the ports, the registry and core never import
-# it, so the maths stays a leaf the services call. Proved by a planted import in tests/unit/test_layer_contracts.py.
+# The domain, the ports, the registry and core never import the wealth maths (MA-27), so the maths stays a leaf above
+# them. Proved by a planted import in tests/unit/test_layer_contracts.py.
 [[tool.importlinter.contracts]]
-name = "Only the services call the wealth maths: domain, repositories, registry and core never import it (MA-27)"
+name = "Domain, repositories, registry and core never import the wealth maths (MA-27)"
 type = "forbidden"
 source_modules = [
     "mypaisa_agent.domain",

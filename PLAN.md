@@ -1298,6 +1298,10 @@ arrives from phase 2.
 - **Your accounts and devices (MA-72):** two-factor authentication on each
   member's Apple Account and Google account, and a passcode with Face ID on
   each device.
+- **Sharing your detail (MA-395, `ARCHITECTURE.md` §4.5):** a member chooses
+  in You whether the household sees their detail, and the choice decides what
+  others read; drawn first at both doors (no board yet). Open: whether a
+  joint record needs every owner to share.
 
 **Tests:** the spike's written report (MA-195); the FastAPI route schemas,
 `x-mypaisa-trace-id` and `x-request-id` correlation headers, OpenTelemetry
@@ -1415,7 +1419,7 @@ maths arrives.
   and a field set to null reads back null; `model_validate()`), `boto3`'s `TypeSerializer` and `TypeDeserializer`,
   `mypy-boto3-dynamodb` (`boto3-stubs[dynamodb]`), a `ForbiddenScanError`
   client guard, HMAC-signed cursor pagination, and a `TransactWriteUnit`
-  builder. Every item is keyed by the household and
+  builder. Every item of a household is keyed by it and
   carries `schema_version`. A record ends as `closed`, `matured` or `sold`;
   a record an admin deletes is marked `deleted` (MA-309), never erased.
 - **The cursor key in SSM (MA-392, `ARCHITECTURE.md` §4.8, §13):** the HMAC key
@@ -1424,12 +1428,15 @@ maths arrives.
   read at run time and never held in a setting.
 - **Idempotency keys expire (MA-393):** a request's key is kept at least 30
   days; the table's TTL on `expires_at` (MA-393) clears it, turned on in
-  Terraform and on the laptop alike. `Invite`, `Presence`, `StreamEvent`,
-  `PendingAction` and `ChangeRequest` items carry `expires_at` too, so the
-  same TTL clears them.
+  Terraform and on the laptop alike. The same TTL attribute, `expires_at`,
+  also clears `Presence`, `StreamEvent`, `PendingAction`, `RunRecord` (90
+  days, §9.1), `ChatTurn` (90 days) and `MessageSeen` items; Powertools'
+  idempotency records must set `expiry_attr="expires_at"`. An `Invite`'s and
+  a `ChangeRequest`'s `expires_at` is a deadline, and the TTL clears them only
+  after it.
 - **A retried write learns what it made (MA-394):** on a repeated
-  idempotency key the write service reads the stored request hash: the same
-  request gets back what it made, with no new write; another request under the
+  idempotency key the write service reads the stored request hash and checks
+  the idempotency item's schema_version: the same request gets back what it made, with no new write; another request under the
   same key is refused.
 - **The seed (MA-110):** dev and the laptop seeded and hydrated with one
   illustrative household of every kind, in the UK and India, with years of
@@ -1453,7 +1460,10 @@ maths arrives.
   moved, Saving and Invested against owed) stay on the stub until their
   screens. A golden test holds the
   backend's documents equal to the stub's, figure for figure and word for
-  word, on household-v5. Then H2 (a
+  word, on household-v5. A viewer gets the household's overview with its
+  figures masked, as privacy mode masks them, applied by the api from the
+  asker's role (`ARCHITECTURE.md` §4.5, §11); masking every other read is
+  MA-396's. Then H2 (a
   correction in place, for real: MA-28, MA-74), H3 (live prices and rates:
   MA-22) and H4 (Home on dev in AWS: MA-266, MA-347, MA-109, MA-75, MA-144).
 - **Kind specs and the draft tools (MA-197, `ARCHITECTURE.md` §7).** A
@@ -1465,8 +1475,8 @@ maths arrives.
   maturity, accrual, amortising, revolving, market-priced, and the PPF, EPF,
   NPS, SGB and LIC schedules. Built so far (MA-27): `last_figure`: the last
   dated figure; money moving in or out moves no figure until the next one is
-  recorded; `fixed_maturity`: the principal as recorded, no accrual; accrual
-  is a later method. Specs only combine them. The tools: `list_kinds`,
+  recorded; `fixed_maturity`: the principal as recorded until a figure is
+  recorded; no accrual (accrual is a later method). Specs only combine them. The tools: `list_kinds`,
   `describe_kind`, `draft_record(kind, fields: [{name, text}])` and
   `draft_event(record, type, fields)`; code parses and types every value
   against the spec, derives what it can, and returns what is missing or
@@ -1507,8 +1517,8 @@ maths arrives.
 - **Owners and joint shares (MA-33):** each member's records have their
   owners: one or more owners, with exact shares summing to 100; with none
   given, the member a record is registered for owns all of it. An admin
-  registers a record for any member. Reads follow `ARCHITECTURE.md` §4.5: an
-  owner or an admin sees every record, a member their own and those of
+  registers a record for any member. Reads follow `ARCHITECTURE.md` §4.5: the
+  household's owner or an admin sees every record, a member their own and those of
   members who share their detail, and a viewer the records of members who
   share their detail, nothing else.
 - **The chat's commands (MA-35):** onboarding, add, update, privacy, pause,
@@ -1579,6 +1589,18 @@ maths arrives.
 - **Deposits counted as investments (MA-383):** a tenancy deposit and a
   fixed deposit sit in Home's Investments kind and on the Portfolio card;
   found bringing MA-36 onto household-v5.
+- **A viewer's figures masked (MA-396, `ARCHITECTURE.md` §4.5, §11):** a
+  viewer's figures come from the api masked, on every screen and in the chat,
+  as privacy mode masks them; MA-388 masks Home's overview, this story every
+  other read.
+- **A member's history read is bounded (MA-398, `ARCHITECTURE.md` §4.1, §4.5):** a
+  member's read of the household's history reads only index items on records
+  they may see, so its time and cost tell nothing of what is hidden; every page
+  token still sits on an event they may see.
+- **The weekly audit walk (MA-397, `ARCHITECTURE.md` §4.6, §9):** a weekly
+  job walks the audit chain and checks every record and event against its
+  audit row, so an edited audit row breaks the chain and an edited record or
+  event is found by its audit row.
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the
@@ -2519,21 +2541,21 @@ How the dates are worked out:
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 80.5 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 117.25 (and 0.5 of yours) | 94 | Wed 10 Feb 2027 | Fri 25 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 62 | 50 | Mon 28 Jun 2027 | Mon 6 Sep 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Tue 7 Sep 2027 | Mon 27 Sep 2027 |
-| 4 Debts and check-ins | 19 | 16 | Tue 28 Sep 2027 | Tue 19 Oct 2027 |
-| 5 Investments, priced | 32 | 26 | Wed 20 Oct 2027 | Wed 24 Nov 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Thu 25 Nov 2027 | Wed 8 Dec 2027 |
-| 7 Projection | 36.5 | 30 | Thu 9 Dec 2027 | Fri 28 Jan 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Mon 31 Jan 2028 | Thu 2 Mar 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Fri 3 Mar 2028 | Tue 4 Apr 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Wed 5 Apr 2028 | Mon 24 Apr 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Tue 25 Apr 2028 | Fri 5 May 2028 |
+| 1 Talk: sign in and chat with the agent at every door | 118.25 (and 0.5 of yours) | 95 | Wed 10 Feb 2027 | Mon 28 Jun 2027 |
+| 2 The first record: one dynamic structure, one write path | 65 | 52 | Tue 29 Jun 2027 | Thu 9 Sep 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Fri 10 Sep 2027 | Thu 30 Sep 2027 |
+| 4 Debts and check-ins | 19 | 16 | Fri 1 Oct 2027 | Fri 22 Oct 2027 |
+| 5 Investments, priced | 32 | 26 | Mon 25 Oct 2027 | Mon 29 Nov 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 30 Nov 2027 | Mon 13 Dec 2027 |
+| 7 Projection | 36.5 | 30 | Tue 14 Dec 2027 | Wed 2 Feb 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Thu 3 Feb 2028 | Tue 7 Mar 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Wed 8 Mar 2028 | Fri 7 Apr 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Mon 10 Apr 2028 | Thu 27 Apr 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Fri 28 Apr 2028 | Wed 10 May 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 8 May 2028 | Tue 30 May 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 31 May 2028 | Mon 12 Jun 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Tue 13 Jun 2028 | Thu 22 Jun 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Thu 11 May 2028 | Fri 2 Jun 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Mon 5 Jun 2028 | Thu 15 Jun 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Fri 16 Jun 2028 | Tue 27 Jun 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you
