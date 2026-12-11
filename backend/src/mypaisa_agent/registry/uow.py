@@ -11,8 +11,8 @@ The canonical JSON has sorted keys, no spaces, and every number as its value's p
 
 Every item a unit writes carries `schema_version` (ARCHITECTURE §4.1): the records, the audit row (inside its hash),
 the AUDITHEAD and the IDEMPOTENCY item. A new item starts at `version` 1. The IDEMPOTENCY item keeps the request's
-hash, what it made and when it may expire (`expires_at`, epoch seconds, for the table's TTL), at least
-`IDEMPOTENCY_RETENTION` after the request (MA-270 R1-b5 and R1-f10, fixed in MA-27)."""
+hash, what it made and when it may expire (`expires_at`, epoch seconds, for the table's TTL, planned in MA-393), at
+least `IDEMPOTENCY_RETENTION` after the request (MA-270 R1-b5 and R1-f10, fixed in MA-27)."""
 
 import hashlib
 import json
@@ -46,7 +46,9 @@ CHAIN_ATTRIBUTES = frozenset({"ts", "seq", "prev_hash", "hash"})
 VERSION = "version"
 SCHEMA = "schema_version"
 SCHEMA_VERSION = 1  # the shape of every item this code writes; a migration rewrites items of an older one (§4.1)
-IDEMPOTENCY_RETENTION = timedelta(days=30)  # a replay is refused for at least this long, then the TTL clears the key
+# A replay is refused for at least this long. Planned (MA-393): the table's TTL on `expires_at` clears the key after
+# it; the TTL is not on yet, so until then a key is kept for good.
+IDEMPOTENCY_RETENTION = timedelta(days=30)
 
 
 class _Part(StrEnum):

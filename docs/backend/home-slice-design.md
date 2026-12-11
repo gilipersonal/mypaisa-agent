@@ -66,16 +66,17 @@ registry (boto3: DynamoDB, later S3, SSM)  implements the ports; only the compos
 | Layer | Package | Holds | May import |
 | --- | --- | --- | --- |
 | Domain | `domain/` | Frozen Pydantic v2 models: `Money` (a `Decimal` and a `Currency`), `Member`, `Role`, `View`, `KindSpec`, `Record`, `Owner`, `Event`, `AuditEvent`, `Rates`, and the Overview document's types (mirrored from `web/src/lib/wealth/overview.ts`) | nothing of ours |
-| Wealth maths | `wealth/` (new) | Pure functions: the valuation method library (`last_figure` and `fixed_maturity` in H1; `accrual`, `amortising` and `market_priced` later), FX conversion, owners' shares, totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the Overview document and the ring | `domain` |
+| Wealth maths | `wealth/` (MA-27) | Pure functions: the valuation method library (`last_figure` and `fixed_maturity`, built by MA-27 with the fold of a record's events; `accrual`, `amortising` and `market_priced` later), FX conversion, owners' shares, totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the Overview document and the ring | `domain` |
 | Ports | `repositories/` | `Protocol`s: `RecordRepository`, `KindRepository`, `MemberRepository`, `RatesRepository`, `AuditLog`, `UnitOfWork`, `Clock` | `domain` |
-| Adapters | `registry/` (MA-270) | Built (MA-270): `keys.py`, `serde.py` (TypeSerializer with `Decimal` kept as a number, no float at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its hash-chained audit row; the `AuditEvent` model is MA-27's and MA-28's), `pagination.py` (HMAC-signed cursors; the key's SSM parameter is MA-392). Planned: one class per port (MA-388, MA-27) | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
+| Adapters | `registry/` (MA-270, MA-27) | Built (MA-270): `keys.py`, `serde.py` (each field read from the model, so a `Decimal` stays a number, no float at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its hash-chained audit row), `pagination.py` (HMAC-signed cursors; the key's SSM parameter is MA-392). Built (MA-27): `records.py`, one class per records port (kinds, members, records, the history's questions, the unit of work), storing the records, kinds, events and views modelled in `domain/`; the one write service is `services/records.py`, with a minimal `AuditEvent` (`domain/audit.py`) that MA-28 completes. Planned: the rates port (MA-388) | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
 | Services | `services/` | The use cases: `OverviewService`, `OwnOweService`, `RatesService`; in H2, `CorrectionService`. Each takes its ports by constructor and returns domain objects. They know nothing of HTTP | `repositories`, `wealth`, `domain`, `core` |
 | Api | `api/` | Routers under `/v1/`, request and response schemas apart from the domain, dependency providers, RFC 9457 problems | everything above |
 | Composition root | `api/container.py` (new, Planned: MA-388) | Builds the one `Container` for the environment, holding every port's adapter | `registry` (the only module that will) |
 
-`lint-imports` contracts since MA-270: domain, services and repositories never import the registry; the registry
-never imports api or services; api and core never import the registry; services, repositories, domain and core never
-import boto3 or botocore. MA-388 adds that `wealth` imports only `domain`. Planned (MA-388): the composition root
+`lint-imports` contracts since MA-270, and the wealth contracts since MA-27: domain, services and repositories never
+import the registry; the registry never imports api or services; api and core never import the registry; services,
+repositories, domain and core never import boto3 or botocore; `wealth` imports only `domain` (MA-27); `domain`,
+`repositories`, `registry` and `core` never import `wealth` (MA-27). Planned (MA-388): the composition root
 `api/container.py` will be the one module that imports the registry. A breach fails the backend gate.
 
 ## 4. Dependency injection
@@ -145,9 +146,11 @@ household.
   and every seeded row has its audit row (`actor: system:migration`, `via: migration`). Dev is
   seeded only through `scripts/seed.sh dev` (`.claude/rules/aws-changes.md`). Your real figures never go to dev
   or the repo: they reach prod only through the app's Excel importer (MA-111).
-- **Keys (single table).** `pk = PORTFOLIO#<id>`, with `sk = RECORD#<id>`, `EVENT#<record>#<seq>`,
-  `KIND#<kind>#<version>`, `MEMBER#<id>`, `AUDIT#<ts>#<seq>`. Every read is a `Query` on the portfolio's
-  partition, and a `Scan` is refused in code.
+- **Keys (single table).** As built by MA-270 and MA-27, the key table in `ARCHITECTURE.md` §4.1: `pk =
+  PORTFOLIO#<id>`, with `sk = RECORD#<id>`, `VIEW#RECORD#<id>`, `EVENT#<record>#<seq>`, `KIND#<kind>#<version>`,
+  `MEMBER#<id>`, the event's index items (`TXN#`, `OWNTXN#`, `RECTXN#`, `TYPETXN#`, `RECVAL#`, `BYACTOR#`),
+  `AUDIT#<ts>#<seq>`, `AUDITHEAD` and `IDEMPOTENCY#<key>`. Every read is a `Query` on the portfolio's partition, and
+  a `Scan` is refused in code.
 
 ## 5a. The local stack, all in Docker
 

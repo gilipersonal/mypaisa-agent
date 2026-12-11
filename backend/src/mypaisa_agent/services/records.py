@@ -4,11 +4,21 @@ It checks who is writing (only an owner or an admin, MA-307 and MA-308), checks 
 (the fields, their types, what may be corrected in place, the events the kind takes, the owners and their shares),
 folds the change into the record's view with the wealth library, and hands the record, its event, its view and its
 audit row to the unit of work, which writes them in one transaction or not at all. Nothing is overwritten: a
-correction in place is an event like any other."""
+correction in place is an event like any other.
+
+No event, the opening included, is dated after the household's today, worked out from the clock on Europe/London
+(lesson 58), nor before its record's opening. The audit row holds what the change made, so an edit made later in the
+table to a record's owners or an event's date breaks the hash chain: a record's kind and version, owners and shares,
+currency, country, liquidity, parent, instrument, opening date, attributes and figure; an event's type, seq,
+effective date and payload."""
 
 import hashlib
+import json
+from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 from mypaisa_agent.core.errors import (
     ConflictError,
@@ -23,7 +33,7 @@ from mypaisa_agent.core.errors import (
 from mypaisa_agent.domain.audit import AuditAction, AuditEntity, AuditEvent
 from mypaisa_agent.domain.kinds import FIGURE, AttrValue, EventType, KindSpec, KindViolation
 from mypaisa_agent.domain.members import Member, Principal
-from mypaisa_agent.domain.records import Event, EventDraft, EventSource, Record, RecordDraft, RecordState
+from mypaisa_agent.domain.records import Event, EventDraft, EventSource, Owner, Record, RecordDraft, RecordState
 from mypaisa_agent.repositories.records import (
     Change,
     Clock,
@@ -33,7 +43,10 @@ from mypaisa_agent.repositories.records import (
     RecordRepository,
     UnitOfWork,
 )
-from mypaisa_agent.wealth.valuation import apply, check_event, check_kind, opening_payload
+from mypaisa_agent.wealth.valuation import apply, check_date, check_event, check_kind, opening_payload
+
+HOUSEHOLD_ZONE = ZoneInfo("Europe/London")  # the household's day, for "not in the future" (lesson 58)
+ATTR = "attr."  # an attribute's key in a record's audit row; a kind's field name never holds a dot, so none clashes
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +80,10 @@ class RecordWriteService:
         self._uow = uow
         self._clock = clock
         self._ids = ids
+
+    def _today(self) -> date:
+        """The household's today: the clock's now, on Europe/London."""
+        return self._clock.now().astimezone(HOUSEHOLD_ZONE).date()
 
     async def _writer(self, principal: Principal) -> Member:
         member = await self._members.get(principal.portfolio_id, principal.member_id)
@@ -150,6 +167,7 @@ class RecordWriteService:
             msg = "There is no such parent record."
             raise InvalidInputError(msg)
         try:
+            check_date(draft.opening.effective_date, today=self._today())
             payload = opening_payload(spec, draft.attrs, draft.opening.value, draft.ccy)
         except KindViolation as e:
             raise DoesNotFitKindError(str(e)) from e
@@ -189,7 +207,7 @@ class RecordWriteService:
             action=AuditAction.CREATE,
             entity=AuditEntity.RECORD,
             entity_id=record_id,
-            after={**state.attrs, FIGURE: state.value},
+            after=_registered(record, opening, state),
             document_id=opening.document_id,
         )
         change = Change(
@@ -226,10 +244,14 @@ class RecordWriteService:
             raise OptimisticLockError(msg)
         spec = await self._kinds.get(pid, record.kind, record.kind_version)
         state = await self._records.state(pid, record_id)
-        if spec is None or state is None or state.seq != record.version:
+        if spec is None or state is None:
             msg = f"record {record_id} has lost its kind or its view"
             raise RuntimeError(msg)
+        if state.seq != expected_version:  # the view moved between the two reads: another write won the race
+            msg = "The record changed since it was read; read it again."
+            raise OptimisticLockError(msg)
         try:
+            check_date(draft.effective_date, today=self._today(), opened_on=state.opened_on)
             payload = check_event(spec, state, draft.type, draft.payload, record.ccy)
         except KindViolation as e:
             raise DoesNotFitKindError(str(e)) from e
@@ -255,7 +277,7 @@ class RecordWriteService:
             entity=AuditEntity.RECORD,
             entity_id=record_id,
             before=_before(state, event),
-            after={"event": event.type.value, **payload},
+            after=_appended(event),
             document_id=event.document_id,
         )
         change = Change(
@@ -269,6 +291,50 @@ class RecordWriteService:
 
     async def _records_made(self, portfolio_id: str, idempotency_key: str) -> bool:
         return await self._uow.made(portfolio_id, idempotency_key) is not None
+
+
+def owners_text(owners: Sequence[Owner]) -> str:
+    """The owners and their shares as one canonical string, for an audit row. A row's values are flat (`AttrValue`
+    holds no list), so the owners go in as the JSON of `[[member, share], ...]` in member order, each share as its
+    plain decimal text (60 and 60.0 are the same share): JSON, not `member:share` joined by commas, because a member id
+    may itself hold a colon or a comma, and the row must read one way only."""
+    pairs = sorted((o.member, _decimal_text(o.share_pct)) for o in owners)
+    return json.dumps(pairs, separators=(",", ":"), ensure_ascii=False)
+
+
+def _decimal_text(d: Decimal) -> str:
+    return "0" if d.is_zero() else format(d.normalize(), "f")
+
+
+def _registered(record: Record, opening: Event, state: RecordState) -> dict[str, AttrValue]:
+    """A new record's audit row: everything that makes it, so an edit in the table to any of it breaks the chain."""
+    after: dict[str, AttrValue] = {
+        "kind": record.kind,
+        "kind_version": Decimal(record.kind_version),
+        "owners": owners_text(record.owners),
+        "ccy": record.ccy,
+        "country": record.country,
+        "liquidity": record.liquidity.value,
+        "opening_date": opening.effective_date.isoformat(),
+        **{f"{ATTR}{name}": value for name, value in state.attrs.items()},
+        FIGURE: state.value,
+    }
+    if record.parent_id is not None:
+        after["parent_id"] = record.parent_id
+    if record.instrument_id is not None:
+        after["instrument_id"] = record.instrument_id
+    return after
+
+
+def _appended(event: Event) -> dict[str, AttrValue]:
+    """An appended event's audit row: its type, seq and effective date beside its payload. A payload's keys are the
+    event's own words (`value`, `field`, `amount`, `units`, `note`, `status`, `rate`), so none clashes with these."""
+    return {
+        "event": event.type.value,
+        "seq": Decimal(event.seq),
+        "effective_date": event.effective_date.isoformat(),
+        **event.payload,
+    }
 
 
 def _before(state: RecordState, event: Event) -> dict[str, AttrValue] | None:

@@ -1,0 +1,83 @@
+[
+ {
+  "id": "r1-f1",
+  "finding": "A member's page token named the last key read, often an event on a record they may not see; an empty page with a token told how many hidden events there were and when.",
+  "fix": "For anyone who does not see everything, the service reads on until a page holds limit visible events or the index ends, and hands back the mark of the last event returned (each event on a registry page carries a signed mark at its own key); no page carries marks out. An owner or admin keeps one Query.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_record_services.py tests/unit/test_wealth_valuation.py tests/unit/test_records_domain.py tests/integration/test_records.py -k 'tokens_tell_nothing_else or gathers_across_short_reads or carries_a_mark_that_resumes or one_query_each_and_carry_no_marks'"
+  }
+ },
+ {
+  "id": "r1-f2",
+  "finding": "A valuation dated in the future froze the figure; rate changes applied in recorded order; an event before the opening was taken.",
+  "fix": "An event dated after the household's today (Europe/London) or before the opening is refused; a correction of the figure always wins; a rate change moves the rate only when dated on or after the current rate's date.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_record_services.py tests/unit/test_wealth_valuation.py tests/unit/test_records_domain.py tests/integration/test_records.py -k 'dated_after_the_households_today or far_in_the_future_cannot_freeze or dated_before_its_records_opening or correction_dated_before_the_figure_still_wins or rate_changes_by_date or back_dated_rate_change'"
+  }
+ },
+ {
+  "id": "r1-b3",
+  "finding": "A viewer saw no record in detail, against ARCHITECTURE 4.5.",
+  "fix": "A viewer sees the records of members who share their detail, nothing else (4.5); masking a viewer's figures is 11's, at the API and screens.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_record_services.py tests/unit/test_wealth_valuation.py tests/unit/test_records_domain.py tests/integration/test_records.py -k 'viewer_reads_a_sharers_records or viewer_who_shares_reads_their_own or viewer_sees_what_a_sharer_shares'"
+  }
+ },
+ {
+  "id": "r1-c3",
+  "finding": "The audit rows left out the record's kind, owners and shares and the event's seq and date, so editing them in the table broke no chain.",
+  "fix": "The register row holds the kind and version, owners with shares, ccy, country, liquidity, parent, instrument, opening date, attributes and figure; an event's row holds its seq, date and type; a different share gives a different hash.",
+  "check": {
+   "type": "cmd",
+   "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_record_services.py tests/unit/test_wealth_valuation.py tests/unit/test_records_domain.py tests/integration/test_records.py -k 'audit_row_holds_everything or audit_row_holds_its_seq or different_owner_share_gives_a_different_audit_hash or audit_rows_in_the_table_hold'"
+  }
+ },
+ {
+  "id": "r1-c2",
+  "finding": "The PR renamed the record status open to active while the web app uses open and cites 4.1.",
+  "fix": "The status values are open, closed, matured, sold, deleted again; every value the web stub uses is one the backend has.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py status"
+  }
+ },
+ {
+  "id": "r1-b1",
+  "finding": "MA-27's row did not say what was built or what is left; Jira promised the seed MA-110 now owns.",
+  "fix": "MA-27's and MA-33's rows say what was built and what is left with each owner; MA-33's says the viewer rule was settled by the plan; Jira's descriptions match.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py notes"
+  }
+ },
+ {
+  "id": "r1-d1",
+  "finding": "MA-270's narrowed r1-b3 check passed four rewordings of the fault.",
+  "fix": "The check refuses mode='json' and mode=\"json\" in any spacing and model_dump_json, and needs PLAN's phrase; this check plants each fault in a copy of PLAN.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py serde_check"
+  }
+ },
+ {
+  "id": "r1-d2",
+  "finding": "The threat model still planned the AuditEvent and the write service MA-27 built in part.",
+  "fix": "Four rows say Built in part (MA-27) with their files and tests; no row says the write service is planned.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py threat"
+  }
+ },
+ {
+  "id": "r1-d5",
+  "finding": "The wealth rule read 'MA-388 adds' in two records and MA-27 in two others.",
+  "fix": "One phrase in ARCHITECTURE, the design doc and both CLAUDE.md files: wealth imports only domain, and domain, repositories, registry and core never import wealth (MA-27).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-27/checks.py wealth"
+  }
+ }
+]

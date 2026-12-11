@@ -8,7 +8,7 @@ money is `Money`, a decimal, a rate or an int is a `Decimal`, a date is its ISO 
 
 from collections.abc import Mapping
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import Clamped, Context, Decimal, DecimalException, Inexact, Overflow, Rounded, Underflow
 from enum import StrEnum
 from typing import NoReturn
 
@@ -29,6 +29,21 @@ RESERVED_FIELDS = frozenset({FIGURE, "field", "amount", "units", "note", "status
 
 type AttrValue = Money | Decimal | bool | str
 type DraftValue = Money | Decimal | int | bool | str | date
+
+# What a DynamoDB number holds: 38 significant digits, within its exponent range. The same context boto3's serializer
+# writes through, so a number this refuses is one the serializer would have failed on, as a 500, after the checks.
+_STORABLE = Context(prec=38, Emin=-128, Emax=126, traps=[Clamped, Overflow, Inexact, Rounded, Underflow])
+
+
+def storable(number: Decimal) -> bool:
+    """Whether `number` goes to the table as it is: finite, at most 38 significant digits, in DynamoDB's range."""
+    if not number.is_finite():
+        return False
+    try:
+        _STORABLE.create_decimal(number)
+    except DecimalException:
+        return False
+    return True
 
 
 class KindViolation(ValueError):  # noqa: N818 - a ValueError, named for what it is in the words of §4.8
@@ -158,6 +173,8 @@ class FieldSpec(DomainModel):
         number = Decimal(value)
         if not number.is_finite():
             self._refuse("a finite number")
+        if not storable(number):
+            self._refuse("a number of at most 38 significant digits, in the range the table stores")
         if self.type is FieldType.INT and number != number.to_integral_value():
             self._refuse("a whole number")
         if self.type is FieldType.RATE and not Decimal(0) <= number <= MAX_RATE:

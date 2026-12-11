@@ -1,7 +1,8 @@
 """Who is in a household and what each may do (ARCHITECTURE §4.5; MA-33, MA-307, MA-308).
 
 Only an owner or an admin writes. Every read is decided by `can_see` (`domain/access.py`): an owner and an admin see
-every record; a member sees their own and those of members who share their detail; a viewer sees none in detail."""
+every record; a member sees their own and those of members who share their detail; a viewer sees only those of members
+who share their detail."""
 
 from enum import StrEnum
 

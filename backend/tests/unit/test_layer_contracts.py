@@ -1,6 +1,7 @@
 """The layer contracts bite (MA-270 round 1, R1-d1; lesson 65): a planted import of the registry into the api or core,
 of boto3 into a service, and of anything but the domain into the wealth maths (MA-27) breaks its import-linter
-contract, while the tree as it is keeps every contract. Run on a copy of the package, so the repo is never touched."""
+contract, and so does an import of the wealth maths from beneath the services, while the tree as it is keeps every
+contract. Run on a copy of the package, so the repo is never touched."""
 
 import shutil
 import subprocess
@@ -14,6 +15,7 @@ LINT_IMPORTS = shutil.which("lint-imports") or str(BACKEND / ".venv" / "bin" / "
 REGISTRY_RULE = "The api and core never import the registry"
 BOTO3_RULE = "Services, repositories, domain and core never import boto3"
 WEALTH_RULE = "Wealth imports only the domain"
+WEALTH_CALLERS_RULE = "Only the services call the wealth maths"
 
 
 def lint(tree: Path) -> subprocess.CompletedProcess[str]:
@@ -84,6 +86,11 @@ def test_a_service_importing_boto3_breaks_the_aws_rule(tree: Path) -> None:
         "from mypaisa_agent.repositories import records",
         "from mypaisa_agent.services import health",
         "import boto3",
+        "import aws_lambda_powertools",
+        "import httpx",
+        "import socket",
+        "import mangum",
+        "import mypy_boto3_dynamodb",
     ],
 )
 def test_the_wealth_maths_importing_anything_but_the_domain_breaks_its_rule(tree: Path, line: str) -> None:
@@ -97,4 +104,21 @@ def test_the_wealth_maths_reading_the_domain_keeps_its_rule(tree: Path) -> None:
     plant(tree / "src/mypaisa_agent/wealth/valuation.py", "from mypaisa_agent.domain import access")
     done = lint(tree)
     assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, WEALTH_RULE)
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "src/mypaisa_agent/domain/access.py",
+        "src/mypaisa_agent/repositories/records.py",
+        "src/mypaisa_agent/registry/keys.py",
+        "src/mypaisa_agent/core/errors.py",
+    ],
+)
+def test_anything_beneath_the_services_importing_the_wealth_maths_breaks_its_rule(tree: Path, planted: str) -> None:
+    plant(tree / planted, "from mypaisa_agent.wealth import valuation")
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, WEALTH_CALLERS_RULE)
     assert not broken(done.stdout, WEALTH_RULE)

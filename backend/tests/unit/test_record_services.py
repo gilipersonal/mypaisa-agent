@@ -1,8 +1,9 @@
 """MA-27, MA-33: the one write service and the reads under §4.5's rule, on the in-memory fakes."""
 
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from typing import override
 
 import pytest
 
@@ -21,9 +22,13 @@ from mypaisa_agent.domain.audit import AuditAction, AuditEntity
 from mypaisa_agent.domain.kinds import EventType
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.records import EventDraft, EventSource, Owner, RecordDraft, RecordStatus
+from mypaisa_agent.registry.serde import attributes
+from mypaisa_agent.registry.uow import GENESIS, chain_hash
+from mypaisa_agent.repositories.records import DEFAULT_PAGE, EventPage
 from mypaisa_agent.repositories.system import RandomIds, SystemClock
+from mypaisa_agent.services import record_queries
 from mypaisa_agent.services.record_queries import RecordQueryService
-from mypaisa_agent.services.records import RecordWriteService, RecordWritten, request_hash
+from mypaisa_agent.services.records import RecordWriteService, RecordWritten, owners_text, request_hash
 from tests.fakes import (
     CountingIds,
     FakeEventQueries,
@@ -54,10 +59,12 @@ from tests.household import (
     gbp,
     joint,
     money,
+    rate_change,
     savings_draft,
     txn,
     valuation,
 )
+from tests.paging import EVER, events_of, questions, token_words, walk
 
 pytestmark = pytest.mark.anyio
 
@@ -212,7 +219,13 @@ async def test_a_correction_appends_an_event_and_overwrites_nothing(world: World
     audit = world.store.of(PID).audit[-1]
     assert audit.action is AuditAction.UPDATE
     assert audit.before == {"field": "value", "value": gbp("2050.00")}
-    assert audit.after == {"event": "correction", "field": "value", "value": gbp("2005.00")}
+    assert audit.after == {
+        "event": "correction",
+        "seq": Decimal(2),
+        "effective_date": "2026-12-02",
+        "field": "value",
+        "value": gbp("2005.00"),
+    }
 
 
 async def test_a_correction_of_a_field_moves_the_records_attributes(world: World) -> None:
@@ -372,17 +385,40 @@ async def test_a_member_reads_their_own_and_a_sharers_never_an_unshared_members(
         await world.reads.record_transactions(as_principal(KABIR), filled["meera"])
 
 
-async def test_a_viewer_reads_no_record_in_detail(world: World, filled: dict[str, str]) -> None:
+async def test_a_viewer_reads_a_sharers_records_and_transactions_and_nothing_else(
+    world: World, filled: dict[str, str]
+) -> None:
+    """§4.5: a viewer reads "whatever members share; nothing else", not even a record of their own they do not share."""
+    guests = (await register(world, savings_draft(GUEST), "reg-guest")).record.record_id
+    world.clock.tick()
+    await world.writes.append_event(as_principal(ARUN), guests, txn(EventType.DIVIDEND, "9", date(2026, 11, 4)), 1, "g")
     viewer = as_principal(GUEST)
-    assert await world.reads.records(viewer) == []
-    with pytest.raises(NotFoundError):
-        await world.reads.record(viewer, filled["kabir"])
+    assert {r.record_id for r in await world.reads.records(viewer)} == {filled["kabir"]}
+    assert (await world.reads.record(viewer, filled["kabir"])).record_id == filled["kabir"]
+    assert [e.type for e in (await world.reads.record_transactions(viewer, filled["kabir"])).events] == [
+        EventType.DIVIDEND
+    ]
+    for hidden in (filled["meera"], filled["joint"], filled["arun"], guests):
+        with pytest.raises(NotFoundError):
+            await world.reads.record(viewer, hidden)
+        with pytest.raises(NotFoundError):
+            await world.reads.record_transactions(viewer, hidden)
     nov = (date(2026, 11, 1), date(2026, 11, 30))
-    assert (await world.reads.household_transactions(viewer, *nov)).events == ()
-    assert (await world.reads.member_transactions(viewer, "kabir", *nov)).events == ()
-    assert (await world.reads.transactions_of_type(viewer, EventType.DIVIDEND, *nov)).events == ()
-    assert (await world.reads.changes_by(viewer, "arun")).events == ()
-    assert world.events.asked == []
+    assert {e.record_id for e in (await world.reads.household_transactions(viewer, *nov)).events} == {filled["kabir"]}
+    assert {e.record_id for e in (await world.reads.member_transactions(viewer, "kabir", *nov)).events} == {
+        filled["kabir"]
+    }
+    assert (await world.reads.member_transactions(viewer, "meera", *nov)).events == ()
+    dividends = await world.reads.transactions_of_type(viewer, EventType.DIVIDEND, *nov)
+    assert {e.record_id for e in dividends.events} == {filled["kabir"]}
+    assert {e.record_id for e in (await world.reads.changes_by(viewer, "arun")).events} == {filled["kabir"]}
+
+
+async def test_a_viewer_who_shares_reads_their_own_record(world: World) -> None:
+    sharing = GUEST.model_copy(update={"share_detail": True})
+    world.store.add_member(PID, sharing)
+    rid = (await register(world, savings_draft(sharing), "reg-guest")).record.record_id
+    assert (await world.reads.record(as_principal(sharing), rid)).record_id == rid
 
 
 async def test_nobody_reads_another_household(world: World, filled: dict[str, str]) -> None:
@@ -452,3 +488,283 @@ def test_the_system_clock_is_utc_and_ids_are_fresh() -> None:
     assert SystemClock().now().utcoffset() == timedelta(0)
     ids = RandomIds()
     assert ids.new_id() != ids.new_id()
+
+
+# ---------- dates: nothing in the future, nothing before the opening (MA-27 review) ----------
+
+
+@pytest.mark.parametrize(
+    ("now", "today"),
+    [
+        (datetime(2026, 12, 2, 9, 0, tzinfo=UTC), date(2026, 12, 2)),  # winter: London is UTC
+        (datetime(2026, 7, 1, 23, 30, tzinfo=UTC), date(2026, 7, 2)),  # summer, after London's midnight, before UTC's
+        (datetime(2026, 7, 1, 22, 30, tzinfo=UTC), date(2026, 7, 1)),  # summer, before London's midnight
+    ],
+)
+async def test_nothing_is_dated_after_the_households_today_on_london_time(
+    world: World, now: datetime, today: date
+) -> None:
+    world.clock.at = now
+    tomorrow = today + timedelta(days=1)
+    for day in (tomorrow, today + timedelta(days=365 * 36)):
+        with pytest.raises(DoesNotFitKindError, match="never in the future"):
+            await world.writes.register(as_principal(ARUN), savings_draft(opened=day), f"open-{day}")
+    rid = (await world.writes.register(as_principal(ARUN), savings_draft(opened=today), "open")).record.record_id
+    for day in (tomorrow, date(2062, 1, 1)):
+        with pytest.raises(DoesNotFitKindError, match="never in the future"):
+            await world.writes.append_event(as_principal(ARUN), rid, valuation("9", day), 1, f"v-{day}")
+    done = await world.writes.append_event(as_principal(ARUN), rid, valuation("2100", today), 1, "v-today")
+    assert (done.state.value, done.state.as_of) == (gbp("2100.00"), today)
+    assert [e.seq for e in world.store.of(PID).events[rid]] == [1, 2]
+    assert len(world.store.of(PID).audit) == 2
+
+
+async def test_a_valuation_far_in_the_future_cannot_freeze_the_figure(world: World) -> None:
+    """The fault the review found: a valuation dated 2062 won, and every later one was kept but never won."""
+    rid = (await register(world, savings_draft(), "k1")).record.record_id
+    with pytest.raises(DoesNotFitKindError):
+        await world.writes.append_event(as_principal(ARUN), rid, valuation("1", date(2062, 1, 1)), 1, "k2")
+    done = await world.writes.append_event(as_principal(ARUN), rid, valuation("2200", DAY0), 1, "k3")
+    assert done.state.value == gbp("2200.00")
+
+
+async def test_an_event_dated_before_its_records_opening_is_refused(world: World) -> None:
+    rid = (await register(world, savings_draft(opened=date(2026, 6, 1)), "k1")).record.record_id
+    for draft in (
+        valuation("1", date(2026, 5, 31)),
+        txn(EventType.FEE, "1", date(2025, 1, 1)),
+        correction("value", gbp("1"), date(2026, 5, 31)),
+    ):
+        with pytest.raises(DoesNotFitKindError, match="on or after its record's opening"):
+            await world.writes.append_event(as_principal(ARUN), rid, draft, 1, "k2")
+    assert len(world.store.of(PID).events[rid]) == 1
+    done = await world.writes.append_event(as_principal(ARUN), rid, valuation("1", date(2026, 6, 1)), 1, "k3")
+    assert done.state.opened_on == date(2026, 6, 1)
+
+
+async def test_a_correction_dated_before_the_figure_still_wins(world: World) -> None:
+    rid = (await register(world, savings_draft(), "k1")).record.record_id
+    await world.writes.append_event(as_principal(ARUN), rid, valuation("2300", date(2026, 12, 1)), 1, "k2")
+    fixed = await world.writes.append_event(
+        as_principal(ARUN), rid, correction("value", gbp("2290.00"), date(2026, 3, 1)), 2, "k3"
+    )
+    assert (fixed.state.value, fixed.state.as_of, fixed.state.figure_seq) == (gbp("2290.00"), date(2026, 12, 1), 3)
+
+
+async def test_a_rate_changes_by_date_not_by_the_order_it_was_recorded(world: World) -> None:
+    rid = (await register(world, savings_draft(), "k1")).record.record_id
+    later = await world.writes.append_event(as_principal(ARUN), rid, rate_change("4.5", date(2026, 9, 1)), 1, "k2")
+    assert later.record.attrs["rate"] == Decimal("4.5")
+    back = await world.writes.append_event(as_principal(ARUN), rid, rate_change("3.0", date(2026, 3, 1)), 2, "k3")
+    assert back.record.attrs["rate"] == Decimal("4.5")
+    assert back.state.attrs_as_of["rate"] == date(2026, 9, 1)
+    assert [e.payload.get("rate") for e in world.store.of(PID).events[rid]][1:] == [Decimal("4.5"), Decimal("3.0")]
+
+
+# ---------- the audit rows hold what the change made (MA-27 review) ----------
+
+
+async def test_a_registrations_audit_row_holds_everything_that_makes_the_record(world: World) -> None:
+    parent = (await register(world, savings_draft(), "k0")).record.record_id
+    draft = savings_draft(ARUN, owners=joint(ARUN, "60", MEERA, "40")).model_copy(
+        update={"parent_id": parent, "instrument_id": "ins-1"}
+    )
+    await register(world, draft, "k1")
+    after = world.store.of(PID).audit[-1].after
+    assert after == {
+        "kind": "savings",
+        "kind_version": Decimal(1),
+        "owners": '[["arun","60"],["meera","40"]]',
+        "ccy": "GBP",
+        "country": "GB",
+        "liquidity": "liquid",
+        "parent_id": parent,
+        "instrument_id": "ins-1",
+        "opening_date": "2026-01-01",
+        "attr.institution": "Monzo",
+        "attr.rate": Decimal("4.1"),
+        "attr.opened_on": "2024-04-06",
+        "value": gbp("2050.00"),
+    }
+
+
+def test_the_owners_read_one_way_only_whatever_their_ids_hold() -> None:
+    tricky = (Owner(member="a:1,b", share_pct=Decimal(50)), Owner(member="c", share_pct=Decimal("50.0")))
+    plain = (Owner(member="a", share_pct=Decimal(1)), Owner(member="b", share_pct=Decimal(99)))
+    assert owners_text(tricky) == '[["a:1,b","50"],["c","50"]]'
+    assert owners_text(tricky) != owners_text(plain)
+    assert owners_text(tuple(reversed(tricky))) == owners_text(tricky)
+
+
+async def test_a_different_owner_share_gives_a_different_audit_hash(world: World) -> None:
+    for pct, key in (("60", "k1"), ("50", "k2")):
+        world.clock.at = T0
+        await world.writes.register(
+            as_principal(ARUN), savings_draft(owners=joint(ARUN, pct, MEERA, f"{100 - int(pct)}")), key
+        )
+    first, second = world.store.of(PID).audit
+    assert first.model_copy(update={"entity_id": "x"}) != second.model_copy(update={"entity_id": "x"})
+    hashed = [
+        chain_hash(GENESIS, {**attributes(a.model_copy(update={"entity_id": "x"})), "seq": 1}) for a in (first, second)
+    ]
+    assert hashed[0] != hashed[1]
+
+
+async def test_an_appended_events_audit_row_holds_its_seq_date_and_type(world: World) -> None:
+    rid = (await register(world, savings_draft(), "k1")).record.record_id
+    await world.writes.append_event(as_principal(ARUN), rid, txn(EventType.BUY, "10", date(2026, 11, 3)), 1, "k2")
+    assert world.store.of(PID).audit[-1].after == {
+        "event": "buy",
+        "seq": Decimal(2),
+        "effective_date": "2026-11-03",
+        "amount": gbp("10.00"),
+    }
+
+
+# ---------- a lost race, and numbers the table cannot store (MA-27 review) ----------
+
+
+async def test_a_view_that_moved_between_the_reads_is_a_lost_race_not_a_crash(world: World) -> None:
+    rid = (await register(world, savings_draft(), "k1")).record.record_id
+    household = world.store.of(PID)
+    household.states[rid] = household.states[rid].model_copy(update={"seq": 2})
+    with pytest.raises(OptimisticLockError, match="changed since it was read"):
+        await world.writes.append_event(as_principal(ARUN), rid, valuation("1", DAY0), 1, "k2")
+    assert len(household.events[rid]) == 1
+    assert "k2" not in household.requests
+
+
+TOO_MANY_DIGITS = Decimal("1." + "1" * 38)  # 39 significant digits
+
+
+@pytest.mark.parametrize(
+    "attrs",
+    [
+        {"institution": "Monzo", "rate": TOO_MANY_DIGITS},
+        {"institution": "Monzo", "rate": Decimal("1E-200")},
+    ],
+)
+async def test_a_number_the_table_cannot_store_is_the_callers_fault_not_a_500(
+    world: World, attrs: dict[str, object]
+) -> None:
+    with pytest.raises(DoesNotFitKindError, match="38 significant digits"):
+        await register(world, savings_draft().model_copy(update={"attrs": attrs}), "k1")
+    rid = (await register(world, savings_draft(), "k2")).record.record_id
+    buy = EventDraft(type=EventType.BUY, effective_date=DAY0, payload={"amount": gbp("1"), "units": Decimal("1E+200")})
+    with pytest.raises(DoesNotFitKindError, match="38 significant digits"):
+        await world.writes.append_event(as_principal(ARUN), rid, buy, 1, "k3")
+    assert len(world.store.of(PID).audit) == 1
+
+
+# ---------- a member's page tokens tell nothing of what they may not see (MA-27 review) ----------
+
+
+@pytest.fixture
+async def interleaved(world: World) -> dict[str, str]:
+    """Pots for meera (unshared), kabir (shared), a joint one of arun's and meera's, arun alone and the guest, each
+    with dividends and fees whose dates interleave, recorded by arun and by priya in turn."""
+    ids: dict[str, str] = {}
+    owners = {
+        "meera": savings_draft(MEERA),
+        "kabir": savings_draft(KABIR),
+        "joint": savings_draft(ARUN, owners=joint(ARUN, "50", MEERA, "50")),
+        "arun": savings_draft(ARUN),
+        "guest": savings_draft(GUEST),
+    }
+    for i, (name, draft) in enumerate(owners.items()):
+        rid = (await register(world, draft, f"reg-{name}")).record.record_id
+        ids[name] = rid
+        for version, month in enumerate((2, 5, 8, 11), start=1):
+            world.clock.tick()
+            kind = EventType.DIVIDEND if version % 2 else EventType.FEE
+            who = PRIYA if (i + version) % 2 else ARUN
+            day = date(2026, month, 1 + i)
+            await world.writes.append_event(as_principal(who), rid, txn(kind, "3", day), version, f"{name}-{version}")
+    return ids
+
+
+@pytest.mark.parametrize("asker", [MEERA, KABIR, GUEST], ids=lambda m: m.member_id)
+async def test_a_members_pages_hold_exactly_what_they_see_and_tokens_tell_nothing_else(
+    world: World, interleaved: dict[str, str], asker: Member
+) -> None:
+    seen = {r.record_id for r in await world.reads.records(as_principal(asker))}
+    hidden = set(interleaved.values()) - seen
+    assert seen
+    assert hidden
+    members = tuple(m.member_id for m in HOUSEHOLD)
+    every = questions(world.reads, as_principal(PRIYA), members)
+    mine = questions(world.reads, as_principal(asker), members)
+    total_seen = 0
+    for name, question in mine.items():
+        pages = await walk(question)
+        total_seen += len(events_of(pages))
+        whole = events_of(await walk(every[name], limit=1000))
+        assert events_of(pages) == [e for e in whole if e.record_id in seen], name
+        for page in pages:
+            assert page.events or page.cursor is None, name
+            assert page.marks == (), name
+            if page.cursor is not None:
+                assert not token_words(page.cursor) & hidden, name
+    assert total_seen > len(mine)  # the walk read something, so the comparison above is not vacuous
+
+
+@pytest.mark.parametrize(("read_by", "limit"), [(1, 1), (2, 1), (2, 2), (3, 2), (3, 3)])
+async def test_a_members_page_gathers_across_short_reads_and_resumes_where_it_stopped(
+    world: World, interleaved: dict[str, str], monkeypatch: pytest.MonkeyPatch, read_by: int, limit: int
+) -> None:
+    """The reads beneath a member's page are short here, so a page is gathered across several and may end on the last
+    event of one: the token is then that read's own cursor, still at an event the member may see."""
+    whole = events_of(await walk(questions(world.reads, as_principal(PRIYA), ())["household_transactions"], 20))
+    seen = {r.record_id for r in await world.reads.records(as_principal(MEERA))}
+    hidden = set(interleaved.values()) - seen
+    monkeypatch.setattr(record_queries, "MAX_PAGE", read_by)
+    question = questions(world.reads, as_principal(MEERA), ())["household_transactions"]
+    pages = await walk(question, limit=limit)
+    assert events_of(pages) == [e for e in whole if e.record_id in seen]
+    assert all(len(page.events) == limit for page in pages[:-1])
+    for page in pages:
+        assert page.events or page.cursor is None
+        assert page.cursor is None or not token_words(page.cursor) & hidden
+
+
+async def test_an_owners_pages_are_one_query_each_and_carry_no_marks(world: World, interleaved: dict[str, str]) -> None:
+    world.events.asked.clear()
+    pages = await walk(questions(world.reads, as_principal(ARUN), ())["household_transactions"], limit=7)
+    assert len(world.events.asked) == len(pages)
+    assert all(page.marks == () for page in pages)
+    assert len(events_of(pages)) == 20
+    assert set(interleaved.values()) == {e.record_id for e in events_of(pages)}
+
+
+async def test_a_records_own_questions_hand_back_no_marks(world: World, interleaved: dict[str, str]) -> None:
+    me = as_principal(KABIR)
+    rid = interleaved["kabir"]
+    pages = await walk(lambda n, at: world.reads.record_transactions(me, rid, limit=n, cursor=at))
+    assert len(events_of(pages)) == 4
+    assert all(page.marks == () for page in pages)
+    figures = await world.reads.valuation_history(me, rid)
+    assert (figures.marks, len(figures.events)) == ((), 1)
+
+
+class UnmarkedQueries(FakeEventQueries):
+    """A port that drops its marks: what the query service must refuse to page through."""
+
+    @override
+    async def household_transactions(
+        self, portfolio_id: str, start: date, end: date, *, limit: int = DEFAULT_PAGE, cursor: str | None = None
+    ) -> EventPage:
+        page = await super().household_transactions(portfolio_id, start, end, limit=limit, cursor=cursor)
+        return EventPage(page.events, page.cursor)
+
+
+async def test_a_page_with_no_mark_for_an_event_is_a_loud_failure(world: World, interleaved: dict[str, str]) -> None:
+    reads = RecordQueryService(
+        kinds=FakeKinds(world.store),
+        records=FakeRecords(world.store),
+        members=FakeMembers(world.store),
+        events=UnmarkedQueries(world.store),
+    )
+    with pytest.raises(RuntimeError, match="one mark for each"):
+        await reads.household_transactions(as_principal(MEERA), *EVER, limit=1)
+    assert len((await reads.household_transactions(as_principal(ARUN), *EVER, limit=3)).events) == 3
+    assert interleaved

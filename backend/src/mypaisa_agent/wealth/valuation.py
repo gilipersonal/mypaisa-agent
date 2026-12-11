@@ -3,15 +3,28 @@
 A record's state is the fold of its events, in the order they were recorded, through its kind's method. The same
 `apply` builds the view as each event is written and rebuilds it from scratch, so the two always agree.
 
-- **last_figure:** the figure is the last one recorded. An opening, a balance checkpoint, a valuation or a correction
-  of the figure sets it; the one with the latest effective date wins, and on the same day the one recorded last. Money
-  moving in or out (a contribution, a fee) is kept in the ledger and moves no figure until the next one is recorded.
+**Dates.** No event is dated after the household's today (worked out by the write service on Europe/London and passed
+in, so this library stays pure), nor before the record's opening date (`check_date`). The fold refuses an event dated
+before the opening too.
+
+- **The figure, dated:** an opening, a balance checkpoint or a valuation sets the figure when its effective date is on
+  or after the figure's current date (`as_of`); on the same day, the one recorded last wins. One dated earlier is kept
+  in the history and moves nothing.
+- **The figure, corrected:** a correction of the figure always wins, whatever its date: it corrects the figure that
+  is there. It sets the figure and `figure_seq`, and `as_of` becomes the later of the current `as_of` and its date.
+- **Attributes, dated:** every attribute is dated at the opening (`attrs_as_of`). A rate change sets the rate only when
+  its date is on or after the rate's current date, and dates the rate at its own; a back-dated one is kept in the
+  ledger and moves nothing. A correction of a field always applies (it corrects what is there) and dates the field at
+  the later of the field's date and its own.
+- **last_figure:** the figure is the one the rules above leave. Money moving in or out (a contribution, a fee) is kept
+  in the ledger and moves no figure until the next one is recorded.
 - **fixed_maturity:** the figure is the principal as recorded, at its rate, to its maturity date: no accrual is worked
-  out (that is the accrual method's, a later phase). A valuation, a checkpoint or a correction of the figure wins
-  over the principal from then on, by the same rule as last_figure; a correction of the principal moves the figure
-  while none has been recorded. A maturity event marks the record matured."""
+  out (that is the accrual method's, a later phase). The first valuation, checkpoint or correction of the figure wins
+  over the principal, and from then on the rules above hold; a correction of the principal moves the figure while
+  none has been recorded. A maturity event marks the record matured."""
 
 from collections.abc import Iterable, Mapping
+from datetime import date
 from decimal import Decimal
 
 from mypaisa_agent.domain.kinds import (
@@ -23,6 +36,7 @@ from mypaisa_agent.domain.kinds import (
     KindSpec,
     KindViolation,
     ValuationMethod,
+    storable,
 )
 from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.records import Event, RecordState, RecordStatus
@@ -78,6 +92,17 @@ def opening_payload(
     return payload
 
 
+def check_date(day: date, *, today: date, opened_on: date | None = None) -> None:
+    """An event's effective date: never after the household's `today`, and never before the record's opening (none
+    for the opening itself). A `KindViolation`, so the caller is told what they sent cannot be taken."""
+    if day > today:
+        msg = "an event is dated today or earlier, never in the future"
+        raise KindViolation(msg)
+    if opened_on is not None and day < opened_on:
+        msg = "an event is dated on or after its record's opening"
+        raise KindViolation(msg)
+
+
 def check_event(
     spec: KindSpec, state: RecordState, event_type: EventType, payload: Mapping[str, object], ccy: Currency
 ) -> dict[str, AttrValue]:
@@ -88,7 +113,7 @@ def check_event(
     if event_type is EventType.OPENING:
         msg = "a record opens once"
         raise KindViolation(msg)
-    if state.status is not RecordStatus.ACTIVE and event_type is not EventType.CORRECTION:
+    if state.status is not RecordStatus.OPEN and event_type is not EventType.CORRECTION:
         msg = f"the record is {state.status}: only a correction is taken"
         raise KindViolation(msg)
     return _payload(spec, event_type, payload, ccy)
@@ -175,6 +200,9 @@ def _transaction(payload: Mapping[str, object], ccy: Currency) -> dict[str, Attr
         if isinstance(units, bool) or not isinstance(units, int | Decimal) or not Decimal(units) > 0:
             msg = "units are a number more than zero"
             raise KindViolation(msg)
+        if not storable(Decimal(units)):
+            msg = "units have at most 38 significant digits, in the range the table stores"
+            raise KindViolation(msg)
         out["units"] = Decimal(units)
     note = payload.get("note")
     if note is not None:
@@ -198,26 +226,29 @@ def apply(spec: KindSpec, state: RecordState | None, event: Event) -> RecordStat
     if event.type is EventType.OPENING:
         msg = "a record opens once"
         raise ValueError(msg)
-    value, as_of, figure_seq = state.value, state.as_of, state.figure_seq
-    attrs = dict(state.attrs)
+    day = event.effective_date
+    if day < state.opened_on:
+        msg = f"event {event.seq} is dated before its record's opening"
+        raise ValueError(msg)
+    value, as_of, figure_seq = _figure(state, event)
+    attrs, attrs_as_of = dict(state.attrs), dict(state.attrs_as_of)
     status = state.status
-    figure = event.figure
-    if figure is not None and (figure_seq is None or event.effective_date >= as_of):
-        value, as_of, figure_seq = figure, event.effective_date, event.seq
     match event.type:
         case EventType.CORRECTION if event.payload["field"] != FIGURE:
             name = str(event.payload["field"])
-            attrs[name] = event.payload[FIGURE]
+            attrs[name] = event.payload[FIGURE]  # a correction applies: it corrects what is there
+            attrs_as_of[name] = max(attrs_as_of.get(name, state.opened_on), day)
             if spec.valuation is ValuationMethod.FIXED_MATURITY and name == PRINCIPAL and figure_seq is None:
-                value, as_of = _principal(attrs), max(as_of, event.effective_date)
-        case EventType.RATE_CHANGE:
+                value, as_of = _principal(attrs), max(as_of, day)
+        case EventType.RATE_CHANGE if day >= attrs_as_of.get(RATE, state.opened_on):
             attrs[RATE] = event.payload[RATE]
+            attrs_as_of[RATE] = day
         case EventType.MATURITY:
             status = RecordStatus.MATURED
         case EventType.CLOSURE:
             status = RecordStatus(str(event.payload["status"]))
         case _:
-            pass  # a figure (above), or money moving: kept in the ledger, no figure moved
+            pass  # a figure (above), a back-dated rate change, or money moving: kept in the ledger, nothing moved
     return RecordState(
         record_id=state.record_id,
         value=value,
@@ -226,7 +257,23 @@ def apply(spec: KindSpec, state: RecordState | None, event: Event) -> RecordStat
         attrs=attrs,
         seq=event.seq,
         figure_seq=figure_seq,
+        opened_on=state.opened_on,
+        attrs_as_of=attrs_as_of,
     )
+
+
+def _figure(state: RecordState, event: Event) -> tuple[Money, date, int | None]:
+    """The figure, its date and its event once `event` is applied. A correction of the figure wins whatever its date,
+    and the figure's date becomes the later of the two; a dated figure wins when it is dated on or after the current
+    one (on the same day, the one recorded last), or when none has been recorded yet."""
+    figure, day = event.figure, event.effective_date
+    if figure is None:
+        return state.value, state.as_of, state.figure_seq
+    if event.type is EventType.CORRECTION:
+        return figure, max(state.as_of, day), event.seq
+    if state.figure_seq is None or day >= state.as_of:
+        return figure, day, event.seq
+    return state.value, state.as_of, state.figure_seq
 
 
 def _open(spec: KindSpec, event: Event) -> RecordState:
@@ -242,10 +289,12 @@ def _open(spec: KindSpec, event: Event) -> RecordState:
         record_id=event.record_id,
         value=figure if figure is not None else _principal(attrs),
         as_of=event.effective_date,
-        status=RecordStatus.ACTIVE,
+        status=RecordStatus.OPEN,
         attrs=attrs,
         seq=1,
         figure_seq=1 if figure is not None else None,
+        opened_on=event.effective_date,
+        attrs_as_of=dict.fromkeys(attrs, event.effective_date),
     )
 
 

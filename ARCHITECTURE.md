@@ -282,14 +282,14 @@ beside it, and say where a v3 entity now lives inside that structure.
 
 | Entity | Key fields | Notes |
 | --- | --- | --- |
-| **Portfolio** (household) | `id`, `name`, `base_ccy`, `created_by`, `budget_tokens_per_day` | The tenant. Every other item's partition key starts with the portfolio id. |
+| **Portfolio** (household) | `id`, `name`, `base_ccy`, `created_by`, `budget_tokens_per_day` | The tenant. Every other item of the household lives in its partition, `PORTFOLIO#<id>`. |
 | **Member** | `portfolio_id`, `member_id`, `cognito_sub`, `display_name`, `role` (`owner` · `admin` · `member` · `viewer`; the owner is always an admin, MA-308), `share_detail` (let other members see my accounts), `prefs` (thresholds, quiet hours, ping budget, how often to be told things (MA-35), simple/technical; privacy mode is each device's own, not a pref, §2), `joined_at`, `invited_by`, `apple_sub?`, `google_sub?`, `google_email?`, `linked_at{}`, `status` (`active` · `paused` · `left`), `session_epoch` | A person, identified by their Apple or Google account (one or both, and passkeys), linked to one Cognito user (§4.5). One conversation with MyPaisa per member. |
 | **Invite** | `portfolio_id`, `token`, `role`, `created_by`, `expires_at`, `used_by?` | Single use, 24-hour expiry, bound to one portfolio and role; opened as `https://dashboard.mypaisapp.com/join/<token>` (`dashboard-dev` for dev). |
 | **Device** | `member_id`, `device_id`, `name`, `model`, `os`, `push_token?`, `push_env` (`sandbox` · `production`), `web_push?` (an installed web app's push subscription), `signed_in_at`, `last_seen_at` | One per signed-in iPhone, iPad or browser: the sender pushes to its token or its Web Push subscription when it has no fresh `Presence` (MA-170, §10); the owner signs it out (MA-102); the member signs it out from You (MA-172). |
 | **Presence** | `member_id`, `device_id`, `door` (`ios` · `web`), `stream_id`, `seen_at`, `expires_at` | One per open stream (§19.5), refreshed while it is open; push goes only to a device with no fresh presence. A TTL clears it. Replaces v3's `Connection`, which held a WebSocket connection. |
 | **StreamEvent** (the stream's event log) | `member_id`, `seq` (a per-member counter), `type` (`message` · `card` · `card_edit` · `checkin` · `records.changed` · `resync`), `payload`, `expires_at` (a TTL of at least seven days) | The member's stream log: the sender appends every finished message, card, check-in and record change in order; the stream sends what comes after `Last-Event-ID`, or `?after=` after a reload, and a door further behind than the log gets `resync` (§19.5). |
 | **TurnBuffer**, **LiveHead** | `member_id`, `turn_id`, the text so far, `updated_at`; `member_id`, the latest `seq`, `turn_id?`, `updated_at` | The words of a turn while the agent writes them, updated about every 200 ms; and the one small item the stream polls (every 200 ms during a turn, every 1 to 2 s when idle) to know there is something new (§19.5). |
-| **Account** | `portfolio_id`, `id`, `name`, `category` (`investment` · `cash` · `deposit` · `policy` · `pension` · `property` · `debt`), `type` (`ISA` · `GIA` · `SIPP` · `cash` · `fixed_deposit` · `policy` · `pension` · `property` · `mortgage` · `loan` · `card`), `ccy`, `institution` (`Monzo`, `LIC`, a bank, …), `country`, `owners[]` (member ids; two for a joint account) | A tax wrapper, a pot, a property or a loan belonging to one or two members. Finances are managed here, per member. For the household's own records an account is a `Record` of an account kind (§4.8), these fields its kind's attributes: an ISA is a record, and its funds are child records. |
+| **Account** | `portfolio_id`, `id`, `name`, `category` (`investment` · `cash` · `deposit` · `policy` · `pension` · `property` · `debt`), `type` (`ISA` · `GIA` · `SIPP` · `cash` · `fixed_deposit` · `policy` · `pension` · `property` · `mortgage` · `loan` · `card`), `ccy`, `institution` (`Monzo`, `LIC`, a bank, …), `country`, `owners[]` (one or more owners, with exact shares summing to 100) | A tax wrapper, a pot, a property or a loan belonging to one or more members. Finances are managed here, per member. For the household's own records an account is a `Record` of an account kind (§4.8), these fields its kind's attributes: an ISA is a record, and its funds are child records. |
 | **Instrument** | `id`, `kind` (`oeic` · `etf` · `stock` · `bond_etf` · `commodity_etc` · `cash`; `in_mutual_fund` · `in_listed`, §20), `name`, `isin`, `sedol?`, `listing?` {MIC, ticker, ccy}, `yahoo_symbol?`, `base_ccy`, `exposure` {regions %, currencies %, asset classes %}, `ocf`, `price_sources[]` (ordered chain), `country?`, `institution?`, `maturity_date?`, `rate?`, `schema_version` | The thing, as the price feeds know it. Identifiers are optional because an OEIC has an ISIN and no ticker, a stock has both, cash has neither. It stays the shared price reference: a household's holding record points at it by `instrument_id` (§4.8), while a property, a deposit, a policy or a loan is a record of its kind with no instrument. |
 | **Position** | `account_id`, `instrument_id`, `units`, `ccy` (the currency it is bought and valued in, as the platform shows it), `avg_cost_gbp`, `opened_at` | What is held, inside one member's account. The same instrument may sit in two members' accounts; the household view adds them up. Money logged against it is checked against `ccy` (§4.7). For the household's own records a holding is a child `Record` of its account (§4.8), these fields its attributes and its buys and sells its events. |
 | **Valuation** | `instrument_id`, `date`, `price`, `price_ccy`, `fx_to_gbp`, `units`, `value_gbp`, `source` (`nav` · `close` · `user_screenshot` · `user_typed` · `formula`), `provisional` | The price series per instrument that market-priced records are valued from; a record's own value series is a view (§4.8). User-supplied values are kept alongside computed ones; a gap between them is a signal (wrong units, a fee, a late NAV). |
@@ -298,9 +298,9 @@ beside it, and say where a v3 entity now lives inside that structure.
 | **Liability** | `account_id`, `kind` (`mortgage` · `loan` · `card`), `principal`, `rate`, `term_months`, `started_at`, `emi`, `schedule[]` (computed), `ccy` | A debt: the balance against the original plan, the interest and principal split, the payoff date. For the household's own records a mortgage, a loan or a card is a `Record` of a debt kind (§4.8) with dated terms (a floating-rate reset, a fixed rate that ends), a prepay mode (a shorter term or a lower EMI, by country), balance checkpoints and, for a card, revolving debt from its statements; its schedule is computed (§6). Phase 4. |
 | **NetWorth** | `portfolio_id`, `date`, `assets_gbp`, `debts_gbp`, by member, by category, by currency, by country | A view, materialised from the records' events and the prices and rebuilt after a kind changes (§4.8); the series the dashboard and the Projection read. Phase 2, in GBP, INR, USD or EUR from phase 3. |
 | **Budget**, **ProjectionAssumptions**, **ProjectionRun** | per member; per portfolio; per run: `inputs_hash`, `seed`, `engine_version`, `horizon`, `percentiles` (p10, p50, p90), `milestones[]`, `goal_odds{}` (each goal's chance, §6.1), `sensitivity[]` (§6.4), `short_odds` (the chance cash or a pool runs out, §6.4) | Income with its history and dated future changes, a monthly plan per category (each with its `inflation_key`) and plan against actual, the actuals from statements and check-ins, every amount take-home (phase 6, §11, MA-96, MA-261); the assumption set the Projection runs on, each figure with its source, saved by an admin alone (§4.5); one row per Projection run, so any curve can be reproduced (§6, phase 7). Renamed from `ForecastAssumptions`. |
-| **Kind** | `kind`, `version`, `fields[]` (typed; required, optional or derived; `editable` or not), `valuation` (a method from the library), `events[]`, `commitments[]` and `checkins[]` (templates), `grouping` {class, liquidity, country}, `presentation`, `status` (`proposed` · `approved`) | A kind of asset or debt, as data, versioned (§4.8). An admin approves a new one; it adds no screen, form or tool. |
-| **Record** | `portfolio_id`, `record_id`, `kind`, `kind_version`, `owners[]` ({member, share_pct}), `country`, `ccy`, `liquidity`, `status` (`active` · `closed` · `matured` · `sold` · `deleted`), `parent_id?`, `instrument_id?`, `attrs{}` | One thing the household owns or owes, as a document (§4.8). Never erased: closing it is a status, and so is deleting it. `deleted` hides the record from every view and total; its events, audit rows and files are kept for good, and an admin restores it through the chat (MA-309, §4.10). |
-| **Event** | `record_id`, `seq`, `type` (one the kind accepts), `effective_date`, `payload{}`, `source`, `actor`, `document_id?` | A record's history, append-only and hash-chained with the audit log; a correction or a reversal is a new event (§4.8, §4.10). |
+| **Kind** | `kind`, `version`, `side` (an asset or a debt), `fields[]` (typed; required, optional or derived; `editable` or not), `valuation` (a method from the library), `events[]`, `commitments[]` and `checkins[]` (templates), `grouping` {class, liquidity, country}, `presentation`, `status` (`proposed` · `approved`) | A kind of asset or debt, as data, versioned (§4.8). An admin approves a new one; it adds no screen, form or tool. |
+| **Record** | `portfolio_id`, `record_id`, `kind`, `kind_version`, `owners[]` ({member, share_pct}), `country`, `ccy`, `liquidity`, `status` (`open` · `closed` · `matured` · `sold` · `deleted`), `parent_id?`, `instrument_id?`, `attrs{}`, `version`, `created_at`, `created_by` | One thing the household owns or owes, as a document (§4.8). Never erased: closing it is a status, and so is deleting it. `deleted` hides the record from every view and total; its events, audit rows and files are kept for good, and an admin restores it through the chat (MA-309, §4.10). |
+| **Event** | `record_id`, `seq`, `type` (one the kind accepts), `effective_date`, `payload{}`, `source`, `actor`, `document_id?`, `recorded_at` | A record's history, append-only and hash-chained with the audit log; a correction is a new event, and a reversal will be one too: a check-in's Undo writes it (MA-205, its picked boards) (§4.8, §4.10). |
 | **Commitment** | `commitment_id`, `record_id?` or `member_id`, `type` (`emi` · `card_bill` · `sip` · `rent` · `premium` · `salary` · `maturity` · `valuation_due` · …), `amount?`, `ccy`, `schedule`, `autopay`, `grace_days`, `payer?`, `ends_at?` | Any expected, dated money tied to a record or a member (§4.9); income commitments accept dated future changes (§11, MA-96). |
 | **CheckIn** | `id` (`commitment#due_date`), `status` (`open` · `answered` · `assumed` · `overdue`), `message_id`, `answer?`, `answered_by?`, `event_id?` | One occurrence of a commitment, created once by a conditional put; answered by a tap, a short flow or a statement (§4.9). |
 | **PlanItem** | `plan_item_id`, `effect` (`new_flow` · `change_flow` · `record_event`), `type` (`income` · `spend`), `member_id`, `for_member?`, `category`, `one_off` or `recurring` (`monthly` · `termly` · `yearly`), `start`, `end?` (a date, after N months, until an age, or open), `amount`, `ccy`, `growth` (a fixed `growth_pct`, the category's prior, or none), `target_ref?` (the commitment, record or category a `change_flow` changes and how: set to, or changed by an amount or a percentage; the record a `record_event` acts on), `funded_from?`, `source_text`, `status` (`active` · `paused` · `done`), `version`, `created_by` | A future change for the Projection, an admin's alone (§4.5, §6): a new flow, a change to an existing flow from a date, or an event on a record such as a loan prepaid or closed. Every amount is take-home. `source_text` keeps the admin's own words (MA-261). |
@@ -331,19 +331,23 @@ household's records need none: a kind's new version is data, and its views are
 rebuilt from the events (§4.8).
 
 **The keys** (built in MA-270 and MA-27, `backend/src/mypaisa_agent/registry/keys.py`).
-One table, `mypaisa-<env>-core`, with `pk` and `sk` and no secondary index.
+One table, `mypaisa-<env>-core`, with `pk` and `sk` and no secondary index. Three lookups come before the household is known, and none is keyed yet: a member by their Apple or Google `sub` at sign-in (MA-168, MA-185), an invite by its token on `/join/<token>` (MA-32), and the instruments and prices shared across households (their phase's price stories). Each names its key in its own story, as an item under a lookup partition or a secondary index, before it is built.
 Every item of a household lives in its partition, `pk = PORTFOLIO#<portfolio>`,
 and its `sk` says what it is. A seq is ten digits and a kind's version six,
 zero-padded, so string order is number order; a day is ISO `YYYY-MM-DD` and a
 time ISO-8601 UTC at a fixed 27 characters, so key order is date order. An id
 is printable ASCII, at most 128 characters, never holding `#`. Every item
 carries `schema_version` (1 today), written by the unit of work and checked
-when the item is read back; a new item starts at `version` 1, and a versioned
-write moves it on by one only from the version it read.
+when a kind, a record, an event or a view is read back (an idempotency item is read
+without it until MA-394, the audit head until MA-28); a record, a view or a
+kind's item starts at `version` 1, and a versioned write moves it on by one
+only from the version it read. Audit rows, the audit head and idempotency
+items carry no `version`: they are written once, or by a condition on the
+chain.
 
 | `sk` | Item | Written |
 | --- | --- | --- |
-| `MEMBER#<member>` | A `Member`: role, `share_detail` | by the invite and member stories (MA-102, MA-308); read by every service |
+| `MEMBER#<member>` | A `Member`: role, `share_detail` | by MA-32 (the owner and invites), MA-168 and MA-185 (joining), MA-308 (the admin role), MA-102 (pausing and restoring), MA-172 (leaving) and MA-110 (the seed writes household-v5's members); read by every service, and the role and `share_detail` decide every read |
 | `KIND#<kind>#<version>` | One version of a `Kind` spec | `define_kind`, with its audit row; never rewritten |
 | `RECORD#<record>` | A `Record`, at its `version` | `register` (version 1), then each event moves it on by one |
 | `VIEW#RECORD#<record>` | The record's folded `RecordState`: its figure, the day it is for, its status and attributes | beside the record, at the same version |
@@ -356,21 +360,27 @@ write moves it on by one only from the version it read.
 | `BYACTOR#<member>#<time>#<record>#<seq>` | A copy of every event | the changes one member made, by when |
 | `AUDIT#<time>#<seq>` | An `AuditEvent` row, hash-chained (§4.6) | one per change, in its transaction |
 | `AUDITHEAD` | The chain's newest `hash`, `seq` and `ts` | moved by each audit row, only from the hash it was chained to |
-| `IDEMPOTENCY#<key>` | A request's key: the hash of what was asked, what it made, `expires_at` | one per change, in its transaction; a replay of the key is refused |
+| `IDEMPOTENCY#<key>` | A request's key: the hash of what was asked, what it made, `expires_at` | one per change, in its transaction; a replay of the key is refused; kept at least 30 days; the table's TTL on `expires_at` (MA-393) clears it |
 
 A transaction is an event of type contribution, withdrawal, buy, sell,
-dividend, fee, interest, rent, repayment or prepayment. Each question on the
-history is one `Query` on the household's partition, a `begins_with` or a
-`BETWEEN` on `sk`, with no filter after reading: last month's transactions
+dividend, fee, interest, rent, repayment or prepayment. For an owner or an
+admin each question on the history is one `Query` on the household's
+partition, a `begins_with` or a `BETWEEN` on `sk`, with no filter after
+reading: last month's transactions
 (`TXN#`), a member's (`OWNTXN#<member>#`), one record's (`RECTXN#<record>#`),
 one type's (`TYPETXN#<type>#`), a valuation history (`RECVAL#<record>#`) and
-one member's changes (`BYACTOR#<member>#`). A day range runs from
-`<prefix><start>` to `<prefix><end>$`, since `$` sorts just after `#`. A
-`Scan` is refused in code. An `IDEMPOTENCY#` key is kept at least 30 days
-after its request (`IDEMPOTENCY_RETENTION`), then cleared by the table's TTL
-on `expires_at`; the TTL is to be turned on in Terraform and in the local
-stack's table (not yet on: until it is, the keys are kept for good, which
-refuses a replay longer and costs nothing at this size).
+one member's changes (`BYACTOR#<member>#`). For any other member the
+service reads on through the same `Query`, past the events they may not see
+(§4.5), until a page is full, and every token it hands back is positioned at
+an event they may see. A day range runs from `<prefix><start>` to
+`<prefix><end>$`, since `$` sorts just after `#`. A `Scan` is refused in
+code. An `IDEMPOTENCY#` key is kept at least 30 days; the table's TTL on
+`expires_at` (MA-393) clears it (`IDEMPOTENCY_RETENTION` in
+`registry/uow.py`). Until MA-393 turns the TTL on, in Terraform and in the
+local stack's table, the keys are kept for good, which refuses a replay
+longer and costs nothing at this size. `Invite`, `Presence`, `StreamEvent`,
+`PendingAction` and `ChangeRequest` items carry `expires_at` too, so the
+same TTL clears them.
 
 ### 4.2 Adding a holding, from the chat
 
@@ -555,7 +565,7 @@ happens or in a daily or weekly summary, as she chose at her setup, or only
 when she asks (§8.4, §10; MA-35, Arun, 8 Dec 2026).
 
 **Isolation.** Every item is keyed by the household, every tool call carries
-the calling member as a principal, and the registry layer refuses a read or
+the calling member as a principal, and the services refuse a read or
 write outside that member's rights. One DynamoDB table cannot enforce that
 with IAM alone, so it is enforced in code and covered by tests ("member A can
 never read household B; a member cannot read another member's detail unless
@@ -689,8 +699,11 @@ phase 2 (MA-27, MA-28, MA-197) and every wealth phase after it adds only kinds.
    - how it is presented.
 
    The valuation methods and event handlers are a fixed, tested code library:
-   last figure, accrual, amortising, revolving, market-priced, and the PPF,
-   EPF, NPS, SGB and LIC schedules (§6). A spec only combines them. A new
+   last figure, fixed maturity, accrual, amortising, revolving, market-priced,
+   and the PPF, EPF, NPS, SGB and LIC schedules. Built so far (MA-27):
+   `last_figure`: the last dated figure; money moving in or out moves no figure until the next one is recorded;
+   `fixed_maturity`: the principal as recorded, no accrual; accrual is a later method.
+   A spec only combines them (§6). A new
    kind, or a new field on a kind, is data: the agent can propose one from the
    templates ("Sukanya Samriddhi: accrual at its rate to 21 years"), an admin
    approves it behind the second check (`propose_kind`, §4.5, §7), and it is
@@ -704,7 +717,8 @@ phase 2 (MA-27, MA-28, MA-197) and every wealth phase after it adds only kinds.
    source, actor, document_id?}`:
    - append-only;
    - hash-chained with the audit log (§4.6);
-   - never edited: a correction or a reversal is a new event (§4.10);
+   - never edited: a correction is a new event, and a reversal will be one
+     too: a check-in's Undo writes it (MA-205) (§4.10);
    - a record's current state is the fold of its events through its kind's
      handlers.
 4. **Figures are views.** Each record's value series, `NetWorth`, the budget
@@ -721,8 +735,9 @@ repository on Pydantic v2, `boto3` (`TypeSerializer` and `TypeDeserializer`
 with `Decimal` conversion at the wire boundary) and `mypy-boto3-dynamodb`
 (`boto3-stubs[dynamodb]`) under strict `pyright`, with a `TransactWriteUnit`
 builder that refuses to commit a mutation without its hash-chained audit row
-(built in MA-270; the `AuditEvent` model and the write service are MA-27's and
-MA-28's), a client guard that refuses `Scan`, and HMAC-signed opaque cursor
+(built in MA-270; MA-27 built the write service and a minimal `AuditEvent`,
+which MA-28 completes with `via`, `run_id` and the test that fails a write
+around the service), a client guard that refuses `Scan`, and HMAC-signed opaque cursor
 tokens for pagination. The key that signs the cursors is a secret: an SSM
 SecureString made by Terraform with a write-only placeholder and put by Arun by
 hand, read at run time and handed to the codec, never held in a setting (MA-392). Amazon DocumentDB and ORM layers such
@@ -736,13 +751,37 @@ models (`KindSpec`, `Record` with its `owners`, `Event`, `RecordState`,
 `AuditEvent`, `Member`), `wealth/valuation.py` the fold (`last_figure` and
 `fixed_maturity` so far), `repositories/records.py` the ports,
 `registry/records.py` their DynamoDB adapters, and `services/records.py` the
-one write service: `register`, `append_event` (a correction in place
-included) and `define_kind`, each one `TransactWriteUnit` holding the record,
-its event, its view, the event's index items, the idempotency key and one
-audit row. `services/record_queries.py` reads under §4.5's rule. A record's
-owners name exact decimal shares that sum to 100; with none given, the member
-it is registered for owns all of it. The keys and the six questions on the
-history are the key table in §4.1.
+one write service: `register` and `append_event` (a correction in place
+included) each write one `TransactWriteUnit` holding the record, its event,
+its view, the event's index items, the idempotency key and one audit row;
+`define_kind`'s unit holds the kind item, the idempotency key and its audit
+row. A kind's proposal, its `proposed` status and the second check before an
+admin approves it are MA-197's, Planned. Only an owner or an admin writes, and
+a member of another household writes nothing.
+
+Every event is dated. One dated after the household's today (Europe/London)
+or before the record's opening is refused. A correction of the figure always
+wins, whatever its date; the dated figures (the opening, a checkpoint, a
+valuation) win by latest effective date, and on the same day by recorded
+order. A rate change moves the rate only when it is dated on or after the
+current rate's date; a correction of a field always applies.
+
+`register`'s audit row records the kind and its version, the owners with
+their shares, `ccy`, `country`, `liquidity`, the parent, the instrument, the
+opening date, the attributes and the figure; an event's row records its seq,
+its effective date, its type and its payload. The row's `via` and `run_id`
+are still MA-28's.
+
+`services/record_queries.py` reads under §4.5's rule, from `domain/access.py`:
+an owner or an admin sees every record, a member their own and those of
+members who share their detail, and a viewer the records of members who share
+their detail, nothing else; masking a viewer's figures is §11's, at the API
+and the screens. For an owner or an admin each question is one `Query`; for
+any other member the service reads on, past events they may not see, until a
+page is full, and every token it hands back is positioned at an event they
+may see. A record's owners are one or more owners, with exact shares summing
+to 100; with none given, the member it is registered for owns all of it. The
+keys and the six questions on the history are the key table in §4.1.
 
 The model covers these cases:
 
@@ -752,7 +791,7 @@ The model covers these cases:
 | Prepayment | Shortens the term or lowers the EMI, defaulting by country |
 | A loan or a pot that started years ago | A balance checkpoint, so it can start part-way through without its history |
 | Cards | Revolving debt, kept from their statements (§4.9) |
-| Joint records | Two owners with their shares; a check-in, sent to the admins, names the payer, and both owners see it pending |
+| Joint records | One or more owners, with exact shares summing to 100; a check-in, sent to the admins, names the payer, and every owner sees it pending |
 | An FD's `on_maturity` | Renew, renew with interest, or pay out; a renewal starts a successor record linked to the old one |
 | SIPs and RDs | Commitments, with an annual step-up |
 | Closure | `closed`, `matured` or `sold`; separate from a delete |
@@ -2833,14 +2872,16 @@ the error classes) beside them:
 | Layer | Holds | May import |
 | --- | --- | --- |
 | `api/` (controllers) | FastAPI routers under `/v1/`, request and response schemas apart from the domain, dependency wiring from the app the request reached, the app factory, and service errors mapped to RFC 9457 problems | everything below; the only layer that knows HTTP |
-| `services/` | The use cases: take repositories by constructor, return domain objects, raise `core.errors` | repositories, wealth (from MA-388), domain, core |
+| `services/` | The use cases: take repositories by constructor, return domain objects, raise `core.errors` | repositories, wealth (from MA-27), domain, core |
 | `repositories/` | The ports as Protocols; the adapters implement them (the DynamoDB single-table registry of §4.8 and MA-270, S3, SSM), so a service never imports boto3 and a test passes an in-memory fake | domain, core |
 | `domain/` | Entities and value objects as frozen Pydantic v2 models | nothing with I/O: no settings, no boto3, no anthropic |
 
 `lint-imports` (import-linter) refuses an import against the arrow, an HTTP import below `api/`, an I/O
-import in `domain/`, and, since MA-270, an import against the registry's contracts: domain, services and
-repositories never import the registry; the registry never imports api or services; api and core never import the
-registry; services, repositories, domain and core never import boto3 or botocore. The gates are one script, `scripts/backend_gates.sh`, run by the jira-flow `backend`
+import in `domain/`, since MA-270 an import against the registry's contracts, and since MA-27 an import against
+the wealth contracts: domain, services and repositories never import the registry; the registry never imports api
+or services; api and core never import the registry; services, repositories, domain and core never import boto3 or
+botocore; `wealth` imports only `domain` (MA-27); `domain`, `repositories`, `registry` and `core` never import
+`wealth` (MA-27). The gates are one script, `scripts/backend_gates.sh`, run by the jira-flow `backend`
 gate, by CI's Backend job and by hand: `uv lock --check`, `ruff check` with every rule on and a few named
 exceptions, `ruff format --check` (Black-compatible, so Black itself is not run), pyright strict on the
 package and the tests, `lint-imports`, pytest with branch coverage of at least 90%, and `pip-audit`;
@@ -2855,13 +2896,13 @@ service layer"; `docs/backend/home-slice-design.md`).** Two packages join the fo
 | Package | Holds | May import |
 | --- | --- | --- |
 | `wealth/` | The pure maths: the valuation method library, FX conversion, owners' shares, the totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the documents the doors render (Home's Overview, What we own and owe) | `domain` only |
-| `registry/` | The adapters. Built (MA-270, §4.8): the DynamoDB single-table registry's keys, serde, the table that refuses a Scan, the unit of work with the hash-chained audit row, and signed cursors. Planned: one class per port (MA-388, MA-27), and later S3 and SSM | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
+| `registry/` | The adapters. Built (MA-270, §4.8): the DynamoDB single-table registry's keys, serde, the table that refuses a Scan, the unit of work with the hash-chained audit row, and signed cursors. Built (MA-27): one class per records port (kinds, members, records, the history's questions, the unit of work), in `registry/records.py`. Planned: the rates port Home needs (MA-388), and later S3 and SSM | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
 
 Dependencies are injected by constructor, wired once. `api/container.py` is the composition root: a frozen
 `Container` holds one adapter per port for the environment (DynamoDB Local on the laptop, the real table in AWS),
 `create_app(settings, container)` keeps it on the app in place of today's `create_app(settings, probes)`, the
 readiness probes moving inside the container, and FastAPI's `Depends` builds each service from it per request; there is no module global, no service locator and no DI framework, and a test passes a `Container` of
-in-memory fakes. The registry's contracts above hold since MA-270; MA-388 adds that `wealth` imports only `domain`.
+in-memory fakes. The registry's contracts above hold since MA-270, and the wealth contracts since MA-27.
 Planned (MA-388): the composition root `api/container.py` will be the one module that imports the registry. Who is asking is one dependency, `CurrentMember`, and no header path enters `backend/src`: on the
 laptop the local app (`scripts/local/app.py`, which wraps `create_app`) overrides it from the stub's bearer token
 (`POST /v1/auth/local`), as the stub sign-in already works; deployed apps answer it from the authorizer of MA-75,

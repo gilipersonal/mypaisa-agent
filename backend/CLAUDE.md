@@ -38,8 +38,9 @@ backend/src/mypaisa_agent/
   `domain` imports no settings, no boto3 and no anthropic. The registry is an adapter: domain, services and
   repositories never import the registry; the registry never imports api or services; api and core never import the
   registry; services, repositories, domain and core never import boto3 or botocore; `wealth` imports only `domain`
-  (MA-27), and the services call it. `lint-imports` enforces every one of these today. Planned (MA-388): the
-  composition root `api/container.py` will be the one module that imports the registry.
+  (MA-27); `domain`, `repositories`, `registry` and `core` never import `wealth` (MA-27); the services call it.
+  `lint-imports` enforces every one of these today. Planned (MA-388): the composition root `api/container.py` will be
+  the one module that imports the registry.
 - **Controllers stay thin:** parse, call one service, shape the response. No business rule in a router.
 - **Services know nothing of HTTP:** they raise `NotFoundError`, `ConflictError`, `ForbiddenError`,
   `UnavailableError` or `InvalidInputError` (400: what the caller sent cannot be read, such as a tampered cursor or a

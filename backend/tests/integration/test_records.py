@@ -49,6 +49,7 @@ from tests.fakes import CountingIds, FixedClock
 from tests.household import (
     ARUN,
     DAY0,
+    GUEST,
     HOUSEHOLD,
     KABIR,
     KINDS,
@@ -63,10 +64,12 @@ from tests.household import (
     gbp,
     joint,
     money,
+    rate_change,
     savings_draft,
     txn,
     valuation,
 )
+from tests.paging import EVER, events_of, questions, token_words, walk
 
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb import DynamoDBClient
@@ -212,14 +215,17 @@ async def test_every_view_rebuilt_from_its_events_from_scratch_matches(stack: St
     deposit = (await stack.writes.register(me, deposit_draft(), "r2")).record.record_id
     joint_pot = (await stack.writes.register(me, savings_draft(owners=joint(ARUN, "50", MEERA, "50")), "r3")).record
     script: list[tuple[str, EventDraft]] = [
-        (savings, txn(EventType.CONTRIBUTION, "200", date(2026, 12, 3))),
-        (savings, valuation("2300", date(2026, 12, 4))),
+        (savings, txn(EventType.CONTRIBUTION, "200", date(2026, 11, 25))),
+        (savings, valuation("2300", date(2026, 12, 1))),
         (savings, valuation("2100", date(2026, 11, 30))),  # back-dated: kept, does not win
-        (savings, correction("rate", Decimal("4.4"))),
+        (savings, correction("rate", Decimal("4.4"), date(2026, 6, 1))),
+        (savings, rate_change("3.9", date(2026, 5, 1))),  # back-dated: kept, moves nothing
+        (savings, rate_change("4.6", date(2026, 7, 1))),  # later-dated: the rate from then on
         (deposit, correction("principal", money("120000", "INR"))),
         (deposit, txn(EventType.INTEREST, "2000", date(2026, 3, 31), "INR")),
         (deposit, valuation("125000", date(2026, 12, 1), "INR")),
-        (joint_pot.record_id, txn(EventType.FEE, "3", date(2026, 12, 5))),
+        (deposit, correction("value", money("124500", "INR"), date(2026, 6, 30))),  # back-dated, and still wins
+        (joint_pot.record_id, txn(EventType.FEE, "3", DAY0)),
         (joint_pot.record_id, correction("value", gbp("2047.00"))),
     ]
     versions = {savings: 1, deposit: 1, joint_pot.record_id: 1}
@@ -231,8 +237,11 @@ async def test_every_view_rebuilt_from_its_events_from_scratch_matches(stack: St
         view = await stack.reads.state(me, rid)
         assert view == await stack.reads.rebuilt_state(me, rid)
         assert view.seq == version
-    assert (await stack.reads.state(me, savings)).value == gbp("2300.00")
-    assert (await stack.reads.state(me, deposit)).value == money("125000", "INR")
+    saved = await stack.reads.state(me, savings)
+    assert (saved.value, saved.as_of) == (gbp("2300.00"), date(2026, 12, 1))
+    assert (saved.attrs["rate"], saved.attrs_as_of["rate"]) == (Decimal("4.6"), date(2026, 7, 1))
+    deposited = await stack.reads.state(me, deposit)
+    assert (deposited.value, deposited.as_of, deposited.figure_seq) == (money("124500", "INR"), date(2026, 12, 1), 5)
     assert (await stack.reads.state(me, joint_pot.record_id)).value == gbp("2047.00")
 
 
@@ -394,8 +403,8 @@ async def test_a_holdings_valuation_history_is_one_query(history: Stack) -> None
     page = await history.questions.valuation_history(PID, rid)
     assert prefix(one_query(history)) == f"RECVAL#{rid}#"
     assert [(e.effective_date.isoformat(), e.figure) for e in page.events] == [
+        ("2026-01-01", gbp("2050.00")),
         ("2026-11-30", gbp("2100.00")),
-        ("2026-12-02", gbp("2050.00")),
     ]
 
 
@@ -543,3 +552,82 @@ async def test_a_joint_transaction_is_indexed_for_each_owner_and_the_made_result
     assert await DynamoMembers(stack.table).get(PID, "nobody") is None
     assert await stack.records.get(PID, "nothing") is None
     assert await stack.records.state(PID, "nothing") is None
+
+
+# ---------- a member's page tokens tell nothing of what they may not see (MA-27 review) ----------
+
+
+async def test_each_event_on_a_page_carries_a_mark_that_resumes_right_after_it(history: Stack) -> None:
+    whole = await history.questions.household_transactions(PID, *EVER)
+    assert len(whole.marks) == len(whole.events) > 3
+    for i, mark in enumerate(whole.marks):
+        rest = await history.questions.household_transactions(PID, *EVER, cursor=mark)
+        assert rest.events == whole.events[i + 1 :]
+        assert token_words(mark) >= {whole.events[i].record_id, f"{whole.events[i].seq:010d}"}
+    with pytest.raises(InvalidCursorError):
+        await history.questions.member_transactions(PID, "arun", *EVER, cursor=whole.marks[0])
+
+
+@pytest.mark.parametrize("asker", [MEERA, KABIR, GUEST], ids=lambda m: m.member_id)
+async def test_a_members_pages_hold_exactly_what_they_see_and_tokens_tell_nothing_else(
+    history: Stack, asker: Member
+) -> None:
+    seen = {r.record_id for r in await history.reads.records(as_principal(asker))}
+    hidden = set(history.ids.values()) - seen
+    assert seen
+    assert hidden
+    members = tuple(m.member_id for m in HOUSEHOLD)
+    every = questions(history.reads, as_principal(PRIYA), members)
+    total_seen = 0
+    for name, question in questions(history.reads, as_principal(asker), members).items():
+        pages = await walk(question)
+        total_seen += len(events_of(pages))
+        whole = events_of(await walk(every[name], limit=1000))
+        assert events_of(pages) == [e for e in whole if e.record_id in seen], name
+        for page in pages:
+            assert page.events or page.cursor is None, name
+            assert page.marks == (), name
+            if page.cursor is not None:
+                assert not token_words(page.cursor) & hidden, name
+    assert total_seen > 0
+
+
+# ---------- the audit rows hold what the change made, and a lost race is a stale version (MA-27 review) ----------
+
+
+async def test_the_audit_rows_in_the_table_hold_the_owners_dates_and_seq(stack: Stack) -> None:
+    done = await stack.writes.register(as_principal(ARUN), savings_draft(owners=joint(ARUN, "60", MEERA, "40")), "r")
+    stack.clock.tick()
+    await stack.writes.append_event(as_principal(ARUN), done.record.record_id, valuation("2100", DAY0), 1, "v")
+    rows = [from_attributes(i) for i in await partition(stack) if sk(i).startswith(keys.AUDIT)]
+    created, appended = rows[-2]["after"], rows[-1]["after"]
+    assert isinstance(created, dict)
+    assert isinstance(appended, dict)
+    assert {
+        k: created[k] for k in ("kind", "kind_version", "owners", "ccy", "country", "liquidity", "opening_date")
+    } == {
+        "kind": "savings",
+        "kind_version": Decimal(1),
+        "owners": '[["arun","60"],["meera","40"]]',
+        "ccy": "GBP",
+        "country": "GB",
+        "liquidity": "liquid",
+        "opening_date": "2026-01-01",
+    }
+    assert {k: appended[k] for k in ("event", "seq", "effective_date")} == {
+        "event": "valuation",
+        "seq": Decimal(2),
+        "effective_date": "2026-12-02",
+    }
+
+
+async def test_a_view_that_moved_between_the_reads_is_a_stale_version(stack: Stack) -> None:
+    rid = (await stack.writes.register(as_principal(ARUN), savings_draft(), "reg-1")).record.record_id
+    k = keys.key(PK, keys.view_sk(rid))
+    view = await stack.table.get(k, consistent_read=True)
+    assert view is not None
+    await stack.table.put({**view, "seq": {"N": "2"}})
+    before = await partition(stack)
+    with pytest.raises(OptimisticLockError):
+        await stack.writes.append_event(as_principal(ARUN), rid, valuation("1", DAY0), 1, "v-1")
+    assert await partition(stack) == before

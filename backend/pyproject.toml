@@ -18,6 +18,7 @@ dependencies = [
     "opentelemetry-sdk>=1.38",
     "pydantic>=2.12",
     "pydantic-settings>=2.11",
+    "tzdata>=2026.6",
     "uvicorn[standard]>=0.38",
 ]
 
@@ -195,7 +196,7 @@ forbidden_modules = [
 ]
 
 # The wealth maths is pure (MA-27, MA-388): it reads the domain and nothing else of ours, and no I/O, settings, HTTP,
-# model or AWS. The services call it; it calls nobody back. Proved by planted imports in tests/unit/test_layer_contracts.py.
+# sockets, the Lambda runtime, a model or AWS (its type stubs included). The services call it; it calls nobody back. Proved by planted imports in tests/unit/test_layer_contracts.py.
 [[tool.importlinter.contracts]]
 name = "Wealth imports only the domain (MA-27)"
 type = "forbidden"
@@ -209,8 +210,33 @@ forbidden_modules = [
     "boto3",
     "botocore",
     "anthropic",
+    "aws_lambda_powertools",
     "fastapi",
     "starlette",
+    "mangum",
+    "uvicorn",
+    "httpx",
+    "socket",
     "pydantic_settings",
     "opentelemetry",
+    "mypy_boto3_dynamodb",
+    "mypy_boto3_events",
+    "mypy_boto3_s3",
+    "mypy_boto3_sns",
+    "mypy_boto3_sqs",
+    "mypy_boto3_ssm",
+    "mypy_boto3_stepfunctions",
 ]
+
+# Nothing beneath the services calls the wealth maths (MA-27): the domain, the ports, the registry and core never import
+# it, so the maths stays a leaf the services call. Proved by a planted import in tests/unit/test_layer_contracts.py.
+[[tool.importlinter.contracts]]
+name = "Only the services call the wealth maths: domain, repositories, registry and core never import it (MA-27)"
+type = "forbidden"
+source_modules = [
+    "mypaisa_agent.domain",
+    "mypaisa_agent.repositories",
+    "mypaisa_agent.registry",
+    "mypaisa_agent.core",
+]
+forbidden_modules = ["mypaisa_agent.wealth"]

@@ -1400,7 +1400,9 @@ maths arrives.
   `Instrument` stays the shared market reference. History is events: `Event
   {record, type, effective_date, payload{}, source, actor, document_id?}`,
   append-only, hash-chained with the audit log and never edited (a
-  correction or a reversal is a new event); current state is the fold of its
+  correction is a new event, and a reversal will be one too: a check-in's
+  Undo writes it, MA-205);
+  current state is the fold of its
   events through the kind's handlers. Figures are views: each record's value
   series, `NetWorth`, the budget month, commitments due and projection runs
   are materialised from events and rebuilt after a spec change, so the
@@ -1420,8 +1422,15 @@ maths arrives.
   that signs the page cursors (MA-270) is an SSM SecureString per environment,
   made by Terraform with a write-only placeholder and put by Arun by hand,
   read at run time and never held in a setting.
-- **Idempotency keys expire (MA-393):** the single table's TTL on `expires_at`, in
-  Terraform and on the laptop alike, so a request's key is kept 30 days.
+- **Idempotency keys expire (MA-393):** a request's key is kept at least 30
+  days; the table's TTL on `expires_at` (MA-393) clears it, turned on in
+  Terraform and on the laptop alike. `Invite`, `Presence`, `StreamEvent`,
+  `PendingAction` and `ChangeRequest` items carry `expires_at` too, so the
+  same TTL clears them.
+- **A retried write learns what it made (MA-394):** on a repeated
+  idempotency key the write service reads the stored request hash: the same
+  request gets back what it made, with no new write; another request under the
+  same key is refused.
 - **The seed (MA-110):** dev and the laptop seeded and hydrated with one
   illustrative household of every kind, in the UK and India, with years of
   events (salary history, EMIs paid, valuations, SIPs, statements), from
@@ -1452,9 +1461,12 @@ maths arrives.
   editable or not), its valuation method, the events it accepts, its
   commitment and check-in templates, its dashboard grouping (class,
   liquidity, country) and how it is presented. The valuation methods and
-  event handlers are a fixed, tested code library (last figure, accrual,
-  amortising, revolving, market-priced, and the PPF, EPF, NPS, SGB and LIC
-  schedules) that specs only combine. The tools: `list_kinds`,
+  event handlers are a fixed, tested code library: last figure, fixed
+  maturity, accrual, amortising, revolving, market-priced, and the PPF, EPF,
+  NPS, SGB and LIC schedules. Built so far (MA-27): `last_figure`: the last
+  dated figure; money moving in or out moves no figure until the next one is
+  recorded; `fixed_maturity`: the principal as recorded, no accrual; accrual
+  is a later method. Specs only combine them. The tools: `list_kinds`,
   `describe_kind`, `draft_record(kind, fields: [{name, text}])` and
   `draft_event(record, type, fields)`; code parses and types every value
   against the spec, derives what it can, and returns what is missing or
@@ -1490,11 +1502,15 @@ maths arrives.
   hash-chained; `get_audit` and "what changed this week?" in the chat.
 - **The first kinds (MA-203):** savings, cash, a property's value and a
   pension's value, each registered from one sentence or a screenshot, for any
-  member, with joint shares where there are two owners; a property asks for a
-  new valuation every six months.
+  member, and the card names the owner; one or more owners, with exact shares
+  summing to 100; a property asks for a new valuation every six months.
 - **Owners and joint shares (MA-33):** each member's records have their
-  owners, and a joint record has two owners with their shares; an admin
-  registers a record for any member, and the card names the owner.
+  owners: one or more owners, with exact shares summing to 100; with none
+  given, the member a record is registered for owns all of it. An admin
+  registers a record for any member. Reads follow `ARCHITECTURE.md` §4.5: an
+  owner or an admin sees every record, a member their own and those of
+  members who share their detail, and a viewer the records of members who
+  share their detail, nothing else.
 - **The chat's commands (MA-35):** onboarding, add, update, privacy, pause,
   resume and help, typed or from their shortcut chips.
 - **Guided flows (MA-39):** with chips, for adding a record, logging an
@@ -1763,7 +1779,7 @@ the dated ledger. Prices exist only to value what the household holds.
   gold in the UK and India, inside their accounts (ISA, GIA, SIPP, demat, a
   mutual fund folio) as child records; the ISIN, ticker or AMFI scheme code
   found from a factsheet, a screenshot or a name; units and cost recorded;
-  joint shares where there are two owners.
+  one or more owners, with exact shares summing to 100.
 - **Plain-English transactions (MA-38):** "I put £200 into Balanced" via a
   strict `propose_change` tool and Confirm.
 - **XIRR to the penny (MA-212, `ARCHITECTURE.md` §6):** for a holding, an
@@ -2504,7 +2520,7 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 80.5 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 117.25 (and 0.5 of yours) | 94 | Wed 10 Feb 2027 | Fri 25 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 61.5 | 50 | Mon 28 Jun 2027 | Mon 6 Sep 2027 |
+| 2 The first record: one dynamic structure, one write path | 62 | 50 | Mon 28 Jun 2027 | Mon 6 Sep 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Tue 7 Sep 2027 | Mon 27 Sep 2027 |
 | 4 Debts and check-ins | 19 | 16 | Tue 28 Sep 2027 | Tue 19 Oct 2027 |
 | 5 Investments, priced | 32 | 26 | Wed 20 Oct 2027 | Wed 24 Nov 2027 |

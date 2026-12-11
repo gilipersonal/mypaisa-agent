@@ -135,7 +135,8 @@
      "lane": "b",
      "anchor": "backend/src/mypaisa_agent/registry/uow.py:193",
      "evidence": "IDEMPOTENCY# and AUDITHEAD items carry no schema_version, against §4.1's 'every item'.",
-     "status": "deferred MA-27"
+     "resolution": "Fixed by MA-27 in PR #206.",
+     "status": "fixed"
     },
     {
      "id": "R1-b6",
@@ -144,7 +145,7 @@
      "lane": "b",
      "anchor": "ARCHITECTURE.md:281",
      "evidence": "§4.1 lists neither AUDITHEAD nor IdempotencyKey, nor the key layout; idempotency items never expire.",
-     "status": "deferred MA-27"
+     "status": "deferred MA-393: the key table in ARCHITECTURE 4.1 (AUDITHEAD, IDEMPOTENCY# and the key layout) was fixed by MA-27 in PR #206; the expiry of idempotency items is MA-393's TTL"
     },
     {
      "id": "R1-b7",
@@ -189,7 +190,8 @@
      "lane": "f",
      "anchor": "backend/src/mypaisa_agent/registry/uow.py:138",
      "evidence": "put_new does not set version 1; the idempotency item keeps no request hash, result or TTL.",
-     "status": "deferred MA-27"
+     "resolution": "Fixed by MA-27 in PR #206.",
+     "status": "fixed"
     },
     {
      "id": "R1-f11",
@@ -207,7 +209,8 @@
      "lane": "f",
      "anchor": "backend/src/mypaisa_agent/domain/money.py:28",
      "evidence": "-0.004 quantizes to -0.00; a None field with a non-None default reads back as the default.",
-     "status": "deferred MA-27"
+     "resolution": "Fixed by MA-27 in PR #206.",
+     "status": "fixed"
     },
     {
      "id": "R1-f13",

@@ -127,7 +127,9 @@ class DynamoRecords:
 
 class DynamoEventQueries:
     """The six questions on the history, each one Query. A page's cursor is signed for its question and its range,
-    so a token from one question or one range is refused by another."""
+    so a token from one question or one range is refused by another. Each event on a page also carries its mark: a
+    token in the same scope positioned at the event's own item (its `pk` and `sk`), so a page can be resumed right
+    after any event on it."""
 
     __slots__ = ("_codec", "_table")
 
@@ -160,6 +162,7 @@ class DynamoEventQueries:
         return EventPage(
             events=tuple(load(i, Event) for i in page.items),
             cursor=None if after is None else self._codec.encode(after, scope),
+            marks=tuple(self._codec.encode({"pk": i["pk"], "sk": i["sk"]}, scope) for i in page.items),
         )
 
     async def household_transactions(

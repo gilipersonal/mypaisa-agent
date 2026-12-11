@@ -365,7 +365,8 @@
   "MA-390": 2,
   "MA-391": 0.5,
   "MA-392": 0.5,
-  "MA-393": 0.5
+  "MA-393": 0.5,
+  "MA-394": 0.5
  },
  "schedule": {
   "0": {
@@ -389,7 +390,7 @@
   "2": {
    "epic": "MA-187",
    "title": "The first record: one dynamic structure, one write path",
-   "lane_days": 61.5,
+   "lane_days": 62.0,
    "arun_days": 0,
    "working_days": 50,
    "start": "2027-06-28",

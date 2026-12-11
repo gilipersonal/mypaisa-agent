@@ -8,7 +8,7 @@ import pytest
 
 from mypaisa_agent.domain.kinds import EventType, FieldSpec, FieldType, KindSpec, KindViolation
 from mypaisa_agent.domain.records import Event, EventSource, RecordState, RecordStatus
-from mypaisa_agent.wealth.valuation import apply, check_event, check_kind, fold, opening_payload
+from mypaisa_agent.wealth.valuation import apply, check_date, check_event, check_kind, fold, opening_payload
 from tests.household import DAY0, FIXED_DEPOSIT, SAVINGS, T0, gbp, money
 
 
@@ -295,3 +295,81 @@ def test_an_event_out_of_order_or_from_another_record_is_refused() -> None:
         apply(SAVINGS, opened, event(2, EventType.OPENING, {"value": gbp("1")}))
     with pytest.raises(ValueError, match="at least its opening"):
         fold(SAVINGS, [])
+
+
+# ---------- dates (MA-27 review): nothing in the future or before the opening; figures and rates by date ----------
+
+
+def test_an_event_is_dated_no_later_than_today_and_no_earlier_than_the_opening() -> None:
+    check_date(DAY0, today=DAY0, opened_on=DAY0)
+    with pytest.raises(KindViolation, match="never in the future"):
+        check_date(DAY0 + timedelta(days=1), today=DAY0)
+    with pytest.raises(KindViolation, match="never in the future"):
+        check_date(date(2062, 1, 1), today=DAY0, opened_on=date(2020, 1, 1))
+    with pytest.raises(KindViolation, match="on or after its record's opening"):
+        check_date(DAY0 - timedelta(days=1), today=DAY0, opened_on=DAY0)
+
+
+def test_the_fold_refuses_an_event_dated_before_the_opening() -> None:
+    opened = apply(SAVINGS, None, opened_savings("100.00", date(2026, 6, 1)))
+    assert (opened.opened_on, opened.attrs_as_of) == (date(2026, 6, 1), {"institution": date(2026, 6, 1)})
+    with pytest.raises(ValueError, match="before its record's opening"):
+        apply(SAVINGS, opened, event(2, EventType.FEE, {"amount": gbp("1")}, date(2026, 5, 31)))
+
+
+def test_a_correction_of_the_figure_wins_whatever_its_date_and_keeps_the_later_as_of() -> None:
+    events = [
+        opened_savings("100.00", date(2026, 1, 1)),
+        event(2, EventType.VALUATION, {"value": gbp("300.00")}, date(2026, 3, 1)),
+        event(3, EventType.CORRECTION, {"field": "value", "value": gbp("290.00")}, date(2026, 2, 1)),
+    ]
+    state = fold(SAVINGS, events)
+    assert (state.value, state.as_of, state.figure_seq) == (gbp("290.00"), date(2026, 3, 1), 3)
+    later = fold(SAVINGS, [*events, event(4, EventType.VALUATION, {"value": gbp("1.00")}, date(2026, 2, 15))])
+    assert (later.value, later.figure_seq) == (gbp("290.00"), 3)  # a dated figure before as_of still loses
+    ahead = fold(SAVINGS, [*events[:2], event(3, EventType.CORRECTION, {"field": "value", "value": gbp("5.00")})])
+    assert (ahead.value, ahead.as_of) == (gbp("5.00"), DAY0)
+
+
+def test_a_back_dated_rate_change_is_kept_and_moves_nothing_and_a_later_one_moves_the_rate() -> None:
+    opening = event(
+        1, EventType.OPENING, {"institution": "Monzo", "rate": Decimal(4), "value": gbp("1")}, date(2026, 1, 1)
+    )
+    later = event(2, EventType.RATE_CHANGE, {"rate": Decimal("4.5")}, date(2026, 6, 1))
+    back = event(3, EventType.RATE_CHANGE, {"rate": Decimal(3)}, date(2026, 3, 1))
+    same_day = event(4, EventType.RATE_CHANGE, {"rate": Decimal("4.7")}, date(2026, 6, 1))
+    states = [fold(SAVINGS, [opening, later, back, same_day][: i + 1]) for i in range(4)]
+    assert [s.attrs["rate"] for s in states] == [Decimal(4), Decimal("4.5"), Decimal("4.5"), Decimal("4.7")]
+    assert [s.attrs_as_of["rate"] for s in states] == [date(2026, 1, 1), *[date(2026, 6, 1)] * 3]
+    assert incremental(SAVINGS, [opening, later, back, same_day]) == states[-1]
+
+
+def test_a_correction_of_a_field_always_applies_and_dates_it_at_the_later_of_the_two() -> None:
+    opening = event(
+        1, EventType.OPENING, {"institution": "Monzo", "rate": Decimal(4), "value": gbp("1")}, date(2026, 1, 1)
+    )
+    raised = event(2, EventType.RATE_CHANGE, {"rate": Decimal(5)}, date(2026, 6, 1))
+    fixed = event(3, EventType.CORRECTION, {"field": "rate", "value": Decimal("4.9")}, date(2026, 2, 1))
+    state = fold(SAVINGS, [opening, raised, fixed])
+    assert (state.attrs["rate"], state.attrs_as_of["rate"]) == (Decimal("4.9"), date(2026, 6, 1))
+    unset = fold(
+        SAVINGS,
+        [
+            opened_savings("1.00", date(2026, 1, 1)),
+            event(2, EventType.RATE_CHANGE, {"rate": Decimal(2)}, date(2026, 1, 1)),
+        ],
+    )
+    assert (unset.attrs["rate"], unset.attrs_as_of["rate"]) == (Decimal(2), date(2026, 1, 1))
+    named = fold(
+        SAVINGS,
+        [
+            opened_savings("1.00", date(2026, 1, 1)),
+            event(2, EventType.CORRECTION, {"field": "rate", "value": Decimal(3)}, date(2026, 4, 1)),
+        ],
+    )
+    assert named.attrs_as_of["rate"] == date(2026, 4, 1)
+
+
+def test_units_the_table_cannot_store_are_refused(savings: RecordState) -> None:
+    with pytest.raises(KindViolation, match="38 significant digits"):
+        check_event(SAVINGS, savings, EventType.BUY, {"amount": gbp("1"), "units": Decimal("1." + "1" * 38)}, "GBP")

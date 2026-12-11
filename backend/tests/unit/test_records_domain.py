@@ -2,9 +2,10 @@
 
 from collections.abc import Mapping
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import Decimal, DecimalException
 
 import pytest
+from boto3.dynamodb.types import TypeSerializer
 from pydantic import ValidationError
 
 from mypaisa_agent.domain.access import can_see, sharers
@@ -18,9 +19,10 @@ from mypaisa_agent.domain.kinds import (
     Liquidity,
     Side,
     ValuationMethod,
+    storable,
 )
 from mypaisa_agent.domain.members import Member, Principal, Role
-from mypaisa_agent.domain.records import Event, EventSource, Owner, Record, RecordDraft
+from mypaisa_agent.domain.records import Event, EventSource, Owner, Record, RecordDraft, RecordStatus
 from tests.household import (
     ARUN,
     GUEST,
@@ -262,9 +264,53 @@ def test_a_member_sees_their_own_and_a_sharers_never_an_unshared_members() -> No
     assert can_see(KABIR, arun_and_meera, shared) is False
 
 
-def test_a_viewer_sees_no_record_in_detail() -> None:
+def test_a_viewer_sees_what_a_sharer_shares_and_nothing_else() -> None:
+    """§4.5: a viewer reads "whatever members share; nothing else"."""
+    shared = sharers(HOUSEHOLD)
     kabirs = a_record((Owner(member="kabir", share_pct=Decimal(100)),))
-    assert not can_see(GUEST, kabirs, sharers(HOUSEHOLD))
+    kabir_and_meera = a_record(joint(KABIR, "50", MEERA, "50"))
+    meeras = a_record((Owner(member="meera", share_pct=Decimal(100)),))
+    guests = a_record((Owner(member="guest", share_pct=Decimal(100)),))
+    assert can_see(GUEST, kabirs, shared)
+    assert can_see(GUEST, kabir_and_meera, shared)
+    assert not can_see(GUEST, meeras, shared)
+    assert not can_see(GUEST, guests, shared)  # the viewer's own, while the viewer does not share
+    assert can_see(GUEST, guests, shared | {"guest"})
+
+
+def test_a_records_status_values_are_section_4_1s() -> None:
+    assert [s.value for s in RecordStatus] == ["open", "closed", "matured", "sold", "deleted"]
+    assert a_record((Owner(member="meera", share_pct=Decimal(100)),)).status is RecordStatus.OPEN
+
+
+# ---------- numbers the table can store ----------
+
+TOO_MANY_DIGITS = Decimal("1." + "1" * 38)  # 39 significant digits
+AT_THE_LIMIT = Decimal("1." + "1" * 37)  # 38
+
+
+@pytest.mark.parametrize("number", [TOO_MANY_DIGITS, Decimal("1E+200"), Decimal("1E-200"), Decimal("4." + "0" * 40)])
+def test_a_number_the_table_cannot_store_is_refused_as_the_serializer_would_fail_on_it(number: Decimal) -> None:
+    assert not storable(number)
+    with pytest.raises(DecimalException):
+        TypeSerializer().serialize(number)
+    for kind in (FieldType.DECIMAL, FieldType.RATE, FieldType.INT):
+        with pytest.raises(KindViolation, match="38 significant digits"):
+            FieldSpec(name="f", type=kind).coerce(number, "GBP")
+
+
+def test_a_number_at_the_tables_limit_is_kept() -> None:
+    assert storable(AT_THE_LIMIT)
+    assert TypeSerializer().serialize(AT_THE_LIMIT) == {"N": str(AT_THE_LIMIT)}
+    assert FieldSpec(name="f", type=FieldType.DECIMAL).coerce(AT_THE_LIMIT, "GBP") == AT_THE_LIMIT
+    assert not storable(Decimal("Infinity"))
+
+
+def test_a_share_the_table_cannot_store_is_refused() -> None:
+    with pytest.raises(ValidationError, match="38 significant digits"):
+        Owner(member="arun", share_pct=Decimal("33." + "3" * 40))
+    with pytest.raises(ValidationError, match="38 significant digits"):
+        Owner(member="arun", share_pct=Decimal("1E-200"))
 
 
 def test_only_an_owner_or_an_admin_writes() -> None:

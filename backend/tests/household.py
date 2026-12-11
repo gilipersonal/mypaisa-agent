@@ -21,7 +21,8 @@ from mypaisa_agent.domain.records import EventDraft, OpeningDraft, Owner, Record
 PID = "p1"
 OTHER_PID = "p2"
 T0 = datetime(2026, 12, 2, 9, 0, tzinfo=UTC)
-DAY0 = date(2026, 12, 2)
+DAY0 = date(2026, 12, 2)  # T0's day in London: the household's today, and nothing is dated after it
+OPENED = date(2026, 1, 1)  # the savings pots' opening: every event on them is dated on or after it
 
 ARUN = Member(member_id="arun", role=Role.OWNER)
 PRIYA = Member(member_id="priya", role=Role.ADMIN)
@@ -92,6 +93,7 @@ def savings_draft(
     owners: tuple[Owner, ...] | None = None,
     value: str = "2050.00",
     institution: str = "Monzo",
+    opened: date = OPENED,
 ) -> RecordDraft:
     return RecordDraft(
         kind="savings",
@@ -100,7 +102,7 @@ def savings_draft(
         country="GB",
         ccy="GBP",
         attrs={"institution": institution, "rate": Decimal("4.1"), "opened_on": date(2024, 4, 6)},
-        opening=OpeningDraft(effective_date=DAY0, value=gbp(value)),
+        opening=OpeningDraft(effective_date=opened, value=gbp(value)),
     )
 
 
@@ -130,6 +132,10 @@ def txn(event_type: EventType, amount: str, day: date, ccy: Currency = "GBP") ->
 
 def valuation(amount: str, day: date, ccy: Currency = "GBP") -> EventDraft:
     return EventDraft(type=EventType.VALUATION, effective_date=day, payload={"value": money(amount, ccy)})
+
+
+def rate_change(rate: str, day: date) -> EventDraft:
+    return EventDraft(type=EventType.RATE_CHANGE, effective_date=day, payload={"rate": Decimal(rate)})
 
 
 def correction(field: str, value: object, day: date = DAY0) -> EventDraft:

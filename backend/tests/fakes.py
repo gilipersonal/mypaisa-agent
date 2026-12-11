@@ -12,6 +12,8 @@ from mypaisa_agent.domain.audit import AuditEvent
 from mypaisa_agent.domain.kinds import TRANSACTIONS, AttrValue, EventType, KindSpec
 from mypaisa_agent.domain.members import Member
 from mypaisa_agent.domain.records import Event, Record, RecordState
+from mypaisa_agent.registry import keys
+from mypaisa_agent.registry.pagination import CursorCodec
 from mypaisa_agent.repositories.records import DEFAULT_PAGE, Change, EventPage
 
 
@@ -137,28 +139,53 @@ class FakeRecords:
         return list(self.store.of(portfolio_id).events.get(record_id, []))
 
 
+FAKE_CURSOR_KEY = b"f" * 32
+
+
 @dataclass
 class FakeEventQueries:
-    """Answers the six questions by reading every event; the cursor is the offset of the next page."""
+    """Answers the six questions by reading every event, keyed and paged as the registry pages them: each event sits at
+    the sort key its index item has in the table (`registry/keys.py`), a token is the registry's own signed token of
+    the last key read, scoped to the question and its range, and a page carries a mark for each event. As DynamoDB
+    does, a page that fills its `limit` carries a cursor even when nothing follows."""
 
     store: FakeStore
     asked: list[str] = field(default_factory=list[str])
+    codec: CursorCodec = field(default_factory=lambda: CursorCodec(FAKE_CURSOR_KEY))
 
     def _all(self, portfolio_id: str) -> list[tuple[Record, Event]]:
         household = self.store.of(portfolio_id)
         return [(household.records[rid], e) for rid, events in household.events.items() for e in events]
 
-    def _page(self, found: list[Event], limit: int, cursor: str | None) -> EventPage:
-        start = int(cursor or 0)
-        end = start + limit
-        return EventPage(tuple(found[start:end]), str(end) if end < len(found) else None)
+    def _page(
+        self,
+        portfolio_id: str,
+        question: str,
+        found: list[tuple[str, Event]],
+        limit: int,
+        cursor: str | None,
+        *scope_parts: object,
+    ) -> EventPage:
+        self.asked.append(question)
+        pk = keys.portfolio_pk(portfolio_id)
+        scope = "|".join((pk, question, *(str(p) for p in scope_parts)))
+        ordered = sorted(found, key=lambda f: f[0])
+        if cursor is not None:
+            after = self.codec.decode(cursor, scope)["sk"].get("S", "")
+            ordered = [f for f in ordered if f[0] > after]
+        taken = ordered[:limit]
+        marks = tuple(self.codec.encode({"pk": {"S": pk}, "sk": {"S": sk}}, scope) for sk, _ in taken)
+        return EventPage(tuple(e for _, e in taken), marks[-1] if taken and len(taken) == limit else None, marks)
 
     async def household_transactions(
         self, portfolio_id: str, start: date, end: date, *, limit: int = DEFAULT_PAGE, cursor: str | None = None
     ) -> EventPage:
-        self.asked.append("household_transactions")
-        found = [e for _, e in self._all(portfolio_id) if e.type in TRANSACTIONS and start <= e.effective_date <= end]
-        return self._page(sorted(found, key=lambda e: (e.effective_date, e.record_id, e.seq)), limit, cursor)
+        found = [
+            (keys.txn_sk(e.effective_date, e.record_id, e.seq), e)
+            for _, e in self._all(portfolio_id)
+            if e.type in TRANSACTIONS and start <= e.effective_date <= end
+        ]
+        return self._page(portfolio_id, "household_transactions", found, limit, cursor, start, end)
 
     async def member_transactions(  # noqa: PLR0913 - the port's own parameters
         self,
@@ -170,20 +197,22 @@ class FakeEventQueries:
         limit: int = DEFAULT_PAGE,
         cursor: str | None = None,
     ) -> EventPage:
-        self.asked.append("member_transactions")
         found = [
-            e
+            (keys.owner_txn_sk(member_id, e.effective_date, e.record_id, e.seq), e)
             for r, e in self._all(portfolio_id)
             if e.type in TRANSACTIONS and r.owned_by(member_id) and start <= e.effective_date <= end
         ]
-        return self._page(sorted(found, key=lambda e: (e.effective_date, e.record_id, e.seq)), limit, cursor)
+        return self._page(portfolio_id, "member_transactions", found, limit, cursor, member_id, start, end)
 
     async def record_transactions(
         self, portfolio_id: str, record_id: str, *, limit: int = DEFAULT_PAGE, cursor: str | None = None
     ) -> EventPage:
-        self.asked.append("record_transactions")
-        found = [e for _, e in self._all(portfolio_id) if e.record_id == record_id and e.type in TRANSACTIONS]
-        return self._page(sorted(found, key=lambda e: (e.effective_date, e.seq)), limit, cursor)
+        found = [
+            (keys.record_txn_sk(e.record_id, e.effective_date, e.seq), e)
+            for _, e in self._all(portfolio_id)
+            if e.record_id == record_id and e.type in TRANSACTIONS
+        ]
+        return self._page(portfolio_id, "record_transactions", found, limit, cursor, record_id)
 
     async def transactions_of_type(  # noqa: PLR0913 - the port's own parameters
         self,
@@ -195,16 +224,22 @@ class FakeEventQueries:
         limit: int = DEFAULT_PAGE,
         cursor: str | None = None,
     ) -> EventPage:
-        self.asked.append("transactions_of_type")
-        found = [e for _, e in self._all(portfolio_id) if e.type is event_type and start <= e.effective_date <= end]
-        return self._page(sorted(found, key=lambda e: (e.effective_date, e.record_id, e.seq)), limit, cursor)
+        found = [
+            (keys.type_txn_sk(e.type.value, e.effective_date, e.record_id, e.seq), e)
+            for _, e in self._all(portfolio_id)
+            if e.type is event_type and start <= e.effective_date <= end
+        ]
+        return self._page(portfolio_id, "transactions_of_type", found, limit, cursor, event_type.value, start, end)
 
     async def valuation_history(
         self, portfolio_id: str, record_id: str, *, limit: int = DEFAULT_PAGE, cursor: str | None = None
     ) -> EventPage:
-        self.asked.append("valuation_history")
-        found = [e for _, e in self._all(portfolio_id) if e.record_id == record_id and e.figure is not None]
-        return self._page(sorted(found, key=lambda e: (e.effective_date, e.seq)), limit, cursor)
+        found = [
+            (keys.record_value_sk(e.record_id, e.effective_date, e.seq), e)
+            for _, e in self._all(portfolio_id)
+            if e.record_id == record_id and e.figure is not None
+        ]
+        return self._page(portfolio_id, "valuation_history", found, limit, cursor, record_id)
 
     async def changes_by(  # noqa: PLR0913 - the port's own parameters
         self,
@@ -216,15 +251,14 @@ class FakeEventQueries:
         limit: int = DEFAULT_PAGE,
         cursor: str | None = None,
     ) -> EventPage:
-        self.asked.append("changes_by")
         found = [
-            e
+            (keys.actor_sk(e.actor, e.recorded_at, e.record_id, e.seq), e)
             for _, e in self._all(portfolio_id)
             if e.actor == member_id
             and (since is None or e.recorded_at >= since)
             and (until is None or e.recorded_at <= until)
         ]
-        return self._page(sorted(found, key=lambda e: (e.recorded_at, e.record_id, e.seq)), limit, cursor)
+        return self._page(portfolio_id, "changes_by", found, limit, cursor, member_id, since, until)
 
 
 @dataclass

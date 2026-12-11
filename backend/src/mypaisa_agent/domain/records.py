@@ -11,7 +11,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from mypaisa_agent.domain.base import DomainModel, DraftModel
 from mypaisa_agent.domain.kinds import (
@@ -21,6 +21,7 @@ from mypaisa_agent.domain.kinds import (
     DraftValue,
     EventType,
     Liquidity,
+    storable,
 )
 from mypaisa_agent.domain.members import ID_PATTERN
 from mypaisa_agent.domain.money import Currency, Money
@@ -30,9 +31,9 @@ FULL_SHARE = Decimal(100)
 
 class RecordStatus(StrEnum):
     """`deleted` hides a record added by mistake and keeps its history (MA-309); closing one that ended is a status
-    of its own."""
+    of its own. The values are §4.1's, which the web app reads."""
 
-    ACTIVE = "active"
+    OPEN = "open"
     CLOSED = "closed"
     MATURED = "matured"
     SOLD = "sold"
@@ -52,6 +53,14 @@ class Owner(DomainModel):
 
     member: str = Field(pattern=ID_PATTERN)
     share_pct: Decimal = Field(gt=0, le=FULL_SHARE)
+
+    @field_validator("share_pct")
+    @classmethod
+    def _storable(cls, share: Decimal) -> Decimal:
+        if not storable(share):
+            msg = "a share has at most 38 significant digits"
+            raise ValueError(msg)
+        return share
 
 
 def check_owners(owners: Sequence[Owner]) -> None:
@@ -77,7 +86,7 @@ class Record(DomainModel):
     country: str = Field(pattern=COUNTRY_PATTERN)
     ccy: Currency
     liquidity: Liquidity
-    status: RecordStatus = RecordStatus.ACTIVE
+    status: RecordStatus = RecordStatus.OPEN
     parent_id: str | None = Field(default=None, pattern=ID_PATTERN)
     instrument_id: str | None = Field(default=None, pattern=ID_PATTERN)
     attrs: dict[str, AttrValue] = Field(default_factory=dict[str, AttrValue])
@@ -120,7 +129,9 @@ class Event(DomainModel):
 class RecordState(DomainModel):
     """The fold of a record's events: its figure, the day it is for, its status and attributes, and how far the fold
     has read. `figure_seq` is the event whose figure it is, or `None` while the figure is worked out from the
-    attributes (a deposit's principal, before anyone values it)."""
+    attributes (a deposit's principal, before anyone values it). `opened_on` is the opening's effective date, before
+    which no event is dated; `attrs_as_of` dates each attribute (every one at the opening, then the date of the event
+    that last set it), so a back-dated change moves nothing (`wealth/valuation.py`)."""
 
     record_id: str = Field(pattern=ID_PATTERN)
     value: Money
@@ -129,6 +140,8 @@ class RecordState(DomainModel):
     attrs: dict[str, AttrValue] = Field(default_factory=dict[str, AttrValue])
     seq: int = Field(ge=1)
     figure_seq: int | None = None
+    opened_on: date
+    attrs_as_of: dict[str, date] = Field(default_factory=dict[str, date])
 
 
 # ---------- what a caller sends ----------

@@ -3,7 +3,11 @@ household's members in hand, and the household itself is the key every read is m
 
 - An owner or an admin sees every record.
 - A member sees the records they own, and those owned by a member who shares their detail.
-- A viewer sees no record in detail (the household's totals come with MA-388)."""
+- A viewer sees the records owned by a member who shares their detail, and nothing else: not even a record the viewer
+  owns, unless the viewer shares too (§4.5: "Read the household overview and whatever members share; nothing else").
+
+Masking a viewer's figures is §11's, done at the API and on the screens (MA-388 on), not here: this rule decides only
+which records a reader may see at all. The household's totals come with MA-388."""
 
 from collections.abc import Iterable
 
@@ -19,6 +23,6 @@ def sharers(members: Iterable[Member]) -> frozenset[str]:
 def can_see(member: Member, record: Record, shared: frozenset[str]) -> bool:
     if member.sees_everything:
         return True
-    if member.role is Role.VIEWER:
-        return False
-    return any(o.member == member.member_id or o.member in shared for o in record.owners)
+    if any(o.member in shared for o in record.owners):
+        return True
+    return member.role is not Role.VIEWER and record.owned_by(member.member_id)

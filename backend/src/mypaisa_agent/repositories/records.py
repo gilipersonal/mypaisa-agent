@@ -31,10 +31,15 @@ class IdSource(Protocol):
 @dataclass(frozen=True, slots=True)
 class EventPage:
     """One page of an answer, in key order: by date for the questions on dates. `cursor` is an opaque token for the
-    next page, made for this question alone; `None` on the last page."""
+    next page, made for this question alone; `None` on the last page.
+
+    `marks` holds, for each event, a token in the same scope as `cursor` positioned at that event's own item: passed
+    back as `cursor`, it resumes right after that event. The query service reads by them, so the token it hands a
+    member is always positioned at an event that member may see; it never hands the marks on (MA-27)."""
 
     events: tuple[Event, ...]
     cursor: str | None = None
+    marks: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
