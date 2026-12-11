@@ -42,7 +42,7 @@ def counted(report: SeedReport, which: str) -> dict[str, int]:
 async def test_the_seed_writes_household_v5_as_the_system_with_an_audit_row_for_each_write(
     world: World, plan: SeedPlan
 ) -> None:
-    """MA-110 AC1: the seed writes household-v5 through the write service, as the system, every write audited."""
+    """MA-110 AC5: the seed writes household-v5 through the write service, as the system, every write audited."""
     report = await seed(plan, world.ports())
     c = plan.counts()
     assert counted(report, "written") == {
@@ -66,7 +66,7 @@ async def test_the_seed_writes_household_v5_as_the_system_with_an_audit_row_for_
 
 
 async def test_seeding_twice_writes_nothing_the_second_time(world: World, plan: SeedPlan) -> None:
-    """MA-110 AC2: a second run writes nothing, and counts everything as found."""
+    """MA-110 AC4: a second run writes nothing, and counts everything as found."""
     await seed(plan, world.ports())
     audit, requests = list(world.household.audit), dict(world.household.requests)
     again = await seed(plan, world.ports())
@@ -86,8 +86,9 @@ async def test_seeding_twice_writes_nothing_the_second_time(world: World, plan: 
 
 @pytest.mark.parametrize("allowed", [0, 1, 20, 31, 32, 40, 120, 208])
 async def test_a_seed_stopped_part_way_finishes_on_the_next_run(world: World, plan: SeedPlan, allowed: int) -> None:
-    """Stopped after `allowed` writes: in the settings, the kinds, the members, a record's opening, or part way
-    through a record's events (ppfas's 46 SIPs among them); the next run writes the rest and the check passes."""
+    """MA-110 AC4: a stopped run finishes on the next. Stopped after `allowed` writes: in the settings, the kinds, the
+    members, a record's opening, or part way through a record's events (ppfas's 46 SIPs among them); the next run
+    writes the rest and the check passes."""
     world.uow.allowed = allowed
     with pytest.raises(UnavailableError):
         await seed(plan, world.ports())

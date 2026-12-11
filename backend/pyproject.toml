@@ -261,9 +261,39 @@ source_modules = [
 ]
 forbidden_modules = ["mypaisa_agent.seed"]
 
-# The api never acts as the system (MA-110): it names no SystemActor, so a request writes only as the member the
-# authorizer vouches for. The api imports the services, which import the actor, so only a direct import is a breach.
-# Proved by a planted import in tests/unit/test_layer_contracts.py.
+# Inside the seed, only its composition root touches the registry and AWS (MA-110, R1-d1): seed/wiring.py builds the
+# registry's adapters over a boto3 client; the plan, the guards, the run and the command import neither the registry
+# nor boto3, botocore or a boto3 stub. The command reaches them through wiring alone, so an indirect import is allowed;
+# a direct one from any other module of the seed breaks this contract. Proved by planted imports in
+# tests/unit/test_layer_contracts.py.
+[[tool.importlinter.contracts]]
+name = "In the seed, only seed/wiring.py imports the registry and boto3 (MA-110)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.seed"]
+forbidden_modules = [
+    "mypaisa_agent.registry",
+    "boto3",
+    "botocore",
+    "mypy_boto3_dynamodb",
+    "mypy_boto3_events",
+    "mypy_boto3_s3",
+    "mypy_boto3_sns",
+    "mypy_boto3_sqs",
+    "mypy_boto3_ssm",
+    "mypy_boto3_stepfunctions",
+]
+ignore_imports = [
+    "mypaisa_agent.seed.wiring -> mypaisa_agent.registry.**",
+    "mypaisa_agent.seed.wiring -> boto3",
+    "mypaisa_agent.seed.wiring -> botocore",
+    "mypaisa_agent.seed.wiring -> mypy_boto3_dynamodb",
+]
+allow_indirect_imports = true
+
+# The api never acts as the system (MA-110): it never imports the system's module, so a request writes only as the
+# member the authorizer vouches for. The api imports the services, which import the actor, so only a direct import is
+# a breach here; naming SystemActor or Writer through a service is refused by an ast walk in
+# tests/unit/test_layer_contracts.py (R1-c3). Both proved by planted imports and names in that file.
 [[tool.importlinter.contracts]]
 name = "The api never acts as the system (MA-110)"
 type = "forbidden"

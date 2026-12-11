@@ -5,21 +5,23 @@ every fault named by the record's id and the key (or a key path), never a value,
 **What it reads.** The household's settings (`growth_policy`'s rates, as percentages), its members, and each asset and
 debt as one record, its id the file's own. Every key of a member, an asset or a debt is in the household-v5 schema's
 closed lists or the record is refused; a key that is not a field of its kind is refused too (a new version of the kind
-takes it, never a dropped key). Keys worked out by code (an XIRR, a rate a maturity implies) and keys other stories
-own are left out and counted in `left_out`, never dropped without a word. Money with more than two decimal places is
-refused, never rounded; a rate is the file's fraction times 100, rounded half to even to 6 places.
+takes it, never a dropped key). Keys worked out by code (an XIRR, a rate a maturity implies, the window a return is
+worked out over: `growth.from`, and `growth.to` unless it dates an XIRR record's figure) and keys other stories own are
+left out and counted in `left_out`, never dropped without a word; a left-out day is still checked as a day. Money with
+more than two decimal places is refused, never rounded; a rate is the file's fraction times 100, rounded half to even to
+6 places.
 
 **The record's events, and their dates.** T is the clock's today, never after London's real today. F, the day of the
-record's figure, is `valued`; else, for a deposit or policy past its maturity, its maturity date; else `growth.to` for
-an XIRR record; else T. Dated figures are a property's purchase, a deposit's or policy's principal on its opening day,
-a loan's principal on its first payment (its draw date is not on record), and a pension's or a property's dated
-earlier values (§12). Dated flows are the record's own `growth.flows` (positive put in: a contribution, or a buy with
-units; negative taken out: a withdrawal, or a sell with units) and a loan's overpayments, as prepayments. Nothing is
-dated after F, and F not after T. The opening is the earliest of them: a dated figure on that day (the first in file
-order), or an empty opening when a flow comes first, or else the file's figure on F. The rest follow by date, figures
-before flows on one day, then the file's figure on F, then, for a deposit or policy past its maturity, a `maturity`
-event: the record is matured, keeps its maturity value as its last figure, and leaves the totals (Arun's answer A5).
-Every event says `migration`."""
+record's figure, is `valued`; else, for a deposit or policy past its maturity, its maturity date (a `valued` it gives
+must be that day); else `growth.to` for an XIRR record; else T. Dated figures are a property's purchase, a deposit's or
+policy's principal on its opening day, a loan's principal on its first payment (its draw date is not on record), and a
+pension's or a property's dated earlier values (§12). Dated flows are the record's own `growth.flows` (positive put in:
+a contribution, or a buy with units; negative taken out: a withdrawal, or a sell with units) and a loan's overpayments,
+as prepayments. Nothing is dated after F, and F not after T. The opening is the earliest of them: a dated figure on that
+day (the first in file order), or an empty opening when a flow comes first, or else the file's figure on F. The rest
+follow by date, figures before flows on one day, then the file's figure on F, then, for a deposit or policy past its
+maturity, a `maturity` event: the record is matured, keeps its maturity value as its last figure, and leaves the totals
+(Arun's answer A5). Every event says `migration`."""
 
 import json
 import re
@@ -203,7 +205,8 @@ NESTED: Mapping[str, Mapping[str, str]] = {
 }
 PAIRS: Mapping[str, tuple[str, str]] = {"bought": ("bought_on", "bought_for"), "sip": ("sip_amount", "sip_day")}
 
-GROWTH_READ = frozenset({"method", "from", "to", "flows"})
+GROWTH_READ = frozenset({"method", "flows"})
+GROWTH_DAYS = frozenset({"from", "to"})  # each null or a day; counted as left out, but for an XIRR figure's `to`
 GROWTH_LEFT = frozenset(
     [
         "rate",
@@ -584,7 +587,7 @@ class _Planner:
         self._flows(rec)
         matured_on = self._matured(rec)
         figure_on, figure_key = self._figure_day(rec, matured_on)
-        self._growth_class(rec)
+        self._growth_class(rec, figure_key)
         if len(self.faults) > before or figure is None:
             raise _Stop
         opening_day, opening_value, events = self._events(rec, figure, figure_on, figure_key, matured_on)
@@ -755,9 +758,10 @@ class _Planner:
             return self._none(where, "more digits than a figure holds")
 
     def _rate(self, where: str, value: object) -> Decimal | None:
-        """The file's fraction as a percentage, rounded half to even to 6 places (0.07050000000000001 is 7.05)."""
+        """The file's fraction as a percentage, rounded half to even to 6 places (0.07050000000000001 is 7.05). A
+        number the table cannot store (1E+300, or 5,000 digits) is refused before any sum is made with it (R1-f5)."""
         number = _number(value)
-        if number is None:
+        if number is None or not storable(number):
             return self._none(where, "not a rate")
         pct = _plain(_WIDE.quantize(_WIDE.multiply(number, Decimal(100)), RATE_PLACES))
         if not Decimal(0) <= pct <= MAX_RATE:
@@ -909,23 +913,31 @@ class _Planner:
             self.fault(rec.at("matures"), "past, so the record is matured and out of the totals: mark it stale")
         return matured_on
 
-    def _growth(self, rec: _Record) -> dict[str, object]:
+    def _growth(self, rec: _Record, figure_key: str) -> dict[str, object]:
+        """The record's growth object, its keys checked: `from` and `to` are each null or a day (R1-f6), and, but for
+        an XIRR record's `to` that dates its figure, are counted as left out: the window a return is worked out over is
+        MA-217's."""
         if rec.side is Side.DEBT or "growth" not in rec.item:
             return {}
         growth = _obj(rec.item["growth"])
         if growth is None:
             self.fault(rec.at("growth"), "not an object")
             return {}
-        for key in growth:
+        for key, value in growth.items():
             if key in GROWTH_LEFT:
                 self.leave(f"assets[].growth.{key}", "a note" if key == "note" else WORKED_OUT)
+            elif key in GROWTH_DAYS:
+                if value is not None and _day(value) is None:
+                    self.fault(rec.at(f"growth.{key}"), "not a day, YYYY-MM-DD")
+                elif figure_key != f"growth.{key}":
+                    self.leave(f"assets[].growth.{key}", WORKED_OUT)
             elif key not in GROWTH_READ:
                 self.fault(rec.at(f"growth.{key}"), "a key the seed does not read")
         return growth
 
-    def _growth_class(self, rec: _Record) -> None:
+    def _growth_class(self, rec: _Record, figure_key: str) -> None:
         """The record grows by its kind's method: a record's growth is its kind's (home-slice-design §12)."""
-        method = self._growth(rec).get("method")
+        method = self._growth(rec, figure_key).get("method")
         if method is None:
             return
         if not isinstance(method, str) or method not in GROWTH_CLASS:
@@ -935,22 +947,26 @@ class _Planner:
 
     def _figure_day(self, rec: _Record, matured_on: date | None) -> tuple[date, str]:
         """F: `valued`; else the maturity date of a matured record; else `growth.to` of an XIRR record; else T. A
-        day after T is refused."""
+        day after T is refused, and so is a matured record's `valued` on any day but its maturity date (R1-f4): its
+        figure is its maturity value, and its maturity event comes last. A `growth.to` that is no day is `_growth`'s
+        fault."""
         day, key = self.today, "clock.today"
         growth = _obj(rec.item.get("growth")) or {}
+        xirr_to = _day(growth.get("to")) if growth.get("method") == "xirr" else None
         if "valued" in rec.item:
-            day, key = _day(rec.item["valued"]) or self._bad_day(rec, "valued"), "valued"
+            valued = _day(rec.item["valued"])
+            if valued is None:
+                self.fault(rec.at("valued"), "not a day, YYYY-MM-DD")
+            elif matured_on is not None and valued != matured_on:
+                self.fault(rec.at("valued"), "a matured record is valued on its maturity date (matures)")
+            day, key = valued or self.today, "valued"
         elif matured_on is not None:
             day, key = matured_on, "matures"
-        elif growth.get("method") == "xirr" and growth.get("to") is not None:
-            day, key = _day(growth["to"]) or self._bad_day(rec, "growth.to"), "growth.to"
+        elif xirr_to is not None:
+            day, key = xirr_to, "growth.to"
         if day > self.today:
             self.fault(rec.at(key), "after the clock's today")
         return day, key
-
-    def _bad_day(self, rec: _Record, key: str) -> date:
-        self.fault(rec.at(key), "not a day, YYYY-MM-DD")
-        return self.today
 
     def _events(
         self, rec: _Record, figure: Money, figure_on: date, figure_key: str, matured_on: date | None
@@ -977,9 +993,7 @@ class _Planner:
         if not carries_figure:
             self._add_figure(rec, figure_on, figure_key, figure)
             ordered.append(rec.figures[-1])
-        if matured_on is not None:
-            if matured_on < opening_day:
-                self.fault(rec.at("matures"), "before the record opens")
+        if matured_on is not None:  # F is the maturity date (`_figure_day`), so nothing is dated after this event
             ordered.append(_Dated(matured_on, rec.next(), "matures", EventType.MATURITY, {}))
         for dated in ordered:
             if not rec.spec.accepts(dated.event):

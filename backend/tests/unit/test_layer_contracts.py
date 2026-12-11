@@ -3,11 +3,19 @@ of boto3 into a service, and of anything but the domain into the wealth maths (M
 contract, and so does an import of the wealth maths from the domain, the ports, the registry or core, and of FastAPI or
 Starlette into the registry (MA-27 review, R2-d6), while the tree as it is keeps every contract. Run on a copy of the
 package, so the repo is never touched. The wealth maths' standard library is held by an ast walk (R2-f4): import-linter
-names what is forbidden, so the walk names what is allowed."""
+names what is forbidden, so the walk names what is allowed.
+
+The seed's (MA-110 round 1): an import of the registry, boto3, botocore or a boto3 stub from any module of the seed but
+`seed/wiring.py` breaks its contract (R1-d1); the api names neither `SystemActor` nor `Writer`, whatever module they
+come through, which an ast walk holds, since the services the api imports re-export them past import-linter (R1-c3);
+and "Nothing imports the seed" lists every other top-level package of mypaisa_agent, so a new one cannot escape it
+(R1-d3)."""
 
 import ast
+import re
 import shutil
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -22,6 +30,7 @@ WEALTH_CALLERS_RULE = "Domain, repositories, registry and core never import the 
 HTTP_RULE = "Only the api layer knows HTTP"
 SEED_RULE = "Nothing imports the seed (MA-110)"
 SYSTEM_RULE = "The api never acts as the system (MA-110)"
+WIRING_RULE = "In the seed, only seed/wiring.py imports the registry and boto3 (MA-110)"
 
 
 def lint(tree: Path) -> subprocess.CompletedProcess[str]:
@@ -172,6 +181,152 @@ def test_the_seed_importing_fastapi_breaks_the_http_rule(tree: Path) -> None:
     done = lint(tree)
     assert done.returncode == 1
     assert broken(done.stdout, HTTP_RULE)
+
+
+@pytest.mark.parametrize(
+    ("planted", "line"),
+    [
+        ("src/mypaisa_agent/seed/plan.py", "from mypaisa_agent.registry import keys"),
+        ("src/mypaisa_agent/seed/run.py", "import mypaisa_agent.registry.records"),
+        ("src/mypaisa_agent/seed/guards.py", "import boto3"),
+        ("src/mypaisa_agent/seed/cli.py", "from botocore.exceptions import ClientError"),
+        ("src/mypaisa_agent/seed/figures.py", "import mypy_boto3_dynamodb"),
+        ("src/mypaisa_agent/seed/catalogue.py", "import mypy_boto3_s3"),
+        ("src/mypaisa_agent/seed/__init__.py", "import boto3"),
+    ],
+)
+def test_the_seed_importing_the_registry_or_aws_outside_its_wiring_breaks_its_rule(
+    tree: Path, planted: str, line: str
+) -> None:
+    """MA-110 R1-d1: only seed/wiring.py, the seed's composition root, imports the registry and AWS's SDK."""
+    plant(tree / planted, line)
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, WIRING_RULE)
+    assert not broken(done.stdout, SEED_RULE)
+
+
+@pytest.mark.parametrize(
+    "line", ["from mypaisa_agent.registry import keys", "import botocore.session", "import mypy_boto3_dynamodb"]
+)
+def test_the_seeds_wiring_importing_the_registry_or_aws_keeps_the_rule(tree: Path, line: str) -> None:
+    plant(tree / "src/mypaisa_agent/seed/wiring.py", line)
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, WIRING_RULE)
+
+
+# ---------- the api never names the system (R1-c3) ----------
+
+SYSTEM_NAMES = frozenset({"SystemActor", "Writer"})
+
+
+def _named(node: ast.AST) -> list[str]:
+    """The system's names a node holds: a name, an attribute, an imported name (with or without `as`), or a string
+    that reads as an expression naming one (an annotation in quotes, `getattr`'s second argument)."""
+    match node:
+        case ast.Name(id=name) | ast.Attribute(attr=name) if name in SYSTEM_NAMES:
+            return [name]
+        case ast.alias(name=name) if name.rsplit(".", 1)[-1] in SYSTEM_NAMES:
+            return [name.rsplit(".", 1)[-1]]
+        case ast.Constant(value=str(text)) if re.search(r"\b(SystemActor|Writer)\b", text):
+            try:
+                inner = ast.parse(text.strip(), mode="eval")
+            except SyntaxError:
+                return []
+            return [name for sub in ast.walk(inner) for name in _named(sub)]
+        case _:
+            return []
+
+
+def system_names(package: Path) -> list[str]:
+    """Every place a module of `package` names `SystemActor` or `Writer`, as `file:line name`, whatever module the
+    name comes through: `domain.system`, the services that re-export it, or any other."""
+    found: list[str] = []
+    files = sorted(package.rglob("*.py"))
+    assert files, f"no modules under {package}"  # a walk that read nothing proves nothing
+    for file in files:
+        for node in ast.walk(ast.parse(file.read_text(), filename=str(file))):
+            line = getattr(node, "lineno", 0)
+            found += [f"{file.relative_to(package)}:{line} {name}" for name in _named(node)]
+    return found
+
+
+def test_the_api_names_neither_the_system_actor_nor_a_writer() -> None:
+    assert system_names(BACKEND / "src/mypaisa_agent/api") == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "from mypaisa_agent.services.records import SystemActor",
+        "from mypaisa_agent.services.records import Writer as Who",
+        "from mypaisa_agent.domain.system import SystemActor",
+        "import mypaisa_agent.services.records as r; r.SystemActor",
+        "from mypaisa_agent.services import records; WHO = records.Writer",
+        "who: 'SystemActor | None' = None",
+        "getattr(object, 'SystemActor')",
+    ],
+)
+def test_the_api_naming_the_system_through_any_module_is_caught(tree: Path, line: str) -> None:
+    """R1-c3: the api imports the services, which import the actor, so import-linter cannot tell a direct use; the walk
+    refuses the names themselves, whichever module they come through."""
+    api = tree / "src/mypaisa_agent/api"
+    assert system_names(api) == []
+    plant(api / "routers/health.py", line)
+    assert len(system_names(api)) == 1
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "class NotAWriterError(Exception): ...",
+        "WRITERS = 'Writer of the week'",
+        "from mypaisa_agent.services.records import RecordWriteService",
+    ],
+)
+def test_the_walk_lets_other_names_by(tree: Path, line: str) -> None:
+    api = tree / "src/mypaisa_agent/api"
+    plant(api / "routers/health.py", line)
+    assert system_names(api) == []
+
+
+# ---------- "Nothing imports the seed" names every other top-level package (R1-d3) ----------
+
+
+def top_level(package: Path) -> set[str]:
+    """Every top-level package or module of `package`, as a dotted name: a folder holding Python, or a module."""
+    found = {
+        f"{package.name}.{p.name}"
+        for p in package.iterdir()
+        if p.is_dir() and p.name != "__pycache__" and any(p.rglob("*.py"))
+    }
+    found |= {f"{package.name}.{p.stem}" for p in package.glob("*.py") if p.name != "__init__.py"}
+    assert found, f"nothing under {package}"  # a listing that read nothing proves nothing
+    return found
+
+
+def seed_rule_gaps(tree: Path) -> set[str]:
+    """What the seed rule's sources and the package's top level do not share: empty while every package but the seed
+    is held to it, and nothing else is."""
+    contracts = tomllib.loads((tree / "pyproject.toml").read_text())["tool"]["importlinter"]["contracts"]
+    (rule,) = [c for c in contracts if c["name"] == SEED_RULE]
+    sources = set(rule["source_modules"])
+    return sources ^ (top_level(tree / "src/mypaisa_agent") - {"mypaisa_agent.seed"})
+
+
+def test_nothing_imports_the_seed_names_every_other_top_level_package(tree: Path) -> None:
+    assert seed_rule_gaps(tree) == set()
+
+
+@pytest.mark.parametrize("new", ["handlers/__init__.py", "handlers/ingest/__init__.py", "jobs.py"])
+def test_a_new_top_level_package_left_out_of_the_seed_rule_is_caught(tree: Path, new: str) -> None:
+    made = tree / "src/mypaisa_agent" / new
+    made.parent.mkdir(parents=True, exist_ok=True)
+    made.write_text('"""A new package."""\n')
+    gap = next(iter(seed_rule_gaps(tree)))
+    assert seed_rule_gaps(tree) == {gap}
+    assert gap == f"mypaisa_agent.{new.split('/', maxsplit=1)[0].removesuffix('.py')}"
 
 
 # ---------- the wealth maths imports only what it is allowed (R2-f4) ----------

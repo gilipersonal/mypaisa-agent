@@ -447,7 +447,7 @@ class Flows(unittest.TestCase):
         where = next(i for i, a in enumerate(self.data['assets']) if a['id'] == 'nasdaq')
         good = [['2024-05-01', 1200], ['2024-06-01', 1250.5, 3.25], ['2024-07-01', -400, 1],
                 {'date': '2024-08-01', 'amount': 300}, {'date': '2024-09-01', 'amount': -90.25, 'units': 0.5},
-                {'date': '2024-10-01', 'amount': 75, 'units': None}]
+                {'date': '2024-10-01', 'amount': 75, 'units': None}, ['2024-11-01', 50.25, None], ['2024-11-02', 1.1]]
         r = self.check_copy(with_flows(good), 'flows-both-forms')
         self.assertEqual(r.returncode, 0, r.stderr)
         cases = [
@@ -463,6 +463,8 @@ class Flows(unittest.TestCase):
             ('units-zero', ['2024-05-01', 73519, 0], 'its units are a number more than zero'),
             ('units-negative', {'date': '2024-05-01', 'amount': -73519, 'units': -2}, 'its units are a number more'),
             ('after-today', ['2026-12-03', 73519], "dated after the clock's today"),
+            ('three-places', ['2024-05-01', 73519.125], 'its amount has at most two decimal places'),
+            ('three-places-object', {'date': '2024-05-01', 'amount': -73519.001}, 'at most two decimal places'),
         ]
         for name, flow, expect in cases:
             with self.subTest(name):
@@ -472,6 +474,62 @@ class Flows(unittest.TestCase):
                 self.assertIn('growth.flows[1]', r.stderr)
                 self.assertIn(expect, r.stderr)
                 self.assertNotIn('73519', r.stderr)
+
+
+    def with_flow(self, record_id: str, flow, **changes):
+        d = copy.deepcopy(self.data)
+        a = next(a for a in d['assets'] if a['id'] == record_id)
+        a['growth']['flows'] = [flow]
+        a.update(changes)
+        return d
+
+    def test_ma110_check_refuses_nan_and_infinity(self):
+        """MA-110 (R1-a3): NaN, Infinity and -Infinity are not JSON numbers and the seed refuses them; check refuses
+        them in the file (exit 2, as a file it cannot parse) and as figures handed to it (a fault, never a number)."""
+        for name, bad in (('nan', float('nan')), ('inf', float('inf')), ('-inf', float('-inf'))):
+            with self.subTest(name):
+                data = self.with_flow('nasdaq', ['2024-05-01', bad])
+                r = self.check_copy(data, f'constant-{name}')
+                self.assertEqual(r.returncode, 2, r.stderr)
+                self.assertIn('is not a JSON number', r.stderr)
+                faults = hv5.check(data)
+                self.assertTrue(any('growth.flows[0]: its amount is a number other than zero' in f for f in faults),
+                                faults)
+                data = copy.deepcopy(self.data)
+                data['assets'][0]['value'] = bad
+                self.assertIn('$.assets[0].value: expected a number', hv5.check(data))
+
+    def test_ma110_check_refuses_a_flow_after_the_records_figure_date(self):
+        """MA-110 (R1-a3): no flow is dated after the record's figure date, worked out as the seed works out F:
+        `valued`; else `matures`, once past; else `growth.to` of an xirr record; else the clock's today. A flow on that
+        day passes; a day after it is refused, naming the key its date came from and never the value."""
+        cases = [
+            ('pension_arun', 'valued', '2026-09-30', '2026-10-01'),
+            ('ppfas', 'growth.to', '2026-10-23', '2026-10-24'),
+            ('fixed_deposit_1', 'matures', '2025-03-30', '2025-03-31'),
+        ]
+        for record_id, key, on, after in cases:
+            with self.subTest(record_id):
+                r = self.check_copy(self.with_flow(record_id, [on, 73519]), f'on-figure-{record_id}')
+                self.assertEqual(r.returncode, 0, r.stderr)
+                r = self.check_copy(self.with_flow(record_id, [after, 73519]), f'after-figure-{record_id}')
+                self.assertEqual(r.returncode, 1, r.stderr)
+                self.assertIn(f"({record_id}).growth.flows[0]: dated after the record's figure ({key})", r.stderr)
+                self.assertNotIn('73519', r.stderr)
+
+    def test_ma110_check_fails_closed_on_a_malformed_clock_or_figure_date(self):
+        """MA-110 (R1-a3): a clock.today that is no day is a fault, so a flow years ahead is never passed for want of
+        a today to compare it with; and a record with flows whose figure date is no day is refused the same way."""
+        for name, today in (('shape', '02/12/2026'), ('no-such-day', '2026-02-30'), ('empty', '')):
+            with self.subTest(name):
+                data = self.with_flow('nasdaq', ['2030-01-01', 73519])
+                data['clock']['today'] = today
+                r = self.check_copy(data, f'clock-{name}')
+                self.assertEqual(r.returncode, 1, r.stderr)
+                self.assertIn('$.clock.today: not a day, YYYY-MM-DD', r.stderr)
+        r = self.check_copy(self.with_flow('pension_arun', ['2026-01-01', 73519], valued='Sep 2026'), 'valued-shape')
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn('(pension_arun).valued: not a day, YYYY-MM-DD', r.stderr)
 
 
 class Overlay(unittest.TestCase):

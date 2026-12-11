@@ -18,7 +18,7 @@ from tests.household import SAVINGS
 
 @pytest.mark.parametrize("member_id", ["system:migration", "System:x", "SYSTEM:migration", "sYsTeM:"])
 def test_a_member_or_principal_named_as_the_system_is_refused(member_id: str) -> None:
-    """MA-110 AC: a member cannot act as the system. The prefix is refused in any case, on the member and on what an
+    """MA-110 AC5: a member cannot act as the system. The prefix is refused in any case, on the member and on what an
     authorizer vouches for."""
     with pytest.raises(ValidationError, match="system:"):
         Member(member_id=member_id, role=Role.OWNER)

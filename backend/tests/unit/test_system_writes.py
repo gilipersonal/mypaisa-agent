@@ -129,7 +129,7 @@ def valuation_as(source: EventSource) -> EventDraft:
 
 
 async def test_the_system_defines_kinds_registers_and_appends_as_system_migration_via_migration(world: World) -> None:
-    """MA-110 AC1: the seed writes through the one write service as the system, every write with its audit row."""
+    """MA-110 AC5: the seed writes through the one write service as the system, every write with its audit row."""
     world.store.of(PID).kinds.clear()
     for spec in KINDS:
         await world.writes.define_kind(SYSTEM, spec, f"seed:kind:{spec.kind}:{spec.version}")

@@ -27,9 +27,15 @@ class SeedVerifyError(RuntimeError):
 
 
 class SeedRefusedError(RuntimeError):
-    """A guard refused the run before anything was read or written: the target, the environment, the endpoint, the
-    table or the file (`guards.py`)."""
+    """A guard refused the run: the target, the environment, the endpoint, the table or the file, before anything was
+    read or written (`guards.py`); or a dev client that would not reach AWS's own DynamoDB in us-east-1, before the
+    table was read or anything written (`wiring.connect`)."""
 
 
 class NoTableError(RuntimeError):
     """The target's table is not there."""
+
+
+class UnreachableError(RuntimeError):
+    """The target's DynamoDB did not answer (a closed or unreachable endpoint, a timeout), or the client had no
+    credentials to ask it with (R1-a5): named, with what to do, never a botocore traceback."""

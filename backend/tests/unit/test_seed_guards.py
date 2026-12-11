@@ -7,21 +7,23 @@ is read from the process, and no figure file but household-v5 and copies made he
 
 import json
 import runpy
+import socket
 import sys
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import boto3
 import pytest
-from botocore.exceptions import ClientError
+from botocore.exceptions import ClientError, EndpointConnectionError, NoCredentialsError
 from moto import mock_aws
 
 from local import aws
 from mypaisa_agent.seed import cli, wiring
-from mypaisa_agent.seed.errors import NoTableError
+from mypaisa_agent.seed.errors import NoTableError, SeedRefusedError, UnreachableError
 from mypaisa_agent.seed.guards import (
+    AWS_DYNAMODB,
     DEV_TABLE,
     LOCAL_TABLE,
     REGION,
@@ -72,11 +74,21 @@ def plain_v5() -> Json:
     return cast("Json", json.loads(V5.read_text(encoding="utf-8")))
 
 
+@dataclass(frozen=True)
+class Meta:
+    """A client's `meta`: where it sends its calls."""
+
+    endpoint_url: str = AWS_DYNAMODB
+    region_name: str = REGION
+
+
 @dataclass
 class TableClient:
-    """Answers `describe_table` with `fails`, as DynamoDB does for a table it does not hold or may not read."""
+    """Answers `describe_table` with `fails`, as DynamoDB does for a table it does not hold or may not read, or as
+    botocore does when nothing answers or there are no credentials."""
 
     fails: Exception
+    meta: Meta = field(default_factory=Meta)
 
     def describe_table(self, **_: object) -> object:
         raise self.fails
@@ -124,6 +136,9 @@ def run(*argv: str, env: dict[str, str]) -> int:
         (("--target", "local", "--table", "mypaisa-local-UPPER"), LOCAL_ENV, "a local table is mypaisa-local-* or"),
         (("--target", "local", "--table", "mypaisa-local-" + "a" * 49), LOCAL_ENV, "a local table is"),
         (("--target", "dev"), {**DEV_ENV, "MYPAISA_DYNAMODB_ENDPOINT": LOOPBACK}, "unset MYPAISA_DYNAMODB_ENDPOINT"),
+        (("--target", "dev"), {**DEV_ENV, "AWS_ENDPOINT_URL": LOOPBACK}, "unset AWS_ENDPOINT_URL"),
+        (("--target", "dev"), {**DEV_ENV, "AWS_ENDPOINT_URL_DYNAMODB": LOOPBACK}, "unset AWS_ENDPOINT_URL_DYNAMODB"),
+        (("--target", "dev"), {**DEV_ENV, "AWS_ENDPOINT_URL_DYNAMODB": ""}, "unset AWS_ENDPOINT_URL_DYNAMODB"),
         (("--target", "dev", "--table", "mypaisa-dev-core"), DEV_ENV, "--table is refused"),
         (("--target", "dev"), {**DEV_ENV, "MYPAISA_SEED_FILE": "/elsewhere.json"}, "household-v5 alone"),
     ],
@@ -131,7 +146,7 @@ def run(*argv: str, env: dict[str, str]) -> int:
 def test_a_guard_refuses_with_exit_2_before_any_client_or_read(
     argv: tuple[str, ...], env: dict[str, str], says: str, capsys: pytest.CaptureFixture[str], no_client: list[object]
 ) -> None:
-    """MA-110 AC3: prod is refused, and every other guard too, before anything is made or read."""
+    """MA-110 AC1: prod is refused, and every other guard too, before anything is made or read."""
     assert run(*argv, "--file", str(V5), env=env) == 2
     err = capsys.readouterr().err
     assert err.startswith("seed: refused: ")
@@ -153,7 +168,7 @@ def test_a_guard_refuses_with_exit_2_before_any_client_or_read(
     ],
 )
 def test_local_writes_only_to_loopback(endpoint: str, capsys: pytest.CaptureFixture[str]) -> None:
-    """MA-110 AC3: a local seed goes only to DynamoDB Local on this machine."""
+    """MA-110 AC1: a local seed goes only to DynamoDB Local on this machine."""
     env = {**LOCAL_ENV, "MYPAISA_DYNAMODB_ENDPOINT": endpoint}
     assert run("--target", "local", "--file", str(V5), env=env) == 2
     assert "not on this machine" in capsys.readouterr().err
@@ -179,7 +194,7 @@ def test_dev_takes_household_v5_from_a_checkout_into_its_one_table() -> None:
 
 
 def test_dev_never_takes_the_owners_file(owner_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """MA-110 AC3: dev is household-v5 alone, as a checkout holds it."""
+    """MA-110 AC1 and AC2: dev is household-v5 alone, as a checkout holds it; the owner's figures never reach it."""
     assert run("--target", "dev", "--file", str(owner_file), env=DEV_ENV) == 2
     assert "the owner's figures never reach AWS" in capsys.readouterr().err
 
@@ -188,7 +203,7 @@ def test_dev_never_takes_the_owners_file(owner_file: Path, capsys: pytest.Captur
 def test_an_owner_file_is_refused_under_claude_code(
     owner_file: Path, mark: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """MA-110 AC3: the owner's figures are his alone: refused inside Claude Code and its agents."""
+    """MA-110 AC2: the owner's figures are his alone: refused inside Claude Code and its agents."""
     assert run("--target", "local", "--file", str(owner_file), env={**LOCAL_ENV, mark: "1"}) == 2
     assert "the owner's figures are his alone" in capsys.readouterr().err
 
@@ -298,7 +313,7 @@ def test_a_conflict_with_what_is_stored_is_exit_1_and_nothing_is_rewritten(
 def test_a_run_prints_what_it_wrote_and_a_second_run_what_it_found(
     fake_target: list[SeedTarget], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """MA-110 AC1 and AC2: the command seeds, then a second run writes nothing; it prints counts, never a figure."""
+    """MA-110 AC4: the command seeds, then a second run writes nothing; it prints counts, never a figure."""
     assert run("--target", "local", "--file", str(V5), env=LOCAL_ENV) == 0
     first = capsys.readouterr().out.splitlines()
     assert first[0] == (
@@ -413,3 +428,94 @@ def test_the_dev_client_is_built_for_us_east_1_and_finds_its_table_under_moto() 
     aws.ensure_table(client, DEV_TABLE)
     ports = wiring.connect(target, clock=FixedClock(T0))
     assert isinstance(ports, SeedPorts)
+
+
+# ---------- an endpoint that does not answer, and dev's endpoint (R1-a5, R1-f7) ----------
+
+
+def closed_port() -> int:
+    """A loopback port nothing listens on: one the system just gave out and took back."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return int(s.getsockname()[1])
+
+
+def test_a_closed_endpoint_is_a_named_refusal_not_a_traceback(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """R1-a5: the command against DynamoDB Local that is not up ends in one line saying what to do, exit 1, with
+    nothing written; never botocore's traceback."""
+    monkeypatch.setattr(boto3, "client", REAL_CLIENT)  # a real client, to a loopback port nothing answers on
+    env = {**LOCAL_ENV, "MYPAISA_DYNAMODB_ENDPOINT": f"http://127.0.0.1:{closed_port()}"}
+    assert run("--target", "local", "--file", str(V5), env=env) == 1
+    captured = capsys.readouterr()
+    assert captured.err == (
+        "seed: UnreachableError: DynamoDB Local is not answering at the endpoint: run stack.sh up first\n"
+    )
+    assert captured.out == ""
+
+
+@pytest.mark.parametrize(
+    ("target", "fails", "says"),
+    [
+        ("local", EndpointConnectionError(endpoint_url=LOOPBACK), wiring.LOCAL_DOWN),
+        ("local", NoCredentialsError(), wiring.LOCAL_DOWN),
+        ("dev", EndpointConnectionError(endpoint_url=AWS_DYNAMODB), wiring.DEV_DOWN),
+        ("dev", NoCredentialsError(), wiring.DEV_NO_CREDENTIALS),
+    ],
+)
+def test_an_endpoint_that_does_not_answer_or_no_credentials_is_named(target: str, fails: Exception, says: str) -> None:
+    """R1-a5: botocore's own errors (BotoCoreError, NoCredentialsError among them) become an `UnreachableError` saying
+    what to do; the cause stays chained for anyone who reads the traceback of a call outside the command."""
+    to = SeedTarget(cast("Any", target), "mypaisa-test-x", None, REGION, "household", V5)
+    with pytest.raises(UnreachableError) as raised:
+        wiring.connect(to, client=cast("DynamoDBClient", TableClient(fails)))
+    assert str(raised.value) == says
+    assert raised.value.__cause__ is fails
+
+
+@pytest.mark.parametrize(
+    "meta",
+    [
+        Meta(endpoint_url="http://127.0.0.1:8000"),
+        Meta(endpoint_url="https://dynamodb-fips.us-east-1.amazonaws.com"),
+        Meta(endpoint_url="https://dynamodb.eu-west-1.amazonaws.com", region_name="eu-west-1"),
+        Meta(region_name="eu-west-1"),
+    ],
+)
+def test_a_dev_client_sent_anywhere_but_awss_own_dynamodb_in_us_east_1_is_refused(meta: Meta) -> None:
+    """R1-f7: dev's client must talk to AWS's own DynamoDB in us-east-1, checked on the client itself before any
+    call, so an endpoint the guards never see (an AWS config file's) is refused too."""
+    client = TableClient(AssertionError("the table was read"), meta)
+    target = SeedTarget("dev", DEV_TABLE, None, REGION, "household", V5)
+    with pytest.raises(SeedRefusedError, match=f"dev writes only to {AWS_DYNAMODB}"):
+        wiring.connect(target, client=cast("DynamoDBClient", client))
+
+
+def test_a_local_client_is_not_held_to_awss_endpoint() -> None:
+    client = TableClient(client_error("ResourceNotFoundException", "DescribeTable"), Meta(endpoint_url=LOOPBACK))
+    target = SeedTarget("local", LOCAL_TABLE, LOOPBACK, REGION, "household", V5)
+    with pytest.raises(NoTableError):
+        wiring.connect(target, client=cast("DynamoDBClient", client))
+
+
+@pytest.mark.usefixtures("moto_env")
+def test_an_endpoint_in_the_aws_config_file_is_refused_for_dev(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """R1-f7: an `endpoint_url` in the AWS config file's profile reaches boto3 past the environment's guards; the
+    command refuses the client it makes, exit 2, before it reads or writes anything."""
+    config = tmp_path / "none-config"  # the file moto_env points AWS_CONFIG_FILE at
+    config.write_text("[default]\nendpoint_url = http://127.0.0.1:9\n", encoding="utf-8")
+    target = resolve_target("dev", file=V5, table=None, portfolio="household", env=DEV_ENV)
+    assert wiring.client_for(target).meta.endpoint_url == "http://127.0.0.1:9", "the config file reached the client"
+    assert run("--target", "dev", "--file", str(V5), env=DEV_ENV) == 2
+    assert capsys.readouterr().err == (
+        f"seed: refused: dev writes only to {AWS_DYNAMODB}: the AWS config sends this client elsewhere\n"
+    )
+
+
+@pytest.mark.usefixtures("moto_env")
+def test_the_dev_client_built_with_no_config_talks_to_awss_own_dynamodb() -> None:
+    client = wiring.client_for(resolve_target("dev", file=V5, table=None, portfolio="household", env=DEV_ENV))
+    assert (client.meta.endpoint_url, client.meta.region_name) == (AWS_DYNAMODB, "us-east-1")

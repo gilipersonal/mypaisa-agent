@@ -7,10 +7,12 @@
 #                           or, with MYPAISA_SEED_FILE, the owner's own file (stack.sh seed --owner: the owner alone)
 #   scripts/seed.sh dev     household-v5, as committed, into AWS dev's table mypaisa-dev-core; never the owner's file
 #
-# prod is never seeded. Exit 0: seeded, or nothing left to do; 1: the file refused, a conflict with what is stored or
-# a failed check after writing; 2: a refusal here or in the seed's guards (backend/src/mypaisa_agent/seed/guards.py),
-# with nothing read or written. The owner's figures, like stack.sh's --owner, are refused inside Claude Code and its
-# agents and go only into his own database, while it is up; household-v5 never goes into his.
+# prod is never seeded. Exit 0: seeded, or nothing left to do; 1: the file refused, a conflict with what is stored, a
+# failed check after writing, the table missing, or the endpoint not answering or no AWS credentials; 2: a refusal
+# here, in the seed's guards (backend/src/mypaisa_agent/seed/guards.py) or at connect (dev's client must be AWS's own
+# DynamoDB in us-east-1), with nothing written. The owner's figures, like stack.sh's --owner, are refused inside Claude Code and its
+# agents and go only into his own database, while it is up; household-v5 never goes into his. A MYPAISA_ENVIRONMENT
+# already set must be the target; unset, it is set to the target.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/.." && pwd)"
@@ -19,11 +21,29 @@ owner_volume=mypaisa-local-ddb-owner
 
 die() { printf 'seed: %s\n' "$1" >&2; exit "${2:-2}"; }
 
-usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 under_claude() { [[ -n "${CLAUDECODE:-}" || -n "${CLAUDE_CODE_ENTRYPOINT:-}" ]]; }
 
 interactive() { [[ -t 0 && -t 1 ]]; }
+
+environment_is() {
+  # A MYPAISA_ENVIRONMENT already set (empty included) that is not the target is refused, never overwritten, so
+  # MYPAISA_ENVIRONMENT=prod scripts/seed.sh dev stops here (MA-110 R1-a1); unset, it is exported as the target.
+  if [[ -n "${MYPAISA_ENVIRONMENT+set}" && "$MYPAISA_ENVIRONMENT" != "$1" ]]; then
+    die "MYPAISA_ENVIRONMENT is '$MYPAISA_ENVIRONMENT', not $1: unset it, or set it to $1"
+  fi
+  export MYPAISA_ENVIRONMENT="$1"
+}
+
+committed_as_head() {
+  # The file's content against the blob HEAD holds, by hash: `git diff` trusts the index, which skip-worktree or
+  # assume-unchanged blinds to an edit (MA-110 R1-a4); hash-object reads the file itself.
+  local path=$1 committed working
+  committed=$(git -C "$repo" rev-parse --verify --quiet "HEAD:$path") || return 1
+  working=$(git -C "$repo" hash-object -- "$repo/$path") || return 1
+  [[ -n "$committed" && "$working" == "$committed" ]]
+}
 
 owner_up() {
   # The owner's database is up when a running container, of any compose project, mounts his volume: the same test as
@@ -40,6 +60,7 @@ target="${1:-}"
 [[ $# -le 1 ]] || usage
 case "$target" in
   local)
+    environment_is local
     [[ -n "${MYPAISA_DYNAMODB_ENDPOINT:-}" ]] ||
       die "local needs MYPAISA_DYNAMODB_ENDPOINT, DynamoDB Local's address: run stack.sh seed"
     if [[ -n "${MYPAISA_SEED_FILE:-}" ]]; then
@@ -53,16 +74,17 @@ case "$target" in
       fi
       file="$v5"
     fi
-    export MYPAISA_ENVIRONMENT=local MYPAISA_SEED_ENTRY=seed.sh
+    export MYPAISA_SEED_ENTRY=seed.sh
     exec uv run --directory "$repo/backend" python -m mypaisa_agent.seed --target local --file "$file"
     ;;
   dev)
+    environment_is dev
     [[ -z "${MYPAISA_SEED_FILE+set}" ]] || die "dev is seeded with household-v5 alone: unset MYPAISA_SEED_FILE"
     [[ -z "${MYPAISA_DYNAMODB_ENDPOINT+set}" ]] ||
       die "dev writes to AWS's own DynamoDB: unset MYPAISA_DYNAMODB_ENDPOINT"
-    git -C "$repo" diff --quiet HEAD -- docs/design/figures/household-v5.json ||
+    committed_as_head docs/design/figures/household-v5.json ||
       die "docs/design/figures/household-v5.json is not as committed: dev is seeded only with the committed file"
-    export MYPAISA_ENVIRONMENT=dev MYPAISA_SEED_ENTRY=seed.sh
+    export MYPAISA_SEED_ENTRY=seed.sh
     exec uv run --directory "$repo/backend" python -m mypaisa_agent.seed --target dev --file "$v5"
     ;;
   *) usage ;;

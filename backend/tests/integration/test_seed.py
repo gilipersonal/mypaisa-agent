@@ -126,7 +126,7 @@ def by_prefix(items: list[Item]) -> Counter[str]:
 
 
 def test_the_seed_writes_household_v5_through_the_write_service(seeded: Seeded) -> None:
-    """MA-110 AC1: the seed writes household-v5 through the write service, as the system, with an audit row for each
+    """MA-110 AC5: the seed writes household-v5 through the write service, as the system, with an audit row for each
     write, chained from the first to the last."""
     code, out, err = seeded.first
     assert code == 0, err
@@ -161,7 +161,7 @@ def test_the_seed_writes_household_v5_through_the_write_service(seeded: Seeded) 
 
 
 def test_a_second_run_writes_nothing(seeded: Seeded) -> None:
-    """MA-110 AC2: a second run writes nothing: the audit head and every item are as they were."""
+    """MA-110 AC4: a second run writes nothing: the audit head and every item are as they were."""
     before = seeded.items()
     code, out, err = seeded.main()
     assert code == 0, err
@@ -207,7 +207,7 @@ def whole(amount: Decimal) -> Decimal:
 
 
 def test_the_seeded_household_nets_to_the_stubs_hero_in_pounds(seeded: Seeded) -> None:
-    """MA-110 AC4: parity. The records the seed wrote, matured ones left out (Arun's answer A5), give the hero the web
+    """MA-110 AC6: parity. The records the seed wrote, matured ones left out (Arun's answer A5), give the hero the web
     stub shows for household-v5: own, owe and net in pounds at the scenes' rate, each side summed exactly and rounded
     half up once, as the stub's `totals` does; and liquid. Each currency's own and owe are the file's own totals."""
     scenes = cast("Json", json.loads(SCENES.read_text(encoding="utf-8"), parse_float=Decimal))
@@ -264,7 +264,8 @@ def ask(seeded: Seeded) -> RecordQueryService:
 
 
 def test_the_ma_27_questions_answer_on_the_seeded_household(seeded: Seeded) -> None:
-    """The history the seed wrote answers MA-27's questions, each one Query, paged."""
+    """MA-110 AC3: the history the seed wrote answers MA-27's questions, each one Query, paged: a holding's history,
+    every transaction on one holding, the changes one member made."""
     akash = Principal(portfolio_id=PORTFOLIO, member_id="akash")
     mashu = Principal(portfolio_id=PORTFOLIO, member_id="mashu")
     today = v5_today()

@@ -422,7 +422,7 @@ the registry; the table below is the valuation side of those specs.
 | `bond_etf` | exchange close | duration, credit quality, currency from the holdings file | value at the close; XIRR and CAGR |
 | `commodity_etc` (a metal, oil, or a basket) | exchange close; spot price as check | the metal and its pricing currency (usually USD) | value at the close; XIRR and CAGR |
 | `cash` | FX only | the currency | its interest; it is the thing contributions come from |
-| `property`, `deposit`, `policy`, `pension` (phases 2 and 3, §4.8) | none; the last user figure, or a formula (a deposit accrues at its rate to maturity, a policy follows its schedule) | the asset itself: country, currency, institution | XIRR from the ledger; maturity and growth-rate panels; MyPaisa asks for a valuation when one is due and announces a maturity before it lands, through the kind's check-ins (§4.9) |
+| `property`, `deposit`, `policy`, `pension` (phases 2 and 3, §4.8) | none; the last user figure, or a formula (a deposit accrues at its rate to maturity, a policy follows its schedule) | the asset itself: country, currency, institution | XIRR from the ledger (a pension's over its dated valuations, the household's default 6% a year with fewer than two, §6); maturity and growth-rate panels; MyPaisa asks for a valuation when one is due and announces a maturity before it lands, through the kind's check-ins (§4.9) |
 | `debt` (`mortgage` · `loan` · `card`; phase 4, §4.8) | none; the balance from the schedule and the logged events; a card's from its statements | the lender; currency | interest split, payoff date, prepayment what-ifs; MyPaisa asks when an EMI, a card bill, a rate change or a preclosure is due, through the kind's check-ins (§4.9) |
 
 Adding a kind that is not here (a gilt held directly, crypto, a Sukanya
@@ -1008,7 +1008,10 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   passes no member check and no member passes as it; a member's write that
   claims `migration` or `system` as its source is refused (`SystemOnlyError`,
   `services/records.py`), and the system writes only as `migration`; and the
-  api never imports `domain/system.py` (an import-linter contract). Members are
+  api never names the system: it never imports `domain/system.py` (an
+  import-linter contract), and no module under `api/` names `SystemActor` or
+  `Writer` by any import path, `services.records` included (an AST test in
+  `test_layer_contracts.py`). Members are
   added directly only by the seed, until MA-32's invites, and the household's
   settings are set only by the seed (tests: `backend/tests/unit/test_system_writes.py`,
   `test_seed_domain.py` and `test_layer_contracts.py`).
@@ -1154,13 +1157,19 @@ phase 3), and extends it:
   through. **Cards** are revolving debt: the balance, the due date and the
   minimum come from statements; a payment is a transfer, and only interest
   and fees are spending. Every figure matches the fixtures to the penny.
-- **XIRR** (phase 5, MA-212) on the dated events of a holding, an account, a
-  member or the household, with the current value as the closing flow:
-  Newton's method with a bisection fallback, matched to a spreadsheet's XIRR
-  on fixture ledgers to the penny, the old tracker's cases included. When it
-  cannot be computed it returns nothing, with the reason, and the agent asks
-  for past transactions or an estimate, marked as an estimate wherever the
-  return shows (MA-215).
+- **XIRR** (a holding's in phase 2, MA-217; an account's, a member's and the
+  household's in phase 5, MA-212) on the dated events of a holding, an
+  account, a member or the household, with the current value as the closing
+  flow: Newton's method with a bisection fallback, matched to a spreadsheet's
+  XIRR on fixture ledgers to the penny, the old tracker's cases included.
+  With no dated pay-in or pay-out on record it shows the household's default
+  6% a year with its working, and the agent still offers to take past
+  transactions or an estimate to replace it, an estimate marked as one
+  wherever the return shows (Arun, 11 Dec 2026: "6% shown, agent offers";
+  MA-217, MA-215). A pension's is the XIRR over its dated valuations, with
+  them in the working, and the default 6% when it has fewer than two ("XIRR
+  from its valuations"). When dated flows cannot be solved it returns
+  nothing, with the reason (`docs/backend/home-slice-design.md` §12).
 - **CAGR** beside it (phase 5): the compound yearly growth between two dated
   values, (end ÷ start)^(1 ÷ years) − 1, for a unit price, an asset's value,
   a member's or the household's net worth. XIRR is the return on the money
@@ -1693,7 +1702,7 @@ replies to it (§6.2).
 | `compare_scenarios(scenarios[≤4])` | The base and up to four scenarios side by side, one inputs hash and seed (§6.3) | 7, MA-317 |
 | `get_calendar(window)` | Tax-year ends and deadlines, maturities, fixed-rate ends and resets, commitments due, goal dates, and each allowance used and left in the asker's scope (§6.5) | 9, MA-320 |
 | `get_projection(run?)` | A stored `ProjectionRun` as it is (the current one by default): the path, the fan, the milestones, `goal_odds`, `sensitivity[]` and `short_odds`, with no override; `run_projection` stays for a what-if | 11, MA-321 |
-| `get_returns(scope, from, to)` | XIRR and CAGR for a holding, an account, a member or the household over a window, with their working, or nothing with the reason (§6, MA-212, MA-215): the tool for "what has the ISA returned since 2021?" | 11, MA-321 |
+| `get_returns(scope, from, to)` | XIRR and CAGR for a holding, an account, a member or the household over a window, with their working: the household's default 6% a year where no dated pay-in or pay-out is on record, or nothing with the reason when dated flows cannot be solved (§6, MA-212, MA-215, MA-217): the tool for "what has the ISA returned since 2021?" | 11, MA-321 |
 | `get_wealth(scope, view, period)` | One read for what five did: net worth by member, category, currency or country; a holding or record with its events; its history; and the series a card's chart is drawn from | 11, MA-321 |
 
 **`get_wealth` replaces** `get_portfolio`, `get_holding(id)`,
@@ -1995,7 +2004,12 @@ figure its kind marks editable in place; every other member views (§4.10):
 - **Assets and one asset** (savings, property and pensions from phase 2,
   deposits and policies from phase 3, investments in phase 5): filters by
   kind, member, country and maturity window; one asset's value, its XIRR and
-  CAGR with the working, its event timeline and its files.
+  CAGR with the working, its event timeline and its files. With no dated
+  pay-in or pay-out the working shows the household's default 6% a year and
+  says so, and the agent offers to replace it with past transactions or an
+  estimate (Arun, 11 Dec 2026: "6% shown, agent offers"); a pension's XIRR
+  is over its dated valuations ("XIRR from its valuations"; MA-217,
+  `docs/backend/home-slice-design.md` §12).
 - **Debts and one loan** (phase 4): the outstanding total, the EMIs and the
   interest left, by member; one loan's balance against its plan, the yearly
   split, the end date, prepayment what-ifs from the engine, its events and
@@ -2168,7 +2182,8 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   v5's figures with MA-379; Prototype v5 stays on household-v4 (plan-sync
   rule 5).
 - **The owner's real figures, on the laptop only** (MA-378): the real figures
-  load only in the dev server on the owner's laptop, from a file git ignores.
+  load only on the owner's laptop, from a file git ignores, by his own hand:
+  in the web app's dev server and in his Docker stack's owner database (MA-110).
   `python3 -I docs/design/figures/household_v5.py overlay` turns the owner's
   file into `.local/household-local.json` (`.local/` is git-ignored; the
   adapter refuses any key v5's schema does not name, and writes only to a
@@ -2842,10 +2857,10 @@ Order of work, as PLAN's phases:
 
 | Phase | Layer |
 | --- | --- |
-| 2 | The first record: the dynamic structure (§4.8), the write service with correction in place and delete through the chat (§4.10, MA-309), savings, cash, a property's value and a pension's value, and the first dashboard |
+| 2 | The first record: the dynamic structure (§4.8), the write service with correction in place and delete through the chat (§4.10, MA-309), savings, cash, a property's value and a pension's value, and the first dashboard; the seed household (MA-110); Assets and one asset with a holding's XIRR, the household's default 6% a year where no dated pay-in or pay-out is on record and a pension's over its dated valuations (MA-217) |
 | 3 | Deposits, policies and four currencies: the accrual kinds, the maturity outcomes, GBP, INR, USD or EUR, and the old tracker's maths as golden fixtures |
 | 4 | Debts and check-ins: loans, mortgages, EMIs and cards; commitments and check-ins (§4.9); Debts and one loan |
-| 5 | Investments, priced: UK and Indian holdings, daily prices to value them (MA-42, MA-43, MA-45 and MA-46, moved here by MA-307), XIRR and CAGR, SIPs as commitments; Assets and one asset |
+| 5 | Investments, priced: UK and Indian holdings, daily prices to value them (MA-42, MA-43, MA-45 and MA-46, moved here by MA-307), XIRR at account, member and household scope with CAGR beside it (MA-212), the agent's offer to replace the default with past transactions or an estimate (MA-215), SIPs as commitments; investments on Assets and one asset |
 | 6 | Budget: statements and the check-in on the 1st |
 | 7 | The Projection (§6) |
 | 8 | Audit, Search and the Admin center at every door; several admins, everyone else views (MA-308) |
@@ -2942,7 +2957,8 @@ the wealth contracts: domain, services and repositories never import the registr
 or services; api and core never import the registry; services, repositories, domain and core never import boto3 or
 botocore; `wealth` imports only `domain` (MA-27); `domain`, `repositories`, `registry` and `core` never import
 `wealth` (MA-27); nothing imports the seed, `mypaisa_agent.seed` (MA-110); the api never imports `domain/system.py`
-directly (MA-110). The gates are one script, `scripts/backend_gates.sh`, run by the jira-flow `backend`
+directly (MA-110), and an AST test beside the contracts refuses any module under `api/` that names `SystemActor` or
+`Writer` by any import path (MA-110). The gates are one script, `scripts/backend_gates.sh`, run by the jira-flow `backend`
 gate, by CI's Backend job and by hand: `uv lock --check`, `ruff check` with every rule on and a few named
 exceptions, `ruff format --check` (Black-compatible, so Black itself is not run), pyright strict on the
 package and the tests, `lint-imports`, pytest with branch coverage of at least 90%, and `pip-audit`;
@@ -3468,12 +3484,15 @@ from `localhost` against `api-dev`, and the dev Cognito pool for sign-in.
 in the UK and India, from household-v5 (`docs/design/figures/household-v5.json`),
 the web app's default figure set since MA-380: its 26 kinds as data (§4.8), its
 three members, the household's settings (its `HOUSEHOLD` item, §4.1) and its 103
-records with their history. Each record opens on its earliest dated figure or
-flow (a purchase, a deposit's principal, a loan as drawn); its dated valuations
-(a pension's, a property's), its dated flows and a mortgage's overpayments
-follow; a deposit or policy past its maturity takes a `maturity` event and is
-`matured` (Arun, 11 Dec 2026: "Status matured"); and the record's figure comes
-last, on the day the file says it is for. A dated flow is `[date, amount]`,
+records with their history. Each record opens on the earliest of its dated
+figures and flows (a property's purchase, a deposit's or policy's principal on
+its opening day, a loan's principal on its first payment, as its draw date is
+not on record), with an empty opening when a flow comes first. The rest follow
+by date, a dated figure before a flow on the same day: a pension's or a
+property's dated valuations, its dated flows and a mortgage's overpayments (as
+prepayments). Then comes the record's figure, on the day the file says it is
+for; and last, for a deposit or policy past its maturity, a `maturity` event,
+so the record is `matured` (Arun, 11 Dec 2026: "Status matured"). A dated flow is `[date, amount]`,
 `[date, amount, units]` or the same as an object with `units` optional, a
 positive amount paid in and a negative one taken out (Arun, 11 Dec 2026: "mainly
 I will give date and amount.. units are not mandatory"); it becomes a
@@ -3489,8 +3508,9 @@ Assets and debts only (Arun, 11 Dec 2026: "Assets and debts only"): salary
 history comes with MA-96, EMIs paid with MA-209 and MA-204, statements with
 MA-210, and SIPs as commitments with MA-216.
 
-`scripts/seed.sh local|dev` runs it (`python -m mypaisa_agent.seed`), and it is
-the only way dev data is written. A second run writes nothing: the seed reads
+`scripts/seed.sh local|dev` runs it (`python -m mypaisa_agent.seed`). Data is
+written into dev only through the seed (`scripts/seed.sh dev`; its first run
+waits for Arun's word, MA-401) or the app. A second run writes nothing: the seed reads
 first, writes only what is missing, refuses a stored item that differs from the
 file rather than rewrite it, and then checks that every record folds to the
 file's figure on its day. Nothing is wiped (Arun, 11 Dec 2026): a reseed on the
@@ -3505,7 +3525,9 @@ household-v5 as committed; and the module runs only through `seed.sh`
 The guards catch a mistake; IAM is the boundary. The seed prints counts, ids and
 keys, never a figure or a name. Dev is not seeded yet (Arun, 11 Dec 2026: "Not
 yet, laptop only"): `seed.sh dev` is built and tested against fakes and moto,
-and its first run waits for his word and MA-26's dev table.
+asks him first ("Ask before seed.sh dev"), and its first run waits for his word
+and MA-26's dev table (MA-401). The deployed images still carry the seed's
+package, which nothing deployed imports; MA-402 leaves it out.
 
 household-v5 has the shape of the owner's own household with made-up
 figures (§8.4); the real figures load only on the owner's laptop, from a file

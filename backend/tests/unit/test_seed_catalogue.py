@@ -40,7 +40,7 @@ def catalogue() -> tuple[KindSpec, ...]:
 
 
 def test_the_catalogue_is_exactly_household_v5s_26_kinds(catalogue: tuple[KindSpec, ...]) -> None:
-    """MA-110 AC1: the kinds are data, exactly household-v5's."""
+    """MA-110 AC3: the kinds are data, exactly household-v5's."""
     asset_kinds, debt_kinds, _, _ = schema_lists()
     assert len(catalogue) == 26
     assert {s.kind for s in catalogue if s.side is Side.ASSET} == set(asset_kinds)

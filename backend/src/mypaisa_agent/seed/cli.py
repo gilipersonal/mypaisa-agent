@@ -2,9 +2,10 @@
 [--portfolio ID] [--dry-run]`, run through `scripts/seed.sh`.
 
 It resolves and checks the target (`guards.py`, exit 2 on a refusal or a usage error, with nothing read or written),
-reads and plans the whole file (exit 1 if it is refused, with nothing written), then connects and writes what is
-missing (`run.py`; exit 1 on a conflict with what is stored, a failed check after writing, or no table). `--dry-run`
-plans household-v5 and prints its counts, connecting to nothing.
+reads and plans the whole file (exit 1 if it is refused, with nothing written), then connects (exit 2 if a dev client
+would not reach AWS's own DynamoDB in us-east-1; exit 1 if the endpoint does not answer, dev has no credentials, or
+there is no table; nothing written) and writes what is missing (`run.py`; exit 1 on a conflict with what is stored or a
+failed check after writing). `--dry-run` plans household-v5 and prints its counts, connecting to nothing.
 
 Its output is counts, ids and keys, never a figure, a name or anything else read from the file: one summary line and
 one "left out:" line on stdout, and each fault on its own line on stderr."""
@@ -20,9 +21,16 @@ from zoneinfo import ZoneInfo
 from mypaisa_agent.core.errors import MyPaisaError
 from mypaisa_agent.repositories.system import SystemClock
 from mypaisa_agent.seed.catalogue import load_catalogue
-from mypaisa_agent.seed.errors import NoTableError, SeedConflictError, SeedFileError, SeedRefusedError, SeedVerifyError
+from mypaisa_agent.seed.errors import (
+    NoTableError,
+    SeedConflictError,
+    SeedFileError,
+    SeedRefusedError,
+    SeedVerifyError,
+    UnreachableError,
+)
 from mypaisa_agent.seed.figures import read_figures
-from mypaisa_agent.seed.guards import resolve_target
+from mypaisa_agent.seed.guards import SeedTarget, resolve_target
 from mypaisa_agent.seed.plan import SeedPlan, build_plan
 from mypaisa_agent.seed.run import SeedReport, seed
 from mypaisa_agent.seed.wiring import connect
@@ -98,9 +106,22 @@ def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
         _out(_planned(plan, target.target))
         _out(_left_out(plan.left_out))
         return 0
+    return _write(plan, target)
+
+
+def _write(plan: SeedPlan, target: SeedTarget) -> int:
+    """Connect to the target and write the plan: the command's exit code, as `main` says."""
     try:
-        report = asyncio.run(seed(plan, connect(target)))
-    except (NoTableError, SeedConflictError, SeedVerifyError, MyPaisaError) as e:
+        ports = connect(target)
+    except SeedRefusedError as e:
+        _err(f"seed: refused: {e}")
+        return EXIT_REFUSED
+    except (NoTableError, UnreachableError) as e:
+        _err(f"seed: {type(e).__name__}: {e}")
+        return 1
+    try:
+        report = asyncio.run(seed(plan, ports))
+    except (SeedConflictError, SeedVerifyError, MyPaisaError) as e:
         _err(f"seed: {type(e).__name__}: {e}")
         return 1
     _out(_seeded(report, target.target, target.table))

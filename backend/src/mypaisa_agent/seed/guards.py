@@ -8,8 +8,11 @@ command's exit 2. They read the environment they are given and the file system's
 - **local.** `MYPAISA_DYNAMODB_ENDPOINT` is required and on this machine (`localhost` or a loopback address), and the
   table is `mypaisa-local-core` or a `mypaisa-local-*` or `mypaisa-test-*` one. The client sends a dummy key pair, so
   a real profile's keys go nowhere (`wiring.py`).
-- **dev.** AWS's own DynamoDB in us-east-1: no endpoint, the table `mypaisa-dev-core` and no other, and the file is
-  household-v5 in a git checkout, never the owner's figures (`MYPAISA_SEED_FILE` unset): §17.1, aws-changes.
+- **dev.** AWS's own DynamoDB in us-east-1: no endpoint set (`MYPAISA_DYNAMODB_ENDPOINT`, nor AWS's own
+  `AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_DYNAMODB`, R1-f7), the table `mypaisa-dev-core` and no other, and the file is
+  household-v5 in a git checkout, never the owner's figures (`MYPAISA_SEED_FILE` unset): §17.1, aws-changes. Once the
+  client is made, `wiring.connect` refuses it unless it talks to `AWS_DYNAMODB` in us-east-1, whatever an AWS config
+  file says (an `endpoint_url` in a profile, say), before it reads or writes anything.
 - **The owner's figures.** A file other than a checkout's household-v5 is refused under Claude Code and its agents
   (`CLAUDECODE` or `CLAUDE_CODE_ENTRYPOINT` set), as `stack.sh`'s `--owner` is; a dry run, which `seed.sh` never
   makes, reads household-v5 alone."""
@@ -34,6 +37,8 @@ LOCAL_TABLES = re.compile(r"mypaisa-(local|test)-[a-z0-9-]{1,48}")
 PORTFOLIO = re.compile(r'[!"$-~]{1,96}')  # an id, as ID_PATTERN, short enough for every key made from it
 V5_PATH = ("docs", "design", "figures", "household-v5.json")
 CLAUDE_MARKS = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT")
+AWS_DYNAMODB = f"https://dynamodb.{REGION}.amazonaws.com"  # dev's one endpoint: AWS's own DynamoDB in us-east-1
+ENDPOINT_VARIABLES = ("MYPAISA_DYNAMODB_ENDPOINT", "AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_DYNAMODB")
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,9 +130,10 @@ def _local(*, file: Path, table: str | None, portfolio: str, env: Mapping[str, s
 
 
 def _dev(*, file: Path, table: str | None, portfolio: str, env: Mapping[str, str], v5: bool) -> SeedTarget:
-    if "MYPAISA_DYNAMODB_ENDPOINT" in env:
-        msg = "dev writes to AWS's own DynamoDB: unset MYPAISA_DYNAMODB_ENDPOINT"
-        raise SeedRefusedError(msg)
+    for name in ENDPOINT_VARIABLES:
+        if name in env:
+            msg = f"dev writes to AWS's own DynamoDB: unset {name}"
+            raise SeedRefusedError(msg)
     if table is not None:
         msg = f"dev's table is {DEV_TABLE}, and --table is refused"
         raise SeedRefusedError(msg)

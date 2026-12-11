@@ -1,8 +1,9 @@
 """The system writing on its own account (ARCHITECTURE §4.1's AuditEvent actor, MA-110).
 
 Today only the seed does, as `system:migration` with `via: migration`. The system is never a member: no member or
-principal id starts with `system:` (`domain/members.py`); the api never imports this module (import-linter); and a
-member's write never claims `migration` or `system` as its source (`services/records.py`)."""
+principal id starts with `system:` (`domain/members.py`); the api never imports this module (import-linter), nor names
+`SystemActor` or `Writer` at all (an AST walk in `tests/unit/test_layer_contracts.py`); and a member's write never
+claims `migration` or `system` as its source (`services/records.py`)."""
 
 from typing import Literal
 

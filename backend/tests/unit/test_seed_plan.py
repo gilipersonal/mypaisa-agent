@@ -53,7 +53,7 @@ def day(text: object) -> date:
 
 
 def test_the_plan_for_household_v5_counts_what_the_seed_writes(plan: SeedPlan) -> None:
-    """MA-110 AC1: household-v5 as one household: its kinds, members, settings, and 103 records with their history."""
+    """MA-110 AC3: household-v5 as one household: its kinds, members, settings, and 103 records with their history."""
     assert plan.counts() == {
         "household": 1,
         "kinds": 26,
@@ -245,6 +245,15 @@ def test_a_deposit_past_its_maturity_is_matured_on_its_maturity_day(plan: SeedPl
         assert made.figure == Money(amount=cast("Decimal", item["value"]), currency=cast("str", item["ccy"]))  # pyright: ignore[reportArgumentType]
 
 
+def test_a_matured_deposit_valued_on_its_maturity_day_plans_as_one_with_no_valued(plan: SeedPlan) -> None:
+    """R1-f4: a matured record's `valued` may say its maturity date, and nothing else; then it plans the same."""
+    item = record(v5(), "fixed_deposit_1")
+    assert item.get("stale") is True
+    assert "valued" not in item
+    made = planned(plan_of(changed("fixed_deposit_1", valued=item["matures"])), "fixed_deposit_1")
+    assert made == planned(plan, "fixed_deposit_1")
+
+
 def test_every_event_is_dated_in_order_between_its_opening_and_today(plan: SeedPlan) -> None:
     for made in plan.records:
         opened = made.draft.opening.effective_date
@@ -306,6 +315,20 @@ def test_every_left_out_key_is_counted(plan: SeedPlan) -> None:
     growths = [cast("Json", a["growth"]) for a in assets if "growth" in a]
     assert plan.left_out["assets[].growth.rate (worked out by code, MA-217)"] == sum(1 for g in growths if "rate" in g)
     assert plan.left_out["assets[].growth.note (a note)"] == sum(1 for g in growths if "note" in g)
+    # R1-f6: the window a return is worked out over is code's (MA-217); an XIRR record's `to` dates its figure instead
+    dated_by_to = sum(
+        1
+        for a in assets
+        if cast("Json", a.get("growth", {})).get("method") == "xirr"
+        and cast("Json", a["growth"]).get("to") is not None
+        and "valued" not in a
+        and not a.get("stale")
+    )
+    assert dated_by_to == 1, "ppfas alone is dated by its growth.to"
+    assert plan.left_out["assets[].growth.from (worked out by code, MA-217)"] == sum(1 for g in growths if "from" in g)
+    assert plan.left_out["assets[].growth.to (worked out by code, MA-217)"] == (
+        sum(1 for g in growths if "to" in g) - dated_by_to
+    )
     debts = cast("list[Json]", figures["debts"])
     assert plan.left_out["debts[].pre_emi_schedule (MA-209)"] == sum(1 for d in debts if "pre_emi_schedule" in d)
     members = cast("list[Json]", figures["members"])
@@ -606,6 +629,13 @@ CASES = [
     ),
     Case("a rate that is no number", on("mortgage", rate="low"), "mortgage.rate: not a rate", "low"),
     Case("a rate over 100%", on("mortgage", rate=Decimal("1.2")), "mortgage.rate: a rate is from 0 to 1", "1.2"),
+    Case("a rate past the table's range", on("mortgage", rate=Decimal("1E+300")), "mortgage.rate: not a rate"),
+    Case("a rate of 5,000 digits", on("mortgage", rate=10**4999), "mortgage.rate: not a rate"),
+    Case(
+        "a default rate past the table's range",
+        under("growth_policy", default_rate=Decimal("1E+300")),
+        "$.growth_policy.default_rate: not a rate",
+    ),
     Case("a decimal that is no number", on("ppfas", nav="high"), "ppfas.nav: not a number the table stores", "high"),
     Case(
         "an int that is not whole",
@@ -765,9 +795,16 @@ CASES = [
         "fixed_deposit_1.matures: past, so the record is matured",
     ),
     Case(
-        "a maturity before the record opens",
-        on("fixed_deposit_1", opened="2025-05-01", valued="2025-06-01"),
-        "fixed_deposit_1.matures: before the record opens",
+        "a matured deposit valued on another day than its maturity",
+        on("fixed_deposit_1", valued="2025-06-01"),
+        "fixed_deposit_1.valued: a matured record is valued on its maturity date",
+        "2025-06-01",
+    ),
+    Case(
+        "a matured deposit valued before its maturity",
+        on("fixed_deposit_1", valued="2025-03-29"),
+        "fixed_deposit_1.valued: a matured record is valued on its maturity date",
+        "2025-03-29",
     ),
     Case("a growth that is no object", on("ppfas", growth="fast"), "ppfas.growth: not an object", "fast"),
     Case(
@@ -788,6 +825,20 @@ CASES = [
     ),
     Case("a figure day that is no day", on("sipp_asha", valued="soon"), "sipp_asha.valued: not a day", "soon"),
     Case("an xirr end that is no day", growth_on("ppfas", to="later"), "ppfas.growth.to: not a day", "later"),
+    Case(
+        "a growth start that is no day", growth_on("ppfas", **{"from": "soon"}), "ppfas.growth.from: not a day", "soon"
+    ),
+    Case(
+        "a growth end that is no day on a record it does not date",
+        growth_on("fixed_deposit_2", to="2027/05/25"),
+        "fixed_deposit_2.growth.to: not a day",
+        "2027/05/25",
+    ),
+    Case(
+        "a growth start that is no day on a record of no growth",
+        growth_on("savings_account_1", **{"from": 2026}),
+        "savings_account_1.growth.from: not a day",
+    ),
     Case(
         "a figure dated after the clock's today",
         on("sipp_asha", valued="2026-12-03"),
@@ -860,6 +911,22 @@ def test_no_float_ever_exists_in_what_is_read() -> None:
     assert figures["a"] == Decimal("0.1")
     assert isinstance(figures["b"], int)
     assert figures["c"] == Decimal("1E+2")
+
+
+def test_an_integer_past_pythons_limit_is_read_exactly_and_named_by_its_key_never_a_crash() -> None:
+    """R1-f5: a whole number longer than Python turns into an int (4,300 digits) is read as a Decimal exactly as
+    written, so the plan names it where it is, as a number the table cannot store."""
+    figures = cast("Json", json.loads(V5.read_text(encoding="utf-8")))
+    record(figures, "cash_1")["value"] = "BIG-VALUE"
+    record(figures, "mortgage")["rate"] = "BIG-RATE"
+    text = json.dumps(figures).replace('"BIG-VALUE"', "7" * 5000).replace('"BIG-RATE"', "-" + "3" * 4400)
+    read = parse_figures(text)
+    assert record(read, "cash_1")["value"] == Decimal("7" * 5000)
+    assert record(read, "mortgage")["rate"] == Decimal("-" + "3" * 4400)
+    faults = faults_of(read).faults
+    assert "cash_1.value: not an amount of money" in faults
+    assert "mortgage.rate: not a rate" in faults
+    assert not [f for f in faults if "777" in f or "333" in f]
 
 
 def test_a_file_that_cannot_be_read_is_refused(tmp_path: Path) -> None:

@@ -328,6 +328,10 @@ file cannot be read or parsed. It refuses:
 - a `linked` id, which may name several ids separated by commas, that is not a record;
 - a dependant's plan, a plan's dependant or a schedule's property that does not exist;
 - a growth method outside its class in `growth_policy`.
+- a `growth.flows` entry in any shape but `[date, amount]`, `[date, amount, units]` or `{date, amount, units}` (units
+  optional, or null), an amount of zero or with more than two decimal places, or a flow dated after the record's figure
+  date (`valued`, else `matures` once past, else an XIRR record's `growth.to`, else `clock.today`) (MA-110);
+- a `clock.today` that is not a day, `YYYY-MM-DD`, and NaN or Infinity anywhere in the file (exit 2) (MA-110).
 
 `test_household_v5.py` (stdlib, `python3 -I`) holds the cases. Each refusal mutates a copy and expects its own message.
 

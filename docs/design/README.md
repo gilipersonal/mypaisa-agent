@@ -40,8 +40,10 @@ Every figure on a board, a page or the prototype comes from a figure set in
   `future-plans-v5.json` made from it; MA-379 brings the boards to its
   figures. Prototype v5 is not moved to it.
 - **The owner's real figures** are no figure set here: the real figures load
-  only in the dev server on the owner's laptop, from a file git ignores
-  (`.local/household-local.json`, loaded by `pnpm dev:local`). Builds, the
+  only on the owner's laptop, from a file git ignores, by his own hand: in the
+  web app's dev server and in his Docker stack's owner database (MA-110)
+  (`.local/household-local.json`, loaded by `pnpm dev:local` and by
+  `stack.sh seed --owner`, which only he runs). Builds, the
   preview, the tests and CI never read it; the web gate proves it with a
   canary, and `scripts/privacy_gate.py ci` in CI refuses a tracked `.local/`
   file and long digit runs in the figure sets (`ARCHITECTURE.md` §8.4).

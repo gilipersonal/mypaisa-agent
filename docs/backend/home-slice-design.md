@@ -138,10 +138,12 @@ household.
   names its valuation method, its grouping (class, liquidity, country) and which fields are editable.
   `kindOf`'s rule (MA-383) becomes each kind's `grouping.class`, so the maths keeps no list of kinds in code.
 - **Records are documents and history is events.** Each v5 asset and debt becomes a `Record` with its owners and
-  shares. It opens on its earliest dated figure or flow (a purchase, a deposit's principal, a loan as drawn); its
-  dated valuations, flows and overpayments follow, as section 12 says; a deposit or policy past its maturity takes a
-  `maturity` event and is `matured` (Arun, 11 Dec 2026: "Status matured"); and its figure comes last, on the day
-  the file says it is for (else v5's clock, 2 Dec 2026). A record's state is the fold of its events through its
+  shares. It opens on the earliest of its dated figures and flows (a property's purchase, a deposit's or policy's
+  principal on its opening day, a loan's principal on its first payment, as its draw date is not on record), with an
+  empty opening when a flow comes first. The rest follow by date, a dated figure before a flow on the same day: its
+  dated valuations, flows and overpayments (as prepayments), as section 12 says. Then comes its figure, on the day the
+  file says it is for (else v5's clock, 2 Dec 2026); and last, for a deposit or policy past its maturity, a
+  `maturity` event, so it is `matured` (Arun, 11 Dec 2026: "Status matured"). A record's state is the fold of its events through its
   kind's handler.
 - **Figures are views.** H1 computes them on read: 103 records (93 assets, 10 debts) take well under a millisecond. The materialised
   `NetWorth` view arrives with MA-94's daily series (phase 3), once prices and the nightly job do (H3).
@@ -152,9 +154,11 @@ household.
   migration`): the 26 kinds, the members, the household's settings (its `HOUSEHOLD` item: the default growth rate and
   the property CAGR) and the 103 records with their history. Assets and debts only (Arun, 11 Dec 2026): salary
   history comes with MA-96, EMIs paid with MA-209 and MA-204, statements with MA-210. A second run writes nothing,
-  and nothing is wiped: a reseed on the laptop is `stack.sh reset`, `up`, then `seed`. Dev is seeded only through
-  `scripts/seed.sh dev` (`.claude/rules/aws-changes.md`), and not yet: its first run waits for Arun's word (11 Dec
-  2026: "Not yet, laptop only"). Your real figures never go to dev
+  and nothing is wiped: a reseed on the laptop is `stack.sh reset`, `up`, then `seed`. `--dry-run` plans
+  household-v5 and prints its counts, connecting to nothing; `seed.sh` never passes it. Data is written into dev only
+  through the seed (`scripts/seed.sh dev`; its first run waits for Arun's word, MA-401) or the app
+  (`.claude/rules/aws-changes.md`); not yet (11 Dec 2026: "Not yet, laptop only"), and `seed.sh dev` asks him first.
+  The deployed images carry no seed once MA-402 lands. Your real figures never go to dev
   or the repo: they reach prod only through the app's Excel importer (MA-111).
 - **Keys (single table).** As built by MA-270, MA-27 and MA-110, the key table in `ARCHITECTURE.md` §4.1: `pk =
   PORTFOLIO#<id>`, with `sk = RECORD#<id>`, `VIEW#RECORD#<id>`, `EVENT#<record>#<seq>`, `KIND#<kind>#<version>`,
@@ -304,13 +308,15 @@ then. The outline:
 1. **The layers and DI** of sections 3 and 4: recorded in ARCHITECTURE.md §12.1.
 2. **Server-composed screens, words included:** the backend composes each screen's document, its words with its
    figures (§8.3, §12.1); Arun, 10 Dec 2026, on MA-388.
-6. **The seed in phase 2:** MA-110 moves from phase 0 to phase 2, after MA-27's write service (Arun, 10 Dec 2026).
 3. **The stories:** MA-387 (the local stack in Docker, Phase 0) and MA-388 (Home reads the api, Phase 2), with
    their plan bullets, trace rows and estimates.
 4. **DynamoDB Local** over moto, and **the whole local stack in Docker** (section 5a, ARCHITECTURE.md §17.1).
 5. **The owner's own figures** in the Docker stack, on his laptop only, in their own volume (section 5a).
+6. **The seed in phase 2:** MA-110 moves from phase 0 to phase 2, after MA-27's write service (Arun, 10 Dec 2026).
 7. **Home and Assets with real figures, on the laptop (Arun, 11 Dec 2026):** section 12. MA-217 moves to phase 2; XIRR
-   is the backend's, from dated flows, or the household's default 6% a year with the working saying so.
+   is the backend's, from dated flows, or the household's default 6% a year with the working saying so, and the
+   agent still offers to replace it ("6% shown, agent offers"); a pension's over its dated valuations ("XIRR from its
+   valuations").
 
 ## 12. Assets with XIRR, and the seed that feeds it (11 Dec 2026)
 
@@ -324,14 +330,19 @@ holding in the chat (MA-206) stay in phase 5.
 
 **What the file already holds.** household-v5, and the owner's file in the same shape, gives each asset a `growth`:
 its `method`, its `flows` (dated pay-ins and pay-outs), and for a fixed-maturity record its maturity figures. Its
-`growth_policy` names the household's rules: XIRR where flows are dated, or else the default 6% a year, for shares,
-funds, ETFs, the SIPP and the PPF; fixed at maturity for deposits and policies; XIRR over dated valuations for the
-workplace pension and the NPS; a 6% CAGR for property; none for cash and savings.
+`growth_policy` names the household's rules, each class a list of kinds: `xirr_or_default` (XIRR where flows are
+dated, or else the default 6% a year) for shares, mutual funds, OEICs, ETFs, commodity ETCs, the SIPP and the PPF;
+`fixed_maturity` for the fixed deposits, fixed savers, KVP, MIS, endowment policies and ULIPs; `valuation_xirr` (XIRR
+over dated valuations) for the workplace pension and the NPS; `valuation_cagr` (a 6% CAGR) for property and property
+under construction; `none` for cash, savings accounts and rent deposits. Its `pot_simple_rate` (3%) is the Projection's
+(phase 7), and the seed leaves it out, saying so.
 
 **The seed writes it as history (MA-110).** Each asset's flows become dated `contribution` and `withdrawal` events (a
 buy or a sell where units are given), after its opening event, through the write service with their audit rows; a
 pension's dated valuations become `valuation` events. The growth policy becomes data: each kind spec names its growth
-method, and the default rate (6%) is the household's setting in its `HOUSEHOLD` item, so no rate is written in code.
+method, and the default rate (6%) and the property CAGR (6%) are the household's settings in its `HOUSEHOLD` item, so
+no rate is written in code. The seed writes that item; nothing reads it yet, and MA-217's returns are its first
+reader.
 
 **XIRR is the backend's (MA-217).** The web app shows the figure; it works out none (§8.3, §8.4). A pure function in
 `wealth/returns.py` takes a record's dated flows, from its events, and its value today, from its view, and solves XIRR
@@ -343,7 +354,8 @@ holds. What it returns says how the figure came:
 | `xirr` | the record has dated flows | the flows, each with its date and amount, today's value, and the rate that makes them meet |
 | `default` | a kind that takes XIRR, with no dated flow on record | "No dated pay-ins or pay-outs are on record, so this uses the household's default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it." |
 | `fixed_maturity` | a deposit or policy | the maturity value and date, and the rate they imply (information only) |
-| `valuation_xirr`, `valuation_cagr` | a pension; property | the dated valuations, or the yearly growth between them |
+| `valuation_xirr` | a pension (the workplace pension, the NPS) | its dated valuations, each with its date and figure, and the rate that makes them meet: the XIRR over them (Arun, 11 Dec 2026: "XIRR from its valuations"); with fewer than two, the default 6% a year, with the `default` row's words |
+| `valuation_cagr` | property | the dated valuations and the yearly growth between them, or the household's property CAGR (6%) |
 | `none` | cash and savings | nothing to show |
 
 **The routes.** `GET /v1/assets?view&currency&<filters>` serves the Assets page's document, and
@@ -352,8 +364,14 @@ events. Files stay empty until phase 8 (MA-80). Both are composed in Python from
 app's `WealthSource.assets` and `asset` read today, and the parity gate (section 6) covers them as it covers Home:
 golden files written by the stub on household-v5, every view and currency, figure for figure.
 
+**No history** (Arun, 11 Dec 2026: "6% shown, agent offers"): the `default` figure is shown, labelled as the default
+with its working, and the agent still offers to take past transactions or an estimate to replace it (MA-215 keeps the
+asking). MA-212 keeps XIRR at account, member and household scope, CAGR beside it, and the spreadsheet fixtures.
+
 **The board.** MA-217's picked boards draw the working for an XIRR worked out from flows. The default case's
-words are a new state of the same panel, so the board gets it first (rule 4), then the code.
+words, and a pension's working over its valuations, are new states of the same panel, so the board gets them first
+(rule 4, MA-217's `undrawn`), then the code. The figure set's note that a workplace pension grows at the default, and
+the stub's pension sheet with no return, are superseded by "XIRR from its valuations"; the stub follows in MA-217.
 
 **Your own figures.** Nothing in this changes where they live: the same seed reads your file only on your laptop, from
 `stack.sh seed --owner`, which only you run, and refuses any endpoint that is not loopback and any environment but

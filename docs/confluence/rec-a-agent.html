@@ -45,7 +45,7 @@
 <tr><td><code>compare_scenarios(scenarios[≤4])</code></td><td>The base and up to four scenarios side by side, one inputs hash and seed (§6.3)</td><td>7, MA-317</td></tr>
 <tr><td><code>get_calendar(window)</code></td><td>Tax-year ends and deadlines, maturities, fixed-rate ends and resets, commitments due, goal dates, and each allowance used and left in the asker&#x27;s scope (§6.5)</td><td>9, MA-320</td></tr>
 <tr><td><code>get_projection(run?)</code></td><td>A stored <code>ProjectionRun</code> as it is (the current one by default): the path, the fan, the milestones, <code>goal_odds</code>, <code>sensitivity[]</code> and <code>short_odds</code>, with no override; <code>run_projection</code> stays for a what-if</td><td>11, MA-321</td></tr>
-<tr><td><code>get_returns(scope, from, to)</code></td><td>XIRR and CAGR for a holding, an account, a member or the household over a window, with their working, or nothing with the reason (§6, MA-212, MA-215): the tool for &quot;what has the ISA returned since 2021?&quot;</td><td>11, MA-321</td></tr>
+<tr><td><code>get_returns(scope, from, to)</code></td><td>XIRR and CAGR for a holding, an account, a member or the household over a window, with their working: the household&#x27;s default 6% a year where no dated pay-in or pay-out is on record, or nothing with the reason when dated flows cannot be solved (§6, MA-212, MA-215, MA-217): the tool for &quot;what has the ISA returned since 2021?&quot;</td><td>11, MA-321</td></tr>
 <tr><td><code>get_wealth(scope, view, period)</code></td><td>One read for what five did: net worth by member, category, currency or country; a holding or record with its events; its history; and the series a card&#x27;s chart is drawn from</td><td>11, MA-321</td></tr>
 </tbody>
 </table>
