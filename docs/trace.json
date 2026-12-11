@@ -8449,7 +8449,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "The Assets and one-asset screens show value, XIRR with its working, the event timeline and files, at every door",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -15005,6 +15005,7 @@
       "design": "none",
       "boards": [],
       "code": [
+        "web/CLAUDE.md",
         "web/src/lib/api/source-mode.ts",
         "web/src/lib/api/source-mode.test.ts",
         "web/src/lib/components/shell/AppShell.svelte",
