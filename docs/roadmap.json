@@ -396,11 +396,11 @@
   "2": {
    "epic": "MA-187",
    "title": "The first record: one dynamic structure, one write path",
-   "lane_days": 65.0,
+   "lane_days": 70.0,
    "arun_days": 0,
-   "working_days": 52,
+   "working_days": 56,
    "start": "2027-06-29",
-   "end": "2027-09-09"
+   "end": "2027-09-15"
   },
   "3": {
    "epic": "MA-188",
@@ -408,8 +408,8 @@
    "lane_days": 18,
    "arun_days": 0,
    "working_days": 15,
-   "start": "2027-09-10",
-   "end": "2027-09-30"
+   "start": "2027-09-16",
+   "end": "2027-10-06"
   },
   "4": {
    "epic": "MA-192",
@@ -417,16 +417,16 @@
    "lane_days": 19,
    "arun_days": 0,
    "working_days": 16,
-   "start": "2027-10-01",
-   "end": "2027-10-22"
+   "start": "2027-10-07",
+   "end": "2027-10-28"
   },
   "5": {
    "epic": "MA-189",
    "title": "Investments, priced",
-   "lane_days": 32,
+   "lane_days": 27,
    "arun_days": 0,
-   "working_days": 26,
-   "start": "2027-10-25",
+   "working_days": 22,
+   "start": "2027-10-29",
    "end": "2027-11-29"
   },
   "6": {

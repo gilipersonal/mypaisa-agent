@@ -1616,6 +1616,15 @@ maths arrives.
   §4.5, §11):** the records say what the registry does at its edges: TTL
   deadlines, Powertools items, early lookups, viewer masking by phase,
   valuation history and the explainers; found in MA-27's review.
+- **The Assets and one-asset screens (MA-217, `ARCHITECTURE.md` §8.3, §11):**
+  Assets filtered by kind, member, country and maturity window; one asset
+  with its value series, XIRR with its working, its events and files, and
+  in-place correction of its editable figures, at both doors. Moved from
+  phase 5 (Arun, 11 Dec 2026): served by the backend from the seeded records,
+  XIRR worked out from each holding's dated pay-ins and pay-outs, or the
+  household's default 6% a year where none is on record, the working saying
+  which (`docs/backend/home-slice-design.md` §12); daily market prices stay
+  in phase 5 (MA-42).
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the
@@ -1836,10 +1845,6 @@ the dated ledger. Prices exist only to value what the household holds.
   More opens all 32 holdings in place, past MA-381's eight rows, and a
   member with no holdings shows £0 instead of the empty state; its board is
   carried to MA-381's pick first.
-- **The Assets and one-asset screens (MA-217, `ARCHITECTURE.md` §8.3, §11):**
-  Assets filtered by kind, member, country and maturity window; one asset
-  with its value series, XIRR with its working, its events and files, and
-  in-place correction of its editable figures, at both doors.
 - **What changed and why (MA-315, `ARCHITECTURE.md` §6.2, §7.1, §21.2):**
   the `Attribution` view splits any change in net worth, by member, record,
   class and country, into saved, markets, currency, accrual, revaluations,
@@ -2556,10 +2561,10 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 80.5 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 118.25 (and 0.5 of yours) | 95 | Wed 10 Feb 2027 | Mon 28 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 65 | 52 | Tue 29 Jun 2027 | Thu 9 Sep 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Fri 10 Sep 2027 | Thu 30 Sep 2027 |
-| 4 Debts and check-ins | 19 | 16 | Fri 1 Oct 2027 | Fri 22 Oct 2027 |
-| 5 Investments, priced | 32 | 26 | Mon 25 Oct 2027 | Mon 29 Nov 2027 |
+| 2 The first record: one dynamic structure, one write path | 70 | 56 | Tue 29 Jun 2027 | Wed 15 Sep 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Thu 16 Sep 2027 | Wed 6 Oct 2027 |
+| 4 Debts and check-ins | 19 | 16 | Thu 7 Oct 2027 | Thu 28 Oct 2027 |
+| 5 Investments, priced | 27 | 22 | Fri 29 Oct 2027 | Mon 29 Nov 2027 |
 | 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 30 Nov 2027 | Mon 13 Dec 2027 |
 | 7 Projection | 36.5 | 30 | Tue 14 Dec 2027 | Wed 2 Feb 2028 |
 | 8 Audit, search and the Admin center at every door | 29 | 24 | Thu 3 Feb 2028 | Tue 7 Mar 2028 |

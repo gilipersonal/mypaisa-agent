@@ -300,3 +300,52 @@ then. The outline:
    their plan bullets, trace rows and estimates.
 4. **DynamoDB Local** over moto, and **the whole local stack in Docker** (section 5a, ARCHITECTURE.md §17.1).
 5. **The owner's own figures** in the Docker stack, on his laptop only, in their own volume (section 5a).
+7. **Home and Assets with real figures, on the laptop (Arun, 11 Dec 2026):** section 12. MA-217 moves to phase 2; XIRR
+   is the backend's, from dated flows, or the household's default 6% a year with the working saying so.
+
+## 12. Assets with XIRR, and the seed that feeds it (11 Dec 2026)
+
+Arun, 11 Dec 2026: "focus on completing the Home and Assets with actual names and data". His answers: his own figures
+load only on his laptop, from his own file, which he loads himself (`stack.sh seed --owner`); Assets shows XIRR but no
+live market prices; Home's five later-phase cards stay on the stub; everything runs on the laptop first. On XIRR: "I need
+the UI to calculate 6% default XIRR if no pay-in/pay-outs are defined. On UI show a provision somehow to show an info how
+XIRR is calculated and defaulted to 6% if nothing is present." The order: MA-110 (the seed), MA-388 (Home on the api),
+MA-217 (Assets on the api), which moves from phase 5 to phase 2 for this. Daily market prices (MA-42) and registering a
+holding in the chat (MA-206) stay in phase 5.
+
+**What the file already holds.** household-v5, and the owner's file in the same shape, gives each asset a `growth`:
+its `method`, its `flows` (dated pay-ins and pay-outs), and for a fixed-maturity record its maturity figures. Its
+`growth_policy` names the household's rules: XIRR where flows are dated, or else the default 6% a year, for shares,
+funds, ETFs, the SIPP and the PPF; fixed at maturity for deposits and policies; XIRR over dated valuations for the
+workplace pension and the NPS; a 6% CAGR for property; none for cash and savings.
+
+**The seed writes it as history (MA-110).** Each asset's flows become dated `contribution` and `withdrawal` events (a
+buy or a sell where units are given), after its opening event, through the write service with their audit rows; a
+pension's dated valuations become `valuation` events. The growth policy becomes data: each kind spec names its growth
+method, and the default rate (6%) is the household's setting in its `HOUSEHOLD` item, so no rate is written in code.
+
+**XIRR is the backend's (MA-217).** The web app shows the figure; it works out none (§8.3, §8.4). A pure function in
+`wealth/returns.py` takes a record's dated flows, from its events, and its value today, from its view, and solves XIRR
+the way the stub does today (years of 365.25 days; Newton's method, with bisection if it strays), so the parity gate
+holds. What it returns says how the figure came:
+
+| `method` | When | What the sheet says under "show the working" |
+| --- | --- | --- |
+| `xirr` | the record has dated flows | the flows, each with its date and amount, today's value, and the rate that makes them meet |
+| `default` | a kind that takes XIRR, with no dated flow on record | "No dated pay-ins or pay-outs are on record, so this uses the household's default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it." |
+| `fixed_maturity` | a deposit or policy | the maturity value and date, and the rate they imply (information only) |
+| `valuation_xirr`, `valuation_cagr` | a pension; property | the dated valuations, or the yearly growth between them |
+| `none` | cash and savings | nothing to show |
+
+**The routes.** `GET /v1/assets?view&currency&<filters>` serves the Assets page's document, and
+`GET /v1/assets/{id}?currency` one asset's sheet: what it is and whose, its value, its growth with its working, its
+events. Files stay empty until phase 8 (MA-80). Both are composed in Python from the records, in the shape the web
+app's `WealthSource.assets` and `asset` read today, and the parity gate (section 6) covers them as it covers Home:
+golden files written by the stub on household-v5, every view and currency, figure for figure.
+
+**The board.** MA-217's picked boards draw the working for an XIRR worked out from flows. The default case's
+words are a new state of the same panel, so the board gets it first (rule 4), then the code.
+
+**Your own figures.** Nothing in this changes where they live: the same seed reads your file only on your laptop, from
+`stack.sh seed --owner`, which only you run, and refuses any endpoint that is not loopback and any environment but
+`local`. No agent reads your file.
