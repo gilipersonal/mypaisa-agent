@@ -11509,7 +11509,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Home reads the api: its hero and seven cards, What we own and owe among them, are served by the backend from the household's records, and the web app reads them",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [
         "4.5",

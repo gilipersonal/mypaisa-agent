@@ -241,7 +241,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-376 | The Confirm card's new lines and the Portfolio card's notes are drawn without the Hide amounts mask | To Do | §13 | none |  |
 | MA-383 | A tenancy deposit and a fixed deposit are counted as investments, on Home's Investments kind and on the Portfolio card | Done | §8.3 | none |  |
 | MA-386 | With Hide amounts on, a transaction card's Units row and a draft card's unit and share counts still show, and units times the price give the amount away | To Do | §13 | none |  |
-| MA-388 | Home reads the api: its hero and seven cards, What we own and owe among them, are served by the backend from the household's records, and the web app reads them | In Progress | §4.5, §8.3, §11, §12.1 | none |  |
+| MA-388 | Home reads the api: its hero and seven cards, What we own and owe among them, are served by the backend from the household's records, and the web app reads them | Done | §4.5, §8.3, §11, §12.1 | none |  |
 | MA-392 | The page cursors are signed with a key kept in SSM, made by Terraform and put by Arun by hand | To Do | §4.8, §13 | none |  |
 | MA-393 | A request's idempotency key expires after 30 days through the table's TTL, in Terraform and on the laptop alike | To Do | §4.1 | none |  |
 | MA-394 | A retried write is told what it made, and a reused idempotency key with a different request is refused | To Do | §4.1 | none |  |
