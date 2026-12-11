@@ -250,7 +250,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-398 | A member's history read is bounded, and its time and cost tell nothing of the records they may not see | To Do | §4.1, §4.5 | none |  |
 | MA-400 | The records say what the registry does at its edges: TTL deadlines, Powertools items, early lookups, viewer masking by phase, valuation history and the explainers | To Do | §4.1, §4.5, §11 | none |  |
 | MA-401 | Dev's database is seeded with the made-up household, once its table exists and on Arun's word | To Do | §17.1 | none |  |
-| MA-402 | The deployed api image carries no seed | To Do | §12, §17.4 | none |  |
+| MA-402 | The deployed api image carries no seed: the seed package and its kinds stay on the laptop and in CI | To Do | §12, §17.4 | none |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 

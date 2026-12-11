@@ -14542,7 +14542,7 @@
       "type": "Task",
       "epic": "MA-187",
       "phase": 2,
-      "summary": "The deployed api image carries no seed",
+      "summary": "The deployed api image carries no seed: the seed package and its kinds stay on the laptop and in CI",
       "status": "To Do",
       "labels": [],
       "arch": [
