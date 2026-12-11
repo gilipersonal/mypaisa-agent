@@ -7,8 +7,8 @@ import { buildOwnOwe } from '#lib/stub/home-charts.ts';
 import { buildOverview } from '#lib/stub/overview.ts';
 import { HOUSEHOLD } from '#lib/stub/sums.ts';
 import { ApiError, createApiClient } from './client.ts';
-import { assetQuery, assetsQuery, overviewQuery } from './queries.ts';
-import { ApiWealthSource, viewerRefusal } from './wealth-api.ts';
+import { assetQuery, assetsQuery, memberKeys, membersQuery, overviewQuery } from './queries.ts';
+import { ApiWealthSource, signedInMember, viewerRefusal } from './wealth-api.ts';
 import { heldOverview } from './wealth-composite.ts';
 
 const json = (status: number, body: unknown, type = 'application/json') =>
@@ -94,6 +94,42 @@ describe('ApiWealthSource', () => {
 			'Not a member.'
 		);
 		expect(urls).toHaveLength(1);
+	});
+});
+
+describe('ApiWealthSource on the household’s members', () => {
+	const answer = {
+		me: 'mashu',
+		members: [
+			{ id: 'akash', name: 'Akash', role: 'owner' as const },
+			{ id: 'mashu', name: 'Mashu', role: 'member' as const }
+		]
+	};
+
+	it('MA-412: reads who is signed in and the household’s members, signed in first, as the api answers them', async () => {
+		const { fetchImpl, urls } = answering(json(200, answer));
+		const ready = vi.fn(() => Promise.resolve());
+		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl), ready);
+		const queries = createQueryClient();
+		await expect(queries.query(membersQuery(api))).resolves.toStrictEqual(answer);
+		expect(membersQuery(api).queryKey).toBe(memberKeys.all);
+		expect(urls).toEqual(['http://api.test/v1/members']);
+		expect(ready).toHaveBeenCalledOnce();
+	});
+
+	it('MA-412: the signed-in member is their own entry, and nobody while the answer is not there', () => {
+		expect(signedInMember(answer)).toStrictEqual({ id: 'mashu', name: 'Mashu', role: 'member' });
+		expect(signedInMember(undefined)).toBeUndefined();
+		expect(signedInMember({ me: 'gone', members: answer.members })).toBeUndefined();
+	});
+
+	it('MA-412: a refused members read is an ApiError', async () => {
+		const problem = { type: 'https://mypaisapp.com/problems#not_a_member', status: 403, detail: 'Not a member.' };
+		const { fetchImpl } = answering(json(403, problem, 'application/problem+json'));
+		const err = await new ApiWealthSource(createApiClient('http://api.test', fetchImpl))
+			.members()
+			.catch((e: unknown) => e);
+		expect(err).toMatchObject({ status: 403, code: 'not_a_member' });
 	});
 });
 

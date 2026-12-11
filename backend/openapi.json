@@ -1317,6 +1317,57 @@
         "title": "Maturing",
         "type": "object"
       },
+      "MemberOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "admin",
+              "member",
+              "viewer"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "title": "MemberOut",
+        "type": "object"
+      },
+      "Members": {
+        "description": "The signed-in member's id, and the household's members in Home's order (a viewer: themselves alone).",
+        "properties": {
+          "me": {
+            "title": "Me",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/MemberOut"
+            },
+            "title": "Members",
+            "type": "array"
+          }
+        },
+        "required": [
+          "me",
+          "members"
+        ],
+        "title": "Members",
+        "type": "object"
+      },
       "Meter": {
         "properties": {
           "aria": {
@@ -3165,6 +3216,33 @@
         "summary": "Every dependency the app needs answers",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/v1/members": {
+      "get": {
+        "operationId": "members_v1_members_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Members"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No member is signed in (unauthenticated)"
+          },
+          "403": {
+            "description": "The member is not one of the household's (not_a_member)"
+          }
+        },
+        "summary": "Who is signed in, and the household's members with their names",
+        "tags": [
+          "members"
         ]
       }
     },

@@ -2596,7 +2596,7 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 80.5 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 118.25 (and 0.5 of yours) | 95 | Wed 10 Feb 2027 | Mon 28 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 81.5 | 66 | Tue 29 Jun 2027 | Wed 29 Sep 2027 |
+| 2 The first record: one dynamic structure, one write path | 82.5 | 66 | Tue 29 Jun 2027 | Wed 29 Sep 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Thu 30 Sep 2027 | Wed 20 Oct 2027 |
 | 4 Debts and check-ins | 19 | 16 | Thu 21 Oct 2027 | Thu 11 Nov 2027 |
 | 5 Investments, priced | 27 | 22 | Fri 12 Nov 2027 | Mon 13 Dec 2027 |
