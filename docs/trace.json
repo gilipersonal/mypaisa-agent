@@ -15014,6 +15014,56 @@
       "notes": "Filed 11 Dec 2026 on Arun's word: \"in future everything should load from DB for the screens completed\". pnpm dev reads Home (MA-388) and Assets and one asset (MA-217) from the local stack's api by default; pnpm dev:stub (and dev:local) read the stub; a build reads the stub and refuses api mode until MA-75. A story that finishes a screen's backend moves that screen's reads to the api in the same change (web/CLAUDE.md)."
     },
     {
+      "key": "MA-413",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "An open menu stands clear of the page it opens over, in light and in dark",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.4"
+      ],
+      "ui": true,
+      "design": "planned",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 · Menus 1a.dc.html",
+          "board": "Browser · Menus 1a, whose view open over Home, Reading · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Menus 1a.dc.html",
+          "board": "Browser · Menus 1a, whose view open over Home, Reading · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Menus 1b.dc.html",
+          "board": "Browser · Menus 1b, whose view open over Home, Reading · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Menus 1b.dc.html",
+          "board": "Browser · Menus 1b, whose view open over Home, Reading · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Menus 1c.dc.html",
+          "board": "Browser · Menus 1c, whose view open over Home, Reading · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Menus 1c.dc.html",
+          "board": "Browser · Menus 1c, whose view open over Home, Reading · Dark"
+        }
+      ],
+      "code": [],
+      "notes": "Filed 11 Dec 2026 on Arun's word, with a screenshot of Whose view open over one asset's sheet in dark: \"When drop downs appear, it seems to get lost in the background for visibility... can we do something (both in light and dark mode\". Every .vpop menu is drawn on --mp-surface, the cards' own paper. Options round: docs/design/reviews/MA-413/ (1a raised paper, recommended; 1b dim the page; 1c edge and band); no code before Arun's pick."
+    },
+    {
       "key": "MA-384",
       "type": "Bug",
       "epic": "MA-9",
