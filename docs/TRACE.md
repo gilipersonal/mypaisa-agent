@@ -262,6 +262,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-411 | On the laptop the web app reads every finished screen from the database by default, and the stub only on request | Done | §8.4 | none |  |
 | MA-412 | In api mode the web app takes who is signed in, and every member's name, from the database | Done | §4.5, §8.4 | none |  |
 | MA-413 | An open menu stands clear of the page it opens over, in light and in dark | In Progress | §8.4 | picked | Web v5 · Menus 1a.dc.html: Browser · Menus 1a, whose view open over Home, Reading · Light; Web v5 · Menus 1a.dc.html: Browser · Menus 1a, whose view open over Home, Reading · Dark |
+| MA-414 | In api mode the web app signs in to the local stack as the member this browser signed in as | In Progress | §4.5, §8.4 | none |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 
