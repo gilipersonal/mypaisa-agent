@@ -15086,6 +15086,28 @@
       "notes": "Filed 11 Dec 2026 on Arun's word, with a screenshot of Whose view open over one asset's sheet in dark: \"When drop downs appear, it seems to get lost in the background for visibility... can we do something (both in light and dark mode\". Every .vpop menu is drawn on --mp-surface, the cards' own paper. Options round: docs/design/reviews/MA-413/ (1a raised paper, recommended; 1b dim the page; 1c edge and band). Picked: 1a (Arun, 11 Dec 2026: \"1a\"): four tokens and every web menu on the raised paper, the phone sheet too; the iOS colour assets made."
     },
     {
+      "key": "MA-414",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "In api mode the web app signs in to the local stack as the member this browser signed in as",
+      "status": "In Progress",
+      "labels": [],
+      "arch": [
+        "4.5",
+        "8.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [
+        "web/src/lib/local/session.ts",
+        "web/src/lib/local/session.test.ts",
+        "web/src/lib/components/shell/AppShell.svelte"
+      ],
+      "notes": "Filed 12 Dec 2026 on Arun's word (\"Yes\", to fixing it here) after his own database was seeded: the dev server signed in as the stub's member, and the stub falls back to its admin for a member it does not hold, so the local stack refused the sign-in (401) and the sidebar said \"Signed in\". The shell now signs in as the browser's session member, or the ?as= member, before the stub's. No screen changes, so no design round."
+    },
+    {
       "key": "MA-384",
       "type": "Bug",
       "epic": "MA-9",

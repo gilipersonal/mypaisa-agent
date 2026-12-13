@@ -2596,20 +2596,20 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 80.5 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 118.25 (and 0.5 of yours) | 95 | Wed 10 Feb 2027 | Mon 28 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 82.5 | 66 | Tue 29 Jun 2027 | Wed 29 Sep 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Thu 30 Sep 2027 | Wed 20 Oct 2027 |
-| 4 Debts and check-ins | 19 | 16 | Thu 21 Oct 2027 | Thu 11 Nov 2027 |
-| 5 Investments, priced | 27 | 22 | Fri 12 Nov 2027 | Mon 13 Dec 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 14 Dec 2027 | Wed 5 Jan 2028 |
-| 7 Projection | 36.5 | 30 | Thu 6 Jan 2028 | Wed 16 Feb 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Thu 17 Feb 2028 | Tue 21 Mar 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Wed 22 Mar 2028 | Tue 25 Apr 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Wed 26 Apr 2028 | Fri 12 May 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Mon 15 May 2028 | Wed 24 May 2028 |
+| 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Tue 29 Jun 2027 | Thu 30 Sep 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Fri 1 Oct 2027 | Thu 21 Oct 2027 |
+| 4 Debts and check-ins | 19 | 16 | Fri 22 Oct 2027 | Fri 12 Nov 2027 |
+| 5 Investments, priced | 27 | 22 | Mon 15 Nov 2027 | Tue 14 Dec 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Wed 15 Dec 2027 | Thu 6 Jan 2028 |
+| 7 Projection | 36.5 | 30 | Fri 7 Jan 2028 | Thu 17 Feb 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Fri 18 Feb 2028 | Wed 22 Mar 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 23 Mar 2028 | Wed 26 Apr 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Thu 27 Apr 2028 | Mon 15 May 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Tue 16 May 2028 | Thu 25 May 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Thu 25 May 2028 | Fri 16 Jun 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Mon 19 Jun 2028 | Thu 29 Jun 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Fri 30 Jun 2028 | Tue 11 Jul 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Fri 26 May 2028 | Mon 19 Jun 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 20 Jun 2028 | Fri 30 Jun 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 3 Jul 2028 | Wed 12 Jul 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { forgetLocalSessions, signInLocal } from './session.ts';
+import { forgetLocalSessions, localMember, signInLocal } from './session.ts';
 
 function answering(...statuses: number[]) {
 	const queue = [...statuses];
@@ -48,5 +48,24 @@ describe('signInLocal', () => {
 		} finally {
 			vi.unstubAllGlobals();
 		}
+	});
+});
+
+describe('localMember', () => {
+	it('MA-414 AC1: signs in as the member this browser named, though the stub does not hold them', () => {
+		expect(localMember('owner_arun', 'akash')).toBe('owner_arun');
+	});
+
+	it('MA-414 AC2: with no member named, or a blank one, signs in as the stub member', () => {
+		expect(localMember(undefined, 'akash')).toBe('akash');
+		expect(localMember('', 'akash')).toBe('akash');
+		expect(localMember('  ', 'akash')).toBe('akash');
+	});
+
+	it('MA-414 AC1: the shell signs in through it, with the session member first', async () => {
+		const { readFileSync } = await import('node:fs');
+		const shell = readFileSync(new URL('../components/shell/AppShell.svelte', import.meta.url), 'utf8');
+		expect(shell).toContain('signInLocal(localMember(signedIn, household.me))');
+		expect(shell).not.toContain('signInLocal(household.me)');
 	});
 });

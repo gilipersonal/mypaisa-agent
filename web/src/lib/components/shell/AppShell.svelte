@@ -19,7 +19,7 @@
 	import type { WealthSource } from '#lib/api/wealth.ts';
 	import { ApiWealthSource, signedInMember } from '#lib/api/wealth-api.ts';
 	import { CompositeWealthSource } from '#lib/api/wealth-composite.ts';
-	import { signInLocal } from '#lib/local/session.ts';
+	import { localMember, signInLocal } from '#lib/local/session.ts';
 	import { CheckInScript, checkInScenario } from '#lib/chat/checkins.ts';
 	import { askAboutOf } from '#lib/chat/chips.ts';
 	import { FakeTransport, basicsOptionsOf } from '#lib/chat/fake.ts';
@@ -140,7 +140,7 @@
 	const api =
 		import.meta.env.VITE_WEALTH_SOURCE === 'api' ||
 		(import.meta.env.DEV && import.meta.env.VITE_WEALTH_SOURCE !== 'stub')
-			? new ApiWealthSource(createApiClient(), () => signInLocal(household.me))
+			? new ApiWealthSource(createApiClient(), () => signInLocal(localMember(signedIn, household.me)))
 			: undefined;
 	const wealth: WealthSource = api ? new CompositeWealthSource(api, stubWealth) : stubWealth;
 	provideWealth(wealth);

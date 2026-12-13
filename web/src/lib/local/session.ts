@@ -22,6 +22,13 @@ export function signInLocal(member: string, fetchImpl: typeof fetch = (...a) => 
 	return once;
 }
 
+/** Who signs in on the local stack (MA-414): the member this browser signed in as, or the `?as=` member, when one is
+ * named, else the stub's member. The stub falls back to its admin for a member it does not hold, as the owner's own
+ * database's members are not, and the local stack refuses that admin there (401), so the named member goes first. */
+export function localMember(named: string | undefined, stubMember: string): string {
+	return named?.trim() ? named : stubMember;
+}
+
 /** Forgets every sign-in of this page (tests). */
 export function forgetLocalSessions(): void {
 	signedIn.clear();
