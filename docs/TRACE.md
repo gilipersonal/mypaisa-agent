@@ -150,7 +150,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-389 | Confluence pages over about 100 KB can be published whole: a path that sends the generated file's bytes, so Phase 0's board counts and other image captions can change | To Do | §15 | none |  |
 | MA-399 | The review rule file is back under the 24 KB an Antigravity rule can hold, and a check keeps it there | To Do | §15 | none |  |
 | MA-415 | The laptop and its agents never use root: the owner's own identity with MFA, the agents' read-only role and the local api's narrow role | In Progress | §13, §17.1 | none |  |
-| MA-420 | The small hardening items MA-109's review left open are closed: the guard's IAM doors, the agents' trace reads and three script fixes | To Do | §13, §17.1 |  |  |
+| MA-420 | The small hardening items MA-109's review left open are closed: the guard's IAM doors, the agents' trace reads and three script fixes | To Do | §13, §17.1 | none |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 
@@ -165,7 +165,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-73 | Each environment hosts the web app at dashboard(-dev).mypaisapp.com on S3 and CloudFront, with the iOS app's association file and the invite page | To Do | §8.4, §17.2 | none |  |
 | MA-75 | The api checks the session cookie, the member's status and session epoch on every call and on the stream | To Do | §4.5, §8.3 | none |  |
 | MA-76 | The second check: a fresh Sign in with Apple or passkey under Face ID, or Google again for a Google-only member, bound to the action and verified by the server | To Do | §4.5, §8.3 | planned | iPhone v4 · Admin center.dc.html: iPhone · Admin · Second check Apple sheet; iPhone v4 · You and settings.dc.html: iPhone · You, Sign-ins & Device Check · Light; Web v4 · Admin center.dc.html: Browser · Admin · Spend & AWS Cap · Desktop Light; Web v4 · Admin center.dc.html: Browser · Admin · Spend & AWS Cap · Phone 390 |
-| MA-109 | Dev and the laptop each have their own Cognito pool, whose broker trigger accepts a sign-in only with the api's proof | In Progress | §4.5, §16, §17.3 | none |  |
+| MA-109 | Dev and the laptop each have their own Cognito pool, whose broker trigger accepts a sign-in only with the api's proof | In Review | §4.5, §16, §17.3 | none |  |
 | MA-113 | Every Claude call is metered and nothing runs past the monthly ceiling | To Do | §14.1, §14.2, §21.7 | none |  |
 | MA-115 | The chat sends Claude only the current conversation, kept short, with notes on recent ones | To Do | §7 | none |  |
 | MA-139 | Each member's messages travel through ordered queues, in and out, are retried with backoff and are never lost | To Do | §19 | none |  |
