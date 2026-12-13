@@ -38,12 +38,17 @@ locals {
   prod_parameters = "arn:aws:ssm:*:${local.account_id}:parameter/mypaisa-agent/prod/*"
   dev_boundary    = "arn:aws:iam::${local.account_id}:policy/mypaisa-dev-boundary"
 
-  # The roles and policies that hold the guard: nothing guarded may change them.
+  # The roles and policies that hold the guard: nothing guarded may change them. The owner's user, the agents' role
+  # and the break-glass admin too (MA-415): a guarded principal that could edit the admin role's trust, or attach a
+  # policy to the owner, would step around the guard.
   guard_holders = [
     "arn:aws:iam::${local.account_id}:role/mypaisa-dev-developer",
     "arn:aws:iam::${local.account_id}:role/mypaisa-ci-*",
     "arn:aws:iam::${local.account_id}:policy/mypaisa-bootstrap-*",
     local.dev_boundary,
+    "arn:aws:iam::${local.account_id}:role/mypaisa-admin",
+    "arn:aws:iam::${local.account_id}:role/mypaisa-dev-agent-readonly",
+    "arn:aws:iam::${local.account_id}:user/mypaisa-owner",
   ]
 }
 

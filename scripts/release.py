@@ -6,6 +6,8 @@ and the GitHub CLI the runner already has, so the release adds no dependency.
 
   release.py ci-green --sha SHA --repo OWNER/REPO       CI passed on a push of SHA to main, or refuse
   release.py should-ship --sha SHA --repo OWNER/REPO    does SHA change anything prod does not run yet?
+  release.py image-digest --sha SHA --repo OWNER/REPO [--target lambda] [--run-id ID]
+                                                        the digest CI's Images job pushed for SHA, for dev's plan
   release.py plan-digest PLAN.json [--expect DIGEST]    a digest of a plan's changes; refuse one that differs
   release.py secrets-safe PLAN.json                     a secrets root may create a parameter or change its tags
   release.py values-ready PLAN.json --env prod          a release that ships a Lambda waits for prod's values
@@ -20,10 +22,13 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import hashlib
+import io
 import json
 import os
+import re
 import subprocess
 import sys
+import zipfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -47,7 +52,17 @@ RELEASE_PATHS = [
 # value or the placeholder over the value Arun put by hand (.claude/rules/aws-changes.md).
 TAG_ATTRIBUTES = {"tags", "tags_all"}
 
+# The images CI's Images job pushes on main (MA-237): one ECR repository, shared by dev and prod
+# (infra/bootstrap/ecr.tf). Its image-digest-<target> artifact holds <registry>/<repository>@<digest>; the release
+# takes the digest from the CI run of the very commit it ships and gives it to dev's plan as lambda_image_digest
+# (MA-347, docs/backend/auth-design.md §4.5). Prod takes none until it has a pool (OQ-12).
+IMAGE_REGISTRY = "545595341442.dkr.ecr.us-east-1.amazonaws.com"
+IMAGE_REPOSITORY = "mypaisa"
+IMAGE_VARIABLE = "lambda_image_digest"
+RELEASE_WORKFLOW = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "release.yml"
+
 Runner = Callable[[list[str]], Any]
+Fetcher = Callable[[str], bytes]
 
 
 class Refused(Exception):
@@ -72,6 +87,14 @@ def aws_cli(args: list[str]) -> Any:
 
 def gh_cli(args: list[str]) -> Any:
     return run_json(["gh", "api", *args])
+
+
+def gh_bytes(path: str) -> bytes:
+    """A GitHub API answer that is not JSON (an artifact's zip); any failure is a refusal."""
+    proc = subprocess.run(["gh", "api", path], capture_output=True, timeout=120, check=False)
+    if proc.returncode != 0:
+        raise Refused(f"gh api {path} failed: {proc.stderr.decode(errors='replace').strip()[:500]}")
+    return proc.stdout
 
 
 # --- CI is green ------------------------------------------------------------------------------------------------------
@@ -135,6 +158,148 @@ def should_ship(sha: str, base: str | None, diff: Callable[[str, str], list[str]
         shown = ", ".join(hits[:8]) + (f" and {len(hits) - 8} more" if len(hits) > 8 else "")
         return True, f"{len(hits)} released file(s) changed since prod's {base[:12]}: {shown}"
     return False, f"nothing a release ships changed since prod's {base[:12]} ({len(files)} file(s), none released)"
+
+
+# --- The image this commit built --------------------------------------------------------------------------------------
+
+
+def ci_run(sha: str, repo: str, run_id: str | None, gh: Runner = gh_cli) -> dict[str, Any]:
+    """The CI run that passed on a push of exactly this commit to main in this repository: the one named (the run
+    that started this release), else the newest such run (a release started by hand)."""
+    def why_not(run: dict[str, Any]) -> str | None:
+        if run.get("head_sha") != sha:
+            return f"it ran on {str(run.get('head_sha'))[:12]}, not {sha[:12]}"
+        if run.get("path") != ".github/workflows/ci.yml":
+            return f"it is a run of {run.get('path')}, not CI"
+        if run.get("event") != "push" or run.get("head_branch") != "main":
+            return f"it ran on a {run.get('event')} to {run.get('head_branch')}, not a push to main"
+        if (run.get("head_repository") or {}).get("full_name") != repo:
+            return f"it ran on {(run.get('head_repository') or {}).get('full_name')}, not {repo}"
+        if run.get("conclusion") != "success":
+            return f"it has not passed ({run.get('conclusion') or run.get('status')})"
+        return None
+
+    if run_id is not None:
+        if not run_id.isdigit():
+            raise Refused(f"not a run id: {run_id!r}")
+        run = gh([f"repos/{repo}/actions/runs/{run_id}"])
+        reason = why_not(run)
+        if reason:
+            raise Refused(f"CI run {run_id} cannot give {sha[:12]} its image: {reason}")
+        return run
+    runs = gh([f"repos/{repo}/actions/workflows/ci.yml/runs?head_sha={sha}&event=push&branch=main&per_page=50"])
+    passed = [r for r in runs.get("workflow_runs", []) if why_not(r) is None]
+    if not passed:
+        raise Refused(f"no CI run passed on a push of {sha[:12]} to main: no image was pushed for it")
+    return max(passed, key=lambda r: str(r.get("created_at", "")))
+
+
+def read_digest(blob: bytes, target: str) -> str:
+    """The digest in an image-digest-<target> artifact: one file, <target>.txt, naming an image in MyPaisa's own
+    repository by its sha256 digest. Anything else refuses."""
+    want = f"{target}.txt"
+    try:
+        with zipfile.ZipFile(io.BytesIO(blob)) as zf:
+            names = zf.namelist()
+            if names != [want]:
+                raise Refused(f"the image-digest-{target} artifact holds {names}, not just {want}")
+            if zf.getinfo(want).file_size > 1024:
+                raise Refused(f"{want} in the image-digest-{target} artifact is too big to be one image reference")
+            text = zf.read(want).decode("ascii").strip()
+    except (zipfile.BadZipFile, UnicodeDecodeError) as exc:
+        raise Refused(f"the image-digest-{target} artifact cannot be read: {exc}") from exc
+    found = re.fullmatch(rf"{re.escape(IMAGE_REGISTRY)}/{re.escape(IMAGE_REPOSITORY)}@(sha256:[0-9a-f]{{64}})", text)
+    if not found:
+        raise Refused(
+            f"{want} does not name an image in {IMAGE_REGISTRY}/{IMAGE_REPOSITORY} by its sha256 digest: {text[:160]!r}"
+        )
+    return found.group(1)
+
+
+def image_digest(
+    sha: str,
+    repo: str,
+    target: str = "lambda",
+    run_id: str | None = None,
+    gh: Runner = gh_cli,
+    fetch: Fetcher = gh_bytes,
+) -> str:
+    """The digest CI's Images job pushed for exactly this commit, read from that run's image-digest-<target>
+    artifact. No run, no artifact, an expired one, one made from another commit, or two that disagree: refused, so
+    dev's plan never runs on a guessed or stale image."""
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise Refused(f"not a commit: {sha!r}")
+    run = ci_run(sha, repo, run_id, gh)
+    name = f"image-digest-{target}"
+    listing = gh([f"repos/{repo}/actions/runs/{run['id']}/artifacts?name={name}&per_page=100"])
+    found = [a for a in listing.get("artifacts", []) if a.get("name") == name]
+    if not found:
+        raise Refused(
+            f"CI run {run['id']} on {sha[:12]} left no {name} artifact: no {target} image was recorded for it"
+        )
+    live = [a for a in found if not a.get("expired")]
+    if not live:
+        raise Refused(f"the {name} artifact of CI run {run['id']} has expired (kept 90 days): rerun CI on {sha[:12]}")
+    digests = set()
+    for artifact in live:
+        made_from = (artifact.get("workflow_run") or {}).get("head_sha")
+        if made_from != sha:
+            raise Refused(
+                f"the {name} artifact {artifact.get('id')} was made from {str(made_from)[:12]}, not {sha[:12]}"
+            )
+        digests.add(read_digest(fetch(f"repos/{repo}/actions/artifacts/{artifact['id']}/zip"), target))
+    if len(digests) != 1:
+        raise Refused(
+            f"CI run {run['id']} recorded {len(digests)} different {target} digests for {sha[:12]}: {sorted(digests)}"
+        )
+    return digests.pop()
+
+
+def strip_comments(text: str) -> str:
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+
+
+def workflow_jobs(text: str) -> tuple[str, dict[str, str]]:
+    """release.yml cut at its jobs: the text before 'jobs:', and each job's own lines by its id."""
+    lines = strip_comments(text).splitlines()
+    try:
+        start = lines.index("jobs:")
+    except ValueError as exc:
+        raise Refused("release.yml has no 'jobs:' block") from exc
+    jobs: dict[str, list[str]] = {}
+    current = None
+    for line in lines[start + 1 :]:
+        header = re.fullmatch(r"  ([A-Za-z0-9_-]+):\s*", line)
+        if header:
+            current = header.group(1)
+            jobs[current] = []
+        elif current is not None:
+            jobs[current].append(line)
+    return "\n".join(lines[:start]), {k: "\n".join(v) for k, v in jobs.items()}
+
+
+def workflow_wiring(text: str) -> str:
+    """release.yml gives this commit's lambda digest to dev's plan, and nothing of it to any other job or to the
+    workflow's own env: prod has no pool yet (OQ-12), so a digest that reached its plan would be a change Arun did not
+    ask for."""
+    preamble, jobs = workflow_jobs(text)
+    for job in ("dev", "prod-plan", "prod"):
+        if job not in jobs:
+            raise Refused(f"release.yml has no '{job}' job")
+    dev = jobs["dev"]
+    if "scripts/release.py image-digest" not in dev:
+        raise Refused("the dev job reads no image digest (release.py image-digest)")
+    if not re.search(rf'-var[= ]"?{IMAGE_VARIABLE}=\$', dev):
+        raise Refused(f"the dev job's plan is not given {IMAGE_VARIABLE}")
+    marks = (IMAGE_VARIABLE, "image-digest")
+    if any(m in preamble for m in marks):
+        raise Refused(f"release.yml sets {IMAGE_VARIABLE} for every job, prod's included; prod has no pool yet (OQ-12)")
+    leaks = sorted(job for job, body in jobs.items() if job != "dev" and any(m in body for m in marks))
+    if leaks:
+        raise Refused(
+            f"{', '.join(leaks)} passes an image digest, but only dev takes one; prod has no pool yet (OQ-12)"
+        )
+    return f"release.yml gives {IMAGE_VARIABLE} to dev's plan only"
 
 
 # --- Plans ------------------------------------------------------------------------------------------------------------
@@ -375,6 +540,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--sha", required=True)
     p.add_argument("--repo", required=True)
 
+    p = sub.add_parser("image-digest")
+    p.add_argument("--sha", required=True)
+    p.add_argument("--repo", required=True)
+    p.add_argument("--target", default="lambda", choices=["lambda", "stream"])
+    p.add_argument("--run-id", help="the CI run that started this release; without it, the newest that passed")
+
     p = sub.add_parser("plan-digest")
     p.add_argument("plan")
     p.add_argument("--expect")
@@ -404,6 +575,10 @@ def main(argv: list[str] | None = None) -> int:
             ship, why = should_ship(args.sha, last_prod_sha(args.repo))
             output("ship", "true" if ship else "false")
             summary(why)
+        elif args.cmd == "image-digest":
+            digest = image_digest(args.sha, args.repo, args.target, args.run_id)
+            output("digest", digest)
+            summary(f"{args.target} image for `{args.sha[:12]}`: `{IMAGE_REGISTRY}/{IMAGE_REPOSITORY}@{digest}`")
         elif args.cmd == "plan-digest":
             digest = plan_digest(load_plan(args.plan))
             output("digest", digest)
@@ -575,6 +750,113 @@ def selftest() -> int:
         FakeAws({**two, "lambda update-alias mypaisa-prod-agent": Refused("throttled")})), "mypaisa-prod-agent")
     expect("lambdas: a function with no live alias", lambda: snapshot("prod", FakeAws({**two, "lambda get-alias mypaisa-prod-api": Refused("ResourceNotFound")})), "no 'live' alias")
     expect("lambdas: a dev function tagged prod", lambda: functions("prod", FakeAws({"resourcegroupstaggingapi get-resources": {"ResourceTagMappingList": [{"ResourceARN": arn.replace("prod", "dev")}]}})), "another environment's name")
+
+    # image-digest: the lambda digest dev's plan takes, from the CI run of this very commit (MA-347)
+    sha, other = "a" * 40, "b" * 40
+    good = "sha256:" + "c" * 64
+    ref = f"{IMAGE_REGISTRY}/{IMAGE_REPOSITORY}@{good}"
+
+    def ci(run_sha: str = sha, **over: Any) -> dict[str, Any]:
+        return {"id": 7, "head_sha": run_sha, "path": ".github/workflows/ci.yml", "event": "push", "head_branch": "main",
+                "head_repository": {"full_name": "o/r"}, "conclusion": "success", "status": "completed",
+                "created_at": "2026-12-13T10:00:00Z", **over}
+
+    def art(i: int = 1, made_from: str = sha, expired: bool = False, name: str = "image-digest-lambda") -> dict[str, Any]:
+        return {"id": i, "name": name, "expired": expired, "workflow_run": {"id": 7, "head_sha": made_from}}
+
+    def zipped(files: dict[str, str]) -> bytes:
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            for fname, body in files.items():
+                zf.writestr(fname, body)
+        return buf.getvalue()
+
+    class FakeGh:
+        """Canned GitHub answers: the run by id, the runs by commit, the run's artifacts, and each artifact's zip."""
+
+        def __init__(self, run: dict[str, Any] | Exception | None = None, runs: list[dict[str, Any]] | None = None,
+                     artifacts: list[dict[str, Any]] | None = None, zips: dict[int, bytes] | None = None) -> None:
+            self.run, self.runs = run if run is not None else ci(), runs if runs is not None else [ci()]
+            self.artifacts = artifacts if artifacts is not None else [art()]
+            self.zips = zips if zips is not None else {1: zipped({"lambda.txt": ref + "\n"})}
+            self.calls: list[str] = []
+
+        def __call__(self, args: list[str]) -> Any:
+            path = args[-1]
+            self.calls.append(path)
+            if "/artifacts?" in path:
+                return {"artifacts": self.artifacts}
+            if "/workflows/ci.yml/runs?" in path:
+                return {"workflow_runs": self.runs}
+            if isinstance(self.run, Exception):
+                raise self.run
+            return self.run
+
+        def fetch(self, path: str) -> bytes:
+            self.calls.append(path)
+            return self.zips[int(path.split("/artifacts/")[1].split("/")[0])]
+
+    def digest_of(fake: FakeGh, run_id: str | None = "7", at: str = sha) -> str:
+        return image_digest(at, "o/r", "lambda", run_id, fake, fake.fetch)
+
+    right = FakeGh()
+    expect("image-digest: the run that started the release, this commit", lambda: _true(digest_of(right) == good))
+    expect("image-digest: read from that run's own artifact, for this commit", lambda: _true(
+        right.calls == ["repos/o/r/actions/runs/7", "repos/o/r/actions/runs/7/artifacts?name=image-digest-lambda&per_page=100",
+                        "repos/o/r/actions/artifacts/1/zip"]))
+    by_hand = FakeGh(runs=[ci(id=5, created_at="2026-12-12T10:00:00Z"), ci(id=7), ci(other, id=9, created_at="2026-12-14T10:00:00Z")])
+    expect("image-digest: by hand, the newest run that passed on this commit", lambda: _true(
+        digest_of(by_hand, None) == good and "repos/o/r/actions/runs/7/artifacts?name=image-digest-lambda&per_page=100" in by_hand.calls))
+    expect("image-digest: by hand, no run on this commit", lambda: digest_of(FakeGh(runs=[ci(other)]), None), "no CI run passed")
+    expect("image-digest: by hand, only a failed run", lambda: digest_of(FakeGh(runs=[ci(conclusion="failure")]), None), "no CI run passed")
+    expect("image-digest: the run is another commit's", lambda: digest_of(FakeGh(run=ci(other))), "not aaaaaaaaaaaa")
+    expect("image-digest: the run failed", lambda: digest_of(FakeGh(run=ci(conclusion="failure"))), "has not passed")
+    expect("image-digest: the run is a pull request's", lambda: digest_of(FakeGh(run=ci(event="pull_request"))), "not a push to main")
+    expect("image-digest: the run is on another branch", lambda: digest_of(FakeGh(run=ci(head_branch="x"))), "not a push to main")
+    expect("image-digest: the run is from a fork", lambda: digest_of(FakeGh(run=ci(head_repository={"full_name": "f/r"}))), "not o/r")
+    expect("image-digest: the run is another workflow's", lambda: digest_of(FakeGh(run=ci(path=".github/workflows/qa-web.yml"))), "not CI")
+    expect("image-digest: GitHub cannot be read", lambda: digest_of(FakeGh(run=Refused("gh api failed: 403"))), "403")
+    expect("image-digest: not a commit", lambda: digest_of(FakeGh(), at="main"), "not a commit")
+    expect("image-digest: not a run id", lambda: digest_of(FakeGh(), run_id="7; rm"), "not a run id")
+    expect("image-digest: no artifact (dev fails closed)", lambda: digest_of(FakeGh(artifacts=[])), "left no image-digest-lambda")
+    expect("image-digest: only the stream image's artifact", lambda: digest_of(FakeGh(artifacts=[art(name="image-digest-stream")])), "left no image-digest-lambda")
+    expect("image-digest: the artifact expired", lambda: digest_of(FakeGh(artifacts=[art(expired=True)])), "expired")
+    expect("image-digest: the artifact was made from another commit", lambda: digest_of(FakeGh(artifacts=[art(made_from=other)])), "made from bbbbbbbbbbbb")
+    expect("image-digest: an empty file", lambda: digest_of(FakeGh(zips={1: zipped({"lambda.txt": ""})})), "does not name an image")
+    expect("image-digest: a tag, not a digest", lambda: digest_of(FakeGh(zips={1: zipped({"lambda.txt": f"{IMAGE_REGISTRY}/{IMAGE_REPOSITORY}:lambda-{sha}"})})), "does not name an image")
+    expect("image-digest: a short digest", lambda: digest_of(FakeGh(zips={1: zipped({"lambda.txt": ref[:-1]})})), "does not name an image")
+    expect("image-digest: another account's repository", lambda: digest_of(FakeGh(zips={1: zipped({"lambda.txt": ref.replace("545595341442", "111111111111")})})), "does not name an image")
+    expect("image-digest: another repository", lambda: digest_of(FakeGh(zips={1: zipped({"lambda.txt": ref.replace("/mypaisa@", "/other@")})})), "does not name an image")
+    expect("image-digest: the stream file in the lambda artifact", lambda: digest_of(FakeGh(zips={1: zipped({"stream.txt": ref})})), "not just lambda.txt")
+    expect("image-digest: a second file beside it", lambda: digest_of(FakeGh(zips={1: zipped({"lambda.txt": ref, "x.txt": "y"})})), "not just lambda.txt")
+    expect("image-digest: not a zip", lambda: digest_of(FakeGh(zips={1: b"<html>"})), "cannot be read")
+    expect("image-digest: two artifacts that disagree", lambda: digest_of(FakeGh(
+        artifacts=[art(1), art(2)], zips={1: zipped({"lambda.txt": ref}), 2: zipped({"lambda.txt": ref.replace("c" * 64, "d" * 64)})})), "2 different")
+    expect("image-digest: two artifacts that agree", lambda: _true(digest_of(FakeGh(
+        artifacts=[art(1), art(2), art(3, expired=True)], zips={1: zipped({"lambda.txt": ref}), 2: zipped({"lambda.txt": ref})})) == good))
+
+    # The workflow: dev's plan takes the digest, and prod passes none (no prod pool yet, OQ-12). Run on release.yml
+    # itself, then on copies, each with one fault planted.
+    try:
+        workflow = RELEASE_WORKFLOW.read_text()
+    except OSError as exc:
+        print(f"FAIL wiring: cannot read {RELEASE_WORKFLOW}: {exc}", file=sys.stderr)
+        return 1
+    dev_var = f'-var "{IMAGE_VARIABLE}=$LAMBDA_IMAGE_DIGEST"'
+    prod_plan_line = "infra/scripts/tf.sh prod plan -input=false"
+    expect("wiring: release.yml as it is", lambda: workflow_wiring(workflow))
+    expect("wiring: the planted copies start from the real dev step", lambda: _true(dev_var in workflow and workflow.count(prod_plan_line) == 2))
+    expect("wiring: prod's plan given the digest", lambda: workflow_wiring(
+        workflow.replace(prod_plan_line, f"infra/scripts/tf.sh prod plan {dev_var} -input=false")), "prod, prod-plan passes")
+    expect("wiring: prod reads an image digest", lambda: workflow_wiring(
+        workflow.replace("  prod:\n", "  prod:\n    env:\n      X: $(python3 scripts/release.py image-digest)\n", 1)), "prod passes")
+    expect("wiring: the digest set for every job", lambda: workflow_wiring(
+        workflow.replace("env:\n  AWS_REGION:", f"env:\n  TF_VAR_{IMAGE_VARIABLE}: x\n  AWS_REGION:", 1)), "for every job")
+    expect("wiring: dev's plan not given the digest", lambda: workflow_wiring(workflow.replace(dev_var, "")), f"not given {IMAGE_VARIABLE}")
+    expect("wiring: dev reads no digest", lambda: workflow_wiring(workflow.replace("scripts/release.py image-digest", "true")), "reads no image digest")
+    expect("wiring: a comment naming the digest is not a pass", lambda: workflow_wiring(
+        workflow.replace(dev_var, "").replace("  dev:\n", f"  dev:\n    # {dev_var}\n", 1)), f"not given {IMAGE_VARIABLE}")
+    expect("wiring: no prod job", lambda: workflow_wiring(workflow.replace("  prod:\n", "  prod_x:\n", 1)), "no 'prod' job")
 
     # The plan file itself.
     expect("load-plan: not a plan", lambda: _load_text('{"a": 1}'), "is not a plan")

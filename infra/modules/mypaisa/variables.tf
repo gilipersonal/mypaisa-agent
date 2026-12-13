@@ -110,3 +110,48 @@ variable "otel_layer_arn" {
   type        = string
   default     = "arn:aws:lambda:us-east-1:615299751070:layer:AWSOpenTelemetryDistroPython:35"
 }
+
+# --- Sign-in: Cognito and its broker (docs/backend/auth-design.md §4, MA-109) ----------------------------------------
+
+variable "cognito_pools" {
+  description = <<-EOT
+    The Cognito user pools this environment makes (auth-design.md §4.1), each mypaisa-<key>-users with its web client,
+    its broker trigger mypaisa-<env>-auth[-local] and its broker key under /mypaisa-agent/<env>/auth/. The key is the
+    environment's own name for its own pool, or `local` for the laptop's pool, which only dev holds (OQ-1). Dev wants
+    both; prod none until the first release that ships the web app to prod (OQ-12).
+  EOT
+  type        = set(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for p in var.cognito_pools : p == var.env || (p == "local" && var.env == "dev")])
+    error_message = "cognito_pools holds the environment's own pool (its env) and, in dev alone, local."
+  }
+
+  # Each trigger's log group and alarms stand before it (observability.tf), so its part must be in var.functions.
+  validation {
+    condition     = alltrue([for p in var.cognito_pools : contains(var.functions, p == "local" ? "auth-local" : "auth")])
+    error_message = "Each pool's broker trigger is in functions (auth for the environment's pool, auth-local for the laptop's), so its 14-day log group and its alarms are made before it."
+  }
+}
+
+variable "lambda_image_digest" {
+  description = <<-EOT
+    The lambda image CI's Images job pushed for the commit being released, by its digest alone (sha256:<64 hex>), from
+    the mypaisa ECR repository (infra/bootstrap/ecr.tf; MA-237, MA-347). Every broker trigger runs it, as
+    <account>.dkr.ecr.<region>.amazonaws.com/mypaisa@<digest>. Null where there is no pool (prod, OQ-12).
+  EOT
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.lambda_image_digest == null || can(regex("^sha256:[0-9a-f]{64}$", var.lambda_image_digest))
+    error_message = "lambda_image_digest is the image's digest alone: sha256: and 64 lowercase hex digits, never a tag or a URI."
+  }
+
+  # Fails closed: a pool is never planned without the image its trigger runs.
+  validation {
+    condition     = length(var.cognito_pools) == 0 || var.lambda_image_digest != null
+    error_message = "A Cognito pool's broker trigger runs the lambda image: pass lambda_image_digest (the release passes the digest CI pushed for its commit, MA-347)."
+  }
+}

@@ -284,8 +284,91 @@ source_modules = [
     "mypaisa_agent.domain",
     "mypaisa_agent.wealth",
     "mypaisa_agent.core",
+    "mypaisa_agent.identity",
+    "mypaisa_agent.handlers",
 ]
 forbidden_modules = ["mypaisa_agent.seed"]
+
+# The identity checks are pure (MA-109, auth-design §5.5): the broker's MAC now, Google's token and the passkey's
+# assertion with MA-185. They import no layer above them, no AWS, no HTTP and no network; they may import the domain
+# and the standard library. `mypaisa_agent.gateways` joins the list when that package exists (import-linter refuses a
+# module that does not). Proved by planted imports in tests/unit/test_layer_contracts.py.
+[[tool.importlinter.contracts]]
+name = "Identity is pure: no layer above it, no AWS, no HTTP (MA-109)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.identity"]
+forbidden_modules = [
+    "mypaisa_agent.api",
+    "mypaisa_agent.services",
+    "mypaisa_agent.repositories",
+    "mypaisa_agent.registry",
+    "mypaisa_agent.core",
+    "mypaisa_agent.seed",
+    "mypaisa_agent.handlers",
+    "mypaisa_agent.wealth",
+    "boto3",
+    "botocore",
+    "mypy_boto3_dynamodb",
+    "mypy_boto3_events",
+    "mypy_boto3_s3",
+    "mypy_boto3_sns",
+    "mypy_boto3_sqs",
+    "mypy_boto3_ssm",
+    "mypy_boto3_stepfunctions",
+    "fastapi",
+    "starlette",
+    "mangum",
+    "uvicorn",
+    "httpx",
+    "socket",
+    "anthropic",
+]
+
+# The Lambda entry points are composition roots (MA-109, auth-design §5.5): each function names its own, and nothing
+# in the app imports one. Names every other top-level package, as the seed's rule does; tests/unit/test_layer_contracts.py
+# fails when one is missing, and proves the rule by planted imports.
+[[tool.importlinter.contracts]]
+name = "Nothing imports the handlers (MA-109)"
+type = "forbidden"
+source_modules = [
+    "mypaisa_agent.api",
+    "mypaisa_agent.services",
+    "mypaisa_agent.repositories",
+    "mypaisa_agent.registry",
+    "mypaisa_agent.domain",
+    "mypaisa_agent.wealth",
+    "mypaisa_agent.core",
+    "mypaisa_agent.identity",
+    "mypaisa_agent.seed",
+]
+forbidden_modules = ["mypaisa_agent.handlers"]
+
+# The Cognito triggers run inside Cognito's fixed 5 seconds (MA-109, auth-design §4.3, §12): handlers/cognito.py
+# imports identity/broker.py and boto3's SSM client only, never FastAPI, Pydantic or another layer, directly or through
+# anything it imports. Scoped to that module alone, so MA-266's handlers/api.py may wrap the api. Proved by planted
+# imports in tests/unit/test_layer_contracts.py.
+[[tool.importlinter.contracts]]
+name = "The Cognito triggers import only identity and AWS's SSM client (MA-109)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.handlers.cognito"]
+forbidden_modules = [
+    "mypaisa_agent.api",
+    "mypaisa_agent.services",
+    "mypaisa_agent.repositories",
+    "mypaisa_agent.registry",
+    "mypaisa_agent.domain",
+    "mypaisa_agent.core",
+    "mypaisa_agent.wealth",
+    "mypaisa_agent.seed",
+    "fastapi",
+    "starlette",
+    "mangum",
+    "uvicorn",
+    "pydantic",
+    "pydantic_settings",
+    "anthropic",
+    "httpx",
+]
 
 # Inside the seed, only its composition root touches the registry and AWS (MA-110, R1-d1): seed/wiring.py builds the
 # registry's adapters over a boto3 client; the plan, the guards, the run and the command import neither the registry

@@ -61,6 +61,9 @@ def local_today() -> date | None:
 TABLE_KEYS = (("pk", "HASH"), ("sk", "RANGE"))
 TABLE_ATTRIBUTES = (("pk", "S"), ("sk", "S"))
 TABLE_BILLING = "PAY_PER_REQUEST"
+# The table's time to live, on, on this attribute (epoch seconds): the sign-in items' expiry (MA-393,
+# docs/backend/auth-design.md §5.2). The code checks each deadline itself; the TTL only tidies.
+TABLE_TTL_ATTRIBUTE = "expires_at"
 
 
 # Docker writes this file into every container; an environment variable alone could be set on the laptop by mistake.

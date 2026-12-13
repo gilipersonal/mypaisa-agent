@@ -316,9 +316,16 @@ jobs:
           # The admin's address for the alarms' topic (MA-231): a secret, never in this public repository, and
           # sensitive in Terraform, so the plan shows it as (sensitive value).
           TF_VAR_alert_email: ${{ secrets.MYPAISA_ALERT_EMAIL }}
+        # Dev's root requires the Cognito broker's image digest (MA-109, MA-347). A pull request pushes no image, so
+        # its plan takes a stand-in digest of zeros: this plan is read, never applied; the release passes the real
+        # digest of the commit it ships.
         run: |
           for root in dev prod; do
-            infra/scripts/tf.sh "$root" plan -input=false -lock-timeout=120s -no-color -out="$RUNNER_TEMP/$root.tfplan"
+            vars=()
+            if [ "$root" = dev ]; then
+              vars=(-var "lambda_image_digest=sha256:0000000000000000000000000000000000000000000000000000000000000000")
+            fi
+            infra/scripts/tf.sh "$root" plan -input=false -lock-timeout=120s -no-color "${vars[@]}" -out="$RUNNER_TEMP/$root.tfplan"
             infra/scripts/tf.sh "$root" show -no-color "$RUNNER_TEMP/$root.tfplan" > "$RUNNER_TEMP/plan-$root.txt"
           done
       - name: Write the plan comment

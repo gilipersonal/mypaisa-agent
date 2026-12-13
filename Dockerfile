@@ -1,8 +1,10 @@
 # The one image the Lambdas run, in two targets (ARCHITECTURE §3 and §17.4, MA-237):
 #
-#   lambda  every handler on the Lambda Python runtime: api (FastAPI on Mangum), agent, sender, worker, the authorizer
-#           and the Cognito triggers. Each function names its own handler (image_config.command in infra/), so the
-#           target sets none (the handlers come with MA-266 and MA-29).
+#   lambda  every handler on the Lambda Python runtime: api (FastAPI on Mangum), agent, sender, worker and the Cognito
+#           broker's triggers (mypaisa_agent.handlers.cognito.handler, MA-109). There is no Lambda authorizer: the
+#           api's CurrentMember checks the session on every call (docs/backend/auth-design.md §3.5). Each function
+#           names its own handler (image_config.command in infra/), so the target sets none (the api's comes with
+#           MA-266, the others with MA-29).
 #   stream  the SSE stream on the api host: FastAPI on Uvicorn behind the Lambda Web Adapter, streaming its response
 #           (§19.5, MA-266, which swaps the app it serves for the stream's own).
 #

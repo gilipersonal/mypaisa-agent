@@ -72,7 +72,8 @@ def client(service: str, endpoint: str):  # noqa: ANN201 - boto3's client type d
 
 
 def ensure_table(dynamodb: DynamoDBClient, table: str = config.TABLE) -> None:
-    """The single table, in the shape Terraform makes it, unless it is already there."""
+    """The single table, in the shape Terraform makes it, unless it is already there; and its time to live, on a table
+    made before MA-393 too."""
     try:
         dynamodb.create_table(
             TableName=table,
@@ -83,6 +84,36 @@ def ensure_table(dynamodb: DynamoDBClient, table: str = config.TABLE) -> None:
     except ClientError as e:
         if e.response["Error"]["Code"] != "ResourceInUseException":
             raise
+    ensure_ttl(dynamodb, table)
+
+
+def ttl_attribute(dynamodb: DynamoDBClient, table: str) -> str | None:
+    """The attribute the table's time to live is on, or None while it is off (or being turned off)."""
+    described = dynamodb.describe_time_to_live(TableName=table)["TimeToLiveDescription"]
+    if described.get("TimeToLiveStatus") in {"ENABLED", "ENABLING"}:
+        return described.get("AttributeName")
+    return None
+
+
+def ensure_ttl(dynamodb: DynamoDBClient, table: str = config.TABLE) -> None:
+    """The table's time to live on config.TABLE_TTL_ATTRIBUTE, as Terraform sets it (MA-393). Turned on only when it is
+    off, since DynamoDB refuses to turn on a TTL that is already on; a TTL on another attribute is refused, never moved,
+    as DynamoDB moves one only after it has been off for an hour."""
+    want = config.TABLE_TTL_ATTRIBUTE
+    have = ttl_attribute(dynamodb, table)
+    if have is None:
+        try:
+            dynamodb.update_time_to_live(
+                TableName=table, TimeToLiveSpecification={"Enabled": True, "AttributeName": want}
+            )
+        except ClientError as e:
+            # Another process (the api and the seed start together) turned it on between the read and the write.
+            if e.response["Error"]["Code"] != "ValidationException":
+                raise
+        have = ttl_attribute(dynamodb, table)
+    if have != want:
+        message = f"the table {table} has its time to live on {have}, not {want}: scripts/local/stack.sh reset"
+        raise RuntimeError(message)
 
 
 def ensure_bucket(s3: S3Client, bucket: str = config.BUCKET) -> None:

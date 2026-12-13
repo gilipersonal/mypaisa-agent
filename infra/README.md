@@ -5,8 +5,8 @@ deployed only by GitHub CI. The rules are in `.claude/rules/aws-changes.md`; the
 
 | Root | What it holds | Applied by | State key |
 | --- | --- | --- | --- |
-| `bootstrap/` | The developer role and its prod guard, the CI roles (`mypaisa-ci-plan`, `-dev-deploy`, `-prod-deploy`, `-image`), dev's permissions boundary, the GitHub `dev` and `prod` environments, the account's budget backstop, the `mypaisa` ECR repository the Lambda images live in (MA-237) | Arun, from the laptop, once and then only when he asks | `mypaisa-agent/bootstrap/infra.tfstate` |
-| `dev/` | `modules/mypaisa` with dev's settings | the laptop (developer role) or CI's `mypaisa-ci-dev-deploy` | `mypaisa-agent/dev/infra.tfstate` |
+| `bootstrap/` | The developer role and its prod guard, the CI roles (`mypaisa-ci-plan`, `-dev-deploy`, `-prod-deploy`, `-image`), dev's permissions boundary, the GitHub `dev` and `prod` environments, the account's budget backstop, the `mypaisa` ECR repository the Lambda images live in (MA-237), and since MA-415 the owner's user `mypaisa-owner`, the agents' role `mypaisa-dev-agent-readonly` and the break-glass `mypaisa-admin` | Arun, from the laptop, through `mypaisa-admin`, once and then only when he asks (the first apply that makes it, as root) | `mypaisa-agent/bootstrap/infra.tfstate` |
+| `dev/` | `modules/mypaisa` with dev's settings; its plan takes the lambda image's digest (`-var lambda_image_digest=sha256:<64 hex>`, MA-347) | the laptop (developer role) or CI's `mypaisa-ci-dev-deploy` | `mypaisa-agent/dev/infra.tfstate` |
 | `prod/` | `modules/mypaisa` with prod's settings | CI only, in the `prod` environment after Arun approves (MA-107) | `mypaisa-agent/prod/infra.tfstate` |
 | `dev-secrets/` | `modules/secrets` with dev's settings: every SSM parameter, secret or id | the laptop (developer role) or CI's `mypaisa-ci-dev-deploy` | `mypaisa-agent/dev/secrets.tfstate` |
 | `prod-secrets/` | `modules/secrets` with prod's settings | CI only, in the `prod` environment after Arun approves (MA-107) | `mypaisa-agent/prod/secrets.tfstate` |
@@ -41,16 +41,30 @@ made (MA-107).
 - Dev's root alone (`owns_account_observability`): Transaction Search (the logs policy for `aws/spans`, the X-Ray
   destination, indexing at the free 1%), Application Signals' service-linked role, `aws/spans` (imported, 30 days)
   and its 1 GB-a-day ingestion alarm. They are one setting per account; prod's spans ride on them.
-- Dev's probe Lambda `mypaisa-dev-probe` (`probe = true`), a zip with the OpenTelemetry layer and a `live` alias,
-  proving the tower until the real images land (MA-237); it goes when the first real function ships (MA-347).
-  `invoke` it with `{"fail": true}` to see the error alarm and the composite fire.
-- Every resource is tagged `env`, `app` and `owner`. The table and the buckets carry `prevent_destroy` in both
-  environments.
+- Sign-in (MA-109, `docs/backend/auth-design.md` §4), in dev only; prod makes none until OQ-12:
+  - two Cognito pools, `mypaisa-dev-users` for hosted dev and `mypaisa-local-users` for the laptop (`cognito.tf`):
+    Essentials, users made only by the api, opaque usernames, no email or phone, recovery by an admin only, the
+    immutable anchors `custom:google_sub` and `custom:apple_sub`, and `prevent_destroy`; deletion protection follows
+    `protect_data`. Each has one web client `mypaisa-<key>-web`: public, `ALLOW_CUSTOM_AUTH` alone, no OAuth, no
+    domain, 5-minute tokens, token revocation on, no custom attribute writable;
+  - one broker trigger per pool, `mypaisa-dev-auth` and `mypaisa-dev-auth-local` (`auth_lambda.tf`): the shared
+    `lambda` image by the digest the release passes, arm64, 1024 MB, 5 s, traced, its 14-day log group and alarms, a
+    `live` alias the pool calls, and an invoke permission for its own pool and this account alone. Its role writes
+    only its own log group and reads only its own pool's broker key;
+  - the local api's role `mypaisa-dev-local-api` (`local_api_role.tf`), assumed from the developer role: the claim's
+    three Cognito admin calls on the laptop's pool while it is tagged `env=dev`, and the laptop's broker key; nothing
+    in DynamoDB, S3, SQS, Lambda or Logs;
+  - the table's TTL on `expires_at` (MA-393), the same on the laptop.
+- Dev's probe Lambda `mypaisa-dev-probe` stood until the first real function and went with the broker triggers
+  (`probe = false`, MA-231, MA-347).
+- Every resource is tagged `env`, `app` and `owner`. The table, the buckets and the Cognito pools carry
+  `prevent_destroy` in both environments.
 
 Each of these comes with the story that needs it:
 
-- the Lambdas, the API, the schedules and the `api` and `dashboard` records: MA-29, MA-30 and MA-107;
-- the Cognito pool: MA-109;
+- the api's Lambda, the API, the schedules and the `api` and `dashboard` records: MA-29, MA-30, MA-107, MA-266,
+  MA-144 and MA-73;
+- prod's pool, its Google client and its broker key: OQ-12;
 - `ci-evals`: MA-250.
 
 CI's Plan job (MA-25) plans `dev/` and `prod/` on every pull request from this repository that touches `infra/`, and
@@ -59,6 +73,11 @@ exist, so that job fails.
 
 Every role dev's stack makes must carry the `mypaisa-dev-boundary` permissions boundary. The guard refuses one
 without it.
+
+Dev's plan needs the lambda image's digest, which has no default, so no pool is ever planned without its trigger's
+image: the release passes the digest CI pushed for its commit; on the laptop, pass the one dev runs now or the one CI
+pushed for your commit (`-var lambda_image_digest=sha256:<64 hex>`). CI's Plan job plans dev too, so it must pass one
+as well.
 
 ### The alerts' address
 
@@ -82,6 +101,25 @@ policies and nothing else (the budget shows a change only if the alert address d
 few cents a month ($0.10 per GB; the base layers are stored once and a code-only build adds a layer of a few hundred
 KB). Prove the guard against the same plan as below: 66 cases, eight of them on the repository.
 
+### Bootstrap after MA-415: root retired from daily use
+
+`bootstrap/roles.tf` adds the owner's own identity and the roles the laptop works through (Arun, 13 Dec 2026,
+`docs/backend/auth-design.md` OQ-14: root is retired first, before any other apply):
+
+| Name | What it is | Who assumes it | Session |
+| --- | --- | --- | --- |
+| `mypaisa-owner` | An IAM user, the one human identity. Terraform makes no password and no access key for it, so neither reaches state: Arun sets the console password and assigns the MFA device from the root console, once, and the CLI signs in with `aws login`. It may only sign the CLI in on this device, keep its own password and MFA device, and assume the three roles below | Arun | the console's |
+| `mypaisa-dev-developer` | Unchanged but its session: four hours at most, not twelve | `mypaisa-owner`, with MFA | 14400 s |
+| `mypaisa-dev-agent-readonly` | `ReadOnlyAccess` with ci-plan's own denies, the same document: configuration, never a parameter's value, a decrypt but Lambda's, an object but the two plan states, a record, a Cognito user, a log line or a secret | `mypaisa-owner`, with MFA; the `agent-toolkit` profile and the AWS MCP | 14400 s |
+| `mypaisa-admin` | Break-glass: `AdministratorAccess`, outside the guard, used only to apply this root | `mypaisa-owner`, with MFA | 3600 s |
+
+All four are guard holders: no guarded principal may change them. The local api's role, `mypaisa-dev-local-api`, is
+dev's (above), assumed from `mypaisa-dev` with no second MFA: AssumeRole's credentials carry no MFA context, so a
+second hop could never meet one; the developer role's own MFA stands for it.
+
+The first apply that makes them runs as root, once; every later bootstrap apply runs as `mypaisa-admin`. The order is
+in "The first time" below. Nothing here costs money: IAM is free.
+
 ### Bootstrap after MA-231
 
 `bootstrap/prod_guard.tf` gained prod's alarms (`alarm:mypaisa-prod-*`) and its dashboard (`dashboard/mypaisa-prod`)
@@ -95,7 +133,7 @@ Always through `infra/scripts/tf.sh`, never bare `terraform`. It checks that the
 applies only a saved plan file. It refuses a local apply of prod, and it refuses destroy.
 
 ```bash
-infra/scripts/tf.sh dev plan -out=dev.tfplan
+infra/scripts/tf.sh dev plan -var lambda_image_digest=sha256:<64 hex> -out=dev.tfplan
 infra/scripts/tf.sh dev show dev.tfplan
 infra/scripts/tf.sh dev apply dev.tfplan
 ```
@@ -106,10 +144,8 @@ infra/scripts/tf.sh dev apply dev.tfplan
 
 ### The first time (Arun)
 
-1. **Sign in as yourself, not the root user.** The root user cannot assume a role. Use an IAM Identity Center
-   user, or an IAM user with MFA, that is allowed `sts:AssumeRole` on `mypaisa-dev-developer`. Until bootstrap is
-   applied, that identity needs admin rights to apply it.
-2. **Apply bootstrap**, from the laptop:
+1. **Apply bootstrap once as root**, from the laptop: the last thing root does. It makes `mypaisa-owner` and the
+   roles above.
 
    ```bash
    export GITHUB_TOKEN=$(gh auth token)
@@ -119,19 +155,65 @@ infra/scripts/tf.sh dev apply dev.tfplan
    infra/scripts/tf.sh bootstrap apply bootstrap.tfplan
    ```
 
-3. **Prove the guard** against the same plan, before or after the apply. It runs IAM's policy simulator over the
-   guard and ci-plan's denies as planned, and reads nothing in the account:
+2. **Prove the guard** against the same plan and a plan of dev, before or after the apply. It runs IAM's policy
+   simulator over the guard, ci-plan's and the agents' denies, the owner's own policy, and dev's sign-in roles inside
+   dev's boundary, as planned, and reads nothing in the account (`selftest` proves its plan readers offline):
 
    ```bash
+   infra/scripts/tf.sh dev plan -var lambda_image_digest=sha256:<64 hex> -out=dev.tfplan
    (cd infra/bootstrap && terraform show -json bootstrap.tfplan) > /tmp/bootstrap.json
-   python3 scripts/infra_guard_check.py /tmp/bootstrap.json
+   (cd infra/dev && terraform show -json dev.tfplan) > /tmp/dev.json
+   python3 scripts/infra_guard_check.py /tmp/bootstrap.json /tmp/dev.json
    ```
 
-4. **Point the `agent-toolkit` profile at the developer role.** In `~/.aws/config`, set `role_arn` to
-   bootstrap's `developer_role_arn` output, and `source_profile` to your own identity's profile, with
-   `mfa_serial`. From then on the laptop works in dev, and prod refuses it.
-5. **Apply dev, then dev-secrets** with `tf.sh dev` and `tf.sh dev-secrets`, after reading each plan. Prod and
-   prod-secrets are applied by CI, through the release workflow (below).
+3. **Give `mypaisa-owner` its password and MFA, as root, in the IAM console:** Users, `mypaisa-owner`, Security
+   credentials: enable console access with a password you choose (no forced reset), then assign a virtual MFA device
+   whose name starts `mypaisa-owner` (as `mypaisa-owner-phone`). Create no access key.
+4. **Sign the CLI in as the owner** (AWS CLI 2.32 or later): `aws login --profile mypaisa-owner`, choosing
+   `mypaisa-owner` in the browser.
+5. **Add the profiles** to `~/.aws/config`, with the MFA device's ARN from step 3:
+
+   ```ini
+   [profile mypaisa-owner]
+   login_session = arn:aws:iam::545595341442:user/mypaisa-owner
+   region = us-east-1
+
+   [profile mypaisa-dev]
+   role_arn = arn:aws:iam::545595341442:role/mypaisa-dev-developer
+   source_profile = mypaisa-owner
+   mfa_serial = arn:aws:iam::545595341442:mfa/mypaisa-owner-phone
+   duration_seconds = 14400
+   region = us-east-1
+
+   [profile agent-toolkit]
+   role_arn = arn:aws:iam::545595341442:role/mypaisa-dev-agent-readonly
+   source_profile = mypaisa-owner
+   mfa_serial = arn:aws:iam::545595341442:mfa/mypaisa-owner-phone
+   duration_seconds = 14400
+   region = us-east-1
+
+   [profile mypaisa-admin]
+   role_arn = arn:aws:iam::545595341442:role/mypaisa-admin
+   source_profile = mypaisa-owner
+   mfa_serial = arn:aws:iam::545595341442:mfa/mypaisa-owner-phone
+   duration_seconds = 3600
+   region = us-east-1
+
+   [profile mypaisa-local-api]
+   role_arn = arn:aws:iam::545595341442:role/mypaisa-dev-local-api
+   source_profile = mypaisa-dev
+   region = us-east-1
+   ```
+
+   `agent-toolkit`, the profile `tf.sh` and the AWS MCP use by default, now reads and never writes. Work in dev
+   names `--profile mypaisa-dev` (or `AWS_PROFILE=mypaisa-dev`); a later bootstrap apply names `mypaisa-admin`.
+   `mypaisa-local-api` exists once dev is applied.
+6. **Check each:** `aws sts get-caller-identity --profile <name>` names the role it should, and asks for the MFA code
+   once per session.
+7. **Delete root's access keys** (CIS AWS Foundations 1.4), once `mypaisa-dev` and `mypaisa-admin` work. Root keeps
+   its own MFA and is not used again.
+8. **Apply dev-secrets, then dev** with `tf.sh dev-secrets` and `tf.sh dev`, as `mypaisa-dev`, after reading each
+   plan, or let the release do it. Prod and prod-secrets are applied by CI, through the release workflow (below).
 
 ### Releasing (MA-107)
 
@@ -139,9 +221,11 @@ infra/scripts/tf.sh dev apply dev.tfplan
 and ships only when the commit changes something a release ships (`infra/`, `backend/`, `web/`, the release scripts
 or the workflow) since the commit prod last ran. Otherwise it stops before AWS and asks nothing.
 
-1. **Dev**, with `mypaisa-ci-dev-deploy`: plans `dev-secrets` and `dev` to files and applies those files. It moves
-   each Lambda's `live` alias, then runs `scripts/smoke.py --env dev`. A failed smoke moves the aliases back and
-   stops the run.
+1. **Dev**, with `mypaisa-ci-dev-deploy`: reads the `lambda` image's digest from the `image-digest-lambda` artifact of
+   the CI run on its commit, plans `dev-secrets` and `dev` to files, dev's with that digest
+   (`-var lambda_image_digest=sha256:<64 hex>`, MA-347), and applies those files. It moves each Lambda's `live` alias,
+   the broker triggers' among them, then runs `scripts/smoke.py --env dev`. A failed smoke moves the aliases back and
+   stops the run. Prod's plans take no digest: prod has no pool yet (OQ-12).
 2. **Prod plan**, with `mypaisa-ci-plan` and no approval: the whole plan of `infra/prod` goes in the run's summary,
    with its digest. Read it there.
 3. **Prod**, in the `prod` environment once you approve:
@@ -172,6 +256,14 @@ Prod's values go in the same way, from the laptop. The developer role's one exce
 `ssm:PutParameter` on `/mypaisa-agent/prod/*`, for Arun to put prod's secret values by hand; it never reads,
 decrypts, deletes or tags a prod parameter, and Claude never runs it (Arun, 24 Nov 2026, MA-26). The put must
 overwrite a parameter Terraform made: a new name under prod's path is refused.
+
+The two Cognito broker keys (MA-109), once `dev-secrets` has made them, are made on the laptop and never shown
+(`docs/backend/auth-design.md` §10, step D). Until each is put, its trigger refuses every answer:
+
+```bash
+KEY=$(openssl rand -base64 48) && aws ssm put-parameter --overwrite --name /mypaisa-agent/dev/auth/broker_key --type SecureString --value "$KEY" --profile mypaisa-dev; unset KEY
+KEY=$(openssl rand -base64 48) && aws ssm put-parameter --overwrite --name /mypaisa-agent/dev/auth/local_broker_key --type SecureString --value "$KEY" --profile mypaisa-dev; unset KEY
+```
 
 Never change `value_wo_version`, or any argument of a parameter but its tags, once it exists. A bump sends the
 placeholder over the real value; an in-place change sends an empty value
