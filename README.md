@@ -119,7 +119,7 @@ builds it, phase by phase:
 | `backend/src/mypaisa_agent/` | The Python package. `domain/` (the kind specs, records, events and the views folded from them, as frozen models; MA-27), `registry/` (the typed single-table DynamoDB repository on Pydantic v2, `boto3` and `mypy-boto3-dynamodb`, each field read from the model, so a `Decimal` stays a number, MA-265, MA-270; `registry/records.py` stores the kinds, records, events and views, MA-27; later instruments and documents), `services/records.py` (the one write service, every change with its audit row, MA-27; since MA-110 the member and
 household-settings writes, which only the system makes), `domain/system.py` (the system actor, `system:migration`, the
 one writer that is not a member, MA-110), `seed/` (the seed: household-v5 written through the write service as the
-system, run only by `scripts/seed.sh`, imported by nothing, MA-110), `wealth/` (the valuation methods and the fold of a record's events, MA-27; then accrual, loan schedules, XIRR, CAGR, the budget and the Projection, ported from the old wealth tracker's tested maths), `importers/statements/` (bank and card statements, every line categorised and transfers recognised), `data/` (one `PriceSource` contract and a plugin per feed, to value holdings: yfinance, Twelve Data, EODHD, issuer pages, FT, screenshot; the chain per kind chosen by configuration per environment, yfinance by default; ECB FX, calendars; input hygiene), `cards/` (the Confirm card, the alert cards, scenario; each card a versioned JSON document that the app draws in SwiftUI and the web app in Svelte, MA-174), `docs/` (factsheet and screenshot extraction through Claude), `tools/` (one file per Claude tool), `agent.py` (the tool loop, model routing, caching), `handlers/` (one entry point per Lambda: api on FastAPI behind Mangum for the chat, the dashboard's reads and the in-place corrections, from the app and the web app; stream on FastAPI and Uvicorn through the Lambda Web Adapter for the SSE stream, MA-266; agent; sender, to the open doors and by Apple push and Web Push; worker for the price ingest, docs, the check-ins and the alerts; the authorizer and the Cognito triggers that verify Apple's and Google's tokens); `domain/audit.py` (the audit row, MA-27, completed by MA-28) with its hash chain in `registry/uow.py` (MA-270), and `runs.py` (the `RunRecord` per run). |
+system, run only by `scripts/seed.sh`, imported by nothing, MA-110), `wealth/` (the valuation methods and the fold of a record's events, MA-27; then accrual, loan schedules, XIRR, CAGR, the budget and the Projection, ported from the old wealth tracker's tested maths), `importers/statements/` (bank and card statements, every line categorised and transfers recognised), `data/` (one `PriceSource` contract and a plugin per feed, to value holdings: yfinance, Twelve Data, EODHD, issuer pages, FT, screenshot; the chain per kind chosen by configuration per environment, yfinance by default; ECB FX, calendars; input hygiene), `cards/` (the Confirm card, the alert cards, scenario; each card a versioned JSON document that the app draws in SwiftUI and the web app in Svelte, MA-174), `docs/` (factsheet and screenshot extraction through Claude), `tools/` (one file per Claude tool), `agent.py` (the tool loop, model routing, caching), `handlers/` (one entry point per Lambda: api on FastAPI behind Mangum for the chat, the dashboard's reads and the in-place corrections, from the app and the web app; stream on FastAPI and Uvicorn through the Lambda Web Adapter for the SSE stream, MA-266; agent; sender, to the open doors and by Apple push and Web Push; worker for the price ingest, docs, the check-ins and the alerts; the Cognito broker's triggers; no Lambda authorizer (`CurrentMember`)); `domain/audit.py` (the audit row, MA-27, completed by MA-28) with its hash chain in `registry/uow.py` (MA-270), and `runs.py` (the `RunRecord` per run). |
 | `Dockerfile` | The one image the Lambdas run, in two targets built for `linux/arm64`: `lambda` (every handler on the Lambda Python runtime) and `stream` (FastAPI on Uvicorn behind the Lambda Web Adapter), from the backend's lock and source only (`.dockerignore`); built by CI's `Images` job on GitHub's arm64 runner and pushed to ECR from `main` (MA-237). |
 | `backend/playbooks/` | Prompt files loaded into the agent's context only when a task matches. Versioned with the code. |
 | `backend/evals/` | Planned, phase 0 (MA-246): the eval cases as Inspect AI datasets on the seed household, their scorers and judges, the recordings T0 replays, and the safety, regression and capability suites; the manifest of every agent and tool is `backend/src/mypaisa_agent/manifest.py` (`ARCHITECTURE.md` §21). |
@@ -210,7 +210,7 @@ except these tools.
 | Git | recent | everything | |
 | uv | 0.12 or later | the package, its tests and tools (uv fetches Python 3.14 itself) | `brew install uv` |
 | Docker | recent, running | building the Lambda image locally, the local stack (MA-387), and the backend's tests, whose integration tests run against DynamoDB Local in Docker | Docker Desktop, OrbStack or Colima |
-| AWS CLI | 2.32 or later, for `aws login` | every cloud operation: every write with `--profile mypaisa-dev`, every bootstrap apply with `mypaisa-admin`; agents read with `agent-toolkit`, which is read-only | `brew install awscli` |
+| AWS CLI | 2.32 or later, for `aws login` | every cloud operation: every write with `--profile mypaisa-dev`, a bootstrap apply with `mypaisa-admin`, and agents' reads with `agent-toolkit`, the read-only agent role. Root applied bootstrap twice on 13 Dec 2026 (the MA-415 apply and the review's re-apply); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`. Root's retirement is in progress, not done: until steps 0 to 7 of `infra/README.md`, "The first time", are done, `agent-toolkit` holds root's keys on the laptop, and agents and the AWS MCP act as root. | `brew install awscli` |
 | mkcert and nss | recent | the laptop's TLS name, `https://local.dashboard-dev.mypaisapp.com` (no port), for Cognito mode (Planned, MA-417) | `brew install mkcert nss` |
 | Terraform | 1.11 or later | `infra/` only | `brew install hashicorp/tap/terraform` (Terraform is no longer in Homebrew's core) |
 | GitHub CLI (`gh`) | recent | pull requests, reading the repository id for the OIDC trust | `brew install gh` |
@@ -224,7 +224,7 @@ except these tools.
 | playwright-core 1.63 with Chromium | pinned in `scripts/package.json` | `scripts/confluence_capture.js`, the board previews for Confluence | `npm ci --prefix scripts`, then `npx --prefix scripts playwright-core install chromium` |
 
 You also need, in the AWS account `545595341442`, the owner's own sign-in: one IAM user, `mypaisa-owner`, with MFA and
-no access key, signed in with `aws login`, and the profiles of `infra/README.md`, "Bootstrap after MA-415":
+no access key, signed in with `aws login`, and the profiles of [`infra/README.md`, "The first time", step 5](infra/README.md#the-first-time-arun):
 `mypaisa-dev` for every write, `mypaisa-admin` for a bootstrap apply, and `agent-toolkit`, the read-only agent role
 (`mypaisa-dev-agent-readonly`), for agents and the AWS MCP.
 The SSM parameters listed under [Secrets](#secrets) are not a prerequisite: step 4's apply makes dev's (prod's are made
@@ -272,7 +272,7 @@ Nothing here goes into AWS. Each id waits for step 4's apply to make its paramet
 - **A Services ID per environment** (MA-143, MA-162), for Sign in with Apple in the web app: in Identifiers, grouped
   with that environment's app id as its primary app id, with `dashboard.mypaisapp.com` (or `dashboard-dev.mypaisapp.com`)
   as its domain and return URL. It is the audience the api checks on a token from a browser. It is public, so give it
-  to the lead for reviewed code (OQ-5 of `docs/backend/auth-design.md`).
+  to the lead for reviewed code (OQ-5, carried to Apple's Services ID and bundle id by section 9 of the agreed design, `docs/backend/auth-design.md`).
 - **App Store Connect and TestFlight** (MA-164, MA-167): an app record for MyPaisa Dev (Internal Group `"Dev Dogfood"`,
   Arun only) and one for MyPaisa (Internal Group `"Household Beta"`, Arun plus household members invited in App Store
   Connect with least-privilege `Customer Support` or `Marketing` roles scoped strictly to `MyPaisa`, never `MyPaisa Dev`),
@@ -295,10 +295,10 @@ The Apple keys wait for step 5, so no key file sits on the disk while the apply 
 
 The state lives beside the wealth tracker's, one key per environment. The CI roles' trust policies are pinned to
 this repository's own numeric id. They are made once from the laptop, since CI cannot assume a role that does not
-exist yet; after that, dev is applied from the laptop or by CI, and prod only by CI:
+exist yet; after that, dev is applied from the laptop or by CI, and prod only by CI. Root applied bootstrap twice on 13 Dec 2026 (the MA-415 apply and the review's re-apply); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`.
 
 ```bash
-export AWS_PROFILE=mypaisa-admin             # every bootstrap apply; the first ran once as root (infra/README.md, "The first time")
+export AWS_PROFILE=mypaisa-admin             # a bootstrap apply, once steps 3 to 6 work; root until then (above)
 REPO_ID=$(gh api repos/gilipersonal/mypaisa-agent --jq .id)
 terraform -chdir=infra/bootstrap init && terraform -chdir=infra/bootstrap plan -var="github_repo_id=$REPO_ID" -out=boot.tfplan
 terraform -chdir=infra/bootstrap apply boot.tfplan
@@ -321,7 +321,7 @@ request that revokes a leaving member's Apple token (MA-172). Apple lets you dow
 `AuthKey_<key id>.p8`. Put each straight into SSM, over the placeholder the apply made, and delete the file; a key
 is never pasted into a chat or a shell history. The key ids and the team id are not secrets, so they are plain
 Strings (MA-20); the parameter names are MA-26's. The bundle id, the Services ID and the two Google client ids are
-public too, and go in reviewed code and Terraform, not SSM (Arun, 13 Dec 2026, OQ-5 of `docs/backend/auth-design.md`);
+public too, and go in reviewed code and Terraform, not SSM (Arun, 13 Dec 2026, OQ-5, carried to Apple's Services ID and bundle id by section 9 of the agreed design, `docs/backend/auth-design.md`);
 their parameters stay, unused, until Arun retires them:
 
 ```bash
@@ -542,8 +542,8 @@ outside AWS; MA-166, MA-167); anything that adds cost is asked about first, with
 | S3 | per environment: prices and FX as parquet, imports; prod's versioned |
 | SSM Parameter Store | `/mypaisa-agent/dev/...` and `/mypaisa-agent/prod/...`, SecureString, standard tier |
 | Claude | the Anthropic API from the `agent`, `docs` and `worker` Lambdas; Sonnet 5.5 and Haiku 5.5, and Opus 5.5 only for an admin's plan with me; key in SSM |
-| IAM | one execution role per function and environment, scoped to its own table, bucket and parameters; four OIDC roles for CI; a developer role with an explicit deny on `env=prod`; since MA-415, the owner's one IAM user, `mypaisa-owner` (MFA, no access key), the agents' read-only role `mypaisa-dev-agent-readonly`, the local api's narrow role `mypaisa-dev-local-api`, and `mypaisa-admin`, the break-glass role (`AdministratorAccess`, MFA required, one hour, used only to apply `infra/bootstrap`, assumable by `mypaisa-owner` from the laptop) |
-| Monitoring and tracing | OpenTelemetry on every Lambda (the AWS Lambda Layer for OpenTelemetry in the image) to X-Ray with Transaction Search and Application Signals: one trace per message from the door to the model and back, with no prompt, figure or name in it; CloudWatch Logs (14 days), sixteen metrics, one dashboard per environment, and the alarms of `ARCHITECTURE.md` §9.6 (errors, the queues, the 07:45 dead man's switch, the Claude ladder, freshness, the audit chain), delivered to the admin's email and to the owner in the app and by push (MA-29, MA-61); about £2.50 a month in prod (§9.9) |
+| IAM | one execution role per function and environment, scoped to its own table, bucket and parameters; five OIDC roles for CI (`ci-image` the one that pushes to ECR); a developer role with an explicit deny on `env=prod`; since MA-415, the owner's one IAM user, `mypaisa-owner` (MFA, no access key), the agents' read-only role `mypaisa-dev-agent-readonly`, the local api's narrow role `mypaisa-dev-local-api`, and `mypaisa-admin`, the break-glass role (`AdministratorAccess`, MFA required, one hour, used only to apply `infra/bootstrap`, assumable by `mypaisa-owner` with MFA in the last hour, from its CLI sign-in on this laptop or its console session) |
+| Monitoring and tracing | OpenTelemetry on every Lambda (the AWS Lambda Layer for OpenTelemetry, to be unzipped into the image by MA-29; not in it yet) to X-Ray with Transaction Search and Application Signals: one trace per message from the door to the model and back, with no prompt, figure or name in it; CloudWatch Logs (14 days), sixteen metrics, one dashboard per environment, and the alarms of `ARCHITECTURE.md` §9.6 (errors, the queues, the 07:45 dead man's switch, the Claude ladder, freshness, the audit chain), delivered to the admin's email and to the owner in the app and by push (MA-29, MA-61); about £2.50 a month in prod (§9.9) |
 | Budget | Claude for the agents: the Max 20x plan's $200 credit, $160 prod and $40 dev. AWS and others: £50 across both environments, metered daily from Cost Explorer, with AWS Budgets at £75 as the Terraform backstop. Every cap, step, action and alert route is set in the Admin center (`ARCHITECTURE.md` §14.2) |
 | Alerts | The Admin center's Alerts page, in the app and the web app; push; and email through the SNS topic `mypaisa-<env>-admin-alerts` (address in SSM, confirmed once) |
 
@@ -555,10 +555,14 @@ outside AWS; MA-166, MA-167); anything that adds cost is asked about first, with
   "Bootstrap after MA-415").
 - **Agents and the AWS MCP** use the `agent-toolkit` profile, the read-only role `mypaisa-dev-agent-readonly`:
   describe, list, logs, metrics, costs and Terraform state, never a record or a secret. They never write.
-- **CI** assumes one of four OIDC roles: `ci-plan` (read only, any pull request; denied every parameter value, every
+  Root's retirement is in progress, not done: until steps 0 to 7 of `infra/README.md`, "The first time", are done, `agent-toolkit` holds root's keys on the laptop, and agents and the AWS MCP act as root.
+- **CI** assumes one of five OIDC roles: `ci-plan` (read only, any pull request; denied every parameter value, every
   object but the plan states, every item, user and log line, MA-25), `ci-evals` (the evals job on a pull
   request, reading only the evals workspace's key, `/mypaisa-agent/dev/anthropic/evals_key`; MA-250), `ci-dev-deploy`
-  (`main` only) and `ci-prod-deploy` (`main` and the `prod` GitHub environment only). The trust policies' subjects embed this
+  (`main` only), `ci-prod-deploy` (`main` and the `prod` GitHub environment only) and `ci-image` (`main` only, its branch and its `dev` environment, as `ci-dev-deploy`: it
+  builds and pushes the images, and the release's dev job assumes `mypaisa-ci-image` only to tag dev's image
+  `live-dev-<sha>`; no role but `ci-image` pushes; dev's principals, `ci-dev-deploy` included, may not push, delete
+  or change the repository's policy). The trust policies' subjects embed this
   repository's numeric ids, e.g. `repo:gilipersonal@325700199/mypaisa-agent@<repo_id>:environment:prod`, so the
   wealth tracker's policies cannot be copied. On `AccessDenied` from `AssumeRoleWithWebIdentity`, read CloudTrail
   first: it records the exact subject presented.
@@ -580,8 +584,8 @@ Each environment has its own set, under `/mypaisa-agent/dev/...` and `/mypaisa-a
 | `.../apple/siwa_key` | that environment's Sign in with Apple key (`.p8`), which signs the request that revokes a leaving member's Apple token (MA-164, MA-172) |
 | `.../apple/siwa_key_id` | its key id (a plain String) |
 | `.../apple/team_id` | the Apple Developer team id (a plain String) |
-| `.../apple/bundle_id` | that environment's app, the audience on Apple's identity tokens from the app (a plain String). Unused since 13 Dec 2026: the id is public and lives in reviewed code and Terraform (OQ-5 of `docs/backend/auth-design.md`); the parameter stays until Arun retires it |
-| `.../apple/services_id` | that environment's Services ID, the audience on Apple's identity tokens from the web app (a plain String). Unused since 13 Dec 2026: the id is public and lives in reviewed code and Terraform (OQ-5 of `docs/backend/auth-design.md`); the parameter stays until Arun retires it |
+| `.../apple/bundle_id` | that environment's app, the audience on Apple's identity tokens from the app (a plain String). Unused since 13 Dec 2026: the id is public and lives in reviewed code and Terraform (OQ-5, carried to Apple's Services ID and bundle id by section 9 of the agreed design, `docs/backend/auth-design.md`); the parameter stays until Arun retires it |
+| `.../apple/services_id` | that environment's Services ID, the audience on Apple's identity tokens from the web app (a plain String). Unused since 13 Dec 2026: the id is public and lives in reviewed code and Terraform (OQ-5, carried to Apple's Services ID and bundle id by section 9 of the agreed design, `docs/backend/auth-design.md`); the parameter stays until Arun retires it |
 | `.../twelvedata/api_key` | Twelve Data free tier: US closes and the FX fallback, to value holdings |
 | `.../anthropic/api_key` | the Anthropic API key from that environment's workspace, which has its own spend limit |
 | `/mypaisa-agent/dev/anthropic/evals_key` | dev only: the key of the `mypaisa-evals` workspace ($30 limit), read only by the `ci-evals` role for the live evals (`ARCHITECTURE.md` §21.3) |

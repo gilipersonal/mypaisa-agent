@@ -11,10 +11,12 @@
 locals {
   lambda_image_uri = var.lambda_image_digest == null ? null : "${local.account_id}.dkr.ecr.${local.region}.amazonaws.com/mypaisa@${var.lambda_image_digest}"
 
-  # The role policies every function carries (§9.3) but AWSLambdaBasicExecutionRole, whose logs grant is every log
-  # group in the account: each trigger writes only its own (below). What is left is X-Ray's write and the Application
-  # Signals log group.
-  auth_role_policy_arns = [for a in local.lambda_role_policy_arns : a if !endswith(a, "/AWSLambdaBasicExecutionRole")]
+  # Of the role policies every function carries (§9.3), X-Ray's write alone, for the active tracing below. Not
+  # AWSLambdaBasicExecutionRole, whose logs grant is every log group in the account: each trigger writes only its own
+  # (below). Nor CloudWatchLambdaApplicationSignalsExecutionRolePolicy while the image carries no OpenTelemetry wrapper
+  # (review R2-f6 of MA-109): nothing in the function writes Application Signals, so the grant would be unused. It
+  # comes back with the wrapper; scripts/infra_guard_check.py pins this set.
+  auth_role_policy_arns = [for a in local.lambda_role_policy_arns : a if endswith(a, "/AWSXRayDaemonWriteAccess")]
 
   auth_role_attachments = merge([
     for p in keys(local.pools) : { for a in local.auth_role_policy_arns : "${p} ${a}" => { pool = p, arn = a } }

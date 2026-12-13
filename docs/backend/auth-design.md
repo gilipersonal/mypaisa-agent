@@ -1,7 +1,7 @@
 # Sign-in on the web, end to end: the design
 
 13 Dec 2026. Designed before any code was written, as `home-slice-design.md` was, and agreed by the owner the same day
-(section 14: "Accept all"). **What PR 1 built** (MA-109, MA-347, MA-393):
+(section 14: "Accept all"). **What PR 1 built** (MA-109, MA-347, MA-393, MA-415):
 
 - the broker trigger: built in code (`backend/src/mypaisa_agent/handlers/cognito.py`, `identity/broker.py`;
   `backend/tests/unit/test_cognito_triggers.py`, `test_identity_broker.py`); live on dev once the release applies it;
@@ -9,7 +9,16 @@
   `infra/modules/secrets/main.tf`; the cases in `scripts/infra_guard_check.py`); live on dev once the release applies
   it;
 - the table's TTL: built in code (`infra/modules/mypaisa/main.tf`, `scripts/local/aws.py`;
-  `backend/tests/local/test_table_definition.py`); live on dev once the release applies it.
+  `backend/tests/local/test_table_definition.py`); live on dev once the release applies it;
+- MA-415's identities: built (`infra/bootstrap/roles.tf`: `mypaisa-owner`, the agents' read-only role and
+  `mypaisa-admin`; the cases in `scripts/infra_guard_check.py`), applied on 13 Dec 2026. Root's retirement is in progress, not done: until steps 0 to 7 of `infra/README.md`, "The first time", are done, `agent-toolkit` holds root's keys on the laptop, and agents and the AWS MCP act as root.
+- the local api's role: built in code (`infra/modules/mypaisa/local_api_role.tf`; the cases in `scripts/infra_guard_check.py`: it trusts the developer role alone, carries no managed policy, and reaches only the laptop's pool and its key); live on dev once
+  the release applies it. Its start-up check and `stack.sh`'s Cognito mode are Planned (MA-417);
+- MA-347's digest passing: built (`scripts/release.py image-digest`, `.github/workflows/release.yml`; the
+  `image-digest` cases in `python3 scripts/release.py selftest`): the release gives dev's plan the digest of the
+  `lambda` image CI's Images job pushed for the same commit;
+- the probe: retired in code (`infra/dev/main.tf` sets `probe = false`); the next dev apply removes it. No check holds
+  it.
 
 Everything else here is still the design, Planned with its story. Dev's smoke is Planned (MA-268). The stories are
 MA-143, MA-109, MA-347, MA-393, MA-75, MA-185, the web part of MA-172, MA-266, MA-144, MA-73 and MA-268's sign-in
@@ -446,9 +455,7 @@ dispatches on `triggerSource`, so one warm container serves Define, Create and V
 are:
 
 - `arm64`, `memory_size` 1024 (more CPU for a fast cold start), `timeout` 5 (Cognito's fixed limit);
-- active tracing on, but no OpenTelemetry wrapper (`AWS_LAMBDA_EXEC_WRAPPER`) until the `lambda` image carries the
-  layer (ARCHITECTURE §9.3): Cognito gives a trigger a fixed 5 seconds, with no room for a start that fails on a
-  wrapper the image does not hold;
+- active tracing on, with no OpenTelemetry wrapper and no Application Signals policy until the `lambda` image carries the layer: the runtime exits on a wrapper that is missing (`AWS_LAMBDA_EXEC_WRAPPER`; ARCHITECTURE §9.3);
 - in dev, the role carries dev's permissions boundary;
 - environment: `MYPAISA_ENVIRONMENT`, and `MYPAISA_BROKER_KEY_PARAM`, the SSM name of that pool's key.
 
@@ -493,7 +500,7 @@ never the answer or C. "RunRecord: Planned, MA-29" is how the records say it (le
 
 ### 4.4 The broker key in SSM
 
-`infra/modules/secrets/main.tf` gains two secrets (built in this PR, with the pools):
+`infra/modules/secrets/main.tf` gains two secrets (built in MA-109 (#214), with the pools):
 
 - `"auth/broker_key"`: "Cognito broker HMAC key for mypaisa-dev-users (MA-109)"
 - `"auth/local_broker_key"`: "Cognito broker HMAC key for mypaisa-local-users (MA-109); dev only"
@@ -725,7 +732,9 @@ Cognito's public calls, made with the public client id. Three things need IAM:
 - the start-up check of who the api is running as.
 
 So the local api gets a role of its own [S10]: **`mypaisa-dev-local-api`**, in `infra/modules/mypaisa/local_api_role.tf`.
-It is made only where the `local` pool is.
+It is made only where the `local` pool is. The role is built in code (`infra/modules/mypaisa/local_api_role.tf`; the cases in `scripts/infra_guard_check.py`: it trusts the developer role alone, carries no managed policy, and reaches only the laptop's pool and its key); live on dev
+once the release applies it. The start-up check below and how the credentials reach the container are Planned
+(MA-417).
 
 - **Trust:** the developer role, `mypaisa-dev-developer`, with no MFA condition of its own: role-chained credentials
   carry none, and the developer role's MFA covers it.
@@ -841,10 +850,9 @@ the owner with his `mypaisa-dev` profile. Writing into dev only through the seed
 
 ## 7. AWS dev: what has to exist, in order
 
-0. **The bootstrap apply, before any dev apply** (section 10, step B; MA-415, OQ-14). Root retired from daily use,
-   `mypaisa-owner` with MFA, the agents' read-only role and `mypaisa-admin`. It was applied on 13 Dec 2026, as root,
-   once; every later bootstrap apply runs as `mypaisa-admin`. The owner also makes the Google client (MA-143,
-   section 10, step C).
+0. **The bootstrap apply, before any dev apply** (section 10, step B; MA-415, OQ-14): `mypaisa-owner` with MFA, the
+   agents' read-only role and `mypaisa-admin`. Root applied bootstrap twice on 13 Dec 2026 (the MA-415 apply and the review's re-apply); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`.
+   Root's retirement is in progress, not done: until steps 0 to 7 of `infra/README.md`, "The first time", are done, `agent-toolkit` holds root's keys on the laptop, and agents and the AWS MCP act as root. The owner also makes the Google client (MA-143, section 10, step C).
 1. **PR 1 merges.** CI's Images job pushes `lambda-<sha>`. The release's dev job:
    - applies `dev-secrets`, which makes the two broker-key placeholders;
    - applies `dev` with `-var lambda_image_digest`: the two pools, their web clients, the two auth functions and their
@@ -1007,15 +1015,16 @@ Nothing here is redesigned. Each item below is an addition.
   `connect-src https://appleid.apple.com`.
 - **Later stories:** linking Apple to a member who has Google (MA-77) adds a second `IDENTITY#` item to the same member,
   and the Cognito anchor stays Google's. Leaving (MA-172) revokes Apple's token with the existing `apple/siwa_key`.
-- **The ids:** the Services ID and the bundle id are public, so they go in code (OQ-5). The existing
-  `apple/services_id` SSM parameter stays, unused, until the owner retires it (OQ-5).
+- **The ids:** the Services ID and the bundle id are public, so they go in code (OQ-5, carried to Apple's Services ID and bundle id by section 9 of the agreed design). The existing
+  `apple/services_id` SSM parameter stays, unused, until the owner retires it.
 
 ## 10. The owner's steps, in order
 
 **A. Decide the open questions** (section 14). Done on 13 Dec 2026: every recommendation accepted. OQ-1, OQ-3, OQ-5
 and OQ-14 shaped the steps below.
 
-**B. Retire root from daily use** (MA-415, OQ-14; first, before any dev apply; applied on 13 Dec 2026) [S10].
+**B. Retire root from daily use** (MA-415, OQ-14; first, before any dev apply; bootstrap applied on 13 Dec 2026, root's
+retirement in progress) [S10].
 
 The procedure is `infra/README.md`, "Bootstrap after MA-415" and "The first time". It is not copied here, so the two
 cannot drift. In short:
@@ -1027,10 +1036,10 @@ cannot drift. In short:
   `mypaisa-dev-agent-readonly`, `duration_seconds = 14400`) and `mypaisa-admin` (`duration_seconds = 3600`), with
   `mypaisa-local-api` chained from `mypaisa-dev`.
 - There is `mypaisa-admin`, the break-glass role (`AdministratorAccess`, MFA required, one hour, used only to apply
-  `infra/bootstrap`, assumable by `mypaisa-owner` from the laptop).
-- Root acts three times and then no more: the first bootstrap apply (step 1), the owner's password and MFA device in
-  the IAM console (step 3), and deleting its own access keys (step 7). Every later bootstrap apply runs as
-  `mypaisa-admin`.
+  `infra/bootstrap`, assumable by `mypaisa-owner` with MFA in the last hour, from its CLI sign-in on this laptop or its console session).
+- Root's acts: the bootstrap applies (step 1) and proving the guard (step 2), the owner's password and MFA device in
+  the IAM console (step 3), and deleting its own access keys (step 7); then no more. Root applied bootstrap twice on 13 Dec 2026 (the MA-415 apply and the review's re-apply); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`.
+  Root's retirement is in progress, not done: until steps 0 to 7 of `infra/README.md`, "The first time", are done, `agent-toolkit` holds root's keys on the laptop, and agents and the AWS MCP act as root.
 
 **C. Google Cloud: the dev web client** (MA-143).
 
@@ -1225,7 +1234,7 @@ The prices are AWS's published ones on 13 Dec 2026, in us-east-1, and are not ch
 
 ## 14. Open questions for the owner
 
-**Decided, 13 Dec 2026.** Arun accepted every recommendation below ("Accept all"). OQ-3 with one change: the laptop serves `https://local.dashboard-dev.mypaisapp.com` on the standard HTTPS port, 443, not 5173 (his words: "I want option A, but use https port, not 5173"). OQ-14: root is retired first, before any apply.
+**Decided, 13 Dec 2026.** Arun accepted every recommendation below ("Accept all"). OQ-3 with one change: the laptop serves `https://local.dashboard-dev.mypaisapp.com` on the standard HTTPS port, 443, not 5173 (his words: "I want option A, but use https port, not 5173"). OQ-14: root is to be retired first; until `infra/README.md` steps 3 to 7 are done, root still applies bootstrap (twice so far, 13 Dec 2026).
 
 Each has a recommendation. "[S]" marks a question the security review raised.
 

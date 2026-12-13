@@ -290,8 +290,8 @@ source_modules = [
 forbidden_modules = ["mypaisa_agent.seed"]
 
 # The identity checks are pure (MA-109, auth-design §5.5): the broker's MAC now, Google's token and the passkey's
-# assertion with MA-185. They import no layer above them, no AWS, no HTTP and no network (httpx, requests, nor the
-# standard library's urllib, http, ssl or socket, R1-f6); they may import the domain and the rest of the standard
+# assertion with MA-185. They import no layer above them, no AWS, no HTTP and no network (httpx, requests, urllib3,
+# httpcore, h11, websockets, nor the standard library's urllib, http, ssl or socket, R1-f6, R2-f2); they may import the domain and the rest of the standard
 # library. `mypaisa_agent.gateways` joins the list when that package exists (import-linter refuses a module that does
 # not). Proved by planted imports in tests/unit/test_layer_contracts.py.
 [[tool.importlinter.contracts]]
@@ -323,6 +323,10 @@ forbidden_modules = [
     "httpx",
     "requests",
     "urllib",
+    "urllib3",
+    "httpcore",
+    "h11",
+    "websockets",
     "http",
     "ssl",
     "socket",
@@ -349,8 +353,9 @@ source_modules = [
 forbidden_modules = ["mypaisa_agent.handlers"]
 
 # The Cognito triggers run inside Cognito's fixed 5 seconds (MA-109, auth-design §4.3, §12): handlers/cognito.py
-# imports identity/broker.py and boto3's SSM client only, never FastAPI, Pydantic, another layer or an HTTP client of its
-# own (httpx, requests, nor the standard library's urllib, http or ssl, R1-f6), directly or through anything it
+# imports identity/broker.py and boto3's SSM client only, never FastAPI, Pydantic, another layer or an HTTP client or socket of its
+# own (httpx, requests, urllib3, httpcore, h11, websockets, nor the standard library's urllib, http, ssl or socket,
+# R1-f6, R2-f2), directly or through anything it
 # imports; boto3 reaches the network inside its own package, which import-linter does not follow. Scoped to that module
 # alone, so MA-266's handlers/api.py may wrap the api. Proved by planted imports in tests/unit/test_layer_contracts.py.
 [[tool.importlinter.contracts]]
@@ -376,8 +381,13 @@ forbidden_modules = [
     "httpx",
     "requests",
     "urllib",
+    "urllib3",
+    "httpcore",
+    "h11",
+    "websockets",
     "http",
     "ssl",
+    "socket",
 ]
 
 # Inside the seed, only its composition root touches the registry and AWS (MA-110, R1-d1): seed/wiring.py builds the

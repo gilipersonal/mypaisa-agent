@@ -7,10 +7,10 @@ name: Release
 # 1. Ready: CI passed on a push of this commit to main (the MA-25 gates, before any deploy job), and the commit
 #    changes something a release ships since the commit prod last ran. Nothing to ship: no job touches AWS, and
 #    Arun is asked nothing.
-# 2. Dev (ci-dev-deploy, environment dev): read the lambda image's digest from the image-digest-lambda artifact of
-#    the CI run on this very commit (MA-237, MA-347), and refuse to go on without one; with dev's credentials, check
-#    that image is still in ECR and tag it live-dev-<sha>, which the lifecycle never expires (MA-109 review R1-a1);
-#    plan dev-secrets and dev to files, dev with that digest; refuse a secrets plan that would touch an existing
+# 2. Dev (environment dev): read the lambda image's digest from the image-digest-lambda artifact of the CI run on
+#    this very commit (MA-237, MA-347), and refuse to go on without one; as ci-image, the one role that pushes, check
+#    that image is still in ECR and tag it live-dev-<sha>, which the lifecycle never expires (MA-109 review R1-a1,
+#    R2-a2); then as ci-dev-deploy plan dev-secrets and dev to files, dev with that digest; refuse a secrets plan that would touch an existing
 #    parameter's value, apply both files, publish each Lambda and move its live alias, then the smoke. A failed smoke moves dev's aliases back and
 #    stops the run before prod.
 # 3. Prod plan (ci-plan, read only, no approval): plan infra/prod and write the whole plan to this run's summary,
@@ -153,20 +153,32 @@ jobs:
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      # The keep is a put-image, so it runs as mypaisa-ci-image, the one role that pushes to the repository; dev's own
+      # role pushes nothing (MA-109 review R2-a2). ci-image trusts this job through its environment, dev.
+      - name: Credentials to keep the image (mypaisa-ci-image)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: arn:aws:iam::545595341442:role/mypaisa-ci-dev-deploy
-          role-session-name: mypaisa-release-dev-${{ github.run_id }}
+          role-to-assume: arn:aws:iam::545595341442:role/mypaisa-ci-image
+          role-session-name: mypaisa-release-dev-image-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
       # The repository keeps only the last five lambda-<sha> images, so the one dev runs could expire under it (MA-109
       # review R1-a1). Before the plan: the image must still be in ECR, or the run stops here; then it is tagged
       # live-dev-<sha>, which a lifecycle rule keeps (infra/bootstrap/ecr.tf). The tags are immutable, so a rerun finds
       # the tag on this same image and goes on; on another image, it stops. Prod keeps none until it takes a digest.
+      # One command, never skipped and never let fail (R2-a3): release.py's selftest refuses a copy that is.
       - name: Keep the image dev will run
         env:
           SHA: ${{ needs.ready.outputs.sha }}
           LAMBDA_IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
         run: python3 scripts/release.py image-keep --env dev --sha "$SHA" --digest "$LAMBDA_IMAGE_DIGEST"
+      # ci-image's session is dropped and dev's role taken afresh: the plan, the apply and the aliases run as it.
+      - name: Credentials for dev's plan and apply (mypaisa-ci-dev-deploy)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::545595341442:role/mypaisa-ci-dev-deploy
+          role-session-name: mypaisa-release-dev-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+          unset-current-credentials: true
       - name: Plan dev-secrets and dev
         env:
           # The admin's address for the alarms' topic (MA-231): a secret, never in this public repository, and

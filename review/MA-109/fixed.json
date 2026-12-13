@@ -36,8 +36,9 @@
   "fix": "A lifecycle rule keeps live- tags; the release checks the image exists and tags it live-dev-<sha> before dev's plan.",
   "check": {
    "type": "cmd",
-   "run": "python3 scripts/release.py selftest && python3 review/MA-109/checks.py ecr_live"
-  }
+   "run": "python3 scripts/release.py selftest && python3 scripts/infra_guard_check.py ecr"
+  },
+  "amended": "MA-109 review round 2 (R2-a1): the regex read comments and passed three planted lifecycle faults; the ecr subcommand parses the rules and refuses them"
  },
  {
   "id": "r1-a2",
@@ -187,6 +188,196 @@
   "check": {
    "type": "cmd",
    "run": "python3 review/MA-109/checks.py c8"
+  }
+ },
+ {
+  "id": "r2-a1",
+  "round": 2,
+  "finding": "The ledger's ECR check was a text match that passed with the live- rule behind the count rules or commented out.",
+  "fix": "infra_guard_check.py ecr parses the lifecycle rules: live- first among tagged selections, imageCountMoreThan, at least 50.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/infra_guard_check.py ecr && python3 scripts/infra_guard_check.py selftest"
+  }
+ },
+ {
+  "id": "r2-a2",
+  "round": 2,
+  "finding": "ci-dev-deploy could put any tag in the repository: squat a future lambda-<sha> tag or evict images.",
+  "fix": "ci-dev-deploy is denied PutImage again; the release's dev job tags live-dev-<sha> as mypaisa-ci-image, whose trust is main and the dev environment; Images refuses an existing tag on attempt 1.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/infra_guard_check.py selftest && python3 scripts/release.py selftest"
+  }
+ },
+ {
+  "id": "r2-a3",
+  "round": 2,
+  "finding": "The release wiring check missed continue-on-error, if: and a chained command on the image, keep and plan steps.",
+  "fix": "workflow_wiring refuses each, with planted selftest cases.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/release.py selftest"
+  }
+ },
+ {
+  "id": "r2-f1",
+  "round": 2,
+  "finding": "The image check passed a Dockerfile that set the wrapper with no file, or that imported the handler only in a comment.",
+  "fix": "A Dockerfile reader that drops comments and needs a COPY, ADD or RUN to put the wrapper file in the lambda stage; imports read from RUN lines only.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/infra_guard_check.py image && python3 scripts/infra_guard_check.py selftest"
+  }
+ },
+ {
+  "id": "r2-a5",
+  "round": 2,
+  "finding": "README left the MA-161 route check with no guard of its own.",
+  "fix": "README names the sign-in routes only as /v1/auth/*.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py a5"
+  }
+ },
+ {
+  "id": "r2-b1",
+  "round": 2,
+  "finding": "MA-109's summary promised the whole sign-in.",
+  "fix": "Narrowed to the pools and the broker, in the trace and Jira.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2b1"
+  }
+ },
+ {
+  "id": "r2-b2",
+  "round": 2,
+  "finding": "Apple in a browser had no story.",
+  "fix": "MA-419 filed under MA-10, named on MA-109 and MA-185; Apple out of MA-185's summary.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2b2"
+  }
+ },
+ {
+  "id": "r2-b3",
+  "round": 2,
+  "finding": "MA-143's notes kept a prod half that OQ-12 moved, and cited OQ-5 for the build order.",
+  "fix": "Prod's client goes to MA-418; the build order cites auth-design 1.2; summary says ids in reviewed code.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2b3"
+  }
+ },
+ {
+  "id": "r2-b4",
+  "round": 2,
+  "finding": "MA-144's summary had the web app on the api host.",
+  "fix": "The web app reaches /v1/* on its own dashboard host.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2b4"
+  }
+ },
+ {
+  "id": "r2-b5",
+  "round": 2,
+  "finding": "The trace rewrote the drawn invite route to /join#t= in MA-32 and MA-185.",
+  "fix": "Notes keep /join/<token>; the fragment is an undrawn item MA-32 moves.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2b5"
+  }
+ },
+ {
+  "id": "r2-b6",
+  "round": 2,
+  "finding": "The claim refused for an already linked Google account was on no board or undrawn list.",
+  "fix": "Listed in MA-185's undrawn.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2b6"
+  }
+ },
+ {
+  "id": "r2-b7",
+  "round": 2,
+  "finding": "MA-417 did not take the local api's start-up refusal MA-415 handed off.",
+  "fix": "MA-417's notes and Jira take it (auth-design 6.2).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2b7"
+  }
+ },
+ {
+  "id": "r2-b8",
+  "round": 2,
+  "finding": "Jira kept the old design in the descriptions of MA-109, MA-185, MA-75, MA-168, MA-143, MA-144, MA-415, MA-417 and MA-32.",
+  "fix": "Each description opens with what changed on 13 Dec 2026; summaries of MA-75, MA-109, MA-143, MA-144, MA-185 and MA-418 changed.",
+  "check": {
+   "type": "manual",
+   "what": "Read the nine Jira descriptions: each opens with 'Changed 13 Dec 2026' (MA-415 and MA-417 rewritten in place) and none still says the triggers verify Google's token as current."
+  }
+ },
+ {
+  "id": "r2-c1",
+  "round": 2,
+  "finding": "Records said root was retired while the laptop still held root's keys.",
+  "fix": "Every record says the retirement is in progress until infra/README.md steps 3 to 7.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2c1"
+  }
+ },
+ {
+  "id": "r2-c2",
+  "round": 2,
+  "finding": "Records counted one root apply of bootstrap.",
+  "fix": "Root applied it twice on 13 Dec 2026; mypaisa-admin applies after steps 3 to 6.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2c2"
+  }
+ },
+ {
+  "id": "r2-c3",
+  "round": 2,
+  "finding": "The accepted risk understated the image-tag grant.",
+  "fix": "The grant is reverted; the records say ci-image alone tags dev's image.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2c3"
+  }
+ },
+ {
+  "id": "r2-c4",
+  "round": 2,
+  "finding": "mypaisa-admin was called assumable only from the laptop.",
+  "fix": "One phrase in every copy: from its CLI sign-in on this laptop or its console session.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2c4"
+  }
+ },
+ {
+  "id": "r2-c5",
+  "round": 2,
+  "finding": "What MA-415 and MA-347 built was still marked planned.",
+  "fix": "Marked built, naming the file.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2c5"
+  }
+ },
+ {
+  "id": "r2-c6",
+  "round": 2,
+  "finding": "The decisions' Runtime row named an authorizer.",
+  "fix": "No Lambda authorizer (CurrentMember).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2c6"
   }
  }
 ]

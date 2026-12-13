@@ -51,7 +51,7 @@ VERSION = "version"
 SCHEMA = "schema_version"
 SCHEMA_VERSION = 1  # the shape of every item this code writes; a migration rewrites items of an older one (§4.1)
 # A replay is refused for at least this long, and then the key expires: the table's TTL on `expires_at` (on since MA-109
-# and MA-393) deletes the IDEMPOTENCY item within a day or two after it.
+# and MA-393) deletes the IDEMPOTENCY item some days after it; DynamoDB gives no bound.
 IDEMPOTENCY_RETENTION = timedelta(days=30)
 
 

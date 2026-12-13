@@ -94,8 +94,8 @@ before `tf.sh dev plan`; in CI, from the repository secret `MYPAISA_ALERT_EMAIL`
 last five images of each target kept, and since MA-109's review the last fifty an environment ran, a repository policy
 that lets Lambda pull for `mypaisa-*` functions only), and `mypaisa-ci-image`, the role CI's `Images` job assumes on a
 push to `main` to push there and do nothing else; the guard gains a deny that keeps dev's principals from pushing to,
-deleting from or re-keeping that repository (since MA-109's review, `mypaisa-ci-dev-deploy` may put the `live-dev-`
-tag; below). The
+deleting from or re-keeping that repository (since round 2 of MA-109's review the release's dev job also assumes
+`mypaisa-ci-image`, for the `live-dev-` tag alone; below). The
 images are built on GitHub's free `ubuntu-24.04-arm` runner (the repository is public), so there is no CodeBuild
 project, no connection to GitHub to authorise and no build-minute budget (MA-238 is retired).
 
@@ -114,7 +114,7 @@ KB). Prove the guard against the same plan as below: 66 cases, eight of them on 
 | --- | --- | --- | --- |
 | `mypaisa-owner` | An IAM user, the one human identity. Terraform makes no password and no access key for it, so neither reaches state: Arun sets the console password and assigns the MFA device from the root console, once, and the CLI signs in with `aws login`. It may only sign the CLI in on this device, see its own MFA device, change its own password from a session signed in with MFA, and assume the three roles below. It manages no MFA device: a stolen session that could add one could assume `mypaisa-admin` with it (MA-109's review, R1-f2), so root assigns it and a later change goes through `mypaisa-admin` | Arun | the console's |
 | `mypaisa-dev-developer` | Unchanged but its session: four hours at most, not twelve | `mypaisa-owner`, with MFA | 14400 s |
-| `mypaisa-dev-agent-readonly` | `ReadOnlyAccess` with ci-plan's own denies and its state lock, the same documents: configuration, never a parameter's value, a decrypt but Lambda's, an object but the two plan states, a record, a Cognito user, a log line or a secret; it writes only a plan's lock file, so `tf.sh dev plan` works as `agent-toolkit` | `mypaisa-owner`, with MFA; the `agent-toolkit` profile and the AWS MCP | 14400 s |
+| `mypaisa-dev-agent-readonly` | `ReadOnlyAccess` with ci-plan's own denies, the same document: configuration, never a parameter's value, a decrypt but Lambda's, an object but the two plan states, a record, a Cognito user, a log line or a secret; it writes only dev's plan lock files (`mypaisa-agent/dev/*.tflock`, never prod's), so `tf.sh dev plan` works as `agent-toolkit` | `mypaisa-owner`, with MFA; the `agent-toolkit` profile and the AWS MCP | 14400 s |
 | `mypaisa-admin` | Break-glass: `AdministratorAccess`, outside the guard, used only to apply this root | `mypaisa-owner`, with an MFA code entered in the last hour | 3600 s |
 
 All four are guard holders: no guarded principal may change them. The local api's role, `mypaisa-dev-local-api`, is
@@ -139,16 +139,38 @@ place.
 - The guard denies `iam:CreateGroup`, `iam:AttachGroupPolicy`, `iam:PutGroupPolicy` and `iam:AddUserToGroup` to every
   guarded principal: MyPaisa uses no groups, and a group holding AdministratorAccess and the owner would step around
   the guard (R1-f3).
-- `mypaisa-dev-agent-readonly` takes ci-plan's state lock, the same document (R1-f4).
-- The `mypaisa` repository's lifecycle keeps the last fifty images tagged `live-`, ahead of the five-a-target rules,
-  and `mypaisa-ci-dev-deploy` alone of the guarded principals may put an image there: the release tags the digest it
-  deploys `live-dev-<sha>` by putting the image's own manifest under that tag, so the images of merges that release
-  nothing (the docs, say) never push dev's running image out (R1-a1). ECR has no condition key for an image's tag, so
-  the put cannot be narrowed to that prefix; the tags are immutable, so it adds a tag and never moves one, and deleting
-  an image stays denied. The developer role and every role dev's stack makes still put none.
+- `mypaisa-dev-agent-readonly` takes a state lock (R1-f4); since round 2, dev's alone (below).
+- The `mypaisa` repository's lifecycle keeps the last fifty images tagged `live-`, ahead of the five-a-target rules:
+  the release tags the digest it deploys `live-dev-<sha>` by putting the image's own manifest under that tag, so the
+  images of merges that release nothing (the docs, say) never push dev's running image out (R1-a1). Round 1 let
+  `mypaisa-ci-dev-deploy` put that tag; round 2 took the put back (below).
 
 `scripts/infra_guard_check.py` also checks what IAM's simulator cannot see, the managed policies on each sign-in role
 and the owner's groups and attachments (R1-a2), and the infra gate runs its selftest (R1-a4).
+
+### Bootstrap after round 2 of MA-109's review
+
+Round 2 changed `bootstrap/` again, with nothing that costs money and nothing that cannot be put back. Its plan adds
+nothing, changes 5 and destroys nothing (a sixth change, the budget's, shows only when the plan runs with an alert
+address other than the one applied). Apply it before PR #214 merges: from then on the release's keep step assumes
+`mypaisa-ci-image`, which only this apply lets the dev environment assume, and `main`'s release does not yet run that
+step, so nothing on `main` needs the old grant in between.
+
+- No guarded principal puts an image in `mypaisa`, `mypaisa-ci-dev-deploy` included (R2-a2): ECR has no condition key
+  for an image's tag, so a put open to the role that runs every dev apply could take a future `lambda-<sha>` tag first
+  (CI reuses the digest an existing tag names) or fill a target's last five. The guard's three documents put
+  `ecr:PutImage` back among the repository's denies, as before round 1. `mypaisa-ci-image`, the one role that puts,
+  also trusts the repository's `environment:dev` subject, matched exactly, beside `main`'s (the two `mypaisa-ci-dev-deploy`
+  trusts), so the release's dev job assumes it for the keep step alone; it still pushes to `mypaisa` and does nothing
+  else, and its description says so.
+- `mypaisa-dev-agent-readonly`'s lock document is its own, `mypaisa-agent/dev/*.tflock` alone: ci-plan's covers every
+  MyPaisa key, prod's too, and an agent that could write or remove prod's lock file could hold up a prod release's
+  plan (R2-f3).
+
+Dev's next apply also takes `CloudWatchLambdaApplicationSignalsExecutionRolePolicy` off the two broker trigger roles
+(two attachments destroyed): nothing in the image writes Application Signals until the OpenTelemetry wrapper comes
+back, and X-Ray's write stays for the active tracing (R2-f6). `scripts/infra_guard_check.py ecr`, run by the infra
+gate, holds the lifecycle's `live-` rule ahead of every target's rule and counting at least fifty images (R2-a1).
 
 ### Bootstrap after MA-231
 
@@ -283,9 +305,10 @@ and ships only when the commit changes something a release ships (`infra/`, `bac
 or the workflow) since the commit prod last ran. Otherwise it stops before AWS and asks nothing.
 
 1. **Dev**, with `mypaisa-ci-dev-deploy`: reads the `lambda` image's digest from the `image-digest-lambda` artifact of
-   the CI run on its commit, checks that the image is still in ECR and tags it `live-dev-<sha>`
-   (`scripts/release.py image-keep`), so the lifecycle keeps it while dev runs it (`bootstrap/ecr.tf`, the last fifty
-   `live-` images), plans `dev-secrets` and `dev` to files, dev's with that digest
+   the CI run on its commit, then, as `mypaisa-ci-image` for that one step (the one role that puts an image), checks
+   that the image is still in ECR and tags it `live-dev-<sha>` (`scripts/release.py image-keep`), so the lifecycle
+   keeps it while dev runs it (`bootstrap/ecr.tf`, the last fifty `live-` images); then plans `dev-secrets` and `dev`
+   to files, dev's with that digest
    (`-var lambda_image_digest=sha256:<64 hex>`, MA-347), and applies those files. It moves each Lambda's `live` alias,
    the broker triggers' among them, then runs `scripts/smoke.py --env dev`. A failed smoke moves the aliases back and
    stops the run. Prod's plans take no digest: prod has no pool yet (OQ-12).

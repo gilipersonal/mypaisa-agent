@@ -18,8 +18,9 @@ The sign-in packages' (MA-109, auth-design §5.5): `identity` imports no layer a
 but may read the domain; nothing imports `handlers`, and that rule too lists every other top-level package; and the
 Cognito triggers, `handlers/cognito.py`, import only identity and AWS's SSM client, never FastAPI, Pydantic or another
 layer, directly or through identity, while another handler (MA-266's `handlers/api.py`) may wrap the api. Neither
-identity nor the triggers imports an HTTP client: httpx, requests, or the standard library's urllib, http or ssl
-(MA-109 round 1, R1-f6). Each is proved by a planted import."""
+identity nor the triggers imports an HTTP client or a socket: httpx, requests, urllib3 (which botocore installs),
+httpcore, h11, websockets, or the standard library's urllib, http, ssl or socket (MA-109 round 1, R1-f6; round 2,
+R2-f2). Each is proved by a planted import."""
 
 import ast
 import re
@@ -450,6 +451,11 @@ def test_a_new_top_level_package_left_out_of_a_nothing_imports_rule_is_caught(
         "from http import cookies",
         "import ssl",
         "import socket",
+        "import urllib3",
+        "from urllib3.poolmanager import PoolManager",
+        "import httpcore",
+        "import h11",
+        "import websockets",
         "import anthropic",
     ],
 )
@@ -515,6 +521,12 @@ def test_importing_the_handlers_breaks_their_rule(tree: Path, planted: str) -> N
         "import http.client",
         "from http import cookies",
         "import ssl",
+        "import socket",
+        "import urllib3",
+        "from urllib3.poolmanager import PoolManager",
+        "import httpcore",
+        "import h11",
+        "import websockets",
     ],
 )
 def test_the_cognito_triggers_importing_fastapi_pydantic_a_layer_or_http_breaks_their_rule(

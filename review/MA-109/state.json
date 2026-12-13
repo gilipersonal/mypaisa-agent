@@ -1,8 +1,8 @@
 {
  "story": "MA-109",
- "rounds": 1,
- "reviewed_sha": "48fc627",
- "status": "round 1 fixed: 19 blocking and 21 others; 4 non-blocking left open (R1-a6, R1-a7, R1-a8, R1-f10); round 2 waits for Arun's yes",
+ "rounds": 2,
+ "reviewed_sha": "b12a98b1",
+ "status": "round 2 fixed: 17 blocking and the non-blocking ones but R2-f4, R2-c7, R2-c8 (MA-420) and R2-c11; round 3 waits for Arun's yes",
  "history": [
   {
    "round": 1,
@@ -218,8 +218,8 @@
      "severity": "P3",
      "blocking": false,
      "lane": "a",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "scripts/release.py:163-252",
+     "evidence": "workflow_wiring was a text match; dev's digest must come from the image step",
      "status": "fixed"
     },
     {
@@ -227,8 +227,8 @@
      "severity": "P2",
      "blocking": false,
      "lane": "a",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "scripts/infra_gates.sh:72-74",
+     "evidence": "a check that should be a gate",
      "status": "fixed"
     },
     {
@@ -236,8 +236,8 @@
      "severity": "P3",
      "blocking": false,
      "lane": "a",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": ".github/workflows/ci.yml:319-329",
+     "evidence": "the PR plan's stand-in digest, joined to infra/scripts/tf.sh:44-52",
      "status": "fixed"
     },
     {
@@ -245,35 +245,35 @@
      "severity": "P3",
      "blocking": false,
      "lane": "a",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
-     "status": "open"
+     "anchor": "scripts/local/aws.py:114-116",
+     "evidence": "the TTL error does not name the DISABLING case or the other-attribute case",
+     "status": "deferred to MA-420"
     },
     {
      "id": "R1-a7",
      "severity": "P3",
      "blocking": false,
      "lane": "a",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
-     "status": "open"
+     "anchor": "scripts/infra_guard_check.py:24-27",
+     "evidence": "the docstring says less than the stand-in logic accepts (:166-176, selftest :640)",
+     "status": "deferred to MA-420"
     },
     {
      "id": "R1-a8",
      "severity": "P3",
      "blocking": false,
      "lane": "a",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
-     "status": "open"
+     "anchor": "scripts/infra_guard_check.py:270-273",
+     "evidence": "no static check on the developer role's trust",
+     "status": "deferred to MA-420"
     },
     {
      "id": "R1-c9",
      "severity": "P2",
      "blocking": false,
      "lane": "c",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "docs/backend/auth-design.md:713-714",
+     "evidence": "the local api role's records disagreed with local_api_role.tf (ARCHITECTURE.md:3809-3811)",
      "status": "fixed"
     },
     {
@@ -281,8 +281,8 @@
      "severity": "P2",
      "blocking": false,
      "lane": "c",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "docs/backend/auth-design.md:722",
+     "evidence": "the local api's refusal described differently in ARCHITECTURE.md:3813 and threat-model.md:52",
      "status": "fixed"
     },
     {
@@ -290,8 +290,8 @@
      "severity": "P2",
      "blocking": false,
      "lane": "c",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "docs/backend/auth-design.md:735",
+     "evidence": "the pool settings disagreed with infra/README.md:48-49 and cognito.tf:30",
      "status": "fixed"
     },
     {
@@ -299,8 +299,8 @@
      "severity": "P3",
      "blocking": false,
      "lane": "c",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "infra/README.md:48-49",
+     "evidence": "README's steps disagreed with cognito.tf and tf.sh",
      "status": "fixed"
     },
     {
@@ -308,8 +308,8 @@
      "severity": "P3",
      "blocking": false,
      "lane": "c",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "docs/backend/auth-design.md:1080-1095",
+     "evidence": "the procedure's client settings disagreed with cognito.tf:119",
      "status": "fixed"
     },
     {
@@ -317,8 +317,8 @@
      "severity": "P2",
      "blocking": false,
      "lane": "b",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "docs/trace.json",
+     "evidence": "MA-417 was ui false",
      "status": "fixed"
     },
     {
@@ -326,8 +326,8 @@
      "severity": "P2",
      "blocking": false,
      "lane": "b",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "docs/trace.json",
+     "evidence": "MA-417's and MA-416's arch sections",
      "status": "fixed"
     },
     {
@@ -335,8 +335,8 @@
      "severity": "P2",
      "blocking": false,
      "lane": "b",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "docs/trace.json",
+     "evidence": "MA-414's notes",
      "status": "fixed"
     },
     {
@@ -344,8 +344,8 @@
      "severity": "P2",
      "blocking": false,
      "lane": "b",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "docs/trace.json",
+     "evidence": "MA-415's notes",
      "status": "fixed"
     },
     {
@@ -353,8 +353,8 @@
      "severity": "P3",
      "blocking": false,
      "lane": "b",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "docs/trace.json",
+     "evidence": "MA-109's code paths",
      "status": "fixed"
     },
     {
@@ -362,8 +362,8 @@
      "severity": "P2",
      "blocking": false,
      "lane": "b",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "docs/trace.json",
+     "evidence": "MA-143's and MA-144's rows",
      "status": "fixed"
     },
     {
@@ -371,8 +371,8 @@
      "severity": "P2",
      "blocking": false,
      "lane": "f",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "infra/bootstrap/roles.tf:146-164",
+     "evidence": "agents could no longer run a Terraform plan (infra/scripts/tf.sh:60)",
      "status": "fixed"
     },
     {
@@ -380,8 +380,8 @@
      "severity": "P3",
      "blocking": false,
      "lane": "f",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "backend/src/mypaisa_agent/handlers/cognito.py:91-101",
+     "evidence": "the broker key could reach the logs at DEBUG level",
      "status": "fixed"
     },
     {
@@ -389,8 +389,8 @@
      "severity": "P2",
      "blocking": false,
      "lane": "f",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "backend/pyproject.toml:297",
+     "evidence": "the no-HTTP contracts passed HTTP imports (lesson 65)",
      "status": "fixed"
     },
     {
@@ -398,8 +398,8 @@
      "severity": "P3",
      "blocking": false,
      "lane": "f",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "backend/src/mypaisa_agent/identity/broker.py:214",
+     "evidence": "nothing held the constant-time comparison",
      "status": "fixed"
     },
     {
@@ -407,8 +407,8 @@
      "severity": "P3",
      "blocking": false,
      "lane": "f",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "backend/src/mypaisa_agent/handlers/cognito.py:96-98",
+     "evidence": "the timing comment claimed more than the settings guarantee",
      "status": "fixed"
     },
     {
@@ -416,8 +416,8 @@
      "severity": "P3",
      "blocking": false,
      "lane": "f",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "backend/src/mypaisa_agent/registry/uow.py:16",
+     "evidence": "a docstring said the TTL is off",
      "status": "fixed"
     },
     {
@@ -425,21 +425,449 @@
      "severity": "P3",
      "blocking": false,
      "lane": "f",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
-     "status": "open"
+     "anchor": "infra/bootstrap/roles.tf:146-164",
+     "evidence": "\"never contents\" for the agents' role is wider than the deny list",
+     "status": "deferred to MA-420"
     },
     {
      "id": "R1-f11",
      "severity": "P3",
      "blocking": false,
      "lane": "f",
-     "anchor": "see the round 1 report",
-     "evidence": "non-blocking, round 1",
+     "anchor": "infra/bootstrap/roles.tf:170",
+     "evidence": "the admin role's description stated a limit nothing enforces",
      "status": "fixed"
     }
    ],
    "next_round": "Round 2 reviews only round 1's fixes (git diff 48fc627..HEAD) and their joins, lanes a, b, c and f, with the gates again; it runs only on Arun's yes, which also names the bootstrap re-apply (the owner's MFA, groups, the image put, the agent's lock), plan-sync (the re-rendered pages, MA-418, MA-413 and MA-414 Done) and the scan."
+  },
+  {
+   "round": 2,
+   "reviewed_sha": "b12a98b1",
+   "range": "48fc627..b12a98b1",
+   "review_approval": "Arun, 13 Dec 2026: \"Yes\" to \"Re-apply bootstrap, run plan-sync, then round 2 and merge on a clean round?\"",
+   "gate_results": [
+    {
+     "gate": "backend",
+     "command": "uv lock --check; ruff; pyright; lint-imports; pytest --ignore=tests/integration",
+     "result": "pass: 16 contracts kept, 2086 passed"
+    },
+    {
+     "gate": "infra",
+     "command": "scripts/infra_gates.sh",
+     "result": "pass"
+    },
+    {
+     "gate": "guard on real plans",
+     "command": "infra_guard_check.py bootstrap.json dev.json",
+     "result": "224 cases and 24 checks, 0 wrong"
+    },
+    {
+     "gate": "release",
+     "command": "scripts/release.py selftest",
+     "result": "166 cases, 120 refusals, all as expected"
+    },
+    {
+     "gate": "ledger",
+     "command": "review_regress.py MA-109",
+     "result": "37 of 37, 1 manual"
+    },
+    {
+     "gate": "every ledger",
+     "command": "review_regress.py --every",
+     "result": "MA-159 r4-B1 amended to OQ-5; plan_sync check and MA-240 r2-34 wait for plan-sync's publish; 6 integration checks refused by the owner-database guard (the owner's stack is up), CI runs them"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "plan-sync",
+     "why": "waits for Arun's yes (ship-autopilot)"
+    },
+    {
+     "gate": "security",
+     "why": "waits for Arun's yes"
+    },
+    {
+     "gate": "integration tests",
+     "why": "the owner's database is up on :8000 and must not be taken down; CI's Review tooling and Backend jobs run them"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R2-a1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-109/checks.py:28",
+     "evidence": "ecr_live was a regex that passed three planted lifecycle faults",
+     "status": "fixed",
+     "ledger": [
+      "r2-a1",
+      "r1-a1"
+     ]
+    },
+    {
+     "id": "R2-a2",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "infra/bootstrap/prod_guard.tf:107",
+     "evidence": "ci-dev-deploy could put any tag: squat lambda-<sha> or evict images",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-a3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/release.py",
+     "evidence": "workflow_wiring missed continue-on-error, if: and a chained keep command",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-a4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-109/state.json",
+     "evidence": "round 1's non-blocking anchors were placeholders and the open items had no key",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-a5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-161/fixed.json",
+     "evidence": "README left the route check with no guard",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-a6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/infra_guard_check.py",
+     "evidence": "simulate refusal printed real ARNs",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "README.md:213",
+     "evidence": "records said root is retired while the laptop still holds root's keys",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:3617",
+     "evidence": "records counted one root apply of bootstrap; there were two",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md",
+     "evidence": "the accepted risk understated the image-tag grant",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c4",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:3617",
+     "evidence": "mypaisa-admin called assumable only from the laptop; the console can too",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c5",
+     "severity": "P3",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "docs/backend/auth-design.md:12",
+     "evidence": "what MA-415 and MA-347 built was still marked planned",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c6",
+     "severity": "P3",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:3085",
+     "evidence": "the decisions' Runtime row named an authorizer",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "scripts/infra_guard_check.py",
+     "evidence": "the image check passed an ENV wrapper with no file and an import in a comment",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/pyproject.toml",
+     "evidence": "the no-HTTP contracts allowed urllib3, httpcore, h11, websockets and socket",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "infra/bootstrap/roles.tf",
+     "evidence": "the agents' lock covered prod's lock file",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "infra/bootstrap/prod_guard.tf",
+     "evidence": "UpdateAssumeRolePolicy, PassRole and CreatePolicyVersion open outside mypaisa-dev-*",
+     "status": "deferred to MA-420"
+    },
+    {
+     "id": "R2-f5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/registry/uow.py:16",
+     "evidence": "the TTL comment promised a bound AWS does not give",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "infra/modules/mypaisa/auth_lambda.tf",
+     "evidence": "the auth roles carried the Application Signals policy with no wrapper",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json",
+     "evidence": "MA-109's summary promised the whole sign-in",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json",
+     "evidence": "no story owned Apple in a browser",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json",
+     "evidence": "MA-143's prod half contradicted OQ-12",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b4",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json",
+     "evidence": "MA-144's summary had the web app on the api host",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b5",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json",
+     "evidence": "the drawn invite route was rewritten to the fragment in the notes",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b6",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json",
+     "evidence": "the claim refused for an already linked account was undrawn and unlisted",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b7",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json",
+     "evidence": "MA-417 did not take the start-up refusal from MA-415",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b8",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "Jira: MA-109, MA-185, MA-75, MA-168, MA-143, MA-144, MA-415, MA-417, MA-32",
+     "evidence": "descriptions kept the old design; only comments had the new",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json",
+     "evidence": "the board change for hidden cards was on no undrawn list",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json",
+     "evidence": "Settled lines missing for OQ-2, 6 to 11, 13, 15, 16, 18",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json",
+     "evidence": "quotes of the owner's words incomplete",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b12",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json",
+     "evidence": "MA-109's first Settled reason stale",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b13",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json",
+     "evidence": "MA-347's code missed ecr.tf and roles.tf",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "infra/README.md",
+     "evidence": "prove the profiles before deleting root's keys",
+     "status": "deferred to MA-420"
+    },
+    {
+     "id": "R2-c8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "infra/README.md",
+     "evidence": "the lost-phone case",
+     "status": "deferred to MA-420"
+    },
+    {
+     "id": "R2-c9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md",
+     "evidence": "Apple ids carried by section 9",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md:298",
+     "evidence": "12 hours, should be 4",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "various",
+     "evidence": "stale file:line references",
+     "status": "wontfix"
+    },
+    {
+     "id": "R2-c12",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "TECH_STACK.md:129",
+     "evidence": "three OIDC roles",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c13",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2772",
+     "evidence": "authorizer hash in the access log",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c14",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2583",
+     "evidence": "layer tense",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c15",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:3924",
+     "evidence": "never expired is dev's only",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c16",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "README.md:227",
+     "evidence": "pointer",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 3 on b12a98b1..HEAD: lanes a (scripts and checks), b (trace and Jira), c (spec docs), f (code); d sits out unless a rule changes"
   }
  ]
 }

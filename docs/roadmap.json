@@ -389,27 +389,29 @@
   "MA-414": 1,
   "MA-415": 0.5,
   "MA-416": 1.5,
-  "MA-417": 1.5,
-  "MA-418": 0.5
+  "MA-417": 2,
+  "MA-418": 0.5,
+  "MA-419": 1,
+  "MA-420": 1
  },
  "schedule": {
   "0": {
    "epic": "MA-9",
    "title": "Foundations at every door",
-   "lane_days": 81.0,
+   "lane_days": 82.0,
    "arun_days": 3.0,
-   "working_days": 65,
+   "working_days": 66,
    "start": "2026-11-02",
-   "end": "2027-02-09"
+   "end": "2027-02-10"
   },
   "1": {
    "epic": "MA-10",
    "title": "Talk: sign in and chat with the agent at every door",
-   "lane_days": 120.75,
+   "lane_days": 122.25,
    "arun_days": 0.5,
-   "working_days": 97,
-   "start": "2027-02-10",
-   "end": "2027-06-30"
+   "working_days": 98,
+   "start": "2027-02-11",
+   "end": "2027-07-02"
   },
   "2": {
    "epic": "MA-187",
@@ -417,8 +419,8 @@
    "lane_days": 83.5,
    "arun_days": 0,
    "working_days": 67,
-   "start": "2027-07-01",
-   "end": "2027-10-04"
+   "start": "2027-07-05",
+   "end": "2027-10-06"
   },
   "3": {
    "epic": "MA-188",
@@ -426,8 +428,8 @@
    "lane_days": 18,
    "arun_days": 0,
    "working_days": 15,
-   "start": "2027-10-05",
-   "end": "2027-10-25"
+   "start": "2027-10-07",
+   "end": "2027-10-27"
   },
   "4": {
    "epic": "MA-192",
@@ -435,8 +437,8 @@
    "lane_days": 19,
    "arun_days": 0,
    "working_days": 16,
-   "start": "2027-10-26",
-   "end": "2027-11-16"
+   "start": "2027-10-28",
+   "end": "2027-11-18"
   },
   "5": {
    "epic": "MA-189",
@@ -444,8 +446,8 @@
    "lane_days": 27,
    "arun_days": 0,
    "working_days": 22,
-   "start": "2027-11-17",
-   "end": "2027-12-16"
+   "start": "2027-11-19",
+   "end": "2027-12-20"
   },
   "6": {
    "epic": "MA-190",
@@ -453,8 +455,8 @@
    "lane_days": 12.5,
    "arun_days": 0,
    "working_days": 10,
-   "start": "2027-12-17",
-   "end": "2028-01-10"
+   "start": "2027-12-21",
+   "end": "2028-01-12"
   },
   "7": {
    "epic": "MA-191",
@@ -462,8 +464,8 @@
    "lane_days": 36.5,
    "arun_days": 0,
    "working_days": 30,
-   "start": "2028-01-11",
-   "end": "2028-02-21"
+   "start": "2028-01-13",
+   "end": "2028-02-23"
   },
   "8": {
    "epic": "MA-14",
@@ -471,8 +473,8 @@
    "lane_days": 29,
    "arun_days": 0,
    "working_days": 24,
-   "start": "2028-02-22",
-   "end": "2028-03-24"
+   "start": "2028-02-24",
+   "end": "2028-03-28"
   },
   "9": {
    "epic": "MA-18",
@@ -480,8 +482,8 @@
    "lane_days": 28,
    "arun_days": 0,
    "working_days": 23,
-   "start": "2028-03-27",
-   "end": "2028-04-28"
+   "start": "2028-03-29",
+   "end": "2028-05-03"
   },
   "10": {
    "epic": "MA-12",
@@ -489,8 +491,8 @@
    "lane_days": 15,
    "arun_days": 0,
    "working_days": 12,
-   "start": "2028-05-02",
-   "end": "2028-05-17"
+   "start": "2028-05-04",
+   "end": "2028-05-19"
   },
   "11": {
    "epic": "MA-13",
@@ -498,8 +500,8 @@
    "lane_days": 9.0,
    "arun_days": 0,
    "working_days": 8,
-   "start": "2028-05-18",
-   "end": "2028-05-30"
+   "start": "2028-05-22",
+   "end": "2028-06-01"
   },
   "12": {
    "epic": "MA-19",
@@ -515,8 +517,8 @@
    "lane_days": 20,
    "arun_days": 0,
    "working_days": 16,
-   "start": "2028-05-31",
-   "end": "2028-06-21"
+   "start": "2028-06-02",
+   "end": "2028-06-23"
   },
   "14": {
    "epic": "MA-147",
@@ -524,8 +526,8 @@
    "lane_days": 11,
    "arun_days": 0,
    "working_days": 9,
-   "start": "2028-06-22",
-   "end": "2028-07-04"
+   "start": "2028-06-26",
+   "end": "2028-07-06"
   },
   "15": {
    "epic": "MA-175",
@@ -533,8 +535,8 @@
    "lane_days": 10,
    "arun_days": 0,
    "working_days": 8,
-   "start": "2028-07-05",
-   "end": "2028-07-14"
+   "start": "2028-07-07",
+   "end": "2028-07-18"
   }
  }
 }

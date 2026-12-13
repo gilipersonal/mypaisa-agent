@@ -10,6 +10,7 @@ policy simulator (MA-26, MA-25, MA-109, MA-415).
     python3 scripts/infra_guard_check.py /tmp/bootstrap.json /tmp/dev.json
     python3 scripts/infra_guard_check.py selftest     # offline: the plan readers refuse what they must
     python3 scripts/infra_guard_check.py image        # offline: the image functions against the Dockerfile
+    python3 scripts/infra_guard_check.py ecr          # offline: the repository's lifecycle keeps the live- images
 
 It takes the policies exactly as the plans would write them. The guard and the read-only denies are paired with an
 allow-everything policy (those roles carry AdministratorAccess or ReadOnlyAccess); the owner's user is simulated on its
@@ -30,17 +31,25 @@ Besides the simulator it checks what the plans say outright: no password or acce
 owner-only MFA trust of the agents' and the admin roles (the admin's with MFA entered in the last hour), their session
 limits and policies, the local api's trust in the developer role alone, dev's boundary on every sign-in role, the
 managed policies each sign-in role carries and nothing more, no group and no attached policy for the owner, no
-inline_policy or managed_policy_arns on any role, and no OpenTelemetry wrapper on an image function while the image has
-none (MA-109's review, R1-a2 and R1-f1). The simulator reads inline policies only; those checks hold the rest.
+inline_policy or managed_policy_arns on any role, the agents' lock on dev's lock files alone, mypaisa-ci-image's trust
+in main and the dev environment alone with its one push policy, and no OpenTelemetry wrapper on an image function while
+the image has none (MA-109's review, R1-a2, R1-f1, R2-a2, R2-f3). The simulator reads inline policies only; those
+checks hold the rest.
 
 It prints only its own descriptions of each check and case, never a value read from a plan (CodeQL's
 py/clear-text-logging-sensitive-data on PR #214): a password or key Terraform would make is named by the check that
-finds it, not shown.
+finds it, not shown, and a case the simulator refuses or does not answer is named by its placeholder text (R2-a6).
 
 `image` reads infra/modules/ and the Dockerfile, with no plan and no credentials, and refuses an image function that
 names a handler the Dockerfile's import check does not import, or that sets the wrapper or an OTEL_ setting while the
-Dockerfile has no /opt/otel-instrument (review R1-f1 of MA-109: the runtime's bootstrap exits 127 on a wrapper that is
-not there). scripts/infra_gates.sh runs it and the selftest.
+Dockerfile's lambda target has no /opt/otel-instrument (review R1-f1 of MA-109: the runtime's bootstrap exits 127 on a
+wrapper that is not there). The Dockerfile is read as Docker reads it (R2-f1): the wrapper is there only when a COPY,
+ADD or RUN in the lambda stage, or a stage it is built FROM, puts a file at that path; an ENV that sets the wrapper in
+a stage without the file is refused; imports are read from RUN instructions alone, never a comment.
+
+`ecr` reads infra/bootstrap/ecr.tf, comments out, and requires the lifecycle rule that keeps the live- images to come
+before every other rule that can select a tagged image, counting at least fifty images (R1-a1, R2-a1).
+scripts/infra_gates.sh runs the selftest, `image` and `ecr`.
 """
 
 from __future__ import annotations
@@ -65,16 +74,27 @@ LOCAL_API_ROLE = "mypaisa-dev-local-api"
 TRIGGER_ROLES = {"dev": "mypaisa-dev-auth", "local": "mypaisa-dev-auth-local"}
 POOL_REFERENCE = 'aws_cognito_user_pool.users["{key}"].arn'
 
-# What auth_lambda.tf attaches to each trigger role: the function policies of §9.3 but AWSLambdaBasicExecutionRole,
-# whose logs grant is every log group in the account (each trigger writes only its own, inline).
-TRIGGER_MANAGED = frozenset({
-    "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess",
-    "arn:aws:iam::aws:policy/CloudWatchLambdaApplicationSignalsExecutionRolePolicy",
-})  # fmt: skip
+# What auth_lambda.tf attaches to each trigger role: X-Ray's write alone. Not AWSLambdaBasicExecutionRole, whose logs
+# grant is every log group in the account (each trigger writes only its own, inline), nor Application Signals while
+# the image carries no OpenTelemetry wrapper (review R2-f6 of MA-109).
+TRIGGER_MANAGED = frozenset({"arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"})
 
 # The OpenTelemetry layer's wrapper, and what an image function may not set while the image does not carry it.
 OTEL_WRAPPER = "/opt/otel-instrument"
 OTEL_SETTINGS = re.compile(r"AWS_LAMBDA_EXEC_WRAPPER|OTEL_|otel_environment")
+# The image functions run the Dockerfile's lambda target (MA-237): the wrapper must be put in that stage or one it is
+# built FROM (review R2-f1 of MA-109).
+LAMBDA_TARGET = "lambda"
+
+AGENT_ROLE = "mypaisa-dev-agent-readonly"
+AGENT_LOCK_POLICY = "mypaisa-bootstrap-agent-readonly-lock"
+CI_IMAGE_ROLE = "mypaisa-ci-image"
+CI_IMAGE_POLICY = "mypaisa-bootstrap-ci-image-push"
+GITHUB_AUD = "token.actions.githubusercontent.com:aud"
+GITHUB_SUB = "token.actions.githubusercontent.com:sub"
+ECR_FILE = "infra/bootstrap/ecr.tf"
+LIVE_PREFIX = "live-"
+LIVE_KEEP_AT_LEAST = 50
 
 # The checks' own words (the selftest names each failure it expects by them).
 NO_STORED_SIGN_IN = "no password or access key for any user in Terraform"
@@ -82,13 +102,25 @@ OWNER_ONE_POLICY = f"{OWNER_USER} has one inline policy, {OWNER_POLICY}"
 OWNER_NOTHING_ATTACHED = f"{OWNER_USER} is in no group and no managed policy is attached to it"
 NO_GROUPS = "neither plan makes an IAM group, a group's policy or a group's members"
 NO_ROLE_SIDE_POLICIES = "no role in either plan sets inline_policy or managed_policy_arns"
-AGENT_LOCK = "mypaisa-dev-agent-readonly takes ci-plan's state lock, the same document"
+AGENT_LOCK = f"{AGENT_ROLE} takes the state lock under mypaisa-agent/dev/ alone, never prod's"
+CI_IMAGE_TRUST = (
+    f"{CI_IMAGE_ROLE} trusts GitHub for main and the dev environment alone, by exact subject, the two ci-dev-deploy "
+    f"trusts"
+)
+CI_IMAGE_POLICIES = f"{CI_IMAGE_ROLE} carries one inline policy, {CI_IMAGE_POLICY}, and no managed policy"
 TRIGGERS_ARE_IMAGES = "dev's plan runs each broker trigger from the lambda image"
 NO_WRAPPER_WITHOUT_LAYER = (
     f"no image function in dev's plan sets AWS_LAMBDA_EXEC_WRAPPER or an OTEL_ setting while the Dockerfile has no "
     f"{OTEL_WRAPPER}"
 )
-TRIGGER_MANAGED_LABEL = "{role} carries AWSXRayDaemonWriteAccess and CloudWatchLambdaApplicationSignalsExecutionRolePolicy, no other managed policy"  # noqa: E501
+DOCKERFILE_ENV_WRAPPER = (
+    f"the Dockerfile sets AWS_LAMBDA_EXEC_WRAPPER only in a stage that puts a file at {OTEL_WRAPPER}"
+)
+TRIGGER_MANAGED_LABEL = "{role} carries AWSXRayDaemonWriteAccess, no other managed policy"
+ECR_LIVE_ONE = f"one lifecycle rule selects the tagged {LIVE_PREFIX} images"
+ECR_LIVE_FIRST = f"the {LIVE_PREFIX} rule's rulePriority is lower than every other rule that can select a tagged image"
+ECR_LIVE_COUNTS = f"the {LIVE_PREFIX} rule counts images (imageCountMoreThan), never their age"
+ECR_LIVE_KEEPS = f"the {LIVE_PREFIX} rule keeps at least {LIVE_KEEP_AT_LEAST} images"
 LOCAL_API_NO_MANAGED = f"{LOCAL_API_ROLE} carries no managed policy"
 ADMIN_FRESH_MFA = f"mypaisa-admin trusts {OWNER_USER} alone, with MFA entered in the last hour"
 
@@ -319,9 +351,72 @@ def config_roles(module: dict) -> Iterator[dict]:
         yield from config_roles(call.get("module", {}))
 
 
-def dockerfile_has_wrapper(dockerfile: str) -> bool:
-    """Whether the image carries the OpenTelemetry wrapper: its path on a line that is not a comment."""
-    return any(OTEL_WRAPPER in line for line in dockerfile.splitlines() if not line.lstrip().startswith("#"))
+def as_list(value: Any) -> list:
+    return value if isinstance(value, list) else [value]
+
+
+def github_subjects(policy: Any) -> frozenset[str] | None:
+    """The subjects a GitHub OIDC trust admits, or None unless it is one statement that allows
+    sts:AssumeRoleWithWebIdentity to GitHub's provider alone, for the audience sts.amazonaws.com alone, with its
+    subjects matched by StringEquals and nothing else in its condition."""
+    if not isinstance(policy, str):
+        return None
+    stmts = as_list(json.loads(policy).get("Statement"))
+    if len(stmts) != 1 or not isinstance(stmts[0], dict):
+        return None
+    st = stmts[0]
+    principal = st.get("Principal")
+    federated = as_list(principal.get("Federated")) if isinstance(principal, dict) else []
+    condition = st.get("Condition") or {}
+    equals = condition.get("StringEquals") or {}
+    if (
+        set(st) - {"Sid", "Effect", "Action", "Principal", "Condition"}
+        or st.get("Effect") != "Allow"
+        or as_list(st.get("Action")) != ["sts:AssumeRoleWithWebIdentity"]
+        or list(principal or {}) != ["Federated"]
+        or len(federated) != 1
+        or not str(federated[0]).endswith(":oidc-provider/token.actions.githubusercontent.com")
+        or list(condition) != ["StringEquals"]
+        or set(equals) != {GITHUB_AUD, GITHUB_SUB}
+        or as_list(equals[GITHUB_AUD]) != ["sts.amazonaws.com"]
+    ):
+        return None
+    return frozenset(str(s) for s in as_list(equals[GITHUB_SUB]))
+
+
+def ci_image_trusted_as_meant(image: frozenset[str] | None, deploy: frozenset[str] | None) -> bool:
+    """ci-image's subjects are exactly main's and the dev environment's of this repository, the two ci-dev-deploy
+    trusts, with no wildcard (review R2-a2 of MA-109)."""
+    main = ":ref:refs/heads/main"
+    if image is None or deploy is None or image != deploy:
+        return False
+    repo = [s.removesuffix(main) for s in image if s.endswith(main)]
+    return (
+        len(repo) == 1
+        and repo[0].startswith("repo:")
+        and not any(c in repo[0] for c in "*?")
+        and image == {f"{repo[0]}{main}", f"{repo[0]}:environment:dev"}
+    )
+
+
+def dev_lock_only(policy: Any) -> bool:
+    """One statement: put and remove the lock files under mypaisa-agent/dev/ of one bucket, and nothing else (review
+    R2-f3 of MA-109)."""
+    if not isinstance(policy, str):
+        return False
+    stmts = as_list(json.loads(policy).get("Statement"))
+    if len(stmts) != 1 or not isinstance(stmts[0], dict):
+        return False
+    st = stmts[0]
+    resources = as_list(st.get("Resource"))
+    dev_locks = r"arn:aws:s3:::[a-z0-9][a-z0-9.-]*/mypaisa-agent/dev/\*\.tflock"
+    return (
+        not set(st) - {"Sid", "Effect", "Action", "Resource"}
+        and st.get("Effect") == "Allow"
+        and sorted(as_list(st.get("Action"))) == ["s3:DeleteObject", "s3:PutObject"]
+        and len(resources) == 1
+        and re.fullmatch(dev_locks, str(resources[0])) is not None
+    )
 
 
 def static_checks(bootstrap: dict, dev: dict, acct: str, dockerfile: str) -> list[tuple[bool, str]]:
@@ -369,13 +464,22 @@ def static_checks(bootstrap: dict, dev: dict, acct: str, dockerfile: str) -> lis
         if {"inline_policy", "managed_policy_arns"} & set(res.get("expressions", {}))
     ]
     out.append((not side, NO_ROLE_SIDE_POLICIES))
-    lock = one(bootstrap, "aws_iam_role_policy", name="mypaisa-bootstrap-ci-plan-lock")["values"]["policy"]
-    agent_lock = [
-        r for r in planned(bootstrap)
-        if r["type"] == "aws_iam_role_policy" and r["values"].get("role") == "mypaisa-dev-agent-readonly"
-        and r["values"].get("policy") == lock
+    agent_locks = [
+        r["values"] for r in planned(bootstrap)
+        if r["type"] == "aws_iam_role_policy" and r["values"].get("name") == AGENT_LOCK_POLICY
     ]  # fmt: skip
-    out.append((len(agent_lock) == 1, AGENT_LOCK))
+    agent_lock_held = len(agent_locks) == 1 and agent_locks[0].get("role") == AGENT_ROLE
+    out.append((agent_lock_held and dev_lock_only(agent_locks[0].get("policy")), AGENT_LOCK))
+
+    # The one role that puts an image (review R2-a2 of MA-109): assumable from main and the dev environment, the
+    # release's keep step, and nowhere else; and pushing to the one repository alone (the simulator's cases).
+    def trust_of(name: str) -> frozenset[str] | None:
+        return github_subjects(one(bootstrap, "aws_iam_role", name=name)["values"].get("assume_role_policy"))
+
+    image_trust, deploy_trust = trust_of(CI_IMAGE_ROLE), trust_of("mypaisa-ci-dev-deploy")
+    out.append((ci_image_trusted_as_meant(image_trust, deploy_trust), CI_IMAGE_TRUST))
+    image_inline = [r["values"].get("name") for p in plans for r in planned(p) if r["type"] == "aws_iam_role_policy" and r["values"].get("role") == CI_IMAGE_ROLE]  # noqa: E501
+    out.append((image_inline == [CI_IMAGE_POLICY] and not managed_on(plans, CI_IMAGE_ROLE), CI_IMAGE_POLICIES))
 
     # The image functions against the image (review R1-f1 of MA-109): no wrapper the image does not carry.
     functions = [r["values"] for r in planned(dev) if r["type"] == "aws_lambda_function"]
@@ -423,25 +527,170 @@ def strip_hcl_comments(text: str) -> str:
     return "\n".join(lines)
 
 
-def lambda_blocks(text: str) -> list[tuple[str, str]]:
-    """Each aws_lambda_function block of a Terraform file, comments out: (its name, its body)."""
+def resource_blocks(text: str, rtype: str) -> list[tuple[str, str]]:
+    """Each block of one resource type in a Terraform file, comments out: (its name, its body)."""
     text = strip_hcl_comments(text)
     found = []
-    for m in re.finditer(r'resource\s+"aws_lambda_function"\s+"([\w-]+)"\s*\{', text):
+    for m in re.finditer(rf'resource\s+"{rtype}"\s+"([\w-]+)"\s*\{{', text):
         depth, i = 1, m.end()
         while i < len(text) and depth:
             depth += {"{": 1, "}": -1}.get(text[i], 0)
             i += 1
         if depth:
-            raise Refused(f"aws_lambda_function.{m.group(1)} never closes")
+            raise Refused(f"{rtype}.{m.group(1)} never closes")
         found.append((m.group(1), text[m.end() : i - 1]))
     return found
 
 
+def lambda_blocks(text: str) -> list[tuple[str, str]]:
+    """Each aws_lambda_function block of a Terraform file, comments out: (its name, its body)."""
+    return resource_blocks(text, "aws_lambda_function")
+
+
+# --- The Dockerfile, read as Docker reads it (review R2-f1 of MA-109) -------------------------------------------------
+
+DOCKER_INSTRUCTIONS = frozenset({
+    "ADD", "ARG", "CMD", "COPY", "ENTRYPOINT", "ENV", "EXPOSE", "FROM", "HEALTHCHECK", "LABEL", "MAINTAINER", "ONBUILD",
+    "RUN", "SHELL", "STOPSIGNAL", "USER", "VOLUME", "WORKDIR",
+})  # fmt: skip
+
+# How a RUN puts a file at the wrapper's path: the last argument of cp, mv, install or ln; curl's or wget's output; a
+# redirect. A RUN that only reads, tests or runs the path does not put it there.
+_WRAPPER = re.escape(OTEL_WRAPPER)
+WRAPPER_WRITES = (
+    re.compile(rf"(?:^|[;&|(])\s*(?:cp|mv|install|ln)\s[^;&|]*?\s{_WRAPPER}(?=\s*(?:$|[;&|)]))"),
+    re.compile(rf"(?:^|\s)(?:-o|-O|--output|--output-document)(?:=|\s+){_WRAPPER}(?=\s|$|[;&|)])"),
+    re.compile(rf">>?\s*{_WRAPPER}(?=\s|$|[;&|)])"),
+)
+
+
+def dockerfile_instructions(dockerfile: str) -> list[tuple[str, str]]:
+    """Each instruction as (its keyword, its arguments), as Docker reads it: a comment line is dropped, inside a
+    continued instruction too, and a line ending in a backslash is joined to the next. A directive that changes the
+    escape character, a heredoc, a line that starts no instruction, or a file that ends mid-instruction is refused,
+    never read past (lesson 12)."""
+    out: list[tuple[str, str]] = []
+    pending, started = "", 0
+    for number, raw in enumerate(dockerfile.splitlines(), 1):
+        line = raw.strip()
+        if line.startswith("#"):
+            if not out and not pending and re.match(r"#\s*escape\s*=", line, re.IGNORECASE):
+                raise Refused(f"Dockerfile line {number} changes the escape character, which this reader does not take")
+            continue
+        if not line:
+            continue
+        started = started if pending else number
+        continued = line.endswith("\\")
+        pending = f"{pending} {line[:-1].strip() if continued else line}".strip()
+        if continued:
+            continue
+        keyword, _, args = pending.partition(" ")
+        keyword, args, pending = keyword.upper(), args.strip(), ""
+        if keyword not in DOCKER_INSTRUCTIONS:
+            raise Refused(f"Dockerfile line {started} starts no instruction this reader knows")
+        if keyword in ("RUN", "COPY", "ADD") and re.search(r"<<-?\s*['\"]?[A-Za-z_]", args):
+            raise Refused(f"Dockerfile line {started} holds a heredoc, which this reader does not take")
+        out.append((keyword, args))
+    if pending:
+        raise Refused(f"the Dockerfile ends inside the instruction that starts on line {started}")
+    return out
+
+
+def dockerfile_stages(dockerfile: str) -> list[tuple[str, str, list[tuple[str, str]]]]:
+    """Each build stage as (its name, or its number when it has none; the image or stage it is FROM; its instructions),
+    names lowercased as Docker matches them."""
+    stages: list[tuple[str, str, list[tuple[str, str]]]] = []
+    for keyword, args in dockerfile_instructions(dockerfile):
+        if keyword == "FROM":
+            words = [w for w in args.split() if not w.startswith("--")]
+            if len(words) == 3 and words[1].upper() == "AS":  # noqa: PLR2004
+                name = words[2].lower()
+            elif len(words) == 1:
+                name = str(len(stages))
+            else:
+                raise Refused("a FROM line this reader does not take")
+            stages.append((name, words[0].lower(), []))
+        elif stages:
+            stages[-1][2].append((keyword, args))
+        elif keyword != "ARG":
+            raise Refused(f"the Dockerfile has {keyword} before its first FROM")
+    return stages
+
+
+def stage_chain(stages: list[tuple[str, str, list[tuple[str, str]]]], target: str) -> list[tuple[str, str]]:
+    """The instructions that build one stage's image: its own, and those of each stage it is built FROM."""
+    by_name = {name: (base, instructions) for name, base, instructions in stages}
+    if target not in by_name:
+        raise Refused(f"the Dockerfile has no {target} stage")
+    chain: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    while target in by_name and target not in seen:
+        seen.add(target)
+        target, instructions = by_name[target]
+        chain += instructions
+    return chain
+
+
+def shell_code(args: str) -> str:
+    """A RUN's shell command without its shell comment: an unquoted # at its start or after a space ends it (Docker has
+    joined the continued lines, so the comment runs to the end)."""
+    quote = ""
+    for i, ch in enumerate(args):
+        if quote:
+            quote = "" if ch == quote and args[i - 1] != "\\" else quote
+        elif ch in "'\"":
+            quote = ch
+        elif ch == "#" and (i == 0 or args[i - 1].isspace()):
+            return args[:i]
+    return args
+
+
+def puts_wrapper(keyword: str, args: str) -> bool:
+    """Whether a COPY, ADD or RUN puts a file at the wrapper's path."""
+    if keyword in ("COPY", "ADD"):
+        try:
+            words = [str(w) for w in json.loads(args)] if args.startswith("[") else args.split()
+        except (ValueError, TypeError):
+            raise Refused(f"a {keyword} in a form this reader does not take") from None
+        paths = [w for w in words if not w.startswith("--")]
+        if len(paths) < 2:  # noqa: PLR2004
+            return False
+        *sources, dest = paths
+        named = any(s.rstrip("/").rsplit("/", 1)[-1] == OTEL_WRAPPER.rsplit("/", 1)[1] for s in sources)
+        return dest == OTEL_WRAPPER or (dest.rstrip("/") == "/opt" and named)
+    if keyword == "RUN":
+        command = shell_code(args)
+        return any(write.search(command) for write in WRAPPER_WRITES)
+    return False
+
+
+def dockerfile_has_wrapper(dockerfile: str) -> bool:
+    """Whether the lambda target carries the OpenTelemetry wrapper: a COPY, ADD or RUN in its stage, or a stage it is
+    built FROM, puts a file at /opt/otel-instrument. The path in an ENV, a comment, or a RUN that only reads it is not
+    the file (review R2-f1 of MA-109)."""
+    return any(puts_wrapper(k, a) for k, a in stage_chain(dockerfile_stages(dockerfile), LAMBDA_TARGET))
+
+
+def dockerfile_env_holds(dockerfile: str) -> bool:
+    """No stage sets AWS_LAMBDA_EXEC_WRAPPER unless it, or a stage it is built FROM, puts the wrapper's file there."""
+    stages = dockerfile_stages(dockerfile)
+    for name, _, instructions in stages:
+        sets = any(k == "ENV" and re.search(r"(?:^|\s)AWS_LAMBDA_EXEC_WRAPPER(?:=|\s|$)", a) for k, a in instructions)
+        if sets and not any(puts_wrapper(k, a) for k, a in stage_chain(stages, name)):
+            return False
+    return True
+
+
 def dockerfile_imports(dockerfile: str) -> set[str]:
-    """The modules the Dockerfile's `python3 -c "..."` checks import, by `import a.b` or `from a.b import c`."""
-    code = " ".join(re.findall(r'python3\s+-c\s+"([^"]*)"', dockerfile))
-    return set(re.findall(r"\bimport\s+([\w.]+)", code)) | set(re.findall(r"\bfrom\s+([\w.]+)\s+import\b", code))
+    """The modules the Dockerfile's `python3 -c "..."` checks import, by `import a.b` or `from a.b import c`: read from
+    RUN instructions alone, never a comment line, a RUN's shell comment, or a comment inside the Python."""
+    code = [
+        re.sub(r"#.*", "", found)
+        for keyword, args in dockerfile_instructions(dockerfile) if keyword == "RUN"
+        for found in re.findall(r'python3\s+-c\s+"([^"]*)"', shell_code(args))
+    ]  # fmt: skip
+    joined = " ".join(code)
+    return set(re.findall(r"\bimport\s+([\w.]+)", joined)) | set(re.findall(r"\bfrom\s+([\w.]+)\s+import\b", joined))
 
 
 def image_contract(tf_files: dict[str, str], dockerfile: str) -> list[tuple[bool, str]]:
@@ -452,7 +701,8 @@ def image_contract(tf_files: dict[str, str], dockerfile: str) -> list[tuple[bool
     if not imported:
         raise Refused('the Dockerfile has no python3 -c "import ..." check')
     wrapper = dockerfile_has_wrapper(dockerfile)
-    out: list[tuple[bool, str]] = []
+    out: list[tuple[bool, str]] = [(dockerfile_env_holds(dockerfile), DOCKERFILE_ENV_WRAPPER)]
+    functions = 0
     for file, text in sorted(tf_files.items()):
         for name, body in lambda_blocks(text):
             if not re.search(r'package_type\s*=\s*"Image"', body):
@@ -461,9 +711,10 @@ def image_contract(tf_files: dict[str, str], dockerfile: str) -> list[tuple[bool
             if not command or "." not in command.group(1):
                 raise Refused(f"{file}: aws_lambda_function.{name} runs an image but names no handler")
             module = command.group(1).rsplit(".", 1)[0]
+            functions += 1
             out.append((module in imported, f"{file}: aws_lambda_function.{name}'s handler module {module} is imported by the Dockerfile's check"))  # noqa: E501
             out.append((wrapper or not OTEL_SETTINGS.search(body), f"{file}: aws_lambda_function.{name} sets no wrapper and no OTEL_ setting while the Dockerfile has no {OTEL_WRAPPER}"))  # noqa: E501
-    if not out:
+    if not functions:
         raise Refused("no image function in the Terraform files: the check read nothing")
     return out
 
@@ -473,6 +724,128 @@ def image_check() -> int:
     results = image_contract(tf_files, (REPO / "Dockerfile").read_text())
     wrong = report(results)
     print(f"image check: {len(results)} checks, {wrong} wrong")
+    return 1 if wrong else 0
+
+
+# --- The image repository's lifecycle, offline (review R1-a1 and R2-a1 of MA-109) ----------------------------------
+
+
+def brace_spans(text: str, opening: str, closing: str) -> list[tuple[int, int]]:
+    """Every (open, close) index pair of one kind of bracket outside double-quoted strings."""
+    spans, stack, quoted, escaped = [], [], False, False
+    for i, ch in enumerate(text):
+        if quoted:
+            escaped = not escaped and ch == "\\"
+            quoted = escaped or ch != '"'
+        elif ch == '"':
+            quoted = True
+        elif ch == opening:
+            stack.append(i)
+        elif ch == closing:
+            if not stack:
+                raise Refused(f"a {closing} closes nothing")
+            spans.append((stack.pop(), i))
+    if stack or quoted:
+        raise Refused(f"a {opening} or a string never closes")
+    return spans
+
+
+def hcl_field(obj: str, name: str) -> str | None:
+    """One argument's expression in an HCL object, or None; an argument written twice is refused."""
+    hits = re.findall(rf"\b{name}\s*=\s*(\"[^\"]*\"|\[[^\]]*\]|[\w.]+(?:\s*\+\s*\d+)?)", obj)
+    if len(hits) > 1:
+        raise Refused(f"a lifecycle rule sets {name} twice")
+    return hits[0].strip() if hits else None
+
+
+def lifecycle_rules(text: str) -> list[dict[str, Any]]:
+    """The lifecycle rules of the repository's one aws_ecr_lifecycle_policy, comments out, each rule an object that sets
+    rulePriority, those written in a `[for i, x in [...] : {...}]` expression once for each element. A priority that is
+    not a number, or the for's index plus one, a template that is not the for's element, a rule with no selection, or
+    two rules with one priority is refused, never guessed (lesson 12)."""
+    blocks = resource_blocks(text, "aws_ecr_lifecycle_policy")
+    if len(blocks) != 1:
+        raise Refused(f"{ECR_FILE} has {len(blocks)} aws_ecr_lifecycle_policy blocks, not one")
+    body = blocks[0][1]
+    objects, lists = brace_spans(body, "{", "}"), brace_spans(body, "[", "]")
+    rules: list[dict[str, Any]] = []
+    for m in re.finditer(r"\brulePriority\b", body):
+        start, end = max(((o, c) for o, c in objects if o < m.start() < c), default=(-1, -1))
+        if start < 0:
+            raise Refused("a rulePriority outside any object")
+        obj = body[start : end + 1]
+        inner = [(o, c) for o, c in objects if start < o and c < end]
+        selection = re.search(r"\bselection\s*=\s*\{", obj)
+        if not selection:
+            raise Refused("a lifecycle rule has no selection")
+        sel_open = start + selection.end() - 1
+        sel = body[sel_open : next(c for o, c in inner if o == sel_open) + 1]
+        fields = {f: hcl_field(sel, f) for f in ("tagStatus", "tagPrefixList", "countType", "countNumber")}
+        priority = hcl_field(obj[: selection.start()] + obj[sel_open - start + len(sel) :], "rulePriority")
+        if None in (fields["tagStatus"], fields["countType"], fields["countNumber"], priority):
+            raise Refused("a lifecycle rule lacks its priority, tagStatus, countType or countNumber")
+        if not re.fullmatch(r"\d+", str(fields["countNumber"])):
+            raise Refused("a lifecycle rule's countNumber is not a number")
+
+        # The innermost list around the rule: a for expression repeats it once for each element.
+        around = max(((o, c) for o, c in lists if o < start and end < c), default=None)
+        head = body[around[0] + 1 : start] if around else ""
+        each: list[tuple[int, str]] = [(0, "")]
+        index = element = None
+        if re.match(r"\s*for\b", head):
+            loop = re.fullmatch(r'\s*for\s+(\w+)\s*,\s*(\w+)\s+in\s+\[((?:\s*"[^"]*"\s*,?)*)\]\s*:\s*', head)
+            if not loop:
+                raise Refused("a for expression this reader does not take")
+            index, element = loop.group(1), loop.group(2)
+            each = list(enumerate(re.findall(r'"([^"]*)"', loop.group(3))))
+        number = re.fullmatch(r"(?:(\w+)\s*\+\s*)?(\d+)", str(priority))
+        if not number or (number.group(1) is not None and number.group(1) != index):
+            raise Refused("a rulePriority this reader cannot work out")
+        for k, value in each:
+            prefixes = re.findall(r'"([^"]*)"', fields["tagPrefixList"] or "")
+            if element:
+                prefixes = [p.replace(f"${{{element}}}", value) for p in prefixes]
+            if any("${" in p for p in prefixes):
+                raise Refused("a tag prefix with a template this reader does not take")
+            rules.append({
+                "priority": int(number.group(2)) + (k if number.group(1) else 0),
+                "tagStatus": str(fields["tagStatus"]).strip('"'),
+                "prefixes": prefixes,
+                "countType": str(fields["countType"]).strip('"'),
+                "countNumber": int(str(fields["countNumber"])),
+            })  # fmt: skip
+    if not rules:
+        raise Refused("the lifecycle policy has no rule: the check read nothing")
+    priorities = [r["priority"] for r in rules]
+    if len(set(priorities)) != len(priorities):
+        raise Refused("two lifecycle rules share a rulePriority")
+    return rules
+
+
+def ecr_contract(text: str) -> list[tuple[bool, str]]:
+    """The image an environment runs is kept (review R1-a1 of MA-109): one rule selects the tagged live- images, ahead
+    of every other rule that can select a tagged image (ECR never lets a later rule expire an image an earlier rule
+    selected), counting at least fifty of them, never their age."""
+    rules = lifecycle_rules(text)
+    live = [r for r in rules if r["tagStatus"] == "tagged" and r["prefixes"] == [LIVE_PREFIX]]
+    if len(live) != 1:
+        return [(False, ECR_LIVE_ONE)]
+    rule = live[0]
+    others = [r for r in rules if r is not rule and r["tagStatus"] in ("tagged", "any")]
+    if not others:
+        raise Refused("no other rule selects a tagged image: the check read nothing")
+    return [
+        (True, ECR_LIVE_ONE),
+        (all(rule["priority"] < r["priority"] for r in others), ECR_LIVE_FIRST),
+        (rule["countType"] == "imageCountMoreThan", ECR_LIVE_COUNTS),
+        (rule["countNumber"] >= LIVE_KEEP_AT_LEAST, ECR_LIVE_KEEPS),
+    ]
+
+
+def ecr_check() -> int:
+    results = ecr_contract((REPO / ECR_FILE).read_text())
+    wrong = report(results)
+    print(f"ecr check: {len(results)} checks, {wrong} wrong")
     return 1 if wrong else 0
 
 
@@ -536,7 +909,7 @@ def cases(acct: str) -> list[Case]:
         ("developer", "iam:CreateLoginProfile", f"arn:aws:iam::{acct}:user/{OWNER_USER}", {}, denied),
         ("ci-dev-deploy", "iam:UpdateAssumeRolePolicy", f"arn:aws:iam::{acct}:role/mypaisa-admin", {}, denied),
         ("ci-dev-deploy", "iam:AttachUserPolicy", f"arn:aws:iam::{acct}:user/{OWNER_USER}", {}, denied),
-        # The image repository prod runs from (MA-237): dev's principals pull, and never remove, replace or re-keep.
+        # The image repository prod runs from (MA-237): dev's principals pull, and never put, remove, replace or re-keep.
         ("developer", "ecr:BatchDeleteImage", repo, {}, denied),
         ("developer", "ecr:SetRepositoryPolicy", repo, {}, denied),
         ("developer", "ecr:PutLifecyclePolicy", repo, {}, denied),
@@ -548,13 +921,30 @@ def cases(acct: str) -> list[Case]:
         ("ci-dev-deploy", "ecr:PutImageTagMutability", repo, {}, denied),
         ("ci-dev-deploy", "ecr:BatchGetImage", repo, {}, allowed),
         ("ci-dev-deploy", "ecr:GetDownloadUrlForLayer", repo, {}, allowed),
-        # ci-dev-deploy alone may put an image, for the release's live-dev-<sha> tag on the digest it deploys (review
-        # R1-a1 of MA-109); every other role dev's stack makes, inside dev's boundary, may not.
-        ("ci-dev-deploy", "ecr:PutImage", repo, {}, allowed),
         ("ci-dev-deploy", "ecr:DescribeImages", repo, {}, allowed),
+        # No guarded principal puts an image, ci-dev-deploy included (review R2-a2 of MA-109): ECR has no condition key
+        # for a tag, so a put could take a future lambda-<sha> tag first or fill a target's last five. mypaisa-ci-image
+        # alone puts, the release's live-dev-<sha> tag included (below).
+        ("ci-dev-deploy", "ecr:PutImage", repo, {}, denied),
         ("dev-stack", "ecr:PutImage", repo, {}, denied),
         ("dev-stack", "ecr:BatchDeleteImage", repo, {}, denied),
         ("dev-stack", "ecr:BatchGetImage", repo, {}, allowed),
+        # mypaisa-ci-image on its own policy: it pushes to the one repository and does nothing else in the account.
+        ("ci-image", "ecr:PutImage", repo, {}, allowed),
+        ("ci-image", "ecr:BatchGetImage", repo, {}, allowed),
+        ("ci-image", "ecr:DescribeImages", repo, {}, allowed),
+        ("ci-image", "ecr:GetAuthorizationToken", "*", {}, allowed),
+        ("ci-image", "ecr:PutImage", f"arn:aws:ecr:us-east-1:{acct}:repository/wealth-tracker", {}, IMPLICIT),
+        ("ci-image", "ecr:BatchDeleteImage", repo, {}, IMPLICIT),
+        ("ci-image", "ecr:DeleteRepository", repo, {}, IMPLICIT),
+        ("ci-image", "ecr:PutLifecyclePolicy", repo, {}, IMPLICIT),
+        ("ci-image", "ecr:SetRepositoryPolicy", repo, {}, IMPLICIT),
+        ("ci-image", "ecr:PutImageTagMutability", repo, {}, IMPLICIT),
+        ("ci-image", "ssm:GetParameter", dev_param, {}, IMPLICIT),
+        ("ci-image", "s3:GetObject", "arn:aws:s3:::wealth-tracker-tfstate/mypaisa-agent/dev/infra.tfstate", {}, IMPLICIT),
+        ("ci-image", "lambda:UpdateFunctionCode", f"arn:aws:lambda:us-east-1:{acct}:function:mypaisa-dev-auth", {}, IMPLICIT),
+        ("ci-image", "iam:PassRole", f"arn:aws:iam::{acct}:role/mypaisa-dev-auth", {}, IMPLICIT),
+        ("ci-image", "sts:AssumeRole", f"arn:aws:iam::{acct}:role/mypaisa-admin", {}, IMPLICIT),
         # No group, the door around the guard to the owner (review R1-f3 of MA-109).
         *[
             (who, action, resource, {}, denied)
@@ -615,13 +1005,16 @@ def cases(acct: str) -> list[Case]:
     ]
     # The agents' role carries ci-plan's denies, the same document (MA-415): every content case holds for it too.
     agents = [("agent-readonly", a, r, c, w) for (_, a, r, c, w) in read_only]
-    # And ci-plan's state lock, on its own (review R1-f4 of MA-109): the lock files and nothing else.
+    # And its own state lock (review R1-f4 of MA-109): dev's lock files and nothing else, never prod's (R2-f3).
     dev_state = f"{state}/mypaisa-agent/dev/infra.tfstate"
     lock = [
         ("agent-lock", "s3:PutObject", f"{dev_state}.tflock", {}, allowed),
         ("agent-lock", "s3:DeleteObject", f"{dev_state}.tflock", {}, allowed),
         ("agent-lock", "s3:PutObject", dev_state, {}, IMPLICIT),
         ("agent-lock", "s3:DeleteObject", f"{state}/mypaisa-agent/prod/infra.tfstate", {}, IMPLICIT),
+        ("agent-lock", "s3:PutObject", f"{state}/mypaisa-agent/prod/infra.tfstate.tflock", {}, IMPLICIT),
+        ("agent-lock", "s3:DeleteObject", f"{state}/mypaisa-agent/prod/infra.tfstate.tflock", {}, IMPLICIT),
+        ("agent-lock", "s3:PutObject", f"{state}/mypaisa-agent/bootstrap/infra.tfstate.tflock", {}, IMPLICIT),
         ("agent-lock", "s3:PutObject", f"{state}/wealth-tracker/prod.tfstate.tflock", {}, IMPLICIT),
     ]
     return guard + read_only + agents + lock
@@ -728,9 +1121,19 @@ def dev_cases(acct: str, local_pool: str, dev_pool: str) -> list[Case]:
 # --- The simulator ----------------------------------------------------------------------------------------------------
 
 
-def simulate(
-    policies: list[str], action: str, resource: str, context: dict[str, tuple[str, str]], boundary: str | None = None
+def simulate(  # noqa: PLR0913
+    policies: list[str],
+    action: str,
+    resource: str,
+    context: dict[str, tuple[str, str]],
+    boundary: str | None = None,
+    *,
+    label: str,
+    run_cmd: Callable[..., subprocess.CompletedProcess] = subprocess.run,
 ) -> str:
+    """The simulator's decision on one case. A refusal or a timeout names the case by `label`, its placeholder text, and
+    at most the error's code: never the resource, which carries the account, nor the CLI's message, which may repeat it
+    (review R2-a6 of MA-109)."""
     # The policies go in as JSON text: the CLI does not expand file:// inside a list argument.
     cmd = [
         "aws", "iam", "simulate-custom-policy",
@@ -748,13 +1151,14 @@ def simulate(
     # A call that hangs is tried once more, then fails the check with its case named, never a bare traceback.
     for attempt in (1, 2):
         try:
-            run = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=60)
+            run = run_cmd(cmd, check=False, capture_output=True, text=True, timeout=60)
             break
         except subprocess.TimeoutExpired:
             if attempt == 2:  # noqa: PLR2004
-                raise Refused(f"the simulator did not answer {action} on {resource} within 60 s, twice") from None
+                raise Refused(f"the simulator did not answer {label} within 60 s, twice") from None
     if run.returncode != 0:
-        raise Refused(f"the simulator refused {action} on {resource}: {run.stderr.strip()}")
+        code = re.search(r"An error occurred \(([A-Za-z]+)\)", run.stderr or "")
+        raise Refused(f"the simulator refused {label}" + (f" ({code.group(1)})" if code else ""))
     return json.loads(run.stdout)["EvaluationResults"][0]["EvalDecision"]
 
 
@@ -778,8 +1182,12 @@ def check(bootstrap: dict, dev: dict) -> int:
     principals["trigger-local"] = (role_policies(dev, TRIGGER_ROLES["local"], stand_ins), boundary)
     # Any other role dev's stack makes: whatever it is given, inside dev's boundary.
     principals["dev-stack"] = ([json.dumps(ALLOW_ALL)], boundary)
-    agent_lock = one(bootstrap, "aws_iam_role_policy", name="mypaisa-bootstrap-agent-readonly-lock")["values"]["policy"]
+    agent_lock = one(bootstrap, "aws_iam_role_policy", name=AGENT_LOCK_POLICY)["values"]["policy"]
     principals["agent-lock"] = ([agent_lock], None)
+    image_push = one(bootstrap, "aws_iam_role_policy", name=CI_IMAGE_POLICY)["values"]["policy"]
+    if not isinstance(image_push, str):
+        raise Refused(f"the bootstrap plan does not know {CI_IMAGE_POLICY} yet: plan again once the repository exists")
+    principals["ci-image"] = ([image_push], None)
 
     statics = static_checks(bootstrap, dev, acct, (REPO / "Dockerfile").read_text())
     wrong = report(statics)
@@ -791,7 +1199,7 @@ def check(bootstrap: dict, dev: dict) -> int:
         raise Refused("the cases shown and the cases run differ in number")
     for (role, action, resource, context, want), (_, _, label, shown_context, _) in zip(all_cases, shown, strict=True):
         policies, limit = principals[role]
-        got = simulate(policies, action, resource, context, limit)
+        got = simulate(policies, action, resource, context, limit, label=f"{role} {action} {label}")
         ok = got == want
         wrong += not ok
         ctx = ", ".join(f"{k}={v}" for k, (_, v) in shown_context.items()) or "no context"
@@ -865,10 +1273,17 @@ def _dev_plan(resources: list[str | None], refs: list[str], extra_unknown: dict 
 
 
 FIXTURE_ACCT = "111122223333"
-NO_WRAPPER_DOCKERFILE = (
-    'RUN python3 -c "import mypaisa_agent.api.app; from mypaisa_agent.handlers.cognito import handler"\n'
-)
-WRAPPER_DOCKERFILE = NO_WRAPPER_DOCKERFILE + f"COPY --from=otel {OTEL_WRAPPER} {OTEL_WRAPPER}\n"
+FIXTURE_REPO_SUBJECT = "repo:owner@1/repo@2"
+FIXTURE_IMPORT_CHECK = 'RUN python3 -c "import mypaisa_agent.api.app; from mypaisa_agent.handlers.cognito import handler"\n'
+
+
+def _dockerfile(build: str = FIXTURE_IMPORT_CHECK, lambda_stage: str = "") -> str:
+    """A Dockerfile with a build stage and the lambda target, as the repository's is laid out."""
+    return f"FROM base AS build\n{build}FROM base AS lambda\nCOPY --from=build /opt/pkg /var/task\n{lambda_stage}"
+
+
+NO_WRAPPER_DOCKERFILE = _dockerfile()
+WRAPPER_DOCKERFILE = _dockerfile(lambda_stage=f"COPY --from=otel {OTEL_WRAPPER} {OTEL_WRAPPER}\n")
 GOOD_IMAGE_TF = """# A comment may say OTEL_ or /opt/otel-instrument: comments are not configuration.
 resource "aws_lambda_function" "auth" {
   package_type = "Image"
@@ -909,13 +1324,31 @@ def _trust(principal: str, condition: dict | None) -> str:
 FIXTURE_MFA = {"Bool": {"aws:MultiFactorAuthPresent": "true"}}
 
 
+def _github_trust(subjects: list[str], test: str = "StringEquals") -> str:
+    """A CI role's trust as aws_iam_policy_document writes it: GitHub's provider, its audience and the subjects."""
+    return json.dumps({"Version": "2012-10-17", "Statement": [{
+        "Effect": "Allow",
+        "Action": "sts:AssumeRoleWithWebIdentity",
+        "Principal": {"Federated": f"arn:aws:iam::{FIXTURE_ACCT}:oidc-provider/token.actions.githubusercontent.com"},
+        "Condition": {test: {GITHUB_AUD: "sts.amazonaws.com", GITHUB_SUB: subjects}},
+    }]})  # fmt: skip
+
+
+FIXTURE_DEV_SUBJECTS = [f"{FIXTURE_REPO_SUBJECT}:ref:refs/heads/main", f"{FIXTURE_REPO_SUBJECT}:environment:dev"]
+
+
+def _lock(resources: Any) -> str:
+    return json.dumps({"Statement": [{"Effect": "Allow", "Action": ["s3:PutObject", "s3:DeleteObject"], "Resource": resources}]})  # noqa: E501
+
+
 def _static_fixture() -> tuple[dict, dict]:
     """A bootstrap plan and a dev plan, cut down to what static_checks reads, that pass every check."""
     acct = FIXTURE_ACCT
     owner = f"arn:aws:iam::{acct}:user/{OWNER_USER}"
     boundary = f"arn:aws:iam::{acct}:policy/mypaisa-dev-boundary"
     admin, read_only = "arn:aws:iam::aws:policy/AdministratorAccess", "arn:aws:iam::aws:policy/ReadOnlyAccess"
-    lock = json.dumps({"Statement": [{"Effect": "Allow", "Action": ["s3:PutObject", "s3:DeleteObject"], "Resource": "*.tflock"}]})  # noqa: E501
+    lock = _lock("arn:aws:s3:::wealth-tracker-tfstate/mypaisa-agent/*.tflock")
+    dev_lock = _lock("arn:aws:s3:::wealth-tracker-tfstate/mypaisa-agent/dev/*.tflock")
     fresh = {**FIXTURE_MFA, "NumericLessThan": {"aws:MultiFactorAuthAge": "3600"}}
     bootstrap = {
         "planned_values": {"root_module": {"resources": [
@@ -928,7 +1361,10 @@ def _static_fixture() -> tuple[dict, dict]:
             _res("aws_iam_role_policy_attachment.agent_readonly_read", "aws_iam_role_policy_attachment", role="mypaisa-dev-agent-readonly", policy_arn=read_only),  # noqa: E501
             _res("aws_iam_role_policy_attachment.developer_admin", "aws_iam_role_policy_attachment", role="mypaisa-dev-developer", policy_arn=admin),  # noqa: E501
             _res("aws_iam_role_policy.ci_plan_lock", "aws_iam_role_policy", name="mypaisa-bootstrap-ci-plan-lock", role="mypaisa-ci-plan", policy=lock),  # noqa: E501
-            _res("aws_iam_role_policy.agent_readonly_lock", "aws_iam_role_policy", name="mypaisa-bootstrap-agent-readonly-lock", role="mypaisa-dev-agent-readonly", policy=lock),  # noqa: E501
+            _res("aws_iam_role_policy.agent_readonly_lock", "aws_iam_role_policy", name=AGENT_LOCK_POLICY, role=AGENT_ROLE, policy=dev_lock),  # noqa: E501
+            _res('aws_iam_role.ci["dev-deploy"]', "aws_iam_role", name="mypaisa-ci-dev-deploy", assume_role_policy=_github_trust(FIXTURE_DEV_SUBJECTS)),  # noqa: E501
+            _res("aws_iam_role.ci_image", "aws_iam_role", name=CI_IMAGE_ROLE, assume_role_policy=_github_trust(FIXTURE_DEV_SUBJECTS)),  # noqa: E501
+            _res("aws_iam_role_policy.ci_image_push", "aws_iam_role_policy", name=CI_IMAGE_POLICY, role=CI_IMAGE_ROLE, policy="{}"),  # noqa: E501
         ]}},
         "configuration": {"root_module": {"resources": [
             {"address": f"aws_iam_role.{n}", "type": "aws_iam_role", "expressions": {"name": {"constant_value": n}}}
@@ -1116,6 +1552,18 @@ def selftest() -> int:
         ("managed_policy_arns on the admin role", configure(0, "aws_iam_role.admin", "managed_policy_arns"), [NO_ROLE_SIDE_POLICIES]),
         ("the admin's trust with no MFA age", set_values(0, "aws_iam_role.admin", assume_role_policy=_trust(owner_arn, mfa)), [ADMIN_FRESH_MFA]),  # noqa: E501
         ("the agents' role without the state lock", drop(0, lambda r: r["address"] != "aws_iam_role_policy.agent_readonly_lock"), [AGENT_LOCK]),  # noqa: E501
+        ("the agents' role on ci-plan's lock, prod's lock files included (R2-f3)", set_values(0, "aws_iam_role_policy.agent_readonly_lock", policy=_lock("arn:aws:s3:::wealth-tracker-tfstate/mypaisa-agent/*.tflock")), [AGENT_LOCK]),  # noqa: E501
+        ("the agents' lock with prod's lock file beside dev's", set_values(0, "aws_iam_role_policy.agent_readonly_lock", policy=_lock(["arn:aws:s3:::wealth-tracker-tfstate/mypaisa-agent/dev/*.tflock", "arn:aws:s3:::wealth-tracker-tfstate/mypaisa-agent/prod/infra.tfstate.tflock"])), [AGENT_LOCK]),  # noqa: E501
+        ("the agents' lock that may also read an object", set_values(0, "aws_iam_role_policy.agent_readonly_lock", policy=json.dumps({"Statement": [{"Effect": "Allow", "Action": ["s3:PutObject", "s3:DeleteObject", "s3:GetObject"], "Resource": "arn:aws:s3:::wealth-tracker-tfstate/mypaisa-agent/dev/*.tflock"}]})), [AGENT_LOCK]),  # noqa: E501
+        ("ci-image trusted from main alone, so the release's dev job cannot keep (R2-a2)", set_values(0, "aws_iam_role.ci_image", assume_role_policy=_github_trust(FIXTURE_DEV_SUBJECTS[:1])), [CI_IMAGE_TRUST]),  # noqa: E501
+        ("ci-image trusted from prod's environment too", set_values(0, "aws_iam_role.ci_image", assume_role_policy=_github_trust([*FIXTURE_DEV_SUBJECTS, f"{FIXTURE_REPO_SUBJECT}:environment:prod"])), [CI_IMAGE_TRUST]),  # noqa: E501
+        ("ci-image trusted from pull requests in place of dev", set_values(0, "aws_iam_role.ci_image", assume_role_policy=_github_trust([FIXTURE_DEV_SUBJECTS[0], f"{FIXTURE_REPO_SUBJECT}:pull_request"])), [CI_IMAGE_TRUST]),  # noqa: E501
+        ("ci-image trusted from any ref by StringLike", set_values(0, "aws_iam_role.ci_image", assume_role_policy=_github_trust([f"{FIXTURE_REPO_SUBJECT}:*"], "StringLike")), [CI_IMAGE_TRUST]),  # noqa: E501
+        ("ci-image trusted from another repository's dev environment", set_values(0, "aws_iam_role.ci_image", assume_role_policy=_github_trust([FIXTURE_DEV_SUBJECTS[0], "repo:other@9/repo@8:environment:dev"])), [CI_IMAGE_TRUST]),  # noqa: E501
+        ("ci-image trusted from a wildcard repository, as ci-dev-deploy", lambda b, d: [set_values(0, a, assume_role_policy=_github_trust(["repo:*:ref:refs/heads/main", "repo:*:environment:dev"]))(b, d) for a in ("aws_iam_role.ci_image", 'aws_iam_role.ci["dev-deploy"]')], [CI_IMAGE_TRUST]),  # noqa: E501
+        ("a managed policy on ci-image", add_to(0, "aws_iam_role_policy_attachment", role=CI_IMAGE_ROLE, policy_arn=admin_arn), [CI_IMAGE_POLICIES]),  # noqa: E501
+        ("a second inline policy on ci-image", add_to(0, "aws_iam_role_policy", role=CI_IMAGE_ROLE, name="more", policy="{}"), [CI_IMAGE_POLICIES]),  # noqa: E501
+        ("Application Signals on a trigger role while the image has no wrapper (R2-f6)", attach(TRIGGER_ROLES["dev"], "arn:aws:iam::aws:policy/CloudWatchLambdaApplicationSignalsExecutionRolePolicy"), [trigger_dev]),  # noqa: E501
         ("the wrapper on an image function while the image has none", env_adds("AWS_LAMBDA_EXEC_WRAPPER"), [NO_WRAPPER_WITHOUT_LAYER]),  # noqa: E501
         ("an OTEL_ setting on an image function while the image has none", env_adds("OTEL_SERVICE_NAME"), [NO_WRAPPER_WITHOUT_LAYER]),  # noqa: E501
         ("the wrapper once the image carries it", env_adds("AWS_LAMBDA_EXEC_WRAPPER"), [], WRAPPER_DOCKERFILE),
@@ -1140,28 +1588,129 @@ def selftest() -> int:
 
     expect("a planted password, key and address never reach the output", nothing_planted_printed)
 
+    # The simulator's refusals name the case's placeholder, never the resource or the account (review R2-a6 of MA-109).
+    real_arn = f"arn:aws:ssm:us-east-1:{FIXTURE_ACCT}:parameter/mypaisa-agent/prod/anthropic/api_key"
+    placeholder = "developer ssm:GetParameter arn:aws:ssm:us-east-1:<acct>:parameter/mypaisa-agent/prod/anthropic/api_key"
+
+    def cli_refuses(*_args: Any, **_kwargs: Any) -> subprocess.CompletedProcess:
+        stderr = f"An error occurred (InvalidInput) when calling the SimulateCustomPolicy operation: bad {real_arn}"
+        return subprocess.CompletedProcess(args=["aws"], returncode=254, stdout="", stderr=stderr)
+
+    def cli_hangs(*_args: Any, **_kwargs: Any) -> subprocess.CompletedProcess:
+        raise subprocess.TimeoutExpired(cmd="aws", timeout=60)
+
+    def refusal_shows_placeholder(runner: Callable[..., subprocess.CompletedProcess]) -> bool:
+        try:
+            simulate(["{}"], "ssm:GetParameter", real_arn, {}, None, label=placeholder, run_cmd=runner)
+        except Refused as exc:
+            return placeholder in str(exc) and FIXTURE_ACCT not in str(exc) and real_arn not in str(exc)
+        return False
+
+    expect("simulate: a refusal names the case's placeholder, never the account or the ARN", lambda: refusal_shows_placeholder(cli_refuses))  # noqa: E501
+    expect("simulate: a timeout names the case's placeholder, never the account or the ARN", lambda: refusal_shows_placeholder(cli_hangs))  # noqa: E501
+
     # The image functions against the Dockerfile (review R1-f1 of MA-109), the repository's own files first: they fail
     # without the fix (the triggers merged the OpenTelemetry environment; the image check imported the api alone).
     def contract_wrong(tf: str, dockerfile: str = NO_WRAPPER_DOCKERFILE) -> list[str]:
         return [label for held, label in image_contract({"m.tf": tf}, dockerfile) if not held]
 
-    def repo_contract() -> bool:
-        tf_files = {str(p.relative_to(REPO)): p.read_text() for p in (REPO / "infra" / "modules").rglob("*.tf")}
-        return all(held for held, _ in image_contract(tf_files, (REPO / "Dockerfile").read_text()))
+    tf_files = {str(p.relative_to(REPO)): p.read_text() for p in sorted((REPO / "infra" / "modules").rglob("*.tf"))}
+    repo_dockerfile = (REPO / "Dockerfile").read_text()
+
+    def mutated(text: str, old: str, new: str) -> str:
+        """A copy of a file with one change; an anchor not found exactly once fails the case, never passes it
+        (lesson 16)."""
+        if text.count(old) != 1:
+            raise AssertionError(f"the mutation's anchor is in the file {text.count(old)} times, not once")
+        return text.replace(old, new)
+
+    def repo_wrong(dockerfile: str, tf: dict[str, str] | None = None) -> list[str]:
+        return [label for held, label in image_contract(tf or tf_files, dockerfile) if not held]
 
     wrapped_tf = GOOD_IMAGE_TF.replace("variables = { MYPAISA_ENVIRONMENT = var.env }", 'variables = merge(local.otel_environment["auth"], {})')  # noqa: E501
-    no_handler_import = 'RUN python3 -c "import mypaisa_agent.api.app"\n'
-    expect("image: the repository's own Terraform and Dockerfile hold", repo_contract)
+    no_handler_import = _dockerfile('RUN python3 -c "import mypaisa_agent.api.app"\n')
+    handler_wrong = "aws_lambda_function.auth's handler module mypaisa_agent.handlers.cognito is imported by the Dockerfile's check"  # noqa: E501
+    expect("image: the repository's own Terraform and Dockerfile hold", lambda: repo_wrong(repo_dockerfile) == [])
     expect("image: an image function, a comment and a zip function's wrapper aside, holds", lambda: contract_wrong(GOOD_IMAGE_TF) == [])  # noqa: E501
     expect("image: the OpenTelemetry environment on an image function without the wrapper is WRONG", lambda: [w.split(": ", 1)[1] for w in contract_wrong(wrapped_tf)] == [f"aws_lambda_function.auth sets no wrapper and no OTEL_ setting while the Dockerfile has no {OTEL_WRAPPER}"])  # noqa: E501
     expect("image: the same holds once the Dockerfile carries the wrapper", lambda: contract_wrong(wrapped_tf, WRAPPER_DOCKERFILE) == [])  # noqa: E501
     expect("image: the wrapper in a Dockerfile comment does not count", lambda: len(contract_wrong(wrapped_tf, NO_WRAPPER_DOCKERFILE + f"# COPY {OTEL_WRAPPER}\n")) == 1)  # noqa: E501
-    expect("image: a handler the Dockerfile does not import is WRONG", lambda: [w.split(": ", 1)[1] for w in contract_wrong(GOOD_IMAGE_TF, no_handler_import)] == ["aws_lambda_function.auth's handler module mypaisa_agent.handlers.cognito is imported by the Dockerfile's check"])  # noqa: E501
+    expect("image: a handler the Dockerfile does not import is WRONG", lambda: [w.split(": ", 1)[1] for w in contract_wrong(GOOD_IMAGE_TF, no_handler_import)] == [handler_wrong])  # noqa: E501
+
+    # Review R2-f1's three mutated copies of the repository's own files: each passed the old reader.
+    env_line = f"ENV AWS_LAMBDA_EXEC_WRAPPER={OTEL_WRAPPER}\n"
+    lambda_from = next(line for line in repo_dockerfile.splitlines(keepends=True) if re.match(r"FROM\s.*\sAS\s+lambda\s*$", line, re.I))  # noqa: E501
+    env_no_layer = mutated(repo_dockerfile, lambda_from, lambda_from + env_line)
+    auth_tf = "infra/modules/mypaisa/auth_lambda.tf"
+    tf_wrapped = {**tf_files, auth_tf: mutated(tf_files[auth_tf], "MYPAISA_ENVIRONMENT      = var.env", f'MYPAISA_ENVIRONMENT      = var.env\n      AWS_LAMBDA_EXEC_WRAPPER  = "{OTEL_WRAPPER}"')}  # noqa: E501
+    import_check = next(line for line in repo_dockerfile.splitlines(keepends=True) if "python3 -c" in line and line.startswith("RUN"))  # noqa: E501
+    handler_import = "from mypaisa_agent.handlers.cognito import handler; assert callable(handler)"
+    import_commented = mutated(repo_dockerfile, import_check, f'# python3 -c "{handler_import}"\n' + mutated(import_check, f"; {handler_import}", ""))  # noqa: E501
+    expect("image: R2-f1 (1) ENV AWS_LAMBDA_EXEC_WRAPPER with no layer is WRONG", lambda: repo_wrong(env_no_layer) == [DOCKERFILE_ENV_WRAPPER])  # noqa: E501
+    expect("image: R2-f1 (2) the wrapper in both the ENV and the Terraform is WRONG twice", lambda: [w.split(": ", 1)[-1] for w in repo_wrong(env_no_layer, tf_wrapped)] == [DOCKERFILE_ENV_WRAPPER, f"aws_lambda_function.auth sets no wrapper and no OTEL_ setting while the Dockerfile has no {OTEL_WRAPPER}"])  # noqa: E501
+    expect("image: R2-f1 (3) the handler's import moved into a comment is WRONG", lambda: [w.split(": ", 1)[-1] for w in repo_wrong(import_commented)] == [handler_wrong])  # noqa: E501
+
+    # What puts the file, and what does not; where the file must be put; and what the reader refuses.
+    def wrapper_seen(lambda_stage: str, build: str = FIXTURE_IMPORT_CHECK) -> bool:
+        return dockerfile_has_wrapper(_dockerfile(build, lambda_stage))
+
+    for name, stage, seen in (
+        ("COPY to the path", f"COPY --from=otel {OTEL_WRAPPER} {OTEL_WRAPPER}\n", True),
+        ("ADD to the path", f"ADD otel/otel-instrument {OTEL_WRAPPER}\n", True),
+        ("COPY of the file into /opt/", "COPY --chmod=755 layer/otel-instrument /opt/\n", True),
+        ("COPY in exec form", f'COPY ["layer/otel-instrument", "{OTEL_WRAPPER}"]\n', True),
+        ("RUN cp to the path", f"RUN cp /tmp/otel/otel-instrument {OTEL_WRAPPER} && chmod +x {OTEL_WRAPPER}\n", True),
+        ("RUN curl -o the path, continued", f"RUN curl -fsSL \\\n    -o {OTEL_WRAPPER} https://example.invalid/x\n", True),
+        ("ENV naming the path", f"ENV AWS_LAMBDA_EXEC_WRAPPER={OTEL_WRAPPER}\n", False),
+        ("RUN that only tests the path", f"RUN test -x {OTEL_WRAPPER}\n", False),
+        ("RUN that copies the path elsewhere", f"RUN cp {OTEL_WRAPPER} /tmp/x\n", False),
+        ("RUN that puts it only in a shell comment", f"RUN true # cp x {OTEL_WRAPPER}\n", False),
+        ("COPY to another path", "COPY layer/otel-instrument /opt/otel/\n", False),
+        ("COPY of the whole layer into /opt/", "COPY --from=otel /opt/ /opt/\n", False),
+        ("a comment line inside a continued RUN", f"RUN true \\\n# cp x {OTEL_WRAPPER}\n    && true\n", False),
+    ):
+        expect(f"image: the wrapper by {name}: {'seen' if seen else 'not seen'}", lambda s=stage, w=seen: wrapper_seen(s) is w)  # noqa: E501
+    expect("image: the wrapper put only in the build stage is not the lambda image's", lambda: wrapper_seen("", FIXTURE_IMPORT_CHECK + f"COPY otel-instrument {OTEL_WRAPPER}\n") is False)  # noqa: E501
+    expect("image: the wrapper put in a stage the lambda target is built FROM counts", lambda: dockerfile_has_wrapper(f"FROM base AS otel\nCOPY x {OTEL_WRAPPER}\nFROM otel AS lambda\n" + FIXTURE_IMPORT_CHECK))  # noqa: E501
+    expect("image: ENV AWS_LAMBDA_EXEC_WRAPPER beside the file holds", lambda: dockerfile_env_holds(_dockerfile(lambda_stage=f"COPY x {OTEL_WRAPPER}\n{env_line}")))  # noqa: E501
+    expect("image: ENV AWS_LAMBDA_EXEC_WRAPPER in a continued ENV is seen", lambda: dockerfile_env_holds(_dockerfile(lambda_stage=f"ENV A=1 \\\n    AWS_LAMBDA_EXEC_WRAPPER={OTEL_WRAPPER}\n")) is False)  # noqa: E501
+    expect("image: ENV AWS_LAMBDA_EXEC_WRAPPER in the stream stage with no file is WRONG", lambda: dockerfile_env_holds(NO_WRAPPER_DOCKERFILE + f"FROM base AS stream\n{env_line}") is False)  # noqa: E501
+    expect("image: an import in a RUN's shell comment does not count", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(f'RUN python3 -c "import mypaisa_agent.api.app" # python3 -c "{handler_import}"\n')) == [f"m.tf: {handler_wrong}"])  # noqa: E501
+    expect("image: an import in a comment inside the Python does not count", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(f'RUN python3 -c "import mypaisa_agent.api.app # {handler_import}"\n')) == [f"m.tf: {handler_wrong}"])  # noqa: E501
+    expect("image: an import on a continued RUN line counts", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(f'RUN PYTHONPATH=/opt/pkg \\\n    python3 -c "import mypaisa_agent.api.app; {handler_import}"\n')) == [])  # noqa: E501
     expect("image: a Dockerfile with no import check is refused", lambda: contract_wrong(GOOD_IMAGE_TF, "FROM x\n"), "no python3 -c")
+    expect("image: a Dockerfile with no lambda stage is refused", lambda: contract_wrong(GOOD_IMAGE_TF, "FROM x AS build\n" + FIXTURE_IMPORT_CHECK), "no lambda stage")  # noqa: E501
+    expect("image: a directive that changes the escape character is refused", lambda: dockerfile_instructions("# escape=`\nFROM x AS lambda\n"), "escape character")  # noqa: E501
+    expect("image: a heredoc is refused", lambda: dockerfile_instructions("FROM x AS lambda\nRUN <<EOF\necho hi\nEOF\n"), "heredoc")  # noqa: E501
+    expect("image: a line that starts no instruction is refused", lambda: dockerfile_instructions("FROM x AS lambda\nTOUCH /opt/otel-instrument\n"), "starts no instruction")  # noqa: E501
+    expect("image: a file that ends inside an instruction is refused", lambda: dockerfile_instructions("FROM x AS lambda\nRUN true \\\n"), "ends inside")  # noqa: E501
     expect("image: Terraform with no image function is refused", lambda: contract_wrong('resource "aws_lambda_function" "z" {\n  runtime = "python3.13"\n}\n'), "the check read nothing")  # noqa: E501
     expect("image: an image function with no handler is refused", lambda: contract_wrong('resource "aws_lambda_function" "z" {\n  package_type = "Image"\n}\n'), "names no handler")  # noqa: E501
     expect("image: a block that never closes is refused", lambda: contract_wrong(GOOD_IMAGE_TF.rsplit("}", 1)[0]), "never closes")  # noqa: E501
     expect("image: a /* */ comment is refused", lambda: contract_wrong("/* x */\n" + GOOD_IMAGE_TF), "opens a /* */ comment")
+
+    # The repository's lifecycle keeps the image an environment runs (review R1-a1 and R2-a1 of MA-109): the
+    # repository's own ecr.tf holds, and each mutated copy is WRONG or refused, as named. The old ledger check (a
+    # regex on the file's text) passed every one of them but the last.
+    ecr_text = (REPO / ECR_FILE).read_text()
+    live_selection = 'selection    = { tagStatus = "tagged", tagPrefixList = ["live-"]'
+    live_count = 'tagPrefixList = ["live-"], countType = "imageCountMoreThan", countNumber = 50'
+
+    def ecr_wrong(text: str) -> list[str]:
+        return [label for held, label in ecr_contract(text) if not held]
+
+    expect("ecr: the repository's own lifecycle holds", lambda: ecr_wrong(ecr_text) == [])
+    expect("ecr: the live- rule moved behind the target rules is WRONG", lambda: ecr_wrong(mutated(ecr_text, "rulePriority = 2", "rulePriority = 9")) == [ECR_LIVE_FIRST])  # noqa: E501
+    expect("ecr: the target rules moved ahead of the live- rule is WRONG", lambda: ecr_wrong(mutated(mutated(ecr_text, "rulePriority = 2", "rulePriority = 7"), "rulePriority = i + 3", "rulePriority = i + 2")) == [ECR_LIVE_FIRST])  # noqa: E501
+    expect("ecr: the live- rule's selection commented out is refused", lambda: ecr_wrong(mutated(ecr_text, live_selection, f"# {live_selection}")), "has no selection")  # noqa: E501
+    expect("ecr: the live- rule turned into sinceImagePushed is WRONG", lambda: ecr_wrong(mutated(ecr_text, live_count, live_count.replace('countType = "imageCountMoreThan"', 'countType = "sinceImagePushed", countUnit = "days"'))) == [ECR_LIVE_COUNTS])  # noqa: E501
+    expect("ecr: the live- rule keeping 49 is WRONG", lambda: ecr_wrong(mutated(ecr_text, live_count, live_count.replace("50", "49"))) == [ECR_LIVE_KEEPS])  # noqa: E501
+    expect("ecr: no live- rule is WRONG", lambda: ecr_wrong(mutated(ecr_text, 'tagPrefixList = ["live-"]', 'tagPrefixList = ["kept-"]')) == [ECR_LIVE_ONE])  # noqa: E501
+    expect("ecr: two rules with one priority are refused", lambda: ecr_wrong(mutated(ecr_text, "rulePriority = 2", "rulePriority = 3")), "share a rulePriority")  # noqa: E501
+    expect("ecr: a priority this reader cannot work out is refused", lambda: ecr_wrong(mutated(ecr_text, "rulePriority = i + 3", "rulePriority = local.base + i")), "cannot work out")  # noqa: E501
+    expect("ecr: a for expression this reader does not take is refused", lambda: ecr_wrong(mutated(ecr_text, 'for i, target in ["lambda", "stream"]', "for i, target in local.targets")), "does not take")  # noqa: E501
+    expect("ecr: no lifecycle policy is refused", lambda: ecr_wrong(""), "not one")
+    expect("ecr: a /* */ comment is refused", lambda: ecr_wrong("/* x */\n" + ecr_text), "opens a /* */ comment")
     print(f"guard check selftest: {failures} failure(s)")
     return 1 if failures else 0
 
@@ -1174,6 +1723,11 @@ def main() -> int:
             return image_check()
         except Refused as exc:
             sys.exit(f"image check: {exc}")
+    if sys.argv[1:] == ["ecr"]:
+        try:
+            return ecr_check()
+        except Refused as exc:
+            sys.exit(f"ecr check: {exc}")
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     try:

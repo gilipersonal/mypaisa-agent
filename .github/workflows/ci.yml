@@ -378,9 +378,11 @@ jobs:
   # mypaisa-ci-image, the one role that may push, as a plain single-platform manifest (no attestations: Lambda takes a
   # manifest, not an index), and its digest goes to the run's summary and the image-digest-<target> artifact, which
   # the release takes when the first Lambda ships (MA-347). A pull request that changes what the images are built
-  # from builds both without pushing and assumes no role; any other pull request builds nothing. A rerun of a pushed
-  # commit reads the digest it pushed (the tags are immutable). Until infra/bootstrap is applied mypaisa-ci-image does
-  # not exist, and a push to main fails here.
+  # from builds both without pushing and assumes no role; any other pull request builds nothing. The tags are immutable,
+  # and an image already under <target>-<sha> is never taken on trust (MA-109 review R2-a2): the first attempt of a
+  # run refuses it, as this run did not push it; a rerun reuses it only when its digest is the one an earlier attempt
+  # of this run recorded in image-digest-<target>, and keeps that artifact (release.py image-reuse). Until
+  # infra/bootstrap is applied mypaisa-ci-image does not exist, and a push to main fails here.
   images:
     name: Images (${{ matrix.target }})
     runs-on: ubuntu-24.04-arm
@@ -388,6 +390,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      # To read the image-digest-<target> artifact an earlier attempt of this run recorded.
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -425,17 +429,27 @@ jobs:
       - if: steps.plan.outputs.push == 'true'
         id: ecr
         uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+      # Not in ECR: this attempt builds and pushes it. Already there: refused on a run's first attempt; on a rerun,
+      # reused only with the digest an earlier attempt recorded, else refused (fail closed). release.py writes the
+      # step's digest output, empty when this attempt builds.
       - name: Pushed already (a rerun of this commit)?
         if: steps.plan.outputs.push == 'true'
         id: existing
         env:
           IMAGE: ${{ steps.ecr.outputs.registry }}/mypaisa:${{ matrix.target }}-${{ github.sha }}
+          TARGET: ${{ matrix.target }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if found=$(docker buildx imagetools inspect "$IMAGE" --format '{{json .Manifest}}' 2>/dev/null); then
-            echo "digest=$(jq -r .digest <<< "$found")" >> "$GITHUB_OUTPUT"
+            existing=$(jq -r .digest <<< "$found")
           else
-            echo "digest=" >> "$GITHUB_OUTPUT"
+            existing=""
           fi
+          python3 scripts/release.py image-reuse --target "$TARGET" --sha "$GITHUB_SHA" --repo "$REPO" \
+            --run-id "$RUN_ID" --attempt "$ATTEMPT" --existing "$existing"
       - if: steps.plan.outputs.build == 'true' && steps.existing.outputs.digest == ''
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build ${{ matrix.target }} for linux/arm64
@@ -469,7 +483,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/digest"
           echo "$REGISTRY/mypaisa@$digest" > "$RUNNER_TEMP/digest/$TARGET.txt"
           echo "$TARGET-$GITHUB_SHA: \`$REGISTRY/mypaisa@$digest\`" >> "$GITHUB_STEP_SUMMARY"
-      - if: steps.plan.outputs.push == 'true'
+      # A reuse keeps the artifact the earlier attempt uploaded, which already records this digest.
+      - if: steps.plan.outputs.push == 'true' && steps.existing.outputs.digest == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: image-digest-${{ matrix.target }}

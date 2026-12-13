@@ -147,11 +147,14 @@ Yours:
   AWS MCP use the read-only role, with ci-plan's content denies; the local api
   uses its own narrow role for the laptop's Cognito pool and its broker key;
   and there is `mypaisa-admin`, the break-glass role (`AdministratorAccess`,
-  MFA required, one hour, used only to apply `infra/bootstrap`, assumable by
-  `mypaisa-owner` from the laptop). Root applies bootstrap once, then deletes
+  MFA required, one hour, used only to apply `infra/bootstrap`, assumable by `mypaisa-owner` with MFA in the last hour, from its CLI sign-in on this laptop or its console session). Root applies bootstrap, then deletes
   its own access keys and signs out of the laptop (Arun, 13 Dec 2026: retire
-  root before any apply of the sign-in work). Bootstrap was applied on 13 Dec
-  2026; the steps are `infra/README.md`, "Bootstrap after MA-415".
+  root before any apply of the sign-in work). Root applied bootstrap twice on 13 Dec 2026 (the MA-415 apply and the review's re-apply); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`. Root's retirement is in progress, not done: until steps 0 to 7 of `infra/README.md`, "The first time", are done, `agent-toolkit` holds root's keys on the laptop, and agents and the AWS MCP act as root. The
+  steps are `infra/README.md`, "Bootstrap after MA-415" and "The first time".
+- **The review's small hardening items (MA-420):** the guard's IAM doors outside
+  `mypaisa-dev-*`, the agents' trace reads, three script fixes, the owner's
+  lost-phone case and a release smoke that starts a broker trigger, left open by
+  MA-109's review.
 - **Twelve Data (MA-22).** A free-tier API key into SSM at
   `/mypaisa-agent/dev/twelvedata/api_key` and
   `/mypaisa-agent/prod/twelvedata/api_key`. It is in every chain from day one:
@@ -249,7 +252,7 @@ Claude's:
   checkout.
 - **Terraform bootstrap (MA-26):** `infra/modules/mypaisa` with the two roots
   `infra/dev` and `infra/prod`, each with its own state key in the existing
-  state bucket; `infra/bootstrap`, applied once from the laptop, with the
+  state bucket; `infra/bootstrap`, applied only from the laptop, never by CI, with the
   account's GitHub OIDC provider reused and three roles pinned to this
   repository's numeric id (`ci-plan`, `ci-dev-deploy`, `ci-prod-deploy`);
   `dev` and `prod` GitHub environments, prod needing your approval; the
@@ -1116,6 +1119,9 @@ arrives from phase 2.
 - **Prod's Cognito pool (MA-418):** prod's pool, web client and broker key come
   with the first release that ships the web app to prod, through the release
   workflow after Arun's approval (OQ-12, 13 Dec 2026).
+- **Sign in with Apple in a browser (MA-419):** once the Apple Developer
+  membership exists (MA-162), the api checks Apple's token and runs the broker,
+  and the sign-in page shows Apple's button; hidden until then (OQ-4).
 - **The splash and the loading animation (MA-390):** a hard refresh opens
   behind a branded splash until the shell and its first data are ready;
   signing in and out each have their moment, and Sign out asks first; while
@@ -2650,22 +2656,22 @@ How the dates are worked out:
 <!-- roadmap:start -->
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
-| 0 Foundations at every door | 81 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 120.75 (and 0.5 of yours) | 97 | Wed 10 Feb 2027 | Wed 30 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Thu 1 Jul 2027 | Mon 4 Oct 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Tue 5 Oct 2027 | Mon 25 Oct 2027 |
-| 4 Debts and check-ins | 19 | 16 | Tue 26 Oct 2027 | Tue 16 Nov 2027 |
-| 5 Investments, priced | 27 | 22 | Wed 17 Nov 2027 | Thu 16 Dec 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 17 Dec 2027 | Mon 10 Jan 2028 |
-| 7 Projection | 36.5 | 30 | Tue 11 Jan 2028 | Mon 21 Feb 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 22 Feb 2028 | Fri 24 Mar 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Mon 27 Mar 2028 | Fri 28 Apr 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 2 May 2028 | Wed 17 May 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Thu 18 May 2028 | Tue 30 May 2028 |
+| 0 Foundations at every door | 82 (and 3 of yours) | 66 | Mon 2 Nov 2026 | Wed 10 Feb 2027 |
+| 1 Talk: sign in and chat with the agent at every door | 122.25 (and 0.5 of yours) | 98 | Thu 11 Feb 2027 | Fri 2 Jul 2027 |
+| 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Mon 5 Jul 2027 | Wed 6 Oct 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Thu 7 Oct 2027 | Wed 27 Oct 2027 |
+| 4 Debts and check-ins | 19 | 16 | Thu 28 Oct 2027 | Thu 18 Nov 2027 |
+| 5 Investments, priced | 27 | 22 | Fri 19 Nov 2027 | Mon 20 Dec 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 21 Dec 2027 | Wed 12 Jan 2028 |
+| 7 Projection | 36.5 | 30 | Thu 13 Jan 2028 | Wed 23 Feb 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Thu 24 Feb 2028 | Tue 28 Mar 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Wed 29 Mar 2028 | Wed 3 May 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Thu 4 May 2028 | Fri 19 May 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Mon 22 May 2028 | Thu 1 Jun 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Wed 31 May 2028 | Wed 21 Jun 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Thu 22 Jun 2028 | Tue 4 Jul 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 5 Jul 2028 | Fri 14 Jul 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Fri 2 Jun 2028 | Fri 23 Jun 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Mon 26 Jun 2028 | Thu 6 Jul 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Fri 7 Jul 2028 | Tue 18 Jul 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

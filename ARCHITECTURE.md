@@ -248,8 +248,7 @@ owner's admin routes, MA-265, MA-266), `agent`,
 ingest that values holdings, documents, check-ins, the nightly views and
 Projection runs, the insight job), `stream` (the SSE stream on the api host, a FastAPI app on
 Uvicorn as a separate build target of the same Dockerfile through the Lambda
-Web Adapter 1.1, §19.5, MA-266), the
-authorizer and the Cognito triggers.
+Web Adapter 1.1, §19.5, MA-266), and the Cognito broker's triggers; no Lambda authorizer (`CurrentMember`).
 Nothing waits on anything else directly:
 your messages, MyPaisa's replies and every background job travel through SQS
 queues that retry them and keep what still fails (§19). The agent Lambda is
@@ -524,9 +523,9 @@ trigger and its api read it, and the trigger fails closed on the placeholder.
 Cognito's own passkeys are not used, since a pool allows one relying party:
 passkeys stay in the api. Every sign-in route is under `/v1/auth/`, as every
 api route is versioned (`backend/CLAUDE.md`; Arun, 13 Dec 2026). The Google
-client ids, Apple's Services ID and the bundle ids are public, so they live in
+client ids, Apple's Services ID and the bundle id are public, so they live in
 reviewed code and Terraform, not in SSM; the SSM id parameters stay, unused,
-until Arun retires them (Arun, 13 Dec 2026, OQ-5 of
+until Arun retires them (Arun, 13 Dec 2026, OQ-5, carried to Apple's Services ID and bundle id by section 9 of the agreed design,
 `docs/backend/auth-design.md`). The broker trigger is built in code
 (`backend/src/mypaisa_agent/handlers/cognito.py`, `identity/broker.py`;
 `backend/tests/unit/test_cognito_triggers.py`, `test_identity_broker.py`); live
@@ -2582,9 +2581,10 @@ arrive": the sender's span and the door's event on the same trace.
 
 - **One standard.** Traces are OpenTelemetry. The AWS Lambda Layer for
   OpenTelemetry (the Application Signals build of the AWS Distro for
-  OpenTelemetry, Python) is unzipped into `/opt` in the container image,
-  because a container image cannot attach a layer, and every function runs
-  (the broker triggers aside, below)
+  OpenTelemetry, Python) goes into `/opt` in the container image,
+  because a container image cannot attach a layer. Planned (MA-29): the layer
+  is not in the image yet (`Dockerfile` has no `/opt/otel-instrument`). Once it
+  is, every function runs
   with `AWS_LAMBDA_EXEC_WRAPPER=/opt/otel-instrument`, active tracing on,
   `OTEL_SERVICE_NAME` set to its handler (`mypaisa-<env>-api`, `-agent`,
   `-sender`, `-worker`, `-stream`) and `OTEL_RESOURCE_ATTRIBUTES` carrying
@@ -2593,10 +2593,9 @@ arrive": the sender's span and the door's event on the same trace.
   W3C ids. At this volume there is no reason to sample, so nothing is: the
   one trace a month you need is never the one that was dropped.
 - **The broker triggers** (`mypaisa-dev-auth`, `mypaisa-dev-auth-local`,
-  MA-109) run with active tracing on but without the OpenTelemetry wrapper
-  until the `lambda` image carries the layer: Cognito gives a trigger a fixed
-  5 seconds, with no room for a start that fails on a wrapper the image does
-  not hold yet.
+  MA-109) run with active tracing on, with no OpenTelemetry wrapper and no Application Signals policy until the `lambda` image carries the layer: the runtime exits on a wrapper that is missing, so neither
+  trigger could start (`scripts/infra_guard_check.py image` refuses an image
+  function that sets the wrapper while the `Dockerfile` has none).
 - **Powertools stays** for Logger, Metrics (the embedded metric format),
   idempotency and parameters. Its Tracer is not used: it is a wrapper on the
   X-Ray SDK, two tracers in one process trace twice, and the X-Ray SDK knows
@@ -2769,7 +2768,7 @@ trace id joining it to the rest; nothing paid is switched on for it.
 
 | Component | Watched through | Where it shows |
 | --- | --- | --- |
-| API Gateway | an access log in JSON (request id, trace id, route, status, latency, the member's hash from the authorizer, never a body), 14 days; `5XXError`, `4XXError`, `Latency`, `Count`; the stream route's integration latency | the today panel; the rejected-calls alarm |
+| API Gateway | an access log in JSON (request id, trace id, route, status, latency, never a body; there is no authorizer, so the access log carries no member hash), 14 days; `5XXError`, `4XXError`, `Latency`, `Count`; the stream route's integration latency | the today panel; the rejected-calls alarm |
 | Lambda | `Errors`, `Throttles`, `Duration`, `ConcurrentExecutions` (the stream's reserved concurrency near its cap); Application Signals' latency and faults per operation | the today panel; the error alarms. Lambda Insights is not used |
 | SQS | the age of the oldest message, the visible count, each dead-letter queue's depth | the queues panel; the queue alarms |
 | DynamoDB | throttled requests, system errors, consumed capacity (the on-demand cost line), the TTL deletes; prod's point-in-time recovery in the nightly drift check (MA-108) | the data panel |
@@ -3082,14 +3081,14 @@ pensions since 2024") are answered without a database running all month:
 | **Identity** | **Amazon Cognito (Essentials), one user pool per environment and one for the laptop: Sign in with Apple and Google and passkeys, each proof checked by the api, with Cognito vouching through a custom-auth broker at sign-in only; in a browser the api's own session, `__Host-mp_session`; five-minute access tokens in the Keychain (MA-168)** |
 | **Records** | **Kinds as data, records as documents, append-only events and materialised views in the one DynamoDB table, through a thin typed repository on Pydantic v2, `boto3` and `mypy-boto3-dynamodb` with `TransactWriteUnit` (§4.8, MA-265; no DocumentDB); one write service for the chat's Confirm and the correction in place (§4.10); nightly Parquet exports read with DuckDB (§11.1)** |
 | **Wealth maths** | **`wealth/`: XIRR, CAGR, accrual, loan schedules, the budget and the Projection, deterministic then Monte Carlo, with the old tracker's tested cases as golden fixtures (§6)** |
-| Runtime | Lambda container image, arm64; **handlers `api` (FastAPI on `Mangum`, MA-266), `agent`, `sender`, `worker` (each job by its type), `stream` (FastAPI on Uvicorn as a separate build target of the same Dockerfile, through the Lambda Web Adapter 1.1, MA-229, MA-266), the authorizer and the Cognito triggers** |
+| Runtime | Lambda container image, arm64; **handlers `api` (FastAPI on `Mangum`, MA-266), `agent`, `sender`, `worker` (each job by its type), `stream` (FastAPI on Uvicorn as a separate build target of the same Dockerfile, through the Lambda Web Adapter 1.1, MA-229, MA-266), and the Cognito broker's triggers; no Lambda authorizer (`CurrentMember`)** |
 | **Delivery to the doors** | **SSE on the api host: the sender appends to each member's stream log, the stream sends it to every open door, and Apple push (HTTP/2 with a token key) and Web Push reach a device with no fresh presence (§19.5)** |
 | **Queues** | **SQS: a FIFO queue in (one lane per member), a FIFO queue out (one lane per member), a work queue for background jobs, and a dead-letter queue behind each, with alarms and replay (§19)** |
 | Scheduling, storage, secrets, infra, CI | EventBridge Scheduler, DynamoDB + S3, SSM, Terraform only, GitHub Actions with OIDC; **dev and prod as two isolated copies in one account (§17)** |
 | **The web app** | **A SvelteKit 3 PWA in `web/` (Svelte 5 runes, adapter-static; Tailwind CSS 4 over MyPaisa DS v1's tokens, shadcn-svelte on bits-ui, TanStack Query, Table, Virtual and Form, LayerChart, the shared motion in Motion 14; MA-229) with the chat, the dashboard and the Admin center at desktop and phone width; svelte-check, eslint, vitest and Playwright; on S3 + CloudFront at `dashboard(-dev).mypaisapp.com`, which also serves the iOS app's apple-app-site-association file (§8.4)** |
 | **Endpoints** | **API Gateway at `api(-dev).mypaisapp.com`, with the stream, `/v1/stream`, on the same host (§19.5); scheduled Lambdas have no public endpoint** |
 | **Local** | **The whole app on the laptop, its stand-ins in Docker (MA-387): AWS's own DynamoDB Local, ElasticMQ for SQS, a moto server for S3, SNS and SSM, the OpenTelemetry Collector with Jaeger, WireMock for the price feeds and the api's own `stream` image; the handlers behind one local ASGI app with SSE, the SvelteKit dev server, the iOS simulator, and a scripted agent that replays recorded conversations (§17.1)** |
-| **Observability** | **OpenTelemetry on every Lambda (the AWS Lambda Layer for OpenTelemetry unzipped into the image), X-Ray with Transaction Search and Application Signals, CloudWatch's generative AI views for the model and tool spans; Powertools Logger and Metrics, not its Tracer; one trace from the door to the model and back, with the correlation keys on every line and span; one CloudWatch dashboard and the alarms per environment; `RunRecord` and `AuditEvent` in DynamoDB behind Activity and Audit at every door (§9)** |
+| **Observability** | **OpenTelemetry on every Lambda (the AWS Lambda Layer for OpenTelemetry, to be unzipped into the image by MA-29; not in it yet), X-Ray with Transaction Search and Application Signals, CloudWatch's generative AI views for the model and tool spans; Powertools Logger and Metrics, not its Tracer; one trace from the door to the model and back, with the correlation keys on every line and span; one CloudWatch dashboard and the alarms per environment; `RunRecord` and `AuditEvent` in DynamoDB behind Activity and Audit at every door (§9)** |
 | **Caps and alerts** | **The app's meters and steps (§14); Cost Explorer read once a day for the AWS meter; AWS Budgets at £75 as the backstop; SNS `mypaisa-<env>-admin-alerts` for the admin's email** |
 | **Orchestration (phase 13)** | **Step Functions for the daily run; an EventBridge custom bus, `mypaisa-<env>-events`, between the agents (§18)** |
 | **Design and diagrams** | **Lucidchart on the AWS 2024 shapes, generated by `docs/design/lucid/gen_aws_architecture.py`; explainer pages as claude.ai artifacts; the app's boards drawn in the repo (`docs/design/`), git their only record (MA-296), and each design round reviewed as a private Claude Artifact (MA-260), in MyPaisa DS v1, "Warm ledger" (MA-101), on Liquid Glass (MA-161)** |
@@ -3250,7 +3249,7 @@ The two environments share one AWS account and are kept apart by IAM: every
 Lambda role reaches only its own environment's resources; the developer's role
 works in dev and an explicit deny keeps it out of anything tagged `env=prod`;
 prod changes only through CI from `main`, after approval (§17). That holds only
-for work done through those roles. On 13 Dec 2026 the laptop's AWS CLI was found signed in as the account's root user, which cannot assume a role, so the developer role's guards never applied to the laptop's work; Arun: retire root first, before any apply of the sign-in work (Planned: MA-415). An optional
+for work done through those roles. On 13 Dec 2026 the laptop's AWS CLI was found signed in as the account's root user, which cannot assume a role, so the developer role's guards never applied to the laptop's work; Arun: retire root first, before any apply of the sign-in work (MA-415). Root's retirement is in progress, not done: until steps 0 to 7 of `infra/README.md`, "The first time", are done, `agent-toolkit` holds root's keys on the laptop, and agents and the AWS MCP act as root. An optional
 seven-layer AWS VPC enterprise lockdown and three-way `aws:SourceVpce` Data
 Perimeter across `dev` and `prod` (`MA-283`, `MA-284`; `docs/RESEARCH.md` §9)
 is designed and costed across five options — Option 3 (Lean Zero-Trust VPC:
@@ -3613,12 +3612,11 @@ agents' read-only role and `mypaisa-admin`, each with MFA. Agents and the AWS
 MCP use the read-only role (`mypaisa-dev-agent-readonly`); the laptop's api has
 a narrow role of its own (`mypaisa-dev-local-api`, §17.3); and there is
 `mypaisa-admin`, the break-glass role (`AdministratorAccess`, MFA required,
-one hour, used only to apply `infra/bootstrap`, assumable by `mypaisa-owner`
-from the laptop). Root applies bootstrap once, gives the owner his password and MFA
+one hour, used only to apply `infra/bootstrap`, assumable by `mypaisa-owner` with MFA in the last hour, from its CLI sign-in on this laptop or its console session). Root applies bootstrap, gives the owner his password and MFA
 device in the console, deletes its own access keys, and is kept for the tasks
-only root can do (`infra/README.md`, "Bootstrap after MA-415"). The roles are
-in `infra/bootstrap/roles.tf`, applied on 13 Dec 2026 before any dev apply;
-every later bootstrap apply runs as `mypaisa-admin`. The developer role's one exception to its
+only root can do (`infra/README.md`, "Bootstrap after MA-415" and "The first
+time"). The roles are in `infra/bootstrap/roles.tf`, applied before any dev
+apply. Root applied bootstrap twice on 13 Dec 2026 (the MA-415 apply and the review's re-apply); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`. Root's retirement is in progress, not done: until steps 0 to 7 of `infra/README.md`, "The first time", are done, `agent-toolkit` holds root's keys on the laptop, and agents and the AWS MCP act as root. The developer role's one exception to its
 `env=prod` deny is `ssm:PutParameter` on `/mypaisa-agent/prod/*`, for Arun to
 put prod's secret values by hand; it never reads, decrypts, deletes or tags a
 prod parameter, and Claude never runs it (Arun, 24 Nov 2026, MA-26). The
@@ -3805,8 +3803,8 @@ sign-in only; one user per member, with their Apple account, Google account
 and passkeys leading to it; Apple's and Google's identity tokens and the
 passkeys verified by the api itself, and the custom-auth Lambda triggers
 checking only the api's broker HMAC and the user's immutable anchor; the
-Google client ids, Apple's Services ID and the bundle ids in reviewed code and
-Terraform, not in SSM, since they are public (Arun, 13 Dec 2026, OQ-5);
+Google client ids, Apple's Services ID and the bundle id in reviewed code and
+Terraform, not in SSM, since they are public (Arun, 13 Dec 2026, OQ-5, carried to Apple's Services ID and bundle id by section 9 of the agreed design);
 five-minute access tokens and rotating refresh tokens in the Keychain
 (MA-168); in a browser, the api keeps its own opaque session,
 `__Host-mp_session`, and no Cognito token ever reaches the browser, on the
@@ -3852,7 +3850,7 @@ and the developer role's MFA covers it. It lasts one hour, and may only
 create, read and confirm users in
 `mypaisa-local-users` (named by its ARN) and read that pool's broker key: no
 DynamoDB, no S3, no other pool, under dev's permissions boundary
-(`infra/modules/mypaisa/local_api_role.tf`, built in this PR with the pools;
+(`infra/modules/mypaisa/local_api_role.tf`, built in MA-109 (#214) with the pools;
 live on dev once the release applies it). Its credentials go into the api
 container's environment only, and MyPaisa writes them nowhere, though the AWS
 CLI caches credentials from `aws configure export-credentials` in
@@ -3910,20 +3908,17 @@ this repository that holds `id-token` could assume it; Arun, 24 Nov 2026,
 MA-25), `ci-evals` (the evals job on any pull
 request, reading only the evals workspace's key,
 `/mypaisa-agent/dev/anthropic/evals_key`; §21.3, MA-250), `ci-dev-deploy`
-(`main` only), `ci-prod-deploy` (`main` and the `prod` environment only) and `ci-image` (`main` only,
+(`main` only), `ci-prod-deploy` (`main` and the `prod` environment only) and `ci-image` (`main` only, its branch and its `dev` environment, as `ci-dev-deploy`,
 the images' push; below). These roles, and
 the developer role, live in a small root of their own, `infra/bootstrap`,
-applied once from the laptop, since CI cannot assume a role that does not
-exist yet; `ci-evals` joins it in an apply Arun asks for (MA-250). The same root holds what the images need (MA-237): the one
+applied only from the laptop, never by CI, since CI cannot assume a role that does not
+exist yet (§17.1 says who applies it); `ci-evals` joins it in an apply Arun asks for (MA-250). The same root holds what the images need (MA-237): the one
 `mypaisa` ECR repository both environments pull from (immutable tags, scan on push; untagged images expire after a
 day, the last five of each target are kept, and since MA-109 the last fifty images tagged `live-` are kept too, so the
-image an environment runs is never expired; a repository policy lets Lambda pull for `mypaisa-*` functions only)
-and the fifth CI role, `mypaisa-ci-image` (`main` only), which builds and pushes to that repository and does nothing
-else. The guard refuses dev's principals any delete or policy change there, since prod runs from it, and refuses the
-developer role and dev's boundary any push; since MA-109 (review round 1, R1-a1) the release's `ci-dev-deploy` may
-put an image, which it uses only to tag the digest it deploys `live-dev-<sha>`. ECR has no condition key for a tag, so
-the grant is wider than the use: tags are immutable and deletes stay denied, so it can add a tag but never move or
-remove one, and prod runs only digests that CI's image job recorded. No AWS service
+image dev runs is never expired; prod's image is kept once prod takes a digest, with MA-418 and MA-347; a repository
+policy lets Lambda pull for `mypaisa-*` functions only) and the fifth CI role, `mypaisa-ci-image` (`main` only, its branch and its `dev` environment, as `ci-dev-deploy`), which
+builds and pushes to that repository and does nothing else. Since MA-109 (review round 2), the release's dev job assumes `mypaisa-ci-image` only to tag dev's image `live-dev-<sha>`; no role but `ci-image` pushes; dev's principals, `ci-dev-deploy` included, may not push, delete or change the repository's policy, since prod
+runs from it. Prod runs only digests that CI's image job recorded. No AWS service
 builds: the images are built on GitHub's free arm64 runner, so there is no CodeBuild project, no connection to
 GitHub and no build-minute budget (they were planned until 24 Nov 2026, when the repository went public; MA-238 is
 retired). If the optional `MA-283` VPC lockdown is turned on after phase 15 (`docs/RESEARCH.md` §9.5), the image

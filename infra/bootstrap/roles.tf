@@ -143,9 +143,9 @@ data "aws_iam_policy_document" "owner_with_mfa" {
   }
 }
 
-# The agents' role (and the AWS MCP's): ReadOnlyAccess with ci-plan's own denies and its state lock, the same
-# documents, so it reads configuration and never a parameter's value, a decrypt but Lambda's, an object but the two plan
-# states, a record, a Cognito user, a log line or a secret (below), and writes nothing but a plan's lock file.
+# The agents' role (and the AWS MCP's): ReadOnlyAccess with ci-plan's own denies, the same document, so it reads
+# configuration and never a parameter's value, a decrypt but Lambda's, an object but the two plan states, a record, a
+# Cognito user, a log line or a secret (below), and writes nothing but dev's plan lock files.
 resource "aws_iam_role" "agent_readonly" {
   name                 = "mypaisa-dev-agent-readonly"
   description          = "Agents and the AWS MCP: reads configuration, never contents, as ci-plan does (MA-415, N3)"
@@ -167,12 +167,23 @@ resource "aws_iam_role_policy" "agent_readonly_no_contents" {
   policy = data.aws_iam_policy_document.ci_plan_no_contents.json
 }
 
-# ci-plan's state lock and nothing more, the same document, so `tf.sh dev plan` works as agent-toolkit: S3's lock
-# file is written and removed under each root's state key (review R1-f4 of MA-109).
+# Dev's state lock and nothing more, so `tf.sh dev plan` works as agent-toolkit: S3's lock file is written and removed
+# beside dev's state key (review R1-f4 of MA-109). Its own document, under mypaisa-agent/dev/ alone: ci-plan's lock
+# covers every MyPaisa key, prod's too, and an agent that could write or remove prod's lock file could hold up or
+# break a prod release's plan (review R2-f3).
+data "aws_iam_policy_document" "agent_readonly_lock" {
+  statement {
+    sid       = "DevStateLockOnly"
+    effect    = "Allow"
+    actions   = ["s3:PutObject", "s3:DeleteObject"]
+    resources = ["arn:aws:s3:::${var.state_bucket}/mypaisa-agent/dev/*.tflock"]
+  }
+}
+
 resource "aws_iam_role_policy" "agent_readonly_lock" {
   name   = "mypaisa-bootstrap-agent-readonly-lock"
   role   = aws_iam_role.agent_readonly.name
-  policy = data.aws_iam_policy_document.ci_plan_lock.json
+  policy = data.aws_iam_policy_document.agent_readonly_lock.json
 }
 
 # Break-glass: the one identity outside the guard, for applying this root alone (infra/README.md), an hour at a time.
@@ -217,7 +228,9 @@ resource "aws_iam_role_policy_attachment" "admin" {
 # --- The CI roles, through the account's existing GitHub OIDC provider ----------------------------------------------
 #
 # Trusted by GitHub's immutable subject, which carries the owner's and the repository's permanent numeric ids, so no
-# other repository (a rename or a fork included) can assume them. StringEquals, never a wildcard.
+# other repository (a rename or a fork included) can assume them. StringEquals, never a wildcard. The fourth CI role,
+# mypaisa-ci-image, is in ecr.tf: it alone puts an image, and trusts the same two subjects as ci-dev-deploy, so the
+# release's dev job assumes it for the live-dev-<sha> tag alone while ci-dev-deploy puts none (review R2-a2 of MA-109).
 
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
@@ -394,7 +407,8 @@ resource "aws_iam_role_policy" "ci_plan_no_contents" {
   policy = data.aws_iam_policy_document.ci_plan_no_contents.json
 }
 
-# ci-dev-deploy applies dev: anything, inside the guard with no exception.
+# ci-dev-deploy applies dev: anything, inside the guard with no exception, and no image put (the release's keep step
+# assumes mypaisa-ci-image instead).
 resource "aws_iam_role_policy_attachment" "ci_dev_admin" {
   role       = aws_iam_role.ci["dev-deploy"].name
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"

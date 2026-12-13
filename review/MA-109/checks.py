@@ -54,6 +54,42 @@ CHECKS = {
     "c6": lambda: not re.search(r"/join/<token>|`/auth/nonce`", text("PLAN.md")),
     "c7": lambda: not re.search(r"/join/<token>|`/auth/nonce`", text("TECH_STACK.md")),
     "c8": lambda: not has("README.md", "Never create an IAM user") and has("README.md", "--profile mypaisa-dev"),
+    # Round 2.
+    # R2-a5: README names the sign-in routes only as /v1/auth/*, never the old unversioned form.
+    "a5": lambda: has("README.md", "/v1/auth/*") and not re.search(r"(?<!/v1)/auth/(nonce|google|apple|passkey)", text("README.md")),
+    # R2-b1: MA-109's summary is what it builds (the pools and the broker), not the whole sign-in.
+    "r2b1": lambda: "broker" in row("MA-109")["summary"] and "Apple" not in row("MA-109")["summary"],
+    # R2-b2: Apple in a browser has its own story, named on MA-109 and MA-185, and MA-185 no longer promises it.
+    "r2b2": lambda: row("MA-419")["epic"] == "MA-10" and "MA-419" in row("MA-109")["notes"]
+    and "MA-419" in row("MA-185")["notes"] and "Apple" not in row("MA-185")["summary"],
+    # R2-b3: MA-143 leaves prod's client to MA-418 and cites the build order to the design, not OQ-5.
+    "r2b3": lambda: "prod half finishes" not in row("MA-143")["notes"] and "MA-418" in row("MA-143")["notes"]
+    and "reviewed code" in row("MA-143")["summary"],
+    # R2-b4: MA-144's summary has the web app on its own host's /v1/*.
+    "r2b4": lambda: "/v1/*" in row("MA-144")["summary"],
+    # R2-b5: the drawn invite route stays /join/<token> in the notes; the fragment is an undrawn item MA-32 moves.
+    "r2b5": lambda: "#t=" not in row("MA-185")["notes"]
+    and "#t=" not in row("MA-32")["notes"].split("Moves its invite route")[0]
+    and any("/join#t=<token>" in u for u in row("MA-32").get("undrawn", []))
+    and any("/join#t=<token>" in u for u in row("MA-185").get("undrawn", [])),
+    # R2-b6: MA-185 lists the claim refused for an already linked Google account as still to draw.
+    "r2b6": lambda: any("already_linked" in u for u in row("MA-185").get("undrawn", [])),
+    # R2-b7: MA-417 takes the local api's start-up refusal from MA-415.
+    "r2b7": lambda: "Takes from MA-415" in row("MA-417")["notes"] and "6.2" in row("MA-417")["notes"],
+    # R2-c1: no record calls root retired while the laptop still holds root's keys.
+    "r2c1": lambda: not any(re.search(r"\\b[Rr]oot (is|was|has been) retired\\b(?! from daily use)|root retired from daily use", text(f)) for f in ("ARCHITECTURE.md", "PLAN.md", "README.md", "TECH_STACK.md", "docs/backend/auth-design.md", "docs/security/threat-model.md", "docs/security/standards-map.md")),
+    # R2-c2: the records count root's two bootstrap applies and say who applies after.
+    "r2c2": lambda: has("ARCHITECTURE.md", "Root applied bootstrap twice on 13 Dec 2026") and not has("ARCHITECTURE.md", "applied once from the laptop"),
+    # R2-c3: the reverted image-tag grant is no accepted risk any more; ci-image tags dev's image.
+    "r2c3": lambda: not re.search(r"ci-dev-deploy[^.|]{0,80}(PutImage|may put|puts? (an|the) image)", text("docs/security/threat-model.md"))
+    and has("docs/security/threat-model.md", "assumes `mypaisa-ci-image` only to tag dev's image"),
+    # R2-c4: mypaisa-admin is assumable from the console too, in every copy.
+    "r2c4": lambda: not any(has(f, "assumable by `mypaisa-owner` from the laptop") for f in ("ARCHITECTURE.md", "PLAN.md", "README.md", "TECH_STACK.md", "docs/backend/auth-design.md", "docs/security/threat-model.md", "docs/security/standards-map.md"))
+    and all(has(f, "from its CLI sign-in on this laptop or its console session") for f in ("ARCHITECTURE.md", "PLAN.md", "docs/security/threat-model.md")),
+    # R2-c5: what MA-415 and MA-347 built is marked built.
+    "r2c5": lambda: not has("docs/security/threat-model.md", "Planned: `local_api_role.tf`") and has("docs/backend/auth-design.md", "local_api_role.tf"),
+    # R2-c6: the decisions' Runtime row has no Lambda authorizer.
+    "r2c6": lambda: has("ARCHITECTURE.md", "no Lambda authorizer (`CurrentMember`)"),
 }
 
 if __name__ == "__main__":
