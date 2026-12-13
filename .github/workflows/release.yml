@@ -8,9 +8,10 @@ name: Release
 #    changes something a release ships since the commit prod last ran. Nothing to ship: no job touches AWS, and
 #    Arun is asked nothing.
 # 2. Dev (ci-dev-deploy, environment dev): read the lambda image's digest from the image-digest-lambda artifact of
-#    the CI run on this very commit (MA-237, MA-347), and refuse to go on without one; plan dev-secrets and dev to
-#    files, dev with that digest; refuse a secrets plan that would touch an existing parameter's value, apply both
-#    files, publish each Lambda and move its live alias, then the smoke. A failed smoke moves dev's aliases back and
+#    the CI run on this very commit (MA-237, MA-347), and refuse to go on without one; with dev's credentials, check
+#    that image is still in ECR and tag it live-dev-<sha>, which the lifecycle never expires (MA-109 review R1-a1);
+#    plan dev-secrets and dev to files, dev with that digest; refuse a secrets plan that would touch an existing
+#    parameter's value, apply both files, publish each Lambda and move its live alias, then the smoke. A failed smoke moves dev's aliases back and
 #    stops the run before prod.
 # 3. Prod plan (ci-plan, read only, no approval): plan infra/prod and write the whole plan to this run's summary,
 #    with its digest, for Arun to read before he approves.
@@ -157,6 +158,15 @@ jobs:
           role-to-assume: arn:aws:iam::545595341442:role/mypaisa-ci-dev-deploy
           role-session-name: mypaisa-release-dev-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
+      # The repository keeps only the last five lambda-<sha> images, so the one dev runs could expire under it (MA-109
+      # review R1-a1). Before the plan: the image must still be in ECR, or the run stops here; then it is tagged
+      # live-dev-<sha>, which a lifecycle rule keeps (infra/bootstrap/ecr.tf). The tags are immutable, so a rerun finds
+      # the tag on this same image and goes on; on another image, it stops. Prod keeps none until it takes a digest.
+      - name: Keep the image dev will run
+        env:
+          SHA: ${{ needs.ready.outputs.sha }}
+          LAMBDA_IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+        run: python3 scripts/release.py image-keep --env dev --sha "$SHA" --digest "$LAMBDA_IMAGE_DIGEST"
       - name: Plan dev-secrets and dev
         env:
           # The admin's address for the alarms' topic (MA-231): a secret, never in this public repository, and

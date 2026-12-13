@@ -1,9 +1,20 @@
 # Sign-in on the web, end to end: the design
 
-13 Dec 2026. **Design only: nothing here is built.** The owner sees it before any code is written, as he did with
-`home-slice-design.md`. The stories are MA-143, MA-109, MA-347, MA-393, MA-75, MA-185, the web part of MA-172, MA-266,
-MA-144, MA-73 and MA-268's sign-in checks, plus three new ones (section 11). Read it beside ARCHITECTURE §4.5, §8.4,
-§13 and §17, `backend/CLAUDE.md`, `web/CLAUDE.md`, `.claude/rules/aws-changes.md` and `.claude/rules/security.md`.
+13 Dec 2026. Designed before any code was written, as `home-slice-design.md` was, and agreed by the owner the same day
+(section 14: "Accept all"). **What PR 1 built** (MA-109, MA-347, MA-393):
+
+- the broker trigger: built in code (`backend/src/mypaisa_agent/handlers/cognito.py`, `identity/broker.py`;
+  `backend/tests/unit/test_cognito_triggers.py`, `test_identity_broker.py`); live on dev once the release applies it;
+- the pools and their broker keys: built in code (`infra/modules/mypaisa/cognito.tf`, `auth_lambda.tf`,
+  `infra/modules/secrets/main.tf`; the cases in `scripts/infra_guard_check.py`); live on dev once the release applies
+  it;
+- the table's TTL: built in code (`infra/modules/mypaisa/main.tf`, `scripts/local/aws.py`;
+  `backend/tests/local/test_table_definition.py`); live on dev once the release applies it.
+
+Everything else here is still the design, Planned with its story. Dev's smoke is Planned (MA-268). The stories are
+MA-143, MA-109, MA-347, MA-393, MA-75, MA-185, the web part of MA-172, MA-266, MA-144, MA-73 and MA-268's sign-in
+checks, plus three new ones, MA-416, MA-417 and MA-415 (section 11). Read it beside ARCHITECTURE §4.5, §8.4, §13 and
+§17, `backend/CLAUDE.md`, `web/CLAUDE.md`, `.claude/rules/aws-changes.md` and `.claude/rules/security.md`.
 
 The security review of 13 Dec 2026 (crew:security, xhigh) is part of this design. Its points are marked **[S1]** to
 **[S11]**. Where a point needs the owner's word, section 14 asks for it. Where this design differs from ARCHITECTURE's
@@ -22,7 +33,7 @@ trigger hold the environment's broker key. **Cognito is used at sign-in only.** 
 Cognito returns straight away, and sets its own opaque session cookie, `__Host-mp_session`. The session item lives in
 DynamoDB. `CurrentMember` reads that session, then checks the member's status and session epoch on every call. No
 Cognito token ever reaches the browser. On the laptop the same code runs against a real Cognito pool in AWS, a pool
-of its own by recommendation. Each person in a local database is linked to their own Google account by a single-use
+of its own (OQ-1). Each person in a local database is linked to their own Google account by a single-use
 claim link that the owner makes himself. Automated tests and household-v5 get in through a stub mode that cannot
 start on the owner's database, cannot reach AWS and is never in a build. On AWS dev the web app and the api share
 one origin, `dashboard-dev.mypaisapp.com`: CloudFront sends `/v1/*` to the api. Apple slots in later as a third
@@ -34,29 +45,31 @@ provider, with nothing redesigned.
 
 | Story | Done when |
 | --- | --- |
-| MA-143 | The dev Google OAuth web client exists, and its authorised origins are exactly those in section 10. Its id is in reviewed code [S7] (or in SSM, if the owner keeps that: OQ-5). |
+| MA-143 | The dev Google OAuth web client exists, and its authorised origins are exactly those in section 10. Its id is in reviewed code [S7] (OQ-5). |
 | MA-109 | Two Cognito pools exist through Terraform: `mypaisa-dev-users`, and `mypaisa-local-users` for the laptop (OQ-1). Both are Essentials, have no self sign-up and no password flow, and allow custom auth only. Each has its own broker trigger. Verify accepts only a correct broker MAC whose subject is the user's immutable anchor sub. A wrong MAC, a wrong subject, a second answer or an unknown user is refused, and each is proved by a planted test. |
 | MA-347 (part) | The release passes the Images job's `lambda` digest to dev's apply and moves the triggers' `live` aliases. Dev's probe Lambda goes. |
 | MA-393 | The table's TTL is on, on `expires_at`, in Terraform and on the laptop alike. It is held equal by `test_table_definition.py`. |
 | MA-75 | `CurrentMember` answers every request from the session cookie: the session exists and has not expired, the member is `active`, and the session was made at or after the member's `session_epoch`. Otherwise it refuses with `unauthenticated`, `session_ended` or `paused`. Every state-changing route checks the exact Origin and a JSON content type, proved by a route walker test [S4]. The bearer half, for iOS, is MA-168's (section 1.4). |
 | MA-185 | Google and passkey sign-in work in a browser, with the passkey offered once per browser after the first Google sign-in there. The states in section 8.3 are drawn and built. The stub sign-in has left the normal path. |
 | MA-172 (web) | Sign out of this browser deletes its session and clears the cookie. Sign out everywhere moves the member's session epoch, with an audit row. Leaving the household stays in MA-172's later part. |
-| New N1: claim links | The owner links each member of a seeded database to their own Google account with a single-use, 30-minute claim link that he makes himself. One Google account can never hold two members of one database. Each link is audited. |
-| New N2: laptop modes | `MYPAISA_LOCAL_AUTH=stub|cognito`. Stub mode starts only on a table that carries household-v5's seed marker, never with `--owner` and never with AWS credentials. Cognito mode has no stub route. Five planted tests prove these (section 6.6) [S9]. |
-| New N3: identities | Root is retired from daily use. The owner has a human identity with MFA, agents have a read-only role, and the local api has its own narrow role, which it checks it is running as when it starts [S10]. |
+| MA-416 (N1): claim links | The owner links each member of a seeded database to their own Google account with a single-use, 30-minute claim link that he makes himself. One Google account can never hold two members of one database. Each link is audited. |
+| MA-417 (N2): laptop modes | `MYPAISA_LOCAL_AUTH=stub|cognito`. Stub mode starts only on a table that carries household-v5's seed marker, never with `--owner` and never with AWS credentials. Cognito mode has no stub route. Five planted tests prove these (section 6.6) [S9]. |
+| MA-415 (N3): identities | Root is retired from daily use. The owner has a human identity with MFA and no access key, agents have a read-only role, `mypaisa-admin` is the break-glass role for `infra/bootstrap` alone, and the local api has its own narrow role, which it checks it is running as when it starts [S10]. |
 | MA-266 (part), MA-144, MA-73 | On AWS dev, `dashboard-dev.mypaisapp.com` serves the web app, and `/v1/*` reaches the api Lambda through CloudFront. A member signs in there the same way. |
 | MA-268 (part) | Dev's smoke checks that `/v1/auth/local` answers 404, that a request with no session gets a 401, and that `/docs` is not served. |
 
 ### 1.2 What the owner decided (12 and 13 Dec 2026)
 
 - Google and a passkey first. Apple later, once the Apple Developer membership exists (MA-162).
-- The laptop signs in against real Cognito in AWS, not an emulator. He said dev's pool; the security review
-  recommends a pool of the laptop's own (OQ-1).
+- The laptop signs in against real Cognito in AWS, not an emulator. He first said dev's pool; on 13 Dec he took the
+  security review's recommendation, a pool of the laptop's own (OQ-1).
 - The stub sign-in leaves the normal path. Then, 13 Dec: "ignore all other stubbings for Login/Logout and Home and
   Assets page". On the laptop, sign-in, sign-out, Home and Assets have no stub path; Home and Assets read only the api.
 - On the laptop, the owner and the two members of the owner's database sign in for real, each as themselves.
 - The order is web end to end first: Cognito, the authorizer, web sign-in, sign-out, then dev on AWS.
 - The owner makes the Google OAuth clients himself, from exact steps.
+- 13 Dec: every recommendation in section 14 accepted ("Accept all"), the laptop on
+  `https://local.dashboard-dev.mypaisapp.com`, served on the standard HTTPS port, 443, and root retired first.
 
 ### 1.3 Where this design differs from ARCHITECTURE §4.5, §8.4, §13 and §17.2
 
@@ -70,10 +83,15 @@ records lane carries it.
 | `/auth/nonce`, `/auth/google`, `/auth/passkey/options`, `/auth/passkey` | `/v1/auth/...` | `backend/CLAUDE.md`: every route is versioned under `/v1/`. The Vite proxy and the service worker already route `/v1` (OQ-11). |
 | The api's host `api-dev` sets the cookie; CORS admits the dashboard | Same origin: CloudFront serves `/v1/*` on `dashboard-dev`. No CORS for the web. `api-dev` stays for iOS (OQ-2) | `__Host-` cookies on one host. No preflight. The laptop's Vite proxy already works this way. A sibling subdomain (the old tracker on `dev.mypaisapp.com`) cannot toss the cookie. |
 | An invite link is `/join/<token>` | `/join#t=<token>` and `/claim#t=<token>`. The token is 256 bits, stored hashed [S5] | A fragment never reaches a server log, CloudFront or a `Referer`. |
-| Google's ids live in SSM, put by hand | The client ids are public, so they go in reviewed code and Terraform [S7] (OQ-5) | A reviewed change, and nothing hidden to drift. |
+| Google's ids live in SSM, put by hand | The client ids are public, so they go in reviewed code and Terraform, not SSM [S7] (OQ-5, settled) | A reviewed change, and nothing hidden to drift. |
 | The member is found by the `sub` linked to their Cognito user | The api's identity index `IDENTITY#<issuer>#<sub>`. The Cognito user carries an immutable anchor sub that the trigger checks [S3] | One index the api owns. A Cognito user cannot be pointed at someone else. |
-| The passkeys' relying party is the dashboard's domain | Dev: `dashboard-dev.mypaisapp.com`. The laptop: `local.dashboard-dev.mypaisapp.com` over HTTPS (recommended, OQ-3) | A browser allows only a relying party the page's own host ends in. Passkeys made on the laptop stay apart from dev's. |
+| The passkeys' relying party is the dashboard's domain | Dev: `dashboard-dev.mypaisapp.com`. The laptop: `local.dashboard-dev.mypaisapp.com` over HTTPS on port 443 (OQ-3, settled) | A browser allows only a relying party the page's own host ends in. Passkeys made on the laptop stay apart from dev's. |
 | The `Member` row carries `cognito_sub` | It carries `cognito_username` (derived from the anchor sub), `google_sub`, `apple_sub?`, `webauthn_handle`, `status` and `session_epoch` | The broker addresses Cognito by username. |
+
+**Where the plan already settles it, this design follows the plan (plan-sync rule 6).** The first draft put the api
+behind the other API Gateway type, which cannot stream. ARCHITECTURE settles the question (MA-229, Done): the api is
+a REST API, because only REST APIs stream, and the stream (§19.5) is a route of the same api. So section 7 builds a
+REST API, throttled by method in its stage settings, and section 13 prices a REST API ($3.50 per million requests).
 
 ### 1.4 What is left out, and where it goes (lesson 54)
 
@@ -166,7 +184,7 @@ exactly (section 5.4). Every cookie is `HttpOnly; SameSite=Strict; Path=/`, and 
 11. The page sends the member home. If this browser has never shown the passkey offer, it shows it now: once per
     browser, with Not now remembered in `localStorage` (`mp.passkey.offered`). That is a preference, not a session.
 
-### 3.2 Claiming a member: the first link (new story N1)
+### 3.2 Claiming a member: the first link (MA-416)
 
 There is no self sign-up. A person becomes linked to a member that already exists only by a claim link the owner
 makes himself.
@@ -216,13 +234,13 @@ makes himself.
 9. Then the broker, the session and the cookie, as 3.1 steps 8 to 11.
 
 **How dev's Cognito users relate to a local database's members.** A Cognito user is a person in one pool. The api's
-database decides which member that person is. With the laptop's own pool (OQ-1, recommended), laptop users live in
+database decides which member that person is. With the laptop's own pool (OQ-1, settled), laptop users live in
 `mypaisa-local-users`, and that pool is shared by every local database: household-v5 and the owner's. One Google
 account can be Akash in household-v5 and the owner in the owner's database, because each database holds its own
 `IDENTITY#` item. Within one database, the `attribute_not_exists` conditions stop one account holding two members, and
 the member's `google_sub` condition stops two accounts claiming one member. The trigger only ever lets an account
 authenticate as its own Cognito user, because the username comes from the verified `sub` and Verify checks the
-immutable anchor. If the owner keeps dev's pool instead, the same holds, but the laptop then holds dev's broker key
+immutable anchor. Had the owner kept dev's pool, the same would hold, but the laptop would hold dev's broker key
 (section 6.2).
 
 ### 3.3 Adding a passkey: offered once, after the first Google sign-in in this browser
@@ -321,8 +339,11 @@ Cognito tokens, this route also calls `AdminUserGlobalSignOut` (slot named).
 
 ### 4.1 The pools and the web client
 
-They go in a new file, `infra/modules/mypaisa/cognito.tf`. Each environment's root says which pools it wants: dev's
-root wants `dev` and `local` (OQ-1), and prod's root wants none until OQ-12.
+They are in `infra/modules/mypaisa/cognito.tf`: built in code (`infra/modules/mypaisa/cognito.tf`, `auth_lambda.tf`,
+`infra/modules/secrets/main.tf`; the cases in `scripts/infra_guard_check.py`); live on dev once the release applies
+it. Each environment's root says which pools it wants: dev's root wants `dev` and `local` (OQ-1), and prod's root
+wants none until OQ-12. The block below is the design as drawn; the file is the record, and where the two differ the
+file wins.
 
 ```hcl
 resource "aws_cognito_user_pool" "users" {
@@ -382,7 +403,7 @@ resource "aws_cognito_user_pool_client" "web" {
   name                                 = "mypaisa-${each.key}-web"
   user_pool_id                         = each.value.id
   generate_secret                      = false      # a public client: no secret to reach state
-  explicit_auth_flows                  = ["ALLOW_CUSTOM_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"]
+  explicit_auth_flows                  = ["ALLOW_CUSTOM_AUTH"]                # no refresh: the api never refreshes
   prevent_user_existence_errors        = "ENABLED"
   enable_token_revocation              = true
   allowed_oauth_flows_user_pool_client = false      # no hosted UI, no OAuth
@@ -409,8 +430,8 @@ Notes for the build:
 - **`AdminSetUserPassword` with `Permanent=true`** moves a new user from `FORCE_CHANGE_PASSWORD` to `CONFIRMED`.
   AWS's docs did not say whether `CUSTOM_AUTH` runs for a user in `FORCE_CHANGE_PASSWORD` (unsure; see section 15).
   So the user is confirmed either way, and the lane proves a sign-in on a fresh user.
-- **`ALLOW_REFRESH_TOKEN_AUTH`** is listed in case the API insists on it. The api never refreshes on the web client.
-  If a plan shows Cognito accepts the list without it, drop it.
+- **`ALLOW_REFRESH_TOKEN_AUTH` is left out.** The api never refreshes on the web client, so the built client lists
+  `ALLOW_CUSTOM_AUTH` alone (`infra/modules/mypaisa/cognito.tf`; section 15, item 2).
 - **`write_attributes`** set to a harmless standard attribute keeps the client from writing anything that matters.
   The anchors are immutable anyway.
 - **Custom attributes can be added later but never changed or removed.** The two schema blocks are therefore written
@@ -425,7 +446,9 @@ dispatches on `triggerSource`, so one warm container serves Define, Create and V
 are:
 
 - `arm64`, `memory_size` 1024 (more CPU for a fast cold start), `timeout` 5 (Cognito's fixed limit);
-- tracing on, with the OpenTelemetry environment and role policies from the module's outputs;
+- active tracing on, but no OpenTelemetry wrapper (`AWS_LAMBDA_EXEC_WRAPPER`) until the `lambda` image carries the
+  layer (ARCHITECTURE §9.3): Cognito gives a trigger a fixed 5 seconds, with no room for a start that fails on a
+  wrapper the image does not hold;
 - in dev, the role carries dev's permissions boundary;
 - environment: `MYPAISA_ENVIRONMENT`, and `MYPAISA_BROKER_KEY_PARAM`, the SSM name of that pool's key.
 
@@ -440,13 +463,15 @@ The permission is `aws_lambda_permission` with principal `cognito-idp.amazonaws.
 moves, and which it rolls back on a failed smoke (MA-347).
 
 The function list in `variables.tf` gains `auth` and `auth-local`, so each gets its log group (14 days) and its
-errors and throttles alarms. `probe = false` in `infra/dev`: dev's probe goes once the first real function ships
-(MA-231, MA-347).
+errors and throttles alarms. The probe is retired: dev sets `probe = false` (`infra/dev/main.tf`), and the next dev
+apply removes it, since the broker triggers are the first real functions (MA-231, MA-347).
 
 ### 4.3 What the trigger checks
 
-The code lives in `backend/src/mypaisa_agent/handlers/cognito.py`. It imports only `identity/broker.py` and boto3's SSM
-client, never FastAPI. The key is read at cold start and kept in memory for 10 minutes.
+The code lives in `backend/src/mypaisa_agent/handlers/cognito.py`: built in code
+(`backend/src/mypaisa_agent/handlers/cognito.py`, `identity/broker.py`; `backend/tests/unit/test_cognito_triggers.py`,
+`test_identity_broker.py`); live on dev once the release applies it. It imports only `identity/broker.py` and boto3's
+SSM client, never FastAPI. The key is read at cold start and kept in memory for 10 minutes.
 
 | Trigger | Does |
 | --- | --- |
@@ -468,7 +493,7 @@ never the answer or C. "RunRecord: Planned, MA-29" is how the records say it (le
 
 ### 4.4 The broker key in SSM
 
-`infra/modules/secrets/main.tf` gains two secrets:
+`infra/modules/secrets/main.tf` gains two secrets (built in this PR, with the pools):
 
 - `"auth/broker_key"`: "Cognito broker HMAC key for mypaisa-dev-users (MA-109)"
 - `"auth/local_broker_key"`: "Cognito broker HMAC key for mypaisa-local-users (MA-109); dev only"
@@ -484,11 +509,11 @@ and the release refuses to ship a Lambda while it is still at version 1 (MA-107)
 | --- | --- | --- |
 | The broker MAC | `backend/src/mypaisa_agent/identity/broker.py` | in the `lambda` image |
 | The three triggers | `backend/src/mypaisa_agent/handlers/cognito.py` (`handlers/` is new; MA-266's `handlers/api.py` joins it) | `lambda` image, `image_config.command` per function |
-| The image | `Dockerfile`, unchanged: its comment already names "the authorizer and the Cognito triggers" | CI's Images job on main, `lambda-<sha>`, the digest into the release |
+| The image | `Dockerfile`: only its comment changed, which now names the broker's triggers and says there is no Lambda authorizer | CI's Images job on main, `lambda-<sha>`, the digest into the release |
 | Terraform | `infra/modules/mypaisa/cognito.tf`, `auth_lambda.tf` | the release's dev job, with `-var lambda_image_digest=<digest>` (MA-347) |
 
-The `Dockerfile` comment says "the authorizer", meaning a Lambda authorizer. This design has none: `CurrentMember` is
-the authorizer, inside the api. The records lane corrects that comment.
+The `Dockerfile` comment used to say "the authorizer", meaning a Lambda authorizer. This design has none:
+`CurrentMember` is the authorizer, inside the api. PR 1 corrected the comment.
 
 The order matters. The image is pushed only from main, so the trigger code merges first (PR 1). The release then
 applies dev with that digest, and only after that can the laptop sign in end to end (PR 2).
@@ -702,7 +727,8 @@ Cognito's public calls, made with the public client id. Three things need IAM:
 So the local api gets a role of its own [S10]: **`mypaisa-dev-local-api`**, in `infra/modules/mypaisa/local_api_role.tf`.
 It is made only where the `local` pool is.
 
-- **Trust:** the developer role, `mypaisa-dev-developer`, with MFA, as that role is assumed today.
+- **Trust:** the developer role, `mypaisa-dev-developer`, with no MFA condition of its own: role-chained credentials
+  carry none, and the developer role's MFA covers it.
 - **Allows:** `cognito-idp:AdminCreateUser`, `AdminGetUser` and `AdminSetUserPassword` on the `mypaisa-local-users`
   pool's ARN, and `ssm:GetParameter` on `/mypaisa-agent/dev/auth/local_broker_key`. Nothing else: no DynamoDB, no S3,
   and no other pool. The pool is named by its ARN, since the role is in the same root. The review suggested
@@ -719,24 +745,25 @@ aws configure export-credentials --profile mypaisa-local-api --format env-no-exp
 ```
 
 That prompts once for his MFA code, through `mypaisa-dev`'s `mfa_serial`. The three values go into the api
-container's environment only. They are never written to disk and never shown. Role chaining caps them at one hour.
+container's environment only, and are never shown. MyPaisa writes them nowhere, but the AWS CLI caches assumed-role
+credentials from `aws configure export-credentials` in `~/.aws/cli/cache` for up to their hour. Role chaining caps
+them at one hour.
 The key is read once at start-up and held in memory, and an ordinary sign-in needs no IAM, so expiry only touches a
 claim being redeemed. That claim then answers "dev's credentials have expired: run `stack.sh auth`", which restarts
 the api with fresh ones. Agents never get here: both flags are owner-only.
 
-**If the owner keeps dev's pool (OQ-1):** the role is scoped to `mypaisa-dev-users` and dev's broker key instead. The
-laptop could then mint a Cognito sign-in for any person in dev's pool. That is the reason a pool of the laptop's own
-is recommended.
+**Why not dev's pool (OQ-1, settled):** the role would then be scoped to `mypaisa-dev-users` and dev's broker key, and
+the laptop could mint a Cognito sign-in for any person in dev's pool. That is why the laptop has a pool of its own.
 
 ### 6.3 Origin and relying party on the laptop
 
 | Option (OQ-3) | Origin | Passkey RP id | Cookies | Google's authorised origins |
 | --- | --- | --- | --- | --- |
-| **Recommended** [S9] | `https://local.dashboard-dev.mypaisapp.com (port 443)` (Vite over HTTPS with a mkcert certificate; `/etc/hosts` points the name at 127.0.0.1) | `local.dashboard-dev.mypaisapp.com` | `__Host-` and `Secure`, as on dev | that origin, port included |
-| localhost | `http://localhost:5173` | `localhost` | `mp_session` without `Secure` (Safari drops `Secure` cookies on `http://localhost`) | `http://localhost` and `http://localhost:5173` |
-| none | `http://localhost:5173` | no passkeys on the laptop | as above | as above |
+| **Picked** [S9] (Arun, 13 Dec 2026) | `https://local.dashboard-dev.mypaisapp.com`, no port: Vite serves it on 443 over HTTPS, with a mkcert certificate; `/etc/hosts` points the name at 127.0.0.1 | `local.dashboard-dev.mypaisapp.com` | `__Host-` and `Secure`, as on dev | that origin, written with no port |
+| localhost (not picked) | `http://localhost:5173` | `localhost` | `mp_session` without `Secure` (Safari drops `Secure` cookies on `http://localhost`) | `http://localhost` and `http://localhost:5173` |
+| none (not picked) | `http://localhost:5173` | no passkeys on the laptop | as above | as above |
 
-The recommended host keeps the laptop's cookies and passkeys the same shape as dev's, and apart from them. A passkey
+The picked host keeps the laptop's cookies and passkeys the same shape as dev's, and apart from them. A passkey
 made there is offered only on that host, never on `dashboard-dev`. Stub mode stays on `http://localhost:5173`, because
 agents cannot install a certificate. Settings allow plain-HTTP cookies only when `environment == "local"`.
 `vite.config.ts` turns HTTPS on only when `MYPAISA_DEV_HOST` and the certificate paths are set (owner-only; outside
@@ -761,7 +788,7 @@ the session cookie. From there on the real `CurrentMember` runs, with its status
 `scripts/local/`, never in `backend/src`, and the images' `.dockerignore` sends only `backend/src` to the builder
 (lesson 62).
 
-### 6.5 The claim command (new story N1)
+### 6.5 The claim command (MA-416)
 
 `scripts/local/stack.sh claim [--owner] <member-id> [--email <address>]` asks for the email address if it is not
 given. It is owner-only and needs a terminal. It refuses:
@@ -814,7 +841,10 @@ the owner with his `mypaisa-dev` profile. Writing into dev only through the seed
 
 ## 7. AWS dev: what has to exist, in order
 
-0. **The owner's steps first** (section 10): retire root (N3), make the Google client (MA-143).
+0. **The bootstrap apply, before any dev apply** (section 10, step B; MA-415, OQ-14). Root retired from daily use,
+   `mypaisa-owner` with MFA, the agents' read-only role and `mypaisa-admin`. It was applied on 13 Dec 2026, as root,
+   once; every later bootstrap apply runs as `mypaisa-admin`. The owner also makes the Google client (MA-143,
+   section 10, step C).
 1. **PR 1 merges.** CI's Images job pushes `lambda-<sha>`. The release's dev job:
    - applies `dev-secrets`, which makes the two broker-key placeholders;
    - applies `dev` with `-var lambda_image_digest`: the two pools, their web clients, the two auth functions and their
@@ -823,8 +853,7 @@ the owner with his `mypaisa-dev` profile. Writing into dev only through the seed
    - runs the smoke.
 
    The trigger fails closed until the keys are put.
-2. **The owner puts the two broker keys by hand** (section 10, step D). The owner applies `infra/bootstrap` once, on
-   his yes, for N3's identities (section 10, step B).
+2. **The owner puts the two broker keys by hand** (section 10, step D).
 3. **PR 2 merges.** The laptop signs in for real. Nothing new on AWS.
 4. **PR 3: dev serves the web app.**
    - **The api Lambda** `mypaisa-dev-api` (MA-266), on the `lambda` image with
@@ -836,11 +865,12 @@ the owner with his `mypaisa-dev` profile. Writing into dev only through the seed
      - Its environment: `MYPAISA_ENVIRONMENT=dev`, `MYPAISA_WEB_ORIGIN=https://dashboard-dev.mypaisapp.com`,
        `MYPAISA_PASSKEY_RP_ID=dashboard-dev.mypaisapp.com`, `MYPAISA_GOOGLE_WEB_CLIENT_ID`, `MYPAISA_COGNITO_POOL_ID`,
        `MYPAISA_COGNITO_WEB_CLIENT_ID` and `MYPAISA_BROKER_KEY_PARAM`. None is a secret.
-   - **API Gateway HTTP API** `mypaisa-dev-api` (MA-144):
-     - a `$default` route to the Lambda, with payload 2.0;
-     - the `$default` stage, writing its access log to `mypaisa-dev-api-access`, which already exists;
-     - route throttling: `/v1/auth/{proxy+}` at 5 requests a second with a burst of 10, and everything else at 20
-       with a burst of 40 (OQ-13);
+   - **API Gateway REST API** `mypaisa-dev-api` (MA-144; a REST API, because only REST APIs stream, MA-229):
+     - two resources, `v1/auth/{proxy+}` and `{proxy+}`, each with `ANY` through a Lambda proxy integration to the
+       api, so the sign-in routes can be throttled apart;
+     - the `dev` stage, writing its access log to `mypaisa-dev-api-access`, which already exists;
+     - method throttling in the stage settings: `v1/auth/{proxy+}` at 5 requests a second with a burst of 10, and
+       everything else at 20 with a burst of 40 (OQ-13);
      - the regional custom domain `api-dev.mypaisapp.com` and its Route 53 alias, with the execute-api endpoint turned
        off;
      - `api_id` passed to the module, so the api's 5xx and latency alarms and widgets appear (MA-30's note).
@@ -978,32 +1008,29 @@ Nothing here is redesigned. Each item below is an addition.
 - **Later stories:** linking Apple to a member who has Google (MA-77) adds a second `IDENTITY#` item to the same member,
   and the Cognito anchor stays Google's. Leaving (MA-172) revokes Apple's token with the existing `apple/siwa_key`.
 - **The ids:** the Services ID and the bundle id are public, so they go in code (OQ-5). The existing
-  `apple/services_id` SSM parameter follows OQ-5's answer.
+  `apple/services_id` SSM parameter stays, unused, until the owner retires it (OQ-5).
 
 ## 10. The owner's steps, in order
 
-**A. Decide the open questions** (section 14). OQ-1, OQ-3, OQ-5 and OQ-14 change the steps below.
+**A. Decide the open questions** (section 14). Done on 13 Dec 2026: every recommendation accepted. OQ-1, OQ-3, OQ-5
+and OQ-14 shaped the steps below.
 
-**B. Retire root from daily use** (N3, OQ-14; recommended before PR 1's applies) [S10].
+**B. Retire root from daily use** (MA-415, OQ-14; first, before any dev apply; applied on 13 Dec 2026) [S10].
 
-1. Read the bootstrap PR. It adds:
-   - an IAM user `mypaisa-owner`, whose only rights are to assume `mypaisa-dev-developer` with MFA and manage its own
-     MFA device;
-   - the role `mypaisa-dev-agent-readonly`, which reads configuration and never contents, as `ci-plan` does, for
-     agents and the AWS MCP.
-2. On your yes, plan `infra/bootstrap` to a file with `infra/scripts/tf.sh`, read the whole plan, and then apply that
-   saved plan file, once, as root. This is the one root action left. The lead writes the exact commands into the
-   bootstrap PR's description.
-3. In the IAM console, still as root:
-   - for `mypaisa-owner`, assign a virtual MFA device;
-   - create one access key for "Command Line Interface".
-4. Run `aws configure --profile mypaisa-owner` and type the key. No agent ever reads it.
-5. Add two profiles to `~/.aws/config`:
-   - `mypaisa-dev`: `role_arn` = the developer role, `source_profile = mypaisa-owner`, `mfa_serial` = your device,
-     `duration_seconds = 43200`;
-   - `mypaisa-local-api`: `role_arn` = `mypaisa-dev-local-api`, `source_profile = mypaisa-dev`.
-6. Point the `agent-toolkit` profile at `mypaisa-dev-agent-readonly`.
-7. Once `mypaisa-dev` works, delete root's access keys (CIS AWS Foundations 1.4).
+The procedure is `infra/README.md`, "Bootstrap after MA-415" and "The first time". It is not copied here, so the two
+cannot drift. In short:
+
+- No access key, for anyone. The one IAM user is `mypaisa-owner`, with MFA, and the CLI signs it in with
+  `aws login` (AWS CLI 2.32 or later).
+- The owner may assume the developer role, the agents' read-only role and `mypaisa-admin`, each with MFA. Their
+  profiles in `~/.aws/config` are `mypaisa-dev` (`duration_seconds = 14400`), `agent-toolkit` (the read-only role,
+  `mypaisa-dev-agent-readonly`, `duration_seconds = 14400`) and `mypaisa-admin` (`duration_seconds = 3600`), with
+  `mypaisa-local-api` chained from `mypaisa-dev`.
+- There is `mypaisa-admin`, the break-glass role (`AdministratorAccess`, MFA required, one hour, used only to apply
+  `infra/bootstrap`, assumable by `mypaisa-owner` from the laptop).
+- Root acts three times and then no more: the first bootstrap apply (step 1), the owner's password and MFA device in
+  the IAM console (step 3), and deleting its own access keys (step 7). Every later bootstrap apply runs as
+  `mypaisa-admin`.
 
 **C. Google Cloud: the dev web client** (MA-143).
 
@@ -1017,17 +1044,11 @@ Nothing here is redesigned. Each item below is an addition.
 5. Under Clients, Create client:
    - type **Web application**, name "MyPaisa dev web";
    - authorised JavaScript origins: `https://dashboard-dev.mypaisapp.com` and
-     `https://local.dashboard-dev.mypaisapp.com (port 443)` (OQ-3 as recommended), or else `http://localhost` and
-     `http://localhost:5173`;
+     `https://local.dashboard-dev.mypaisapp.com`, each written with no port (OQ-3);
    - authorised redirect URIs: **none**. The popup and FedCM ID-token flow needs none.
 6. Copy the client id, which ends `.apps.googleusercontent.com`. **Ignore the client secret Google shows.** Copy it
    nowhere: MyPaisa uses none.
-7. Either give the id to the lead for the PR (OQ-5 recommended: it is public), or put it in SSM:
-
-   ```
-   read -r CLIENT_ID && aws ssm put-parameter --name /mypaisa-agent/dev/google/web_client_id \
-     --value "$CLIENT_ID" --overwrite --profile mypaisa-dev; unset CLIENT_ID
-   ```
+7. Give the id to the lead for the PR. It is public, so it goes in reviewed code and Terraform, not SSM (OQ-5).
 
 8. Prod comes later (OQ-12): its own client, "MyPaisa web", whose only origin is `https://dashboard.mypaisapp.com`.
    It never lists `localhost` [S7]. Its publishing status is In production, with basic scopes and no logo.
@@ -1037,15 +1058,15 @@ laptop and never shown:
 
 ```
 KEY=$(openssl rand -base64 48) && aws ssm put-parameter --name /mypaisa-agent/dev/auth/broker_key \
-  --value "$KEY" --overwrite --profile mypaisa-dev; unset KEY
+  --type SecureString --value "$KEY" --overwrite --profile mypaisa-dev; unset KEY
 KEY=$(openssl rand -base64 48) && aws ssm put-parameter --name /mypaisa-agent/dev/auth/local_broker_key \
-  --value "$KEY" --overwrite --profile mypaisa-dev; unset KEY
+  --type SecureString --value "$KEY" --overwrite --profile mypaisa-dev; unset KEY
 ```
 
 Never put a value before the change that made its parameter (`aws-changes.md`). Rotating a key is the same command
 again; every session already made lives on, because sessions are the api's own.
 
-**E. The laptop's HTTPS host** (OQ-3 as recommended):
+**E. The laptop's HTTPS host** (OQ-3; Planned with MA-417):
 
 ```
 echo "127.0.0.1 local.dashboard-dev.mypaisapp.com" | sudo tee -a /etc/hosts
@@ -1071,28 +1092,29 @@ each person, and open each link on `https://dashboard-dev.mypaisapp.com`.
 
 ### 11.1 The stories
 
-The estimates are build days; the lead updates `docs/roadmap.json`.
+The estimates are build days. "Estimate now" is `docs/roadmap.json`'s figure on 13 Dec 2026, after the lead moved it;
+"Suggested" is what this design first proposed.
 
 | Story | What of it this design builds | Estimate now | Suggested |
 | --- | --- | --- | --- |
-| MA-143 | The dev Google web client; its id in code or SSM (owner) | 0.5 | 0.5 |
-| MA-109 | The two pools, their clients, the broker trigger, the broker keys | 5 | 3 |
+| MA-143 | The dev Google web client; its id in code (owner) | 0.5 | 0.5 |
+| MA-109 | The two pools, their clients, the broker trigger, the broker keys | 3 | 3 |
 | MA-347 | The release passes the `lambda` digest to dev and moves the aliases; the probe goes | 1 | 1 |
-| MA-393 | TTL on `expires_at`, in Terraform and on the laptop | none listed | 0.25 |
-| MA-75 | `CurrentMember` from the api's session; Origin and JSON on every write route (the bearer half moves to MA-168) | 2 | 1.5 |
-| MA-185 | The sign-in routes and services, Google and passkey, the web's sign-in, the stub out of the app, the drawn states | 3 | 4 |
+| MA-393 | TTL on `expires_at`, in Terraform and on the laptop | 0.5 | 0.25 |
+| MA-75 | `CurrentMember` from the api's session; Origin and JSON on every write route (the bearer half moves to MA-168) | 1.5 | 1.5 |
+| MA-185 | The sign-in routes and services, Google and passkey, the web's sign-in, the stub out of the app, the drawn states | 4 | 4 |
 | MA-172 | Sign out of this browser and everywhere, on the web (leaving stays) | 2 | 0.5 for this part |
-| **New N1** | "Each member of a seeded database is linked to their own Google account by a single-use claim link the owner makes": the claim item, the seed's `claim`, the `/claim` page, the email guard, the owner-first rule | none | 1.5 |
-| **New N2** | "On the laptop, sign-in has a stub mode for tests only and a Cognito mode for people, and the stub can never reach the owner's database, a build or AWS": the modes, the marker, the five planted tests | none | 1.5 |
-| **New N3** | "The laptop and its agents never use root: the owner's own identity with MFA, the agents' read-only role, and the local api's narrow role" | none | 0.5 |
+| **MA-416** (N1) | "Each member of a seeded database is linked to their own Google account by a single-use claim link the owner makes": the claim item, the seed's `claim`, the `/claim` page, the email guard, the owner-first rule | 1.5 | 1.5 |
+| **MA-417** (N2) | "On the laptop, sign-in has a stub mode for tests only and a Cognito mode for people, and the stub can never reach the owner's database, a build or AWS": the modes, the marker, the five planted tests | 1.5 | 1.5 |
+| **MA-415** (N3) | "The laptop and its agents never use root: the owner's own identity with MFA, the agents' read-only role and the local api's narrow role" | 0.5 | 0.5 |
 | MA-266 | The api Lambda's Mangum handler | 0 | 0.5 |
-| MA-144 | The HTTP API, `api-dev`, its throttling, and CloudFront's `/v1/*` | none listed | 1.5 |
+| MA-144 | The REST API, `api-dev`, its method throttling, and CloudFront's `/v1/*` | 1 | 1.5 |
 | MA-73 | CloudFront and S3 for `dashboard-dev`, its headers, the release's site sync | 2 | 1.5 |
-| MA-268 | The smoke's sign-in checks | none listed | 0.5 for this part |
+| MA-268 | The smoke's sign-in checks | 0 | 0.5 for this part |
 
-N1, N2 and N3 need their Jira issues, PLAN bullets, trace rows and estimates in one change (plan-sync, New work):
-N1 and N2 under phase 1's epic, and N3 under phase 0's. That is the lead's. MA-414 (In Progress, merged as #213) is
-superseded by N2, and its code goes.
+The three new stories, N1, N2 and N3 in the first draft, are MA-416, MA-417 and MA-415, each with its Jira issue, PLAN
+bullet, trace row and estimate (plan-sync, New work): MA-416 and MA-417 under phase 1's epic, and MA-415 under phase
+0's. MA-414 (In Progress, merged as #213) is superseded by MA-417, and its code goes.
 
 ### 11.2 Three PRs, in lanes
 
@@ -1107,7 +1129,7 @@ superseded by N2, and its code goes.
 - `tests/unit/test_layer_contracts.py` (the three packages, each contract with its planted import);
 - `tests/fakes.py` (a fake for every new port).
 
-**PR 1: Cognito and its broker on dev** (MA-109, MA-347, MA-393, N3's Terraform). After the merge, the release applies
+**PR 1: Cognito and its broker on dev** (MA-109, MA-347, MA-393, MA-415's Terraform). After the merge, the release applies
 dev, and the owner puts the keys.
 
 | Lane | Agent (effort) | Owns | Delivers | Done-check | Needs |
@@ -1118,7 +1140,7 @@ dev, and the owner puts the keys.
 | 4 Release | crew:cicd | `.github/workflows/release.yml`, `scripts/release.py` | The dev job reads the CI run's `image-digest-lambda` for this commit and passes it to dev's plan; prod passes none yet | `release.py selftest`; CI's workflow lint | wave 0 |
 | 5 Records | crew:scribe | `ARCHITECTURE.md` (§4.1's keys, §4.5, §8.4, §13, §17.2, §17.3), `docs/security/threat-model.md`, `docs/security/standards-map.md` | Every row of section 1.3; the new entry points, trust boundaries and the broker key as an asset (lesson 66) | Lessons 2 and 17: searched in every record and phrasing; plan-sync on the owner's yes | wave 0 |
 
-**PR 2: sign-in on the laptop** (MA-75, MA-185, the web part of MA-172, N1, N2). There are ten lanes in one wave, at
+**PR 2: sign-in on the laptop** (MA-75, MA-185, the web part of MA-172, MA-416, MA-417). There are ten lanes in one wave, at
 the cap; if the cap is tight, lanes 14 and 15 go first.
 
 | Lane | Agent (effort) | Owns | Delivers | Done-check | Needs |
@@ -1139,7 +1161,7 @@ the cap; if the cap is tight, lanes 14 and 15 go first.
 | Lane | Agent (effort) | Owns | Delivers | Done-check | Needs |
 | --- | --- | --- | --- | --- | --- |
 | 16 Hosting | crew:infra (high) | `infra/modules/mypaisa/api.tf`, `site.tf`, `dns.tf`, `variables.tf`, `outputs.tf`; `infra/dev/main.tf`; `scripts/infra_guard_check.py`; `infra/README.md` | Section 7, step 4 | `infra_gates.sh`; `tf.sh dev plan` read by the lead; the certificate lookup fails closed; simulator: the api role has no `Scan` and no prod | PR 2 merged |
-| 17 Handler | crew:backend | `handlers/api.py`, `tests/unit/test_api_handler.py` | Mangum over `create_app()` | An API Gateway v2 event in, a response out; cookies passed through | PR 2 |
+| 17 Handler | crew:backend | `handlers/api.py`, `tests/unit/test_api_handler.py` | Mangum over `create_app()` | A REST API (v1) proxy event in, a response out; cookies passed through | PR 2 |
 | 18 Release and smoke | crew:cicd | `.github/workflows/release.yml`, `scripts/smoke.py` | The site build, its sync and the invalidation; the api digest; the smoke checks of section 7 | `smoke.py selftest` on canned answers; workflow lint | PR 2 |
 
 ### 11.3 Files more than one lane would touch
@@ -1191,19 +1213,19 @@ The prices are AWS's published ones on 13 Dec 2026, in us-east-1, and are not ch
 | --- | --- | --- |
 | Cognito Essentials, two pools | $0 | Free for 10,000 monthly active users a month, per account, for Lite and Essentials, with no 12-month end; a household is under 10. Above that, $0.015 a user |
 | Lambda: two auth functions and the api | $0 | Free tier, 1 million requests and 400,000 GB-seconds a month; a sign-in is three trigger calls |
-| API Gateway HTTP API | about $0.05 to $0.20 | $1.00 per million requests. Its 12-month free tier is for new accounts and probably does not apply |
+| API Gateway REST API | about $0.20 to $0.70 | $3.50 per million requests (the first 333 million a month), for the 50,000 to 200,000 requests a month this estimate assumes. Its 12-month free tier is for new accounts and probably does not apply |
 | CloudFront | $0 | Always free: 1 TB out, 10 million requests and 2 million function calls a month |
 | Route 53 | $0 more | The zone is the tracker's ($0.50 already paid); alias queries to CloudFront and API Gateway are free |
 | ACM | $0 | Public certificates are free |
 | SSM and KMS | $0 | Standard parameters; a few hundred `aws/ssm` decrypts, inside KMS's free 20,000 requests |
 | DynamoDB, on demand | under $0.05 | A few thousand session reads and writes |
 | CloudWatch | +$0.20 to $0.40 | Two alarms each for `auth` and `auth-local` at $0.10; the probe's two go; logs of a few MB |
-| AWS WAF (only if OQ-13 is yes) | about $5, +$1 a rule, +$0.60 per million requests | |
-| **Total** | **about $0.50 a month** | Inside the £50 AWS cap and the $100 budget |
+| AWS WAF (not taken: OQ-13 chose throttling) | about $5, +$1 a rule, +$0.60 per million requests, if ever added | |
+| **Total** | **about $0.50 to $1.20 a month** | Inside the £50 AWS cap and the $95 budget (AWS Budgets, the Terraform backstop, about £75) |
 
 ## 14. Open questions for the owner
 
-**Decided, 13 Dec 2026.** Arun accepted every recommendation below ("Accept all"). OQ-3 with one change: the laptop serves on the standard HTTPS port, `https://local.dashboard-dev.mypaisapp.com` (443), not 5173 (his words: "I want option A, but use https port, not 5173"). OQ-14: root is retired first, before any apply.
+**Decided, 13 Dec 2026.** Arun accepted every recommendation below ("Accept all"). OQ-3 with one change: the laptop serves `https://local.dashboard-dev.mypaisapp.com` on the standard HTTPS port, 443, not 5173 (his words: "I want option A, but use https port, not 5173"). OQ-14: root is retired first, before any apply.
 
 Each has a recommendation. "[S]" marks a question the security review raised.
 
@@ -1211,7 +1233,7 @@ Each has a recommendation. "[S]" marks a question the security review raised.
 | --- | --- | --- |
 | OQ-1 [S] | The laptop's Cognito: a pool of its own, `mypaisa-local-users`, or dev's pool as you first said? | **Its own.** It is still real Cognito in AWS, and it is free. With dev's pool, the laptop holds dev's broker key and could mint a sign-in for anyone in dev's pool. |
 | OQ-2 | Dev's web origin: same origin through CloudFront (`/v1/*` on `dashboard-dev`), or `api-dev` cross-origin with exact CORS, as ARCHITECTURE has it? | **Same origin.** `__Host-` cookies, no preflight, the same shape as the laptop's proxy, and safe from the old tracker's sibling hosts. `api-dev` stays for iOS. |
-| OQ-3 [S] | The laptop's passkeys: `https://local.dashboard-dev.mypaisapp.com (port 443)` (mkcert and `/etc/hosts`), `http://localhost:5173`, or none? | **local.dashboard-dev.** Cookies and passkeys the same shape as dev's, and apart from them. It costs you two installs (step E). |
+| OQ-3 [S] | The laptop's passkeys: `https://local.dashboard-dev.mypaisapp.com`, no port, served on 443 (mkcert and `/etc/hosts`), `http://localhost:5173`, or none? | **local.dashboard-dev.** Cookies and passkeys the same shape as dev's, and apart from them. It costs you two installs (step E). |
 | OQ-4 | Until Apple's membership exists, hide Apple's button (with a note on the picked board, plan-sync rule 4), or show it unavailable? | **Hide it**, with the note. |
 | OQ-5 [S] | Google's client ids: in reviewed code and Terraform, or put by hand into SSM as you said (the parameters exist)? | **In code.** They are public, and a review sees every change. The existing SSM id parameters stay, unused, until you retire them. |
 | OQ-6 | Home's five cards and Assets' Portfolio card that the api does not compose yet: hidden until their backend, or a quiet "comes with <story>" card? And keep the golden parity tests? | **Hide them**, and keep the parity tests until you say otherwise (lesson 41). |
@@ -1221,7 +1243,7 @@ Each has a recommendation. "[S]" marks a question the security review raised.
 | OQ-10 | An audit row on the household's chain for each link, sign-in, sign-out, passkey added and "everywhere"? | **Yes**, as §4.5 says; never one per request. |
 | OQ-11 | Routes under `/v1/auth/...` (`backend/CLAUDE.md`) rather than `/auth/...` (ARCHITECTURE)? | **`/v1/auth`**, and ARCHITECTURE follows. |
 | OQ-12 | Prod's pool, Google client and broker key: with the first release that ships the web app to prod, not now? | **Later**, as its own story. |
-| OQ-13 [S] | AWS WAF on `/v1/auth/*` (about $5 a month, +$1 a rule) or API Gateway's route throttling (free)? | **Throttling now**; look at WAF again before prod. |
+| OQ-13 [S] | AWS WAF on `/v1/auth/*` (about $5 a month, +$1 a rule) or API Gateway's method throttling in the REST API's stage settings (free)? | **Throttling now**; look at WAF again before prod. |
 | OQ-14 [S] | Retire root now: your own identity with MFA, one root apply of bootstrap on your yes, agents on a read-only role, root's keys deleted? | **Yes, before PR 1's applies.** The local api's role chain needs it anyway. |
 | OQ-15 [S] | Require a passkey after the first Google sign-in, or offer it ("Not now" remembered), relying on Google's own two-factor (MA-72)? | **Offer it**, as you picked. |
 | OQ-16 | Claim links: 30 minutes, single use, the email as a guard, you first? | **Yes.** |
@@ -1250,14 +1272,15 @@ Each has a recommendation. "[S]" marks a question the security review raised.
   COOP change is needed; without it, `same-origin-allow-popups`.
 - Safari drops `Secure` and `__Host-` cookies on `http://localhost`. A WebKit commit of March 2026 may change that; it
   is not confirmed as shipped.
-- API Gateway HTTP APIs cost $1.00 per million requests. CloudFront's always-free tier is 1 TB, 10 million requests
+- API Gateway REST APIs cost $3.50 per million requests for the first 333 million a month. CloudFront's always-free tier is 1 TB, 10 million requests
   and 2 million function calls.
 
 **Unsure, and how the build settles each:**
 
 1. Whether `CUSTOM_AUTH` runs for a user in `FORCE_CHANGE_PASSWORD`. Settled by confirming every user with
    `AdminSetUserPassword`, and by lane 2's sign-in of a fresh user.
-2. Whether Cognito requires `ALLOW_REFRESH_TOKEN_AUTH` in `explicit_auth_flows`. Settled by the plan and the apply.
+2. Whether Cognito requires `ALLOW_REFRESH_TOKEN_AUTH` in `explicit_auth_flows`. Settled: the built web client lists
+   `ALLOW_CUSTOM_AUTH` alone (`infra/modules/mypaisa/cognito.tf`), since the api never refreshes on the web client.
 3. Whether Cognito's admin calls honour `aws:ResourceTag` (the review's suggestion). The design scopes by ARN, so it
    does not depend on the answer.
 4. Whether the account's certificate covers `*.mypaisapp.com`. The plan fails closed if not (OQ-18).

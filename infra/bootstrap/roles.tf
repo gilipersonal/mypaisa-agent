@@ -47,11 +47,15 @@ resource "aws_iam_role_policy" "developer_guard" {
 # identity. Terraform makes the user and its rights, never a password or an access key: Arun sets the console password
 # and assigns the MFA device himself, from the root console, once, so neither reaches state; the CLI signs in as the
 # user with `aws login` (CLI 2.32 or later), which mints short-lived credentials from the console sign-in, so no
-# long-lived key exists anywhere. The user's only rights are to sign the CLI in on this device, keep its own password
-# and MFA device, and assume three roles, each with MFA:
+# long-lived key exists anywhere. The user's only rights are to sign the CLI in on this device, see its own MFA device,
+# change its own password with MFA, and assume three roles, each with MFA:
 #   - mypaisa-dev-developer (above), for work in dev;
 #   - mypaisa-dev-agent-readonly, the role agents and the AWS MCP work through: configuration, never contents;
-#   - mypaisa-admin, break-glass, AdministratorAccess for an hour, used only to apply this root.
+#   - mypaisa-admin, break-glass, AdministratorAccess for an hour, used only to apply this root, with an MFA code
+#     entered in the last hour.
+# It manages no MFA device (review R1-f2 of MA-109): a stolen `aws login` session that could create, enable or
+# deactivate one would add its own device and assume mypaisa-admin with it. Root assigns the device (infra/README.md,
+# "The first time", step 3); a later change goes through mypaisa-admin.
 # All four are guard holders (prod_guard.tf): nothing the guard binds may change them.
 
 # The ARNs are written out, not read from the resources, so every document below is whole in the plan before any of
@@ -68,7 +72,7 @@ resource "aws_iam_user" "owner" {
 }
 
 data "aws_iam_policy_document" "owner" {
-  # Each role's own trust requires MFA (developer_trust, owner_with_mfa).
+  # Each role's own trust requires MFA (developer_trust, owner_with_mfa, owner_with_fresh_mfa).
   statement {
     sid       = "AssumeItsThreeRoles"
     effect    = "Allow"
@@ -86,33 +90,32 @@ data "aws_iam_policy_document" "owner" {
   }
 
   statement {
-    sid       = "SeeThePasswordAndMfaRules"
+    sid       = "SeeThePasswordRules"
     effect    = "Allow"
-    actions   = ["iam:GetAccountPasswordPolicy", "iam:ListVirtualMFADevices"]
+    actions   = ["iam:GetAccountPasswordPolicy"]
     resources = ["*"]
   }
 
+  # Read only: itself and its MFA device's serial, for the profiles' mfa_serial. No MFA device is created, enabled,
+  # resynced, deactivated or deleted from this identity.
   statement {
-    sid    = "KeepItsOwnPasswordAndMfa"
-    effect = "Allow"
-    actions = [
-      "iam:ChangePassword",
-      "iam:GetUser",
-      "iam:GetMFADevice",
-      "iam:ListMFADevices",
-      "iam:EnableMFADevice",
-      "iam:ResyncMFADevice",
-      "iam:DeactivateMFADevice",
-    ]
+    sid       = "SeeItselfAndItsMfaDevice"
+    effect    = "Allow"
+    actions   = ["iam:GetUser", "iam:GetMFADevice", "iam:ListMFADevices"]
     resources = [local.owner_user_arn]
   }
 
-  # A virtual device named for the user (mypaisa-owner, or mypaisa-owner-<anything>), never another's.
+  # Its own password, only from a session signed in with MFA.
   statement {
-    sid       = "ItsOwnVirtualMfaDevice"
+    sid       = "ChangeItsOwnPasswordWithMfa"
     effect    = "Allow"
-    actions   = ["iam:CreateVirtualMFADevice", "iam:DeleteVirtualMFADevice"]
-    resources = ["arn:aws:iam::${local.account_id}:mfa/mypaisa-owner*"]
+    actions   = ["iam:ChangePassword"]
+    resources = [local.owner_user_arn]
+    condition {
+      test     = "Bool"
+      variable = "aws:MultiFactorAuthPresent"
+      values   = ["true"]
+    }
   }
 }
 
@@ -140,9 +143,9 @@ data "aws_iam_policy_document" "owner_with_mfa" {
   }
 }
 
-# The agents' role (and the AWS MCP's): ReadOnlyAccess with ci-plan's own denies, the same document, so it reads
-# configuration and never a parameter's value, a decrypt but Lambda's, an object but the two plan states, a record, a
-# Cognito user, a log line or a secret (below).
+# The agents' role (and the AWS MCP's): ReadOnlyAccess with ci-plan's own denies and its state lock, the same
+# documents, so it reads configuration and never a parameter's value, a decrypt but Lambda's, an object but the two plan
+# states, a record, a Cognito user, a log line or a secret (below), and writes nothing but a plan's lock file.
 resource "aws_iam_role" "agent_readonly" {
   name                 = "mypaisa-dev-agent-readonly"
   description          = "Agents and the AWS MCP: reads configuration, never contents, as ci-plan does (MA-415, N3)"
@@ -164,11 +167,43 @@ resource "aws_iam_role_policy" "agent_readonly_no_contents" {
   policy = data.aws_iam_policy_document.ci_plan_no_contents.json
 }
 
+# ci-plan's state lock and nothing more, the same document, so `tf.sh dev plan` works as agent-toolkit: S3's lock
+# file is written and removed under each root's state key (review R1-f4 of MA-109).
+resource "aws_iam_role_policy" "agent_readonly_lock" {
+  name   = "mypaisa-bootstrap-agent-readonly-lock"
+  role   = aws_iam_role.agent_readonly.name
+  policy = data.aws_iam_policy_document.ci_plan_lock.json
+}
+
 # Break-glass: the one identity outside the guard, for applying this root alone (infra/README.md), an hour at a time.
+# Its trust also wants the MFA code entered in the last hour (review R1-f2 of MA-109): a session whose MFA is older,
+# such as a long-lived sign-in reused, cannot assume it; AssumeRole with a fresh code from the device can.
+data "aws_iam_policy_document" "owner_with_fresh_mfa" {
+  statement {
+    sid     = "TheOwnerWithMfaInTheLastHour"
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "AWS"
+      identifiers = [local.owner_user_arn]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:MultiFactorAuthPresent"
+      values   = ["true"]
+    }
+    condition {
+      test     = "NumericLessThan"
+      variable = "aws:MultiFactorAuthAge"
+      values   = ["3600"]
+    }
+  }
+}
+
 resource "aws_iam_role" "admin" {
   name                 = "mypaisa-admin"
-  description          = "Break-glass: applies infra/bootstrap only; the owner with MFA, an hour at most (MA-415, N3)"
-  assume_role_policy   = data.aws_iam_policy_document.owner_with_mfa.json
+  description          = "Break-glass: AdministratorAccess, used only to apply infra/bootstrap"
+  assume_role_policy   = data.aws_iam_policy_document.owner_with_fresh_mfa.json
   max_session_duration = 3600
 
   depends_on = [aws_iam_user.owner]

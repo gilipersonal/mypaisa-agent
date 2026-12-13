@@ -318,7 +318,8 @@ jobs:
           TF_VAR_alert_email: ${{ secrets.MYPAISA_ALERT_EMAIL }}
         # Dev's root requires the Cognito broker's image digest (MA-109, MA-347). A pull request pushes no image, so
         # its plan takes a stand-in digest of zeros: this plan is read, never applied; the release passes the real
-        # digest of the commit it ships.
+        # digest of the commit it ships. The plan comment says so (scripts/plan_comment.py), and tf.sh refuses to
+        # apply a dev plan that holds the stand-in (MA-109 review R1-a5).
         run: |
           for root in dev prod; do
             vars=()

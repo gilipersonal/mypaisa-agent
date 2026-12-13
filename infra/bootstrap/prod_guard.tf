@@ -56,7 +56,7 @@ data "aws_caller_identity" "current" {}
 
 # The developer role's guard: the exception's ssm:PutParameter is cut out of the two denies that would refuse it.
 data "aws_iam_policy_document" "guard_developer" {
-  source_policy_documents = [data.aws_iam_policy_document.guard_common.json]
+  source_policy_documents = [data.aws_iam_policy_document.guard_common.json, data.aws_iam_policy_document.guard_no_push.json]
 
   statement {
     sid         = "DenyProdByTagButThePut"
@@ -104,7 +104,8 @@ data "aws_iam_policy_document" "guard_developer" {
   }
 }
 
-# ci-dev-deploy's guard and dev's boundary: no exception.
+# ci-dev-deploy's guard, and the heart of dev's boundary: no exception. It alone of the guards leaves ecr:PutImage on
+# the shared repository open (guard_no_push, below).
 data "aws_iam_policy_document" "guard_dev" {
   source_policy_documents = [data.aws_iam_policy_document.guard_common.json]
 
@@ -158,7 +159,8 @@ data "aws_iam_policy_document" "guard_common" {
   }
 
   # The image repository is shared with prod, which runs a digest from it (MA-237): dev's principals may pull from it,
-  # but never take an image out of it or change what keeps them. Only ci-image pushes; bootstrap's apply sets the rest.
+  # but never take an image out of it or change what keeps them; bootstrap's apply sets the rest. Who may put an image
+  # in it is guard_no_push's (below).
   statement {
     sid    = "DenyRemovingTheSharedImages"
     effect = "Deny"
@@ -170,9 +172,18 @@ data "aws_iam_policy_document" "guard_common" {
       "ecr:PutLifecyclePolicy",
       "ecr:DeleteLifecyclePolicy",
       "ecr:PutImageTagMutability",
-      "ecr:PutImage",
     ]
     resources = ["arn:aws:ecr:*:${local.account_id}:repository/mypaisa"]
+  }
+
+  # MyPaisa uses no IAM groups. A group is a door around the guard: a guarded principal could make one, attach
+  # AdministratorAccess to it and add the owner, whose user the guard holds but whose group membership is the group's
+  # own action (review R1-f3 of MA-109).
+  statement {
+    sid       = "DenyGroups"
+    effect    = "Deny"
+    actions   = ["iam:CreateGroup", "iam:AttachGroupPolicy", "iam:PutGroupPolicy", "iam:AddUserToGroup"]
+    resources = ["*"]
   }
 
   # A role a guarded principal makes or grants to carries the dev boundary, so the guard cannot be stepped around
@@ -204,7 +215,21 @@ data "aws_iam_policy_document" "guard_common" {
   }
 }
 
-# The boundary every role dev's stack makes carries: anything, inside the guard.
+# Only ci-image builds and pushes the images; the developer role and every role dev's stack makes put none. ci-dev-deploy
+# alone may put one, for the release's one use of it: the digest it deploys, tagged again live-dev-<sha> by putting its
+# own manifest under that tag, so the lifecycle keeps the image dev runs (bootstrap/ecr.tf, scripts/release.py
+# image-keep; review R1-a1 of MA-109). ECR has no condition key for an image's tag, so the put cannot be narrowed to
+# that prefix; the tags are immutable, so it can add a tag and never move one, and BatchDeleteImage stays denied.
+data "aws_iam_policy_document" "guard_no_push" {
+  statement {
+    sid       = "DenyPushingToTheSharedImages"
+    effect    = "Deny"
+    actions   = ["ecr:PutImage"]
+    resources = ["arn:aws:ecr:*:${local.account_id}:repository/mypaisa"]
+  }
+}
+
+# The boundary every role dev's stack makes carries: anything, inside the guard, and no image put.
 resource "aws_iam_policy" "dev_boundary" {
   name        = "mypaisa-dev-boundary"
   description = "Permissions boundary for every role dev's stack makes: anything, but never prod (MA-26)"
@@ -212,7 +237,7 @@ resource "aws_iam_policy" "dev_boundary" {
 }
 
 data "aws_iam_policy_document" "dev_boundary" {
-  source_policy_documents = [data.aws_iam_policy_document.guard_dev.json]
+  source_policy_documents = [data.aws_iam_policy_document.guard_dev.json, data.aws_iam_policy_document.guard_no_push.json]
 
   statement {
     sid       = "AllowInsideTheGuard"

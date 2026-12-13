@@ -9,11 +9,13 @@ policy simulator (MA-26, MA-25, MA-109, MA-415).
     (cd infra/dev && terraform show -json dev.tfplan) > /tmp/dev.json
     python3 scripts/infra_guard_check.py /tmp/bootstrap.json /tmp/dev.json
     python3 scripts/infra_guard_check.py selftest     # offline: the plan readers refuse what they must
+    python3 scripts/infra_guard_check.py image        # offline: the image functions against the Dockerfile
 
 It takes the policies exactly as the plans would write them. The guard and the read-only denies are paired with an
 allow-everything policy (those roles carry AdministratorAccess or ReadOnlyAccess); the owner's user is simulated on its
 own policy alone; the local api's role and the broker triggers on their inline policies inside dev's permissions
-boundary, as IAM would evaluate them. Every case must come out as listed, or it exits 1: a guard that lets the
+boundary, and an allow-everything role inside that boundary for every other role dev's stack makes, as IAM would
+evaluate them. Every case must come out as listed, or it exits 1: a guard that lets the
 developer read a prod secret, or refuses Arun's put, fails here; so does a ci-plan or agent role that can read a
 parameter's value, an object but its two plan states, or a record; a local api role that can reach dev's pool, a table
 or prod; or a trigger that can read another pool's key. It needs AWS credentials for iam:SimulateCustomPolicy, which
@@ -25,27 +27,70 @@ show refers to the laptop's pool and nothing else, stands in as that pool's ARN.
 broker triggers' and the owner's documents are written out in full, so the plan always shows them whole.
 
 Besides the simulator it checks what the plans say outright: no password or access key for the owner in Terraform, the
-owner-only MFA trust of the agents' and the admin roles, their session limits and policies, the local api's trust in
-the developer role alone, and dev's boundary on every sign-in role.
+owner-only MFA trust of the agents' and the admin roles (the admin's with MFA entered in the last hour), their session
+limits and policies, the local api's trust in the developer role alone, dev's boundary on every sign-in role, the
+managed policies each sign-in role carries and nothing more, no group and no attached policy for the owner, no
+inline_policy or managed_policy_arns on any role, and no OpenTelemetry wrapper on an image function while the image has
+none (MA-109's review, R1-a2 and R1-f1). The simulator reads inline policies only; those checks hold the rest.
+
+It prints only its own descriptions of each check and case, never a value read from a plan (CodeQL's
+py/clear-text-logging-sensitive-data on PR #214): a password or key Terraform would make is named by the check that
+finds it, not shown.
+
+`image` reads infra/modules/ and the Dockerfile, with no plan and no credentials, and refuses an image function that
+names a handler the Dockerfile's import check does not import, or that sets the wrapper or an OTEL_ setting while the
+Dockerfile has no /opt/otel-instrument (review R1-f1 of MA-109: the runtime's bootstrap exits 127 on a wrapper that is
+not there). scripts/infra_gates.sh runs it and the selftest.
 """
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import re
 import subprocess
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
 ALLOW_ALL = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]}
 ALLOWED, EXPLICIT, IMPLICIT = "allowed", "explicitDeny", "implicitDeny"
 
+REPO = Path(__file__).resolve().parent.parent
 OWNER_USER = "mypaisa-owner"
+OWNER_POLICY = "mypaisa-bootstrap-owner"
 LOCAL_API_ROLE = "mypaisa-dev-local-api"
 TRIGGER_ROLES = {"dev": "mypaisa-dev-auth", "local": "mypaisa-dev-auth-local"}
 POOL_REFERENCE = 'aws_cognito_user_pool.users["{key}"].arn'
+
+# What auth_lambda.tf attaches to each trigger role: the function policies of §9.3 but AWSLambdaBasicExecutionRole,
+# whose logs grant is every log group in the account (each trigger writes only its own, inline).
+TRIGGER_MANAGED = frozenset({
+    "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess",
+    "arn:aws:iam::aws:policy/CloudWatchLambdaApplicationSignalsExecutionRolePolicy",
+})  # fmt: skip
+
+# The OpenTelemetry layer's wrapper, and what an image function may not set while the image does not carry it.
+OTEL_WRAPPER = "/opt/otel-instrument"
+OTEL_SETTINGS = re.compile(r"AWS_LAMBDA_EXEC_WRAPPER|OTEL_|otel_environment")
+
+# The checks' own words (the selftest names each failure it expects by them).
+NO_STORED_SIGN_IN = "no password or access key for any user in Terraform"
+OWNER_ONE_POLICY = f"{OWNER_USER} has one inline policy, {OWNER_POLICY}"
+OWNER_NOTHING_ATTACHED = f"{OWNER_USER} is in no group and no managed policy is attached to it"
+NO_GROUPS = "neither plan makes an IAM group, a group's policy or a group's members"
+NO_ROLE_SIDE_POLICIES = "no role in either plan sets inline_policy or managed_policy_arns"
+AGENT_LOCK = "mypaisa-dev-agent-readonly takes ci-plan's state lock, the same document"
+TRIGGERS_ARE_IMAGES = "dev's plan runs each broker trigger from the lambda image"
+NO_WRAPPER_WITHOUT_LAYER = (
+    f"no image function in dev's plan sets AWS_LAMBDA_EXEC_WRAPPER or an OTEL_ setting while the Dockerfile has no "
+    f"{OTEL_WRAPPER}"
+)
+TRIGGER_MANAGED_LABEL = "{role} carries AWSXRayDaemonWriteAccess and CloudWatchLambdaApplicationSignalsExecutionRolePolicy, no other managed policy"  # noqa: E501
+LOCAL_API_NO_MANAGED = f"{LOCAL_API_ROLE} carries no managed policy"
+ADMIN_FRESH_MFA = f"mypaisa-admin trusts {OWNER_USER} alone, with MFA entered in the last hour"
 
 
 class Refused(Exception):
@@ -213,14 +258,20 @@ def pool_arn(plan: dict, key: str, stand_in: str) -> str:
 # --- What the plans say outright --------------------------------------------------------------------------------------
 
 
-def trust_is(policy: str, principal: str, mfa: bool) -> bool:
+def trust_is(policy: str, principal: str, mfa: bool, fresh_mfa: bool = False) -> bool:
+    """One statement: AssumeRole for that principal alone, with MFA, and with an MFA code entered in the last hour too
+    when `fresh_mfa`; nothing else."""
     doc = json.loads(policy)
     stmts = doc["Statement"] if isinstance(doc["Statement"], list) else [doc["Statement"]]
     if len(stmts) != 1:
         return False
     st = stmts[0]
     actions = st.get("Action") if isinstance(st.get("Action"), list) else [st.get("Action")]
-    want_condition = {"Bool": {"aws:MultiFactorAuthPresent": "true"}} if mfa else None
+    want_condition: dict[str, dict[str, str]] | None = None
+    if mfa:
+        want_condition = {"Bool": {"aws:MultiFactorAuthPresent": "true"}}
+        if fresh_mfa:
+            want_condition["NumericLessThan"] = {"aws:MultiFactorAuthAge": "3600"}
     return (
         st.get("Effect") == "Allow"
         and actions == ["sts:AssumeRole"]
@@ -229,33 +280,70 @@ def trust_is(policy: str, principal: str, mfa: bool) -> bool:
     )
 
 
-def secret_resources(plan: dict) -> list[str]:
-    """A user's password or access key made by Terraform, which would put it in state (MA-415: none)."""
+def sign_in_resources(plan: dict) -> list[str]:
+    """A user's password or access key made by Terraform, which would put it in state (MA-415: none). The addresses are
+    for the caller to count; nothing prints them, since an address may be named after what it holds."""
     return [r["address"] for r in planned(plan) if r["type"] in ("aws_iam_user_login_profile", "aws_iam_access_key")]
 
 
-def static_checks(bootstrap: dict, dev: dict, acct: str) -> list[tuple[bool, str]]:
+def managed_on(plans: tuple[dict, ...], role: str) -> set[str]:
+    """Every managed policy attached to a role in the plans: by aws_iam_role_policy_attachment, or by the exclusive
+    aws_iam_policy_attachment that names the role among its roles."""
+    found: set[str] = set()
+    for plan in plans:
+        for r in planned(plan):
+            values = r["values"]
+            if r["type"] == "aws_iam_role_policy_attachment" and values.get("role") == role:
+                found.add(str(values.get("policy_arn")))
+            elif r["type"] == "aws_iam_policy_attachment" and role in (values.get("roles") or []):
+                found.add(str(values.get("policy_arn")))
+    return found
+
+
+def names_owner(resource: dict) -> bool:
+    """A resource that attaches something to the owner or puts it in a group."""
+    values = resource["values"]
+    if resource["type"] in ("aws_iam_user_policy_attachment", "aws_iam_user_group_membership"):
+        return values.get("user") == OWNER_USER
+    if resource["type"] in ("aws_iam_policy_attachment", "aws_iam_group_membership"):
+        return OWNER_USER in (values.get("users") or [])
+    return False
+
+
+def config_roles(module: dict) -> Iterator[dict]:
+    """Every aws_iam_role block in a plan's configuration, the module calls' included."""
+    for res in module.get("resources", []):
+        if res.get("type") == "aws_iam_role":
+            yield res
+    for call in module.get("module_calls", {}).values():
+        yield from config_roles(call.get("module", {}))
+
+
+def dockerfile_has_wrapper(dockerfile: str) -> bool:
+    """Whether the image carries the OpenTelemetry wrapper: its path on a line that is not a comment."""
+    return any(OTEL_WRAPPER in line for line in dockerfile.splitlines() if not line.lstrip().startswith("#"))
+
+
+def static_checks(bootstrap: dict, dev: dict, acct: str, dockerfile: str) -> list[tuple[bool, str]]:
+    """Each check as (held, its own description). A description names the check alone, never a value from a plan."""
     owner = f"arn:aws:iam::{acct}:user/{OWNER_USER}"
     developer = f"arn:aws:iam::{acct}:role/mypaisa-dev-developer"
     boundary = f"arn:aws:iam::{acct}:policy/mypaisa-dev-boundary"
+    plans = (bootstrap, dev)
     out: list[tuple[bool, str]] = []
-    secrets = secret_resources(bootstrap)
-    out.append((not secrets, f"no password or access key for any user in Terraform {secrets or ''}".rstrip()))
+    out.append((not sign_in_resources(bootstrap) and not sign_in_resources(dev), NO_STORED_SIGN_IN))
     one(bootstrap, "aws_iam_user", name=OWNER_USER)
     for name, session, managed in (
         ("mypaisa-admin", 3600, "arn:aws:iam::aws:policy/AdministratorAccess"),
         ("mypaisa-dev-agent-readonly", 14400, "arn:aws:iam::aws:policy/ReadOnlyAccess"),
     ):
         role = one(bootstrap, "aws_iam_role", name=name)["values"]
-        trusted = trust_is(role["assume_role_policy"], owner, mfa=True)
-        out.append((trusted, f"{name} trusts {OWNER_USER} alone, with MFA"))
+        if name == "mypaisa-admin":
+            out.append((trust_is(role["assume_role_policy"], owner, mfa=True, fresh_mfa=True), ADMIN_FRESH_MFA))
+        else:
+            out.append((trust_is(role["assume_role_policy"], owner, mfa=True), f"{name} trusts {OWNER_USER} alone, with MFA"))
         out.append((role.get("max_session_duration") == session, f"{name} sessions last {session} s at most"))
-        attached = {
-            r["values"].get("policy_arn")
-            for r in planned(bootstrap)
-            if r["type"] == "aws_iam_role_policy_attachment" and r["values"].get("role") == name
-        }
-        out.append((attached == {managed}, f"{name} carries {managed.rsplit('/', 1)[1]} and no other managed policy"))
+        out.append((managed_on(plans, name) == {managed}, f"{name} carries {managed.rsplit('/', 1)[1]} and no other managed policy"))  # noqa: E501
     dev_role = one(bootstrap, "aws_iam_role", name="mypaisa-dev-developer")["values"]
     out.append((dev_role.get("max_session_duration") == 14400, "mypaisa-dev-developer sessions last 14400 s at most"))
     local = one(dev, "aws_iam_role", name=LOCAL_API_ROLE)["values"]
@@ -264,7 +352,128 @@ def static_checks(bootstrap: dict, dev: dict, acct: str) -> list[tuple[bool, str
     for name in (LOCAL_API_ROLE, *TRIGGER_ROLES.values()):
         role = one(dev, "aws_iam_role", name=name)["values"]
         out.append((role.get("permissions_boundary") == boundary, f"{name} carries dev's boundary"))
+
+    # What the simulator cannot see, since it reads inline policies only (review R1-a2 of MA-109).
+    for name in TRIGGER_ROLES.values():
+        out.append((managed_on(plans, name) == TRIGGER_MANAGED, TRIGGER_MANAGED_LABEL.format(role=name)))
+    out.append((not managed_on(plans, LOCAL_API_ROLE), LOCAL_API_NO_MANAGED))
+    owner_policies = [r for p in plans for r in planned(p) if r["type"] == "aws_iam_user_policy" and r["values"].get("user") == OWNER_USER]  # noqa: E501
+    out.append((len(owner_policies) == 1 and owner_policies[0]["values"].get("name") == OWNER_POLICY, OWNER_ONE_POLICY))
+    out.append((not any(names_owner(r) for p in plans for r in planned(p)), OWNER_NOTHING_ATTACHED))
+    groups = [r for p in plans for r in planned(p) if r["type"].startswith("aws_iam_group") or r["type"] == "aws_iam_user_group_membership"]  # noqa: E501
+    out.append((not groups, NO_GROUPS))
+    side = [
+        res
+        for p in plans
+        for res in config_roles(p.get("configuration", {}).get("root_module", {}))
+        if {"inline_policy", "managed_policy_arns"} & set(res.get("expressions", {}))
+    ]
+    out.append((not side, NO_ROLE_SIDE_POLICIES))
+    lock = one(bootstrap, "aws_iam_role_policy", name="mypaisa-bootstrap-ci-plan-lock")["values"]["policy"]
+    agent_lock = [
+        r for r in planned(bootstrap)
+        if r["type"] == "aws_iam_role_policy" and r["values"].get("role") == "mypaisa-dev-agent-readonly"
+        and r["values"].get("policy") == lock
+    ]  # fmt: skip
+    out.append((len(agent_lock) == 1, AGENT_LOCK))
+
+    # The image functions against the image (review R1-f1 of MA-109): no wrapper the image does not carry.
+    functions = [r["values"] for r in planned(dev) if r["type"] == "aws_lambda_function"]
+    images = [f for f in functions if f.get("package_type") == "Image"]
+    triggers = {f.get("function_name") for f in images}
+    out.append((bool(images) and set(TRIGGER_ROLES.values()) <= triggers, TRIGGERS_ARE_IMAGES))
+    wrapped = [
+        f for f in images
+        for env in f.get("environment") or [{}]
+        if any(OTEL_SETTINGS.search(str(name)) for name in (env or {}).get("variables") or {})
+    ]  # fmt: skip
+    out.append((dockerfile_has_wrapper(dockerfile) or not wrapped, NO_WRAPPER_WITHOUT_LAYER))
     return out
+
+
+def report(statics: list[tuple[bool, str]]) -> int:
+    """Print each check's own description and whether it held; the number that did not."""
+    wrong = 0
+    for held, label in statics:
+        wrong += not held
+        print(("ok    " if held else "WRONG ") + label)
+    return wrong
+
+
+# --- The image functions against the Dockerfile, offline (review R1-f1 of MA-109) -----------------------------------
+
+
+def strip_hcl_comments(text: str) -> str:
+    """HCL with its # and // comments taken out, quotes respected; a /* block */ comment is refused, never skipped."""
+    lines = []
+    for number, line in enumerate(text.splitlines(), 1):
+        quoted, escaped, cut = False, False, len(line)
+        for i, ch in enumerate(line):
+            if quoted:
+                escaped = not escaped and ch == "\\"
+                quoted = escaped or ch != '"'
+            elif ch == '"':
+                quoted = True
+            elif line.startswith("/*", i):
+                raise Refused(f"line {number} opens a /* */ comment, which this reader does not take")
+            elif ch == "#" or line.startswith("//", i):
+                cut = i
+                break
+        lines.append(line[:cut])
+    return "\n".join(lines)
+
+
+def lambda_blocks(text: str) -> list[tuple[str, str]]:
+    """Each aws_lambda_function block of a Terraform file, comments out: (its name, its body)."""
+    text = strip_hcl_comments(text)
+    found = []
+    for m in re.finditer(r'resource\s+"aws_lambda_function"\s+"([\w-]+)"\s*\{', text):
+        depth, i = 1, m.end()
+        while i < len(text) and depth:
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            i += 1
+        if depth:
+            raise Refused(f"aws_lambda_function.{m.group(1)} never closes")
+        found.append((m.group(1), text[m.end() : i - 1]))
+    return found
+
+
+def dockerfile_imports(dockerfile: str) -> set[str]:
+    """The modules the Dockerfile's `python3 -c "..."` checks import, by `import a.b` or `from a.b import c`."""
+    code = " ".join(re.findall(r'python3\s+-c\s+"([^"]*)"', dockerfile))
+    return set(re.findall(r"\bimport\s+([\w.]+)", code)) | set(re.findall(r"\bfrom\s+([\w.]+)\s+import\b", code))
+
+
+def image_contract(tf_files: dict[str, str], dockerfile: str) -> list[tuple[bool, str]]:
+    """Every image function in the Terraform files: its handler's module is imported by the Dockerfile's check, and it
+    sets no wrapper and no OTEL_ setting while the Dockerfile has no /opt/otel-instrument. A reader that finds no image
+    function, or one with no command, refuses."""
+    imported = dockerfile_imports(dockerfile)
+    if not imported:
+        raise Refused('the Dockerfile has no python3 -c "import ..." check')
+    wrapper = dockerfile_has_wrapper(dockerfile)
+    out: list[tuple[bool, str]] = []
+    for file, text in sorted(tf_files.items()):
+        for name, body in lambda_blocks(text):
+            if not re.search(r'package_type\s*=\s*"Image"', body):
+                continue
+            command = re.search(r'command\s*=\s*\[\s*"([\w.]+)"', body)
+            if not command or "." not in command.group(1):
+                raise Refused(f"{file}: aws_lambda_function.{name} runs an image but names no handler")
+            module = command.group(1).rsplit(".", 1)[0]
+            out.append((module in imported, f"{file}: aws_lambda_function.{name}'s handler module {module} is imported by the Dockerfile's check"))  # noqa: E501
+            out.append((wrapper or not OTEL_SETTINGS.search(body), f"{file}: aws_lambda_function.{name} sets no wrapper and no OTEL_ setting while the Dockerfile has no {OTEL_WRAPPER}"))  # noqa: E501
+    if not out:
+        raise Refused("no image function in the Terraform files: the check read nothing")
+    return out
+
+
+def image_check() -> int:
+    tf_files = {str(p.relative_to(REPO)): p.read_text() for p in sorted((REPO / "infra" / "modules").rglob("*.tf"))}
+    results = image_contract(tf_files, (REPO / "Dockerfile").read_text())
+    wrong = report(results)
+    print(f"image check: {len(results)} checks, {wrong} wrong")
+    return 1 if wrong else 0
 
 
 # --- The cases --------------------------------------------------------------------------------------------------------
@@ -280,6 +489,7 @@ def cases(acct: str) -> list[Case]:
     dev_tag = {"aws:ResourceTag/env": ("string", "dev")}
     boundary = f"arn:aws:iam::{acct}:policy/mypaisa-dev-boundary"
     state = "arn:aws:s3:::wealth-tracker-tfstate"
+    repo = f"arn:aws:ecr:us-east-1:{acct}:repository/mypaisa"
     allowed, denied = ALLOWED, EXPLICIT
     guard = [
         # The exception: Arun's put over a parameter Terraform made, and nothing else on prod's parameters.
@@ -327,14 +537,35 @@ def cases(acct: str) -> list[Case]:
         ("ci-dev-deploy", "iam:UpdateAssumeRolePolicy", f"arn:aws:iam::{acct}:role/mypaisa-admin", {}, denied),
         ("ci-dev-deploy", "iam:AttachUserPolicy", f"arn:aws:iam::{acct}:user/{OWNER_USER}", {}, denied),
         # The image repository prod runs from (MA-237): dev's principals pull, and never remove, replace or re-keep.
-        ("developer", "ecr:BatchDeleteImage", f"arn:aws:ecr:us-east-1:{acct}:repository/mypaisa", {}, denied),
-        ("developer", "ecr:SetRepositoryPolicy", f"arn:aws:ecr:us-east-1:{acct}:repository/mypaisa", {}, denied),
-        ("developer", "ecr:PutLifecyclePolicy", f"arn:aws:ecr:us-east-1:{acct}:repository/mypaisa", {}, denied),
-        ("developer", "ecr:BatchGetImage", f"arn:aws:ecr:us-east-1:{acct}:repository/mypaisa", {}, allowed),
-        ("ci-dev-deploy", "ecr:PutImage", f"arn:aws:ecr:us-east-1:{acct}:repository/mypaisa", {}, denied),
-        ("ci-dev-deploy", "ecr:DeleteRepository", f"arn:aws:ecr:us-east-1:{acct}:repository/mypaisa", {}, denied),
-        ("ci-dev-deploy", "ecr:BatchGetImage", f"arn:aws:ecr:us-east-1:{acct}:repository/mypaisa", {}, allowed),
-        ("ci-dev-deploy", "ecr:GetDownloadUrlForLayer", f"arn:aws:ecr:us-east-1:{acct}:repository/mypaisa", {}, allowed),
+        ("developer", "ecr:BatchDeleteImage", repo, {}, denied),
+        ("developer", "ecr:SetRepositoryPolicy", repo, {}, denied),
+        ("developer", "ecr:PutLifecyclePolicy", repo, {}, denied),
+        ("developer", "ecr:BatchGetImage", repo, {}, allowed),
+        ("developer", "ecr:PutImage", repo, {}, denied),
+        ("ci-dev-deploy", "ecr:DeleteRepository", repo, {}, denied),
+        ("ci-dev-deploy", "ecr:BatchDeleteImage", repo, {}, denied),
+        ("ci-dev-deploy", "ecr:PutLifecyclePolicy", repo, {}, denied),
+        ("ci-dev-deploy", "ecr:PutImageTagMutability", repo, {}, denied),
+        ("ci-dev-deploy", "ecr:BatchGetImage", repo, {}, allowed),
+        ("ci-dev-deploy", "ecr:GetDownloadUrlForLayer", repo, {}, allowed),
+        # ci-dev-deploy alone may put an image, for the release's live-dev-<sha> tag on the digest it deploys (review
+        # R1-a1 of MA-109); every other role dev's stack makes, inside dev's boundary, may not.
+        ("ci-dev-deploy", "ecr:PutImage", repo, {}, allowed),
+        ("ci-dev-deploy", "ecr:DescribeImages", repo, {}, allowed),
+        ("dev-stack", "ecr:PutImage", repo, {}, denied),
+        ("dev-stack", "ecr:BatchDeleteImage", repo, {}, denied),
+        ("dev-stack", "ecr:BatchGetImage", repo, {}, allowed),
+        # No group, the door around the guard to the owner (review R1-f3 of MA-109).
+        *[
+            (who, action, resource, {}, denied)
+            for who in ("developer", "ci-dev-deploy", "dev-stack")
+            for action, resource in (
+                ("iam:CreateGroup", f"arn:aws:iam::{acct}:group/mypaisa-x"),
+                ("iam:AttachGroupPolicy", f"arn:aws:iam::{acct}:group/anything"),
+                ("iam:PutGroupPolicy", f"arn:aws:iam::{acct}:group/anything"),
+                ("iam:AddUserToGroup", f"arn:aws:iam::{acct}:group/anything"),
+            )
+        ],
         # ci-dev-deploy has no exception.
         ("ci-dev-deploy", "ssm:PutParameter", prod_param, {**prod_tag, "ssm:Overwrite": ("boolean", "true")}, denied),
         ("ci-dev-deploy", "ssm:GetParameter", prod_param, prod_tag, denied),
@@ -384,13 +615,25 @@ def cases(acct: str) -> list[Case]:
     ]
     # The agents' role carries ci-plan's denies, the same document (MA-415): every content case holds for it too.
     agents = [("agent-readonly", a, r, c, w) for (_, a, r, c, w) in read_only]
-    return guard + read_only + agents
+    # And ci-plan's state lock, on its own (review R1-f4 of MA-109): the lock files and nothing else.
+    dev_state = f"{state}/mypaisa-agent/dev/infra.tfstate"
+    lock = [
+        ("agent-lock", "s3:PutObject", f"{dev_state}.tflock", {}, allowed),
+        ("agent-lock", "s3:DeleteObject", f"{dev_state}.tflock", {}, allowed),
+        ("agent-lock", "s3:PutObject", dev_state, {}, IMPLICIT),
+        ("agent-lock", "s3:DeleteObject", f"{state}/mypaisa-agent/prod/infra.tfstate", {}, IMPLICIT),
+        ("agent-lock", "s3:PutObject", f"{state}/wealth-tracker/prod.tfstate.tflock", {}, IMPLICIT),
+    ]
+    return guard + read_only + agents + lock
 
 
 def owner_cases(acct: str) -> list[Case]:
-    """mypaisa-owner on its own policy: sign the CLI in here, keep its own password and MFA, assume three roles."""
+    """mypaisa-owner on its own policy: sign the CLI in here, see its own MFA device, change its own password with MFA,
+    assume three roles; and manage no MFA device at all (review R1-f2 of MA-109)."""
     me = f"arn:aws:iam::{acct}:user/{OWNER_USER}"
     signin = f"arn:aws:signin:us-east-1:{acct}:oauth2/public-client"
+    its_device = f"arn:aws:iam::{acct}:mfa/{OWNER_USER}-phone"
+    with_mfa = {"aws:MultiFactorAuthPresent": ("boolean", "true")}
     return [
         ("owner", "sts:AssumeRole", f"arn:aws:iam::{acct}:role/mypaisa-dev-developer", {}, ALLOWED),
         ("owner", "sts:AssumeRole", f"arn:aws:iam::{acct}:role/mypaisa-dev-agent-readonly", {}, ALLOWED),
@@ -400,11 +643,24 @@ def owner_cases(acct: str) -> list[Case]:
         ("owner", "signin:CreateOAuth2Token", f"{signin}/localhost", {}, ALLOWED),
         ("owner", "signin:AuthorizeOAuth2Access", f"{signin}/localhost", {}, ALLOWED),
         ("owner", "signin:CreateOAuth2Token", f"{signin}/remote", {}, IMPLICIT),
-        ("owner", "iam:ChangePassword", me, {}, ALLOWED),
-        ("owner", "iam:EnableMFADevice", me, {}, ALLOWED),
-        ("owner", "iam:CreateVirtualMFADevice", f"arn:aws:iam::{acct}:mfa/{OWNER_USER}-phone", {}, ALLOWED),
+        ("owner", "iam:ChangePassword", me, with_mfa, ALLOWED),
+        ("owner", "iam:ChangePassword", me, {}, IMPLICIT),
+        ("owner", "iam:ChangePassword", f"arn:aws:iam::{acct}:user/someone-else", with_mfa, IMPLICIT),
+        ("owner", "iam:GetUser", me, {}, ALLOWED),
+        ("owner", "iam:ListMFADevices", me, {}, ALLOWED),
+        # No MFA device self-service, with MFA or without: root assigns the device; a change goes through the admin.
+        *[
+            ("owner", action, resource, context, IMPLICIT)
+            for context in ({}, with_mfa)
+            for action, resource in (
+                ("iam:CreateVirtualMFADevice", its_device),
+                ("iam:DeleteVirtualMFADevice", its_device),
+                ("iam:EnableMFADevice", me),
+                ("iam:ResyncMFADevice", me),
+                ("iam:DeactivateMFADevice", me),
+            )
+        ],
         ("owner", "iam:CreateVirtualMFADevice", f"arn:aws:iam::{acct}:mfa/someone-else", {}, IMPLICIT),
-        ("owner", "iam:ChangePassword", f"arn:aws:iam::{acct}:user/someone-else", {}, IMPLICIT),
         ("owner", "iam:DeactivateMFADevice", f"arn:aws:iam::{acct}:user/someone-else", {}, IMPLICIT),
         ("owner", "iam:CreateAccessKey", me, {}, IMPLICIT),
         ("owner", "iam:CreateLoginProfile", me, {}, IMPLICIT),
@@ -417,18 +673,19 @@ def owner_cases(acct: str) -> list[Case]:
 def dev_cases(acct: str, local_pool: str, dev_pool: str) -> list[Case]:
     """The sign-in roles of dev's plan, each inside dev's boundary (auth-design.md §4.2, §6.2)."""
     param = f"arn:aws:ssm:us-east-1:{acct}:parameter/mypaisa-agent"
-    local_key, dev_key = f"{param}/dev/auth/local_broker_key", f"{param}/dev/auth/broker_key"
+    laptop_param, dev_param = f"{param}/dev/auth/local_broker_key", f"{param}/dev/auth/broker_key"
     prod_pool = f"arn:aws:cognito-idp:us-east-1:{acct}:userpool/us-east-1_ProdPool0"
     logs = f"arn:aws:logs:us-east-1:{acct}:log-group:/aws/lambda"
     dev_tag = {"aws:ResourceTag/env": ("string", "dev")}
     prod_tag = {"aws:ResourceTag/env": ("string", "prod")}
     api, auth, auth_local = "local-api", "trigger-dev", "trigger-local"
     return [
-        # The local api: the claim's three calls on the laptop's pool, while it is tagged dev, and its key.
+        # The local api: the claim's three calls on the laptop's pool, by its ARN alone (review R1-c9 of MA-109: no
+        # tag condition), and its key. Dev's boundary still refuses the pool were it tagged prod.
         (api, "cognito-idp:AdminCreateUser", local_pool, dev_tag, ALLOWED),
         (api, "cognito-idp:AdminGetUser", local_pool, dev_tag, ALLOWED),
         (api, "cognito-idp:AdminSetUserPassword", local_pool, dev_tag, ALLOWED),
-        (api, "cognito-idp:AdminCreateUser", local_pool, {}, IMPLICIT),
+        (api, "cognito-idp:AdminCreateUser", local_pool, {}, ALLOWED),
         (api, "cognito-idp:AdminCreateUser", local_pool, prod_tag, EXPLICIT),
         (api, "cognito-idp:AdminDeleteUser", local_pool, dev_tag, IMPLICIT),
         (api, "cognito-idp:AdminInitiateAuth", local_pool, dev_tag, IMPLICIT),
@@ -437,11 +694,12 @@ def dev_cases(acct: str, local_pool: str, dev_pool: str) -> list[Case]:
         (api, "cognito-idp:AdminCreateUser", dev_pool, dev_tag, IMPLICIT),
         (api, "cognito-idp:AdminGetUser", dev_pool, dev_tag, IMPLICIT),
         (api, "cognito-idp:AdminCreateUser", prod_pool, prod_tag, EXPLICIT),
-        (api, "ssm:GetParameter", local_key, {}, ALLOWED),
-        (api, "ssm:GetParameter", dev_key, {}, IMPLICIT),
+        (api, "ssm:GetParameter", laptop_param, {}, ALLOWED),
+        (api, "ssm:GetParameter", dev_param, {}, IMPLICIT),
         (api, "ssm:GetParameter", f"{param}/prod/auth/broker_key", {}, EXPLICIT),
-        (api, "ssm:GetParameters", local_key, {}, IMPLICIT),
-        (api, "ssm:PutParameter", local_key, {}, IMPLICIT),
+        (api, "ssm:GetParameters", laptop_param, {}, IMPLICIT),
+        (api, "ssm:PutParameter", laptop_param, {}, IMPLICIT),
+        (api, "ecr:PutImage", f"arn:aws:ecr:us-east-1:{acct}:repository/mypaisa", {}, EXPLICIT),
         # No DynamoDB, S3, SQS, Lambda or Logs.
         (api, "dynamodb:GetItem", f"arn:aws:dynamodb:us-east-1:{acct}:table/mypaisa-dev-core", dev_tag, IMPLICIT),
         (api, "dynamodb:PutItem", f"arn:aws:dynamodb:us-east-1:{acct}:table/mypaisa-prod-core", {}, EXPLICIT),
@@ -450,8 +708,8 @@ def dev_cases(acct: str, local_pool: str, dev_pool: str) -> list[Case]:
         (api, "lambda:InvokeFunction", f"arn:aws:lambda:us-east-1:{acct}:function:mypaisa-dev-auth-local", {}, IMPLICIT),
         (api, "logs:PutLogEvents", f"{logs}/mypaisa-dev-auth-local:log-stream:x", {}, IMPLICIT),
         # Each trigger: its own log group and its own pool's key, nothing else.
-        (auth, "ssm:GetParameter", dev_key, {}, ALLOWED),
-        (auth, "ssm:GetParameter", local_key, {}, IMPLICIT),
+        (auth, "ssm:GetParameter", dev_param, {}, ALLOWED),
+        (auth, "ssm:GetParameter", laptop_param, {}, IMPLICIT),
         (auth, "ssm:GetParameter", f"{param}/dev/anthropic/api_key", {}, IMPLICIT),
         (auth, "ssm:GetParameter", f"{param}/prod/auth/broker_key", {}, EXPLICIT),
         (auth, "ssm:GetParametersByPath", f"{param}/dev/auth", {}, IMPLICIT),
@@ -459,8 +717,8 @@ def dev_cases(acct: str, local_pool: str, dev_pool: str) -> list[Case]:
         (auth, "logs:PutLogEvents", f"{logs}/mypaisa-dev-api:log-stream:x", {}, IMPLICIT),
         (auth, "dynamodb:GetItem", f"arn:aws:dynamodb:us-east-1:{acct}:table/mypaisa-dev-core", dev_tag, IMPLICIT),
         (auth, "cognito-idp:AdminGetUser", dev_pool, dev_tag, IMPLICIT),
-        (auth_local, "ssm:GetParameter", local_key, {}, ALLOWED),
-        (auth_local, "ssm:GetParameter", dev_key, {}, IMPLICIT),
+        (auth_local, "ssm:GetParameter", laptop_param, {}, ALLOWED),
+        (auth_local, "ssm:GetParameter", dev_param, {}, IMPLICIT),
         (auth_local, "logs:PutLogEvents", f"{logs}/mypaisa-dev-auth-local:log-stream:x", {}, ALLOWED),
         (auth_local, "logs:PutLogEvents", f"{logs}/mypaisa-dev-auth:log-stream:x", {}, IMPLICIT),
         (auth_local, "cognito-idp:AdminGetUser", local_pool, dev_tag, IMPLICIT),
@@ -487,7 +745,14 @@ def simulate(
         # One flag, every entry after it: the CLI takes a list, and a second flag replaces the first.
         cmd.append("--context-entries")
         cmd += [f"ContextKeyName={k},ContextKeyValues={v},ContextKeyType={kind}" for k, (kind, v) in context.items()]
-    run = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=60)
+    # A call that hangs is tried once more, then fails the check with its case named, never a bare traceback.
+    for attempt in (1, 2):
+        try:
+            run = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=60)
+            break
+        except subprocess.TimeoutExpired:
+            if attempt == 2:  # noqa: PLR2004
+                raise Refused(f"the simulator did not answer {action} on {resource} within 60 s, twice") from None
     if run.returncode != 0:
         raise Refused(f"the simulator refused {action} on {resource}: {run.stderr.strip()}")
     return json.loads(run.stdout)["EvaluationResults"][0]["EvalDecision"]
@@ -511,21 +776,26 @@ def check(bootstrap: dict, dev: dict) -> int:
     principals["local-api"] = (role_policies(dev, LOCAL_API_ROLE, stand_ins), boundary)
     principals["trigger-dev"] = (role_policies(dev, TRIGGER_ROLES["dev"], stand_ins), boundary)
     principals["trigger-local"] = (role_policies(dev, TRIGGER_ROLES["local"], stand_ins), boundary)
+    # Any other role dev's stack makes: whatever it is given, inside dev's boundary.
+    principals["dev-stack"] = ([json.dumps(ALLOW_ALL)], boundary)
+    agent_lock = one(bootstrap, "aws_iam_role_policy", name="mypaisa-bootstrap-agent-readonly-lock")["values"]["policy"]
+    principals["agent-lock"] = ([agent_lock], None)
 
-    wrong = 0
-    statics = static_checks(bootstrap, dev, acct)
-    for ok, what in statics:
-        wrong += not ok
-        print(f"{'ok  ' if ok else 'WRONG'} {what}")
+    statics = static_checks(bootstrap, dev, acct, (REPO / "Dockerfile").read_text())
+    wrong = report(statics)
+    # Each case runs as the plans would write it and prints as written here, with the account and the pools as
+    # placeholders, so nothing read from a plan reaches the output.
+    shown = cases("<acct>") + owner_cases("<acct>") + dev_cases("<acct>", "<laptop's pool>", "<dev's pool>")
     all_cases = cases(acct) + owner_cases(acct) + dev_cases(acct, local_pool, dev_pool)
-    for role, action, resource, context, want in all_cases:
+    if len(shown) != len(all_cases):
+        raise Refused("the cases shown and the cases run differ in number")
+    for (role, action, resource, context, want), (_, _, label, shown_context, _) in zip(all_cases, shown, strict=True):
         policies, limit = principals[role]
         got = simulate(policies, action, resource, context, limit)
         ok = got == want
         wrong += not ok
-        ctx = ", ".join(f"{k}={v}" for k, (_, v) in context.items()) or "no context"
-        short = resource.replace(acct, "<acct>")
-        print(f"{'ok  ' if ok else 'WRONG'} {role:14} {action:32} {short} [{ctx}] -> {got} (want {want})")
+        ctx = ", ".join(f"{k}={v}" for k, (_, v) in shown_context.items()) or "no context"
+        print(f"{'ok    ' if ok else 'WRONG '}{role:14} {action:32} {label} [{ctx}] -> {got} (want {want})")
     print(f"guard check: {len(all_cases)} cases and {len(statics)} checks, {wrong} wrong")
     return 1 if wrong else 0
 
@@ -592,6 +862,98 @@ def _dev_plan(resources: list[str | None], refs: list[str], extra_unknown: dict 
             }
         },
     }
+
+
+FIXTURE_ACCT = "111122223333"
+NO_WRAPPER_DOCKERFILE = (
+    'RUN python3 -c "import mypaisa_agent.api.app; from mypaisa_agent.handlers.cognito import handler"\n'
+)
+WRAPPER_DOCKERFILE = NO_WRAPPER_DOCKERFILE + f"COPY --from=otel {OTEL_WRAPPER} {OTEL_WRAPPER}\n"
+GOOD_IMAGE_TF = """# A comment may say OTEL_ or /opt/otel-instrument: comments are not configuration.
+resource "aws_lambda_function" "auth" {
+  package_type = "Image"
+  image_config {
+    command = ["mypaisa_agent.handlers.cognito.handler"] # OTEL_ comes back with the layer
+  }
+  environment {
+    variables = { MYPAISA_ENVIRONMENT = var.env }
+  }
+}
+
+resource "aws_lambda_function" "probe" {
+  runtime = "python3.13"
+  environment {
+    variables = merge(local.otel_environment["probe"], { OTEL_RESOURCE_ATTRIBUTES = "env=${var.env}" })
+  }
+}
+"""
+
+
+def _res(address: str, rtype: str, **values: Any) -> dict:
+    return {"address": address, "type": rtype, "values": values}
+
+
+def _resources(plan: dict) -> list[dict]:
+    """Where a fixture plan keeps its resources: dev's in module.mypaisa, bootstrap's in the root module."""
+    root = plan["planned_values"]["root_module"]
+    return root["child_modules"][0]["resources"] if root.get("child_modules") else root["resources"]
+
+
+def _trust(principal: str, condition: dict | None) -> str:
+    st: dict[str, Any] = {"Sid": "Trust", "Effect": "Allow", "Action": "sts:AssumeRole", "Principal": {"AWS": principal}}
+    if condition:
+        st["Condition"] = condition
+    return json.dumps({"Version": "2012-10-17", "Statement": [st]})
+
+
+FIXTURE_MFA = {"Bool": {"aws:MultiFactorAuthPresent": "true"}}
+
+
+def _static_fixture() -> tuple[dict, dict]:
+    """A bootstrap plan and a dev plan, cut down to what static_checks reads, that pass every check."""
+    acct = FIXTURE_ACCT
+    owner = f"arn:aws:iam::{acct}:user/{OWNER_USER}"
+    boundary = f"arn:aws:iam::{acct}:policy/mypaisa-dev-boundary"
+    admin, read_only = "arn:aws:iam::aws:policy/AdministratorAccess", "arn:aws:iam::aws:policy/ReadOnlyAccess"
+    lock = json.dumps({"Statement": [{"Effect": "Allow", "Action": ["s3:PutObject", "s3:DeleteObject"], "Resource": "*.tflock"}]})  # noqa: E501
+    fresh = {**FIXTURE_MFA, "NumericLessThan": {"aws:MultiFactorAuthAge": "3600"}}
+    bootstrap = {
+        "planned_values": {"root_module": {"resources": [
+            _res("aws_iam_user.owner", "aws_iam_user", name=OWNER_USER),
+            _res("aws_iam_user_policy.owner", "aws_iam_user_policy", name=OWNER_POLICY, user=OWNER_USER, policy="{}"),
+            _res("aws_iam_role.admin", "aws_iam_role", name="mypaisa-admin", assume_role_policy=_trust(owner, fresh), max_session_duration=3600),  # noqa: E501
+            _res("aws_iam_role.agent_readonly", "aws_iam_role", name="mypaisa-dev-agent-readonly", assume_role_policy=_trust(owner, FIXTURE_MFA), max_session_duration=14400),  # noqa: E501
+            _res("aws_iam_role.developer", "aws_iam_role", name="mypaisa-dev-developer", assume_role_policy=_trust(f"arn:aws:iam::{acct}:root", FIXTURE_MFA), max_session_duration=14400),  # noqa: E501
+            _res("aws_iam_role_policy_attachment.admin", "aws_iam_role_policy_attachment", role="mypaisa-admin", policy_arn=admin),  # noqa: E501
+            _res("aws_iam_role_policy_attachment.agent_readonly_read", "aws_iam_role_policy_attachment", role="mypaisa-dev-agent-readonly", policy_arn=read_only),  # noqa: E501
+            _res("aws_iam_role_policy_attachment.developer_admin", "aws_iam_role_policy_attachment", role="mypaisa-dev-developer", policy_arn=admin),  # noqa: E501
+            _res("aws_iam_role_policy.ci_plan_lock", "aws_iam_role_policy", name="mypaisa-bootstrap-ci-plan-lock", role="mypaisa-ci-plan", policy=lock),  # noqa: E501
+            _res("aws_iam_role_policy.agent_readonly_lock", "aws_iam_role_policy", name="mypaisa-bootstrap-agent-readonly-lock", role="mypaisa-dev-agent-readonly", policy=lock),  # noqa: E501
+        ]}},
+        "configuration": {"root_module": {"resources": [
+            {"address": f"aws_iam_role.{n}", "type": "aws_iam_role", "expressions": {"name": {"constant_value": n}}}
+            for n in ("admin", "agent_readonly", "developer")
+        ]}},
+    }  # fmt: skip
+    dev_resources = [
+        _res("module.mypaisa.aws_iam_role.local_api[0]", "aws_iam_role", name=LOCAL_API_ROLE, permissions_boundary=boundary, assume_role_policy=_trust(f"arn:aws:iam::{acct}:role/mypaisa-dev-developer", None)),  # noqa: E501
+    ]
+    for key, role in TRIGGER_ROLES.items():
+        dev_resources.append(_res(f'module.mypaisa.aws_iam_role.auth["{key}"]', "aws_iam_role", name=role, permissions_boundary=boundary))  # noqa: E501
+        dev_resources += [
+            _res(f'module.mypaisa.aws_iam_role_policy_attachment.auth["{key} {arn}"]', "aws_iam_role_policy_attachment", role=role, policy_arn=arn)  # noqa: E501
+            for arn in sorted(TRIGGER_MANAGED)
+        ]
+        variables = {"MYPAISA_ENVIRONMENT": "dev", "MYPAISA_BROKER_KEY_PARAM": f"/mypaisa-agent/dev/auth/{key}"}
+        dev_resources.append(_res(f'module.mypaisa.aws_lambda_function.auth["{key}"]', "aws_lambda_function", function_name=role, package_type="Image", environment=[{"variables": variables}]))  # noqa: E501
+    dev = {
+        "planned_values": {"root_module": {"child_modules": [{"address": "module.mypaisa", "resources": dev_resources}]}},
+        "configuration": {"root_module": {"module_calls": {"mypaisa": {"module": {"resources": [
+            {"address": f"aws_iam_role.{n}", "type": "aws_iam_role", "expressions": {"name": {"references": ["local.prefix"]}}}  # noqa: E501
+            for n in ("local_api", "auth")
+        ]}}}}},
+    }  # fmt: skip
+    return bootstrap, dev
 
 
 def selftest() -> int:
@@ -683,13 +1045,123 @@ def selftest() -> int:
     keyed = {"planned_values": {"root_module": {"resources": [
         {"address": "aws_iam_access_key.k", "type": "aws_iam_access_key", "values": {"user": "mypaisa-owner"}},
     ]}}}  # fmt: skip
-    expect("an access key in Terraform is found", lambda: secret_resources(keyed) == ["aws_iam_access_key.k"])
+    expect("an access key in Terraform is found", lambda: sign_in_resources(keyed) == ["aws_iam_access_key.k"])
     keyed["planned_values"]["root_module"]["resources"][0]["type"] = "aws_iam_user_login_profile"
-    expect("a login profile in Terraform is found", lambda: secret_resources(keyed) == ["aws_iam_access_key.k"])
-    expect("a plan with neither is clean", lambda: secret_resources(bootstrap) == [])
+    expect("a login profile in Terraform is found", lambda: sign_in_resources(keyed) == ["aws_iam_access_key.k"])
+    expect("a plan with neither is clean", lambda: sign_in_resources(bootstrap) == [])
     wholly = _dev_plan([], local_refs)
     wholly["resource_changes"][0]["change"]["after_unknown"]["statement"][0]["resources"] = True
     expect("a wholly unknown resource set stands in once", lambda: rebuilt(wholly)["Statement"][0]["Resource"] == [local])
+
+    # The checks the simulator cannot make (review R1-a2, R1-f1, R1-f2, R1-f4 of MA-109): each mutation of a passing
+    # pair of plans makes exactly the check it names WRONG, and nothing else.
+    def wrong_after(mutate: Callable[[dict, dict], None], dockerfile: str = NO_WRAPPER_DOCKERFILE) -> list[str]:
+        boot, dev_plan = _static_fixture()
+        mutate(boot, dev_plan)
+        return [label for held, label in static_checks(boot, dev_plan, FIXTURE_ACCT, dockerfile) if not held]
+
+    def attach(role: str, arn: str) -> Callable[[dict, dict], None]:
+        return lambda b, d: _resources(d).append(_res("x.y", "aws_iam_role_policy_attachment", role=role, policy_arn=arn))
+
+    def add_to(which: int, rtype: str, **values: Any) -> Callable[[dict, dict], None]:
+        return lambda b, d: _resources((b, d)[which]).append(_res(f"{rtype}.x", rtype, **values))
+
+    def drop(which: int, keep: Callable[[dict], bool]) -> Callable[[dict, dict], None]:
+        def mutate(b: dict, d: dict) -> None:
+            plan = (b, d)[which]
+            _resources(plan)[:] = [r for r in _resources(plan) if keep(r)]
+
+        return mutate
+
+    def set_values(which: int, address: str, **values: Any) -> Callable[[dict, dict], None]:
+        def mutate(b: dict, d: dict) -> None:
+            next(r for r in _resources((b, d)[which]) if r["address"] == address)["values"].update(values)
+
+        return mutate
+
+    def configure(which: int, address: str, argument: str) -> Callable[[dict, dict], None]:
+        def mutate(b: dict, d: dict) -> None:
+            module = (b, d)[which]["configuration"]["root_module"]
+            module = module["module_calls"]["mypaisa"]["module"] if which else module
+            next(r for r in module["resources"] if r["address"] == address)["expressions"][argument] = {"constant_value": []}
+
+        return mutate
+
+    def env_adds(name: str) -> Callable[[dict, dict], None]:
+        def mutate(b: dict, d: dict) -> None:
+            fn = next(r for r in _resources(d) if r["address"] == 'module.mypaisa.aws_lambda_function.auth["dev"]')
+            fn["values"]["environment"][0]["variables"][name] = "x"
+
+        return mutate
+
+    admin_arn, owner_arn = "arn:aws:iam::aws:policy/AdministratorAccess", f"arn:aws:iam::{FIXTURE_ACCT}:user/{OWNER_USER}"
+    trigger_dev, trigger_local = (TRIGGER_MANAGED_LABEL.format(role=r) for r in TRIGGER_ROLES.values())
+    for name, mutate, want, *dockerfile in (
+        ("the fixture's plans pass every check", lambda b, d: None, []),
+        ("an access key in bootstrap's plan", add_to(0, "aws_iam_access_key", user=OWNER_USER), [NO_STORED_SIGN_IN]),
+        ("a login profile in dev's plan", add_to(1, "aws_iam_user_login_profile", user=OWNER_USER), [NO_STORED_SIGN_IN]),
+        ("a third managed policy on a trigger role", attach(TRIGGER_ROLES["dev"], admin_arn), [trigger_dev]),
+        ("AWSLambdaBasicExecutionRole on a trigger role", attach(TRIGGER_ROLES["local"], "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"), [trigger_local]),  # noqa: E501
+        ("a trigger role short of X-Ray", drop(1, lambda r: not (r["values"].get("role") == TRIGGER_ROLES["local"] and "XRay" in str(r["values"].get("policy_arn")))), [trigger_local]),  # noqa: E501
+        ("an exclusive policy attachment naming a trigger role", add_to(1, "aws_iam_policy_attachment", roles=[TRIGGER_ROLES["dev"]], policy_arn=admin_arn), [trigger_dev]),  # noqa: E501
+        ("a managed policy on the local api's role", attach(LOCAL_API_ROLE, admin_arn), [LOCAL_API_NO_MANAGED]),
+        ("a managed policy attached to the owner", add_to(0, "aws_iam_user_policy_attachment", user=OWNER_USER, policy_arn=admin_arn), [OWNER_NOTHING_ATTACHED]),  # noqa: E501
+        ("an exclusive policy attachment naming the owner", add_to(0, "aws_iam_policy_attachment", users=[OWNER_USER], policy_arn=admin_arn), [OWNER_NOTHING_ATTACHED]),  # noqa: E501
+        ("the owner in a group by its user", add_to(0, "aws_iam_user_group_membership", user=OWNER_USER, groups=["admins"]), [OWNER_NOTHING_ATTACHED, NO_GROUPS]),  # noqa: E501
+        ("the owner in a group by the group", add_to(0, "aws_iam_group_membership", users=[OWNER_USER], group="admins"), [OWNER_NOTHING_ATTACHED, NO_GROUPS]),  # noqa: E501
+        ("a group with AdministratorAccess", add_to(0, "aws_iam_group_policy_attachment", group="admins", policy_arn=admin_arn), [NO_GROUPS]),  # noqa: E501
+        ("a group", add_to(1, "aws_iam_group", name="admins"), [NO_GROUPS]),
+        ("a second inline policy on the owner", add_to(0, "aws_iam_user_policy", user=OWNER_USER, name="more", policy="{}"), [OWNER_ONE_POLICY]),  # noqa: E501
+        ("inline_policy on a trigger role", configure(1, "aws_iam_role.auth", "inline_policy"), [NO_ROLE_SIDE_POLICIES]),
+        ("managed_policy_arns on the admin role", configure(0, "aws_iam_role.admin", "managed_policy_arns"), [NO_ROLE_SIDE_POLICIES]),
+        ("the admin's trust with no MFA age", set_values(0, "aws_iam_role.admin", assume_role_policy=_trust(owner_arn, mfa)), [ADMIN_FRESH_MFA]),  # noqa: E501
+        ("the agents' role without the state lock", drop(0, lambda r: r["address"] != "aws_iam_role_policy.agent_readonly_lock"), [AGENT_LOCK]),  # noqa: E501
+        ("the wrapper on an image function while the image has none", env_adds("AWS_LAMBDA_EXEC_WRAPPER"), [NO_WRAPPER_WITHOUT_LAYER]),  # noqa: E501
+        ("an OTEL_ setting on an image function while the image has none", env_adds("OTEL_SERVICE_NAME"), [NO_WRAPPER_WITHOUT_LAYER]),  # noqa: E501
+        ("the wrapper once the image carries it", env_adds("AWS_LAMBDA_EXEC_WRAPPER"), [], WRAPPER_DOCKERFILE),
+        ("a broker trigger that is no image function", set_values(1, 'module.mypaisa.aws_lambda_function.auth["local"]', package_type="Zip"), [TRIGGERS_ARE_IMAGES]),  # noqa: E501
+        ("a dev plan with no function", drop(1, lambda r: r["type"] != "aws_lambda_function"), [TRIGGERS_ARE_IMAGES]),
+    ):
+        expect(f"plans: {name}", lambda m=mutate, w=want, df=dockerfile: wrong_after(m, *df) == w)
+
+    # No value read from a plan reaches the output, however a resource names or fills it (CodeQL's
+    # py/clear-text-logging-sensitive-data on PR #214): only the check's own words are printed.
+    planted = ("planted-value-never-printed-1", "planted-value-never-printed-2", "planted-address-never-printed")
+
+    def nothing_planted_printed() -> bool:
+        boot, dev_plan = _static_fixture()
+        _resources(boot).append(_res(f"aws_iam_access_key.{planted[2]}", "aws_iam_access_key", user=OWNER_USER, secret=planted[0], ses_smtp_password_v4=planted[1]))  # noqa: E501
+        _resources(dev_plan).append(_res(f"aws_iam_user_login_profile.{planted[2]}", "aws_iam_user_login_profile", user=OWNER_USER, password=planted[0]))  # noqa: E501
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            wrong = report(static_checks(boot, dev_plan, FIXTURE_ACCT, NO_WRAPPER_DOCKERFILE))
+        text = printed.getvalue()
+        return wrong == 1 and f"WRONG {NO_STORED_SIGN_IN}" in text and not any(p in text for p in planted)
+
+    expect("a planted password, key and address never reach the output", nothing_planted_printed)
+
+    # The image functions against the Dockerfile (review R1-f1 of MA-109), the repository's own files first: they fail
+    # without the fix (the triggers merged the OpenTelemetry environment; the image check imported the api alone).
+    def contract_wrong(tf: str, dockerfile: str = NO_WRAPPER_DOCKERFILE) -> list[str]:
+        return [label for held, label in image_contract({"m.tf": tf}, dockerfile) if not held]
+
+    def repo_contract() -> bool:
+        tf_files = {str(p.relative_to(REPO)): p.read_text() for p in (REPO / "infra" / "modules").rglob("*.tf")}
+        return all(held for held, _ in image_contract(tf_files, (REPO / "Dockerfile").read_text()))
+
+    wrapped_tf = GOOD_IMAGE_TF.replace("variables = { MYPAISA_ENVIRONMENT = var.env }", 'variables = merge(local.otel_environment["auth"], {})')  # noqa: E501
+    no_handler_import = 'RUN python3 -c "import mypaisa_agent.api.app"\n'
+    expect("image: the repository's own Terraform and Dockerfile hold", repo_contract)
+    expect("image: an image function, a comment and a zip function's wrapper aside, holds", lambda: contract_wrong(GOOD_IMAGE_TF) == [])  # noqa: E501
+    expect("image: the OpenTelemetry environment on an image function without the wrapper is WRONG", lambda: [w.split(": ", 1)[1] for w in contract_wrong(wrapped_tf)] == [f"aws_lambda_function.auth sets no wrapper and no OTEL_ setting while the Dockerfile has no {OTEL_WRAPPER}"])  # noqa: E501
+    expect("image: the same holds once the Dockerfile carries the wrapper", lambda: contract_wrong(wrapped_tf, WRAPPER_DOCKERFILE) == [])  # noqa: E501
+    expect("image: the wrapper in a Dockerfile comment does not count", lambda: len(contract_wrong(wrapped_tf, NO_WRAPPER_DOCKERFILE + f"# COPY {OTEL_WRAPPER}\n")) == 1)  # noqa: E501
+    expect("image: a handler the Dockerfile does not import is WRONG", lambda: [w.split(": ", 1)[1] for w in contract_wrong(GOOD_IMAGE_TF, no_handler_import)] == ["aws_lambda_function.auth's handler module mypaisa_agent.handlers.cognito is imported by the Dockerfile's check"])  # noqa: E501
+    expect("image: a Dockerfile with no import check is refused", lambda: contract_wrong(GOOD_IMAGE_TF, "FROM x\n"), "no python3 -c")
+    expect("image: Terraform with no image function is refused", lambda: contract_wrong('resource "aws_lambda_function" "z" {\n  runtime = "python3.13"\n}\n'), "the check read nothing")  # noqa: E501
+    expect("image: an image function with no handler is refused", lambda: contract_wrong('resource "aws_lambda_function" "z" {\n  package_type = "Image"\n}\n'), "names no handler")  # noqa: E501
+    expect("image: a block that never closes is refused", lambda: contract_wrong(GOOD_IMAGE_TF.rsplit("}", 1)[0]), "never closes")  # noqa: E501
+    expect("image: a /* */ comment is refused", lambda: contract_wrong("/* x */\n" + GOOD_IMAGE_TF), "opens a /* */ comment")
     print(f"guard check selftest: {failures} failure(s)")
     return 1 if failures else 0
 
@@ -697,6 +1169,11 @@ def selftest() -> int:
 def main() -> int:
     if sys.argv[1:] == ["selftest"]:
         return selftest()
+    if sys.argv[1:] == ["image"]:
+        try:
+            return image_check()
+        except Refused as exc:
+            sys.exit(f"image check: {exc}")
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     try:

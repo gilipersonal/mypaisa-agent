@@ -84,16 +84,21 @@ resource "aws_lambda_function" "auth" {
     command = ["mypaisa_agent.handlers.cognito.handler"]
   }
 
+  # Lambda's own active tracing: each call's segment reaches X-Ray with no layer in the image.
   tracing_config {
     mode = "Active"
   }
 
+  # No OpenTelemetry wrapper and no OTEL_ setting (review R1-f1 of MA-109): the lambda image carries no
+  # /opt/otel-instrument (Dockerfile), and the runtime's bootstrap exits 127 on a wrapper that is not there, so neither
+  # trigger could start. Nor is the layer added: it lengthens every cold start inside Cognito's fixed 5 seconds. They
+  # come back together, the image first; scripts/infra_guard_check.py image refuses an image function with either
+  # while the Dockerfile has no /opt/otel-instrument.
   environment {
-    variables = merge(local.otel_environment[each.value.function], {
-      OTEL_RESOURCE_ATTRIBUTES = "env=${var.env},build=${substr(trimprefix(var.lambda_image_digest, "sha256:"), 0, 12)}"
+    variables = {
       MYPAISA_ENVIRONMENT      = var.env
       MYPAISA_BROKER_KEY_PARAM = each.value.broker_key
-    })
+    }
   }
 
   # The log group first, so it keeps its 14 days (observability.tf); the role's grants before the first invoke.

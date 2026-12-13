@@ -48,6 +48,7 @@ DEFINE: Final = "DefineAuthChallenge_Authentication"
 CREATE: Final = "CreateAuthChallenge_Authentication"
 VERIFY: Final = "VerifyAuthChallengeResponse_Authentication"
 ANCHORS: Final = ("custom:google_sub", "custom:apple_sub")  # the first one set is the user's anchor
+QUIET_LOGGERS: Final = ("botocore", "urllib3")  # held at WARNING once the SSM client is made: they log bodies at DEBUG
 
 _log = logging.getLogger(__name__)
 _log.setLevel(logging.INFO)
@@ -93,9 +94,14 @@ def ssm_client() -> SSMClient:
     import boto3  # noqa: PLC0415 - loaded at the first Verify only, so the import, Define and Create stay fast
     from botocore.config import Config  # noqa: PLC0415 - as above
 
-    # Short timeouts and two calls at most (one retry: botocore's max_attempts would count retries, not calls), so even
-    # the worst case stays inside Cognito's 5 seconds; the region is the function's own.
-    config = Config(connect_timeout=1, read_timeout=1, retries={"total_max_attempts": 2, "mode": "standard"})
+    # At DEBUG botocore logs every response body, GetParameter's decrypted value with it (R1-f5): its loggers and
+    # urllib3's stay at WARNING whatever the root logger is set to, so the key never reaches a log line.
+    for name in QUIET_LOGGERS:
+        logging.getLogger(name).setLevel(logging.WARNING)
+    # One call, no retry (total_max_attempts counts calls, the first included), with a 1 s connect and a 1 s read
+    # timeout: the read itself waits at most about 2 s on the network, leaving the rest of Cognito's 5 seconds to the
+    # cold start and the trigger (R1-f8). A failed read fails this Verify, and the sign-in with it, loudly.
+    config = Config(connect_timeout=1, read_timeout=1, retries={"total_max_attempts": 1, "mode": "standard"})
     # boto3-stubs types the services it installs; this call is ssm's, the rest of its overloads are unknown
     make = boto3.client  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
     return make("ssm", config=config)

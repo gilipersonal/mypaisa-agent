@@ -1,0 +1,192 @@
+[
+ {
+  "id": "r1-f1",
+  "round": 1,
+  "finding": "Neither broker trigger could start: its environment set the OpenTelemetry wrapper the lambda image does not hold.",
+  "fix": "The auth functions carry no wrapper or OTEL_ setting until the image holds the layer; the Dockerfile's check imports the trigger handler.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/infra_guard_check.py image"
+  }
+ },
+ {
+  "id": "r1-f2",
+  "round": 1,
+  "finding": "mypaisa-owner could add its own MFA device with no MFA, so a stolen aws login session could assume mypaisa-admin.",
+  "fix": "The owner manages no MFA device; ChangePassword needs MFA; mypaisa-admin's trust needs MFA under an hour old.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/infra_guard_check.py selftest"
+  }
+ },
+ {
+  "id": "r1-f3",
+  "round": 1,
+  "finding": "A dev principal could make an IAM group with AdministratorAccess and add the owner.",
+  "fix": "guard_common denies CreateGroup, AttachGroupPolicy, PutGroupPolicy and AddUserToGroup.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/infra_guard_check.py selftest"
+  }
+ },
+ {
+  "id": "r1-a1",
+  "round": 1,
+  "finding": "The ECR clean-up could expire the image dev's broker triggers run.",
+  "fix": "A lifecycle rule keeps live- tags; the release checks the image exists and tags it live-dev-<sha> before dev's plan.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/release.py selftest && python3 review/MA-109/checks.py ecr_live"
+  }
+ },
+ {
+  "id": "r1-a2",
+  "round": 1,
+  "finding": "The guard check simulated inline policies only, so an attached managed policy could widen a role unseen.",
+  "fix": "Static checks pin each role's attachments and refuse groups, attachments and inline_policy for the owner and these roles.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/infra_guard_check.py selftest"
+  }
+ },
+ {
+  "id": "r1-b1",
+  "round": 1,
+  "finding": "MA-109 promised every environment's pool; nothing owned prod's.",
+  "fix": "MA-418 owns prod's pool; MA-109's notes say what it leaves.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py b1"
+  }
+ },
+ {
+  "id": "r1-b2",
+  "round": 1,
+  "finding": "MA-109's notes said the trigger verifies Google's token and held none of the 13 Dec decisions.",
+  "fix": "Notes rewritten for the broker, with Settled lines for OQ-1, OQ-3, OQ-5, OQ-12 and OQ-14.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py b2"
+  }
+ },
+ {
+  "id": "r1-b3",
+  "round": 1,
+  "finding": "MA-185 still disclaimed real sign-in and its undrawn list lacked the claim page and Apple's place.",
+  "fix": "MA-185's notes say what it builds and leaves; undrawn lists the claim page and Apple hidden.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py b3"
+  }
+ },
+ {
+  "id": "r1-b4",
+  "round": 1,
+  "finding": "The bearer half's move from MA-75 to MA-168 was on neither row.",
+  "fix": "MA-75's summary narrowed to the session; MA-168 takes the bearer path.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py b4"
+  }
+ },
+ {
+  "id": "r1-b5",
+  "round": 1,
+  "finding": "MA-393 was built here with no code claimed.",
+  "fix": "MA-393 claims the TTL's files and notes what is left.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py b5"
+  }
+ },
+ {
+  "id": "r1-b6",
+  "round": 1,
+  "finding": "MA-347 was built here with no code claimed.",
+  "fix": "MA-347 claims the release's files and notes what is left.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py b6"
+  }
+ },
+ {
+  "id": "r1-c1",
+  "round": 1,
+  "finding": "The design's owner steps for retiring root contradicted the built Terraform (an access key, 12-hour sessions).",
+  "fix": "The design points at infra/README.md's procedure; the bootstrap apply is step 0.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py c1"
+  }
+ },
+ {
+  "id": "r1-c2",
+  "round": 1,
+  "finding": "The break-glass role mypaisa-admin was in no security record.",
+  "fix": "Threat model, standards map and ARCHITECTURE name it, with its accepted risk; four roles hold AdministratorAccess.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py c2"
+  }
+ },
+ {
+  "id": "r1-c3",
+  "round": 1,
+  "finding": "Records called the broker, the pools and the TTL unbuilt though this PR builds them.",
+  "fix": "Marked built in code with file and test; live on dev once the release applies it.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py c3"
+  }
+ },
+ {
+  "id": "r1-c4",
+  "round": 1,
+  "finding": "The design chose an HTTP API against MA-229's settled REST API.",
+  "fix": "The design builds a REST API with method throttling (plan-sync rule 6).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py c4"
+  }
+ },
+ {
+  "id": "r1-c5",
+  "round": 1,
+  "finding": "ARCHITECTURE kept the session cookie on the api's host and the laptop on dev's pool.",
+  "fix": "Reworded to the same-origin, own-session, laptop-pool design; OQ-5 recorded; the RP question closed.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py c5"
+  }
+ },
+ {
+  "id": "r1-c6",
+  "round": 1,
+  "finding": "PLAN kept the old sign-in wording (triggers checking tokens, /join/<token>, unversioned routes).",
+  "fix": "Rewritten to the design.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py c6"
+  }
+ },
+ {
+  "id": "r1-c7",
+  "round": 1,
+  "finding": "TECH_STACK kept the old sign-in wording.",
+  "fix": "Rewritten to the design; agent-toolkit names the read-only role.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py c7"
+  }
+ },
+ {
+  "id": "r1-c8",
+  "round": 1,
+  "finding": "README's procedures would break once agent-toolkit is read-only.",
+  "fix": "Writes use mypaisa-dev, bootstrap mypaisa-admin; one IAM user with MFA, no access key.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py c8"
+  }
+ }
+]

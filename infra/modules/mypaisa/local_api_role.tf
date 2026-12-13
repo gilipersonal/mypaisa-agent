@@ -40,8 +40,11 @@ resource "aws_iam_role" "local_api" {
 data "aws_iam_policy_document" "local_api" {
   count = local.local_api ? 1 : 0
 
-  # The claim's calls (auth-design.md §3.2), on the laptop's pool by its ARN, and only while it is tagged this
-  # environment's.
+  # The claim's calls (auth-design.md §3.2), on the laptop's pool by its ARN alone. No aws:ResourceTag/env condition
+  # (review R1-c9 of MA-109): AWS's Service Authorization Reference lists the key for these three actions, but IAM's
+  # policy simulator evaluates whatever context it is handed, for an action that takes the key or one that does not
+  # (sts:GetCallerIdentity came out allowed under the same condition), so it cannot prove Cognito sends it. The pool's
+  # own ARN scopes the grant, and dev's boundary still refuses anything tagged env=prod.
   statement {
     sid    = "ClaimOnTheLaptopsPoolOnly"
     effect = "Allow"
@@ -51,12 +54,6 @@ data "aws_iam_policy_document" "local_api" {
       "cognito-idp:AdminSetUserPassword",
     ]
     resources = [aws_cognito_user_pool.users["local"].arn]
-
-    condition {
-      test     = "StringEquals"
-      variable = "aws:ResourceTag/env"
-      values   = [var.env]
-    }
   }
 
   statement {

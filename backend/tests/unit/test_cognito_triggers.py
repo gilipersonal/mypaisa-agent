@@ -6,18 +6,22 @@ the api's MAC). Verify refuses a wrong MAC, a wrong C, another pool, client or u
 placeholder key, a short key, an unknown user and a malformed answer; a second answer is Define's to refuse; the correct
 answer passes, again on Cognito's retry, since nothing is consumed. clientMetadata is trusted for nothing. The key is
 read once per container and kept 10 minutes; the module loads no boto3, FastAPI or Pydantic on import. No test reaches
-AWS: the SSM call is botocore's Stubber, and the credential chain stops at a dummy pair. Every value here is made up."""
+AWS: the SSM call is botocore's Stubber, or a canned HTTP answer handed to botocore before it sends, and the credential
+chain stops at a dummy pair. The SSM client makes one call, never a retry (R1-f8), and the key reaches no log line even
+with the root logger at DEBUG, where botocore logs response bodies (R1-f5). Every value here is made up."""
 
 import base64
 import json
 import logging
 import subprocess
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import cast
 
 import boto3
 import pytest
+from botocore.awsrequest import AWSPreparedRequest, AWSResponse, HTTPHeaders
+from botocore.exceptions import ClientError
 from botocore.stub import Stubber
 from mypy_boto3_ssm import SSMClient
 
@@ -59,6 +63,18 @@ def no_profile(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     cognito.live.cache_clear()
     yield
     cognito.live.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def quiet_loggers_put_back() -> Iterator[None]:
+    """botocore's and urllib3's loggers start unset in each test, as in a fresh container, and are put back after, since
+    making the SSM client sets them for the whole process."""
+    held = {name: logging.getLogger(name).level for name in cognito.QUIET_LOGGERS}
+    for name in held:
+        logging.getLogger(name).setLevel(logging.NOTSET)
+    yield
+    for name, level in held.items():
+        logging.getLogger(name).setLevel(level)
 
 
 class Reader:
@@ -641,13 +657,89 @@ def test_a_function_whose_environment_names_no_key_fails_loudly(
         cognito.handler(define([]), Context())
 
 
-def test_the_ssm_client_answers_inside_cognitos_five_seconds() -> None:
-    """Made, never called: one-second timeouts and one retry, in the function's own region."""
+def test_the_ssm_client_makes_one_call_with_a_one_second_connect_and_read_timeout() -> None:
+    """Made, never called (R1-f8): one call and no retry, waiting at most 1 s to connect and 1 s to read, in the
+    function's own region. Two attempts and their backoff could take about 5 s, all of Cognito's time."""
     client = cognito.ssm_client()
     assert client.meta.region_name == "us-east-1"
     options = vars(client.meta.config)  # botocore-stubs leave Config's options untyped
     assert (options["connect_timeout"], options["read_timeout"]) == (1, 1)
-    assert options["retries"] == {"total_max_attempts": 2, "mode": "standard"}  # two calls in all, one of them a retry
+    assert options["retries"] == {"total_max_attempts": 1, "mode": "standard"}  # one call in all: no retry
+
+
+def json_headers() -> HTTPHeaders:
+    headers = HTTPHeaders()
+    headers["Content-Type"] = "application/x-amz-json-1.1"
+    return headers
+
+
+def answering(respond: Callable[..., AWSResponse]) -> Callable[..., None]:
+    """A before-send handler that answers in place of the network: botocore takes the first response one returns,
+    though botocore-stubs type every handler as returning None."""
+    return cast("Callable[..., None]", respond)
+
+
+class Raw:
+    """A canned HTTP body, as urllib3's response would stream it to botocore."""
+
+    def __init__(self, body: bytes) -> None:
+        self.body = body
+
+    def stream(self, **_: object) -> Iterator[bytes]:
+        yield self.body
+
+
+def test_a_failed_ssm_read_is_tried_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """R1-f8: a throttled GetParameter fails the Verify at once; botocore sends it once and never again."""
+    client = cognito.ssm_client()
+    sent: list[str] = []
+
+    def respond(request: AWSPreparedRequest, **_: object) -> AWSResponse:
+        sent.append(request.url)
+        body = b'{"__type":"ThrottlingException","message":"Rate exceeded"}'
+        return AWSResponse(request.url, 400, json_headers(), Raw(body))
+
+    client.meta.events.register("before-send.ssm.GetParameter", answering(respond))
+    monkeypatch.setenv(cognito.KEY_PARAM_ENV, PARAM)
+    monkeypatch.setattr(cognito, "ssm_client", lambda: client)
+    with pytest.raises(ClientError, match="ThrottlingException"):
+        cognito.handler(verify(answer()), Context())
+    assert len(sent) == 1
+
+
+def get_parameter_reply(value: str) -> Callable[..., AWSResponse]:
+    """SSM's own answer to GetParameter, as JSON on the wire, for botocore to parse (and, at DEBUG, to log)."""
+    body = json.dumps(
+        {"Parameter": {"Name": PARAM, "Type": "SecureString", "Value": value, "Version": 2, "DataType": "text"}}
+    ).encode()
+
+    def respond(request: AWSPreparedRequest, **_: object) -> AWSResponse:
+        return AWSResponse(request.url, 200, json_headers(), Raw(body))
+
+    return respond
+
+
+def leaked(caplog: pytest.LogCaptureFixture, value: str) -> list[str]:
+    """The captured records that hold `value`, in their message or their arguments."""
+    return [r.name for r in caplog.records if value in r.getMessage() or value in repr(r.args)]
+
+
+def test_the_key_reaches_no_log_line_when_the_root_logger_is_at_debug(caplog: pytest.LogCaptureFixture) -> None:
+    """R1-f5: at DEBUG botocore logs each response body. A real GetParameter answer, parsed by botocore with the root
+    logger at DEBUG, leaves the decrypted value in no record once the SSM client is made; and the same read with
+    botocore's logger unset again does log it, so the capture would have seen a leak."""
+    caplog.set_level(logging.DEBUG)  # the root logger, as a function at DEBUG would set it
+    secret = base64.b64encode(bytes(range(200, 248))).decode()  # made up, and found nowhere else in this file
+    client = cognito.ssm_client()
+    client.meta.events.register("before-send.ssm.GetParameter", answering(get_parameter_reply(secret)))
+    read = cognito.ssm_reader(PARAM, lambda: client)
+    assert read() == secret  # botocore parsed the wire answer
+    assert leaked(caplog, secret) == []
+    assert all(logging.getLogger(name).level == logging.WARNING for name in cognito.QUIET_LOGGERS)
+
+    logging.getLogger("botocore").setLevel(logging.NOTSET)  # the fix taken away: the capture sees the body
+    assert read() == secret
+    assert "botocore.parsers" in leaked(caplog, secret)
 
 
 def test_the_reader_makes_its_client_once() -> None:

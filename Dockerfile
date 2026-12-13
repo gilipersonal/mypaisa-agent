@@ -42,8 +42,10 @@ COPY backend/src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv pip install --python /var/lang/bin/python3 --no-deps --target /opt/pkg .
 
-# The image fails to build if the app cannot be imported from what was installed.
-RUN PYTHONPATH=/opt/pkg:/opt/deps /var/lang/bin/python3 -c "import mypaisa_agent.api.app"
+# The image fails to build if the app, or a handler a function names in infra/ (image_config.command), cannot be
+# imported from what was installed. scripts/infra_guard_check.py image refuses an image function whose module is not
+# imported here (review R1-f1 of MA-109).
+RUN PYTHONPATH=/opt/pkg:/opt/deps /var/lang/bin/python3 -c "import mypaisa_agent.api.app; from mypaisa_agent.handlers.cognito import handler; assert callable(handler)"
 
 # --- lambda ----------------------------------------------------------------------------------------------------------
 FROM public.ecr.aws/lambda/python:3.15@sha256:ff118eaa5fb0e4a322ae28c5b8a7337f5396eaca5f34d613b904b444f8a32dc0 AS lambda

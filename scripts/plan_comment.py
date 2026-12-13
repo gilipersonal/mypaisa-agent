@@ -7,7 +7,9 @@
 Each file is `terraform show -no-color` of a saved plan, named plan-<root>.txt. The comment starts with a marker, so
 CI updates its one comment on every push; it gives each root's summary line, then the plan in a fold, cut to fit
 GitHub's 65,536-character limit with a line saying so. The plans are of infra/dev and infra/prod, which hold no SSM
-parameter, and ci-plan can read no parameter's value (MA-25), so no secret can be in them.
+parameter, and ci-plan can read no parameter's value (MA-25), so no secret can be in them. A pull request pushes no
+image, so CI plans dev on a stand-in lambda image digest; the comment says so wherever dev is planned (MA-109 review
+R1-a5).
 """
 
 from __future__ import annotations
@@ -18,6 +20,11 @@ from pathlib import Path
 
 MARKER = "<!-- mypaisa-terraform-plan -->"
 LIMIT = 65_000  # GitHub's comment limit is 65,536 characters; the rest is headroom for the markup.
+STAND_IN = (
+    "- **dev** is planned on a stand-in `lambda_image_digest` (`sha256:` and 64 zeros): a pull request pushes no "
+    "image, so a change to a function's image in dev's plan is not what ships. The release plans dev again with the "
+    "digest CI pushed for the merged commit, and `tf.sh` refuses to apply a plan that holds the stand-in."
+)
 SUMMARY = re.compile(r"^(Plan: \d+ to add, \d+ to change, \d+ to destroy\.|No changes\..*)$", re.MULTILINE)
 
 
@@ -32,6 +39,8 @@ def summary(text: str) -> str:
 def comment(sha: str, plans: dict[str, str]) -> str:
     head = [MARKER, f"### Terraform plan for `{sha[:12]}`", ""]
     head += [f"- **{root}**: {summary(text)}" for root, text in plans.items()]
+    if "dev" in plans:
+        head += ["", STAND_IN]
     head += [
         "",
         "Planned by `mypaisa-ci-plan`, which reads configuration and never a parameter's value or a record. "
@@ -62,6 +71,8 @@ def selftest() -> int:
     cases.append(("dev's summary line", "- **dev**: Plan: 3 to add, 0 to change, 0 to destroy." in c))
     cases.append(("prod's summary line", "- **prod**: No changes. Your infrastructure matches the configuration." in c))
     cases.append(("the sha, short", "`0123456789ab`" in c and "0123456789abcdef" not in c))
+    cases.append(("dev's image digest is said to be a stand-in", c.count(STAND_IN) == 1 and "stand-in" in STAND_IN))
+    cases.append(("no stand-in line when dev is not planned", "stand-in" not in comment("0" * 40, {"prod": clean})))
 
     try:
         comment("0" * 40, {"dev": "Error: something\n"})

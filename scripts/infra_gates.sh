@@ -74,6 +74,12 @@ python3 scripts/plan_comment.py --selftest >/dev/null
 python3 scripts/release.py selftest
 python3 scripts/smoke.py selftest
 
+# The guard check's plan readers and its plan checks refuse what they must, offline, and no value read from a plan
+# reaches its output (review R1-a4 of MA-109; CodeQL on PR #214). The image functions hold against the Dockerfile:
+# each handler imported by its build check, and no OpenTelemetry wrapper the image does not carry (R1-f1).
+python3 scripts/infra_guard_check.py selftest
+python3 scripts/infra_guard_check.py image
+
 # tf.sh refuses, before it touches terraform or AWS: a prod apply outside CI, an apply without a plan file, destroy.
 tf=infra/scripts/tf.sh
 expect_refused() {
@@ -91,5 +97,13 @@ expect_refused "apply takes a saved plan file" dev apply
 expect_refused "apply takes a saved plan file" dev apply -auto-approve
 expect_refused "destroy is refused" dev destroy
 expect_refused "usage:" staging plan
+# dev is never applied, nor planned to a file on the laptop, on the stand-in digest CI's pull-request plan uses
+# (MA-109 review R1-a5).
+stand_in="sha256:$(printf '%064d' 0)"
+stand_in_plan=$(mktemp -d)/dev.tfplan
+python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1], "w").writestr("tfplan", sys.argv[2])' "$stand_in_plan" "$stand_in"
+expect_refused "stand-in lambda image digest" dev apply "$stand_in_plan"
+expect_refused "stand-in lambda image digest" dev plan -var "lambda_image_digest=$stand_in" -out=dev.tfplan
+rm -rf "$(dirname "$stand_in_plan")"
 
-echo "infra gate: ${#roots[@]} roots formatted and valid; tflint and trivy clean; tf.sh refuses 6 of 6 cases"
+echo "infra gate: ${#roots[@]} roots formatted and valid; tflint and trivy clean; tf.sh refuses 8 of 8 cases"

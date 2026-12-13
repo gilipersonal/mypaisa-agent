@@ -8,6 +8,9 @@ and the GitHub CLI the runner already has, so the release adds no dependency.
   release.py should-ship --sha SHA --repo OWNER/REPO    does SHA change anything prod does not run yet?
   release.py image-digest --sha SHA --repo OWNER/REPO [--target lambda] [--run-id ID]
                                                         the digest CI's Images job pushed for SHA, for dev's plan
+  release.py image-keep --env dev --sha SHA --digest DIGEST
+                                                        that image is still in ECR; tag it live-dev-SHA, which no
+                                                        lifecycle rule expires
   release.py plan-digest PLAN.json [--expect DIGEST]    a digest of a plan's changes; refuse one that differs
   release.py secrets-safe PLAN.json                     a secrets root may create a parameter or change its tags
   release.py values-ready PLAN.json --env prod          a release that ships a Lambda waits for prod's values
@@ -59,6 +62,13 @@ TAG_ATTRIBUTES = {"tags", "tags_all"}
 IMAGE_REGISTRY = "545595341442.dkr.ecr.us-east-1.amazonaws.com"
 IMAGE_REPOSITORY = "mypaisa"
 IMAGE_VARIABLE = "lambda_image_digest"
+# The repository keeps only the last five lambda-<sha> images, so the one an environment runs could expire under it.
+# Before dev's plan the release tags that image live-<env>-<sha>, and a lifecycle rule keeps every live- image
+# (infra/bootstrap/ecr.tf; review R1-a1 of MA-109). The tags are immutable, so the tag is added by putting the image's
+# own manifest again under it. Prod keeps none until it takes a digest (OQ-12).
+KEEP_TAG = "live-{env}-{sha}"
+KEEP_ENVS = ("dev",)
+MANIFEST_TYPES = ("application/vnd.docker.distribution.manifest.v2+json", "application/vnd.oci.image.manifest.v1+json")
 RELEASE_WORKFLOW = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "release.yml"
 
 Runner = Callable[[list[str]], Any]
@@ -255,6 +265,66 @@ def image_digest(
     return digests.pop()
 
 
+def ecr_digest_of(answer: Any, what: str) -> str:
+    details = (answer or {}).get("imageDetails") or []
+    if len(details) != 1:
+        raise Refused(f"ECR answered {len(details)} images for {what}, not one")
+    return str(details[0].get("imageDigest"))
+
+
+def keep_image(env: str, sha: str, digest: str, aws: Runner = aws_cli) -> str:
+    """The image an environment is about to run is still in the repository, and carries live-<env>-<sha> once this
+    returns, so the lifecycle never expires it while that environment runs it. Gone, unreadable, or the tag already on
+    another image: refused, before any plan."""
+    if env not in KEEP_ENVS:
+        raise Refused(f"only {', '.join(KEEP_ENVS)} keeps its image yet; {env} takes no digest (OQ-12)")
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise Refused(f"not a commit: {sha!r}")
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+        raise Refused(f"not an image digest: {digest!r}")
+    repo = ["--repository-name", IMAGE_REPOSITORY]
+    by_digest = ["--image-ids", f"imageDigest={digest}"]
+    try:
+        found = aws(["ecr", "describe-images", *repo, *by_digest])
+    except Refused as exc:
+        if "ImageNotFoundException" in str(exc):
+            raise Refused(
+                f"{IMAGE_REPOSITORY}@{digest} is no longer in ECR (expired by the lifecycle?): {env} cannot be planned "
+                "on an image that is gone"
+            ) from exc
+        raise
+    if ecr_digest_of(found, digest) != digest:
+        raise Refused(f"ECR answered another image for {digest}")
+
+    got = aws(["ecr", "batch-get-image", *repo, *by_digest, "--accepted-media-types", *MANIFEST_TYPES])
+    if got.get("failures"):
+        raise Refused(f"ECR could not give the manifest of {digest}: {got['failures']}")
+    images = got.get("images") or []
+    if len(images) != 1 or (images[0].get("imageId") or {}).get("imageDigest") != digest:
+        raise Refused(f"ECR answered {len(images)} manifests for {digest}, not its own one")
+    manifest = images[0].get("imageManifest")
+    media_type = images[0].get("imageManifestMediaType")
+    if not manifest or media_type not in MANIFEST_TYPES:
+        raise Refused(f"the manifest of {digest} is empty or of a type a Lambda cannot run ({media_type})")
+
+    tag = KEEP_TAG.format(env=env, sha=sha)
+    try:
+        aws(["ecr", "put-image", *repo, "--image-tag", tag, "--image-digest", digest,
+             "--image-manifest", manifest, "--image-manifest-media-type", media_type])
+    except Refused as exc:
+        # The same image under the same tag (a rerun of this release) is what we want; anything else is not.
+        if "(ImageAlreadyExistsException)" not in str(exc):
+            raise
+    # Whatever put-image said, the tag must now name this very digest.
+    try:
+        tagged = ecr_digest_of(aws(["ecr", "describe-images", *repo, "--image-ids", f"imageTag={tag}"]), tag)
+    except Refused as exc:
+        raise Refused(f"{tag} cannot be read back after tagging {digest}: {exc}") from exc
+    if tagged != digest:
+        raise Refused(f"{tag} names {tagged}, not {digest}: another image already holds the tag")
+    return f"{IMAGE_REPOSITORY}@{digest} is in ECR and kept as {tag}"
+
+
 def strip_comments(text: str) -> str:
     return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
 
@@ -278,10 +348,27 @@ def workflow_jobs(text: str) -> tuple[str, dict[str, str]]:
     return "\n".join(lines[:start]), {k: "\n".join(v) for k, v in jobs.items()}
 
 
+def job_steps(body: str) -> list[str]:
+    """A job's steps, each its own lines, cut where release.yml starts a step ('      - ')."""
+    steps: list[list[str]] = []
+    for line in body.splitlines():
+        if line.startswith("      - "):
+            steps.append([line])
+        elif steps and (line.startswith("        ") or not line.strip()):
+            steps[-1].append(line)
+        elif steps:
+            break  # the steps: block ended; nothing after it is a step
+    return ["\n".join(s) for s in steps]
+
+
+DIGEST_FROM_IMAGE = "${{ steps.image.outputs.digest }}"
+
+
 def workflow_wiring(text: str) -> str:
     """release.yml gives this commit's lambda digest to dev's plan, and nothing of it to any other job or to the
     workflow's own env: prod has no pool yet (OQ-12), so a digest that reached its plan would be a change Arun did not
-    ask for."""
+    ask for. The digest is the one the image-digest step read, and dev keeps that image (live-dev-<sha>) after its
+    credentials and before its plan."""
     preamble, jobs = workflow_jobs(text)
     for job in ("dev", "prod-plan", "prod"):
         if job not in jobs:
@@ -291,7 +378,36 @@ def workflow_wiring(text: str) -> str:
         raise Refused("the dev job reads no image digest (release.py image-digest)")
     if not re.search(rf'-var[= ]"?{IMAGE_VARIABLE}=\$', dev):
         raise Refused(f"the dev job's plan is not given {IMAGE_VARIABLE}")
-    marks = (IMAGE_VARIABLE, "image-digest")
+
+    steps = job_steps(dev)
+
+    def index(what: str, test: Callable[[str], bool]) -> int:
+        found = [i for i, s in enumerate(steps) if test(s)]
+        if len(found) != 1:
+            raise Refused(f"the dev job has {len(found)} steps that {what}, not one")
+        return found[0]
+
+    image = index("carry 'id: image'", lambda s: re.search(r"^\s+(- )?id: image\s*$", s, re.MULTILINE) is not None)
+    if "scripts/release.py image-digest" not in steps[image]:
+        raise Refused("the dev step with 'id: image' does not run release.py image-digest")
+    creds = index("assume a role", lambda s: "aws-actions/configure-aws-credentials@" in s)
+    keep = index("keep the image (release.py image-keep)", lambda s: "scripts/release.py image-keep" in s)
+    passes_digest = re.compile(rf'-var[= ]"?{IMAGE_VARIABLE}=\$')
+    plan = index(f"pass {IMAGE_VARIABLE} to a plan", lambda s: passes_digest.search(s) is not None)
+    if "--env dev" not in steps[keep]:
+        raise Refused("the dev job keeps its image under another environment's tag, not live-dev-")
+    for name, i in (("keeps the image", keep), ("plans", plan)):
+        values = re.findall(r"^\s+LAMBDA_IMAGE_DIGEST:\s*(.*?)\s*$", steps[i], re.MULTILINE)
+        if values != [DIGEST_FROM_IMAGE]:
+            raise Refused(
+                f"the dev step that {name} sets LAMBDA_IMAGE_DIGEST to {values or 'nothing'}, not {DIGEST_FROM_IMAGE}"
+            )
+    if not image < keep:
+        raise Refused("the dev job keeps its image before the image-digest step has read it")
+    if not creds < keep < plan:
+        raise Refused("the dev job must keep its image after its credentials and before its plan")
+
+    marks = (IMAGE_VARIABLE, "image-digest", "image-keep", "live-")
     if any(m in preamble for m in marks):
         raise Refused(f"release.yml sets {IMAGE_VARIABLE} for every job, prod's included; prod has no pool yet (OQ-12)")
     leaks = sorted(job for job, body in jobs.items() if job != "dev" and any(m in body for m in marks))
@@ -546,6 +662,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--target", default="lambda", choices=["lambda", "stream"])
     p.add_argument("--run-id", help="the CI run that started this release; without it, the newest that passed")
 
+    p = sub.add_parser("image-keep")
+    p.add_argument("--env", required=True, choices=list(KEEP_ENVS))
+    p.add_argument("--sha", required=True)
+    p.add_argument("--digest", required=True)
+
     p = sub.add_parser("plan-digest")
     p.add_argument("plan")
     p.add_argument("--expect")
@@ -579,6 +700,8 @@ def main(argv: list[str] | None = None) -> int:
             digest = image_digest(args.sha, args.repo, args.target, args.run_id)
             output("digest", digest)
             summary(f"{args.target} image for `{args.sha[:12]}`: `{IMAGE_REGISTRY}/{IMAGE_REPOSITORY}@{digest}`")
+        elif args.cmd == "image-keep":
+            summary(keep_image(args.env, args.sha, args.digest))
         elif args.cmd == "plan-digest":
             digest = plan_digest(load_plan(args.plan))
             output("digest", digest)
@@ -835,6 +958,88 @@ def selftest() -> int:
     expect("image-digest: two artifacts that agree", lambda: _true(digest_of(FakeGh(
         artifacts=[art(1), art(2), art(3, expired=True)], zips={1: zipped({"lambda.txt": ref}), 2: zipped({"lambda.txt": ref})})) == good))
 
+    # image-keep: the image dev runs stays in ECR while dev runs it (R1-a1 of MA-109)
+    kept_sha, kept, elsewhere = "e" * 40, "sha256:" + "f" * 64, "sha256:" + "9" * 64
+    kept_tag = f"live-dev-{kept_sha}"
+    manifest = '{"schemaVersion": 2, "layers": []}'
+
+    def aws_error(code: str) -> Refused:
+        return Refused(f"aws ecr x failed: An error occurred ({code}) when calling the operation: canned")
+
+    class FakeEcr:
+        """The repository: the digests it holds and the tags on them; put-image answers as ECR does for immutable
+        tags. Every call is recorded."""
+
+        def __init__(self, held: tuple[str, ...] = (kept, elsewhere), tags: dict[str, str] | None = None,
+                     put_error: Refused | None = None, media: str = MANIFEST_TYPES[1],
+                     failures: list[Any] | None = None, writes: bool = True,
+                     describe_error: Refused | None = None) -> None:
+            self.held, self.tags, self.put_error = set(held), dict(tags or {}), put_error
+            self.describe_error = describe_error
+            self.media, self.failures, self.writes = media, failures, writes
+            self.calls: list[list[str]] = []
+
+        def __call__(self, args: list[str]) -> Any:
+            self.calls.append(args)
+            if args[:2] == ["ecr", "describe-images"]:
+                if self.describe_error:
+                    raise self.describe_error
+                kind, value = args[args.index("--image-ids") + 1].split("=", 1)
+                found = value if kind == "imageDigest" else self.tags.get(value)
+                if found is None or found not in self.held:
+                    raise aws_error("ImageNotFoundException")
+                return {"imageDetails": [{"imageDigest": found}]}
+            if args[:2] == ["ecr", "batch-get-image"]:
+                if self.failures:
+                    return {"images": [], "failures": self.failures}
+                wanted = args[args.index("--image-ids") + 1].split("=", 1)[1]
+                return {"images": [{"imageId": {"imageDigest": wanted}, "imageManifest": manifest,
+                                    "imageManifestMediaType": self.media}], "failures": []}
+            if args[:2] == ["ecr", "put-image"]:
+                if self.put_error:
+                    raise self.put_error
+                tag, wanted = args[args.index("--image-tag") + 1], args[args.index("--image-digest") + 1]
+                if tag in self.tags:
+                    raise aws_error("ImageAlreadyExistsException" if self.tags[tag] == wanted else "ImageTagAlreadyExistsException")
+                if self.writes:
+                    self.tags[tag] = wanted
+                return {"image": {"imageId": {"imageDigest": wanted, "imageTag": tag}}}
+            raise Refused(f"unexpected call: {' '.join(args)}")
+
+    def keep_with(fake: FakeEcr, env: str = "dev", at: str = kept_sha, digest: str = kept) -> str:
+        return keep_image(env, at, digest, fake)
+
+    fresh = FakeEcr()
+    expect("image-keep: the image is there, and is tagged live-dev-<sha>", lambda: _true(
+        bool(keep_with(fresh)) and fresh.tags == {kept_tag: kept}))
+    expect("image-keep: checks the image is there before it tags it, and reads the tag back", lambda: _true(
+        [c[1] for c in fresh.calls] == ["describe-images", "batch-get-image", "put-image", "describe-images"]
+        and fresh.calls[0][-1] == f"imageDigest={kept}" and fresh.calls[-1][-1] == f"imageTag={kept_tag}"))
+    def flag(call: list[str], name: str) -> str | None:
+        return call[call.index(name) + 1] if name in call[:-1] else None
+
+    def put_as_expected() -> bool:
+        put = next((c for c in fresh.calls if c[1:2] == ["put-image"]), [])
+        return (flag(put, "--image-tag") == kept_tag and flag(put, "--image-manifest") == manifest
+                and flag(put, "--image-manifest-media-type") == MANIFEST_TYPES[1] and flag(put, "--image-digest") == kept)
+
+    expect("image-keep: puts the image's own manifest, its type and its digest under the tag",
+           lambda: _true(put_as_expected()))
+    expect("image-keep: a rerun, the tag already on this image", lambda: keep_with(FakeEcr(tags={kept_tag: kept})))
+    gone = FakeEcr(held=(elsewhere,))
+    expect("image-keep: the image expired (dev stops before its plan)", lambda: keep_with(gone), "no longer in ECR")
+    expect("image-keep: an expired image is never tagged", lambda: _true(
+        _refuses(lambda: keep_with(gone)) and all(c[1] != "put-image" for c in gone.calls)))
+    expect("image-keep: the tag already on another image", lambda: keep_with(FakeEcr(tags={kept_tag: elsewhere})), "ImageTagAlreadyExistsException")
+    expect("image-keep: the role may not tag", lambda: keep_with(FakeEcr(put_error=aws_error("AccessDeniedException"))), "AccessDeniedException")
+    expect("image-keep: ECR cannot be read", lambda: keep_with(FakeEcr(describe_error=aws_error("AccessDeniedException"))), "AccessDeniedException")
+    expect("image-keep: no manifest for the digest", lambda: keep_with(FakeEcr(failures=[{"failureCode": "ImageNotFound"}])), "could not give the manifest")
+    expect("image-keep: an index, not a manifest", lambda: keep_with(FakeEcr(media="application/vnd.oci.image.index.v1+json")), "cannot run")
+    expect("image-keep: put-image said yes but the tag is not there", lambda: keep_with(FakeEcr(writes=False)), "cannot be read back")
+    expect("image-keep: prod keeps nothing yet", lambda: keep_with(FakeEcr(), env="prod"), "takes no digest")
+    expect("image-keep: not a digest", lambda: keep_with(FakeEcr(), digest="sha256:" + "f" * 63), "not an image digest")
+    expect("image-keep: not a commit", lambda: keep_with(FakeEcr(), at="main"), "not a commit")
+
     # The workflow: dev's plan takes the digest, and prod passes none (no prod pool yet, OQ-12). Run on release.yml
     # itself, then on copies, each with one fault planted.
     try:
@@ -857,6 +1062,44 @@ def selftest() -> int:
     expect("wiring: a comment naming the digest is not a pass", lambda: workflow_wiring(
         workflow.replace(dev_var, "").replace("  dev:\n", f"  dev:\n    # {dev_var}\n", 1)), f"not given {IMAGE_VARIABLE}")
     expect("wiring: no prod job", lambda: workflow_wiring(workflow.replace("  prod:\n", "  prod_x:\n", 1)), "no 'prod' job")
+
+    # R1-a3: the digest dev plans with is exactly the image step's output, and that step is the one that reads it.
+    plan_env = "MYPAISA_ALERT_EMAIL }}\n          LAMBDA_IMAGE_DIGEST: " + DIGEST_FROM_IMAGE + "\n"
+    dev_steps = job_steps(workflow_jobs(workflow)[1].get("dev", ""))
+    keep_step = next((s for s in dev_steps if "scripts/release.py image-keep" in s), "")
+    creds_line = "      - uses: aws-actions/configure-aws-credentials@"
+    image_line = "      - name: The lambda image this commit built\n        id: image\n"
+    secrets_line = "      - name: The secrets plan touches no value put by hand\n"
+    no_keep = workflow.replace(keep_step + "\n", "", 1)
+    expect("wiring: the planted copies start from the real steps", lambda: _true(
+        workflow.count(plan_env) == 1 and bool(keep_step) and workflow.count(keep_step) == 1
+        and workflow.count(image_line) == 1 and workflow.count(secrets_line) == 1 and creds_line in workflow))
+    expect("wiring: dev plans on a digest from another step", lambda: workflow_wiring(
+        workflow.replace(plan_env, plan_env.replace("steps.image.", "steps.other."))), "plans sets LAMBDA_IMAGE_DIGEST")
+    expect("wiring: dev plans on a digest written in", lambda: workflow_wiring(
+        workflow.replace(plan_env, plan_env.replace(DIGEST_FROM_IMAGE, "sha256:" + "0" * 64))), "plans sets LAMBDA_IMAGE_DIGEST")
+    expect("wiring: 'id: image' on a step that reads no digest", lambda: workflow_wiring(
+        workflow.replace(image_line, image_line.replace("        id: image\n", ""))
+        .replace("      - uses: hashicorp/setup-terraform", "      - id: image\n        uses: hashicorp/setup-terraform", 1)),
+        "does not run release.py image-digest")
+    expect("wiring: two steps carry 'id: image'", lambda: workflow_wiring(
+        workflow.replace("      - uses: hashicorp/setup-terraform", "      - id: image\n        uses: hashicorp/setup-terraform", 1)),
+        "2 steps that carry 'id: image'")
+
+    # R1-a1: dev keeps the image it runs, after its credentials and before its plan; no other job keeps one.
+    expect("wiring: dev keeps no image", lambda: workflow_wiring(no_keep), "0 steps that keep the image")
+    expect("wiring: dev keeps its image after the plan", lambda: workflow_wiring(
+        no_keep.replace(secrets_line, keep_step + "\n" + secrets_line, 1)), "before its plan")
+    expect("wiring: dev keeps its image before its credentials", lambda: workflow_wiring(
+        no_keep.replace(creds_line, keep_step + "\n" + creds_line, 1)), "after its credentials")
+    expect("wiring: dev keeps its image before reading it", lambda: workflow_wiring(
+        no_keep.replace(image_line, keep_step + "\n" + image_line, 1)), "before the image-digest step")
+    expect("wiring: dev keeps its image under prod's tag", lambda: workflow_wiring(
+        workflow.replace(keep_step, keep_step.replace("--env dev", "--env prod"))), "not live-dev-")
+    expect("wiring: dev keeps an image from another step", lambda: workflow_wiring(
+        workflow.replace(keep_step, keep_step.replace("steps.image.", "steps.other."))), "keeps the image sets LAMBDA_IMAGE_DIGEST")
+    expect("wiring: prod keeps an image", lambda: workflow_wiring(
+        workflow.replace("      - name: Plan prod again", keep_step + "\n      - name: Plan prod again", 1)), "prod passes")
 
     # The plan file itself.
     expect("load-plan: not a plan", lambda: _load_text('{"a": 1}'), "is not a plan")
@@ -883,6 +1126,14 @@ def selftest() -> int:
         return 1
     print(f"release selftest: {len(cases)} cases, {refusals} of them refusals, all as expected")
     return 0
+
+
+def _refuses(fn: Callable[[], Any]) -> bool:
+    try:
+        fn()
+    except Refused:
+        return True
+    return False
 
 
 def _true(value: bool) -> bool:

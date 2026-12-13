@@ -17,8 +17,9 @@ and "Nothing imports the seed" lists every other top-level package of mypaisa_ag
 The sign-in packages' (MA-109, auth-design §5.5): `identity` imports no layer above it, no AWS, no HTTP and no network,
 but may read the domain; nothing imports `handlers`, and that rule too lists every other top-level package; and the
 Cognito triggers, `handlers/cognito.py`, import only identity and AWS's SSM client, never FastAPI, Pydantic or another
-layer, directly or through identity, while another handler (MA-266's `handlers/api.py`) may wrap the api. Each is proved
-by a planted import."""
+layer, directly or through identity, while another handler (MA-266's `handlers/api.py`) may wrap the api. Neither
+identity nor the triggers imports an HTTP client: httpx, requests, or the standard library's urllib, http or ssl
+(MA-109 round 1, R1-f6). Each is proved by a planted import."""
 
 import ast
 import re
@@ -442,6 +443,12 @@ def test_a_new_top_level_package_left_out_of_a_nothing_imports_rule_is_caught(
         "import fastapi",
         "from starlette import status",
         "import httpx",
+        "import requests",
+        "import urllib.request",
+        "from urllib import parse",
+        "import http.client",
+        "from http import cookies",
+        "import ssl",
         "import socket",
         "import anthropic",
     ],
@@ -501,9 +508,18 @@ def test_importing_the_handlers_breaks_their_rule(tree: Path, planted: str) -> N
         "from mypaisa_agent.core.config import Settings",
         "from mypaisa_agent.wealth import valuation",
         "import mypaisa_agent.seed",
+        "import httpx",
+        "import requests",
+        "import urllib.request",
+        "from urllib import parse",
+        "import http.client",
+        "from http import cookies",
+        "import ssl",
     ],
 )
-def test_the_cognito_triggers_importing_fastapi_pydantic_or_a_layer_breaks_their_rule(tree: Path, line: str) -> None:
+def test_the_cognito_triggers_importing_fastapi_pydantic_a_layer_or_http_breaks_their_rule(
+    tree: Path, line: str
+) -> None:
     plant(tree / "src/mypaisa_agent/handlers/cognito.py", line)
     done = lint(tree)
     assert done.returncode == 1

@@ -290,9 +290,10 @@ source_modules = [
 forbidden_modules = ["mypaisa_agent.seed"]
 
 # The identity checks are pure (MA-109, auth-design §5.5): the broker's MAC now, Google's token and the passkey's
-# assertion with MA-185. They import no layer above them, no AWS, no HTTP and no network; they may import the domain
-# and the standard library. `mypaisa_agent.gateways` joins the list when that package exists (import-linter refuses a
-# module that does not). Proved by planted imports in tests/unit/test_layer_contracts.py.
+# assertion with MA-185. They import no layer above them, no AWS, no HTTP and no network (httpx, requests, nor the
+# standard library's urllib, http, ssl or socket, R1-f6); they may import the domain and the rest of the standard
+# library. `mypaisa_agent.gateways` joins the list when that package exists (import-linter refuses a module that does
+# not). Proved by planted imports in tests/unit/test_layer_contracts.py.
 [[tool.importlinter.contracts]]
 name = "Identity is pure: no layer above it, no AWS, no HTTP (MA-109)"
 type = "forbidden"
@@ -320,6 +321,10 @@ forbidden_modules = [
     "mangum",
     "uvicorn",
     "httpx",
+    "requests",
+    "urllib",
+    "http",
+    "ssl",
     "socket",
     "anthropic",
 ]
@@ -344,9 +349,10 @@ source_modules = [
 forbidden_modules = ["mypaisa_agent.handlers"]
 
 # The Cognito triggers run inside Cognito's fixed 5 seconds (MA-109, auth-design §4.3, §12): handlers/cognito.py
-# imports identity/broker.py and boto3's SSM client only, never FastAPI, Pydantic or another layer, directly or through
-# anything it imports. Scoped to that module alone, so MA-266's handlers/api.py may wrap the api. Proved by planted
-# imports in tests/unit/test_layer_contracts.py.
+# imports identity/broker.py and boto3's SSM client only, never FastAPI, Pydantic, another layer or an HTTP client of its
+# own (httpx, requests, nor the standard library's urllib, http or ssl, R1-f6), directly or through anything it
+# imports; boto3 reaches the network inside its own package, which import-linter does not follow. Scoped to that module
+# alone, so MA-266's handlers/api.py may wrap the api. Proved by planted imports in tests/unit/test_layer_contracts.py.
 [[tool.importlinter.contracts]]
 name = "The Cognito triggers import only identity and AWS's SSM client (MA-109)"
 type = "forbidden"
@@ -368,6 +374,10 @@ forbidden_modules = [
     "pydantic_settings",
     "anthropic",
     "httpx",
+    "requests",
+    "urllib",
+    "http",
+    "ssl",
 ]
 
 # Inside the seed, only its composition root touches the registry and AWS (MA-110, R1-d1): seed/wiring.py builds the

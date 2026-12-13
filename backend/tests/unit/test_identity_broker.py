@@ -2,12 +2,15 @@
 exactly as the design writes it; the MAC is HMAC-SHA256 (a known answer from RFC 4231 proves it); the key from SSM is
 refused at the placeholder, off base64 and under 32 bytes; the answer is written and read strictly; and `check` refuses
 a wrong MAC, a wrong C, another pool, client or username, a wrong subject, no anchor and a malformed answer, while the
-correct answer passes. Every value here is made up."""
+correct answer passes. An ast walk holds that the MAC is compared only through hmac.compare_digest, never with an
+operator (R1-f7). Every value here is made up."""
 
+import ast
 import base64
 import hashlib
 import hmac
 import json
+from pathlib import Path
 
 import pytest
 
@@ -269,3 +272,162 @@ def test_a_short_key_fails_closed_in_the_check() -> None:
 def test_a_username_that_could_blur_the_message_is_refused_not_raised(bad: str) -> None:
     """The username is the caller's (InitiateAuth's USERNAME): a malformed one is a refusal, never an error."""
     assert verdict(answer(), username=bad) is Refusal.MALFORMED
+
+
+# ---------- the MAC is compared in constant time, and only so (R1-f7) ----------
+
+BROKER_SOURCE = Path(broker.__file__).read_text()
+SAFE_CALLS = frozenset({"compare_digest", "len", "isinstance", "type"})  # their result is not the MAC
+MAC_SOURCES = frozenset({"digest", "hexdigest", "_encode", "parse_answer", "Answer"})  # their result is, or holds it
+NOT_THE_MAC = frozenset({"subject", "provider"})  # an Answer's other fields
+
+
+def _called(func: ast.expr) -> str | None:
+    if isinstance(func, ast.Name):
+        return func.id
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    return None
+
+
+Scope = ast.Module | ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda
+
+
+def in_scope(scope: Scope) -> list[ast.AST]:
+    """Every node of `scope` but those of the functions defined inside it, which are scopes of their own."""
+    found: list[ast.AST] = []
+    todo: list[ast.AST] = list(ast.iter_child_nodes(scope))
+    while todo:
+        node = todo.pop()
+        found.append(node)
+        if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda):
+            todo.extend(ast.iter_child_nodes(node))
+    return found
+
+
+class MacTaint:
+    """What in one scope of broker.py is a MAC or holds one: a name `mac`, an attribute `.mac`, what digest, hmac.new,
+    _encode, parse_answer or Answer return, and every name the scope binds from any of them; never a length, a type or a
+    constant-time verdict. Any comparison on one of them (==, !=, <, in, is) is a timing leak."""
+
+    def __init__(self, scope: Scope) -> None:
+        self.names = {"mac"}
+        bindings: list[tuple[ast.expr, ast.expr]] = []
+        for node in in_scope(scope):
+            if isinstance(node, ast.Assign):
+                bindings += [(target, node.value) for target in node.targets]
+            elif isinstance(node, ast.AnnAssign | ast.NamedExpr) and node.value is not None:
+                bindings.append((node.target, node.value))
+        grew = True
+        while grew:
+            before = len(self.names)
+            for target, value in bindings:
+                self._bind(target, value)
+            grew = len(self.names) > before
+
+    def _bind(self, target: ast.expr, value: ast.expr) -> None:
+        if isinstance(target, ast.Tuple) and isinstance(value, ast.Tuple) and len(target.elts) == len(value.elts):
+            for one, its in zip(target.elts, value.elts, strict=True):
+                self._bind(one, its)
+        elif isinstance(target, ast.Name) and self(value):
+            self.names.add(target.id)
+
+    def __call__(self, node: ast.AST) -> bool:
+        if isinstance(node, ast.Name):
+            return node.id in self.names
+        if isinstance(node, ast.Attribute):
+            return node.attr == "mac" or (node.attr not in NOT_THE_MAC and self(node.value))
+        if isinstance(node, ast.Call):
+            name = _called(node.func)
+            if name in SAFE_CALLS:
+                return False
+            hmac_new = isinstance(node.func, ast.Attribute) and name == "new"
+            if name in MAC_SOURCES or hmac_new:
+                return True
+        return any(self(child) for child in ast.iter_child_nodes(node))
+
+
+def mac_comparisons(source: str) -> list[str]:
+    """Each comparison in `source` with a MAC on either side, as its line and text."""
+    tree = ast.parse(source)
+    scopes: list[Scope] = [tree]
+    scopes += [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda)]
+    found: list[str] = []
+    for scope in scopes:
+        taint = MacTaint(scope)
+        found.extend(
+            f"{node.lineno}: {ast.unparse(node)}"
+            for node in in_scope(scope)
+            if isinstance(node, ast.Compare) and any(taint(side) for side in (node.left, *node.comparators))
+        )
+    return sorted(found)
+
+
+def constant_time_checks(source: str) -> int:
+    """How many `hmac.compare_digest(a, b)` calls in `check` compare the recomputed MAC with the answer's."""
+    tree = ast.parse(source)
+    (check,) = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "check"]
+    taint = MacTaint(check)
+    return sum(
+        1
+        for node in in_scope(check)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "compare_digest"
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "hmac"
+        and len(node.args) == 2  # the two MACs
+        and all(taint(arg) for arg in node.args)
+    )
+
+
+def test_the_mac_is_compared_only_through_hmac_compare_digest() -> None:
+    """R1-f7: `check` compares the MAC it recomputed with the answer's through hmac.compare_digest, and no comparison
+    anywhere in the module puts a MAC beside ==, != or any other operator."""
+    assert constant_time_checks(BROKER_SOURCE) == 1
+    assert mac_comparisons(BROKER_SOURCE) == []
+
+
+THE_CHECK = "hmac.compare_digest(_encode(digest(key, text)), given.mac)"
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "_encode(digest(key, text)) == given.mac",
+        "given.mac == _encode(digest(key, text))",
+        "not (_encode(digest(key, text)) != given.mac)",
+        "(expected := _encode(digest(key, text))) == given.mac",
+        "digest(key, text) == base64.urlsafe_b64decode(given.mac + '=')",
+        "hmac.new(key, text, hashlib.sha256).hexdigest() == given.mac",
+        "given.mac in {_encode(digest(key, text))}",
+        "given == Answer(given.provider, given.subject, _encode(digest(key, text)))",
+    ],
+)
+def test_a_mac_compared_with_an_operator_is_caught(planted: str) -> None:
+    assert BROKER_SOURCE.count(THE_CHECK) == 1  # the mutation lands, so a pass is the walk's, not the harness's
+    mutated = BROKER_SOURCE.replace(THE_CHECK, planted)
+    assert mac_comparisons(mutated) != []
+    assert constant_time_checks(mutated) == 0
+
+
+def test_a_mac_bound_to_a_name_and_compared_later_is_caught() -> None:
+    assert BROKER_SOURCE.count(f"mac_ok = {THE_CHECK}") == 1
+    mutated = BROKER_SOURCE.replace(
+        f"mac_ok = {THE_CHECK}", "expected = _encode(digest(key, text))\n    mac_ok = expected == given.mac"
+    )
+    assert [found.split(": ", 1)[1] for found in mac_comparisons(mutated)] == ["expected == given.mac"]
+
+
+def test_a_compare_digest_from_elsewhere_is_not_the_constant_time_check() -> None:
+    """Only hmac's own: a bare compare_digest (whatever it was imported as) does not count."""
+    mutated = BROKER_SOURCE.replace(THE_CHECK, "compare_digest(_encode(digest(key, text)), given.mac)")
+    assert mutated != BROKER_SOURCE
+    assert constant_time_checks(mutated) == 0
+
+
+def test_the_walk_lets_a_length_or_another_field_by() -> None:
+    """A MAC's length, its type and the answer's subject are no leak: the module's own checks of them pass."""
+    planted = BROKER_SOURCE + "\n\ndef extra(mac: bytes, given: Answer) -> bool:\n"
+    planted += "    return len(mac) != MAC_BYTES or given.subject == 'x' or isinstance(given.mac, str)\n"
+    assert mac_comparisons(planted) == []

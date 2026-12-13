@@ -369,7 +369,11 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Filed from MA-107 (24 Nov 2026): the part MA-107 leaves behind, because phase 0 has no Lambda, image or api host. MA-107's alias snapshot, publish and rollback and its version-1 refusal are proved by scripts/release.py selftest against canned answers; this story proves them on the first Lambda (MA-29) with MA-237's image, passes one digest from dev to prod, tells the owner in the app and by push (MA-170), and writes the deploy's RunRecord. MA-231 (24 Nov 2026): dev's probe Lambda, mypaisa-dev-probe, is removed when the first real function ships (probe = false in infra/dev), and dev's first month of Transaction Search and Application Signals is measured and put to Arun with its price before the first release that ships a Lambda to prod. MA-387 (10 Dec 2026): the Lambda Runtime Interface Emulator profile of the local stack (scripts/local/compose.yaml) runs the same lambda image digest on the laptop before it ships."
+      "notes": "Filed from MA-107 (24 Nov 2026): the part MA-107 leaves behind, because phase 0 has no Lambda, image or api host. MA-107's alias snapshot, publish and rollback and its version-1 refusal are proved by scripts/release.py selftest against canned answers; this story proves them on the first Lambda (MA-29) with MA-237's image, passes one digest from dev to prod, tells the owner in the app and by push (MA-170), and writes the deploy's RunRecord. MA-231 (24 Nov 2026): dev's probe Lambda, mypaisa-dev-probe, is removed when the first real function ships (probe = false in infra/dev), and dev's first month of Transaction Search and Application Signals is measured and put to Arun with its price before the first release that ships a Lambda to prod. MA-387 (10 Dec 2026): the Lambda Runtime Interface Emulator profile of the local stack (scripts/local/compose.yaml) runs the same lambda image digest on the laptop before it ships. Built in #214 (MA-109): the release passes dev the lambda image digest of the commit it ships, checks the image still exists and tags it live-dev-<sha> so the ECR clean-up keeps it; the probe is retired. Left: one digest to prod, the rollback and version-1 proofs on a real Lambda, telling the owner, the RunRecord.",
+      "code": [
+        ".github/workflows/release.yml",
+        "scripts/release.py"
+      ]
     },
     {
       "key": "MA-30",
@@ -673,7 +677,7 @@
           "board": "Browser \u00b7 You, states \u00b7 Light"
         }
       ],
-      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: /invite is drawn behind a card, Confirm and the second check (as MA-102), while the Agent Journey page shows the link at once. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Its undrawn items still apply and are drawn on the iOS boards before it starts. Drawn: cancelling an invite: a card, Confirm, the second check and an audit row (b2 and c1 cancel at once; fix made, waiting on MA-160). Drawn: the invite page at dashboard(-dev).mypaisapp.com/join/<token> opened on a device without the app: what MyPaisa is, where to get it (TestFlight while it is private), and that the link works once (served by MA-73). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). MA-301 (Arun, 2 Nov 2026, e 1a; settled 23 Nov: \"Browser joins\"): the invite page a browser shows is now a join page, Continue with Apple and Continue with Google creating the member, then a passkey offer; it supersedes the page above that said where to get the app. Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-32/decision.md. Drawn: the web's cancel-an-invite card and the first-run setup row, which left Web v4 \u00b7 Login, invite and responsive when MA-185 redrew its section 1 as 1b (25 Nov 2026); iOS still draws iPhone \u00b7 Cancel invite confirm \u00b7 Dark (on Web v4 \u00b7 Members and invites 1a). A lookup before the household is known (ARCHITECTURE 4.1, the keys): an invite by its token on /join/<token>, not keyed yet; the lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.",
+      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: /invite is drawn behind a card, Confirm and the second check (as MA-102), while the Agent Journey page shows the link at once. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Its undrawn items still apply and are drawn on the iOS boards before it starts. Drawn: cancelling an invite: a card, Confirm, the second check and an audit row (b2 and c1 cancel at once; fix made, waiting on MA-160). Drawn: the invite page at dashboard(-dev).mypaisapp.com/join#t=<token> opened on a device without the app: what MyPaisa is, where to get it (TestFlight while it is private), and that the link works once (served by MA-73). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). MA-301 (Arun, 2 Nov 2026, e 1a; settled 23 Nov: \"Browser joins\"): the invite page a browser shows is now a join page, Continue with Apple and Continue with Google creating the member, then a passkey offer; it supersedes the page above that said where to get the app. Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-32/decision.md. Drawn: the web's cancel-an-invite card and the first-run setup row, which left Web v4 \u00b7 Login, invite and responsive when MA-185 redrew its section 1 as 1b (25 Nov 2026); iOS still draws iPhone \u00b7 Cancel invite confirm \u00b7 Dark (on Web v4 \u00b7 Members and invites 1a). A lookup before the household is known (ARCHITECTURE 4.1, the keys): an invite by its token on /join#t=<token>, not keyed yet; the lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.",
       "undrawn": [],
       "code": [
         "web/src/lib/auth/invite.test.ts",
@@ -2121,7 +2125,7 @@
       "type": "Story",
       "epic": "MA-10",
       "phase": 1,
-      "summary": "The api's authorizer checks the access token or the session cookie, the member's status and session epoch on every call and on the stream",
+      "summary": "The api's authorizer checks the session cookie, the member's status and session epoch on every call and on the stream",
       "status": "To Do",
       "labels": [],
       "arch": [
@@ -2131,7 +2135,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Sign-in is invisible; the app lock and the second check it leans on are drawn under MA-171 and MA-102 on the iOS boards. Moved to phase 1 by MA-161: the chat needs it from the start."
+      "notes": "Sign-in is invisible; the app lock and the second check it leans on are drawn under MA-171 and MA-102 on the iOS boards. Moved to phase 1 by MA-161: the chat needs it from the start. Settled: MA-75's bearer half: it moves to MA-168, which brings iOS; MA-75 builds the session cookie half (Arun, 13 Dec 2026, OQ-17, \"Accept all\")."
     },
     {
       "key": "MA-76",
@@ -3470,8 +3474,6 @@
       "boards": [],
       "code": [
         "backend/pyproject.toml",
-        "backend/src/mypaisa_agent/identity/**",
-        "backend/src/mypaisa_agent/handlers/**",
         "backend/tests/unit/test_identity_broker.py",
         "backend/tests/unit/test_cognito_triggers.py",
         "backend/tests/unit/test_layer_contracts.py",
@@ -3490,9 +3492,20 @@
         "infra/modules/mypaisa/variables.tf",
         "infra/modules/mypaisa/outputs.tf",
         "infra/modules/secrets/main.tf",
-        "infra/modules/secrets/variables.tf"
+        "infra/modules/secrets/variables.tf",
+        "backend/src/mypaisa_agent/identity/__init__.py",
+        "backend/src/mypaisa_agent/identity/broker.py",
+        "backend/src/mypaisa_agent/handlers/__init__.py",
+        "backend/src/mypaisa_agent/handlers/cognito.py",
+        "Dockerfile",
+        ".github/workflows/ci.yml",
+        "scripts/infra_guard_check.py",
+        "scripts/infra_gates.sh",
+        "backend/src/mypaisa_agent/registry/uow.py",
+        "infra/bootstrap/ecr.tf",
+        "infra/scripts/tf.sh"
       ],
-      "notes": "Settled: Google's client secret and Terraform state. MA-161 (Arun, 25 Oct 2026) moved sign-in to the iOS app: Google signs in through a Google iOS client, which has no secret, and the custom-auth triggers verify Google's ID token, so Cognito's Google provider (and its client_secret) is not used and no Google secret exists to reach state (ARCHITECTURE 4.5, 13)."
+      "notes": "Settled: Google's client secret and Terraform state. MA-161 (Arun, 25 Oct 2026) moved sign-in to the iOS app: Google signs in through a Google iOS client, which has no secret, and the api verifies Google's ID token and the passkey itself, and the broker trigger checks only the api's HMAC over Cognito's single-use challenge (docs/backend/auth-design.md), so Cognito's Google provider (and its client_secret) is not used and no Google secret exists to reach state (ARCHITECTURE 4.5, 13). Settled: The laptop's Cognito: its own pool, mypaisa-local-users (Arun, 13 Dec 2026, OQ-1, \"Accept all\"). Settled: The laptop's passkeys: the relying party is local.dashboard-dev.mypaisapp.com on the standard HTTPS port 443, and dashboard-dev.mypaisapp.com on dev (Arun, 13 Dec 2026, OQ-3: \"I want option A, but use https port, not 5173\"). Settled: Google's client ids: in reviewed code, not SSM (Arun, 13 Dec 2026, OQ-5). Settled: Prod's pool: later, as its own story, MA-418 (Arun, 13 Dec 2026, OQ-12). Settled: Retire root now: before any apply (Arun, 13 Dec 2026, OQ-14); bootstrap applied 13 Dec 2026. Built in #214: dev's two pools, their clients, the broker trigger and its tests, the broker keys' placeholders. Left: prod's pool (MA-418); Apple (MA-162, then the story that wires it); the api's proof checks and the session (MA-185, MA-75); the sign-in on dev (PR 3: MA-144, MA-73, MA-266, MA-268)."
     },
     {
       "key": "MA-110",
@@ -4104,7 +4117,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Settled: Who puts prod's secret values (Arun, 24 Nov 2026, MA-26): the developer role's one exception to its env=prod deny is ssm:PutParameter on /mypaisa-agent/prod/*, for Arun to put prod's secret values by hand; it never reads, decrypts, deletes or tags a prod parameter, and Claude never runs it. MA-107 (Arun, 24 Nov 2026): the first prod release is in phase 0, so this task's prod half finishes in phase 0, after that release's first apply makes prod's parameters.",
+      "notes": "Settled: Who puts prod's secret values (Arun, 24 Nov 2026, MA-26): the developer role's one exception to its env=prod deny is ssm:PutParameter on /mypaisa-agent/prod/*, for Arun to put prod's secret values by hand; it never reads, decrypts, deletes or tags a prod parameter, and Claude never runs it. MA-107 (Arun, 24 Nov 2026): the first prod release is in phase 0, so this task's prod half finishes in phase 0, after that release's first apply makes prod's parameters. Settled: Google's client ids: in reviewed code, not SSM; Cognito is built first, since the broker needs no Google client id (Arun, 13 Dec 2026, OQ-5).",
       "open": []
     },
     {
@@ -4123,7 +4136,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": ""
+      "notes": "Settled: Dev's web origin: same origin through CloudFront (/v1/* on dashboard-dev); api-dev stays for the iOS app (Arun, 13 Dec 2026, OQ-2). A REST API, since only REST APIs stream (MA-229)."
     },
     {
       "key": "MA-145",
@@ -4688,31 +4701,31 @@
       "boards": [
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Sign-in and invite.dc.html",
-          "board": "iPhone \u00b7 Welcome and sign-in \u00b7 Light"
+          "file": "iPhone v4 · Sign-in and invite.dc.html",
+          "board": "iPhone · Welcome and sign-in · Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Sign-in and invite.dc.html",
-          "board": "iPhone \u00b7 Welcome and sign-in \u00b7 Dark"
+          "file": "iPhone v4 · Sign-in and invite.dc.html",
+          "board": "iPhone · Welcome and sign-in · Dark"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Sign-in and invite.dc.html",
-          "board": "iPhone \u00b7 Google OAuth system alert \u00b7 Zoomed"
+          "file": "iPhone v4 · Sign-in and invite.dc.html",
+          "board": "iPhone · Google OAuth system alert · Zoomed"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Sign-in and invite.dc.html",
-          "board": "iPhone \u00b7 Joining from an invite \u00b7 Light"
+          "file": "iPhone v4 · Sign-in and invite.dc.html",
+          "board": "iPhone · Joining from an invite · Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 Sign-in and invite.dc.html",
-          "board": "iPhone \u00b7 Sign-in refused & first-run setup \u00b7 Light"
+          "file": "iPhone v4 · Sign-in and invite.dc.html",
+          "board": "iPhone · Sign-in refused & first-run setup · Light"
         }
       ],
-      "notes": "Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). A lookup before the household is known (ARCHITECTURE 4.1, the keys): a member by their Apple or Google sub at sign-in, not keyed yet; the lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.",
+      "notes": "Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). A lookup before the household is known (ARCHITECTURE 4.1, the keys): a member by their Apple or Google sub at sign-in, not keyed yet; the lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index. Takes the bearer path of the authorizer from MA-75: the app's access token checked on every call and on the stream (Arun, 13 Dec 2026, OQ-17).",
       "undrawn": []
     },
     {
@@ -5923,70 +5936,72 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Shell and chat.dc.html",
-          "board": "Browser \u00b7 Sign in"
+          "file": "Web v4 · Shell and chat.dc.html",
+          "board": "Browser · Sign in"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Shell and chat.dc.html",
-          "board": "Browser \u00b7 Sign in, phone"
+          "file": "Web v4 · Shell and chat.dc.html",
+          "board": "Browser · Sign in, phone"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
-          "board": "Browser \u00b7 Login, Refusals & Invite Landing \u00b7 Desktop"
+          "file": "Web v4 · Login, invite and responsive.dc.html",
+          "board": "Browser · Login, Refusals & Invite Landing · Desktop"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
-          "board": "Browser \u00b7 Login, Refusals & Invite Landing \u00b7 Phone 390"
+          "file": "Web v4 · Login, invite and responsive.dc.html",
+          "board": "Browser · Login, Refusals & Invite Landing · Phone 390"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
-          "board": "Browser \u00b7 Join from an invite \u00b7 Desktop \u00b7 Light"
+          "file": "Web v4 · Login, invite and responsive.dc.html",
+          "board": "Browser · Join from an invite · Desktop · Light"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
-          "board": "Browser \u00b7 Join from an invite \u00b7 Phone 390 \u00b7 Light"
+          "file": "Web v4 · Login, invite and responsive.dc.html",
+          "board": "Browser · Join from an invite · Phone 390 · Light"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
-          "board": "Browser \u00b7 Join from an invite \u00b7 Phone 390 \u00b7 Dark"
+          "file": "Web v4 · Login, invite and responsive.dc.html",
+          "board": "Browser · Join from an invite · Phone 390 · Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
-          "board": "Browser \u00b7 Join from an invite \u00b7 Phone 320 \u00b7 Light"
+          "file": "Web v4 · Login, invite and responsive.dc.html",
+          "board": "Browser · Join from an invite · Phone 320 · Light"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
-          "board": "Browser \u00b7 Join, a passkey after Apple \u00b7 Desktop \u00b7 Dark"
+          "file": "Web v4 · Login, invite and responsive.dc.html",
+          "board": "Browser · Join, a passkey after Apple · Desktop · Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
-          "board": "Browser \u00b7 Join, a passkey after Apple \u00b7 Phone 390 \u00b7 Light"
+          "file": "Web v4 · Login, invite and responsive.dc.html",
+          "board": "Browser · Join, a passkey after Apple · Phone 390 · Light"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
-          "board": "Browser \u00b7 Join, the link already used \u00b7 Desktop \u00b7 Dark"
+          "file": "Web v4 · Login, invite and responsive.dc.html",
+          "board": "Browser · Join, the link already used · Desktop · Dark"
         },
         {
           "project": "app",
-          "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
-          "board": "Browser \u00b7 Join, the link already used \u00b7 Phone 390 \u00b7 Light"
+          "file": "Web v4 · Login, invite and responsive.dc.html",
+          "board": "Browser · Join, the link already used · Phone 390 · Light"
         }
       ],
-      "notes": "The login board was picked with Telegram's button on it; MA-161 redrew it (Browser \u00b7 Login in Browser 2.dc.html), so it is planned again until Arun looks at it in this story's options round. Drawn: the sign-in page with Sign in with Apple, Google and a passkey, without Telegram. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Drawn: the Prototype's Login link to the Telegram-era Link a Google account flow, removed or redrawn for adding a second sign-in (Prototype, Wealth; MA-161). Drawn: Browser \u00b7 Login's refusals: an account linked to nobody, and a member removed or paused (an invite link opened in a browser shows MA-32's invite page, not the login page; joining is in the iPhone app, ARCHITECTURE 4.5). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). MA-301 (23 Nov 2026): an invite link in a browser shows the join page, which creates the member; \"a browser never joins\" is overturned. Options round on 25 Nov 2026 (docs/design/reviews/MA-185/, the private Artifact https://claude.ai/artifact/3Qi16PACWiVmD4WAtYnqAs): 1a one card, 1b the navy door, 1c a sheet over the app. Picked by Arun on 25 Nov 2026: 1b (\"For login, I want Navy door option\"), carried into Web v4 \u00b7 Login, invite and responsive (sections 1 and 3 redrawn; the cited set names kept, now the eight 1b pages at 1440 and at 390) and the two sign-in boards of Web v4 \u00b7 Shell and chat. The round's four questions stand as drawn until Arun says otherwise: a removed member meets the isn't-linked page; the passkey offer once per browser, after the first Apple or Google sign-in there; no Get MyPaisa for iPhone link; Google's own button, the join page included. Built on stubbed data, web only (Arun, 25 Nov 2026: the web app first, then iOS): the sign-in and join pages of 1b without the shell; a stub session on the browser, so the app opens signed out on /sign-in, Apple, Google or a passkey (stubbed, no network) lands on Home, with the passkey offer once per browser after a first Apple or Google sign-in; an invite link (/join/<token>) shows the join page, then the offer (You're in the Dutta household), then Home as the member who joined; a Sign out row on More. Review switches: /sign-in?state=waiting|offline|noanswer|unlinked|paused|passkey, /join/used, /join/expired; ?as=, ?stub=, ?checkin=, ?forecast= and ?local count as signed in. Filled by judgement (Arun, 25 Nov 2026), to be checked by eye: the expired link's words; Joining\u2026 while joining; two halves from 1024 px, a band above the buttons below; a passkey sign-in skips the offer; the stub waits 700 ms so the waiting state shows. Not built here: real sign-in, the cookie and CORS (MA-109, MA-143, MA-73), iOS. Settled: the four defaults the pick left open (decision.md, For Arun to settle with the pick) stand as drawn, Arun, 25 Nov 2026: \"Keep all four\": a removed member meets the isn't-linked page with no line of its own; the passkey is offered once per browser; no Get MyPaisa for iPhone link; Google's own button everywhere, the join page included (ARCHITECTURE 4.5). Sign out at the sidebar's foot (Arun, 25 Nov 2026, on the built app: \"Where is logout button?\"; he picked the sidebar's foot): from 1024 px the member's name and role and a Sign out button under Admin center; under 1024 px the last row on More. Noted on Web v4 \u00b7 Shell and chat. Lookups before the household is known (ARCHITECTURE 4.1, the keys): a member by their Apple or Google sub at sign-in, and a passkey by its credential id, not keyed yet; each lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.",
+      "notes": "The login board was picked with Telegram's button on it; MA-161 redrew it (Browser · Login in Browser 2.dc.html), so it is planned again until Arun looks at it in this story's options round. Drawn: the sign-in page with Sign in with Apple, Google and a passkey, without Telegram. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Drawn: the Prototype's Login link to the Telegram-era Link a Google account flow, removed or redrawn for adding a second sign-in (Prototype, Wealth; MA-161). Drawn: Browser · Login's refusals: an account linked to nobody, and a member removed or paused (an invite link opened in a browser shows MA-32's invite page, not the login page; joining is in the iPhone app, ARCHITECTURE 4.5). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). MA-301 (23 Nov 2026): an invite link in a browser shows the join page, which creates the member; \"a browser never joins\" is overturned. Options round on 25 Nov 2026 (docs/design/reviews/MA-185/, the private Artifact https://claude.ai/artifact/3Qi16PACWiVmD4WAtYnqAs): 1a one card, 1b the navy door, 1c a sheet over the app. Picked by Arun on 25 Nov 2026: 1b (\"For login, I want Navy door option\"), carried into Web v4 · Login, invite and responsive (sections 1 and 3 redrawn; the cited set names kept, now the eight 1b pages at 1440 and at 390) and the two sign-in boards of Web v4 · Shell and chat. The round's four questions stand as drawn until Arun says otherwise: a removed member meets the isn't-linked page; the passkey offer once per browser, after the first Apple or Google sign-in there; no Get MyPaisa for iPhone link; Google's own button, the join page included. Built on stubbed data, web only (Arun, 25 Nov 2026: the web app first, then iOS): the sign-in and join pages of 1b without the shell; a stub session on the browser, so the app opens signed out on /sign-in, Apple, Google or a passkey (stubbed, no network) lands on Home, with the passkey offer once per browser after a first Apple or Google sign-in; an invite link (/join#t=<token>) shows the join page, then the offer (You're in the Dutta household), then Home as the member who joined; a Sign out row on More. Review switches: /sign-in?state=waiting|offline|noanswer|unlinked|paused|passkey, /join/used, /join/expired; ?as=, ?stub=, ?checkin=, ?forecast= and ?local count as signed in. Filled by judgement (Arun, 25 Nov 2026), to be checked by eye: the expired link's words; Joining… while joining; two halves from 1024 px, a band above the buttons below; a passkey sign-in skips the offer; the stub waits 700 ms so the waiting state shows. Builds (docs/backend/auth-design.md, sections 3, 5, 8): the sign-in routes under /v1/auth, Google and passkey sign-in in a browser, the __Host-mp_session cookie on the dashboard's own origin (no CORS), and the stub out of the app. Left: iOS sign-in (MA-168); Apple after MA-162; the api and site on AWS dev (PR 3: MA-144, MA-73, MA-266). Settled: the four defaults the pick left open (decision.md, For Arun to settle with the pick) stand as drawn, Arun, 25 Nov 2026: \"Keep all four\": a removed member meets the isn't-linked page with no line of its own; the passkey is offered once per browser; no Get MyPaisa for iPhone link; Google's own button everywhere, the join page included (ARCHITECTURE 4.5). Sign out at the sidebar's foot (Arun, 25 Nov 2026, on the built app: \"Where is logout button?\"; he picked the sidebar's foot): from 1024 px the member's name and role and a Sign out button under Admin center; under 1024 px the last row on More. Noted on Web v4 · Shell and chat. Lookups before the household is known (ARCHITECTURE 4.1, the keys): a member by their Apple or Google sub at sign-in, and a passkey by its credential id, not keyed yet; each lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.",
       "undrawn": [
         "an expired invite link (a note on the board, not a frame; built by judgement as the used page with the time it ended)",
         "a passkey this device does not hold",
-        "a session that ends while the app is open"
+        "a session that ends while the app is open",
+        "the claim page (MA-416)",
+        "Apple's button hidden until MA-162, with a note on the picked board (OQ-4)"
       ],
       "code": [
         "web/src/lib/auth/**",
@@ -11716,8 +11731,13 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "code": [],
-      "notes": "Left by MA-27 (10 Dec 2026): every write keeps an IDEMPOTENCY item with expires_at 30 days on (IDEMPOTENCY_RETENTION in registry/uow.py), but the table has no TTL yet, so the keys are kept for good until this lands. The same TTL attribute, expires_at, also clears Presence, StreamEvent, PendingAction, RunRecord (90 days, \u00a79.1), ChatTurn (90 days) and MessageSeen items; Powertools' idempotency records must set expiry_attr=\"expires_at\". An Invite's and a ChangeRequest's expires_at is a deadline, and the TTL clears them only after it. The table's Terraform comment (infra/modules/mypaisa/main.tf) still says its access patterns come with the registry; this story words it as built when it adds the TTL (MA-27 review R1-c12)."
+      "code": [
+        "infra/modules/mypaisa/main.tf",
+        "scripts/local/aws.py",
+        "scripts/local/config.py",
+        "backend/tests/local/test_table_definition.py"
+      ],
+      "notes": "Left by MA-27 (10 Dec 2026): every write keeps an IDEMPOTENCY item with expires_at 30 days on (IDEMPOTENCY_RETENTION in registry/uow.py), but the table has no TTL yet, so the keys are kept for good until this lands. The same TTL attribute, expires_at, also clears Presence, StreamEvent, PendingAction, RunRecord (90 days, §9.1), ChatTurn (90 days) and MessageSeen items; Powertools' idempotency records must set expiry_attr=\"expires_at\". An Invite's and a ChangeRequest's expires_at is a deadline, and the TTL clears them only after it. The table's Terraform comment (infra/modules/mypaisa/main.tf) still says its access patterns come with the registry; this story words it as built when it adds the TTL (MA-27 review R1-c12). Built in #214 (MA-109): the TTL on expires_at in Terraform and on the laptop, held equal by test_table_definition.py. Left: rewording the core table's comment in infra/modules/mypaisa/main.tf as built."
     },
     {
       "key": "MA-394",
@@ -15076,7 +15096,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "An open menu stands clear of the page it opens over, in light and in dark",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -15115,7 +15135,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "In api mode the web app signs in to the local stack as the member this browser signed in as",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [
         "4.5",
@@ -15129,7 +15149,7 @@
         "web/src/lib/local/session.test.ts",
         "web/src/lib/components/shell/AppShell.svelte"
       ],
-      "notes": "Filed 12 Dec 2026 on Arun's word (\"Yes\", to fixing it here) after his own database was seeded: the dev server signed in as the stub's member, and the stub falls back to its admin for a member it does not hold, so the local stack refused the sign-in (401) and the sidebar said \"Signed in\". The shell now signs in as the browser's session member, or the ?as= member, before the stub's. No screen changes, so no design round."
+      "notes": "Filed 12 Dec 2026 on Arun's word (\"Yes\", to fixing it here) after his own database was seeded: the dev server signed in as the stub's member, and the stub falls back to its admin for a member it does not hold, so the local stack refused the sign-in (401) and the sidebar said \"Signed in\". The shell now signs in as the browser's session member, or the ?as= member, before the stub's. No screen changes, so no design round. Superseded by MA-417: the local session and signInLocal go when it lands."
     },
     {
       "key": "MA-415",
@@ -15152,7 +15172,7 @@
         "infra/modules/mypaisa/local_api_role.tf",
         "infra/README.md"
       ],
-      "notes": "Filed 13 Dec 2026: the laptop's AWS CLI was signed in as the account's root user, which cannot assume roles, so the developer role's guards never applied. Arun: retire root first, before any apply of the sign-in work. Design: docs/backend/auth-design.md (security finding F-A)."
+      "notes": "Filed 13 Dec 2026: the laptop's AWS CLI was signed in as the account's root user, which cannot assume roles, so the developer role's guards never applied. Arun: retire root first, before any apply of the sign-in work. Design: docs/backend/auth-design.md ([S10], N3); finding F-A in docs/security/threat-model.md. Terraform built in #214 (MA-109); bootstrap applied 13 Dec 2026. Left: Arun's console password and MFA for mypaisa-owner, the profiles and root's keys deleted; the local api's start-up refusal of any caller but its role comes with PR 2 (MA-417)."
     },
     {
       "key": "MA-416",
@@ -15165,8 +15185,10 @@
         "design"
       ],
       "arch": [
+        "4.1",
         "4.5",
-        "13"
+        "8.4",
+        "17.3"
       ],
       "ui": true,
       "design": "todo",
@@ -15181,20 +15203,42 @@
       "phase": 1,
       "summary": "On the laptop, sign-in has a stub mode for tests only and a Cognito mode for people, and the stub can never reach the owner's database, a build or AWS",
       "status": "To Do",
-      "labels": [],
-      "arch": [
-        "4.5",
-        "13"
+      "labels": [
+        "design"
       ],
-      "ui": false,
-      "design": "none",
+      "arch": [
+        "4.1",
+        "8.4",
+        "17.2",
+        "17.3"
+      ],
+      "ui": true,
+      "design": "todo",
       "boards": [],
       "code": [
         "scripts/local/app.py",
         "scripts/local/config.py",
         "web/src/lib/local/**"
       ],
-      "notes": "Filed 13 Dec 2026 on Arun's word (\"ignore all other stubbings for Login/Logout and Home and assets page\"). Supersedes MA-414's local session. Design: docs/backend/auth-design.md sections 6.1, 6.4, 6.6 and 6.7."
+      "notes": "Filed 13 Dec 2026 on Arun's word (\"ignore all other stubbings for Login/Logout and Home and assets page\"). Supersedes MA-414's local session. Design: docs/backend/auth-design.md sections 6.1, 6.4, 6.6 and 6.7. Hides Home's five cards the api does not compose yet and Assets' Portfolio card (OQ-6), so the picked Home and Assets boards change first, in MA-185's design round (rule 4). Its PR also updates MA-414's and MA-388's code lists when web/src/lib/local/session.ts goes."
+    },
+    {
+      "key": "MA-418",
+      "type": "Task",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "Prod has its own Cognito pool, web client and broker key, made with the first release that ships the web app to prod",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "4.5",
+        "17.3"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 13 Dec 2026 from MA-109's review (R1-b1): prod's pool was deferred by OQ-12 (Arun, 13 Dec 2026: \"Later, as its own story\")."
     },
     {
       "key": "MA-384",

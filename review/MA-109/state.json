@@ -1,0 +1,445 @@
+{
+ "story": "MA-109",
+ "rounds": 1,
+ "reviewed_sha": "48fc627",
+ "status": "round 1 fixed: 19 blocking and 21 others; 4 non-blocking left open (R1-a6, R1-a7, R1-a8, R1-f10); round 2 waits for Arun's yes",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "48fc627",
+   "range": "26e9cb8..48fc627 (everything)",
+   "review_approval": "Yes (Arun, 13 Dec 2026, to: apply bootstrap as root, run plan-sync and the scans, raise the PR and merge it once its checks pass, or review it first? A bare yes reviews first, MA-157)",
+   "gate_results": [
+    {
+     "command": "backend: uv lock --check, ruff, format, pyright, lint-imports, pytest --ignore=tests/integration --cov",
+     "result": "PASS: 2048 tests, 98% coverage, 16 contracts kept"
+    },
+    {
+     "command": "scripts/infra_gates.sh",
+     "result": "PASS: 5 roots, tflint and trivy clean"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py check && pr-files",
+     "result": "PASS: 0 drift, 0 unclaimed (after publishing)"
+    },
+    {
+     "command": "scripts/security_scan.sh",
+     "result": "PASS: every mode"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "backend integration tests on DynamoDB Local",
+     "reason": "The owner's database is up on the laptop; the tests refuse, as designed; CI runs them"
+    },
+    {
+     "gate": "web gate",
+     "reason": "No file under web/ changed"
+    },
+    {
+     "gate": "ios gate",
+     "reason": "No file under ios/ changed"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-f1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "infra/modules/mypaisa/auth_lambda.tf:92",
+     "evidence": "Neither broker trigger could start: its environment set the OpenTelemetry wrapper the lambda image does not hold.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f2",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "infra/bootstrap/roles.tf:96",
+     "evidence": "mypaisa-owner could add its own MFA device with no MFA, so a stolen aws login session could assume mypaisa-admin.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "infra/bootstrap/prod_guard.tf:41",
+     "evidence": "A dev principal could make an IAM group with AdministratorAccess and add the owner.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "a",
+     "anchor": ".github/workflows/ci.yml:383",
+     "evidence": "The ECR clean-up could expire the image dev's broker triggers run.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "scripts/infra_guard_check.py:200",
+     "evidence": "The guard check simulated inline policies only, so an attached managed policy could widen a role unseen.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:3460",
+     "evidence": "MA-109 promised every environment's pool; nothing owned prod's.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:3495",
+     "evidence": "MA-109's notes said the trigger verifies Google's token and held none of the 13 Dec decisions.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:5985",
+     "evidence": "MA-185 still disclaimed real sign-in and its undrawn list lacked the claim page and Apple's place.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b4",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:2134",
+     "evidence": "The bearer half's move from MA-75 to MA-168 was on neither row.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b5",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:11706",
+     "evidence": "MA-393 was built here with no code claimed.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b6",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:358",
+     "evidence": "MA-347 was built here with no code claimed.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "docs/backend/auth-design.md:987",
+     "evidence": "The design's owner steps for retiring root contradicted the built Terraform (an access key, 12-hour sessions).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c2",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md:52",
+     "evidence": "The break-glass role mypaisa-admin was in no security record.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c3",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md:30",
+     "evidence": "Records called the broker, the pools and the TTL unbuilt though this PR builds them.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c4",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "docs/backend/auth-design.md:839",
+     "evidence": "The design chose an HTTP API against MA-229's settled REST API.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c5",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:3504",
+     "evidence": "ARCHITECTURE kept the session cookie on the api's host and the laptop on dev's pool.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c6",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "PLAN.md:136",
+     "evidence": "PLAN kept the old sign-in wording (triggers checking tokens, /join/<token>, unversioned routes).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c7",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "TECH_STACK.md:44",
+     "evidence": "TECH_STACK kept the old sign-in wording.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c8",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "README.md:213",
+     "evidence": "README's procedures would break once agent-toolkit is read-only.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "open"
+    },
+    {
+     "id": "R1-a7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "open"
+    },
+    {
+     "id": "R1-a8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "open"
+    },
+    {
+     "id": "R1-c9",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c10",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c11",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c12",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c13",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b7",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b8",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b9",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b10",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b12",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "open"
+    },
+    {
+     "id": "R1-f11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "see the round 1 report",
+     "evidence": "non-blocking, round 1",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 2 reviews only round 1's fixes (git diff 48fc627..HEAD) and their joins, lanes a, b, c and f, with the gates again; it runs only on Arun's yes, which also names the bootstrap re-apply (the owner's MFA, groups, the image put, the agent's lock), plan-sync (the re-rendered pages, MA-418, MA-413 and MA-414 Done) and the scan."
+  }
+ ]
+}
