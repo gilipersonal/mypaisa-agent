@@ -11,7 +11,7 @@ policy simulator (MA-26, MA-25, MA-109, MA-415).
     python3 scripts/infra_guard_check.py selftest     # offline: the plan readers refuse what they must
     python3 scripts/infra_guard_check.py image        # offline: the image functions against the Dockerfile
     python3 scripts/infra_guard_check.py ecr          # offline: the repository's lifecycle keeps the live- images
-    python3 scripts/infra_guard_check.py guard        # offline: the shared-image deny and ci-image's trust, as written
+    python3 scripts/infra_guard_check.py guard        # offline: the guards, where they are put, ci-image's trust
 
 It takes the policies exactly as the plans would write them. The guard and the read-only denies are paired with an
 allow-everything policy (those roles carry AdministratorAccess or ReadOnlyAccess); the owner's user is simulated on its
@@ -45,21 +45,30 @@ finds it, not shown, and a case the simulator refuses or does not answer is name
 names a handler the Dockerfile's import check does not import, or that sets the wrapper or an OTEL_ setting while the
 Dockerfile's lambda target has no /opt/otel-instrument (review R1-f1 of MA-109: the runtime's bootstrap exits 127 on a
 wrapper that is not there). The Dockerfile is read as Docker reads it (R2-f1): the wrapper is there only when a COPY,
-ADD or RUN in the lambda stage, or a stage it is built FROM, puts a file at that path, outside a shell's quotes, and no
-later RUN in that chain removes or moves it (refused, R3-a8); an ENV that sets the wrapper in a stage without the file
-is refused; imports are read from RUN instructions alone, never a comment, and only in the stages the lambda target is
-built from (its FROM chain, COPY --from, RUN --mount from=); an import check that can swallow its own failure is
-refused (R3-a7).
+ADD or RUN in the lambda stage, or a stage it is built FROM, puts a file at that path, outside a shell's quotes; a RUN
+in that chain that removes or moves it after it is put is refused (R3-a8), as is any later RUN that names it, /opt or
+/, a glob, brace or variable that could reach it, or a find with no path, a relative one or one under /opt, and
+anything in the RUN that puts it beyond its write and a chmod +x (R4-a5); an ENV that sets the wrapper in a stage
+without the file is refused; imports are read from RUN instructions alone, never a comment, only in the stages the
+lambda target is built from (its FROM chain, COPY --from, RUN --mount from=), and only where python3 is the command the
+shell runs: unquoted, at the start of a simple command, after VAR=value settings alone (R4-a4); a RUN with an import
+check that holds $( or a backtick is refused (R4-a4), as is one that can swallow its own failure (R3-a7).
 
 `ecr` reads infra/bootstrap/ecr.tf, comments out, and requires the lifecycle rule that keeps the live- images to come
 before every other rule that can select a tagged image, counting at least fifty images (R1-a1, R2-a1). Its rules must
 be literal lists of rules and the one for form it reads, alone or in concat(); a local, a variable or any other function
 is refused (R3-a6).
 
-`guard` reads infra/bootstrap/prod_guard.tf and ecr.tf, comments out, with no plan and no credentials (R3-a2): the
-guard_common deny on the shared repository puts, deletes and changes no policy, unconditionally, and reaches both guards
-unoverridden; ci_image_trust admits main and the dev environment alone, by StringEquals, for GitHub's audience. An
-action list or a subject list built from a reference it cannot read is refused.
+`guard` reads infra/bootstrap/prod_guard.tf, roles.tf and ecr.tf, comments out, with no plan and no credentials (R3-a2,
+R4-a2), and requires: guard_common's DenyRemovingTheSharedImages to deny ecr:PutImage, the deletes and the policy
+changes on the mypaisa repository, with no condition; guard_developer and guard_dev to source guard_common, with nothing
+in prod_guard.tf overriding its statements; roles.tf's aws_iam_role_policy.developer_guard to put guard_developer on
+the aws_iam_role named mypaisa-dev-developer, and its ci_dev_guard to put guard_dev on the one named
+mypaisa-ci-dev-deploy; aws_iam_policy.dev_boundary to be mypaisa-dev-boundary, its document sourcing guard_dev with no
+statement overriding guard_dev's or guard_common's; and ci_image_trust to admit main and the dev environment alone, by
+StringEquals, for GitHub's audience, taken by ecr.tf's aws_iam_role.ci_image. A list, a role or a policy document built
+from a reference it cannot read is refused, as is a guard's policy or the boundary made by count or for_each. It reads
+nothing else: which roles dev's stack makes, and that each carries the boundary, are the plan check's.
 scripts/infra_gates.sh runs the selftest, `image`, `ecr` and `guard`.
 """
 
@@ -70,6 +79,7 @@ import fnmatch
 import io
 import itertools
 import json
+import posixpath
 import re
 import subprocess
 import sys
@@ -138,8 +148,14 @@ LOCAL_API_NO_MANAGED = f"{LOCAL_API_ROLE} carries no managed policy"
 ADMIN_FRESH_MFA = f"mypaisa-admin trusts {OWNER_USER} alone, with MFA entered in the last hour"
 
 # What `guard` reads offline (review R3-a2 of MA-109): the deny every guarded principal shares on the image repository,
-# and ci-image's trust, each as the Terraform writes it.
+# and ci-image's trust, each as the Terraform writes it; and where roles.tf and prod_guard.tf put the guards: on the
+# developer role, on ci-dev-deploy and in dev's boundary (R4-a2).
 GUARD_FILE = "infra/bootstrap/prod_guard.tf"
+ROLES_FILE = "infra/bootstrap/roles.tf"
+DEVELOPER_ROLE = "mypaisa-dev-developer"
+CI_DEV_DEPLOY_ROLE = "mypaisa-ci-dev-deploy"
+DEV_BOUNDARY = "mypaisa-dev-boundary"
+GUARD_DEV_JSON = "[data.aws_iam_policy_document.guard_dev.json]"
 GUARD_SID = "DenyRemovingTheSharedImages"
 GUARD_ECR_ACTIONS = frozenset({
     "ecr:BatchDeleteImage", "ecr:DeleteRepository", "ecr:DeleteRepositoryPolicy", "ecr:SetRepositoryPolicy",
@@ -158,6 +174,12 @@ GUARD_COMMON_WHOLE = (
 CI_IMAGE_TRUST_WRITTEN = (
     f"ci_image_trust admits main and the dev environment alone, by StringEquals, for the audience sts.amazonaws.com, "
     f"and {CI_IMAGE_ROLE} takes it"
+)
+GUARD_ON_DEVELOPER = f"roles.tf's aws_iam_role_policy.developer_guard puts guard_developer on {DEVELOPER_ROLE}"
+GUARD_ON_CI_DEV = f"roles.tf's aws_iam_role_policy.ci_dev_guard puts guard_dev on {CI_DEV_DEPLOY_ROLE}"
+GUARD_IN_BOUNDARY = (
+    f"aws_iam_policy.dev_boundary is {DEV_BOUNDARY}, its document built on guard_dev, and so guard_common, with no "
+    f"statement of its own overriding theirs"
 )
 
 
@@ -507,7 +529,7 @@ def static_checks(bootstrap: dict, dev: dict, acct: str, dockerfile: str) -> lis
     agent_lock_held = len(agent_locks) == 1 and agent_locks[0].get("role") == AGENT_ROLE
     out.append((agent_lock_held and dev_lock_only(agent_locks[0].get("policy")), AGENT_LOCK))
 
-    # The one role that puts an image (review R2-a2 of MA-109): assumable from main and the dev environment, the
+    # The CI role that pushes (review R2-a2 of MA-109): assumable from main and the dev environment, the
     # release's keep step, and nowhere else; and pushing to the one repository alone (the simulator's cases).
     def trust_of(name: str) -> frozenset[str] | None:
         return github_subjects(one(bootstrap, "aws_iam_role", name=name)["values"].get("assume_role_policy"))
@@ -837,15 +859,86 @@ def removes_wrapper(args: str) -> bool:
     return False
 
 
+# Review R4-a5 of MA-109: after the wrapper is put, a RUN is read for anything that could reach its file, whatever
+# command holds it (`if ...; then rm`, `{ rm; }`, `env rm`, `sh -c 'rm'`, `chmod -x`): its name; /opt or /; a path whose
+# glob, brace or variable leaves where it points open; find with no path, a relative one, or one under /opt.
+WRAPPER_NAME = OTEL_WRAPPER.rsplit("/", 1)[1]
+_OPEN = re.compile(r"[*?\[{$`]")
+# In the RUN that puts the file, a chmod that makes it executable is no threat to it.
+WRAPPER_CHMOD = re.compile(rf"(?:^|(?<=[;&|(]))\s*chmod\s+(?:[ugoa]*\+x|0?755)\s+{_WRAPPER}(?=\s*(?:$|[;&|)]))")
+
+
+def fixed_part(word: str) -> tuple[str, bool]:
+    """A word's part before its first glob, brace, variable or backtick, its leading slashes collapsed and its . and ..
+    worked out as a path; and whether anything followed that part."""
+    open_at = _OPEN.search(word)
+    fixed = re.sub(r"^/+", "/", word[: open_at.start()] if open_at else word)
+    return (posixpath.normpath(fixed) if fixed.startswith("/") else fixed), open_at is not None
+
+
+def word_reaches_wrapper(word: str) -> bool:
+    """Whether one word (or the part of it after an =) could name the wrapper's file: /opt or / as it stands, or a
+    pattern whose fixed part the wrapper's path starts with, or that is relative or empty, so this reader cannot tell
+    where it points. A URL is not a path."""
+    if re.match(r"[a-z][a-z0-9+.-]*://", word):
+        return False
+    fixed, open_ended = fixed_part(word)
+    if open_ended:
+        return not fixed.startswith("/") or OTEL_WRAPPER.startswith(fixed)
+    return fixed in ("/", "/opt")
+
+
+def find_reaches_wrapper(paths: list[str]) -> bool:
+    """Whether a find could walk to the wrapper: it names no path (it starts where it runs), a relative one, or one
+    that is /, /opt or under /opt, or a pattern that could be."""
+    for path in paths or ["."]:
+        fixed, open_ended = fixed_part(path)
+        if not fixed.startswith("/") or fixed in ("/", "/opt") or fixed.startswith("/opt/"):
+            return True
+        if open_ended and "/opt/".startswith(fixed):
+            return True
+    return False
+
+
+def reaches_wrapper(args: str, *, putting: bool) -> bool:
+    """Whether a RUN at or after the one that puts the wrapper could reach its file (review R4-a5 of MA-109), read in
+    its words as the command gets them, quotes off, so a quoted, nested or wrapped command counts as surely as a bare
+    one. In the RUN that puts the file, its writes and a chmod that makes it executable are taken out first."""
+    code, masked, _ = shell_scan(args)
+    if putting:
+        for pattern in (*WRAPPER_WRITES, WRAPPER_CHMOD):
+            for found in pattern.finditer(masked):
+                code = code[: found.start()] + " " * (found.end() - found.start()) + code[found.end() :]
+    words = shell_scan(code)[2]
+    if WRAPPER_NAME in words or WRAPPER_NAME in code:
+        return True
+    tokens = [t for t in re.split(r"[\s;&|()<>]+", words) if t]
+    for i, token in enumerate(tokens):
+        if any(word_reaches_wrapper(part) for part in token.split("=") if part):
+            return True
+        if token.rsplit("/", 1)[-1] == "find":
+            paths = list(itertools.takewhile(lambda w: not w.startswith(("-", "!")), tokens[i + 1 :]))
+            if find_reaches_wrapper(paths):
+                return True
+    return False
+
+
 def chain_has_wrapper(chain: list[tuple[str, str]]) -> bool:
     """Whether a chain of instructions, in the order Docker runs them, leaves the wrapper's file in the image: some
-    COPY, ADD or RUN puts it, and a RUN that removes or moves it after (or as) it is put is refused, since this reader
-    does not follow the file past it (review R3-a8 of MA-109)."""
+    COPY, ADD or RUN puts it, and a RUN that removes or moves it after (or as) it is put is refused (review R3-a8 of
+    MA-109), as is any later RUN that could reach it, and anything in the RUN that puts it beyond its write and a chmod
+    +x (R4-a5): this reader does not follow the file past them, so the wrapper goes in after every RUN."""
     put = False
     for keyword, args in chain:
         puts = puts_wrapper(keyword, args)
-        if keyword == "RUN" and (put or puts) and removes_wrapper(args):
-            raise Refused(f"a RUN removes or moves {OTEL_WRAPPER} after it is put, which this reader does not follow")
+        if keyword == "RUN" and (put or puts):
+            if removes_wrapper(args):
+                raise Refused(f"a RUN removes or moves {OTEL_WRAPPER} after it is put, which this reader does not follow")  # noqa: E501
+            if reaches_wrapper(args, putting=not put):
+                raise Refused(
+                    f"a RUN after {OTEL_WRAPPER} is put names it, /opt, or a glob, brace, variable or find that could "
+                    f"reach it, which this reader does not follow: put the wrapper after every RUN"
+                )
         put = put or puts
     return put
 
@@ -872,8 +965,9 @@ def puts_wrapper(keyword: str, args: str) -> bool:
 
 def dockerfile_has_wrapper(dockerfile: str) -> bool:
     """Whether the lambda target carries the OpenTelemetry wrapper: a COPY, ADD or RUN in its stage, or a stage it is
-    built FROM, puts a file at /opt/otel-instrument, and no later RUN takes it away. The path in an ENV, a comment, a
-    quoted string, or a RUN that only reads it is not the file (review R2-f1 and R3-a8 of MA-109)."""
+    built FROM, puts a file at /opt/otel-instrument, and no RUN after it could take it away (refused, R3-a8, R4-a5).
+    The path in an ENV, a comment, a quoted string, or a RUN that only reads it is not the file (review R2-f1 and R3-a8
+    of MA-109)."""
     return chain_has_wrapper(stage_chain(dockerfile_stages(dockerfile), LAMBDA_TARGET))
 
 
@@ -892,11 +986,46 @@ def dockerfile_env_holds(dockerfile: str) -> bool:
 SWALLOWS = re.compile(r"\|\||;|(?<![|])\|(?![|])|(?<![&<>])&(?![&])|(?:^|\s)!\s|\bset\s+\+\w*e|\bset\s+\+o\s+errexit\b|\btrap\b")  # noqa: E501
 
 
+# An import check runs only where python3 is the shell's own command (review R4-a4 of MA-109): at the start of a simple
+# command, after VAR=value settings alone whose values hold no quote, $ or backslash. `echo python3 -c`, `true python3
+# -c` and `sh -c 'python3 -c ...'` run no import.
+PYTHON_C = re.compile(r'((?:[\w./+-]*/)?python3)\s+-c\s+"')
+SETTINGS_ONLY = re.compile(r"\s*(?:[A-Za-z_]\w*=[^\s'\"`$\\]*\s+)*")
+COMMAND_STARTS = re.compile(r"&&|\|\||[;&|()\n]")
+
+
+def import_checks(args: str) -> list[str]:
+    """The Python of each `python3 -c "..."` one RUN runs as a command of its own: python3, or a path ending in
+    /python3, unquoted, at the start of a simple command after VAR=value settings alone, its Python up to the next
+    double quote (review R4-a4 of MA-109). RUN's own --flags are Docker's, not the shell's. A RUN that holds $( or a
+    backtick beside a python3 -c is refused: this reader does not follow a command substitution."""
+    args = re.sub(r"^(?:--\S+\s+)*", "", args)
+    command, masked, _ = shell_scan(args)
+    if not re.search(r"python3\s+-c", command):
+        return []
+    if "$(" in command or "`" in command:
+        raise Refused(
+            "a RUN with python3 -c holds $( or a backtick: this reader does not follow a command substitution"
+        )
+    found = []
+    for check in PYTHON_C.finditer(command):
+        start, quote = check.start(), check.end() - 1
+        if masked[start:quote] != command[start:quote]:
+            continue  # python3 or its -c is quoted or escaped: a word of another command
+        if start and not (masked[start - 1].isspace() or masked[start - 1] in ";&|()"):
+            continue  # python3 ends a longer word
+        head = max((m.end() for m in COMMAND_STARTS.finditer(masked, 0, start)), default=0)
+        if SETTINGS_ONLY.fullmatch(command[head:start]):
+            found.append(command[quote + 1 : command.index('"', quote + 1)])
+    return found
+
+
 def dockerfile_imports(dockerfile: str) -> set[str]:
     """The modules the Dockerfile's `python3 -c "..."` checks import, by `import a.b` or `from a.b import c`: read from
     RUN instructions alone, never a comment line, a RUN's shell comment, or a comment inside the Python, and only in
-    the stages the lambda target is built from (a check in a stage it never builds checks nothing it runs). An import
-    check whose RUN can swallow its failure is refused (review R3-a7 of MA-109)."""
+    the stages the lambda target is built from (a check in a stage it never builds checks nothing it runs), and only
+    where python3 is the command the shell runs (R4-a4). An import check whose RUN can swallow its failure is refused
+    (review R3-a7 of MA-109), wherever its python3 stands."""
     stages = dockerfile_stages(dockerfile)
     reached = stages_reached(stages, LAMBDA_TARGET)
     code: list[str] = []
@@ -905,13 +1034,13 @@ def dockerfile_imports(dockerfile: str) -> set[str]:
             if keyword != "RUN":
                 continue
             command, masked, _ = shell_scan(args)
-            found = [re.sub(r"#.*", "", python) for python in re.findall(r'python3\s+-c\s+"([^"]*)"', command)]
-            if any(re.search(r"\bimport\b", python) for python in found) and SWALLOWS.search(masked):
+            written = [re.sub(r"#.*", "", python) for python in re.findall(r'python3\s+-c\s+"([^"]*)"', command)]
+            if any(re.search(r"\bimport\b", python) for python in written) and SWALLOWS.search(masked):
                 raise Refused(
                     "an import check's RUN can swallow its failure ('||', ';', a pipe, '&', '!', set +e or trap): a "
                     "failed import must fail the build"
                 )
-            code += found
+            code += [re.sub(r"#.*", "", python) for python in import_checks(args)]
     joined = " ".join(code)
     return set(re.findall(r"\bimport\s+([\w.]+)", joined)) | set(re.findall(r"\bfrom\s+([\w.]+)\s+import\b", joined))
 
@@ -1296,10 +1425,76 @@ def trusts_main_and_dev(document: list[Item]) -> bool:
     )
 
 
-def guard_contract(guard_text: str, ecr_text: str) -> list[tuple[bool, str]]:
+Resources = dict[tuple[str, str], list[Item]]
+DOCUMENT_REFERENCE = re.compile(r"data\.aws_iam_policy_document\.([A-Za-z_][\w-]*)\.json")
+ROLE_REFERENCE = re.compile(r'aws_iam_role\.([A-Za-z_][\w-]*)(?:\["([\w-]+)"\])?\.name')
+
+
+def resource_items(texts: dict[str, str]) -> Resources:
+    """Each top-level resource block of the files, comments out, by (its type, its name), as its own items. A resource
+    written twice is refused."""
+    found: Resources = {}
+    for file, text in texts.items():
+        for kind, name, labels, body in hcl_items(strip_hcl_comments(text)):
+            if kind == "block" and name == "resource":
+                if len(labels) != 2 or tuple(labels) in found:  # noqa: PLR2004
+                    raise Refused(f"{file} has a resource this reader cannot name once")
+                found[(labels[0], labels[1])] = hcl_items(body)
+    return found
+
+
+def resource_arguments(resources: Resources, rtype: str, name: str) -> dict[str, str]:
+    """One resource's arguments; a resource the files do not hold, or one made by count or for_each where the guard
+    needs exactly one (an empty set would make none), is refused."""
+    where = f"{rtype}.{name}"
+    if (rtype, name) not in resources:
+        raise Refused(f"no {where} in {GUARD_FILE}, {ROLES_FILE} or {ECR_FILE}: the check read nothing")
+    return hcl_arguments(resources[(rtype, name)], where)
+
+
+def document_named(expression: str | None, what: str) -> str:
+    """The policy document an argument takes, by data.aws_iam_policy_document.<name>.json; anything else (a local, a
+    variable, a function, another resource) is refused: this reader cannot read what it would hold."""
+    found = DOCUMENT_REFERENCE.fullmatch(collapsed(expression))
+    if not found:
+        raise Refused(f"{what} is not data.aws_iam_policy_document.<name>.json, which this reader cannot read")
+    return found.group(1)
+
+
+def role_named(resources: Resources, expression: str | None, what: str) -> str:
+    """The name of the role a role argument takes, by aws_iam_role.<name>.name, or aws_iam_role.<name>["<key>"].name
+    for a role made by for_each whose name is a literal with ${each.key} in it. Anything else is refused."""
+    found = ROLE_REFERENCE.fullmatch(collapsed(expression))
+    if not found:
+        raise Refused(f'{what} is not aws_iam_role.<name>.name or aws_iam_role.<name>["<key>"].name, which this reader cannot read')  # noqa: E501
+    role, key = found.groups()
+    args = resource_arguments(resources, "aws_iam_role", role)
+    name = hcl_string(args.get("name"), f"aws_iam_role.{role}'s name")
+    if (key is None) != ("for_each" not in args) or "count" in args:
+        raise Refused(f"{what} indexes aws_iam_role.{role} as this reader cannot follow")
+    name = name if key is None else name.replace("${each.key}", key)
+    if "${" in name or "%{" in name:
+        raise Refused(f"aws_iam_role.{role}'s name is a template this reader cannot read")
+    return name
+
+
+def guard_put_on(resources: Resources, policy: str) -> tuple[str, str]:
+    """(the role's name, the policy document) one aws_iam_role_policy puts together. One made by count or for_each is
+    refused: an empty set would put the guard on no role."""
+    where = f"aws_iam_role_policy.{policy}"
+    args = resource_arguments(resources, "aws_iam_role_policy", policy)
+    if {"count", "for_each"} & set(args):
+        raise Refused(f"{where} is made by count or for_each, which could make none: this reader does not take it")
+    return role_named(resources, args.get("role"), f"{where}'s role"), document_named(args.get("policy"), f"{where}'s policy")  # noqa: E501
+
+
+def guard_contract(guard_text: str, ecr_text: str, roles_text: str) -> list[tuple[bool, str]]:
     """The deny every guarded principal shares on the image repository, and ci-image's trust, as the Terraform writes
-    them (review R3-a2 of MA-109): what the plan check holds with credentials, held here with none, so a change that
-    lets ci-dev-deploy put an image or lets another workflow assume ci-image fails every gate."""
+    them (review R3-a2 of MA-109); and where the guards are put (R4-a2): roles.tf's developer_guard puts
+    guard_developer on the developer role and its ci_dev_guard puts guard_dev on ci-dev-deploy, and dev's boundary is
+    built on guard_dev. What the plan check holds with credentials, held here with none, so a change that lets
+    ci-dev-deploy put an image, takes a guard off the developer role or ci-dev-deploy, or lets another workflow assume
+    ci-image fails every gate. A role or a document named by a reference this reader cannot read is refused."""
     guards = policy_documents(guard_text, GUARD_FILE)
     for name in ("guard_common", "guard_developer", "guard_dev"):
         if name not in guards:
@@ -1333,15 +1528,41 @@ def guard_contract(guard_text: str, ecr_text: str) -> list[tuple[bool, str]]:
         and hcl_string(roles[0].get("name"), "aws_iam_role.ci_image's name") == CI_IMAGE_ROLE
         and collapsed(roles[0].get("assume_role_policy")) == "data.aws_iam_policy_document.ci_image_trust.json"
     )
+
+    # Where the guards are put (review R4-a2 of MA-109): each guarded principal's guard, by the references Terraform
+    # resolves, so a guard pointed at another document or another role, or a boundary that stops sourcing guard_dev,
+    # fails here and not only in the plan check.
+    resources = resource_items({GUARD_FILE: guard_text, ROLES_FILE: roles_text, ECR_FILE: ecr_text})
+    on_developer = guard_put_on(resources, "developer_guard") == (DEVELOPER_ROLE, "guard_developer")
+    on_ci_dev = guard_put_on(resources, "ci_dev_guard") == (CI_DEV_DEPLOY_ROLE, "guard_dev")
+    boundary = resource_arguments(resources, "aws_iam_policy", "dev_boundary")
+    if {"count", "for_each"} & set(boundary):
+        raise Refused("aws_iam_policy.dev_boundary is made by count or for_each, which could make none: this reader does not take it")  # noqa: E501
+    boundary_doc = document_named(boundary.get("policy"), "aws_iam_policy.dev_boundary's policy")
+    if boundary_doc not in guards:
+        raise Refused(f"{GUARD_FILE} has no data.aws_iam_policy_document.{boundary_doc}, which aws_iam_policy.dev_boundary takes")  # noqa: E501
+    dev_sids = {statement_sid(st, "guard_dev") for st in hcl_blocks(guards["guard_dev"], "statement")} - {None}
+    own_sids = {statement_sid(st, boundary_doc) for st in hcl_blocks(guards[boundary_doc], "statement")} - {None}
+    in_boundary = (
+        hcl_string(boundary.get("name"), "aws_iam_policy.dev_boundary's name") == DEV_BOUNDARY
+        and boundary_doc not in ("guard_common", "guard_developer", "guard_dev")
+        and collapsed(arguments[boundary_doc].get("source_policy_documents")) == GUARD_DEV_JSON
+        and not own_sids & (dev_sids | common_sids)
+    )
     return [
         (denies, GUARD_DENIES_PUT),
         (whole, GUARD_COMMON_WHOLE),
+        (on_developer, GUARD_ON_DEVELOPER),
+        (on_ci_dev, GUARD_ON_CI_DEV),
+        (in_boundary, GUARD_IN_BOUNDARY),
         (takes and trusts_main_and_dev(documents["ci_image_trust"]), CI_IMAGE_TRUST_WRITTEN),
     ]
 
 
 def guard_check() -> int:
-    results = guard_contract((REPO / GUARD_FILE).read_text(), (REPO / ECR_FILE).read_text())
+    results = guard_contract(
+        (REPO / GUARD_FILE).read_text(), (REPO / ECR_FILE).read_text(), (REPO / ROLES_FILE).read_text()
+    )
     wrong = report(results)
     print(f"guard check: {len(results)} checks, {wrong} wrong")
     return 1 if wrong else 0
@@ -2207,6 +2428,33 @@ def selftest() -> int:
         expect(f"image: an import check with {name} holds", lambda r=run: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only + r)) == [])  # noqa: E501
     expect("image: a single-quoted backslash closes its quote, so the comment after it hides the import", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only.rstrip("\n") + f" && echo '\\' # python3 -c \"{handler_import}\"\n")) == [f"m.tf: {handler_wrong}"])  # noqa: E501
 
+    # Review R4-a4: an import check counts only where python3 is the shell's own command. The reviewer's five copies,
+    # each counted by the round-3 reader; the repository's own check, with its PYTHONPATH= and its path, still counts.
+    for name, run in (
+        ("echo python3 -c", f'RUN echo python3 -c "{handler_import}"\n'),
+        ("true python3 -c", f'RUN true python3 -c "{handler_import}"\n'),
+        ("sh -c 'python3 -c ...; true'", f"RUN sh -c 'python3 -c \"{handler_import}\"; true'\n"),
+    ):
+        expect(f"image: R4-a4 the handler's import under {name} does not count", lambda r=run: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only + r)) == [f"m.tf: {handler_wrong}"])  # noqa: E501
+    for name, run in (
+        ("echo $(python3 -c ...)", f'RUN echo $(python3 -c "{handler_import}")\n'),
+        ("python3 -c in backticks", f'RUN echo `python3 -c "{handler_import}"`\n'),
+    ):
+        expect(f"image: R4-a4 the handler's import in {name} is refused", lambda r=run: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only + r)), "command substitution")  # noqa: E501
+    for name, run in (
+        ("a quoted command word before it", f'RUN "echo" python3 -c "{handler_import}"\n'),
+        ("a quoted python3", f'RUN "python3" -c "{handler_import}"\n'),
+        ("python3 at the end of a longer word", f'RUN xpython3 -c "{handler_import}"\n'),
+        ("a setting with a quoted value before it", f'RUN A="x y" python3 -c "{handler_import}"\n'),
+        ("env before it", f'RUN env python3 -c "{handler_import}"\n'),
+        ("an if before it", f'RUN if python3 -c "{handler_import}"\n'),
+    ):
+        expect(f"image: the handler's import with {name} does not count", lambda r=run: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only + r)) == [f"m.tf: {handler_wrong}"])  # noqa: E501
+    expect("image: a $( in another command of an import check's RUN is refused", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only + f'RUN X=$(true) && python3 -c "{handler_import}"\n')), "command substitution")  # noqa: E501
+    expect("image: an import check after RUN --mount counts", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only + f'RUN --mount=type=cache,target=/root/.cache python3 -c "{handler_import}"\n')) == [])  # noqa: E501
+    expect("image: an import check by a path to python3 after settings counts", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only + f'RUN A=1 B=/x:/y /var/lang/bin/python3 -c "{handler_import}"\n')) == [])  # noqa: E501
+    expect("image: R4-a4 the repository's import check behind echo is refused", lambda: repo_wrong(mutated(repo_dockerfile, import_check, import_check.replace("RUN PYTHONPATH", "RUN echo PYTHONPATH", 1))), "runs no python3 -c")  # noqa: E501
+
     # Review R3-a8: a later RUN that removes or moves the wrapper is refused; a write counts only outside quotes.
     put = f"COPY --from=otel {OTEL_WRAPPER} {OTEL_WRAPPER}\n"
     for name, later in (
@@ -2223,7 +2471,6 @@ def selftest() -> int:
     expect("image: R3-a8 ENV AWS_LAMBDA_EXEC_WRAPPER after the file is removed is refused", lambda: dockerfile_env_holds(_dockerfile(lambda_stage=f"{put}RUN rm {OTEL_WRAPPER}\n{env_line}")), "removes or moves")  # noqa: E501
     for name, stage, seen in (
         ("a removal before the COPY", f"RUN rm -f {OTEL_WRAPPER}\n{put}", True),
-        ("an echo that names rm after the COPY", f'{put}RUN echo "rm {OTEL_WRAPPER}"\n', True),
         ("a mv onto the path", f"RUN mv /tmp/otel-instrument {OTEL_WRAPPER}\n", True),
         ("a cp inside double quotes (R3-a8)", f'RUN echo "x; cp a {OTEL_WRAPPER};"\n', False),
         ("a redirect inside single quotes (R3-a8)", f"RUN echo '> {OTEL_WRAPPER} '\n", False),
@@ -2232,6 +2479,47 @@ def selftest() -> int:
     ):
         expect(f"image: the wrapper by {name}: {'seen' if seen else 'not seen'}", lambda s=stage, w=seen: wrapper_seen(s) is w)  # noqa: E501
     expect("image: a RUN whose quote never closes is refused", lambda: wrapper_seen("RUN echo 'abc\n"), "never closes")
+
+    # Review R4-a5: after the wrapper is put, a RUN that could reach it is refused, whatever command holds it. The
+    # reviewer's six copies first (each passed the round-3 reader), then one for each part of the rule alone. An echo
+    # that names the path was seen before R4-a5; it names the file, so it is refused now.
+    reach = "could reach it"
+    for name, later in (
+        ("if [ -e W ]; then rm -f W; fi", f"RUN if [ -e {OTEL_WRAPPER} ]; then rm -f {OTEL_WRAPPER}; fi\n"),
+        ("{ rm -f W; }", f"RUN {{ rm -f {OTEL_WRAPPER}; }}\n"),
+        ("env rm -f W", f"RUN env rm -f {OTEL_WRAPPER}\n"),
+        ("sh -c 'rm -f W'", f"RUN sh -c 'rm -f {OTEL_WRAPPER}'\n"),
+        ("rm -f /opt/{otel-instrument,x}", "RUN rm -f /opt/{otel-instrument,x}\n"),
+        ("chmod -x W", f"RUN chmod -x {OTEL_WRAPPER}\n"),
+    ):
+        expect(f"image: R4-a5 a RUN after the wrapper's COPY by {name} is refused", lambda s=put + later: wrapper_seen(s), reach)  # noqa: E501
+    for name, later in (
+        ("an echo that names the path", f'RUN echo "rm {OTEL_WRAPPER}"\n'),
+        ("a brace that splits the name", "RUN chmod -x /opt/{otel,x}-instrument\n"),
+        ("a glob under /opt, through chmod", "RUN chmod 000 /opt/otel-*\n"),
+        ("a glob before /opt ends", "RUN chmod -x /op?/otel*\n"),
+        ("a variable under /opt", "RUN chmod -x /opt/$NAME\n"),
+        ("a variable for the whole path", "RUN chmod -x $WRAPPER\n"),
+        ("a relative glob", "RUN chmod -x otel*\n"),
+        ("a command substitution", "RUN chmod -x $(cat /tmp/where)\n"),
+        ("/opt itself", "RUN chmod -R 000 /opt\n"),
+        ("//opt/ written with extra slashes", "RUN chmod -R 000 //opt/\n"),
+        ("a path through ..", "RUN chmod -R 000 /usr/../opt\n"),
+        ("/opt after an =", "RUN cp -r --target-directory=/opt /tmp/x\n"),
+        ("find with no path", "RUN find -name x -delete\n"),
+        ("find with a relative path and no -delete", "RUN find . -name x -print\n"),
+        ("find under /opt", "RUN find /opt/extensions -name x -exec true +\n"),
+    ):
+        expect(f"image: a RUN after the wrapper's COPY by {name} is refused", lambda s=put + later: wrapper_seen(s), reach)  # noqa: E501
+    expect("image: a RUN that puts the wrapper, then removes it inside an if, is refused", lambda: wrapper_seen(f"RUN cp x {OTEL_WRAPPER} && if true; then rm -f {OTEL_WRAPPER}; fi\n"), reach)  # noqa: E501
+    expect("image: a RUN that puts the wrapper, then takes its execute bit, is refused", lambda: wrapper_seen(f"RUN cp x {OTEL_WRAPPER} && chmod -x {OTEL_WRAPPER}\n"), reach)  # noqa: E501
+    for name, stage in (
+        ("a RUN that puts it with chmod 755", f"RUN cp x {OTEL_WRAPPER} && chmod 755 {OTEL_WRAPPER}\n"),
+        ("a RUN that leaves /opt and the file alone after the COPY", f"{put}RUN pip install --target /var/task x\n"),
+        ("a RUN after the COPY that names /optional, not /opt", f"{put}RUN mkdir -p /optional/x\n"),
+        ("a URL with a query after the COPY", f"{put}RUN curl -fsSL -o /tmp/x https://example.invalid/y?v=1\n"),
+    ):
+        expect(f"image: the wrapper by {name}: seen", lambda s=stage: wrapper_seen(s) is True)
 
     # The HCL reader the ecr and guard checks share: strings as HCL reads them, heredocs kept, comments out.
     expect("hcl: a # after an escaped quote is a comment", lambda: strip_hcl_comments('a = "x\\"" # "ecr:PutImage",') == 'a = "x\\"" ')  # noqa: E501
@@ -2277,9 +2565,10 @@ def selftest() -> int:
     # Review R3-a2: the shared-image deny and ci-image's trust, as the repository's own files write them, held offline;
     # each mutated copy is WRONG or refused as named.
     guard_text = (REPO / GUARD_FILE).read_text()
+    roles_text = (REPO / ROLES_FILE).read_text()
 
-    def guard_wrong(guard: str = guard_text, ecr: str = ecr_text) -> list[str]:
-        return [label for held, label in guard_contract(guard, ecr) if not held]
+    def guard_wrong(guard: str = guard_text, ecr: str = ecr_text, roles: str = roles_text) -> list[str]:
+        return [label for held, label in guard_contract(guard, ecr, roles) if not held]
 
     put_line = '      "ecr:PutImage",\n'
     deny_head = f'    sid    = "{GUARD_SID}"\n    effect = "Deny"\n'
@@ -2314,6 +2603,44 @@ def selftest() -> int:
     expect("guard: ci-image taking another trust is WRONG", lambda: guard_wrong(ecr=mutated(ecr_text, trust_role, "assume_role_policy   = data.aws_iam_policy_document.other.json")) == [CI_IMAGE_TRUST_WRITTEN])  # noqa: E501
     expect("guard: a second statement in ci-image's trust is WRONG", lambda: guard_wrong(ecr=mutated(ecr_text, 'data "aws_iam_policy_document" "ci_image_trust" {\n', 'data "aws_iam_policy_document" "ci_image_trust" {\n  statement {\n    actions = ["sts:TagSession"]\n  }\n')) == [CI_IMAGE_TRUST_WRITTEN])  # noqa: E501
     expect("guard: a /* */ comment is refused", lambda: guard_wrong("/* x */\n" + guard_text), "opens a /* */ comment")
+
+    # Review R4-a2: where the guards are put, as roles.tf and prod_guard.tf write it. The reviewer's three copies
+    # first (each passed the round-3 reader, which never read roles.tf or the boundary's sources), then the rest.
+    ci_dev_policy = (
+        '  role   = aws_iam_role.ci["dev-deploy"].name\n  policy = data.aws_iam_policy_document.guard_dev.json\n'
+    )
+    developer_role = (
+        "  role   = aws_iam_role.developer.name\n  policy = data.aws_iam_policy_document.guard_developer.json\n"
+    )
+    boundary_sources = '  source_policy_documents = [data.aws_iam_policy_document.guard_dev.json]\n\n  statement {\n    sid       = "AllowInsideTheGuard"'  # noqa: E501
+    boundary_policy = "  policy      = data.aws_iam_policy_document.dev_boundary.json\n"
+    developer_name = '  name                 = "mypaisa-dev-developer"\n'
+    ci_name = '  name                 = "mypaisa-ci-${each.key}"\n'
+    expect("guard: R4-a2 the planted copies start from the real roles.tf and prod_guard.tf", lambda: all(
+        text.count(anchor) == 1 for text, anchor in ((roles_text, ci_dev_policy), (roles_text, developer_role),
+                                                     (guard_text, boundary_sources), (guard_text, boundary_policy),
+                                                     (roles_text, developer_name), (roles_text, ci_name))))
+    expect("guard: R4-a2 ci_dev_guard pointed at ci_plan_no_contents is WRONG", lambda: guard_wrong(roles=mutated(roles_text, ci_dev_policy, ci_dev_policy.replace("guard_dev.json", "ci_plan_no_contents.json"))) == [GUARD_ON_CI_DEV])  # noqa: E501
+    expect("guard: R4-a2 dev_boundary's source_policy_documents = [] is WRONG", lambda: guard_wrong(mutated(guard_text, boundary_sources, boundary_sources.replace(GUARD_DEV_JSON, "[]"))) == [GUARD_IN_BOUNDARY])  # noqa: E501
+    expect("guard: R4-a2 developer_guard's role swapped for the agents' role is WRONG", lambda: guard_wrong(roles=mutated(roles_text, developer_role, developer_role.replace("aws_iam_role.developer.name", "aws_iam_role.agent_readonly.name"))) == [GUARD_ON_DEVELOPER])  # noqa: E501
+    expect("guard: ci_dev_guard put on ci-plan in place of ci-dev-deploy is WRONG", lambda: guard_wrong(roles=mutated(roles_text, ci_dev_policy, ci_dev_policy.replace('"dev-deploy"', '"plan"'))) == [GUARD_ON_CI_DEV])  # noqa: E501
+    expect("guard: developer_guard taking guard_dev in place of guard_developer is WRONG", lambda: guard_wrong(roles=mutated(roles_text, developer_role, developer_role.replace("guard_developer.json", "guard_dev.json"))) == [GUARD_ON_DEVELOPER])  # noqa: E501
+    expect("guard: the developer role renamed is WRONG", lambda: guard_wrong(roles=mutated(roles_text, developer_name, developer_name.replace("mypaisa-dev-developer", "mypaisa-dev-other"))) == [GUARD_ON_DEVELOPER])  # noqa: E501
+    expect("guard: dev_boundary sourcing guard_common alone (no prod denies by tag) is WRONG", lambda: guard_wrong(mutated(guard_text, boundary_sources, boundary_sources.replace(GUARD_DEV_JSON, GUARD_COMMON_JSON))) == [GUARD_IN_BOUNDARY])  # noqa: E501
+    expect("guard: dev_boundary taking another document is WRONG", lambda: guard_wrong(mutated(guard_text, boundary_policy, boundary_policy.replace("dev_boundary.json", "guard_developer.json"))) == [GUARD_IN_BOUNDARY])  # noqa: E501
+    expect("guard: dev_boundary named other than mypaisa-dev-boundary is WRONG", lambda: guard_wrong(mutated(guard_text, '  name        = "mypaisa-dev-boundary"\n', '  name        = "mypaisa-dev-boundary2"\n')) == [GUARD_IN_BOUNDARY])  # noqa: E501
+    expect("guard: a statement of dev_boundary's with one of guard_dev's sids is WRONG", lambda: guard_wrong(mutated(guard_text, boundary_sources, boundary_sources.replace('"AllowInsideTheGuard"', '"DenyProdByTag"'))) == [GUARD_IN_BOUNDARY])  # noqa: E501
+    expect("guard: ci_dev_guard's policy from a local is refused", lambda: guard_wrong(roles=mutated(roles_text, ci_dev_policy, ci_dev_policy.replace("data.aws_iam_policy_document.guard_dev.json", "local.guard_json"))), "which this reader cannot read")  # noqa: E501
+    expect("guard: developer_guard's role from a variable is refused", lambda: guard_wrong(roles=mutated(roles_text, developer_role, developer_role.replace("aws_iam_role.developer.name", "var.developer_role"))), "which this reader cannot read")  # noqa: E501
+    expect("guard: developer_guard's policy through jsonencode is refused", lambda: guard_wrong(roles=mutated(roles_text, developer_role, developer_role.replace("data.aws_iam_policy_document.guard_developer.json", "jsonencode(local.guard)"))), "which this reader cannot read")  # noqa: E501
+    expect("guard: dev_boundary's policy from a local is refused", lambda: guard_wrong(mutated(guard_text, boundary_policy, "  policy      = local.boundary_json\n")), "which this reader cannot read")  # noqa: E501
+    expect("guard: the ci roles' name built from each.value is refused", lambda: guard_wrong(roles=mutated(roles_text, ci_name, '  name                 = "mypaisa-ci-${each.value.name}"\n')), "a template this reader cannot read")  # noqa: E501
+    expect("guard: ci_dev_guard made by count is refused", lambda: guard_wrong(roles=mutated(roles_text, ci_dev_policy, "  count  = 0\n" + ci_dev_policy)), "made by count or for_each")  # noqa: E501
+    expect("guard: dev_boundary made by count is refused", lambda: guard_wrong(mutated(guard_text, boundary_policy, boundary_policy + "  count       = 0\n")), "made by count or for_each")  # noqa: E501
+    expect("guard: no ci_dev_guard is refused", lambda: guard_wrong(roles=mutated(roles_text, 'resource "aws_iam_role_policy" "ci_dev_guard" {', 'resource "aws_iam_role_policy" "ci_dev_guard_old" {')), "no aws_iam_role_policy.ci_dev_guard")  # noqa: E501
+    expect("guard: the developer role gone is refused", lambda: guard_wrong(roles=mutated(roles_text, 'resource "aws_iam_role" "developer" {', 'resource "aws_iam_role" "developer_old" {')), "no aws_iam_role.developer")  # noqa: E501
+    expect("guard: a role indexed with no for_each is refused", lambda: guard_wrong(roles=mutated(roles_text, developer_role, developer_role.replace("aws_iam_role.developer.name", 'aws_iam_role.developer["x"].name'))), "as this reader cannot follow")  # noqa: E501
+    expect("guard: a /* */ comment in roles.tf is refused", lambda: guard_wrong(roles="/* x */\n" + roles_text), "opens a /* */ comment")  # noqa: E501
     print(f"guard check selftest: {failures} failure(s)")
     return 1 if failures else 0
 

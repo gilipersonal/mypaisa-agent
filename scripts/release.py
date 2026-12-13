@@ -75,7 +75,7 @@ KEEP_ENVS = ("dev",)
 MANIFEST_TYPES = ("application/vnd.docker.distribution.manifest.v2+json", "application/vnd.oci.image.manifest.v1+json")
 RELEASE_WORKFLOW = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "release.yml"
 CI_WORKFLOW = RELEASE_WORKFLOW.parent / "ci.yml"
-# mypaisa-ci-image is the one role that pushes to the repository, so dev's keep step (a put-image) runs under it, and
+# mypaisa-ci-image is the CI role that pushes to the repository, so dev's keep step (a put-image) runs under it, and
 # dev's plan and apply under mypaisa-ci-dev-deploy, which pushes nothing (review R2-a2 of MA-109).
 CI_IMAGE_ROLE = "arn:aws:iam::545595341442:role/mypaisa-ci-image"
 DEV_DEPLOY_ROLE = "arn:aws:iam::545595341442:role/mypaisa-ci-dev-deploy"
@@ -482,7 +482,7 @@ def workflow_wiring(text: str) -> str:
     """release.yml gives this commit's lambda digest to dev's plan, and nothing of it to any other job or to the
     workflow's own env: prod has no pool yet (OQ-12), so a digest that reached its plan would be a change Arun did not
     ask for. The digest is the one the image-digest step read, and dev keeps that image (live-dev-<sha>) before its
-    plan. The keep runs as mypaisa-ci-image, the one role that pushes, and the plan and everything after it as
+    plan. The keep runs as mypaisa-ci-image, the CI role that pushes, and the plan and everything after it as
     mypaisa-ci-dev-deploy (review R2-a2 of MA-109); none of those steps can be skipped or let fail (R2-a3)."""
     preamble, jobs = workflow_jobs(text)
     for job in ("dev", "prod-plan", "prod"):
@@ -558,7 +558,7 @@ def workflow_wiring(text: str) -> str:
 
     if runs_as(keep) != CI_IMAGE_ROLE:
         raise Refused(
-            f"the dev job keeps its image as {runs_as(keep) or 'no role'}, not {CI_IMAGE_ROLE}, the one role that pushes"
+            f"the dev job keeps its image as {runs_as(keep) or 'no role'}, not {CI_IMAGE_ROLE}, the CI role that pushes"
         )
     if runs_as(plan) != DEV_DEPLOY_ROLE:
         raise Refused(f"the dev job plans as {runs_as(plan) or 'no role'}, not {DEV_DEPLOY_ROLE}")
@@ -598,6 +598,11 @@ PLAN_PUSH_IF = 'if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then
 PLAN_PUSH_TRUE = 'echo "push=true" >> "$GITHUB_OUTPUT"'
 # What lets a script carry on past a failed command, or exit 0 after one, under GitHub's bash -e (R3-a4).
 ERREXIT_OFF = re.compile(r"\bset\s+\+\w*e|\bset\s+\+o\s+errexit\b|\btrap\b|(?:^|[\s;&|(])!\s")
+# ci-image's credentials and the registry's sign-in are taken exactly when the job pushes, and the build pushes exactly
+# then, each compared whole (review R4-a9 of MA-109): a gate on build == 'true', or push: true, would push from a pull
+# request's build or a run started by hand.
+ECR_LOGIN_ACTION = "aws-actions/amazon-ecr-login@"
+BUILD_PUSH = "${{ steps.plan.outputs.push == 'true' }}"
 
 
 def ci_images_wiring(text: str) -> str:
@@ -605,7 +610,8 @@ def ci_images_wiring(text: str) -> str:
     before it builds: the first attempt of a run refuses a <target>-<sha> image already in ECR, and a rerun reuses one
     only with the digest an earlier attempt recorded (R2-a2). The reuse's exit is the step's exit and release.py alone
     writes its digest, as the release's keep step is held (R3-a4); the build and the upload run exactly when that step
-    gave no digest to reuse."""
+    gave no digest to reuse. ci-image's credentials and the ECR sign-in are taken, and the build's push: is true,
+    exactly when the plan step set push=true (R4-a9)."""
     _, jobs = workflow_jobs(text)
     body = jobs.get("images")
     if body is None:
@@ -641,8 +647,23 @@ def ci_images_wiring(text: str) -> str:
                 f"the images job's step that {what} runs when an earlier attempt's image is reused, or is not gated "
                 f"exactly by {gate}"
             )
-    return ("ci.yml's Images job pushes only on a push to main, refuses an image it did not push, and reuses only the "
-            "digest an earlier attempt recorded")
+    push_gates(steps)
+    return ("ci.yml's Images job pushes only on a push to main, signs in and pushes exactly then, refuses an image it "
+            "did not push, and reuses only the digest an earlier attempt recorded")
+
+
+def push_gates(steps: list[str]) -> None:
+    """The Images job takes ci-image's credentials and signs in to ECR exactly when its plan step set push=true, and
+    its build's push: is true exactly then, each compared whole (review R4-a9 of MA-109)."""
+    for what, needle in (("takes ci-image's credentials", CREDENTIALS_ACTION), ("signs in to ECR", ECR_LOGIN_ACTION)):
+        found = [s for s in steps if needle in (step_keys(s).get("uses") or ("", []))[0]]
+        if len(found) != 1:
+            raise Refused(f"the images job has {len(found)} steps that {what}, not one")
+        if step_keys(found[0]).get("if", ("", []))[0] != EXISTING_IF:
+            raise Refused(f"the images job's step that {what} must run exactly when the job pushes ({EXISTING_IF})")
+    builds = [s for s in steps if "docker/build-push-action@" in (step_keys(s).get("uses") or ("", []))[0]]
+    if len(builds) != 1 or step_with(builds[0]).get("push") != BUILD_PUSH:
+        raise Refused(f"the images job's build pushes other than exactly when the job pushes (push: {BUILD_PUSH})")
 
 
 def reuse_is_the_exit(step: str) -> str:
@@ -1395,7 +1416,7 @@ def selftest() -> int:
     expect("wiring: prod keeps an image", lambda: workflow_wiring(
         workflow.replace("      - name: Plan prod again", keep_step + "\n      - name: Plan prod again", 1)), "prod passes")
 
-    # R2-a2: the keep runs as mypaisa-ci-image, the one role that pushes; the plan and all after it as ci-dev-deploy.
+    # R2-a2: the keep runs as mypaisa-ci-image, the CI role that pushes; the plan and all after it as ci-dev-deploy.
     def dev_creds(role: str) -> str:
         return next((s for s in dev_steps if CREDENTIALS_ACTION in s and f"role-to-assume: {role}\n" in s + "\n"), "")
 
@@ -1625,6 +1646,36 @@ def selftest() -> int:
         ci_text.replace(dispatch, dispatch.replace("push=false", "push=$PUSH"), 1)), "sets push=true other than once")
     expect("ci-wiring: the plan's EVENT not github.event_name", lambda: ci_images_wiring(
         ci_text.replace(event_env, "          EVENT: push\n", 1)), "does not take EVENT")
+
+    # R4-a9: ci-image's credentials and the ECR sign-in are taken, and the build pushes, exactly when the job pushes.
+    creds_if = "      - if: steps.plan.outputs.push == 'true'\n        uses: aws-actions/configure-aws-credentials@"
+    login_if = ("      - if: steps.plan.outputs.push == 'true'\n        id: ecr\n"
+                "        uses: aws-actions/amazon-ecr-login@")
+    build_push = "          push: ${{ steps.plan.outputs.push == 'true' }}\n"
+    on_build = "steps.plan.outputs.build == 'true'"
+    expect("ci-wiring: R4-a9 the planted copies start from the real Images job", lambda: _true(
+        all(ci_text.count(x) == 1 for x in (creds_if, login_if, build_push))))
+    expect("ci-wiring: R4-a9 ci-image's credentials taken on build == 'true'", lambda: ci_images_wiring(
+        ci_text.replace(creds_if, creds_if.replace(EXISTING_IF, on_build), 1)),
+        "takes ci-image's credentials must run exactly when the job pushes")
+    expect("ci-wiring: R4-a9 the build's push: true", lambda: ci_images_wiring(
+        ci_text.replace(build_push, "          push: true\n", 1)), "build pushes other than exactly when")
+    expect("ci-wiring: the ECR sign-in on build == 'true'", lambda: ci_images_wiring(
+        ci_text.replace(login_if, login_if.replace(EXISTING_IF, on_build), 1)),
+        "signs in to ECR must run exactly when the job pushes")
+    expect("ci-wiring: ci-image's credentials with no if", lambda: ci_images_wiring(
+        ci_text.replace(creds_if, "      - uses: aws-actions/configure-aws-credentials@", 1)),
+        "takes ci-image's credentials must run exactly when the job pushes")
+    expect("ci-wiring: the ECR sign-in with '|| always()'", lambda: ci_images_wiring(
+        ci_text.replace(login_if, login_if.replace("== 'true'\n", "== 'true' || always()\n", 1), 1)),
+        "signs in to ECR must run exactly when the job pushes")
+    expect("ci-wiring: a second credentials step", lambda: ci_images_wiring(
+        ci_text.replace(login_if, creds_if + "x\n" + login_if, 1)), "2 steps that takes ci-image's credentials")
+    expect("ci-wiring: the build's push on build == 'true'", lambda: ci_images_wiring(
+        ci_text.replace(build_push, build_push.replace(EXISTING_IF, on_build), 1)),
+        "build pushes other than exactly when")
+    expect("ci-wiring: the build's push: left out", lambda: ci_images_wiring(ci_text.replace(build_push, "", 1)),
+           "build pushes other than exactly when")
 
     # The plan file itself.
     expect("load-plan: not a plan", lambda: _load_text('{"a": 1}'), "is not a plan")

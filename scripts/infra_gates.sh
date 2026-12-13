@@ -78,8 +78,10 @@ python3 scripts/smoke.py selftest
 # reaches its output (review R1-a4 of MA-109; CodeQL on PR #214). The image functions hold against the Dockerfile:
 # each handler imported by its build check, and no OpenTelemetry wrapper the image does not carry (R1-f1, R2-f1). The
 # repository's lifecycle keeps the images an environment runs, its live- rule ahead of every target's (R1-a1, R2-a1).
-# The guard denies every guarded principal a put on the shared repository, and ci-image trusts main and the dev
-# environment alone, both as the Terraform writes them, with no plan and no credentials (R3-a2).
+# `guard` reads infra/bootstrap/prod_guard.tf, roles.tf and ecr.tf, with no plan and no credentials: guard_common denies
+# a put on the shared repository; guard_developer and guard_dev source it whole; roles.tf puts guard_developer on the
+# developer role and guard_dev on ci-dev-deploy, and dev's boundary sources guard_dev; ci-image trusts main and the dev
+# environment alone (R3-a2, R4-a2). That each role dev's stack makes carries the boundary is the plan check's.
 python3 scripts/infra_guard_check.py selftest
 python3 scripts/infra_guard_check.py image
 python3 scripts/infra_guard_check.py ecr
