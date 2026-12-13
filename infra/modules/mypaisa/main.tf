@@ -30,8 +30,9 @@ resource "aws_dynamodb_table" "core" {
   }
 
   # The items that end (a session, a claim, a pre-auth nonce) carry expires_at in epoch seconds, and DynamoDB deletes
-  # each within a day or two of it; the code still checks expires_at on every read (MA-393, auth-design.md §5.2). The
-  # local table has the same TTL (scripts/local/aws.py), held equal by backend/tests/local/test_table_definition.py.
+  # each some days after it; DynamoDB gives no bound, so the code still checks expires_at on every read (MA-393,
+  # auth-design.md §5.2). The local table has the same TTL (scripts/local/aws.py), held equal by
+  # backend/tests/local/test_table_definition.py.
   ttl {
     attribute_name = "expires_at"
     enabled        = true

@@ -153,8 +153,9 @@ jobs:
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
-      # The keep is a put-image, so it runs as mypaisa-ci-image, the one role that pushes to the repository; dev's own
-      # role pushes nothing (MA-109 review R2-a2). ci-image trusts this job through its environment, dev.
+      # The keep is a put-image, so it runs as mypaisa-ci-image, the CI role that pushes to the repository; dev's own
+      # role pushes nothing (MA-109 review R2-a2). ci-image trusts this job through its environment, dev, so any step of
+      # this job could assume it (Planned: MA-421; threat model F-N).
       - name: Credentials to keep the image (mypaisa-ci-image)
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:

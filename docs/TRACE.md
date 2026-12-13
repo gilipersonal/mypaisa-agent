@@ -28,7 +28,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-138 | The architecture records the queues, retries and replay that keep messages and jobs from being lost | Done | §12, §15, §18.4, §19 | none |  |
 | MA-141 | The architecture is drawn in Lucid with AWS shapes, the plan and stack documents agree with it, and two explainer pages walk through every flow | Done | §3, §4.2 | none |  |
 | MA-142 | MyPaisa's prod app record exists with the 1c Watcher icon, and prod's Twelve Data key is in prod's SSM path beside dev's | To Do | §17.1 | planned | iOS kit.dc.html: 10 · App icon |
-| MA-143 | Each environment has its own Google web and iOS clients, with their ids in reviewed code; Sign in with Apple's ids come with MA-162 | To Do | §16, §17.1, §17.3 | none |  |
+| MA-143 | Each environment's Google iOS client and dev's Google web client, with their ids in reviewed code; prod's web client comes with MA-418 and Sign in with Apple's ids with MA-162 | To Do | §16, §17.1, §17.3 | none |  |
 | MA-150 | The architecture and plan record Indian markets as phase 13 (numbered before MA-307) and keep every file a member sends, viewable from the audit log | Done | §4.1, §4.6, §8.3, §13, §15, §20 | none |  |
 | MA-155 | Design, plan and Jira stay in sync: every planned screen is drawn, traced to its story, and checked before work starts | Done |  | none |  |
 | MA-157 | The independent review is offered before every merge in this repo, and runs only when Arun says yes | Done |  | none |  |
@@ -151,6 +151,8 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-399 | The review rule file is back under the 24 KB an Antigravity rule can hold, and a check keeps it there | To Do | §15 | none |  |
 | MA-415 | The laptop and its agents never use root: the owner's own identity with MFA, the agents' read-only role and the local api's narrow role | In Progress | §13, §17.1 | none |  |
 | MA-420 | The small hardening items MA-109's review left open are closed: the guard's IAM doors, the agents' trace reads and three script fixes | To Do | §13, §17.1 | none |  |
+| MA-421 | Only a job that just tags dev's image can become CI's image role, not every step of the release's dev job | To Do | §13, §17.1 | none |  |
+| MA-422 | The image and lock hardening MA-109's security scan found is done: live images kept by age, the release checks the tag's digest, the agents hold only dev's infra lock | To Do | §13, §17.1 | none |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 

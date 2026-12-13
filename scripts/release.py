@@ -29,6 +29,7 @@ import argparse
 import fnmatch
 import hashlib
 import io
+import itertools
 import json
 import os
 import re
@@ -265,7 +266,12 @@ def run_artifact_digest(sha: str, repo: str, target: str, run_id: str, gh: Runne
         )
     live = [a for a in found if not a.get("expired")]
     if not live:
-        raise Refused(f"the {name} artifact of CI run {run_id} has expired (kept 90 days): rerun CI on {sha[:12]}")
+        raise Refused(
+            f"the {name} artifact of CI run {run_id} has expired (kept 90 days), and rerunning CI cannot record "
+            f"{sha[:12]}'s image again: a rerun reuses the tag in ECR only with the digest this record held, and a run "
+            "started by hand pushes nothing. The way back is a new commit on main, whose push builds, pushes and "
+            "records its own image"
+        )
     digests = set()
     for artifact in live:
         made_from = (artifact.get("workflow_run") or {}).get("head_sha")
@@ -428,10 +434,30 @@ def step_keys(step: str) -> dict[str, tuple[str, list[str]]]:
 
 
 def step_run(step: str) -> str:
-    """A step's run: script, inline or as a block, with its indent taken off."""
+    """A step's run: script, inline or as a block, with its indent taken off. An inline value takes its continuation
+    lines as YAML folds them, each line break a space and each blank line a newline, before any test reads it (review
+    R3-a5 of MA-109): `run: cmd` with `|| true` on the line under it is `cmd || true`. A quoted value must close, and a
+    double-quoted one may hold no escape, which this reader does not decode."""
     inline, block = step_keys(step).get("run", ("", []))
     if inline and inline[0] not in "|>":
-        return inline.strip("'\"")
+        lines = [line.strip() for line in block]
+        while lines and not lines[-1]:
+            lines.pop()
+        value, blanks = inline, 0
+        for line in lines:
+            if not line:
+                blanks += 1
+                continue
+            value += ("\n" * blanks if blanks else " ") + line
+            blanks = 0
+        if value[0] in "'\"":
+            quote = value[0]
+            if len(value) < 2 or value[-1] != quote:  # noqa: PLR2004
+                raise Refused(f"a step's quoted run: does not close where this reader can see: {value[:80]!r}")
+            if quote == '"' and "\\" in value:
+                raise Refused(f"a step's double-quoted run: holds an escape this reader does not decode: {value[:80]!r}")  # noqa: E501
+            value = value[1:-1].replace("''", "'") if quote == "'" else value[1:-1]
+        return value
     body = [line for line in block if line.strip()]
     indent = min((len(line) - len(line.lstrip()) for line in body), default=0)
     return "\n".join(line[indent:] for line in block).strip()
@@ -562,13 +588,24 @@ def workflow_wiring(text: str) -> str:
 
 
 EXISTING_IF = "steps.plan.outputs.push == 'true'"
-BUILD_ONLY_IF = "steps.existing.outputs.digest == ''"
+REUSE_COMMAND = "python3 scripts/release.py image-reuse "
+# The build and the upload, each gated exactly: compared whole, so `|| always()` or a dropped clause is refused (R3-a4).
+BUILD_IF = "steps.plan.outputs.build == 'true' && steps.existing.outputs.digest == ''"
+UPLOAD_IF = "steps.plan.outputs.push == 'true' && steps.existing.outputs.digest == ''"
+# The Images job pushes on a push to main and on nothing else: a run started by hand on main builds without pushing,
+# as a pull request does (review R3-a9 of MA-109).
+PLAN_PUSH_IF = 'if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then'
+PLAN_PUSH_TRUE = 'echo "push=true" >> "$GITHUB_OUTPUT"'
+# What lets a script carry on past a failed command, or exit 0 after one, under GitHub's bash -e (R3-a4).
+ERREXIT_OFF = re.compile(r"\bset\s+\+\w*e|\bset\s+\+o\s+errexit\b|\btrap\b|(?:^|[\s;&|(])!\s")
 
 
 def ci_images_wiring(text: str) -> str:
-    """ci.yml's Images job asks release.py image-reuse before it builds: the first attempt of a run refuses a
-    <target>-<sha> image already in ECR, and a rerun reuses one only with the digest an earlier attempt recorded
-    (review R2-a2 of MA-109). The build and the upload run only when that step gave no digest to reuse."""
+    """ci.yml's Images job pushes only on a push to main (review R3-a9 of MA-109), and asks release.py image-reuse
+    before it builds: the first attempt of a run refuses a <target>-<sha> image already in ECR, and a rerun reuses one
+    only with the digest an earlier attempt recorded (R2-a2). The reuse's exit is the step's exit and release.py alone
+    writes its digest, as the release's keep step is held (R3-a4); the build and the upload run exactly when that step
+    gave no digest to reuse."""
     _, jobs = workflow_jobs(text)
     body = jobs.get("images")
     if body is None:
@@ -578,15 +615,12 @@ def ci_images_wiring(text: str) -> str:
     if not re.search(r"^      actions:\s*read\s*$", body, re.MULTILINE):
         raise Refused("the images job cannot read its run's artifacts (permissions: actions: read)")
     steps = job_steps(body)
+    plan_push_only(steps)
     existing = [s for s in steps if re.search(r"^\s+(- )?id: existing\s*$", s, re.MULTILINE)]
     if len(existing) != 1:
         raise Refused(f"the images job has {len(existing)} steps with 'id: existing', not one")
     step = existing[0]
-    run = step_run(step)
-    if "python3 scripts/release.py image-reuse " not in run:
-        raise Refused("the images job's 'existing' step does not ask release.py image-reuse")
-    if "||" in run:
-        raise Refused("the images job's 'existing' step has '||' in its run: a refused reuse must fail the step")
+    run = reuse_is_the_exit(step)
     if not re.search(r'--attempt "\$ATTEMPT"', run) or not re.search(
         r"^\s+ATTEMPT:\s*\$\{\{ github\.run_attempt \}\}\s*$", step, re.MULTILINE
     ):
@@ -597,13 +631,71 @@ def ci_images_wiring(text: str) -> str:
         raise Refused("the images job's 'existing' step does not pass github.run_id as --run-id")
     if step_keys(step).get("if", ("", []))[0] != EXISTING_IF:
         raise Refused(f"the images job's 'existing' step must run exactly when the job pushes ({EXISTING_IF})")
-    for what, needle in (("builds", "docker/build-push-action@"), ("uploads the digest", "actions/upload-artifact@")):
+    for what, needle, gate in (("builds", "docker/build-push-action@", BUILD_IF),
+                               ("uploads the digest", "actions/upload-artifact@", UPLOAD_IF)):
         found = [s for s in steps if needle in (step_keys(s).get("uses") or ("", []))[0]]
         if len(found) != 1:
             raise Refused(f"the images job has {len(found)} steps that {what}, not one")
-        if BUILD_ONLY_IF not in step_keys(found[0]).get("if", ("", []))[0]:
-            raise Refused(f"the images job's step that {what} runs when an earlier attempt's image is reused")
-    return "ci.yml's Images job refuses an image it did not push, and reuses only the digest an earlier attempt recorded"
+        if step_keys(found[0]).get("if", ("", []))[0] != gate:
+            raise Refused(
+                f"the images job's step that {what} runs when an earlier attempt's image is reused, or is not gated "
+                f"exactly by {gate}"
+            )
+    return ("ci.yml's Images job pushes only on a push to main, refuses an image it did not push, and reuses only the "
+            "digest an earlier attempt recorded")
+
+
+def reuse_is_the_exit(step: str) -> str:
+    """The Images job's 'existing' step's run, refused unless release.py image-reuse is its last command, joined to
+    nothing, under no shell of the step's own and nothing that turns errexit off, and unless release.py alone writes the
+    step's output (review R3-a4 of MA-109): a refused reuse fails the step, and no digest is forged after it."""
+    run = step_run(step)
+    what = "the images job's 'existing' step"
+    if REUSE_COMMAND not in run:
+        raise Refused(f"{what} does not ask release.py image-reuse")
+    if "||" in run:
+        raise Refused(f"{what} has '||' in its run: a refused reuse must fail the step")
+    if ERREXIT_OFF.search(run):
+        raise Refused(
+            f"{what} turns errexit off, traps an exit or negates a command (set +e, trap, '!'): a refused reuse must "
+            "fail the step"
+        )
+    if "GITHUB_OUTPUT" in step:
+        raise Refused(f"{what} writes GITHUB_OUTPUT itself: release.py image-reuse alone sets its digest")
+    if "shell" in step_keys(step):
+        raise Refused(f"{what} picks its own shell")
+    commands = [line.strip() for line in run.replace("\\\n", " ").splitlines() if line.strip()]
+    last = commands[-1] if commands else ""
+    if not last.startswith(REUSE_COMMAND):
+        raise Refused(f"{what} does not end with '{REUSE_COMMAND.strip()}': its exit must be the step's")
+    if re.search(r"[;&|`]", last):
+        raise Refused(f"{what} runs more than '{REUSE_COMMAND.strip()}' on its last line: {last[:120]!r}")
+    return run
+
+
+def plan_push_only(steps: list[str]) -> None:
+    """The Images job's plan step sets push=true once, in its first branch, which is taken on a push to main alone:
+    every other push= it writes is false (review R3-a9 of MA-109). ci-image trusts any run on main, so a run started by
+    hand there (workflow_dispatch) must build without pushing, as a pull request does."""
+    found = [s for s in steps if re.search(r"^\s+(- )?id: plan\s*$", s, re.MULTILINE)]
+    if len(found) != 1:
+        raise Refused(f"the images job has {len(found)} steps with 'id: plan', not one")
+    step = found[0]
+    for name, value in (("EVENT", "${{ github.event_name }}"), ("REF", "${{ github.ref }}")):
+        if not re.search(rf"^\s+{name}:\s*{re.escape(value)}\s*$", step, re.MULTILINE):
+            raise Refused(f"the images job's plan step does not take {name} from {value}")
+    lines = [line.strip() for line in step_run(step).replace("\\\n", " ").splitlines() if line.strip()]
+    if not lines or lines[0] != PLAN_PUSH_IF:
+        raise Refused(f"the images job's plan step does not open with {PLAN_PUSH_IF!r}: only a push to main pushes")
+    first = list(itertools.takewhile(lambda line: not re.match(r"(elif|else|fi)\b", line), lines[1:]))
+    values = re.findall(r"\bpush=([^\s\"']*)", "\n".join(lines))
+    if (
+        any(re.match(r"(if|case)\b", line) for line in first)
+        or first.count(PLAN_PUSH_TRUE) != 1
+        or values.count("true") != 1
+        or set(values) - {"true", "false"}
+    ):
+        raise Refused("the images job's plan step sets push=true other than once, on a push to main")
 
 
 # --- Plans ------------------------------------------------------------------------------------------------------------
@@ -1393,6 +1485,24 @@ def selftest() -> int:
         workflow.replace(keep_run, "run: |\n          python3 scripts/release.py image-keep --env dev --sha \"$SHA\" \\\n"
                          "            --digest \"$LAMBDA_IMAGE_DIGEST\"", 1)))
 
+    # R3-a5: an inline run: takes its continuation lines as YAML folds them, before the '||' and ';&|' tests.
+    expect("wiring: R3-a5 the keep's --digest continued on the next line with '|| true'", lambda: workflow_wiring(
+        workflow.replace(keep_run, keep_run + "\n          || true", 1)), "has '||' in its run")
+    expect("wiring: the keep continued on the next line with '; true'", lambda: workflow_wiring(
+        workflow.replace(keep_run, keep_run + "\n          ; true", 1)), "runs more than")
+    expect("wiring: the keep continued on the next line, plain, is one command", lambda: workflow_wiring(
+        workflow.replace(keep_run, keep_run.replace(" --digest", "\n          --digest"), 1)))
+    expect("step-run: a plain run folds its continuation lines", lambda: _true(
+        step_run('      - run: a --digest "$X"\n          || true\n\n') == 'a --digest "$X" || true'))
+    expect("step-run: a blank line inside a plain run is a newline", lambda: _true(
+        step_run("      - run: a\n\n          b\n") == "a\nb"))
+    expect("step-run: a single-quoted run folds, and '' is a quote", lambda: _true(
+        step_run("      - run: 'a ''b''\n          || c'\n") == "a 'b' || c"))
+    expect("step-run: a quoted run that does not close is refused",
+           lambda: step_run("      - run: 'a\n        id: x\n"), "does not close")
+    expect("step-run: a double-quoted run with an escape is refused", lambda: step_run('      - run: "a\\n|| true"\n'),
+           "holds an escape")
+
     # R2-a2: CI's Images job never takes an image it did not push on trust.
     reuse_sha, pushed, foreign = "a" * 40, good, "sha256:" + "d" * 64
 
@@ -1436,9 +1546,15 @@ def selftest() -> int:
     upload_if = "      - if: steps.plan.outputs.push == 'true' && steps.existing.outputs.digest == ''\n        uses: actions/upload-artifact@"
     build_if = "        if: steps.plan.outputs.build == 'true' && steps.existing.outputs.digest == ''\n        id: build\n"
     existing_if = "        if: steps.plan.outputs.push == 'true'\n        id: existing\n"
+    reuse_head = "python3 scripts/release.py image-reuse"
+    dispatch = ('elif [ "$EVENT" = "workflow_dispatch" ] && [ "$REF" = "refs/heads/main" ]; then\n'
+                '            echo "build=true" >> "$GITHUB_OUTPUT"\n'
+                '            echo "push=false" >> "$GITHUB_OUTPUT"\n')
+    event_env = "          EVENT: ${{ github.event_name }}\n"
     expect("ci-wiring: ci.yml as it is", lambda: ci_images_wiring(ci_text))
     expect("ci-wiring: the planted copies start from the real Images job", lambda: _true(
-        all(ci_text.count(x) == 1 for x in (reuse_call, attempt_env, upload_if, build_if, existing_if))
+        all(ci_text.count(x) == 1 for x in (reuse_call, attempt_env, upload_if, build_if, existing_if, reuse_head,
+                                             PLAN_PUSH_IF, dispatch, event_env))
         and ci_text.count("      actions: read\n") >= 1))
     expect("ci-wiring: the old reuse that trusts any image", lambda: ci_images_wiring(
         ci_text.replace("python3 scripts/release.py image-reuse", 'echo "digest=$existing" >> "$GITHUB_OUTPUT" #', 1)),
@@ -1463,6 +1579,52 @@ def selftest() -> int:
     expect("ci-wiring: no right to read the run's artifacts", lambda: ci_images_wiring(
         ci_text.replace("      id-token: write\n      # To read the image-digest-<target> artifact an earlier attempt of this run recorded.\n      actions: read\n",
                         "      id-token: write\n", 1)), "cannot read its run's artifacts")
+
+    # R3-a4: the reuse's exit is the step's exit and release.py alone writes its digest, as the keep step is held. The
+    # reviewer's five copies first, then one for each check alone.
+    forged = '          echo "digest=sha256:' + "f" * 64 + '" >> "$GITHUB_OUTPUT"'
+    expect("ci-wiring: R3-a4 the reuse joined by '&& true', then a forged digest written", lambda: ci_images_wiring(
+        ci_text.replace(reuse_call, reuse_call + " && true\n" + forged, 1)), "writes GITHUB_OUTPUT itself")
+    expect("ci-wiring: R3-a4 set +e before the reuse", lambda: ci_images_wiring(
+        ci_text.replace(reuse_head, "set +e\n          " + reuse_head, 1)), "turns errexit off")
+    expect("ci-wiring: R3-a4 the reuse inside 'if ! ...; then echo; fi'", lambda: ci_images_wiring(
+        ci_text.replace(reuse_head, "if ! " + reuse_head, 1)
+        .replace(reuse_call, reuse_call + "; then echo refused; fi", 1)), "turns errexit off")
+    expect("ci-wiring: R3-a4 the existing step in 'shell: bash {0}'", lambda: ci_images_wiring(
+        ci_text.replace(existing_if, existing_if + "        shell: bash {0}\n", 1)), "picks its own shell")
+    expect("ci-wiring: R3-a4 '|| always()' on the build's if", lambda: ci_images_wiring(
+        ci_text.replace(build_if, build_if.replace("== ''\n", "== '' || always()\n", 1), 1)),
+        "step that builds runs when")
+    expect("ci-wiring: the reuse joined by '&& true'", lambda: ci_images_wiring(
+        ci_text.replace(reuse_call, reuse_call + " && true", 1)), "runs more than")
+    expect("ci-wiring: the reuse followed by '; true'", lambda: ci_images_wiring(
+        ci_text.replace(reuse_call, reuse_call + "; true", 1)), "runs more than")
+    expect("ci-wiring: the reuse inside 'if ...; then echo; fi', which exits 0 on a refusal", lambda: ci_images_wiring(
+        ci_text.replace(reuse_head, "if " + reuse_head, 1)
+        .replace(reuse_call, reuse_call + "; then echo reused; fi", 1)), "does not end with")
+    expect("ci-wiring: a second line after the reuse", lambda: ci_images_wiring(
+        ci_text.replace(reuse_call, reuse_call + "\n          true", 1)), "does not end with")
+    expect("ci-wiring: a trap that exits 0", lambda: ci_images_wiring(
+        ci_text.replace(reuse_head, "trap 'exit 0' EXIT\n          " + reuse_head, 1)), "turns errexit off")
+    expect("ci-wiring: the digest written before the reuse", lambda: ci_images_wiring(
+        ci_text.replace(reuse_head, forged.strip() + "\n          " + reuse_head, 1)), "writes GITHUB_OUTPUT itself")
+    expect("ci-wiring: '|| always()' on the upload's if", lambda: ci_images_wiring(
+        ci_text.replace(upload_if, upload_if.replace("== ''\n", "== '' || always()\n", 1), 1)),
+        "step that uploads the digest runs when")
+    expect("ci-wiring: the build's if with a clause in front of it", lambda: ci_images_wiring(
+        ci_text.replace(build_if, build_if.replace("if: steps.plan", "if: always() || steps.plan", 1), 1)),
+        "step that builds runs when")
+
+    # R3-a9: only a push to main pushes; a run started by hand on main builds without pushing.
+    expect("ci-wiring: R3-a9 the plan pushes on any event on main but a pull request (round 2's shape)",
+           lambda: ci_images_wiring(ci_text.replace(PLAN_PUSH_IF, PLAN_PUSH_IF.replace('= "push"', '!= "pull_request"'), 1)),
+           "only a push to main pushes")
+    expect("ci-wiring: a run started by hand that pushes", lambda: ci_images_wiring(
+        ci_text.replace(dispatch, dispatch.replace("push=false", "push=true"), 1)), "sets push=true other than once")
+    expect("ci-wiring: push written from a variable", lambda: ci_images_wiring(
+        ci_text.replace(dispatch, dispatch.replace("push=false", "push=$PUSH"), 1)), "sets push=true other than once")
+    expect("ci-wiring: the plan's EVENT not github.event_name", lambda: ci_images_wiring(
+        ci_text.replace(event_env, "          EVENT: push\n", 1)), "does not take EVENT")
 
     # The plan file itself.
     expect("load-plan: not a plan", lambda: _load_text('{"a": 1}'), "is not a plan")

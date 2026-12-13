@@ -277,8 +277,9 @@
   "fix": "The web app reaches /v1/* on its own dashboard host.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-109/checks.py r2b4"
-  }
+   "run": "python3 review/MA-109/checks.py selftest && python3 review/MA-109/checks.py r2b4"
+  },
+  "amended": "MA-109 review round 3 (R3-a1, R3-a3, R3-c1): the r2c1 pattern could not match (a doubled backslash in a raw string), r2c2 read one file and r2b4 tested only the fixed text; each now refuses the fault, proved by checks.py selftest"
  },
  {
   "id": "r2-b5",
@@ -327,8 +328,9 @@
   "fix": "Every record says the retirement is in progress until infra/README.md steps 3 to 7.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-109/checks.py r2c1"
-  }
+   "run": "python3 review/MA-109/checks.py selftest && python3 review/MA-109/checks.py r2c1"
+  },
+  "amended": "MA-109 review round 3 (R3-a1, R3-a3, R3-c1): the r2c1 pattern could not match (a doubled backslash in a raw string), r2c2 read one file and r2b4 tested only the fixed text; each now refuses the fault, proved by checks.py selftest"
  },
  {
   "id": "r2-c2",
@@ -337,8 +339,9 @@
   "fix": "Root applied it twice on 13 Dec 2026; mypaisa-admin applies after steps 3 to 6.",
   "check": {
    "type": "cmd",
-   "run": "python3 review/MA-109/checks.py r2c2"
-  }
+   "run": "python3 review/MA-109/checks.py selftest && python3 review/MA-109/checks.py r2c2"
+  },
+  "amended": "MA-109 review round 3 (R3-a1, R3-a3, R3-c1): the r2c1 pattern could not match (a doubled backslash in a raw string), r2c2 read one file and r2b4 tested only the fixed text; each now refuses the fault, proved by checks.py selftest"
  },
  {
   "id": "r2-c3",
@@ -378,6 +381,76 @@
   "check": {
    "type": "cmd",
    "run": "python3 review/MA-109/checks.py r2c6"
+  }
+ },
+ {
+  "id": "r3-a1",
+  "round": 3,
+  "finding": "r2c1's pattern could never match 'Root is retired' (a doubled backslash in a raw string).",
+  "fix": "A single word boundary, case-insensitive, over the eight records with infra/README.md; a selftest plants three phrasings.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py selftest && python3 review/MA-109/checks.py r2c1"
+  }
+ },
+ {
+  "id": "r3-a2",
+  "round": 3,
+  "finding": "r2-a2's check never read prod_guard.tf or ci-image's trust: PutImage removed or the trust widened still passed.",
+  "fix": "infra_guard_check.py guard requires PutImage in guard_common's deny and ci-image's subjects exactly main and the dev environment under StringEquals.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/infra_guard_check.py guard && python3 scripts/infra_guard_check.py selftest"
+  }
+ },
+ {
+  "id": "r3-a3",
+  "round": 3,
+  "finding": "r2b4 and r2c2 tested only that the fixed text was present.",
+  "fix": "r2b4 refuses the web app on the api host; r2c2 refuses every 'once' phrasing across the eight records; selftest plants each.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py selftest && python3 review/MA-109/checks.py r2b4 && python3 review/MA-109/checks.py r2c2"
+  }
+ },
+ {
+  "id": "r3-c1",
+  "round": 3,
+  "finding": "infra/README.md still said root applies bootstrap once, the last thing root does.",
+  "fix": "One phrase in every record: root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r2c2"
+  }
+ },
+ {
+  "id": "r3-c3",
+  "round": 3,
+  "finding": "Records said the dev job assumes ci-image only to tag, not what IAM enforces.",
+  "fix": "Every such line adds: what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model F-N).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r3c3"
+  }
+ },
+ {
+  "id": "r3-b2",
+  "round": 3,
+  "finding": "MA-109's Jira description sent the dev sign-in tests to MA-185 and MA-168.",
+  "fix": "It names PR 3's stories for dev, MA-185 for the browser and MA-168 for iOS; the trace's Left list names iOS sign-in (MA-168).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r3b2"
+  }
+ },
+ {
+  "id": "r3-b3",
+  "round": 3,
+  "finding": "MA-143's summary claimed prod's Google web client, which MA-418 holds.",
+  "fix": "MA-143: each environment's iOS client and dev's web client; prod's web client with MA-418, Apple's ids with MA-162, in the trace, PLAN and Jira.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r3b3"
   }
  }
 ]

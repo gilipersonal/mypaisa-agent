@@ -374,15 +374,17 @@ jobs:
 
   # The Lambda images (MA-237, ARCHITECTURE §17.4): each target of the Dockerfile, built natively for linux/arm64 on
   # GitHub's ubuntu-24.04-arm runner, free and unlimited for a public repository (Arun, 24 Nov 2026: "MA-237, can we
-  # do the builds on Github ? We are public now"). On a push to main each is pushed to ECR as <target>-<sha> by
-  # mypaisa-ci-image, the one role that may push, as a plain single-platform manifest (no attestations: Lambda takes a
-  # manifest, not an index), and its digest goes to the run's summary and the image-digest-<target> artifact, which
-  # the release takes when the first Lambda ships (MA-347). A pull request that changes what the images are built
-  # from builds both without pushing and assumes no role; any other pull request builds nothing. The tags are immutable,
-  # and an image already under <target>-<sha> is never taken on trust (MA-109 review R2-a2): the first attempt of a
-  # run refuses it, as this run did not push it; a rerun reuses it only when its digest is the one an earlier attempt
-  # of this run recorded in image-digest-<target>, and keeps that artifact (release.py image-reuse). Until
-  # infra/bootstrap is applied mypaisa-ci-image does not exist, and a push to main fails here.
+  # do the builds on Github ? We are public now"). On a push to main, and on no other event (MA-109 review R3-a9),
+  # each is pushed to ECR as <target>-<sha> by mypaisa-ci-image, the CI role that may push, as a plain single-platform
+  # manifest (no attestations: Lambda takes a manifest, not an index), and its digest goes to the run's summary and the
+  # image-digest-<target> artifact, which the release takes when the first Lambda ships (MA-347). A run started by
+  # hand on main (workflow_dispatch), or a pull request that changes what the images are built from, builds both
+  # without pushing and assumes no role; any other pull request builds nothing. The tags are immutable, and an image
+  # already under <target>-<sha> is never taken on trust (MA-109 review R2-a2): the first attempt of a run refuses it,
+  # as this run did not push it; a rerun reuses it only when its digest is the one an earlier attempt of this run
+  # recorded in image-digest-<target>, and keeps that artifact (release.py image-reuse). That artifact is kept 90
+  # days: once it has expired a rerun is refused too, and the way back is a new commit on main, whose push records its
+  # own. Until infra/bootstrap is applied mypaisa-ci-image does not exist, and a push to main fails here.
   images:
     name: Images (${{ matrix.target }})
     runs-on: ubuntu-24.04-arm
@@ -408,9 +410,12 @@ jobs:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
         run: |
-          if [ "$EVENT" != "pull_request" ] && [ "$REF" = "refs/heads/main" ]; then
+          if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then
             echo "build=true" >> "$GITHUB_OUTPUT"
             echo "push=true" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = "workflow_dispatch" ] && [ "$REF" = "refs/heads/main" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "push=false" >> "$GITHUB_OUTPUT"
           elif [ "$EVENT" = "pull_request" ] && \
                ! git diff --quiet HEAD^1 HEAD -- Dockerfile .dockerignore backend/pyproject.toml backend/uv.lock; then
             echo "build=true" >> "$GITHUB_OUTPUT"

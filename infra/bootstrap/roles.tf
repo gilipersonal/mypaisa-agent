@@ -229,8 +229,9 @@ resource "aws_iam_role_policy_attachment" "admin" {
 #
 # Trusted by GitHub's immutable subject, which carries the owner's and the repository's permanent numeric ids, so no
 # other repository (a rename or a fork included) can assume them. StringEquals, never a wildcard. The fourth CI role,
-# mypaisa-ci-image, is in ecr.tf: it alone puts an image, and trusts the same two subjects as ci-dev-deploy, so the
-# release's dev job assumes it for the live-dev-<sha> tag alone while ci-dev-deploy puts none (review R2-a2 of MA-109).
+# mypaisa-ci-image, is in ecr.tf: it is the CI role that puts an image, and trusts the same two subjects as
+# ci-dev-deploy, so the release's dev job assumes it to tag live-dev-<sha> while ci-dev-deploy puts none (review R2-a2 of
+# MA-109); any step of that job can assume it (Planned: MA-421; threat model F-N).
 
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"

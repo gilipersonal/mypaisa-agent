@@ -127,9 +127,9 @@ Yours:
   `/mypaisa-agent/prod/anthropic/api_key`. The Max 20x plan's monthly API
   credit ($200) then pays for every model call; it covers the Messages API
   and Batches, not Claude Code, and expires each cycle without rolling over.
-- **Google's clients and Apple's Services ID (MA-143),** for MA-109's and
-  MA-185's sign-in: a Google iOS client and a Google web client per
-  environment, and a Sign in with Apple Services ID for the web app. Any Gmail
+- **Google's clients (MA-143),** for MA-109's and MA-185's sign-in: each
+  environment's Google iOS client and dev's Google web client, ids in reviewed
+  code; prod's web client with MA-418; Sign in with Apple's ids with MA-162. Any Gmail
   account can own the Google Cloud project, no billing account is needed, and
   it has no link to AWS. The consent screen is "External" (a personal Gmail
   cannot choose "Internal") with only the basic email and profile scopes, so
@@ -148,13 +148,9 @@ Yours:
   uses its own narrow role for the laptop's Cognito pool and its broker key;
   and there is `mypaisa-admin`, the break-glass role (`AdministratorAccess`,
   MFA required, one hour, used only to apply `infra/bootstrap`, assumable by `mypaisa-owner` with MFA in the last hour, from its CLI sign-in on this laptop or its console session). Root applies bootstrap, then deletes
-  its own access keys and signs out of the laptop (Arun, 13 Dec 2026: retire
-  root before any apply of the sign-in work). Root applied bootstrap twice on 13 Dec 2026 (the MA-415 apply and the review's re-apply); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`. Root's retirement is in progress, not done: until steps 0 to 7 of `infra/README.md`, "The first time", are done, `agent-toolkit` holds root's keys on the laptop, and agents and the AWS MCP act as root. The
+  its own access keys and signs out of the laptop (13 Dec 2026; Arun: retire root first,
+  before any apply of the sign-in work). Root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`. Root's retirement is in progress, not done (`infra/README.md`, "The first time"): until step 0, `agent-toolkit` holds root's keys and agents and the AWS MCP act as root; until step 7, root's keys stay on the laptop. The
   steps are `infra/README.md`, "Bootstrap after MA-415" and "The first time".
-- **The review's small hardening items (MA-420):** the guard's IAM doors outside
-  `mypaisa-dev-*`, the agents' trace reads, three script fixes, the owner's
-  lost-phone case and a release smoke that starts a broker trigger, left open by
-  MA-109's review.
 - **Twelve Data (MA-22).** A free-tier API key into SSM at
   `/mypaisa-agent/dev/twelvedata/api_key` and
   `/mypaisa-agent/prod/twelvedata/api_key`. It is in every chain from day one:
@@ -173,6 +169,16 @@ Yours:
 
 Claude's:
 
+- **The review's small hardening items (MA-420),** left open by MA-109's
+  review: the local stack's TTL error names the disabling case and a TTL on
+  another attribute (R1-a6); the guard check's docstring says all its
+  stand-in logic accepts (R1-a7); a static check on the developer role's
+  trust (R1-a8); the agents' read-only role's "never contents" matched to its
+  deny list, the agents' trace reads among them (R1-f10); the guard closes
+  `iam:UpdateAssumeRolePolicy`, `iam:PassRole` and `iam:CreatePolicyVersion`
+  outside `mypaisa-dev-*` (R2-f4); the owner's profiles proved with Terraform
+  before root's keys go (R2-c7); the lost-phone case for `mypaisa-owner`'s MFA
+  (R2-c8); and a release smoke that starts a broker trigger once.
 - **The app icons (MA-20, MA-142)** from the 1c Watcher mark
   (`docs/mark-1024.png`, MA-103): MyPaisa, and MyPaisa Dev with its DEV band.
 - **The repository skeleton (MA-24, `ARCHITECTURE.md` §12.1):** the code in
@@ -1116,7 +1122,7 @@ arrives from phase 2.
   mode); a stub mode stays for automated tests on household-v5 only, and can
   never reach the owner's database, a build or AWS (Arun, 13 Dec 2026: "ignore
   all other stubbings for Login/Logout and Home and assets page").
-- **Prod's Cognito pool (MA-418):** prod's pool, web client and broker key come
+- **Prod's Cognito pool (MA-418):** prod's pool, app client, Google web client and broker key come
   with the first release that ships the web app to prod, through the release
   workflow after Arun's approval (OQ-12, 13 Dec 2026).
 - **Sign in with Apple in a browser (MA-419):** once the Apple Developer

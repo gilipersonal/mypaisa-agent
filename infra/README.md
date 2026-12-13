@@ -5,7 +5,7 @@ deployed only by GitHub CI. The rules are in `.claude/rules/aws-changes.md`; the
 
 | Root | What it holds | Applied by | State key |
 | --- | --- | --- | --- |
-| `bootstrap/` | The developer role and its prod guard, the CI roles (`mypaisa-ci-plan`, `-dev-deploy`, `-prod-deploy`, `-image`), dev's permissions boundary, the GitHub `dev` and `prod` environments, the account's budget backstop, the `mypaisa` ECR repository the Lambda images live in (MA-237), and since MA-415 the owner's user `mypaisa-owner`, the agents' role `mypaisa-dev-agent-readonly` and the break-glass `mypaisa-admin` | Arun, from the laptop, through `mypaisa-admin`, once and then only when he asks (the first apply that makes it, as root) | `mypaisa-agent/bootstrap/infra.tfstate` |
+| `bootstrap/` | The developer role and its prod guard, the CI roles (`mypaisa-ci-plan`, `-dev-deploy`, `-prod-deploy`, `-image`), dev's permissions boundary, the GitHub `dev` and `prod` environments, the account's budget backstop, the `mypaisa` ECR repository the Lambda images live in (MA-237), and since MA-415 the owner's user `mypaisa-owner`, the agents' role `mypaisa-dev-agent-readonly` and the break-glass `mypaisa-admin` | Arun, from the laptop, only when he asks. Root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`. | `mypaisa-agent/bootstrap/infra.tfstate` |
 | `dev/` | `modules/mypaisa` with dev's settings; its plan takes the lambda image's digest (`-var lambda_image_digest=sha256:<64 hex>`, MA-347) | the laptop (developer role) or CI's `mypaisa-ci-dev-deploy` | `mypaisa-agent/dev/infra.tfstate` |
 | `prod/` | `modules/mypaisa` with prod's settings | CI only, in the `prod` environment after Arun approves (MA-107) | `mypaisa-agent/prod/infra.tfstate` |
 | `dev-secrets/` | `modules/secrets` with dev's settings: every SSM parameter, secret or id | the laptop (developer role) or CI's `mypaisa-ci-dev-deploy` | `mypaisa-agent/dev/secrets.tfstate` |
@@ -95,7 +95,7 @@ last five images of each target kept, and since MA-109's review the last fifty a
 that lets Lambda pull for `mypaisa-*` functions only), and `mypaisa-ci-image`, the role CI's `Images` job assumes on a
 push to `main` to push there and do nothing else; the guard gains a deny that keeps dev's principals from pushing to,
 deleting from or re-keeping that repository (since round 2 of MA-109's review the release's dev job also assumes
-`mypaisa-ci-image`, for the `live-dev-` tag alone; below). The
+`mypaisa-ci-image`, to tag dev's image `live-dev-<sha>`; what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model F-N); below). The
 images are built on GitHub's free `ubuntu-24.04-arm` runner (the repository is public), so there is no CodeBuild
 project, no connection to GitHub to authorise and no build-minute budget (MA-238 is retired).
 
@@ -105,10 +105,10 @@ policies and nothing else (the budget shows a change only if the alert address d
 few cents a month ($0.10 per GB; the base layers are stored once and a code-only build adds a layer of a few hundred
 KB). Prove the guard against the same plan as below: 66 cases, eight of them on the repository.
 
-### Bootstrap after MA-415: root retired from daily use
+### Bootstrap after MA-415: retiring root from daily use
 
-`bootstrap/roles.tf` adds the owner's own identity and the roles the laptop works through (Arun, 13 Dec 2026,
-`docs/backend/auth-design.md` OQ-14: root is retired first, before any other apply):
+`bootstrap/roles.tf` adds the owner's own identity and the roles the laptop works through (`docs/backend/auth-design.md` OQ-14;
+Arun: retire root first, before any apply of the sign-in work, 13 Dec 2026):
 
 | Name | What it is | Who assumes it | Session |
 | --- | --- | --- | --- |
@@ -121,14 +121,14 @@ All four are guard holders: no guarded principal may change them. The local api'
 dev's (above), assumed from `mypaisa-dev` with no second MFA: AssumeRole's credentials carry no MFA context, so a
 second hop could never meet one; the developer role's own MFA stands for it.
 
-The first apply that makes them runs as root, once; every later bootstrap apply runs as `mypaisa-admin`. The order is
-in "The first time" below. Nothing here costs money: IAM is free.
+Root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`.
+Root's retirement is in progress, not done (`infra/README.md`, "The first time"): until step 0, `agent-toolkit` holds root's keys and agents and the AWS MCP act as root; until step 7, root's keys stay on the laptop. The order is in "The first time" below. Nothing here costs money: IAM is free.
 
 ### Bootstrap after MA-109's review
 
 Round 1 of MA-109's review changed `bootstrap/` again, with nothing that costs money. MA-415's first apply has run, so
-this is a bootstrap apply of its own: as `mypaisa-admin` once steps 3 to 6 of "The first time" work, or as root
-(`mypaisa-root`) until then. Its plan adds 2 resources, changes 6 and destroys 1: the repository's lifecycle policy is
+this was a bootstrap apply of its own, built and applied by root (`mypaisa-root`) on 13 Dec 2026; a later one runs as
+`mypaisa-admin` once steps 3 to 6 of "The first time" work. Its plan adds 2 resources, changes 6 and destroys 1: the repository's lifecycle policy is
 replaced (deleted and made again with the new rules, so for a moment no rule expires anything; no image is touched),
 the agents' lock policy is added, and the guard's three documents, the owner's policy and the admin role change in
 place.
@@ -152,16 +152,17 @@ and the owner's groups and attachments (R1-a2), and the infra gate runs its self
 
 Round 2 changed `bootstrap/` again, with nothing that costs money and nothing that cannot be put back. Its plan adds
 nothing, changes 5 and destroys nothing (a sixth change, the budget's, shows only when the plan runs with an alert
-address other than the one applied). Apply it before PR #214 merges: from then on the release's keep step assumes
-`mypaisa-ci-image`, which only this apply lets the dev environment assume, and `main`'s release does not yet run that
+address other than the one applied). Built and applied on 13 Dec 2026, before PR #214 merges, as root: `mypaisa-ci-dev-deploy`
+is denied `ecr:PutImage` again and `mypaisa-ci-image` trusts `ref:refs/heads/main` and `environment:dev`, both live.
+From PR #214's merge the release's keep step assumes `mypaisa-ci-image`, and `main`'s release does not yet run that
 step, so nothing on `main` needs the old grant in between.
 
 - No guarded principal puts an image in `mypaisa`, `mypaisa-ci-dev-deploy` included (R2-a2): ECR has no condition key
   for an image's tag, so a put open to the role that runs every dev apply could take a future `lambda-<sha>` tag first
-  (CI reuses the digest an existing tag names) or fill a target's last five. The guard's three documents put
-  `ecr:PutImage` back among the repository's denies, as before round 1. `mypaisa-ci-image`, the one role that puts,
+  (CI's first attempt fails on an existing tag) or fill a target's last five. The guard's three documents put
+  `ecr:PutImage` back among the repository's denies, as before round 1. `mypaisa-ci-image` (no CI role but `ci-image` pushes; `ci-prod-deploy` and `mypaisa-admin` hold `AdministratorAccess` and are not barred from the repository)
   also trusts the repository's `environment:dev` subject, matched exactly, beside `main`'s (the two `mypaisa-ci-dev-deploy`
-  trusts), so the release's dev job assumes it for the keep step alone; it still pushes to `mypaisa` and does nothing
+  trusts), so the release's dev job assumes it for the keep step; what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model F-N); it still pushes to `mypaisa` and does nothing
   else, and its description says so.
 - `mypaisa-dev-agent-readonly`'s lock document is its own, `mypaisa-agent/dev/*.tflock` alone: ci-plan's covers every
   MyPaisa key, prod's too, and an agent that could write or remove prod's lock file could hold up a prod release's
@@ -202,8 +203,8 @@ the Dockerfile's build check and sets no OpenTelemetry wrapper the image does no
    gives to the agents' role. Rename the profile that holds them (in `~/.aws/credentials` or `~/.aws/config`) to
    `mypaisa-root`, then check that `aws sts get-caller-identity --profile mypaisa-root` names `:root`. Until step 5,
    `agent-toolkit` and the AWS MCP have no credentials.
-1. **Apply bootstrap once as root**, with root's profile, from the laptop: the last thing root does. It makes
-   `mypaisa-owner` and the roles above.
+1. **Apply bootstrap as root**, with root's profile, from the laptop. It makes `mypaisa-owner` and the roles above.
+   Root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`.
 
    ```bash
    export AWS_PROFILE=mypaisa-root
@@ -305,7 +306,7 @@ and ships only when the commit changes something a release ships (`infra/`, `bac
 or the workflow) since the commit prod last ran. Otherwise it stops before AWS and asks nothing.
 
 1. **Dev**, with `mypaisa-ci-dev-deploy`: reads the `lambda` image's digest from the `image-digest-lambda` artifact of
-   the CI run on its commit, then, as `mypaisa-ci-image` for that one step (the one role that puts an image), checks
+   the CI run on its commit, then, as `mypaisa-ci-image` for the keep step (what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model F-N); no CI role but `ci-image` pushes; `ci-prod-deploy` and `mypaisa-admin` hold `AdministratorAccess` and are not barred from the repository), checks
    that the image is still in ECR and tags it `live-dev-<sha>` (`scripts/release.py image-keep`), so the lifecycle
    keeps it while dev runs it (`bootstrap/ecr.tf`, the last fifty `live-` images); then plans `dev-secrets` and `dev`
    to files, dev's with that digest

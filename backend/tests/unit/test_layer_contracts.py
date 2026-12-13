@@ -427,38 +427,48 @@ def test_a_new_top_level_package_left_out_of_a_nothing_imports_rule_is_caught(
 # ---------- the sign-in packages (MA-109): identity is pure, nothing imports the handlers, the triggers stay light ----
 
 
-@pytest.mark.parametrize(
-    "line",
-    [
-        "from mypaisa_agent.api import app",
-        "from mypaisa_agent.services import health",
-        "from mypaisa_agent.repositories import records",
-        "from mypaisa_agent.registry import keys",
-        "from mypaisa_agent.core import errors",
-        "import mypaisa_agent.seed",
-        "import mypaisa_agent.handlers",
-        "from mypaisa_agent.wealth import valuation",
-        "import boto3",
-        "from botocore.config import Config",
-        "import mypy_boto3_ssm",
-        "import fastapi",
-        "from starlette import status",
-        "import httpx",
-        "import requests",
-        "import urllib.request",
-        "from urllib import parse",
-        "import http.client",
-        "from http import cookies",
-        "import ssl",
-        "import socket",
-        "import urllib3",
-        "from urllib3.poolmanager import PoolManager",
-        "import httpcore",
-        "import h11",
-        "import websockets",
-        "import anthropic",
-    ],
-)
+# One planted import per entry of the identity rule's forbidden list (R3-f3): a misspelled entry fails its case, and
+# `test_every_forbidden_entry_has_a_planted_case` fails while an entry has none.
+IDENTITY_PLANTED = [
+    "from mypaisa_agent.api import app",
+    "from mypaisa_agent.services import health",
+    "from mypaisa_agent.repositories import records",
+    "from mypaisa_agent.registry import keys",
+    "from mypaisa_agent.core import errors",
+    "import mypaisa_agent.seed",
+    "import mypaisa_agent.handlers",
+    "from mypaisa_agent.wealth import valuation",
+    "import boto3",
+    "from botocore.config import Config",
+    "import mypy_boto3_ssm",
+    "import mypy_boto3_dynamodb",
+    "from mypy_boto3_events import EventBridgeClient",
+    "import mypy_boto3_s3",
+    "from mypy_boto3_sns import SNSClient",
+    "import mypy_boto3_sqs",
+    "from mypy_boto3_stepfunctions import SFNClient",
+    "import fastapi",
+    "from starlette import status",
+    "import mangum",
+    "import uvicorn",
+    "import httpx",
+    "import requests",
+    "import urllib.request",
+    "from urllib import parse",
+    "import http.client",
+    "from http import cookies",
+    "import ssl",
+    "import socket",
+    "import urllib3",
+    "from urllib3.poolmanager import PoolManager",
+    "import httpcore",
+    "import h11",
+    "import websockets",
+    "import anthropic",
+]
+
+
+@pytest.mark.parametrize("line", IDENTITY_PLANTED)
 def test_identity_importing_a_layer_above_aws_http_or_the_network_breaks_its_rule(tree: Path, line: str) -> None:
     plant(tree / "src/mypaisa_agent/identity/broker.py", line)
     done = lint(tree)
@@ -498,37 +508,40 @@ def test_importing_the_handlers_breaks_their_rule(tree: Path, planted: str) -> N
     assert broken(done.stdout, HANDLERS_RULE)
 
 
-@pytest.mark.parametrize(
-    "line",
-    [
-        "import fastapi",
-        "from starlette import status",
-        "import mangum",
-        "import uvicorn",
-        "import pydantic",
-        "from mypaisa_agent.api import app",
-        "from mypaisa_agent.services import health",
-        "from mypaisa_agent.repositories import records",
-        "from mypaisa_agent.registry import keys",
-        "from mypaisa_agent.domain import members",
-        "from mypaisa_agent.core.config import Settings",
-        "from mypaisa_agent.wealth import valuation",
-        "import mypaisa_agent.seed",
-        "import httpx",
-        "import requests",
-        "import urllib.request",
-        "from urllib import parse",
-        "import http.client",
-        "from http import cookies",
-        "import ssl",
-        "import socket",
-        "import urllib3",
-        "from urllib3.poolmanager import PoolManager",
-        "import httpcore",
-        "import h11",
-        "import websockets",
-    ],
-)
+# One planted import per entry of the triggers' rule's forbidden list (R3-f3), as IDENTITY_PLANTED is for identity's.
+TRIGGERS_PLANTED = [
+    "import fastapi",
+    "from starlette import status",
+    "import mangum",
+    "import uvicorn",
+    "import pydantic",
+    "import pydantic_settings",
+    "import anthropic",
+    "from mypaisa_agent.api import app",
+    "from mypaisa_agent.services import health",
+    "from mypaisa_agent.repositories import records",
+    "from mypaisa_agent.registry import keys",
+    "from mypaisa_agent.domain import members",
+    "from mypaisa_agent.core.config import Settings",
+    "from mypaisa_agent.wealth import valuation",
+    "import mypaisa_agent.seed",
+    "import httpx",
+    "import requests",
+    "import urllib.request",
+    "from urllib import parse",
+    "import http.client",
+    "from http import cookies",
+    "import ssl",
+    "import socket",
+    "import urllib3",
+    "from urllib3.poolmanager import PoolManager",
+    "import httpcore",
+    "import h11",
+    "import websockets",
+]
+
+
+@pytest.mark.parametrize("line", TRIGGERS_PLANTED)
 def test_the_cognito_triggers_importing_fastapi_pydantic_a_layer_or_http_breaks_their_rule(
     tree: Path, line: str
 ) -> None:
@@ -579,6 +592,55 @@ def test_the_triggers_rule_has_no_exception() -> None:
         (other,) = [c for c in contracts if c["name"] == name]
         assert "ignore_imports" not in other
         assert not other.get("allow_indirect_imports", False)
+
+
+def planted_modules(lines: list[str]) -> set[str]:
+    """The modules the planted lines import, as import-linter records them: `import a.b` names `a.b`, and `from a.b
+    import c` names `a.b`."""
+    found: set[str] = set()
+    for line in lines:
+        for node in ast.walk(ast.parse(line)):
+            if isinstance(node, ast.Import):
+                found |= {a.name for a in node.names}
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                found.add(node.module)
+    assert found, "no imports in the planted lines"  # a walk that read nothing proves nothing
+    return found
+
+
+def unplanted(forbidden: list[str], lines: list[str]) -> list[str]:
+    """Each forbidden module no planted line imports, itself or a submodule of it (`pydantic` does not cover
+    `pydantic_settings`)."""
+    planted = planted_modules(lines)
+    return [f for f in forbidden if not any(m == f or m.startswith(f"{f}.") for m in planted)]
+
+
+# Each rule whose forbidden list must have a planted import per entry (R3-f3): its name, and its planted lines.
+PLANTED_PER_ENTRY = [(IDENTITY_RULE, IDENTITY_PLANTED), (TRIGGERS_RULE, TRIGGERS_PLANTED)]
+
+
+@pytest.mark.parametrize(("rule", "lines"), PLANTED_PER_ENTRY)
+def test_every_forbidden_entry_has_a_planted_case(rule: str, lines: list[str]) -> None:
+    """R3-f3: a new entry in identity's or the triggers' forbidden list fails here until its planted import is added,
+    so no entry, misspelled or not, goes unproved."""
+    contracts = tomllib.loads((BACKEND / "pyproject.toml").read_text())["tool"]["importlinter"]["contracts"]
+    (contract,) = [c for c in contracts if c["name"] == rule]
+    assert contract["forbidden_modules"], f"{rule} forbids nothing"
+    assert unplanted(contract["forbidden_modules"], lines) == []
+
+
+@pytest.mark.parametrize(("rule", "lines"), PLANTED_PER_ENTRY)
+@pytest.mark.parametrize("new", ["mypy_boto3_lambda", "mypaisa_agent.gateways", "pydantic_core"])
+def test_a_forbidden_entry_with_no_planted_case_is_caught(rule: str, lines: list[str], new: str) -> None:
+    contracts = tomllib.loads((BACKEND / "pyproject.toml").read_text())["tool"]["importlinter"]["contracts"]
+    (contract,) = [c for c in contracts if c["name"] == rule]
+    assert unplanted([*contract["forbidden_modules"], new], lines) == [new]
+
+
+def test_a_case_for_a_shorter_name_does_not_cover_a_longer_one() -> None:
+    """`import pydantic` proves `pydantic`, never `pydantic_settings`: the triggers' cases without it are caught."""
+    lines = [line for line in TRIGGERS_PLANTED if line != "import pydantic_settings"]
+    assert unplanted(["pydantic", "pydantic_settings"], lines) == ["pydantic_settings"]
 
 
 # ---------- the wealth maths imports only what it is allowed (R2-f4) ----------

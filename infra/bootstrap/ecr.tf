@@ -84,11 +84,12 @@ resource "aws_ecr_repository_policy" "images" {
   policy     = data.aws_iam_policy_document.images_repository.json
 }
 
-# --- ci-image: the one role that puts an image, from main and the release's dev job ----------------------------------
+# --- ci-image: the CI role that puts an image, from main and the release's dev job -----------------------------------
 #
 # Trusted for a push to main, where CI's Images job pushes lambda-<sha> and stream-<sha> (a pull request builds without
-# pushing, and holds no role), and for the dev environment, where the release's dev job assumes it for one step alone:
-# tagging the digest it deploys live-dev-<sha> (scripts/release.py image-keep; review R2-a2 of MA-109). Both subjects
+# pushing, and holds no role), and for the dev environment, where the release's dev job assumes it to tag the digest it
+# deploys live-dev-<sha>; what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model
+# F-N) (scripts/release.py image-keep; review R2-a2 of MA-109). Both subjects
 # are matched exactly, the same two ci-dev-deploy trusts (roles.tf); GitHub's dev environment allows only main. It
 # pushes to this one repository and does nothing else in the account; every guarded principal, ci-dev-deploy
 # included, is denied ecr:PutImage on it (prod_guard.tf), since ECR has no condition key that could narrow a put to a

@@ -22,9 +22,24 @@ def has(path: str, needle: str) -> bool:
     return needle in text(path)
 
 
+RECORDS = ("ARCHITECTURE.md", "PLAN.md", "README.md", "TECH_STACK.md", "docs/backend/auth-design.md",
+           "docs/security/threat-model.md", "docs/security/standards-map.md", "infra/README.md")
+
+# Phrases a record may carry when it quotes the decision, not the state (OQ-14's question and its answer).
+QUOTED = ("Retire root now", "retire root first, before any apply")
+
+
+def unquoted(path: str) -> str:
+    t = text(path)
+    for q in QUOTED:
+        t = t.replace(q, "")
+    return t
+
+
+ROOT_RETIRED = re.compile(r"\b(root\s+(is|was|has\s+been)\s+retired|root\s+retired\s+from\s+daily\s+use)\b", re.I)
+ROOT_ONCE = re.compile(r"\b(applied\s+(bootstrap\s+)?once|applies?\s+bootstrap\s+once|bootstrap\s+once\s+as\s+root|once\s+as\s+root|root\s+applied\s+bootstrap\s+twice|the\s+last\s+thing\s+root\s+does)\b", re.I)
+
 CHECKS = {
-    # R1-a1: the image an environment runs is kept: a lifecycle rule keeps `live-` tags ahead of the count rules.
-    "ecr_live": lambda: bool(re.search(r'tagPrefixList\s*=\s*\["live-"\]', (ROOT / "infra/bootstrap/ecr.tf").read_text())),
     # R1-b1: prod's pool has its own story, and MA-109 says what it leaves.
     "b1": lambda: row("MA-418")["epic"] == "MA-10" and "Left: prod's pool (MA-418)" in row("MA-109")["notes"],
     # R1-b2: MA-109's notes record the broker and the 13 Dec decisions.
@@ -66,7 +81,8 @@ CHECKS = {
     "r2b3": lambda: "prod half finishes" not in row("MA-143")["notes"] and "MA-418" in row("MA-143")["notes"]
     and "reviewed code" in row("MA-143")["summary"],
     # R2-b4: MA-144's summary has the web app on its own host's /v1/*.
-    "r2b4": lambda: "/v1/*" in row("MA-144")["summary"],
+    "r2b4": lambda: "/v1/*" in row("MA-144")["summary"] and "dashboard host" in row("MA-144")["summary"]
+    and not re.search(r"web app[^;]*api\(-dev\)\.mypaisapp\.com", row("MA-144")["summary"]),
     # R2-b5: the drawn invite route stays /join/<token> in the notes; the fragment is an undrawn item MA-32 moves.
     "r2b5": lambda: "#t=" not in row("MA-185")["notes"]
     and "#t=" not in row("MA-32")["notes"].split("Moves its invite route")[0]
@@ -77,9 +93,10 @@ CHECKS = {
     # R2-b7: MA-417 takes the local api's start-up refusal from MA-415.
     "r2b7": lambda: "Takes from MA-415" in row("MA-417")["notes"] and "6.2" in row("MA-417")["notes"],
     # R2-c1: no record calls root retired while the laptop still holds root's keys.
-    "r2c1": lambda: not any(re.search(r"\\b[Rr]oot (is|was|has been) retired\\b(?! from daily use)|root retired from daily use", text(f)) for f in ("ARCHITECTURE.md", "PLAN.md", "README.md", "TECH_STACK.md", "docs/backend/auth-design.md", "docs/security/threat-model.md", "docs/security/standards-map.md")),
-    # R2-c2: the records count root's two bootstrap applies and say who applies after.
-    "r2c2": lambda: has("ARCHITECTURE.md", "Root applied bootstrap twice on 13 Dec 2026") and not has("ARCHITECTURE.md", "applied once from the laptop"),
+    "r2c1": lambda: not any(ROOT_RETIRED.search(unquoted(f)) for f in RECORDS),
+    # R2-c2 and R3-c1: the records give root's bootstrap applies one phrase and say who applies after; none says once.
+    "r2c2": lambda: all(has(f, "Root applied bootstrap from the laptop on 13 Dec 2026") for f in ("ARCHITECTURE.md", "PLAN.md", "infra/README.md"))
+    and not any(ROOT_ONCE.search(unquoted(f)) for f in RECORDS),
     # R2-c3: the reverted image-tag grant is no accepted risk any more; ci-image tags dev's image.
     "r2c3": lambda: not re.search(r"ci-dev-deploy[^.|]{0,80}(PutImage|may put|puts? (an|the) image)", text("docs/security/threat-model.md"))
     and has("docs/security/threat-model.md", "assumes `mypaisa-ci-image` only to tag dev's image"),
@@ -90,9 +107,52 @@ CHECKS = {
     "r2c5": lambda: not has("docs/security/threat-model.md", "Planned: `local_api_role.tf`") and has("docs/backend/auth-design.md", "local_api_role.tf"),
     # R2-c6: the decisions' Runtime row has no Lambda authorizer.
     "r2c6": lambda: has("ARCHITECTURE.md", "no Lambda authorizer (`CurrentMember`)"),
+    # Round 3.
+    # R3-c3: every record that says the dev job assumes ci-image only to tag also says what IAM enforces.
+    "r3c3": lambda: all(
+        text(f).count("only to tag") <= text(f).count("what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model F-N)")
+        for f in RECORDS
+    ) and not any(re.search(r"for the keep step alone|for that one step|for the `live-dev-` tag alone", text(f)) for f in RECORDS),
+    # R3-b2: MA-109 leaves iOS sign-in to MA-168 and dev sign-in to PR 3.
+    "r3b2": lambda: "iOS sign-in (MA-168)" in row("MA-109")["notes"] and "PR 3" in row("MA-109")["notes"],
+    # R3-b3: MA-143 no longer claims prod's Google web client.
+    "r3b3": lambda: "dev's Google web client" in row("MA-143")["summary"] and "MA-418" in row("MA-143")["summary"]
+    and not row("MA-143")["summary"].startswith("Each environment has its own Google web"),
 }
 
+def selftest() -> int:
+    """Each case plants a fault in the text the check reads and expects the check to refuse it."""
+    global text, row
+    real_text, real_row = text, row
+    cases = [
+        ("r2c1", "README.md", "Root is retired as of 13 Dec 2026."),
+        ("r2c1", "infra/README.md", "root was retired from the laptop."),
+        ("r2c1", "PLAN.md", "Root has been retired, and its keys deleted."),
+        ("r2c2", "README.md", "Bootstrap was applied once from the laptop, by root."),
+        ("r2c2", "infra/README.md", "Apply bootstrap once as root, the last thing root does."),
+        ("r2c2", "ARCHITECTURE.md", "Root applied bootstrap twice on 13 Dec 2026."),
+    ]
+    bad = 0
+    for name, path, planted in cases:
+        text = lambda f, _p=path, _x=planted: real_text(f) + (" " + _x if f == _p else "")
+        ok = CHECKS[name]()
+        print(f"{'ok   ' if not ok else 'WRONG'} {name} refuses {planted!r} in {path}")
+        bad += ok
+    text = real_text
+    m = dict(real_row("MA-144"))
+    m["summary"] = "The iOS app and the web app reach each environment's /v1/* through api(-dev).mypaisapp.com, the api host"
+    row = lambda k: m if k == "MA-144" else real_row(k)
+    ok = CHECKS["r2b4"]()
+    print(f"{'ok   ' if not ok else 'WRONG'} r2b4 refuses the web app on the api host")
+    bad += ok
+    row = real_row
+    print(f"checks selftest: {len(cases) + 1} cases, {bad} wrong")
+    return 1 if bad else 0
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["selftest"]:
+        sys.exit(selftest())
     name = sys.argv[1] if len(sys.argv) > 1 else ""
     if name not in CHECKS:
         sys.exit(f"unknown check {name!r}; one of {', '.join(CHECKS)}")

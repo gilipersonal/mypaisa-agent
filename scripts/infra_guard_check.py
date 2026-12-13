@@ -11,6 +11,7 @@ policy simulator (MA-26, MA-25, MA-109, MA-415).
     python3 scripts/infra_guard_check.py selftest     # offline: the plan readers refuse what they must
     python3 scripts/infra_guard_check.py image        # offline: the image functions against the Dockerfile
     python3 scripts/infra_guard_check.py ecr          # offline: the repository's lifecycle keeps the live- images
+    python3 scripts/infra_guard_check.py guard        # offline: the shared-image deny and ci-image's trust, as written
 
 It takes the policies exactly as the plans would write them. The guard and the read-only denies are paired with an
 allow-everything policy (those roles carry AdministratorAccess or ReadOnlyAccess); the owner's user is simulated on its
@@ -44,18 +45,30 @@ finds it, not shown, and a case the simulator refuses or does not answer is name
 names a handler the Dockerfile's import check does not import, or that sets the wrapper or an OTEL_ setting while the
 Dockerfile's lambda target has no /opt/otel-instrument (review R1-f1 of MA-109: the runtime's bootstrap exits 127 on a
 wrapper that is not there). The Dockerfile is read as Docker reads it (R2-f1): the wrapper is there only when a COPY,
-ADD or RUN in the lambda stage, or a stage it is built FROM, puts a file at that path; an ENV that sets the wrapper in
-a stage without the file is refused; imports are read from RUN instructions alone, never a comment.
+ADD or RUN in the lambda stage, or a stage it is built FROM, puts a file at that path, outside a shell's quotes, and no
+later RUN in that chain removes or moves it (refused, R3-a8); an ENV that sets the wrapper in a stage without the file
+is refused; imports are read from RUN instructions alone, never a comment, and only in the stages the lambda target is
+built from (its FROM chain, COPY --from, RUN --mount from=); an import check that can swallow its own failure is
+refused (R3-a7).
 
 `ecr` reads infra/bootstrap/ecr.tf, comments out, and requires the lifecycle rule that keeps the live- images to come
-before every other rule that can select a tagged image, counting at least fifty images (R1-a1, R2-a1).
-scripts/infra_gates.sh runs the selftest, `image` and `ecr`.
+before every other rule that can select a tagged image, counting at least fifty images (R1-a1, R2-a1). Its rules must
+be literal lists of rules and the one for form it reads, alone or in concat(); a local, a variable or any other function
+is refused (R3-a6).
+
+`guard` reads infra/bootstrap/prod_guard.tf and ecr.tf, comments out, with no plan and no credentials (R3-a2): the
+guard_common deny on the shared repository puts, deletes and changes no policy, unconditionally, and reaches both guards
+unoverridden; ci_image_trust admits main and the dev environment alone, by StringEquals, for GitHub's audience. An
+action list or a subject list built from a reference it cannot read is refused.
+scripts/infra_gates.sh runs the selftest, `image`, `ecr` and `guard`.
 """
 
 from __future__ import annotations
 
 import contextlib
+import fnmatch
 import io
+import itertools
 import json
 import re
 import subprocess
@@ -123,6 +136,29 @@ ECR_LIVE_COUNTS = f"the {LIVE_PREFIX} rule counts images (imageCountMoreThan), n
 ECR_LIVE_KEEPS = f"the {LIVE_PREFIX} rule keeps at least {LIVE_KEEP_AT_LEAST} images"
 LOCAL_API_NO_MANAGED = f"{LOCAL_API_ROLE} carries no managed policy"
 ADMIN_FRESH_MFA = f"mypaisa-admin trusts {OWNER_USER} alone, with MFA entered in the last hour"
+
+# What `guard` reads offline (review R3-a2 of MA-109): the deny every guarded principal shares on the image repository,
+# and ci-image's trust, each as the Terraform writes it.
+GUARD_FILE = "infra/bootstrap/prod_guard.tf"
+GUARD_SID = "DenyRemovingTheSharedImages"
+GUARD_ECR_ACTIONS = frozenset({
+    "ecr:BatchDeleteImage", "ecr:DeleteRepository", "ecr:DeleteRepositoryPolicy", "ecr:SetRepositoryPolicy",
+    "ecr:PutLifecyclePolicy", "ecr:DeleteLifecyclePolicy", "ecr:PutImageTagMutability", "ecr:PutImage",
+})  # fmt: skip
+GUARD_ECR_REPOSITORY = "arn:aws:ecr:*:${local.account_id}:repository/mypaisa"
+GUARD_COMMON_JSON = "[data.aws_iam_policy_document.guard_common.json]"
+CI_IMAGE_SUBJECTS = ("${local.repo_subject}:environment:dev", "${local.repo_subject}:ref:refs/heads/main")
+GUARD_DENIES_PUT = (
+    f"guard_common's {GUARD_SID} denies ecr:PutImage, the deletes and the policy changes on the mypaisa repository, "
+    f"with no condition"
+)
+GUARD_COMMON_WHOLE = (
+    "guard_developer and guard_dev take guard_common whole, and nothing in prod_guard.tf overrides its statements"
+)
+CI_IMAGE_TRUST_WRITTEN = (
+    f"ci_image_trust admits main and the dev environment alone, by StringEquals, for the audience sts.amazonaws.com, "
+    f"and {CI_IMAGE_ROLE} takes it"
+)
 
 
 class Refused(Exception):
@@ -507,23 +543,82 @@ def report(statics: list[tuple[bool, str]]) -> int:
 # --- The image functions against the Dockerfile, offline (review R1-f1 of MA-109) -----------------------------------
 
 
+_CLOSERS = {"(": ")", "[": "]", "{": "}"}
+
+
+def string_end(text: str, i: int) -> int:
+    """The index of the quote that closes the HCL string opening at text[i]: a backslash escapes the next character,
+    and a ${...} or %{...} template is read through, any string inside it too. A string that runs past its line or
+    never closes is refused."""
+    j = i + 1
+    while j < len(text):
+        ch = text[j]
+        if ch == "\\":
+            j += 2
+        elif ch == '"':
+            return j
+        elif ch == "\n":
+            break
+        elif text.startswith(("$${", "%%{"), j):
+            j += 3
+        elif text.startswith(("${", "%{"), j):
+            j = hcl_close(text, j + 1) + 1
+        else:
+            j += 1
+    raise Refused("a string never closes on its line")
+
+
+def hcl_close(text: str, i: int) -> int:
+    """The index of the bracket that closes the one at text[i], strings and nested brackets of every kind respected."""
+    stack: list[str] = []
+    j = i
+    while j < len(text):
+        ch = text[j]
+        if ch == '"':
+            j = string_end(text, j)
+        elif ch in _CLOSERS:
+            stack.append(_CLOSERS[ch])
+        elif ch in ")]}":
+            if not stack or stack.pop() != ch:
+                raise Refused(f"a {ch} closes what it did not open")
+            if not stack:
+                return j
+        j += 1
+    raise Refused(f"a {text[i]} never closes")
+
+
 def strip_hcl_comments(text: str) -> str:
-    """HCL with its # and // comments taken out, quotes respected; a /* block */ comment is refused, never skipped."""
-    lines = []
+    """HCL with its # and // comments taken out, strings read as HCL reads them (an escaped quote does not end one, a
+    template is read through) and a heredoc's lines kept as they are; a /* block */ comment, a string that never closes
+    on its line, or a heredoc that never ends is refused, never skipped."""
+    lines: list[str] = []
+    heredoc = ""
     for number, line in enumerate(text.splitlines(), 1):
-        quoted, escaped, cut = False, False, len(line)
-        for i, ch in enumerate(line):
-            if quoted:
-                escaped = not escaped and ch == "\\"
-                quoted = escaped or ch != '"'
-            elif ch == '"':
-                quoted = True
-            elif line.startswith("/*", i):
+        if heredoc:
+            lines.append(line)
+            heredoc = "" if line.strip() == heredoc else heredoc
+            continue
+        i, cut = 0, len(line)
+        while i < len(line):
+            if line[i] == '"':
+                try:
+                    i = string_end(line, i) + 1
+                except Refused as exc:
+                    raise Refused(f"line {number}: {exc}") from None
+                continue
+            if line.startswith("/*", i):
                 raise Refused(f"line {number} opens a /* */ comment, which this reader does not take")
-            elif ch == "#" or line.startswith("//", i):
+            if line[i] == "#" or line.startswith("//", i):
                 cut = i
                 break
+            opens = re.match(r"<<-?([A-Za-z_]\w*)\s*$", line[i:])
+            if opens:
+                heredoc = opens.group(1)
+                break
+            i += 1
         lines.append(line[:cut])
+    if heredoc:
+        raise Refused(f"a heredoc never ends with {heredoc}")
     return "\n".join(lines)
 
 
@@ -618,35 +713,146 @@ def dockerfile_stages(dockerfile: str) -> list[tuple[str, str, list[tuple[str, s
 
 
 def stage_chain(stages: list[tuple[str, str, list[tuple[str, str]]]], target: str) -> list[tuple[str, str]]:
-    """The instructions that build one stage's image: its own, and those of each stage it is built FROM."""
+    """The instructions that build one stage's image, in the order Docker runs them: those of the first stage it is
+    built FROM, then each stage on to its own."""
     by_name = {name: (base, instructions) for name, base, instructions in stages}
     if target not in by_name:
         raise Refused(f"the Dockerfile has no {target} stage")
-    chain: list[tuple[str, str]] = []
+    walked: list[list[tuple[str, str]]] = []
     seen: set[str] = set()
     while target in by_name and target not in seen:
         seen.add(target)
         target, instructions = by_name[target]
-        chain += instructions
-    return chain
+        walked.append(instructions)
+    return [instruction for instructions in reversed(walked) for instruction in instructions]
+
+
+def stages_reached(stages: list[tuple[str, str, list[tuple[str, str]]]], target: str) -> set[str]:
+    """Every stage BuildKit builds for one target: the target, each stage it is built FROM, and each stage a COPY
+    --from= or a RUN --mount=...,from=... of a reached stage names, by its name or its number (review R3-a7 of MA-109).
+    A stage nothing reaches is never built, so nothing it runs checks the target's image."""
+    by_name = {name: (base, instructions) for name, base, instructions in stages}
+    numbered = {str(i): name for i, (name, _, _) in enumerate(stages)}
+    if target not in by_name:
+        raise Refused(f"the Dockerfile has no {target} stage")
+    reached: set[str] = set()
+    todo = [target]
+    while todo:
+        name = todo.pop()
+        if name in reached:
+            continue
+        reached.add(name)
+        base, instructions = by_name[name]
+        names = [base]
+        for keyword, args in instructions:
+            flags = list(itertools.takewhile(lambda w: w.startswith("--"), args.split()))
+            if keyword == "COPY":
+                names += [f.split("=", 1)[1] for f in flags if f.startswith("--from=")]
+            elif keyword == "RUN":
+                names += [o[5:] for f in flags if f.startswith("--mount=") for o in f[8:].split(",") if o.startswith("from=")]  # noqa: E501
+        todo += [numbered.get(n, n).lower() for n in names if numbered.get(n, n).lower() in by_name]
+    return reached
+
+
+def shell_scan(args: str) -> tuple[str, str, str]:
+    """A RUN's shell command read as sh reads its quotes, cut at its comment (an unquoted # at its start or after a
+    space; Docker has joined the continued lines, so the comment runs to the end): (the code as written; the code with
+    every quoted or escaped character blanked, where an operator or a write is the shell's own; the code with its
+    quotes and escapes taken off, the words as the command gets them). A backslash escapes outside quotes and inside
+    double quotes, never inside single quotes (review R3-a8 of MA-109). A quote that never closes is refused."""
+    code, masked, words = [], [], []
+    quote, i = "", 0
+    while i < len(args):
+        ch = args[i]
+        if quote == "'":
+            quote = "" if ch == "'" else quote
+            code.append(ch)
+            masked.append(" ")
+            words.append("" if ch == "'" else ch)
+        elif ch == "\\" and i + 1 < len(args):
+            code.append(args[i : i + 2])
+            masked.append("  ")
+            words.append(args[i + 1])
+            i += 1
+        elif quote == '"':
+            quote = "" if ch == '"' else quote
+            code.append(ch)
+            masked.append(" ")
+            words.append("" if ch == '"' else ch)
+        elif ch in "'\"":
+            quote = ch
+            code.append(ch)
+            masked.append(" ")
+        elif ch == "#" and (i == 0 or args[i - 1].isspace()):
+            break
+        else:
+            code.append(ch)
+            masked.append(ch)
+            words.append(ch)
+        i += 1
+    if quote:
+        raise Refused(f"a RUN whose {quote} quote never closes, which this reader does not take")
+    return "".join(code), "".join(masked), "".join(words)
 
 
 def shell_code(args: str) -> str:
-    """A RUN's shell command without its shell comment: an unquoted # at its start or after a space ends it (Docker has
-    joined the continued lines, so the comment runs to the end)."""
-    quote = ""
-    for i, ch in enumerate(args):
-        if quote:
-            quote = "" if ch == quote and args[i - 1] != "\\" else quote
-        elif ch in "'\"":
-            quote = ch
-        elif ch == "#" and (i == 0 or args[i - 1].isspace()):
-            return args[:i]
-    return args
+    """A RUN's shell command without its shell comment, quotes as written."""
+    return shell_scan(args)[0]
+
+
+# What removes or moves a file: rm, unlink, mv (every argument but its target), and find with -delete or -exec.
+REMOVERS = frozenset({"rm", "unlink", "mv", "find"})
+
+
+def names_wrapper(path: str) -> bool:
+    """Whether a removal's argument can name the wrapper: the path itself, /opt, /, a glob that matches one of them, a
+    variable, or a relative path (this reader does not follow WORKDIR)."""
+    if not path.startswith("/") or any(c in path for c in "$`"):
+        return True
+    path = path.rstrip("/") or "/"
+    return any(fnmatch.fnmatchcase(c, path) for c in (OTEL_WRAPPER, "/opt", "/"))
+
+
+def removes_wrapper(args: str) -> bool:
+    """Whether a RUN removes or moves the wrapper's file, quotes taken off as the command gets its words (review R3-a8
+    of MA-109): `rm "/opt/otel-instrument"` removes it as surely as the bare path does."""
+    words = shell_scan(args)[2]
+    for segment in re.split(r"&&|\|\||[;&|()\n]", words):
+        parts = segment.split()
+        while parts and re.fullmatch(r"\w+=\S*", parts[0]):
+            parts.pop(0)
+        command = parts[0].rsplit("/", 1)[-1] if parts else ""
+        if command not in REMOVERS:
+            continue
+        rest = parts[1:]
+        paths = [w for w in rest if not w.startswith("-")]
+        if command == "find":
+            if not any(w in ("-delete", "-exec", "-execdir") for w in rest):
+                continue
+            paths = list(itertools.takewhile(lambda w: not w.startswith(("-", "(", "!")), rest))
+        elif command == "mv" and not any(w.startswith("--target-directory") or re.fullmatch(r"-[A-Za-z]*t[A-Za-z]*", w) for w in rest):  # noqa: E501
+            paths = paths[:-1]
+        if any(names_wrapper(p) for p in paths):
+            return True
+    return False
+
+
+def chain_has_wrapper(chain: list[tuple[str, str]]) -> bool:
+    """Whether a chain of instructions, in the order Docker runs them, leaves the wrapper's file in the image: some
+    COPY, ADD or RUN puts it, and a RUN that removes or moves it after (or as) it is put is refused, since this reader
+    does not follow the file past it (review R3-a8 of MA-109)."""
+    put = False
+    for keyword, args in chain:
+        puts = puts_wrapper(keyword, args)
+        if keyword == "RUN" and (put or puts) and removes_wrapper(args):
+            raise Refused(f"a RUN removes or moves {OTEL_WRAPPER} after it is put, which this reader does not follow")
+        put = put or puts
+    return put
 
 
 def puts_wrapper(keyword: str, args: str) -> bool:
-    """Whether a COPY, ADD or RUN puts a file at the wrapper's path."""
+    """Whether a COPY, ADD or RUN puts a file at the wrapper's path: a RUN's write only where the shell itself makes
+    it, outside its quotes (review R3-a8 of MA-109)."""
     if keyword in ("COPY", "ADD"):
         try:
             words = [str(w) for w in json.loads(args)] if args.startswith("[") else args.split()
@@ -659,16 +865,16 @@ def puts_wrapper(keyword: str, args: str) -> bool:
         named = any(s.rstrip("/").rsplit("/", 1)[-1] == OTEL_WRAPPER.rsplit("/", 1)[1] for s in sources)
         return dest == OTEL_WRAPPER or (dest.rstrip("/") == "/opt" and named)
     if keyword == "RUN":
-        command = shell_code(args)
+        command = shell_scan(args)[1]
         return any(write.search(command) for write in WRAPPER_WRITES)
     return False
 
 
 def dockerfile_has_wrapper(dockerfile: str) -> bool:
     """Whether the lambda target carries the OpenTelemetry wrapper: a COPY, ADD or RUN in its stage, or a stage it is
-    built FROM, puts a file at /opt/otel-instrument. The path in an ENV, a comment, or a RUN that only reads it is not
-    the file (review R2-f1 of MA-109)."""
-    return any(puts_wrapper(k, a) for k, a in stage_chain(dockerfile_stages(dockerfile), LAMBDA_TARGET))
+    built FROM, puts a file at /opt/otel-instrument, and no later RUN takes it away. The path in an ENV, a comment, a
+    quoted string, or a RUN that only reads it is not the file (review R2-f1 and R3-a8 of MA-109)."""
+    return chain_has_wrapper(stage_chain(dockerfile_stages(dockerfile), LAMBDA_TARGET))
 
 
 def dockerfile_env_holds(dockerfile: str) -> bool:
@@ -676,19 +882,36 @@ def dockerfile_env_holds(dockerfile: str) -> bool:
     stages = dockerfile_stages(dockerfile)
     for name, _, instructions in stages:
         sets = any(k == "ENV" and re.search(r"(?:^|\s)AWS_LAMBDA_EXEC_WRAPPER(?:=|\s|$)", a) for k, a in instructions)
-        if sets and not any(puts_wrapper(k, a) for k, a in stage_chain(stages, name)):
+        if sets and not chain_has_wrapper(stage_chain(stages, name)):
             return False
     return True
 
 
+# What lets a RUN carry on past a failed command under Docker's /bin/sh -c, outside the command's quotes: '||', ';',
+# a pipe, a background '&' (not '&&', not a '>&' redirect), '!', set +e and trap (review R3-a7 of MA-109).
+SWALLOWS = re.compile(r"\|\||;|(?<![|])\|(?![|])|(?<![&<>])&(?![&])|(?:^|\s)!\s|\bset\s+\+\w*e|\bset\s+\+o\s+errexit\b|\btrap\b")  # noqa: E501
+
+
 def dockerfile_imports(dockerfile: str) -> set[str]:
     """The modules the Dockerfile's `python3 -c "..."` checks import, by `import a.b` or `from a.b import c`: read from
-    RUN instructions alone, never a comment line, a RUN's shell comment, or a comment inside the Python."""
-    code = [
-        re.sub(r"#.*", "", found)
-        for keyword, args in dockerfile_instructions(dockerfile) if keyword == "RUN"
-        for found in re.findall(r'python3\s+-c\s+"([^"]*)"', shell_code(args))
-    ]  # fmt: skip
+    RUN instructions alone, never a comment line, a RUN's shell comment, or a comment inside the Python, and only in
+    the stages the lambda target is built from (a check in a stage it never builds checks nothing it runs). An import
+    check whose RUN can swallow its failure is refused (review R3-a7 of MA-109)."""
+    stages = dockerfile_stages(dockerfile)
+    reached = stages_reached(stages, LAMBDA_TARGET)
+    code: list[str] = []
+    for name, _, instructions in stages:
+        for keyword, args in instructions if name in reached else []:
+            if keyword != "RUN":
+                continue
+            command, masked, _ = shell_scan(args)
+            found = [re.sub(r"#.*", "", python) for python in re.findall(r'python3\s+-c\s+"([^"]*)"', command)]
+            if any(re.search(r"\bimport\b", python) for python in found) and SWALLOWS.search(masked):
+                raise Refused(
+                    "an import check's RUN can swallow its failure ('||', ';', a pipe, '&', '!', set +e or trap): a "
+                    "failed import must fail the build"
+                )
+            code += found
     joined = " ".join(code)
     return set(re.findall(r"\bimport\s+([\w.]+)", joined)) | set(re.findall(r"\bfrom\s+([\w.]+)\s+import\b", joined))
 
@@ -699,7 +922,7 @@ def image_contract(tf_files: dict[str, str], dockerfile: str) -> list[tuple[bool
     function, or one with no command, refuses."""
     imported = dockerfile_imports(dockerfile)
     if not imported:
-        raise Refused('the Dockerfile has no python3 -c "import ..." check')
+        raise Refused('the lambda target runs no python3 -c "import ..." check in a stage it is built from')
     wrapper = dockerfile_has_wrapper(dockerfile)
     out: list[tuple[bool, str]] = [(dockerfile_env_holds(dockerfile), DOCKERFILE_ENV_WRAPPER)]
     functions = 0
@@ -731,23 +954,89 @@ def image_check() -> int:
 
 
 def brace_spans(text: str, opening: str, closing: str) -> list[tuple[int, int]]:
-    """Every (open, close) index pair of one kind of bracket outside double-quoted strings."""
-    spans, stack, quoted, escaped = [], [], False, False
-    for i, ch in enumerate(text):
-        if quoted:
-            escaped = not escaped and ch == "\\"
-            quoted = escaped or ch != '"'
-        elif ch == '"':
-            quoted = True
+    """Every (open, close) index pair of one kind of bracket outside double-quoted strings, read as HCL reads them."""
+    spans: list[tuple[int, int]] = []
+    stack: list[int] = []
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch == '"':
+            i = string_end(text, i)
         elif ch == opening:
             stack.append(i)
         elif ch == closing:
             if not stack:
                 raise Refused(f"a {closing} closes nothing")
             spans.append((stack.pop(), i))
-    if stack or quoted:
+        i += 1
+    if stack:
         raise Refused(f"a {opening} or a string never closes")
     return spans
+
+
+def hcl_split(text: str) -> list[str]:
+    """An HCL list's or call's items, split at the commas outside strings and brackets; a trailing comma is allowed,
+    an empty item between two commas is refused."""
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i]
+        if ch == '"':
+            i = string_end(text, i)
+        elif ch in _CLOSERS:
+            i = hcl_close(text, i)
+        elif ch == ",":
+            parts.append(text[start:i].strip())
+            start = i + 1
+        i += 1
+    parts.append(text[start:].strip())
+    if parts and not parts[-1]:
+        parts.pop()
+    if any(not p for p in parts):
+        raise Refused("an empty item between two commas")
+    return parts
+
+
+def one_span(text: str, opening: str) -> bool:
+    """Whether text is exactly one bracketed expression: it opens with `opening` and the bracket closes at its end."""
+    return text.startswith(opening) and hcl_close(text, 0) == len(text) - 1
+
+
+def lifecycle_rule_objects(body: str) -> int:
+    """How many rule objects the lifecycle policy's `rules` writes (a for expression's object counts once), refusing
+    any rules expression that holds something but literal lists of objects and the one `[for i, x in [...] : {...}]`
+    form, alone or in concat(): a local, a variable, a module's output or any other function would add rules this
+    reader never sees (review R3-a6 of MA-109)."""
+    starts = [m.end() for m in re.finditer(r"\brules\s*=\s*", body)]
+    if len(starts) != 1:
+        raise Refused(f"the lifecycle policy sets rules {len(starts)} times, not once")
+    i = starts[0]
+    cannot = (
+        "the lifecycle rules are built from {!r}, not literal lists and a for expression: this reader cannot read it"
+    )
+    if body.startswith("concat(", i):
+        parts = hcl_split(body[i + 7 : hcl_close(body, i + 6)])
+    elif body.startswith("[", i):
+        parts = [body[i : hcl_close(body, i) + 1]]
+    else:
+        raise Refused(cannot.format(body[i : i + 40]))
+    objects = 0
+    for part in parts:
+        if not one_span(part, "["):
+            raise Refused(cannot.format(part[:40]))
+        inner = part[1:-1].strip()
+        if re.match(r"for\b", inner):
+            j = 0
+            while j < len(inner) and inner[j] != "{":
+                j = (string_end(inner, j) if inner[j] == '"' else hcl_close(inner, j) if inner[j] in "([" else j) + 1
+            if not one_span(inner[j:], "{"):
+                raise Refused(cannot.format(part[:40]))
+            objects += 1
+            continue
+        items = hcl_split(inner)
+        if not all(one_span(item, "{") for item in items):
+            raise Refused(cannot.format(part[:40]))
+        objects += len(items)
+    return objects
 
 
 def hcl_field(obj: str, name: str) -> str | None:
@@ -767,6 +1056,8 @@ def lifecycle_rules(text: str) -> list[dict[str, Any]]:
     if len(blocks) != 1:
         raise Refused(f"{ECR_FILE} has {len(blocks)} aws_ecr_lifecycle_policy blocks, not one")
     body = blocks[0][1]
+    if lifecycle_rule_objects(body) != len(re.findall(r"\brulePriority\b", body)):
+        raise Refused("a lifecycle rule sets no rulePriority, or sets it twice")
     objects, lists = brace_spans(body, "{", "}"), brace_spans(body, "[", "]")
     rules: list[dict[str, Any]] = []
     for m in re.finditer(r"\brulePriority\b", body):
@@ -846,6 +1137,213 @@ def ecr_check() -> int:
     results = ecr_contract((REPO / ECR_FILE).read_text())
     wrong = report(results)
     print(f"ecr check: {len(results)} checks, {wrong} wrong")
+    return 1 if wrong else 0
+
+
+# --- The shared-image deny and ci-image's trust, offline (review R3-a2 of MA-109) ------------------------------------
+
+Item = tuple[str, str, list[str], str]
+_IDENTIFIER = re.compile(r"[A-Za-z_][\w-]*")
+
+
+def hcl_items(body: str) -> list[Item]:
+    """The items of an HCL body, comments already out: ("arg", its name, [], its expression) for `name = expression`,
+    an expression running to the end of its line outside brackets and strings; ("block", its type, its labels, its
+    body) for `type "label" ... { ... }`. Anything else is refused."""
+    items: list[Item] = []
+    i, n = 0, len(body)
+    while i < n:
+        if body[i].isspace():
+            i += 1
+            continue
+        name = _IDENTIFIER.match(body, i)
+        if not name:
+            raise Refused(f"HCL this reader does not take: {body[i : i + 40]!r}")
+        i = name.end()
+        while i < n and body[i] in " \t":
+            i += 1
+        if body.startswith("=", i) and not body.startswith("==", i):
+            j = i + 1
+            while j < n and body[j] != "\n":
+                if body[j] in ")]}":
+                    raise Refused(f"{name.group()}'s expression closes what it did not open")
+                j = (string_end(body, j) if body[j] == '"' else hcl_close(body, j) if body[j] in _CLOSERS else j) + 1
+            expression = body[i + 1 : j].strip()
+            if not expression or expression.startswith("<<"):
+                raise Refused(f"{name.group()} has an expression this reader does not take")
+            items.append(("arg", name.group(), [], expression))
+            i = j
+            continue
+        labels = []
+        while i < n and body[i] == '"':
+            end = string_end(body, i)
+            labels.append(body[i + 1 : end])
+            i = end + 1
+            while i < n and body[i] in " \t":
+                i += 1
+        if not body.startswith("{", i):
+            raise Refused(f"HCL this reader does not take after {name.group()}")
+        close = hcl_close(body, i)
+        items.append(("block", name.group(), labels, body[i + 1 : close]))
+        i = close + 1
+    return items
+
+
+def hcl_arguments(items: list[Item], where: str) -> dict[str, str]:
+    """A body's arguments by name; one set twice is refused."""
+    found: dict[str, str] = {}
+    for kind, name, _, expression in items:
+        if kind == "arg":
+            if name in found:
+                raise Refused(f"{where} sets {name} twice")
+            found[name] = expression
+    return found
+
+
+def hcl_blocks(items: list[Item], kind: str) -> list[list[Item]]:
+    """Each nested block of one type in a body, as its own items."""
+    return [hcl_items(body) for k, name, _, body in items if k == "block" and name == kind]
+
+
+def hcl_string(expression: str | None, what: str) -> str:
+    """A literal string's text, as written between its quotes; anything else is refused."""
+    if expression is None or not expression.startswith('"') or string_end(expression, 0) != len(expression) - 1:
+        raise Refused(f"{what} is not a literal string this reader can read")
+    return expression[1:-1]
+
+
+def hcl_strings(expression: str | None, what: str) -> list[str]:
+    """A literal list of strings, each as written between its quotes. A list built from a reference, a function or a
+    for expression is refused: this reader cannot read what it would hold."""
+    if expression is None or not one_span(expression, "["):
+        raise Refused(f"{what} is built from a reference or a function this reader cannot read")
+    return [hcl_string(item, f"an item of {what}") for item in hcl_split(expression[1:-1])]
+
+
+def policy_documents(text: str, file: str) -> dict[str, list[Item]]:
+    """Each aws_iam_policy_document data block of a Terraform file, comments out, by its name. A dynamic block in one
+    is refused: it could add a statement this reader never sees."""
+    documents: dict[str, list[Item]] = {}
+    for kind, name, labels, body in hcl_items(strip_hcl_comments(text)):
+        if kind == "block" and name == "data" and labels[:1] == ["aws_iam_policy_document"]:
+            if len(labels) != 2 or labels[1] in documents:  # noqa: PLR2004
+                raise Refused(f"{file} has a policy document this reader cannot name once")
+            items = hcl_items(body)
+            if any(k == "block" and n == "dynamic" for k, n, _, _ in items):
+                raise Refused(f"{file}: data.aws_iam_policy_document.{labels[1]} has a dynamic block")
+            documents[labels[1]] = items
+    return documents
+
+
+def statement_sid(statement: list[Item], where: str) -> str | None:
+    sid = hcl_arguments(statement, where).get("sid")
+    return None if sid is None else hcl_string(sid, f"a statement's sid in {where}")
+
+
+def collapsed(expression: str | None) -> str:
+    return re.sub(r"\s+", "", expression or "")
+
+
+def denies_shared_images(statement: list[Item]) -> bool:
+    """The statement is a Deny of every shared-image action on the one repository, and nothing narrows it: no
+    condition, no NotAction or NotResource, no principal."""
+    where = f"guard_common's {GUARD_SID}"
+    args = hcl_arguments(statement, where)
+    return (
+        set(args) == {"sid", "effect", "actions", "resources"}
+        and not [k for k, *_ in statement if k == "block"]
+        and hcl_string(args["effect"], f"{where}'s effect") == "Deny"
+        and set(hcl_strings(args["actions"], f"{where}'s actions")) >= GUARD_ECR_ACTIONS
+        and hcl_strings(args["resources"], f"{where}'s resources") == [GUARD_ECR_REPOSITORY]
+    )
+
+
+def trusts_main_and_dev(document: list[Item]) -> bool:
+    """One statement, set by no other document: AssumeRoleWithWebIdentity for GitHub's provider alone, the audience
+    sts.amazonaws.com and the subjects main and the dev environment of this repository, each by StringEquals, and no
+    other condition."""
+    where = "ci_image_trust"
+    statements = hcl_blocks(document, "statement")
+    if hcl_arguments(document, where) or len(statements) != 1:
+        return False
+    statement = statements[0]
+    args = hcl_arguments(statement, where)
+    blocks = sorted(name for kind, name, _, _ in statement if kind == "block")
+    if set(args) - {"sid", "effect", "actions"} or "actions" not in args or blocks != ["condition", "condition", "principals"]:  # noqa: E501
+        return False
+    if "effect" in args and hcl_string(args["effect"], f"{where}'s effect") != "Allow":
+        return False
+    principals = hcl_arguments(hcl_blocks(statement, "principals")[0], f"{where}'s principals")
+    conditions: dict[str, tuple[str, list[str]]] = {}
+    for condition in hcl_blocks(statement, "condition"):
+        c = hcl_arguments(condition, f"{where}'s condition")
+        if set(c) != {"test", "variable", "values"}:
+            return False
+        variable = hcl_string(c["variable"], f"{where}'s condition variable")
+        conditions[variable] = (
+            hcl_string(c["test"], f"{where}'s condition test"),
+            sorted(hcl_strings(c["values"], f"{where}'s {variable} values")),
+        )
+    return (
+        hcl_strings(args.get("actions"), f"{where}'s actions") == ["sts:AssumeRoleWithWebIdentity"]
+        and set(principals) == {"type", "identifiers"}
+        and hcl_string(principals["type"], f"{where}'s principal type") == "Federated"
+        and collapsed(principals["identifiers"]) == "[data.aws_iam_openid_connect_provider.github.arn]"
+        and conditions == {
+            GITHUB_AUD: ("StringEquals", ["sts.amazonaws.com"]),
+            GITHUB_SUB: ("StringEquals", list(CI_IMAGE_SUBJECTS)),
+        }
+    )
+
+
+def guard_contract(guard_text: str, ecr_text: str) -> list[tuple[bool, str]]:
+    """The deny every guarded principal shares on the image repository, and ci-image's trust, as the Terraform writes
+    them (review R3-a2 of MA-109): what the plan check holds with credentials, held here with none, so a change that
+    lets ci-dev-deploy put an image or lets another workflow assume ci-image fails every gate."""
+    guards = policy_documents(guard_text, GUARD_FILE)
+    for name in ("guard_common", "guard_developer", "guard_dev"):
+        if name not in guards:
+            raise Refused(f"{GUARD_FILE} has no data.aws_iam_policy_document.{name}: the check read nothing")
+    common = hcl_blocks(guards["guard_common"], "statement")
+    named = [st for st in common if statement_sid(st, "guard_common") == GUARD_SID]
+    denies = len(named) == 1 and denies_shared_images(named[0])
+
+    # A statement of guard_developer's or guard_dev's own, or an override document, with a sid of guard_common's
+    # replaces it in the merged policy; a guard that stops sourcing guard_common loses all of it.
+    sids = [statement_sid(st, name) for name, doc in guards.items() for st in hcl_blocks(doc, "statement")]
+    common_sids = {statement_sid(st, "guard_common") for st in common} - {None}
+    arguments = {name: hcl_arguments(doc, name) for name, doc in guards.items()}
+    whole = (
+        all(collapsed(arguments[g].get("source_policy_documents")) == GUARD_COMMON_JSON for g in ("guard_developer", "guard_dev"))  # noqa: E501
+        and not {"source_policy_documents", "override_policy_documents"} & set(arguments["guard_common"])
+        and not any("override_policy_documents" in a for a in arguments.values())
+        and all(sids.count(sid) == 1 for sid in common_sids)
+    )
+
+    documents = policy_documents(ecr_text, ECR_FILE)
+    if "ci_image_trust" not in documents:
+        raise Refused(f"{ECR_FILE} has no data.aws_iam_policy_document.ci_image_trust: the check read nothing")
+    roles = [
+        hcl_arguments(hcl_items(body), "aws_iam_role.ci_image")
+        for kind, name, labels, body in hcl_items(strip_hcl_comments(ecr_text))
+        if kind == "block" and name == "resource" and labels == ["aws_iam_role", "ci_image"]
+    ]  # fmt: skip
+    takes = (
+        len(roles) == 1
+        and hcl_string(roles[0].get("name"), "aws_iam_role.ci_image's name") == CI_IMAGE_ROLE
+        and collapsed(roles[0].get("assume_role_policy")) == "data.aws_iam_policy_document.ci_image_trust.json"
+    )
+    return [
+        (denies, GUARD_DENIES_PUT),
+        (whole, GUARD_COMMON_WHOLE),
+        (takes and trusts_main_and_dev(documents["ci_image_trust"]), CI_IMAGE_TRUST_WRITTEN),
+    ]
+
+
+def guard_check() -> int:
+    results = guard_contract((REPO / GUARD_FILE).read_text(), (REPO / ECR_FILE).read_text())
+    wrong = report(results)
+    print(f"guard check: {len(results)} checks, {wrong} wrong")
     return 1 if wrong else 0
 
 
@@ -1678,7 +2176,7 @@ def selftest() -> int:
     expect("image: an import in a RUN's shell comment does not count", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(f'RUN python3 -c "import mypaisa_agent.api.app" # python3 -c "{handler_import}"\n')) == [f"m.tf: {handler_wrong}"])  # noqa: E501
     expect("image: an import in a comment inside the Python does not count", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(f'RUN python3 -c "import mypaisa_agent.api.app # {handler_import}"\n')) == [f"m.tf: {handler_wrong}"])  # noqa: E501
     expect("image: an import on a continued RUN line counts", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(f'RUN PYTHONPATH=/opt/pkg \\\n    python3 -c "import mypaisa_agent.api.app; {handler_import}"\n')) == [])  # noqa: E501
-    expect("image: a Dockerfile with no import check is refused", lambda: contract_wrong(GOOD_IMAGE_TF, "FROM x\n"), "no python3 -c")
+    expect("image: a Dockerfile with no import check is refused", lambda: contract_wrong(GOOD_IMAGE_TF, "FROM x AS lambda\n"), "no python3 -c")  # noqa: E501
     expect("image: a Dockerfile with no lambda stage is refused", lambda: contract_wrong(GOOD_IMAGE_TF, "FROM x AS build\n" + FIXTURE_IMPORT_CHECK), "no lambda stage")  # noqa: E501
     expect("image: a directive that changes the escape character is refused", lambda: dockerfile_instructions("# escape=`\nFROM x AS lambda\n"), "escape character")  # noqa: E501
     expect("image: a heredoc is refused", lambda: dockerfile_instructions("FROM x AS lambda\nRUN <<EOF\necho hi\nEOF\n"), "heredoc")  # noqa: E501
@@ -1688,6 +2186,59 @@ def selftest() -> int:
     expect("image: an image function with no handler is refused", lambda: contract_wrong('resource "aws_lambda_function" "z" {\n  package_type = "Image"\n}\n'), "names no handler")  # noqa: E501
     expect("image: a block that never closes is refused", lambda: contract_wrong(GOOD_IMAGE_TF.rsplit("}", 1)[0]), "never closes")  # noqa: E501
     expect("image: a /* */ comment is refused", lambda: contract_wrong("/* x */\n" + GOOD_IMAGE_TF), "opens a /* */ comment")
+
+    # Review R3-a7: imports count only from the stages the lambda target is built from, and an import check that can
+    # swallow its failure is refused. The repository's own Dockerfile, mutated: both passed the round-2 reader.
+    moved_check = mutated(repo_dockerfile, import_check, "").rstrip("\n") + "\nFROM build AS check\n" + import_check
+    swallowed = mutated(repo_dockerfile, import_check, import_check.rstrip("\n") + " || true\n")
+    handler_check = f'RUN python3 -c "{handler_import}"\n'
+    api_only = 'RUN python3 -c "import mypaisa_agent.api.app"\n'
+    expect("image: R3-a7 (1) the import check moved to a final FROM build AS check stage is refused", lambda: repo_wrong(moved_check), "runs no python3 -c")  # noqa: E501
+    expect("image: R3-a7 (2) '|| true' after the repository's import check is refused", lambda: repo_wrong(swallowed), "can swallow its failure")  # noqa: E501
+    expect("image: the handler's import in a stage the lambda target never builds is WRONG", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only) + f"FROM build AS check\n{handler_check}") == [f"m.tf: {handler_wrong}"])  # noqa: E501
+    expect("image: the handler's import in the stream stage alone is WRONG", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only) + f"FROM base AS stream\n{handler_check}") == [f"m.tf: {handler_wrong}"])  # noqa: E501
+    expect("image: an import in a stage the lambda target is built FROM counts", lambda: contract_wrong(GOOD_IMAGE_TF, f"FROM base AS build\n{FIXTURE_IMPORT_CHECK}FROM build AS lambda\n") == [])  # noqa: E501
+    expect("image: an import in a stage the lambda target mounts (RUN --mount from=) counts", lambda: contract_wrong(GOOD_IMAGE_TF, f"FROM base AS check\n{FIXTURE_IMPORT_CHECK}FROM base AS lambda\nRUN --mount=type=bind,from=check,source=/x,target=/y true\n") == [])  # noqa: E501
+    expect("image: an import in a stage COPY --from names by number counts", lambda: contract_wrong(GOOD_IMAGE_TF, f"FROM base\n{FIXTURE_IMPORT_CHECK}FROM base AS lambda\nCOPY --from=0 /opt/pkg /var/task\n") == [])  # noqa: E501
+    for name, tail in (("'; true'", "; true"), ("'| tee'", " | tee /tmp/log"), ("a background '&'", " & wait"), ("set +e first", None), ("'!' first", None)):  # noqa: E501
+        run = handler_check.rstrip("\n") + tail + "\n" if tail else handler_check.replace("RUN ", "RUN set +e && " if "set" in name else "RUN ! ", 1)  # noqa: E501
+        expect(f"image: an import check followed or led by {name} is refused", lambda r=run: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only + r)), "can swallow its failure")  # noqa: E501
+    for name, run in (("'&&' before it", "RUN true && " + handler_check[4:]), ("'2>&1' after it", handler_check.rstrip("\n") + " 2>&1\n")):  # noqa: E501
+        expect(f"image: an import check with {name} holds", lambda r=run: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only + r)) == [])  # noqa: E501
+    expect("image: a single-quoted backslash closes its quote, so the comment after it hides the import", lambda: contract_wrong(GOOD_IMAGE_TF, _dockerfile(api_only.rstrip("\n") + f" && echo '\\' # python3 -c \"{handler_import}\"\n")) == [f"m.tf: {handler_wrong}"])  # noqa: E501
+
+    # Review R3-a8: a later RUN that removes or moves the wrapper is refused; a write counts only outside quotes.
+    put = f"COPY --from=otel {OTEL_WRAPPER} {OTEL_WRAPPER}\n"
+    for name, later in (
+        ("rm -f the path", f"RUN rm -f {OTEL_WRAPPER}\n"),
+        ("rm of the quoted path", f'RUN rm -f "{OTEL_WRAPPER}"\n'),
+        ("mv of the path elsewhere", f"RUN mv {OTEL_WRAPPER} {OTEL_WRAPPER}.off\n"),
+        ("rm -rf /opt", "RUN rm -rf /opt\n"),
+        ("rm of a glob under /opt", "RUN rm -f /opt/otel-*\n"),
+        ("find /opt -delete", "RUN find /opt -name otel-instrument -delete\n"),
+        ("rm after '&&'", f"RUN true && rm {OTEL_WRAPPER}\n"),
+    ):
+        expect(f"image: R3-a8 a RUN after the wrapper's COPY by {name} is refused", lambda s=put + later: wrapper_seen(s), "removes or moves")  # noqa: E501
+    expect("image: R3-a8 a removal in a stage built FROM the one that put the wrapper is refused", lambda: dockerfile_has_wrapper(f"FROM base AS otel\nCOPY x {OTEL_WRAPPER}\nFROM otel AS lambda\nRUN rm {OTEL_WRAPPER}\n" + FIXTURE_IMPORT_CHECK), "removes or moves")  # noqa: E501
+    expect("image: R3-a8 ENV AWS_LAMBDA_EXEC_WRAPPER after the file is removed is refused", lambda: dockerfile_env_holds(_dockerfile(lambda_stage=f"{put}RUN rm {OTEL_WRAPPER}\n{env_line}")), "removes or moves")  # noqa: E501
+    for name, stage, seen in (
+        ("a removal before the COPY", f"RUN rm -f {OTEL_WRAPPER}\n{put}", True),
+        ("an echo that names rm after the COPY", f'{put}RUN echo "rm {OTEL_WRAPPER}"\n', True),
+        ("a mv onto the path", f"RUN mv /tmp/otel-instrument {OTEL_WRAPPER}\n", True),
+        ("a cp inside double quotes (R3-a8)", f'RUN echo "x; cp a {OTEL_WRAPPER};"\n', False),
+        ("a redirect inside single quotes (R3-a8)", f"RUN echo '> {OTEL_WRAPPER} '\n", False),
+        ("a redirect after a single-quoted backslash's comment (R3-a8)", f"RUN echo '\\' # > {OTEL_WRAPPER}\n", False),
+        ("a cp onto the quoted path, which this reader leaves unseen", f'RUN cp x "{OTEL_WRAPPER}"\n', False),
+    ):
+        expect(f"image: the wrapper by {name}: {'seen' if seen else 'not seen'}", lambda s=stage, w=seen: wrapper_seen(s) is w)  # noqa: E501
+    expect("image: a RUN whose quote never closes is refused", lambda: wrapper_seen("RUN echo 'abc\n"), "never closes")
+
+    # The HCL reader the ecr and guard checks share: strings as HCL reads them, heredocs kept, comments out.
+    expect("hcl: a # after an escaped quote is a comment", lambda: strip_hcl_comments('a = "x\\"" # "ecr:PutImage",') == 'a = "x\\"" ')  # noqa: E501
+    expect("hcl: a # inside a string, or inside a template's string, is not a comment", lambda: strip_hcl_comments('a = "x # ${f("#")}"') == 'a = "x # ${f("#")}"')  # noqa: E501
+    expect("hcl: a heredoc's lines are kept as written", lambda: strip_hcl_comments('a = <<-EOT\n  # " kept\n  EOT\nb = 1 # c') == 'a = <<-EOT\n  # " kept\n  EOT\nb = 1 ')  # noqa: E501
+    expect("hcl: a heredoc that never ends is refused", lambda: strip_hcl_comments("a = <<EOT\nx\n"), "heredoc never ends")  # noqa: E501
+    expect("hcl: a string that never closes on its line is refused", lambda: strip_hcl_comments('a = "x\nb = 1'), "never closes")  # noqa: E501
 
     # The repository's lifecycle keeps the image an environment runs (review R1-a1 and R2-a1 of MA-109): the
     # repository's own ecr.tf holds, and each mutated copy is WRONG or refused, as named. The old ledger check (a
@@ -1711,6 +2262,58 @@ def selftest() -> int:
     expect("ecr: a for expression this reader does not take is refused", lambda: ecr_wrong(mutated(ecr_text, 'for i, target in ["lambda", "stream"]', "for i, target in local.targets")), "does not take")  # noqa: E501
     expect("ecr: no lifecycle policy is refused", lambda: ecr_wrong(""), "not one")
     expect("ecr: a /* */ comment is refused", lambda: ecr_wrong("/* x */\n" + ecr_text), "opens a /* */ comment")
+
+    # Review R3-a6: rules this reader cannot see are refused, never skipped.
+    concat_open = "    rules = concat(\n"
+    for_close = '        action       = { type = "expire" }\n      }],\n    )'
+    expect("ecr: R3-a6 local.extra_rules added to concat is refused", lambda: ecr_wrong(mutated(ecr_text, concat_open, "    rules = concat(local.extra_rules,\n")), "this reader cannot read it")  # noqa: E501
+    expect("ecr: a var. list added to concat is refused", lambda: ecr_wrong(mutated(ecr_text, concat_open, "    rules = concat(var.more_rules,\n")), "this reader cannot read it")  # noqa: E501
+    expect("ecr: a module's output added to concat is refused", lambda: ecr_wrong(mutated(ecr_text, concat_open, "    rules = concat(module.x.rules,\n")), "this reader cannot read it")  # noqa: E501
+    expect("ecr: the rules built by another function is refused", lambda: ecr_wrong(mutated(ecr_text, concat_open, "    rules = flatten(\n")), "this reader cannot read it")  # noqa: E501
+    expect("ecr: a for expression with an if clause is refused", lambda: ecr_wrong(mutated(ecr_text, for_close, for_close.replace("}],", '} if target != ""],'))), "this reader cannot read it")  # noqa: E501
+    expect("ecr: a rule with no rulePriority is refused", lambda: ecr_wrong(mutated(ecr_text, "        rulePriority = 1\n", "")), "sets no rulePriority")  # noqa: E501
+    expect("ecr: an escaped quote in a rule's description holds", lambda: ecr_wrong(mutated(ecr_text, '"Untagged images go after a day"', '"Untagged images go \\"after\\" a day"')) == [])  # noqa: E501
+
+    # Review R3-a2: the shared-image deny and ci-image's trust, as the repository's own files write them, held offline;
+    # each mutated copy is WRONG or refused as named.
+    guard_text = (REPO / GUARD_FILE).read_text()
+
+    def guard_wrong(guard: str = guard_text, ecr: str = ecr_text) -> list[str]:
+        return [label for held, label in guard_contract(guard, ecr) if not held]
+
+    put_line = '      "ecr:PutImage",\n'
+    deny_head = f'    sid    = "{GUARD_SID}"\n    effect = "Deny"\n'
+    deny_actions = deny_head + "    actions = [\n"
+    deny_resources = '    ]\n    resources = ["arn:aws:ecr:*:${local.account_id}:repository/mypaisa"]\n'
+    guard_dev_head = 'data "aws_iam_policy_document" "guard_dev" {\n  source_policy_documents = [data.aws_iam_policy_document.guard_common.json]\n'  # noqa: E501
+    subjects = 'values   = ["${local.repo_subject}:ref:refs/heads/main", "${local.repo_subject}:environment:dev"]'
+    sub_test = '      test     = "StringEquals"\n      variable = "token.actions.githubusercontent.com:sub"'
+    aud_values = 'values   = ["sts.amazonaws.com"]'
+    trust_role = "assume_role_policy   = data.aws_iam_policy_document.ci_image_trust.json"
+    overriding = f'  statement {{\n    sid       = "{GUARD_SID}"\n    effect    = "Deny"\n    actions   = ["ecr:BatchDeleteImage"]\n    resources = ["*"]\n  }}\n'  # noqa: E501
+    expect("guard: the repository's own prod_guard.tf and ecr.tf hold", lambda: guard_wrong() == [])
+    expect("guard: R3-a2 ecr:PutImage taken out of the shared-image deny is WRONG", lambda: guard_wrong(mutated(guard_text, put_line, "")) == [GUARD_DENIES_PUT])  # noqa: E501
+    expect("guard: ecr:PutImage commented out of the deny is WRONG", lambda: guard_wrong(mutated(guard_text, put_line, "      # " + put_line.lstrip())) == [GUARD_DENIES_PUT])  # noqa: E501
+    expect("guard: ecr:BatchDeleteImage taken out of the deny is WRONG", lambda: guard_wrong(mutated(guard_text, '      "ecr:BatchDeleteImage",\n', "")) == [GUARD_DENIES_PUT])  # noqa: E501
+    expect("guard: the deny turned into an Allow is WRONG", lambda: guard_wrong(mutated(guard_text, deny_head, deny_head.replace('"Deny"', '"Allow"'))) == [GUARD_DENIES_PUT])  # noqa: E501
+    expect("guard: the deny on another repository is WRONG", lambda: guard_wrong(mutated(guard_text, deny_resources, deny_resources.replace("repository/mypaisa", "repository/other"))) == [GUARD_DENIES_PUT])  # noqa: E501
+    expect("guard: the deny narrowed by a condition is WRONG", lambda: guard_wrong(mutated(guard_text, deny_resources, deny_resources + '    condition {\n      test     = "Bool"\n      variable = "aws:ViaAWSService"\n      values   = ["true"]\n    }\n')) == [GUARD_DENIES_PUT])  # noqa: E501
+    expect("guard: the deny's statement gone is WRONG", lambda: guard_wrong(mutated(guard_text, deny_head, deny_head.replace(GUARD_SID, "DenySomethingElse"))) == [GUARD_DENIES_PUT])  # noqa: E501
+    expect("guard: R3-a2 the deny's actions built from a local are refused", lambda: guard_wrong(mutated(mutated(guard_text, deny_actions, deny_actions.replace("[", "concat(local.ecr_denies, [")), deny_resources, deny_resources.replace("    ]\n", "    ])\n", 1))), "built from a reference")  # noqa: E501
+    expect("guard: a statement of guard_dev's with the deny's sid is WRONG", lambda: guard_wrong(mutated(guard_text, guard_dev_head, guard_dev_head + overriding)) == [GUARD_COMMON_WHOLE])  # noqa: E501
+    expect("guard: guard_dev no longer sourcing guard_common is WRONG", lambda: guard_wrong(mutated(guard_text, guard_dev_head, guard_dev_head.replace("[data.aws_iam_policy_document.guard_common.json]", "[]"))) == [GUARD_COMMON_WHOLE])  # noqa: E501
+    expect("guard: an override document on guard_dev is WRONG", lambda: guard_wrong(mutated(guard_text, guard_dev_head, guard_dev_head + "  override_policy_documents = []\n")) == [GUARD_COMMON_WHOLE])  # noqa: E501
+    expect("guard: a dynamic statement in a guard is refused", lambda: guard_wrong(mutated(guard_text, guard_dev_head, guard_dev_head + '  dynamic "statement" {\n    for_each = []\n    content {}\n  }\n')), "has a dynamic block")  # noqa: E501
+    expect("guard: no guard_common is refused", lambda: guard_wrong(mutated(guard_text, 'data "aws_iam_policy_document" "guard_common" {', 'data "aws_iam_policy_document" "guard_shared" {')), "has no data.aws_iam_policy_document.guard_common")  # noqa: E501
+    expect("guard: R3-a2 ci-image trusted from pull requests too is WRONG", lambda: guard_wrong(ecr=mutated(ecr_text, subjects, subjects.replace('dev"]', 'dev", "${local.repo_subject}:pull_request"]'))) == [CI_IMAGE_TRUST_WRITTEN])  # noqa: E501
+    expect("guard: R3-a2 ci-image trusted from prod's environment too is WRONG", lambda: guard_wrong(ecr=mutated(ecr_text, subjects, subjects.replace('dev"]', 'dev", "${local.repo_subject}:environment:prod"]'))) == [CI_IMAGE_TRUST_WRITTEN])  # noqa: E501
+    expect("guard: ci-image trusted from prod's environment in place of dev is WRONG", lambda: guard_wrong(ecr=mutated(ecr_text, subjects, subjects.replace(":environment:dev", ":environment:prod"))) == [CI_IMAGE_TRUST_WRITTEN])  # noqa: E501
+    expect("guard: R3-a2 ci-image's subjects matched by StringLike is WRONG", lambda: guard_wrong(ecr=mutated(ecr_text, sub_test, sub_test.replace("StringEquals", "StringLike"))) == [CI_IMAGE_TRUST_WRITTEN])  # noqa: E501
+    expect("guard: ci-image for another audience is WRONG", lambda: guard_wrong(ecr=mutated(ecr_text, aud_values, aud_values.replace("sts.amazonaws.com", "sts.amazonaws.com.evil"))) == [CI_IMAGE_TRUST_WRITTEN])  # noqa: E501
+    expect("guard: ci-image's subjects built from a local are refused", lambda: guard_wrong(ecr=mutated(ecr_text, subjects, "values   = local.ci_image_subjects")), "built from a reference")  # noqa: E501
+    expect("guard: ci-image taking another trust is WRONG", lambda: guard_wrong(ecr=mutated(ecr_text, trust_role, "assume_role_policy   = data.aws_iam_policy_document.other.json")) == [CI_IMAGE_TRUST_WRITTEN])  # noqa: E501
+    expect("guard: a second statement in ci-image's trust is WRONG", lambda: guard_wrong(ecr=mutated(ecr_text, 'data "aws_iam_policy_document" "ci_image_trust" {\n', 'data "aws_iam_policy_document" "ci_image_trust" {\n  statement {\n    actions = ["sts:TagSession"]\n  }\n')) == [CI_IMAGE_TRUST_WRITTEN])  # noqa: E501
+    expect("guard: a /* */ comment is refused", lambda: guard_wrong("/* x */\n" + guard_text), "opens a /* */ comment")
     print(f"guard check selftest: {failures} failure(s)")
     return 1 if failures else 0
 
@@ -1728,6 +2331,11 @@ def main() -> int:
             return ecr_check()
         except Refused as exc:
             sys.exit(f"ecr check: {exc}")
+    if sys.argv[1:] == ["guard"]:
+        try:
+            return guard_check()
+        except Refused as exc:
+            sys.exit(f"guard check: {exc}")
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     try:

@@ -11,12 +11,19 @@
 - the table's TTL: built in code (`infra/modules/mypaisa/main.tf`, `scripts/local/aws.py`;
   `backend/tests/local/test_table_definition.py`); live on dev once the release applies it;
 - MA-415's identities: built (`infra/bootstrap/roles.tf`: `mypaisa-owner`, the agents' read-only role and
-  `mypaisa-admin`; the cases in `scripts/infra_guard_check.py`), applied on 13 Dec 2026. Root's retirement is in progress, not done: until steps 0 to 7 of `infra/README.md`, "The first time", are done, `agent-toolkit` holds root's keys on the laptop, and agents and the AWS MCP act as root.
+  `mypaisa-admin`; the cases in `scripts/infra_guard_check.py`), applied on 13 Dec 2026. Root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`. Root's retirement is in progress, not done (`infra/README.md`, "The first time"): until step 0, `agent-toolkit` holds root's keys and agents and the AWS MCP act as root; until step 7, root's keys stay on the laptop.
 - the local api's role: built in code (`infra/modules/mypaisa/local_api_role.tf`; the cases in `scripts/infra_guard_check.py`: it trusts the developer role alone, carries no managed policy, and reaches only the laptop's pool and its key); live on dev once
   the release applies it. Its start-up check and `stack.sh`'s Cognito mode are Planned (MA-417);
 - MA-347's digest passing: built (`scripts/release.py image-digest`, `.github/workflows/release.yml`; the
   `image-digest` cases in `python3 scripts/release.py selftest`): the release gives dev's plan the digest of the
   `lambda` image CI's Images job pushed for the same commit;
+- the image keep (MA-109's review, R1-a1 and R2-a2): built (`scripts/release.py image-keep` and the dev job's keep step
+  in `.github/workflows/release.yml`; the `live-` lifecycle rule in `infra/bootstrap/ecr.tf`, keeping the last fifty
+  images an environment ran; `mypaisa-ci-image`'s trust of the `dev` environment, `infra/bootstrap/ecr.tf`; the guard's
+  `ecr:PutImage` deny for every guarded principal, `ci-dev-deploy` included, `infra/bootstrap/prod_guard.tf`; the
+  `image-keep` and wiring cases in `python3 scripts/release.py selftest`, `scripts/infra_guard_check.py ecr` and the
+  guard check's ci-image trust and simulator cases). The bootstrap half was applied on 13 Dec 2026; the release runs the
+  keep once PR #214 merges. The dev job tags the image `live-dev-<sha>` as `mypaisa-ci-image`; what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model F-N);
 - the probe: retired in code (`infra/dev/main.tf` sets `probe = false`); the next dev apply removes it. No check holds
   it.
 
@@ -63,7 +70,7 @@ provider, with nothing redesigned.
 | MA-172 (web) | Sign out of this browser deletes its session and clears the cookie. Sign out everywhere moves the member's session epoch, with an audit row. Leaving the household stays in MA-172's later part. |
 | MA-416 (N1): claim links | The owner links each member of a seeded database to their own Google account with a single-use, 30-minute claim link that he makes himself. One Google account can never hold two members of one database. Each link is audited. |
 | MA-417 (N2): laptop modes | `MYPAISA_LOCAL_AUTH=stub|cognito`. Stub mode starts only on a table that carries household-v5's seed marker, never with `--owner` and never with AWS credentials. Cognito mode has no stub route. Five planted tests prove these (section 6.6) [S9]. |
-| MA-415 (N3): identities | Root is retired from daily use. The owner has a human identity with MFA and no access key, agents have a read-only role, `mypaisa-admin` is the break-glass role for `infra/bootstrap` alone, and the local api has its own narrow role, which it checks it is running as when it starts [S10]. |
+| MA-415 (N3): identities | The laptop and its agents never use root. The owner has a human identity with MFA and no access key, agents have a read-only role, `mypaisa-admin` is the break-glass role for `infra/bootstrap` alone, and the local api has its own narrow role, which it checks it is running as when it starts [S10]. |
 | MA-266 (part), MA-144, MA-73 | On AWS dev, `dashboard-dev.mypaisapp.com` serves the web app, and `/v1/*` reaches the api Lambda through CloudFront. A member signs in there the same way. |
 | MA-268 (part) | Dev's smoke checks that `/v1/auth/local` answers 404, that a request with no session gets a 401, and that `/docs` is not served. |
 
@@ -78,7 +85,7 @@ provider, with nothing redesigned.
 - The order is web end to end first: Cognito, the authorizer, web sign-in, sign-out, then dev on AWS.
 - The owner makes the Google OAuth clients himself, from exact steps.
 - 13 Dec: every recommendation in section 14 accepted ("Accept all"), the laptop on
-  `https://local.dashboard-dev.mypaisapp.com`, served on the standard HTTPS port, 443, and root retired first.
+  `https://local.dashboard-dev.mypaisapp.com`, served on the standard HTTPS port, 443; Arun: retire root first, before any apply of the sign-in work.
 
 ### 1.3 Where this design differs from ARCHITECTURE §4.5, §8.4, §13 and §17.2
 
@@ -115,6 +122,8 @@ REST API, throttled by method in its stage settings, and section 13 prices a RES
   pieces: the broker, the session store, the epoch, the identity index and the claim's single-use transaction.
 - **Prod.** Prod's pool, its Google client and its broker key come with the first release that ships the web app to
   prod (OQ-12).
+- **Sign in with Apple in a browser** (MA-419): section 9's slot, once the Apple Developer membership exists (MA-162).
+  Until then Apple's button is hidden (OQ-4).
 - **The stream** (§19.5, MA-30, MA-195): the stream opening reads the same session; its 60-second re-check is MA-30's.
 
 ## 2. The shape
@@ -463,7 +472,7 @@ There is one function per pool because a function's environment cannot name its 
 cycle.
 
 The role (least privilege) has `ssm:GetParameter` on its one broker key parameter, which the account's `aws/ssm` key
-decrypts. It has nothing else: no DynamoDB, no Cognito admin, no network beyond SSM.
+decrypts. It has nothing else: no DynamoDB, no Cognito admin, no AWS call beyond SSM.
 
 The permission is `aws_lambda_permission` with principal `cognito-idp.amazonaws.com`, `source_arn` = the pool's ARN
 [S10], and `qualifier = "live"`. The pool points at the `live` alias, which `scripts/release.py lambdas publish`
@@ -478,7 +487,7 @@ apply removes it, since the broker triggers are the first real functions (MA-231
 The code lives in `backend/src/mypaisa_agent/handlers/cognito.py`: built in code
 (`backend/src/mypaisa_agent/handlers/cognito.py`, `identity/broker.py`; `backend/tests/unit/test_cognito_triggers.py`,
 `test_identity_broker.py`); live on dev once the release applies it. It imports only `identity/broker.py` and boto3's
-SSM client, never FastAPI. The key is read at cold start and kept in memory for 10 minutes.
+SSM client, never FastAPI; import-linter refuses requests, urllib, urllib3, http, httpx, httpcore, h11, websockets, ssl and socket. The key is read at cold start and kept in memory for 10 minutes.
 
 | Trigger | Does |
 | --- | --- |
@@ -489,7 +498,8 @@ SSM client, never FastAPI. The key is read at cold start and kept in memory for 
 `identity/broker.py` is the one place that builds the MAC string. The api's broker and the trigger import the same
 function, so the two can never drift apart.
 
-**The 5-second limit.** The trigger makes one SSM call at cold start and does nothing else on the network. The
+**The 5-second limit.** The trigger makes one SSM call at cold start. It reaches no other host by its own imports:
+import-linter refuses requests, urllib, urllib3, http, httpx, httpcore, h11, websockets, ssl and socket (boto3 reaches the network inside its own package, which import-linter does not follow). The
 done-check measures a cold Define, Create and Verify sequence on dev and records it. The bar is under 1.5 s at p95,
 cold. If an image cold start is ever too slow, the fallback is a zip of `handlers/` and `identity/broker.py` alone
 (standard library and boto3 only), which the release would then also publish.
@@ -601,7 +611,7 @@ Three packages are new under `mypaisa_agent/`:
 
 | Package | Holds | May import | Contract (each proved by a planted import, lesson 65) |
 | --- | --- | --- | --- |
-| `identity/` | Pure checks: `google.py` (claims of a decoded token against settings passed in), `webauthn.py` (wrappers over py_webauthn), `broker.py` (the MAC), `secrets.py` (random values and their hashes, usernames) | `domain`, PyJWT, `webauthn`, `cryptography`, the standard library | imports no `api`, `services`, `repositories`, `registry`, `gateways`, `core`, `seed`, `handlers`, boto3 or FastAPI; nothing in it does I/O |
+| `identity/` | Pure checks: `google.py` (claims of a decoded token against settings passed in), `webauthn.py` (wrappers over py_webauthn), `broker.py` (the MAC), `secrets.py` (random values and their hashes, usernames) | `domain`, PyJWT, `webauthn`, `cryptography`, the standard library | imports no `api`, `services`, `repositories`, `registry`, `gateways`, `core`, `seed`, `handlers`, boto3 or FastAPI; nothing in it does I/O: import-linter refuses requests, urllib, urllib3, http, httpx, httpcore, h11, websockets, ssl and socket |
 | `gateways/` | Adapters to services outside the table: `cognito.py` (InitiateAuth, RespondToAuthChallenge, RevokeToken; AdminCreateUser, AdminGetUser, AdminSetUserPassword; the caller check), `ssm.py` (the broker key), `google_keys.py` (JWKS over HTTPS, cached) | `domain`, `repositories`, `core`, boto3, the standard library | never imports `api`, `services`, `registry`, `seed` or `handlers`. Only the composition roots import it: `api/container.py` and `handlers/*` |
 | `handlers/` | The Lambda entry points: `cognito.py` now, `api.py` with MA-266 | anything a composition root may import | nothing imports `handlers` |
 
@@ -851,9 +861,11 @@ the owner with his `mypaisa-dev` profile. Writing into dev only through the seed
 ## 7. AWS dev: what has to exist, in order
 
 0. **The bootstrap apply, before any dev apply** (section 10, step B; MA-415, OQ-14): `mypaisa-owner` with MFA, the
-   agents' read-only role and `mypaisa-admin`. Root applied bootstrap twice on 13 Dec 2026 (the MA-415 apply and the review's re-apply); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`.
-   Root's retirement is in progress, not done: until steps 0 to 7 of `infra/README.md`, "The first time", are done, `agent-toolkit` holds root's keys on the laptop, and agents and the AWS MCP act as root. The owner also makes the Google client (MA-143, section 10, step C).
+   agents' read-only role and `mypaisa-admin`; and, from the round-2 re-apply for MA-109's review, built and applied on
+   13 Dec 2026, `ci-dev-deploy` denied `ecr:PutImage` again and `mypaisa-ci-image` trusting `main`'s branch and the `dev` environment, which allows only `main`. Root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`.
+   Root's retirement is in progress, not done (`infra/README.md`, "The first time"): until step 0, `agent-toolkit` holds root's keys and agents and the AWS MCP act as root; until step 7, root's keys stay on the laptop. The owner also makes the Google client (MA-143, section 10, step C).
 1. **PR 1 merges.** CI's Images job pushes `lambda-<sha>`. The release's dev job:
+   - tags the image `live-dev-<sha>` as `mypaisa-ci-image` (what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model F-N));
    - applies `dev-secrets`, which makes the two broker-key placeholders;
    - applies `dev` with `-var lambda_image_digest`: the two pools, their web clients, the two auth functions and their
      `live` aliases, the local api role, the table's TTL, and no probe;
@@ -987,7 +999,8 @@ draws them, in MA-331's round or MA-185's own. The owner picks, and only then is
 
 ## 9. The Apple slot: exactly what is added later
 
-Nothing here is redesigned. Each item below is an addition.
+Nothing here is redesigned. Each item below is an addition, built by MA-419 (Sign in with Apple in a browser) once the
+Apple Developer membership exists (MA-162).
 
 - **The owner (MA-162).**
   - Join the Apple Developer Program.
@@ -1038,8 +1051,8 @@ cannot drift. In short:
 - There is `mypaisa-admin`, the break-glass role (`AdministratorAccess`, MFA required, one hour, used only to apply
   `infra/bootstrap`, assumable by `mypaisa-owner` with MFA in the last hour, from its CLI sign-in on this laptop or its console session).
 - Root's acts: the bootstrap applies (step 1) and proving the guard (step 2), the owner's password and MFA device in
-  the IAM console (step 3), and deleting its own access keys (step 7); then no more. Root applied bootstrap twice on 13 Dec 2026 (the MA-415 apply and the review's re-apply); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`.
-  Root's retirement is in progress, not done: until steps 0 to 7 of `infra/README.md`, "The first time", are done, `agent-toolkit` holds root's keys on the laptop, and agents and the AWS MCP act as root.
+  the IAM console (step 3), and deleting its own access keys (step 7); then no more. Root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`.
+  Root's retirement is in progress, not done (`infra/README.md`, "The first time"): until step 0, `agent-toolkit` holds root's keys and agents and the AWS MCP act as root; until step 7, root's keys stay on the laptop.
 
 **C. Google Cloud: the dev web client** (MA-143).
 
@@ -1114,7 +1127,7 @@ The estimates are build days. "Estimate now" is `docs/roadmap.json`'s figure on 
 | MA-185 | The sign-in routes and services, Google and passkey, the web's sign-in, the stub out of the app, the drawn states | 4 | 4 |
 | MA-172 | Sign out of this browser and everywhere, on the web (leaving stays) | 2 | 0.5 for this part |
 | **MA-416** (N1) | "Each member of a seeded database is linked to their own Google account by a single-use claim link the owner makes": the claim item, the seed's `claim`, the `/claim` page, the email guard, the owner-first rule | 1.5 | 1.5 |
-| **MA-417** (N2) | "On the laptop, sign-in has a stub mode for tests only and a Cognito mode for people, and the stub can never reach the owner's database, a build or AWS": the modes, the marker, the five planted tests | 1.5 | 1.5 |
+| **MA-417** (N2) | "On the laptop, sign-in has a stub mode for tests only and a Cognito mode for people, and the stub can never reach the owner's database, a build or AWS": the modes, the marker, the five planted tests | 2 | 1.5 |
 | **MA-415** (N3) | "The laptop and its agents never use root: the owner's own identity with MFA, the agents' read-only role and the local api's narrow role" | 0.5 | 0.5 |
 | MA-266 | The api Lambda's Mangum handler | 0 | 0.5 |
 | MA-144 | The REST API, `api-dev`, its method throttling, and CloudFront's `/v1/*` | 1 | 1.5 |
@@ -1208,7 +1221,7 @@ Plan-sync and the security scan run on the owner's yes, in the one question. Thi
 | **The broker key**, the one new secret | Whoever holds K can mint Cognito sign-ins for that pool | SecureString, write-only placeholder, put by hand; the trigger fails closed on the placeholder; never logged (a log-scan test); one key per pool (OQ-1) |
 | **`/v1/*` through CloudFront** | A cached response carrying `Set-Cookie` would sign one member in as another | CachingDisabled; `no-store` from the api; the smoke checks both |
 | **The stub's walls** | A stub reaching the owner's figures, a build or AWS | Section 6.4's four refusals and the five planted tests |
-| **The first release that ships a Lambda** (MA-347) | A broken trigger stops every sign-in | The pool points at `live`; the release rolls the aliases back on a failed smoke; the smoke calls the trigger |
+| **The first release that ships a Lambda** (MA-347) | A broken trigger stops every sign-in | The pool points at `live`; the release rolls the aliases back on a failed smoke; a smoke that calls the trigger is Planned (MA-420) |
 | **Cognito's 5-second trigger limit** | A slow cold start fails a sign-in | One SSM call, 1024 MB, no FastAPI import; the cold timing is measured and recorded; a zip fallback |
 | **The audit head** | Two sign-ins at once contend for it | The unit of work retries on `AuditChainMismatchError`, as for every write |
 
@@ -1234,7 +1247,7 @@ The prices are AWS's published ones on 13 Dec 2026, in us-east-1, and are not ch
 
 ## 14. Open questions for the owner
 
-**Decided, 13 Dec 2026.** Arun accepted every recommendation below ("Accept all"). OQ-3 with one change: the laptop serves `https://local.dashboard-dev.mypaisapp.com` on the standard HTTPS port, 443, not 5173 (his words: "I want option A, but use https port, not 5173"). OQ-14: root is to be retired first; until `infra/README.md` steps 3 to 7 are done, root still applies bootstrap (twice so far, 13 Dec 2026).
+**Decided, 13 Dec 2026.** Arun accepted every recommendation below ("Accept all"). OQ-3 with one change: the laptop serves `https://local.dashboard-dev.mypaisapp.com` on the standard HTTPS port, 443, not 5173 (his words: "I want option A, but use https port, not 5173"). OQ-14: Arun: retire root first, before any apply of the sign-in work. Root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`.
 
 Each has a recommendation. "[S]" marks a question the security review raised.
 
