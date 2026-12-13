@@ -112,7 +112,7 @@ REST API, throttled by method in its stage settings, and section 13 prices a RES
 ### 1.4 What is left out, and where it goes (lesson 54)
 
 - **iOS** (MA-168): bearer Cognito tokens from a separate iOS app client, checked against the pool's JWKS by a
-  second path in `CurrentMember`. MA-75's summary names "the access token or the session cookie". This design builds
+  second path in `CurrentMember`. MA-75's summary used to name "the access token or the session cookie". This design builds
   the cookie half and leaves the bearer half to MA-168, with the slot named (section 5.6). The lead records the
   narrowing on MA-75 and on MA-168.
 - **The new-device notice and `Device` rows** (MA-76, MA-102): they need push and the chat. The session item records
@@ -120,7 +120,7 @@ REST API, throttled by method in its stage settings, and section 13 prices a RES
 - **The second check** (MA-76), **adding a second sign-in from You** (MA-77), **the owner signing out or pausing
   others** (MA-102), **leaving** (MA-172's later part) and **owner-made join invites** (MA-32). Each uses this design's
   pieces: the broker, the session store, the epoch, the identity index and the claim's single-use transaction.
-- **Prod.** Prod's pool, its Google client and its broker key come with the first release that ships the web app to
+- **Prod** (MA-418). Prod's pool, its Google client and its broker key come with the first release that ships the web app to
   prod (OQ-12).
 - **Sign in with Apple in a browser** (MA-419): section 9's slot, once the Apple Developer membership exists (MA-162).
   Until then Apple's button is hidden (OQ-4).
@@ -498,8 +498,8 @@ SSM client, never FastAPI; import-linter refuses requests, urllib, urllib3, http
 `identity/broker.py` is the one place that builds the MAC string. The api's broker and the trigger import the same
 function, so the two can never drift apart.
 
-**The 5-second limit.** The trigger makes one SSM call at cold start. It reaches no other host by its own imports:
-import-linter refuses requests, urllib, urllib3, http, httpx, httpcore, h11, websockets, ssl and socket (boto3 reaches the network inside its own package, which import-linter does not follow). The
+**The 5-second limit.** The trigger makes one SSM call at cold start. Its imports are limited:
+import-linter refuses requests, urllib, urllib3, http, httpx, httpcore, h11, websockets, ssl and socket (boto3 reaches the network inside its own package, which import-linter does not follow; other standard-library modules that open connections (asyncio, smtplib, ftplib, xmlrpc) are not refused, and the role, not the contract, keeps boto3 to its one SSM key). The
 done-check measures a cold Define, Create and Verify sequence on dev and records it. The bar is under 1.5 s at p95,
 cold. If an image cold start is ever too slow, the fallback is a zip of `handlers/` and `identity/broker.py` alone
 (standard library and boto3 only), which the release would then also publish.
@@ -611,7 +611,7 @@ Three packages are new under `mypaisa_agent/`:
 
 | Package | Holds | May import | Contract (each proved by a planted import, lesson 65) |
 | --- | --- | --- | --- |
-| `identity/` | Pure checks: `google.py` (claims of a decoded token against settings passed in), `webauthn.py` (wrappers over py_webauthn), `broker.py` (the MAC), `secrets.py` (random values and their hashes, usernames) | `domain`, PyJWT, `webauthn`, `cryptography`, the standard library | imports no `api`, `services`, `repositories`, `registry`, `gateways`, `core`, `seed`, `handlers`, boto3 or FastAPI; nothing in it does I/O: import-linter refuses requests, urllib, urllib3, http, httpx, httpcore, h11, websockets, ssl and socket |
+| `identity/` | Pure checks: `google.py` (claims of a decoded token against settings passed in), `webauthn.py` (wrappers over py_webauthn), `broker.py` (the MAC), `secrets.py` (random values and their hashes, usernames) | `domain`, PyJWT, `webauthn`, `cryptography`, the standard library | imports no `api`, `services`, `repositories`, `registry`, `gateways`, `core`, `seed`, `handlers`, boto3 or FastAPI; import-linter refuses requests, urllib, urllib3, http, httpx, httpcore, h11, websockets, ssl and socket |
 | `gateways/` | Adapters to services outside the table: `cognito.py` (InitiateAuth, RespondToAuthChallenge, RevokeToken; AdminCreateUser, AdminGetUser, AdminSetUserPassword; the caller check), `ssm.py` (the broker key), `google_keys.py` (JWKS over HTTPS, cached) | `domain`, `repositories`, `core`, boto3, the standard library | never imports `api`, `services`, `registry`, `seed` or `handlers`. Only the composition roots import it: `api/container.py` and `handlers/*` |
 | `handlers/` | The Lambda entry points: `cognito.py` now, `api.py` with MA-266 | anything a composition root may import | nothing imports `handlers` |
 
@@ -863,7 +863,9 @@ the owner with his `mypaisa-dev` profile. Writing into dev only through the seed
 0. **The bootstrap apply, before any dev apply** (section 10, step B; MA-415, OQ-14): `mypaisa-owner` with MFA, the
    agents' read-only role and `mypaisa-admin`; and, from the round-2 re-apply for MA-109's review, built and applied on
    13 Dec 2026, `ci-dev-deploy` denied `ecr:PutImage` again and `mypaisa-ci-image` trusting `main`'s branch and the `dev` environment, which allows only `main`. Root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`.
-   Root's retirement is in progress, not done (`infra/README.md`, "The first time"): until step 0, `agent-toolkit` holds root's keys and agents and the AWS MCP act as root; until step 7, root's keys stay on the laptop. The owner also makes the Google client (MA-143, section 10, step C).
+   Root's retirement is in progress, not done (`infra/README.md`, "The first time"): until step 0, `agent-toolkit` holds root's keys and agents and the AWS MCP act as root; until step 7, root's keys stay on the laptop. The owner also makes the Google client (MA-143, section 10, step C). OQ-14's "before PR 1's applies" means the applies made
+   from the laptop: PR #214 merges without waiting for steps 3 to 7, CI applies dev, and root is retired afterwards
+   (Arun, 13 Dec 2026: "Merge, don't wait").
 1. **PR 1 merges.** CI's Images job pushes `lambda-<sha>`. The release's dev job:
    - tags the image `live-dev-<sha>` as `mypaisa-ci-image` (what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model F-N));
    - applies `dev-secrets`, which makes the two broker-key placeholders;

@@ -18,7 +18,7 @@ that lacks it raises, loudly. What the caller sends (the username, the answer) i
 refused, never raised on, so no caller can trip the errors alarm. `clientMetadata` is never read.
 
 The key is read from SSM at the first Verify of a container and kept for 10 minutes; boto3 is loaded only then, so the
-import and Define and Create stay fast inside Cognito's fixed 5 seconds. Nothing else reaches the network, and nothing
+import and Define and Create stay fast inside Cognito's fixed 5 seconds. It makes no other call of its own, and nothing
 is written or consumed, since Cognito may retry a trigger: C is fresh per session, and Define allows one answer.
 
 RunRecord: Planned, MA-29. Until it lands, each call logs one structured line (the trace id, the trigger, the verdict),

@@ -127,7 +127,7 @@ Yours:
   `/mypaisa-agent/prod/anthropic/api_key`. The Max 20x plan's monthly API
   credit ($200) then pays for every model call; it covers the Messages API
   and Batches, not Claude Code, and expires each cycle without rolling over.
-- **Google's clients (MA-143),** for MA-109's and MA-185's sign-in: each
+- **Google's clients (MA-143),** for MA-185's and MA-168's sign-in: each
   environment's Google iOS client and dev's Google web client, ids in reviewed
   code; prod's web client with MA-418; Sign in with Apple's ids with MA-162. Any Gmail
   account can own the Google Cloud project, no billing account is needed, and
@@ -1122,9 +1122,11 @@ arrives from phase 2.
   mode); a stub mode stays for automated tests on household-v5 only, and can
   never reach the owner's database, a build or AWS (Arun, 13 Dec 2026: "ignore
   all other stubbings for Login/Logout and Home and assets page").
-- **Prod's Cognito pool (MA-418):** prod's pool, app client, Google web client and broker key come
-  with the first release that ships the web app to prod, through the release
-  workflow after Arun's approval (OQ-12, 13 Dec 2026).
+- **Prod's Cognito pool (MA-418):** prod's pool, app client and the broker key's
+  parameter come with the first release that ships the web app to prod, through
+  the release workflow after Arun's approval; Arun makes prod's Google web client
+  in the console (its id in reviewed code) and puts the key's value by hand
+  (OQ-12, 13 Dec 2026).
 - **Sign in with Apple in a browser (MA-419):** once the Apple Developer
   membership exists (MA-162), the api checks Apple's token and runs the broker,
   and the sign-in page shows Apple's button; hidden until then (OQ-4).

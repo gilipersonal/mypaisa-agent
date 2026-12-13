@@ -1,4 +1,4 @@
-# The one ECR repository the Lambda images live in, and the role that alone pushes to it (ARCHITECTURE §17.4, MA-237).
+# The one ECR repository the Lambda images live in, and the CI role that pushes to it (ARCHITECTURE §17.4, MA-237).
 #
 # Shared by dev and prod, so prod runs the very digest dev tested; that is why it lives here, beside the roles, and
 # not in either environment's root. The images are built on GitHub's free ubuntu-24.04-arm runner (the repository is

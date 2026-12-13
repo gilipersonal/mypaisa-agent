@@ -41,9 +41,9 @@ resource "aws_iam_role_policy" "developer_guard" {
   policy = data.aws_iam_policy_document.guard_developer.json
 }
 
-# --- Root retired from daily use: the owner's identity, the agents' role, the break-glass admin (N3, MA-415) ---------
+# --- Retiring root from daily use: the owner's identity, the agents' role, the break-glass admin (N3, MA-415) ---------
 #
-# Arun, 13 Dec 2026 (auth-design.md OQ-14: "Accept all"; root is retired first). mypaisa-owner is the one human
+# Arun, 13 Dec 2026 (auth-design.md OQ-14: "Accept all"; Arun: retire root first, before any apply of the sign-in work). mypaisa-owner is the one human
 # identity. Terraform makes the user and its rights, never a password or an access key: Arun sets the console password
 # and assigns the MFA device himself, from the root console, once, so neither reaches state; the CLI signs in as the
 # user with `aws login` (CLI 2.32 or later), which mints short-lived credentials from the console sign-in, so no

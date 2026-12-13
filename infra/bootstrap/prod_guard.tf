@@ -158,7 +158,7 @@ data "aws_iam_policy_document" "guard_common" {
   }
 
   # The image repository is shared with prod, which runs a digest from it (MA-237): dev's principals may pull from it,
-  # but never put an image in it, take one out or change what keeps them. Only mypaisa-ci-image puts (ecr.tf), the
+  # but never put an image in it, take one out or change what keeps them. Of dev's principals and the CI roles only mypaisa-ci-image puts (ecr.tf), the
   # release's live-dev-<sha> tag included (review R2-a2 of MA-109): ECR has no condition key for an image's tag, so a
   # put open to ci-dev-deploy, which runs every dev apply, could take a future lambda-<sha> tag first (CI's first
   # attempt fails on an existing tag) or fill the target's last five. Bootstrap's apply sets the rest.

@@ -232,8 +232,8 @@ by its first release), and steps 5 and 6 put dev's values in. The Anthropic API 
 a workspace in the [Claude Console](https://platform.claude.com) organisation linked to your Max or Team plan, with
 a spend limit set on the workspace. The app needs a membership of the Apple Developer Program ($99 a year, about
 £76), its one new cost, joined only after Arun's yes is recorded on MA-162; Sign in with Apple, push, TestFlight and
-the two app ids all depend on it. Each environment has its own Google iOS and web clients and its own Sign in with Apple
-Services ID (`PLAN.md`, phase 0; MA-143), and the Twelve Data key comes from a free account at twelvedata.com. An iPhone or iPad on iOS 26 is needed only for a
+the two app ids all depend on it. Each environment has its own Google iOS client and dev a Google web client (`PLAN.md`, phase 0; MA-143; prod's web
+client with MA-418), and its own Sign in with Apple Services ID (MA-162, used by MA-419), and the Twelve Data key comes from a free account at twelvedata.com. An iPhone or iPad on iOS 26 is needed only for a
 build on a device.
 
 ## Set up from scratch
@@ -269,7 +269,7 @@ Nothing here goes into AWS. Each id waits for step 4's apply to make its paramet
   for MyPaisa Dev, with `webcredentials:` for passkeys, the dashboard's domain being the relying party, MA-109). The
   bundle id is the audience the api checks on Apple's identity token (`ARCHITECTURE.md` §4.5). Note the team id for
   step 5.
-- **A Services ID per environment** (MA-143, MA-162), for Sign in with Apple in the web app: in Identifiers, grouped
+- **A Services ID per environment** (MA-162, used by MA-419), for Sign in with Apple in the web app: in Identifiers, grouped
   with that environment's app id as its primary app id, with `dashboard.mypaisapp.com` (or `dashboard-dev.mypaisapp.com`)
   as its domain and return URL. It is the audience the api checks on a token from a browser. It is public, so give it
   to the lead for reviewed code (OQ-5, carried to Apple's Services ID and bundle id by section 9 of the agreed design, `docs/backend/auth-design.md`).
@@ -280,7 +280,7 @@ Nothing here goes into AWS. Each id waits for step 4's apply to make its paramet
   Store listing. An App Store Connect `.p8` API key stays on the laptop, not in GitHub, and is never committed (MA-166, Arun,
   26 Nov 2026: no iOS build runs on GitHub Actions); the laptop archives and uploads `MyPaisa Dev` and, after your
   approval, `MyPaisa` (the script and where the key lives are decided in MA-167).
-- **Two Google clients per environment** (MA-143): in the Google Cloud console, an OAuth client of type iOS for
+- **Google's clients** (MA-143 for each environment's iOS client and dev's web client; prod's web client with MA-418): in the Google Cloud console, an OAuth client of type iOS for
   that environment's bundle id, and one of type Web application whose JavaScript origins are, each written with no
   port, `https://dashboard.mypaisapp.com` for prod, or for dev `https://dashboard-dev.mypaisapp.com` and the
   laptop's own name, `https://local.dashboard-dev.mypaisapp.com` (no port), and never `localhost`
@@ -542,7 +542,7 @@ outside AWS; MA-166, MA-167); anything that adds cost is asked about first, with
 | S3 | per environment: prices and FX as parquet, imports; prod's versioned |
 | SSM Parameter Store | `/mypaisa-agent/dev/...` and `/mypaisa-agent/prod/...`, SecureString, standard tier |
 | Claude | the Anthropic API from the `agent`, `docs` and `worker` Lambdas; Sonnet 5.5 and Haiku 5.5, and Opus 5.5 only for an admin's plan with me; key in SSM |
-| IAM | one execution role per function and environment, scoped to its own table, bucket and parameters; OIDC roles for CI, four today; `ci-evals` Planned (MA-250) (`ci-image` pushes to ECR: no CI role but `ci-image` pushes; `ci-prod-deploy` and `mypaisa-admin` hold `AdministratorAccess` and are not barred from the repository); a developer role with an explicit deny on `env=prod`; since MA-415, the owner's one IAM user, `mypaisa-owner` (MFA, no access key), the agents' read-only role `mypaisa-dev-agent-readonly`, the local api's narrow role `mypaisa-dev-local-api`, and `mypaisa-admin`, the break-glass role (`AdministratorAccess`, MFA required, one hour, used only to apply `infra/bootstrap`, assumable by `mypaisa-owner` with MFA in the last hour, from its CLI sign-in on this laptop or its console session) |
+| IAM | one execution role per function and environment, scoped to its own table, bucket and parameters; OIDC roles for CI, four today; `ci-evals` Planned (MA-250) (no CI role but `ci-image` pushes; `ci-prod-deploy` and `mypaisa-admin` hold `AdministratorAccess` and are not barred from the repository); a developer role with an explicit deny on `env=prod`; since MA-415, the owner's one IAM user, `mypaisa-owner` (MFA, no access key), the agents' read-only role `mypaisa-dev-agent-readonly`, the local api's narrow role `mypaisa-dev-local-api`, and `mypaisa-admin`, the break-glass role (`AdministratorAccess`, MFA required, one hour, used only to apply `infra/bootstrap`, assumable by `mypaisa-owner` with MFA in the last hour, from its CLI sign-in on this laptop or its console session) |
 | Monitoring and tracing | OpenTelemetry on every Lambda (the AWS Lambda Layer for OpenTelemetry, to be unzipped into the image by MA-29; not in it yet) to X-Ray with Transaction Search and Application Signals: one trace per message from the door to the model and back, with no prompt, figure or name in it; CloudWatch Logs (14 days), sixteen metrics, one dashboard per environment, and the alarms of `ARCHITECTURE.md` §9.6 (errors, the queues, the 07:45 dead man's switch, the Claude ladder, freshness, the audit chain), delivered to the admin's email and to the owner in the app and by push (MA-29, MA-61); about £2.50 a month in prod (§9.9) |
 | Budget | Claude for the agents: the Max 20x plan's $200 credit, $160 prod and $40 dev. AWS and others: £50 across both environments, metered daily from Cost Explorer, with AWS Budgets at £75 as the Terraform backstop. Every cap, step, action and alert route is set in the Admin center (`ARCHITECTURE.md` §14.2) |
 | Alerts | The Admin center's Alerts page, in the app and the web app; push; and email through the SNS topic `mypaisa-<env>-admin-alerts` (address in SSM, confirmed once) |
@@ -559,7 +559,7 @@ outside AWS; MA-166, MA-167); anything that adds cost is asked about first, with
 - **CI** assumes one of its OIDC roles, four today; `ci-evals` Planned (MA-250): `ci-plan` (read only, any pull request; denied every parameter value, every
   object but the plan states, every item, user and log line, MA-25), `ci-evals` (Planned, MA-250: the evals job on a pull
   request, reading only the evals workspace's key, `/mypaisa-agent/dev/anthropic/evals_key`), `ci-dev-deploy`
-  (`main`'s branch and the `dev` environment, which allows only `main`), `ci-prod-deploy` (`main` and the `prod` GitHub environment only) and `ci-image` (`main`'s branch and the `dev` environment, which allows only `main`, as `ci-dev-deploy`: it
+  (`main`'s branch and the `dev` environment, which allows only `main`), `ci-prod-deploy` (the `prod` environment, which allows only `main` and waits for Arun's approval) and `ci-image` (`main`'s branch and the `dev` environment, which allows only `main`, as `ci-dev-deploy`: it
   builds and pushes the images, and the release's dev job assumes `mypaisa-ci-image` only to tag dev's image
   `live-dev-<sha>`, and what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model F-N); no CI role but `ci-image` pushes; `ci-prod-deploy` and `mypaisa-admin` hold `AdministratorAccess` and are not barred from the repository; dev's principals, `ci-dev-deploy` included, may not push, delete
   or change the repository's policy). The trust policies' subjects embed this

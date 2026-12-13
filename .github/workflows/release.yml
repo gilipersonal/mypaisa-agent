@@ -8,7 +8,7 @@ name: Release
 #    changes something a release ships since the commit prod last ran. Nothing to ship: no job touches AWS, and
 #    Arun is asked nothing.
 # 2. Dev (environment dev): read the lambda image's digest from the image-digest-lambda artifact of the CI run on
-#    this very commit (MA-237, MA-347), and refuse to go on without one; as ci-image, the one role that pushes, check
+#    this very commit (MA-237, MA-347), and refuse to go on without one; as ci-image, the CI role that pushes, check
 #    that image is still in ECR and tag it live-dev-<sha>, which the lifecycle never expires (MA-109 review R1-a1,
 #    R2-a2); then as ci-dev-deploy plan dev-secrets and dev to files, dev with that digest; refuse a secrets plan that would touch an existing
 #    parameter's value, apply both files, publish each Lambda and move its live alias, then the smoke. A failed smoke moves dev's aliases back and

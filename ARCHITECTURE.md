@@ -3908,7 +3908,7 @@ this repository that holds `id-token` could assume it; Arun, 24 Nov 2026,
 MA-25), `ci-evals` (Planned, MA-250: the evals job on any pull
 request, reading only the evals workspace's key,
 `/mypaisa-agent/dev/anthropic/evals_key`; §21.3), `ci-dev-deploy`
-(`main`'s branch and the `dev` environment, which allows only `main`), `ci-prod-deploy` (`main` and the `prod` environment only) and `ci-image` (`main`'s branch and the `dev` environment, which allows only `main`, as `ci-dev-deploy`;
+(`main`'s branch and the `dev` environment, which allows only `main`), `ci-prod-deploy` (the `prod` environment, which allows only `main` and waits for Arun's approval) and `ci-image` (`main`'s branch and the `dev` environment, which allows only `main`, as `ci-dev-deploy`;
 the images' push; below). These roles, and
 the developer role, live in a small root of their own, `infra/bootstrap`,
 applied only from the laptop, never by CI, since CI cannot assume a role that does not

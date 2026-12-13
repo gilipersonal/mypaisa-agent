@@ -1,8 +1,8 @@
 {
  "story": "MA-109",
- "rounds": 3,
- "reviewed_sha": "454d04ae",
- "status": "round 3 fixed: 8 of 9 blocking; R3-b1 (OQ-14 and the merge order) is Arun's question; round 4 waits for his yes",
+ "rounds": 4,
+ "reviewed_sha": "78228c64",
+ "status": "round 4 fixed: 3 blocking (R4-a1, R4-a2, R4-b2); R3-b1 settled by Arun; round 5 waits for his yes",
  "history": [
   {
    "round": 1,
@@ -1008,9 +1008,11 @@
      "blocking": true,
      "lane": "b",
      "anchor": "docs/trace.json#MA-109",
-     "evidence": "OQ-14 'before PR 1's applies' against a merge that starts the release's dev apply while root is not retired",
-     "status": "open",
-     "question": "asked of Arun, Jira comment on MA-109, 13 Dec 2026"
+     "evidence": "OQ-14 'before PR 1's applies' against a merge that starts the release's dev apply while root is not retired; settled by Arun, 13 Dec 2026: \"Merge, don't wait\" (OQ-14 means the laptop's applies)",
+     "status": "fixed",
+     "ledger": [
+      "r3-c1"
+     ]
     },
     {
      "id": "R3-b2",
@@ -1240,7 +1242,7 @@
      "blocking": false,
      "lane": "f",
      "anchor": "infra/bootstrap/ecr.tf:1",
-     "evidence": "'the one role that puts' while ci-prod-deploy and mypaisa-admin are not barred",
+     "evidence": "'the one role that puts' while ci-prod-deploy and mypaisa-admin are not barred; finished in round 4 (R4-a6, R4-c1, R4-f2)",
      "status": "fixed"
     },
     {
@@ -1263,6 +1265,271 @@
     }
    ],
    "next_round": "Round 4 on 454d04ae..HEAD: lanes a, b, c, f"
+  },
+  {
+   "round": 4,
+   "reviewed_sha": "78228c64",
+   "range": "454d04ae..78228c64",
+   "review_approval": "Arun, 13 Dec 2026: \"yes\" to \"shall I go ahead with PR #214?\" (plan-sync and round 4, then the merge on a clean round), and \"Merge, don't wait\" on OQ-14",
+   "gate_results": [
+    {
+     "gate": "checks selftest",
+     "command": "review/MA-109/checks.py selftest",
+     "result": "20 cases, 0 wrong"
+    },
+    {
+     "gate": "ledger",
+     "command": "review_regress.py MA-109",
+     "result": "47 of 47, 2 manual"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "plan-sync",
+     "why": "round 4's records fixes re-render pages; publishing waits for Arun's yes"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R4-a1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-109/checks.py:117",
+     "evidence": "r3b2 and r3b3 tested only that the fixed text was present (lanes a, b: R4-b1)",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "scripts/infra_guard_check.py:1299",
+     "evidence": "guard never read which role carries which guard",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-109/checks.py:39",
+     "evidence": "the root and MA-144 patterns caught only the planted phrasings; widened, comments read",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/infra_guard_check.py:892",
+     "evidence": "an import check that never runs counted",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/infra_guard_check.py:804",
+     "evidence": "a wrapper removed after a shell keyword or wrapper command passed",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "infra/bootstrap/ecr.tf:1",
+     "evidence": "'the role that alone pushes' left in comments and scripts (lanes a, c, f: R4-c1, R4-f2)",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-109/checks.py:112",
+     "evidence": "r3c3 had no planted case and read no comments",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-109/fixed.json:336",
+     "evidence": "r2-c2's fix text said twice",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-a9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/release.py:603",
+     "evidence": "ci_images_wiring did not compare the credentials step's if or the build's push",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-b1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json#MA-109",
+     "evidence": "r3b2 read only the trace; the Jira half had no check",
+     "status": "fixed",
+     "ledger": [
+      "r4-a1",
+      "r4-b1"
+     ]
+    },
+    {
+     "id": "R4-b2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "README.md:235",
+     "evidence": "README and TECH_STACK gave prod's Google client and Apple's ids to MA-143",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-b3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json#MA-422",
+     "evidence": "MA-422's notes copied MA-421's; arch lacked 17.4",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-b4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "PLAN.md:130",
+     "evidence": "MA-143 'for MA-109's sign-in'",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-b5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "PLAN.md:1125",
+     "evidence": "MA-418's Google client said to come through the release",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-b6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json#MA-143",
+     "evidence": "OQ-12 had no Settled line on MA-143; MA-144's OQ-13 not word for word",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-b7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/security/threat-model.md:88",
+     "evidence": "F4 closed on MA-109 and MA-143 reaching prod",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-b8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json#MA-32",
+     "evidence": "two overlapping undrawn items",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-c2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "infra/bootstrap/roles.tf:44",
+     "evidence": "'Root retired from daily use' in a comment",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-c3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/auth-design.md:501",
+     "evidence": "the import phrase still claimed no other host and no I/O",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-c4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:3911",
+     "evidence": "ci-prod-deploy read as trusting main and prod",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-c5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/auth-design.md:1224",
+     "evidence": "the trigger smoke owned by MA-420 and MA-268",
+     "status": "deferred to MA-420"
+    },
+    {
+     "id": "R4-c6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "TECH_STACK.md:119",
+     "evidence": "ECR row without the live- rule",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-c7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "README.md:545",
+     "evidence": "the push claim said twice",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-f1",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/tests/unit/test_layer_contracts.py:476",
+     "evidence": "a planted case passes on another entry's chain",
+     "status": "deferred to MA-420"
+    },
+    {
+     "id": "R4-f3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "scripts/release.py:603",
+     "evidence": "the same as R4-a9",
+     "status": "fixed"
+    },
+    {
+     "id": "R4-f4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": ".github/workflows/ci.yml:41",
+     "evidence": "a hand-started run cancels a push run between push and upload",
+     "status": "deferred to MA-422"
+    }
+   ],
+   "next_round": "Round 5 (the last of five) on 78228c64..HEAD: lanes a, b, c, f"
   }
  ]
 }

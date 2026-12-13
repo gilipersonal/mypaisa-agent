@@ -681,7 +681,7 @@
       ],
       "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: /invite is drawn behind a card, Confirm and the second check (as MA-102), while the Agent Journey page shows the link at once. MA-161: its Telegram and Mini App boards are superseded (any browser boards stay as the web app's spec, ARCHITECTURE 8.4); these are its iOS boards, planned until Arun picks (/design-first). Its undrawn items still apply and are drawn on the iOS boards before it starts. Drawn: cancelling an invite: a card, Confirm, the second check and an audit row (b2 and c1 cancel at once; fix made, waiting on MA-160). Drawn: the invite page at dashboard(-dev).mypaisapp.com/join/<token> opened on a device without the app: what MyPaisa is, where to get it (TestFlight while it is private), and that the link works once (served by MA-73). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). MA-301 (Arun, 2 Nov 2026, e 1a; settled 23 Nov: \"Browser joins\"): the invite page a browser shows is now a join page, Continue with Apple and Continue with Google creating the member, then a passkey offer; it supersedes the page above that said where to get the app. Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-32/decision.md. Drawn: the web's cancel-an-invite card and the first-run setup row, which left Web v4 \u00b7 Login, invite and responsive when MA-185 redrew its section 1 as 1b (25 Nov 2026); iOS still draws iPhone \u00b7 Cancel invite confirm \u00b7 Dark (on Web v4 \u00b7 Members and invites 1a). A lookup before the household is known (ARCHITECTURE 4.1, the keys): an invite by its token on /join/<token>, not keyed yet; the lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index. Moves its invite route to the fragment, /join#t=<token>, so the token never reaches a log or a Referer (auth-design \u00a71.3, [S5], Arun, 13 Dec 2026: \"Accept all\"); the picked boards draw /join/<token> until then.",
       "undrawn": [
-        "the invite link as /join#t=<token> on the picked boards (auth-design \u00a71.3, [S5])",
+        "the invite link as /join#t=<token> on the picked web boards (auth-design \u00a71.3, [S5])",
         "the invite link as /join#t=<token> on the iPhone sign-in and invite board (auth-design \u00a71.3, [S5])"
       ],
       "code": [
@@ -4122,7 +4122,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Settled: Who puts prod's secret values (Arun, 24 Nov 2026, MA-26): the developer role's one exception to its env=prod deny is ssm:PutParameter on /mypaisa-agent/prod/*, for Arun to put prod's secret values by hand; it never reads, decrypts, deletes or tags a prod parameter, and Claude never runs it. Prod's Google web client comes with MA-418, with the first release that ships the web app to prod (OQ-12). Settled: Google's client ids: in reviewed code and Terraform, not SSM (Arun, 13 Dec 2026: \"Accept all\"), OQ-5; Cognito is built first, since the broker needs no Google client id (auth-design \u00a71.2).",
+      "notes": "Settled: Who puts prod's secret values (Arun, 24 Nov 2026, MA-26): the developer role's one exception to its env=prod deny is ssm:PutParameter on /mypaisa-agent/prod/*, for Arun to put prod's secret values by hand; it never reads, decrypts, deletes or tags a prod parameter, and Claude never runs it. Prod's Google web client comes with MA-418, with the first release that ships the web app to prod (OQ-12). Settled: Google's client ids: in reviewed code and Terraform, not SSM (Arun, 13 Dec 2026: \"Accept all\"), OQ-5; Cognito is built first, since the broker needs no Google client id (auth-design \u00a71.2). Settled: Prod's pool, Google client and broker key: later, as its own story, MA-418 (Arun, 13 Dec 2026: \"Accept all\"), OQ-12.",
       "open": []
     },
     {
@@ -4141,7 +4141,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Settled: Dev's web origin: same origin through CloudFront (/v1/* on dashboard-dev); api-dev stays for the iOS app (Arun, 13 Dec 2026: \"Accept all\"), OQ-2. A REST API, since only REST APIs stream (MA-229). Settled: AWS WAF on /v1/auth/* or API Gateway's method throttling in the REST API's stage settings: throttling now; WAF looked at again before prod (Arun, 13 Dec 2026: \"Accept all\"), OQ-13. Settled: If the account's certificate does not cover *.mypaisapp.com: a MyPaisa certificate for dashboard-dev and api-dev, validation records in the tracker's zone, if the plan shows it is needed (Arun, 13 Dec 2026: \"Accept all\"), OQ-18."
+      "notes": "Settled: Dev's web origin: same origin through CloudFront (/v1/* on dashboard-dev); api-dev stays for the iOS app (Arun, 13 Dec 2026: \"Accept all\"), OQ-2. A REST API, since only REST APIs stream (MA-229). Settled: AWS WAF on /v1/auth/* (about $5 a month, +$1 a rule) or API Gateway's method throttling in the REST API's stage settings (free): throttling now; WAF looked at again before prod (Arun, 13 Dec 2026: \"Accept all\"), OQ-13. Settled: If the account's certificate does not cover *.mypaisapp.com: a MyPaisa certificate for dashboard-dev and api-dev, validation records in the tracker's zone, if the plan shows it is needed (Arun, 13 Dec 2026: \"Accept all\"), OQ-18."
     },
     {
       "key": "MA-145",
@@ -15182,7 +15182,7 @@
         "infra/modules/mypaisa/local_api_role.tf",
         "infra/README.md"
       ],
-      "notes": "Filed 13 Dec 2026: the laptop's AWS CLI was signed in as the account's root user, which cannot assume roles, so the developer role's guards never applied. Arun: retire root first, before any apply of the sign-in work. Design: docs/backend/auth-design.md ([S10], N3); finding F-A in docs/security/threat-model.md. Terraform built in #214 (MA-109); bootstrap applied 13 Dec 2026. Left: Arun's console password and MFA for mypaisa-owner, the profiles and root's keys deleted; the local api's start-up refusal of any caller but its role comes with PR 2 (MA-417). The start-up refusal moves to MA-417 (its notes take it)."
+      "notes": "Filed 13 Dec 2026: the laptop's AWS CLI was signed in as the account's root user, which cannot assume roles, so the developer role's guards never applied. Arun: retire root first, before any apply of the sign-in work. Design: docs/backend/auth-design.md ([S10], N3); finding F-A in docs/security/threat-model.md. Terraform built in #214 (MA-109); bootstrap applied 13 Dec 2026. Left: Arun's console password and MFA for mypaisa-owner, the profiles and root's keys deleted; the local api's start-up refusal of any caller but its role comes with PR 2 (MA-417). The start-up refusal moves to MA-417 (its notes take it). Settled: Retire root now: your own identity with MFA, one root apply of bootstrap on your yes, agents on a read-only role, root's keys deleted: \"before PR 1's applies\" means the applies made from the laptop; PR #214 merges without waiting for steps 3 to 7 of infra/README.md, CI applies dev as mypaisa-ci-dev-deploy, and root is retired afterwards (Arun, 13 Dec 2026: \"Merge, don't wait\"), OQ-14."
     },
     {
       "key": "MA-420",
@@ -15709,7 +15709,8 @@
       ],
       "arch": [
         "13",
-        "17.1"
+        "17.1",
+        "17.4"
       ],
       "ui": false,
       "design": "none",
@@ -15729,12 +15730,13 @@
       ],
       "arch": [
         "13",
-        "17.1"
+        "17.1",
+        "17.4"
       ],
       "ui": false,
       "design": "none",
       "code": [],
-      "notes": "Filed 13 Dec 2026 from MA-109's security scan (zone read; threat model F-N for MA-421). Placed by the taxonomy's path table (infra/bootstrap, .github) under MA-9; estimate 0 until it is planned, as MA-373 and MA-384."
+      "notes": "Filed 13 Dec 2026 from MA-109's security scan (zone read) and review round 3: S2 live- images kept by age, not count; S3 the release checks the artifact's digest against lambda-<sha>; S4 ci-image (like ci-dev-deploy, F2) trusts main; S5 the agents' lock covers dev's secrets lock; S6 the BuildKit cache on main; R3-f4 ecr:UpdateImageStorageClass not denied; R4-f4 a hand-started run on main cancels a push run between push and upload. Placed by the taxonomy's path table under MA-9; estimate 0 until it is planned, as MA-373 and MA-384."
     }
   ],
   "others": [

@@ -26,7 +26,7 @@ RECORDS = ("ARCHITECTURE.md", "PLAN.md", "README.md", "TECH_STACK.md", "docs/bac
            "docs/security/threat-model.md", "docs/security/standards-map.md", "infra/README.md")
 
 # Phrases a record may carry when it quotes the decision, not the state (OQ-14's question and its answer).
-QUOTED = ("Retire root now", "retire root first, before any apply")
+QUOTED = ("Retire root now", "retire root first, before any apply", "root is retired afterwards")
 
 
 def unquoted(path: str) -> str:
@@ -36,8 +36,19 @@ def unquoted(path: str) -> str:
     return t
 
 
-ROOT_RETIRED = re.compile(r"\b(root\s+(is|was|has\s+been)\s+retired|root\s+retired\s+from\s+daily\s+use)\b", re.I)
-ROOT_ONCE = re.compile(r"\b(applied\s+(bootstrap\s+)?once|applies?\s+bootstrap\s+once|bootstrap\s+once\s+as\s+root|once\s+as\s+root|root\s+applied\s+bootstrap\s+twice|the\s+last\s+thing\s+root\s+does)\b", re.I)
+ROOT_RETIRED = re.compile(r"\broot\b[^.;:|]{0,40}?\b(?<!being )retired\b|\bretired\s+root\b", re.I)
+ROOT_ONCE = re.compile(
+    r"\b(applied\s+(bootstrap\s+)?once|appl(y|ies)\s+(bootstrap|it)\s+(only\s+)?once|bootstrap\s+once\s+as\s+root"
+    r"|once\s+as\s+root|applied\s+bootstrap\s+(twice|three\s+times)|the\s+last\s+thing\s+root\s+does)\b",
+    re.I,
+)
+# Code comments that repeat what the records say (MA-109 review R4-a3, R4-a7).
+COMMENTS = ("infra/bootstrap/roles.tf", "infra/bootstrap/ecr.tf", "infra/bootstrap/prod_guard.tf", ".github/workflows/release.yml")
+ONLY_TO_TAG = re.compile(r"\b(only|just|solely)\s+to\s+tag\b|for\s+the\s+(keep\s+step|live-dev-\S*\s+tag|tag)\s+alone|only\s+for\s+the\s+keep\s+step|for\s+that\s+one\s+step", re.I)
+WIDER = "any step of that job can assume it"
+# The phrase R3-b2 removed from MA-109's description and notes.
+OLD_TESTS = re.compile(r"sign-in\s+tests\s+in\s+dev\s+move", re.I)
+
 
 CHECKS = {
     # R1-b1: prod's pool has its own story, and MA-109 says what it leaves.
@@ -82,7 +93,7 @@ CHECKS = {
     and "reviewed code" in row("MA-143")["summary"],
     # R2-b4: MA-144's summary has the web app on its own host's /v1/*.
     "r2b4": lambda: "/v1/*" in row("MA-144")["summary"] and "dashboard host" in row("MA-144")["summary"]
-    and not re.search(r"web app[^;]*api\(-dev\)\.mypaisapp\.com", row("MA-144")["summary"]),
+    and not re.search(r"web app[^;]*(api(-dev)?\.mypaisapp\.com|\(-dev\)\.mypaisapp\.com|the api host)", row("MA-144")["summary"]),
     # R2-b5: the drawn invite route stays /join/<token> in the notes; the fragment is an undrawn item MA-32 moves.
     "r2b5": lambda: "#t=" not in row("MA-185")["notes"]
     and "#t=" not in row("MA-32")["notes"].split("Moves its invite route")[0]
@@ -93,7 +104,7 @@ CHECKS = {
     # R2-b7: MA-417 takes the local api's start-up refusal from MA-415.
     "r2b7": lambda: "Takes from MA-415" in row("MA-417")["notes"] and "6.2" in row("MA-417")["notes"],
     # R2-c1: no record calls root retired while the laptop still holds root's keys.
-    "r2c1": lambda: not any(ROOT_RETIRED.search(unquoted(f)) for f in RECORDS),
+    "r2c1": lambda: not any(ROOT_RETIRED.search(unquoted(f)) for f in RECORDS + COMMENTS),
     # R2-c2 and R3-c1: the records give root's bootstrap applies one phrase and say who applies after; none says once.
     "r2c2": lambda: all(has(f, "Root applied bootstrap from the laptop on 13 Dec 2026") for f in ("ARCHITECTURE.md", "PLAN.md", "infra/README.md"))
     and not any(ROOT_ONCE.search(unquoted(f)) for f in RECORDS),
@@ -110,14 +121,19 @@ CHECKS = {
     # Round 3.
     # R3-c3: every record that says the dev job assumes ci-image only to tag also says what IAM enforces.
     "r3c3": lambda: all(
-        text(f).count("only to tag") <= text(f).count("what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model F-N)")
-        for f in RECORDS
-    ) and not any(re.search(r"for the keep step alone|for that one step|for the `live-dev-` tag alone", text(f)) for f in RECORDS),
+        len(ONLY_TO_TAG.findall(text(f))) <= text(f).count(WIDER) for f in RECORDS + COMMENTS
+    ),
     # R3-b2: MA-109 leaves iOS sign-in to MA-168 and dev sign-in to PR 3.
-    "r3b2": lambda: "iOS sign-in (MA-168)" in row("MA-109")["notes"] and "PR 3" in row("MA-109")["notes"],
+    "r3b2": lambda: "iOS sign-in (MA-168)" in row("MA-109")["notes"] and "PR 3" in row("MA-109")["notes"]
+    and not OLD_TESTS.search(row("MA-109")["notes"]),
     # R3-b3: MA-143 no longer claims prod's Google web client.
-    "r3b3": lambda: "dev's Google web client" in row("MA-143")["summary"] and "MA-418" in row("MA-143")["summary"]
-    and not row("MA-143")["summary"].startswith("Each environment has its own Google web"),
+    "r3b3": lambda: "dev's Google web client" in row("MA-143")["summary"]
+    and all(re.search(r"prod's (Google )?web client (comes )?with MA-418", t) and not re.search(r"(each|every|per) environment's Google (iOS and )?web client|prod's and dev's Google web clients|Google (iOS and )?web clients per environment", t, re.I)
+            for t in (row("MA-143")["summary"], text("PLAN.md")[text("PLAN.md").index("Google's clients (MA-143)"):][:400])),
+    # Round 4.
+    # R4-b2: README and TECH_STACK give MA-143 only each environment's iOS client and dev's web client.
+    "r4b2": lambda: not re.search(r"Each environment has its own Google iOS and web clients|Two Google clients per environment|A Services ID per environment\*\* \(MA-143|in that environment's SSM path; the token verified in Cognito's custom-auth trigger", text("README.md") + text("TECH_STACK.md"))
+    and has("TECH_STACK.md", "in reviewed code and Terraform, not SSM (OQ-5)"),
 }
 
 def selftest() -> int:
@@ -131,6 +147,16 @@ def selftest() -> int:
         ("r2c2", "README.md", "Bootstrap was applied once from the laptop, by root."),
         ("r2c2", "infra/README.md", "Apply bootstrap once as root, the last thing root does."),
         ("r2c2", "ARCHITECTURE.md", "Root applied bootstrap twice on 13 Dec 2026."),
+        ("r2c1", "README.md", "Root is now retired."),
+        ("r2c1", "README.md", "The root user is retired."),
+        ("r2c1", "README.md", "MA-415 retired root."),
+        ("r2c1", "infra/bootstrap/roles.tf", "# Root retired from daily use."),
+        ("r2c2", "README.md", "Root applies it once."),
+        ("r2c2", "README.md", "Root applied bootstrap three times."),
+        ("r2c2", "README.md", "root applies bootstrap only once."),
+        ("r3c3", "README.md", "The dev job assumes it just to tag the image."),
+        ("r3c3", "README.md", "The dev job assumes it only for the keep step."),
+        ("r3c3", "infra/bootstrap/prod_guard.tf", "# assumed for the tag alone"),
     ]
     bad = 0
     for name, path, planted in cases:
@@ -145,7 +171,20 @@ def selftest() -> int:
     ok = CHECKS["r2b4"]()
     print(f"{'ok   ' if not ok else 'WRONG'} r2b4 refuses the web app on the api host")
     bad += ok
+    rows_cases = [
+        ("r3b2", "MA-109", "notes", " Sign-in tests in dev move to MA-185 and MA-168."),
+        ("r3b3", "MA-143", "summary", "Prod's and dev's Google web clients, "),
+        ("r3b3", "MA-143", "summary", "Each environment's Google iOS and web clients; "),
+    ]
+    for name, key, field, planted in rows_cases:
+        m2 = dict(real_row(key))
+        m2[field] = (m2[field] + planted) if field == "notes" else (planted + m2[field])
+        row = lambda k, _k=key, _m=m2: _m if k == _k else real_row(k)
+        ok = CHECKS[name]()
+        print(f"{'ok   ' if not ok else 'WRONG'} {name} refuses {planted.strip()!r} in {key}'s {field}")
+        bad += ok
     row = real_row
+    cases += [None] * len(rows_cases)
     print(f"checks selftest: {len(cases) + 1} cases, {bad} wrong")
     return 1 if bad else 0
 

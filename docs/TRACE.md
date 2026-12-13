@@ -151,8 +151,8 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-399 | The review rule file is back under the 24 KB an Antigravity rule can hold, and a check keeps it there | To Do | §15 | none |  |
 | MA-415 | The laptop and its agents never use root: the owner's own identity with MFA, the agents' read-only role and the local api's narrow role | In Progress | §13, §17.1 | none |  |
 | MA-420 | The small hardening items MA-109's review left open are closed: the guard's IAM doors, the agents' trace reads and three script fixes | To Do | §13, §17.1 | none |  |
-| MA-421 | Only a job that just tags dev's image can become CI's image role, not every step of the release's dev job | To Do | §13, §17.1 | none |  |
-| MA-422 | The image and lock hardening MA-109's security scan found is done: live images kept by age, the release checks the tag's digest, the agents hold only dev's infra lock | To Do | §13, §17.1 | none |  |
+| MA-421 | Only a job that just tags dev's image can become CI's image role, not every step of the release's dev job | To Do | §13, §17.1, §17.4 | none |  |
+| MA-422 | The image and lock hardening MA-109's security scan found is done: live images kept by age, the release checks the tag's digest, the agents hold only dev's infra lock | To Do | §13, §17.1, §17.4 | none |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 

@@ -336,7 +336,7 @@
   "id": "r2-c2",
   "round": 2,
   "finding": "Records counted one root apply of bootstrap.",
-  "fix": "Root applied it twice on 13 Dec 2026; mypaisa-admin applies after steps 3 to 6.",
+  "fix": "One phrase in every record: root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); mypaisa-admin applies after steps 3 to 6 (amended in round 4, R4-a8: the count changed when round 2's apply ran).",
   "check": {
    "type": "cmd",
    "run": "python3 review/MA-109/checks.py selftest && python3 review/MA-109/checks.py r2c2"
@@ -451,6 +451,46 @@
   "check": {
    "type": "cmd",
    "run": "python3 review/MA-109/checks.py r3b3"
+  }
+ },
+ {
+  "id": "r4-a1",
+  "round": 4,
+  "finding": "r3b2 and r3b3 tested only that the fixed text was present; R3-b2's Jira half had no check.",
+  "fix": "r3b2 refuses the old phrase; r3b3 refuses any prod web-client claim not tied to MA-418, in the trace and PLAN; the selftest plants each.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py selftest && python3 review/MA-109/checks.py r3b2 && python3 review/MA-109/checks.py r3b3"
+  }
+ },
+ {
+  "id": "r4-b1",
+  "round": 4,
+  "finding": "MA-109's Jira description still carried R3-b2's fault as far as any check could tell.",
+  "fix": "The description's Not here any more bullet names PR 3's stories (MA-144, MA-73, MA-266, MA-268) for signing in on dev, MA-185 for the browser and MA-168 for iOS.",
+  "check": {
+   "type": "manual",
+   "what": "Read MA-109's Jira description: its 'Not here any more' bullet says signing in on dev is PR 3's (MA-144, MA-73, MA-266, MA-268), the browser's sign-in MA-185 and iOS sign-in MA-168, and nowhere says the sign-in tests in dev move to MA-185 and MA-168."
+  }
+ },
+ {
+  "id": "r4-a2",
+  "round": 4,
+  "finding": "guard never read which role carries which guard: ci_dev_guard on another document, or dev_boundary sourcing nothing, still passed.",
+  "fix": "guard reads roles.tf's and prod_guard.tf's attachments: ci_dev_guard, developer_guard and dev_boundary each carry guard_common.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/infra_guard_check.py guard && python3 scripts/infra_guard_check.py selftest"
+  }
+ },
+ {
+  "id": "r4-b2",
+  "round": 4,
+  "finding": "README and TECH_STACK still gave prod's Google client and Apple's ids to MA-143.",
+  "fix": "README names dev's web client under MA-143, prod's under MA-418, the Services IDs under MA-162 and MA-419; TECH_STACK says the ids live in reviewed code and the api verifies Google's token.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-109/checks.py r4b2"
   }
  }
 ]

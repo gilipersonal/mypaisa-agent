@@ -154,7 +154,9 @@ Round 2 changed `bootstrap/` again, with nothing that costs money and nothing th
 nothing, changes 5 and destroys nothing (a sixth change, the budget's, shows only when the plan runs with an alert
 address other than the one applied). Built and applied on 13 Dec 2026, before PR #214 merges, as root: `mypaisa-ci-dev-deploy`
 is denied `ecr:PutImage` again and `mypaisa-ci-image` trusts `ref:refs/heads/main` and `environment:dev`, both live.
-From PR #214's merge the release's keep step assumes `mypaisa-ci-image`, and `main`'s release does not yet run that
+PR #214 merges without waiting for steps 3 to 7 of "The first time": OQ-14's "before PR 1's applies" means the applies
+made from the laptop, so CI applies dev as `mypaisa-ci-dev-deploy` and root is retired afterwards (Arun, 13 Dec 2026:
+"Merge, don't wait"). From PR #214's merge the release's keep step assumes `mypaisa-ci-image`, and `main`'s release does not yet run that
 step, so nothing on `main` needs the old grant in between.
 
 - No guarded principal puts an image in `mypaisa`, `mypaisa-ci-dev-deploy` included (R2-a2): ECR has no condition key
