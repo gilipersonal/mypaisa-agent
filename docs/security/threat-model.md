@@ -369,8 +369,8 @@ holds its own `IDENTITY#` item.
 - The release's `ci-dev-deploy` may put an image into the `mypaisa` repository (MA-109, review round 1, R1-a1), to tag the digest
   it deploys `live-dev-<sha>` so the clean-up never expires it. ECR has no condition key for a tag, so the grant allows any new
   tag or image, not only that one; tags are immutable and deletes stay denied, so nothing can be moved or removed, and prod runs
-  only digests CI's image job recorded (`infra/bootstrap/prod_guard.tf`, `scripts/release.py image-keep`). Pending Arun's word
-  in round 2.
+  only digests CI's image job recorded (`infra/bootstrap/prod_guard.tf`, `scripts/release.py image-keep`). Accepted by
+  Arun, 13 Dec 2026 (his yes to round 2); bootstrap applied the same day.
 - `mypaisa-admin`, the break-glass role (`AdministratorAccess`, MFA required, one hour, used only to apply `infra/bootstrap`, assumable by `mypaisa-owner` from the laptop) sits outside the prod guard: anyone who acts as `mypaisa-owner` with a fresh MFA code holds the whole
   account for an hour. Kept because bootstrap makes the guard's holders, which no guarded role may change, and root is
   retired, so something unguarded must apply it (Arun, 13 Dec 2026, MA-415). `mypaisa-owner` manages no MFA device of
