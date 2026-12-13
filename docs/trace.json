@@ -3458,7 +3458,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "Each environment has its own Cognito sign-in with Sign in with Apple, Google and passkeys, verified in custom-auth Lambdas",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [],
       "arch": [
         "4.5",
@@ -15106,6 +15106,73 @@
         "web/src/lib/components/shell/AppShell.svelte"
       ],
       "notes": "Filed 12 Dec 2026 on Arun's word (\"Yes\", to fixing it here) after his own database was seeded: the dev server signed in as the stub's member, and the stub falls back to its admin for a member it does not hold, so the local stack refused the sign-in (401) and the sidebar said \"Signed in\". The shell now signs in as the browser's session member, or the ?as= member, before the stub's. No screen changes, so no design round."
+    },
+    {
+      "key": "MA-415",
+      "type": "Task",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The laptop and its agents never use root: the owner's own identity with MFA, the agents' read-only role and the local api's narrow role",
+      "status": "In Progress",
+      "labels": [],
+      "arch": [
+        "13",
+        "17.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [
+        "infra/bootstrap/roles.tf",
+        "infra/bootstrap/outputs.tf",
+        "infra/README.md"
+      ],
+      "notes": "Filed 13 Dec 2026: the laptop's AWS CLI was signed in as the account's root user, which cannot assume roles, so the developer role's guards never applied. Arun: retire root first, before any apply of the sign-in work. Design: docs/backend/auth-design.md (security finding F-A)."
+    },
+    {
+      "key": "MA-416",
+      "type": "Story",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "Each member of a seeded database is linked to their own Google account by a single-use claim link the owner makes",
+      "status": "To Do",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "4.5",
+        "13"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "code": [
+        "backend/src/mypaisa_agent/seed/claim.py",
+        "web/src/routes/claim/**"
+      ],
+      "notes": "Filed 13 Dec 2026 on Arun's word: the household's real members sign in for real on the laptop against his own database. The claim page is drawn in MA-185's design round before this starts (rule 2). Design: docs/backend/auth-design.md sections 3.2 and 6.5."
+    },
+    {
+      "key": "MA-417",
+      "type": "Story",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "On the laptop, sign-in has a stub mode for tests only and a Cognito mode for people, and the stub can never reach the owner's database, a build or AWS",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "4.5",
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [
+        "scripts/local/app.py",
+        "scripts/local/config.py",
+        "web/src/lib/local/**"
+      ],
+      "notes": "Filed 13 Dec 2026 on Arun's word (\"ignore all other stubbings for Login/Logout and Home and assets page\"). Supersedes MA-414's local session. Design: docs/backend/auth-design.md sections 6.1, 6.4, 6.6 and 6.7."
     },
     {
       "key": "MA-384",

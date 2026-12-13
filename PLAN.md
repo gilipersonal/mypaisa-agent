@@ -139,6 +139,12 @@ Yours:
   into that environment's SSM paths after the apply that made the parameters.
   Sign in with Apple needs the app id in the app (MA-162) and a Services ID
   with the dashboard host as its domain on the web.
+- **No root on the laptop (MA-415).** The owner signs in with his own identity
+  with MFA, which can only assume the MyPaisa roles; agents and the AWS MCP use a
+  read-only role with ci-plan's content denies; the local api uses its own narrow
+  role for the laptop's Cognito pool and its broker key. Root signs out of the
+  laptop and keeps no access keys (Arun, 13 Dec 2026: retire root before any
+  apply of the sign-in work).
 - **Twelve Data (MA-22).** A free-tier API key into SSM at
   `/mypaisa-agent/dev/twelvedata/api_key` and
   `/mypaisa-agent/prod/twelvedata/api_key`. It is in every chain from day one:
@@ -1074,6 +1080,14 @@ arrives from phase 2.
   on the api's host; CORS for that environment's dashboard only. The cookie
   is never widened to `.mypaisapp.com` while the apex still serves the old
   tracker.
+- **Claim links (MA-416):** each member of a seeded database is linked to their
+  own Google account by a single-use, 30-minute claim link the owner makes with a
+  command of his own (never an agent); the owner binds himself first, and one
+  Google account can never claim two members.
+- **Sign-in modes on the laptop (MA-417):** people sign in for real (Cognito
+  mode); a stub mode stays for automated tests on household-v5 only, and can
+  never reach the owner's database, a build or AWS (Arun, 13 Dec 2026: "ignore
+  all other stubbings for Login/Logout and Home and assets page").
 - **The splash and the loading animation (MA-390):** a hard refresh opens
   behind a branded splash until the shell and its first data are ready;
   signing in and out each have their moment, and Sign out asks first; while
@@ -2594,22 +2608,22 @@ How the dates are worked out:
 <!-- roadmap:start -->
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
-| 0 Foundations at every door | 80.5 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 118.25 (and 0.5 of yours) | 95 | Wed 10 Feb 2027 | Mon 28 Jun 2027 |
-| 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Tue 29 Jun 2027 | Thu 30 Sep 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Fri 1 Oct 2027 | Thu 21 Oct 2027 |
-| 4 Debts and check-ins | 19 | 16 | Fri 22 Oct 2027 | Fri 12 Nov 2027 |
-| 5 Investments, priced | 27 | 22 | Mon 15 Nov 2027 | Tue 14 Dec 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Wed 15 Dec 2027 | Thu 6 Jan 2028 |
-| 7 Projection | 36.5 | 30 | Fri 7 Jan 2028 | Thu 17 Feb 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Fri 18 Feb 2028 | Wed 22 Mar 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 23 Mar 2028 | Wed 26 Apr 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Thu 27 Apr 2028 | Mon 15 May 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Tue 16 May 2028 | Thu 25 May 2028 |
+| 0 Foundations at every door | 81 (and 3 of yours) | 65 | Mon 2 Nov 2026 | Tue 9 Feb 2027 |
+| 1 Talk: sign in and chat with the agent at every door | 119.75 (and 0.5 of yours) | 96 | Wed 10 Feb 2027 | Tue 29 Jun 2027 |
+| 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Wed 30 Jun 2027 | Fri 1 Oct 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Mon 4 Oct 2027 | Fri 22 Oct 2027 |
+| 4 Debts and check-ins | 19 | 16 | Mon 25 Oct 2027 | Mon 15 Nov 2027 |
+| 5 Investments, priced | 27 | 22 | Tue 16 Nov 2027 | Wed 15 Dec 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Thu 16 Dec 2027 | Fri 7 Jan 2028 |
+| 7 Projection | 36.5 | 30 | Mon 10 Jan 2028 | Fri 18 Feb 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Mon 21 Feb 2028 | Thu 23 Mar 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Fri 24 Mar 2028 | Thu 27 Apr 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Fri 28 Apr 2028 | Tue 16 May 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Wed 17 May 2028 | Fri 26 May 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Fri 26 May 2028 | Mon 19 Jun 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 20 Jun 2028 | Fri 30 Jun 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 3 Jul 2028 | Wed 12 Jul 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Tue 30 May 2028 | Tue 20 Jun 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 21 Jun 2028 | Mon 3 Jul 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Tue 4 Jul 2028 | Thu 13 Jul 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you
