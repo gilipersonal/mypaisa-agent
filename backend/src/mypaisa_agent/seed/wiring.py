@@ -8,9 +8,12 @@ the audit `ts` are when the seed ran, and the events' effective dates carry the 
 
 Before anything is read, `connect` checks that a dev client talks to AWS's own DynamoDB in us-east-1, whatever an AWS
 config file or the environment set (R1-f7), and names an endpoint that does not answer, or a dev run with no
-credentials, as an `UnreachableError` saying what to do, never a botocore traceback (R1-a5)."""
+credentials, as an `UnreachableError` saying what to do, never a botocore traceback (R1-a5).
 
-from typing import TYPE_CHECKING
+`connect_claim` (MA-416) builds the same write service over the same checks for a claim link (`claim.py`): the claim
+and its audit row are written by the registry's unit of work, the system's alone."""
+
+from typing import TYPE_CHECKING, Protocol
 
 import boto3
 from botocore.config import Config
@@ -27,8 +30,9 @@ from mypaisa_agent.registry.records import (
 )
 from mypaisa_agent.repositories.records import Clock
 from mypaisa_agent.repositories.system import SystemClock
+from mypaisa_agent.seed.claim import ClaimPorts
 from mypaisa_agent.seed.errors import NoTableError, SeedRefusedError, UnreachableError
-from mypaisa_agent.seed.guards import AWS_DYNAMODB, REGION, SeedTarget
+from mypaisa_agent.seed.guards import AWS_DYNAMODB, REGION, Target
 from mypaisa_agent.seed.run import PlannedIds, SeedPorts
 from mypaisa_agent.services.records import RecordWriteService
 
@@ -42,7 +46,20 @@ DEV_NO_CREDENTIALS = "dev has no AWS credentials: sign in to the developer role 
 TIMEOUTS = Config(connect_timeout=5, read_timeout=30, retries={"max_attempts": 3, "mode": "standard"})
 
 
-def client_for(target: SeedTarget) -> DynamoDBClient:
+class Where(Protocol):
+    """Where a run writes: a seed's `SeedTarget` or a claim's `ClaimTarget`, resolved by their guards."""
+
+    @property
+    def target(self) -> Target: ...
+    @property
+    def table(self) -> str: ...
+    @property
+    def endpoint(self) -> str | None: ...
+    @property
+    def region(self) -> str: ...
+
+
+def client_for(target: Where) -> DynamoDBClient:
     """A DynamoDB client for the target: DynamoDB Local with the dummy pair, or AWS's own with the default chain."""
     # boto3-stubs types the services it installs; this call is dynamodb's, the rest of its overloads are unknown
     make = boto3.client  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
@@ -58,7 +75,7 @@ def client_for(target: SeedTarget) -> DynamoDBClient:
     )
 
 
-def require_aws(client: DynamoDBClient, target: SeedTarget) -> None:
+def require_aws(client: DynamoDBClient, target: Where) -> None:
     """A dev client talks to AWS's own DynamoDB in us-east-1, or a `SeedRefusedError`: an `endpoint_url` in an AWS
     config file's profile or services section, or another region, reaches the client past the guards (R1-f7)."""
     if target.target != "dev":
@@ -68,7 +85,7 @@ def require_aws(client: DynamoDBClient, target: SeedTarget) -> None:
         raise SeedRefusedError(msg)
 
 
-def require_table(client: DynamoDBClient, target: SeedTarget) -> None:
+def require_table(client: DynamoDBClient, target: Where) -> None:
     """The target's table is there, or a `NoTableError` saying what makes it; an endpoint that does not answer, or a
     dev run with no credentials, is an `UnreachableError` saying what to do (R1-a5)."""
     try:
@@ -87,12 +104,28 @@ def require_table(client: DynamoDBClient, target: SeedTarget) -> None:
         raise UnreachableError(msg) from e
 
 
-def connect(target: SeedTarget, *, client: DynamoDBClient | None = None, clock: Clock | None = None) -> SeedPorts:
-    """The write service and the ports over the target's table."""
+def _table(target: Where, client: DynamoDBClient | None) -> DynamoTable:
+    """The target's table, once its client is checked and the table is there."""
     dynamodb = client or client_for(target)
     require_aws(dynamodb, target)
     require_table(dynamodb, target)
-    table = DynamoTable(dynamodb, target.table)
+    return DynamoTable(dynamodb, target.table)
+
+
+def _service(table: DynamoTable, members: DynamoMembers, clock: Clock, ids: PlannedIds) -> RecordWriteService:
+    return RecordWriteService(
+        kinds=DynamoKinds(table),
+        records=DynamoRecords(table),
+        members=members,
+        uow=DynamoUnitOfWork(table),
+        clock=clock,
+        ids=ids,
+    )
+
+
+def connect(target: Where, *, client: DynamoDBClient | None = None, clock: Clock | None = None) -> SeedPorts:
+    """The write service and the ports over the target's table."""
+    table = _table(target, client)
     kinds, members, records = DynamoKinds(table), DynamoMembers(table), DynamoRecords(table)
     ids = PlannedIds()
     service = RecordWriteService(
@@ -112,3 +145,10 @@ def connect(target: SeedTarget, *, client: DynamoDBClient | None = None, clock: 
         rates=DynamoRates(table),
         ids=ids,
     )
+
+
+def connect_claim(target: Where, *, client: DynamoDBClient | None = None, clock: Clock | None = None) -> ClaimPorts:
+    """The write service, the members and the clock a claim link is made with (MA-416), over the target's table."""
+    table = _table(target, client)
+    members, now = DynamoMembers(table), clock or SystemClock()
+    return ClaimPorts(service=_service(table, members, now, PlannedIds()), members=members, clock=now)

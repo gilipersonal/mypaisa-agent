@@ -2131,7 +2131,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The api checks the session cookie, the member's status and session epoch on every call and on the stream",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [],
       "arch": [
         "4.5",
@@ -2140,7 +2140,16 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Sign-in is invisible; the app lock and the second check it leans on are drawn under MA-171 and MA-102 on the iOS boards. Moved to phase 1 by MA-161: the chat needs it from the start. Settled: MA-75 builds the session half now, and the bearer half moves to MA-168, which brings iOS: yes (Arun, 13 Dec 2026: \"Accept all\"), OQ-17. Settled: Sessions last 30 days at most, and end after 7 days unused: yes (Arun, 13 Dec 2026: \"Accept all\"), OQ-9."
+      "notes": "Sign-in is invisible; the app lock and the second check it leans on are drawn under MA-171 and MA-102 on the iOS boards. Moved to phase 1 by MA-161: the chat needs it from the start. Settled: MA-75 builds the session half now, and the bearer half moves to MA-168, which brings iOS: yes (Arun, 13 Dec 2026: \"Accept all\"), OQ-17. Settled: Sessions last 30 days at most, and end after 7 days unused: yes (Arun, 13 Dec 2026: \"Accept all\"), OQ-9.",
+      "code": [
+        "backend/src/mypaisa_agent/services/sessions.py",
+        "backend/src/mypaisa_agent/api/deps.py",
+        "backend/src/mypaisa_agent/api/cookies.py",
+        "backend/src/mypaisa_agent/api/origin.py",
+        "backend/tests/unit/test_session_gate.py",
+        "backend/tests/api/test_current_member.py",
+        "backend/tests/api/test_origin_walker.py"
+      ]
     },
     {
       "key": "MA-76",
@@ -4911,11 +4920,13 @@
           "board": "Browser \u00b7 You & Member What-if \u00b7 Phone 390"
         }
       ],
-      "notes": "Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Drawn: its web screens at desktop and 390, in the consolidated v4 design (MA-279).",
-      "open": [
-        "Where a member leaves the household: from You behind the second check, as iPhone \u00b7 Leave the household draws it, or as a card and Confirm in the chat, as rule 4's one write path would have it (ARCHITECTURE 1, 4.5)."
-      ],
-      "undrawn": []
+      "notes": "Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Drawn: its web screens at desktop and 390, in the consolidated v4 design (MA-279). Settled: Where a member leaves the household: from You behind the second check, as iPhone \u00b7 Leave the household draws it (Arun, 14 Dec 2026, \"You, second check\"); ARCHITECTURE 4.5 already lists leaving among the second-check actions, so rule 4's card and Confirm does not apply.",
+      "open": [],
+      "undrawn": [],
+      "code": [
+        "web/src/lib/components/shell/SignOutSheet.svelte",
+        "web/src/lib/auth/signout.ts"
+      ]
     },
     {
       "key": "MA-173",
@@ -6000,19 +6011,90 @@
           "project": "app",
           "file": "Web v4 \u00b7 Login, invite and responsive.dc.html",
           "board": "Browser \u00b7 Join, the link already used \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Sign in, a passkey not held, a1 \u00b7 Desktop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Sign in, a passkey not held, a1 \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Signed out while open, b1 \u00b7 Desktop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Signed out while open, b1 \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Sign in, Google and a passkey \u00b7 Desktop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Sign in, Google and a passkey \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Sign in, Google and a passkey \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Sign in, Google and a passkey \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Sign in, a Google account linked to nobody, no Apple \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Sign in, the passkey offer after Google \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Join from /join#t=, no Apple \u00b7 Desktop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Join from /join#t=, no Apple \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Join, the link expired \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Join, the link expired \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Sign out everywhere.dc.html",
+          "board": "Browser \u00b7 Sign out, with everywhere below, s1 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Sign out everywhere.dc.html",
+          "board": "Browser \u00b7 Sign out everywhere, the question, s1, phone \u00b7 Dark"
         }
       ],
-      "notes": "The login board was picked with Telegram's button on it; MA-161 redrew it (Browser \u00b7 Login in Browser 2.dc.html), so it is planned again until Arun looks at it in this story's options round. Drawn: the sign-in page with Sign in with Apple, Google and a passkey, without Telegram. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Drawn: the Prototype's Login link to the Telegram-era Link a Google account flow, removed or redrawn for adding a second sign-in (Prototype, Wealth; MA-161). Drawn: Browser \u00b7 Login's refusals: an account linked to nobody, and a member removed or paused (an invite link opened in a browser shows MA-32's invite page, not the login page; joining is in the iPhone app, ARCHITECTURE 4.5). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). MA-301 (23 Nov 2026): an invite link in a browser shows the join page, which creates the member; \"a browser never joins\" is overturned. Options round on 25 Nov 2026 (docs/design/reviews/MA-185/, the private Artifact https://claude.ai/artifact/3Qi16PACWiVmD4WAtYnqAs): 1a one card, 1b the navy door, 1c a sheet over the app. Picked by Arun on 25 Nov 2026: 1b (\"For login, I want Navy door option\"), carried into Web v4 \u00b7 Login, invite and responsive (sections 1 and 3 redrawn; the cited set names kept, now the eight 1b pages at 1440 and at 390) and the two sign-in boards of Web v4 \u00b7 Shell and chat. The round's four questions stand as drawn until Arun says otherwise: a removed member meets the isn't-linked page; the passkey offer once per browser, after the first Apple or Google sign-in there; no Get MyPaisa for iPhone link; Google's own button, the join page included. Built on stubbed data, web only (Arun, 25 Nov 2026: the web app first, then iOS): the sign-in and join pages of 1b without the shell; a stub session on the browser, so the app opens signed out on /sign-in, Apple, Google or a passkey (stubbed, no network) lands on Home, with the passkey offer once per browser after a first Apple or Google sign-in; an invite link (/join/<token>) shows the join page, then the offer (You're in the Dutta household), then Home as the member who joined; a Sign out row on More. Review switches: /sign-in?state=waiting|offline|noanswer|unlinked|paused|passkey, /join/used, /join/expired; ?as=, ?stub=, ?checkin=, ?forecast= and ?local count as signed in. Filled by judgement (Arun, 25 Nov 2026), to be checked by eye: the expired link's words; Joining\u2026 while joining; two halves from 1024 px, a band above the buttons below; a passkey sign-in skips the offer; the stub waits 700 ms so the waiting state shows. Builds (docs/backend/auth-design.md, sections 3, 5, 8): the sign-in routes under /v1/auth, Google and passkey sign-in in a browser, the __Host-mp_session cookie on the dashboard's own origin (no CORS), and the stub out of the app. Left: iOS sign-in (MA-168); Apple with MA-419, after MA-162; the api and site on AWS dev (PR 3: MA-144, MA-73, MA-266). Settled: the four defaults the pick left open (decision.md, For Arun to settle with the pick) stand as drawn, Arun, 25 Nov 2026: \"Keep all four\": a removed member meets the isn't-linked page with no line of its own; the passkey is offered once per browser; no Get MyPaisa for iPhone link; Google's own button everywhere, the join page included (ARCHITECTURE 4.5). Sign out at the sidebar's foot (Arun, 25 Nov 2026, on the built app: \"Where is logout button?\"; he picked the sidebar's foot): from 1024 px the member's name and role and a Sign out button under Admin center; under 1024 px the last row on More. Noted on Web v4 \u00b7 Shell and chat. Lookups before the household is known (ARCHITECTURE 4.1, the keys): a member by their Apple or Google sub at sign-in, and a passkey by its credential id, not keyed yet; each lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index. Settled: Adding a passkey: after a fresh sign-in under 10 minutes (Arun, 13 Dec 2026: \"Accept all\"), OQ-7. Settled: Routes under /v1/auth/...: yes (Arun, 13 Dec 2026: \"Accept all\"), OQ-11. Settled: Require a passkey after the first Google sign-in, or offer it: offer it (Arun, 13 Dec 2026: \"Accept all\"), OQ-15. Settled: An audit row on the household's chain for each link, sign-in, sign-out, passkey added and \"everywhere\": yes (Arun, 13 Dec 2026: \"Accept all\"), OQ-10. Settled: Until Apple's membership exists, hide Apple's button (with a note on the picked board, plan-sync rule 4), or show it unavailable: hide it, with the note (Arun, 13 Dec 2026: \"Accept all\"), OQ-4.",
-      "undrawn": [
-        "an expired invite link (a note on the board, not a frame; built by judgement as the used page with the time it ended)",
-        "a passkey this device does not hold",
-        "a session that ends while the app is open",
-        "the claim page (MA-416)",
-        "Apple's button hidden until MA-162, with a note on the picked board (OQ-4)",
-        "the invite link as /join#t=<token> on the picked boards (auth-design \u00a71.3, [S5]; MA-32 moves the route)",
-        "the claim refused: this Google account already holds another member (409 already_linked, MA-416)",
-        "Home's five cards and Assets' Portfolio card hidden until their backend (OQ-6, for MA-417)"
-      ],
+      "notes": "The login board was picked with Telegram's button on it; MA-161 redrew it (Browser \u00b7 Login in Browser 2.dc.html), so it is planned again until Arun looks at it in this story's options round. Drawn: the sign-in page with Sign in with Apple, Google and a passkey, without Telegram. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). Drawn: the Prototype's Login link to the Telegram-era Link a Google account flow, removed or redrawn for adding a second sign-in (Prototype, Wealth; MA-161). Drawn: Browser \u00b7 Login's refusals: an account linked to nobody, and a member removed or paused (an invite link opened in a browser shows MA-32's invite page, not the login page; joining is in the iPhone app, ARCHITECTURE 4.5). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). MA-301 (23 Nov 2026): an invite link in a browser shows the join page, which creates the member; \"a browser never joins\" is overturned. Options round on 25 Nov 2026 (docs/design/reviews/MA-185/, the private Artifact https://claude.ai/artifact/3Qi16PACWiVmD4WAtYnqAs): 1a one card, 1b the navy door, 1c a sheet over the app. Picked by Arun on 25 Nov 2026: 1b (\"For login, I want Navy door option\"), carried into Web v4 \u00b7 Login, invite and responsive (sections 1 and 3 redrawn; the cited set names kept, now the eight 1b pages at 1440 and at 390) and the two sign-in boards of Web v4 \u00b7 Shell and chat. The round's four questions stand as drawn until Arun says otherwise: a removed member meets the isn't-linked page; the passkey offer once per browser, after the first Apple or Google sign-in there; no Get MyPaisa for iPhone link; Google's own button, the join page included. Built on stubbed data, web only (Arun, 25 Nov 2026: the web app first, then iOS): the sign-in and join pages of 1b without the shell; a stub session on the browser, so the app opens signed out on /sign-in, Apple, Google or a passkey (stubbed, no network) lands on Home, with the passkey offer once per browser after a first Apple or Google sign-in; an invite link (/join/<token>) shows the join page, then the offer (You're in the Dutta household), then Home as the member who joined; a Sign out row on More. Review switches: /sign-in?state=waiting|offline|noanswer|unlinked|paused|passkey, /join/used, /join/expired; ?as=, ?stub=, ?checkin=, ?forecast= and ?local count as signed in. Filled by judgement (Arun, 25 Nov 2026), to be checked by eye: the expired link's words; Joining\u2026 while joining; two halves from 1024 px, a band above the buttons below; a passkey sign-in skips the offer; the stub waits 700 ms so the waiting state shows. Builds (docs/backend/auth-design.md, sections 3, 5, 8): the sign-in routes under /v1/auth, Google and passkey sign-in in a browser, the __Host-mp_session cookie on the dashboard's own origin (no CORS), and the stub out of the app. Left: iOS sign-in (MA-168); Apple with MA-419, after MA-162; the api and site on AWS dev (PR 3: MA-144, MA-73, MA-266). Settled: the four defaults the pick left open (decision.md, For Arun to settle with the pick) stand as drawn, Arun, 25 Nov 2026: \"Keep all four\": a removed member meets the isn't-linked page with no line of its own; the passkey is offered once per browser; no Get MyPaisa for iPhone link; Google's own button everywhere, the join page included (ARCHITECTURE 4.5). Sign out at the sidebar's foot (Arun, 25 Nov 2026, on the built app: \"Where is logout button?\"; he picked the sidebar's foot): from 1024 px the member's name and role and a Sign out button under Admin center; under 1024 px the last row on More. Noted on Web v4 \u00b7 Shell and chat. Lookups before the household is known (ARCHITECTURE 4.1, the keys): a member by their Apple or Google sub at sign-in, and a passkey by its credential id, not keyed yet; each lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index. Settled: Adding a passkey: after a fresh sign-in under 10 minutes (Arun, 13 Dec 2026: \"Accept all\"), OQ-7. Settled: Routes under /v1/auth/...: yes (Arun, 13 Dec 2026: \"Accept all\"), OQ-11. Settled: Require a passkey after the first Google sign-in, or offer it: offer it (Arun, 13 Dec 2026: \"Accept all\"), OQ-15. Settled: An audit row on the household's chain for each link, sign-in, sign-out, passkey added and \"everywhere\": yes (Arun, 13 Dec 2026: \"Accept all\"), OQ-10. Settled: Until Apple's membership exists, hide Apple's button (with a note on the picked board, plan-sync rule 4), or show it unavailable: hide it, with the note (Arun, 13 Dec 2026: \"Accept all\"), OQ-4. Picked: round 2 (Arun, 14 Dec 2026, \"a1, b1, c1, s1 (Recommended)\"; docs/design/reviews/MA-185/round-2/decision.md, Artifact https://claude.ai/artifact/EkBfFQpBa2CFy2xyWVczzK). Drawn: an expired invite link (a note on the board, not a frame; built by judgement as the used page with the time it ended). Drawn: a passkey this device does not hold. Drawn: a session that ends while the app is open. Drawn: the claim page (MA-416). Drawn: Apple's button hidden until MA-162, with a note on the picked board (OQ-4). Drawn: the invite link as /join#t=<token> on the picked boards (auth-design \u00a71.3, [S5]; MA-32 moves the route). Drawn: the claim refused: this Google account already holds another member (409 already_linked, MA-416). Drawn: Home's five cards and Assets' Portfolio card hidden until their backend (OQ-6, for MA-417). Sign out everywhere sits under the sign-out sheet's buttons (s1); the claim's states are on MA-416's row and Home's hidden cards on MA-417's.",
+      "undrawn": [],
       "code": [
         "web/src/lib/auth/**",
         "web/src/lib/components/auth/**",
@@ -6023,7 +6105,127 @@
         "web/src/routes/+layout.ts",
         "web/src/routes/more/+page.svelte",
         "web/src/lib/components/shell/AppShell.svelte",
-        "web/src/lib/styles/shell.css"
+        "web/src/lib/styles/shell.css",
+        "backend/CLAUDE.md",
+        "backend/openapi.json",
+        "backend/pyproject.toml",
+        "backend/src/mypaisa_agent/api/app.py",
+        "backend/src/mypaisa_agent/api/container.py",
+        "backend/src/mypaisa_agent/api/cookies.py",
+        "backend/src/mypaisa_agent/api/deps.py",
+        "backend/src/mypaisa_agent/api/origin.py",
+        "backend/src/mypaisa_agent/api/problems.py",
+        "backend/src/mypaisa_agent/api/routers/auth.py",
+        "backend/src/mypaisa_agent/api/schemas/auth.py",
+        "backend/src/mypaisa_agent/core/config.py",
+        "backend/src/mypaisa_agent/core/errors.py",
+        "backend/src/mypaisa_agent/domain/audit.py",
+        "backend/src/mypaisa_agent/domain/household.py",
+        "backend/src/mypaisa_agent/domain/identity.py",
+        "backend/src/mypaisa_agent/domain/members.py",
+        "backend/src/mypaisa_agent/gateways/__init__.py",
+        "backend/src/mypaisa_agent/gateways/cognito.py",
+        "backend/src/mypaisa_agent/gateways/google_keys.py",
+        "backend/src/mypaisa_agent/gateways/ssm.py",
+        "backend/src/mypaisa_agent/identity/google.py",
+        "backend/src/mypaisa_agent/identity/secrets.py",
+        "backend/src/mypaisa_agent/identity/webauthn.py",
+        "backend/src/mypaisa_agent/registry/identity.py",
+        "backend/src/mypaisa_agent/registry/keys.py",
+        "backend/src/mypaisa_agent/registry/records.py",
+        "backend/src/mypaisa_agent/registry/uow.py",
+        "backend/src/mypaisa_agent/repositories/identity.py",
+        "backend/src/mypaisa_agent/seed/claim.py",
+        "backend/src/mypaisa_agent/seed/cli.py",
+        "backend/src/mypaisa_agent/seed/run.py",
+        "backend/src/mypaisa_agent/seed/wiring.py",
+        "backend/src/mypaisa_agent/services/auth.py",
+        "backend/src/mypaisa_agent/services/records.py",
+        "backend/src/mypaisa_agent/services/sessions.py",
+        "backend/tests/api/test_auth_routes.py",
+        "backend/tests/api/test_current_member.py",
+        "backend/tests/api/test_no_stub_route.py",
+        "backend/tests/api/test_origin_walker.py",
+        "backend/tests/api/test_problems.py",
+        "backend/tests/conftest.py",
+        "backend/tests/fakes.py",
+        "backend/tests/golden/seeded.py",
+        "backend/tests/integration/test_identity_items.py",
+        "backend/tests/integration/test_uow_identity.py",
+        "backend/tests/local/test_local_auth_modes.py",
+        "backend/tests/local/test_local_home.py",
+        "backend/tests/local/test_local_stack.py",
+        "backend/tests/local/test_stack_refusals.py",
+        "backend/tests/unit/test_gateways_cognito.py",
+        "backend/tests/unit/test_gateways_google_keys.py",
+        "backend/tests/unit/test_gateways_ssm.py",
+        "backend/tests/unit/test_identity_domain.py",
+        "backend/tests/unit/test_identity_errors.py",
+        "backend/tests/unit/test_identity_google.py",
+        "backend/tests/unit/test_identity_ports.py",
+        "backend/tests/unit/test_identity_secrets.py",
+        "backend/tests/unit/test_identity_webauthn.py",
+        "backend/tests/unit/test_layer_contracts.py",
+        "backend/tests/unit/test_seed_claim.py",
+        "backend/tests/unit/test_session_gate.py",
+        "backend/tests/unit/test_settings.py",
+        "backend/tests/unit/test_sign_in_service.py",
+        "backend/tests/unit/test_system_writes.py",
+        "backend/tests/unit/test_write_service_identity.py",
+        "backend/uv.lock",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/CLAUDE.md",
+        "web/e2e/fixtures/test.ts",
+        "web/package.json",
+        "web/pnpm-lock.yaml",
+        "web/pnpm-workspace.yaml",
+        "web/src/app.d.ts",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/api/client.test.ts",
+        "web/src/lib/api/client.ts",
+        "web/src/lib/api/wealth-api.test.ts",
+        "web/src/lib/api/wealth-api.ts",
+        "web/src/lib/api/wealth-composite.test.ts",
+        "web/src/lib/api/wealth-composite.ts",
+        "web/src/lib/auth/client.test.ts",
+        "web/src/lib/auth/client.ts",
+        "web/src/lib/auth/csp.test.ts",
+        "web/src/lib/auth/google.test.ts",
+        "web/src/lib/auth/google.ts",
+        "web/src/lib/auth/guard.test.ts",
+        "web/src/lib/auth/guard.ts",
+        "web/src/lib/auth/invite.ts",
+        "web/src/lib/auth/passkey.test.ts",
+        "web/src/lib/auth/passkey.ts",
+        "web/src/lib/auth/session.test.ts",
+        "web/src/lib/auth/session.ts",
+        "web/src/lib/auth/signout.test.ts",
+        "web/src/lib/auth/signout.ts",
+        "web/src/lib/components/admin/AdminFrame.svelte",
+        "web/src/lib/components/admin/SecondCheck.svelte",
+        "web/src/lib/components/audit/context.test.ts",
+        "web/src/lib/components/audit/context.ts",
+        "web/src/lib/components/auth/ClaimPage.svelte",
+        "web/src/lib/components/auth/Door.svelte",
+        "web/src/lib/components/auth/JoinPage.svelte",
+        "web/src/lib/components/auth/Notice.svelte",
+        "web/src/lib/components/auth/PasskeyOffer.svelte",
+        "web/src/lib/components/auth/SignInPage.svelte",
+        "web/src/lib/components/auth/Ways.svelte",
+        "web/src/lib/components/auth/door.test.ts",
+        "web/src/lib/components/auth/door.ts",
+        "web/src/lib/components/auth/pages.test.ts",
+        "web/src/lib/components/correct/waiting.test.ts",
+        "web/src/lib/components/shell/SignOutSheet.svelte",
+        "web/src/lib/components/you/YouPage.svelte",
+        "web/src/lib/test-ids.ts",
+        "web/src/routes/claim/+page.svelte",
+        "web/src/routes/join/+page.svelte",
+        "web/src/routes/sign-in/+page.svelte",
+        "web/src/service-worker.ts",
+        "web/vite.config.ts",
+        "web/src/lib/api/**",
+        "web/src/lib/local/**"
       ]
     },
     {
@@ -11693,8 +11895,6 @@
         "web/src/lib/components/shell/AppShell.svelte",
         "web/src/lib/components/shell/privacy.svelte.test.ts",
         "web/src/lib/components/shell/privacy.svelte.ts",
-        "web/src/lib/local/session.test.ts",
-        "web/src/lib/local/session.ts",
         "web/src/lib/stub/golden-home.test.ts",
         "web/src/lib/stub/home-charts.test.ts",
         "web/src/lib/stub/home-charts.ts",
@@ -15060,12 +15260,10 @@
       "boards": [],
       "code": [
         "web/CLAUDE.md",
-        "web/src/lib/api/source-mode.ts",
-        "web/src/lib/api/source-mode.test.ts",
         "web/src/lib/components/shell/AppShell.svelte",
         "web/package.json"
       ],
-      "notes": "Filed 11 Dec 2026 on Arun's word: \"in future everything should load from DB for the screens completed\". pnpm dev reads Home (MA-388) and Assets and one asset (MA-217) from the local stack's api by default; pnpm dev:stub (and dev:local) read the stub; a build reads the stub and refuses api mode until MA-75. A story that finishes a screen's backend moves that screen's reads to the api in the same change (web/CLAUDE.md)."
+      "notes": "Filed 11 Dec 2026 on Arun's word: \"in future everything should load from DB for the screens completed\". pnpm dev reads Home (MA-388) and Assets and one asset (MA-217) from the local stack's api by default; pnpm dev:stub (and dev:local) read the stub; a build reads the stub and refuses api mode until MA-75. A story that finishes a screen's backend moves that screen's reads to the api in the same change (web/CLAUDE.md). MA-185 (14 Dec 2026) deleted web/src/lib/api/source-mode.ts and its test when the stub left the normal path (MA-417); its code list no longer names them."
     },
     {
       "key": "MA-412",
@@ -15155,11 +15353,9 @@
       "design": "none",
       "boards": [],
       "code": [
-        "web/src/lib/local/session.ts",
-        "web/src/lib/local/session.test.ts",
         "web/src/lib/components/shell/AppShell.svelte"
       ],
-      "notes": "Filed 12 Dec 2026 on Arun's word (\"Yes\", to fixing it here) after his own database was seeded: the dev server signed in as the stub's member, and the stub falls back to its admin for a member it does not hold, so the local stack refused the sign-in (401) and the sidebar said \"Signed in\". The shell now signs in as the browser's session member, or the ?as= member, before the stub's. No screen changes, so no design round. Superseded by MA-417: the local session and signInLocal go when it lands."
+      "notes": "Filed 12 Dec 2026 on Arun's word (\"Yes\", to fixing it here) after his own database was seeded: the dev server signed in as the stub's member, and the stub falls back to its admin for a member it does not hold, so the local stack refused the sign-in (401) and the sidebar said \"Signed in\". The shell now signs in as the browser's session member, or the ?as= member, before the stub's. No screen changes, so no design round. Superseded by MA-417: the local session and signInLocal go when it lands. MA-185 (14 Dec 2026) deleted web/src/lib/local/session.ts and its test when the stub left the normal path (MA-417); its code list no longer names them."
     },
     {
       "key": "MA-415",
@@ -15207,7 +15403,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "Each member of a seeded database is linked to their own Google account by a single-use claim link the owner makes",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -15218,10 +15414,66 @@
         "17.3"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
-      "code": [],
-      "notes": "Filed 13 Dec 2026 on Arun's word: the household's real members sign in for real on the laptop against his own database. The claim page is drawn in MA-185's design round before this starts (rule 2). Design: docs/backend/auth-design.md sections 3.2 and 6.5. Settled: Claim links: 30 minutes, single use, the email as a guard, you first: yes (Arun, 13 Dec 2026: \"Accept all\"), OQ-16."
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Claim, sign in as Asha, c1 \u00b7 Desktop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Claim, sign in as Asha, c1 \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Claim, checking the link \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Claim refused, account already linked \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Claim refused, account already linked \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Claim, the wrong Google account \u00b7 Desktop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Claim, the wrong Google account \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Claim, the link expired \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Claim, the link already used \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Real sign-in states.dc.html",
+          "board": "Browser \u00b7 Claim, a link MyPaisa does not know \u00b7 Phone 390 \u00b7 Dark"
+        }
+      ],
+      "code": [
+        "backend/src/mypaisa_agent/seed/claim.py",
+        "backend/tests/unit/test_seed_claim.py",
+        "web/src/routes/claim/+page.svelte",
+        "web/src/lib/components/auth/ClaimPage.svelte"
+      ],
+      "notes": "Filed 13 Dec 2026 on Arun's word: the household's real members sign in for real on the laptop against his own database. The claim page is drawn in MA-185's design round before this starts (rule 2). Design: docs/backend/auth-design.md sections 3.2 and 6.5. Settled: Claim links: 30 minutes, single use, the email as a guard, you first: yes (Arun, 13 Dec 2026: \"Accept all\"), OQ-16. Picked: round 2 (Arun, 14 Dec 2026, \"a1, b1, c1, s1 (Recommended)\"; docs/design/reviews/MA-185/round-2/decision.md, Artifact https://claude.ai/artifact/EkBfFQpBa2CFy2xyWVczzK). The claim page is the invite page's twin, \"Sign in as <name>\" (c1). A Google account whose verified email is not the claim's is refused with 403 claim_wrong_account and the claim stays unused (Arun, 14 Dec 2026, \"403 claim_wrong_account (Recommended)\")."
     },
     {
       "key": "MA-417",
@@ -15229,7 +15481,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "On the laptop, sign-in has a stub mode for tests only and a Cognito mode for people, and the stub can never reach the owner's database, a build or AWS",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -15240,14 +15492,31 @@
         "17.3"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Home charts.dc.html",
+          "board": "Browser \u00b7 Home while five cards wait, the page plan \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Home charts.dc.html",
+          "board": "Browser \u00b7 Home while five cards wait, the page plan, phone \u00b7 Dark"
+        }
+      ],
       "code": [
         "scripts/local/app.py",
         "scripts/local/config.py",
-        "web/src/lib/local/**"
+        "web/src/lib/local/**",
+        "backend/tests/local/test_local_auth_modes.py",
+        "backend/tests/local/test_stack_refusals.py",
+        "backend/tests/unit/test_settings.py",
+        "backend/tests/api/test_no_stub_route.py",
+        "web/src/lib/api/wealth-composite.ts",
+        "web/e2e/fixtures/test.ts"
       ],
-      "notes": "Filed 13 Dec 2026 on Arun's word (\"ignore all other stubbings for Login/Logout and Home and assets page\"). Supersedes MA-414's local session. Design: docs/backend/auth-design.md sections 6.1, 6.4, 6.6 and 6.7. Hides Home's five cards the api does not compose yet and Assets' Portfolio card (OQ-6), so the picked Home and Assets boards change first, in MA-185's design round (rule 4). Its PR also updates MA-414's and MA-388's code lists when web/src/lib/local/session.ts goes. Takes from MA-415: the local api refuses to start in Cognito mode unless it runs as mypaisa-dev-local-api (auth-design \u00a76.2, [S10]). Settled: Retire pnpm dev:stub, pnpm dev:api and VITE_WEALTH_SOURCE, and keep pnpm dev:local for the pages still on the stub: yes (Arun, 13 Dec 2026: \"Accept all\"), OQ-8. Settled: Home's five cards and Assets' Portfolio card that the api does not compose yet: hidden until their backend, and the golden parity tests kept (Arun, 13 Dec 2026: \"Accept all\"), OQ-6; the boards change first, listed in MA-185's undrawn."
+      "notes": "Filed 13 Dec 2026 on Arun's word (\"ignore all other stubbings for Login/Logout and Home and assets page\"). Supersedes MA-414's local session. Design: docs/backend/auth-design.md sections 6.1, 6.4, 6.6 and 6.7. Hides Home's five cards the api does not compose yet and Assets' Portfolio card (OQ-6), so the picked Home and Assets boards change first, in MA-185's design round (rule 4). Its PR also updates MA-414's and MA-388's code lists when web/src/lib/local/session.ts goes. Takes from MA-415: the local api refuses to start in Cognito mode unless it runs as mypaisa-dev-local-api (auth-design \u00a76.2, [S10]). Settled: Retire pnpm dev:stub, pnpm dev:api and VITE_WEALTH_SOURCE, and keep pnpm dev:local for the pages still on the stub: yes (Arun, 13 Dec 2026: \"Accept all\"), OQ-8. Settled: Home's five cards and Assets' Portfolio card that the api does not compose yet: hidden until their backend, and the golden parity tests kept (Arun, 13 Dec 2026: \"Accept all\"), OQ-6; the boards change first, listed in MA-185's undrawn. Picked: round 2 (Arun, 14 Dec 2026, \"a1, b1, c1, s1 (Recommended)\"; docs/design/reviews/MA-185/round-2/decision.md, Artifact https://claude.ai/artifact/EkBfFQpBa2CFy2xyWVczzK). Home hides its five cards and the rest close up (Web v4 \u00b7 Home charts, block 7). Assets hides nothing: it reads only the api and has no Portfolio card; the chat's Portfolio card (MA-36) stays with the chat's own backend (Arun, 14 Dec 2026, \"Nothing to hide (Recommended)\")."
     },
     {
       "key": "MA-418",
@@ -15573,7 +15842,7 @@
         "web/src/lib/wealth/prefs.test.ts",
         "web/src/lib/wealth/projection.ts",
         "web/src/lib/wealth/records.ts",
-        "web/src/routes/join/*/+page.svelte",
+        "web/src/routes/join/+page.svelte",
         "web/src/lib/stub/**",
         "web/src/routes/more/+page.svelte"
       ],

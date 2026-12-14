@@ -18,13 +18,15 @@ dependencies = [
     "opentelemetry-sdk>=1.38",
     "pydantic>=2.12",
     "pydantic-settings>=2.11",
+    "pyjwt[crypto]>=2.10",
     "tzdata>=2026.6",
     "uvicorn[standard]>=0.38",
+    "webauthn>=3.0.1,<3.1",
 ]
 
 [dependency-groups]
 dev = [
-    "boto3-stubs[dynamodb,events,s3,sns,sqs,ssm,stepfunctions]>=1.40",
+    "boto3-stubs[cognito-idp,dynamodb,events,s3,sns,sqs,ssm,stepfunctions,sts]>=1.40",
     "httpx>=0.28",
     "import-linter>=2.5",
     "moto[dynamodb,s3,server,sqs]>=5.1",
@@ -143,6 +145,7 @@ source_modules = [
     "mypaisa_agent.domain",
     "mypaisa_agent.core",
     "mypaisa_agent.seed",
+    "mypaisa_agent.gateways",
 ]
 forbidden_modules = ["fastapi", "starlette", "mangum", "uvicorn"]
 
@@ -190,6 +193,7 @@ source_modules = [
 forbidden_modules = [
     "boto3",
     "botocore",
+    "mypy_boto3_cognito_idp",
     "mypy_boto3_dynamodb",
     "mypy_boto3_events",
     "mypy_boto3_s3",
@@ -197,11 +201,15 @@ forbidden_modules = [
     "mypy_boto3_sqs",
     "mypy_boto3_ssm",
     "mypy_boto3_stepfunctions",
+    "mypy_boto3_sts",
 ]
 
 # In the api, AWS's SDK is the composition root's alone (MA-388, lesson 65): api/container.py makes the one client;
 # every other module of the api reaches DynamoDB only through the container's adapters, never boto3 or its stubs.
-# Proved by planted imports in tests/unit/test_layer_contracts.py.
+# Since MA-185 the container also builds the gateways (auth-design §5.5), which import boto3, and may make Cognito's,
+# SSM's and STS's clients. Those exceptions name no import yet (wave 0 writes them before the container does), so an
+# unmatched one warns here instead of failing; once the container imports them, the lead takes the warning off at the
+# join. Proved by planted imports in tests/unit/test_layer_contracts.py.
 [[tool.importlinter.contracts]]
 name = "In the api, only api/container.py imports boto3 (MA-388)"
 type = "forbidden"
@@ -209,6 +217,7 @@ source_modules = ["mypaisa_agent.api"]
 forbidden_modules = [
     "boto3",
     "botocore",
+    "mypy_boto3_cognito_idp",
     "mypy_boto3_dynamodb",
     "mypy_boto3_events",
     "mypy_boto3_s3",
@@ -216,12 +225,17 @@ forbidden_modules = [
     "mypy_boto3_sqs",
     "mypy_boto3_ssm",
     "mypy_boto3_stepfunctions",
+    "mypy_boto3_sts",
 ]
 ignore_imports = [
     "mypaisa_agent.api.container -> boto3",
     "mypaisa_agent.api.container -> botocore",
     "mypaisa_agent.api.container -> mypy_boto3_dynamodb",
     "mypaisa_agent.api.container -> mypaisa_agent.registry.**",
+    "mypaisa_agent.api.container -> mypaisa_agent.gateways.**",
+    "mypaisa_agent.api.container -> mypy_boto3_cognito_idp",  # gitleaks:allow (a module name, not a key)
+    "mypaisa_agent.api.container -> mypy_boto3_ssm",
+    "mypaisa_agent.api.container -> mypy_boto3_sts",
 ]
 
 # The wealth maths reads the domain and none of the packages named below (MA-27, MA-388): none of our other layers,
@@ -249,6 +263,7 @@ forbidden_modules = [
     "socket",
     "pydantic_settings",
     "opentelemetry",
+    "mypy_boto3_cognito_idp",
     "mypy_boto3_dynamodb",
     "mypy_boto3_events",
     "mypy_boto3_s3",
@@ -256,6 +271,7 @@ forbidden_modules = [
     "mypy_boto3_sqs",
     "mypy_boto3_ssm",
     "mypy_boto3_stepfunctions",
+    "mypy_boto3_sts",
 ]
 
 # The domain, the ports, the registry and core never import the wealth maths (MA-27), so the maths stays a leaf above
@@ -286,14 +302,15 @@ source_modules = [
     "mypaisa_agent.core",
     "mypaisa_agent.identity",
     "mypaisa_agent.handlers",
+    "mypaisa_agent.gateways",
 ]
 forbidden_modules = ["mypaisa_agent.seed"]
 
 # The identity checks are pure (MA-109, auth-design §5.5): the broker's MAC now, Google's token and the passkey's
 # assertion with MA-185. They import no layer above them, no AWS, no HTTP and no network (httpx, requests, urllib3,
 # httpcore, h11, websockets, nor the standard library's urllib, http, ssl or socket, R1-f6, R2-f2); they may import the domain and the rest of the standard
-# library. `mypaisa_agent.gateways` joins the list when that package exists (import-linter refuses a module that does
-# not). Proved by planted imports in tests/unit/test_layer_contracts.py.
+# library. `mypaisa_agent.gateways` joined the list with that package (MA-185, wave 0). Proved by planted imports in
+# tests/unit/test_layer_contracts.py.
 [[tool.importlinter.contracts]]
 name = "Identity is pure: no layer above it, no AWS, no HTTP (MA-109)"
 type = "forbidden"
@@ -307,8 +324,10 @@ forbidden_modules = [
     "mypaisa_agent.seed",
     "mypaisa_agent.handlers",
     "mypaisa_agent.wealth",
+    "mypaisa_agent.gateways",
     "boto3",
     "botocore",
+    "mypy_boto3_cognito_idp",
     "mypy_boto3_dynamodb",
     "mypy_boto3_events",
     "mypy_boto3_s3",
@@ -316,6 +335,7 @@ forbidden_modules = [
     "mypy_boto3_sqs",
     "mypy_boto3_ssm",
     "mypy_boto3_stepfunctions",
+    "mypy_boto3_sts",
     "fastapi",
     "starlette",
     "mangum",
@@ -349,6 +369,7 @@ source_modules = [
     "mypaisa_agent.core",
     "mypaisa_agent.identity",
     "mypaisa_agent.seed",
+    "mypaisa_agent.gateways",
 ]
 forbidden_modules = ["mypaisa_agent.handlers"]
 
@@ -371,6 +392,7 @@ forbidden_modules = [
     "mypaisa_agent.core",
     "mypaisa_agent.wealth",
     "mypaisa_agent.seed",
+    "mypaisa_agent.gateways",
     "fastapi",
     "starlette",
     "mangum",
@@ -390,6 +412,44 @@ forbidden_modules = [
     "socket",
 ]
 
+# The gateways are adapters to the services outside the table (MA-185, auth-design §5.5): Cognito, SSM and Google's
+# keys. They may import the domain, the ports, core, boto3 and the standard library; never the api, the services, the
+# registry, the seed or the handlers. Proved by planted imports in tests/unit/test_layer_contracts.py.
+[[tool.importlinter.contracts]]
+name = "Gateways never import the api, services, registry, seed or handlers (MA-185)"
+type = "forbidden"
+source_modules = ["mypaisa_agent.gateways"]
+forbidden_modules = [
+    "mypaisa_agent.api",
+    "mypaisa_agent.services",
+    "mypaisa_agent.registry",
+    "mypaisa_agent.seed",
+    "mypaisa_agent.handlers",
+]
+
+# Only the composition roots import the gateways (MA-185, auth-design §5.5): api/container.py, and the handlers, which
+# nothing imports. The services call the ports in repositories/identity.py, never a gateway. Names every other
+# top-level package, as the seed's and the handlers' rules do; tests/unit/test_layer_contracts.py fails when one is
+# missing, and proves the rule by planted imports. The container's exception names no import until it builds a gateway
+# (wave 0 writes the rule first), so an unmatched one warns here instead of failing; the lead takes the warning off at
+# the join, once the container imports one.
+[[tool.importlinter.contracts]]
+name = "Only the composition roots import the gateways (MA-185)"
+type = "forbidden"
+source_modules = [
+    "mypaisa_agent.api",
+    "mypaisa_agent.services",
+    "mypaisa_agent.repositories",
+    "mypaisa_agent.registry",
+    "mypaisa_agent.domain",
+    "mypaisa_agent.wealth",
+    "mypaisa_agent.core",
+    "mypaisa_agent.identity",
+    "mypaisa_agent.seed",
+]
+forbidden_modules = ["mypaisa_agent.gateways"]
+ignore_imports = ["mypaisa_agent.api.container -> mypaisa_agent.gateways.**"]
+
 # Inside the seed, only its composition root touches the registry and AWS (MA-110, R1-d1): seed/wiring.py builds the
 # registry's adapters over a boto3 client; the plan, the guards, the run and the command import neither the registry
 # nor boto3, botocore or a boto3 stub. The command reaches them through wiring alone, so an indirect import is allowed;
@@ -403,6 +463,7 @@ forbidden_modules = [
     "mypaisa_agent.registry",
     "boto3",
     "botocore",
+    "mypy_boto3_cognito_idp",
     "mypy_boto3_dynamodb",
     "mypy_boto3_events",
     "mypy_boto3_s3",
@@ -410,6 +471,7 @@ forbidden_modules = [
     "mypy_boto3_sqs",
     "mypy_boto3_ssm",
     "mypy_boto3_stepfunctions",
+    "mypy_boto3_sts",
 ]
 ignore_imports = [
     "mypaisa_agent.seed.wiring -> mypaisa_agent.registry.**",

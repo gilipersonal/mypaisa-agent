@@ -1,6 +1,6 @@
 # Home, end to end: the backend design
 
-10 Dec 2026 (MA-387, MA-388). Section 5a, the local stack in Docker, is built (MA-387), and so is the registry's core in section 3, with `Money` (MA-270, 10 Dec 2026). MA-27 and MA-33 (PR #206) built the household's records: the models in `domain/` (`KindSpec`, `Record` with its `owners`, `Event`, `RecordState`, `AuditEvent`, `Member`, and the read rule in `access.py`), the fold in `wealth/valuation.py` (`last_figure` and `fixed_maturity`), the ports in `repositories/records.py`, their adapters in `registry/records.py`, the one write service `services/records.py` and the reads in `services/record_queries.py`. MA-110 built the seed (section 5). MA-388 built the rest of H1 (section 2), on the laptop: the composition root `api/container.py`, `CurrentMember` refusing every request until MA-75 with the local app's override beside it, the three routes in `api/routers/wealth.py`, the services in `services/home.py` and the viewer's mask in `services/masking.py`, the wealth maths and composers in `wealth/`, the rates item and the seed writing it, the parity gate (section 6) and the web app's switch (section 7). MA-217 built Assets on the same layers, on the laptop (section 12, 11 Dec 2026). The rest (H2 to H4) is not built yet. ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
+10 Dec 2026 (MA-387, MA-388). Section 5a, the local stack in Docker, is built (MA-387), and so is the registry's core in section 3, with `Money` (MA-270, 10 Dec 2026). MA-27 and MA-33 (PR #206) built the household's records: the models in `domain/` (`KindSpec`, `Record` with its `owners`, `Event`, `RecordState`, `AuditEvent`, `Member`, and the read rule in `access.py`), the fold in `wealth/valuation.py` (`last_figure` and `fixed_maturity`), the ports in `repositories/records.py`, their adapters in `registry/records.py`, the one write service `services/records.py` and the reads in `services/record_queries.py`. MA-110 built the seed (section 5). MA-388 built the rest of H1 (section 2), on the laptop: the composition root `api/container.py`, `CurrentMember` refusing every request until MA-75 with the local app's override beside it (since MA-75 and MA-417, answered by the api's own session, with no override; section 4), the three routes in `api/routers/wealth.py`, the services in `services/home.py` and the viewer's mask in `services/masking.py`, the wealth maths and composers in `wealth/`, the rates item and the seed writing it, the parity gate (section 6) and the web app's switch (section 7; MA-185 retired the switch, and Home reads only the api). MA-217 built Assets on the same layers, on the laptop (section 12, 11 Dec 2026). The rest (H2 to H4) is not built yet. ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
 dependency injection, a repository layer and a service layer, and the best known techniques for agents.
 
 ## 1. What Home asks for
@@ -131,11 +131,12 @@ default credential chain without one) and calls nothing (`backend/tests/unit/tes
 tests run against DynamoDB Local (section 5a).
 
 **Who is asking (`CurrentMember`).** One dependency answers it everywhere, and no header path enters `backend/src`.
-Built (MA-388, `api/deps.py`): until Cognito's authorizer answers it (MA-75, in H4, Planned) it refuses every request
-with a 401, reading no header, cookie or query. On the laptop the local app (`scripts/local/app.py`, which wraps
-`create_app`) overrides `CurrentMember` from the stub's session, `Authorization: Bearer local.<id>` or the
-`mp_local_session` cookie that `POST /v1/auth/local` sets, for the seeded household's members
-(`backend/tests/local/test_local_home.py`). When MA-75 lands, no router changes. The service applies the view rule
+Built (MA-388, `api/deps.py`), and answered since MA-75 by the api's own session (`docs/backend/auth-design.md`
+§3.5): `CurrentMember` reads the session cookie alone and `SessionGate` checks the session, the member's status and their session epoch on every call (built, MA-75: `api/deps.py`, `services/sessions.py`; `backend/tests/unit/test_session_gate.py`, `backend/tests/api/test_current_member.py`). The cookie is `__Host-mp_session`, or `mp_session` over plain HTTP in stub mode on the laptop; no
+header and no query is read, and there is no API Gateway authorizer. On the laptop nothing overrides it
+(`backend/tests/local/test_local_home.py`, `test_ma417_the_local_app_overrides_nothing`): stub mode's
+`POST /v1/auth/local` (`scripts/local/app.py`) makes a real session for a household-v5 member, and the same check
+runs (MA-417). No router changed. The service applies the view rule
 (§4.5): the owner or an admin has a tab for every member who is not a viewer, a member their own and one for each
 member who shares detail, a viewer one for each member who shares detail (`domain/access.py`, `tabs`), and a view the
 reader has no tab for is answered for the household.
@@ -243,7 +244,8 @@ About 0.9 GB to download the first time, all of it from Docker Hub, Amazon's pub
   is found by its volume, whatever the compose project's name; `stack.sh check`, the backend gate and the
   integration tests' conftest refuse while it is up, and shell tests with a fake `docker` prove each refusal. No
   agent reads the file or runs that seed, and nothing from it reaches the repo or AWS. `stack.sh up --owner` serves
-  his volume; plain `up` serves household-v5's. Home shows his figures under `pnpm dev:api` (MA-388) once he seeds
+  his volume; plain `up` serves household-v5's. Home shows his figures under `pnpm dev`, which reads Home only from the
+  api since MA-185 (MA-388 had `pnpm dev:api` for it), once he seeds
   his volume again from a file whose `fx` gives `as_of`, `source`, GBPINR, GBPUSD and GBPEUR. The
   threat model carries it as part of asset A12.
 - **MA-387** carries this (Phase 0, MA-9, beside MA-198). It is built first, before MA-270, because MA-270's tests
@@ -275,10 +277,12 @@ backend's own regression set.
   2026). The list of stubbed cards is one constant, `STUBBED_CARDS`, and it shrinks screen by screen. A correction in
   place is refused in api mode until MA-28 brings its route, with "Saving a correction here comes with MA-28. Nothing
   has changed; your figure is still here." (Arun, 11 Dec 2026: "Refuse with a line").
-- A setting, `VITE_WEALTH_SOURCE=api|stub`, chooses the source; `stub` is the default. `pnpm dev:api` sets `api` for
-  the dev server with the local stack up, signing in as the stub's member through `POST /v1/auth/local`
-  (`web/src/lib/local/session.ts`). A build with `api` is refused (`wealthSourceGuard` in `web/vite.config.ts`) until
-  H4 puts the api on dev.
+- Retired by MA-185 (14 Dec 2026): MA-388 chose the source with a setting, `VITE_WEALTH_SOURCE=api|stub`, set by
+  `pnpm dev:api`, which signed in through MA-414's `web/src/lib/local/session.ts`, and refused a build with `api`
+  (`wealthSourceGuard` in `web/vite.config.ts`). All of it is gone: Home and Assets read only the api, in `pnpm dev`, a
+  preview and a build alike, over the member's real session, and Home's five cards the api does not compose yet are
+  hidden (`hideWaiting` in `web/src/lib/api/wealth-composite.ts`; `wealth-composite.test.ts`), never the stub's beside
+  the api's. The web gate's no-stub check replaces the guard (auth-design §6.6, planted test 4).
 - Home never says its figures are illustrative, at either door: neither the api's document nor the stub's has that
   line (Arun, 11 Dec 2026: "Never show the words").
 - A document the api masked for a viewer is drawn in privacy mode whatever the switch says
@@ -423,7 +427,7 @@ written by `web/src/lib/stub/golden-assets.test.ts` and compared by `backend/tes
 member opens any open record's sheet, as on Home (Arun, 11 Dec 2026: "Yes, as on Home"; ARCHITECTURE.md §4.5). A viewer
 is refused both with a 403 (`not_for_viewers`) until MA-396 masks Assets, whose sentences carry amounts
 (`backend/tests/api/test_assets_routes.py`, `test_ma217_ac6_a_viewer_is_refused_until_ma396`). The web app reads both
-from the api under `VITE_WEALTH_SOURCE=api` (`web/src/lib/api/wealth-api.ts`, `wealth-composite.ts`); Debts and every
+from the api alone since MA-185 (`web/src/lib/api/wealth-api.ts`, `wealth-composite.ts`); Debts and every
 other read stay on the stub. Neither Assets nor Debts says "Illustrative figures", at either door (Arun, 11 Dec 2026).
 
 **No history** (Arun, 11 Dec 2026: "6% shown, agent offers"): the `default` figure is shown, labelled as the default
@@ -463,7 +467,7 @@ and the sign-out sheet, which read the stub household, so with his file loaded t
 members, each with their id, their name (`display_name`, or the id where a member has none) and their role, ordered as
 Home orders them (by `joined_at`, then id). A viewer is answered with themselves alone, as a viewer's Home has no member
 tabs. 401 with no sign-in, 403 `not_a_member` for someone the household does not hold. It is a real route, not a local
-one: deployed, MA-75's authorizer feeds `CurrentMember`, and the same route answers.
+one: deployed, the api's own session feeds `CurrentMember` (MA-75), and the same route answers.
 
 ```json
 { "me": "akash",

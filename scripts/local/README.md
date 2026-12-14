@@ -1,7 +1,8 @@
 # The local stack (MA-198, in Docker since MA-387)
 
 The whole app on the laptop, with no AWS and no Claude spend (ARCHITECTURE §17.1). Nothing here ships: it sits outside
-`backend/src`, so no deployed image can hold the sign-in stub or the stand-ins for the chat api and the stream.
+`backend/src`, so no deployed image can hold the sign-in stub or the stand-ins for the chat api and the stream. Since
+MA-417 the laptop signs in two ways, stub mode for tests and Cognito mode for people (below, "Signing in on the laptop").
 
 ## In Docker (the default, MA-387)
 
@@ -17,12 +18,13 @@ scripts/local/stack.sh check
 corepack pnpm@12.16.1 --dir web dev
 ```
 
-`up` builds and starts every service of `compose.yaml`, and waits for `ddb` and `api` to be healthy (the only two with
-health checks) and for the others to have started. `check` reads only: it proves each service answers and runs the
+`up` builds and starts every service of `compose.yaml` in stub mode, and waits for `ddb` and `api` to be healthy (the
+only two with health checks) and for the others to have started. `check` reads only: it proves each service answers and runs the
 chat journey, matched to its own message, through them, and it refuses while the owner's database is up. The web app
 proxies `/v1` to the `api` container. Every port binds to 127.0.0.1 alone, every image is pinned by digest, and no
 service holds a credential: every client sends a dummy key pair to a loopback endpoint, or inside the network a
-stand-in's service name.
+stand-in's service name. The one exception is the api in Cognito mode, which holds the local api role's credentials
+for an hour (below).
 
 | Service | Port | Is |
 | --- | --- | --- |
@@ -35,14 +37,16 @@ stand-in's service name.
 | `api` | 8787 | this folder's local app on the backend's locked dependencies (`docker/api.Dockerfile`) |
 | `stream` | 8790 | the shipped `stream` image itself, under `stack.sh up --images` |
 
-The commands are `stack.sh up | down | reset | seed | check | ps | logs`. `down` stops it and keeps DynamoDB Local's
-data; S3's and the queues' data last until `down`. `reset` empties a database; `ps` and `logs [service]` show it.
+The commands are `stack.sh up | auth | claim | down | reset | seed | check | ps | logs`. `down` stops it and keeps
+DynamoDB Local's data; S3's and the queues' data last until `down`. `reset` empties a database; `ps` and `logs
+[service]` show it.
 
 **Two databases.** `up` serves household-v5's database (the volume `mypaisa-local-ddb-v5`), which agents, tests and CI
-use. `up --owner` serves the owner's own (`mypaisa-local-ddb-owner`); while it is up, DynamoDB Local serves it on
-127.0.0.1:8000 with no sign-in. `seed --owner` fills it from his git-ignored `.local/household-local.json`: his
-alone, never in the repo or AWS. `--owner` needs an interactive terminal and is refused inside Claude Code and its
-agents; `seed --owner` refuses unless the owner's volume is up, and plain `seed` refuses while it is.
+use; it refuses while the owner's database is up, so it never takes his place. `up --owner` serves the owner's own
+(`mypaisa-local-ddb-owner`), in Cognito mode; while it is up, DynamoDB Local serves it on 127.0.0.1:8000 with no
+sign-in. `seed --owner` fills it from his git-ignored `.local/household-local.json`: his alone, never in the repo or
+AWS. `--owner` needs an interactive terminal and is refused inside Claude Code and its agents; `seed --owner` refuses
+unless the owner's volume is up, and plain `seed` refuses while it is.
 
 ## Seeding (MA-110)
 
@@ -104,22 +108,81 @@ The owner's database is found by its volume, whatever the compose project's name
 when it is not answering and stops it if it started it; it, `check` and the integration tests' conftest refuse while
 the owner's database is up. Shell tests with a fake `docker` prove each refusal.
 
+## Signing in on the laptop (MA-417, MA-416)
+
+Two modes, `MYPAISA_LOCAL_AUTH` (docs/backend/auth-design.md §6.1 to §6.6). Home, Assets and the members' reads answer
+the real `CurrentMember` in both: the session cookie, checked by the api's own session gate. No header, token or
+override signs anyone in; the shortcut that did (`Authorization: Bearer local.<id>` and the `mp_local_session` cookie)
+is gone.
+
+| Command | Database | Sign-in | AWS credentials in the api | Who |
+| --- | --- | --- | --- | --- |
+| `stack.sh up` | household-v5's | **stub mode**: `POST /v1/auth/local {member}`, no Cognito | none, ever | anyone: agents, tests, CI, QA |
+| `stack.sh up --cognito` | household-v5's | **Cognito mode** against `mypaisa-local-users`; no stub route | the local api role's, for an hour | the owner alone |
+| `stack.sh up --owner` | the owner's | Cognito mode, as above | as above | the owner alone |
+
+**Stub mode** makes a real session (a `SESSION#` item, `way: stub`) for a member of household-v5 and sets the
+plain-HTTP `mp_session` cookie; it writes no audit row. The web app's page is `http://localhost:5173`; set
+`MYPAISA_WEB_ORIGIN` (Playwright's preview, `http://localhost:4173`) before `stack.sh up` for another. Every write is
+sent from that page's `Origin` as JSON, or it is refused (MA-75):
+
+```bash
+curl -s -c /tmp/mp-cookie -X POST http://127.0.0.1:8787/v1/auth/local -H 'Origin: http://localhost:5173' -H 'Content-Type: application/json' -d '{"member": "akash"}'
+```
+
+It answers `{"member": "akash", "role": "owner"}`; a later request carries the cookie. household-v5's members are
+`akash` (the owner), `mashu` and `mani` (members who share nothing, so each sees the household and their own tab); it
+has no viewer, so a viewer's masked Home is proved by tests only. A view the member has no tab for is answered for the
+household. With no session the reads are 401.
+
+The stub can never reach the owner's database, a build or AWS:
+
+- it answers only while the table's household says `seeded_from: household-v5`, read on every sign-in, so on the
+  owner's table, or one seeded before MA-417, no stub sign-in answers 200;
+- the api refuses to start in stub mode on a table whose household is marked `owner`, or not marked at all (a table
+  with no household yet starts, so `up` then `seed` works on a fresh volume; its sign-in is a 401 until the seed runs);
+- `stack.sh up` refuses while the environment holds any AWS credential (`AWS_ACCESS_KEY_ID`, `AWS_PROFILE` and the
+  rest, named, never shown) and while the owner's database is up; the api refuses to start beside one too, and beside
+  any Cognito setting, and anywhere but `MYPAISA_ENVIRONMENT=local`;
+- the route lives in `app.py` alone, never in `backend/src` (lesson 62), and Cognito mode has no stub route at all
+  (`/v1/auth/local` is a 404).
+
+**A laptop seeded before MA-417 is seeded again:** `stack.sh reset`, `stack.sh up`, then `stack.sh seed`. Its household
+carries no seed marker, so stub mode refuses to start on it, naming the reseed.
+
+The chat's stand-ins (`owner_arun`, `member_asha`, `viewer_guest`, no member of any household) still sign in through
+`/v1/auth/local` in stub mode, for the stand-in chat api and stream alone: the answer carries their `local.<id>` token,
+sent back as `Authorization: Bearer` or the `mp_local_chat` cookie. No real route reads it, and in Cognito mode the
+stand-in chat takes the member from the real session instead.
+
+**Cognito mode** is the owner's alone, from his own terminal: refused inside Claude Code and its agents. `up --cognito`
+and `up --owner` take the local api role's credentials (`aws configure export-credentials --profile mypaisa-local-api`,
+which asks for his MFA code once) into the api container's environment only, never shown or written by the script;
+they last an hour, and `stack.sh auth` restarts the api with fresh ones. The api refuses to start unless its admin
+calls run as `mypaisa-dev-local-api`, and until the laptop pool's public ids and the dev Google web client's id are in
+`config.py` (`LOCAL_POOL_ID`, `LOCAL_WEB_CLIENT_ID`, `GOOGLE_WEB_CLIENT_ID`; dev's Terraform output `cognito_pools`,
+and MA-143). Its page is `https://local.dashboard-dev.mypaisapp.com`, served by Vite on 443 (auth-design §10 E).
+
+**Claim links** (MA-416). A member of a local database is linked to their own Google account once, by a single-use,
+30-minute link the owner makes:
+
+```bash
+scripts/local/stack.sh claim <member-id> --email <their Google address>
+```
+
+for household-v5 (`--owner` for his own database; with no `--email` it asks). It needs the matching database up in
+Cognito mode, an interactive terminal, and no Claude Code; the owner binds himself first, so any other member's link
+is refused while the owner has no Google account linked. It runs `scripts/seed.sh claim local`, which writes the claim
+as the system with its audit row (never the token or the address) and prints the link once:
+`https://local.dashboard-dev.mypaisapp.com/claim#t=<T>`. Open it in that person's own browser profile. For AWS dev the
+same is `scripts/seed.sh claim dev <member-id> --email <address>`, with the owner's `mypaisa-dev` profile; its link
+opens `https://dashboard-dev.mypaisapp.com`.
+
 ## Home on the api (MA-388)
 
 The local app serves Home's three reads, `GET /v1/overview`, `GET /v1/own-owe` (each with `view`, `household` or a
 member's id, and `currency`, `GBP`, `INR`, `USD` or `EUR`) and `GET /v1/rates`, through the real routes and the
-stack's DynamoDB. Sign in as a member of the seeded household:
-
-```bash
-curl -s -c /tmp/mp-cookie -X POST http://127.0.0.1:8787/v1/auth/local -H 'Content-Type: application/json' -d '{"member": "akash"}'
-```
-
-It answers that member's role and sets the `mp_local_session` cookie (HttpOnly); a later request carries the cookie,
-or `Authorization: Bearer local.<id>`. household-v5's members are `akash` (the owner), `mashu` and `mani` (members who
-share nothing, so each sees the household and their own tab); it has no viewer, so a viewer's masked Home is proved
-by tests only. A view the member has no tab for is answered for the household. The chat's stand-ins (`owner_arun`,
-`member_asha`, `viewer_guest`) still sign in for the chat journey, and get 403 (`not_a_member`) on Home's reads; with
-no session the reads are 401. The override that reads the cookie lives in `app.py`, never in `backend/src`.
+stack's DynamoDB, to a member signed in as above.
 
 `MYPAISA_LOCAL_TODAY=YYYY-MM-DD` pins the household's day for the api (anything else is refused); `compose.yaml`
 passes it to the `api` service, and unset it is the system clock's day in London. The web app reads Home from here
@@ -133,7 +196,7 @@ again himself; the seed refuses it otherwise, naming each missing key.
 
 ## Assets on the api (MA-217)
 
-The local app serves Assets' two reads through the same sign-in: `GET /v1/assets` (`view`, `currency`, and the filters
+The local app serves Assets' two reads to the same session: `GET /v1/assets` (`view`, `currency`, and the filters
 `kind` (`all`, `property`, `pensions`, `investments`, `deposits`, `cash`), `country` (`all`, `UK`, `IN`) and `matures`
 (`any`, `year`, `five`, `later`, `none`)) and `GET /v1/assets/{record_id}` (`currency`), one asset's sheet, an unknown id
 answered with the `missing` sheet. Any member of the household opens any open record's sheet; a viewer gets 403
@@ -151,8 +214,9 @@ is seeded again by him alone, the same way with `--owner`, once his file passes 
 uv run --directory backend python ../scripts/local/run.py
 ```
 
-starts moto in the same process on 8788 and the app on 8787, both on loopback only; the backend's tests of this folder
-run this way. `http://localhost:5173/?local` runs the scripted journey in a card under Home that only development builds
+starts moto in the same process on 8788 and the app on 8787, both on loopback only, in stub mode unless
+`MYPAISA_LOCAL_AUTH` says otherwise; the backend's tests of this folder run this way. moto's table holds no household,
+so no member signs in here; the chat's stand-ins do. `http://localhost:5173/?local` runs the scripted journey in a card under Home that only development builds
 have (MA-208: Home itself shows the stubbed dashboard).
 
 For the iOS app, start Metro and build the MyPaisa Dev scheme's Debug configuration, then launch it with the local
@@ -166,14 +230,16 @@ corepack pnpm@12.16.1 --dir web --filter @mypaisa/ios start
 SIMCTL_CHILD_MYPAISA_API_URL=http://127.0.0.1:8787 SIMCTL_CHILD_MYPAISA_AUTH_STUB=owner_arun xcrun simctl launch booted com.mypaisapp.agent.dev
 ```
 
-The hero shows the reply. Members are `owner_arun`, `member_asha` and `viewer_guest`.
+The hero shows the reply. Members are `owner_arun`, `member_asha` and `viewer_guest`. Since MA-75 every write is
+refused unless it carries the web page's exact `Origin`, which a native app does not send, so this stand-in journey
+waits for the iOS sign-in of MA-168.
 
 ## What runs
 
 | Piece | Here | Real one |
 | --- | --- | --- |
 | DynamoDB, S3, SQS | DynamoDB Local, moto and ElasticMQ in Docker (or moto in process), `mypaisa-local-*` names | Terraform, MA-26 |
-| Sign-in | `POST /v1/auth/local`, this machine only: the chat's stand-ins, and the seeded household's members for Home's reads (MA-388) | Cognito, MA-102; the api's `CurrentMember` from MA-75's authorizer |
+| Sign-in | Stub mode: `POST /v1/auth/local`, a real session (a `SESSION#` item, `way: stub`) for a member of household-v5, and the chat's stand-ins' token; Cognito mode: the real sign-in against `mypaisa-local-users` (MA-417) | Cognito and the api's own session (MA-75, MA-185) |
 | Chat api | `POST /v1/chat/messages`: `202`, then `updates.fifo` | MA-31 |
 | The stream | `GET /v1/stream`, §19.5's wire | MA-30, after the spike MA-195 |
 | The agent | `ScriptedAgent` replays `recordings/` | `AnthropicAgentRunner`, MA-271 |
@@ -185,7 +251,9 @@ those stories replace them. The recordings stay: they become the evals' T0 layer
 
 `--agent scripted` is the default and needs no key. `--agent claude` reads dev's key from SSM and calls Claude Opus 5.5,
 which **costs money** and needs MA-21's key: it has run only against a fake client so far. It has no tools and
-no access to records, so it cannot state a figure.
+no access to records, so it cannot state a figure. It needs AWS credentials that can read that key: since MA-417 stub
+mode refuses to start beside any credential, and Cognito mode starts only as the local api role, which reads the
+broker key alone, so this mode does not run on the laptop until a story gives it a way.
 
 ## A recording
 

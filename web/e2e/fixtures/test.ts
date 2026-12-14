@@ -1,30 +1,26 @@
-/** The e2e suite's one `test` (MA-304): Playwright's, with the household's admin signed in on the stub data, and `checkpoint`, which
- * every spec calls at each screen worth capturing. On the laptop a checkpoint is a plain screenshot in test-results; in
+/** The e2e suite's one `test` (MA-304): Playwright's, with household-v5's admin signed in through the local stack's stub
+ * mode (MA-185, auth-design §6.4 and §6.7), and `checkpoint`, which every spec calls at each screen worth capturing. On the laptop a checkpoint is a plain screenshot in test-results; in
  * GitHub's QA run (`pnpm test:qa`) it runs axe and takes Argos's capture, from qa.ci.ts, the one file that imports axe
  * (MA-362: no axe on the laptop; scripts/web_gates.sh counts its importers). */
 import { test as base, expect, type Page } from '@playwright/test';
-import { StubSession } from '#lib/auth/session.ts';
-import type { KeyValue } from '#lib/chat/outbox.ts';
+import household from '#lib/stub/household-v5.json' with { type: 'json' };
 import { HomePage } from '../pages/home.ts';
 
-/** When the stub member signs in, a fixed time, so a capture never changes with the clock. */
-const SIGNED_IN_AT = new Date('2026-11-26T09:00:00.000Z');
+/** Who the suite signs in as: household-v5's admin, read from the figure set itself so no name is written here. */
+export const E2E_MEMBER: string = (household.members.find((m) => m.admin) ?? household.members[0])?.id ?? '';
 
-/** What signing in leaves in the browser's storage, written by the app's own StubSession, so the keys and the shape
- * follow the app: the session, and the passkey offer already made (it is made once per browser). */
-export function signedInStorage(): Record<string, string> {
-	const map = new Map<string, string>();
-	const store: KeyValue = {
-		getItem: (k) => map.get(k) ?? null,
-		setItem: (k, v) => {
-			map.set(k, v);
-		},
-		removeItem: (k) => {
-			map.delete(k);
-		}
-	};
-	new StubSession(store).signIn('google', undefined, SIGNED_IN_AT);
-	return Object.fromEntries(map);
+/** The local stack's stub sign-in (`scripts/local/app.py`, stub mode on household-v5 alone; auth-design §6.4): reached
+ * through the preview's /v1 proxy, with the page's own origin, as the api checks it on every write (§5.4). Its answer
+ * sets the session cookie in this test's browser, and from there the app's real session runs (`GET /v1/members`). The
+ * route is never in a build (scripts/web_gates.sh) and never on the owner's database, where stub mode refuses to start. */
+export const STUB_SIGN_IN = '/v1/auth/local';
+
+export async function signInStub(page: Page, origin: string, member: string = E2E_MEMBER): Promise<void> {
+	const answer = await page.request.post(STUB_SIGN_IN, {
+		data: { member },
+		headers: { Origin: origin, 'Content-Type': 'application/json' }
+	});
+	expect(answer.ok(), `the stub sign-in as ${member} answered ${String(answer.status())}`).toBe(true);
 }
 
 /** GitHub's QA run: `pnpm test:qa` sets MP_QA, and it refuses to run anywhere else. */
@@ -58,8 +54,8 @@ export async function checkpoint(page: Page, name: string): Promise<void> {
 }
 
 interface Fixtures {
-	/** A page signed in as the stub member, on Home with its hero shown. Signing out in a test sticks: the storage is
-	 * written once per tab, on its first page of the app. */
+	/** A page signed in as household-v5's admin through stub mode, on Home with its hero shown. Signing out in a test
+	 * sticks: the api ends that session. */
 	signedInPage: Page;
 }
 
@@ -75,15 +71,7 @@ export const test = base.extend<Fixtures>({
 		).toEqual([]);
 	},
 	signedInPage: async ({ page, baseURL }, use) => {
-		const origin = new URL(baseURL ?? 'http://localhost:4173').origin;
-		await page.addInitScript(
-			({ entries, origin }) => {
-				if (location.origin !== origin || sessionStorage.getItem('mp.e2e.seeded') === '1') return;
-				for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v);
-				sessionStorage.setItem('mp.e2e.seeded', '1');
-			},
-			{ entries: signedInStorage(), origin }
-		);
+		await signInStub(page, new URL(baseURL ?? 'http://localhost:4173').origin);
 		await page.goto('/');
 		await expect(new HomePage(page).hero).toBeVisible();
 		await use(page);

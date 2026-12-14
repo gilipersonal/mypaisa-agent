@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
@@ -5,16 +8,61 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { localFigures } from './local-figures.ts';
 
-/** MA-388: Home reads the api only on the laptop (`pnpm dev:api`), signed in by the local stack's stub sign-in. A build
- * that would ship api mode is refused until MA-75's sign-in (H4); the dev server, vitest and stub builds pass. */
-export function wealthSourceGuard(): Plugin {
+/** Google's sign-in, the one thing of Google's the page loads (MA-185, auth-design §8.4, [S8]): its script, the frames
+ * its button and window draw in, its calls and its button's stylesheet. Fonts stay the app's own (MA-340). */
+export const GOOGLE_SIGN_IN = {
+	script: 'https://accounts.google.com/gsi/client',
+	frames: 'https://accounts.google.com/gsi/',
+	style: 'https://accounts.google.com/gsi/style'
+} as const;
+
+/** The page's CSP, SvelteKit's, with the hashes of its own inline scripts added in the build. The api is same-origin
+ * (auth-design §1.3, OQ-2), so `self` is every call but Google's sign-in. */
+export const CSP_DIRECTIVES = {
+	'default-src': ['self'],
+	'script-src': ['self', GOOGLE_SIGN_IN.script],
+	// The fonts are served from the app's own origin (MA-340): no font or stylesheet host but self, and Google's button.
+	'style-src': ['self', 'unsafe-inline', GOOGLE_SIGN_IN.style],
+	'font-src': ['self'],
+	'img-src': ['self', 'data:', 'blob:'],
+	'connect-src': ['self', GOOGLE_SIGN_IN.frames],
+	'frame-src': [GOOGLE_SIGN_IN.frames],
+	'manifest-src': ['self'],
+	'worker-src': ['self'],
+	'base-uri': ['self'],
+	'form-action': ['self'],
+	'object-src': ['none']
+} as const;
+
+/** The owner's HTTPS host on the laptop (auth-design §6.3, OQ-3; §10 E): with `MYPAISA_DEV_HOST` set
+ * (`local.dashboard-dev.mypaisapp.com`), `pnpm dev` serves that host on 443 with mkcert's certificate, from
+ * `~/.config/mypaisa/certs/<host>.pem` and `<host>-key.pem` (or `MYPAISA_DEV_CERT` and `MYPAISA_DEV_KEY`), so the session
+ * cookie is `__Host-` and `Secure` and the passkeys' relying party is that host, as on dev. A host named without its
+ * certificate refuses to start rather than serve plain HTTP. Only Vite's dev server: a build, a preview and vitest
+ * never read it. Stub mode stays on http://localhost:5173. */
+export function devHost(env: NodeJS.ProcessEnv = process.env, home: string = homedir()): Plugin {
 	return {
-		name: 'mypaisa:wealth-source',
-		configResolved(config) {
-			if (config.command === 'build' && config.env.VITE_WEALTH_SOURCE === 'api')
+		name: 'mypaisa:dev-host',
+		config(_config, { command, mode }) {
+			const host = env.MYPAISA_DEV_HOST?.trim();
+			if (command !== 'serve' || mode !== 'development' || !host) return undefined;
+			const certs = join(home, '.config', 'mypaisa', 'certs');
+			const cert = env.MYPAISA_DEV_CERT ?? join(certs, `${host}.pem`);
+			const key = env.MYPAISA_DEV_KEY ?? join(certs, `${host}-key.pem`);
+			if (!existsSync(cert) || !existsSync(key)) {
 				throw new Error(
-					'VITE_WEALTH_SOURCE=api is for the laptop (pnpm dev:api): a build reads the stub until MA-75 signs members in.'
+					`MYPAISA_DEV_HOST is ${host}, but its certificate is not at ${cert} and ${key} (auth-design §10, step E).`
 				);
+			}
+			return {
+				server: {
+					host,
+					port: 443,
+					strictPort: true,
+					allowedHosts: [host],
+					https: { cert: readFileSync(cert), key: readFileSync(key) }
+				}
+			};
 		}
 	};
 }
@@ -23,36 +71,35 @@ export default defineConfig({
 	plugins: [
 		// MA-378: the owner's own figures under `pnpm dev:local` alone; null in every build, preview and test.
 		localFigures(),
-		wealthSourceGuard(),
+		devHost(),
 		tailwindcss(),
 		// SvelteKit 3 takes its configuration here. The web app is a single-page app on S3 and CloudFront
 		// (ARCHITECTURE §8.4, MA-73): adapter-static with an index.html fallback, every page rendered in the browser.
-		// The CSP is SvelteKit's, with the hashes of its own inline scripts; the api host joins connect-src with MA-266.
 		sveltekit({
 			adapter: adapter({ fallback: 'index.html', strict: true }),
 			serviceWorker: { register: true },
 			csp: {
 				mode: 'hash',
 				directives: {
-					'default-src': ['self'],
-					'script-src': ['self'],
-					// The fonts are served from the app's own origin (MA-340): no font or stylesheet host but self.
-					'style-src': ['self', 'unsafe-inline'],
-					'font-src': ['self'],
-					'img-src': ['self', 'data:', 'blob:'],
-					'connect-src': ['self'],
-					'manifest-src': ['self'],
-					'worker-src': ['self'],
-					'base-uri': ['self'],
-					'form-action': ['self'],
-					'object-src': ['none']
+					'default-src': [...CSP_DIRECTIVES['default-src']],
+					'script-src': [...CSP_DIRECTIVES['script-src']],
+					'style-src': [...CSP_DIRECTIVES['style-src']],
+					'font-src': [...CSP_DIRECTIVES['font-src']],
+					'img-src': [...CSP_DIRECTIVES['img-src']],
+					'connect-src': [...CSP_DIRECTIVES['connect-src']],
+					'frame-src': [...CSP_DIRECTIVES['frame-src']],
+					'manifest-src': [...CSP_DIRECTIVES['manifest-src']],
+					'worker-src': [...CSP_DIRECTIVES['worker-src']],
+					'base-uri': [...CSP_DIRECTIVES['base-uri']],
+					'form-action': [...CSP_DIRECTIVES['form-action']],
+					'object-src': [...CSP_DIRECTIVES['object-src']]
 				}
 			}
 		})
 	],
 	server: {
-		// Development only: /v1 goes to the local stack (scripts/local/run.py, MA-198), or to MYPAISA_API_PROXY. In dev
-		// and prod the app calls the environment's api host, set with MA-266 (ARCHITECTURE §17.2).
+		// Development only: /v1 goes to the local stack (scripts/local/run.py, MA-198), or to MYPAISA_API_PROXY, so the api
+		// is same-origin and carries the session cookie, as CloudFront makes it on dev (auth-design §1.3, OQ-2).
 		proxy: { '/v1': process.env.MYPAISA_API_PROXY ?? 'http://127.0.0.1:8787' },
 		// Test and build output never reloads the page.
 		watch: { ignored: ['**/coverage/**', '**/build/**'] }

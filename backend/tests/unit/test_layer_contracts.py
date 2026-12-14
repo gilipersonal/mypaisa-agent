@@ -20,7 +20,14 @@ Cognito triggers, `handlers/cognito.py`, import only identity and AWS's SSM clie
 layer, directly or through identity, while another handler (MA-266's `handlers/api.py`) may wrap the api. Neither
 identity nor the triggers imports an HTTP client or a socket: httpx, requests, urllib3 (which botocore installs),
 httpcore, h11, websockets, or the standard library's urllib, http, ssl or socket (MA-109 round 1, R1-f6; round 2,
-R2-f2). Each is proved by a planted import."""
+R2-f2). Each is proved by a planted import.
+
+The gateways' (MA-185, auth-design §5.5): `gateways` imports no api, service, registry, seed or handler, and knows no
+HTTP framework; only the composition roots import it, `api/container.py` and the handlers, so a service, a port, the
+domain, core, the registry, the wealth maths, identity, the seed, the Cognito triggers or any other module of the api
+importing it breaks a rule, and that rule too lists every other top-level package. The container may build a gateway
+that imports boto3 without breaking the api's AWS rule. The two boto3 stubs the gateways use, Cognito's and STS's, are
+named by every rule that names each stub. Each is proved by a planted import."""
 
 import ast
 import re
@@ -47,6 +54,8 @@ WIRING_RULE = "In the seed, only seed/wiring.py imports the registry and boto3 (
 IDENTITY_RULE = "Identity is pure: no layer above it, no AWS, no HTTP (MA-109)"
 HANDLERS_RULE = "Nothing imports the handlers (MA-109)"
 TRIGGERS_RULE = "The Cognito triggers import only identity and AWS's SSM client (MA-109)"
+GATEWAYS_RULE = "Gateways never import the api, services, registry, seed or handlers (MA-185)"
+ROOTS_RULE = "Only the composition roots import the gateways (MA-185)"
 
 
 def lint(tree: Path) -> subprocess.CompletedProcess[str]:
@@ -178,6 +187,33 @@ def test_a_service_importing_boto3_breaks_the_aws_rule(tree: Path, planted: str)
     assert done.returncode == 1
     assert broken(done.stdout, BOTO3_RULE)
     assert not broken(done.stdout, REGISTRY_RULE)
+
+
+@pytest.mark.parametrize(
+    ("planted", "line", "rule"),
+    [
+        ("services/records.py", "import mypy_boto3_cognito_idp", BOTO3_RULE),
+        ("core/config.py", "from mypy_boto3_sts import STSClient", BOTO3_RULE),
+        ("api/routers/health.py", "from mypy_boto3_cognito_idp import CognitoIdentityProviderClient", API_AWS_RULE),
+        ("api/deps.py", "import mypy_boto3_sts", API_AWS_RULE),
+        ("wealth/valuation.py", "import mypy_boto3_sts", WEALTH_RULE),
+        ("seed/run.py", "import mypy_boto3_cognito_idp", WIRING_RULE),
+    ],
+)
+def test_the_gateways_boto3_stubs_are_held_by_the_aws_rules(tree: Path, planted: str, line: str, rule: str) -> None:
+    """MA-185: Cognito's and STS's stubs (boto3-stubs' cognito-idp and sts) are named wherever each stub is."""
+    plant(tree / "src/mypaisa_agent" / planted, line)
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, rule)
+
+
+@pytest.mark.parametrize("line", ["import mypy_boto3_cognito_idp", "from mypy_boto3_sts import STSClient"])
+def test_the_container_importing_the_gateways_stubs_keeps_the_api_aws_rule(tree: Path, line: str) -> None:
+    plant(tree / "src/mypaisa_agent/api/container.py", line)
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, API_AWS_RULE)
 
 
 @pytest.mark.parametrize(
@@ -392,28 +428,33 @@ def top_level(package: Path) -> set[str]:
     return found
 
 
-def rule_gaps(tree: Path, name: str, held: str) -> set[str]:
+def rule_gaps(tree: Path, name: str, held: frozenset[str]) -> set[str]:
     """What the sources of the rule `name` and the package's top level do not share: empty while every package but
-    `held` (the one nothing may import) is held to it, and nothing else is."""
+    those `held` (the ones it lets import, the held package among them) is held to it, and nothing else is."""
     contracts = tomllib.loads((tree / "pyproject.toml").read_text())["tool"]["importlinter"]["contracts"]
     (rule,) = [c for c in contracts if c["name"] == name]
     sources = set(rule["source_modules"])
-    return sources ^ (top_level(tree / "src/mypaisa_agent") - {held})
+    return sources ^ (top_level(tree / "src/mypaisa_agent") - held)
 
 
-# Each rule that says nothing imports a package: its name, and the package it holds apart (MA-110 R1-d3; MA-109).
-NOTHING_IMPORTS = [(SEED_RULE, "mypaisa_agent.seed"), (HANDLERS_RULE, "mypaisa_agent.handlers")]
+# Each rule that says nothing imports a package: its name, and the packages it leaves out of its sources: the one it
+# holds apart, and for the gateways the handlers too, a composition root (MA-110 R1-d3; MA-109; MA-185).
+NOTHING_IMPORTS = [
+    (SEED_RULE, frozenset({"mypaisa_agent.seed"})),
+    (HANDLERS_RULE, frozenset({"mypaisa_agent.handlers"})),
+    (ROOTS_RULE, frozenset({"mypaisa_agent.gateways", "mypaisa_agent.handlers"})),
+]
 
 
 @pytest.mark.parametrize(("rule", "held"), NOTHING_IMPORTS)
-def test_nothing_imports_rules_name_every_other_top_level_package(tree: Path, rule: str, held: str) -> None:
+def test_nothing_imports_rules_name_every_other_top_level_package(tree: Path, rule: str, held: frozenset[str]) -> None:
     assert rule_gaps(tree, rule, held) == set()
 
 
 @pytest.mark.parametrize(("rule", "held"), NOTHING_IMPORTS)
 @pytest.mark.parametrize("new", ["workers/__init__.py", "workers/ingest/__init__.py", "jobs.py"])
 def test_a_new_top_level_package_left_out_of_a_nothing_imports_rule_is_caught(
-    tree: Path, rule: str, held: str, new: str
+    tree: Path, rule: str, held: frozenset[str], new: str
 ) -> None:
     made = tree / "src/mypaisa_agent" / new
     assert not (tree / "src/mypaisa_agent" / new.split("/", maxsplit=1)[0]).exists()  # a package that is truly new
@@ -438,9 +479,12 @@ IDENTITY_PLANTED = [
     "import mypaisa_agent.seed",
     "import mypaisa_agent.handlers",
     "from mypaisa_agent.wealth import valuation",
+    "import mypaisa_agent.gateways",
     "import boto3",
     "from botocore.config import Config",
     "import mypy_boto3_ssm",
+    "import mypy_boto3_cognito_idp",
+    "from mypy_boto3_sts import STSClient",
     "import mypy_boto3_dynamodb",
     "from mypy_boto3_events import EventBridgeClient",
     "import mypy_boto3_s3",
@@ -525,6 +569,7 @@ TRIGGERS_PLANTED = [
     "from mypaisa_agent.core.config import Settings",
     "from mypaisa_agent.wealth import valuation",
     "import mypaisa_agent.seed",
+    "import mypaisa_agent.gateways",
     "import httpx",
     "import requests",
     "import urllib.request",
@@ -630,7 +675,7 @@ def test_every_forbidden_entry_has_a_planted_case(rule: str, lines: list[str]) -
 
 
 @pytest.mark.parametrize(("rule", "lines"), PLANTED_PER_ENTRY)
-@pytest.mark.parametrize("new", ["mypy_boto3_lambda", "mypaisa_agent.gateways", "pydantic_core"])
+@pytest.mark.parametrize("new", ["mypy_boto3_lambda", "mypaisa_agent.workers", "pydantic_core"])
 def test_a_forbidden_entry_with_no_planted_case_is_caught(rule: str, lines: list[str], new: str) -> None:
     contracts = tomllib.loads((BACKEND / "pyproject.toml").read_text())["tool"]["importlinter"]["contracts"]
     (contract,) = [c for c in contracts if c["name"] == rule]
@@ -641,6 +686,134 @@ def test_a_case_for_a_shorter_name_does_not_cover_a_longer_one() -> None:
     """`import pydantic` proves `pydantic`, never `pydantic_settings`: the triggers' cases without it are caught."""
     lines = [line for line in TRIGGERS_PLANTED if line != "import pydantic_settings"]
     assert unplanted(["pydantic", "pydantic_settings"], lines) == ["pydantic_settings"]
+
+
+# ---------- the gateways (MA-185): adapters, imported only by the composition roots ----------
+
+GATEWAY = '"""A gateway."""\n\nimport boto3\nfrom mypy_boto3_cognito_idp import CognitoIdentityProviderClient\n'
+
+
+def make_gateway(tree: Path, body: str = GATEWAY) -> None:
+    """A gateway module in the copy, as lane 8's `gateways/cognito.py` will be: it imports boto3 and Cognito's stub."""
+    (tree / "src/mypaisa_agent/gateways/cognito.py").write_text(body)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "from mypaisa_agent.api import app",
+        "from mypaisa_agent.services import records",
+        "from mypaisa_agent.registry import keys",
+        "import mypaisa_agent.seed",
+        "import mypaisa_agent.handlers",
+    ],
+)
+def test_a_gateway_importing_the_api_services_registry_seed_or_handlers_breaks_its_rule(tree: Path, line: str) -> None:
+    plant(tree / "src/mypaisa_agent/gateways/__init__.py", line)
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, GATEWAYS_RULE)
+
+
+@pytest.mark.parametrize("line", ["import fastapi", "from starlette import status"])
+def test_a_gateway_importing_fastapi_or_starlette_breaks_the_http_rule(tree: Path, line: str) -> None:
+    plant(tree / "src/mypaisa_agent/gateways/__init__.py", line)
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, HTTP_RULE)
+
+
+def test_a_gateway_reading_the_domain_ports_core_and_boto3_keeps_every_rule(tree: Path) -> None:
+    """auth-design §5.5: a gateway may import the domain, the ports, core, boto3, its stubs and identity's checks."""
+    make_gateway(
+        tree,
+        GATEWAY
+        + "import botocore.exceptions\nimport mypy_boto3_sts\nimport mypy_boto3_ssm\n"
+        + "from mypaisa_agent.core import errors\nfrom mypaisa_agent.domain import identity\n"
+        + "from mypaisa_agent.repositories import records\nfrom mypaisa_agent.identity import broker\n",
+    )
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "0 broken" in done.stdout
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "services/records.py",
+        "repositories/records.py",
+        "registry/records.py",
+        "domain/members.py",
+        "wealth/valuation.py",
+        "core/errors.py",
+        "identity/__init__.py",
+        "seed/wiring.py",
+        "api/routers/health.py",
+        "api/deps.py",
+        "api/app.py",
+        "api/schemas/wealth.py",
+    ],
+)
+def test_importing_a_gateway_outside_the_composition_roots_breaks_the_roots_rule(tree: Path, planted: str) -> None:
+    """auth-design §5.5: the services call the ports in repositories/identity.py, never a gateway; in the api only the
+    container builds one."""
+    make_gateway(tree)
+    plant(tree / "src/mypaisa_agent" / planted, "from mypaisa_agent.gateways import cognito")
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, ROOTS_RULE)
+
+
+def test_the_cognito_triggers_importing_a_gateway_breaks_their_rule(tree: Path) -> None:
+    make_gateway(tree)
+    plant(tree / "src/mypaisa_agent/handlers/cognito.py", "from mypaisa_agent.gateways import cognito")
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, TRIGGERS_RULE)
+    assert not broken(done.stdout, ROOTS_RULE)
+
+
+def test_the_container_building_a_gateway_over_boto3_keeps_every_rule(tree: Path) -> None:
+    """The container is the api's composition root: it may import a gateway that imports boto3, and neither the roots
+    rule nor the api's AWS rule breaks."""
+    make_gateway(tree)
+    plant(tree / "src/mypaisa_agent/api/container.py", "from mypaisa_agent.gateways import cognito")
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, ROOTS_RULE)
+    assert not broken(done.stdout, API_AWS_RULE)
+
+
+def test_a_router_reaching_boto3_through_a_gateway_breaks_the_api_aws_rule_too(tree: Path) -> None:
+    make_gateway(tree)
+    plant(tree / "src/mypaisa_agent/api/routers/health.py", "from mypaisa_agent.gateways import cognito")
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, ROOTS_RULE)
+    assert broken(done.stdout, API_AWS_RULE)
+
+
+def test_a_handler_may_import_a_gateway(tree: Path) -> None:
+    """auth-design §5.5: a handler that wraps the api (MA-266's handlers/api.py) is a composition root too."""
+    make_gateway(tree)
+    (tree / "src/mypaisa_agent/handlers/api.py").write_text(
+        '"""The api on Lambda."""\n\nfrom mypaisa_agent.gateways import cognito\n'
+    )
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, ROOTS_RULE)
+
+
+def test_the_roots_rules_only_exception_is_the_container() -> None:
+    """The exception names the container alone, no indirect import is allowed, and the gateways' own rule has none:
+    a widening is caught here."""
+    contracts = tomllib.loads((BACKEND / "pyproject.toml").read_text())["tool"]["importlinter"]["contracts"]
+    (roots,) = [c for c in contracts if c["name"] == ROOTS_RULE]
+    assert roots["ignore_imports"] == ["mypaisa_agent.api.container -> mypaisa_agent.gateways.**"]
+    assert not roots.get("allow_indirect_imports", False)
+    (gateways,) = [c for c in contracts if c["name"] == GATEWAYS_RULE]
+    assert "ignore_imports" not in gateways
+    assert not gateways.get("allow_indirect_imports", False)
 
 
 # ---------- the wealth maths imports only what it is allowed (R2-f4) ----------

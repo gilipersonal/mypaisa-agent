@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 149,
-   "sha256": "f5fa76f0e463ef864936274d5969e2b59f82e5de6efbc79022d0722f02f72424",
-   "source_sha256": "f5fa76f0e463ef864936274d5969e2b59f82e5de6efbc79022d0722f02f72424",
+   "version": 152,
+   "sha256": "2ffa64d3aab86f2a4eaeeda116824752d84368629736609100602a119cd168a9",
+   "source_sha256": "2ffa64d3aab86f2a4eaeeda116824752d84368629736609100602a119cd168a9",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -42,9 +42,9 @@
   "screens": {
    "id": "197153",
    "title": "Screens, area by area",
-   "version": 40,
-   "sha256": "b54e3449a5809253db4f101eb9f40e467f727cfa5358298305c83279d7476c3d",
-   "source_sha256": "b54e3449a5809253db4f101eb9f40e467f727cfa5358298305c83279d7476c3d",
+   "version": 41,
+   "sha256": "521bfddb5ec4eac1588a166ab49d05796883f454015ed26f960c7392e1cb9a8e",
+   "source_sha256": "521bfddb5ec4eac1588a166ab49d05796883f454015ed26f960c7392e1cb9a8e",
    "readback_sha256": "146f2dc41deff3461f57643b3587e1088e0adb78465ebf5423cc22cb7605c224",
    "readback_source_sha256": "c257d1862fdca7d8a14058e348c6fceccc4093a9e6f66ea40e6c7b894b33bff6",
    "readback_ok": true,
@@ -86,9 +86,9 @@
   "phase-00": {
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
-   "version": 162,
-   "sha256": "cfedc364a0cc5ae73f3e4543346d8679229765f63a6bfc79ab41a67d1da9d8dc",
-   "source_sha256": "cfedc364a0cc5ae73f3e4543346d8679229765f63a6bfc79ab41a67d1da9d8dc",
+   "version": 163,
+   "sha256": "d36016451e5394730ddaeabb2ba1dc41416b169d02e81ff6cb0e6ddace2c337d",
+   "source_sha256": "d36016451e5394730ddaeabb2ba1dc41416b169d02e81ff6cb0e6ddace2c337d",
    "readback_sha256": "97015287fefc38bbf1265cc2e529dae8f7cb34d188c4a3e2fd4546afdf66bc50",
    "readback_source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
    "readback_ok": true,
@@ -97,9 +97,9 @@
   "phase-01": {
    "id": "327939",
    "title": "Phase 1 · Talk: sign in and chat with the agent at every door",
-   "version": 59,
-   "sha256": "5601432d8c1fc2684bc6b21bfc7ff261a6f44f0d9c6b6ac6c686cb2fb3887ba8",
-   "source_sha256": "5601432d8c1fc2684bc6b21bfc7ff261a6f44f0d9c6b6ac6c686cb2fb3887ba8",
+   "version": 60,
+   "sha256": "cf622e4627522ad822a12142d419bcbba69a1c78339d32f00fa6a2ad39ffd267",
+   "source_sha256": "cf622e4627522ad822a12142d419bcbba69a1c78339d32f00fa6a2ad39ffd267",
    "readback_sha256": "7a9a72845b433d9d61a4c537cbac60a53b90fb8ac0e7b42102079736f9af6150",
    "readback_source_sha256": "b886bbe28c9115eb4f8aa76f254be5887563fc21a975adb725ae09a629271550",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 76,
-   "sha256": "faf87e341451b0417e2d351f4e38134c42f80097834b67a8ddd1fbf47a7b6aa6",
-   "source_sha256": "faf87e341451b0417e2d351f4e38134c42f80097834b67a8ddd1fbf47a7b6aa6",
+   "version": 77,
+   "sha256": "6233b0e1df17c063d5e540b585dd85ae4cdc4d89c6dd3a1f1ba576bc43062095",
+   "source_sha256": "6233b0e1df17c063d5e540b585dd85ae4cdc4d89c6dd3a1f1ba576bc43062095",
    "readback_sha256": "eb0b9ecda929f2a7acc6520a8fcf4163ad1590b9a97c051d5937ef6b9bda1d58",
    "readback_source_sha256": "3291058ab4f20329f1f00582937eb9c4860138dbb5956fec0e2fd82e515a3386",
    "readback_ok": true,
@@ -163,9 +163,9 @@
   "phase-07": {
    "id": "197193",
    "title": "Phase 7 · Projection",
-   "version": 52,
-   "sha256": "4d20d4b21d2e292ffcdd7ee729aa6762aa415811ee96e3d4813f12e398176872",
-   "source_sha256": "4d20d4b21d2e292ffcdd7ee729aa6762aa415811ee96e3d4813f12e398176872",
+   "version": 53,
+   "sha256": "5be0d8e737f25209ad89e825794b93f885ed0cf6f9eefcc95d012903aaa23757",
+   "source_sha256": "5be0d8e737f25209ad89e825794b93f885ed0cf6f9eefcc95d012903aaa23757",
    "readback_sha256": "c516d1c87e7772f6d82d0a5be98af33d9cbc41db32f5a35b71b11589796a26dc",
    "readback_source_sha256": "c228c1f7ebb416d6b13e5aac5b61d9bc2680c80705c2fe8fcb6cd606b028fd76",
    "readback_ok": true,
@@ -174,9 +174,9 @@
   "phase-08": {
    "id": "294962",
    "title": "Phase 8 · Audit, search and the Admin center at every door",
-   "version": 53,
-   "sha256": "e8ad49ed9dc826b9e6eeee72e87aa0eafefd318ed377069a4645d7b668883ff6",
-   "source_sha256": "e8ad49ed9dc826b9e6eeee72e87aa0eafefd318ed377069a4645d7b668883ff6",
+   "version": 54,
+   "sha256": "a73e635b4d52e42af58edca43b48a3d0d3a19c93a1bfe1a35ad5468fb86779aa",
+   "source_sha256": "a73e635b4d52e42af58edca43b48a3d0d3a19c93a1bfe1a35ad5468fb86779aa",
    "readback_sha256": "4ce3b122d42f156245bcd436da36ba9bda66792fcea386de27b1168c1c722918",
    "readback_source_sha256": "9d889a036c55de16d0e7c2af4d667f05bb757c309b20ed962d053e1f72b2b4bf",
    "readback_ok": true,
@@ -297,9 +297,9 @@
   "screens-shell": {
    "id": "295002",
    "title": "Screens · Shell, chat and sign-in",
-   "version": 26,
-   "sha256": "6b0d150daaaa72271dc6fd6c2c662c2d926e8533a465d167da4fc76af26a1b77",
-   "source_sha256": "6b0d150daaaa72271dc6fd6c2c662c2d926e8533a465d167da4fc76af26a1b77",
+   "version": 27,
+   "sha256": "69c48667a45b719e494d38c71d62f1b6b18faebd328540698891228aa6f47451",
+   "source_sha256": "69c48667a45b719e494d38c71d62f1b6b18faebd328540698891228aa6f47451",
    "readback_sha256": "63ecec672b0196ebeb4e3f34cb6e91d7559ec59943801190d67f5070aa16b454",
    "readback_source_sha256": "6b0d150daaaa72271dc6fd6c2c662c2d926e8533a465d167da4fc76af26a1b77",
    "readback_ok": true,
@@ -308,9 +308,9 @@
   "screens-home": {
    "id": "66165",
    "title": "Screens · Home and the dashboard",
-   "version": 21,
-   "sha256": "5bbcd9aa91dd9cb7e9fbd8901f6db3dbcadee3b37ceea4fa4b1e6fb9851e23b2",
-   "source_sha256": "5bbcd9aa91dd9cb7e9fbd8901f6db3dbcadee3b37ceea4fa4b1e6fb9851e23b2",
+   "version": 22,
+   "sha256": "b7063732e31d212310469fda148311dcdcb3f297dc3e730b3c636c3ada861918",
+   "source_sha256": "b7063732e31d212310469fda148311dcdcb3f297dc3e730b3c636c3ada861918",
    "readback_sha256": "52c7b97a57c276709c07e6c0713a9897bda1faf49912cccae336236904558631",
    "readback_source_sha256": "5658ca1a907e2b3398ca9bf84201e81f8070920945d8efeb3857fb1f91fb0bfa",
    "readback_ok": true,
@@ -473,9 +473,9 @@
   "rec-a-registry": {
    "id": "1442042",
    "title": "🗂️ §4 · The holdings registry and the data model",
-   "version": 46,
-   "sha256": "1cdcd65dda0a7f1cf066be862194102f5c35e5af223bec728007e74780b078d1",
-   "source_sha256": "1cdcd65dda0a7f1cf066be862194102f5c35e5af223bec728007e74780b078d1",
+   "version": 47,
+   "sha256": "b721859047c9467fe6dea4effe545cc849f65de9791477a0b5d238583b558611",
+   "source_sha256": "b721859047c9467fe6dea4effe545cc849f65de9791477a0b5d238583b558611",
    "readback_sha256": "3563002c9a7349be5c0da6e269d71b89d9bc04d751ecea943e700aabab5b2b98",
    "readback_source_sha256": "3486632fed156e97c1d7da9b5ca1a197ca274d4adc7eb9c78e545d30ea709ecc",
    "readback_ok": true,
@@ -484,9 +484,9 @@
   "rec-a-identity": {
    "id": "1540282",
    "title": "🔐 §4.5 · Identity, members and views",
-   "version": 33,
-   "sha256": "145555e352a6cccbf45f70e68539ad3888ba6cfac1f0304a84e74a690959b176",
-   "source_sha256": "145555e352a6cccbf45f70e68539ad3888ba6cfac1f0304a84e74a690959b176",
+   "version": 34,
+   "sha256": "1edd256b68df683ef8caaf13b5b030ee3b64226a03a03769adc5c92b1dfc3df9",
+   "source_sha256": "1edd256b68df683ef8caaf13b5b030ee3b64226a03a03769adc5c92b1dfc3df9",
    "readback_sha256": "29f7407170e77652ea2fedc845e69165d55f1bbc19b0524fdb4f678ca8071f3c",
    "readback_source_sha256": "b9b47c898332b85ea7a09ea634354f7a4fbeed269cde888fcfae6c43c58e0f9a",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 98,
-   "sha256": "c9add04142f0336564c07aa7c665477b9dd2bcf21e74af7d01403c8d028dd4c3",
-   "source_sha256": "c9add04142f0336564c07aa7c665477b9dd2bcf21e74af7d01403c8d028dd4c3",
+   "version": 99,
+   "sha256": "fc2782f127e968a6eafe848737cf2e9315fc6589eb264918915ae5ca2895b30b",
+   "source_sha256": "fc2782f127e968a6eafe848737cf2e9315fc6589eb264918915ae5ca2895b30b",
    "readback_sha256": "036ff3aa8ced2f6a169bd2acd87e2cb9fcb95b53ebe54379382b8896e2c1d749",
    "readback_source_sha256": "6e8e5e00435b56f17a3c054b8cf0f8a5dd51da7ce66dafb2a52996f149d41527",
    "readback_ok": true,
@@ -561,9 +561,9 @@
   "rec-a-notify": {
    "id": "1703997",
    "title": "🔔 §10 to §12 · Notifications, the road from the wealth tracker, and the stack",
-   "version": 46,
-   "sha256": "3367c621fc9a21bb1f314cab4534fed9df55ec6b2f910cb23b08460973433de9",
-   "source_sha256": "3367c621fc9a21bb1f314cab4534fed9df55ec6b2f910cb23b08460973433de9",
+   "version": 47,
+   "sha256": "1433947d1edbcb336ed84884a96b19f6d1984c763546b7f33f5b22bfe183c552",
+   "source_sha256": "1433947d1edbcb336ed84884a96b19f6d1984c763546b7f33f5b22bfe183c552",
    "readback_sha256": "14b779acb9297a4ce8cd66f59d7cb8395c5c70d89b6f6e5a9325d0afe0761162",
    "readback_source_sha256": "e2d5ebbb40d294660f6587f955d0c65ecfe9e76fee4b74fa0e796a48c70eeb7c",
    "readback_ok": true,
@@ -572,9 +572,9 @@
   "rec-a-security": {
    "id": "1147065",
    "title": "🛡️ §13 · Security and privacy",
-   "version": 35,
-   "sha256": "511b838f6880d66f3a5083dd1f0f5ef9dbf22e4dda5fd4172d1199a7f8570dc3",
-   "source_sha256": "511b838f6880d66f3a5083dd1f0f5ef9dbf22e4dda5fd4172d1199a7f8570dc3",
+   "version": 36,
+   "sha256": "4638eb5f85f222ffec3a9809fb36fe35f19b38aa82b8cc671a4ece2649c4dfba",
+   "source_sha256": "4638eb5f85f222ffec3a9809fb36fe35f19b38aa82b8cc671a4ece2649c4dfba",
    "readback_sha256": "ad06562d97316f03198f55d43d55c10c3d672f07b22a3310756f6b5f05cd545b",
    "readback_source_sha256": "460dbf8f0aa72ab5615fdac9038e1189e8ad0e35aa32906c4d5e84fa481cf3cd",
    "readback_ok": true,
@@ -605,9 +605,9 @@
   "rec-a-delivery": {
    "id": "1540302",
    "title": "🚀 §17 · Environments, domains and delivery",
-   "version": 80,
-   "sha256": "575f898ab6e21a3b09920021a7b9d9fc8bb0b4bc6e735887951b448517081221",
-   "source_sha256": "575f898ab6e21a3b09920021a7b9d9fc8bb0b4bc6e735887951b448517081221",
+   "version": 81,
+   "sha256": "929e87b57335722132d753e1879e2a3d2b2720be41f0c358cd1b74768dd9e52b",
+   "source_sha256": "929e87b57335722132d753e1879e2a3d2b2720be41f0c358cd1b74768dd9e52b",
    "readback_sha256": "3c7cc80e0d70325d16ac9801d2a1cc276bed0e65e8063bd46655d23bbd60ef56",
    "readback_source_sha256": "35bbf55145790ebc59540427db29bcc8c68a155c29d20ede89849b1fbd612351",
    "readback_ok": true,
@@ -889,9 +889,9 @@
   },
   "phase-00-web.jpg": {
    "page": "phase-00",
-   "media": "d1fe0963-5eba-42de-a270-28ca7c7982de",
+   "media": "854a9955-1d1b-4e7c-919a-25d1338a8be4",
    "collection": "contentId-294942",
-   "source": "a765ba64e81326ae512e5614c0409df841228b7cde63b169e1c5e5983d4ee52e"
+   "source": "4eccd56ee3bf710dbb5c5993e1a960279f7bc480999321acf8d9c35a514df0ca"
   },
   "phase-00-ios.jpg": {
    "page": "phase-00",
@@ -907,9 +907,9 @@
   },
   "phase-01-web.jpg": {
    "page": "phase-01",
-   "media": "4a1bdef8-d6ce-4735-8f8a-999816d4f3a0",
+   "media": "83bfdea9-eddc-4329-af40-656390009e72",
    "collection": "contentId-327939",
-   "source": "01471272f7c864248e1391db2d11fa0125b465166f7bdc5c6e06606183e11bc3"
+   "source": "052553fbe21588535ffadff8a46fa0c2e5e5ddddf339fa3bc30a28de9c2da883"
   },
   "phase-01-ios.jpg": {
    "page": "phase-01",
@@ -925,9 +925,9 @@
   },
   "phase-02-web.jpg": {
    "page": "phase-02",
-   "media": "6dacb9ef-b866-442a-9ee0-1217f4726a44",
+   "media": "70490478-9647-46f0-8944-453e213ae02c",
    "collection": "contentId-197173",
-   "source": "1dbcc9ed2b5c2b5224b69c2888815c571510b7f22a2d2c413bca11b328cbb8a6"
+   "source": "7af74f4f5b14b15e1c02336b5f9044e91c481322067f6ac12a15b6dcd2a3a4bf"
   },
   "phase-02-ios.jpg": {
    "page": "phase-02",
@@ -991,9 +991,9 @@
   },
   "phase-07-web.jpg": {
    "page": "phase-07",
-   "media": "d5bcc398-3910-4f82-a0ee-53702fc4085f",
+   "media": "3e12f86a-e59c-40d1-91ee-885eb73c1352",
    "collection": "contentId-197193",
-   "source": "0931b2021085592c993bcb95329322bd986b97025051f98d7c6dc03c9812116d"
+   "source": "38c34a742b77563ccc4ab2d4cd115437cc856081d178659201d0bd06ac09b1cb"
   },
   "phase-07-ios.jpg": {
    "page": "phase-07",
@@ -1003,9 +1003,9 @@
   },
   "phase-08-web.jpg": {
    "page": "phase-08",
-   "media": "8e39680f-a579-4049-a1b6-e3cf51388226",
+   "media": "30413282-b668-4970-9175-10d70a363376",
    "collection": "contentId-294962",
-   "source": "befafd6d828e62e25cee0443af2802c9c4ae594efb800046934d261092669e1d"
+   "source": "0951d2d87c699a785347361d86d981db267ad3032189a997f8f9a24b2b8647ab"
   },
   "phase-08-ios.jpg": {
    "page": "phase-08",
@@ -2437,9 +2437,9 @@
   },
   "screens-shell-web-v4-login-invite-and-responsive.jpg": {
    "page": "screens-shell",
-   "media": "d92ed270-5376-44c7-a003-2eea6417b3a3",
+   "media": "ca500cd9-3efa-4ab8-8854-15745c6782a4",
    "collection": "contentId-295002",
-   "source": "3b66768a8b38942411449a777434322b220e5ba6979c688ecdfcc5a6bc2be2fd"
+   "source": "5eec724efc67d02b2f79ca9050e03850140941e5a8dc90cfe19939998e577ee1"
   },
   "screens-shell-web-v4-chat-and-guided-flows.jpg": {
    "page": "screens-shell",
@@ -2599,15 +2599,15 @@
   },
   "screens-shell-web-v4-shell-and-chat-1.jpg": {
    "page": "screens-shell",
-   "media": "66ff8461-a2d0-4e8f-a9d3-ac6d89f7232f",
+   "media": "ee1259a8-b1f4-4aa3-bf64-1f538d4b5b92",
    "collection": "contentId-295002",
-   "source": "d1cb77b4b9af1fa67b2daab2276ffac700d47df0c1d4877188d8349497e09fb9"
+   "source": "77e11a28ce95e39771eaaa84b636d4ba5eaa77d2f7121a2e13e8433759b86aeb"
   },
   "screens-shell-web-v4-shell-and-chat-2.jpg": {
    "page": "screens-shell",
-   "media": "fbcb155d-af08-448f-9dbd-b8e5f5b5a1f7",
+   "media": "c7cc6d09-2e76-4e15-8b81-01f970aad018",
    "collection": "contentId-295002",
-   "source": "887466e0f183f45a576943ee2c7d6b172d738d93d3164f4ba57b23a2e62cbf90"
+   "source": "ae974a41b6cbc7a8b4beac5e1e0b0cd59ba42b2702f7817326a5cc0244f2719f"
   },
   "screens-shell-web-v4-chat-sheet.jpg": {
    "page": "screens-shell",
@@ -2647,15 +2647,15 @@
   },
   "screens-home-web-v4-home-charts-1.jpg": {
    "page": "screens-home",
-   "media": "de57708a-4b1f-4f14-96ec-9c2758c11be6",
+   "media": "dec9953c-926a-470f-8df1-023f16f7570d",
    "collection": "contentId-66165",
-   "source": "2d5608470dd1ccc4918cd276ae1b8aa81583cf0d9e195e5ff93eba1f9a640a55"
+   "source": "8596abbd4ed8e8166d8a56dcb38aac4dc84940482af9b68791704d18764d6f14"
   },
   "screens-home-web-v4-home-charts-2.jpg": {
    "page": "screens-home",
-   "media": "adec6667-e0b4-4a5f-9f90-be4e15b320b4",
+   "media": "d5c47907-4fde-4974-9f89-f4c95dfefb4e",
    "collection": "contentId-66165",
-   "source": "b4e091b4c4860fdd4cf36e41c8735707aa79e68c28c9db9e3e63eac776df3782"
+   "source": "29b63d732c68ff300da5175132424814b0fa0c4303f01576137a080f09e57239"
   },
   "screens-home-iphone-v4-home-charts-1.jpg": {
    "page": "screens-home",
@@ -2890,13 +2890,25 @@
    "media": "a4c430a8-68e5-44ec-b2b0-01ce48efde87",
    "collection": "contentId-295002",
    "source": "206931bf68975097841b621139301dd8154dbee7fbe958c484bbce018cacef03"
+  },
+  "screens-shell-web-v4-real-sign-in-states.jpg": {
+   "page": "screens-shell",
+   "media": "b1b45cdf-c6be-40c3-a4c3-432e87e40d1f",
+   "collection": "contentId-295002",
+   "source": "08d6e67f0a8f69b41be527a874b625e80b1c022baa24e53d61e447ea473a4b46"
+  },
+  "screens-shell-web-v5-sign-out-everywhere.jpg": {
+   "page": "screens-shell",
+   "media": "29f3b8ae-ec3e-416c-837c-674cf71a393f",
+   "collection": "contentId-295002",
+   "source": "c8442f25a4dc5e4be9dbd01fe2b2aadfef66c9440190ab2c540e8a6b9bd79506"
   }
  },
  "databases": {
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "c822694c5334ea788d98842ce732fc354c153552ed63c4ea9c273be658aab3d9"
+   "sha256": "71cb4c4bc147330facdaadb88c6654c39dcdc4bd1d9876e645b287a5cad2297a"
   }
  }
 }

@@ -15,6 +15,8 @@ catalog:
   '@lucide/svelte': 1.88.0
   # The web app's functional e2e (MA-304): web/e2e, run on the laptop by crew:qa-web when Arun asks, never in a gate.
   '@playwright/test': 1.65.2
+  # Passkeys in the browser (MA-185, auth-design §5.8): startRegistration, startAuthentication; no runtime dependencies.
+  '@simplewebauthn/browser': 14.2.0
   '@sveltejs/adapter-static': 4.0.1
   '@sveltejs/kit': 3.5.0
   '@sveltejs/vite-plugin-svelte': 7.3.3

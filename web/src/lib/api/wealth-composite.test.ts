@@ -3,17 +3,17 @@ import { CURRENCIES } from '#lib/formatting/money.ts';
 import { StubHousehold, assertV5, v5Figures } from '#lib/stub/household.ts';
 import v5json from '#lib/stub/household-v5.json';
 import { buildOverview } from '#lib/stub/overview.ts';
-import { StubWealthSource } from '#lib/stub/source.ts';
 import { HOUSEHOLD } from '#lib/stub/sums.ts';
 import type { Overview, WealthCard } from '#lib/wealth/overview.ts';
 import type { WealthSource } from './wealth.ts';
 import {
 	CompositeWealthSource,
+	INVESTED_OWED_WAITS,
 	SAVE_WAITS,
-	STUBBED_CARDS,
-	composeOverview,
+	WAITING_CARDS,
 	heldCard,
-	heldOverview
+	heldOverview,
+	hideWaiting
 } from './wealth-composite.ts';
 
 /** Each row's columns as card ids. */
@@ -35,8 +35,8 @@ function cases(): { name: string; stub: Overview }[] {
 describe('heldOverview', () => {
 	const h = new StubHousehold({ me: 'akash' });
 
-	it('MA-388 AC7: holds the five stubbed cards in their places and drops the rows they fill alone', () => {
-		expect(STUBBED_CARDS).toEqual(['due', 'cash-flow', 'moved', 'saving', 'invested-owed']);
+	it('MA-388 AC7: holds the five waiting cards in their places and drops the rows they fill alone', () => {
+		expect(WAITING_CARDS).toEqual(['due', 'cash-flow', 'moved', 'saving', 'invested-owed']);
 		const held = heldOverview(buildOverview(h, HOUSEHOLD, 'GBP'));
 		expect(layout(held)).toEqual([
 			{ layout: 'one', columns: [['own-owe']] },
@@ -70,64 +70,68 @@ describe('heldOverview', () => {
 		expect(rest).toStrictEqual(was);
 		const stubCards = new Map(cards(stub).map((c) => [c.id, c]));
 		for (const card of cards(heldOverview(stub)))
-			if (!(STUBBED_CARDS as readonly string[]).includes(card.id)) expect(card).toBe(stubCards.get(card.id));
+			if (!(WAITING_CARDS as readonly string[]).includes(card.id)) expect(card).toBe(stubCards.get(card.id));
 	});
 });
 
-describe('composeOverview', () => {
-	it.each(cases())('MA-388 AC7: the api’s held page with the stub beside it is the stub’s page ($name)', ({ stub }) => {
-		expect(composeOverview(heldOverview(stub), stub)).toStrictEqual(stub);
+describe('hideWaiting', () => {
+	const h = new StubHousehold({ me: 'akash' });
+
+	it('MA-185 AC5: hides the five waiting cards and closes the page up around them (Home charts, block 7)', () => {
+		const out = hideWaiting(heldOverview(buildOverview(h, HOUSEHOLD, 'GBP')));
+		expect(layout(out)).toEqual([
+			{ layout: 'one', columns: [['own-owe']] },
+			{
+				layout: 'two',
+				columns: [
+					['by-country', 'by-member'],
+					['liquidity', 'runoff']
+				]
+			},
+			{ layout: 'two', columns: [['maturing'], ['largest']] }
+		]);
+		for (const id of WAITING_CARDS) expect(cards(out).some((c) => c.id === id)).toBe(false);
 	});
 
-	it('MA-388 AC7: takes every field beside the rows from the api, and its cards in the stub’s places', () => {
-		const stub = buildOverview(new StubHousehold({ me: 'akash' }), HOUSEHOLD, 'GBP');
-		const held = heldOverview(stub);
-		const api: Overview = {
-			...held,
-			head: 'Household · Wed 2 Dec',
-			hero: { ...held.hero, line: 'from the api' },
-			masked: true,
-			rows: held.rows.map((r) => ({
-				...r,
-				columns: r.columns.map((c) => c.map((card) => (card.id === 'largest' ? { ...card, aside: 'api' } : card)))
-			}))
-		};
-		const out = composeOverview(api, stub);
-		expect(out.masked).toBe(true);
-		expect(out.head).toBe('Household · Wed 2 Dec');
-		expect(out.hero.line).toBe('from the api');
-		expect(cards(out).find((c) => c.id === 'largest')?.aside).toBe('api');
-		expect(cards(out).find((c) => c.id === 'moved')).toBe(cards(stub).find((c) => c.id === 'moved'));
-		expect(layout(out)).toEqual(layout(stub));
-	});
+	it.each(cases())(
+		'MA-185 AC5: no waiting card is ever drawn, and every other card keeps its order ($name)',
+		({ stub }) => {
+			const out = hideWaiting(heldOverview(stub));
+			const kept = cards(stub).filter((c) => !(WAITING_CARDS as readonly string[]).includes(c.id));
+			expect(cards(out)).toStrictEqual(kept);
+		}
+	);
 
-	it('MA-388 AC7: when the cards differ, the api’s rows lead and the stub fills the held places', () => {
-		const stub = buildOverview(new StubHousehold({ me: 'akash' }), 'mashu', 'GBP');
+	it('MA-185 AC5: a row of waiting cards goes, an empty column goes, and a two-column row left with one is one', () => {
+		const stub = buildOverview(h, 'mashu', 'GBP');
 		const extra: WealthCard = { id: 'new-card', title: 'New', aside: '', parts: [] };
 		const api: Overview = {
 			...heldOverview(stub),
 			rows: [
 				{ layout: 'one', columns: [[extra]] },
-				{ layout: 'two', columns: [[heldCard('cash-flow')], [heldCard('due'), heldCard('saving')]] },
-				// a held card the stub lacks leaves an empty column, then an empty row
-				{ layout: 'two', columns: [[heldCard('moved')], []] }
+				{ layout: 'two', columns: [[heldCard('moved')], [heldCard('saving')]] },
+				{ layout: 'two', columns: [[extra], [heldCard('due'), heldCard('cash-flow')]] },
+				{ layout: 'two', columns: [[], [extra]] }
 			]
 		};
-		const lacking: Overview = {
-			...stub,
-			rows: stub.rows.filter((r) => !r.columns.flat().some((c) => c.id === 'moved'))
-		};
-		const out = composeOverview(api, lacking);
-		expect(layout(out)).toEqual([
+		expect(layout(hideWaiting(api))).toEqual([
 			{ layout: 'one', columns: [['new-card']] },
-			{ layout: 'two', columns: [['cash-flow'], ['due']] }
+			{ layout: 'one', columns: [['new-card']] },
+			{ layout: 'one', columns: [['new-card']] }
 		]);
-		expect(cards(out)[1]).toBe(cards(stub).find((c) => c.id === 'cash-flow'));
-		const one = composeOverview(
-			{ ...api, rows: [{ layout: 'two', columns: [[extra], [heldCard('saving')]] }] },
-			lacking
-		);
-		expect(layout(one)).toEqual([{ layout: 'one', columns: [['new-card']] }]);
+	});
+
+	it('MA-185 AC5: takes every field beside the rows from the api', () => {
+		const held = heldOverview(buildOverview(h, HOUSEHOLD, 'GBP'));
+		const api: Overview = {
+			...held,
+			head: 'Household · Wed 2 Dec',
+			hero: { ...held.hero, line: 'from the api' },
+			masked: true
+		};
+		const { rows: _rows, ...rest } = hideWaiting(api);
+		const { rows: _held, ...was } = api;
+		expect(rest).toStrictEqual(was);
 	});
 });
 
@@ -146,9 +150,8 @@ function recording(): { source: WealthSource; calls: [string, unknown[]][] } {
 }
 
 describe('CompositeWealthSource', () => {
-	it('MA-388 AC7: reads the overview from the api, then the stub’s for the view the api answered', async () => {
+	it('MA-185 AC5: reads the overview from the api alone, with the waiting cards hidden; the stub is not asked', async () => {
 		const h = new StubHousehold({ me: 'akash' });
-		const stub = new StubWealthSource(h);
 		const stubPage = buildOverview(h, HOUSEHOLD, 'USD');
 		const asked: string[] = [];
 		const api = {
@@ -161,9 +164,19 @@ describe('CompositeWealthSource', () => {
 			assets: () => Promise.reject(new Error('unused')),
 			asset: () => Promise.reject(new Error('unused'))
 		};
-		const out = await new CompositeWealthSource(api, stub).overview('someone-else', 'USD');
+		const stub = recording();
+		const out = await new CompositeWealthSource(api, stub.source).overview('someone-else', 'USD');
 		expect(asked).toEqual(['someone-else']);
-		expect(out).toStrictEqual(stubPage);
+		expect(out).toStrictEqual(hideWaiting(heldOverview(stubPage)));
+		expect(stub.calls).toEqual([]);
+	});
+
+	it('MA-185 AC5: Invested against owed is hidden, and asking for it reaches neither source', async () => {
+		const api = recording();
+		const stub = recording();
+		const c = new CompositeWealthSource(api.source, stub.source);
+		await expect(c.investedOwed()).rejects.toThrow(INVESTED_OWED_WAITS);
+		expect([...api.calls, ...stub.calls]).toEqual([]);
 	});
 
 	it('MA-388 AC7, MA-217 AC8: own and owe, the rates, Assets and one asset are the api’s; every other read is the stub’s', async () => {
@@ -183,7 +196,6 @@ describe('CompositeWealthSource', () => {
 		]);
 		const correction = { id: 'x' } as never;
 		await Promise.all([
-			c.investedOwed('household', 'GBP'),
 			c.projection(10, 'today', 'GBP'),
 			c.correctProjection(correction),
 			c.plans(10, 'today', 'GBP'),
@@ -199,7 +211,6 @@ describe('CompositeWealthSource', () => {
 			c.undoBudget('b1')
 		]);
 		expect(stub.calls.map(([name]) => name)).toEqual([
-			'investedOwed',
 			'projection',
 			'correctProjection',
 			'plans',
@@ -214,7 +225,7 @@ describe('CompositeWealthSource', () => {
 			'correctBudget',
 			'undoBudget'
 		]);
-		expect(stub.calls[5]).toEqual(['budgetForecast', [10, 'today', 'GBP', 2030]]);
+		expect(stub.calls[4]).toEqual(['budgetForecast', [10, 'today', 'GBP', 2030]]);
 		expect(api.calls).toHaveLength(4);
 	});
 

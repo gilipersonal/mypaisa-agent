@@ -8,6 +8,11 @@ uv run --directory backend python ../scripts/local/run.py --agent claude  # Clau
 Inside `compose.yaml`'s `api` container (MA-387) it runs with `--docker`: no moto in this process, the stand-ins at
 the endpoints the container is given (MYPAISA_DYNAMODB_ENDPOINT, MYPAISA_SQS_ENDPOINT, MYPAISA_S3_ENDPOINT), and the
 app bound to the container's own interface, which compose publishes on 127.0.0.1 alone (`scripts/local/stack.sh`).
+
+The sign-in mode is MYPAISA_LOCAL_AUTH (MA-417, docs/backend/auth-design.md §6.1): stub when unset, for tests and
+agents; cognito for people, which `stack.sh up --cognito` and `up --owner` set. Stub mode refuses to start beside any
+AWS credential in the environment (§6.4 item 4), named and never shown; the app itself refuses the rest at start
+(`app.py`'s `refuse_to_start`), and uvicorn then exits.
 """
 
 import argparse
@@ -22,7 +27,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from local import aws, config
 from local.agents import Agent, ClaudeAgent, ScriptedAgent
-from local.app import create_local_app
+from local.app import LocalStartRefusedError, create_local_app, credential_variables, local_settings
+from mypaisa_agent.core.config import Settings
 
 DEV_KEY_PARAMETER = (
     "/mypaisa-agent/dev/anthropic/api_key"  # read at run time, never printed or stored (ARCHITECTURE §13)
@@ -39,6 +45,21 @@ def build_agent(name: str) -> Agent:
     return ClaudeAgent(AsyncAnthropic(api_key=key))
 
 
+def start_settings() -> Settings:
+    """The mode's settings, or a `SystemExit` saying why this process may not start in it: stub mode with an AWS
+    credential set (§6.4 item 4), Cognito mode without the laptop pool's ids (`app.py`'s `local_settings`)."""
+    try:
+        settings = local_settings()
+    except LocalStartRefusedError as e:
+        raise SystemExit(str(e)) from None
+    if settings.local_auth != config.COGNITO:
+        found = credential_variables(os.environ)
+        if found:
+            message = f"stub mode runs with no AWS credentials: unset {', '.join(found)} (auth-design §6.4)"
+            raise SystemExit(message)
+    return settings
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="The whole app on the laptop.")
     parser.add_argument("--agent", choices=["scripted", "claude"], default="scripted")
@@ -46,32 +67,35 @@ def main() -> None:
     parser.add_argument("--moto-port", type=int, default=config.MOTO_PORT)
     parser.add_argument("--docker", action="store_true", help="inside compose.yaml's api container (MA-387)")
     args = parser.parse_args()
+    settings = start_settings()
     if args.docker:
-        run_in_docker(args.agent, args.port)
+        run_in_docker(args.agent, args.port, settings)
         return
     moto = aws.start_moto(args.moto_port)
     try:
         stack = aws.connect(f"http://{config.HOST}:{args.moto_port}")
-        app = create_local_app(stack, build_agent(args.agent))
-        print(f"local stack: http://{config.HOST}:{args.port} (agent: {args.agent}, moto on {args.moto_port})")  # noqa: T201
+        app = create_local_app(stack, build_agent(args.agent), settings=settings)
+        where = f"http://{config.HOST}:{args.port}"
+        print(f"local stack: {where} (agent: {args.agent}, sign-in: {settings.local_auth}, moto on {args.moto_port})")  # noqa: T201
         uvicorn.run(app, host=config.HOST, port=args.port, log_level="warning")
     finally:
         moto.stop()
 
 
-def run_in_docker(agent: str, port: int) -> None:
-    """The app against compose.yaml's stand-ins. Refused outside the container, so it never binds wider than loopback
-    on the laptop itself."""
+def run_in_docker(agent: str, port: int, settings: Settings | None = None) -> None:
+    """The app against compose.yaml's stand-ins, in the mode `settings` (else `start_settings()`) names. Refused
+    outside the container, before anything else, so it never binds wider than loopback on the laptop itself."""
     if not config.in_docker():
         message = "--docker runs only inside compose.yaml's api container (MYPAISA_LOCAL_DOCKER=1)"
         raise SystemExit(message)
+    settings = settings or start_settings()
     endpoints = aws.Endpoints(
         dynamodb=os.environ["MYPAISA_DYNAMODB_ENDPOINT"],
         sqs=os.environ["MYPAISA_SQS_ENDPOINT"],
         s3=os.environ["MYPAISA_S3_ENDPOINT"],
     )
-    app = create_local_app(aws.connect_services(endpoints), build_agent(agent))
-    print(f"local stack in Docker: http://{config.HOST}:{port} (agent: {agent})")  # noqa: T201
+    app = create_local_app(aws.connect_services(endpoints), build_agent(agent), settings=settings)
+    print(f"local stack in Docker: http://{config.HOST}:{port} (agent: {agent}, sign-in: {settings.local_auth})")  # noqa: T201
     uvicorn.run(app, host="0.0.0.0", port=port, log_level="warning")  # noqa: S104 - published on 127.0.0.1 only
 
 

@@ -25,6 +25,15 @@ one; the household's members are ordered by it.
 No event, the opening included, is dated after the household's today, worked out from the clock on Europe/London
 (lesson 58), nor before its record's opening.
 
+**Sign-in's writes** (MA-75, MA-185, MA-172, MA-416; docs/backend/auth-design.md §3, §5.6 and §5.7). A claim is made by
+the system alone (the seed, `make_claim`); a link, a sign-in, a sign-out, the end of every session and a passkey are
+written for the member they are about, a `Principal` the sign-in service vouches for, whatever the member's role. Each
+goes through the unit of work's own method (`repositories/identity.py`'s `IdentityUnitOfWork`), with the household's
+audit row in the same transaction: `entity: member`, the member's id, and `via` how they came (`AuthVia`). A row's
+`before` and `after` hold the provider and the first 8 hex characters of the claim, session or credential hash, and
+never a token, nonce, challenge, email, sub or public key. A stub session (the laptop's tests', §6.4) writes no audit
+row, so no write here takes one.
+
 Each audit row records what its change made: a record's kind and version, owners and shares, currency, country,
 liquidity, parent, instrument, opening date, attributes and figure; an event's type, seq, effective date and payload.
 So an edit made later in the table to a record or an event item (its owners, its date) no longer agrees with its audit
@@ -36,8 +45,9 @@ import hashlib
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
+from typing import Final
 from zoneinfo import ZoneInfo
 
 from mypaisa_agent.core.errors import (
@@ -46,19 +56,23 @@ from mypaisa_agent.core.errors import (
     DuplicateIdempotencyKeyError,
     ForbiddenError,
     InvalidInputError,
+    MemberAlreadyLinkedError,
+    NotAMemberError,
     NotAWriterError,
     NotFoundError,
     OptimisticLockError,
     SystemOnlyError,
 )
-from mypaisa_agent.domain.audit import AuditAction, AuditEntity, AuditEvent
+from mypaisa_agent.domain.audit import AuditAction, AuditEntity, AuditEvent, AuthVia
 from mypaisa_agent.domain.household import HouseholdSettings
+from mypaisa_agent.domain.identity import CLAIM_FOR, Claim, IdentityLink, Issuer, Passkey, Session, SessionWay
 from mypaisa_agent.domain.kinds import FIGURE, AttrValue, EventType, KindSpec, KindViolation
 from mypaisa_agent.domain.members import Member, Principal, Role
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.rates import CURRENCY_ORDER, DayRates
 from mypaisa_agent.domain.records import Event, EventDraft, EventSource, Owner, Record, RecordDraft, RecordState
 from mypaisa_agent.domain.system import SystemActor, Writer
+from mypaisa_agent.repositories.identity import IdentityUnitOfWork
 from mypaisa_agent.repositories.records import (
     Change,
     Clock,
@@ -66,13 +80,16 @@ from mypaisa_agent.repositories.records import (
     KindRepository,
     MemberRepository,
     RecordRepository,
-    UnitOfWork,
 )
 from mypaisa_agent.wealth.valuation import apply, check_date, check_event, check_kind, opening_payload
 
 HOUSEHOLD_ZONE = ZoneInfo("Europe/London")  # the household's day, for "not in the future" (lesson 58)
 ATTR = "attr."  # an attribute's key in a record's audit row; a kind's field name never holds a dot, so none clashes
 SYSTEM_SOURCES = frozenset({EventSource.MIGRATION, EventSource.SYSTEM})  # the system's alone: never a member's (MA-110)
+SHOWN_HEX: Final = 8  # how much of a claim, session or credential hash an audit row shows (auth-design §5.7)
+# How a member came to a session, as its audit rows say it (§5.7). A stub session has none: it writes no row (§6.4).
+SESSION_VIA: Final = {SessionWay.GOOGLE: AuthVia.GOOGLE, SessionWay.PASSKEY: AuthVia.PASSKEY}
+STUB_WRITES_NOTHING = "A stub session is the laptop's tests' alone and writes no audit row (auth-design §6.4)."
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +134,25 @@ def _system_only(who: object, msg: str) -> SystemActor:
     return who
 
 
+def shown(hash_hex: str) -> str:
+    """The first 8 hex characters of a claim, session or credential hash: all of one an audit row holds (§5.7)."""
+    return hash_hex[:SHOWN_HEX]
+
+
+def _via(way: SessionWay) -> AuthVia:
+    """How a member came to a session, for its audit rows; a stub session is refused, as it writes none (§6.4)."""
+    if way not in SESSION_VIA:
+        raise InvalidInputError(STUB_WRITES_NOTHING)
+    return SESSION_VIA[way]
+
+
+def _theirs(who: Principal, portfolio_id: str, member_id: str, what: str) -> None:
+    """An `InvalidInputError` unless the item is the member's own, in their household."""
+    if (portfolio_id, member_id) != (who.portfolio_id, who.member_id):
+        msg = f"A {what} is written only for the member it belongs to."
+        raise InvalidInputError(msg)
+
+
 class RecordWriteService:
     def __init__(  # noqa: PLR0913 - its ports, by constructor
         self,
@@ -124,7 +160,7 @@ class RecordWriteService:
         kinds: KindRepository,
         records: RecordRepository,
         members: MemberRepository,
-        uow: UnitOfWork,
+        uow: IdentityUnitOfWork,
         clock: Clock,
         ids: IdSource,
     ) -> None:
@@ -465,6 +501,208 @@ class RecordWriteService:
         )
         await self._uow.put_rates(pid, rates, audit, change)
         return rates
+
+    # ---------- sign-in (MA-75, MA-185, MA-172, MA-416; auth-design §3, §5.6, §5.7) ----------
+
+    async def make_claim(self, who: SystemActor, claim: Claim, idempotency_key: str) -> Claim:
+        """Make a claim link for one member (§3.2 step 2, MA-416): the system's alone (the seed), so anyone else is a
+        `SystemOnlyError`. The claim is made unused, by the system, in the system's household, for at most 30 minutes,
+        for a member the household holds (else `NotFoundError`) who has no linked account yet (else
+        `MemberAlreadyLinkedError`). Its audit row is the member's `create`, holding the claim's first 8 hex and when
+        it expires, never the address it was made for; the request's hash leaves the address out too."""
+        system = _system_only(who, "Only the seed makes a claim link (MA-416).")
+        pid = system.portfolio_id
+        if claim.portfolio_id != pid or claim.created_by != system.actor_id:
+            msg = "A claim is made by the system, in its own household."
+            raise InvalidInputError(msg)
+        if claim.used:
+            msg = "A claim is made unused."
+            raise InvalidInputError(msg)
+        if claim.expires_at - claim.created_at > CLAIM_FOR:
+            msg = "A claim link lasts 30 minutes at most."
+            raise InvalidInputError(msg)
+        member = await self._members.get(pid, claim.member_id)
+        if member is None:
+            msg = "There is no such member."
+            raise NotFoundError(msg)
+        if member.linked:
+            msg = "That member is already linked to an account."
+            raise MemberAlreadyLinkedError(msg)
+        audit = AuditEvent(
+            actor=system.actor_id,
+            via=system.via,
+            action=AuditAction.CREATE,
+            entity=AuditEntity.MEMBER,
+            entity_id=claim.member_id,
+            after={"claim": shown(claim.token_hash), "expires_at": claim.expires_at.isoformat()},
+        )
+        change = Change(
+            idempotency_key=idempotency_key,
+            request_hash=request_hash("make_claim", claim.token_hash, claim.member_id, claim.expires_at.isoformat()),
+            at=self._clock.now(),
+            result={"member_id": claim.member_id},
+        )
+        await self._uow.make_claim(pid, claim=claim, audit=audit, change=change)
+        return claim
+
+    async def _signing(self, who: Principal) -> Member:
+        """The member a sign-in write is for, read from their household: any member, whatever their role. One the
+        household does not hold is a `NotAMemberError`; the system is never one (`make_claim` is its only write
+        here)."""
+        if not isinstance(who, Principal):  # pyright: ignore[reportUnnecessaryIsInstance]
+            msg = "a sign-in write is made for a member"
+            raise TypeError(msg)
+        member = await self._members.get(who.portfolio_id, who.member_id)
+        if member is None:
+            msg = "You are not a member of this household."
+            raise NotAMemberError(msg)
+        return member
+
+    def _change(self, what: str, *parts: str, member_id: str) -> Change:
+        """A sign-in write's change. The server makes these writes and no client replays them, so each is keyed by a
+        fresh id (`what:<id>`) and the table's own conditions refuse a race with the refusal they name: a claim used
+        meanwhile is `claim_used`, a passkey registered twice `passkey_known`, never a duplicate request."""
+        return Change(
+            idempotency_key=f"{what}:{self._ids.new_id()}",
+            request_hash=request_hash(what, *parts),
+            at=self._clock.now(),
+            result={"member_id": member_id},
+        )
+
+    async def link_identity(self, who: Principal, claim: Claim, link: IdentityLink) -> None:
+        """Redeem `claim` and link its member to `link`'s account (§3.2 step 8): the claim as it is to be stored (used
+        by the link's Cognito username, its email gone), the link under its provider's issuer (the unit of work writes
+        its twin under `cognito`), and the member's sub, username and `linked_at`, in one transaction with the
+        member's `link` row (`via: claim`). The unit of work refuses a used or expired claim (`ClaimUsedError`), an
+        account already linked here (`AlreadyLinkedError`) and a member already linked (`MemberAlreadyLinkedError`)."""
+        await self._signing(who)
+        _theirs(who, claim.portfolio_id, claim.member_id, "claim")
+        _theirs(who, link.portfolio_id, link.member_id, "link")
+        if link.issuer is Issuer.COGNITO or not claim.used or claim.used_by != link.cognito_username:
+            msg = "A claim is redeemed with its provider's link, used by that link's Cognito user."
+            raise InvalidInputError(msg)
+        audit = AuditEvent(
+            actor=who.member_id,
+            via=AuthVia.CLAIM,
+            action=AuditAction.LINK,
+            entity=AuditEntity.MEMBER,
+            entity_id=who.member_id,
+            after={"provider": link.provider.value, "claim": shown(claim.token_hash)},
+        )
+        change = self._change(
+            "link",
+            claim.token_hash,
+            link.cognito_username,
+            member_id=who.member_id,
+        )
+        await self._uow.link_identity(who.portfolio_id, claim=claim, link=link, audit=audit, change=change)
+
+    async def record_sign_in(self, who: Principal, session: Session, passkey: Passkey | None = None) -> None:
+        """A new session for the member (§3.1 step 10), with their `sign_in` row, `via` the way it was made. A passkey
+        sign-in (§3.4 step 5) also stores `passkey` as it is to be: its new count and when it was last used. A Google
+        session takes no passkey and a passkey session needs one; a stub session is refused (it writes no row)."""
+        await self._signing(who)
+        _theirs(who, session.portfolio_id, session.member_id, "session")
+        via = _via(session.way)
+        if (passkey is not None) != (session.way is SessionWay.PASSKEY):
+            msg = "A passkey sign-in, and only one, names the passkey it was made with."
+            raise InvalidInputError(msg)
+        after: dict[str, AttrValue] = {"provider": session.way.value, "session": shown(session.session_hash)}
+        if passkey is not None:
+            _theirs(who, passkey.portfolio_id, passkey.member_id, "passkey")
+            after["credential"] = shown(passkey.credential_hash)
+        audit = AuditEvent(
+            actor=who.member_id,
+            via=via,
+            action=AuditAction.SIGN_IN,
+            entity=AuditEntity.MEMBER,
+            entity_id=who.member_id,
+            after=after,
+        )
+        change = self._change(
+            "sign_in",
+            session.session_hash,
+            session.way.value,
+            member_id=who.member_id,
+        )
+        await self._uow.record_sign_in(who.portfolio_id, session=session, passkey=passkey, audit=audit, change=change)
+
+    async def record_sign_out(self, who: Principal, session: Session) -> None:
+        """End this browser's session (§3.6): delete it, with the member's `sign_out` row."""
+        await self._signing(who)
+        _theirs(who, session.portfolio_id, session.member_id, "session")
+        audit = AuditEvent(
+            actor=who.member_id,
+            via=_via(session.way),
+            action=AuditAction.SIGN_OUT,
+            entity=AuditEntity.MEMBER,
+            entity_id=who.member_id,
+            before={"provider": session.way.value, "session": shown(session.session_hash)},
+        )
+        change = self._change("sign_out", session.session_hash, member_id=who.member_id)
+        await self._uow.record_sign_out(who.portfolio_id, session_hash=session.session_hash, audit=audit, change=change)
+
+    async def end_sessions(self, who: Principal, epoch: datetime, session: Session) -> None:
+        """End every session of the member (§3.7): their `session_epoch` moves to `epoch`, a whole second with its
+        time zone, so every session made before it has ended; this browser's `session` is deleted; and their
+        `end_sessions` row says the new epoch."""
+        await self._signing(who)
+        _theirs(who, session.portfolio_id, session.member_id, "session")
+        if epoch.tzinfo is None or epoch.utcoffset() is None or epoch.microsecond:
+            msg = "A session epoch is a whole second, with its time zone."
+            raise InvalidInputError(msg)
+        audit = AuditEvent(
+            actor=who.member_id,
+            via=_via(session.way),
+            action=AuditAction.END_SESSIONS,
+            entity=AuditEntity.MEMBER,
+            entity_id=who.member_id,
+            after={
+                "session_epoch": epoch.isoformat(),
+                "provider": session.way.value,
+                "session": shown(session.session_hash),
+            },
+        )
+        change = self._change(
+            "end_sessions",
+            session.session_hash,
+            epoch.isoformat(),
+            member_id=who.member_id,
+        )
+        await self._uow.end_sessions(
+            who.portfolio_id,
+            member_id=who.member_id,
+            epoch=epoch,
+            session_hash=session.session_hash,
+            audit=audit,
+            change=change,
+        )
+
+    async def add_passkey(
+        self, who: Principal, passkey: Passkey, session: Session, webauthn_handle: str | None = None
+    ) -> None:
+        """Store a new passkey for the member (§3.3 step 5), with their `passkey_add` row, `via` how they came to the
+        session they added it from. With `webauthn_handle` (their first passkey), the member's handle is set too; a
+        member who has one is given none (`InvalidInputError`), and the unit of work refuses a race
+        (`OptimisticLockError`) and a passkey already known (`PasskeyKnownError`)."""
+        member = await self._signing(who)
+        _theirs(who, passkey.portfolio_id, passkey.member_id, "passkey")
+        _theirs(who, session.portfolio_id, session.member_id, "session")
+        if webauthn_handle is not None and member.webauthn_handle is not None:
+            msg = "The member's passkey handle is made once, with their first passkey."
+            raise InvalidInputError(msg)
+        audit = AuditEvent(
+            actor=who.member_id,
+            via=_via(session.way),
+            action=AuditAction.PASSKEY_ADD,
+            entity=AuditEntity.MEMBER,
+            entity_id=who.member_id,
+            after={"provider": "passkey", "credential": shown(passkey.credential_hash)},
+        )
+        change = self._change("passkey_add", passkey.credential_hash, member_id=who.member_id)
+        await self._uow.add_passkey(
+            who.portfolio_id, passkey=passkey, webauthn_handle=webauthn_handle, audit=audit, change=change
+        )
 
 
 def owners_text(owners: Sequence[Owner]) -> str:

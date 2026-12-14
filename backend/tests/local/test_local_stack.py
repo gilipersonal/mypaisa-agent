@@ -22,6 +22,9 @@ from local.app import UnauthorisedError, create_local_app, member_from, resume_p
 from mypaisa_agent.api.app import create_app
 from tests.conftest import fake_container
 
+# Every write sends the web app's Origin: the api refuses any other (MA-75, api/origin.py).
+ORIGIN = {"Origin": config.STUB_ORIGIN}
+
 FAST = config.Pacing(active_poll_s=0.02, idle_poll_s=0.02, delta_flush_s=0.0, heartbeat_s=0.05)
 HELLO = "Hello, I'm MyPaisa. This reply came from a recording."
 
@@ -97,7 +100,7 @@ def read_until(
 
 
 def test_the_journey_signs_in_sends_and_streams_the_reply(running: Running) -> None:
-    with httpx.Client(base_url=running.url, timeout=10) as client:
+    with httpx.Client(base_url=running.url, timeout=10, headers=ORIGIN) as client:
         headers = sign_in(client)
         accepted = client.post("/v1/chat/messages", headers=headers, json={"client_id": "c1", "text": "Hello"})
         assert accepted.status_code == 202
@@ -113,7 +116,7 @@ def test_the_journey_signs_in_sends_and_streams_the_reply(running: Running) -> N
 
 
 def test_the_words_arrive_before_the_finished_message(running: Running) -> None:
-    with httpx.Client(base_url=running.url, timeout=10) as client:
+    with httpx.Client(base_url=running.url, timeout=10, headers=ORIGIN) as client:
         headers = sign_in(client)
         client.post("/v1/chat/messages", headers=headers, json={"client_id": "c1", "text": "Hello"})
         frames = read_until(client, headers, "message")
@@ -121,7 +124,7 @@ def test_the_words_arrive_before_the_finished_message(running: Running) -> None:
 
 
 def test_a_resend_with_the_same_client_id_is_answered_once(running: Running) -> None:
-    with httpx.Client(base_url=running.url, timeout=10) as client:
+    with httpx.Client(base_url=running.url, timeout=10, headers=ORIGIN) as client:
         headers = sign_in(client)
         for _ in range(2):
             client.post("/v1/chat/messages", headers=headers, json={"client_id": "same", "text": "Hello"})
@@ -133,7 +136,7 @@ def test_a_resend_with_the_same_client_id_is_answered_once(running: Running) -> 
 
 
 def test_a_door_resumes_from_its_last_event_and_gets_nothing_twice(running: Running) -> None:
-    with httpx.Client(base_url=running.url, timeout=10) as client:
+    with httpx.Client(base_url=running.url, timeout=10, headers=ORIGIN) as client:
         headers = sign_in(client)
         client.post("/v1/chat/messages", headers=headers, json={"client_id": "c1", "text": "Hello"})
         read_until(client, headers, "message")
@@ -143,14 +146,14 @@ def test_a_door_resumes_from_its_last_event_and_gets_nothing_twice(running: Runn
 
 
 def test_a_door_ahead_of_the_log_is_told_to_resync(running: Running) -> None:
-    with httpx.Client(base_url=running.url, timeout=10) as client:
+    with httpx.Client(base_url=running.url, timeout=10, headers=ORIGIN) as client:
         headers = sign_in(client)
         frames = read_until(client, headers, "resync", "/v1/stream?after=99")
     assert frames[0]["event"] == "resync"
 
 
 def test_one_members_stream_never_carries_anothers_messages(running: Running) -> None:
-    with httpx.Client(base_url=running.url, timeout=10) as client:
+    with httpx.Client(base_url=running.url, timeout=10, headers=ORIGIN) as client:
         arun, asha = sign_in(client), sign_in(client, "member_asha")
         client.post("/v1/chat/messages", headers=arun, json={"client_id": "a1", "text": "Hello"})
         read_until(client, arun, "message")
@@ -160,7 +163,7 @@ def test_one_members_stream_never_carries_anothers_messages(running: Running) ->
 
 
 def test_a_message_with_no_recording_says_so(running: Running) -> None:
-    with httpx.Client(base_url=running.url, timeout=10) as client:
+    with httpx.Client(base_url=running.url, timeout=10, headers=ORIGIN) as client:
         headers = sign_in(client)
         client.post("/v1/chat/messages", headers=headers, json={"client_id": "c1", "text": "Something else"})
         frames = read_until(client, headers, "message")
@@ -174,19 +177,21 @@ def test_the_stream_refuses_no_session(running: Running, path: str) -> None:
 
 def test_the_chat_refuses_no_session_and_a_forged_token(running: Running) -> None:
     body = {"client_id": "c1", "text": "Hello"}
-    assert httpx.post(f"{running.url}/v1/chat/messages", json=body, timeout=5).status_code == 401
+    assert httpx.post(f"{running.url}/v1/chat/messages", json=body, headers=ORIGIN, timeout=5).status_code == 401
     forged = {"Authorization": "Bearer owner_arun"}
-    assert httpx.post(f"{running.url}/v1/chat/messages", json=body, headers=forged, timeout=5).status_code == 401
+    assert (
+        httpx.post(f"{running.url}/v1/chat/messages", json=body, headers=forged | ORIGIN, timeout=5).status_code == 401
+    )
 
 
 def test_sign_in_refuses_a_member_it_does_not_know(running: Running) -> None:
-    response = httpx.post(f"{running.url}/v1/auth/local", json={"member": "nobody"}, timeout=5)
+    response = httpx.post(f"{running.url}/v1/auth/local", json={"member": "nobody"}, headers=ORIGIN, timeout=5)
     assert response.status_code == 401
     assert response.headers["content-type"].startswith("application/problem+json")
 
 
 def test_the_session_cookie_works_and_scripts_cannot_read_it(running: Running) -> None:
-    with httpx.Client(base_url=running.url, timeout=10) as client:
+    with httpx.Client(base_url=running.url, timeout=10, headers=ORIGIN) as client:
         response = client.post("/v1/auth/local", json={"member": "owner_arun"})
         cookie = response.headers["set-cookie"].lower()
         assert "httponly" in cookie
