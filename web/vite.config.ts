@@ -35,11 +35,16 @@ export const CSP_DIRECTIVES = {
 } as const;
 
 /** The owner's HTTPS host on the laptop (auth-design §6.3, OQ-3; §10 E): with `MYPAISA_DEV_HOST` set
- * (`local.dashboard-dev.mypaisapp.com`), `pnpm dev` serves that host on 443 with mkcert's certificate, from
+ * (`local.dashboard-dev.mypaisapp.com`), `pnpm dev` serves that host over HTTPS with mkcert's certificate, from
  * `~/.config/mypaisa/certs/<host>.pem` and `<host>-key.pem` (or `MYPAISA_DEV_CERT` and `MYPAISA_DEV_KEY`), so the session
  * cookie is `__Host-` and `Secure` and the passkeys' relying party is that host, as on dev. A host named without its
  * certificate refuses to start rather than serve plain HTTP. Only Vite's dev server: a build, a preview and vitest
- * never read it. Stub mode stays on http://localhost:5173. */
+ * never read it. Stub mode stays on http://localhost:5173.
+ *
+ * macOS lets an ordinary process take a port under 1024 only on every address, never on 127.0.0.1 (MA-425), so Vite
+ * listens on `MYPAISA_DEV_PORT` (8443 by default, 1024 to 65535) on the host's loopback address, and a pf rule on lo0
+ * forwards 443 to it (auth-design §10 E). The page's origin stays the host with no port, so live reload is told to
+ * come back through 443 too: the CSP's connect-src 'self' admits nothing else. */
 export function devHost(env: NodeJS.ProcessEnv = process.env, home: string = homedir()): Plugin {
 	return {
 		name: 'mypaisa:dev-host',
@@ -54,13 +59,20 @@ export function devHost(env: NodeJS.ProcessEnv = process.env, home: string = hom
 					`MYPAISA_DEV_HOST is ${host}, but its certificate is not at ${cert} and ${key} (auth-design §10, step E).`
 				);
 			}
+			const given = env.MYPAISA_DEV_PORT?.trim();
+			const raw = given === undefined || given === '' ? '8443' : given;
+			const port = Number(raw);
+			if (!/^\d+$/.test(raw) || port < 1024 || port > 65535) {
+				throw new Error(`MYPAISA_DEV_PORT is ${raw}: a port from 1024 to 65535, which pf forwards 443 to (MA-425).`);
+			}
 			return {
 				server: {
 					host,
-					port: 443,
+					port,
 					strictPort: true,
 					allowedHosts: [host],
-					https: { cert: readFileSync(cert), key: readFileSync(key) }
+					https: { cert: readFileSync(cert), key: readFileSync(key) },
+					ws: { clientPort: 443 }
 				}
 			};
 		}

@@ -161,7 +161,8 @@ which asks for his MFA code once) into the api container's environment only, nev
 they last an hour, and `stack.sh auth` restarts the api with fresh ones. The api refuses to start unless its admin
 calls run as `mypaisa-dev-local-api`, and until the laptop pool's public ids and the dev Google web client's id are in
 `config.py` (`LOCAL_POOL_ID`, `LOCAL_WEB_CLIENT_ID`, `GOOGLE_WEB_CLIENT_ID`; dev's Terraform output `cognito_pools`,
-and MA-143). Its page is `https://local.dashboard-dev.mypaisapp.com`, served by Vite on 443 (auth-design §10 E).
+and MA-143). Its page is `https://local.dashboard-dev.mypaisapp.com`: Vite listens on 8443 (`MYPAISA_DEV_PORT`), and a pf rule,
+loaded with the owner's Mac password once and again after each restart, forwards 443 to it (MA-425, auth-design §10 E).
 
 **Claim links** (MA-416). A member of a local database is linked to their own Google account once, by a single-use,
 30-minute link the owner makes:

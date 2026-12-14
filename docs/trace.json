@@ -15537,6 +15537,28 @@
       "notes": "Filed 13 Dec 2026 from MA-109's review (R1-b1): prod's pool, Google client and broker key were deferred by OQ-12, \"Later, as its own story\" (Arun, 13 Dec 2026: \"Accept all\")."
     },
     {
+      "key": "MA-425",
+      "type": "Bug",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "The laptop's HTTPS web host starts on macOS: Vite listens on an unprivileged port and a pf rule forwards 443 to it",
+      "status": "In Progress",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "17.2"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        "web/vite.config.ts",
+        "web/src/lib/auth/csp.test.ts",
+        "web/CLAUDE.md"
+      ],
+      "notes": "Filed 14 Dec 2026 on the first real sign-in after MA-185 merged: with MYPAISA_DEV_HOST set, pnpm dev failed with listen EACCES on 127.0.0.1:443, because macOS gives an ordinary process a port under 1024 only on every address. Placed by the taxonomy's path table (the web's sign-in) under MA-10. Arun chose the code fix and a port rule (14 Dec 2026, \"Code fix + port rule\"): Vite listens on MYPAISA_DEV_PORT (8443 by default) on the host's loopback address, live reload comes back through 443, and a pf rule in Apple's com.apple/* anchor point forwards 443 to it on lo0 (auth-design \u00a710 E), so the address, Google's authorised origin, the __Host- cookie and the passkeys' relying party keep no port. Proved the same day: Arun signed in with Google on his own database through it."
+    },
+    {
       "key": "MA-419",
       "type": "Story",
       "epic": "MA-10",
