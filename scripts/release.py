@@ -352,9 +352,15 @@ def keep_image(env: str, sha: str, digest: str, aws: Runner = aws_cli) -> str:
     got = aws(["ecr", "batch-get-image", *repo, *by_digest, "--accepted-media-types", *MANIFEST_TYPES])
     if got.get("failures"):
         raise Refused(f"ECR could not give the manifest of {digest}: {got['failures']}")
+    # ECR answers one entry per tag on the image: an image released before (an infra-only change reuses it) carries
+    # several (MA-423's release). Each must be this digest, with one manifest and one type between them.
     images = got.get("images") or []
-    if len(images) != 1 or (images[0].get("imageId") or {}).get("imageDigest") != digest:
-        raise Refused(f"ECR answered {len(images)} manifests for {digest}, not its own one")
+    if not images:
+        raise Refused(f"ECR answered no manifest for {digest}")
+    if any((i.get("imageId") or {}).get("imageDigest") != digest for i in images):
+        raise Refused(f"ECR answered a manifest of another image for {digest}")
+    if len({(i.get("imageManifest"), i.get("imageManifestMediaType")) for i in images}) != 1:
+        raise Refused(f"ECR answered {len(images)} entries for {digest} with different manifests")
     manifest = images[0].get("imageManifest")
     media_type = images[0].get("imageManifestMediaType")
     if not manifest or media_type not in MANIFEST_TYPES:
@@ -1290,8 +1296,9 @@ def selftest() -> int:
         def __init__(self, held: tuple[str, ...] = (kept, elsewhere), tags: dict[str, str] | None = None,
                      put_error: Refused | None = None, media: str = MANIFEST_TYPES[1],
                      failures: list[Any] | None = None, writes: bool = True,
-                     describe_error: Refused | None = None) -> None:
+                     describe_error: Refused | None = None, answer: list[Any] | None = None) -> None:
             self.held, self.tags, self.put_error = set(held), dict(tags or {}), put_error
+            self.answer = answer
             self.describe_error = describe_error
             self.media, self.failures, self.writes = media, failures, writes
             self.calls: list[list[str]] = []
@@ -1310,8 +1317,13 @@ def selftest() -> int:
                 if self.failures:
                     return {"images": [], "failures": self.failures}
                 wanted = args[args.index("--image-ids") + 1].split("=", 1)[1]
-                return {"images": [{"imageId": {"imageDigest": wanted}, "imageManifest": manifest,
-                                    "imageManifestMediaType": self.media}], "failures": []}
+                if self.answer is not None:
+                    return {"images": self.answer, "failures": []}
+                # As ECR does: one entry per tag on the image, or one untagged entry.
+                tags = [t for t, d in self.tags.items() if d == wanted] or [None]
+                return {"images": [{"imageId": {"imageDigest": wanted, **({"imageTag": t} if t else {})},
+                                    "imageManifest": manifest, "imageManifestMediaType": self.media} for t in tags],
+                        "failures": []}
             if args[:2] == ["ecr", "put-image"]:
                 if self.put_error:
                     raise self.put_error
@@ -1353,6 +1365,19 @@ def selftest() -> int:
     expect("image-keep: no manifest for the digest", lambda: keep_with(FakeEcr(failures=[{"failureCode": "ImageNotFound"}])), "could not give the manifest")
     expect("image-keep: an index, not a manifest", lambda: keep_with(FakeEcr(media="application/vnd.oci.image.index.v1+json")), "cannot run")
     expect("image-keep: put-image said yes but the tag is not there", lambda: keep_with(FakeEcr(writes=False)), "cannot be read back")
+    # MA-423: an image released before carries several tags, and ECR answers one entry for each.
+    released = {f"lambda-{'a' * 40}": kept, f"live-dev-{'a' * 40}": kept, f"lambda-{'b' * 40}": kept}
+    reused = FakeEcr(tags=released)
+    expect("image-keep: an image already released (three tags, three entries) is kept again", lambda: _true(
+        bool(keep_with(reused)) and reused.tags[kept_tag] == kept and len(reused.tags) == 4))
+
+    def entry(digest: str, body: str = manifest, media: str = MANIFEST_TYPES[1]) -> dict[str, Any]:
+        return {"imageId": {"imageDigest": digest}, "imageManifest": body, "imageManifestMediaType": media}
+
+    expect("image-keep: no entry at all", lambda: keep_with(FakeEcr(answer=[])), "no manifest for")
+    expect("image-keep: an entry of another image beside this one's", lambda: keep_with(FakeEcr(answer=[entry(kept), entry(elsewhere)])), "of another image")  # noqa: E501
+    expect("image-keep: two entries with different manifests", lambda: keep_with(FakeEcr(answer=[entry(kept), entry(kept, manifest + " ")])), "different manifests")  # noqa: E501
+    expect("image-keep: two entries with different types", lambda: keep_with(FakeEcr(answer=[entry(kept), entry(kept, media=MANIFEST_TYPES[0])])), "different manifests")  # noqa: E501
     expect("image-keep: prod keeps nothing yet", lambda: keep_with(FakeEcr(), env="prod"), "takes no digest")
     expect("image-keep: not a digest", lambda: keep_with(FakeEcr(), digest="sha256:" + "f" * 63), "not an image digest")
     expect("image-keep: not a commit", lambda: keep_with(FakeEcr(), at="main"), "not a commit")

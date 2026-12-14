@@ -15757,9 +15757,10 @@
         "infra/modules/mypaisa/observability.tf",
         "infra/modules/mypaisa/variables.tf",
         "infra/dev/main.tf",
-        "infra/README.md"
+        "infra/README.md",
+        "scripts/release.py"
       ],
-      "notes": "Filed 14 Dec 2026 when the release after MA-109's merge (run 49273913640) stopped on dev: CloudWatch refused to delete mypaisa-dev-probe-errors while the composite alarm still named it. Placed by the taxonomy's path table (infra/modules/mypaisa) under MA-9. The fix: create_before_destroy on every metric alarm the composite names, held by infra_guard_check.py's alarm check; and the probe's errors alarm kept one release, out of the composite, because dev's state recorded it without create_before_destroy (a Terraform model showed the setting does not reorder a removal its state lacks). MA-424 removes it next."
+      "notes": "Filed 14 Dec 2026 when the release after MA-109's merge (run 49273913640) stopped on dev: CloudWatch refused to delete mypaisa-dev-probe-errors while the composite alarm still named it. Placed by the taxonomy's path table (infra/modules/mypaisa) under MA-9. The fix: create_before_destroy on every metric alarm the composite names, held by infra_guard_check.py's alarm check; and the probe's errors alarm kept one release, out of the composite, because dev's state recorded it without create_before_destroy (a Terraform model showed the setting does not reorder a removal its state lacks). MA-424 removes it next. The release after the fix (run 49284380411) stopped earlier, at keeping dev's image: the commit changed no image, so dev's digest already carried three tags, and ECR answers one manifest per tag where release.py's keep_image asked for exactly one. keep_image now accepts every entry that is this digest with one manifest and one type between them, and refuses another image's entry or differing manifests (5 selftest cases, which fail on the old rule)."
     },
     {
       "key": "MA-424",
