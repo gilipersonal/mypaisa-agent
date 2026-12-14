@@ -66,6 +66,9 @@ module "mypaisa" {
   # with the broker triggers (MA-231, MA-347).
   owns_account_observability = true
   probe                      = false
+  # The probe's errors alarm stays one release, out of the composite, so the composite drops it before it goes
+  # (MA-423); MA-424 removes this line.
+  retired_alarms = ["probe"]
 
   # Sign-in (auth-design.md §4, MA-109): dev's own pool, mypaisa-dev-users, and the laptop's, mypaisa-local-users
   # (Arun, 13 Dec 2026, OQ-1). Each pool's broker trigger joins the functions, for its log group and its alarms.

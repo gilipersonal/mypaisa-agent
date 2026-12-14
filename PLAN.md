@@ -2664,7 +2664,7 @@ How the dates are worked out:
 <!-- roadmap:start -->
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
-| 0 Foundations at every door | 82 (and 3 of yours) | 66 | Mon 2 Nov 2026 | Wed 10 Feb 2027 |
+| 0 Foundations at every door | 82.5 (and 3 of yours) | 66 | Mon 2 Nov 2026 | Wed 10 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 122.25 (and 0.5 of yours) | 98 | Thu 11 Feb 2027 | Fri 2 Jul 2027 |
 | 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Mon 5 Jul 2027 | Wed 6 Oct 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Thu 7 Oct 2027 | Wed 27 Oct 2027 |

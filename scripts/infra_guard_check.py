@@ -1079,6 +1079,45 @@ def image_check() -> int:
     return 1 if wrong else 0
 
 
+# --- The composite alarm's members, offline (MA-423) ---------------------------------------------------------------
+#
+# CloudWatch refuses to delete an alarm a composite alarm still names. Without create_before_destroy on a member,
+# Terraform deletes a removed member before it updates the composite, and the apply stops (MA-423: the probe's
+# removal stopped dev's release). Every metric alarm a composite names carries it.
+
+CBD = re.compile(r"lifecycle\s*\{[^{}]*create_before_destroy\s*=\s*true", re.S)
+
+
+def alarm_contract(tf_files: dict[str, str]) -> list[tuple[bool, str]]:
+    """Each aws_cloudwatch_metric_alarm an aws_cloudwatch_composite_alarm names carries create_before_destroy. A reader
+    that finds no composite, a composite that names no metric alarm, or a name with no block refuses."""
+    alarms = {name: (file, body) for file, text in sorted(tf_files.items()) for name, body in resource_blocks(text, "aws_cloudwatch_metric_alarm")}  # noqa: E501
+    out: list[tuple[bool, str]] = []
+    composites = 0
+    for file, text in sorted(tf_files.items()):
+        for name, body in resource_blocks(text, "aws_cloudwatch_composite_alarm"):
+            composites += 1
+            members = sorted(set(re.findall(r"aws_cloudwatch_metric_alarm\.([\w-]+)", body)))
+            if not members:
+                raise Refused(f"{file}: aws_cloudwatch_composite_alarm.{name} names no metric alarm this reader can follow")  # noqa: E501
+            for member in members:
+                if member not in alarms:
+                    raise Refused(f"{file}: aws_cloudwatch_composite_alarm.{name} names aws_cloudwatch_metric_alarm.{member}, which no file holds")  # noqa: E501
+                mfile, mbody = alarms[member]
+                out.append((bool(CBD.search(mbody)), f"{mfile}: aws_cloudwatch_metric_alarm.{member}, in aws_cloudwatch_composite_alarm.{name}, has create_before_destroy"))  # noqa: E501
+    if not composites:
+        raise Refused("no aws_cloudwatch_composite_alarm in the Terraform files: the check read nothing")
+    return out
+
+
+def alarm_check() -> int:
+    tf_files = {str(p.relative_to(REPO)): p.read_text() for p in sorted((REPO / "infra" / "modules").rglob("*.tf"))}
+    results = alarm_contract(tf_files)
+    wrong = report(results)
+    print(f"alarm check: {len(results)} checks, {wrong} wrong")
+    return 1 if wrong else 0
+
+
 # --- The image repository's lifecycle, offline (review R1-a1 and R2-a1 of MA-109) ----------------------------------
 
 
@@ -2641,6 +2680,26 @@ def selftest() -> int:
     expect("guard: the developer role gone is refused", lambda: guard_wrong(roles=mutated(roles_text, 'resource "aws_iam_role" "developer" {', 'resource "aws_iam_role" "developer_old" {')), "no aws_iam_role.developer")  # noqa: E501
     expect("guard: a role indexed with no for_each is refused", lambda: guard_wrong(roles=mutated(roles_text, developer_role, developer_role.replace("aws_iam_role.developer.name", 'aws_iam_role.developer["x"].name'))), "as this reader cannot follow")  # noqa: E501
     expect("guard: a /* */ comment in roles.tf is refused", lambda: guard_wrong(roles="/* x */\n" + roles_text), "opens a /* */ comment")  # noqa: E501
+    # The composite alarm's members (MA-423): the repository's own files hold, and each mutation is caught.
+    obs_path = "infra/modules/mypaisa/observability.tf"
+    obs_text = tf_files[obs_path]
+    cbd_block = "  lifecycle {\n    create_before_destroy = true\n  }\n"
+
+    def alarms_wrong(text: str) -> list[str]:
+        return [label.split(": ", 1)[1] for held, label in alarm_contract({**tf_files, obs_path: text}) if not held]
+
+    def without_cbd(text: str, member: str) -> str:
+        start = text.index(f'resource "aws_cloudwatch_metric_alarm" "{member}" {{')
+        at = text.index(cbd_block, start)
+        return text[:at] + text[at + len(cbd_block) :]
+
+    expect("alarms: the repository's own composite and its members hold", lambda: alarms_wrong(obs_text) == [] and len(alarm_contract(tf_files)) == 3)  # noqa: E501
+    expect("alarms: the function alarms without create_before_destroy are WRONG (MA-423's fault)", lambda: alarms_wrong(without_cbd(obs_text, "function")) == ["aws_cloudwatch_metric_alarm.function, in aws_cloudwatch_composite_alarm.unhealthy, has create_before_destroy"])  # noqa: E501
+    expect("alarms: the dead letters' alarms without it are WRONG", lambda: alarms_wrong(without_cbd(obs_text, "dead_letters")) == ["aws_cloudwatch_metric_alarm.dead_letters, in aws_cloudwatch_composite_alarm.unhealthy, has create_before_destroy"])  # noqa: E501
+    expect("alarms: create_before_destroy = false is WRONG", lambda: alarms_wrong(without_cbd(obs_text, "api_5xx").replace('resource "aws_cloudwatch_metric_alarm" "api_5xx" {', 'resource "aws_cloudwatch_metric_alarm" "api_5xx" {\n  lifecycle {\n    create_before_destroy = false\n  }', 1)) == ["aws_cloudwatch_metric_alarm.api_5xx, in aws_cloudwatch_composite_alarm.unhealthy, has create_before_destroy"])  # noqa: E501
+    expect("alarms: create_before_destroy only in a comment is WRONG", lambda: alarms_wrong(without_cbd(obs_text, "function").replace('resource "aws_cloudwatch_metric_alarm" "function" {', 'resource "aws_cloudwatch_metric_alarm" "function" {\n  # lifecycle { create_before_destroy = true }', 1)) == ["aws_cloudwatch_metric_alarm.function, in aws_cloudwatch_composite_alarm.unhealthy, has create_before_destroy"])  # noqa: E501
+    expect("alarms: no composite alarm is refused", lambda: alarm_contract({obs_path: obs_text.replace('resource "aws_cloudwatch_composite_alarm"', 'resource "aws_cloudwatch_composite_alarm_x"')}), "no aws_cloudwatch_composite_alarm")  # noqa: E501
+    expect("alarms: a member with no block is refused", lambda: alarm_contract({obs_path: mutated(obs_text, 'resource "aws_cloudwatch_metric_alarm" "api_5xx" {', 'resource "aws_cloudwatch_metric_alarm" "api_5xx_old" {')}), "which no file holds")  # noqa: E501
     print(f"guard check selftest: {failures} failure(s)")
     return 1 if failures else 0
 
@@ -2653,6 +2712,11 @@ def main() -> int:
             return image_check()
         except Refused as exc:
             sys.exit(f"image check: {exc}")
+    if sys.argv[1:] == ["alarms"]:
+        try:
+            return alarm_check()
+        except Refused as exc:
+            sys.exit(f"alarm check: {exc}")
     if sys.argv[1:] == ["ecr"]:
         try:
             return ecr_check()

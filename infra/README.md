@@ -197,7 +197,9 @@ infra/scripts/tf.sh dev apply dev.tfplan
 `validate` on all five roots, tflint (`.tflint.hcl`) and trivy's HIGH and CRITICAL misconfigurations (accepted ones in
 `.trivyignore`, each with its reason), the guard check's selftest, that every image function's handler is imported by
 the Dockerfile's build check and sets no OpenTelemetry wrapper the image does not carry
-(`scripts/infra_guard_check.py image`), and that `tf.sh` refuses what it must.
+(`scripts/infra_guard_check.py image`), that every metric alarm the composite alarm names carries
+`create_before_destroy`, so removing one never stops a release (`scripts/infra_guard_check.py alarms`, MA-423), and that
+`tf.sh` refuses what it must.
 
 ### The first time (Arun)
 

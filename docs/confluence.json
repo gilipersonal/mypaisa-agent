@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 148,
-   "sha256": "e7ebf871df61112a4ee7f5170db5276525e3b0bd37fb64cec8399f311a4d556b",
-   "source_sha256": "e7ebf871df61112a4ee7f5170db5276525e3b0bd37fb64cec8399f311a4d556b",
+   "version": 149,
+   "sha256": "f5fa76f0e463ef864936274d5969e2b59f82e5de6efbc79022d0722f02f72424",
+   "source_sha256": "f5fa76f0e463ef864936274d5969e2b59f82e5de6efbc79022d0722f02f72424",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -20,9 +20,9 @@
   "roadmap": {
    "id": "197112",
    "title": "Roadmap: the journey from phase 0 to phase 15",
-   "version": 63,
-   "sha256": "1dce2079c7e15137ffac4cb619782073f8ded2c21d63809e09e6221ffa7762fd",
-   "source_sha256": "1dce2079c7e15137ffac4cb619782073f8ded2c21d63809e09e6221ffa7762fd",
+   "version": 64,
+   "sha256": "4705221b1d7a23d70ab59c7b3fee3682102a74f9b8ae08291ac724f6eaa0d87d",
+   "source_sha256": "4705221b1d7a23d70ab59c7b3fee3682102a74f9b8ae08291ac724f6eaa0d87d",
    "readback_sha256": "218e1180c8ad0e9f8e317e88a2fc0fca5203646eebc820611a25df05ab2ef892",
    "readback_source_sha256": "79aa93d0f63d80db607ae29ac92116737c541f3434eabbff6c142bee78ba69fc",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 104,
-   "sha256": "b897bbc393fab22f77f3357b026e9bcbf7287684dc959eeb392730346b5a971d",
-   "source_sha256": "b897bbc393fab22f77f3357b026e9bcbf7287684dc959eeb392730346b5a971d",
+   "version": 105,
+   "sha256": "246bf07937eb0cf1467ce31c916c05b7aa1e961503857d80af482b97a8f0853a",
+   "source_sha256": "246bf07937eb0cf1467ce31c916c05b7aa1e961503857d80af482b97a8f0853a",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -86,9 +86,9 @@
   "phase-00": {
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
-   "version": 161,
-   "sha256": "3b8e3a415be4d2b0315e306969677cfac8850d15fab88cc894c6a6cd3720ec26",
-   "source_sha256": "3b8e3a415be4d2b0315e306969677cfac8850d15fab88cc894c6a6cd3720ec26",
+   "version": 162,
+   "sha256": "cfedc364a0cc5ae73f3e4543346d8679229765f63a6bfc79ab41a67d1da9d8dc",
+   "source_sha256": "cfedc364a0cc5ae73f3e4543346d8679229765f63a6bfc79ab41a67d1da9d8dc",
    "readback_sha256": "97015287fefc38bbf1265cc2e529dae8f7cb34d188c4a3e2fd4546afdf66bc50",
    "readback_source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
    "readback_ok": true,
@@ -97,9 +97,9 @@
   "phase-01": {
    "id": "327939",
    "title": "Phase 1 · Talk: sign in and chat with the agent at every door",
-   "version": 58,
-   "sha256": "00eeac7edbb091d54bcd4a7561675d9a76c60b450d1bd8b04ad40b30c0407db7",
-   "source_sha256": "00eeac7edbb091d54bcd4a7561675d9a76c60b450d1bd8b04ad40b30c0407db7",
+   "version": 59,
+   "sha256": "5601432d8c1fc2684bc6b21bfc7ff261a6f44f0d9c6b6ac6c686cb2fb3887ba8",
+   "source_sha256": "5601432d8c1fc2684bc6b21bfc7ff261a6f44f0d9c6b6ac6c686cb2fb3887ba8",
    "readback_sha256": "7a9a72845b433d9d61a4c537cbac60a53b90fb8ac0e7b42102079736f9af6150",
    "readback_source_sha256": "b886bbe28c9115eb4f8aa76f254be5887563fc21a975adb725ae09a629271550",
    "readback_ok": true,
@@ -484,9 +484,9 @@
   "rec-a-identity": {
    "id": "1540282",
    "title": "🔐 §4.5 · Identity, members and views",
-   "version": 32,
-   "sha256": "5008e47c5f9cfbd8654d5245049384c7ef70c87085b7e98c41dcaeeb572a8f14",
-   "source_sha256": "5008e47c5f9cfbd8654d5245049384c7ef70c87085b7e98c41dcaeeb572a8f14",
+   "version": 33,
+   "sha256": "145555e352a6cccbf45f70e68539ad3888ba6cfac1f0304a84e74a690959b176",
+   "source_sha256": "145555e352a6cccbf45f70e68539ad3888ba6cfac1f0304a84e74a690959b176",
    "readback_sha256": "29f7407170e77652ea2fedc845e69165d55f1bbc19b0524fdb4f678ca8071f3c",
    "readback_source_sha256": "b9b47c898332b85ea7a09ea634354f7a4fbeed269cde888fcfae6c43c58e0f9a",
    "readback_ok": true,
@@ -550,9 +550,9 @@
   "rec-a-observability": {
    "id": "1671230",
    "title": "🔭 §9 · Observability: one trace from the door to the model",
-   "version": 29,
-   "sha256": "68199ad0788ca3ceed2a37f03cc16c2346bd9851e5bb2146a5f55b11261b621f",
-   "source_sha256": "68199ad0788ca3ceed2a37f03cc16c2346bd9851e5bb2146a5f55b11261b621f",
+   "version": 30,
+   "sha256": "16ae7cc47ee0d17e760afbc9284358580e0da21d08e0e9a8917bce0276b73a2b",
+   "source_sha256": "16ae7cc47ee0d17e760afbc9284358580e0da21d08e0e9a8917bce0276b73a2b",
    "readback_sha256": "6d1d1715c9c592bb1cc9109509a2639a95065bf5dbeedd3ad8b05ee37fc1635a",
    "readback_source_sha256": "99254b409c6f9e2abcd5b30a0f0accfc4d02aeb60800f4fa86edb90fe98c91ad",
    "readback_ok": true,
@@ -594,9 +594,9 @@
   "rec-a-decisions": {
    "id": "1704017",
    "title": "📜 §15 to §16 · The decisions and the open questions",
-   "version": 40,
-   "sha256": "abd92016afec5a4c4d057eef30339ee04cfa4d56f84bca1030ad00c77d42c099",
-   "source_sha256": "abd92016afec5a4c4d057eef30339ee04cfa4d56f84bca1030ad00c77d42c099",
+   "version": 41,
+   "sha256": "f0970411c0048b9bc8b6fc031fae3610a9e41a33d40a3ae653bcf7242e2869fc",
+   "source_sha256": "f0970411c0048b9bc8b6fc031fae3610a9e41a33d40a3ae653bcf7242e2869fc",
    "readback_sha256": "9184e34bee1905fa0ffeb3819d1a17d7c484e773a40a4604904c8e6388b7728c",
    "readback_source_sha256": "a2c14b715ab00519bd0831040fc858cecc51e204f357bdb934ba56924ddf799b",
    "readback_ok": true,
@@ -605,9 +605,9 @@
   "rec-a-delivery": {
    "id": "1540302",
    "title": "🚀 §17 · Environments, domains and delivery",
-   "version": 79,
-   "sha256": "bc227eb1c3b82c085972875ef8ddf4058953a69444b699fc736769e091c7a575",
-   "source_sha256": "bc227eb1c3b82c085972875ef8ddf4058953a69444b699fc736769e091c7a575",
+   "version": 80,
+   "sha256": "575f898ab6e21a3b09920021a7b9d9fc8bb0b4bc6e735887951b448517081221",
+   "source_sha256": "575f898ab6e21a3b09920021a7b9d9fc8bb0b4bc6e735887951b448517081221",
    "readback_sha256": "3c7cc80e0d70325d16ac9801d2a1cc276bed0e65e8063bd46655d23bbd60ef56",
    "readback_source_sha256": "35bbf55145790ebc59540427db29bcc8c68a155c29d20ede89849b1fbd612351",
    "readback_ok": true,
@@ -860,9 +860,9 @@
   "vpc": {
    "id": "3670133",
    "title": "Optional AWS VPC enterprise lockdown, data perimeter and costing",
-   "version": 15,
-   "sha256": "830f8899d6c2cc0f80d286d41a19c040f7ab20af3e3ad4b663877f3cbf0c8166",
-   "source_sha256": "830f8899d6c2cc0f80d286d41a19c040f7ab20af3e3ad4b663877f3cbf0c8166",
+   "version": 16,
+   "sha256": "f2dfbff1fea2602d6c95588270e5efeabe797dd0c4eb57303e55921a924b2d0d",
+   "source_sha256": "f2dfbff1fea2602d6c95588270e5efeabe797dd0c4eb57303e55921a924b2d0d",
    "readback_sha256": "4464f33d019ad376b9c105b8cebec9ef78316aa33ef9155ba1b61cabebc68cc3",
    "readback_source_sha256": "b201eaf227de959d997ad7c6c80a40e98d501fb639a5e8673cdfdf3b4f5223fc",
    "readback_ok": true,
@@ -2896,7 +2896,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "fbec23b55d0592c091497ff195e1d55dd4c55d44cca2fcae6ffbddc86dd170dd"
+   "sha256": "c822694c5334ea788d98842ce732fc354c153552ed63c4ea9c273be658aab3d9"
   }
  }
 }

@@ -105,6 +105,12 @@ variable "probe" {
   default     = false
 }
 
+variable "retired_alarms" {
+  description = "Functions gone this release whose errors alarm stays one more, out of the composite (MA-423)."
+  type        = list(string)
+  default     = []
+}
+
 variable "otel_layer_arn" {
   description = "The AWS Distro for OpenTelemetry Python layer, Application Signals build, for the probe (zip). The images unzip the same layer into /opt (§9.3)."
   type        = string
