@@ -53,8 +53,9 @@ case "${1:-}" in
     sed -i.bak "s/'script-src': \['self'/'script-src': ['self', 'unsafe-inline'/" "$d/web/vite.config.ts"
     grep -q "'script-src': \['self', 'unsafe-inline'" "$d/web/vite.config.ts"
     # Since MA-185 the CSP's own test (web/src/lib/auth/csp.test.ts) refuses it before the build does; either refusal is
-    # the gate refusing it.
-    refuses "$d" "allows unsafe-inline|carries no SvelteKit hash|no other host is named anywhere" ;;
+    # the gate refusing it. Since MA-426 that test says it as "no script runs inline", Vitest's own words for which are
+    # "to not include 'unsafe-inline'".
+    refuses "$d" "allows unsafe-inline|carries no SvelteKit hash|no other host is named anywhere|to not include 'unsafe-inline'" ;;
   clean-copy)  # the harness makes no failure of its own (lesson 16): an untouched copy passes the gate
     d=$(copy); trap 'rm -rf "$d"' EXIT
     bash "$d/scripts/web_gates.sh" --offline >/dev/null ;;

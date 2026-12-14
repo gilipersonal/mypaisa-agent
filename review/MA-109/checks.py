@@ -92,7 +92,9 @@ CHECKS = {
     "c8": lambda: not has("README.md", "Never create an IAM user") and has("README.md", "--profile mypaisa-dev"),
     # Round 2.
     # R2-a5: README names the sign-in routes only as /v1/auth/*, never the old unversioned form.
-    "a5": lambda: has("README.md", "/v1/auth/*") and not re.search(r"(?<!/v1)/auth/(nonce|google|apple|passkey)", text("README.md")),
+    # MA-426 added the web app's own return page, <origin>/auth/google, which is not an api route; the check still
+    # refuses any other /auth/... route named without its /v1 (lesson 22: the old refusals stay, in selftest)
+    "a5": lambda: has("README.md", "/v1/auth/*") and not re.search(r"(?<!/v1)(?<!mypaisapp\.com)(?<!<origin>)/auth/(nonce|google|apple|passkey)", text("README.md")),
     # R2-b1: MA-109's summary is what it builds (the pools and the broker), not the whole sign-in.
     "r2b1": lambda: "broker" in row("MA-109")["summary"] and "Apple" not in row("MA-109")["summary"],
     # R2-b2: Apple in a browser has its own story, named on MA-109 and MA-185, and MA-185 no longer promises it.
@@ -171,6 +173,9 @@ def selftest() -> int:
         ("r3c3", "README.md", "The dev job assumes it just to tag the image."),
         ("r3c3", "README.md", "The dev job assumes it only for the keep step."),
         ("r3c3", "infra/bootstrap/prod_guard.tf", "# assumed for the tag alone"),
+        ("a5", "README.md", "The page calls /auth/google with the token."),
+        ("a5", "README.md", "then POST /auth/nonce for a nonce"),
+        ("a5", "README.md", "the api's /auth/passkey routes"),
     ]
     bad = 0
     for name, path, planted in cases:
