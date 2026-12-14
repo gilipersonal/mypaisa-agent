@@ -2131,7 +2131,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The api checks the session cookie, the member's status and session epoch on every call and on the stream",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [],
       "arch": [
         "4.5",
@@ -15401,7 +15401,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "Each member of a seeded database is linked to their own Google account by a single-use claim link the owner makes",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -15479,7 +15479,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "On the laptop, sign-in has a stub mode for tests only and a Cognito mode for people, and the stub can never reach the owner's database, a build or AWS",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
