@@ -51,8 +51,8 @@ LAPTOP_ORIGIN = f"https://{LAPTOP_HOST}"
 # Terraform output `cognito_pools` gives once the release has applied it, and the dev Google web client's id (MA-143,
 # the owner's to make). Public, so they live in reviewed code (OQ-5). Until each is set here, Cognito mode refuses to
 # start, naming what is missing; stub mode needs none of them.
-LOCAL_POOL_ID: str | None = None
-LOCAL_WEB_CLIENT_ID: str | None = None
+LOCAL_POOL_ID: str | None = "us-east-1_927dNRXcw"  # mypaisa-local-users, read 14 Dec 2026
+LOCAL_WEB_CLIENT_ID: str | None = "2g8s2idnmajodl7ug1c8u273q3"  # mypaisa-local-web
 # The dev Google web client "MyPaisa dev web" (MA-143, made 14 Dec 2026 in the Google Cloud project MyPaisa Dev,
 # emergency-766), whose authorised origins are https://dashboard-dev.mypaisapp.com and LAPTOP_ORIGIN. MyPaisa uses no
 # client secret.
