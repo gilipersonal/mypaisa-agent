@@ -6,6 +6,14 @@ and the GitHub CLI the runner already has, so the release adds no dependency.
 
   release.py ci-green --sha SHA --repo OWNER/REPO       CI passed on a push of SHA to main, or refuse
   release.py should-ship --sha SHA --repo OWNER/REPO    does SHA change anything prod does not run yet?
+  release.py image-digest --sha SHA --repo OWNER/REPO [--target lambda] [--run-id ID]
+                                                        the digest CI's Images job pushed for SHA, for dev's plan
+  release.py image-keep --env dev --sha SHA --digest DIGEST
+                                                        that image is still in ECR; tag it live-dev-SHA, which no
+                                                        lifecycle rule expires (run as mypaisa-ci-image)
+  release.py image-reuse --target T --sha SHA --repo OWNER/REPO --run-id ID --attempt N [--existing DIGEST]
+                                                        CI's Images job: build, or reuse an image already pushed
+                                                        under T-SHA only on a rerun that recorded that same digest
   release.py plan-digest PLAN.json [--expect DIGEST]    a digest of a plan's changes; refuse one that differs
   release.py secrets-safe PLAN.json                     a secrets root may create a parameter or change its tags
   release.py values-ready PLAN.json --env prod          a release that ships a Lambda waits for prod's values
@@ -20,10 +28,14 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import hashlib
+import io
+import itertools
 import json
 import os
+import re
 import subprocess
 import sys
+import zipfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -47,7 +59,30 @@ RELEASE_PATHS = [
 # value or the placeholder over the value Arun put by hand (.claude/rules/aws-changes.md).
 TAG_ATTRIBUTES = {"tags", "tags_all"}
 
+# The images CI's Images job pushes on main (MA-237): one ECR repository, shared by dev and prod
+# (infra/bootstrap/ecr.tf). Its image-digest-<target> artifact holds <registry>/<repository>@<digest>; the release
+# takes the digest from the CI run of the very commit it ships and gives it to dev's plan as lambda_image_digest
+# (MA-347, docs/backend/auth-design.md §4.5). Prod takes none until it has a pool (OQ-12).
+IMAGE_REGISTRY = "545595341442.dkr.ecr.us-east-1.amazonaws.com"
+IMAGE_REPOSITORY = "mypaisa"
+IMAGE_VARIABLE = "lambda_image_digest"
+# The repository keeps only the last five lambda-<sha> images, so the one an environment runs could expire under it.
+# Before dev's plan the release tags that image live-<env>-<sha>, and a lifecycle rule keeps every live- image
+# (infra/bootstrap/ecr.tf; review R1-a1 of MA-109). The tags are immutable, so the tag is added by putting the image's
+# own manifest again under it. Prod keeps none until it takes a digest (OQ-12).
+KEEP_TAG = "live-{env}-{sha}"
+KEEP_ENVS = ("dev",)
+MANIFEST_TYPES = ("application/vnd.docker.distribution.manifest.v2+json", "application/vnd.oci.image.manifest.v1+json")
+RELEASE_WORKFLOW = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "release.yml"
+CI_WORKFLOW = RELEASE_WORKFLOW.parent / "ci.yml"
+# mypaisa-ci-image is the CI role that pushes to the repository, so dev's keep step (a put-image) runs under it, and
+# dev's plan and apply under mypaisa-ci-dev-deploy, which pushes nothing (review R2-a2 of MA-109).
+CI_IMAGE_ROLE = "arn:aws:iam::545595341442:role/mypaisa-ci-image"
+DEV_DEPLOY_ROLE = "arn:aws:iam::545595341442:role/mypaisa-ci-dev-deploy"
+CREDENTIALS_ACTION = "aws-actions/configure-aws-credentials@"
+
 Runner = Callable[[list[str]], Any]
+Fetcher = Callable[[str], bytes]
 
 
 class Refused(Exception):
@@ -72,6 +107,14 @@ def aws_cli(args: list[str]) -> Any:
 
 def gh_cli(args: list[str]) -> Any:
     return run_json(["gh", "api", *args])
+
+
+def gh_bytes(path: str) -> bytes:
+    """A GitHub API answer that is not JSON (an artifact's zip); any failure is a refusal."""
+    proc = subprocess.run(["gh", "api", path], capture_output=True, timeout=120, check=False)
+    if proc.returncode != 0:
+        raise Refused(f"gh api {path} failed: {proc.stderr.decode(errors='replace').strip()[:500]}")
+    return proc.stdout
 
 
 # --- CI is green ------------------------------------------------------------------------------------------------------
@@ -135,6 +178,545 @@ def should_ship(sha: str, base: str | None, diff: Callable[[str, str], list[str]
         shown = ", ".join(hits[:8]) + (f" and {len(hits) - 8} more" if len(hits) > 8 else "")
         return True, f"{len(hits)} released file(s) changed since prod's {base[:12]}: {shown}"
     return False, f"nothing a release ships changed since prod's {base[:12]} ({len(files)} file(s), none released)"
+
+
+# --- The image this commit built --------------------------------------------------------------------------------------
+
+
+def ci_run(sha: str, repo: str, run_id: str | None, gh: Runner = gh_cli) -> dict[str, Any]:
+    """The CI run that passed on a push of exactly this commit to main in this repository: the one named (the run
+    that started this release), else the newest such run (a release started by hand)."""
+    def why_not(run: dict[str, Any]) -> str | None:
+        if run.get("head_sha") != sha:
+            return f"it ran on {str(run.get('head_sha'))[:12]}, not {sha[:12]}"
+        if run.get("path") != ".github/workflows/ci.yml":
+            return f"it is a run of {run.get('path')}, not CI"
+        if run.get("event") != "push" or run.get("head_branch") != "main":
+            return f"it ran on a {run.get('event')} to {run.get('head_branch')}, not a push to main"
+        if (run.get("head_repository") or {}).get("full_name") != repo:
+            return f"it ran on {(run.get('head_repository') or {}).get('full_name')}, not {repo}"
+        if run.get("conclusion") != "success":
+            return f"it has not passed ({run.get('conclusion') or run.get('status')})"
+        return None
+
+    if run_id is not None:
+        if not run_id.isdigit():
+            raise Refused(f"not a run id: {run_id!r}")
+        run = gh([f"repos/{repo}/actions/runs/{run_id}"])
+        reason = why_not(run)
+        if reason:
+            raise Refused(f"CI run {run_id} cannot give {sha[:12]} its image: {reason}")
+        return run
+    runs = gh([f"repos/{repo}/actions/workflows/ci.yml/runs?head_sha={sha}&event=push&branch=main&per_page=50"])
+    passed = [r for r in runs.get("workflow_runs", []) if why_not(r) is None]
+    if not passed:
+        raise Refused(f"no CI run passed on a push of {sha[:12]} to main: no image was pushed for it")
+    return max(passed, key=lambda r: str(r.get("created_at", "")))
+
+
+def read_digest(blob: bytes, target: str) -> str:
+    """The digest in an image-digest-<target> artifact: one file, <target>.txt, naming an image in MyPaisa's own
+    repository by its sha256 digest. Anything else refuses."""
+    want = f"{target}.txt"
+    try:
+        with zipfile.ZipFile(io.BytesIO(blob)) as zf:
+            names = zf.namelist()
+            if names != [want]:
+                raise Refused(f"the image-digest-{target} artifact holds {names}, not just {want}")
+            if zf.getinfo(want).file_size > 1024:
+                raise Refused(f"{want} in the image-digest-{target} artifact is too big to be one image reference")
+            text = zf.read(want).decode("ascii").strip()
+    except (zipfile.BadZipFile, UnicodeDecodeError) as exc:
+        raise Refused(f"the image-digest-{target} artifact cannot be read: {exc}") from exc
+    found = re.fullmatch(rf"{re.escape(IMAGE_REGISTRY)}/{re.escape(IMAGE_REPOSITORY)}@(sha256:[0-9a-f]{{64}})", text)
+    if not found:
+        raise Refused(
+            f"{want} does not name an image in {IMAGE_REGISTRY}/{IMAGE_REPOSITORY} by its sha256 digest: {text[:160]!r}"
+        )
+    return found.group(1)
+
+
+def image_digest(
+    sha: str,
+    repo: str,
+    target: str = "lambda",
+    run_id: str | None = None,
+    gh: Runner = gh_cli,
+    fetch: Fetcher = gh_bytes,
+) -> str:
+    """The digest CI's Images job pushed for exactly this commit, read from that run's image-digest-<target>
+    artifact. No run, no artifact, an expired one, one made from another commit, or two that disagree: refused, so
+    dev's plan never runs on a guessed or stale image."""
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise Refused(f"not a commit: {sha!r}")
+    run = ci_run(sha, repo, run_id, gh)
+    return run_artifact_digest(sha, repo, target, str(run["id"]), gh, fetch)
+
+
+def run_artifact_digest(sha: str, repo: str, target: str, run_id: str, gh: Runner = gh_cli,
+                        fetch: Fetcher = gh_bytes) -> str:
+    """The one digest a CI run's image-digest-<target> artifacts record for this commit. None, expired, made from
+    another commit, unreadable, or two that disagree: refused."""
+    name = f"image-digest-{target}"
+    listing = gh([f"repos/{repo}/actions/runs/{run_id}/artifacts?name={name}&per_page=100"])
+    found = [a for a in listing.get("artifacts", []) if a.get("name") == name]
+    if not found:
+        raise Refused(
+            f"CI run {run_id} on {sha[:12]} left no {name} artifact: no {target} image was recorded for it"
+        )
+    live = [a for a in found if not a.get("expired")]
+    if not live:
+        raise Refused(
+            f"the {name} artifact of CI run {run_id} has expired (kept 90 days), and rerunning CI cannot record "
+            f"{sha[:12]}'s image again: a rerun reuses the tag in ECR only with the digest this record held, and a run "
+            "started by hand pushes nothing. The way back is a new commit on main, whose push builds, pushes and "
+            "records its own image"
+        )
+    digests = set()
+    for artifact in live:
+        made_from = (artifact.get("workflow_run") or {}).get("head_sha")
+        if made_from != sha:
+            raise Refused(
+                f"the {name} artifact {artifact.get('id')} was made from {str(made_from)[:12]}, not {sha[:12]}"
+            )
+        digests.add(read_digest(fetch(f"repos/{repo}/actions/artifacts/{artifact['id']}/zip"), target))
+    if len(digests) != 1:
+        raise Refused(
+            f"CI run {run_id} recorded {len(digests)} different {target} digests for {sha[:12]}: {sorted(digests)}"
+        )
+    return digests.pop()
+
+
+def image_reuse(target: str, sha: str, repo: str, run_id: str, attempt: str, existing: str,
+                gh: Runner = gh_cli, fetch: Fetcher = gh_bytes) -> str:
+    """CI's Images job, before it builds: the digest to reuse, or "" to build and push. The first attempt of a run
+    refuses an image already under <target>-<sha>, since this run did not push it (MA-109 review R2-a2). A rerun reuses
+    it only when its digest is the one an earlier attempt of this run recorded in image-digest-<target>; no record, or
+    another digest, refuses."""
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise Refused(f"not a commit: {sha!r}")
+    if not run_id.isdigit():
+        raise Refused(f"not a run id: {run_id!r}")
+    if not attempt.isdigit() or int(attempt) < 1:
+        raise Refused(f"not a run attempt: {attempt!r}")
+    if not existing:
+        return ""
+    tag = f"{target}-{sha}"
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", existing):
+        raise Refused(f"{tag} is in ECR, but its digest cannot be read: {existing[:80]!r}")
+    if int(attempt) == 1:
+        raise Refused(
+            f"{tag} is already in ECR ({existing}) before this run built it: the first attempt of a run never reuses an "
+            "image it did not push"
+        )
+    try:
+        recorded = run_artifact_digest(sha, repo, target, run_id, gh, fetch)
+    except Refused as exc:
+        raise Refused(f"{tag} is in ECR, but no earlier attempt of run {run_id} recorded its digest: {exc}") from exc
+    if recorded != existing:
+        raise Refused(f"{tag} in ECR is {existing}, not {recorded}, the digest an earlier attempt of run {run_id} recorded")
+    return existing
+
+
+def ecr_digest_of(answer: Any, what: str) -> str:
+    details = (answer or {}).get("imageDetails") or []
+    if len(details) != 1:
+        raise Refused(f"ECR answered {len(details)} images for {what}, not one")
+    return str(details[0].get("imageDigest"))
+
+
+def keep_image(env: str, sha: str, digest: str, aws: Runner = aws_cli) -> str:
+    """The image an environment is about to run is still in the repository, and carries live-<env>-<sha> once this
+    returns, so the lifecycle never expires it while that environment runs it. Gone, unreadable, or the tag already on
+    another image: refused, before any plan."""
+    if env not in KEEP_ENVS:
+        raise Refused(f"only {', '.join(KEEP_ENVS)} keeps its image yet; {env} takes no digest (OQ-12)")
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise Refused(f"not a commit: {sha!r}")
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+        raise Refused(f"not an image digest: {digest!r}")
+    repo = ["--repository-name", IMAGE_REPOSITORY]
+    by_digest = ["--image-ids", f"imageDigest={digest}"]
+    try:
+        found = aws(["ecr", "describe-images", *repo, *by_digest])
+    except Refused as exc:
+        if "ImageNotFoundException" in str(exc):
+            raise Refused(
+                f"{IMAGE_REPOSITORY}@{digest} is no longer in ECR (expired by the lifecycle?): {env} cannot be planned "
+                "on an image that is gone"
+            ) from exc
+        raise
+    if ecr_digest_of(found, digest) != digest:
+        raise Refused(f"ECR answered another image for {digest}")
+
+    got = aws(["ecr", "batch-get-image", *repo, *by_digest, "--accepted-media-types", *MANIFEST_TYPES])
+    if got.get("failures"):
+        raise Refused(f"ECR could not give the manifest of {digest}: {got['failures']}")
+    images = got.get("images") or []
+    if len(images) != 1 or (images[0].get("imageId") or {}).get("imageDigest") != digest:
+        raise Refused(f"ECR answered {len(images)} manifests for {digest}, not its own one")
+    manifest = images[0].get("imageManifest")
+    media_type = images[0].get("imageManifestMediaType")
+    if not manifest or media_type not in MANIFEST_TYPES:
+        raise Refused(f"the manifest of {digest} is empty or of a type a Lambda cannot run ({media_type})")
+
+    tag = KEEP_TAG.format(env=env, sha=sha)
+    try:
+        aws(["ecr", "put-image", *repo, "--image-tag", tag, "--image-digest", digest,
+             "--image-manifest", manifest, "--image-manifest-media-type", media_type])
+    except Refused as exc:
+        # The same image under the same tag (a rerun of this release) is what we want; anything else is not.
+        if "(ImageAlreadyExistsException)" not in str(exc):
+            raise
+    # Whatever put-image said, the tag must now name this very digest.
+    try:
+        tagged = ecr_digest_of(aws(["ecr", "describe-images", *repo, "--image-ids", f"imageTag={tag}"]), tag)
+    except Refused as exc:
+        raise Refused(f"{tag} cannot be read back after tagging {digest}: {exc}") from exc
+    if tagged != digest:
+        raise Refused(f"{tag} names {tagged}, not {digest}: another image already holds the tag")
+    return f"{IMAGE_REPOSITORY}@{digest} is in ECR and kept as {tag}"
+
+
+def strip_comments(text: str) -> str:
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+
+
+def workflow_jobs(text: str) -> tuple[str, dict[str, str]]:
+    """release.yml cut at its jobs: the text before 'jobs:', and each job's own lines by its id."""
+    lines = strip_comments(text).splitlines()
+    try:
+        start = lines.index("jobs:")
+    except ValueError as exc:
+        raise Refused("release.yml has no 'jobs:' block") from exc
+    jobs: dict[str, list[str]] = {}
+    current = None
+    for line in lines[start + 1 :]:
+        header = re.fullmatch(r"  ([A-Za-z0-9_-]+):\s*", line)
+        if header:
+            current = header.group(1)
+            jobs[current] = []
+        elif current is not None:
+            jobs[current].append(line)
+    return "\n".join(lines[:start]), {k: "\n".join(v) for k, v in jobs.items()}
+
+
+def job_steps(body: str) -> list[str]:
+    """A job's steps, each its own lines, cut where release.yml starts a step ('      - ')."""
+    steps: list[list[str]] = []
+    for line in body.splitlines():
+        if line.startswith("      - "):
+            steps.append([line])
+        elif steps and (line.startswith("        ") or not line.strip()):
+            steps[-1].append(line)
+        elif steps:
+            break  # the steps: block ended; nothing after it is a step
+    return ["\n".join(s) for s in steps]
+
+
+STEP_KEY = re.compile(r"""['"]?([A-Za-z0-9_-]+)['"]?\s*:(?:\s+(.*?))?\s*""")
+
+
+def step_keys(step: str) -> dict[str, tuple[str, list[str]]]:
+    """A step's own keys (not those nested under with: or env:): each key's inline value and the lines under it."""
+    keys: dict[str, tuple[str, list[str]]] = {}
+    current = None
+    for i, line in enumerate(step.splitlines()):
+        # The step's first line ('      - key:') or a key of its own, indented exactly 8.
+        own = (i == 0 and line.startswith("      - ")) or (line.startswith("        ") and line[8:9] != " ")
+        found = STEP_KEY.fullmatch(line[8:]) if own else None
+        if found:
+            current = found.group(1)
+            keys[current] = ((found.group(2) or "").strip(), [])
+        elif current is not None:
+            keys[current][1].append(line)
+    return keys
+
+
+def step_run(step: str) -> str:
+    """A step's run: script, inline or as a block, with its indent taken off. An inline value takes its continuation
+    lines as YAML folds them, each line break a space and each blank line a newline, before any test reads it (review
+    R3-a5 of MA-109): `run: cmd` with `|| true` on the line under it is `cmd || true`. A quoted value must close, and a
+    double-quoted one may hold no escape, which this reader does not decode."""
+    inline, block = step_keys(step).get("run", ("", []))
+    if inline and inline[0] not in "|>":
+        lines = [line.strip() for line in block]
+        while lines and not lines[-1]:
+            lines.pop()
+        value, blanks = inline, 0
+        for line in lines:
+            if not line:
+                blanks += 1
+                continue
+            value += ("\n" * blanks if blanks else " ") + line
+            blanks = 0
+        if value[0] in "'\"":
+            quote = value[0]
+            if len(value) < 2 or value[-1] != quote:  # noqa: PLR2004
+                raise Refused(f"a step's quoted run: does not close where this reader can see: {value[:80]!r}")
+            if quote == '"' and "\\" in value:
+                raise Refused(f"a step's double-quoted run: holds an escape this reader does not decode: {value[:80]!r}")  # noqa: E501
+            value = value[1:-1].replace("''", "'") if quote == "'" else value[1:-1]
+        return value
+    body = [line for line in block if line.strip()]
+    indent = min((len(line) - len(line.lstrip()) for line in body), default=0)
+    return "\n".join(line[indent:] for line in block).strip()
+
+
+def step_with(step: str) -> dict[str, str]:
+    """A step's with: inputs, each value as written, quotes taken off."""
+    _, block = step_keys(step).get("with", ("", []))
+    found = {}
+    for line in block:
+        pair = re.fullmatch(r"          ([A-Za-z0-9_-]+):\s*(.*?)\s*", line)
+        if pair:
+            found[pair.group(1)] = pair.group(2).strip("'\"")
+    return found
+
+
+DIGEST_FROM_IMAGE = "${{ steps.image.outputs.digest }}"
+KEEP_COMMAND = "python3 scripts/release.py image-keep"
+
+
+def workflow_wiring(text: str) -> str:
+    """release.yml gives this commit's lambda digest to dev's plan, and nothing of it to any other job or to the
+    workflow's own env: prod has no pool yet (OQ-12), so a digest that reached its plan would be a change Arun did not
+    ask for. The digest is the one the image-digest step read, and dev keeps that image (live-dev-<sha>) before its
+    plan. The keep runs as mypaisa-ci-image, the CI role that pushes, and the plan and everything after it as
+    mypaisa-ci-dev-deploy (review R2-a2 of MA-109); none of those steps can be skipped or let fail (R2-a3)."""
+    preamble, jobs = workflow_jobs(text)
+    for job in ("dev", "prod-plan", "prod"):
+        if job not in jobs:
+            raise Refused(f"release.yml has no '{job}' job")
+    dev = jobs["dev"]
+    if "scripts/release.py image-digest" not in dev:
+        raise Refused("the dev job reads no image digest (release.py image-digest)")
+    if not re.search(rf'-var[= ]"?{IMAGE_VARIABLE}=\$', dev):
+        raise Refused(f"the dev job's plan is not given {IMAGE_VARIABLE}")
+    # A failure the job carries on past would let dev, then prod, run on an image never checked or kept (R2-a3).
+    if re.search(r"""^\s+(- )?['"]?continue-on-error['"]?\s*:""", dev, re.MULTILINE):
+        raise Refused("the dev job carries continue-on-error: a failed image, keep or plan step must stop the release")
+
+    steps = job_steps(dev)
+
+    def index(what: str, test: Callable[[str], bool]) -> int:
+        found = [i for i, s in enumerate(steps) if test(s)]
+        if len(found) != 1:
+            raise Refused(f"the dev job has {len(found)} steps that {what}, not one")
+        return found[0]
+
+    image = index("carry 'id: image'", lambda s: re.search(r"^\s+(- )?id: image\s*$", s, re.MULTILINE) is not None)
+    if "scripts/release.py image-digest" not in steps[image]:
+        raise Refused("the dev step with 'id: image' does not run release.py image-digest")
+    keep = index("keep the image (release.py image-keep)", lambda s: "scripts/release.py image-keep" in s)
+    passes_digest = re.compile(rf'-var[= ]"?{IMAGE_VARIABLE}=\$')
+    plan = index(f"pass {IMAGE_VARIABLE} to a plan", lambda s: passes_digest.search(s) is not None)
+    if "--env dev" not in steps[keep]:
+        raise Refused("the dev job keeps its image under another environment's tag, not live-dev-")
+    for name, i in (("keeps the image", keep), ("plans", plan)):
+        values = re.findall(r"^\s+LAMBDA_IMAGE_DIGEST:\s*(.*?)\s*$", steps[i], re.MULTILINE)
+        if values != [DIGEST_FROM_IMAGE]:
+            raise Refused(
+                f"the dev step that {name} sets LAMBDA_IMAGE_DIGEST to {values or 'nothing'}, not {DIGEST_FROM_IMAGE}"
+            )
+    if not image < keep:
+        raise Refused("the dev job keeps its image before the image-digest step has read it")
+    if not keep < plan:
+        raise Refused("the dev job must keep its image before its plan")
+
+    # The keep's exit is the step's exit: one command, no '||', no pipe, no second line, no shell of its own (R2-a3).
+    run = step_run(steps[keep])
+    if not run.startswith(KEEP_COMMAND + " "):
+        raise Refused(f"the dev step that keeps the image does not start with '{KEEP_COMMAND}': {run[:80]!r}")
+    if "||" in run:
+        raise Refused("the dev step that keeps the image has '||' in its run: a refused keep must stop the release")
+    one = run.replace("\\\n", " ")
+    if "\n" in one or re.search(r"[;&|`]", one):
+        raise Refused(f"the dev step that keeps the image runs more than '{KEEP_COMMAND}': {run[:120]!r}")
+    if "shell" in step_keys(steps[keep]):
+        raise Refused("the dev step that keeps the image picks its own shell")
+
+    # Who each step runs as: the role of the last credentials step before it.
+    creds = [i for i, s in enumerate(steps) if CREDENTIALS_ACTION in (step_keys(s).get("uses") or ("", []))[0]]
+    for i in creds:
+        uses = step_keys(steps[i])["uses"][0].split("#", 1)[0].strip()
+        inputs = step_with(steps[i])
+        role = inputs.get("role-to-assume", "")
+        if not re.fullmatch(re.escape(CREDENTIALS_ACTION) + r"[0-9a-f]{40}", uses):
+            raise Refused(f"the dev job's credentials step is not pinned to a commit: {uses}")
+        if role not in (CI_IMAGE_ROLE, DEV_DEPLOY_ROLE):
+            raise Refused(f"the dev job assumes {role or 'no role'}, not {CI_IMAGE_ROLE} or {DEV_DEPLOY_ROLE}")
+        if "${{ github.run_id }}" not in inputs.get("role-session-name", ""):
+            raise Refused(f"the dev job's session as {role} does not name the run (github.run_id)")
+        for chained in ("role-chaining", "use-existing-credentials"):
+            if chained in inputs:
+                raise Refused(f"the dev job's credentials step as {role} sets {chained}: each role is its own session")
+
+    def runs_as(i: int) -> str:
+        before = [c for c in creds if c < i]
+        return step_with(steps[before[-1]]).get("role-to-assume", "") if before else ""
+
+    if runs_as(keep) != CI_IMAGE_ROLE:
+        raise Refused(
+            f"the dev job keeps its image as {runs_as(keep) or 'no role'}, not {CI_IMAGE_ROLE}, the CI role that pushes"
+        )
+    if runs_as(plan) != DEV_DEPLOY_ROLE:
+        raise Refused(f"the dev job plans as {runs_as(plan) or 'no role'}, not {DEV_DEPLOY_ROLE}")
+    deploy = max(c for c in creds if c < plan)
+    image_creds = max((c for c in creds if c < keep), default=deploy)
+    if step_with(steps[deploy]).get("unset-current-credentials") != "true":
+        raise Refused("the dev job takes ci-dev-deploy's credentials without unset-current-credentials: true")
+    if any(c > plan for c in creds):
+        raise Refused("the dev job assumes another role after its plan: the apply and the aliases run as ci-dev-deploy")
+
+    # Nothing that reads, keeps or plans on the image may be skipped (R2-a3).
+    for name, i in (("reads the image", image), ("keeps the image", keep), ("plans", plan),
+                    ("takes ci-image's credentials", image_creds),
+                    ("takes ci-dev-deploy's credentials", deploy)):
+        if "if" in step_keys(steps[i]):
+            raise Refused(f"the dev step that {name} carries an 'if:': it must run on every release")
+
+    marks = (IMAGE_VARIABLE, "image-digest", "image-keep", "live-", "mypaisa-ci-image")
+    if any(m in preamble for m in marks):
+        raise Refused(f"release.yml sets {IMAGE_VARIABLE} for every job, prod's included; prod has no pool yet (OQ-12)")
+    leaks = sorted(job for job, body in jobs.items() if job != "dev" and any(m in body for m in marks))
+    if leaks:
+        raise Refused(
+            f"{', '.join(leaks)} passes an image digest, but only dev takes one; prod has no pool yet (OQ-12)"
+        )
+    return f"release.yml gives {IMAGE_VARIABLE} to dev's plan only, keeps its image as ci-image, plans as ci-dev-deploy"
+
+
+EXISTING_IF = "steps.plan.outputs.push == 'true'"
+REUSE_COMMAND = "python3 scripts/release.py image-reuse "
+# The build and the upload, each gated exactly: compared whole, so `|| always()` or a dropped clause is refused (R3-a4).
+BUILD_IF = "steps.plan.outputs.build == 'true' && steps.existing.outputs.digest == ''"
+UPLOAD_IF = "steps.plan.outputs.push == 'true' && steps.existing.outputs.digest == ''"
+# The Images job pushes on a push to main and on nothing else: a run started by hand on main builds without pushing,
+# as a pull request does (review R3-a9 of MA-109).
+PLAN_PUSH_IF = 'if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then'
+PLAN_PUSH_TRUE = 'echo "push=true" >> "$GITHUB_OUTPUT"'
+# What lets a script carry on past a failed command, or exit 0 after one, under GitHub's bash -e (R3-a4).
+ERREXIT_OFF = re.compile(r"\bset\s+\+\w*e|\bset\s+\+o\s+errexit\b|\btrap\b|(?:^|[\s;&|(])!\s")
+# ci-image's credentials and the registry's sign-in are taken exactly when the job pushes, and the build pushes exactly
+# then, each compared whole (review R4-a9 of MA-109): a gate on build == 'true', or push: true, would push from a pull
+# request's build or a run started by hand.
+ECR_LOGIN_ACTION = "aws-actions/amazon-ecr-login@"
+BUILD_PUSH = "${{ steps.plan.outputs.push == 'true' }}"
+
+
+def ci_images_wiring(text: str) -> str:
+    """ci.yml's Images job pushes only on a push to main (review R3-a9 of MA-109), and asks release.py image-reuse
+    before it builds: the first attempt of a run refuses a <target>-<sha> image already in ECR, and a rerun reuses one
+    only with the digest an earlier attempt recorded (R2-a2). The reuse's exit is the step's exit and release.py alone
+    writes its digest, as the release's keep step is held (R3-a4); the build and the upload run exactly when that step
+    gave no digest to reuse. ci-image's credentials and the ECR sign-in are taken, and the build's push: is true,
+    exactly when the plan step set push=true (R4-a9)."""
+    _, jobs = workflow_jobs(text)
+    body = jobs.get("images")
+    if body is None:
+        raise Refused("ci.yml has no 'images' job")
+    if re.search(r"""^\s+(- )?['"]?continue-on-error['"]?\s*:""", body, re.MULTILINE):
+        raise Refused("the images job carries continue-on-error: a refused reuse must fail the job")
+    if not re.search(r"^      actions:\s*read\s*$", body, re.MULTILINE):
+        raise Refused("the images job cannot read its run's artifacts (permissions: actions: read)")
+    steps = job_steps(body)
+    plan_push_only(steps)
+    existing = [s for s in steps if re.search(r"^\s+(- )?id: existing\s*$", s, re.MULTILINE)]
+    if len(existing) != 1:
+        raise Refused(f"the images job has {len(existing)} steps with 'id: existing', not one")
+    step = existing[0]
+    run = reuse_is_the_exit(step)
+    if not re.search(r'--attempt "\$ATTEMPT"', run) or not re.search(
+        r"^\s+ATTEMPT:\s*\$\{\{ github\.run_attempt \}\}\s*$", step, re.MULTILINE
+    ):
+        raise Refused("the images job's 'existing' step does not pass github.run_attempt as --attempt")
+    if not re.search(r'--run-id "\$RUN_ID"', run) or not re.search(
+        r"^\s+RUN_ID:\s*\$\{\{ github\.run_id \}\}\s*$", step, re.MULTILINE
+    ):
+        raise Refused("the images job's 'existing' step does not pass github.run_id as --run-id")
+    if step_keys(step).get("if", ("", []))[0] != EXISTING_IF:
+        raise Refused(f"the images job's 'existing' step must run exactly when the job pushes ({EXISTING_IF})")
+    for what, needle, gate in (("builds", "docker/build-push-action@", BUILD_IF),
+                               ("uploads the digest", "actions/upload-artifact@", UPLOAD_IF)):
+        found = [s for s in steps if needle in (step_keys(s).get("uses") or ("", []))[0]]
+        if len(found) != 1:
+            raise Refused(f"the images job has {len(found)} steps that {what}, not one")
+        if step_keys(found[0]).get("if", ("", []))[0] != gate:
+            raise Refused(
+                f"the images job's step that {what} runs when an earlier attempt's image is reused, or is not gated "
+                f"exactly by {gate}"
+            )
+    push_gates(steps)
+    return ("ci.yml's Images job pushes only on a push to main, signs in and pushes exactly then, refuses an image it "
+            "did not push, and reuses only the digest an earlier attempt recorded")
+
+
+def push_gates(steps: list[str]) -> None:
+    """The Images job takes ci-image's credentials and signs in to ECR exactly when its plan step set push=true, and
+    its build's push: is true exactly then, each compared whole (review R4-a9 of MA-109)."""
+    for what, needle in (("takes ci-image's credentials", CREDENTIALS_ACTION), ("signs in to ECR", ECR_LOGIN_ACTION)):
+        found = [s for s in steps if needle in (step_keys(s).get("uses") or ("", []))[0]]
+        if len(found) != 1:
+            raise Refused(f"the images job has {len(found)} steps that {what}, not one")
+        if step_keys(found[0]).get("if", ("", []))[0] != EXISTING_IF:
+            raise Refused(f"the images job's step that {what} must run exactly when the job pushes ({EXISTING_IF})")
+    builds = [s for s in steps if "docker/build-push-action@" in (step_keys(s).get("uses") or ("", []))[0]]
+    if len(builds) != 1 or step_with(builds[0]).get("push") != BUILD_PUSH:
+        raise Refused(f"the images job's build pushes other than exactly when the job pushes (push: {BUILD_PUSH})")
+
+
+def reuse_is_the_exit(step: str) -> str:
+    """The Images job's 'existing' step's run, refused unless release.py image-reuse is its last command, joined to
+    nothing, under no shell of the step's own and nothing that turns errexit off, and unless release.py alone writes the
+    step's output (review R3-a4 of MA-109): a refused reuse fails the step, and no digest is forged after it."""
+    run = step_run(step)
+    what = "the images job's 'existing' step"
+    if REUSE_COMMAND not in run:
+        raise Refused(f"{what} does not ask release.py image-reuse")
+    if "||" in run:
+        raise Refused(f"{what} has '||' in its run: a refused reuse must fail the step")
+    if ERREXIT_OFF.search(run):
+        raise Refused(
+            f"{what} turns errexit off, traps an exit or negates a command (set +e, trap, '!'): a refused reuse must "
+            "fail the step"
+        )
+    if "GITHUB_OUTPUT" in step:
+        raise Refused(f"{what} writes GITHUB_OUTPUT itself: release.py image-reuse alone sets its digest")
+    if "shell" in step_keys(step):
+        raise Refused(f"{what} picks its own shell")
+    commands = [line.strip() for line in run.replace("\\\n", " ").splitlines() if line.strip()]
+    last = commands[-1] if commands else ""
+    if not last.startswith(REUSE_COMMAND):
+        raise Refused(f"{what} does not end with '{REUSE_COMMAND.strip()}': its exit must be the step's")
+    if re.search(r"[;&|`]", last):
+        raise Refused(f"{what} runs more than '{REUSE_COMMAND.strip()}' on its last line: {last[:120]!r}")
+    return run
+
+
+def plan_push_only(steps: list[str]) -> None:
+    """The Images job's plan step sets push=true once, in its first branch, which is taken on a push to main alone:
+    every other push= it writes is false (review R3-a9 of MA-109). ci-image trusts any run on main, so a run started by
+    hand there (workflow_dispatch) must build without pushing, as a pull request does."""
+    found = [s for s in steps if re.search(r"^\s+(- )?id: plan\s*$", s, re.MULTILINE)]
+    if len(found) != 1:
+        raise Refused(f"the images job has {len(found)} steps with 'id: plan', not one")
+    step = found[0]
+    for name, value in (("EVENT", "${{ github.event_name }}"), ("REF", "${{ github.ref }}")):
+        if not re.search(rf"^\s+{name}:\s*{re.escape(value)}\s*$", step, re.MULTILINE):
+            raise Refused(f"the images job's plan step does not take {name} from {value}")
+    lines = [line.strip() for line in step_run(step).replace("\\\n", " ").splitlines() if line.strip()]
+    if not lines or lines[0] != PLAN_PUSH_IF:
+        raise Refused(f"the images job's plan step does not open with {PLAN_PUSH_IF!r}: only a push to main pushes")
+    first = list(itertools.takewhile(lambda line: not re.match(r"(elif|else|fi)\b", line), lines[1:]))
+    values = re.findall(r"\bpush=([^\s\"']*)", "\n".join(lines))
+    if (
+        any(re.match(r"(if|case)\b", line) for line in first)
+        or first.count(PLAN_PUSH_TRUE) != 1
+        or values.count("true") != 1
+        or set(values) - {"true", "false"}
+    ):
+        raise Refused("the images job's plan step sets push=true other than once, on a push to main")
 
 
 # --- Plans ------------------------------------------------------------------------------------------------------------
@@ -375,6 +957,25 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--sha", required=True)
     p.add_argument("--repo", required=True)
 
+    p = sub.add_parser("image-digest")
+    p.add_argument("--sha", required=True)
+    p.add_argument("--repo", required=True)
+    p.add_argument("--target", default="lambda", choices=["lambda", "stream"])
+    p.add_argument("--run-id", help="the CI run that started this release; without it, the newest that passed")
+
+    p = sub.add_parser("image-keep")
+    p.add_argument("--env", required=True, choices=list(KEEP_ENVS))
+    p.add_argument("--sha", required=True)
+    p.add_argument("--digest", required=True)
+
+    p = sub.add_parser("image-reuse")
+    p.add_argument("--target", required=True, choices=["lambda", "stream"])
+    p.add_argument("--sha", required=True)
+    p.add_argument("--repo", required=True)
+    p.add_argument("--run-id", required=True, help="this CI run")
+    p.add_argument("--attempt", required=True, help="this run's attempt (github.run_attempt)")
+    p.add_argument("--existing", default="", help="the digest ECR holds under <target>-<sha>; empty when none")
+
     p = sub.add_parser("plan-digest")
     p.add_argument("plan")
     p.add_argument("--expect")
@@ -404,6 +1005,20 @@ def main(argv: list[str] | None = None) -> int:
             ship, why = should_ship(args.sha, last_prod_sha(args.repo))
             output("ship", "true" if ship else "false")
             summary(why)
+        elif args.cmd == "image-digest":
+            digest = image_digest(args.sha, args.repo, args.target, args.run_id)
+            output("digest", digest)
+            summary(f"{args.target} image for `{args.sha[:12]}`: `{IMAGE_REGISTRY}/{IMAGE_REPOSITORY}@{digest}`")
+        elif args.cmd == "image-keep":
+            summary(keep_image(args.env, args.sha, args.digest))
+        elif args.cmd == "image-reuse":
+            reuse = image_reuse(args.target, args.sha, args.repo, args.run_id, args.attempt, args.existing)
+            output("digest", reuse)
+            summary(
+                f"{args.target}-{args.sha}: reusing `{reuse}`, the digest an earlier attempt of this run recorded"
+                if reuse
+                else f"{args.target}-{args.sha}: not in ECR yet: this attempt builds and pushes it"
+            )
         elif args.cmd == "plan-digest":
             digest = plan_digest(load_plan(args.plan))
             output("digest", digest)
@@ -576,6 +1191,492 @@ def selftest() -> int:
     expect("lambdas: a function with no live alias", lambda: snapshot("prod", FakeAws({**two, "lambda get-alias mypaisa-prod-api": Refused("ResourceNotFound")})), "no 'live' alias")
     expect("lambdas: a dev function tagged prod", lambda: functions("prod", FakeAws({"resourcegroupstaggingapi get-resources": {"ResourceTagMappingList": [{"ResourceARN": arn.replace("prod", "dev")}]}})), "another environment's name")
 
+    # image-digest: the lambda digest dev's plan takes, from the CI run of this very commit (MA-347)
+    sha, other = "a" * 40, "b" * 40
+    good = "sha256:" + "c" * 64
+    ref = f"{IMAGE_REGISTRY}/{IMAGE_REPOSITORY}@{good}"
+
+    def ci(run_sha: str = sha, **over: Any) -> dict[str, Any]:
+        return {"id": 7, "head_sha": run_sha, "path": ".github/workflows/ci.yml", "event": "push", "head_branch": "main",
+                "head_repository": {"full_name": "o/r"}, "conclusion": "success", "status": "completed",
+                "created_at": "2026-12-13T10:00:00Z", **over}
+
+    def art(i: int = 1, made_from: str = sha, expired: bool = False, name: str = "image-digest-lambda") -> dict[str, Any]:
+        return {"id": i, "name": name, "expired": expired, "workflow_run": {"id": 7, "head_sha": made_from}}
+
+    def zipped(files: dict[str, str]) -> bytes:
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            for fname, body in files.items():
+                zf.writestr(fname, body)
+        return buf.getvalue()
+
+    class FakeGh:
+        """Canned GitHub answers: the run by id, the runs by commit, the run's artifacts, and each artifact's zip."""
+
+        def __init__(self, run: dict[str, Any] | Exception | None = None, runs: list[dict[str, Any]] | None = None,
+                     artifacts: list[dict[str, Any]] | None = None, zips: dict[int, bytes] | None = None) -> None:
+            self.run, self.runs = run if run is not None else ci(), runs if runs is not None else [ci()]
+            self.artifacts = artifacts if artifacts is not None else [art()]
+            self.zips = zips if zips is not None else {1: zipped({"lambda.txt": ref + "\n"})}
+            self.calls: list[str] = []
+
+        def __call__(self, args: list[str]) -> Any:
+            path = args[-1]
+            self.calls.append(path)
+            if "/artifacts?" in path:
+                return {"artifacts": self.artifacts}
+            if "/workflows/ci.yml/runs?" in path:
+                return {"workflow_runs": self.runs}
+            if isinstance(self.run, Exception):
+                raise self.run
+            return self.run
+
+        def fetch(self, path: str) -> bytes:
+            self.calls.append(path)
+            return self.zips[int(path.split("/artifacts/")[1].split("/")[0])]
+
+    def digest_of(fake: FakeGh, run_id: str | None = "7", at: str = sha) -> str:
+        return image_digest(at, "o/r", "lambda", run_id, fake, fake.fetch)
+
+    right = FakeGh()
+    expect("image-digest: the run that started the release, this commit", lambda: _true(digest_of(right) == good))
+    expect("image-digest: read from that run's own artifact, for this commit", lambda: _true(
+        right.calls == ["repos/o/r/actions/runs/7", "repos/o/r/actions/runs/7/artifacts?name=image-digest-lambda&per_page=100",
+                        "repos/o/r/actions/artifacts/1/zip"]))
+    by_hand = FakeGh(runs=[ci(id=5, created_at="2026-12-12T10:00:00Z"), ci(id=7), ci(other, id=9, created_at="2026-12-14T10:00:00Z")])
+    expect("image-digest: by hand, the newest run that passed on this commit", lambda: _true(
+        digest_of(by_hand, None) == good and "repos/o/r/actions/runs/7/artifacts?name=image-digest-lambda&per_page=100" in by_hand.calls))
+    expect("image-digest: by hand, no run on this commit", lambda: digest_of(FakeGh(runs=[ci(other)]), None), "no CI run passed")
+    expect("image-digest: by hand, only a failed run", lambda: digest_of(FakeGh(runs=[ci(conclusion="failure")]), None), "no CI run passed")
+    expect("image-digest: the run is another commit's", lambda: digest_of(FakeGh(run=ci(other))), "not aaaaaaaaaaaa")
+    expect("image-digest: the run failed", lambda: digest_of(FakeGh(run=ci(conclusion="failure"))), "has not passed")
+    expect("image-digest: the run is a pull request's", lambda: digest_of(FakeGh(run=ci(event="pull_request"))), "not a push to main")
+    expect("image-digest: the run is on another branch", lambda: digest_of(FakeGh(run=ci(head_branch="x"))), "not a push to main")
+    expect("image-digest: the run is from a fork", lambda: digest_of(FakeGh(run=ci(head_repository={"full_name": "f/r"}))), "not o/r")
+    expect("image-digest: the run is another workflow's", lambda: digest_of(FakeGh(run=ci(path=".github/workflows/qa-web.yml"))), "not CI")
+    expect("image-digest: GitHub cannot be read", lambda: digest_of(FakeGh(run=Refused("gh api failed: 403"))), "403")
+    expect("image-digest: not a commit", lambda: digest_of(FakeGh(), at="main"), "not a commit")
+    expect("image-digest: not a run id", lambda: digest_of(FakeGh(), run_id="7; rm"), "not a run id")
+    expect("image-digest: no artifact (dev fails closed)", lambda: digest_of(FakeGh(artifacts=[])), "left no image-digest-lambda")
+    expect("image-digest: only the stream image's artifact", lambda: digest_of(FakeGh(artifacts=[art(name="image-digest-stream")])), "left no image-digest-lambda")
+    expect("image-digest: the artifact expired", lambda: digest_of(FakeGh(artifacts=[art(expired=True)])), "expired")
+    expect("image-digest: the artifact was made from another commit", lambda: digest_of(FakeGh(artifacts=[art(made_from=other)])), "made from bbbbbbbbbbbb")
+    expect("image-digest: an empty file", lambda: digest_of(FakeGh(zips={1: zipped({"lambda.txt": ""})})), "does not name an image")
+    expect("image-digest: a tag, not a digest", lambda: digest_of(FakeGh(zips={1: zipped({"lambda.txt": f"{IMAGE_REGISTRY}/{IMAGE_REPOSITORY}:lambda-{sha}"})})), "does not name an image")
+    expect("image-digest: a short digest", lambda: digest_of(FakeGh(zips={1: zipped({"lambda.txt": ref[:-1]})})), "does not name an image")
+    expect("image-digest: another account's repository", lambda: digest_of(FakeGh(zips={1: zipped({"lambda.txt": ref.replace("545595341442", "111111111111")})})), "does not name an image")
+    expect("image-digest: another repository", lambda: digest_of(FakeGh(zips={1: zipped({"lambda.txt": ref.replace("/mypaisa@", "/other@")})})), "does not name an image")
+    expect("image-digest: the stream file in the lambda artifact", lambda: digest_of(FakeGh(zips={1: zipped({"stream.txt": ref})})), "not just lambda.txt")
+    expect("image-digest: a second file beside it", lambda: digest_of(FakeGh(zips={1: zipped({"lambda.txt": ref, "x.txt": "y"})})), "not just lambda.txt")
+    expect("image-digest: not a zip", lambda: digest_of(FakeGh(zips={1: b"<html>"})), "cannot be read")
+    expect("image-digest: two artifacts that disagree", lambda: digest_of(FakeGh(
+        artifacts=[art(1), art(2)], zips={1: zipped({"lambda.txt": ref}), 2: zipped({"lambda.txt": ref.replace("c" * 64, "d" * 64)})})), "2 different")
+    expect("image-digest: two artifacts that agree", lambda: _true(digest_of(FakeGh(
+        artifacts=[art(1), art(2), art(3, expired=True)], zips={1: zipped({"lambda.txt": ref}), 2: zipped({"lambda.txt": ref})})) == good))
+
+    # image-keep: the image dev runs stays in ECR while dev runs it (R1-a1 of MA-109)
+    kept_sha, kept, elsewhere = "e" * 40, "sha256:" + "f" * 64, "sha256:" + "9" * 64
+    kept_tag = f"live-dev-{kept_sha}"
+    manifest = '{"schemaVersion": 2, "layers": []}'
+
+    def aws_error(code: str) -> Refused:
+        return Refused(f"aws ecr x failed: An error occurred ({code}) when calling the operation: canned")
+
+    class FakeEcr:
+        """The repository: the digests it holds and the tags on them; put-image answers as ECR does for immutable
+        tags. Every call is recorded."""
+
+        def __init__(self, held: tuple[str, ...] = (kept, elsewhere), tags: dict[str, str] | None = None,
+                     put_error: Refused | None = None, media: str = MANIFEST_TYPES[1],
+                     failures: list[Any] | None = None, writes: bool = True,
+                     describe_error: Refused | None = None) -> None:
+            self.held, self.tags, self.put_error = set(held), dict(tags or {}), put_error
+            self.describe_error = describe_error
+            self.media, self.failures, self.writes = media, failures, writes
+            self.calls: list[list[str]] = []
+
+        def __call__(self, args: list[str]) -> Any:
+            self.calls.append(args)
+            if args[:2] == ["ecr", "describe-images"]:
+                if self.describe_error:
+                    raise self.describe_error
+                kind, value = args[args.index("--image-ids") + 1].split("=", 1)
+                found = value if kind == "imageDigest" else self.tags.get(value)
+                if found is None or found not in self.held:
+                    raise aws_error("ImageNotFoundException")
+                return {"imageDetails": [{"imageDigest": found}]}
+            if args[:2] == ["ecr", "batch-get-image"]:
+                if self.failures:
+                    return {"images": [], "failures": self.failures}
+                wanted = args[args.index("--image-ids") + 1].split("=", 1)[1]
+                return {"images": [{"imageId": {"imageDigest": wanted}, "imageManifest": manifest,
+                                    "imageManifestMediaType": self.media}], "failures": []}
+            if args[:2] == ["ecr", "put-image"]:
+                if self.put_error:
+                    raise self.put_error
+                tag, wanted = args[args.index("--image-tag") + 1], args[args.index("--image-digest") + 1]
+                if tag in self.tags:
+                    raise aws_error("ImageAlreadyExistsException" if self.tags[tag] == wanted else "ImageTagAlreadyExistsException")
+                if self.writes:
+                    self.tags[tag] = wanted
+                return {"image": {"imageId": {"imageDigest": wanted, "imageTag": tag}}}
+            raise Refused(f"unexpected call: {' '.join(args)}")
+
+    def keep_with(fake: FakeEcr, env: str = "dev", at: str = kept_sha, digest: str = kept) -> str:
+        return keep_image(env, at, digest, fake)
+
+    fresh = FakeEcr()
+    expect("image-keep: the image is there, and is tagged live-dev-<sha>", lambda: _true(
+        bool(keep_with(fresh)) and fresh.tags == {kept_tag: kept}))
+    expect("image-keep: checks the image is there before it tags it, and reads the tag back", lambda: _true(
+        [c[1] for c in fresh.calls] == ["describe-images", "batch-get-image", "put-image", "describe-images"]
+        and fresh.calls[0][-1] == f"imageDigest={kept}" and fresh.calls[-1][-1] == f"imageTag={kept_tag}"))
+    def flag(call: list[str], name: str) -> str | None:
+        return call[call.index(name) + 1] if name in call[:-1] else None
+
+    def put_as_expected() -> bool:
+        put = next((c for c in fresh.calls if c[1:2] == ["put-image"]), [])
+        return (flag(put, "--image-tag") == kept_tag and flag(put, "--image-manifest") == manifest
+                and flag(put, "--image-manifest-media-type") == MANIFEST_TYPES[1] and flag(put, "--image-digest") == kept)
+
+    expect("image-keep: puts the image's own manifest, its type and its digest under the tag",
+           lambda: _true(put_as_expected()))
+    expect("image-keep: a rerun, the tag already on this image", lambda: keep_with(FakeEcr(tags={kept_tag: kept})))
+    gone = FakeEcr(held=(elsewhere,))
+    expect("image-keep: the image expired (dev stops before its plan)", lambda: keep_with(gone), "no longer in ECR")
+    expect("image-keep: an expired image is never tagged", lambda: _true(
+        _refuses(lambda: keep_with(gone)) and all(c[1] != "put-image" for c in gone.calls)))
+    expect("image-keep: the tag already on another image", lambda: keep_with(FakeEcr(tags={kept_tag: elsewhere})), "ImageTagAlreadyExistsException")
+    expect("image-keep: the role may not tag", lambda: keep_with(FakeEcr(put_error=aws_error("AccessDeniedException"))), "AccessDeniedException")
+    expect("image-keep: ECR cannot be read", lambda: keep_with(FakeEcr(describe_error=aws_error("AccessDeniedException"))), "AccessDeniedException")
+    expect("image-keep: no manifest for the digest", lambda: keep_with(FakeEcr(failures=[{"failureCode": "ImageNotFound"}])), "could not give the manifest")
+    expect("image-keep: an index, not a manifest", lambda: keep_with(FakeEcr(media="application/vnd.oci.image.index.v1+json")), "cannot run")
+    expect("image-keep: put-image said yes but the tag is not there", lambda: keep_with(FakeEcr(writes=False)), "cannot be read back")
+    expect("image-keep: prod keeps nothing yet", lambda: keep_with(FakeEcr(), env="prod"), "takes no digest")
+    expect("image-keep: not a digest", lambda: keep_with(FakeEcr(), digest="sha256:" + "f" * 63), "not an image digest")
+    expect("image-keep: not a commit", lambda: keep_with(FakeEcr(), at="main"), "not a commit")
+
+    # The workflow: dev's plan takes the digest, and prod passes none (no prod pool yet, OQ-12). Run on release.yml
+    # itself, then on copies, each with one fault planted.
+    try:
+        workflow = RELEASE_WORKFLOW.read_text()
+    except OSError as exc:
+        print(f"FAIL wiring: cannot read {RELEASE_WORKFLOW}: {exc}", file=sys.stderr)
+        return 1
+    dev_var = f'-var "{IMAGE_VARIABLE}=$LAMBDA_IMAGE_DIGEST"'
+    prod_plan_line = "infra/scripts/tf.sh prod plan -input=false"
+    expect("wiring: release.yml as it is", lambda: workflow_wiring(workflow))
+    expect("wiring: the planted copies start from the real dev step", lambda: _true(dev_var in workflow and workflow.count(prod_plan_line) == 2))
+    expect("wiring: prod's plan given the digest", lambda: workflow_wiring(
+        workflow.replace(prod_plan_line, f"infra/scripts/tf.sh prod plan {dev_var} -input=false")), "prod, prod-plan passes")
+    expect("wiring: prod reads an image digest", lambda: workflow_wiring(
+        workflow.replace("  prod:\n", "  prod:\n    env:\n      X: $(python3 scripts/release.py image-digest)\n", 1)), "prod passes")
+    expect("wiring: the digest set for every job", lambda: workflow_wiring(
+        workflow.replace("env:\n  AWS_REGION:", f"env:\n  TF_VAR_{IMAGE_VARIABLE}: x\n  AWS_REGION:", 1)), "for every job")
+    expect("wiring: dev's plan not given the digest", lambda: workflow_wiring(workflow.replace(dev_var, "")), f"not given {IMAGE_VARIABLE}")
+    expect("wiring: dev reads no digest", lambda: workflow_wiring(workflow.replace("scripts/release.py image-digest", "true")), "reads no image digest")
+    expect("wiring: a comment naming the digest is not a pass", lambda: workflow_wiring(
+        workflow.replace(dev_var, "").replace("  dev:\n", f"  dev:\n    # {dev_var}\n", 1)), f"not given {IMAGE_VARIABLE}")
+    expect("wiring: no prod job", lambda: workflow_wiring(workflow.replace("  prod:\n", "  prod_x:\n", 1)), "no 'prod' job")
+
+    # R1-a3: the digest dev plans with is exactly the image step's output, and that step is the one that reads it.
+    plan_env = "MYPAISA_ALERT_EMAIL }}\n          LAMBDA_IMAGE_DIGEST: " + DIGEST_FROM_IMAGE + "\n"
+    dev_steps = job_steps(workflow_jobs(workflow)[1].get("dev", ""))
+    keep_step = next((s for s in dev_steps if "scripts/release.py image-keep" in s), "")
+    creds_line = "      - uses: aws-actions/configure-aws-credentials@"
+    image_line = "      - name: The lambda image this commit built\n        id: image\n"
+    secrets_line = "      - name: The secrets plan touches no value put by hand\n"
+    no_keep = workflow.replace(keep_step + "\n", "", 1)
+    expect("wiring: the planted copies start from the real steps", lambda: _true(
+        workflow.count(plan_env) == 1 and bool(keep_step) and workflow.count(keep_step) == 1
+        and workflow.count(image_line) == 1 and workflow.count(secrets_line) == 1 and creds_line in workflow))
+    expect("wiring: dev plans on a digest from another step", lambda: workflow_wiring(
+        workflow.replace(plan_env, plan_env.replace("steps.image.", "steps.other."))), "plans sets LAMBDA_IMAGE_DIGEST")
+    expect("wiring: dev plans on a digest written in", lambda: workflow_wiring(
+        workflow.replace(plan_env, plan_env.replace(DIGEST_FROM_IMAGE, "sha256:" + "0" * 64))), "plans sets LAMBDA_IMAGE_DIGEST")
+    expect("wiring: 'id: image' on a step that reads no digest", lambda: workflow_wiring(
+        workflow.replace(image_line, image_line.replace("        id: image\n", ""))
+        .replace("      - uses: hashicorp/setup-terraform", "      - id: image\n        uses: hashicorp/setup-terraform", 1)),
+        "does not run release.py image-digest")
+    expect("wiring: two steps carry 'id: image'", lambda: workflow_wiring(
+        workflow.replace("      - uses: hashicorp/setup-terraform", "      - id: image\n        uses: hashicorp/setup-terraform", 1)),
+        "2 steps that carry 'id: image'")
+
+    # R1-a1: dev keeps the image it runs before its plan; no other job keeps one.
+    expect("wiring: dev keeps no image", lambda: workflow_wiring(no_keep), "0 steps that keep the image")
+    expect("wiring: dev keeps its image after the plan", lambda: workflow_wiring(
+        no_keep.replace(secrets_line, keep_step + "\n" + secrets_line, 1)), "before its plan")
+    expect("wiring: dev keeps its image before reading it", lambda: workflow_wiring(
+        no_keep.replace(image_line, keep_step + "\n" + image_line, 1)), "before the image-digest step")
+    expect("wiring: dev keeps its image under prod's tag", lambda: workflow_wiring(
+        workflow.replace(keep_step, keep_step.replace("--env dev", "--env prod"))), "not live-dev-")
+    expect("wiring: dev keeps an image from another step", lambda: workflow_wiring(
+        workflow.replace(keep_step, keep_step.replace("steps.image.", "steps.other."))), "keeps the image sets LAMBDA_IMAGE_DIGEST")
+    expect("wiring: prod keeps an image", lambda: workflow_wiring(
+        workflow.replace("      - name: Plan prod again", keep_step + "\n      - name: Plan prod again", 1)), "prod passes")
+
+    # R2-a2: the keep runs as mypaisa-ci-image, the CI role that pushes; the plan and all after it as ci-dev-deploy.
+    def dev_creds(role: str) -> str:
+        return next((s for s in dev_steps if CREDENTIALS_ACTION in s and f"role-to-assume: {role}\n" in s + "\n"), "")
+
+    image_creds, deploy_creds = dev_creds(CI_IMAGE_ROLE), dev_creds(DEV_DEPLOY_ROLE)
+    plan_line = "      - name: Plan dev-secrets and dev\n"
+    keep_name = "      - name: Keep the image dev will run\n"
+    keep_run = 'run: python3 scripts/release.py image-keep --env dev --sha "$SHA" --digest "$LAMBDA_IMAGE_DIGEST"'
+    pinned = "configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e"
+    expect("wiring: the planted R2 copies start from the real steps", lambda: _true(
+        bool(image_creds) and bool(deploy_creds) and workflow.count(image_creds) == 1 and workflow.count(deploy_creds) == 1
+        and workflow.count(plan_line) == 1 and keep_step.count(keep_name) == 1 and keep_step.count(keep_run) == 1
+        and pinned in image_creds and "unset-current-credentials: true" in deploy_creds
+        and "${{ github.run_id }}" in image_creds))
+    expect("wiring: dev keeps its image before any credentials", lambda: workflow_wiring(
+        no_keep.replace(image_creds, keep_step + "\n" + image_creds, 1)), "keeps its image as no role")
+    expect("wiring: dev keeps its image as ci-dev-deploy (round 1's shape)", lambda: workflow_wiring(
+        workflow.replace(image_creds + "\n", "", 1).replace(deploy_creds + "\n", "", 1)
+        .replace(keep_step, deploy_creds + "\n" + keep_step, 1)), f"keeps its image as {DEV_DEPLOY_ROLE}")
+    expect("wiring: dev's first credentials step assumes ci-dev-deploy", lambda: workflow_wiring(
+        workflow.replace(image_creds, image_creds.replace(CI_IMAGE_ROLE, DEV_DEPLOY_ROLE))), f"keeps its image as {DEV_DEPLOY_ROLE}")
+    expect("wiring: dev plans as ci-image (no ci-dev-deploy step)", lambda: workflow_wiring(
+        workflow.replace(deploy_creds + "\n", "", 1)), f"plans as {CI_IMAGE_ROLE}")
+    expect("wiring: dev's second credentials step assumes ci-image", lambda: workflow_wiring(
+        workflow.replace(deploy_creds, deploy_creds.replace(DEV_DEPLOY_ROLE, CI_IMAGE_ROLE))), f"plans as {CI_IMAGE_ROLE}")
+    expect("wiring: ci-dev-deploy taken over ci-image's session", lambda: workflow_wiring(
+        workflow.replace(deploy_creds, deploy_creds.replace("\n          unset-current-credentials: true", ""))),
+        "without unset-current-credentials")
+    expect("wiring: a role assumed after the plan", lambda: workflow_wiring(
+        workflow.replace(secrets_line, image_creds + "\n" + secrets_line, 1)), "another role after its plan")
+    expect("wiring: dev assumes a third role", lambda: workflow_wiring(
+        workflow.replace(image_creds, image_creds.replace(CI_IMAGE_ROLE, CI_IMAGE_ROLE.replace("ci-image", "ci-prod-deploy")))),
+        "mypaisa-ci-prod-deploy, not")
+    expect("wiring: ci-image's credentials action not pinned", lambda: workflow_wiring(
+        workflow.replace(image_creds, image_creds.replace(pinned, "configure-aws-credentials@v6"))), "not pinned to a commit")
+    expect("wiring: ci-image's session does not name the run", lambda: workflow_wiring(
+        workflow.replace(image_creds, image_creds.replace("-${{ github.run_id }}", ""))), "does not name the run")
+    expect("wiring: ci-dev-deploy chained from ci-image", lambda: workflow_wiring(
+        workflow.replace(deploy_creds, deploy_creds + "\n          role-chaining: true")), "sets role-chaining")
+    expect("wiring: ci-dev-deploy reuses ci-image's credentials", lambda: workflow_wiring(
+        workflow.replace(deploy_creds, deploy_creds + "\n          use-existing-credentials: true")), "sets use-existing-credentials")
+    expect("wiring: prod-plan assumes ci-image", lambda: workflow_wiring(
+        workflow.replace("role/mypaisa-ci-plan\n", "role/mypaisa-ci-image\n", 1)), "prod-plan passes")
+
+    # R2-a3: the image, keep and plan steps are never skipped or let fail; the keep's exit is the step's exit.
+    coe = "        continue-on-error: true\n"
+    expect("wiring: the image step may fail", lambda: workflow_wiring(
+        workflow.replace(image_line, image_line + coe, 1)), "carries continue-on-error")
+    expect("wiring: the keep step may fail", lambda: workflow_wiring(
+        workflow.replace(keep_step, keep_step.replace(keep_name, keep_name + coe), 1)), "carries continue-on-error")
+    expect("wiring: the plan step may fail", lambda: workflow_wiring(
+        workflow.replace(plan_line, plan_line + coe, 1)), "carries continue-on-error")
+    expect("wiring: the dev job may fail", lambda: workflow_wiring(
+        workflow.replace("    environment: dev\n", "    environment: dev\n    continue-on-error: true\n", 1)),
+        "carries continue-on-error")
+    skip = "        if: github.event_name == 'workflow_run'\n"
+    expect("wiring: the image step may be skipped", lambda: workflow_wiring(
+        workflow.replace(image_line, image_line + skip, 1)), "reads the image carries an 'if:'")
+    expect("wiring: the keep step may be skipped", lambda: workflow_wiring(
+        workflow.replace(keep_step, keep_step.replace(keep_name, keep_name + skip), 1)), "keeps the image carries an 'if:'")
+    expect("wiring: the keep step skipped by a quoted key", lambda: workflow_wiring(
+        workflow.replace(keep_step, keep_step.replace(keep_name, keep_name + "        \"if\": false\n"), 1)),
+        "keeps the image carries an 'if:'")
+    expect("wiring: the plan step may be skipped", lambda: workflow_wiring(
+        workflow.replace(plan_line, plan_line + skip, 1)), "plans carries an 'if:'")
+    expect("wiring: ci-image's credentials may be skipped", lambda: workflow_wiring(
+        workflow.replace(image_creds, image_creds.replace("        uses: aws-actions", skip + "        uses: aws-actions", 1))),
+        "takes ci-image's credentials carries an 'if:'")
+    expect("wiring: ci-dev-deploy's credentials may be skipped", lambda: workflow_wiring(
+        workflow.replace(deploy_creds, deploy_creds.replace("        uses: aws-actions", skip + "        uses: aws-actions", 1))),
+        "takes ci-dev-deploy's credentials carries an 'if:'")
+    expect("wiring: the keep's failure swallowed by '||'", lambda: workflow_wiring(
+        workflow.replace(keep_run, keep_run + " || true", 1)), "has '||' in its run")
+    expect("wiring: the keep's failure swallowed by '||' in a block", lambda: workflow_wiring(
+        workflow.replace(keep_run, "run: |\n          " + keep_run[5:] + " \\\n            || echo kept anyway", 1)),
+        "has '||' in its run")
+    expect("wiring: the keep does not start with release.py image-keep", lambda: workflow_wiring(
+        workflow.replace(keep_run, "run: echo keeping; " + keep_run[5:], 1)), "does not start with")
+    expect("wiring: the keep piped into another command", lambda: workflow_wiring(
+        workflow.replace(keep_run, keep_run + " | tee keep.log", 1)), "runs more than")
+    expect("wiring: the keep followed by '; true'", lambda: workflow_wiring(
+        workflow.replace(keep_run, keep_run + "; true", 1)), "runs more than")
+    expect("wiring: the keep followed by a second line", lambda: workflow_wiring(
+        workflow.replace(keep_run, "run: |\n          " + keep_run[5:] + "\n          true", 1)), "runs more than")
+    expect("wiring: the keep in a shell without -e", lambda: workflow_wiring(
+        workflow.replace(keep_run, "shell: bash {0}\n        " + keep_run, 1)), "picks its own shell")
+    expect("wiring: the keep as a block over two lines is one command", lambda: workflow_wiring(
+        workflow.replace(keep_run, "run: |\n          python3 scripts/release.py image-keep --env dev --sha \"$SHA\" \\\n"
+                         "            --digest \"$LAMBDA_IMAGE_DIGEST\"", 1)))
+
+    # R3-a5: an inline run: takes its continuation lines as YAML folds them, before the '||' and ';&|' tests.
+    expect("wiring: R3-a5 the keep's --digest continued on the next line with '|| true'", lambda: workflow_wiring(
+        workflow.replace(keep_run, keep_run + "\n          || true", 1)), "has '||' in its run")
+    expect("wiring: the keep continued on the next line with '; true'", lambda: workflow_wiring(
+        workflow.replace(keep_run, keep_run + "\n          ; true", 1)), "runs more than")
+    expect("wiring: the keep continued on the next line, plain, is one command", lambda: workflow_wiring(
+        workflow.replace(keep_run, keep_run.replace(" --digest", "\n          --digest"), 1)))
+    expect("step-run: a plain run folds its continuation lines", lambda: _true(
+        step_run('      - run: a --digest "$X"\n          || true\n\n') == 'a --digest "$X" || true'))
+    expect("step-run: a blank line inside a plain run is a newline", lambda: _true(
+        step_run("      - run: a\n\n          b\n") == "a\nb"))
+    expect("step-run: a single-quoted run folds, and '' is a quote", lambda: _true(
+        step_run("      - run: 'a ''b''\n          || c'\n") == "a 'b' || c"))
+    expect("step-run: a quoted run that does not close is refused",
+           lambda: step_run("      - run: 'a\n        id: x\n"), "does not close")
+    expect("step-run: a double-quoted run with an escape is refused", lambda: step_run('      - run: "a\\n|| true"\n'),
+           "holds an escape")
+
+    # R2-a2: CI's Images job never takes an image it did not push on trust.
+    reuse_sha, pushed, foreign = "a" * 40, good, "sha256:" + "d" * 64
+
+    def reuse(attempt: str, existing: str, fake: FakeGh | None = None, run_id: str = "7") -> str:
+        fake = fake if fake is not None else FakeGh()
+        return image_reuse("lambda", reuse_sha, "o/r", run_id, attempt, existing, fake, fake.fetch)
+
+    expect("image-reuse: not in ECR, first attempt: build", lambda: _true(reuse("1", "") == ""))
+    expect("image-reuse: not in ECR, a rerun: build", lambda: _true(reuse("2", "") == ""))
+    first = FakeGh()
+    expect("image-reuse: in ECR on the first attempt", lambda: reuse("1", pushed, first), "first attempt of a run never reuses")
+    expect("image-reuse: the first attempt refuses without asking GitHub", lambda: _true(
+        _refuses(lambda: reuse("1", pushed, first)) and first.calls == []))
+    expect("image-reuse: a rerun, the digest the earlier attempt recorded", lambda: _true(reuse("2", pushed) == pushed))
+    expect("image-reuse: a rerun, another digest in ECR", lambda: reuse("2", foreign), f"not {pushed}")
+    expect("image-reuse: a rerun, no recorded digest (fails closed)", lambda: reuse("2", pushed, FakeGh(artifacts=[])),
+           "no earlier attempt of run 7 recorded")
+    expect("image-reuse: a rerun, the record expired", lambda: reuse("2", pushed, FakeGh(artifacts=[art(expired=True)])), "expired")
+    expect("image-reuse: a rerun, records that disagree", lambda: reuse("2", pushed, FakeGh(
+        artifacts=[art(1), art(2)], zips={1: zipped({"lambda.txt": ref}), 2: zipped({"lambda.txt": ref.replace("c" * 64, "d" * 64)})})),
+        "2 different")
+    expect("image-reuse: a rerun, a record from another commit", lambda: reuse("2", pushed, FakeGh(artifacts=[art(made_from=other)])),
+           "made from bbbbbbbbbbbb")
+    def gh_down(_args: list[str]) -> Any:
+        raise Refused("gh api repos/o/r/actions/runs/7/artifacts failed: HTTP 403")
+
+    expect("image-reuse: a rerun, GitHub cannot be read", lambda: image_reuse(
+        "lambda", reuse_sha, "o/r", "7", "2", pushed, gh_down, FakeGh().fetch), "HTTP 403")
+    expect("image-reuse: ECR's digest unreadable", lambda: reuse("2", "null"), "cannot be read")
+    expect("image-reuse: not an attempt", lambda: reuse("0", ""), "not a run attempt")
+    expect("image-reuse: not a number", lambda: reuse("x", ""), "not a run attempt")
+    expect("image-reuse: not a run id", lambda: reuse("2", pushed, run_id="7; rm"), "not a run id")
+
+    try:
+        ci_text = CI_WORKFLOW.read_text()
+    except OSError as exc:
+        print(f"FAIL wiring: cannot read {CI_WORKFLOW}: {exc}", file=sys.stderr)
+        return 1
+    reuse_call = '--run-id "$RUN_ID" --attempt "$ATTEMPT" --existing "$existing"'
+    attempt_env = "          ATTEMPT: ${{ github.run_attempt }}\n"
+    upload_if = "      - if: steps.plan.outputs.push == 'true' && steps.existing.outputs.digest == ''\n        uses: actions/upload-artifact@"
+    build_if = "        if: steps.plan.outputs.build == 'true' && steps.existing.outputs.digest == ''\n        id: build\n"
+    existing_if = "        if: steps.plan.outputs.push == 'true'\n        id: existing\n"
+    reuse_head = "python3 scripts/release.py image-reuse"
+    dispatch = ('elif [ "$EVENT" = "workflow_dispatch" ] && [ "$REF" = "refs/heads/main" ]; then\n'
+                '            echo "build=true" >> "$GITHUB_OUTPUT"\n'
+                '            echo "push=false" >> "$GITHUB_OUTPUT"\n')
+    event_env = "          EVENT: ${{ github.event_name }}\n"
+    expect("ci-wiring: ci.yml as it is", lambda: ci_images_wiring(ci_text))
+    expect("ci-wiring: the planted copies start from the real Images job", lambda: _true(
+        all(ci_text.count(x) == 1 for x in (reuse_call, attempt_env, upload_if, build_if, existing_if, reuse_head,
+                                             PLAN_PUSH_IF, dispatch, event_env))
+        and ci_text.count("      actions: read\n") >= 1))
+    expect("ci-wiring: the old reuse that trusts any image", lambda: ci_images_wiring(
+        ci_text.replace("python3 scripts/release.py image-reuse", 'echo "digest=$existing" >> "$GITHUB_OUTPUT" #', 1)),
+        "does not ask release.py image-reuse")
+    expect("ci-wiring: a refused reuse swallowed", lambda: ci_images_wiring(
+        ci_text.replace(reuse_call, reuse_call + " || true", 1)), "has '||'")
+    expect("ci-wiring: the attempt not passed", lambda: ci_images_wiring(ci_text.replace(attempt_env, "", 1)),
+           "does not pass github.run_attempt")
+    expect("ci-wiring: a fixed attempt", lambda: ci_images_wiring(
+        ci_text.replace(attempt_env, attempt_env.replace("${{ github.run_attempt }}", "2"), 1)), "does not pass github.run_attempt")
+    expect("ci-wiring: the check may be skipped", lambda: ci_images_wiring(
+        ci_text.replace(existing_if, existing_if.replace("== 'true'", "== 'true' && github.run_attempt == '1'"), 1)),
+        "must run exactly when the job pushes")
+    expect("ci-wiring: the check may fail", lambda: ci_images_wiring(
+        ci_text.replace(existing_if, existing_if + "        continue-on-error: true\n", 1)), "carries continue-on-error")
+    expect("ci-wiring: a reused image built again", lambda: ci_images_wiring(
+        ci_text.replace(build_if, build_if.replace(" && steps.existing.outputs.digest == ''", ""), 1)),
+        "step that builds runs when")
+    expect("ci-wiring: a reused image's record uploaded again", lambda: ci_images_wiring(
+        ci_text.replace(upload_if, upload_if.replace(" && steps.existing.outputs.digest == ''", ""), 1)),
+        "step that uploads the digest runs when")
+    expect("ci-wiring: no right to read the run's artifacts", lambda: ci_images_wiring(
+        ci_text.replace("      id-token: write\n      # To read the image-digest-<target> artifact an earlier attempt of this run recorded.\n      actions: read\n",
+                        "      id-token: write\n", 1)), "cannot read its run's artifacts")
+
+    # R3-a4: the reuse's exit is the step's exit and release.py alone writes its digest, as the keep step is held. The
+    # reviewer's five copies first, then one for each check alone.
+    forged = '          echo "digest=sha256:' + "f" * 64 + '" >> "$GITHUB_OUTPUT"'
+    expect("ci-wiring: R3-a4 the reuse joined by '&& true', then a forged digest written", lambda: ci_images_wiring(
+        ci_text.replace(reuse_call, reuse_call + " && true\n" + forged, 1)), "writes GITHUB_OUTPUT itself")
+    expect("ci-wiring: R3-a4 set +e before the reuse", lambda: ci_images_wiring(
+        ci_text.replace(reuse_head, "set +e\n          " + reuse_head, 1)), "turns errexit off")
+    expect("ci-wiring: R3-a4 the reuse inside 'if ! ...; then echo; fi'", lambda: ci_images_wiring(
+        ci_text.replace(reuse_head, "if ! " + reuse_head, 1)
+        .replace(reuse_call, reuse_call + "; then echo refused; fi", 1)), "turns errexit off")
+    expect("ci-wiring: R3-a4 the existing step in 'shell: bash {0}'", lambda: ci_images_wiring(
+        ci_text.replace(existing_if, existing_if + "        shell: bash {0}\n", 1)), "picks its own shell")
+    expect("ci-wiring: R3-a4 '|| always()' on the build's if", lambda: ci_images_wiring(
+        ci_text.replace(build_if, build_if.replace("== ''\n", "== '' || always()\n", 1), 1)),
+        "step that builds runs when")
+    expect("ci-wiring: the reuse joined by '&& true'", lambda: ci_images_wiring(
+        ci_text.replace(reuse_call, reuse_call + " && true", 1)), "runs more than")
+    expect("ci-wiring: the reuse followed by '; true'", lambda: ci_images_wiring(
+        ci_text.replace(reuse_call, reuse_call + "; true", 1)), "runs more than")
+    expect("ci-wiring: the reuse inside 'if ...; then echo; fi', which exits 0 on a refusal", lambda: ci_images_wiring(
+        ci_text.replace(reuse_head, "if " + reuse_head, 1)
+        .replace(reuse_call, reuse_call + "; then echo reused; fi", 1)), "does not end with")
+    expect("ci-wiring: a second line after the reuse", lambda: ci_images_wiring(
+        ci_text.replace(reuse_call, reuse_call + "\n          true", 1)), "does not end with")
+    expect("ci-wiring: a trap that exits 0", lambda: ci_images_wiring(
+        ci_text.replace(reuse_head, "trap 'exit 0' EXIT\n          " + reuse_head, 1)), "turns errexit off")
+    expect("ci-wiring: the digest written before the reuse", lambda: ci_images_wiring(
+        ci_text.replace(reuse_head, forged.strip() + "\n          " + reuse_head, 1)), "writes GITHUB_OUTPUT itself")
+    expect("ci-wiring: '|| always()' on the upload's if", lambda: ci_images_wiring(
+        ci_text.replace(upload_if, upload_if.replace("== ''\n", "== '' || always()\n", 1), 1)),
+        "step that uploads the digest runs when")
+    expect("ci-wiring: the build's if with a clause in front of it", lambda: ci_images_wiring(
+        ci_text.replace(build_if, build_if.replace("if: steps.plan", "if: always() || steps.plan", 1), 1)),
+        "step that builds runs when")
+
+    # R3-a9: only a push to main pushes; a run started by hand on main builds without pushing.
+    expect("ci-wiring: R3-a9 the plan pushes on any event on main but a pull request (round 2's shape)",
+           lambda: ci_images_wiring(ci_text.replace(PLAN_PUSH_IF, PLAN_PUSH_IF.replace('= "push"', '!= "pull_request"'), 1)),
+           "only a push to main pushes")
+    expect("ci-wiring: a run started by hand that pushes", lambda: ci_images_wiring(
+        ci_text.replace(dispatch, dispatch.replace("push=false", "push=true"), 1)), "sets push=true other than once")
+    expect("ci-wiring: push written from a variable", lambda: ci_images_wiring(
+        ci_text.replace(dispatch, dispatch.replace("push=false", "push=$PUSH"), 1)), "sets push=true other than once")
+    expect("ci-wiring: the plan's EVENT not github.event_name", lambda: ci_images_wiring(
+        ci_text.replace(event_env, "          EVENT: push\n", 1)), "does not take EVENT")
+
+    # R4-a9: ci-image's credentials and the ECR sign-in are taken, and the build pushes, exactly when the job pushes.
+    creds_if = "      - if: steps.plan.outputs.push == 'true'\n        uses: aws-actions/configure-aws-credentials@"
+    login_if = ("      - if: steps.plan.outputs.push == 'true'\n        id: ecr\n"
+                "        uses: aws-actions/amazon-ecr-login@")
+    build_push = "          push: ${{ steps.plan.outputs.push == 'true' }}\n"
+    on_build = "steps.plan.outputs.build == 'true'"
+    expect("ci-wiring: R4-a9 the planted copies start from the real Images job", lambda: _true(
+        all(ci_text.count(x) == 1 for x in (creds_if, login_if, build_push))))
+    expect("ci-wiring: R4-a9 ci-image's credentials taken on build == 'true'", lambda: ci_images_wiring(
+        ci_text.replace(creds_if, creds_if.replace(EXISTING_IF, on_build), 1)),
+        "takes ci-image's credentials must run exactly when the job pushes")
+    expect("ci-wiring: R4-a9 the build's push: true", lambda: ci_images_wiring(
+        ci_text.replace(build_push, "          push: true\n", 1)), "build pushes other than exactly when")
+    expect("ci-wiring: the ECR sign-in on build == 'true'", lambda: ci_images_wiring(
+        ci_text.replace(login_if, login_if.replace(EXISTING_IF, on_build), 1)),
+        "signs in to ECR must run exactly when the job pushes")
+    expect("ci-wiring: ci-image's credentials with no if", lambda: ci_images_wiring(
+        ci_text.replace(creds_if, "      - uses: aws-actions/configure-aws-credentials@", 1)),
+        "takes ci-image's credentials must run exactly when the job pushes")
+    expect("ci-wiring: the ECR sign-in with '|| always()'", lambda: ci_images_wiring(
+        ci_text.replace(login_if, login_if.replace("== 'true'\n", "== 'true' || always()\n", 1), 1)),
+        "signs in to ECR must run exactly when the job pushes")
+    expect("ci-wiring: a second credentials step", lambda: ci_images_wiring(
+        ci_text.replace(login_if, creds_if + "x\n" + login_if, 1)), "2 steps that takes ci-image's credentials")
+    expect("ci-wiring: the build's push on build == 'true'", lambda: ci_images_wiring(
+        ci_text.replace(build_push, build_push.replace(EXISTING_IF, on_build), 1)),
+        "build pushes other than exactly when")
+    expect("ci-wiring: the build's push: left out", lambda: ci_images_wiring(ci_text.replace(build_push, "", 1)),
+           "build pushes other than exactly when")
+
     # The plan file itself.
     expect("load-plan: not a plan", lambda: _load_text('{"a": 1}'), "is not a plan")
     expect("load-plan: not JSON", lambda: _load_text("terraform [prod] show"), "cannot read the plan")
@@ -601,6 +1702,14 @@ def selftest() -> int:
         return 1
     print(f"release selftest: {len(cases)} cases, {refusals} of them refusals, all as expected")
     return 0
+
+
+def _refuses(fn: Callable[[], Any]) -> bool:
+    try:
+        fn()
+    except Refused:
+        return True
+    return False
 
 
 def _true(value: bool) -> bool:

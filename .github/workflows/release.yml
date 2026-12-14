@@ -7,9 +7,12 @@ name: Release
 # 1. Ready: CI passed on a push of this commit to main (the MA-25 gates, before any deploy job), and the commit
 #    changes something a release ships since the commit prod last ran. Nothing to ship: no job touches AWS, and
 #    Arun is asked nothing.
-# 2. Dev (ci-dev-deploy, environment dev): plan dev-secrets and dev to files, refuse a secrets plan that would touch
-#    an existing parameter's value, apply both files, publish each Lambda and move its live alias, then the smoke.
-#    A failed smoke moves dev's aliases back and stops the run before prod.
+# 2. Dev (environment dev): read the lambda image's digest from the image-digest-lambda artifact of the CI run on
+#    this very commit (MA-237, MA-347), and refuse to go on without one; as ci-image, the CI role that pushes, check
+#    that image is still in ECR and tag it live-dev-<sha>, which the lifecycle never expires (MA-109 review R1-a1,
+#    R2-a2); then as ci-dev-deploy plan dev-secrets and dev to files, dev with that digest; refuse a secrets plan that would touch an existing
+#    parameter's value, apply both files, publish each Lambda and move its live alias, then the smoke. A failed smoke moves dev's aliases back and
+#    stops the run before prod.
 # 3. Prod plan (ci-plan, read only, no approval): plan infra/prod and write the whole plan to this run's summary,
 #    with its digest, for Arun to read before he approves.
 # 4. Prod (ci-prod-deploy, environment prod: Arun approves; main only): plan infra/prod again and refuse it unless
@@ -19,9 +22,11 @@ name: Release
 #    alias back to the version it held before, and the run fails, which GitHub reports to Arun.
 #
 # The first run, in phase 0, ships no Lambda: it applies dev's and prod's empty stacks and runs the read-only smoke
-# against the placeholders (Arun, 24 Nov 2026). What later stories add here: the image digests, the same in dev and
-# prod (MA-237, MA-347); the wait for a green T2 on the model ids a release ships (MA-251); the owner told in the app
-# and by push, and the deploy's RunRecord (MA-347); the web app and TestFlight (MA-167); the api's smoke (MA-268).
+# against the placeholders (Arun, 24 Nov 2026). Dev takes the lambda image's digest since MA-347 (the Cognito
+# triggers); prod takes none until it has a pool (OQ-12), and release.py's selftest refuses a copy of this file that
+# gives one to any job but dev. What later stories add here: the same digest in prod (OQ-12); the wait for a green
+# T2 on the model ids a release ships (MA-251); the owner told in the app and by push, and the deploy's RunRecord
+# (MA-347); the web app and TestFlight (MA-167); the api's smoke (MA-268).
 #
 # No AWS key exists anywhere: every AWS step assumes a role through GitHub's OIDC token (infra/bootstrap/roles.tf).
 # Actions are pinned to commit SHAs; permissions are contents: read but where a job needs more; a deploy job is never
@@ -122,28 +127,77 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      # To read the image-digest-lambda artifact of the CI run on this commit.
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.ready.outputs.sha }}
           persist-credentials: false
+      # The lambda image CI's Images job pushed for this very commit (MA-237), by its digest, for dev's plan (MA-347):
+      # read from the artifact of the CI run that started this release, or of the newest CI run that passed on the
+      # commit when the release was started by hand. No run, no artifact, an expired or malformed one: the run stops
+      # here, before any credentials or plan.
+      - name: The lambda image this commit built
+        id: image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.ready.outputs.sha }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          args=(--target lambda --sha "$SHA" --repo "$REPO")
+          if [ -n "$RUN_ID" ]; then args+=(--run-id "$RUN_ID"); fi
+          python3 scripts/release.py image-digest "${args[@]}"
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      # The keep is a put-image, so it runs as mypaisa-ci-image, the CI role that pushes to the repository; dev's own
+      # role pushes nothing (MA-109 review R2-a2). ci-image trusts this job through its environment, dev, so any step of
+      # this job could assume it (Planned: MA-421; threat model F-N).
+      - name: Credentials to keep the image (mypaisa-ci-image)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::545595341442:role/mypaisa-ci-image
+          role-session-name: mypaisa-release-dev-image-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+      # The repository keeps only the last five lambda-<sha> images, so the one dev runs could expire under it (MA-109
+      # review R1-a1). Before the plan: the image must still be in ECR, or the run stops here; then it is tagged
+      # live-dev-<sha>, which a lifecycle rule keeps (infra/bootstrap/ecr.tf). The tags are immutable, so a rerun finds
+      # the tag on this same image and goes on; on another image, it stops. Prod keeps none until it takes a digest.
+      # One command, never skipped and never let fail (R2-a3): release.py's selftest refuses a copy that is.
+      - name: Keep the image dev will run
+        env:
+          SHA: ${{ needs.ready.outputs.sha }}
+          LAMBDA_IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+        run: python3 scripts/release.py image-keep --env dev --sha "$SHA" --digest "$LAMBDA_IMAGE_DIGEST"
+      # ci-image's session is dropped and dev's role taken afresh: the plan, the apply and the aliases run as it.
+      - name: Credentials for dev's plan and apply (mypaisa-ci-dev-deploy)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: arn:aws:iam::545595341442:role/mypaisa-ci-dev-deploy
           role-session-name: mypaisa-release-dev-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
+          unset-current-credentials: true
       - name: Plan dev-secrets and dev
         env:
           # The admin's address for the alarms' topic (MA-231): a secret, never in this public repository, and
           # sensitive in Terraform, so the plan shows it as (sensitive value).
           TF_VAR_alert_email: ${{ secrets.MYPAISA_ALERT_EMAIL }}
+          LAMBDA_IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
         run: |
+          if ! [[ "$LAMBDA_IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "no lambda image digest for dev's plan (got '$LAMBDA_IMAGE_DIGEST')" >&2
+            exit 1
+          fi
           for root in dev-secrets dev; do
-            infra/scripts/tf.sh "$root" plan -input=false -lock-timeout=300s -no-color -out="$RUNNER_TEMP/$root.tfplan"
+            # Only dev's root takes the image (the Cognito triggers' functions); the secrets root declares no variable
+            # for it, and prod takes none until it has a pool (OQ-12).
+            vars=()
+            if [ "$root" = dev ]; then vars=(-var "lambda_image_digest=$LAMBDA_IMAGE_DIGEST"); fi
+            infra/scripts/tf.sh "$root" plan -input=false -lock-timeout=300s -no-color "${vars[@]}" \
+              -out="$RUNNER_TEMP/$root.tfplan"
             infra/scripts/tf.sh "$root" show -json "$RUNNER_TEMP/$root.tfplan" > "$RUNNER_TEMP/$root.json"
             {
               echo "<details><summary>Plan: infra/$root</summary>"

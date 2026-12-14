@@ -248,8 +248,7 @@ owner's admin routes, MA-265, MA-266), `agent`,
 ingest that values holdings, documents, check-ins, the nightly views and
 Projection runs, the insight job), `stream` (the SSE stream on the api host, a FastAPI app on
 Uvicorn as a separate build target of the same Dockerfile through the Lambda
-Web Adapter 1.1, §19.5, MA-266), the
-authorizer and the Cognito triggers.
+Web Adapter 1.1, §19.5, MA-266), and the Cognito broker's triggers; no Lambda authorizer (`CurrentMember`).
 Nothing waits on anything else directly:
 your messages, MyPaisa's replies and every background job travel through SQS
 queues that retry them and keep what still fails (§19). The agent Lambda is
@@ -283,8 +282,8 @@ beside it, and say where a v3 entity now lives inside that structure.
 | Entity | Key fields | Notes |
 | --- | --- | --- |
 | **Portfolio** (household) | `id`, `name`, `base_ccy`, `created_by`, `budget_tokens_per_day` | The tenant. Every other item of the household lives in its partition, `PORTFOLIO#<id>`. Its `HOUSEHOLD` item holds the household's settings: the default growth rate and the property CAGR, each a percentage a year (MA-110, the key table below). |
-| **Member** | `portfolio_id`, `member_id`, `cognito_sub`, `display_name`, `role` (`owner` · `admin` · `member` · `viewer`; the owner is always an admin, MA-308), `share_detail` (let other members see my accounts), `prefs` (thresholds, quiet hours, ping budget, how often to be told things (MA-35), simple/technical; privacy mode is each device's own, not a pref, §2), `joined_at`, `invited_by`, `apple_sub?`, `google_sub?`, `google_email?`, `linked_at{}`, `status` (`active` · `paused` · `left`), `session_epoch` | A person, identified by their Apple or Google account (one or both, and passkeys), linked to one Cognito user (§4.5). One conversation with MyPaisa per member. Built so far (MA-27, MA-110): `member_id`, `role`, `share_detail` and `display_name`, which only the seed writes today; no member id starts with `system:` (§4.10). Built (MA-388): `joined_at`, stamped by the write service when it adds a member (`add_member`); Home orders the members by it, then by id. |
-| **Invite** | `portfolio_id`, `token`, `role`, `created_by`, `expires_at`, `used_by?` | Single use, 24-hour expiry, bound to one portfolio and role; opened as `https://dashboard.mypaisapp.com/join/<token>` (`dashboard-dev` for dev). |
+| **Member** | `portfolio_id`, `member_id`, `cognito_username?` (opaque, made from the member's first provider `sub`, §4.5), `display_name`, `role` (`owner` · `admin` · `member` · `viewer`; the owner is always an admin, MA-308), `share_detail` (let other members see my accounts), `prefs` (thresholds, quiet hours, ping budget, how often to be told things (MA-35), simple/technical; privacy mode is each device's own, not a pref, §2), `joined_at`, `invited_by`, `apple_sub?`, `google_sub?`, `google_email?`, `linked_at{}`, `webauthn_handle?` (32 random bytes, never the member's id or address), `status` (`active` · `paused` · `left`; `active` when absent), `session_epoch?` | A person, identified by their Apple or Google account (one or both, and passkeys), linked to one Cognito user whose immutable anchor is that first provider's `sub` (§4.5). The sign-in fields are Planned (MA-109, MA-75, MA-185, MA-416): a member written before them reads back `active`, with no epoch and no links. One conversation with MyPaisa per member. Built so far (MA-27, MA-110): `member_id`, `role`, `share_detail` and `display_name`, which only the seed writes today; no member id starts with `system:` (§4.10). Built (MA-388): `joined_at`, stamped by the write service when it adds a member (`add_member`); Home orders the members by it, then by id. |
+| **Invite** | `portfolio_id`, `token`, `role`, `created_by`, `expires_at`, `used_by?` | Single use, 24-hour expiry, bound to one portfolio and role; opened as `https://dashboard.mypaisapp.com/join#t=<token>` (`dashboard-dev` for dev). The token is 256 random bits, stored only as its SHA-256, and carried in the address's fragment, so it never reaches a server log, CloudFront or a `Referer` (§4.5). |
 | **Device** | `member_id`, `device_id`, `name`, `model`, `os`, `push_token?`, `push_env` (`sandbox` · `production`), `web_push?` (an installed web app's push subscription), `signed_in_at`, `last_seen_at` | One per signed-in iPhone, iPad or browser: the sender pushes to its token or its Web Push subscription when it has no fresh `Presence` (MA-170, §10); the owner signs it out (MA-102); the member signs it out from You (MA-172). |
 | **Presence** | `member_id`, `device_id`, `door` (`ios` · `web`), `stream_id`, `seen_at`, `expires_at` | One per open stream (§19.5), refreshed while it is open; push goes only to a device with no fresh presence. A TTL clears it. Replaces v3's `Connection`, which held a WebSocket connection. |
 | **StreamEvent** (the stream's event log) | `member_id`, `seq` (a per-member counter), `type` (`message` · `card` · `card_edit` · `checkin` · `records.changed` · `resync`), `payload`, `expires_at` (a TTL of at least seven days) | The member's stream log: the sender appends every finished message, card, check-in and record change in order; the stream sends what comes after `Last-Event-ID`, or `?after=` after a reload, and a door further behind than the log gets `resync` (§19.5). |
@@ -331,7 +330,7 @@ household's records need none: a kind's new version is data, and its views are
 rebuilt from the events (§4.8).
 
 **The keys** (built in MA-270, MA-27, MA-110 and MA-388, `backend/src/mypaisa_agent/registry/keys.py`).
-One table, `mypaisa-<env>-core`, with `pk` and `sk` and no secondary index. Four lookups come before the household is known, and none is keyed yet: a member by their Apple or Google `sub` at sign-in (MA-168, MA-185), a passkey by its credential id (MA-77, MA-185), an invite by its token on `/join/<token>` (MA-32), and the instruments and prices shared across households (the price stories MA-41, MA-207 and MA-42). Each lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index.
+One table, `mypaisa-<env>-core`, with `pk` and `sk` and no secondary index. Four lookups come before the household is known. The sign-in design (`docs/backend/auth-design.md`, 13 Dec 2026) keys three of them as items under lookup partitions of their own, in the table below (Planned): a member by their Apple or Google `sub` at sign-in (MA-185, MA-416; MA-168 for iOS), a passkey by its credential id (MA-185, MA-77), and a claim by its token (MA-416); an invite by its token on `/join#t=<token>` stays MA-32's to key, with the claim's single-use transaction. The instruments and prices shared across households (the price stories MA-41, MA-207 and MA-42) are not keyed yet. Each lookup names its key in its own story before it is built, as an item under a lookup partition or a secondary index. No email is ever a key.
 Every item of a household lives in its partition, `pk = PORTFOLIO#<portfolio>`,
 and its `sk` says what it is. A seq is ten digits and a kind's version six,
 zero-padded, so string order is number order; a day is ISO `YYYY-MM-DD` and a
@@ -348,8 +347,8 @@ chain.
 
 | `sk` | Item | Written |
 | --- | --- | --- |
-| `MEMBER#<member>` | A `Member`: role, `share_detail`, `display_name`, `joined_at` (MA-388) | Built (MA-110): the seed adds household-v5's members as the system, each with its audit row (`entity: member`), create only (`add_member`), which stamps `joined_at` (MA-388); Planned: MA-32 (the owner and invites), MA-168 and MA-185 (joining), MA-308 (the admin role), MA-102 (pausing and restoring), MA-172 (leaving) and MA-395 (a member's own `share_detail`, set in You); read by every service, and the role and `share_detail` decide every read |
-| `HOUSEHOLD` | The household's settings (`HouseholdSettings`, `domain/household.py`): `default_growth_pct` and `property_cagr_pct`, each a percentage a year from 0 to 100; no other `sk` begins with `H` | Built (MA-110): written once by the seed as the system, with its audit row (`entity: household`), create only (`set_household`); read by Assets (Built, MA-217): `services/assets.py` reads it with every Assets read, and a household without it is answered 503 `no_settings`; `default_growth_pct` is the rate of a record that takes an XIRR and has no dated flow, and `property_cagr_pct` is only named in Assets' words until a property's CAGR is worked out (MA-410) |
+| `MEMBER#<member>` | A `Member`: role, `share_detail`, `display_name`, `joined_at` (MA-388); Planned (MA-75, MA-185, MA-416): `status`, `session_epoch?`, `google_sub?`, `apple_sub?`, `cognito_username?`, `webauthn_handle?`, `linked_at?` | Built (MA-110): the seed adds household-v5's members as the system, each with its audit row (`entity: member`), create only (`add_member`), which stamps `joined_at` (MA-388); Planned: MA-32 (the owner and invites), MA-168 and MA-185 (joining), MA-308 (the admin role), MA-102 (pausing and restoring), MA-172 (leaving) and MA-395 (a member's own `share_detail`, set in You); read by every service, and the role and `share_detail` decide every read |
+| `HOUSEHOLD` | The household's settings (`HouseholdSettings`, `domain/household.py`): `default_growth_pct` and `property_cagr_pct`, each a percentage a year from 0 to 100; Planned (MA-417): `seeded_from` (`household-v5` or `owner`), the seed marker the laptop's stub mode reads (§17.3); no other `sk` begins with `H` | Built (MA-110): written once by the seed as the system, with its audit row (`entity: household`), create only (`set_household`); read by Assets (Built, MA-217): `services/assets.py` reads it with every Assets read, and a household without it is answered 503 `no_settings`; `default_growth_pct` is the rate of a record that takes an XIRR and has no dated flow, and `property_cagr_pct` is only named in Assets' words until a property's CAGR is worked out (MA-410) |
 | `FX#<day>` | One day's rates (`DayRates`, `domain/rates.py`): the units of INR, USD and EUR to £1 as exact decimals (the pound's own is 1), their source, and the close the figures are at when known; no other `sk` begins with `F` | Built (MA-388): written by the seed as the system from its file's `fx`, with its audit row (`entity: rates`), once a day, create only (`set_rates`); Home's services read the newest day, one `Query` newest first (`DynamoRates.latest`, `registry/records.py`); Planned: ECB's daily series (MA-22, H3) |
 | `KIND#<kind>#<version>` | One version of a `Kind` spec | `define_kind`, with its audit row; never rewritten |
 | `RECORD#<record>` | A `Record`, at its `version` | `register` (version 1), then each event moves it on by one |
@@ -365,6 +364,17 @@ chain.
 | `AUDITHEAD` | The chain's newest `hash`, `seq` and `ts` | moved by each audit row, only from the hash it was chained to |
 | `IDEMPOTENCY#<key>` | A request's key: the hash of what was asked, what it made, `expires_at` | one per change, in its transaction; a replay of the key is refused; Planned (MA-394): the same request gets back what it made, and another request under the same key is refused; kept at least 30 days; the table's TTL on `expires_at` (MA-393) clears it |
 
+The sign-in items live outside any household's partition, each under a lookup partition of its own, and are written in the same `TransactWriteItems` as the household's audit row (§4.5). All are Planned (`docs/backend/auth-design.md` §5.2). A secret value is never a key: a token, a nonce, a challenge, a session id and a credential id are keyed by their SHA-256.
+
+| `pk` | `sk` | Item | Written |
+| --- | --- | --- | --- |
+| `IDENTITY#<issuer>#<sub>` | `LINK` | Which member a provider account is: `portfolio_id`, `member_id`, `cognito_username`, `provider`, `linked_at`. The issuer is `https://accounts.google.com`, later `https://appleid.apple.com` | Planned (MA-416, MA-185): put with `attribute_not_exists(pk)` when a claim or an invite is redeemed, so one provider account never holds two members of one database; a second sign-in adds a second item for the same member (MA-77) |
+| `IDENTITY#cognito#<username>` | `LINK` | `portfolio_id`, `member_id` | Planned (MA-416): with the item above, for the bearer tokens of iOS (MA-168) |
+| `PASSKEY#<sha256 of the raw credential id>` | `PASSKEY` | `portfolio_id`, `member_id`, `credential_id`, `public_key`, `sign_count`, `rp_id`, `aaguid`, `transports`, `created_at`, `last_used_at` | Planned (MA-185): when a member adds a passkey, with `attribute_not_exists`; its count and last use move with each sign-in |
+| `PREAUTH#<sha256 of the pre-auth id>` | the purpose: `google_sign_in`, `claim`, `passkey_sign_in` or `passkey_register` | `nonce_hash` or `challenge_hash`, `created_at`, `expires_at` (10 minutes) | Planned (MA-185): one per nonce or challenge, consumed once by a conditional delete that matches the browser's pre-auth cookie, the value and the deadline |
+| `SESSION#<sha256 of the session id>` | `SESSION` | `portfolio_id`, `member_id`, `way` (`google`, `passkey`, or `stub` on the laptop), `created_at`, `last_seen_at`, `idle_until`, `label` (a coarse browser name), `expires_at` (30 days) | Planned (MA-185, MA-75, MA-172): at sign-in, with the `sign_in` audit row; deleted by sign-out, with the `sign_out` audit row |
+| `CLAIM#<sha256 of the token>` | `CLAIM` | `portfolio_id`, `member_id`, `email` (kept only until used), `created_by`, `created_at`, `expires_at` (30 minutes), `used_by?`, `used_at?` | Planned (MA-416): by the seed as the system, with its audit row; marked used once, in the transaction that links the member |
+
 A transaction is an event of type contribution, withdrawal, buy, sell,
 dividend, fee, interest, rent, repayment or prepayment. For the household's
 owner or an admin each question on the history is one `Query` on the household's
@@ -379,14 +389,16 @@ an event they may see. A day range runs from `<prefix><start>` to
 `<prefix><end>$`, since `$` sorts just after `#`. A `Scan` is refused in
 code. An `IDEMPOTENCY#` key is kept at least 30 days; the table's TTL on
 `expires_at` (MA-393) clears it (`IDEMPOTENCY_RETENTION` in
-`registry/uow.py`). Until MA-393 turns the TTL on, in Terraform and in the
-local stack's table, the keys are kept for good, which refuses a replay
-longer and costs nothing at this size. The same TTL attribute, `expires_at`,
+`registry/uow.py`). The TTL is on, in Terraform and in the local stack's
+table alike: built in code (`infra/modules/mypaisa/main.tf`,
+`scripts/local/aws.py`; `backend/tests/local/test_table_definition.py`); live
+on dev once the release applies it. The same TTL attribute, `expires_at`,
 also clears `Presence`, `StreamEvent`, `PendingAction`, `RunRecord` (90
-days, §9.1), `ChatTurn` (90 days) and `MessageSeen` items; Powertools'
-idempotency records must set `expiry_attr="expires_at"`. An `Invite`'s and
-a `ChangeRequest`'s `expires_at` is a deadline, and the TTL clears them only
-after it.
+days, §9.1), `ChatTurn` (90 days) and `MessageSeen` items, and the sign-in
+items `PREAUTH#`, `SESSION#` and `CLAIM#` (Planned, MA-185, MA-416); Powertools'
+idempotency records must set `expiry_attr="expires_at"`. An `Invite`'s,
+a `ChangeRequest`'s and a sign-in item's `expires_at` is a deadline the code
+checks, and the TTL clears them only after it.
 
 ### 4.2 Adding a holding, from the chat
 
@@ -476,20 +488,61 @@ member is it linked to, and which household is that member in.
 environment has its own Amazon Cognito user pool, `mypaisa-dev-users` and
 `mypaisa-prod-users` (Essentials plan, free under 10,000 monthly users), with
 one user per member: that member's Apple account, Google account and passkeys
-are all linked to the same Cognito user. Password sign-in and self sign-up are
-off, and a user is created only when someone joins through an invite.
+all lead to the same Cognito user. Password sign-in and self sign-up are
+off: no client allows a password flow, and the pools allow custom auth only. A
+user is created only when someone joins through an invite or is linked by a
+claim link (Claiming, below). The laptop has a pool of its own,
+`mypaisa-local-users`: real Cognito in dev's account, shared by every local
+database, so the laptop never holds dev's broker key (Arun, 13 Dec 2026,
+accepting every recommendation of `docs/backend/auth-design.md`: "Accept
+all"). Prod's pool, its Google web client and its broker key come with the
+first release that ships the web app to prod (MA-418). Dev's two pools and
+their broker keys are built in code (`infra/modules/mypaisa/cognito.tf`,
+`auth_lambda.tf`, `infra/modules/secrets/main.tf`; the cases in
+`scripts/infra_guard_check.py`); live on dev once the release applies it
+(MA-109).
+
+**The api checks every proof itself; Cognito vouches through a broker**
+(`docs/backend/auth-design.md`, 13 Dec 2026). Anyone with a client id can
+call Cognito's public `InitiateAuth` and `RespondToAuthChallenge`, so the
+trigger must be the boundary, and a trigger in AWS could not read the laptop's
+database anyway. The api checks the Google ID token, the Apple identity token
+or the passkey's WebAuthn assertion, finds the member through its own identity
+index (`IDENTITY#<issuer>#<sub>`, §4.1), and then starts Cognito's custom auth
+for that member's user. The Create trigger issues a fresh random challenge;
+the api answers it with an HMAC-SHA256, under that pool's broker key, over the
+pool, the client, the username, the challenge, the provider and the member's
+anchor `sub`; the Verify trigger recomputes it in constant time and checks the
+subject against the user's immutable anchor (`custom:google_sub`, or
+`custom:apple_sub`), and trusts nothing else the caller sends. Define issues
+tokens only after exactly one such answer, and gives an unknown user a fake
+challenge that Verify refuses. The broker key is one SecureString per pool
+(`/mypaisa-agent/dev/auth/broker_key` and `/mypaisa-agent/dev/auth/local_broker_key`),
+made with a write-only placeholder and put by Arun by hand; only that pool's
+trigger and its api read it, and the trigger fails closed on the placeholder.
+Cognito's own passkeys are not used, since a pool allows one relying party:
+passkeys stay in the api. Every sign-in route is under `/v1/auth/`, as every
+api route is versioned (`backend/CLAUDE.md`; Arun, 13 Dec 2026). The Google
+client ids, Apple's Services ID and the bundle id are public, so they live in
+reviewed code and Terraform, not in SSM; the SSM id parameters stay, unused,
+until Arun retires them (Arun, 13 Dec 2026, OQ-5, carried to Apple's Services ID and bundle id by section 9 of the agreed design,
+`docs/backend/auth-design.md`). The broker trigger is built in code
+(`backend/src/mypaisa_agent/handlers/cognito.py`, `identity/broker.py`;
+`backend/tests/unit/test_cognito_triggers.py`, `test_identity_broker.py`); live
+on dev once the release applies it (MA-109). The api's side is Planned
+(MA-185, MA-75), and so is dev's smoke of the triggers (MA-268).
 
 | Step | How |
 | --- | --- |
 | The buttons | The app shows Apple's and Google's own buttons, Apple's first, and nothing else. Sign in with Apple runs natively (`ASAuthorizationAppleIDProvider`, no name or email asked for); Google runs through Google's iOS SDK in the system's web sheet, with PKCE. |
-| The token | Before either sheet opens, the app asks the api for a one-time nonce (`/auth/nonce`); Apple's identity token (carrying the nonce's SHA-256) or Google's ID token (carrying the nonce) comes back. |
-| The exchange | The app posts the token to `/auth/apple` or `/auth/google`. The api finds the member that provider account (`sub`) is linked to and starts Cognito's custom auth for them; the verify trigger checks the token against Apple's or Google's published keys: issuer, audience (the app's bundle id for Apple, the environment's Google iOS client id for Google), expiry, an issue time under five minutes, the nonce, and no replay. Cognito then issues that member's tokens. |
-| An unknown account | An Apple or Google account linked to no member is refused, whatever its address, unless the request carries a valid invite token, from the app or from the web app's join page, which creates the member (Joining, below; a browser joins too: Arun, 2 Nov 2026, MA-301 e 1a, settled 23 Nov 2026). A paused member's sign-in is refused, with Apple, Google or a passkey alike, and they get one line and nothing else: "The household’s owner has paused your access to MyPaisa." Only the owner's Restore in the Admin center lets them back in (Arun, 29 Oct 2026, MA-102). A removed member's account is linked to no member any more, so their sign-in meets the same refusal as an unknown account, with no line of its own (Arun, 25 Nov 2026, MA-185). |
-| In a browser | The web app (§8.4) shows the same two buttons, through Sign in with Apple's JS (the environment's Services ID as the audience) and Google Identity Services (the environment's Google web client id), and a passkey: Apple's and Google's own buttons, and no link to the app, which comes by TestFlight invite (Arun, 25 Nov 2026, MA-185). The same `/auth/apple` and `/auth/google` exchange runs; no client secret is used. The api then sets an `HttpOnly`, `Secure`, `SameSite=Strict` session cookie for its own host, with five-minute access tokens behind it that page scripts never see. |
-| A passkey | A member adds one from You in the app (MA-77). In the app it answers the second check (below), never the sign-in screen, which shows Apple and Google only; in a browser it signs in to the web app. To sign in with it, the page asks `/auth/passkey/options` for a one-time WebAuthn challenge, the device signs it under Face ID or Touch ID, and the assertion goes to `/auth/passkey`; the api starts Cognito's custom auth for the member whose credential it is, and the verify trigger checks the signature against that credential's stored public key, the challenge, the origin and the relying-party id. The relying-party id is the environment's dashboard domain (`dashboard.mypaisapp.com`, `dashboard-dev.mypaisapp.com`): it is the web app's origin and serves the iOS app's association file, whose `webcredentials` entry lets one passkey work in both. MA-109 confirms it before anyone registers a passkey; changing it later strands every passkey made. In a browser the api then sets the same session cookie. |
-| A new device | Signing in on a device or a browser the member has not used before sends a push to their other devices and a card in their chat: "New sign-in to MyPaisa: an iPad, with Google, today at 19:41. Was this you?", with Yes, it was me and No, sign it out (which signs that device out). Until the member answers, Members and devices shows it as not confirmed, and the owner's chat gets one line with Open Admin center (MA-102, MA-76). |
-| On the device | Tokens live in the Keychain, this device only, readable after first unlock. Access tokens last five minutes and are refreshed in the background with the refresh token, which rotates on use. Each signed-in iPhone or iPad is a `Device` row with its name, model, last seen and push token. |
-| Every call | The api's authorizer checks the access token, the member's status and session epoch on every HTTP call and when a stream opens, and the open stream checks them again every 60 seconds (§19.5). Sign out everywhere and pause use Cognito's own calls (`AdminUserGlobalSignOut`, `AdminDisableUser`) together with the member's session epoch, so they take effect on the next request (MA-102); signing out one device deletes its `Device` row and revokes its refresh token. Restore, the owner's alone and behind the second check, enables the Cognito user again (`AdminEnableUser`), and the member signs in as before. The owner cannot pause their own account, since nobody else could restore it: when the owner's own phone is lost, they sign it out, or sign out everywhere, from another device (Arun, 29 Oct 2026, MA-102). |
+| The token | Before either sheet opens, the app asks the api for a one-time nonce (`/v1/auth/nonce`); Apple's identity token (carrying the nonce's SHA-256) or Google's ID token (carrying the nonce) comes back. |
+| The exchange | The app posts the token to `/v1/auth/apple` or `/v1/auth/google`. The api checks it itself against Apple's or Google's published keys: RS256 only, the issuer, exactly one audience per door (the app's bundle id for Apple, the environment's Google iOS client id for Google; a browser's own ids, below), expiry, an issue time under five minutes, and the nonce, which it consumes once with a conditional delete, so a replay is refused. It finds the member that provider account (`sub`) is linked to and runs the broker (above). Cognito then issues that member's tokens, which the app keeps (MA-168). |
+| An unknown account | An Apple or Google account linked to no member is refused, whatever its address, unless the request carries a valid invite token, from the app or from the web app's join page, which creates the member, or a valid claim token, which links a member who already exists (Joining and Claiming, below; a browser joins too: Arun, 2 Nov 2026, MA-301 e 1a, settled 23 Nov 2026). A paused member's sign-in is refused, with Apple, Google or a passkey alike, and they get one line and nothing else: "The household’s owner has paused your access to MyPaisa." Only the owner's Restore in the Admin center lets them back in (Arun, 29 Oct 2026, MA-102). A removed member's account is linked to no member any more, so their sign-in meets the same refusal as an unknown account, with no line of its own (Arun, 25 Nov 2026, MA-185). |
+| In a browser | The web app (§8.4) shows Google's own button (Google Identity Services, with the environment's Google web client id as its one audience) and a passkey, and no link to the app, which comes by TestFlight invite (Arun, 25 Nov 2026, MA-185). Sign in with Apple's JS (the environment's Services ID as the audience) joins first, as Apple's own button, once the Apple Developer membership exists (MA-162); until then its button is hidden, with a note on the picked board (Arun, 13 Dec 2026). The page gets a nonce bound to this browser by a short-lived pre-auth cookie, and the same `/v1/auth/google` exchange runs; no client secret is used. After the broker the api revokes the refresh token Cognito returned and drops all three tokens. The api keeps its own opaque session, `__Host-mp_session`, and no Cognito token ever reaches the browser: 32 random bytes in an `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/` cookie, stored only as its SHA-256 in a `SESSION#` item (§4.1), lasting 30 days at most and ending after 7 days unused (Arun, 13 Dec 2026). The web app and the api share one origin: CloudFront sends the dashboard's `/v1/*` to the api, so the web needs no CORS (§17.2). Every state-changing request must carry the environment's exact web origin and a JSON body, or it is refused. Planned (MA-185, MA-75). |
+| A passkey | A member adds one from You in the app (MA-77). In the app it answers the second check (below), never the sign-in screen, which shows Apple and Google only; in a browser it signs in to the web app, where it is offered once per browser, straight after the first Google sign-in there, with Not now remembered in that browser (MA-185), and adding it needs a sign-in under ten minutes old (Arun, 13 Dec 2026). To sign in with it, the page asks `/v1/auth/passkey/options` for a one-time WebAuthn challenge naming no credential, the device signs it under Face ID or Touch ID, and the assertion goes to `/v1/auth/passkey`; the api checks it itself against its own `PASSKEY#` item (§4.1): the signature against the stored public key, the challenge, consumed once, the exact origin, the relying-party id and user verification. It then runs the broker for the member whose credential it is. The relying-party id is the environment's dashboard domain (`dashboard.mypaisapp.com`, `dashboard-dev.mypaisapp.com`): it is the web app's origin and serves the iOS app's association file, whose `webcredentials` entry lets one passkey work in both. On the laptop it is `local.dashboard-dev.mypaisapp.com`, served over HTTPS on the standard port, 443 (Arun, 13 Dec 2026: "I want option A, but use https port, not 5173"), so a passkey made there stays apart from dev's. Both were settled on 13 Dec 2026, before anyone registered a passkey (MA-109); changing one later strands every passkey made under it. In a browser the api then sets the same session cookie. |
+| A new device | Signing in on a device or a browser the member has not used before sends a push to their other devices and a card in their chat: "New sign-in to MyPaisa: an iPad, with Google, today at 19:41. Was this you?", with Yes, it was me and No, sign it out (which signs that device out). Until the member answers, Members and devices shows it as not confirmed, and the owner's chat gets one line with Open Admin center (MA-102, MA-76). A browser's session item already records a coarse label ("Safari on a Mac") for that notice to read (MA-185). |
+| On the device | Tokens live in the Keychain, this device only, readable after first unlock. Access tokens last five minutes and are refreshed in the background with the refresh token, which rotates on use. Each signed-in iPhone or iPad is a `Device` row with its name, model, last seen and push token. This bearer path is MA-168's: a second path in `CurrentMember` checks the access token against the pool's published keys. |
+| Every call | The api's authorizer is `CurrentMember`, inside the api: there is no API Gateway authorizer, and if one is ever added its cache lives 0 seconds, so nothing is late (Planned, MA-75). In a browser it reads `__Host-mp_session`, the session's item (read consistently; one that is missing, past its 30 days or unused for 7 is refused), and the member's status and session epoch: a session made before the epoch has ended, a paused member gets the paused line, and a removed member meets the same refusal as an ended session. In the app it checks the access token instead (MA-168). It does this on every HTTP call and when a stream opens, and the open stream checks them again every 60 seconds (§19.5). Signing out of a browser deletes its session item, with an audit row. Sign out everywhere moves the member's session epoch, with an audit row, and once the app's tokens exist also calls Cognito's `AdminUserGlobalSignOut`; pause uses `AdminDisableUser` together with the member's status and epoch; so each takes effect on the next request (MA-102, MA-172). Signing out one device deletes its `Device` row and revokes its refresh token. Restore, the owner's alone and behind the second check, enables the Cognito user again (`AdminEnableUser`), and the member signs in as before. The owner cannot pause their own account, since nobody else could restore it: when the owner's own phone is lost, they sign it out, or sign out everywhere, from another device (Arun, 29 Oct 2026, MA-102). |
 
 **The second check** (MA-76, MA-102). Some actions need proof that the member
 is holding the device now: the admin actions (§8.3), from the Admin
@@ -511,7 +564,7 @@ five minutes old whose nonce is that challenge. The app's own Face ID lock
 
 **Joining.** The owner taps Invite in the Admin center (or types `/invite`,
 optionally `/invite viewer`). The api makes a one-time link,
-`https://dashboard.mypaisapp.com/join/<token>` (`dashboard-dev` for dev), single use,
+`https://dashboard.mypaisapp.com/join#t=<token>` (`dashboard-dev` for dev), single use,
 24-hour expiry, bound to this household and that role, and the owner sends it
 with iOS's share sheet. The invitee opens it on their own iPhone: the link
 opens MyPaisa, shows the invite ("Arun invited you to the Dutta household"),
@@ -520,19 +573,41 @@ then their setup of one question, how often to be told things (§8.4; the
 three-step setup is the owner's alone, MA-35 b1). Opened in a browser instead (a laptop, a phone
 without the app), the link is the web app's join page: the same invite, what a
 member can do, how long the link lasts, and Continue with Apple and Continue
-with Google, both live; either creates the member the same way, through the
-same `/auth/apple` or `/auth/google` exchange carrying the invite token, and the
+with Google, both live (Apple's once MA-162 lands; until then its button is
+hidden, Arun, 13 Dec 2026); either creates the member the same way, through the
+same `/v1/auth/apple` or `/v1/auth/google` exchange carrying the invite token, and the
 page then offers a passkey, never before the member exists: once per browser,
 straight after its first Apple or Google sign-in, Not now remembered there and You
 still offering it (Arun, 25 Nov 2026, MA-185). A used or expired
 link says so and offers "Already in the household? Sign in" (Arun, 2 Nov 2026,
 MA-301 e 1a; settled 23 Nov 2026: "Browser joins", which overturned "a browser
-never joins").
+never joins"). The token is 256 random bits, stored only as its SHA-256, and
+rides in the address's fragment, so it never reaches a server log, CloudFront
+or a `Referer`: the page reads it, removes it from the address bar at once and
+posts it (Arun, 13 Dec 2026).
 The owner removes a member from Members and devices in the Admin center.
+
+**Claiming** (MA-416, Planned). A member who already exists in a seeded
+database (household-v5, or the owner's own database on his laptop) is linked
+to their own Google account by a claim link the owner makes himself, on his
+own terminal (`scripts/local/stack.sh claim` on the laptop,
+`scripts/seed.sh claim dev` for dev): single use, 30 minutes, printed once as
+`https://local.dashboard-dev.mypaisapp.com/claim#t=<token>`
+(`https://dashboard-dev.mypaisapp.com/claim#t=<token>` on dev), and stored only
+as its SHA-256. The command needs an interactive terminal and is refused under
+Claude Code and its agents. The owner binds himself first: no claim for
+another member is made while the database's owner has no linked Google
+account. The member opens the link in their own browser profile and signs in
+with Google; the account's verified address must equal the one the owner gave,
+as a guard only, never as the key. One transaction marks the claim used, puts
+the identity items with `attribute_not_exists`, links the member and writes the
+`link` audit row, so one Google account never holds two members of one
+database and no member is claimed twice (Arun, 13 Dec 2026).
 
 **More than one way in** (MA-77). A member can add a second sign-in, Apple or
 Google, or a passkey, from You: already signed in, they complete the new
-provider's sign-in, and the api links that `sub` to their Cognito user. It
+provider's sign-in, and the api adds an identity item for that `sub` (§4.1)
+pointing at the same member, while their Cognito user keeps its first anchor. It
 needs no second check (Arun, 29 Oct 2026, MA-77): the new provider's fresh
 sign-in proves the new account, the link is an audit row, and the first
 sign-in with it on a device the member has not used before sends the
@@ -2254,7 +2329,8 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   `web/src/lib/stub/local-figures.test.ts`). The same file also seeds
   the Docker stack's owner database (`stack.sh seed --owner`, run by the
   owner alone, §17.1) through MA-110's seed, into the database MA-387 made. Home read from the api
-  (`pnpm dev:api`, MA-388) shows his figures on his laptop too, once he seeds his database again from a file whose
+  (`pnpm dev:api`, MA-388; Planned, MA-417: `pnpm dev` reads Home and Assets only from the api, and
+  `pnpm dev:api` and `pnpm dev:stub` go) shows his figures on his laptop too, once he seeds his database again from a file whose
   `fx` gives `as_of`, `source` and the pound's rates to the rupee, the dollar and the euro. In CI, `scripts/privacy_gate.py
   ci` runs in the Security job after its `selftest`: it refuses a tracked
   file under `.local/` or named `household-real*`, `household-local*` or
@@ -2299,14 +2375,21 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   formatting (GBP, INR, USD and EUR, rupees in lakh and crore, privacy masking) and the view
   models live in `web/src/lib/`, written once and imported by path by the iOS
   app's shell (§8.5).
-- **Sign-in** (MA-185): Sign in with Apple, Google or a passkey, as §4.5's
-  browser row; the api sets the `HttpOnly`, `Secure`, `SameSite=Strict` session
-  cookie for its own host (thirty days on a laptop), with five-minute access
-  tokens behind it; the dashboard and the api are the same site, so no token is
-  ever visible to page scripts, and the cookie reaches the stream on the api
-  host; CORS admits only that environment's dashboard (and `localhost` in
-  dev). The Admin center's actions need the second check (§4.5): a passkey or
-  a fresh sign-in.
+- **Sign-in** (MA-185): Google's own button and a passkey, as §4.5's browser
+  row, with Apple's own button first once MA-162 lands. The api keeps its own
+  opaque session, `__Host-mp_session`, and no Cognito token ever reaches the
+  browser: the cookie is `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`,
+  lasting 30 days at most and ending after 7 days unused. The web app and the
+  api share one origin, the dashboard's: on dev CloudFront sends `/v1/*` to the
+  api, and on the laptop Vite's proxy does, so the web needs no CORS at all,
+  and a state-changing request is refused unless its `Origin` is exactly the
+  environment's web origin and its body is JSON. Sign out of this browser
+  deletes its session; sign out everywhere moves the member's session epoch
+  (MA-172). Google's sign-in script is loaded only on `/sign-in` and `/claim`,
+  and the Content-Security-Policy admits `accounts.google.com/gsi/` for it and
+  nothing else of Google's. The Admin center's actions need the second check
+  (§4.5): a passkey or a fresh sign-in. Planned (MA-185, MA-75, MA-172;
+  `docs/backend/auth-design.md`, 13 Dec 2026).
 - **The PWA:** a manifest with the app icon, a service worker that caches the
   shell and nothing else (no figure is kept on a shared laptop), standalone
   display, and an install prompt only after a second visit. Web Push reaches an
@@ -2315,7 +2398,7 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
 - **One site, two jobs:** the dashboard also serves the iOS app's
   `apple-app-site-association` file (its `applinks` for the links, and its
   `webcredentials`, so a passkey made in the app signs in to the web app; §4.5), so an invite link
-  (`https://dashboard.mypaisapp.com/join/<token>`) or a link to a holding opens
+  (`https://dashboard.mypaisapp.com/join#t=<token>`) or a link to a holding opens
   the iOS app on a phone that has it, and the web page anywhere else (MA-73).
   The file is `web/static/.well-known/apple-app-site-association`, uploaded
   with `Content-Type: application/json`. There is no S3 error-page fallback:
@@ -2323,11 +2406,26 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   and leaves `/.well-known/` and every real file alone, so the association
   file is always served as itself (MA-229).
 - **Hosting:** S3 and CloudFront per environment, with the existing wildcard
-  certificate and strict security headers; the Content-Security-Policy carries
-  the hashes SvelteKit generates for its inline scripts, so it needs no
-  `unsafe-inline`; the static shell is public and holds no data; every figure
-  comes from the api, whose authorizer checks the session, the member's status
-  and session epoch on every call.
+  certificate (looked up by name; if it does not cover the dashboard, MyPaisa's
+  own certificate, Arun, 13 Dec 2026) and strict security headers; the
+  Content-Security-Policy carries the hashes SvelteKit generates for its inline
+  scripts, so it needs no `unsafe-inline`; the static shell is public and holds
+  no data. CloudFront sends `/v1/*` to the api with caching off, and the api
+  marks every `/v1` answer `no-store`, so no cached answer can carry one
+  member's session cookie to another (MA-73, MA-144, Planned). Every figure
+  comes from the api, whose `CurrentMember` checks the session, the member's
+  status and session epoch on every call (MA-75, Planned).
+- **The laptop's sign-in** (Planned: MA-417, MA-416): the stack signs in for
+  real against the laptop's own Cognito pool on
+  `https://local.dashboard-dev.mypaisapp.com`, on the standard HTTPS port, 443
+  (Arun, 13 Dec 2026: "I want option A, but use https port, not 5173"), with
+  the same `__Host-` cookie and passkeys as dev and apart from them; the owner
+  and the members of his database each sign in as themselves, linked by claim
+  links (§4.5). Automated tests and household-v5 get in through a stub mode
+  that cannot start on the owner's database, cannot reach AWS and is never in a
+  build (§17.3). On the laptop, sign-in, sign-out, Home and Assets have no stub
+  path, and Home and Assets read only the api (Arun, 13 Dec 2026: "ignore all
+  other stubbings for Login/Logout and Home and Assets page").
 - **Budgets:** INP at most 200 ms and LCP at most 2.5 s on a mid-range phone;
   60 fps scrolling; Playwright screenshots at 390 and 1440 in both themes when
   Arun asks for QA (MA-304, §17.4).
@@ -2483,8 +2581,10 @@ arrive": the sender's span and the door's event on the same trace.
 
 - **One standard.** Traces are OpenTelemetry. The AWS Lambda Layer for
   OpenTelemetry (the Application Signals build of the AWS Distro for
-  OpenTelemetry, Python) is unzipped into `/opt` in the container image,
-  because a container image cannot attach a layer, and every function runs
+  OpenTelemetry, Python) goes into `/opt` in the container image,
+  because a container image cannot attach a layer. Planned (MA-29): the layer
+  is not in the image yet (`Dockerfile` has no `/opt/otel-instrument`). Once it
+  is, every function runs
   with `AWS_LAMBDA_EXEC_WRAPPER=/opt/otel-instrument`, active tracing on,
   `OTEL_SERVICE_NAME` set to its handler (`mypaisa-<env>-api`, `-agent`,
   `-sender`, `-worker`, `-stream`) and `OTEL_RESOURCE_ATTRIBUTES` carrying
@@ -2492,6 +2592,10 @@ arrive": the sender's span and the door's event on the same trace.
   Transaction Search on, every span is kept in the `aws/spans` log group with
   W3C ids. At this volume there is no reason to sample, so nothing is: the
   one trace a month you need is never the one that was dropped.
+- **The broker triggers** (`mypaisa-dev-auth`, `mypaisa-dev-auth-local`,
+  MA-109) run with active tracing on, with no OpenTelemetry wrapper and no Application Signals policy until the `lambda` image carries the layer: the runtime exits on a wrapper that is missing, so neither
+  trigger could start (`scripts/infra_guard_check.py image` refuses an image
+  function that sets the wrapper while the `Dockerfile` has none).
 - **Powertools stays** for Logger, Metrics (the embedded metric format),
   idempotency and parameters. Its Tracer is not used: it is a wrapper on the
   X-Ray SDK, two tracers in one process trace twice, and the X-Ray SDK knows
@@ -2664,7 +2768,7 @@ trace id joining it to the rest; nothing paid is switched on for it.
 
 | Component | Watched through | Where it shows |
 | --- | --- | --- |
-| API Gateway | an access log in JSON (request id, trace id, route, status, latency, the member's hash from the authorizer, never a body), 14 days; `5XXError`, `4XXError`, `Latency`, `Count`; the stream route's integration latency | the today panel; the rejected-calls alarm |
+| API Gateway | an access log in JSON (request id, trace id, route, status, latency, never a body; there is no authorizer, so the access log carries no member hash), 14 days; `5XXError`, `4XXError`, `Latency`, `Count`; the stream route's integration latency | the today panel; the rejected-calls alarm |
 | Lambda | `Errors`, `Throttles`, `Duration`, `ConcurrentExecutions` (the stream's reserved concurrency near its cap); Application Signals' latency and faults per operation | the today panel; the error alarms. Lambda Insights is not used |
 | SQS | the age of the oldest message, the visible count, each dead-letter queue's depth | the queues panel; the queue alarms |
 | DynamoDB | throttled requests, system errors, consumed capacity (the on-demand cost line), the TTL deletes; prod's point-in-time recovery in the nightly drift check (MA-108) | the data panel |
@@ -2748,8 +2852,10 @@ Lambda, `mypaisa-dev-probe`, a zip with the same OpenTelemetry layer (version
 policies the module hands every function, and a `live` alias the release
 moves. It proved the tower on 24 Nov 2026: its calls in Application Signals
 and as spans in `aws/spans` within five minutes, and a forced error through
-its alarm and the composite to the topic. It goes when the first real
-function ships (MA-347) (Arun, 24 Nov 2026, MA-231).
+its alarm and the composite to the topic (Arun, 24 Nov 2026, MA-231). The
+probe is retired: dev sets `probe = false` (`infra/dev/main.tf`), and the next
+dev apply removes it, since the broker triggers are the first real functions
+(MA-109, MA-347).
 
 ### 9.10 The stories
 
@@ -2972,17 +3078,17 @@ pensions since 2024") are answered without a database running all month:
 | **Documents** | **S3 + Claude extraction (strict JSON, each field's source line and confidence; the extractor has no tools, §21.2); no OCR library** |
 | **The app** | **One app for iOS and iPadOS 26 (Liquid Glass): a React Native shell (bare React Native 0.88, the New Architecture, Hermes, TypeScript, no Expo, Swift Package Manager) with a native SwiftUI core in Swift 6, every piece a member looks at hosted through Fabric and fed one formatted JSON model (§8.5); Swift Charts; AuthenticationServices (Sign in with Apple, passkeys) and Google Sign-In for iOS; LocalAuthentication for the app lock; UserNotifications; VisionKit, PhotosUI and Quick Look for files; Jest for the shell, swift-format, XCUITest, snapshot and accessibility tests for the SwiftUI pieces, and a `PERFORMANCE.md` with its benches; TestFlight (§8, §17.4)** |
 | Charts | **Swift Charts in the app and shadcn-svelte's charts on LayerChart in the web app, from the engine's series; no image is drawn on the server** |
-| **Identity** | **Amazon Cognito (Essentials), one user pool per environment: Sign in with Apple and Google verified in custom-auth Lambdas, passkeys; five-minute access tokens in the Keychain** |
+| **Identity** | **Amazon Cognito (Essentials), one user pool per environment and one for the laptop: Sign in with Apple and Google and passkeys, each proof checked by the api, with Cognito vouching through a custom-auth broker at sign-in only; in a browser the api's own session, `__Host-mp_session`; five-minute access tokens in the Keychain (MA-168)** |
 | **Records** | **Kinds as data, records as documents, append-only events and materialised views in the one DynamoDB table, through a thin typed repository on Pydantic v2, `boto3` and `mypy-boto3-dynamodb` with `TransactWriteUnit` (§4.8, MA-265; no DocumentDB); one write service for the chat's Confirm and the correction in place (§4.10); nightly Parquet exports read with DuckDB (§11.1)** |
 | **Wealth maths** | **`wealth/`: XIRR, CAGR, accrual, loan schedules, the budget and the Projection, deterministic then Monte Carlo, with the old tracker's tested cases as golden fixtures (§6)** |
-| Runtime | Lambda container image, arm64; **handlers `api` (FastAPI on `Mangum`, MA-266), `agent`, `sender`, `worker` (each job by its type), `stream` (FastAPI on Uvicorn as a separate build target of the same Dockerfile, through the Lambda Web Adapter 1.1, MA-229, MA-266), the authorizer and the Cognito triggers** |
+| Runtime | Lambda container image, arm64; **handlers `api` (FastAPI on `Mangum`, MA-266), `agent`, `sender`, `worker` (each job by its type), `stream` (FastAPI on Uvicorn as a separate build target of the same Dockerfile, through the Lambda Web Adapter 1.1, MA-229, MA-266), and the Cognito broker's triggers; no Lambda authorizer (`CurrentMember`)** |
 | **Delivery to the doors** | **SSE on the api host: the sender appends to each member's stream log, the stream sends it to every open door, and Apple push (HTTP/2 with a token key) and Web Push reach a device with no fresh presence (§19.5)** |
 | **Queues** | **SQS: a FIFO queue in (one lane per member), a FIFO queue out (one lane per member), a work queue for background jobs, and a dead-letter queue behind each, with alarms and replay (§19)** |
 | Scheduling, storage, secrets, infra, CI | EventBridge Scheduler, DynamoDB + S3, SSM, Terraform only, GitHub Actions with OIDC; **dev and prod as two isolated copies in one account (§17)** |
 | **The web app** | **A SvelteKit 3 PWA in `web/` (Svelte 5 runes, adapter-static; Tailwind CSS 4 over MyPaisa DS v1's tokens, shadcn-svelte on bits-ui, TanStack Query, Table, Virtual and Form, LayerChart, the shared motion in Motion 14; MA-229) with the chat, the dashboard and the Admin center at desktop and phone width; svelte-check, eslint, vitest and Playwright; on S3 + CloudFront at `dashboard(-dev).mypaisapp.com`, which also serves the iOS app's apple-app-site-association file (§8.4)** |
 | **Endpoints** | **API Gateway at `api(-dev).mypaisapp.com`, with the stream, `/v1/stream`, on the same host (§19.5); scheduled Lambdas have no public endpoint** |
 | **Local** | **The whole app on the laptop, its stand-ins in Docker (MA-387): AWS's own DynamoDB Local, ElasticMQ for SQS, a moto server for S3, SNS and SSM, the OpenTelemetry Collector with Jaeger, WireMock for the price feeds and the api's own `stream` image; the handlers behind one local ASGI app with SSE, the SvelteKit dev server, the iOS simulator, and a scripted agent that replays recorded conversations (§17.1)** |
-| **Observability** | **OpenTelemetry on every Lambda (the AWS Lambda Layer for OpenTelemetry unzipped into the image), X-Ray with Transaction Search and Application Signals, CloudWatch's generative AI views for the model and tool spans; Powertools Logger and Metrics, not its Tracer; one trace from the door to the model and back, with the correlation keys on every line and span; one CloudWatch dashboard and the alarms per environment; `RunRecord` and `AuditEvent` in DynamoDB behind Activity and Audit at every door (§9)** |
+| **Observability** | **OpenTelemetry on every Lambda (the AWS Lambda Layer for OpenTelemetry, to be unzipped into the image by MA-29; not in it yet), X-Ray with Transaction Search and Application Signals, CloudWatch's generative AI views for the model and tool spans; Powertools Logger and Metrics, not its Tracer; one trace from the door to the model and back, with the correlation keys on every line and span; one CloudWatch dashboard and the alarms per environment; `RunRecord` and `AuditEvent` in DynamoDB behind Activity and Audit at every door (§9)** |
 | **Caps and alerts** | **The app's meters and steps (§14); Cost Explorer read once a day for the AWS meter; AWS Budgets at £75 as the backstop; SNS `mypaisa-<env>-admin-alerts` for the admin's email** |
 | **Orchestration (phase 13)** | **Step Functions for the daily run; an EventBridge custom bus, `mypaisa-<env>-events`, between the agents (§18)** |
 | **Design and diagrams** | **Lucidchart on the AWS 2024 shapes, generated by `docs/design/lucid/gen_aws_architecture.py`; explainer pages as claude.ai artifacts; the app's boards drawn in the repo (`docs/design/`), git their only record (MA-296), and each design round reviewed as a private Claude Artifact (MA-260), in MyPaisa DS v1, "Warm ledger" (MA-101), on Liquid Glass (MA-161)** |
@@ -3086,10 +3192,20 @@ data out; a red-team suite proves it on every change (§21.2, §21.3). The
 doors render a reply as plain text and card fields, with no remote image and
 no link the reply invents.
 
-The web app keeps v2's browser rules (§8.4): the session cookie is `HttpOnly`,
-`Secure`, `SameSite=Strict`, set by the api for its own host; CORS admits only
-that environment's dashboard; responses carry a strict Content-Security-Policy,
-with SvelteKit's script hashes; the service worker caches the shell only. The
+The web app keeps v2's browser rules (§8.4), hardened by the security review of
+13 Dec 2026 (Planned, MA-185, MA-75): the api keeps its own opaque session,
+`__Host-mp_session`, and no Cognito token ever reaches the browser. The cookie
+is `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`, and its `__Host-` prefix
+stops a sibling host from setting or shadowing it; the session id is 32 random
+bytes, stored only as its SHA-256, and lasts 30 days at most and 7 days unused.
+The web app and the api share one origin, so the web needs no CORS; every
+state-changing request needs the environment's exact `Origin` and a JSON body,
+which refuses a sibling host on `mypaisapp.com` (the old tracker included)
+that `SameSite` alone would let through; the api never sends
+`Clear-Site-Data: "cookies"`, which would clear the whole domain; `/docs` is
+served only on the laptop. Responses carry a strict Content-Security-Policy,
+with SvelteKit's script hashes and Google's sign-in script alone admitted from
+outside; the service worker caches the shell only. The
 cookie is never widened to `.mypaisapp.com` while the apex still serves the
 old tracker (until the cutover of phase 9, §11). The stream on the api host
 re-checks the member's status and session epoch every 60 seconds, so a
@@ -3104,16 +3220,21 @@ an admin (MA-308), and only through the write service, which validates and
 audits it (§4.10); plan items and saved assumptions likewise only from an
 admin. Adding and deleting have no route outside the chat.
 
-The iOS app adds: identity is Cognito's, one pool per environment (§4.5). Apple's
-and Google's identity tokens are verified in Cognito's custom-auth Lambdas
-against the providers' published keys (issuer, audience, expiry, an issue time
-under five minutes, the api's one-time nonce, replay refused) and mapped to a
-member through the `sub` linked to their Cognito user, never by address;
-passkeys are WebAuthn, checked in the same custom auth, with the
-environment's dashboard domain as the relying-party id, fixed before anyone
-registers (§4.5). Tokens live in the Keychain, this device only; access tokens
-last five minutes; refresh tokens rotate; the api's authorizer checks the
-token, the member's status and session epoch on every call and when a stream
+Identity is Cognito's, one pool per environment and one for the laptop
+(§4.5), used at sign-in only. The api verifies Apple's and Google's identity
+tokens itself against the providers' published keys (RS256 only, issuer,
+exactly one audience per door, expiry, an issue time under five minutes, the
+api's one-time nonce consumed once, so a replay is refused) and maps them to a
+member through its own identity index on the provider's `sub`, never by
+address; passkeys are WebAuthn, checked by the api against its own stored
+credential, with the environment's dashboard domain as the relying-party id,
+fixed before anyone registers (§4.5). Cognito's custom-auth triggers check no
+token: they check only the api's HMAC, under the pool's broker key, over a
+challenge Cognito itself issued, and that the subject is the user's immutable
+anchor, because Cognito's sign-in calls are public. All of this is Planned
+(MA-109, MA-185). The iOS app adds: tokens live in the Keychain, this device only; access tokens
+last five minutes; refresh tokens rotate; the api's `CurrentMember` checks the
+token (MA-168), the member's status and session epoch on every call and when a stream
 opens, and the stream again every 60 seconds; tokens from one environment are
 refused by the other. The second
 check is a fresh, server-verified Sign in with Apple, passkey or Google
@@ -3127,7 +3248,8 @@ screen would show. The audit log is append-only and hash-chained.
 The two environments share one AWS account and are kept apart by IAM: every
 Lambda role reaches only its own environment's resources; the developer's role
 works in dev and an explicit deny keeps it out of anything tagged `env=prod`;
-prod changes only through CI from `main`, after approval (§17). An optional
+prod changes only through CI from `main`, after approval (§17). That holds only
+for work done through those roles. On 13 Dec 2026 the laptop's AWS CLI was found signed in as the account's root user, which cannot assume a role, so the developer role's guards never applied to the laptop's work; Arun: retire root first, before any apply of the sign-in work (MA-415). Root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`. Root's retirement is in progress, not done (`infra/README.md`, "The first time"): until step 0, `agent-toolkit` holds root's keys and agents and the AWS MCP act as root; until step 7, root's keys stay on the laptop. An optional
 seven-layer AWS VPC enterprise lockdown and three-way `aws:SourceVpce` Data
 Perimeter across `dev` and `prod` (`MA-283`, `MA-284`; `docs/RESEARCH.md` §9)
 is designed and costed across five options — Option 3 (Lean Zero-Trust VPC:
@@ -3149,7 +3271,7 @@ need a framework/Agent setup to do Security/Vulnerability using the best skills/
 to be done locally done my dedicated agents"). The web app and the API are held to OWASP ASVS 5.0 at Level 2, the iOS
 app to OWASP MASVS 2.x at the L1 profile, the agent to the OWASP Top 10 for LLM Applications 2025 and for Agentic
 Applications 2026, and the AWS account to the CIS AWS Foundations Benchmark. `docs/security/threat-model.md` lists the
-assets, the nine trust boundaries and the first findings (one Jira task), each row marked built or planned;
+assets, the thirteen trust boundaries and the findings (the first pass's, one Jira task, MA-366; the sign-in review's of 13 Dec 2026, F-A to F-M), each row marked built or planned;
 `docs/security/standards-map.md` says what checks each standard today; `docs/security/scanner-gaps.md` says what the
 scanners miss. The deterministic scans run in CI on every PR (§17.4); the agent passes run on the laptop, through
 `/sec-check`, only on Arun's yes, and Swift is analysed only there (MA-166). The threat model is updated in the same
@@ -3389,7 +3511,7 @@ a daily digest instead.
 | The kill switch's name | `/pause` and `/resume` (Arun, 24 Oct 2026, MA-35) | One word everyone already uses for stopping. Two things share it: `/pause` is the household's kill switch, a flag every scheduled run checks first (§2, §7); the Admin center's Pause of a member disables that person's sign-in through Cognito and signs them out until the owner restores them (MA-102, §4.5) |
 | Admins | Several admins; the owner is always one and alone grants or takes back the role, in the chat with Confirm, the second check and an audit row; only admins add, correct and delete, and every other member views only, their own preferences aside (MA-308, 2 Nov 2026; it supersedes "there is only 1 admin", 25 Oct 2026) | Arun, 2 Nov 2026: "Only admins can do all these. Others users can view only."; each change still has its Confirm, second check where it applies, and audit row |
 | Money in any currency | Each position has one currency; an amount typed in another is never saved as it is: MyPaisa names the holding's currency and asks for the amount that arrived, or offers the ECB rate as a marked estimate; the original amount, rate and source are kept on the transaction (MA-156, 24 Oct 2026) | Rupees are never recorded as pounds; the number stays the member's or the engine's, never Claude's |
-| Identity | Amazon Cognito from day one, one user pool per environment: Sign in with Apple and Google (custom auth over their identity tokens) and passkeys linked to one user per member; invites by one-time link; replaces the earlier "Cognito only later" (MA-106, 24 Oct 2026) and Telegram's sign-in (MA-161, 25 Oct 2026) | No passwords; one identity however you arrive; sign-out, pause and MFA come built in; free at this scale |
+| Identity | Amazon Cognito from day one, one user pool per environment and one for the laptop: Sign in with Apple and Google and passkeys linked to one user per member, each proof checked by the api, which Cognito vouches for through a custom-auth broker at sign-in only (Arun, 13 Dec 2026); invites by one-time link; replaces the earlier "Cognito only later" (MA-106, 24 Oct 2026) and Telegram's sign-in (MA-161, 25 Oct 2026) | No passwords; one identity however you arrive; sign-out, pause and MFA come built in; free at this scale |
 | Tenancy | Household as the tenant, accounts per member, isolation in code with tests | Finances are managed per member; the household view is a sum, not a shared pot |
 | Claude access | The Anthropic API, through a Console organisation linked to the Max or Team plan so its monthly API credit pays for the calls; one workspace per environment with its own spend limit; the key in SSM | Same per-token prices as Bedrock, no model-access form, the server tools and Batches come with it, and the plan's credit makes the model free at this volume |
 | Web search | Anthropic's server-side web search and fetch | Citations built in; one fewer key to manage |
@@ -3398,7 +3520,7 @@ a daily digest instead.
 | Conversation | Guided flows with buttons, one question per message, `ask_user` and a `PendingAction` row per open flow, keyed by flow id, with a day's expiry; Confirm before every write; a plan with one Confirm for multi-record changes | A layman answers taps, not forms; nothing is saved by surprise |
 | Audit | An append-only, hash-chained `AuditEvent` in the same transaction as every record change; an Audit page and `get_audit` | A change without an audit row cannot happen; the chain shows an edited audit row, and MA-397 anchors the chain so a re-chained rewrite shows too (Planned) |
 | Observability | A `RunRecord` per run of every Lambda, with tokens and cost from the API's own counts; one OpenTelemetry trace from the door through the queues and the agent to the model and back, continued by every hop and never sampled; the AWS Lambda Layer for OpenTelemetry in the image, Transaction Search and Application Signals; model and tool spans in the open GenAI conventions, with no prompt, reply, figure or name in CloudWatch; Powertools for logs and metrics, not its Tracer; sixteen metrics, one dashboard per environment; alarms to the chat; an Activity page (§9; MA-230, 26 Oct 2026) | What the agent did and spent is visible without opening the AWS console, a message can be followed from the tap to the push, and the watching costs about £2.50 a month |
-| App sessions | In the web app, v2's `HttpOnly`, `SameSite=Strict` session cookie on the api's host. In the iOS app, Cognito tokens in the Keychain, this device only; five-minute access tokens, rotating refresh tokens; a `Device` row per signed-in device; the api's authorizer checks token, status and epoch on every call and when a stream opens, and the stream again every 60 seconds; the second check a fresh, server-verified assertion | Sign-out and pause take effect on the next request; nothing a lost phone holds outlives a sign-out |
+| App sessions | In the web app, the api's own opaque session, `__Host-mp_session` (`HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`), on the dashboard's own origin, whose `/v1/*` CloudFront sends to the api; no Cognito token reaches the browser (Arun, 13 Dec 2026). In the iOS app, Cognito tokens in the Keychain, this device only; five-minute access tokens, rotating refresh tokens; a `Device` row per signed-in device; the api's authorizer checks token, status and epoch on every call and when a stream opens, and the stream again every 60 seconds; the second check a fresh, server-verified assertion | Sign-out and pause take effect on the next request; nothing a lost phone holds outlives a sign-out |
 | Apple and Google sign-in | Native Sign in with Apple and Google's iOS SDK, one Google iOS client per environment; a second sign-in added from You while signed in | One identity per member across Apple, Google and passkeys; Apple's own button first, as its guidelines ask of an app that offers Google |
 | Environments | One AWS account, every component twice (`mypaisa-dev-*`, `mypaisa-prod-*`), isolated by IAM and tags by default (with an optional seven-layer VPC and three-way `aws:SourceVpce` Data Perimeter decided last after phase 15, MA-283, MA-284; `docs/RESEARCH.md` §9); separate app builds (MyPaisa Dev, MyPaisa), Claude keys and SSM paths; dev holds synthetic data, prod starts empty (§17) | Arun's choice (24 Oct 2026): one account to run, two environments that cannot touch each other |
 | Claude budget | The agents' allowance is the Max 20x plan's $200 monthly credit across prod and dev ($160 and $40 by default, each a ceiling an admin moves); AWS and others have their own cap (£50); every step, action and alert route set in the Admin center (§14.2); a ladder steps down at 85% and 95% and stops at 100%, with guards per member, per day and per run; the Console workspace limit is the hard backstop (§14.1, MA-112) | Arun's budget (24 Oct 2026); MyPaisa degrades to templates rather than going silent, and a runaway loop cannot spend a month |
@@ -3414,7 +3536,7 @@ a daily digest instead.
 | Check-ins | Commitments and check-ins, decided by code with no LLM; the card shows exactly what a tap writes, so the tap is the Confirm, with Undo; several due at once on one card; autopay assumed and listed in a weekly digest (§4.9) | No forms and no nagging: the records stay current at about ten notifications a week |
 | Budget | Statements categorised (the merchant memory, then Haiku) plus a check-in on the 1st; a statement is routine and needs no second check, while the Excel history importer keeps its own (§4.9, §11) | Actuals without typing, and nothing counted twice |
 | Projection | Code computes and the AI drives: returns shrunk toward priors by how much history there is, salary growth blended with the country's prior, inflation by country, each currency's drift against GBP from the inflation gap, deterministic then Monte Carlo, each run stored; plan items and saved assumptions an admin's alone (§6) | A wealth forecast from the household's actual numbers; every Projection figure comes from code and can be reproduced |
-| Live delivery | SSE on the api host at both doors, with a per-member event log for resume and push only where no stream is open, replacing the API Gateway WebSocket and its `live` host; a spike proves it first (§19.5) | The session cookie reaches the api host; one stream carries replies, cards, check-ins and record changes |
+| Live delivery | SSE from the api at both doors (the iOS app on `api(-dev)`, the web app on its own origin through CloudFront's `/v1/*`), with a per-member event log for resume and push only where no stream is open, replacing the API Gateway WebSocket and its `live` host; a spike proves it first (§19.5) | The web app's session cookie travels with its own origin's `/v1/*` calls, the stream's included; one stream carries replies, cards, check-ins and record changes |
 | Documentation | Confluence (space mypaisaa-agent) is the readable copy of the plan: generated from the trace, PLAN, ARCHITECTURE, the roadmap, the decision records and the boards in the repo by `scripts/confluence_docs.py`, published through the Atlassian MCP, and checked with the other records by `scripts/plan_sync.py`; every story's estimate and every phase's dates live in `docs/roadmap.json`, and each phase epic's due date in Jira is its target end; each story names the code that builds it (MA-228) | Arun, 26 Oct 2026: the plan, Jira, the designs, the documents and the code stay the same and do not drift; one source for each fact, every copy generated from it and checked |
 | UI and app stack | The web app on Smart Clearance's stack: SvelteKit 3, Tailwind CSS 4 over the Warm ledger tokens, shadcn-svelte on bits-ui, TanStack Query, Table, Virtual and Form, LayerChart, Motion. The iOS shell on bong-panjika's: React Native 0.88, TanStack Query on the shared query definitions, Reanimated, with every pixel SwiftUI. Each at its latest; Swift Package Manager from day one; the api a REST API so the stream can stream (MA-229, 26 Oct 2026) | Arun: "Go with the latest and greatest ... for UI, I want what we used for Smart Clearance and bong-panjika, Tanstack, shadcn-ui, tailwind CSS"; two stacks already proven in his projects, one data layer for both doors |
 | Charts | 1a Monzo Pulse at every door (Swift Charts in the iOS app, LayerChart in the web app; §8.1, §8.4), on Warm ledger's audited `tokens.css` colours: plain-language takeaway first, Fritsch-Carlson monotone cubic splines with warm coral wash and double-ring endpoint beacon, sculpted capsule meters with vertical 100%-plan ticks and `▲`/`▼` words, zero-spine diverging cashflow drivers, and touch/pointer scrub callouts masked in privacy mode (MA-295, picked 30 Oct 2026; MA-56) | Arun, 30 Oct 2026: livelier dashboard graphs and charts conforming to Apple's HIG and Monzo's mobile and modular web craft, without adding unmeasured colours or losing 25%-brightness legibility |
@@ -3429,10 +3551,10 @@ a daily digest instead.
 - The Monzo fund's exact name and ISIN (factsheet in the app); whether the holdings sit in the Stocks & Shares ISA or a general account; the Monzo platform fee on your plan.
 - Whether yfinance returns history for the fund's `0P…L` id; otherwise which page becomes the daily source.
 - Whether Twelve Data's free tier serves LSE and Xetra daily closes (if so, EODHD is not needed); answered by the source-comparison report in the first weeks of phase 5, since it sits second in the London chain from day one.
-- A Google iOS client per environment, created in the Google Cloud Console for the app's bundle id (an iOS client has no secret); the consent screen needs only the basic profile and email scopes, so no Google verification review applies. Its id goes into that environment's SSM path after the apply that made the parameter (MA-143, MA-109).
+- A Google iOS client per environment, created in the Google Cloud Console for the app's bundle id (an iOS client has no secret); the consent screen needs only the basic profile and email scopes, so no Google verification review applies. Its id goes in reviewed code and Terraform, not SSM, since it is public (Arun, 13 Dec 2026, OQ-5; MA-143, MA-109).
 - The Apple Developer Program at $99 a year (MA-162): needed for Sign in with Apple, push and TestFlight.
 - "Duo" in Arun's request is read as a foldable or two-panel Apple device; the layouts follow width, so any such device is covered (§8.1).
-- The passkey relying-party id for each environment: the dashboard's domain is the plan (§4.5); MA-109 confirms it before anyone registers a passkey.
+- Settled 13 Dec 2026 (MA-109, `docs/backend/auth-design.md` OQ-3): the passkeys' relying-party id is `dashboard-dev.mypaisapp.com` on dev and `local.dashboard-dev.mypaisapp.com` on the laptop; prod's, `dashboard.mypaisapp.com`, comes with prod's pool (MA-418).
 - The oldest device the household uses: iOS and iPadOS 26 need an iPhone 11 or later (an iPhone XS or XR cannot run the app); a household device older than that needs a decision before MA-165 sets the deployment target.
 - Whether Claude spend should ever go past the plan's $200 credit (a full £200 is about $260; the extra needs a card).
 - The day the plan's API credit renews each month, so the ceiling's cycle starts on it; and whether to buy Console credits if the prod ceiling is ever raised past what the $200 credit covers with dev's share taken out (§14.1).
@@ -3482,7 +3604,19 @@ shared between the two except the account, the DNS zone and the certificate.
 **Kept apart by IAM, not by trust.** Each Lambda's role names only its own
 environment's resources. The developer's role works in dev; an explicit deny
 keeps it out of anything tagged `env=prod`, so a slip on a laptop cannot read
-or change the household's data. The developer role's one exception to its
+or change the household's data. That holds only for work done through the
+developer role. On 13 Dec 2026 the laptop's AWS CLI was found signed in as the account's root user, which cannot assume a role, so the developer role's guards never applied to the laptop's work; Arun: retire root first, before any apply of the sign-in work (MA-415). MA-415
+gives the owner one IAM user, `mypaisa-owner`, with MFA and no access key (the
+CLI signs in with `aws login`); the owner may assume the developer role, the
+agents' read-only role and `mypaisa-admin`, each with MFA. Agents and the AWS
+MCP use the read-only role (`mypaisa-dev-agent-readonly`); the laptop's api has
+a narrow role of its own (`mypaisa-dev-local-api`, §17.3); and there is
+`mypaisa-admin`, the break-glass role (`AdministratorAccess`, MFA required,
+one hour, used only to apply `infra/bootstrap`, assumable by `mypaisa-owner` with MFA in the last hour, from its CLI sign-in on this laptop or its console session). Root applies bootstrap, gives the owner his password and MFA
+device in the console, deletes its own access keys, and is kept for the tasks
+only root can do (`infra/README.md`, "Bootstrap after MA-415" and "The first
+time"). The roles are in `infra/bootstrap/roles.tf`, applied before any dev
+apply. Root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`. Root's retirement is in progress, not done (`infra/README.md`, "The first time"): until step 0, `agent-toolkit` holds root's keys and agents and the AWS MCP act as root; until step 7, root's keys stay on the laptop. The developer role's one exception to its
 `env=prod` deny is `ssm:PutParameter` on `/mypaisa-agent/prod/*`, for Arun to
 put prod's secret values by hand; it never reads, decrypts, deletes or tags a
 prod parameter, and Claude never runs it (Arun, 24 Nov 2026, MA-26). The
@@ -3533,21 +3667,26 @@ their dead-letter queues are written by hand in
 Terraform makes the queues. `stack.sh check` reads only: it proves each
 service answers and runs the chat journey, matched to its own message,
 through them, and it refuses while the owner's database (below) is up.
-Sign-in, Claude and push are not simulated:
-the sign-in stub and the scripted agent below stand in, and IAM and
-throughput limits are first met on dev. Before MA-387 the default was a moto
+Claude and push are not simulated: the scripted agent below stands in, and
+IAM and throughput limits are first met on dev. Sign-in is not simulated
+either: in Cognito mode the laptop signs in against real Cognito in AWS, its
+own pool, and only stub mode, for automated tests on household-v5, stands in
+(§17.3; Planned, MA-417). Before MA-387 the default was a moto
 server in the same process, with no Docker; that mode stays
 (`scripts/local/run.py`), and the backend's tests of the local app run that
 way. The handlers run behind one local ASGI app,
 the SSE stream included; the SvelteKit dev server; the iOS simulator pointed at
-localhost; and a localhost-only sign-in stub, compiled out of every deployed
-build. The agent runs either against the dev Claude key or in a scripted mode
+localhost; and, in stub mode only, a sign-in stub on `http://localhost:5173`
+whose route and code live in `scripts/local/`, never in `backend/src` or a web
+build (§17.3). The agent runs either against the dev Claude key or in a scripted mode
 that replays recorded conversations, which UI work, the end-to-end tests and
 parity with the prototype use. Until phase 1 builds the real handlers, the
 stack carries stand-ins for the chat api and the stream in `scripts/local/`,
 on the wire of §19, which MA-30 and MA-31 replace. The same code also runs against dev in AWS: the
-MyPaisa Dev build on the simulator or a device against `api-dev`, the web app
-from `localhost` against `api-dev`, and the dev Cognito pool for sign-in.
+MyPaisa Dev build on the simulator or a device against `api-dev`. The web app
+on the laptop does not sign in to dev: it signs in to the local api on its own
+origin, `https://local.dashboard-dev.mypaisapp.com`, against the laptop's own
+pool, `mypaisa-local-users`, never dev's (§17.3).
 
 **Data.** The seed (MA-110) writes one illustrative household of every kind,
 in the UK and India, from household-v5 (`docs/design/figures/household-v5.json`),
@@ -3635,30 +3774,93 @@ wealth tracker's Terraform (`wealth-tracker/infra/terraform/dns/`, its own
 state). MyPaisa looks them up by name and creates only its own four records (`api` and `dashboard`, each for dev and prod); the
 apex keeps serving the old tracker until the cutover of phase 9 (MA-97), when it
 redirects to `dashboard.mypaisapp.com` and the zone moves into this repo.
+The laptop's own name, `local.dashboard-dev.mypaisapp.com`, is in no DNS: the
+owner's `/etc/hosts` points it at 127.0.0.1, and a certificate made on the
+laptop serves it on port 443 (Planned, MA-417; §17.3).
 
 | Name | What | dev | prod |
 | --- | --- | --- | --- |
-| API | API Gateway custom domain: `/auth/nonce`, `/auth/apple`, `/auth/google`, `/auth/passkey/options`, `/auth/passkey`, `/v1/chat/...`, `/v1/...` (data, GET), `PATCH /v1/records/{id}` (a correction in place, §4.10), `/v1/admin/...`, `/v1/devices`, `/v1/uploads`, and `/v1/stream` (SSE to both doors, §19.5) | `api-dev.mypaisapp.com` | `api.mypaisapp.com` |
-| Sign-in | No domain of its own: the app and the web app sign in through the api's `/auth/*` routes, which call Cognito's API; the passkeys' relying party is the dashboard's domain (§4.5) | (`dashboard-dev.mypaisapp.com`) | (`dashboard.mypaisapp.com`) |
-| Dashboard | S3 + CloudFront: the web app (a SvelteKit PWA with the chat), the iOS app's `apple-app-site-association` file and the invite page; no data | `dashboard-dev.mypaisapp.com` | `dashboard.mypaisapp.com` |
+| API | API Gateway custom domain: the sign-in routes under `/v1/auth/` (`config`, `nonce`, `apple`, `google`, `claims/peek`, `passkey/options`, `passkey`, `passkey/register/options`, `passkey/register`, `sign-out`; §4.5), throttled by method in the REST API's stage settings at 5 requests a second with a burst of 10 (Planned, MA-144), `/v1/chat/...`, `/v1/...` (data, GET), `PATCH /v1/records/{id}` (a correction in place, §4.10), `/v1/admin/...`, `/v1/devices`, `/v1/uploads`, and `/v1/stream` (SSE to both doors, §19.5) | `api-dev.mypaisapp.com` | `api.mypaisapp.com` |
+| Sign-in | No domain of its own: the app and the web app sign in through the api's `/v1/auth/*` routes, which check each proof and call Cognito's API; the passkeys' relying party is the dashboard's domain, and the laptop's is its own name (§4.5) | (`dashboard-dev.mypaisapp.com`) | (`dashboard.mypaisapp.com`) |
+| Dashboard | S3 + CloudFront: the web app (a SvelteKit PWA with the chat), the iOS app's `apple-app-site-association` file and the invite page; no data. CloudFront also sends `/v1/*` to the api, with caching off, so the web app and the api share one origin (Planned, MA-73, MA-144) | `dashboard-dev.mypaisapp.com` | `dashboard.mypaisapp.com` |
 
 The scheduled Lambdas (the price refreshers, the check-ins, the nightly
-views) have no public address. Both doors call only `api` over HTTPS, the stream included; the
-web app shares its site, so its `SameSite=Strict` session cookie travels with
-its calls and its stream. The `live` and `console` hosts of v3 are gone.
+views) have no public address. The iOS app calls `api` directly over HTTPS,
+the stream included. The web app calls `/v1/*` on its own origin, the
+dashboard, which CloudFront forwards to `api` (Arun, 13 Dec 2026, accepting
+the design's same origin), so its `__Host-mp_session` cookie travels with its
+calls on one host and the web needs no CORS; `api-dev` and `api` stay for the
+iOS app. The web app's stream is to come the same way once MA-30 builds it;
+whether CloudFront passes SSE through unbuffered is not yet verified (the
+security review of 13 Dec 2026) and is MA-30's to prove. The `live` and
+`console` hosts of v3 are gone.
 
 ### 17.3 Identity
 
 §4.5 and §13 hold the detail. In short: one Cognito user pool per environment,
-Essentials plan; one user per member, with their Apple account, Google account
-and passkeys linked to it; Apple's and Google's identity tokens verified by
-custom-auth Lambda triggers; five-minute access tokens and rotating refresh
-tokens in the Keychain; in a browser, the session cookie on the api's host,
-which also opens the stream; passkeys whose relying party is the dashboard's
-domain; the second check a fresh, server-verified assertion; sign-out of a
-device or everywhere and pause through Cognito and the member's session epoch,
-which the open stream re-checks every 60 seconds (MA-102, §19.5). Built in
-phase 1, so every later piece starts signed in (MA-109).
+Essentials plan, and one for the laptop, `mypaisa-local-users`, each used at
+sign-in only; one user per member, with their Apple account, Google account
+and passkeys leading to it; Apple's and Google's identity tokens and the
+passkeys verified by the api itself, and the custom-auth Lambda triggers
+checking only the api's broker HMAC and the user's immutable anchor; the
+Google client ids, Apple's Services ID and the bundle id in reviewed code and
+Terraform, not in SSM, since they are public (Arun, 13 Dec 2026, OQ-5, carried to Apple's Services ID and bundle id by section 9 of the agreed design);
+five-minute access tokens and rotating refresh tokens in the Keychain
+(MA-168); in a browser, the api keeps its own opaque session,
+`__Host-mp_session`, and no Cognito token ever reaches the browser, on the
+dashboard's origin, which also opens the stream; passkeys whose relying party
+is the dashboard's domain; the second check a fresh, server-verified
+assertion; sign-out of a browser by deleting its session, and sign-out
+everywhere and pause through the member's session epoch and Cognito, which
+the open stream re-checks every 60 seconds (MA-102, MA-172, §19.5). Built in
+phase 1, so every later piece starts signed in (MA-109). The broker trigger,
+the pools and their keys are built in code
+(`backend/src/mypaisa_agent/handlers/cognito.py`, `identity/broker.py`,
+`infra/modules/mypaisa/cognito.tf`, `auth_lambda.tf`,
+`infra/modules/secrets/main.tf`; `backend/tests/unit/test_cognito_triggers.py`,
+`test_identity_broker.py`, the cases in `scripts/infra_guard_check.py`); live on
+dev once the release applies it (MA-109). The rest is Planned
+(`docs/backend/auth-design.md`, agreed by Arun on 13 Dec 2026: "Accept all").
+
+**The laptop** (Planned: MA-417, MA-416, MA-415). The same code runs on the
+laptop against real Cognito in AWS, the laptop's own pool, never an emulator
+(Arun, 12 and 13 Dec 2026). The stack starts three ways:
+
+| Command | Database | Sign-in | AWS credentials in the api container | Who may run it |
+| --- | --- | --- | --- | --- |
+| `scripts/local/stack.sh up` | household-v5 | stub mode (`MYPAISA_LOCAL_AUTH=stub`) on `http://localhost:5173`: `POST /v1/auth/local` makes a real session item for a household-v5 member, with no Cognito | none, ever | anyone: agents, tests, CI, QA |
+| `stack.sh up --cognito` | household-v5 | Cognito mode against `mypaisa-local-users` on `https://local.dashboard-dev.mypaisapp.com` (port 443); no stub route | the local api role's, for one hour | the owner alone (an interactive terminal; refused under Claude Code) |
+| `stack.sh up --owner` | the owner's | Cognito mode, as above | as above | the owner alone |
+
+Stub mode starts only when every one of these holds, and otherwise refuses to
+start: the environment is `local` and DynamoDB is on loopback; the household
+carries household-v5's seed marker (`seeded_from`, §4.1); the database is not
+the owner's volume; and the container holds no AWS credentials and no Cognito
+setting. Its route and its code live in `scripts/local/`, never in
+`backend/src`, so no deployed image carries them (lesson 62). Five planted
+tests prove the walls: stub mode refuses a table without the marker; Cognito
+mode answers the stub route 404 and the old `Bearer local.<id>` 401; dev's
+smoke finds no stub route; no web build carries the stub (counted after a
+known string, with a planted file); and deployed settings refuse a plain-HTTP
+cookie, while no route the shipped app builds is the stub's.
+
+The local api's role, `mypaisa-dev-local-api`, is assumed from the developer
+role, with no MFA condition of its own: role-chained credentials carry none,
+and the developer role's MFA covers it. It lasts one hour, and may only
+create, read and confirm users in
+`mypaisa-local-users` (named by its ARN) and read that pool's broker key: no
+DynamoDB, no S3, no other pool, under dev's permissions boundary
+(`infra/modules/mypaisa/local_api_role.tf`, built in MA-109 (#214) with the pools;
+live on dev once the release applies it). Its credentials go into the api
+container's environment only, and MyPaisa writes them nowhere, though the AWS
+CLI caches credentials from `aws configure export-credentials` in
+`~/.aws/cli/cache` for up to their hour; the api refuses to start in Cognito mode unless AWS says it is running as that
+role; root, or any other identity, is refused. Cognito's sign-in calls are public, so
+an ordinary sign-in needs no IAM at all; only redeeming a claim does.
+
+On AWS dev, `dashboard-dev.mypaisapp.com` serves the web app and `/v1/*`
+reaches the api's Lambda through CloudFront (Planned: MA-266, MA-144, MA-73),
+and a member signs in there the same way.
 
 ### 17.4 Delivery
 
@@ -3687,14 +3889,14 @@ resource (`.claude/rules/aws-changes.md`).
 | iOS native gates (L4) | every PR touching `ios/` native Swift or `cards/` (run on the laptop), and before each TestFlight upload (MA-166) | on the laptop before every PR that touches `ios/`, with no GitHub Actions job for it and no macOS minutes (MA-166, Arun, 26 Nov 2026; the ubuntu `ios-shell` job runs only Jest, tsc, eslint, prettier and the Metro bundle through `scripts/ios_gates.sh --no-xcode`), by `scripts/ios_gates.sh`: swift-format, build, XCTest and XCUITest (including `⌘*` keyboard shortcuts) on the simulator, snapshot tests (iPhone and iPad, light and dark, Large and AX5), the accessibility audit (MA-166), and on Arun's yes `scripts/security_scan.sh sast` and `ios` for the Swift and the Release app (MA-363); locally on Apple Silicon at £0/month (`scripts/maestro_local.py`, MA-273, `docs/RESEARCH.md` §8), the full multi-simulator Maestro E2E matrix across all four width sub-bands, `xcrun simctl` and Local File Provider Face ID / APNs / Universal Links / Photos / Files / offline flows, and `--mode dev-live` X-Ray trace verification; the performance benches of §8.5 on the phone before a release |
 | Evals (L3 & L5) | every PR; live when it changes a prompt, a tool, a guard, the agent loop, the model routing, a kind template or the SDK; the full suite on a model-id change | T0: the recorded conversations replayed through the agent loop and its guards, and the coverage check; T1: the affected cases live in the `evals` workspace, three trials each, within $10 a run and $30 a month, a run stopped by its cap marked incomplete; T2: every case five times on the new model (§21.3; MA-246, MA-250, MA-251) |
 | Plan | every PR from this repository touching `infra/` | `terraform plan` for `infra/dev` and `infra/prod` with `ci-plan`, posted on the PR by a job that holds no AWS role; the secrets roots are planned only by the laptop (dev) and the release (prod; MA-25, MA-107) |
-| Build & image scan | merge to `main`; a PR that changes the Dockerfile, `.dockerignore` or the backend's lock | CI's `Images` job builds the Lambda images once, natively for `linux/arm64` on GitHub's `ubuntu-24.04-arm` runner, free and unlimited for a public repository (Arun, 24 Nov 2026: "MA-237, can we do the builds on Github ? We are public now"): the Dockerfile's `lambda` and `stream` targets, with BuildKit's layer cache; on a push to `main` it pushes each to ECR as `lambda-<sha>` and `stream-<sha>` (immutable tags, a plain single-platform manifest with no attestations, ECR Basic Scanning on push) through `mypaisa-ci-image`, and writes their digests to the run's summary and an `image-digest-<target>` artifact; a PR builds them without pushing and assumes no role; `trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed` joins on both images (MA-267); the same immutable `sha256` digest goes to both environments (MA-237, MA-347) |
+| Build & image scan | merge to `main`; a PR that changes the Dockerfile, `.dockerignore` or the backend's lock (a PR, and a run started by hand on `main`, build without pushing; only a push to `main` pushes, MA-109 review R3-a9) | CI's `Images` job builds the Lambda images once, natively for `linux/arm64` on GitHub's `ubuntu-24.04-arm` runner, free and unlimited for a public repository (Arun, 24 Nov 2026: "MA-237, can we do the builds on Github ? We are public now"): the Dockerfile's `lambda` and `stream` targets, with BuildKit's layer cache; on a push to `main` it pushes each to ECR as `lambda-<sha>` and `stream-<sha>` (immutable tags, a plain single-platform manifest with no attestations, ECR Basic Scanning on push) through `mypaisa-ci-image`, and writes their digests to the run's summary and an `image-digest-<target>` artifact; a PR builds them without pushing and assumes no role; `trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed` joins on both images (MA-267); the same immutable `sha256` digest goes to both environments (MA-237, MA-347) |
 | Dev & smoke | after the build | apply dev, deploy, run `python3 scripts/smoke.py --env dev --up-to-phase <N>` (MA-268) against `api-dev` and `dashboard-dev`: verifies `/v1/health`, `/v1/health?deep=1`, OpenAPI `401` perimeter, synthetic member sign-in, `/v1/stream` SSE, a scripted chat turn, the `RunRecord`, and one unbroken trace from `api` to `sender` through the X-Ray API (§9.3, MA-232) |
 | Dev app | after dev passes (`environment: dev`, `main` only) | the web app synced to dev's dashboard bucket and its CloudFront cache cleared; the release never archives the iOS app (MA-166, Arun, 26 Nov 2026: no iOS build runs on GitHub Actions); when `ios/` changed, MyPaisa Dev is archived from the laptop with `testFlightInternalTestingOnly = true` and `ITSAppUsesNonExemptEncryption = false` (`ExportOptions-Internal.plist`; permanently locked to App Store Connect Internal Testing, `"Dev Dogfood"` group for Arun only, zero Beta App Review) and uploaded to TestFlight with the App Store Connect `.p8` API key kept on the laptop, not in GitHub; the script and where the key lives are decided in MA-167 (MA-164, MA-274) |
 | Prod plan | after dev passes (MA-107) | `terraform plan` of `infra/prod` with `ci-plan`, before any approval: the whole plan in the run's summary with its digest, for Arun to read before he approves. The release starts only when CI passes on a push to `main` (`workflow_run`), and ships only when the commit changes something a release ships since the commit prod last ran; otherwise no job touches AWS and nothing is asked |
 | Prod & auto-rollback | after dev passes, T2 is green for the model ids it ships (§21.3), every `/mypaisa-agent/prod/*` parameter is past version 1 once the release ships a Lambda (version 1 is Terraform's placeholder; `DescribeParameters` shows the version, never the value), and Arun approves in the GitHub `prod` environment; the first run, in phase 0, applies prod's empty stack and ships no Lambda (Arun, 24 Nov 2026, MA-107) | plan `infra/prod` again with `ci-prod-deploy` and refuse it unless its digest is the one Arun read; plan `infra/prod-secrets` and refuse anything but a new parameter or a change to a parameter's tags, since any other change to an existing one sends an empty value or the placeholder over the value put by hand (the same rule holds for `infra/dev-secrets` in dev); apply prod with the exact same ECR `sha256` digests verified in dev, deploy behind each Lambda's `live` alias, and run `python3 scripts/smoke.py --env prod --up-to-phase <N>` (strictly read-only — zero synthetic writes to prod tables, `.claude/rules/aws-changes.md`): verifies `/v1/health`, `/v1/health?deep=1`, OpenAPI `401` perimeter, CloudFront headers and zero error alarms; on failure, shifts every Lambda's `live` alias back to its previous version in under five seconds, restores the S3 web manifest and alerts via SNS (MA-107, MA-268; the alias rollback and the version-1 refusal are proved on the first Lambda, MA-347); on pass, syncs the web app to prod's dashboard bucket; the release never uploads the app (MA-166), and MyPaisa (`testFlightInternalTestingOnly = true`, `"Household Beta"` Internal Group with least-privilege `Customer Support` or `Marketing` App Store Connect roles scoped strictly to `MyPaisa`, so the app stays 100% private and never enters public App Store distribution) is archived and uploaded to TestFlight from the laptop only after Arun's approval and once prod's Lambdas are live, a step Arun or the laptop script does after the release (MA-167 decides how), so a new app never meets an old api; every TestFlight build runs for 90 days (3 months) with silent in-place automatic updates preserving the Keychain and the offline store, renewed at day 60 by a rebuild from the laptop (MA-166, MA-167) and guarded by a day-60 SNS email alert from phase 0 (MA-231, joining §14.2's Admin alert router in phase 8, MA-137), a client-side `MYPAISA_BUILD_EPOCH` day-75 `itms-beta://` expiry banner from phase 0, and `GET /v1/app/minimum-version` on FastAPI from phase 1 (MA-167, MA-266, MA-274; `docs/RESEARCH.md` §8.8) |
 | Drift & weekly CVE sweep | nightly & Monday 04:00 UTC | nightly `terraform plan` for both environments (MA-108); every Monday at 04:00 UTC, full `pip-audit`, `pnpm audit`, `trivy fs` and `trivy image` scan against `main` and the live ECR images so newly disclosed CVEs are caught even when no code changes (MA-267) |
 
-CI reaches AWS through the account's GitHub OIDC provider with five roles:
+CI reaches AWS through the account's GitHub OIDC provider with its roles, four today; `ci-evals` Planned (MA-250):
 `ci-plan` (read only, any branch, and it reads configuration, never
 contents: an explicit deny refuses it every parameter value in the account,
 every `kms:Decrypt` but Lambda's own (`kms:ViaService`
@@ -3705,16 +3907,18 @@ DynamoDB items, Cognito users, log lines and secret values, since any job in
 this repository that holds `id-token` could assume it; Arun, 24 Nov 2026,
 MA-25), `ci-evals` (the evals job on any pull
 request, reading only the evals workspace's key,
-`/mypaisa-agent/dev/anthropic/evals_key`; §21.3, MA-250), `ci-dev-deploy`
-(`main` only), `ci-prod-deploy` (`main` and the `prod` environment only) and `ci-image` (`main` only,
+`/mypaisa-agent/dev/anthropic/evals_key`; §21.3; Planned, MA-250), `ci-dev-deploy`
+(`main`'s branch and the `dev` environment, which allows only `main`), `ci-prod-deploy` (the `prod` environment, which allows only `main` and waits for Arun's approval) and `ci-image` (`main`'s branch and the `dev` environment, which allows only `main`, as `ci-dev-deploy`;
 the images' push; below). These roles, and
 the developer role, live in a small root of their own, `infra/bootstrap`,
-applied once from the laptop, since CI cannot assume a role that does not
-exist yet; `ci-evals` joins it in an apply Arun asks for (MA-250). The same root holds what the images need (MA-237): the one
+applied only from the laptop, never by CI, since CI cannot assume a role that does not
+exist yet (§17.1 says who applies it); `ci-evals` joins it in an apply Arun asks for (MA-250). The same root holds what the images need (MA-237): the one
 `mypaisa` ECR repository both environments pull from (immutable tags, scan on push; untagged images expire after a
-day and the last five of each target are kept; a repository policy lets Lambda pull for `mypaisa-*` functions only)
-and the fifth CI role, `mypaisa-ci-image` (`main` only), which may push to that repository and do nothing else; the
-guard refuses dev's principals any push, delete or policy change there, since prod runs from it. No AWS service
+day, the last five of each target are kept, and since MA-109 the last fifty images tagged `live-` are kept too, so the
+image dev runs is never expired; prod's image is kept once prod takes a digest, with MA-418 and MA-347; a repository
+policy lets Lambda pull for `mypaisa-*` functions only) and a CI role of its own, `mypaisa-ci-image` (`main`'s branch and the `dev` environment, which allows only `main`, as `ci-dev-deploy`), which
+builds and pushes to that repository and does nothing else. Since MA-109 (review round 2), the release's dev job assumes `mypaisa-ci-image` only to tag dev's image `live-dev-<sha>`, and what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model F-N); no CI role but `ci-image` pushes; `ci-prod-deploy` and `mypaisa-admin` hold `AdministratorAccess` and are not barred from the repository; dev's principals, `ci-dev-deploy` included, may not push, delete or change the repository's policy, since prod
+runs from it. Prod runs only digests that CI's image job recorded. No AWS service
 builds: the images are built on GitHub's free arm64 runner, so there is no CodeBuild project, no connection to
 GitHub and no build-minute budget (they were planned until 24 Nov 2026, when the repository went public; MA-238 is
 retired). If the optional `MA-283` VPC lockdown is turned on after phase 15 (`docs/RESEARCH.md` §9.5), the image
@@ -4170,9 +4374,12 @@ phone moves the laptop's dashboard. When no door is open, Apple push reaches
 the iOS app and Web Push the installed web app (§10). Built in phase 1
 (MA-30), after a spike (MA-195).
 
-- **The endpoint:** `GET api(-dev).mypaisapp.com/v1/stream`, a route of the
-  api's own REST API on its custom domain, so the web app's `HttpOnly` cookie
-  and the authorizer reach it. The route's Lambda proxy integration is in the
+- **The endpoint:** `GET /v1/stream`, a route of the api's own REST API. The
+  iOS app calls it on `api(-dev).mypaisapp.com`; the web app calls it on its
+  own origin, `dashboard(-dev).mypaisapp.com`, whose `/v1/*` CloudFront sends
+  to the api, so `__Host-mp_session` travels with it and `CurrentMember`
+  checks it as the stream opens (§17.2; whether CloudFront passes SSE through
+  unbuffered is MA-30's to prove). The route's Lambda proxy integration is in the
   STREAM response transfer mode (API Gateway response streaming, since
   November 2025): up to 15 minutes per response, which the 14-minute cycle
   below fits, and a 5-minute idle timeout, which the 15-second heartbeat

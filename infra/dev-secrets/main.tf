@@ -37,6 +37,9 @@ module "secrets" {
 
   env       = "dev"
   evals_key = true
+
+  # The broker keys of dev's two pools, as infra/dev names them (docs/backend/auth-design.md §4.4, MA-109).
+  cognito_pools = ["dev", "local"]
 }
 
 output "parameter_names" {

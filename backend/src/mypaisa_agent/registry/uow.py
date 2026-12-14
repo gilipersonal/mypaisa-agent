@@ -13,8 +13,9 @@ at every number of digits the table stores (`domain/numbers.py`; 2050.00 and the
 
 Every item a unit writes carries `schema_version` (ARCHITECTURE §4.1): the records, the audit row (inside its hash),
 the AUDITHEAD and the IDEMPOTENCY item. A new item starts at `version` 1. The IDEMPOTENCY item keeps the request's
-hash, what it made and when it may expire (`expires_at`, epoch seconds, for the table's TTL, planned in MA-393), at
-least `IDEMPOTENCY_RETENTION` after the request (MA-270 R1-b5 and R1-f10, fixed in MA-27)."""
+hash, what it made and when it may expire (`expires_at`, epoch seconds, for the table's TTL on that attribute, on
+since MA-109 and MA-393), at least `IDEMPOTENCY_RETENTION` after the request (MA-270 R1-b5 and R1-f10, fixed in MA-27):
+a replayed key is refused for at least that long, and then expires."""
 
 import hashlib
 import json
@@ -49,8 +50,8 @@ CHAIN_ATTRIBUTES = frozenset({"ts", "seq", "prev_hash", "hash"})
 VERSION = "version"
 SCHEMA = "schema_version"
 SCHEMA_VERSION = 1  # the shape of every item this code writes; a migration rewrites items of an older one (§4.1)
-# A replay is refused for at least this long. Planned (MA-393): the table's TTL on `expires_at` clears the key after
-# it; the TTL is not on yet, so until then a key is kept for good.
+# A replay is refused for at least this long, and then the key expires: the table's TTL on `expires_at` (on since MA-109
+# and MA-393) deletes the IDEMPOTENCY item some days after it; DynamoDB gives no bound.
 IDEMPOTENCY_RETENTION = timedelta(days=30)
 
 

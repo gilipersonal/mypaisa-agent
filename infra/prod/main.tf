@@ -47,6 +47,9 @@ module "mypaisa" {
   # The watch tower (MA-231). The admin's address never sits in this public repository: TF_VAR_alert_email on the
   # laptop, the MYPAISA_ALERT_EMAIL secret in CI.
   alert_email = var.alert_email
+
+  # No Cognito pool, no broker trigger and no lambda image yet: they come with the first release that ships the web
+  # app to prod (docs/backend/auth-design.md OQ-12), as their own story.
 }
 
 output "table_name" {

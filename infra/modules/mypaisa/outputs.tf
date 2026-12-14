@@ -52,3 +52,22 @@ output "probe_function_name" {
   description = "Dev's probe Lambda, while it stands (MA-231); null where there is none."
   value       = var.probe ? aws_lambda_function.probe[0].function_name : null
 }
+
+# --- Sign-in (MA-109): the public ids the api and the laptop are configured with (OQ-5: in reviewed code) -----------
+
+output "cognito_pools" {
+  description = "Each pool by its key: its id, ARN and web client id (all public), its trigger and its broker key's SSM name."
+  value = { for p, pool in aws_cognito_user_pool.users : p => {
+    name           = pool.name
+    id             = pool.id
+    arn            = pool.arn
+    web_client_id  = aws_cognito_user_pool_client.web[p].id
+    trigger        = aws_lambda_function.auth[p].function_name
+    broker_key_ssm = local.pools[p].broker_key
+  } }
+}
+
+output "local_api_role_arn" {
+  description = "mypaisa-dev-local-api, which the laptop's api assumes in Cognito mode (auth-design.md §6.2); null where there is no local pool."
+  value       = local.local_api ? aws_iam_role.local_api[0].arn : null
+}

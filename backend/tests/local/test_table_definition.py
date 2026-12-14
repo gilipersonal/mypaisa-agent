@@ -1,19 +1,32 @@
-"""The local stack's table is the one Terraform makes (MA-387): same keys, same types, on demand, and nothing else. Read
-from the module's own HCL, so a change to either side fails here until the other follows. Every argument and nested
-block the core table may carry is named; one more (an index, a TTL, a stream) fails here until the local table has it
-too."""
+"""The local stack's table is the one Terraform makes (MA-387): same keys, same types, on demand, the same time to live
+(MA-393), and nothing else. Read from the module's own HCL, so a change to either side fails here until the other
+follows. Every argument and nested block the core table may carry is named; one more (an index, a stream) fails here
+until the local table has it too. The TTL block must be there, once: a module with none fails closed.
+
+The local side is read twice: from `config`, and from a table `aws.ensure_table` makes on moto in this process, so the
+code that makes the table is held to the same shape as the constants it reads."""
 
 import re
-from collections.abc import Callable
+import socket
+from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
 
+import boto3
+import httpx
 import pytest
+from botocore.exceptions import ClientError
+from botocore.stub import Stubber
 
-from local import config
+from local import aws, config
+
+if TYPE_CHECKING:
+    from mypy_boto3_dynamodb import DynamoDBClient
 
 MODULE = Path(__file__).resolve().parents[3] / "infra/modules/mypaisa/main.tf"
 ALLOWED_ARGUMENTS = frozenset({"name", "billing_mode", "hash_key", "range_key", "deletion_protection_enabled"})
-ALLOWED_BLOCKS = frozenset({"attribute", "point_in_time_recovery", "lifecycle"})
+ALLOWED_BLOCKS = frozenset({"attribute", "point_in_time_recovery", "lifecycle", "ttl"})
+TTL_ARGUMENTS = frozenset({"attribute_name", "enabled"})
 
 
 def core_table(text: str | None = None) -> str:
@@ -109,6 +122,37 @@ def assert_matches(block: str) -> None:
     if attributes != set(config.TABLE_ATTRIBUTES):
         message = f"attributes {sorted(attributes)}, the local table's {sorted(config.TABLE_ATTRIBUTES)}"
         raise AssertionError(message)
+    assert_ttl_matches([body for name, body in nested if name == "ttl"])
+
+
+def terraform_ttl(bodies: list[str]) -> tuple[str, bool]:
+    """The one ttl block's attribute name and whether it is on. Anything else in it, a second block, or none at all is
+    refused: the local table always has its TTL, so a module with none differs from it."""
+    if len(bodies) != 1:
+        message = f"ttl: {len(bodies)} blocks, not one (the local table's TTL is on {config.TABLE_TTL_ATTRIBUTE})"
+        raise AssertionError(message)
+    top, nested = split_block("{" + bodies[0] + "}")
+    if nested:
+        message = f"ttl: nested blocks the local table does not have: {sorted(name for name, _ in nested)}"
+        raise AssertionError(message)
+    if extra := set(re.findall(r"(?m)^\s*([A-Za-z_][\w-]*)\s*=", top)) - TTL_ARGUMENTS:
+        message = f"ttl: arguments the local table does not have: {sorted(extra)}"
+        raise AssertionError(message)
+    enabled = re.findall(r"(?m)^\s*enabled\s*=\s*([^\s#]+)", top)
+    if len(enabled) != 1 or enabled[0] not in {"true", "false"}:
+        message = f"ttl enabled: {enabled}, not one true or false"
+        raise AssertionError(message)
+    return top_value(top, "attribute_name"), enabled[0] == "true"
+
+
+def assert_ttl_matches(bodies: list[str]) -> None:
+    attribute, enabled = terraform_ttl(bodies)
+    if not enabled:
+        message = f"ttl is off, the local table's is on {config.TABLE_TTL_ATTRIBUTE}"
+        raise AssertionError(message)
+    if attribute != config.TABLE_TTL_ATTRIBUTE:
+        message = f"ttl attribute_name {attribute}, the local table's {config.TABLE_TTL_ATTRIBUTE}"
+        raise AssertionError(message)
 
 
 def test_the_local_table_has_terraforms_keys_types_and_billing_and_nothing_more() -> None:
@@ -134,16 +178,33 @@ MUTATIONS: list[tuple[Callable[[str], str], str]] = [
         ),
         r"blocks .*global_secondary_index",
     ),
-    (lambda b: insert_block(b, 'ttl {\n  attribute_name = "expires"\n  enabled = true\n}'), r"blocks .*'ttl'"),
     (lambda b: insert_block(b, "stream_enabled = true"), r"arguments .*stream_enabled"),
     (lambda b: re.sub(r'(?m)^\s*range_key\s*=\s*"sk"\s*$', "", b), "range_key: 0 values"),
+    (lambda b: re.sub(r'(attribute_name\s*=\s*)"expires_at"', r'\1"expires"', b), "ttl attribute_name expires,"),
+    (lambda b: re.sub(r"(ttl\s*\{[^}]*enabled\s*=\s*)true", r"\1false", b), "ttl is off"),
+    (lambda b: re.sub(r"(?m)^\s*ttl\s*\{[^}]*\}", "", b), "ttl: 0 blocks"),
+    (lambda b: insert_block(b, 'ttl {\n  attribute_name = "expires_at"\n  enabled = true\n}'), "ttl: 2 blocks"),
+    (lambda b: re.sub(r"(ttl\s*\{)", r'\1\n    stream_view_type = "KEYS_ONLY"', b), r"ttl: arguments .*stream_view"),
 ]
 
 
 @pytest.mark.parametrize(
     ("mutation", "refusal"),
     MUTATIONS,
-    ids=["hash-key", "range-key", "attribute-type", "billing", "gsi", "ttl", "stream", "no-range-key"],
+    ids=[
+        "hash-key",
+        "range-key",
+        "attribute-type",
+        "billing",
+        "gsi",
+        "stream",
+        "no-range-key",
+        "ttl-attribute",
+        "ttl-off",
+        "ttl-missing",
+        "ttl-twice",
+        "ttl-extra-argument",
+    ],
 )
 def test_a_changed_table_is_refused(mutation: Callable[[str], str], refusal: str) -> None:
     block = core_table()
@@ -160,3 +221,121 @@ def test_a_key_inside_a_nested_block_is_not_read_as_the_tables() -> None:
     assert 'range_key = "sk"' in block, "the mutation must land, or this test proves nothing"
     with pytest.raises(AssertionError, match="range_key: 0 values"):
         assert_matches(block)
+
+
+def test_a_module_with_no_ttl_block_is_refused() -> None:
+    """Fails closed: with every ttl block taken out (or none there yet), the local table's TTL has nothing to match."""
+    block = re.sub(r"(?m)^\s*ttl\s*\{[^}]*\}", "", core_table())
+    with pytest.raises(AssertionError, match="ttl: 0 blocks"):
+        assert_matches(block)
+
+
+# ---------- the table aws.ensure_table makes: on moto in this process, at a loopback port ----------
+
+
+def free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind((config.HOST, 0))
+        return int(probe.getsockname()[1])
+
+
+@pytest.fixture(scope="module")
+def moto_endpoint() -> Iterator[str]:
+    port = free_port()
+    server = aws.start_moto(port)
+    yield f"http://{config.HOST}:{port}"
+    server.stop()
+
+
+@pytest.fixture
+def dynamodb(moto_endpoint: str) -> DynamoDBClient:
+    httpx.post(f"{moto_endpoint}/moto-api/reset", timeout=5).raise_for_status()
+    return aws.connect(moto_endpoint).dynamodb
+
+
+def described_ttl(dynamodb: DynamoDBClient, table: str) -> tuple[str | None, str | None]:
+    got = dynamodb.describe_time_to_live(TableName=table)["TimeToLiveDescription"]
+    return got.get("TimeToLiveStatus"), got.get("AttributeName")
+
+
+def test_the_table_ensure_table_makes_has_terraforms_ttl(dynamodb: DynamoDBClient) -> None:
+    status, attribute = described_ttl(dynamodb, config.TABLE)
+    assert status == "ENABLED"
+    attribute_tf, enabled_tf = terraform_ttl([body for name, body in split_block(core_table())[1] if name == "ttl"])
+    assert (attribute, True) == (attribute_tf, enabled_tf) == (config.TABLE_TTL_ATTRIBUTE, True)
+
+
+def test_making_the_table_again_leaves_its_ttl_as_it_was(dynamodb: DynamoDBClient) -> None:
+    aws.ensure_table(dynamodb)  # a restart on a kept volume: DynamoDB refuses to turn on a TTL already on
+    aws.ensure_table(dynamodb)
+    assert described_ttl(dynamodb, config.TABLE) == ("ENABLED", config.TABLE_TTL_ATTRIBUTE)
+
+
+def test_a_table_made_before_the_ttl_gets_it(dynamodb: DynamoDBClient) -> None:
+    table = "mypaisa-test-before-ttl"
+    dynamodb.create_table(
+        TableName=table,
+        BillingMode="PAY_PER_REQUEST",
+        KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}, {"AttributeName": "sk", "KeyType": "RANGE"}],
+        AttributeDefinitions=[
+            {"AttributeName": "pk", "AttributeType": "S"},
+            {"AttributeName": "sk", "AttributeType": "S"},
+        ],
+    )
+    assert described_ttl(dynamodb, table)[0] == "DISABLED", "the table must start with no TTL, or this proves nothing"
+    aws.ensure_table(dynamodb, table)
+    assert described_ttl(dynamodb, table) == ("ENABLED", config.TABLE_TTL_ATTRIBUTE)
+
+
+def test_a_ttl_on_another_attribute_is_refused_never_moved(dynamodb: DynamoDBClient) -> None:
+    table = "mypaisa-test-other-ttl"
+    dynamodb.create_table(
+        TableName=table,
+        BillingMode="PAY_PER_REQUEST",
+        KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}, {"AttributeName": "sk", "KeyType": "RANGE"}],
+        AttributeDefinitions=[
+            {"AttributeName": "pk", "AttributeType": "S"},
+            {"AttributeName": "sk", "AttributeType": "S"},
+        ],
+    )
+    dynamodb.update_time_to_live(TableName=table, TimeToLiveSpecification={"Enabled": True, "AttributeName": "gone"})
+    with pytest.raises(RuntimeError, match="time to live on gone, not expires_at"):
+        aws.ensure_table(dynamodb, table)
+    assert described_ttl(dynamodb, table) == ("ENABLED", "gone")
+
+
+# ---------- a TTL another process turned on between the read and the write (Stubber, no network) ----------
+
+
+def stubbed() -> tuple[DynamoDBClient, Stubber]:
+    client: DynamoDBClient = boto3.client(  # pyright: ignore[reportUnknownMemberType]
+        "dynamodb",
+        endpoint_url=config.require_loopback(f"http://{config.HOST}:{free_port()}"),
+        region_name=config.REGION,
+        aws_access_key_id=aws.KEY,
+        aws_secret_access_key=aws.KEY,
+    )
+    return client, Stubber(client)
+
+
+def test_a_ttl_another_process_turned_on_first_is_accepted() -> None:
+    client, stub = stubbed()
+    table = {"TableName": config.TABLE}
+    stub.add_response("describe_time_to_live", {"TimeToLiveDescription": {"TimeToLiveStatus": "DISABLED"}}, table)
+    stub.add_client_error("update_time_to_live", "ValidationException", "TimeToLive is already enabled")
+    stub.add_response(
+        "describe_time_to_live",
+        {"TimeToLiveDescription": {"TimeToLiveStatus": "ENABLED", "AttributeName": config.TABLE_TTL_ATTRIBUTE}},
+        table,
+    )
+    with stub:
+        aws.ensure_ttl(client)
+    stub.assert_no_pending_responses()
+
+
+def test_any_other_error_turning_the_ttl_on_is_raised() -> None:
+    client, stub = stubbed()
+    stub.add_response("describe_time_to_live", {"TimeToLiveDescription": {"TimeToLiveStatus": "DISABLED"}})
+    stub.add_client_error("update_time_to_live", "ResourceNotFoundException", "no table")
+    with stub, pytest.raises(ClientError, match="ResourceNotFoundException"):
+        aws.ensure_ttl(client)

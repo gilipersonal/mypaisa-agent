@@ -38,12 +38,17 @@ locals {
   prod_parameters = "arn:aws:ssm:*:${local.account_id}:parameter/mypaisa-agent/prod/*"
   dev_boundary    = "arn:aws:iam::${local.account_id}:policy/mypaisa-dev-boundary"
 
-  # The roles and policies that hold the guard: nothing guarded may change them.
+  # The roles and policies that hold the guard: nothing guarded may change them. The owner's user, the agents' role
+  # and the break-glass admin too (MA-415): a guarded principal that could edit the admin role's trust, or attach a
+  # policy to the owner, would step around the guard.
   guard_holders = [
     "arn:aws:iam::${local.account_id}:role/mypaisa-dev-developer",
     "arn:aws:iam::${local.account_id}:role/mypaisa-ci-*",
     "arn:aws:iam::${local.account_id}:policy/mypaisa-bootstrap-*",
     local.dev_boundary,
+    "arn:aws:iam::${local.account_id}:role/mypaisa-admin",
+    "arn:aws:iam::${local.account_id}:role/mypaisa-dev-agent-readonly",
+    "arn:aws:iam::${local.account_id}:user/mypaisa-owner",
   ]
 }
 
@@ -153,7 +158,10 @@ data "aws_iam_policy_document" "guard_common" {
   }
 
   # The image repository is shared with prod, which runs a digest from it (MA-237): dev's principals may pull from it,
-  # but never take an image out of it or change what keeps them. Only ci-image pushes; bootstrap's apply sets the rest.
+  # but never put an image in it, take one out or change what keeps them. Of dev's principals and the CI roles only mypaisa-ci-image puts (ecr.tf), the
+  # release's live-dev-<sha> tag included (review R2-a2 of MA-109): ECR has no condition key for an image's tag, so a
+  # put open to ci-dev-deploy, which runs every dev apply, could take a future lambda-<sha> tag first (CI's first
+  # attempt fails on an existing tag) or fill the target's last five. Bootstrap's apply sets the rest.
   statement {
     sid    = "DenyRemovingTheSharedImages"
     effect = "Deny"
@@ -168,6 +176,16 @@ data "aws_iam_policy_document" "guard_common" {
       "ecr:PutImage",
     ]
     resources = ["arn:aws:ecr:*:${local.account_id}:repository/mypaisa"]
+  }
+
+  # MyPaisa uses no IAM groups. A group is a door around the guard: a guarded principal could make one, attach
+  # AdministratorAccess to it and add the owner, whose user the guard holds but whose group membership is the group's
+  # own action (review R1-f3 of MA-109).
+  statement {
+    sid       = "DenyGroups"
+    effect    = "Deny"
+    actions   = ["iam:CreateGroup", "iam:AttachGroupPolicy", "iam:PutGroupPolicy", "iam:AddUserToGroup"]
+    resources = ["*"]
   }
 
   # A role a guarded principal makes or grants to carries the dev boundary, so the guard cannot be stepped around

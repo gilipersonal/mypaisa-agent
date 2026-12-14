@@ -29,6 +29,15 @@ resource "aws_dynamodb_table" "core" {
     enabled = local.protected
   }
 
+  # The items that end (a session, a claim, a pre-auth nonce) carry expires_at in epoch seconds, and DynamoDB deletes
+  # each some days after it; DynamoDB gives no bound, so the code still checks expires_at on every read (MA-393,
+  # auth-design.md §5.2). The local table has the same TTL (scripts/local/aws.py), held equal by
+  # backend/tests/local/test_table_definition.py.
+  ttl {
+    attribute_name = "expires_at"
+    enabled        = true
+  }
+
   # Encrypted at rest with the AWS-owned key, DynamoDB's default and free; a KMS key would add request charges.
 
   # In both environments: dev's synthetic household is reseeded by scripts/seed.sh, never by dropping its table.

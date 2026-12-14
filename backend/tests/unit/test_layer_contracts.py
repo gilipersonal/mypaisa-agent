@@ -12,7 +12,15 @@ The seed's (MA-110 round 1): an import of the registry, boto3, botocore or a bot
 `seed/wiring.py` breaks its contract (R1-d1); the api names neither `SystemActor` nor `Writer`, whatever module they
 come through, which an ast walk holds, since the services the api imports re-export them past import-linter (R1-c3);
 and "Nothing imports the seed" lists every other top-level package of mypaisa_agent, so a new one cannot escape it
-(R1-d3)."""
+(R1-d3).
+
+The sign-in packages' (MA-109, auth-design §5.5): `identity` imports no layer above it, no AWS, no HTTP and no network,
+but may read the domain; nothing imports `handlers`, and that rule too lists every other top-level package; and the
+Cognito triggers, `handlers/cognito.py`, import only identity and AWS's SSM client, never FastAPI, Pydantic or another
+layer, directly or through identity, while another handler (MA-266's `handlers/api.py`) may wrap the api. Neither
+identity nor the triggers imports an HTTP client or a socket: httpx, requests, urllib3 (which botocore installs),
+httpcore, h11, websockets, or the standard library's urllib, http, ssl or socket (MA-109 round 1, R1-f6; round 2,
+R2-f2). Each is proved by a planted import."""
 
 import ast
 import re
@@ -36,6 +44,9 @@ SEED_RULE = "Nothing imports the seed (MA-110)"
 SYSTEM_RULE = "The api never acts as the system (MA-110)"
 API_AWS_RULE = "In the api, only api/container.py imports boto3 (MA-388)"
 WIRING_RULE = "In the seed, only seed/wiring.py imports the registry and boto3 (MA-110)"
+IDENTITY_RULE = "Identity is pure: no layer above it, no AWS, no HTTP (MA-109)"
+HANDLERS_RULE = "Nothing imports the handlers (MA-109)"
+TRIGGERS_RULE = "The Cognito triggers import only identity and AWS's SSM client (MA-109)"
 
 
 def lint(tree: Path) -> subprocess.CompletedProcess[str]:
@@ -381,27 +392,255 @@ def top_level(package: Path) -> set[str]:
     return found
 
 
-def seed_rule_gaps(tree: Path) -> set[str]:
-    """What the seed rule's sources and the package's top level do not share: empty while every package but the seed
-    is held to it, and nothing else is."""
+def rule_gaps(tree: Path, name: str, held: str) -> set[str]:
+    """What the sources of the rule `name` and the package's top level do not share: empty while every package but
+    `held` (the one nothing may import) is held to it, and nothing else is."""
     contracts = tomllib.loads((tree / "pyproject.toml").read_text())["tool"]["importlinter"]["contracts"]
-    (rule,) = [c for c in contracts if c["name"] == SEED_RULE]
+    (rule,) = [c for c in contracts if c["name"] == name]
     sources = set(rule["source_modules"])
-    return sources ^ (top_level(tree / "src/mypaisa_agent") - {"mypaisa_agent.seed"})
+    return sources ^ (top_level(tree / "src/mypaisa_agent") - {held})
 
 
-def test_nothing_imports_the_seed_names_every_other_top_level_package(tree: Path) -> None:
-    assert seed_rule_gaps(tree) == set()
+# Each rule that says nothing imports a package: its name, and the package it holds apart (MA-110 R1-d3; MA-109).
+NOTHING_IMPORTS = [(SEED_RULE, "mypaisa_agent.seed"), (HANDLERS_RULE, "mypaisa_agent.handlers")]
 
 
-@pytest.mark.parametrize("new", ["handlers/__init__.py", "handlers/ingest/__init__.py", "jobs.py"])
-def test_a_new_top_level_package_left_out_of_the_seed_rule_is_caught(tree: Path, new: str) -> None:
+@pytest.mark.parametrize(("rule", "held"), NOTHING_IMPORTS)
+def test_nothing_imports_rules_name_every_other_top_level_package(tree: Path, rule: str, held: str) -> None:
+    assert rule_gaps(tree, rule, held) == set()
+
+
+@pytest.mark.parametrize(("rule", "held"), NOTHING_IMPORTS)
+@pytest.mark.parametrize("new", ["workers/__init__.py", "workers/ingest/__init__.py", "jobs.py"])
+def test_a_new_top_level_package_left_out_of_a_nothing_imports_rule_is_caught(
+    tree: Path, rule: str, held: str, new: str
+) -> None:
     made = tree / "src/mypaisa_agent" / new
+    assert not (tree / "src/mypaisa_agent" / new.split("/", maxsplit=1)[0]).exists()  # a package that is truly new
     made.parent.mkdir(parents=True, exist_ok=True)
     made.write_text('"""A new package."""\n')
-    gap = next(iter(seed_rule_gaps(tree)))
-    assert seed_rule_gaps(tree) == {gap}
+    gap = next(iter(rule_gaps(tree, rule, held)))
+    assert rule_gaps(tree, rule, held) == {gap}
     assert gap == f"mypaisa_agent.{new.split('/', maxsplit=1)[0].removesuffix('.py')}"
+
+
+# ---------- the sign-in packages (MA-109): identity is pure, nothing imports the handlers, the triggers stay light ----
+
+
+# One planted import per entry of the identity rule's forbidden list (R3-f3): a misspelled entry fails its case, and
+# `test_every_forbidden_entry_has_a_planted_case` fails while an entry has none.
+IDENTITY_PLANTED = [
+    "from mypaisa_agent.api import app",
+    "from mypaisa_agent.services import health",
+    "from mypaisa_agent.repositories import records",
+    "from mypaisa_agent.registry import keys",
+    "from mypaisa_agent.core import errors",
+    "import mypaisa_agent.seed",
+    "import mypaisa_agent.handlers",
+    "from mypaisa_agent.wealth import valuation",
+    "import boto3",
+    "from botocore.config import Config",
+    "import mypy_boto3_ssm",
+    "import mypy_boto3_dynamodb",
+    "from mypy_boto3_events import EventBridgeClient",
+    "import mypy_boto3_s3",
+    "from mypy_boto3_sns import SNSClient",
+    "import mypy_boto3_sqs",
+    "from mypy_boto3_stepfunctions import SFNClient",
+    "import fastapi",
+    "from starlette import status",
+    "import mangum",
+    "import uvicorn",
+    "import httpx",
+    "import requests",
+    "import urllib.request",
+    "from urllib import parse",
+    "import http.client",
+    "from http import cookies",
+    "import ssl",
+    "import socket",
+    "import urllib3",
+    "from urllib3.poolmanager import PoolManager",
+    "import httpcore",
+    "import h11",
+    "import websockets",
+    "import anthropic",
+]
+
+
+@pytest.mark.parametrize("line", IDENTITY_PLANTED)
+def test_identity_importing_a_layer_above_aws_http_or_the_network_breaks_its_rule(tree: Path, line: str) -> None:
+    plant(tree / "src/mypaisa_agent/identity/broker.py", line)
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, IDENTITY_RULE)
+
+
+def test_identity_reading_the_domain_keeps_its_rule(tree: Path) -> None:
+    """auth-design §5.5: identity may import the domain (Google's checks with MA-185 will), in a module the triggers
+    do not import."""
+    (tree / "src/mypaisa_agent/identity/checks.py").write_text(
+        '"""A check."""\n\nfrom mypaisa_agent.domain import money\n'
+    )
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, IDENTITY_RULE)
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "api/app.py",
+        "services/records.py",
+        "repositories/records.py",
+        "registry/records.py",
+        "domain/members.py",
+        "wealth/valuation.py",
+        "core/errors.py",
+        "identity/broker.py",
+        "seed/plan.py",
+    ],
+)
+def test_importing_the_handlers_breaks_their_rule(tree: Path, planted: str) -> None:
+    plant(tree / "src/mypaisa_agent" / planted, "import mypaisa_agent.handlers.cognito")
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, HANDLERS_RULE)
+
+
+# One planted import per entry of the triggers' rule's forbidden list (R3-f3), as IDENTITY_PLANTED is for identity's.
+TRIGGERS_PLANTED = [
+    "import fastapi",
+    "from starlette import status",
+    "import mangum",
+    "import uvicorn",
+    "import pydantic",
+    "import pydantic_settings",
+    "import anthropic",
+    "from mypaisa_agent.api import app",
+    "from mypaisa_agent.services import health",
+    "from mypaisa_agent.repositories import records",
+    "from mypaisa_agent.registry import keys",
+    "from mypaisa_agent.domain import members",
+    "from mypaisa_agent.core.config import Settings",
+    "from mypaisa_agent.wealth import valuation",
+    "import mypaisa_agent.seed",
+    "import httpx",
+    "import requests",
+    "import urllib.request",
+    "from urllib import parse",
+    "import http.client",
+    "from http import cookies",
+    "import ssl",
+    "import socket",
+    "import urllib3",
+    "from urllib3.poolmanager import PoolManager",
+    "import httpcore",
+    "import h11",
+    "import websockets",
+]
+
+
+@pytest.mark.parametrize("line", TRIGGERS_PLANTED)
+def test_the_cognito_triggers_importing_fastapi_pydantic_a_layer_or_http_breaks_their_rule(
+    tree: Path, line: str
+) -> None:
+    plant(tree / "src/mypaisa_agent/handlers/cognito.py", line)
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, TRIGGERS_RULE)
+
+
+def test_the_triggers_rule_follows_an_import_through_identity(tree: Path) -> None:
+    """The domain is identity's to import, but not through the module the triggers load: Pydantic would come too."""
+    plant(tree / "src/mypaisa_agent/identity/broker.py", "from mypaisa_agent.domain import money")
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, TRIGGERS_RULE)
+    assert not broken(done.stdout, IDENTITY_RULE)
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["from mypaisa_agent.identity import broker", "import botocore.exceptions", "from mypy_boto3_ssm import SSMClient"],
+)
+def test_the_cognito_triggers_reading_identity_and_ssm_keep_their_rule(tree: Path, line: str) -> None:
+    plant(tree / "src/mypaisa_agent/handlers/cognito.py", line)
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, TRIGGERS_RULE)
+
+
+def test_another_handler_may_wrap_the_api(tree: Path) -> None:
+    """MA-266's handlers/api.py puts Mangum over the app: the triggers' rule is the Cognito module's alone."""
+    made = tree / "src/mypaisa_agent/handlers/api.py"
+    made.write_text('"""The api on Lambda."""\n\nimport mangum\n\nfrom mypaisa_agent.api import app\n')
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, TRIGGERS_RULE)
+    assert not broken(done.stdout, HANDLERS_RULE)
+
+
+def test_the_triggers_rule_has_no_exception() -> None:
+    """Its source is the Cognito module alone, no import ignored and no indirect one allowed: a widening is caught."""
+    contracts = tomllib.loads((BACKEND / "pyproject.toml").read_text())["tool"]["importlinter"]["contracts"]
+    (rule,) = [c for c in contracts if c["name"] == TRIGGERS_RULE]
+    assert rule["source_modules"] == ["mypaisa_agent.handlers.cognito"]
+    assert "ignore_imports" not in rule
+    assert not rule.get("allow_indirect_imports", False)
+    for name in (IDENTITY_RULE, HANDLERS_RULE):
+        (other,) = [c for c in contracts if c["name"] == name]
+        assert "ignore_imports" not in other
+        assert not other.get("allow_indirect_imports", False)
+
+
+def planted_modules(lines: list[str]) -> set[str]:
+    """The modules the planted lines import, as import-linter records them: `import a.b` names `a.b`, and `from a.b
+    import c` names `a.b`."""
+    found: set[str] = set()
+    for line in lines:
+        for node in ast.walk(ast.parse(line)):
+            if isinstance(node, ast.Import):
+                found |= {a.name for a in node.names}
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                found.add(node.module)
+    assert found, "no imports in the planted lines"  # a walk that read nothing proves nothing
+    return found
+
+
+def unplanted(forbidden: list[str], lines: list[str]) -> list[str]:
+    """Each forbidden module no planted line imports, itself or a submodule of it (`pydantic` does not cover
+    `pydantic_settings`)."""
+    planted = planted_modules(lines)
+    return [f for f in forbidden if not any(m == f or m.startswith(f"{f}.") for m in planted)]
+
+
+# Each rule whose forbidden list must have a planted import per entry (R3-f3): its name, and its planted lines.
+PLANTED_PER_ENTRY = [(IDENTITY_RULE, IDENTITY_PLANTED), (TRIGGERS_RULE, TRIGGERS_PLANTED)]
+
+
+@pytest.mark.parametrize(("rule", "lines"), PLANTED_PER_ENTRY)
+def test_every_forbidden_entry_has_a_planted_case(rule: str, lines: list[str]) -> None:
+    """R3-f3: a new entry in identity's or the triggers' forbidden list fails here until its planted import is added,
+    so no entry, misspelled or not, goes unproved."""
+    contracts = tomllib.loads((BACKEND / "pyproject.toml").read_text())["tool"]["importlinter"]["contracts"]
+    (contract,) = [c for c in contracts if c["name"] == rule]
+    assert contract["forbidden_modules"], f"{rule} forbids nothing"
+    assert unplanted(contract["forbidden_modules"], lines) == []
+
+
+@pytest.mark.parametrize(("rule", "lines"), PLANTED_PER_ENTRY)
+@pytest.mark.parametrize("new", ["mypy_boto3_lambda", "mypaisa_agent.gateways", "pydantic_core"])
+def test_a_forbidden_entry_with_no_planted_case_is_caught(rule: str, lines: list[str], new: str) -> None:
+    contracts = tomllib.loads((BACKEND / "pyproject.toml").read_text())["tool"]["importlinter"]["contracts"]
+    (contract,) = [c for c in contracts if c["name"] == rule]
+    assert unplanted([*contract["forbidden_modules"], new], lines) == [new]
+
+
+def test_a_case_for_a_shorter_name_does_not_cover_a_longer_one() -> None:
+    """`import pydantic` proves `pydantic`, never `pydantic_settings`: the triggers' cases without it are caught."""
+    lines = [line for line in TRIGGERS_PLANTED if line != "import pydantic_settings"]
+    assert unplanted(["pydantic", "pydantic_settings"], lines) == ["pydantic_settings"]
 
 
 # ---------- the wealth maths imports only what it is allowed (R2-f4) ----------
