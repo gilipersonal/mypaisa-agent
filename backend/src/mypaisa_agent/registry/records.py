@@ -9,7 +9,7 @@ key condition, never a Scan and never a filter after reading. Every item carries
 at another is refused (`SchemaVersionError`)."""
 
 from collections.abc import Mapping
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from typing import TYPE_CHECKING, cast
 
 from pydantic import BaseModel, ConfigDict
@@ -25,14 +25,7 @@ from mypaisa_agent.registry.client import DynamoTable, Item
 from mypaisa_agent.registry.errors import SchemaVersionError
 from mypaisa_agent.registry.pagination import CursorCodec
 from mypaisa_agent.registry.serde import from_attributes, from_item, number, to_item
-from mypaisa_agent.registry.uow import (
-    IDEMPOTENCY_RETENTION,
-    SCHEMA,
-    SCHEMA_VERSION,
-    VERSION,
-    TransactWriteUnit,
-    read_audit_head,
-)
+from mypaisa_agent.registry.uow import SCHEMA, SCHEMA_VERSION, VERSION, ChangeWriter, TransactWriteUnit
 from mypaisa_agent.repositories.records import DEFAULT_PAGE, Change, EventPage
 
 if TYPE_CHECKING:
@@ -286,16 +279,13 @@ def index_sks(record: Record, event: Event) -> list[str]:
     return sks
 
 
-class DynamoUnitOfWork:
+class DynamoUnitOfWork(ChangeWriter):
     """Each change as one `TransactWriteUnit`: its items, its idempotency key, and its audit row chained to the head
-    as read just before. A row's time is the change's, or the head's when another Lambda's clock ran a little ahead:
-    the chain's time never runs backwards, and the seq orders rows at the same time."""
+    as read just before (`registry/uow.py`'s `ChangeWriter`, which also makes sign-in's six writes, MA-185). A row's
+    time is the change's, or the head's when another Lambda's clock ran a little ahead: the chain's time never runs
+    backwards, and the seq orders rows at the same time."""
 
-    __slots__ = ("_retention", "_table")
-
-    def __init__(self, table: DynamoTable, retention: timedelta = IDEMPOTENCY_RETENTION) -> None:
-        self._table = table
-        self._retention = retention
+    __slots__ = ()
 
     async def made(self, portfolio_id: str, idempotency_key: str) -> dict[str, AttrValue] | None:
         k = keys.key(keys.portfolio_pk(portfolio_id), keys.idempotency_sk(idempotency_key))
@@ -368,18 +358,6 @@ class DynamoUnitOfWork:
         unit = TransactWriteUnit(self._table, portfolio_id)
         unit.put_new(to_item(rates, keys.key(pk, keys.fx_sk(rates.day))))
         await self._commit(portfolio_id, unit, audit, change)
-
-    async def _commit(self, portfolio_id: str, unit: TransactWriteUnit, audit: AuditEvent, change: Change) -> None:
-        head = await read_audit_head(self._table, portfolio_id)
-        unit.idempotency(
-            change.idempotency_key,
-            request_hash=change.request_hash,
-            expires_at=change.at + self._retention,
-            result=change.result,
-        )
-        ts = change.at if head is None else max(change.at, head.ts)
-        unit.audit(audit, ts=ts, head=head)
-        await unit.commit()
 
 
 def _event(unit: TransactWriteUnit, pk: str, record: Record, event: Event) -> None:

@@ -170,7 +170,8 @@ def check() -> list[str]:
     report = Report()
     dynamodb = aws.client("dynamodb", f"{HOST}:8000")
     check_aws(report, dynamodb)
-    with httpx.Client(timeout=5) as http:
+    # Every write sends the web app's Origin: the api refuses any other (MA-75, api/origin.py).
+    with httpx.Client(timeout=5, headers={"Origin": config.STUB_ORIGIN}) as http:
         report.get(http, "api: /v1/health", f"{HOST}:8787/v1/health")
         report.get(http, "jaeger: its UI", f"{HOST}:16686/")
         report.get(http, "prices: WireMock answers", f"{HOST}:8089/ping")

@@ -1,7 +1,8 @@
 <script lang="ts">
 	// The navy door (MA-185, option 1b, picked 25 Nov 2026): the page drawn without the app's shell. The navy half says
-	// what this is (MyPaisa's welcome, or the invitation itself on an invite link); the other half is the way in.
-	// Nothing about a household shows here before sign-in, but for the invite's own words.
+	// what this is (MyPaisa's welcome, the invitation itself on an invite link, or who a claim link is for, c1, picked
+	// 14 Dec 2026); the other half is the way in. Nothing about a household shows here before sign-in, but for the words of
+	// a link made for you.
 	import type { Snippet } from 'svelte';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import Landmark from '@lucide/svelte/icons/landmark';
@@ -11,7 +12,18 @@
 	import '#lib/styles/auth.css';
 	import { INVITE_WORDS, type Navy } from './door.ts';
 
-	let { navy, invite, children }: { navy: Navy; invite?: Invite; children: Snippet } = $props();
+	let {
+		navy,
+		invite,
+		claim,
+		children
+	}: {
+		navy: Navy;
+		invite?: Invite | undefined;
+		/** A claim link's navy (c1): who set you up, and who you are in MyPaisa. */
+		claim?: { say: string; sub: string } | undefined;
+		children: Snippet;
+	} = $props();
 
 	// A viewer's invite speaks of the overview, not the whole wealth (MA-32, Members and invites 1a, section 8).
 	const words = $derived(INVITE_WORDS[invite?.role ?? 'member']);
@@ -57,6 +69,12 @@
 					<li><MessageCircle class="lc lc-s" aria-hidden="true" /><span>{words.chat}</span></li>
 					<li><EyeOff class="lc lc-s" aria-hidden="true" /><span>{words.privacy}</span></li>
 				</ul>
+			</div>
+			<span class="door-end"></span>
+		{:else if navy.kind === 'claim' && claim}
+			<div class="door-saywrap">
+				<p class="door-say">{claim.say}</p>
+				<p class="door-sub">{claim.sub}</p>
 			</div>
 			<span class="door-end"></span>
 		{:else if navy.kind === 'welcome'}

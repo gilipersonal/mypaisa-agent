@@ -6,6 +6,7 @@
 #   scripts/seed.sh local   into DynamoDB Local at MYPAISA_DYNAMODB_ENDPOINT (stack.sh seed sets it): household-v5,
 #                           or, with MYPAISA_SEED_FILE, the owner's own file (stack.sh seed --owner: the owner alone)
 #   scripts/seed.sh dev     household-v5, as committed, into AWS dev's table mypaisa-dev-core; never the owner's file
+#   scripts/seed.sh claim local|dev <member-id> [--email <address>]   a member's claim link (MA-416), the owner alone
 #
 # prod is never seeded. Exit 0: seeded, or nothing left to do; 1: the file refused, a conflict with what is stored, a
 # failed check after writing, the table missing, or the endpoint not answering or no AWS credentials; 2: a refusal
@@ -13,6 +14,12 @@
 # DynamoDB in us-east-1), with nothing written. The owner's figures, like stack.sh's --owner, are refused inside Claude Code and its
 # agents and go only into his own database, while it is up; household-v5 never goes into his. A MYPAISA_ENVIRONMENT
 # already set must be the target; unset, it is set to the target.
+#
+# `claim` (MA-416, docs/backend/auth-design.md §3.2, §6.5) makes one single-use, 30-minute link that signs a member in
+# with their own Google account for the first time, written as the system with its audit row, and prints it once. It
+# is the owner's alone: refused inside Claude Code and its agents and from anything but an interactive terminal, and
+# it asks for the address when --email is not given. local writes to DynamoDB Local at MYPAISA_DYNAMODB_ENDPOINT
+# (stack.sh claim sets it); dev to AWS dev's table, with the owner's mypaisa-dev profile.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/.." && pwd)"
@@ -21,7 +28,7 @@ owner_volume=mypaisa-local-ddb-owner
 
 die() { printf 'seed: %s\n' "$1" >&2; exit "${2:-2}"; }
 
-usage() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 under_claude() { [[ -n "${CLAUDECODE:-}" || -n "${CLAUDE_CODE_ENTRYPOINT:-}" ]]; }
 
@@ -56,7 +63,41 @@ owner_up() {
   [[ "${n:-0}" -gt 0 ]]
 }
 
+claim() {
+  # scripts/seed.sh claim local|dev <member-id> [--email <address>]: the owner's hand first, then the target's own.
+  if under_claude; then die "a claim link is the owner's to make: refused inside Claude Code and its agents"; fi
+  interactive || die "a claim link is made only from an interactive terminal"
+  local where="${1:-}" member="${2:-}" email=""
+  [[ "$where" == local || "$where" == dev ]] || die "claim takes local or dev, then a member id"
+  [[ -n "$member" && "$member" != -* ]] || die "claim takes local or dev, then a member id"
+  shift 2
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --email) [[ $# -ge 2 && -n "$2" ]] || die "--email takes an address"; email="$2"; shift 2 ;;
+      *) die "claim takes [--email <address>] after the member id, not $1" ;;
+    esac
+  done
+  environment_is "$where"
+  if [[ "$where" == local ]]; then
+    [[ -n "${MYPAISA_DYNAMODB_ENDPOINT:-}" ]] ||
+      die "local needs MYPAISA_DYNAMODB_ENDPOINT, DynamoDB Local's address: run stack.sh claim"
+  else
+    [[ -z "${MYPAISA_SEED_FILE+set}" ]] || die "dev's claim reads no figure file: unset MYPAISA_SEED_FILE"
+    [[ -z "${MYPAISA_DYNAMODB_ENDPOINT+set}" ]] ||
+      die "dev writes to AWS's own DynamoDB: unset MYPAISA_DYNAMODB_ENDPOINT"
+  fi
+  if [[ -z "$email" ]]; then read -r -p "Their Google address: " email; fi
+  [[ -n "$email" ]] || die "a claim link is made for one Google address"
+  export MYPAISA_SEED_ENTRY=seed.sh
+  exec uv run --directory "$repo/backend" python -m mypaisa_agent.seed claim --target "$where" --member "$member" \
+    --email "$email"
+}
+
 target="${1:-}"
+if [[ "$target" == claim ]]; then
+  shift
+  claim "$@"
+fi
 [[ $# -le 1 ]] || usage
 case "$target" in
   local)

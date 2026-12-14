@@ -1,6 +1,7 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
-import { StubSession } from '#lib/auth/session.ts';
+import { memberKeys } from '#lib/api/queries.ts';
+import { AppSession } from '#lib/auth/session.ts';
 import { Outbox, type KeyValue } from '#lib/chat/outbox.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { SCENES } from '#lib/stub/figures-v5.ts';
@@ -64,18 +65,23 @@ describe('MA-201 S1: an offline correction belongs to the member who saved it, n
 	it('MA-201 S1: A queues offline and signs out; B signs in and goes online: nothing is sent and B sees no waiting line', async () => {
 		const store = memory();
 		const h = new StubHousehold();
-		const session = new StubSession(store);
-		session.signIn('apple', ADMIN);
+		// MA-185: the session is the api's; A is signed in as the members answer names A
+		const session = new AppSession({
+			store,
+			baseUrl: 'http://api.test',
+			fetch: () => Promise.reject(new Error('no api'))
+		});
+		session.queries.setQueryData(memberKeys.all, { me: ADMIN, members: [] });
 		const a = page(store, h, ADMIN, false);
 		a.q.queue(FIGURE, { to: 'budget', correction: PLAN }, WORDS, 'the plan');
 		new Outbox(store).add({ id: 'm1', text: 'Paid the plumber £120', at: '2026-11-06T10:09:00.000Z' });
 		expect(seen(a.q, true)).toContain(LINE);
 		a.stop();
-		session.signOut();
-		// what A queued and did not send left with A: the corrections and the chat's outbox
+		// signing out (or the session ending) forgets what A queued and did not send: the corrections and the chat's outbox
+		session.forget();
 		expect(new CorrectionOutbox(store).list()).toEqual([]);
 		expect(new Outbox(store).list()).toEqual([]);
-		session.signIn('google', MEMBER);
+		session.queries.setQueryData(memberKeys.all, { me: MEMBER, members: [] });
 		const b = page(store, h, MEMBER, true);
 		await settle();
 		expect(h.budgetEdits).toEqual([]);

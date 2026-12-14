@@ -5,9 +5,10 @@
 	// Chat, the tab bar's Chat under 1024 px, ⌘J on a Mac, a page's Ask or Update, or ⌘K, and closes on Esc, Close, a
 	// click on the dimmed page, its grabber, or ⌘J again, giving the focus back to what opened it. Under 600 px the Chat
 	// tab is the chat's page. Under 1024 px the tab bar holds Chat, Home, Assets, Projection and More (the owner, 5 Nov 2026,
-	// MA-334). The wealth
-	// pages read a stub of the design figure set (MA-208), which the scripted chat's Confirm writes to, and privacy mode
-	// is one switch for every page and the chat. ⌘K, or Search at the top of the sidebar, opens the palette (MA-353).
+	// MA-334). Home and Assets read the api, for the member the api's session names (MA-388, MA-217, MA-185); every page
+	// whose backend is not built yet reads a stub of the design figure set (MA-208), which the scripted chat's Confirm
+	// writes to, and privacy mode is one switch for every page and the chat. ⌘K, or Search at the top of the sidebar,
+	// opens the palette (MA-353).
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -15,11 +16,9 @@
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
 	import { auditKeys } from '#lib/api/audit.ts';
 	import { chatKeys, membersQuery, wealthKeys } from '#lib/api/queries.ts';
-	import { createApiClient } from '#lib/api/client.ts';
 	import type { WealthSource } from '#lib/api/wealth.ts';
 	import { ApiWealthSource, signedInMember } from '#lib/api/wealth-api.ts';
 	import { CompositeWealthSource } from '#lib/api/wealth-composite.ts';
-	import { localMember, signInLocal } from '#lib/local/session.ts';
 	import { CheckInScript, checkInScenario } from '#lib/chat/checkins.ts';
 	import { askAboutOf } from '#lib/chat/chips.ts';
 	import { FakeTransport, basicsOptionsOf } from '#lib/chat/fake.ts';
@@ -35,7 +34,7 @@
 	import '#lib/styles/files.css';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import { provideMember } from '#lib/auth/member.ts';
-	import { browserSession, signedInLine } from '#lib/auth/session.ts';
+	import { appSession, signedInLine } from '#lib/auth/session.ts';
 	import { Outbox } from '#lib/chat/outbox.ts';
 	import { ChatSession, provideChat } from '#lib/chat/session.svelte.ts';
 	import { emptyTimeline, type Timeline } from '#lib/chat/timeline.ts';
@@ -51,16 +50,9 @@
 	import { forecastRunOf } from '#lib/stub/forecast.ts';
 	import { DEFAULT_MEMBERS, LOCAL_FIGURES, StubHousehold, localTitle } from '#lib/stub/household.ts';
 	import { StubAuditSource, auditScenarioOf, filesSeedOf } from '#lib/stub/audit.ts';
-	import {
-		recordsMode,
-		StubWealthSource,
-		budgetReviewOf,
-		homeReviewOf,
-		signedInAs,
-		startsEmpty
-	} from '#lib/stub/source.ts';
+	import { recordsMode, StubWealthSource, budgetReviewOf, homeReviewOf, startsEmpty } from '#lib/stub/source.ts';
 	import { eveningOf, seedEvening } from '#lib/stub/ways.ts';
-	import { personOf, youId } from '#lib/stub/you.ts';
+	import { youId } from '#lib/stub/you.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import { provideShell, shellActions } from './actions.ts';
 	import { applyAppearance, systemDark } from './appearance.ts';
@@ -101,16 +93,16 @@
 		}
 	}
 
-	// The stubbed household: the design figure set, or nothing with ?stub=empty, as its admin or with ?as=mashu as a
-	// member who is not an admin. Each phase's backend story puts the api behind provideWealth, and the pages do not
-	// change.
-	// ?as= first (a dev switch), else whoever the stub session signed in on this browser (MA-185: the member who joined, after their join)
+	// Who is signed in (MA-185, MA-75): the api's members answer, which the layout's guard read before the shell drew; no
+	// address switch names anyone. The pages with no backend yet read the stub household (the design figure set, or
+	// nothing with ?stub=empty) as that member, or as its admin where the stub does not hold them. Each phase's backend
+	// story puts the api behind provideWealth, and the pages do not change.
 	// MA-35: ?setup=owner opens as a new owner's first sign-in, on an empty household, always as the household's owner;
-	// ?setup=invited as an invited member's (?as= names which, else the household's first member who is not an admin).
+	// ?setup=invited as an invited member's (the member signed in, else the household's first member who is not an admin).
+	const session = appSession();
+	const apiMe = session.me()?.me;
 	const setup = setupScenarioOf(window.location.search);
-	const signedIn = setup
-		? setupMember(setup.kind, DEFAULT_MEMBERS, signedInAs(window.location.search))
-		: (signedInAs(window.location.search) ?? browserSession().current()?.member);
+	const signedIn = setup ? setupMember(setup.kind, DEFAULT_MEMBERS, apiMe) : apiMe;
 	const household = new StubHousehold({
 		empty: startsEmpty(window.location.search) || setup?.kind === 'owner',
 		...(signedIn ? { me: signedIn } : {})
@@ -131,23 +123,16 @@
 		recordsMode(window.location.search),
 		homeReviewOf(window.location.search)
 	);
-	// MA-411: the dev server reads every finished screen from the local stack's api by default (Home's overview, What we
-	// own and owe and the rates since MA-388; Assets and one asset since MA-217), signed in as the stub's member; the
-	// cards the api does not compose yet, and every other page, stay on the stub. `pnpm dev:stub` reads only the stub. A
-	// build reads the stub, and refuses api mode until MA-75's sign-in (vite.config.ts). The rule is `sourceMode`'s, written
-	// inline on import.meta.env's constants so a build drops the api path and the local sign-in (source-mode.test.ts holds
-	// the two equal).
-	const api =
-		import.meta.env.VITE_WEALTH_SOURCE === 'api' ||
-		(import.meta.env.DEV && import.meta.env.VITE_WEALTH_SOURCE !== 'stub')
-			? new ApiWealthSource(createApiClient(), () => signInLocal(localMember(signedIn, household.me)))
-			: undefined;
-	const wealth: WealthSource = api ? new CompositeWealthSource(api, stubWealth) : stubWealth;
+	// MA-185 (auth-design §6.7): Home's overview, What we own and owe, the rates, Assets and one asset read only the api,
+	// over the session's client (its cookie, and its watch for a session that ends), in every mode and every build; Home's
+	// cards the api does not compose yet are hidden. Every other page stays on the stub until its own backend story.
+	const api = new ApiWealthSource(session.api);
+	const wealth: WealthSource = new CompositeWealthSource(api, stubWealth);
 	provideWealth(wealth);
 	/** MA-35: the household's clock (London's time on the figure set's day), shared by the chat, the pause's words and
 	 * Audit's lists (R2-f2: a resume after the household's midnight is in Audit's Today). */
 	const days = new HouseholdClock(household.today, new Date());
-	// Audit, Files and Activity read the same member's ledger (MA-184), so ?as= set on Home carries over to them.
+	// Audit, Files and Activity read the signed-in member's ledger (MA-184), as Home does.
 	const audit = new StubAuditSource({
 		me: household.me,
 		empty: startsEmpty(window.location.search) || setup?.kind === 'owner',
@@ -325,15 +310,15 @@
 	const me = youId(signedIn);
 	provideMember(me);
 	// Sign out at the sidebar's foot (MA-185, the owner, 25 Nov 2026), from 1024 px; under it, on More.
-	// MA-412: in api mode the name and role are the signed-in member's as the database holds them ("Signed in" while
-	// they load); in stub mode they are the stub's.
-	const members = api ? createQuery(() => membersQuery(api)) : undefined;
-	const who = $derived(members ? signedInLine(signedInMember(members.data)) : signedInLine(personOf(me)));
-	// MA-390 (1c, t6): it asks first, then signs out behind the curtain.
+	// MA-412: the name and role are the signed-in member's as the database holds them ("Signed in" while they load).
+	const members = createQuery(() => membersQuery(api));
+	const who = $derived(signedInLine(signedInMember(members.data)));
+	// MA-390 (1c, t6): it asks first, then signs out behind the curtain; s1 (MA-185 round 2, picked 14 Dec 2026): "Sign out
+	// everywhere instead" under the sheet's buttons ends every session the member has (MA-172, auth-design §3.7).
 	let asking = $state(false);
-	async function signOut() {
+	async function signOut(everywhere: boolean) {
 		asking = false;
-		await signOutBehindCurtain(queries, () => goto(resolve('/sign-in')));
+		await signOutBehindCurtain(session, everywhere, () => goto(resolve('/sign-in')));
 	}
 	const open = $derived(roomy && sheet.open);
 
@@ -852,7 +837,13 @@
 <!-- MA-390 (1c): the route line along the top of the window, and the sign-out question -->
 <RouteLine />
 {#if asking}
-	<SignOutSheet name={who.name} role={who.role} onconfirm={() => void signOut()} onclose={() => (asking = false)} />
+	<SignOutSheet
+		name={who.name}
+		role={who.role}
+		onconfirm={() => void signOut(false)}
+		oneverywhere={() => void signOut(true)}
+		onclose={() => (asking = false)}
+	/>
 {/if}
 
 <Palette

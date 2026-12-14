@@ -1,51 +1,46 @@
-/** Who may open which page (MA-185): signed out, every page of the app goes to the sign-in page; the sign-in page and an
- * invite link open for anyone. The dev switches that open the stub in a state (`?as=asha`, `?stub=empty`,
- * `?checkin=emi|several`, `?forecast=pot|wedding`, `?evening=pot|wedding`, `?local`, MA-35's `?setup=owner|invited`
- * and `?pause=fail`) count as signed in, so every earlier
- * review link still opens its page. */
+/** Who may open which page (MA-185, MA-75; docs/backend/auth-design.md §8.2): the api's session decides. Signed out,
+ * every page of the app goes to the sign-in page, and the page asked for is kept for this tab, to go back to after
+ * signing in (b1). The sign-in page sends a signed-in member Home. An invite link (`/join#t=`) and a claim link
+ * (`/claim#t=`) open for anyone, and ask the api nothing until they are used. No address switch lets a page in. */
 
 export const SIGN_IN = '/sign-in' as const;
 export const HOME = '/' as const;
+export const JOIN = '/join' as const;
+export const CLAIM = '/claim' as const;
 
-/** The query switches the stub already reads (MA-39, MA-184, MA-198, MA-205, MA-208, MA-217, MA-262, MA-263). */
-export const DEV_SWITCHES: readonly string[] = [
-	'as',
-	'stub',
-	'checkin',
-	'forecast',
-	'flow',
-	'records',
-	'evening',
-	'audit',
-	'admin',
-	'check',
-	'local',
-	'setup',
-	'pause'
-];
+const DOORS: readonly string[] = [SIGN_IN, JOIN, CLAIM];
 
-/** The sign-in page and an invite link (`/join/<token>`): the pages drawn without the app's shell. */
+function bare(pathname: string): string {
+	return pathname.replace(/\/+$/, '') || '/';
+}
+
+/** The pages drawn without the app's shell: sign-in, an invite link and a claim link. */
 export function isDoor(pathname: string): boolean {
-	const p = pathname.replace(/\/+$/, '') || '/';
-	return p === SIGN_IN || /^\/join\/[^/]+$/.test(p);
+	return DOORS.includes(bare(pathname));
 }
 
-export function devSwitched(search: string): boolean {
-	const q = new URLSearchParams(search);
-	return DEV_SWITCHES.some((k) => q.has(k));
+/** What the guard needs of the session (`#lib/auth/session.ts`). */
+export interface Guarded {
+	check(): Promise<{ kind: 'in' } | { kind: 'out'; why: 'none' | 'ended' | 'paused' | 'noanswer' }>;
+	note(why: 'none' | 'ended' | 'paused' | 'noanswer'): void;
+	remember(path: string): void;
 }
 
-/** Where to send a page instead, or nothing to let it open. A signed-in member who opens the bare sign-in page goes
- * Home; with a `?state=` review switch the page shows that state whoever is signed in. An invite link always opens. */
-export function redirectFor(
-	pathname: string,
-	search: string,
-	signedIn: boolean
-): typeof SIGN_IN | typeof HOME | undefined {
-	if (isDoor(pathname)) {
-		const p = pathname.replace(/\/+$/, '');
-		if (p === SIGN_IN && signedIn && !new URLSearchParams(search).has('state')) return HOME;
+/** Where to send a page instead, or nothing to let it open. */
+export async function guard(
+	url: Pick<URL, 'pathname' | 'search'>,
+	session: Guarded
+): Promise<typeof SIGN_IN | typeof HOME | undefined> {
+	const path = bare(url.pathname);
+	if (path === JOIN || path === CLAIM) return undefined;
+	const check = await session.check();
+	if (path === SIGN_IN) {
+		if (check.kind === 'in') return HOME;
+		session.note(check.why);
 		return undefined;
 	}
-	return signedIn || devSwitched(search) ? undefined : SIGN_IN;
+	if (check.kind === 'in') return undefined;
+	session.remember(`${url.pathname}${url.search}`);
+	session.note(check.why);
+	return SIGN_IN;
 }

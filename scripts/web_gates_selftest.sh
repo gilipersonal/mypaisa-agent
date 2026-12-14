@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The web gate's axe check and its local-figures canary check (MA-378), proved to bite (MA-304, MA-362; lessons 12, 16 and 49 of .claude/rules/independent-review.md).
+# The web gate's axe check, its local-figures canary check (MA-378) and its stub sign-in check (MA-417), proved to bite (MA-304, MA-362; lessons 12, 16 and 49 of .claude/rules/independent-review.md).
 # Each case copies web/e2e, web/src and web's top-level files into a fresh folder, plants one fault, runs the gate's own
 # check on it (scripts/web_gates.sh --check-axe) and expects the failure it names; the untouched copy must pass, so the
 # harness makes no failure of its own. scripts/web_gates.sh runs this after the check; run it alone the same way.
@@ -124,6 +124,77 @@ expect_local "an empty build folder" "$d" "read nothing"
 d=$(build local-blind)
 printf '<meta http-equiv="content-security-policy" content="script-src %s">\n' "'self'" >"$d/index.html"
 expect_local "an index.html with no known string" "$d" "read nothing"
+
+# The stub sign-in check (MA-417, planted test 4 of docs/backend/auth-design.md 6.6): the same made-up build folder,
+# with the CSP's sha256- hash as the string every build carries. Each forbidden string planted in one file is refused,
+# naming that string and that file; the untouched folder passes, so the harness makes no failure of its own; an empty
+# folder, an index.html with no known string, a missing folder and a file grep cannot read all fail closed.
+# expect_stub <case> <dir> <pass|text the failure must say>
+expect_stub() {
+  local name=$1 dir=$2 want=$3 out rc
+  set +e
+  out=$("$gate" --check-stub "$dir" 2>&1)
+  rc=$?
+  set -e
+  if [[ "$want" == pass ]]; then
+    if (( rc == 0 )); then passed=$((passed + 1)); else failed=$((failed + 1)); printf 'FAIL %s: expected a pass, got exit %s:\n%s\n' "$name" "$rc" "$out"; fi
+  elif (( rc != 0 )) && [[ "$out" == *"$want"* ]]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    printf 'FAIL %s: expected a failure saying "%s", got exit %s:\n%s\n' "$name" "$want" "$rc" "$out"
+  fi
+}
+
+d=$(build stub-clean); expect_stub "a build with no stub" "$d" pass
+
+d=$(build stub-v1-route)
+printf 'export const go = () => fetch("/v1/auth/local", { method: "POST" });\n' >"$d/_app/immutable/chunks/household.js"
+expect_stub "/v1/auth/local in a chunk" "$d" 'the build carries "/v1/auth/local" in _app/immutable/chunks/household.js: 1 line(s)'
+
+d=$(build stub-route)
+printf 'export const go = (base) => fetch(base + "auth/local");\n' >"$d/_app/immutable/chunks/household.js"
+expect_stub "auth/local without /v1/ (MA-198's refusal, kept)" "$d" 'the build carries "auth/local" in _app/immutable/chunks/household.js: 1 line(s)'
+
+d=$(build stub-cookie)
+mkdir -p "$d/_app/immutable/assets"
+printf 'document.cookie = "mp_local_session=akash";\n' >"$d/_app/immutable/assets/odd name:1.js"
+expect_stub "mp_local_session in a file whose name has a space and a colon" "$d" 'the build carries "mp_local_session" in _app/immutable/assets/odd name:1.js: 1 line(s)'
+
+d=$(build stub-class)
+mkdir -p "$d/_app/immutable/nodes"
+printf 'class StubSession {}\nexport { StubSession };\n' >"$d/_app/immutable/nodes/0.js"
+expect_stub "StubSession in a node, twice" "$d" 'the build carries "StubSession" in _app/immutable/nodes/0.js: 2 line(s)'
+
+d=$(build stub-storage)
+printf 'self.addEventListener("fetch", () => localStorage.getItem("mp.session"));\n' >"$d/service-worker.js"
+expect_stub "mp.session in the service worker" "$d" 'the build carries "mp.session" in service-worker.js: 1 line(s)'
+
+d=$(build stub-index)
+printf '<script>sessionStorage.removeItem("mp.session")</script>\n' >>"$d/index.html"
+expect_stub "mp.session in index.html" "$d" 'the build carries "mp.session" in index.html: 1 line(s)'
+
+d=$(build stub-dot)
+printf 'export const k = "mp-session";\n' >"$d/_app/immutable/chunks/household.js"
+expect_stub "mp-session is not mp.session (the dot is literal)" "$d" pass
+
+d="$work/stub-empty"; mkdir -p "$d"
+expect_stub "an empty build folder" "$d" "read nothing"
+
+d=$(build stub-blind)
+printf '<meta http-equiv="content-security-policy" content="script-src %s">\n' "'self'" >"$d/index.html"
+expect_stub "a build with no known string" "$d" "read nothing"
+
+expect_stub "no build folder" "$work/stub-missing" "no build folder at"
+
+d=$(build stub-unreadable)
+chmod 000 "$d/_app/immutable/chunks/household.js"
+if [[ -r "$d/_app/immutable/chunks/household.js" ]]; then
+  printf 'note: the unreadable-file case cannot run as root (chmod 000 leaves the file readable); not counted\n'
+else
+  expect_stub "a chunk grep cannot read" "$d" "grep failed"
+fi
+chmod 644 "$d/_app/immutable/chunks/household.js"
 
 # The second clock's canary (MA-35 review round 2, R2-a1): the canary passes when the suite runs on the clock the gate
 # names, and fails when the tests run on another (as a config pinning them to London would make them).

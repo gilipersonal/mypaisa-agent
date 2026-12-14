@@ -9,7 +9,16 @@ failed check after writing). `--dry-run` plans household-v5 and prints its count
 named by their key and the currencies they hold (MA-388), never their values.
 
 Its output is counts, ids and keys, never a figure, a name or anything else read from the file: one summary line and
-one "left out:" line on stdout, and each fault on its own line on stderr."""
+one "left out:" line on stdout, and each fault on its own line on stderr.
+
+The household it writes says what it was seeded from (MA-417): `household-v5` when the file is the checkout's own
+household-v5, `owner` for any other file (`run.py`), so a copy of household-v5 is never taken for it.
+
+`python -m mypaisa_agent.seed claim --target local|dev --member ID --email ADDRESS [--table NAME] [--portfolio ID]`
+makes one claim link (MA-416, `claim.py`), run through `scripts/seed.sh claim`: exit 2 on a refusal (inside Claude
+Code, from no terminal, a guard, the member, the owner not yet bound), with nothing written; 1 when the table or the
+endpoint is not there, or the write fails. It prints the link once on stdout, with the member's id and when the link
+ends; never the address."""
 
 import argparse
 import asyncio
@@ -20,9 +29,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from mypaisa_agent.core.errors import MyPaisaError
+from mypaisa_agent.domain.household import SeededFrom
 from mypaisa_agent.domain.rates import CURRENCY_ORDER
 from mypaisa_agent.repositories.system import SystemClock
 from mypaisa_agent.seed.catalogue import load_catalogue
+from mypaisa_agent.seed.claim import MadeClaim, make_claim, refuse_unless_the_owners_hand, resolve_claim_target
 from mypaisa_agent.seed.errors import (
     NoTableError,
     SeedConflictError,
@@ -32,10 +43,10 @@ from mypaisa_agent.seed.errors import (
     UnreachableError,
 )
 from mypaisa_agent.seed.figures import read_figures
-from mypaisa_agent.seed.guards import SeedTarget, resolve_target
+from mypaisa_agent.seed.guards import SeedTarget, is_checkout_v5, resolve_target
 from mypaisa_agent.seed.plan import SeedPlan, build_plan
 from mypaisa_agent.seed.run import SeedReport, seed
-from mypaisa_agent.seed.wiring import connect
+from mypaisa_agent.seed.wiring import connect, connect_claim
 
 LONDON = ZoneInfo("Europe/London")  # the household's day (lesson 58)
 ITEMS = ("household", "rates", "kinds", "members", "records", "events")
@@ -89,9 +100,17 @@ def _seeded(report: SeedReport, target: str, table: str) -> str:
     return f"seed {target} {table}: " + "; ".join(parts) + f"; {report.verified} records verified"
 
 
-def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None) -> int:
-    """Run the seed; the exit code: 0 seeded (or nothing left to do), 1 refused or failed, 2 a guard or usage."""
+def main(
+    argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None, *, interactive: bool | None = None
+) -> int:
+    """Run the seed, or with `claim` first make a claim link; the exit code: 0 seeded (or nothing left to do) or the
+    link made, 1 refused or failed, 2 a guard or usage. `interactive` is whether stdin and stdout are a terminal (a
+    claim's test); unset, they are looked at."""
     environ: Mapping[str, str] = os.environ if env is None else env
+    args_given = list(sys.argv[1:] if argv is None else argv)
+    if args_given[:1] == ["claim"]:
+        here = sys.stdin.isatty() and sys.stdout.isatty() if interactive is None else interactive
+        return _claim(args_given[1:], environ, interactive=here)
     try:
         args = _parser().parse_args(argv)
     except SystemExit as e:  # argparse's own exit: 0 for --help, 2 for a usage error
@@ -118,6 +137,11 @@ def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
     return _write(plan, target)
 
 
+def seeded_from(target: SeedTarget) -> SeededFrom:
+    """The household's marker (MA-417): household-v5 for the checkout's own file, the owner's for any other."""
+    return SeededFrom.HOUSEHOLD_V5 if is_checkout_v5(target.file) else SeededFrom.OWNER
+
+
 def _write(plan: SeedPlan, target: SeedTarget) -> int:
     """Connect to the target and write the plan: the command's exit code, as `main` says."""
     try:
@@ -129,10 +153,60 @@ def _write(plan: SeedPlan, target: SeedTarget) -> int:
         _err(f"seed: {type(e).__name__}: {e}")
         return 1
     try:
-        report = asyncio.run(seed(plan, ports))
+        report = asyncio.run(seed(plan, ports, seeded_from=seeded_from(target)))
     except (SeedConflictError, SeedVerifyError, MyPaisaError) as e:
         _err(f"seed: {type(e).__name__}: {e}")
         return 1
     _out(_seeded(report, target.target, target.table))
     _out(_left_out(report.left_out))
     return 0
+
+
+# ---------- claim links (MA-416) ----------
+
+
+def _claim_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m mypaisa_agent.seed claim",
+        description="Make one claim link for a member, as the system (MA-416). Run it through scripts/seed.sh claim.",
+    )
+    parser.add_argument("--target", required=True, help="local (DynamoDB Local) or dev; prod is never written")
+    parser.add_argument("--member", required=True, help="the member's id")
+    parser.add_argument("--email", required=True, help="the Google address the link is made for")
+    parser.add_argument("--table", help="local only: a mypaisa-local-* or mypaisa-test-* table")
+    parser.add_argument("--portfolio", default="household", help="the household's id (default: household)")
+    return parser
+
+
+def _claim(argv: Sequence[str], environ: Mapping[str, str], *, interactive: bool) -> int:
+    """Make one claim link: refused before anything is parsed, read or written inside Claude Code or with no terminal,
+    then by the target's guards, then by the member; the link printed once."""
+    try:
+        refuse_unless_the_owners_hand(environ, interactive=interactive)
+        args = _claim_parser().parse_args(argv)
+        target = resolve_claim_target(args.target, table=args.table, portfolio=args.portfolio, env=environ)
+        ports = connect_claim(target)
+        made = asyncio.run(
+            make_claim(
+                ports, portfolio_id=target.portfolio, member_id=args.member, email=args.email, origin=target.origin
+            )
+        )
+    except SystemExit as e:  # argparse's own exit: 0 for --help, 2 for a usage error
+        return e.code if isinstance(e.code, int) else EXIT_REFUSED
+    except SeedRefusedError as e:  # a claim's own refusals among them: nothing was written
+        _err(f"seed claim: refused: {e}; nothing written")
+        return EXIT_REFUSED
+    except (NoTableError, UnreachableError, MyPaisaError) as e:
+        _err(f"seed claim: {type(e).__name__}: {e}")
+        return 1
+    _out(_made(made, target.table))
+    _out(made.link)
+    return 0
+
+
+def _made(made: MadeClaim, table: str) -> str:
+    until = made.expires_at.astimezone(LONDON).strftime("%H:%M on %d %b %Y")
+    return (
+        f"claim link for member {made.member_id} in {table}, single use, until {until} London time. "
+        "Open it in their own browser profile; it is shown once:"
+    )

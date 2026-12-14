@@ -10,6 +10,7 @@ import re
 import pytest
 from pydantic import ValidationError
 
+from local.app import local_settings
 from mypaisa_agent.core.config import Environment, Settings
 
 DEV_ORIGIN = "https://dashboard-dev.mypaisapp.com"
@@ -83,6 +84,25 @@ def test_planted_5_stub_mode_set_in_a_deployed_environment_refuses_to_start(
     monkeypatch.setenv("MYPAISA_LOCAL_AUTH", "stub")
     with pytest.raises(ValidationError, match="only where environment is local"):
         Settings()
+
+
+@pytest.mark.parametrize("environment", DEPLOYED)
+@pytest.mark.parametrize("mode", [None, "stub"])
+def test_planted_5_the_local_app_refuses_stub_mode_unless_environment_is_local(
+    monkeypatch: pytest.MonkeyPatch, environment: Environment, mode: str | None
+) -> None:
+    """The local app's own settings (scripts/local/app.py, MA-417): stub mode, which it runs when the mode is unset,
+    and its plain-HTTP cookie never start where `environment` is dev or prod."""
+    monkeypatch.setenv("MYPAISA_ENVIRONMENT", environment)
+    if mode is not None:
+        monkeypatch.setenv("MYPAISA_LOCAL_AUTH", mode)
+    with pytest.raises(ValidationError):
+        local_settings()
+
+
+def test_planted_5_the_local_app_runs_stub_mode_on_the_laptop_with_plain_http_cookies() -> None:
+    settings = local_settings()
+    assert (settings.environment, settings.local_auth, settings.session_cookie_secure) == ("local", "stub", False)
 
 
 @pytest.mark.parametrize("mode", ["stub", "cognito"])

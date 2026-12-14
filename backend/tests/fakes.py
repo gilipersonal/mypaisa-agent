@@ -1,12 +1,21 @@
-"""In-memory stand-ins for the repository ports, so a service is tested with no AWS."""
+"""In-memory stand-ins for the repository ports, so a service is tested with no AWS; and, for sign-in (MA-185), the
+proofs a browser brings, made in the test: Google's ID tokens signed by an RSA key made here (`FakeGoogle`), and a
+passkey authenticator in software (`SoftAuthenticator`). Nothing here reaches AWS, Google or the network."""
 
 import asyncio
+import hashlib
+import json
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-from typing import Any
+from typing import Any, TypedDict, cast
 
+import jwt
 from botocore.exceptions import ClientError
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from pydantic import SecretStr
+from webauthn.helpers import encode_cbor
 
 from mypaisa_agent.core.errors import (
     AlreadyLinkedError,
@@ -38,6 +47,7 @@ from mypaisa_agent.domain.members import Member
 from mypaisa_agent.domain.rates import DayRates
 from mypaisa_agent.domain.records import Event, Record, RecordState
 from mypaisa_agent.identity import broker
+from mypaisa_agent.identity.secrets import b64url_bytes, b64url_text
 from mypaisa_agent.registry import keys
 from mypaisa_agent.registry.pagination import CursorCodec
 from mypaisa_agent.repositories.records import DEFAULT_PAGE, Change, EventPage
@@ -751,6 +761,151 @@ class FakeProviderKeys:
         return key
 
 
+class SignInFakes(TypedDict):
+    """Every sign-in port a `Container` takes that is not Cognito's, over one store (MA-185, `api/container.py`):
+    `Container(..., **sign_in_fakes(store))`."""
+
+    uow: FakeUnitOfWork
+    identities: FakeIdentityIndex
+    preauth: FakePreAuthStore
+    sessions: FakeSessionStore
+    passkeys: FakePasskeyStore
+    claims: FakeClaimStore
+    google_keys: FakeProviderKeys
+
+
+def sign_in_fakes(store: FakeStore, google_keys: FakeProviderKeys | None = None) -> SignInFakes:
+    return SignInFakes(
+        uow=FakeUnitOfWork(store),
+        identities=FakeIdentityIndex(store),
+        preauth=FakePreAuthStore(store),
+        sessions=FakeSessionStore(store),
+        passkeys=FakePasskeyStore(store),
+        claims=FakeClaimStore(store),
+        google_keys=google_keys or FakeProviderKeys(),
+    )
+
+
+# ---------- the proofs a browser brings (MA-185): made here, never Google's or a device's ----------
+
+FAKE_GOOGLE_CLIENT_ID = "1234567890-fakewebclient.apps.googleusercontent.com"
+FAKE_GOOGLE_KID = "fake-kid-1"
+_RSA_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)  # once per run: making one is slow
+
+
+@dataclass
+class FakeGoogle:
+    """Google's signing side, in the test: an RSA key made here, published to a `FakeProviderKeys` under `kid`, and
+    ID tokens signed with it, each claim of which a test may set or leave out (`None` leaves it out)."""
+
+    kid: str = FAKE_GOOGLE_KID
+    audience: str = FAKE_GOOGLE_CLIENT_ID
+    key: rsa.RSAPrivateKey = field(default_factory=lambda: _RSA_KEY)
+
+    @property
+    def public_pem(self) -> bytes:
+        return self.key.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+        )
+
+    def publish(self, keys: FakeProviderKeys) -> FakeProviderKeys:
+        keys.keys[Issuer.GOOGLE, self.kid] = self.public_pem
+        return keys
+
+    def token(  # noqa: PLR0913 - each claim a test may change
+        self,
+        *,
+        sub: str,
+        nonce: str | None,
+        now: datetime,
+        email: str | None = None,
+        email_verified: bool = True,
+        audience: str | None = None,
+        issuer: str = "https://accounts.google.com",
+        kid: str | None = None,
+    ) -> str:
+        claims: dict[str, object] = {
+            "iss": issuer,
+            "aud": audience or self.audience,
+            "sub": sub,
+            "iat": int(now.timestamp()),
+            "exp": int(now.timestamp()) + 3600,
+            "email_verified": email_verified,
+        }
+        if email is not None:
+            claims["email"] = email
+        if nonce is not None:
+            claims["nonce"] = nonce
+        return jwt.encode(claims, self.key, algorithm="RS256", headers={"kid": kid or self.kid})
+
+
+_EC_KEY = ec.generate_private_key(ec.SECP256R1())
+_UP, _UV, _AT = 0x01, 0x04, 0x40
+_FAKE_AAGUID = bytes.fromhex("0123456789abcdef0123456789abcdef")
+
+
+def _client_data(kind: str, challenge: str, origin: str) -> str:
+    text = json.dumps({"type": kind, "challenge": challenge, "origin": origin, "crossOrigin": False})
+    return b64url_text(text.encode())
+
+
+@dataclass
+class SoftAuthenticator:
+    """A passkey authenticator in software, driven by the options the api gives, as `@simplewebauthn/browser` drives a
+    device: `register` makes the `RegistrationResponseJSON` for creation options (and keeps the member's handle it was
+    given), `assertion` the `AuthenticationResponseJSON` for request options, signed with its ES256 key. `count` is
+    the sign count it reports (0, as synced passkeys do, unless a test sets it); `origin` is the page it runs on."""
+
+    origin: str
+    credential_id: bytes = bytes(range(16))
+    count: int = 0
+    user_handle: str | None = None
+    key: ec.EllipticCurvePrivateKey = field(default_factory=lambda: _EC_KEY)
+
+    @property
+    def raw_id(self) -> str:
+        return b64url_text(self.credential_id)
+
+    def _cose(self) -> dict[int, object]:
+        numbers = self.key.public_key().public_numbers()
+        return {1: 2, 3: -7, -1: 1, -2: numbers.x.to_bytes(32), -3: numbers.y.to_bytes(32)}
+
+    def register(self, options: Mapping[str, Any], *, origin: str | None = None) -> dict[str, object]:
+        rp_id = cast("str", options["rp"]["id"])
+        self.user_handle = cast("str", options["user"]["id"])
+        auth_data = (
+            hashlib.sha256(rp_id.encode()).digest()
+            + bytes([_UP | _UV | _AT])
+            + self.count.to_bytes(4)
+            + _FAKE_AAGUID
+            + len(self.credential_id).to_bytes(2)
+            + self.credential_id
+            + encode_cbor(self._cose())
+        )
+        attestation = encode_cbor({"fmt": "none", "attStmt": {}, "authData": auth_data})
+        data = _client_data("webauthn.create", cast("str", options["challenge"]), origin or self.origin)
+        response: dict[str, object] = {
+            "clientDataJSON": data,
+            "attestationObject": b64url_text(attestation),
+            "transports": ["internal"],
+        }
+        return {"id": self.raw_id, "rawId": self.raw_id, "type": "public-key", "response": response}
+
+    def assertion(self, options: Mapping[str, Any], *, origin: str | None = None) -> dict[str, object]:
+        rp_id = cast("str", options["rpId"])
+        auth_data = hashlib.sha256(rp_id.encode()).digest() + bytes([_UP | _UV]) + self.count.to_bytes(4)
+        data = _client_data("webauthn.get", cast("str", options["challenge"]), origin or self.origin)
+        signed = auth_data + hashlib.sha256(b64url_bytes(data, limit=len(data))).digest()
+        response: dict[str, object] = {
+            "clientDataJSON": data,
+            "authenticatorData": b64url_text(auth_data),
+            "signature": b64url_text(self.key.sign(signed, ec.ECDSA(hashes.SHA256()))),
+        }
+        if self.user_handle is not None:
+            response["userHandle"] = self.user_handle
+        return {"id": self.raw_id, "rawId": self.raw_id, "type": "public-key", "response": response}
+
+
 @dataclass
 class FixedClock:
     at: datetime
@@ -784,3 +939,49 @@ class CountingIds:
     def new_id(self) -> str:
         self.issued += 1
         return f"{self.prefix}{self.issued}"
+
+
+FAKE_ORIGIN = "https://local.dashboard-dev.mypaisapp.com"
+FAKE_RP_ID = "local.dashboard-dev.mypaisapp.com"
+
+
+@dataclass
+class SignInWorld:
+    """One household's sign-in, all on fakes (MA-185): its store and clock, Google's side (`google`, publishing to
+    `keys`), and one Cognito pool behind the broker and the admin calls. `linked` adds a member already linked to a
+    Google account, as a redeemed claim leaves them."""
+
+    store: FakeStore
+    clock: FixedClock
+    google: FakeGoogle = field(default_factory=FakeGoogle)
+    keys: FakeProviderKeys = field(default_factory=FakeProviderKeys)
+    pool: FakePool = field(default_factory=FakePool)
+    broker: FakeCognitoBroker = field(init=False)
+    broker_key: FakeBrokerKey = field(init=False)
+    admin: FakeIdentityAdmin = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.google.publish(self.keys)
+        self.broker = FakeCognitoBroker(self.pool)
+        self.broker_key = FakeBrokerKey()
+        self.admin = FakeIdentityAdmin(self.pool)
+
+    def linked(self, portfolio_id: str, member: Member, sub: str) -> Member:
+        """`member`, linked to the Google account `sub`: on the member, under both identity keys, and in the pool."""
+        username = "g_" + hashlib.sha256(f"mp-user-v1|google|{sub}".encode()).hexdigest()[:32]
+        update = {"google_sub": sub, "cognito_username": username, "linked_at": self.clock.at}
+        linked = Member.model_validate({**member.model_dump(), **update})
+        self.store.add_member(portfolio_id, linked)
+        link = IdentityLink(
+            issuer=Issuer.GOOGLE,
+            subject=sub,
+            portfolio_id=portfolio_id,
+            member_id=member.member_id,
+            cognito_username=username,
+            provider=Provider.GOOGLE,
+            linked_at=self.clock.at,
+        )
+        for k in (link, link.twin):
+            self.store.links[k.issuer, k.subject] = k
+        self.pool.users[username] = Anchor(provider=Provider.GOOGLE, subject=sub)
+        return linked

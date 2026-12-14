@@ -15,13 +15,26 @@ Every item a unit writes carries `schema_version` (ARCHITECTURE §4.1): the reco
 the AUDITHEAD and the IDEMPOTENCY item. A new item starts at `version` 1. The IDEMPOTENCY item keeps the request's
 hash, what it made and when it may expire (`expires_at`, epoch seconds, for the table's TTL on that attribute, on
 since MA-109 and MA-393), at least `IDEMPOTENCY_RETENTION` after the request (MA-270 R1-b5 and R1-f10, fixed in MA-27):
-a replayed key is refused for at least that long, and then expires."""
+a replayed key is refused for at least that long, and then expires.
+
+Sign-in's items live outside the household's partition (MA-75, MA-185, MA-416; docs/backend/auth-design.md §5.2,
+§5.6): `IDENTITY#`, `CLAIM#`, `SESSION#` and `PASSKEY#`. A unit writes them in the same transaction as the household's
+audit row, and only them: a write into another `PORTFOLIO#` partition is still refused. Each such item holds the
+household's `portfolio_id`, and the unit holds it to its own: a new item must carry it, and an update or delete is
+conditioned on it, so one household's change never touches another's sign-in items. Each conditioned part names its
+own refusal (`ClaimUsedError`, `AlreadyLinkedError`, and so on), raised when its condition is the one that failed.
+
+A deadline (`expires_at` on a SESSION, PREAUTH or CLAIM item) is written twice: `expires_at` as whole epoch seconds,
+rounded up, which is what the table's TTL reads (MA-393) and which never removes an item before its deadline; and
+`expires_at_us`, the exact instant in epoch microseconds, which the conditions compare and the reads give back. The TTL
+only tidies: every deadline is still checked, in a condition or in code."""
 
 import hashlib
 import json
-from collections.abc import Callable, Mapping
+import re
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from enum import StrEnum
 from typing import TYPE_CHECKING, cast
@@ -29,8 +42,19 @@ from typing import TYPE_CHECKING, cast
 from botocore.exceptions import ClientError
 from pydantic import BaseModel, ConfigDict
 
-from mypaisa_agent.core.errors import ConflictError, UnavailableError
+from mypaisa_agent.core.errors import (
+    AlreadyLinkedError,
+    ClaimUsedError,
+    ConflictError,
+    MemberAlreadyLinkedError,
+    PasskeyKnownError,
+    UnavailableError,
+)
+from mypaisa_agent.domain.audit import AuditEvent
+from mypaisa_agent.domain.identity import Claim, IdentityLink, Issuer, Passkey, Provider, Session
+from mypaisa_agent.domain.members import WEBAUTHN_HANDLE_PATTERN
 from mypaisa_agent.domain.numbers import decimal_text
+from mypaisa_agent.registry import keys
 from mypaisa_agent.registry.client import MAX_TRANSACT_ITEMS, DynamoTable, Item, error_code
 from mypaisa_agent.registry.errors import (
     AuditChainMismatchError,
@@ -40,7 +64,8 @@ from mypaisa_agent.registry.errors import (
     OptimisticLockError,
 )
 from mypaisa_agent.registry.keys import Key, audit_head_sk, audit_sk, idempotency_sk, key, portfolio_pk
-from mypaisa_agent.registry.serde import KEY_ATTRIBUTES, attributes, from_item, number, plain, to_attribute
+from mypaisa_agent.registry.serde import KEY_ATTRIBUTES, attributes, from_item, number, plain, to_attribute, to_item
+from mypaisa_agent.repositories.records import Change
 
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb.type_defs import AttributeValueTypeDef, TransactWriteItemTypeDef
@@ -53,6 +78,15 @@ SCHEMA_VERSION = 1  # the shape of every item this code writes; a migration rewr
 # A replay is refused for at least this long, and then the key expires: the table's TTL on `expires_at` (on since MA-109
 # and MA-393) deletes the IDEMPOTENCY item some days after it; DynamoDB gives no bound.
 IDEMPOTENCY_RETENTION = timedelta(days=30)
+PORTFOLIO_ID = "portfolio_id"  # every sign-in item outside the partition holds its household's id (MA-185)
+EXPIRES_AT = "expires_at"  # whole epoch seconds, rounded up: the table's TTL attribute (MA-393)
+EXPIRES_AT_US = "expires_at_us"  # the exact deadline, epoch microseconds: what conditions compare and reads give back
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+_MICROSECOND = timedelta(microseconds=1)
+_PER_SECOND = 1_000_000
+_PLACEHOLDER = re.compile(r"[#:][A-Za-z0-9_]+")
+
+type Refusal = Callable[[], Exception]
 
 
 class _Part(StrEnum):
@@ -61,6 +95,44 @@ class _Part(StrEnum):
     IDEMPOTENCY = "idempotency"
     AUDIT_ROW = "audit_row"
     AUDIT_HEAD = "audit_head"
+    CONDITIONED = "conditioned"  # a part whose failed condition has its own meaning, named with it (MA-185)
+
+
+def epoch_micros(moment: datetime) -> int:
+    """`moment` as whole microseconds since the epoch, exactly (no float on the way)."""
+    if moment.tzinfo is None or moment.utcoffset() is None:
+        msg = "a deadline carries its time zone"
+        raise ValueError(msg)
+    return (moment - _EPOCH) // _MICROSECOND
+
+
+def from_epoch_micros(micros: int) -> datetime:
+    return _EPOCH + timedelta(microseconds=micros)
+
+
+def deadline_attributes(moment: datetime) -> dict[str, AttributeValueTypeDef]:
+    """A deadline as its two attributes: `expires_at` in whole seconds rounded up (the TTL's), `expires_at_us` exact."""
+    micros = epoch_micros(moment)
+    return {EXPIRES_AT: number(-(-micros // _PER_SECOND)), EXPIRES_AT_US: number(micros)}
+
+
+def timed_item(model: BaseModel, item_key: Key) -> Item:
+    """The item that stores a model with an `expires_at` deadline (a Session, a Claim), that deadline written as its
+    two numbers rather than as text."""
+    deadline = cast("datetime", getattr(model, EXPIRES_AT))
+    return {**to_item(model, item_key), **deadline_attributes(deadline)}
+
+
+def timed_values(values: Mapping[str, object]) -> dict[str, object]:
+    """An item's attributes as read, its deadline given back as the instant it was written: `expires_at_us` when it is
+    there, else the whole seconds of `expires_at` (an item written by hand, with the TTL's attribute alone)."""
+    out = {k: v for k, v in values.items() if k != EXPIRES_AT_US}
+    exact = values.get(EXPIRES_AT_US)
+    if isinstance(exact, Decimal):
+        out[EXPIRES_AT] = from_epoch_micros(int(exact))
+    elif isinstance(seconds := values.get(EXPIRES_AT), Decimal):
+        out[EXPIRES_AT] = from_epoch_micros(int(seconds) * _PER_SECOND)
+    return out
 
 
 class AuditHead(BaseModel):
@@ -118,30 +190,36 @@ async def read_audit_head(table: DynamoTable, portfolio_id: str) -> AuditHead | 
 class TransactWriteUnit:
     """The writes of one change in one portfolio, committed together with the change's audit row, or not at all."""
 
-    __slots__ = ("_audited", "_committed", "_parts", "_pk", "_table")
+    __slots__ = ("_audited", "_committed", "_parts", "_pk", "_portfolio_id", "_table")
 
     def __init__(self, table: DynamoTable, portfolio_id: str) -> None:
         self._table = table
         self._pk = portfolio_pk(portfolio_id)
-        self._parts: list[tuple[_Part, TransactWriteItemTypeDef]] = []
+        self._portfolio_id = portfolio_id
+        self._parts: list[tuple[_Part, TransactWriteItemTypeDef, Refusal | None]] = []
         self._audited = False
         self._committed = False
 
     def __len__(self) -> int:
         return len(self._parts)
 
-    def _add(self, part: _Part, op: TransactWriteItemTypeDef) -> None:
+    def _add(
+        self, part: _Part, op: TransactWriteItemTypeDef, refusal: Refusal | None = None, *, outside: bool = False
+    ) -> None:
         if self._committed:
             msg = "this unit is committed; start a new one"
             raise RuntimeError(msg)
         # One household's change never writes into another's partition (ARCHITECTURE §4.5, the tenant is the key).
+        # Beside its own, it writes only sign-in's items, each held to this household by the method that adds it.
         for body in op.values():
             target = cast("Mapping[str, Mapping[str, AttributeValueTypeDef]]", body)
             written = target.get("Item") or target.get("Key") or {}
-            if written.get("pk", {}).get("S") != self._pk:
-                msg = "a unit writes only into its own portfolio's partition"
+            pk = written.get("pk", {}).get("S", "")
+            mine = pk.startswith(keys.OUTSIDE_PARTITIONS) if outside else pk == self._pk
+            if not mine:
+                msg = "a unit writes only into its own portfolio's partition and sign-in's items"
                 raise CrossPartitionWriteError(msg)
-        self._parts.append((part, op))
+        self._parts.append((part, op, refusal))
 
     def put_new(self, item: Item) -> None:
         """Write `item` only if no item has its key. It is written at `version` 1 with its `schema_version`; an item
@@ -193,6 +271,112 @@ class TransactWriteUnit:
                     "ExpressionAttributeValues": {":expected": number(expected_version)},
                 }
             },
+        )
+
+    # ---------- conditioned parts, and sign-in's items outside the partition (MA-185) ----------
+
+    def _tenant(self) -> tuple[str, dict[str, str], dict[str, AttributeValueTypeDef]]:
+        return "#portfolio = :portfolio", {"#portfolio": PORTFOLIO_ID}, {":portfolio": {"S": self._portfolio_id}}
+
+    def put_outside(self, item: Item, refusal: Refusal) -> None:
+        """Write a new sign-in item outside the partition, only if no item has its key, else `refusal`. It must hold
+        this household's `portfolio_id`; it is written at `version` 1 with its `schema_version`."""
+        if item.get(PORTFOLIO_ID) != {"S": self._portfolio_id}:
+            msg = "a sign-in item a unit writes holds the unit's own portfolio_id"
+            raise CrossPartitionWriteError(msg)
+        if VERSION in item and item[VERSION] != number(1):
+            msg = "a new item starts at version 1"
+            raise ValueError(msg)
+        self._add(
+            _Part.CONDITIONED,
+            {
+                "Put": {
+                    "TableName": self._table.table_name,
+                    "Item": {**_stamped(item), VERSION: number(1)},
+                    "ConditionExpression": "attribute_not_exists(#pk)",
+                    "ExpressionAttributeNames": {"#pk": "pk"},
+                }
+            },
+            refusal,
+            outside=True,
+        )
+
+    def update(  # noqa: PLR0913 - one update's parts, keyword-only
+        self,
+        item_key: Key,
+        *,
+        assign: Mapping[str, AttributeValueTypeDef],
+        remove: Sequence[str] = (),
+        condition: str,
+        names: Mapping[str, str] | None = None,
+        values: Mapping[str, AttributeValueTypeDef] | None = None,
+        refusal: Refusal,
+    ) -> None:
+        """Set `assign` and remove `remove` on one item, only if `condition` holds (written with `#pk` and the
+        caller's `names` and `values`), else `refusal`; its `version` moves on by one. An item outside the partition
+        is also held to this household: the condition gains `portfolio_id = <this one>`."""
+        if not assign and not remove:
+            msg = "an update changes something"
+            raise ValueError(msg)
+        clash = (KEY_ATTRIBUTES | {VERSION, SCHEMA, PORTFOLIO_ID}) & (set(assign) | set(remove))
+        if clash:
+            msg = f"an update may not change {sorted(clash)}"
+            raise ValueError(msg)
+        outside = item_key["pk"].startswith(keys.OUTSIDE_PARTITIONS)
+        all_names: dict[str, str] = {"#pk": "pk", "#v": VERSION, **(names or {})}
+        all_values: dict[str, AttributeValueTypeDef] = {":one": number(1), ":zero": number(0), **(values or {})}
+        sets = ["#v = if_not_exists(#v, :zero) + :one"]
+        for i, (name, value) in enumerate(assign.items()):
+            all_names[f"#a{i}"] = name
+            all_values[f":a{i}"] = value
+            sets.append(f"#a{i} = :a{i}")
+        expression = "SET " + ", ".join(sets)
+        if remove:
+            for i, name in enumerate(remove):
+                all_names[f"#r{i}"] = name
+            expression += " REMOVE " + ", ".join(f"#r{i}" for i in range(len(remove)))
+        if outside:
+            tenant, tenant_names, tenant_values = self._tenant()
+            condition = f"({condition}) AND {tenant}"
+            all_names.update(tenant_names)
+            all_values.update(tenant_values)
+        used = set(_PLACEHOLDER.findall(expression + " " + condition))  # DynamoDB refuses a name or value never used
+        all_names = {k: v for k, v in all_names.items() if k in used}
+        all_values = {k: v for k, v in all_values.items() if k in used}
+        self._add(
+            _Part.CONDITIONED,
+            {
+                "Update": {
+                    "TableName": self._table.table_name,
+                    "Key": _attr_key(item_key),
+                    "UpdateExpression": expression,
+                    "ConditionExpression": condition,
+                    "ExpressionAttributeNames": all_names,
+                    "ExpressionAttributeValues": all_values,
+                }
+            },
+            refusal,
+            outside=outside,
+        )
+
+    def delete_outside(self, item_key: Key) -> None:
+        """Delete a sign-in item outside the partition if it is this household's; one already gone is no fault (a
+        sign-out is idempotent, §3.6). One that is another household's refuses the whole change: a bug in the code
+        that built it, never the caller's (`CrossPartitionWriteError`)."""
+        tenant, names, values = self._tenant()
+        self._add(
+            _Part.CONDITIONED,
+            {
+                "Delete": {
+                    "TableName": self._table.table_name,
+                    "Key": _attr_key(item_key),
+                    "ConditionExpression": f"attribute_not_exists(#pk) OR {tenant}",
+                    "ExpressionAttributeNames": {"#pk": "pk", **names},
+                    "ExpressionAttributeValues": values,
+                }
+            },
+            lambda: CrossPartitionWriteError("a unit deletes only its own household's sign-in items"),
+            outside=True,
         )
 
     def idempotency(
@@ -315,7 +499,7 @@ class TransactWriteUnit:
             raise RuntimeError(msg)
         self._committed = True
         try:
-            await self._table.transact_write([op for _, op in self._parts])
+            await self._table.transact_write([op for _, op, _ in self._parts])
         except ClientError as e:
             if error_code(e) != "TransactionCanceledException":
                 raise
@@ -333,18 +517,23 @@ class TransactWriteUnit:
         conflict."""
         raw = cast("list[Mapping[str, str]]", e.response.get("CancellationReasons", []))
         failed = [
-            (self._parts[i][0], str(reason.get("Code", "None")))
+            (self._parts[i][0], str(reason.get("Code", "None")), self._parts[i][2])
             for i, reason in enumerate(raw[: len(self._parts)])
             if reason.get("Code", "None") != "None"
         ]
-        checks = {part for part, code in failed if code == "ConditionalCheckFailed"}
+        checks = {part for part, code, _ in failed if code == "ConditionalCheckFailed"}
+        # A conditioned part's own refusal comes after a replay and a lost race on a version, before a moved chain:
+        # a claim another sign-in used first is "used", not "try again". Among them, the first sent wins.
+        refusals = [r for _, code, r in failed if code == "ConditionalCheckFailed" and r is not None]
         for part, meaning in _CHECK_FAILED:
+            if part is _Part.AUDIT_HEAD and refusals:
+                return refusals[0]()
             if part in checks:
                 return meaning()
-        codes = {code for _, code in failed}
+        codes = {code for _, code, _ in failed}
         if codes & _BUSY:
             return UnavailableError("The records are busy just now; try again shortly.")
-        conflicts = {part for part, code in failed if code == "TransactionConflict"}
+        conflicts = {part for part, code, _ in failed if code == "TransactionConflict"}
         for part, meaning in _CONFLICTED:
             if part in conflicts:
                 return meaning()
@@ -380,3 +569,184 @@ def _stamped(item: Item) -> Item:
 
 def _attr_key(k: Key) -> dict[str, AttributeValueTypeDef]:
     return {"pk": {"S": k["pk"]}, "sk": {"S": k["sk"]}}
+
+
+# ---------- the writes of a change, and sign-in's six (MA-185, the port's IdentityUnitOfWork) ----------
+
+
+class ChangeWriter:
+    """Commits each change as one `TransactWriteUnit`: its items, its idempotency key, and its audit row chained to the
+    head as read just before. A row's time is the change's, or the head's when another Lambda's clock ran a little
+    ahead: the chain's time never runs backwards, and the seq orders rows at the same time.
+
+    It makes sign-in's six writes (§5.6), each with the household's audit row in the same transaction and its items
+    outside the partition held to the household. `registry/records.py`'s `DynamoUnitOfWork` adds the record writes."""
+
+    __slots__ = ("_retention", "_table")
+
+    def __init__(self, table: DynamoTable, retention: timedelta = IDEMPOTENCY_RETENTION) -> None:
+        self._table = table
+        self._retention = retention
+
+    async def _commit(self, portfolio_id: str, unit: TransactWriteUnit, audit: AuditEvent, change: Change) -> None:
+        head = await read_audit_head(self._table, portfolio_id)
+        unit.idempotency(
+            change.idempotency_key,
+            request_hash=change.request_hash,
+            expires_at=change.at + self._retention,
+            result=change.result,
+        )
+        ts = change.at if head is None else max(change.at, head.ts)
+        unit.audit(audit, ts=ts, head=head)
+        await unit.commit()
+
+    async def make_claim(self, portfolio_id: str, *, claim: Claim, audit: AuditEvent, change: Change) -> None:
+        """A new, unused `CLAIM#` item (§3.2 step 2); one under its hash already is a `ConflictError`."""
+        if claim.used:
+            msg = "a claim is made unused"
+            raise ValueError(msg)
+        unit = TransactWriteUnit(self._table, portfolio_id)
+        unit.put_outside(
+            timed_item(claim, keys.claim_key(claim.token_hash)), lambda: ConflictError("The item already exists.")
+        )
+        await self._commit(portfolio_id, unit, audit, change)
+
+    async def link_identity(
+        self, portfolio_id: str, *, claim: Claim, link: IdentityLink, audit: AuditEvent, change: Change
+    ) -> None:
+        """Redeem a claim and link its member (§3.2 step 8), in the order the port names its refusals: the claim
+        (`ClaimUsedError`: missing, used, expired at `change.at`, or another member's or household's), the link and
+        its Cognito twin (`AlreadyLinkedError`), the member (`MemberAlreadyLinkedError`: missing, or with a sub for
+        that provider already)."""
+        if not claim.used:
+            msg = "a claim is redeemed as it is to be stored: used, with no email"
+            raise ValueError(msg)
+        if (claim.portfolio_id, claim.member_id) != (link.portfolio_id, link.member_id):
+            msg = "a claim links its own member"
+            raise ValueError(msg)
+        if link.issuer is Issuer.COGNITO:
+            msg = "a claim links a provider's account; its Cognito twin comes with it"
+            raise ValueError(msg)
+        used_by, used_at = cast("str", claim.used_by), cast("datetime", claim.used_at)
+        sub = "google_sub" if link.provider is Provider.GOOGLE else "apple_sub"
+        unit = TransactWriteUnit(self._table, portfolio_id)
+        unit.update(
+            keys.claim_key(claim.token_hash),
+            assign={"used_by": to_attribute(used_by), "used_at": to_attribute(used_at)},
+            remove=("email",),
+            condition="attribute_exists(#pk) AND attribute_not_exists(#used) AND #exp > :now AND #m = :m",
+            names={"#used": "used_by", "#exp": EXPIRES_AT_US, "#m": "member_id"},
+            values={":now": number(epoch_micros(change.at)), ":m": {"S": claim.member_id}},
+            refusal=lambda: ClaimUsedError("That claim link was used already."),
+        )
+        for each in (link, link.twin):
+            unit.put_outside(
+                to_item(each, keys.identity_key(each.issuer, each.subject)),
+                lambda: AlreadyLinkedError("That account already holds another member here."),
+            )
+        unit.update(
+            key(portfolio_pk(portfolio_id), keys.member_sk(link.member_id)),
+            assign={
+                sub: to_attribute(link.subject),
+                "cognito_username": to_attribute(link.cognito_username),
+                "linked_at": to_attribute(link.linked_at),
+            },
+            condition="attribute_exists(#pk) AND attribute_not_exists(#sub)",
+            names={"#sub": sub},
+            refusal=lambda: MemberAlreadyLinkedError("That member is already linked."),
+        )
+        await self._commit(portfolio_id, unit, audit, change)
+
+    async def record_sign_in(
+        self, portfolio_id: str, *, session: Session, passkey: Passkey | None, audit: AuditEvent, change: Change
+    ) -> None:
+        """A new `SESSION#` item (§3.1 step 10), else a `ConflictError`. With `passkey` (§3.4 step 5), its new
+        `sign_count` and `last_used_at`, only if it still exists as this member's and its count has not moved past
+        the new one, else `OptimisticLockError`."""
+        unit = TransactWriteUnit(self._table, portfolio_id)
+        unit.put_outside(
+            timed_item(session, keys.session_key(session.session_hash)),
+            lambda: ConflictError("The item already exists."),
+        )
+        if passkey is not None:
+            if (passkey.portfolio_id, passkey.member_id) != (session.portfolio_id, session.member_id):
+                msg = "a passkey sign-in's session is the passkey's member's"
+                raise ValueError(msg)
+            assign = {"sign_count": number(passkey.sign_count)}
+            if passkey.last_used_at is not None:
+                assign["last_used_at"] = to_attribute(passkey.last_used_at)
+            unit.update(
+                keys.passkey_key(passkey.credential_hash),
+                assign=assign,
+                condition="attribute_exists(#pk) AND #m = :m AND #count <= :count",
+                names={"#m": "member_id", "#count": "sign_count"},
+                values={":m": {"S": passkey.member_id}, ":count": number(passkey.sign_count)},
+                refusal=lambda: OptimisticLockError("The passkey changed since it was read."),
+            )
+        await self._commit(portfolio_id, unit, audit, change)
+
+    async def record_sign_out(self, portfolio_id: str, *, session_hash: str, audit: AuditEvent, change: Change) -> None:
+        """Delete `SESSION#<session_hash>` (§3.6); one already gone is no fault."""
+        unit = TransactWriteUnit(self._table, portfolio_id)
+        unit.delete_outside(keys.session_key(session_hash))
+        await self._commit(portfolio_id, unit, audit, change)
+
+    async def end_sessions(  # noqa: PLR0913 - one transaction's parts
+        self,
+        portfolio_id: str,
+        *,
+        member_id: str,
+        epoch: datetime,
+        session_hash: str | None,
+        audit: AuditEvent,
+        change: Change,
+    ) -> None:
+        """Set the member's `session_epoch` (§3.7), else `OptimisticLockError` if they do not exist; and delete this
+        browser's session when there is one."""
+        unit = TransactWriteUnit(self._table, portfolio_id)
+        unit.update(
+            key(portfolio_pk(portfolio_id), keys.member_sk(member_id)),
+            assign={"session_epoch": to_attribute(epoch)},
+            condition="attribute_exists(#pk)",
+            refusal=lambda: OptimisticLockError("The member changed since it was read."),
+        )
+        if session_hash is not None:
+            unit.delete_outside(keys.session_key(session_hash))
+        await self._commit(portfolio_id, unit, audit, change)
+
+    async def add_passkey(
+        self,
+        portfolio_id: str,
+        *,
+        passkey: Passkey,
+        webauthn_handle: str | None,
+        audit: AuditEvent,
+        change: Change,
+    ) -> None:
+        """A new `PASSKEY#` item, else `PasskeyKnownError` (§3.3 step 5), listed under its member in the household's
+        partition (`PASSKEYOF#`, for `of_member`). With `webauthn_handle`, the member's handle too, only if the member
+        exists and has none yet, else `OptimisticLockError`."""
+        if webauthn_handle is not None and not re.fullmatch(WEBAUTHN_HANDLE_PATTERN, webauthn_handle):
+            msg = "a WebAuthn handle is 32 bytes as unpadded base64url"
+            raise ValueError(msg)
+        pk = portfolio_pk(portfolio_id)
+        unit = TransactWriteUnit(self._table, portfolio_id)
+        unit.put_outside(
+            to_item(passkey, keys.passkey_key(passkey.credential_hash)),
+            lambda: PasskeyKnownError("That passkey is already registered."),
+        )
+        unit.put_new(
+            {
+                **_attr_key(key(pk, keys.passkey_of_sk(passkey.member_id, passkey.credential_hash))),
+                "credential_hash": {"S": passkey.credential_hash},
+            }
+        )
+        if webauthn_handle is not None:
+            unit.update(
+                key(pk, keys.member_sk(passkey.member_id)),
+                assign={"webauthn_handle": to_attribute(webauthn_handle)},
+                condition="attribute_exists(#pk) AND attribute_not_exists(#handle)",
+                names={"#handle": "webauthn_handle"},
+                refusal=lambda: OptimisticLockError("The member changed since it was read."),
+            )
+        await self._commit(portfolio_id, unit, audit, change)

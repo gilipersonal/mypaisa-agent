@@ -13,7 +13,7 @@
 - MA-415's identities: built (`infra/bootstrap/roles.tf`: `mypaisa-owner`, the agents' read-only role and
   `mypaisa-admin`; the cases in `scripts/infra_guard_check.py`), applied on 13 Dec 2026. Root applied bootstrap from the laptop on 13 Dec 2026 (the MA-415 apply and two re-applies for MA-109's review); root applies bootstrap until steps 3 to 6 of `infra/README.md`, "The first time", work; after that, `mypaisa-admin`. Root's retirement is in progress, not done (`infra/README.md`, "The first time"): until step 0, `agent-toolkit` holds root's keys and agents and the AWS MCP act as root; until step 7, root's keys stay on the laptop.
 - the local api's role: built in code (`infra/modules/mypaisa/local_api_role.tf`; the cases in `scripts/infra_guard_check.py`: it trusts the developer role alone, carries no managed policy, and reaches only the laptop's pool and its key); live on dev once
-  the release applies it. Its start-up check and `stack.sh`'s Cognito mode are Planned (MA-417);
+  the release applies it. Its start-up check and `stack.sh`'s Cognito mode are built in PR 2 (MA-417, below);
 - MA-347's digest passing: built (`scripts/release.py image-digest`, `.github/workflows/release.yml`; the
   `image-digest` cases in `python3 scripts/release.py selftest`): the release gives dev's plan the digest of the
   `lambda` image CI's Images job pushed for the same commit;
@@ -26,6 +26,59 @@
   keep once PR #214 merges. The dev job tags the image `live-dev-<sha>` as `mypaisa-ci-image`; what IAM enforces is wider: any step of that job can assume it (Planned: MA-421; threat model F-N);
 - the probe: retired in code (`infra/dev/main.tf` sets `probe = false`); the next dev apply removes it. No check holds
   it.
+
+**What PR 2 built** (MA-75, MA-185, the api's half of MA-172, MA-416, MA-417; 14 Dec 2026), the api's half of
+sign-in and the laptop's two modes. Each is built in code, with the test that fails without it; where the code differs
+from the design below, the section carries an **As built** note, and the design's own words stay as agreed:
+
+- `CurrentMember` and the per-call check (§3.5): `api/deps.py`, `services/sessions.py`;
+  `backend/tests/unit/test_session_gate.py`, `backend/tests/api/test_current_member.py`;
+- the cookies (§5.3): `api/cookies.py`; `backend/tests/api/test_current_member.py`;
+- the exact Origin, JSON and `no-store` (§5.4): `api/origin.py`; `backend/tests/api/test_origin_walker.py`;
+- the routes (§5.1) and the flows (§3.1 to §3.4, §3.6, §3.7): `api/routers/auth.py`, `api/schemas/auth.py`,
+  `services/auth.py`; `backend/tests/api/test_auth_routes.py`, `backend/tests/unit/test_sign_in_service.py`;
+- the checks (§3.1 step 5, §3.3, §3.4): `identity/google.py`, `identity/webauthn.py`, `identity/secrets.py`;
+  `backend/tests/unit/test_identity_google.py`, `test_identity_webauthn.py`, `test_identity_secrets.py`;
+- the gateways (§5.5): `gateways/cognito.py`, `gateways/ssm.py`, `gateways/google_keys.py`;
+  `backend/tests/unit/test_gateways_cognito.py`, `test_gateways_ssm.py`, `test_gateways_google_keys.py`;
+- the items and their writes (§5.2, §5.6, §5.7): `registry/keys.py`, `registry/identity.py`, `registry/uow.py`,
+  `services/records.py`; `backend/tests/integration/test_identity_items.py`, `test_uow_identity.py`,
+  `backend/tests/unit/test_write_service_identity.py`;
+- the settings (§5.6, planted test 5): `core/config.py`; `backend/tests/unit/test_settings.py`,
+  `backend/tests/api/test_no_stub_route.py`;
+- the laptop's two modes (§6.1 to §6.4, planted tests 1 and 2): `scripts/local/app.py`, `run.py`, `config.py`,
+  `stack.sh`; `backend/tests/local/test_local_auth_modes.py`, `test_stack_refusals.py`;
+- the claim command (§3.2 steps 1 to 3, §6.5): `backend/src/mypaisa_agent/seed/claim.py`, `scripts/seed.sh`,
+  `scripts/local/stack.sh`; `backend/tests/unit/test_seed_claim.py`, `backend/tests/local/test_stack_refusals.py`;
+- planted test 4 (§6.6): `scripts/web_gates.sh`; `scripts/web_gates_selftest.sh`;
+- the web's session (§8.2): `web/src/lib/auth/session.ts`, `guard.ts`, `web/src/lib/api/client.ts`;
+  `web/src/lib/auth/session.test.ts`, `guard.test.ts`, `web/src/lib/api/client.test.ts`;
+- the door's states (§3.8, §8.3; MA-185 round 2's picks a1, b1, f): `web/src/lib/components/auth/door.ts`,
+  `SignInPage.svelte`, `Door.svelte`, `Ways.svelte`, `Notice.svelte`; `door.test.ts`, `pages.test.ts`;
+- the claim page (§3.2 steps 4 and 5; c1, d, e): `web/src/routes/claim/+page.svelte`,
+  `web/src/lib/components/auth/ClaimPage.svelte`, `web/src/lib/auth/client.ts`; `door.test.ts`, `pages.test.ts`,
+  `web/src/lib/auth/client.test.ts`;
+- Google's button and the CSP (§3.1 step 3, §8.4): `web/src/lib/auth/google.ts`, `web/vite.config.ts`;
+  `web/src/lib/auth/google.test.ts`, `csp.test.ts`, and the web gate's `style-src` check in `scripts/web_gates.sh`;
+- passkeys and the offer (§3.3 step 3, §3.4 step 2, §3.1 step 11): `web/src/lib/auth/passkey.ts`,
+  `web/src/lib/components/auth/PasskeyOffer.svelte`; `web/src/lib/auth/passkey.test.ts`, `session.test.ts`,
+  `pages.test.ts`;
+- signing out, and Sign out everywhere under the sheet's buttons (§3.6, §3.7; s1): `web/src/lib/auth/signout.ts`,
+  `web/src/lib/components/shell/SignOutSheet.svelte`; `web/src/lib/auth/signout.test.ts`;
+- Home's hidden cards and Home and Assets from the api alone (§6.7): `web/src/lib/api/wealth-composite.ts`
+  (`hideWaiting`), `wealth-api.ts`; `web/src/lib/api/wealth-composite.test.ts`;
+- the service worker leaving other origins alone (§8.1): `web/src/service-worker.ts`, `web/src/lib/sw/shell.ts`;
+  `web/src/lib/sw/shell.test.ts`;
+- the laptop's HTTPS host in Vite (§6.3): `devHost` in `web/vite.config.ts`; `web/src/lib/auth/csp.test.ts`;
+- Playwright's stub-mode sign-in (§6.7): `web/e2e/fixtures/test.ts`.
+
+Cognito mode on the laptop is built and cannot run yet: it refuses to start until the laptop pool's public ids
+(dev's Terraform output, once the release applies MA-109) and the dev Google web client's id (MA-143) are written in
+`scripts/local/config.py`. Joining by invite waits for MA-32: the join page, `/join#t=`, shows the stub's invite, and
+its Continue with Google goes to `/sign-in` until then. The claim peek also answers `owner_name`, the household's owner by
+the name the household knows them by, and the claim page names them as the picked board c1 does (built:
+`services/auth.py` `peek`, `components/auth/door.ts` `claimWords`; `test_ma416_a_claim_is_peeked_with_whose_it_is_and_the_address_to_hint`,
+`door.test.ts`). The household itself has no name stored yet, so the page says "your household".
 
 Everything else here is still the design, Planned with its story. Dev's smoke is Planned (MA-268). The stories are
 MA-143, MA-109, MA-347, MA-393, MA-75, MA-185, the web part of MA-172, MA-266, MA-144, MA-73 and MA-268's sign-in
@@ -202,6 +255,24 @@ exactly (section 5.4). Every cookie is `HttpOnly; SameSite=Strict; Path=/`, and 
 11. The page sends the member home. If this browser has never shown the passkey offer, it shows it now: once per
     browser, with Not now remembered in `localStorage` (`mp.passkey.offered`). That is a preference, not a session.
 
+**As built (MA-185).** Steps 1, 2 and 4 to 10 are built (`services/auth.py`, `identity/google.py`,
+`gateways/google_keys.py`, `gateways/cognito.py`). Where the code goes past or differs from the steps above:
+
+- Step 1: `GET /v1/auth/config` names `passkey` only where a relying party and a web origin are set, and answers 503
+  `sign_in_unavailable` where no broker, broker key or Google web client id is set. Apple is not offered until MA-162
+  (`backend/tests/unit/test_sign_in_service.py`, `test_ma185_with_no_relying_party_only_google_is_offered`,
+  `test_ma185_with_no_broker_every_sign_in_answers_unavailable`).
+- Step 5 also refuses an `nbf` more than 30 seconds ahead, a `sub` that cannot be a key, a token over 8 KB and a
+  signing key under 2048 bits. Google's keys are cached for `max-age` less `Age`, capped at a day; `no-store`,
+  `no-cache` or no age keep nothing; a stale cache is never used; an unknown `kid` fetches once more, at most once a
+  minute; no redirect is followed (`backend/tests/unit/test_identity_google.py`, `test_gateways_google_keys.py`).
+- Step 6: the table door has no single conditional `DeleteItem`, so the consume is a one-item `TransactWriteItems`
+  with the same condition, compared against the exact deadline, `expires_at_us` (`registry/identity.py`;
+  `backend/tests/integration/test_identity_items.py`).
+- Steps 3 and 11 are the web's, built (MA-185): `web/src/lib/auth/google.ts` and `client.ts`, the offer in
+  `PasskeyOffer.svelte` (`web/src/lib/auth/google.test.ts`, `session.test.ts`, "the passkey offer, once per browser").
+  After a sign-in the page goes to the app page this tab kept when the session ended (b1), else Home.
+
 ### 3.2 Claiming a member: the first link (MA-416)
 
 There is no self sign-up. A person becomes linked to a member that already exists only by a claim link the owner
@@ -251,6 +322,27 @@ makes himself.
    is harmless: step 7 reuses it.
 9. Then the broker, the session and the cookie, as 3.1 steps 8 to 11.
 
+**As built (MA-416).** Steps 1 to 3 and 6 to 9 are built (`seed/claim.py`, `scripts/seed.sh`, `scripts/local/stack.sh`,
+`services/auth.py`, `gateways/cognito.py`, `services/records.py`, `registry/uow.py`). Where the code differs:
+
+- Step 6: a Google account whose verified address is not the claim's is refused with **403 `claim_wrong_account`**
+  (Arun, 14 Dec 2026), and the claim is left unused, so the right person can still use it
+  (`backend/tests/unit/test_sign_in_service.py`,
+  `test_ma416_a_google_account_the_claim_was_not_made_for_is_refused_and_leaves_it_unused`). The checks run in this
+  order: the claim (404, 410), the address (403), the member (`not_linked` if gone or left, `paused`), the member's own link
+  (409 `member_already_linked`), the account's link here (409 `already_linked`).
+- Step 7: the admin calls are built only where `environment` is local, as the local api's role (§6.2). On dev a claim
+  answers 503 `sign_in_unavailable` until MA-266 gives the api Lambda its role
+  (`backend/tests/api/test_auth_routes.py`, `test_ma185_on_dev_the_admin_calls_wait_for_the_api_lambdas_role`).
+- Step 4's page and step 5's button are the web's, built (MA-416, round 2's c1, d and e):
+  `web/src/routes/claim/+page.svelte`, `web/src/lib/components/auth/ClaimPage.svelte`, `door.ts`'s `claimWords` and
+  `claimOutcome` (`web/src/lib/components/auth/door.test.ts`, `pages.test.ts`; `web/src/lib/auth/client.test.ts`).
+  The wrong account (403 `claim_wrong_account`) keeps Google's button and names the address the link is for, masked;
+  an account already linked (409 `already_linked`) offers Sign in; a link used, expired or unknown reads as the used
+  page. The page names the owner who made the link from the peek's
+  `owner_name`, and says "your household's owner" only when the owner has no name stored; the household has no name
+  stored yet, so it says "your household".
+
 **How dev's Cognito users relate to a local database's members.** A Cognito user is a person in one pool. The api's
 database decides which member that person is. With the laptop's own pool (OQ-1, settled), laptop users live in
 `mypaisa-local-users`, and that pool is shared by every local database: household-v5 and the owner's. One Google
@@ -288,6 +380,22 @@ immutable anchor. Had the owner kept dev's pool, the same would hold, but the la
 
    The answer is `201 {passkeys: n}`, or `409 passkey_known`.
 
+**As built (MA-185).** Steps 1, 2, 4 and 5 are built (`services/auth.py`, `identity/webauthn.py`, `registry/uow.py`).
+Where the code differs:
+
+- Step 2: a member's first WebAuthn handle is that first registration's own challenge: 32 random bytes, public, made
+  at the first registration (`identity/secrets.py`'s `new_token`), which step 5 keeps as the handle. So the handle needs
+  no store of its own between the two calls, and it is still never the member's id or address
+  (`backend/tests/unit/test_sign_in_service.py`,
+  `test_ma185_a_fresh_session_adds_a_passkey_and_its_challenge_becomes_the_handle`).
+- Step 1's session must be the asker's own, as well as under 10 minutes old; one that is not is 401 `session_ended`
+  (`test_ma185_a_passkey_is_added_only_from_the_askers_own_session`).
+- A registration whose challenge was not issued to this browser, or that does not hold, is 400 `proof_refused`.
+- Step 5 also lists the passkey under its member, in the household's partition (`PASSKEYOF#<member>#<credential
+  hash>`, section 5.2), in the same transaction.
+- Step 3 is the web's, built (MA-185): `@simplewebauthn/browser` 14.2.0 through `web/src/lib/auth/passkey.ts`
+  (`web/src/lib/auth/passkey.test.ts`, "adds a passkey for this browser with the api’s options").
+
 ### 3.4 Passkey sign-in
 
 1. `POST /v1/auth/passkey/options` stores a `passkey_sign_in` challenge as above and answers
@@ -304,6 +412,12 @@ immutable anchor. Had the owner kept dev's pool, the same would hold, but the la
    then revoke. Then one transaction: the session, the passkey's `sign_count` and `last_used_at`, and the `sign_in`
    audit row (`via: passkey`). Then the cookie. A passkey sign-in does not show the offer.
 
+**As built (MA-185).** Steps 1 and 3 to 5 are built (`services/auth.py`, `identity/webauthn.py`). The member's status
+(step 5) is checked before the assertion is verified (step 4), not after; a member who left, or whose passkey's member
+is gone, is 401 `not_linked`, and one with no handle is 401 `proof_refused`
+(`backend/tests/unit/test_sign_in_service.py`). Step 2 is the web's, built (MA-185): `web/src/lib/auth/passkey.ts`,
+with the button hidden where the browser has no WebAuthn (`web/src/lib/auth/passkey.test.ts`).
+
 ### 3.5 Every call: `CurrentMember` (MA-75)
 
 1. Read `__Host-mp_session` (`mp_session` in stub mode over plain HTTP, section 5.3). None: `401 unauthenticated`.
@@ -319,6 +433,21 @@ immutable anchor. Had the owner kept dev's pool, the same would hold, but the la
 This is the authoritative check on every call [S6]. There is no API Gateway authorizer. If one is ever added, its
 cache TTL is 0. The stream checks the same way when it opens.
 
+**As built (MA-75).** Steps 1 to 5 are built: `api/deps.py`'s `get_current_member` reads the cookie through
+`api/cookies.py` and calls `services/sessions.py`'s `SessionGate` (`backend/tests/unit/test_session_gate.py`,
+`backend/tests/api/test_current_member.py`). Where the code goes past the steps above:
+
+- The reads are strong because the registry reads every sign-in item strongly (`registry/identity.py`), and the
+  touch, like the consume, is a one-item `TransactWriteItems` that never makes a session signed out meanwhile.
+- A stub session (`way: stub`, made only by the laptop's stub mode, section 6.4) is refused as ended anywhere
+  `environment` is not local, and on the laptop it skips the linked check of step 3 alone, since household-v5's
+  members are never linked; its status and epoch checks still run (`test_ma75_a_stub_session_is_refused_everywhere_but_the_laptop`,
+  `test_ma75_on_the_laptop_a_stub_session_still_keeps_status_and_epoch`).
+- Every ended session gets the same words, and a paused member's session is not touched
+  (`test_ma75_every_ended_session_is_told_in_the_same_words`,
+  `test_ma75_a_paused_member_is_refused_403_paused_and_their_session_is_not_touched`).
+- The stream (MA-30) is not built; its check when it opens is Planned with it.
+
 ### 3.6 Sign out of this browser (MA-172, web)
 
 `POST /v1/auth/sign-out {everywhere: false}` deletes `SESSION#<sha256(S)>` and writes the `sign_out` audit row in one
@@ -326,6 +455,14 @@ transaction. It answers `204` with `Set-Cookie: __Host-mp_session=; Max-Age=0`. 
 an expired one it still answers 204 and clears the cookie. There is never a `Clear-Site-Data: "cookies"` from the api
 [S4]. The web app then clears TanStack Query's cache, the correction outbox and the chat outbox, as `signOut` does
 today. Cognito needs no call, because its refresh token was revoked at sign-in.
+
+**As built (MA-172's api half).** Built (`api/routers/auth.py`, `services/auth.py`;
+`backend/tests/api/test_auth_routes.py`, `test_ma172_signing_out_is_204_and_clears_the_session_cookie`,
+`test_ma172_signing_out_with_no_session_is_still_204`). A stub session is never written for (it has no audit row,
+section 6.4): signing it out clears the cookie and leaves the session item to its own expiry
+(`backend/tests/unit/test_write_service_identity.py`, `test_ma172_a_stub_session_is_never_signed_out_with_a_row`). The
+sign-out still passes the Origin and JSON checks of section 5.4. What the web app clears after it is built (MA-172:
+`web/src/lib/auth/signout.ts`, `session.ts`'s `forget`; `web/src/lib/auth/signout.test.ts`).
 
 ### 3.7 Sign out everywhere
 
@@ -337,6 +474,14 @@ today. Cognito needs no call, because its refresh token was revoked at sign-in.
 
 Every other session of this member in this database fails step 3 of 3.5 on its next call. When MA-168 brings iOS's
 Cognito tokens, this route also calls `AdminUserGlobalSignOut` (slot named).
+
+**As built (MA-172's api half).** Built (`services/auth.py`'s `next_whole_second`, `services/records.py`'s
+`end_sessions`; `backend/tests/api/test_auth_routes.py`,
+`test_ma172_signing_out_everywhere_ends_the_other_browsers_session`; `backend/tests/integration/test_uow_identity.py`,
+`test_ending_sessions_sets_the_epoch_and_deletes_this_browsers_session`). The page's Sign out everywhere is built
+(MA-172, round 2's s1): under the sign-out sheet's buttons, a hairline and Sign out everywhere instead, which asks the
+bigger question in the same sheet (`web/src/lib/components/shell/SignOutSheet.svelte`, `web/src/lib/auth/signout.ts`;
+`web/src/lib/auth/signout.test.ts`, "sign out everywhere (s1) ends every session the member has").
 
 ### 3.8 The refusals, in one table
 
@@ -352,6 +497,19 @@ Cognito tokens, this route also calls `AdminUserGlobalSignOut` (slot named).
 | A POST from another origin, or not JSON | 5.4 | 403 `origin_refused`, 415 | Nothing: it is not our page |
 | Cognito or Google cannot be reached | 3.1 step 8, JWKS | 503 `sign_in_unavailable` | The no-answer state |
 | A session that ends while the app is open | 3.5 | 401 `session_ended` | Back to sign-in with a line (to draw) |
+
+**As built (MA-185, MA-416).** Every row above is built in the api (`core/errors.py`, `api/problems.py`,
+`api/origin.py`), with four refusals the table did not list:
+
+| Case | Where it is caught | Answer |
+| --- | --- | --- |
+| A claim used with a Google account whose verified address is not the one the owner named (Arun, 14 Dec 2026) | 3.2 step 6 | 403 `claim_wrong_account`; the claim stays unused |
+| A passkey added from a session over 10 minutes old | 3.3 step 1 | 401 `sign_in_again` |
+| A passkey registration that does not hold | 3.3 step 4 | 400 `proof_refused` |
+| Sign-in not set up here (no broker, broker key or Google web client id; no relying party for a passkey; no admin calls for a claim) | 5.6 | 503 `sign_in_unavailable` |
+
+What each page shows for them is the web's, built (MA-185, MA-416): `door.ts`'s `momentOfRefusal` and `claimOutcome`
+(`web/src/lib/components/auth/door.test.ts`, "each door state comes from the api’s code").
 
 ## 4. Cognito in Terraform (MA-109)
 
@@ -559,6 +717,18 @@ problems carrying the `code` shown. `MemberOut` is the existing `{id, name, role
 
 `/docs` and `/openapi.json` are served only when `environment == "local"` [S4]. Today they are hidden only in prod.
 
+**As built (MA-185).** Every route above is built (`api/routers/auth.py`, `api/schemas/auth.py`;
+`backend/tests/api/test_auth_routes.py`), and so are `/docs` and `/openapi.json` on the laptop alone
+(`test_ma185_the_docs_and_the_schema_are_served_on_the_laptop_alone`). Where the code goes past the table: `GET
+/v1/auth/config` lists `google` and, where a relying party is set, `passkey`, never `apple` until MA-162; every route
+that starts or ends a sign-in answers 503 `sign_in_unavailable` with no broker here
+(`test_ma185_with_no_broker_the_sign_in_routes_answer_503`); `POST /v1/auth/google` also answers 403
+`claim_wrong_account` for a claim (section 3.8); `POST /v1/auth/passkey/register/options` and `/register` also answer
+401 `unauthenticated` or `session_ended` and 403 `paused`, through `CurrentMember`; a body with a field the route does
+not name is refused (`test_ma185_an_unknown_body_field_is_refused`); every POST may also answer 403 `origin_refused`
+or 415 `unsupported_media` (section 5.4). No route `/v1/auth/local` is built by `create_app()`, in any environment
+(`backend/tests/api/test_no_stub_route.py`).
+
 ### 5.2 The items (DynamoDB, the single table)
 
 They follow §4.1's keys, and they fill the four lookups §4.1 left unkeyed: a member by sub, a passkey by credential id,
@@ -577,6 +747,19 @@ an invite or claim by token, and, by MA-400, the nonce and the challenge.
 
 Each item carries `schema_version`. No email is ever a key [S3]. A member written before this change reads back as
 `active`, with no epoch and no links.
+
+**As built (MA-185, MA-416).** Every item above is built (`registry/keys.py`, `registry/identity.py`,
+`registry/uow.py`; `backend/tests/integration/test_identity_items.py`, `test_uow_identity.py`), with two additions:
+
+- **`PORTFOLIO#<p>` / `PASSKEYOF#<member>#<credential hash>`**, in the household's partition, written with the
+  `PASSKEY#` item, so a member's passkeys are listed by one `Query` (`PasskeyStore.of_member`; the table above had no
+  key for it). No other `sk` begins with `PASSKEYOF`.
+- A deadline is written twice: `expires_at`, whole epoch seconds rounded up, the attribute the table's TTL reads, and
+  `expires_at_us`, the exact deadline in epoch microseconds, which every condition compares and every read gives back
+  (`test_a_pre_auth_item_holds_hashes_and_a_ttl_number_never_the_secret`,
+  `test_the_tables_ttl_is_on_the_attribute_deadlines_are_written_to`).
+
+A `CLAIM#` item's `email` is removed when the claim is used, in the transaction that links the member.
 
 ### 5.3 Cookies
 
@@ -598,6 +781,15 @@ Safari refuses `Secure` and `__Host-` cookies on `http://localhost`, hence the p
   Origin, `null` and a sibling subdomain. The answers are 403 `origin_refused` and 415 `unsupported_media`. A route
   walker test enumerates every state-changing route in `create_app()` and proves each refuses a wrong origin and a
   form body [S4]. MA-168's bearer requests, which carry no cookie, are exempt by that rule alone.
+
+  **As built (MA-75):** `api/origin.py`, installed once by `create_app()`, refuses every such request on any path,
+  checks the Origin before the content type, refuses every write when no `web_origin` is set, and reads no body; it
+  holds no exemption yet, so MA-168's bearer path is Planned with that story
+  (`backend/tests/api/test_origin_walker.py`, which also plants an unguarded route and finds every fault on it). The
+  same middleware puts `Cache-Control: no-store` on every `/v1` response, a refusal included, replacing a route's own.
+  It does not reach an unexpected 500: Starlette's outermost error middleware writes that answer outside the guard,
+  so it carries no `no-store`, and no test covers that case. Refusing a request that carries two session cookies is
+  not built (the threat model's F-D).
 - **No CSRF token is needed.** A cross-site request carries no cookie. A same-site sibling, such as the old tracker on
   `dev.mypaisapp.com`, is refused on Origin. A form cannot send JSON. Only a script on our own origin could pass
   these, and a token would not stop that script either.
@@ -618,6 +810,15 @@ Three packages are new under `mypaisa_agent/`:
 The existing contracts hold. `services` call ports in `repositories/identity.py`, never `gateways`. `api` imports
 `gateways` only in `api/container.py`, as it does the registry. `tests/unit/test_layer_contracts.py` names every
 top-level package, so the three are added there, and its seed contract then still names them all.
+
+**As built (MA-185).** The contracts are in `backend/pyproject.toml`, each proved by planted imports in
+`backend/tests/unit/test_layer_contracts.py`. The gateways import more than the table's "May import" column names:
+`identity` (`gateways/cognito.py` builds the broker's answer with `identity/broker.py` and a password with
+`identity/secrets.py`; `gateways/ssm.py` decodes the key with `identity/broker.py`), `cryptography`
+(`gateways/google_keys.py` turns a JWKS entry into PEM) and Pydantic. `lint-imports` allows each: the gateways'
+contract forbids only `api`, `services`, `registry`, `seed` and `handlers`. `gateways/google_keys.py` fetches with the
+standard library's `urllib` over HTTPS alone. The api's only gateway import is `api/container.py`; the laptop's
+`scripts/local/app.py`, outside the package, also imports `gateways/cognito.py` for its start check.
 
 ### 5.6 The ports (written first, by the lead: the contract the lanes build to)
 
@@ -699,6 +900,27 @@ The errors (`core/errors.py`) are subclasses of the existing classes, so `proble
 - `OriginRefusedError`: 403;
 - `SignInUnavailableError`: 503.
 
+**As built (MA-185, MA-416).** The ports, the `Container`, the services and the settings are built as above
+(`repositories/identity.py`, `api/container.py`, `services/auth.py`, `services/sessions.py`, `core/config.py`;
+`backend/tests/api/test_auth_routes.py`, `backend/tests/unit/test_settings.py`). Where the code differs:
+
+- The `Container` also carries `on_start`: the steps the app runs once as it starts, in order (`api/app.py`'s
+  lifespan): reading the broker key from SSM and, on the laptop in Cognito mode, checking that the admin calls run as
+  `mypaisa-dev-local-api`. A step that fails stops the start
+  (`test_ma185_the_start_steps_run_once_in_order_as_the_app_starts`,
+  `test_ma185_a_start_step_that_fails_stops_the_app_starting`). A pool, web client or key parameter named without the
+  other two stops it too (`test_ma185_cognito_half_named_stops_the_container`).
+- `identity_admin` is built only where `environment` is local; elsewhere it is `None`, so a claim answers 503 until
+  MA-266 gives the api Lambda its role (`test_ma185_on_dev_the_admin_calls_wait_for_the_api_lambdas_role`).
+- `Settings` also has `local_auth` (`stub` or `cognito`, the laptop's mode, refused anywhere but local, and `stub`
+  refused beside any Cognito setting), checks `web_origin` is exactly what a browser sends (HTTPS, but on the laptop),
+  `passkey_rp_id` against it, the pool id's region, the key parameter's environment, and that a session's idle days
+  do not exceed its days.
+- The errors as built: `ClaimUsedError` and `ClaimExpiredError` (410, under `GoneError`), `ClaimUnknownError` (404),
+  `ClaimWrongAccountError` (403 `claim_wrong_account`), `MemberAlreadyLinkedError` (409), `SignInAgainError` (401),
+  `RegistrationRefusedError` (400 `proof_refused`), `UnsupportedMediaError` (415), beside those listed; there is no
+  `ClaimGoneError`.
+
 ### 5.7 Audit rows
 
 Every link, sign-in, sign-out and passkey added is an audit row on the household's chain (§4.5; OQ-10). The registry's
@@ -710,6 +932,13 @@ unit of work writes it in the same transaction. `domain/audit.py` gains:
 The entity is `member` and the entity id is the member's id. A row's `before` and `after` hold the provider and the
 first 8 hex characters of the session or credential hash. They never hold a token, a nonce, a challenge, an email, a
 sub or a public key. This coordinates with MA-28, which completes the audit model: these values become part of it.
+
+**As built (MA-185, MA-416, MA-172).** Built (`domain/audit.py`, `services/records.py`, `registry/uow.py`;
+`backend/tests/unit/test_write_service_identity.py`, `backend/tests/integration/test_uow_identity.py`,
+`test_sign_ins_rows_are_chained_as_every_audit_row_is`). The claim made by the seed has its own row, as the system,
+holding the member's id, the claim's first 8 hex and when it ends, never the token or the address
+(`backend/tests/unit/test_seed_claim.py`, `test_ma416_the_claims_audit_row_holds_no_token_and_no_address`). A stub
+session writes no row at all (section 6.4).
 
 ### 5.8 Dependencies
 
@@ -732,6 +961,12 @@ sub or a public key. This coordinates with MA-28, which completes the audit mode
 The stub mode is the only way in for automated tests. It is never on with `--owner` or `--cognito`, and the web app
 has no button for it (section 6.7).
 
+**As built (MA-417).** The three ways are built (`scripts/local/stack.sh`, `scripts/local/run.py`,
+`scripts/local/app.py`; `backend/tests/local/test_stack_refusals.py`, `test_local_auth_modes.py`). The local app reads
+its mode from `MYPAISA_LOCAL_AUTH`, stub when unset; `stack.sh` always sets it. Stub mode serves `http://localhost:5173`
+unless `MYPAISA_WEB_ORIGIN` names another page, such as Playwright's preview
+(`test_stub_mode_takes_another_page_for_playwright`).
+
 ### 6.2 What the local api uses to call Cognito
 
 Most of the calls need no AWS credentials at all. `InitiateAuth`, `RespondToAuthChallenge` and `RevokeToken` are
@@ -743,8 +978,15 @@ Cognito's public calls, made with the public client id. Three things need IAM:
 
 So the local api gets a role of its own [S10]: **`mypaisa-dev-local-api`**, in `infra/modules/mypaisa/local_api_role.tf`.
 It is made only where the `local` pool is. The role is built in code (`infra/modules/mypaisa/local_api_role.tf`; the cases in `scripts/infra_guard_check.py`: it trusts the developer role alone, carries no managed policy, and reaches only the laptop's pool and its key); live on dev
-once the release applies it. The start-up check below and how the credentials reach the container are Planned
-(MA-417).
+once the release applies it. The start-up check below and how the credentials reach the container are built in PR 2
+(MA-417): `gateways/cognito.py`'s `CognitoAdmin.check_caller`, run as the app starts, and `scripts/local/stack.sh`'s
+`cognito_credentials` (`backend/tests/unit/test_gateways_cognito.py`,
+`test_a_caller_other_than_the_local_api_role_is_refused_before_any_admin_call`;
+`backend/tests/local/test_local_auth_modes.py`, `test_cognito_mode_refuses_to_start_as_any_caller_but_the_local_api_role`;
+`backend/tests/local/test_stack_refusals.py`,
+`test_ma417_up_cognito_hands_the_api_the_local_roles_credentials_and_no_profile`). The role itself is live once the
+release applies it, and Cognito mode refuses to start until the laptop pool's ids are written in
+`scripts/local/config.py`.
 
 - **Trust:** the developer role, `mypaisa-dev-developer`, with no MFA condition of its own: role-chained credentials
   carry none, and the developer role's MFA covers it.
@@ -807,6 +1049,25 @@ the session cookie. From there on the real `CurrentMember` runs, with its status
 `scripts/local/`, never in `backend/src`, and the images' `.dockerignore` sends only `backend/src` to the builder
 (lesson 62).
 
+**As built (MA-417).** Built in `scripts/local/app.py`, `run.py` and `stack.sh`, proved by
+`backend/tests/local/test_local_auth_modes.py` and `test_stack_refusals.py`. Where the code differs:
+
+- Item 2: a household marked `owner`, or not marked at all, refuses the start; a table with no household yet starts,
+  so `stack.sh up` then `stack.sh seed` still works on a fresh volume, and its stub sign-in answers no member until
+  the seed has marked it. The route reads the marker again on every sign-in, so a marker that changes after the start
+  closes it (`test_planted_1_a_marker_that_changes_after_start_closes_the_stub`,
+  `test_a_fresh_table_starts_but_signs_no_member_in_until_the_seed_marks_it`).
+- Item 4: `stack.sh up` and `run.py` refuse stub mode beside any AWS credential, named and never shown; `Settings`
+  refuses it beside any Cognito setting (`test_stub_mode_refuses_to_start_beside_an_aws_credential`,
+  `test_stub_mode_refuses_any_cognito_setting`, `test_ma417_stub_up_refuses_beside_an_aws_credential_and_never_shows_it`).
+- The stub session writes no audit row (`test_a_stub_sign_in_writes_no_audit_row`); signing it out clears the cookie
+  and leaves the item to expire (section 3.6).
+- `Authorization: Bearer local.<id>` is a 401 on every real route in both modes. The chat's stand-ins of MA-198
+  (`owner_arun`, `member_asha`, `viewer_guest`, no member of any household) keep a `local.<id>` token, sent as
+  `Authorization: Bearer` or the `mp_local_chat` cookie, for the stand-in chat api and stream alone, in stub mode
+  alone, refused on a table not marked household-v5 (`test_a_chat_stand_in_gets_its_chat_token_and_no_session`,
+  `test_in_stub_mode_no_stub_token_reads_home`). `mp_local_session` is gone.
+
 ### 6.5 The claim command (MA-416)
 
 `scripts/local/stack.sh claim [--owner] <member-id> [--email <address>]` asks for the email address if it is not
@@ -821,6 +1082,13 @@ It calls `scripts/seed.sh claim local <member-id>`. The seed's existing guards h
 and prints the link with the stack's web origin. For dev, the same is `scripts/seed.sh claim dev <member-id>`, run by
 the owner with his `mypaisa-dev` profile. Writing into dev only through the seed or the app is what
 `aws-changes.md` allows.
+
+**As built (MA-416).** Built: `scripts/local/stack.sh claim`, `scripts/seed.sh claim` and
+`backend/src/mypaisa_agent/seed/claim.py` (`backend/tests/local/test_stack_refusals.py`,
+`backend/tests/unit/test_seed_claim.py`). It is the owner's alone: refused under Claude Code and its agents
+(`CLAUDECODE` or `CLAUDE_CODE_ENTRYPOINT`) and from anything but an interactive terminal, in all three. The owner binds
+himself first; a link lasts 30 minutes, is used once, is kept only as its hash, and is printed once, never with the
+address. `--owner` refuses unless the owner's database is up, and the plain form refuses while it is.
 
 ### 6.6 The five planted tests [S9]
 
@@ -857,6 +1125,17 @@ the owner with his `mypaisa-dev` profile. Writing into dev only through the seed
 - **The backend's tests** use fakes for every new port (`tests/fakes.py`), botocore's Stubber for the Cognito and SSM
   gateways, an RSA key pair made in the test for Google's tokens, and a software authenticator for WebAuthn. No test
   reaches AWS or Google.
+
+**As built (PR 2).** Planted tests 1, 2, 4 and 5 are built in the files the table in section 6.6 names; planted test 3
+is Planned with dev's smoke (MA-268). The backend's tests are built as the last bullet says. Planted test 4 also
+counts `auth/local`, MA-198's older string (lesson 22). Every web bullet of this section is built (MA-417, MA-185): the
+removals (`web/src/lib/auth/session.test.ts`, "the stub has left the normal path"; `guard.test.ts`, "no address switch
+lets a page in any more"); what is kept; Home's five cards hidden by `hideWaiting` in `wealth-composite.ts`
+(`wealth-composite.test.ts`), while Assets hides nothing: it reads only the api and has no Portfolio card (Arun,
+14 Dec 2026, round 2: "Nothing to hide"); and Playwright's sign-in (`web/e2e/fixtures/test.ts`). The preview serves
+`http://localhost:4173` and the fixture sends that `Origin`, so e2e and QA start the stack with
+`MYPAISA_WEB_ORIGIN=http://localhost:4173 scripts/local/stack.sh up`, with no AWS credential set
+(`.claude/rules/testing.md`).
 
 ## 7. AWS dev: what has to exist, in order
 
@@ -989,6 +1268,21 @@ draws them, in MA-331's round or MA-185's own. The owner picks, and only then is
   it, the design lane adds it to the round.
 - **New test ids:** `mp.signin.google`, `mp.signin.passkey`, `mp.signin.notice`, `mp.claim.view`, `mp.claim.google`,
   `mp.passkey.offer.add`, `mp.passkey.offer.later` and `mp.signout.everywhere`.
+
+**As built (MA-185, MA-416, MA-172; 14 Dec 2026).** The files of 8.1 are built as listed, and the stub's are deleted.
+Every state of 8.3 is drawn and picked (round 2, 14 Dec 2026: a1, a passkey this device does not hold, said in the
+heading; b1, signed out while open, back to sign-in and then to the page; c1, the claim page; d, the account already
+linked and the wrong account; e, a link expired, used or unknown; f, no Apple, and the join page at `/join#t=`; s1,
+Sign out everywhere instead, under the sign-out sheet's buttons) and built in
+`web/src/lib/components/auth/door.ts`, `ClaimPage.svelte` and `web/src/lib/components/shell/SignOutSheet.svelte`
+(`door.test.ts`, `pages.test.ts`, `web/src/lib/auth/signout.test.ts`). 8.4 is built: GIS is loaded only by the sign-in
+and claim pages (`web/src/lib/auth/google.ts`; `google.test.ts`; no test fails if another page loads it), the CSP
+carries exactly the four entries above (`web/src/lib/auth/csp.test.ts`, and the web gate's `style-src` check, which
+allows `https://accounts.google.com/gsi/style` and no other host), passkeys go through `@simplewebauthn/browser`
+14.2.0 with the button hidden without WebAuthn (`passkey.test.ts`), and the service worker leaves every request to
+another origin alone (`web/src/service-worker.ts`; `web/src/lib/sw/shell.test.ts`). The test ids are in
+`web/src/lib/test-ids.ts`, with `mp.signout.everywhereConfirm` for the bigger question's button. Joining by invite
+waits for MA-32: until then the join page's Continue with Google goes to `/sign-in`, where Google's script loads.
 
 ### 8.5 Taking the stub out safely, in one PR, in this order
 

@@ -9,7 +9,8 @@
 	// The Admin center's frame (MA-184 1a): it provides the source and the sign-in again to every page under it, opens
 	// only for an admin (People only for the owner; a member or a viewer is told the Admin center is the admins'), and
 	// holds the toast and the line a screen reader hears after a change. The stub stands behind it until the backend
-	// stories; the review switches in the address (`?as=`, `?admin=`, `?check=`) open it in the boards' states.
+	// stories; the review switches in the address (`?admin=`, `?check=`) open it in the boards' states, for the member the
+	// api's session names (MA-185: never `?as=`).
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import type { Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -25,11 +26,10 @@
 		type AdminAccess,
 		type AdminPage
 	} from '#lib/api/admin.ts';
-	import { browserSession } from '#lib/auth/session.ts';
+	import { appSession } from '#lib/auth/session.ts';
 	import { StubAdminSource, scenariosOf } from '#lib/stub/admin.ts';
 	import { StubSignIn, checkScriptOf } from '#lib/stub/admin-check.ts';
 	import { DEFAULT_MEMBER } from '#lib/stub/household.ts';
-	import { signedInAs } from '#lib/stub/source.ts';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import HeadControls from './HeadControls.svelte';
 	import PageState from './PageState.svelte';
@@ -42,7 +42,7 @@
 
 	const queries = useQueryClient();
 	const search = window.location.search;
-	const me = signedInAs(search) ?? browserSession().current()?.member ?? DEFAULT_MEMBER;
+	const me = appSession().me()?.me ?? DEFAULT_MEMBER;
 	const kit = kitFor(`${me}|${search}`, () => {
 		const source = new StubAdminSource({ me, scenarios: scenariosOf(search) });
 		return {

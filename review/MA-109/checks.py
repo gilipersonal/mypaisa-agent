@@ -18,6 +18,15 @@ def row(key: str) -> dict:
     return next(r for r in json.loads((ROOT / "docs/trace.json").read_text())["items"] if r["key"] == key)
 
 
+JOIN_FRAGMENT = "the invite link as /join#t=<token> on the picked boards (auth-design \u00a71.3, [S5]; MA-32 moves the route)"
+
+
+def listed_or_drawn(key: str, item: str) -> bool:
+    """Lesson 6: a to-do item holds while it is listed, and once done only by the row's own `Drawn: <item>` note."""
+    r = row(key)
+    return item in r.get("undrawn", []) or f"Drawn: {item}" in r["notes"]
+
+
 def has(path: str, needle: str) -> bool:
     return needle in text(path)
 
@@ -57,8 +66,9 @@ CHECKS = {
     "b2": lambda: "Settled: The laptop's Cognito" in row("MA-109")["notes"]
     and "custom-auth triggers verify Google's ID token" not in row("MA-109")["notes"],
     # R1-b3: MA-185 owns real sign-in and lists the claim page and Apple's place to draw.
+    # Lesson 6 (14 Dec 2026, MA-185 round 2): listed as undrawn, or the row's notes say it was drawn.
     "b3": lambda: "Not built here: real sign-in" not in row("MA-185")["notes"]
-    and "the claim page (MA-416)" in row("MA-185").get("undrawn", []),
+    and listed_or_drawn("MA-185", "the claim page (MA-416)"),
     # R1-b4: the bearer half moved from MA-75 to MA-168, on both rows.
     "b4": lambda: "access token" not in row("MA-75")["summary"] and "bearer" in row("MA-168")["notes"],
     # R1-b5, R1-b6: the partly built stories claim their code.
@@ -95,12 +105,16 @@ CHECKS = {
     "r2b4": lambda: "/v1/*" in row("MA-144")["summary"] and "dashboard host" in row("MA-144")["summary"]
     and not re.search(r"web app[^;]*(api(-dev)?\.mypaisapp\.com|\(-dev\)\.mypaisapp\.com|the api host)", row("MA-144")["summary"]),
     # R2-b5: the drawn invite route stays /join/<token> in the notes; the fragment is an undrawn item MA-32 moves.
-    "r2b5": lambda: "#t=" not in row("MA-185")["notes"]
+    # Lesson 6 (14 Dec 2026, MA-185 round 2): MA-185's item may now be drawn, and its Drawn: note is the one place its
+    # notes may name the fragment.
+    "r2b5": lambda: "#t=" not in row("MA-185")["notes"].replace("Drawn: " + JOIN_FRAGMENT, "")
     and "#t=" not in row("MA-32")["notes"].split("Moves its invite route")[0]
     and any("/join#t=<token>" in u for u in row("MA-32").get("undrawn", []))
-    and any("/join#t=<token>" in u for u in row("MA-185").get("undrawn", [])),
+    and listed_or_drawn("MA-185", JOIN_FRAGMENT),
     # R2-b6: MA-185 lists the claim refused for an already linked Google account as still to draw.
-    "r2b6": lambda: any("already_linked" in u for u in row("MA-185").get("undrawn", [])),
+    # Lesson 6 (14 Dec 2026, MA-185 round 2): listed as undrawn, or the row's notes say it was drawn.
+    "r2b6": lambda: any("already_linked" in u for u in row("MA-185").get("undrawn", []))
+    or "Drawn: the claim refused: this Google account already holds another member (409 already_linked" in row("MA-185")["notes"],
     # R2-b7: MA-417 takes the local api's start-up refusal from MA-415.
     "r2b7": lambda: "Takes from MA-415" in row("MA-417")["notes"] and "6.2" in row("MA-417")["notes"],
     # R2-c1: no record calls root retired while the laptop still holds root's keys.
@@ -183,8 +197,29 @@ def selftest() -> int:
         ok = CHECKS[name]()
         print(f"{'ok   ' if not ok else 'WRONG'} {name} refuses {planted.strip()!r} in {key}'s {field}")
         bad += ok
+    # Lesson 6's rebuilds (14 Dec 2026): each item's Drawn: note taken out, with the item not listed, is refused; and the
+    # fragment named anywhere in MA-185's notes but its Drawn: note is refused.
+    drops = [
+        ("b3", "Drawn: the claim page (MA-416)."),
+        ("r2b5", "Drawn: " + JOIN_FRAGMENT),
+        ("r2b6", "Drawn: the claim refused: this Google account already holds another member (409 already_linked"),
+    ]
+    for name, note in drops:
+        m3 = dict(real_row("MA-185"))
+        m3["notes"] = m3["notes"].replace(note, "")
+        m3["undrawn"] = []
+        row = lambda k, _m=m3: _m if k == "MA-185" else real_row(k)
+        ok = CHECKS[name]()
+        print(f"{'ok   ' if not ok else 'WRONG'} {name} refuses MA-185 with its item neither listed nor drawn")
+        bad += ok
+    m4 = dict(real_row("MA-185"))
+    m4["notes"] = m4["notes"] + " Invites now open at /join#t=."
+    row = lambda k: m4 if k == "MA-185" else real_row(k)
+    ok = CHECKS["r2b5"]()
+    print(f"{'ok   ' if not ok else 'WRONG'} r2b5 refuses the fragment outside MA-185's Drawn: note")
+    bad += ok
     row = real_row
-    cases += [None] * len(rows_cases)
+    cases += [None] * (len(rows_cases) + len(drops) + 1)
     print(f"checks selftest: {len(cases) + 1} cases, {bad} wrong")
     return 1 if bad else 0
 

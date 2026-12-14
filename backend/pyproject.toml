@@ -237,7 +237,6 @@ ignore_imports = [
     "mypaisa_agent.api.container -> mypy_boto3_ssm",
     "mypaisa_agent.api.container -> mypy_boto3_sts",
 ]
-unmatched_ignore_imports_alerting = "warn"
 
 # The wealth maths reads the domain and none of the packages named below (MA-27, MA-388): none of our other layers,
 # and none of the outside packages listed. The services call it; it calls nobody back. Proved by planted imports in
@@ -450,7 +449,6 @@ source_modules = [
 ]
 forbidden_modules = ["mypaisa_agent.gateways"]
 ignore_imports = ["mypaisa_agent.api.container -> mypaisa_agent.gateways.**"]
-unmatched_ignore_imports_alerting = "warn"
 
 # Inside the seed, only its composition root touches the registry and AWS (MA-110, R1-d1): seed/wiring.py builds the
 # registry's adapters over a boto3 client; the plan, the guards, the run and the command import neither the registry
