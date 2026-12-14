@@ -4,7 +4,19 @@
  "last_sync": "2026-12-13T16:35:57+00:00",
  "pending": [],
  "missing": [],
- "query": null,
+ "query": {
+  "jql": "project = MA AND (updated >= \"2026-12-12\" OR key in (MA-109, MA-143, MA-421, MA-422, MA-423, MA-424)) ORDER BY key ASC",
+  "kind": "incremental",
+  "keys": [
+   "MA-109",
+   "MA-143",
+   "MA-421",
+   "MA-422",
+   "MA-423",
+   "MA-424"
+  ],
+  "at": "2026-12-14T16:51:53+00:00"
+ },
  "issues": {
   "MA-1": {
    "jira": "d34b43cedd9c",
