@@ -53,7 +53,10 @@ LAPTOP_ORIGIN = f"https://{LAPTOP_HOST}"
 # start, naming what is missing; stub mode needs none of them.
 LOCAL_POOL_ID: str | None = None
 LOCAL_WEB_CLIENT_ID: str | None = None
-GOOGLE_WEB_CLIENT_ID: str | None = None
+# The dev Google web client "MyPaisa dev web" (MA-143, made 14 Dec 2026 in the Google Cloud project MyPaisa Dev,
+# emergency-766), whose authorised origins are https://dashboard-dev.mypaisapp.com and LAPTOP_ORIGIN. MyPaisa uses no
+# client secret.
+GOOGLE_WEB_CLIENT_ID: str | None = "568205030327-6qcsauvfdarl0v2ia1a1n6169cv2ktql.apps.googleusercontent.com"
 LOCAL_BROKER_KEY_PARAM = "/mypaisa-agent/dev/auth/local_broker_key"  # its name only; the api reads it from SSM
 # What a stub-mode process must not find in its environment (§6.4 item 4): any AWS credential, profile or way to get
 # one. stack.sh refuses `up` with any of them set, and the stub's process refuses to start beside one.
