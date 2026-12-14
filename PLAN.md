@@ -134,9 +134,10 @@ Yours:
   it has no link to AWS. The consent screen is "External" (a personal Gmail
   cannot choose "Internal") with only the basic email and profile scopes, so
   it can be published without Google's review. The iOS client is for that
-  environment's bundle id; the web client (Google Identity Services) has the
-  dashboard host as its JavaScript origin, and dev's also the laptop's own
-  name, `https://local.dashboard-dev.mypaisapp.com`, written with no port;
+  environment's bundle id; the web client has the dashboard host as its
+  JavaScript origin and `<host>/auth/google` as its redirect URI (MA-426),
+  and dev's also the laptop's own name,
+  `https://local.dashboard-dev.mypaisapp.com`, written with no port;
   neither secret is used; the ids are public, so they go in reviewed code and
   Terraform, not SSM (Arun, 13 Dec 2026, OQ-5 of `docs/backend/auth-design.md`).
   Sign in with Apple needs the app id in the app (MA-162) and a Services ID
@@ -2665,21 +2666,21 @@ How the dates are worked out:
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 82.5 (and 3 of yours) | 66 | Mon 2 Nov 2026 | Wed 10 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 122.5 (and 0.5 of yours) | 98 | Thu 11 Feb 2027 | Fri 2 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Mon 5 Jul 2027 | Wed 6 Oct 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Thu 7 Oct 2027 | Wed 27 Oct 2027 |
-| 4 Debts and check-ins | 19 | 16 | Thu 28 Oct 2027 | Thu 18 Nov 2027 |
-| 5 Investments, priced | 27 | 22 | Fri 19 Nov 2027 | Mon 20 Dec 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 21 Dec 2027 | Wed 12 Jan 2028 |
-| 7 Projection | 36.5 | 30 | Thu 13 Jan 2028 | Wed 23 Feb 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Thu 24 Feb 2028 | Tue 28 Mar 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Wed 29 Mar 2028 | Wed 3 May 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Thu 4 May 2028 | Fri 19 May 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Mon 22 May 2028 | Thu 1 Jun 2028 |
+| 1 Talk: sign in and chat with the agent at every door | 123.5 (and 0.5 of yours) | 99 | Thu 11 Feb 2027 | Mon 5 Jul 2027 |
+| 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Tue 6 Jul 2027 | Thu 7 Oct 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Fri 8 Oct 2027 | Thu 28 Oct 2027 |
+| 4 Debts and check-ins | 19 | 16 | Fri 29 Oct 2027 | Fri 19 Nov 2027 |
+| 5 Investments, priced | 27 | 22 | Mon 22 Nov 2027 | Tue 21 Dec 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Wed 22 Dec 2027 | Thu 13 Jan 2028 |
+| 7 Projection | 36.5 | 30 | Fri 14 Jan 2028 | Thu 24 Feb 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Fri 25 Feb 2028 | Wed 29 Mar 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 30 Mar 2028 | Thu 4 May 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Fri 5 May 2028 | Mon 22 May 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Tue 23 May 2028 | Fri 2 Jun 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Fri 2 Jun 2028 | Fri 23 Jun 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Mon 26 Jun 2028 | Thu 6 Jul 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Fri 7 Jul 2028 | Tue 18 Jul 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 5 Jun 2028 | Mon 26 Jun 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 27 Jun 2028 | Fri 7 Jul 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 10 Jul 2028 | Wed 19 Jul 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

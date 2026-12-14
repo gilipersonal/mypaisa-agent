@@ -1,16 +1,16 @@
 <script lang="ts">
 	// The sign-in page (MA-185, option 1b "The navy door", picked 25 Nov 2026; round 2 picked 14 Dec 2026), signing in for
-	// real through the api (auth-design §3.1, §3.4): Google's own button with a nonce from the api, and a passkey on a
-	// browser that has them; then the passkey offer, once per browser after a first Google sign-in here, or the page the
-	// member was on (b1), else Home. Each moment comes from the api's answer (./door.ts); a cancelled Google window or
-	// passkey sheet leaves the page as it was. Apple's button is hidden until MA-162 (OQ-4).
+	// real through the api (auth-design §3.1, §3.4): MyPaisa's own Google button, which goes to Google's sign-in page with
+	// a nonce from the api and back (MA-426, #lib/auth/google.ts), and a passkey on a browser that has them; then the
+	// passkey offer, once per browser after a first Google sign-in here, or the page the member was on (b1), else Home.
+	// Each moment comes from the api's answer (./door.ts); a cancel at Google's page or a cancelled passkey sheet leaves
+	// the page as it was. Apple's button is hidden until MA-162 (OQ-4).
 	import { goto } from '$app/navigation';
 	import { onMount, tick } from 'svelte';
-	import { authConfig, googleNonce, signInWithGoogle, type MemberOut } from '#lib/auth/client.ts';
-	import { GoogleButton, googleTheme, loadGoogle } from '#lib/auth/google.ts';
+	import { authConfig, googleNonce, signInWithGoogle, type AuthConfig, type MemberOut } from '#lib/auth/client.ts';
+	import { goToGoogle, takeGoogleReturn } from '#lib/auth/google.ts';
 	import { addPasskey, browserPasskeys, isCancel, signInWithPasskey } from '#lib/auth/passkey.ts';
 	import { appSession, type Way } from '#lib/auth/session.ts';
-	import { systemDark } from '#lib/components/shell/appearance.ts';
 	import { curtain } from '#lib/components/shell/curtain.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import Door from './Door.svelte';
@@ -19,6 +19,7 @@
 		doorWords,
 		momentOfOut,
 		momentOfRefusal,
+		momentOfReturn,
 		navyOf,
 		takesFocus,
 		waysLive,
@@ -29,23 +30,30 @@
 	import Ways from './Ways.svelte';
 
 	const session = appSession();
-	// The page opens on why the app sent it here: nothing, a session that ended (b1), a paused member, or no answer.
-	let moment = $state<Moment>(momentOfOut(session.takeNotice()));
-	let busy = $state<Way | undefined>();
+	// Back from Google's sign-in page (MA-426): the ID token Google sent, handed over in memory by /auth/google, or the
+	// refusal of a return that did not hold. Taken once, as the page opens.
+	const returned = takeGoogleReturn();
+	// The page opens on why the app sent it here: nothing, a session that ended (b1), a paused member, or no answer; or,
+	// back from Google, signing in with its token, or the refusal.
+	const opening = momentOfReturn(momentOfOut(session.takeNotice()), returned);
+	const idToken = opening === 'waiting' && returned?.kind === 'token' ? returned.idToken : undefined;
+	let moment = $state<Moment>(opening);
+	let busy = $state<Way | undefined>(idToken ? 'google' : undefined);
 	/** The way whose sign-in MyPaisa did not answer. */
 	let failedWay = $state<Way | undefined>();
 	let signedInWith = $state<Way>('google');
 	let online = $state(true);
-	/** Signing in could not be set up (the api's config, a nonce, or Google's script): no answer, before any way. */
+	/** Signing in could not be set up (the api's config or a nonce): no answer, before any way. */
 	let trouble = $state(false);
 	let googleOn = $state(true);
 	let passkeyOn = $state(false);
-	let drawn = $state(false);
 	let adding = $state(false);
-	let slot: HTMLElement | undefined = $state();
 	let message: HTMLElement | undefined = $state();
 	let me: MemberOut | undefined;
-	let button: GoogleButton | undefined;
+	let config: AuthConfig | undefined;
+	let setup: Promise<void> = Promise.resolve();
+	/** The moment the page left for Google's page from, to come back to if the browser restores it as it was. */
+	let leftFrom: Moment | undefined;
 
 	/** With no connection the page says so, unless it is already further on. */
 	const shown = $derived<Moment>(
@@ -58,44 +66,68 @@
 		online = navigator.onLine;
 		const on = () => (online = true);
 		const off = () => (online = false);
+		// Back from Google's page by the browser's Back button, with the page restored as it was left: busy no more.
+		const restored = (event: PageTransitionEvent) => {
+			if (!event.persisted || leftFrom === undefined) return;
+			moment = leftFrom;
+			busy = undefined;
+			leftFrom = undefined;
+		};
 		window.addEventListener('online', on);
 		window.addEventListener('offline', off);
+		window.addEventListener('pageshow', restored);
 		if (takesFocus(moment)) message?.focus();
-		if (moment !== 'paused') void start();
+		if (moment !== 'paused') {
+			setup = start();
+			if (idToken) void setup.then(() => withGoogle(idToken));
+		}
 		return () => {
 			window.removeEventListener('online', on);
 			window.removeEventListener('offline', off);
-			button?.stop();
+			window.removeEventListener('pageshow', restored);
 		};
 	});
 
-	/** The ways this environment offers, then Google's button in its slot (§3.1 steps 1 to 3). */
+	/** The ways this environment offers (§3.1 step 1). */
 	async function start() {
 		passkeyOn = browserPasskeys.supported();
+		await readConfig();
+	}
+
+	async function readConfig(): Promise<AuthConfig | undefined> {
 		try {
-			const config = await authConfig(session.api);
+			config = await authConfig(session.api);
 			googleOn = config.providers.includes('google');
-			passkeyOn = passkeyOn && config.providers.includes('passkey');
-			await tick();
-			const at = slot;
-			if (!googleOn || !at) return;
-			const google = await loadGoogle();
-			let failed = false;
-			button = new GoogleButton(google, {
-				slot: at,
-				clientId: config.googleClientId,
-				nonce: () => googleNonce(session.api, 'google_sign_in'),
-				onToken: (idToken: string) => void withGoogle(idToken),
-				onFailure: () => {
-					failed = true;
-					trouble = true;
-				},
-				text: 'signin_with',
-				theme: googleTheme(document.documentElement, systemDark() ?? false)
-			});
-			await button.start();
-			drawn = !failed;
+			passkeyOn = browserPasskeys.supported() && config.providers.includes('passkey');
+			return config;
 		} catch {
+			trouble = true;
+			return undefined;
+		}
+	}
+
+	/** Google's button (§3.1 steps 2 and 3): busy while the api's nonce is fetched, then Google's sign-in page. A nonce,
+	 * or the ways themselves, that cannot be had says MyPaisa did not answer, and the page stays as it was. */
+	async function pressGoogle() {
+		if (!waysLive(shown) || busy) return;
+		const before = moment;
+		busy = 'google';
+		moment = 'waiting';
+		trouble = false;
+		try {
+			await setup;
+			const c = config ?? (await readConfig());
+			if (!c) throw new Error('MyPaisa’s ways in could not be read');
+			await goToGoogle({
+				purpose: 'google_sign_in',
+				clientId: c.googleClientId,
+				nonce: () => googleNonce(session.api, 'google_sign_in'),
+				back: `${location.pathname}${location.search}`
+			});
+			leftFrom = before;
+		} catch {
+			busy = undefined;
+			moment = before;
 			trouble = true;
 		}
 	}
@@ -108,15 +140,12 @@
 		if (takesFocus(moment)) message?.focus();
 	}
 
-	async function withGoogle(idToken: string) {
-		if (!waysLive(shown) || busy) return;
-		const before = moment;
-		busy = 'google';
-		moment = 'waiting';
+	/** Google's ID token, back from its page, to the api (§3.1 step 4); the page opened busy with it. */
+	async function withGoogle(token: string) {
 		try {
-			await signedIn('google', await signInWithGoogle(session.api, idToken));
+			await signedIn('google', await signInWithGoogle(session.api, token));
 		} catch (error) {
-			await refused(error, 'google', before);
+			await refused(error, 'google', 'ready');
 		}
 	}
 
@@ -135,7 +164,6 @@
 	/** Signed in: the offer, once per browser after Google (and only where a passkey can be made), else on. */
 	async function signedIn(way: Way, member: MemberOut) {
 		me = member;
-		button?.stop();
 		session.signedIn();
 		busy = undefined;
 		trouble = false;
@@ -210,10 +238,9 @@
 				verb="Sign in"
 				google={googleOn}
 				passkey={passkeyOn}
-				{drawn}
 				{busy}
 				live={waysLive(shown)}
-				bind:slot
+				ongoogle={() => void pressGoogle()}
 				onpasskey={() => void withPasskey()}
 			/>
 			<p class="sr-only" role="status">{busy ? 'Signing in…' : ''}</p>

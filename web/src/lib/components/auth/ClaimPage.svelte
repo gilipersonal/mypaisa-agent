@@ -2,20 +2,28 @@
 	// The claim page (MA-416, MA-185 round 2 c1 "The invite's twin", picked 14 Dec 2026; auth-design §3.2): the owner's
 	// single-use link for one member of a seeded household, `/claim#t=<token>`. The route has already taken the token
 	// from the fragment and dropped it from the address bar; it is held here in memory only. The page asks the api who
-	// the link is for (claims/peek), then draws Google's own button with that address as its hint and a nonce of purpose
-	// claim; Continue with Google links the member's Google account and signs them in, then the passkey offer, then Home.
-	// Its refusals are drawn (d): the wrong Google account keeps Google's button live; an account already linked here
-	// sends to Sign in; a link used, expired or unknown reads as the used page (e). No passkey on this page: there is
-	// no member to add one to until the claim is done.
+	// the link is for (claims/peek), then shows MyPaisa's own Google button (MA-426): Continue with Google goes to Google's
+	// sign-in page with that address as its hint and a nonce of purpose claim, and back through /auth/google, which hands
+	// the ID token and the link's token back to this page in memory; the claim then links the member's Google account and
+	// signs them in, then the passkey offer, then Home. The link's token never goes into Google's address. Its refusals are
+	// drawn (d): the wrong Google account keeps Google's button live; an account already linked here sends to Sign in; a
+	// link used, expired or unknown reads as the used page (e). No passkey on this page: there is no member to add one to
+	// until the claim is done.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, tick } from 'svelte';
 	import { ApiError } from '#lib/api/client.ts';
-	import { authConfig, googleNonce, peekClaim, signInWithGoogle, type MemberOut } from '#lib/auth/client.ts';
-	import { GoogleButton, googleTheme, loadGoogle } from '#lib/auth/google.ts';
+	import {
+		authConfig,
+		googleNonce,
+		peekClaim,
+		signInWithGoogle,
+		type AuthConfig,
+		type MemberOut
+	} from '#lib/auth/client.ts';
+	import { goToGoogle, takeGoogleReturn } from '#lib/auth/google.ts';
 	import { addPasskey, browserPasskeys, isCancel } from '#lib/auth/passkey.ts';
 	import { appSession } from '#lib/auth/session.ts';
-	import { systemDark } from '#lib/components/shell/appearance.ts';
 	import { curtain } from '#lib/components/shell/curtain.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import Door from './Door.svelte';
@@ -27,19 +35,26 @@
 	let { token }: { token: string | undefined } = $props();
 
 	const session = appSession();
+	// Back from Google's sign-in page on a claim (MA-426): the link's token comes back with Google's ID token, or alone
+	// after a cancel, so the page opens as it was. Taken once, as the page opens; a sign-in's return is not this page's.
+	const returned = takeGoogleReturn();
+	const back = returned && returned.kind !== 'refused' && returned.purpose === 'claim' ? returned : undefined;
 	// svelte-ignore state_referenced_locally
-	let moment = $state<ClaimMoment>(token ? 'checking' : 'unknown');
+	const linkToken = token ?? back?.claim;
+	/** Google's ID token, back from its page, spent on the first claim. */
+	let pending = back?.kind === 'token' ? back.idToken : undefined;
+	let moment = $state<ClaimMoment>(linkToken ? 'checking' : 'unknown');
 	let link = $state<ClaimLink | undefined>();
 	let refusal = $state<ApiError | undefined>();
 	let notice = $state<'offline' | 'noanswer' | 'refused' | undefined>();
 	let online = $state(true);
-	let drawn = $state(false);
 	let adding = $state(false);
 	let passkeyOn = false;
-	let slot: HTMLElement | undefined = $state();
+	let config: AuthConfig | undefined;
 	let message: HTMLElement | undefined = $state();
 	let me: MemberOut | undefined;
-	let button: GoogleButton | undefined;
+	/** The moment the page left for Google's page from, to come back to if the browser restores it as it was. */
+	let leftFrom: ClaimMoment | undefined;
 
 	const words = $derived(claimWords(moment, link, new Date(), refusal));
 	const navy = $derived(navyOf(moment === 'open' || moment === 'waiting' ? 'claim' : moment));
@@ -53,13 +68,20 @@
 			if (moment === 'checking' && notice) void peek();
 		};
 		const off = () => (online = false);
+		// Back from Google's page by the browser's Back button, with the page restored as it was left: busy no more.
+		const restored = (event: PageTransitionEvent) => {
+			if (!event.persisted || leftFrom === undefined) return;
+			moment = leftFrom;
+			leftFrom = undefined;
+		};
 		window.addEventListener('online', on);
 		window.addEventListener('offline', off);
+		window.addEventListener('pageshow', restored);
 		void peek();
 		return () => {
 			window.removeEventListener('online', on);
 			window.removeEventListener('offline', off);
-			button?.stop();
+			window.removeEventListener('pageshow', restored);
 		};
 	});
 
@@ -75,68 +97,80 @@
 		if (takesFocus(moment)) message?.focus();
 	}
 
-	/** Who the link is for (§3.2 step 4), then Google's button for them. */
+	/** Who the link is for (§3.2 step 4), then Google's button for them; back from Google, the claim at once. */
 	async function peek() {
-		if (!token) return;
+		if (!linkToken) return;
 		notice = undefined;
 		try {
-			const answer = await peekClaim(session.api, token);
+			const answer = await peekClaim(session.api, linkToken);
 			link = {
 				name: answer.memberName,
 				hint: answer.loginHint,
 				expiresAt: answer.expiresAt,
 				...(answer.ownerName ? { owner: answer.ownerName } : {})
 			};
+			await readConfig();
 			moment = 'open';
-			await tick();
-			await draw(answer.loginHint);
+			const idToken = pending;
+			pending = undefined;
+			if (idToken) await claim(idToken);
 		} catch (error) {
 			await settle(claimOutcome(error), error);
 		}
 	}
 
-	async function draw(loginHint: string) {
+	/** The ways this environment offers: Google's client, and whether a passkey can be offered once the claim is done. */
+	async function readConfig(): Promise<AuthConfig | undefined> {
 		try {
-			const config = await authConfig(session.api);
+			config = await authConfig(session.api);
 			passkeyOn = config.providers.includes('passkey') && browserPasskeys.supported();
-			const google = await loadGoogle();
-			if (!slot) return;
-			let failed = false;
-			button = new GoogleButton(google, {
-				slot,
-				clientId: config.googleClientId,
-				nonce: () => googleNonce(session.api, 'claim'),
-				onToken: (idToken: string) => void claim(idToken),
-				onFailure: () => {
-					failed = true;
-					notice = 'noanswer';
-				},
-				text: 'continue_with',
-				theme: googleTheme(document.documentElement, systemDark() ?? false),
-				loginHint
-			});
-			await button.start();
-			drawn = !failed;
+			return config;
 		} catch {
+			notice = 'noanswer';
+			return undefined;
+		}
+	}
+
+	/** Continue with Google (§3.2 step 5): busy while the api's nonce of purpose claim is fetched, then Google's sign-in
+	 * page with the address the owner named as its hint. The link's token stays in this tab for the return. A nonce, or
+	 * Google's client, that cannot be had says MyPaisa did not answer, and the page stays as it was. */
+	async function pressGoogle() {
+		if (!linkToken || !link || !live) return;
+		const before = moment;
+		moment = 'waiting';
+		notice = undefined;
+		try {
+			const c = config ?? (await readConfig());
+			if (!c) throw new Error('MyPaisa’s ways in could not be read');
+			await goToGoogle({
+				purpose: 'claim',
+				clientId: c.googleClientId,
+				nonce: () => googleNonce(session.api, 'claim'),
+				back: `${location.pathname}${location.search}`,
+				claim: linkToken,
+				loginHint: link.hint
+			});
+			leftFrom = before;
+		} catch {
+			moment = before;
 			notice = 'noanswer';
 		}
 	}
 
 	/** Google's token with the link's (§3.2 steps 5 to 9): linked and signed in, or the drawn refusal. */
 	async function claim(idToken: string) {
-		if (!token || !live) return;
+		if (!linkToken || !live) return;
 		const before = moment;
 		moment = 'waiting';
 		notice = undefined;
 		try {
-			me = await signInWithGoogle(session.api, idToken, token);
+			me = await signInWithGoogle(session.api, idToken, linkToken);
 		} catch (error) {
 			if (isCancel(error)) moment = before;
 			else await settle(claimOutcome(error), error);
 			if (moment === 'waiting') moment = before;
 			return;
 		}
-		button?.stop();
 		session.signedIn();
 		if (passkeyOn && session.offerDue()) {
 			session.markOffered();
@@ -200,12 +234,11 @@
 				<Ways
 					verb="Continue"
 					passkey={false}
-					{drawn}
 					busy={moment === 'waiting' ? 'google' : undefined}
 					busyLabel="Linking…"
 					{live}
-					bind:slot
 					googleId={TestIDs.claimGoogle}
+					ongoogle={() => void pressGoogle()}
 				/>
 				<p class="sr-only" role="status">{moment === 'waiting' ? 'Linking your Google account…' : ''}</p>
 			{/if}
@@ -235,7 +268,7 @@
 </div>
 
 <style>
-	/* the slot Google's button is drawn into, still while the link is checked (c1, the board's .slot) */
+	/* the place Google's button takes, still while the link is checked (c1, the board's .slot) */
 	.still {
 		height: 50px;
 		border-radius: 14px;

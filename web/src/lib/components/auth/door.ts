@@ -5,6 +5,7 @@
  * no longer works drop the welcome so the message comes first. Apple's button is hidden until MA-162 (OQ-4), so every
  * line names Google alone (Web v4 · Real sign-in states, f). */
 import { ApiError } from '#lib/api/client.ts';
+import type { GoogleReturn } from '#lib/auth/google.ts';
 import type { InviteRole } from '#lib/auth/invite.ts';
 import { isCancel } from '#lib/auth/passkey.ts';
 import type { Out, Way } from '#lib/auth/session.ts';
@@ -25,8 +26,9 @@ function transient(error: ApiError): boolean {
 	return error.status >= 500 || error.status === 408 || error.status === 429;
 }
 
-/** What signing in with `way` led to, when it did not sign in (§3.8, §8.3). A cancelled Google window never calls
- * back, and a cancelled passkey sheet is the browser's NotAllowedError: both leave the page as it was. */
+/** What signing in with `way` led to, when it did not sign in (§3.8, §8.3). A cancel at Google's page comes back with
+ * nothing to sign in with (MA-426), and a cancelled passkey sheet is the browser's NotAllowedError: both leave the page
+ * as it was. */
 export function momentOfRefusal(error: unknown, way: Way): Moment {
 	if (isCancel(error)) return 'ready';
 	if (error instanceof TypeError) return 'offline';
@@ -41,6 +43,15 @@ export function momentOfRefusal(error: unknown, way: Way): Moment {
 export function momentOfOut(why: Out | undefined): Moment {
 	if (why === 'ended' || why === 'paused' || why === 'noanswer') return why;
 	return 'ready';
+}
+
+/** The moment the sign-in page opens on when it is back from Google's sign-in page (MA-426, auth-design §3.1 step 4):
+ * signing in with the ID token Google sent (`waiting`), or the refusal of a return that did not hold (`refused`, as for
+ * the api's 401 `proof_refused`). A paused member keeps the one line; anything else opens as it would have. */
+export function momentOfReturn(out: Moment, returned: GoogleReturn | undefined): Moment {
+	if (out === 'paused' || !returned) return out;
+	if (returned.kind === 'refused') return 'refused';
+	return returned.kind === 'token' && returned.purpose === 'google_sign_in' ? 'waiting' : out;
 }
 
 /** The navy half: `welcome` says what MyPaisa is; `invite` is the invitation itself; `claim` is who the link is for
@@ -156,8 +167,8 @@ export function doorWords(moment: Moment, back?: string): DoorWords {
 	};
 }
 
-/** What a claim's answer led to (§3.2, §3.8; d, e): a moment of its own, or a notice over the open page. A cancelled
- * Google window leaves the page open. */
+/** What a claim's answer led to (§3.2, §3.8; d, e): a moment of its own, or a notice over the open page. A cancel at
+ * Google's page comes back to the open page (MA-426). */
 export function claimOutcome(error: unknown): ClaimMoment | 'offline' | 'noanswer' | 'refused' {
 	if (isCancel(error)) return 'open';
 	if (error instanceof TypeError) return 'offline';

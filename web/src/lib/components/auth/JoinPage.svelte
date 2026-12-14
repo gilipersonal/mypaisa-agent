@@ -4,8 +4,8 @@
 	// until MA-162 (OQ-4), so Continue with Google stands alone. A used link says when it was used; an expired one reads as
 	// the used one, with the time it ended (e); a link the owner cancelled says who cancelled it and when (MA-32). The
 	// invite is still the stub's (#lib/auth/invite.ts): joining a household from an invite, which makes the member, is
-	// MA-32's, with its own route. Until then Google's sign-in is on the sign-in page alone (auth-design §8.4: Google's
-	// script loads only on /sign-in and /claim), and Continue with Google goes there.
+	// MA-32's, with its own route. Until then Google's sign-in is on the sign-in page and the claim page alone, and
+	// Continue with Google goes to the sign-in page (MA-426: MyPaisa's own button, by redirect).
 	import { resolve } from '$app/paths';
 	import { inviteOf } from '#lib/auth/invite.ts';
 	import Door from './Door.svelte';

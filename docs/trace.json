@@ -4131,7 +4131,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Settled: Who puts prod's secret values (Arun, 24 Nov 2026, MA-26): the developer role's one exception to its env=prod deny is ssm:PutParameter on /mypaisa-agent/prod/*, for Arun to put prod's secret values by hand; it never reads, decrypts, deletes or tags a prod parameter, and Claude never runs it. Prod's Google web client comes with MA-418, with the first release that ships the web app to prod (OQ-12). Settled: Google's client ids: in reviewed code and Terraform, not SSM (Arun, 13 Dec 2026: \"Accept all\"), OQ-5; Cognito is built first, since the broker needs no Google client id (auth-design \u00a71.2). Settled: Prod's pool, Google client and broker key: later, as its own story, MA-418 (Arun, 13 Dec 2026: \"Accept all\"), OQ-12.",
+      "notes": "Settled: Who puts prod's secret values (Arun, 24 Nov 2026, MA-26): the developer role's one exception to its env=prod deny is ssm:PutParameter on /mypaisa-agent/prod/*, for Arun to put prod's secret values by hand; it never reads, decrypts, deletes or tags a prod parameter, and Claude never runs it. Prod's Google web client comes with MA-418, with the first release that ships the web app to prod (OQ-12). Settled: Google's client ids: in reviewed code and Terraform, not SSM (Arun, 13 Dec 2026: \"Accept all\"), OQ-5; Cognito is built first, since the broker needs no Google client id (auth-design \u00a71.2). Settled: Prod's pool, Google client and broker key: later, as its own story, MA-418 (Arun, 13 Dec 2026: \"Accept all\"), OQ-12. Changed 14 Dec 2026 (MA-426, Arun: \"Our button, redirect\"): the web client also needs its authorised redirect URIs, https://local.dashboard-dev.mypaisapp.com/auth/google and https://dashboard-dev.mypaisapp.com/auth/google (prod's with MA-418), since the web app signs in with Google by redirect, not Google Identity Services (auth-design \u00a710 C).",
       "open": []
     },
     {
@@ -15535,6 +15535,69 @@
       "boards": [],
       "code": [],
       "notes": "Filed 13 Dec 2026 from MA-109's review (R1-b1): prod's pool, Google client and broker key were deferred by OQ-12, \"Later, as its own story\" (Arun, 13 Dec 2026: \"Accept all\")."
+    },
+    {
+      "key": "MA-426",
+      "type": "Bug",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "Google sign-in looks as the picked board draws it: MyPaisa's own button, which goes to Google's sign-in page and back",
+      "status": "In Progress",
+      "labels": [
+        "bug",
+        "design"
+      ],
+      "arch": [
+        "8.4",
+        "13"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 · Real sign-in states.dc.html",
+          "board": "Browser · Sign in, Google and a passkey · Desktop · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Real sign-in states.dc.html",
+          "board": "Browser · Sign in, Google and a passkey · Desktop · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Real sign-in states.dc.html",
+          "board": "Browser · Sign in, Google and a passkey · Phone 390 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Real sign-in states.dc.html",
+          "board": "Browser · Sign in, Google and a passkey · Phone 390 · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Real sign-in states.dc.html",
+          "board": "Browser · Join from /join#t=, no Apple · Desktop · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Real sign-in states.dc.html",
+          "board": "Browser · Join from /join#t=, no Apple · Phone 390 · Light"
+        }
+      ],
+      "undrawn": [],
+      "code": [
+        "web/src/lib/auth/google.ts",
+        "web/src/lib/auth/google.test.ts",
+        "web/src/routes/auth/**",
+        "web/src/lib/components/auth/**",
+        "web/src/lib/auth/csp.test.ts",
+        "web/src/lib/auth/guard.ts",
+        "web/src/lib/auth/guard.test.ts",
+        "web/vite.config.ts",
+        "web/CLAUDE.md"
+      ],
+      "notes": "Filed 14 Dec 2026 on the first real sign-ins after MA-185 merged: the picked boards draw Google's way in as a MyPaisa button, the twin of the passkey button, but the build used Google Identity Services' own iframe button, which cannot be restyled (40 px, Google's colours, square corners, sometimes \"Sign in as <name>\" on two lines). Arun: \"Does not look good, something is off with UX of google sign in\". Placed by the taxonomy's path table (the web's sign-in) under MA-10. Arun chose (14 Dec 2026, \"Our button, redirect\"): MyPaisa draws its own button as the board does, and pressing it goes to Google's sign-in page (OpenID Connect, response_type=id_token, the api's nonce, a state held in the tab, login_hint on a claim) and back to /auth/google, which hands the ID token to the page in memory; the api is unchanged and the CSP names no Google host. The boards are unchanged: they already draw this button. Started without plan-sync's start check, on Arun's \"No, just build\" (14 Dec 2026)."
     },
     {
       "key": "MA-425",

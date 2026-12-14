@@ -219,6 +219,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-418 | Prod has its own Cognito pool, app client, Google web client and broker key, made with the first release that ships the web app to prod | To Do | §4.5, §17.3 | none |  |
 | MA-419 | A member signs in with Apple in a browser once the Apple Developer membership exists | To Do | §4.5, §8.4 | todo |  |
 | MA-425 | The laptop's HTTPS web host starts on macOS: Vite listens on an unprivileged port and a pf rule forwards 443 to it | In Progress | §17.2 | none |  |
+| MA-426 | Google sign-in looks as the picked board draws it: MyPaisa's own button, which goes to Google's sign-in page and back | In Progress | §8.4, §13 | picked | Web v4 · Real sign-in states.dc.html: Browser · Sign in, Google and a passkey · Desktop · Light; Web v4 · Real sign-in states.dc.html: Browser · Sign in, Google and a passkey · Desktop · Dark; Web v4 · Real sign-in states.dc.html: Browser · Sign in, Google and a passkey · Phone 390 · Light; Web v4 · Real sign-in states.dc.html: Browser · Sign in, Google and a passkey · Phone 390 · Dark; Web v4 · Real sign-in states.dc.html: Browser · Join from /join#t=, no Apple · Desktop · Light; Web v4 · Real sign-in states.dc.html: Browser · Join from /join#t=, no Apple · Phone 390 · Light |
 
 ## Phase 2: The first record: one dynamic structure, one write path (MA-187)
 

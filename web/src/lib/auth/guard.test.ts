@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLAIM, HOME, JOIN, SIGN_IN, guard, isDoor, type Guarded } from './guard.ts';
+import { CLAIM, GOOGLE_RETURN, HOME, JOIN, SIGN_IN, guard, isDoor, type Guarded } from './guard.ts';
 
 type Why = 'none' | 'ended' | 'paused' | 'noanswer';
 
@@ -68,6 +68,21 @@ describe('MA-185 AC4: who may open which page, by the api’s session (auth-desi
 			await expect(guard(at('/debts'), g.s)).resolves.toBe(SIGN_IN);
 			expect(g.noted).toEqual([why]);
 		}
+	});
+
+	it('MA-426 AC3: Google’s return opens for anyone, drawn without the shell, and asks the api nothing first', async () => {
+		expect(GOOGLE_RETURN).toBe('/auth/google');
+		for (const path of ['/auth/google', '/auth/google/']) {
+			expect(isDoor(path)).toBe(true);
+			for (const answer of [{ kind: 'out', why: 'none' }, { kind: 'in' }] as const) {
+				const g = session(answer);
+				await expect(guard(at(path), g.s)).resolves.toBeUndefined();
+				expect(g.checks()).toBe(0);
+				expect(g.kept).toEqual([]);
+				expect(g.noted).toEqual([]);
+			}
+		}
+		for (const p of ['/auth', '/auth/google/x', '/auth/googlex']) expect(isDoor(p)).toBe(false);
 	});
 
 	it('MA-416 AC1: an invite link and a claim link open for anyone, and ask the api nothing', async () => {
