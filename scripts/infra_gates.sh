@@ -85,6 +85,7 @@ python3 scripts/smoke.py selftest
 python3 scripts/infra_guard_check.py selftest
 python3 scripts/infra_guard_check.py image
 python3 scripts/infra_guard_check.py ecr
+python3 scripts/infra_guard_check.py alarms
 python3 scripts/infra_guard_check.py guard
 
 # tf.sh refuses, before it touches terraform or AWS: a prod apply outside CI, an apply without a plan file, destroy.

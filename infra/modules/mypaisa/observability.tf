@@ -68,12 +68,17 @@ resource "aws_sns_topic_subscription" "admin" {
 # --- The alarms that need no code (§9.6) -----------------------------------------------------------------------------
 
 locals {
-  function_alarms = merge([
+  # A retired function's errors alarm stays one release after its function goes, out of the composite (MA-423):
+  # CloudWatch will not delete an alarm a composite still names, and an alarm state recorded without
+  # create_before_destroy is deleted before the composite drops it. The next release removes it.
+  function_alarms = merge(concat([
     for p, n in local.function_names : {
       "${p}-errors"    = { function = n, metric = "Errors" }
       "${p}-throttles" = { function = n, metric = "Throttles" }
     }
-  ]...)
+    ], [
+    for p in var.retired_alarms : { "${p}-errors" = { function = "${local.prefix}-${p}", metric = "Errors" } }
+  ])...)
 }
 
 resource "aws_cloudwatch_metric_alarm" "function" {
@@ -92,6 +97,13 @@ resource "aws_cloudwatch_metric_alarm" "function" {
   treat_missing_data  = "notBreaching"
   alarm_actions       = local.alert_actions
   ok_actions          = local.alert_actions
+  # The composite alarm below names this alarm, and CloudWatch refuses to delete an alarm a composite still names.
+  # create_before_destroy makes Terraform update the composite before it deletes a removed alarm (MA-423: removing the
+  # probe stopped dev's release). The name is the only argument that forces a new alarm, so a replacement never
+  # collides with the old one.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_cloudwatch_metric_alarm" "queue_age" {
@@ -128,6 +140,13 @@ resource "aws_cloudwatch_metric_alarm" "dead_letters" {
   treat_missing_data  = "notBreaching"
   alarm_actions       = local.alert_actions
   ok_actions          = local.alert_actions
+  # The composite alarm below names this alarm, and CloudWatch refuses to delete an alarm a composite still names.
+  # create_before_destroy makes Terraform update the composite before it deletes a removed alarm (MA-423: removing the
+  # probe stopped dev's release). The name is the only argument that forces a new alarm, so a replacement never
+  # collides with the old one.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 # The api's 5xx and its p95 over 2 s for fifteen minutes: they need the API's id, so they appear when MA-30 passes it.
@@ -147,6 +166,13 @@ resource "aws_cloudwatch_metric_alarm" "api_5xx" {
   treat_missing_data  = "notBreaching"
   alarm_actions       = local.alert_actions
   ok_actions          = local.alert_actions
+  # The composite alarm below names this alarm, and CloudWatch refuses to delete an alarm a composite still names.
+  # create_before_destroy makes Terraform update the composite before it deletes a removed alarm (MA-423: removing the
+  # probe stopped dev's release). The name is the only argument that forces a new alarm, so a replacement never
+  # collides with the old one.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_cloudwatch_metric_alarm" "api_latency" {

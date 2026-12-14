@@ -3467,7 +3467,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "Dev and the laptop each have their own Cognito pool, whose broker trigger accepts a sign-in only with the api's proof",
-      "status": "In Review",
+      "status": "Done",
       "labels": [],
       "arch": [
         "4.5",
@@ -15737,6 +15737,45 @@
       "design": "none",
       "code": [],
       "notes": "Filed 13 Dec 2026 from MA-109's security scan (zone read) and review round 3: S2 live- images kept by age, not count; S3 the release checks the artifact's digest against lambda-<sha>; S4 ci-image (like ci-dev-deploy, F2) trusts main; S5 the agents' lock covers dev's secrets lock; S6 the BuildKit cache on main; R3-f4 ecr:UpdateImageStorageClass not denied; R4-f4 a hand-started run on main cancels a push run between push and upload. Placed by the taxonomy's path table under MA-9; estimate 0 until it is planned, as MA-373 and MA-384."
+    },
+    {
+      "key": "MA-423",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "Dev's release can remove a function's alarms: the composite alarm drops them before they are deleted",
+      "status": "In Progress",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "9.6"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        "infra/modules/mypaisa/observability.tf",
+        "infra/modules/mypaisa/variables.tf",
+        "infra/dev/main.tf",
+        "infra/README.md"
+      ],
+      "notes": "Filed 14 Dec 2026 when the release after MA-109's merge (run 49273913640) stopped on dev: CloudWatch refused to delete mypaisa-dev-probe-errors while the composite alarm still named it. Placed by the taxonomy's path table (infra/modules/mypaisa) under MA-9. The fix: create_before_destroy on every metric alarm the composite names, held by infra_guard_check.py's alarm check; and the probe's errors alarm kept one release, out of the composite, because dev's state recorded it without create_before_destroy (a Terraform model showed the setting does not reorder a removal its state lacks). MA-424 removes it next."
+    },
+    {
+      "key": "MA-424",
+      "type": "Task",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The probe's leftover errors alarm is removed from dev, one release after the composite dropped it",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "9.6"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [],
+      "notes": "Filed 14 Dec 2026 with MA-423, which keeps the alarm one release. Removes retired_alarms = [\"probe\"] from infra/dev/main.tf once MA-423's release has applied dev."
     }
   ],
   "others": [
