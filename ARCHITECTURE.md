@@ -3813,7 +3813,10 @@ The laptop's own name, `local.dashboard-dev.mypaisapp.com`, is in no DNS: the
 owner's `/etc/hosts` points it at 127.0.0.1, and a certificate made on the
 laptop serves it on port 443 (built in code, MA-417: `devHost` in
 `web/vite.config.ts`, `web/src/lib/auth/csp.test.ts`; the owner makes the
-certificate, auth-design §10 step E; §17.3).
+certificate, auth-design §10 step E; §17.3). macOS gives an ordinary process no
+port under 1024 on 127.0.0.1, so Vite listens on 8443 (`MYPAISA_DEV_PORT`) and a
+pf rule on lo0 forwards 443 to it; the address the browser, Google and the
+passkeys see keeps no port (built, MA-425).
 
 | Name | What | dev | prod |
 | --- | --- | --- | --- |

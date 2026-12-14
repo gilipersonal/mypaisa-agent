@@ -85,7 +85,9 @@ Needs Node 24 or later with corepack (on Node 25 and later, `brew install corepa
 `corepack pnpm@12.16.1 --dir web dev`, with the local stack running (`scripts/local/README.md`): Vite proxies `/v1` to it on
 port 8787, or to `MYPAISA_API_PROXY`, so the api is same-origin and there is no CORS. Stub mode serves
 `http://localhost:5173`; the owner's Cognito mode serves `https://local.dashboard-dev.mypaisapp.com` over HTTPS, which
-`vite.config.ts` turns on only when `MYPAISA_DEV_HOST` and its certificate paths are set (auth-design §6.3).
+`vite.config.ts` turns on only when `MYPAISA_DEV_HOST` and its certificate paths are set (auth-design §6.3). Vite listens
+on `MYPAISA_DEV_PORT` (8443 by default), and a pf rule forwards 443 to it, since macOS gives no ordinary process port 443
+on 127.0.0.1 (MA-425, auth-design §10 E).
 
 The laptop has two sign-in modes (auth-design §6.1): stub mode (`scripts/local/stack.sh up`, household-v5 only), the one way in for agents, tests and QA, where `POST /v1/auth/local` in `scripts/local/app.py` makes a real session for a household-v5 member; and Cognito mode (`stack.sh up --cognito`, or `--owner` on the owner's database), the owner's alone, with no stub route. QA and e2e sign in through stub mode on household-v5 only, never on the owner's database.
 

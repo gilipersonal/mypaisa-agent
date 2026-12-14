@@ -49,17 +49,26 @@ describe('MA-417 AC1: the owner’s HTTPS host on the laptop (auth-design §6.3)
 	const serve: ConfigEnv = { command: 'serve', mode: 'development' };
 	const HOST = { MYPAISA_DEV_HOST: 'local.dashboard-dev.mypaisapp.com' };
 
-	it('MA-417 AC1: serves the host on 443 with mkcert’s certificate, for pnpm dev alone', () => {
+	it('MA-425 AC1: serves the host on 8443 with mkcert’s certificate, live reload back through 443, for pnpm dev alone', () => {
 		const out = run(devHost(HOST, home(true)), serve);
 		expect(out?.server).toMatchObject({
 			host: 'local.dashboard-dev.mypaisapp.com',
-			port: 443,
+			port: 8443,
 			strictPort: true,
-			allowedHosts: ['local.dashboard-dev.mypaisapp.com']
+			allowedHosts: ['local.dashboard-dev.mypaisapp.com'],
+			ws: { clientPort: 443 }
 		});
 		const https = out?.server?.https as { cert: Buffer; key: Buffer };
 		expect(String(https.cert)).toBe('CERT');
 		expect(String(https.key)).toBe('KEY');
+	});
+
+	it('MA-425 AC1: MYPAISA_DEV_PORT moves it, and a port pf cannot use, or not a number, refuses to start', () => {
+		const h = home(true);
+		expect(run(devHost({ ...HOST, MYPAISA_DEV_PORT: '9443' }, h), serve)?.server?.port).toBe(9443);
+		for (const bad of ['443', '80', '0', '70000', 'abc', '8443.5', '-1']) {
+			expect(() => run(devHost({ ...HOST, MYPAISA_DEV_PORT: bad }, h), serve)).toThrow(/MYPAISA_DEV_PORT/);
+		}
 	});
 
 	it('MA-417 AC1: with no host named, and in a build, a preview or vitest, it changes nothing', () => {

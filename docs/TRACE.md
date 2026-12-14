@@ -218,6 +218,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-417 | On the laptop, sign-in has a stub mode for tests only and a Cognito mode for people, and the stub can never reach the owner's database, a build or AWS | In Progress | §4.1, §8.4, §17.2, §17.3 | picked | Web v4 · Home charts.dc.html: Browser · Home while five cards wait, the page plan · Light; Web v4 · Home charts.dc.html: Browser · Home while five cards wait, the page plan, phone · Dark |
 | MA-418 | Prod has its own Cognito pool, app client, Google web client and broker key, made with the first release that ships the web app to prod | To Do | §4.5, §17.3 | none |  |
 | MA-419 | A member signs in with Apple in a browser once the Apple Developer membership exists | To Do | §4.5, §8.4 | todo |  |
+| MA-425 | The laptop's HTTPS web host starts on macOS: Vite listens on an unprivileged port and a pf rule forwards 443 to it | In Progress | §17.2 | none |  |
 
 ## Phase 2: The first record: one dynamic structure, one write path (MA-187)
 

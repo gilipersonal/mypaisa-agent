@@ -1395,6 +1395,17 @@ mkdir -p ~/.config/mypaisa/certs && cd ~/.config/mypaisa/certs && mkcert local.d
 Then set `MYPAISA_DEV_HOST=local.dashboard-dev.mypaisapp.com` in your shell profile. mkcert's root key stays on this
 laptop; never copy it anywhere.
 
+**As built (MA-425, 14 Dec 2026).** macOS lets an ordinary process take a port under 1024 only on every address, never
+on 127.0.0.1, so `pnpm dev` failed with `listen EACCES ... 127.0.0.1:443`. Vite now listens on `MYPAISA_DEV_PORT`
+(8443 by default, 1024 to 65535) on the host's loopback address, with live reload pointed back through 443, and a pf
+rule forwards 443 to it on lo0, so the address keeps no port and nothing else in this design changes. Load the rule
+once, with your Mac password, and again after each restart of the Mac; it goes into Apple's own `com.apple/*` anchor
+point, so the system's rules stay as they are:
+
+```
+echo "rdr pass on lo0 inet proto tcp from any to 127.0.0.1 port 443 -> 127.0.0.1 port 8443" | sudo pfctl -a com.apple/mypaisa -f - && sudo pfctl -E
+```
+
 **F. The first sign-ins on your own database** (after PR 2):
 
 1. `scripts/local/stack.sh up --owner`. It asks for your MFA code once.
