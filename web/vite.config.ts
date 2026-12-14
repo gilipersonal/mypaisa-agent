@@ -8,25 +8,19 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { localFigures } from './local-figures.ts';
 
-/** Google's sign-in, the one thing of Google's the page loads (MA-185, auth-design §8.4, [S8]): its script, the frames
- * its button and window draw in, its calls and its button's stylesheet. Fonts stay the app's own (MA-340). */
-export const GOOGLE_SIGN_IN = {
-	script: 'https://accounts.google.com/gsi/client',
-	frames: 'https://accounts.google.com/gsi/',
-	style: 'https://accounts.google.com/gsi/style'
-} as const;
-
 /** The page's CSP, SvelteKit's, with the hashes of its own inline scripts added in the build. The api is same-origin
- * (auth-design §1.3, OQ-2), so `self` is every call but Google's sign-in. */
+ * (auth-design §1.3, OQ-2), so `self` is every call. It names no Google host (MA-426): Google's sign-in is MyPaisa's own
+ * button and a top-level navigation to Google's page and back, which the CSP does not govern, so no Google script,
+ * frame, call or stylesheet is let in, and the page frames nothing. Fonts stay the app's own (MA-340). */
 export const CSP_DIRECTIVES = {
 	'default-src': ['self'],
-	'script-src': ['self', GOOGLE_SIGN_IN.script],
-	// The fonts are served from the app's own origin (MA-340): no font or stylesheet host but self, and Google's button.
-	'style-src': ['self', 'unsafe-inline', GOOGLE_SIGN_IN.style],
+	'script-src': ['self'],
+	// The fonts are served from the app's own origin (MA-340): no font or stylesheet host but self.
+	'style-src': ['self', 'unsafe-inline'],
 	'font-src': ['self'],
 	'img-src': ['self', 'data:', 'blob:'],
-	'connect-src': ['self', GOOGLE_SIGN_IN.frames],
-	'frame-src': [GOOGLE_SIGN_IN.frames],
+	'connect-src': ['self'],
+	'frame-src': ['none'],
 	'manifest-src': ['self'],
 	'worker-src': ['self'],
 	'base-uri': ['self'],

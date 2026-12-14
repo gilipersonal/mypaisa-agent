@@ -163,6 +163,9 @@ calls run as `mypaisa-dev-local-api`, and until the laptop pool's public ids and
 `config.py` (`LOCAL_POOL_ID`, `LOCAL_WEB_CLIENT_ID`, `GOOGLE_WEB_CLIENT_ID`; dev's Terraform output `cognito_pools`,
 and MA-143). Its page is `https://local.dashboard-dev.mypaisapp.com`: Vite listens on 8443 (`MYPAISA_DEV_PORT`), and a pf rule,
 loaded with the owner's Mac password once and again after each restart, forwards 443 to it (MA-425, auth-design §10 E).
+The page's Google button goes to Google's sign-in page and back to `/auth/google` (MA-426), so the dev Google web
+client lists the authorised redirect URI `https://local.dashboard-dev.mypaisapp.com/auth/google`, exactly as written,
+beside its JavaScript origin (auth-design §10 C). Without it Google refuses the sign-in with a redirect URI mismatch.
 
 **Claim links** (MA-416). A member of a local database is linked to their own Google account once, by a single-use,
 30-minute link the owner makes:
@@ -175,7 +178,9 @@ for household-v5 (`--owner` for his own database; with no `--email` it asks). It
 Cognito mode, an interactive terminal, and no Claude Code; the owner binds himself first, so any other member's link
 is refused while the owner has no Google account linked. It runs `scripts/seed.sh claim local`, which writes the claim
 as the system with its audit row (never the token or the address) and prints the link once:
-`https://local.dashboard-dev.mypaisapp.com/claim#t=<T>`. Open it in that person's own browser profile. For AWS dev the
+`https://local.dashboard-dev.mypaisapp.com/claim#t=<T>`. Open it in that person's own browser profile; Continue with
+Google goes to Google's sign-in page, with the address as its hint, and back through `/auth/google` to the claim page
+(MA-426). For AWS dev the
 same is `scripts/seed.sh claim dev <member-id> --email <address>`, with the owner's `mypaisa-dev` profile; its link
 opens `https://dashboard-dev.mypaisapp.com`.
 

@@ -546,7 +546,7 @@ on dev until MA-266 deploys the api. Dev's smoke of the triggers is Planned (MA-
 | The token | Before either sheet opens, the app asks the api for a one-time nonce (`/v1/auth/nonce`); Apple's identity token (carrying the nonce's SHA-256) or Google's ID token (carrying the nonce) comes back. |
 | The exchange | The app posts the token to `/v1/auth/apple` or `/v1/auth/google`. The api checks it itself against Apple's or Google's published keys: RS256 only, the issuer, exactly one audience per door (the app's bundle id for Apple, the environment's Google iOS client id for Google; a browser's own ids, below), expiry, an issue time under five minutes, and the nonce, which it consumes once with a conditional delete, so a replay is refused. It finds the member that provider account (`sub`) is linked to and runs the broker (above). Cognito then issues that member's tokens, which the app keeps (MA-168). |
 | An unknown account | An Apple or Google account linked to no member is refused, whatever its address, unless the request carries a valid invite token, from the app or from the web app's join page, which creates the member, or a valid claim token, which links a member who already exists (Joining and Claiming, below; a browser joins too: Arun, 2 Nov 2026, MA-301 e 1a, settled 23 Nov 2026). A paused member's sign-in is refused, with Apple, Google or a passkey alike, and they get one line and nothing else: "The household’s owner has paused your access to MyPaisa." Only the owner's Restore in the Admin center lets them back in (Arun, 29 Oct 2026, MA-102). A removed member's account is linked to no member any more, so their sign-in meets the same refusal as an unknown account, with no line of its own (Arun, 25 Nov 2026, MA-185). |
-| In a browser | The web app (§8.4) shows Google's own button (Google Identity Services, with the environment's Google web client id as its one audience) and a passkey, and no link to the app, which comes by TestFlight invite (Arun, 25 Nov 2026, MA-185). Sign in with Apple's JS (the environment's Services ID as the audience) joins first, as Apple's own button, once the Apple Developer membership exists (MA-162); until then its button is hidden, with a note on the picked board (Arun, 13 Dec 2026). The page gets a nonce bound to this browser by a short-lived pre-auth cookie, and the same `/v1/auth/google` exchange runs; no client secret is used. After the broker the api revokes the refresh token Cognito returned and drops all three tokens. The api keeps its own opaque session, `__Host-mp_session`, and no Cognito token ever reaches the browser: 32 random bytes in an `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/` cookie, stored only as its SHA-256 in a `SESSION#` item (§4.1), lasting 30 days at most and ending after 7 days unused (Arun, 13 Dec 2026). The web app and the api share one origin: CloudFront sends the dashboard's `/v1/*` to the api, so the web needs no CORS (§17.2). Every state-changing request must carry the environment's exact web origin and a JSON body, or it is refused. The api's side is built (MA-185, MA-75: `api/routers/auth.py`, `api/origin.py`; `backend/tests/api/test_auth_routes.py`, `test_origin_walker.py`), and so is the page's (MA-185: Google's button from `web/src/lib/auth/google.ts`, the door's states in `web/src/lib/components/auth/door.ts`; `web/src/lib/auth/google.test.ts`, `web/src/lib/components/auth/door.test.ts`, `pages.test.ts`). |
+| In a browser | The web app (§8.4) shows MyPaisa's own Google button and a passkey button, its twin, as the picked boards draw them. MyPaisa's own Google button sends the browser to Google's sign-in page and back to `/auth/google`, which hands the ID token to the page in memory; no Google script, frame or style is on the page, and the CSP names no Google host (Arun, 14 Dec 2026, MA-426: "Our button, redirect"). It is OpenID Connect's implicit flow, an ID token only, with the environment's Google web client id as its one audience, the api's nonce, a `state` held in the tab's `sessionStorage` and checked on the return, and `login_hint` on a claim; it replaced Google Identity Services' own button (MA-185), which could not take the board's shape. The page shows no link to the app, which comes by TestFlight invite (Arun, 25 Nov 2026, MA-185). Sign in with Apple's JS (the environment's Services ID as the audience) joins first, as Apple's own button, once the Apple Developer membership exists (MA-162); until then its button is hidden, with a note on the picked board (Arun, 13 Dec 2026). The page gets a nonce bound to this browser by a short-lived pre-auth cookie, and the same `/v1/auth/google` exchange runs; no client secret is used. After the broker the api revokes the refresh token Cognito returned and drops all three tokens. The api keeps its own opaque session, `__Host-mp_session`, and no Cognito token ever reaches the browser: 32 random bytes in an `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/` cookie, stored only as its SHA-256 in a `SESSION#` item (§4.1), lasting 30 days at most and ending after 7 days unused (Arun, 13 Dec 2026). The web app and the api share one origin: CloudFront sends the dashboard's `/v1/*` to the api, so the web needs no CORS (§17.2). Every state-changing request must carry the environment's exact web origin and a JSON body, or it is refused. The api's side is built (MA-185, MA-75: `api/routers/auth.py`, `api/origin.py`; `backend/tests/api/test_auth_routes.py`, `test_origin_walker.py`), and so is the page's (MA-185: the door's states in `web/src/lib/components/auth/door.ts`; `web/src/lib/components/auth/door.test.ts`, `pages.test.ts`; MA-426: the Google button in `web/src/lib/components/auth/Ways.svelte`, the redirect in `web/src/lib/auth/google.ts`, the return in `web/src/routes/auth/google/+page.svelte`, with Vitest cases titled `MA-426 AC<k>:`). The api did not change for MA-426. |
 | A passkey | A member adds one from You in the app (MA-77). In the app it answers the second check (below), never the sign-in screen, which shows Apple and Google only; in a browser it signs in to the web app, where it is offered once per browser, straight after the first Google sign-in there, with Not now remembered in that browser (MA-185), and adding it needs a sign-in under ten minutes old (Arun, 13 Dec 2026). To sign in with it, the page asks `/v1/auth/passkey/options` for a one-time WebAuthn challenge naming no credential, the device signs it under Face ID or Touch ID, and the assertion goes to `/v1/auth/passkey`; the api checks it itself against its own `PASSKEY#` item (§4.1): the signature against the stored public key, the challenge, consumed once, the exact origin, the relying-party id and user verification. It then runs the broker for the member whose credential it is. The relying-party id is the environment's dashboard domain (`dashboard.mypaisapp.com`, `dashboard-dev.mypaisapp.com`): it is the web app's origin and serves the iOS app's association file, whose `webcredentials` entry lets one passkey work in both. On the laptop it is `local.dashboard-dev.mypaisapp.com`, served over HTTPS on the standard port, 443 (Arun, 13 Dec 2026: "I want option A, but use https port, not 5173"), so a passkey made there stays apart from dev's. Both were settled on 13 Dec 2026, before anyone registered a passkey (MA-109); changing one later strands every passkey made under it. In a browser the api then sets the same session cookie. |
 | A new device | Signing in on a device or a browser the member has not used before sends a push to their other devices and a card in their chat: "New sign-in to MyPaisa: an iPad, with Google, today at 19:41. Was this you?", with Yes, it was me and No, sign it out (which signs that device out). Until the member answers, Members and devices shows it as not confirmed, and the owner's chat gets one line with Open Admin center (MA-102, MA-76). A browser's session item already records a coarse label ("Safari on a Mac") for that notice to read (MA-185). |
 | On the device | Tokens live in the Keychain, this device only, readable after first unlock. Access tokens last five minutes and are refreshed in the background with the refresh token, which rotates on use. Each signed-in iPhone or iPad is a `Device` row with its name, model, last seen and push token. This bearer path is MA-168's: a second path in `CurrentMember` checks the access token against the pool's published keys. |
@@ -611,8 +611,10 @@ as its SHA-256. The command needs an interactive terminal and is refused under
 Claude Code and its agents. The owner binds himself first: no claim for
 another member is made while the database's owner has no linked Google
 account. The member opens the link in their own browser profile and signs in
-with Google; the account's verified address must equal the one the owner gave,
-as a guard only, never as the key. One transaction marks the claim used, puts
+with Google, by redirect, with the address as `login_hint`; the claim token
+waits in the tab's `sessionStorage` for at most 10 minutes and never goes into
+Google's address (MA-426). The account's verified address must equal the one
+the owner gave, as a guard only, never as the key. One transaction marks the claim used, puts
 the identity items with `attribute_not_exists`, links the member and writes the
 `link` audit row, so one Google account never holds two members of one
 database and no member is claimed twice (Arun, 13 Dec 2026).
@@ -2391,8 +2393,12 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   formatting (GBP, INR, USD and EUR, rupees in lakh and crore, privacy masking) and the view
   models live in `web/src/lib/`, written once and imported by path by the iOS
   app's shell (§8.5).
-- **Sign-in** (MA-185): Google's own button and a passkey, as §4.5's browser
-  row, with Apple's own button first once MA-162 lands. The api keeps its own
+- **Sign-in** (MA-185, MA-426): MyPaisa's own Google button and a passkey, as
+  §4.5's browser row, with Apple's own button first once MA-162 lands.
+  MyPaisa's own Google button sends the browser to Google's sign-in page and
+  back to `/auth/google`, which hands the ID token to the page in memory; no
+  Google script, frame or style is on the page, and the CSP names no Google
+  host (Arun, 14 Dec 2026, MA-426: "Our button, redirect"). The api keeps its own
   opaque session, `__Host-mp_session`, and no Cognito token ever reaches the
   browser: the cookie is `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`,
   lasting 30 days at most and ending after 7 days unused. The web app and the
@@ -2401,16 +2407,18 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   and a state-changing request is refused unless its `Origin` is exactly the
   environment's web origin and its body is JSON. Sign out of this browser
   deletes its session; sign out everywhere moves the member's session epoch
-  (MA-172). Google's sign-in script is loaded only on `/sign-in` and `/claim`,
-  and the Content-Security-Policy admits `accounts.google.com/gsi/` for it and
-  nothing else of Google's. The Admin center's actions need the second check
+  (MA-172). Until MA-426, Google Identity Services' script was loaded on
+  `/sign-in` and `/claim` and the Content-Security-Policy admitted it; both are
+  superseded. The Admin center's actions need the second check
   (§4.5): a passkey or a fresh sign-in. The api's side is built (MA-185, MA-75,
   MA-172: the routes, the session, the cookie, the Origin and JSON checks, sign
   out and sign out everywhere; `docs/backend/auth-design.md`, "What PR 2
   built"), and so is the page's (MA-185, MA-172, MA-416: the door and the
-  claim page, `web/src/lib/components/auth/`; Google's script,
-  `web/src/lib/auth/google.ts`; the CSP, `web/vite.config.ts`, held by
-  `web/src/lib/auth/csp.test.ts` and `scripts/web_gates.sh`; the passkey offer,
+  claim page, `web/src/lib/components/auth/`; MA-426's Google button,
+  `Ways.svelte` there, its redirect, `web/src/lib/auth/google.ts`, and its
+  return, `web/src/routes/auth/google/+page.svelte`; the CSP, which names no
+  Google host, `web/vite.config.ts`, held by `web/src/lib/auth/csp.test.ts`
+  and `scripts/web_gates.sh`; the passkey offer,
   `web/src/lib/auth/passkey.ts`; Sign out everywhere under the sign-out
   sheet's buttons, `web/src/lib/components/shell/SignOutSheet.svelte` and
   `web/src/lib/auth/signout.ts`; the tests beside each). The second check is
@@ -3235,8 +3243,9 @@ which refuses a sibling host on `mypaisapp.com` (the old tracker included)
 that `SameSite` alone would let through; the api never sends
 `Clear-Site-Data: "cookies"`, which would clear the whole domain; `/docs` is
 served only on the laptop. Responses carry a strict Content-Security-Policy,
-with SvelteKit's script hashes and Google's sign-in script alone admitted from
-outside; the service worker caches the shell only. The
+with SvelteKit's script hashes and no script, frame, call or style admitted
+from outside: Google's sign-in is a redirect to Google's page and back, so the
+CSP names no Google host (MA-426); the service worker caches the shell only. The
 cookie is never widened to `.mypaisapp.com` while the apex still serves the
 old tracker (until the cutover of phase 9, §11). The stream on the api host
 re-checks the member's status and session epoch every 60 seconds, so a

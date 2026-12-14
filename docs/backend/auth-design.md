@@ -58,8 +58,8 @@ from the design below, the section carries an **As built** note, and the design'
 - the claim page (§3.2 steps 4 and 5; c1, d, e): `web/src/routes/claim/+page.svelte`,
   `web/src/lib/components/auth/ClaimPage.svelte`, `web/src/lib/auth/client.ts`; `door.test.ts`, `pages.test.ts`,
   `web/src/lib/auth/client.test.ts`;
-- Google's button and the CSP (§3.1 step 3, §8.4): `web/src/lib/auth/google.ts`, `web/vite.config.ts`;
-  `web/src/lib/auth/google.test.ts`, `csp.test.ts`, and the web gate's `style-src` check in `scripts/web_gates.sh`;
+- Google's button and the CSP (§3.1 step 3, §8.4): built by MA-185 as Google Identity Services' own button, in
+  `web/src/lib/auth/google.ts` and `web/vite.config.ts`, and replaced by MA-426 (below);
 - passkeys and the offer (§3.3 step 3, §3.4 step 2, §3.1 step 11): `web/src/lib/auth/passkey.ts`,
   `web/src/lib/components/auth/PasskeyOffer.svelte`; `web/src/lib/auth/passkey.test.ts`, `session.test.ts`,
   `pages.test.ts`;
@@ -71,6 +71,22 @@ from the design below, the section carries an **As built** note, and the design'
   `web/src/lib/sw/shell.test.ts`;
 - the laptop's HTTPS host in Vite (§6.3): `devHost` in `web/vite.config.ts`; `web/src/lib/auth/csp.test.ts`;
 - Playwright's stub-mode sign-in (§6.7): `web/e2e/fixtures/test.ts`.
+
+**What MA-426 changed** (14 Dec 2026; a bug under MA-10). The picked boards (`docs/design/app-v1/Web v4 · Real
+sign-in states.dc.html` and the Join boards of `Web v4 · Login, invite and responsive.dc.html`) draw Google's way in
+as a MyPaisa button, the passkey button's twin: outlined, Google's G in Google's colours, then "Sign in with Google"
+(or "Continue with Google" on a link). MA-185 had built Google Identity Services' own button, which cannot be
+restyled. Arun chose, 14 Dec 2026: "Our button, redirect"; the picked board is the spec (plan-sync rule 4).
+MyPaisa's own Google button sends the browser to Google's sign-in page and back to `/auth/google`, which hands the ID
+token to the page in memory; no Google script, frame or style is on the page, and the CSP names no Google host
+(Arun, 14 Dec 2026, MA-426: "Our button, redirect"). The api is unchanged. Built (MA-426): the button in
+`web/src/lib/components/auth/Ways.svelte`; the redirect, its `sessionStorage` entry and the hand-over in
+`web/src/lib/auth/google.ts`, beside the nonce in `web/src/lib/auth/client.ts`; the return in
+`web/src/routes/auth/google/+page.svelte`; the CSP in `web/vite.config.ts`, held by `web/src/lib/auth/csp.test.ts`
+and by the web gate's `style-src` check in `scripts/web_gates.sh`, which allows no host, with its selftest in
+`scripts/web_gates_selftest.sh`; the Vitest cases are titled `MA-426 AC<k>:` (`web/src/lib/auth/google.test.ts`, `csp.test.ts`, `web/src/lib/components/auth/pages.test.ts`). §3.1 steps 2 to 4, §3.2 step 5, §3.8,
+§8.1, §8.3, §8.4, §10 C, §12 and §15 carry it. The one step left is the owner's: the Google client's authorised
+redirect URI (§10 C).
 
 Cognito mode on the laptop is built and cannot run yet: it refuses to start until the laptop pool's public ids
 (dev's Terraform output, once the release applies MA-109) and the dev Google web client's id (MA-143) are written in
@@ -95,7 +111,8 @@ names live only in his git-ignored figures file, and they never appear in the re
 
 ## 0. In one paragraph
 
-A member signs in in a browser with Google's own button or with a passkey. **The api checks the proof itself:** the
+A member signs in in a browser with MyPaisa's own Google button, which goes to Google's sign-in page and back
+(MA-426), or with a passkey. **The api checks the proof itself:** the
 Google ID token, or the passkey's WebAuthn assertion. It then asks the environment's Cognito user pool to vouch for
 that member through a custom-auth "broker" challenge, which only the api can answer because only the api and the
 trigger hold the environment's broker key. **Cognito is used at sign-in only.** The api revokes the refresh token
@@ -114,7 +131,7 @@ provider, with nothing redesigned.
 
 | Story | Done when |
 | --- | --- |
-| MA-143 | The dev Google OAuth web client exists, and its authorised origins are exactly those in section 10. Its id is in reviewed code [S7] (OQ-5). |
+| MA-143 | The dev Google OAuth web client exists, and its authorised origins (and, since MA-426, its redirect URIs) are exactly those in section 10. Its id is in reviewed code [S7] (OQ-5). |
 | MA-109 | Two Cognito pools exist through Terraform: `mypaisa-dev-users`, and `mypaisa-local-users` for the laptop (OQ-1). Both are Essentials, have no self sign-up and no password flow, and allow custom auth only. Each has its own broker trigger. Verify accepts only a correct broker MAC whose subject is the user's immutable anchor sub. A wrong MAC, a wrong subject, a second answer or an unknown user is refused, and each is proved by a planted test. |
 | MA-347 (part) | The release passes the Images job's `lambda` digest to dev's apply and moves the triggers' `live` aliases. Dev's probe Lambda goes. |
 | MA-393 | The table's TTL is on, on `expires_at`, in Terraform and on the laptop alike. It is held equal by `test_table_definition.py`. |
@@ -183,7 +200,7 @@ REST API, throttled by method in its stage settings, and section 13 prices a RES
 
 ```
  browser (SvelteKit SPA)                         laptop: Vite on https://local.dashboard-dev… (443); stub mode on http://localhost:5173
-   │  GIS button, WebAuthn                        dev:    CloudFront dashboard-dev.mypaisapp.com
+   │  Google by redirect (/auth/google), WebAuthn dev:    CloudFront dashboard-dev.mypaisapp.com
    │  cookie __Host-mp_session (HttpOnly)               /v1/* → API Gateway → api Lambda; /* → S3
    ▼
  api (FastAPI)  ──── checks Google's ID token (JWKS, cached)  ──►  www.googleapis.com/oauth2/v3/certs
@@ -213,15 +230,37 @@ exactly (section 5.4). Every cookie is `HttpOnly; SameSite=Strict; Path=/`, and 
 ### 3.1 Google sign-in, for a member already linked
 
 1. The sign-in page calls `GET /v1/auth/config` and gets `{providers: ["google", "passkey"], google_client_id}`.
-2. The page calls `POST /v1/auth/nonce` with `{purpose: "google_sign_in"}`. The api makes two values of 32 random
-   bytes: P, the pre-auth id, and N, the nonce. It writes `PREAUTH#<sha256(P)>` / `google_sign_in`, holding
+2. When the member presses MyPaisa's Google button, the page calls `POST /v1/auth/nonce` with
+   `{purpose: "google_sign_in"}`. The api makes two values of 32 random bytes: P, the pre-auth id, and N, the nonce.
+   It writes `PREAUTH#<sha256(P)>` / `google_sign_in`, holding
    `sha256(N)` and `expires_at` = now + 10 minutes. It sets the cookie `__Host-mp_pre=P` (Max-Age 600) and answers
-   `{nonce: N}` [S2].
-3. The page loads `https://accounts.google.com/gsi/client` and calls `google.accounts.id.initialize` with
-   `{client_id, nonce: N, callback, auto_select: false, ux_mode: "popup", use_fedcm_for_button: true}`. It then
-   calls `renderButton` into the door's slot [S8]. If the nonce is older than 8 minutes, the page fetches a fresh one
-   and initialises again before the member taps.
-4. Google returns the ID token to the callback. The page posts `POST /v1/auth/google` with `{id_token}`.
+   `{nonce: N}` [S2]. While the nonce is fetched the button shows its busy state; a nonce that cannot be had shows
+   the no-answer state.
+3. The page makes `state`, 32 random bytes from `crypto.getRandomValues`, unpadded base64url. It writes one
+   `sessionStorage` entry, `mp.google-return`: `{v: 1, state, purpose, back, at}`, where `purpose` is
+   `google_sign_in` (or `claim`), `back` is the page's own path and query (`location.pathname + location.search`; the app page to
+   go on to after sign-in is kept apart, in the tab's `mp.door.return`, which survives the trip) and `at` is the time
+   it was written; a claim's entry also holds `claim`, the claim token, so the claim survives the trip and never goes
+   to Google. A tab that cannot keep the entry (storage blocked or full) is refused before it leaves, with the
+   no-answer state. Then it sends the browser
+   (`location.assign`) to `https://accounts.google.com/o/oauth2/v2/auth` with `client_id`, `redirect_uri` = the page's
+   own origin + `/auth/google`, `response_type=id_token`, `scope=openid email`, `nonce=N`, `state` and
+   `prompt=select_account`: OpenID Connect's implicit flow, an ID token only, no code and no client secret [S8]. Only
+   the member's press starts it. (Changed 14 Dec 2026, MA-426: Arun, "Our button, redirect". Until then the page drew
+   Google Identity Services' own button into the door, in a popup; it is superseded.)
+4. Google sends the browser back to `/auth/google#id_token=…&state=…`, or `#error=…&state=…` when the member
+   cancels. That page's first act, before anything else renders or loads, is to read the fragment and take it out of
+   the address bar and the history (`history.replaceState`, keeping `history.state`, where SvelteKit keeps its
+   router's place and no token). Then it reads the `sessionStorage` entry and deletes it.
+   It refuses, and sends the member to `/sign-in` with the state the door shows for `401 proof_refused`, when there
+   is no entry, the entry does not parse, its `v` is not 1 or it is older than 10 minutes, `state` is missing or not
+   exactly the entry's, or neither `id_token` nor `error` is there. An `error` with a matching `state` is a cancel:
+   back to `back` with nothing changed (a claim's cancel hands its claim token back, in memory, so the claim page
+   still knows its link). A good token is handed to the page at `back` in memory only, never in
+   storage or the address, and taken once (`takeGoogleReturn()` in `#lib/auth/google.ts`). `back` is used only when
+   it is a path that starts with exactly one `/` (not `//`, not `/\`) and names no scheme; otherwise the page goes
+   to `/sign-in` (a claim: `/claim`). The sign-in page takes the token and posts `POST /v1/auth/google` with
+   `{id_token}`. The pre-auth cookie travels with that call, since the return lands on our own origin first.
 5. The api checks the token itself [S2]:
    - RS256 only, against Google's JWKS. The keys are cached for their `Cache-Control` age and fetched once more on an
      unknown `kid`.
@@ -269,9 +308,12 @@ exactly (section 5.4). Every cookie is `HttpOnly; SameSite=Strict; Path=/`, and 
 - Step 6: the table door has no single conditional `DeleteItem`, so the consume is a one-item `TransactWriteItems`
   with the same condition, compared against the exact deadline, `expires_at_us` (`registry/identity.py`;
   `backend/tests/integration/test_identity_items.py`).
-- Steps 3 and 11 are the web's, built (MA-185): `web/src/lib/auth/google.ts` and `client.ts`, the offer in
-  `PasskeyOffer.svelte` (`web/src/lib/auth/google.test.ts`, `session.test.ts`, "the passkey offer, once per browser").
-  After a sign-in the page goes to the app page this tab kept when the session ended (b1), else Home.
+- Step 11 is the web's, built (MA-185): `web/src/lib/auth/client.ts`, the offer in `PasskeyOffer.svelte`
+  (`web/src/lib/auth/session.test.ts`, "the passkey offer, once per browser"). After a sign-in the page goes to the
+  app page this tab kept when the session ended (b1), else Home.
+- Steps 2 to 4 on the page are built (MA-426): the button in `web/src/lib/components/auth/Ways.svelte`, the nonce in
+  `web/src/lib/auth/client.ts`, the redirect and the hand-over in `web/src/lib/auth/google.ts`, the return in
+  `web/src/routes/auth/google/+page.svelte`; the Vitest cases are titled `MA-426 AC<k>:` (`web/src/lib/auth/google.test.ts`, `csp.test.ts`, `web/src/lib/components/auth/pages.test.ts`).
 
 ### 3.2 Claiming a member: the first link (MA-416)
 
@@ -293,8 +335,10 @@ makes himself.
    T from the fragment, removes it from the address bar at once (`history.replaceState`), keeps it in memory, and
    calls `POST /v1/auth/claims/peek {token}`. The answer is `{member_name, login_hint, expires_at}`, or
    `410 claim_used` or `410 claim_expired` (both drawn as the used page) or `404 claim_unknown`.
-5. The Google button is drawn as in 3.1, with `login_hint` and a nonce of purpose `claim`. The page posts
-   `POST /v1/auth/google {id_token, claim: T}`.
+5. The Google button works as in 3.1, with a nonce of purpose `claim` and `login_hint=<the address the peek
+   gave>` added to Google's address. The claim token goes into the `sessionStorage` entry beside `state`, for at most
+   the entry's 10 minutes, and never into Google's address. After the return the claim page takes the token and the
+   claim token once and posts `POST /v1/auth/google {id_token, claim: T}` (changed 14 Dec 2026, MA-426).
 6. The api checks the token and consumes the nonce as in 3.1. Then:
    - The claim exists, is unused and has not expired.
    - Its member exists, is `active`, and has no `google_sub`.
@@ -337,7 +381,7 @@ makes himself.
 - Step 4's page and step 5's button are the web's, built (MA-416, round 2's c1, d and e):
   `web/src/routes/claim/+page.svelte`, `web/src/lib/components/auth/ClaimPage.svelte`, `door.ts`'s `claimWords` and
   `claimOutcome` (`web/src/lib/components/auth/door.test.ts`, `pages.test.ts`; `web/src/lib/auth/client.test.ts`).
-  The wrong account (403 `claim_wrong_account`) keeps Google's button and names the address the link is for, masked;
+  The wrong account (403 `claim_wrong_account`) keeps the Google button and names the address the link is for, masked;
   an account already linked (409 `already_linked`) offers Sign in; a link used, expired or unknown reads as the used
   page. The page names the owner who made the link from the peek's
   `owner_name`, and says "your household's owner" only when the owner has no name stored; the household has no name
@@ -491,6 +535,8 @@ bigger question in the same sheet (`web/src/lib/components/shell/SignOutSheet.sv
 | A removed member (`left`), or links deleted by MA-32's remove | 3.1 step 7 | 401 `not_linked` | The same, with no line of its own (§4.5) |
 | A paused member | 3.1 step 7, 3.4 step 5, 3.5 step 3 | 403 `paused` | "The household's owner has paused your access to MyPaisa." |
 | Token forged, for another audience, too old, or with a wrong, reused or expired nonce | 3.1 steps 5 and 6 | 401 `proof_refused` | Couldn't sign you in; try again |
+| A return to `/auth/google` with no entry in this tab, one that does not parse or is over 10 minutes old, a `state` that is not the entry's, or no token (MA-426) | 3.1 step 4, on the page | none: nothing is posted | The same as `proof_refused` |
+| Google's page cancelled (`#error=` with a matching `state`, MA-426) | 3.1 step 4, on the page | none | Back where the member was, nothing changed |
 | A passkey this database does not know | 3.4 step 3 | 401 `not_linked` | "A passkey this device does not hold" (to draw, section 8.3) |
 | A claim used, expired or unknown | 3.2 steps 4 and 8 | 410 `claim_used`, `claim_expired`, or 404 | The used page, with its time |
 | A claim's Google account already holds another member here | 3.2 step 6 | 409 `already_linked` | Its own line (to draw) |
@@ -1185,8 +1231,9 @@ lets a page in any more"); what is kept; Home's five cards hidden by `hideWaitin
        to `/index.html` and leaves `/.well-known/` and real files alone (MA-229).
      - The response headers policy [S8] sends HSTS (two years), `Content-Security-Policy: frame-ancestors 'none'`
        (a meta tag cannot carry it), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
-       `Cross-Origin-Opener-Policy: same-origin-allow-popups` (Google's popup), and a `Permissions-Policy` that keeps
-       `publickey-credentials-get=(self)` and `publickey-credentials-create=(self)`.
+       `Cross-Origin-Opener-Policy: same-origin-allow-popups` (for Google's popup until MA-426, which opens none;
+       whether MA-73 keeps it, for Apple's popup in section 9, or sends `same-origin` is MA-73's to settle), and a
+       `Permissions-Policy` that keeps `publickey-credentials-get=(self)` and `publickey-credentials-create=(self)`.
      - Price class 100; the `dashboard-dev` A and AAAA aliases.
    - **The certificate.** CloudFront and the regional domain both use the account's ACM certificate in us-east-1.
      Whether it covers `*.mypaisapp.com` is not known yet, so the infra lane looks it up with a `data` source by that
@@ -1213,7 +1260,7 @@ lets a page in any more"); what is kept; Home's five cards hidden by `hideWaitin
 
 | Change | Files |
 | --- | --- |
-| New | `#lib/auth/client.ts` (config, nonce, Google, passkey, claim peek, sign-out, over the typed client); `#lib/auth/google.ts` (loads GIS once, initialises with the nonce, renders the button, re-nonces after 8 minutes); `#lib/auth/passkey.ts` (`@simplewebauthn/browser`); `src/routes/claim/+page.svelte` (reads `#t=`, clears it from the address bar); `components/auth/ClaimPage.svelte` |
+| New | `#lib/auth/client.ts` (config, nonce, Google, passkey, claim peek, sign-out, over the typed client); `#lib/auth/google.ts` (since MA-426: makes the `state`, writes the `sessionStorage` entry, sends the browser to Google, and hands the returned token over in memory, taken once; MA-185's Google Identity Services loader is superseded); `src/routes/auth/google/+page.svelte` (MA-426: Google's return, which clears the fragment first); `#lib/auth/passkey.ts` (`@simplewebauthn/browser`); `src/routes/claim/+page.svelte` (reads `#t=`, clears it from the address bar); `components/auth/ClaimPage.svelte` |
 | Changed | `#lib/auth/session.ts` (the real session: `GET /v1/members`, and the passkey offer flag); `#lib/auth/guard.ts` (a 401 sends to `/sign-in`); `#lib/auth/signout.ts` (calls the api, then clears the cache and the outboxes); `components/auth/SignInPage.svelte`, `Door.svelte`, `Ways.svelte`, `Notice.svelte`, `PasskeyOffer.svelte`, `door.ts` (states from api codes, no switches); `components/shell/AppShell.svelte` (no local sign-in, and the signed-in member from the api); `#lib/api/client.ts` (a middleware: 401 `session_ended` clears and goes to sign-in with the ended state; 403 `paused` goes to the paused state); `#lib/api/wealth-api.ts` and `wealth-composite.ts` (Home and Assets from the api only); `vite.config.ts` (the CSP, the HTTPS dev host, no `wealthSourceGuard`); `src/service-worker.ts` (never caches a cross-origin request); `package.json` and `pnpm-lock.yaml`; `api-types.d.ts` (made again); `test-ids.ts` with `ios/MyPaisaCore/Testing/TestIDs.swift` (the ios gate holds the two equal); `web/e2e/fixtures` (stub-mode sign-in) |
 | Deleted | `#lib/local/session.ts` and its test; `#lib/api/source-mode.ts`; the stub sign-in in `session.ts`; the `dev:stub` and `dev:api` scripts |
 
@@ -1240,7 +1287,7 @@ On `paused`, it goes to the paused page.
 | Paused | 403 `paused` | yes |
 | A passkey this device does not hold | 401 `not_linked` from a passkey | **no** (MA-185 `undrawn`) |
 | A session that ends while the app is open | 401 `session_ended` | **no** (MA-185 `undrawn`) |
-| Cancelled (Google's popup closed, or a WebAuthn `NotAllowedError`) | the browser | back to Ready with no message, as MA-331 asks for a cancel |
+| Cancelled (Google's page cancelled, back through `/auth/google` with `#error=`, MA-426; or a WebAuthn `NotAllowedError`) | the browser | back to Ready with no message, as MA-331 asks for a cancel |
 | Claim: "Sign in as <member name>" with Google | `claims/peek` | **no**: the join page draws an invite, not a claim |
 | Claim used or expired | 410 | the used page is drawn; expired is a board note (MA-185 `undrawn`) |
 | This Google account already belongs to another member | 409 `already_linked` | **no** |
@@ -1251,17 +1298,23 @@ draws them, in MA-331's round or MA-185's own. The owner picks, and only then is
 
 ### 8.4 Google's button, the CSP and passkeys
 
-- **GIS** is loaded only on `/sign-in` and `/claim`, from `https://accounts.google.com/gsi/client`. It is initialised
-  with `auto_select: false`, `ux_mode: "popup"`, `use_fedcm_for_button: true` and the nonce, and `login_hint` on a
-  claim. The button follows the page's theme (`outline` in light, `filled_black` in dark), with `text: "signin_with"`
-  (or `"continue_with"` on a claim) and the width of the door's slot. It is Google's own button, as picked (MA-185).
-- **CSP additions** (SvelteKit's `csp.directives` in `vite.config.ts`) [S8]:
-  - `script-src https://accounts.google.com/gsi/client`
-  - `frame-src https://accounts.google.com/gsi/`
-  - `connect-src https://accounts.google.com/gsi/`
-  - `style-src https://accounts.google.com/gsi/style`
-
-  Fonts stay self-hosted (MA-340); only Google's sign-in is loaded from Google.
+- **Google's button** is MyPaisa's own, the passkey button's twin, as the picked boards draw it: a real `<button>`
+  (`mp.signin.google` stays on it), outlined, about 50 px high with 14 px corners and the column's full width,
+  Google's G in Google's colours, then "Sign in with Google" (or "Continue with Google" on a link). While busy it
+  carries `aria-busy`; it is never `disabled`, only `aria-disabled`, as the passkey button is. A press fetches the
+  nonce and goes to Google's sign-in page (§3.1 steps 2 and 3), with `login_hint` on a claim. Google comes back to
+  `/auth/google` (step 4), a route built like `/sign-in` and `/claim`, with the same prerender and ssr settings.
+- **The CSP** (SvelteKit's `csp.directives` in `vite.config.ts`) [S8] names no Google host: no source of Google's in
+  `script-src`, `frame-src`, `connect-src` or `style-src`. As built: `script-src`, `connect-src` and `style-src` are
+  `'self'` (with the build's script hashes, and `style-src 'unsafe-inline'` as before), and `frame-src 'none'`, since
+  no page uses a frame; the web gate fails a built CSP that names `google` anywhere or any host in `style-src`. Going to Google's sign-in page is a top-level navigation,
+  which the CSP does not govern, and Google's answer comes back in the fragment of our own address. Fonts stay
+  self-hosted (MA-340); nothing on the page is loaded from Google.
+- **What it replaced** (MA-426, 14 Dec 2026; Arun: "Our button, redirect"). MA-185 loaded Google Identity Services
+  from `https://accounts.google.com/gsi/client` on `/sign-in` and `/claim`, drew Google's own button with it, in a
+  popup, and let its script, frames, calls and style in through four CSP sources. That button could not take the
+  board's shape (40 px, Google's colours, square corners, and at times a "Sign in as" line naming the account, on
+  two lines). All of it is superseded and removed.
 - **Passkeys:** `browserSupportsWebAuthn()` false hides the passkey button, with no error.
 - **Sign out** stays where it is: at the sidebar's foot from 1024 px, and as More's last row below that (`mp.signout.sheet`,
   `mp.signout.confirm`). "Sign out everywhere" sits where MA-172's boards draw it; if the web's sheet does not draw
@@ -1275,14 +1328,19 @@ heading; b1, signed out while open, back to sign-in and then to the page; c1, th
 linked and the wrong account; e, a link expired, used or unknown; f, no Apple, and the join page at `/join#t=`; s1,
 Sign out everywhere instead, under the sign-out sheet's buttons) and built in
 `web/src/lib/components/auth/door.ts`, `ClaimPage.svelte` and `web/src/lib/components/shell/SignOutSheet.svelte`
-(`door.test.ts`, `pages.test.ts`, `web/src/lib/auth/signout.test.ts`). 8.4 is built: GIS is loaded only by the sign-in
-and claim pages (`web/src/lib/auth/google.ts`; `google.test.ts`; no test fails if another page loads it), the CSP
-carries exactly the four entries above (`web/src/lib/auth/csp.test.ts`, and the web gate's `style-src` check, which
-allows `https://accounts.google.com/gsi/style` and no other host), passkeys go through `@simplewebauthn/browser`
+(`door.test.ts`, `pages.test.ts`, `web/src/lib/auth/signout.test.ts`). 8.4's Google button and CSP were built by
+MA-185 with Google Identity Services and are replaced by MA-426 (below); passkeys go through `@simplewebauthn/browser`
 14.2.0 with the button hidden without WebAuthn (`passkey.test.ts`), and the service worker leaves every request to
 another origin alone (`web/src/service-worker.ts`; `web/src/lib/sw/shell.test.ts`). The test ids are in
 `web/src/lib/test-ids.ts`, with `mp.signout.everywhereConfirm` for the bigger question's button. Joining by invite
-waits for MA-32: until then the join page's Continue with Google goes to `/sign-in`, where Google's script loads.
+waits for MA-32: until then the join page's Continue with Google goes to `/sign-in`, where the Google button is.
+
+**As built (MA-426, 14 Dec 2026).** 8.4's Google button and CSP are built as written: the button in
+`web/src/lib/components/auth/Ways.svelte`, the redirect and the hand-over in `web/src/lib/auth/google.ts`, the return
+in `web/src/routes/auth/google/+page.svelte`, and the CSP in `web/vite.config.ts`, which names no Google host
+(`web/src/lib/auth/csp.test.ts`; the web gate's `style-src` check in `scripts/web_gates.sh` allows no host at all,
+and `scripts/web_gates_selftest.sh` plants a foreign style host and expects the refusal). The Vitest cases are titled
+`MA-426 AC<k>:`.
 
 ### 8.5 Taking the stub out safely, in one PR, in this order
 
@@ -1363,13 +1421,19 @@ cannot drift. In short:
    - type **Web application**, name "MyPaisa dev web";
    - authorised JavaScript origins: `https://dashboard-dev.mypaisapp.com` and
      `https://local.dashboard-dev.mypaisapp.com`, each written with no port (OQ-3);
-   - authorised redirect URIs: **none**. The popup and FedCM ID-token flow needs none.
+   - authorised redirect URIs: `https://local.dashboard-dev.mypaisapp.com/auth/google`, and
+     `https://dashboard-dev.mypaisapp.com/auth/google` once dev serves the web app (MA-266), each exactly as written.
+     Google sends the ID token back only to an address listed here (MA-426, 14 Dec 2026: Arun, "Our button,
+     redirect"). Until MA-426 this list was empty, as Google Identity Services' popup needed none; on a client made
+     before then, add the address now, under Clients, the client, Authorised redirect URIs, and save. The
+     authorised JavaScript origins stay as they are.
 6. Copy the client id, which ends `.apps.googleusercontent.com`. **Ignore the client secret Google shows.** Copy it
    nowhere: MyPaisa uses none.
 7. Give the id to the lead for the PR. It is public, so it goes in reviewed code and Terraform, not SSM (OQ-5).
 
-8. Prod comes later (OQ-12): its own client, "MyPaisa web", whose only origin is `https://dashboard.mypaisapp.com`.
-   It never lists `localhost` [S7]. Its publishing status is In production, with basic scopes and no logo.
+8. Prod comes later (OQ-12): its own client, "MyPaisa web", whose only origin is `https://dashboard.mypaisapp.com`
+   and whose only redirect URI is `https://dashboard.mypaisapp.com/auth/google` (MA-426). It never lists
+   `localhost` [S7]. Its publishing status is In production, with basic scopes and no logo.
 
 **D. The broker keys** (after PR 1's release has made the two parameters in `dev-secrets`). Each value is made on the
 laptop and never shown:
@@ -1531,6 +1595,7 @@ Plan-sync and the security scan run on the owner's yes, in the one question. Thi
 | **The first release that ships a Lambda** (MA-347) | A broken trigger stops every sign-in | The pool points at `live`; the release rolls the aliases back on a failed smoke; a smoke that calls the trigger is Planned (MA-420) |
 | **Cognito's 5-second trigger limit** | A slow cold start fails a sign-in | One SSM call, 1024 MB, no FastAPI import; the cold timing is measured and recorded; a zip fallback |
 | **The audit head** | Two sign-ins at once contend for it | The unit of work retries on `AuditChainMismatchError`, as for every write |
+| **Google's return to `/auth/google`** (MA-426) | A redirect URI listed loosely lets Google send a member's ID token elsewhere, and a missing one stops every Google sign-in; a forged return could sign a member in as someone else; a loose `back` could send a member off the site | Exact redirect URIs, one per web origin, never `localhost` on prod (§10 C) [S7]; the token comes back in the fragment, which reaches no server, and the page clears it first; `state` must equal this tab's `sessionStorage` entry, at most 10 minutes old; the api's nonce still binds the token to the browser that asked (§3.1 step 6); `back` only a path with exactly one leading `/`; the `MA-426 AC2:` and `AC3:` cases in `web/src/lib/auth/google.test.ts` |
 
 The lanes that deserve the most effort are 1, 2, 7, 9, 10 and 16.
 
@@ -1598,7 +1663,8 @@ Each has a recommendation. "[S]" marks a question the security review raised.
   `require_user_verification` defaults to false; the count is checked only when either count is non-zero.
 - `@simplewebauthn/browser` is at 14.2.0, with no dependencies.
 - GIS takes a `nonce`. Its CSP needs `accounts.google.com/gsi/` for script, frame, connect and style. With FedCM no
-  COOP change is needed; without it, `same-origin-allow-popups`.
+  COOP change is needed; without it, `same-origin-allow-popups`. (MA-185's facts; superseded by MA-426, which loads
+  nothing of Google's.)
 - Safari drops `Secure` and `__Host-` cookies on `http://localhost`. A WebKit commit of March 2026 may change that; it
   is not confirmed as shipped.
 - API Gateway REST APIs cost $3.50 per million requests for the first 333 million a month. CloudFront's always-free tier is 1 TB, 10 million requests
@@ -1614,9 +1680,14 @@ Each has a recommendation. "[S]" marks a question the security review raised.
    does not depend on the answer.
 4. Whether the account's certificate covers `*.mypaisapp.com`. The plan fails closed if not (OQ-18).
 5. Apple's rules for Services ID domains (`localhost`, `local.dashboard-dev`). Checked when MA-162 lands.
-6. Whether GIS may be initialised again with a new nonce on the same page. Lane 12 proves it in a browser, or remounts
-   the button instead.
+6. Whether GIS may be initialised again with a new nonce on the same page. No longer asked: MA-426 removed GIS, and
+   the nonce is fetched at the press.
 7. The terms of CloudFront's flat-rate plans (not relied on).
+8. Google's implicit flow as MA-426 uses it (`response_type=id_token` with a `nonce`, the token and `state` returned
+   in the fragment, the redirect URI matched exactly, `login_hint` and `prompt=select_account` honoured), from
+   Google's OpenID Connect page, not checked again on 14 Dec 2026; and the `SameSite=Strict` pre-auth cookie sent
+   with the page's own call after a return that began on Google's site. Settled by the owner's first Google sign-in on
+   the laptop after he adds the redirect URI (§10 C).
 
 Sources: [Cognito Lambda triggers](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-working-with-lambda-triggers.html) ·
 [Custom authentication challenge triggers](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-challenge.html) ·
@@ -1632,8 +1703,9 @@ Sources: [Cognito Lambda triggers](https://docs.aws.amazon.com/cognito/latest/de
 [py_webauthn on PyPI](https://pypi.org/pypi/webauthn/json) ·
 [py_webauthn verify_authentication_response](https://github.com/duo-labs/py_webauthn/blob/master/webauthn/authentication/verify_authentication_response.py) ·
 [@simplewebauthn/browser](https://registry.npmjs.org/@simplewebauthn/browser/latest) ·
-[Sign in with Google and FedCM](https://developers.google.com/identity/sign-in/web/gsi-with-fedcm) ·
-[GIS HTML reference](https://developers.google.com/identity/gsi/web/reference/html-reference) ·
+[Sign in with Google and FedCM](https://developers.google.com/identity/sign-in/web/gsi-with-fedcm) (MA-185's, superseded) ·
+[GIS HTML reference](https://developers.google.com/identity/gsi/web/reference/html-reference) (MA-185's, superseded) ·
+[Google's OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) (MA-426) ·
 [WebKit bug 232088](https://bugs.webkit.org/show_bug.cgi?id=232088) ·
 [API Gateway pricing](https://aws.amazon.com/api-gateway/pricing/) ·
 [CloudFront pricing](https://aws.amazon.com/cloudfront/pricing/pay-as-you-go)

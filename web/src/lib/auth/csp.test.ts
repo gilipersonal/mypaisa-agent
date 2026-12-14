@@ -3,26 +3,29 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ConfigEnv, Plugin, UserConfig } from 'vite';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CSP_DIRECTIVES, GOOGLE_SIGN_IN, devHost } from '../../../vite.config.ts';
-import { GIS_SRC } from './google.ts';
+import { CSP_DIRECTIVES, devHost } from '../../../vite.config.ts';
 
-describe('MA-185 AC1: the CSP lets in Google’s sign-in and nothing else of Google’s (auth-design §8.4, [S8])', () => {
-	it('MA-185 AC1: Google’s script, its frames, its calls and its button’s style, by their exact paths', () => {
-		expect(GOOGLE_SIGN_IN.script).toBe(GIS_SRC);
-		expect(CSP_DIRECTIVES['script-src']).toEqual(['self', 'https://accounts.google.com/gsi/client']);
-		expect(CSP_DIRECTIVES['frame-src']).toEqual(['https://accounts.google.com/gsi/']);
-		expect(CSP_DIRECTIVES['connect-src']).toEqual(['self', 'https://accounts.google.com/gsi/']);
-		expect(CSP_DIRECTIVES['style-src']).toEqual(['self', 'unsafe-inline', 'https://accounts.google.com/gsi/style']);
+describe('MA-426 AC4: the CSP names no Google host (auth-design §8.4)', () => {
+	it('MA-426 AC4: no Google anywhere in the policy: going to Google is a top-level navigation, which the CSP does not govern', () => {
+		expect(JSON.stringify(CSP_DIRECTIVES)).not.toMatch(/google/i);
+		expect(CSP_DIRECTIVES['script-src']).toEqual(['self']);
+		expect(CSP_DIRECTIVES['style-src']).toEqual(['self', 'unsafe-inline']);
+		expect(CSP_DIRECTIVES['connect-src']).toEqual(['self']);
+		expect(CSP_DIRECTIVES['frame-src']).toEqual(['none']);
 	});
 
-	it('MA-185 AC1: fonts stay the app’s own, and no other host is named anywhere (MA-340)', () => {
+	it('MA-426 AC4: no host at all, in any directive: only keywords, and data: and blob: images', () => {
+		const sources: string[] = Object.values(CSP_DIRECTIVES).flat();
+		const keywords = ['self', 'unsafe-inline', 'none'];
+		expect(sources.filter((v) => !keywords.includes(v))).toEqual(['data:', 'blob:']);
+		expect(CSP_DIRECTIVES['img-src']).toEqual(['self', 'data:', 'blob:']);
+	});
+
+	it('MA-185 AC1: fonts stay the app’s own (MA-340), and no script runs inline', () => {
 		expect(CSP_DIRECTIVES['font-src']).toEqual(['self']);
-		const hosts = Object.values(CSP_DIRECTIVES)
-			.flat()
-			.filter((v) => v.includes('://'));
-		expect(hosts.every((h) => h.startsWith('https://accounts.google.com/gsi/'))).toBe(true);
 		expect(JSON.stringify(CSP_DIRECTIVES)).not.toMatch(/fonts\.(googleapis|gstatic)/);
 		expect(CSP_DIRECTIVES['script-src']).not.toContain('unsafe-inline');
+		expect(CSP_DIRECTIVES['object-src']).toEqual(['none']);
 	});
 });
 

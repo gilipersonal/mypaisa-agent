@@ -101,12 +101,22 @@ There is no stub session, no `?as=` and no `?stub=` sign-in switch, and the sign
 its states come from the api's codes and are proved in Vitest. The app has no button for stub mode; Playwright's
 fixture (`web/e2e/fixtures`) signs in through `POST /v1/auth/local`.
 
-**Google's button, the CSP and passkeys (MA-185; auth-design §8.4).** Google Identity Services loads only on `/sign-in`
-and `/claim`, from `https://accounts.google.com/gsi/client` (`#lib/auth/google.ts`): Google's own button, with a nonce
-from the api. The CSP in `vite.config.ts` lets in Google's sign-in and nothing else from Google:
-`script-src https://accounts.google.com/gsi/client`, `frame-src` and `connect-src https://accounts.google.com/gsi/`, and
-`style-src https://accounts.google.com/gsi/style` (`#lib/auth/csp.test.ts`; the web gate allows that one style URL and
-no other host); fonts stay self-hosted (MA-340). Passkeys go through `@simplewebauthn/browser`
+**Google's button, the CSP and passkeys (MA-185, MA-426; auth-design §3.1, §8.4).** MyPaisa's own Google button sends
+the browser to Google's sign-in page and back to `/auth/google`, which hands the ID token to the page in memory; no
+Google script, frame or style is on the page, and the CSP names no Google host (Arun, 14 Dec 2026, MA-426: "Our button,
+redirect"). The button is the passkey button's twin, a real `<button>` in `Ways.svelte` (`TestIDs.signInGoogle` stays on
+it), `aria-busy` while busy and never `disabled`. A press fetches the api's nonce (`#lib/auth/client.ts`), writes one
+`sessionStorage` entry, `mp.google-return` (`{v: 1, state, purpose, back, claim?, at}`; never a key or text the web
+gate's stub canary refuses), and goes to `https://accounts.google.com/o/oauth2/v2/auth` with `response_type=id_token`,
+the nonce, the `state` and, on a claim, `login_hint`; the claim token never goes into Google's address
+(`#lib/auth/google.ts`). `src/routes/auth/google/+page.svelte` clears the fragment with `history.replaceState` before
+anything else, reads and deletes the entry, refuses a missing, broken or 10-minute-old entry or a `state` that is not
+the entry's, takes `#error=` as a cancel, and hands the token over in memory, taken once by `takeGoogleReturn()`; `back`
+is followed only when it is a path with exactly one leading `/`. `vite.config.ts`'s CSP is held by
+`#lib/auth/csp.test.ts` and by the web gate's `style-src` check, which allows no host; going to Google is a top-level
+navigation, which the CSP does not govern. Google Identity Services, its script, frames and stylesheet, and its button
+with a "Sign in as" line naming the account went with MA-426. Fonts stay self-hosted (MA-340). The Google client needs
+the authorised redirect URI `<origin>/auth/google` (auth-design §10 C). Passkeys go through `@simplewebauthn/browser`
 (`#lib/auth/passkey.ts`); a browser without WebAuthn hides the passkey button, with no error. The service worker never
 caches a cross-origin request.
 

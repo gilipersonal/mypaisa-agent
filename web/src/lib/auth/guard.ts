@@ -1,20 +1,23 @@
 /** Who may open which page (MA-185, MA-75; docs/backend/auth-design.md §8.2): the api's session decides. Signed out,
  * every page of the app goes to the sign-in page, and the page asked for is kept for this tab, to go back to after
- * signing in (b1). The sign-in page sends a signed-in member Home. An invite link (`/join#t=`) and a claim link
- * (`/claim#t=`) open for anyone, and ask the api nothing until they are used. No address switch lets a page in. */
+ * signing in (b1). The sign-in page sends a signed-in member Home. An invite link (`/join#t=`), a claim link
+ * (`/claim#t=`) and Google's return (`/auth/google#id_token=`, MA-426) open for anyone, and ask the api nothing, so
+ * Google's return takes its fragment before anything loads. No address switch lets a page in. */
 
 export const SIGN_IN = '/sign-in' as const;
 export const HOME = '/' as const;
 export const JOIN = '/join' as const;
 export const CLAIM = '/claim' as const;
+/** Where Google's sign-in page sends the browser back (MA-426, auth-design §3.1 step 4). */
+export const GOOGLE_RETURN = '/auth/google' as const;
 
-const DOORS: readonly string[] = [SIGN_IN, JOIN, CLAIM];
+const DOORS: readonly string[] = [SIGN_IN, JOIN, CLAIM, GOOGLE_RETURN];
 
 function bare(pathname: string): string {
 	return pathname.replace(/\/+$/, '') || '/';
 }
 
-/** The pages drawn without the app's shell: sign-in, an invite link and a claim link. */
+/** The pages drawn without the app's shell: sign-in, an invite link, a claim link and Google's return. */
 export function isDoor(pathname: string): boolean {
 	return DOORS.includes(bare(pathname));
 }
@@ -32,7 +35,7 @@ export async function guard(
 	session: Guarded
 ): Promise<typeof SIGN_IN | typeof HOME | undefined> {
 	const path = bare(url.pathname);
-	if (path === JOIN || path === CLAIM) return undefined;
+	if (path === JOIN || path === CLAIM || path === GOOGLE_RETURN) return undefined;
 	const check = await session.check();
 	if (path === SIGN_IN) {
 		if (check.kind === 'in') return HOME;

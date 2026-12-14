@@ -13,6 +13,7 @@ import {
 	maskEmail,
 	momentOfOut,
 	momentOfRefusal,
+	momentOfReturn,
 	navyOf,
 	takesFocus,
 	untilLabel,
@@ -57,6 +58,26 @@ describe('MA-185 AC3: each door state comes from the api’s code (auth-design �
 		expect(momentOfOut('ended')).toBe('ended');
 		expect(momentOfOut('paused')).toBe('paused');
 		expect(momentOfOut('noanswer')).toBe('noanswer');
+	});
+});
+
+describe('MA-426 AC3: the sign-in page, back from Google’s sign-in page', () => {
+	it('MA-426 AC3: Google’s token opens it signing in; a return that did not hold, on the proof refused', () => {
+		const token = { kind: 'token', purpose: 'google_sign_in', idToken: 'eyJ.x' } as const;
+		expect(momentOfReturn('ready', token)).toBe('waiting');
+		expect(momentOfReturn('noanswer', token)).toBe('waiting');
+		expect(momentOfReturn('ended', token)).toBe('waiting');
+		expect(momentOfReturn('ready', { kind: 'refused' })).toBe('refused');
+		expect(momentOfReturn('noanswer', { kind: 'refused' })).toBe('refused');
+	});
+
+	it('MA-426 AC3: nothing back, a claim’s return, or a paused member: as it would have opened', () => {
+		expect(momentOfReturn('ready', undefined)).toBe('ready');
+		expect(momentOfReturn('ended', undefined)).toBe('ended');
+		expect(momentOfReturn('ready', { kind: 'token', purpose: 'claim', idToken: 'eyJ.x', claim: 'c' })).toBe('ready');
+		expect(momentOfReturn('ready', { kind: 'cancel', purpose: 'claim', claim: 'c' })).toBe('ready');
+		expect(momentOfReturn('paused', { kind: 'refused' })).toBe('paused');
+		expect(momentOfReturn('paused', { kind: 'token', purpose: 'google_sign_in', idToken: 'eyJ.x' })).toBe('paused');
 	});
 });
 

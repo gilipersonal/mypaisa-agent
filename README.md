@@ -285,8 +285,10 @@ Nothing here goes into AWS. Each id waits for step 4's apply to make its paramet
   port, `https://dashboard.mypaisapp.com` for prod, or for dev `https://dashboard-dev.mypaisapp.com` and the
   laptop's own name, `https://local.dashboard-dev.mypaisapp.com` (no port), and never `localhost`
   (`docs/backend/auth-design.md` §10, step C).
-  Neither has a redirect to set or a secret in use: the iOS SDK uses PKCE, and Google Identity Services hands the
-  page an ID token that the api checks by its audience. Both ids are public: give them to the lead for reviewed code
+  Neither has a secret in use: the iOS SDK uses PKCE, and the web client sends the browser to Google's sign-in page and
+  back to `<origin>/auth/google` with an ID token that the api checks by its audience, so the web client also needs
+  that redirect URI, `https://local.dashboard-dev.mypaisapp.com/auth/google` on the laptop (Arun, 14 Dec 2026, MA-426:
+  "Our button, redirect"). Both ids are public: give them to the lead for reviewed code
   and Terraform, not SSM (Arun, 13 Dec 2026, OQ-5).
 
 The Apple keys wait for step 5, so no key file sits on the disk while the apply runs.
