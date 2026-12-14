@@ -6223,7 +6223,9 @@
         "web/src/routes/join/+page.svelte",
         "web/src/routes/sign-in/+page.svelte",
         "web/src/service-worker.ts",
-        "web/vite.config.ts"
+        "web/vite.config.ts",
+        "web/src/lib/api/**",
+        "web/src/lib/local/**"
       ]
     },
     {
