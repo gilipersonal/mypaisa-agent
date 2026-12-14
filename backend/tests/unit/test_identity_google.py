@@ -353,6 +353,9 @@ def test_a_key_that_is_not_rsa_is_the_callers_mistake() -> None:
 
 
 def test_an_rsa_key_under_2048_bits_is_the_callers_mistake() -> None:
-    short = rsa.generate_private_key(public_exponent=65537, key_size=1024)  # noqa: S505 - the short key under test
+    # Built from its numbers (an odd 1024-bit modulus) rather than generated, so no weak key is ever made (CodeQL
+    # py/weak-crypto-key, PR #222); only its size is read.
+    short = rsa.RSAPublicNumbers(65537, (1 << 1023) | 1).public_key()
+    short_pem = short.public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
     with pytest.raises(ValueError, match="2048"):
-        check(token(), signing_key=pem(short))
+        check(token(), signing_key=short_pem)

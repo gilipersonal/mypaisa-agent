@@ -32,7 +32,9 @@ pytestmark = pytest.mark.anyio
 GOOGLE: Final = "https://accounts.google.com"
 KEY_A: Final = rsa.generate_private_key(public_exponent=65537, key_size=2048).public_key()
 KEY_B: Final = rsa.generate_private_key(public_exponent=65537, key_size=2048).public_key()
-SMALL: Final = rsa.generate_private_key(public_exponent=65537, key_size=1024).public_key()  # noqa: S505 - refused
+# A 1024-bit public key, the size the gateway refuses: built from its numbers (an odd 1024-bit modulus), so no weak key
+# is ever generated (CodeQL py/weak-crypto-key, PR #222). Only its size is read; it signs nothing.
+SMALL: Final = rsa.RSAPublicNumbers(65537, (1 << 1023) | 1).public_key()
 
 
 def b64(n: int) -> str:
