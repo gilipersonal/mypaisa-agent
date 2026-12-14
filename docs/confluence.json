@@ -605,9 +605,9 @@
   "rec-a-delivery": {
    "id": "1540302",
    "title": "🚀 §17 · Environments, domains and delivery",
-   "version": 78,
-   "sha256": "3ccae9a94bd1661627d0f98e146ea33b405da4702bc863e32385961fcf38eff7",
-   "source_sha256": "3ccae9a94bd1661627d0f98e146ea33b405da4702bc863e32385961fcf38eff7",
+   "version": 79,
+   "sha256": "bc227eb1c3b82c085972875ef8ddf4058953a69444b699fc736769e091c7a575",
+   "source_sha256": "bc227eb1c3b82c085972875ef8ddf4058953a69444b699fc736769e091c7a575",
    "readback_sha256": "3c7cc80e0d70325d16ac9801d2a1cc276bed0e65e8063bd46655d23bbd60ef56",
    "readback_source_sha256": "35bbf55145790ebc59540427db29bcc8c68a155c29d20ede89849b1fbd612351",
    "readback_ok": true,

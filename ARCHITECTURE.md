@@ -3905,9 +3905,9 @@ environment, which holds no secret; Arun, 24 Nov 2026, MA-349), every S3
 object but the two plan states and the lock files,
 DynamoDB items, Cognito users, log lines and secret values, since any job in
 this repository that holds `id-token` could assume it; Arun, 24 Nov 2026,
-MA-25), `ci-evals` (Planned, MA-250: the evals job on any pull
+MA-25), `ci-evals` (the evals job on any pull
 request, reading only the evals workspace's key,
-`/mypaisa-agent/dev/anthropic/evals_key`; §21.3), `ci-dev-deploy`
+`/mypaisa-agent/dev/anthropic/evals_key`; §21.3; Planned, MA-250), `ci-dev-deploy`
 (`main`'s branch and the `dev` environment, which allows only `main`), `ci-prod-deploy` (the `prod` environment, which allows only `main` and waits for Arun's approval) and `ci-image` (`main`'s branch and the `dev` environment, which allows only `main`, as `ci-dev-deploy`;
 the images' push; below). These roles, and
 the developer role, live in a small root of their own, `infra/bootstrap`,
