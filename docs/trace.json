@@ -11703,7 +11703,9 @@
         "infra/modules/mypaisa/outputs.tf",
         "infra/modules/mypaisa/s3.tf",
         "infra/dev/main.tf",
-        "infra/.trivyignore"
+        "infra/.trivyignore",
+        "backend/CLAUDE.md",
+        "infra/README.md"
       ]
     },
     {
