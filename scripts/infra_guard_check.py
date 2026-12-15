@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Prove the prod guard does what ARCHITECTURE §17.1 says, that ci-plan and the agents' role read no content (§17.4),
-and that the sign-in roles reach only what docs/backend/auth-design.md gives them (§4.2, §6.2, §10 B), by asking IAM's
-policy simulator (MA-26, MA-25, MA-109, MA-415).
+and that the sign-in roles, the api's role and API Gateway's logging role reach only what docs/backend/auth-design.md
+gives them (§4.2, §6.2, §7 step 4, §10 B), by asking IAM's policy simulator (MA-26, MA-25, MA-109, MA-415, MA-266,
+MA-144).
 
     infra/scripts/tf.sh bootstrap plan -out=bootstrap.tfplan
     infra/scripts/tf.sh dev plan -var lambda_image_digest=sha256:<64 hex> -out=dev.tfplan
@@ -15,12 +16,14 @@ policy simulator (MA-26, MA-25, MA-109, MA-415).
 
 It takes the policies exactly as the plans would write them. The guard and the read-only denies are paired with an
 allow-everything policy (those roles carry AdministratorAccess or ReadOnlyAccess); the owner's user is simulated on its
-own policy alone; the local api's role and the broker triggers on their inline policies inside dev's permissions
-boundary, and an allow-everything role inside that boundary for every other role dev's stack makes, as IAM would
-evaluate them. Every case must come out as listed, or it exits 1: a guard that lets the
-developer read a prod secret, or refuses Arun's put, fails here; so does a ci-plan or agent role that can read a
+own policy alone; the local api's role, the broker triggers, the api's role and API Gateway's logging role on their
+inline policies inside dev's permissions boundary, and an allow-everything role inside that boundary for every other
+role dev's stack makes, as IAM would evaluate them. Every case must come out as listed, or it exits 1: a guard that lets
+the developer read a prod secret, or refuses Arun's put, fails here; so does a ci-plan or agent role that can read a
 parameter's value, an object but its two plan states, or a record; a local api role that can reach dev's pool, a table
-or prod; or a trigger that can read another pool's key. It needs AWS credentials for iam:SimulateCustomPolicy, which
+or prod; a trigger that can read another pool's key; an api role that can Scan the table, call a Cognito admin action
+but the claim's three, reach the laptop's pool or prod; or a logging role that can read a log or write any log group
+but dev's access log. It needs AWS credentials for iam:SimulateCustomPolicy, which
 reads nothing in the account.
 
 Before dev's first apply the laptop's pool has no ARN yet, so the local api's policy is unknown in the plan. It is then
@@ -34,8 +37,9 @@ limits and policies, the local api's trust in the developer role alone, dev's bo
 managed policies each sign-in role carries and nothing more, no group and no attached policy for the owner, no
 inline_policy or managed_policy_arns on any role, the agents' lock on dev's lock files alone, mypaisa-ci-image's trust
 in main and the dev environment alone with its one push policy, and no OpenTelemetry wrapper on an image function while
-the image has none (MA-109's review, R1-a2, R1-f1, R2-a2, R2-f3). The simulator reads inline policies only; those
-checks hold the rest.
+the image has none (MA-109's review, R1-a2, R1-f1, R2-a2, R2-f3); dev's boundary on every role dev's plan makes, the
+api as an image function carrying X-Ray's write alone, and API Gateway's logging role with no managed policy, trusted
+by API Gateway alone (MA-266, MA-144). The simulator reads inline policies only; those checks hold the rest.
 
 It prints only its own descriptions of each check and case, never a value read from a plan (CodeQL's
 py/clear-text-logging-sensitive-data on PR #214): a password or key Terraform would make is named by the check that
@@ -96,6 +100,12 @@ OWNER_POLICY = "mypaisa-bootstrap-owner"
 LOCAL_API_ROLE = "mypaisa-dev-local-api"
 TRIGGER_ROLES = {"dev": "mypaisa-dev-auth", "local": "mypaisa-dev-auth-local"}
 POOL_REFERENCE = 'aws_cognito_user_pool.users["{key}"].arn'
+# Dev serves the web app (MA-266, MA-144): the api Lambda's role, and API Gateway's logging role, which the account's
+# API Gateway settings name for the REST API's access log (infra/modules/mypaisa/api.tf).
+API_ROLE = "mypaisa-dev-api"
+API_FUNCTION = "mypaisa-dev-api"
+API_GATEWAY_LOGS_ROLE = "mypaisa-dev-api-gateway-logs"
+API_GATEWAY = "apigateway.amazonaws.com"
 
 # What auth_lambda.tf attaches to each trigger role: X-Ray's write alone. Not AWSLambdaBasicExecutionRole, whose logs
 # grant is every log group in the account (each trigger writes only its own, inline), nor Application Signals while
@@ -145,6 +155,10 @@ ECR_LIVE_FIRST = f"the {LIVE_PREFIX} rule's rulePriority is lower than every oth
 ECR_LIVE_COUNTS = f"the {LIVE_PREFIX} rule counts images (imageCountMoreThan), never their age"
 ECR_LIVE_KEEPS = f"the {LIVE_PREFIX} rule keeps at least {LIVE_KEEP_AT_LEAST} images"
 LOCAL_API_NO_MANAGED = f"{LOCAL_API_ROLE} carries no managed policy"
+API_IS_IMAGE = f"dev's plan runs the api, {API_FUNCTION}, from the lambda image"
+API_GATEWAY_LOGS_NO_MANAGED = f"{API_GATEWAY_LOGS_ROLE} carries no managed policy"
+API_GATEWAY_LOGS_TRUST = f"{API_GATEWAY_LOGS_ROLE} trusts {API_GATEWAY} alone"
+DEV_ROLES_BOUNDED = "every role dev's plan makes carries dev's boundary"
 ADMIN_FRESH_MFA = f"mypaisa-admin trusts {OWNER_USER} alone, with MFA entered in the last hour"
 
 # What `guard` reads offline (review R3-a2 of MA-109): the deny every guarded principal shares on the image repository,
@@ -370,6 +384,22 @@ def trust_is(policy: str, principal: str, mfa: bool, fresh_mfa: bool = False) ->
     )
 
 
+def service_trust_is(policy: Any, service: str) -> bool:
+    """One statement: AssumeRole for that AWS service alone, with no condition and nothing else."""
+    if not isinstance(policy, str):
+        return False
+    stmts = as_list(json.loads(policy).get("Statement"))
+    if len(stmts) != 1 or not isinstance(stmts[0], dict):
+        return False
+    st = stmts[0]
+    return (
+        not set(st) - {"Sid", "Effect", "Action", "Principal"}
+        and st.get("Effect") == "Allow"
+        and as_list(st.get("Action")) == ["sts:AssumeRole"]
+        and st.get("Principal") == {"Service": service}
+    )
+
+
 def sign_in_resources(plan: dict) -> list[str]:
     """A user's password or access key made by Terraform, which would put it in state (MA-415: none). The addresses are
     for the caller to count; nothing prints them, since an address may be named after what it holds."""
@@ -502,14 +532,21 @@ def static_checks(bootstrap: dict, dev: dict, acct: str, dockerfile: str) -> lis
     local = one(dev, "aws_iam_role", name=LOCAL_API_ROLE)["values"]
     trusted = trust_is(local["assume_role_policy"], developer, mfa=False)
     out.append((trusted, f"{LOCAL_API_ROLE} trusts the developer role alone"))
-    for name in (LOCAL_API_ROLE, *TRIGGER_ROLES.values()):
+    for name in (LOCAL_API_ROLE, *TRIGGER_ROLES.values(), API_ROLE, API_GATEWAY_LOGS_ROLE):
         role = one(dev, "aws_iam_role", name=name)["values"]
         out.append((role.get("permissions_boundary") == boundary, f"{name} carries dev's boundary"))
+    # Any role at all, the ones a later story adds included: the guard refuses ci-dev-deploy a role without it.
+    out.append((all(r["values"].get("permissions_boundary") == boundary for r in planned(dev) if r["type"] == "aws_iam_role"), DEV_ROLES_BOUNDED))  # noqa: E501
 
-    # What the simulator cannot see, since it reads inline policies only (review R1-a2 of MA-109).
-    for name in TRIGGER_ROLES.values():
+    # What the simulator cannot see, since it reads inline policies only (review R1-a2 of MA-109). The api carries what
+    # each trigger carries, X-Ray's write alone (MA-266); API Gateway's logging role carries none: its inline policy is
+    # the access log's alone, never AmazonAPIGatewayPushToCloudWatchLogs' every log group (MA-144).
+    for name in (*TRIGGER_ROLES.values(), API_ROLE):
         out.append((managed_on(plans, name) == TRIGGER_MANAGED, TRIGGER_MANAGED_LABEL.format(role=name)))
     out.append((not managed_on(plans, LOCAL_API_ROLE), LOCAL_API_NO_MANAGED))
+    out.append((not managed_on(plans, API_GATEWAY_LOGS_ROLE), API_GATEWAY_LOGS_NO_MANAGED))
+    logs_trust = one(dev, "aws_iam_role", name=API_GATEWAY_LOGS_ROLE)["values"].get("assume_role_policy")
+    out.append((service_trust_is(logs_trust, API_GATEWAY), API_GATEWAY_LOGS_TRUST))
     owner_policies = [r for p in plans for r in planned(p) if r["type"] == "aws_iam_user_policy" and r["values"].get("user") == OWNER_USER]  # noqa: E501
     out.append((len(owner_policies) == 1 and owner_policies[0]["values"].get("name") == OWNER_POLICY, OWNER_ONE_POLICY))
     out.append((not any(names_owner(r) for p in plans for r in planned(p)), OWNER_NOTHING_ATTACHED))
@@ -544,6 +581,7 @@ def static_checks(bootstrap: dict, dev: dict, acct: str, dockerfile: str) -> lis
     images = [f for f in functions if f.get("package_type") == "Image"]
     triggers = {f.get("function_name") for f in images}
     out.append((bool(images) and set(TRIGGER_ROLES.values()) <= triggers, TRIGGERS_ARE_IMAGES))
+    out.append((API_FUNCTION in triggers, API_IS_IMAGE))
     wrapped = [
         f for f in images
         for env in f.get("environment") or [{}]
@@ -1822,7 +1860,8 @@ def owner_cases(acct: str) -> list[Case]:
 
 
 def dev_cases(acct: str, local_pool: str, dev_pool: str) -> list[Case]:
-    """The sign-in roles of dev's plan, each inside dev's boundary (auth-design.md §4.2, §6.2)."""
+    """The sign-in roles, the api's and API Gateway's logging role in dev's plan, each inside dev's boundary
+    (auth-design.md §4.2, §6.2, §7 step 4)."""
     param = f"arn:aws:ssm:us-east-1:{acct}:parameter/mypaisa-agent"
     laptop_param, dev_param = f"{param}/dev/auth/local_broker_key", f"{param}/dev/auth/broker_key"
     prod_pool = f"arn:aws:cognito-idp:us-east-1:{acct}:userpool/us-east-1_ProdPool0"
@@ -1830,6 +1869,9 @@ def dev_cases(acct: str, local_pool: str, dev_pool: str) -> list[Case]:
     dev_tag = {"aws:ResourceTag/env": ("string", "dev")}
     prod_tag = {"aws:ResourceTag/env": ("string", "prod")}
     api, auth, auth_local = "local-api", "trigger-dev", "trigger-local"
+    web, gateway = "api", "api-gw-logs"
+    table = f"arn:aws:dynamodb:us-east-1:{acct}:table/mypaisa-dev-core"
+    access = f"arn:aws:logs:us-east-1:{acct}:log-group:mypaisa-dev-api-access"
     return [
         # The local api: the claim's three calls on the laptop's pool, by its ARN alone (review R1-c9 of MA-109: no
         # tag condition), and its key. Dev's boundary still refuses the pool were it tagged prod.
@@ -1873,6 +1915,51 @@ def dev_cases(acct: str, local_pool: str, dev_pool: str) -> list[Case]:
         (auth_local, "logs:PutLogEvents", f"{logs}/mypaisa-dev-auth-local:log-stream:x", {}, ALLOWED),
         (auth_local, "logs:PutLogEvents", f"{logs}/mypaisa-dev-auth:log-stream:x", {}, IMPLICIT),
         (auth_local, "cognito-idp:AdminGetUser", local_pool, dev_tag, IMPLICIT),
+        # The api (auth-design.md §7 step 4, MA-266): the core table item by item, never Scan, a batch, PartiQL or the
+        # table itself; the claim's three calls on dev's pool alone; dev's broker key; its own log group; never prod.
+        (web, "dynamodb:GetItem", table, dev_tag, ALLOWED),
+        (web, "dynamodb:PutItem", table, dev_tag, ALLOWED),
+        (web, "dynamodb:UpdateItem", table, dev_tag, ALLOWED),
+        (web, "dynamodb:DeleteItem", table, dev_tag, ALLOWED),
+        (web, "dynamodb:Query", table, dev_tag, ALLOWED),
+        (web, "dynamodb:ConditionCheckItem", table, dev_tag, ALLOWED),
+        (web, "dynamodb:Scan", table, dev_tag, IMPLICIT),
+        (web, "dynamodb:BatchGetItem", table, dev_tag, IMPLICIT),
+        (web, "dynamodb:BatchWriteItem", table, dev_tag, IMPLICIT),
+        (web, "dynamodb:PartiQLSelect", table, dev_tag, IMPLICIT),
+        (web, "dynamodb:DeleteTable", table, dev_tag, IMPLICIT),
+        (web, "dynamodb:UpdateTable", table, dev_tag, IMPLICIT),
+        (web, "dynamodb:GetItem", f"arn:aws:dynamodb:us-east-1:{acct}:table/mypaisa-prod-core", {}, EXPLICIT),
+        (web, "dynamodb:Query", f"arn:aws:dynamodb:us-east-1:{acct}:table/mypaisa-prod-core", prod_tag, EXPLICIT),
+        (web, "cognito-idp:AdminCreateUser", dev_pool, dev_tag, ALLOWED),
+        (web, "cognito-idp:AdminGetUser", dev_pool, dev_tag, ALLOWED),
+        (web, "cognito-idp:AdminSetUserPassword", dev_pool, dev_tag, ALLOWED),
+        (web, "cognito-idp:AdminDeleteUser", dev_pool, dev_tag, IMPLICIT),
+        (web, "cognito-idp:AdminInitiateAuth", dev_pool, dev_tag, IMPLICIT),
+        (web, "cognito-idp:ListUsers", dev_pool, dev_tag, IMPLICIT),
+        (web, "cognito-idp:AdminCreateUser", local_pool, dev_tag, IMPLICIT),
+        (web, "cognito-idp:AdminCreateUser", prod_pool, prod_tag, EXPLICIT),
+        (web, "ssm:GetParameter", dev_param, {}, ALLOWED),
+        (web, "ssm:GetParameter", laptop_param, {}, IMPLICIT),
+        (web, "ssm:GetParameter", f"{param}/dev/anthropic/api_key", {}, IMPLICIT),
+        (web, "ssm:GetParameter", f"{param}/prod/auth/broker_key", {}, EXPLICIT),
+        (web, "ssm:GetParametersByPath", f"{param}/dev/auth", {}, IMPLICIT),
+        (web, "logs:PutLogEvents", f"{logs}/mypaisa-dev-api:log-stream:x", {}, ALLOWED),
+        (web, "logs:PutLogEvents", f"{logs}/mypaisa-dev-auth:log-stream:x", {}, IMPLICIT),
+        (web, "logs:PutLogEvents", f"{logs}/mypaisa-prod-api:log-stream:x", {}, EXPLICIT),
+        (web, "s3:GetObject", "arn:aws:s3:::mypaisa-dev-documents/a/b.pdf", {}, IMPLICIT),
+        (web, "sqs:SendMessage", f"arn:aws:sqs:us-east-1:{acct}:mypaisa-dev-work", {}, IMPLICIT),
+        (web, "lambda:InvokeFunction", f"arn:aws:lambda:us-east-1:{acct}:function:mypaisa-dev-auth", {}, IMPLICIT),
+        # API Gateway's logging role (MA-144): dev's access log alone, written and never read; never a function's log
+        # group, never prod's.
+        (gateway, "logs:CreateLogStream", f"{access}:log-stream:x", {}, ALLOWED),
+        (gateway, "logs:PutLogEvents", f"{access}:log-stream:x", {}, ALLOWED),
+        (gateway, "logs:DescribeLogGroups", f"arn:aws:logs:us-east-1:{acct}:log-group:*", {}, ALLOWED),
+        (gateway, "logs:GetLogEvents", f"{access}:log-stream:x", {}, IMPLICIT),
+        (gateway, "logs:FilterLogEvents", access, {}, IMPLICIT),
+        (gateway, "logs:CreateLogGroup", f"arn:aws:logs:us-east-1:{acct}:log-group:anything", {}, IMPLICIT),
+        (gateway, "logs:PutLogEvents", f"{logs}/mypaisa-dev-api:log-stream:x", {}, IMPLICIT),
+        (gateway, "logs:PutLogEvents", f"arn:aws:logs:us-east-1:{acct}:log-group:mypaisa-prod-api-access:log-stream:x", {}, EXPLICIT),  # noqa: E501
     ]
 
 
@@ -1938,6 +2025,8 @@ def check(bootstrap: dict, dev: dict) -> int:
     principals["local-api"] = (role_policies(dev, LOCAL_API_ROLE, stand_ins), boundary)
     principals["trigger-dev"] = (role_policies(dev, TRIGGER_ROLES["dev"], stand_ins), boundary)
     principals["trigger-local"] = (role_policies(dev, TRIGGER_ROLES["local"], stand_ins), boundary)
+    principals["api"] = (role_policies(dev, API_ROLE, stand_ins), boundary)
+    principals["api-gw-logs"] = (role_policies(dev, API_GATEWAY_LOGS_ROLE, stand_ins), boundary)
     # Any other role dev's stack makes: whatever it is given, inside dev's boundary.
     principals["dev-stack"] = ([json.dumps(ALLOW_ALL)], boundary)
     agent_lock = one(bootstrap, "aws_iam_role_policy", name=AGENT_LOCK_POLICY)["values"]["policy"]
@@ -2062,6 +2151,22 @@ resource "aws_lambda_function" "probe" {
 """
 
 
+# The api's image function (MA-266), as api.tf writes it, and a Dockerfile whose check imports its handler too.
+API_IMAGE_TF = """
+resource "aws_lambda_function" "api" {
+  count        = var.web_hosting ? 1 : 0
+  package_type = "Image"
+  image_config {
+    command = ["mypaisa_agent.handlers.api.handler"]
+  }
+}
+"""
+API_IMPORT_DOCKERFILE = _dockerfile(
+    'RUN python3 -c "import mypaisa_agent.api.app; from mypaisa_agent.handlers.cognito import handler; '
+    'from mypaisa_agent.handlers.api import handler as api; assert callable(api)"\n'
+)
+
+
 def _res(address: str, rtype: str, **values: Any) -> dict:
     return {"address": address, "type": rtype, "values": values}
 
@@ -2140,6 +2245,15 @@ def _static_fixture() -> tuple[dict, dict]:
         ]
         variables = {"MYPAISA_ENVIRONMENT": "dev", "MYPAISA_BROKER_KEY_PARAM": f"/mypaisa-agent/dev/auth/{key}"}
         dev_resources.append(_res(f'module.mypaisa.aws_lambda_function.auth["{key}"]', "aws_lambda_function", function_name=role, package_type="Image", environment=[{"variables": variables}]))  # noqa: E501
+    # The api (MA-266) and API Gateway's logging role (MA-144).
+    gateway_trust = json.dumps({"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole", "Principal": {"Service": API_GATEWAY}}]})  # noqa: E501
+    dev_resources += [
+        _res("module.mypaisa.aws_iam_role.api[0]", "aws_iam_role", name=API_ROLE, permissions_boundary=boundary),
+        *[_res(f'module.mypaisa.aws_iam_role_policy_attachment.api["{arn}"]', "aws_iam_role_policy_attachment", role=API_ROLE, policy_arn=arn) for arn in sorted(TRIGGER_MANAGED)],  # noqa: E501
+        _res("module.mypaisa.aws_lambda_function.api[0]", "aws_lambda_function", function_name=API_FUNCTION, package_type="Image", environment=[{"variables": {"MYPAISA_ENVIRONMENT": "dev"}}]),  # noqa: E501
+        _res("module.mypaisa.aws_iam_role.api_gateway_logs[0]", "aws_iam_role", name=API_GATEWAY_LOGS_ROLE, permissions_boundary=boundary, assume_role_policy=gateway_trust),  # noqa: E501
+        _res("module.mypaisa.aws_iam_role_policy.api_gateway_logs[0]", "aws_iam_role_policy", name="api-gateway-logs", role=API_GATEWAY_LOGS_ROLE, policy="{}"),  # noqa: E501
+    ]
     dev = {
         "planned_values": {"root_module": {"child_modules": [{"address": "module.mypaisa", "resources": dev_resources}]}},
         "configuration": {"root_module": {"module_calls": {"mypaisa": {"module": {"resources": [
@@ -2326,7 +2440,19 @@ def selftest() -> int:
         ("an OTEL_ setting on an image function while the image has none", env_adds("OTEL_SERVICE_NAME"), [NO_WRAPPER_WITHOUT_LAYER]),  # noqa: E501
         ("the wrapper once the image carries it", env_adds("AWS_LAMBDA_EXEC_WRAPPER"), [], WRAPPER_DOCKERFILE),
         ("a broker trigger that is no image function", set_values(1, 'module.mypaisa.aws_lambda_function.auth["local"]', package_type="Zip"), [TRIGGERS_ARE_IMAGES]),  # noqa: E501
-        ("a dev plan with no function", drop(1, lambda r: r["type"] != "aws_lambda_function"), [TRIGGERS_ARE_IMAGES]),
+        ("a dev plan with no function", drop(1, lambda r: r["type"] != "aws_lambda_function"), [TRIGGERS_ARE_IMAGES, API_IS_IMAGE]),  # noqa: E501
+        # Dev serves the web app (MA-266, MA-144).
+        ("the api as a zip function (MA-266)", set_values(1, "module.mypaisa.aws_lambda_function.api[0]", package_type="Zip"), [API_IS_IMAGE]),  # noqa: E501
+        ("the api role without dev's boundary", set_values(1, "module.mypaisa.aws_iam_role.api[0]", permissions_boundary=None), [f"{API_ROLE} carries dev's boundary", DEV_ROLES_BOUNDED]),  # noqa: E501
+        ("API Gateway's logging role on another boundary", set_values(1, "module.mypaisa.aws_iam_role.api_gateway_logs[0]", permissions_boundary=f"arn:aws:iam::{FIXTURE_ACCT}:policy/other"), [f"{API_GATEWAY_LOGS_ROLE} carries dev's boundary", DEV_ROLES_BOUNDED]),  # noqa: E501
+        ("a role a later story adds without dev's boundary", add_to(1, "aws_iam_role", name="mypaisa-dev-worker"), [DEV_ROLES_BOUNDED]),  # noqa: E501
+        ("a managed policy on the api role", attach(API_ROLE, "arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess"), [TRIGGER_MANAGED_LABEL.format(role=API_ROLE)]),  # noqa: E501
+        ("AWSLambdaBasicExecutionRole on the api role", attach(API_ROLE, "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"), [TRIGGER_MANAGED_LABEL.format(role=API_ROLE)]),  # noqa: E501
+        ("the api role short of X-Ray", drop(1, lambda r: not (r["values"].get("role") == API_ROLE and "XRay" in str(r["values"].get("policy_arn")))), [TRIGGER_MANAGED_LABEL.format(role=API_ROLE)]),  # noqa: E501
+        ("AmazonAPIGatewayPushToCloudWatchLogs on API Gateway's logging role", attach(API_GATEWAY_LOGS_ROLE, "arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"), [API_GATEWAY_LOGS_NO_MANAGED]),  # noqa: E501
+        ("API Gateway's logging role trusted by Lambda too", set_values(1, "module.mypaisa.aws_iam_role.api_gateway_logs[0]", assume_role_policy=json.dumps({"Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole", "Principal": {"Service": [API_GATEWAY, "lambda.amazonaws.com"]}}]})), [API_GATEWAY_LOGS_TRUST]),  # noqa: E501
+        ("API Gateway's logging role trusted with a condition", set_values(1, "module.mypaisa.aws_iam_role.api_gateway_logs[0]", assume_role_policy=json.dumps({"Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole", "Principal": {"Service": API_GATEWAY}, "Condition": {"Bool": {"aws:SecureTransport": "true"}}}]})), [API_GATEWAY_LOGS_TRUST]),  # noqa: E501
+        ("API Gateway's logging role trusted by an account", set_values(1, "module.mypaisa.aws_iam_role.api_gateway_logs[0]", assume_role_policy=_trust(f"arn:aws:iam::{FIXTURE_ACCT}:root", None)), [API_GATEWAY_LOGS_TRUST]),  # noqa: E501
     ):
         expect(f"plans: {name}", lambda m=mutate, w=want, df=dockerfile: wrong_after(m, *df) == w)
 
@@ -2394,6 +2520,15 @@ def selftest() -> int:
     expect("image: the same holds once the Dockerfile carries the wrapper", lambda: contract_wrong(wrapped_tf, WRAPPER_DOCKERFILE) == [])  # noqa: E501
     expect("image: the wrapper in a Dockerfile comment does not count", lambda: len(contract_wrong(wrapped_tf, NO_WRAPPER_DOCKERFILE + f"# COPY {OTEL_WRAPPER}\n")) == 1)  # noqa: E501
     expect("image: a handler the Dockerfile does not import is WRONG", lambda: [w.split(": ", 1)[1] for w in contract_wrong(GOOD_IMAGE_TF, no_handler_import)] == [handler_wrong])  # noqa: E501
+
+    # The api (MA-266): a second image function, counted, with its handler held against the Dockerfile's import line
+    # as the triggers' is; the repository's own api.tf is read, so the check cannot pass on the api by missing it.
+    api_tf = GOOD_IMAGE_TF + API_IMAGE_TF
+    api_wrong = "aws_lambda_function.api's handler module mypaisa_agent.handlers.api is imported by the Dockerfile's check"  # noqa: E501
+    expect("image: the api's handler, not imported, is WRONG while the trigger's holds", lambda: [w.split(": ", 1)[1] for w in contract_wrong(api_tf)] == [api_wrong])  # noqa: E501
+    expect("image: the api's handler imported beside the trigger's holds", lambda: contract_wrong(api_tf, API_IMPORT_DOCKERFILE) == [])  # noqa: E501
+    expect("image: the api's import in a comment of the RUN does not count", lambda: [w.split(": ", 1)[1] for w in contract_wrong(api_tf, _dockerfile(FIXTURE_IMPORT_CHECK.replace('handler"', 'handler" # from mypaisa_agent.handlers.api import handler')))] == [api_wrong])  # noqa: E501
+    expect("image: the repository's api.tf is read, its handler mypaisa_agent.handlers.api", lambda: any(label.startswith("infra/modules/mypaisa/api.tf: aws_lambda_function.api's handler module mypaisa_agent.handlers.api ") for _, label in image_contract(tf_files, repo_dockerfile)))  # noqa: E501
 
     # Review R2-f1's three mutated copies of the repository's own files: each passed the old reader.
     env_line = f"ENV AWS_LAMBDA_EXEC_WRAPPER={OTEL_WRAPPER}\n"

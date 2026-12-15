@@ -11,9 +11,10 @@ Sign-in's ports (MA-75, MA-185, MA-416; docs/backend/auth-design.md §5.6): the 
 items (the registry's), and Google's signing keys over HTTPS (`gateways/google_keys.py`), always. Cognito's broker, its
 key in SSM and its admin calls only where the settings name a pool, its web client and the key's parameter, all three
 or none (stub mode and the tests that need no Cognito have none, and their sign-in routes answer 503). The admin calls
-run only on the laptop for now, as the local api's role (§6.2); the api Lambda's role is MA-266's, and until it lands
-a claim elsewhere answers 503. Nothing is called here: the key is read from SSM, and the admin calls' caller checked,
-by the app at start (`on_start`, `api/app.py`'s lifespan); either failing stops the app from starting.
+run on the laptop only as the local api's role, checked (§6.2); on dev and prod as the api Lambda's own role, which IAM
+holds to its own pool, with no caller to check (MA-266, §7 step 4). Nothing is called here: the key is read from SSM,
+and on the laptop the admin calls' caller checked, by the app at start (`on_start`, `api/app.py`'s lifespan); either
+failing stops the app from starting.
 
 The writes go through `services/records.py`'s write service over `uow`; the api itself writes only sign-in's items."""
 
@@ -131,15 +132,16 @@ class CognitoPorts:
 
     broker: CognitoBroker
     broker_key: BrokerKey
-    identity_admin: IdentityAdmin | None
+    identity_admin: IdentityAdmin
     on_start: tuple[StartStep, ...]
 
 
 def cognito_ports(settings: Settings) -> CognitoPorts | None:
-    """The broker over the pool's web client, the broker key from SSM and, on the laptop, the admin calls as the local
-    api's role (§6.2), each over a client made with the default chain in `settings.aws_region` and never called here;
-    `None` where the settings name no pool. A pool, client or key named without the other two is a `ValueError`: the
-    app does not start half set up."""
+    """The broker over the pool's web client, the broker key from SSM and the admin calls: on the laptop as the local
+    api's role, its caller checked at start (§6.2); on dev and prod as the process's own role, the api Lambda's
+    (MA-266). Each is over a client made with the default chain in `settings.aws_region` and never called here; `None`
+    where the settings name no pool. A pool, client or key named without the other two is a `ValueError`: the app does
+    not start half set up."""
     named = (settings.cognito_pool_id, settings.cognito_web_client_id, settings.broker_key_param)
     if all(v is None for v in named):
         return None
@@ -150,12 +152,13 @@ def cognito_ports(settings: Settings) -> CognitoPorts | None:
     cognito: CognitoIdentityProviderClient = make("cognito-idp", region_name=settings.aws_region, config=TIMEOUTS)
     ssm: SSMClient = make("ssm", region_name=settings.aws_region, config=TIMEOUTS)
     key = SsmBrokerKey(ssm, key_param)
-    admin: CognitoAdmin | None = None
     start: tuple[StartStep, ...] = (key.load,)
     if settings.environment == "local":
         sts: STSClient = make("sts", region_name=settings.aws_region, config=TIMEOUTS)
         admin = CognitoAdmin(cognito, sts, pool_id=pool_id)
         start = (*start, admin.check_caller)
+    else:
+        admin = CognitoAdmin(cognito, None, pool_id=pool_id)
     broker = CognitoGateway(cognito, pool_id=pool_id, client_id=client_id)
     return CognitoPorts(broker=broker, broker_key=key, identity_admin=admin, on_start=start)
 

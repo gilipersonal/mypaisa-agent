@@ -11,8 +11,11 @@ name: Release
 #    this very commit (MA-237, MA-347), and refuse to go on without one; as ci-image, the CI role that pushes, check
 #    that image is still in ECR and tag it live-dev-<sha>, which the lifecycle never expires (MA-109 review R1-a1,
 #    R2-a2); then as ci-dev-deploy plan dev-secrets and dev to files, dev with that digest; refuse a secrets plan that would touch an existing
-#    parameter's value, apply both files, publish each Lambda and move its live alias, then the smoke. A failed smoke moves dev's aliases back and
-#    stops the run before prod.
+#    parameter's value, apply both files, publish each Lambda and move its live alias, publish the web app the web job
+#    built to dev's site bucket and invalidate its page (MA-73), then the smoke, up to phase 1: the stack, and what dev
+#    serves over HTTPS and through Cognito (MA-268). A failed smoke moves dev's aliases back and stops the run before
+#    prod. The web app is built in a job of its own, with no credentials and no way to mint a token, since its install
+#    and build run the packages' own code; dev publishes exactly the files that job checked and uploaded.
 # 3. Prod plan (ci-plan, read only, no approval): plan infra/prod and write the whole plan to this run's summary,
 #    with its digest, for Arun to read before he approves.
 # 4. Prod (ci-prod-deploy, environment prod: Arun approves; main only): plan infra/prod again and refuse it unless
@@ -26,7 +29,8 @@ name: Release
 # triggers); prod takes none until it has a pool (OQ-12), and release.py's selftest refuses a copy of this file that
 # gives one to any job but dev. What later stories add here: the same digest in prod (OQ-12); the wait for a green
 # T2 on the model ids a release ships (MA-251); the owner told in the app and by push, and the deploy's RunRecord
-# (MA-347); the web app and TestFlight (MA-167); the api's smoke (MA-268).
+# (MA-347); prod's web app, the web manifest's rollback and the alarm check (MA-418); TestFlight (MA-167); the smoke's
+# later phases (MA-268, MA-232).
 #
 # No AWS key exists anywhere: every AWS step assumes a role through GitHub's OIDC token (infra/bootstrap/roles.tf).
 # Actions are pinned to commit SHAs; permissions are contents: read but where a job needs more; a deploy job is never
@@ -114,12 +118,55 @@ jobs:
           # A test run by hand always ships: it is how the forced failures are shown.
           if [ "$EVENT" = workflow_dispatch ]; then echo "ship=true" >> "$GITHUB_OUTPUT"; fi
 
-  dev:
-    name: Dev
+  # The web app, built and checked where nothing can be deployed: contents: read alone, no environment, no secret and
+  # no id-token, so the packages its install and build run reach no role. The stub sign-in and the CSP are checked on
+  # the very files that ship (web_gates.sh, MA-417, MA-426), then release.py web-check reads their shape; the upload
+  # keeps .well-known/, a hidden folder.
+  web:
+    name: Web app build
     needs: ready
     if: needs.ready.outputs.ship == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.ready.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          # No cache in a release: what ships is installed from the lockfile afresh, never restored from a cache.
+          package-manager-cache: false
+      - name: Install and build the web app (pnpm-lock.yaml as committed)
+        run: |
+          corepack pnpm@12.16.1 --dir web install --frozen-lockfile
+          corepack pnpm@12.16.1 --dir web build
+      - name: No stub sign-in and no Google in the build
+        run: |
+          scripts/web_gates.sh --check-stub "$GITHUB_WORKSPACE/web/build"
+          scripts/web_gates.sh --check-csp "$GITHUB_WORKSPACE/web/build"
+      - name: The build holds what dev serves
+        run: python3 scripts/release.py web-check --build web/build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-build
+          path: web/build
+          include-hidden-files: true
+          if-no-files-found: error
+          # A rerun of this job replaces its own artifact rather than failing on the name.
+          overwrite: true
+          retention-days: 7
+
+  dev:
+    name: Dev
+    needs: [ready, web]
+    if: needs.ready.outputs.ship == 'true'
+    runs-on: ubuntu-latest
+    # A first apply of dev's CloudFront distribution waits for it to deploy (MA-73).
+    timeout-minutes: 45
     environment: dev
     concurrency:
       group: release-dev
@@ -134,6 +181,13 @@ jobs:
         with:
           ref: ${{ needs.ready.outputs.sha }}
           persist-credentials: false
+      # This run's own web-build artifact, as the web job uploaded it; download-artifact refuses one whose digest
+      # differs.
+      - name: The web app the web job built
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-build
+          path: ${{ runner.temp }}/web-build
       # The lambda image CI's Images job pushed for this very commit (MA-237), by its digest, for dev's plan (MA-347):
       # read from the artifact of the CI run that started this release, or of the newest CI run that passed on the
       # commit when the release was started by hand. No run, no artifact, an expired or malformed one: the run stops
@@ -221,12 +275,20 @@ jobs:
         run: python3 scripts/release.py lambdas snapshot --env dev --snapshot "$RUNNER_TEMP/aliases.json"
       - name: Publish and move the live aliases
         run: python3 scripts/release.py lambdas publish --env dev
+      # After the api it calls is live, before the smoke reads it (auth-design §7 step 4): the hashed assets immutable,
+      # the page, the service worker and every other file no-cache, the association file as application/json; then
+      # / and /index.html invalidated. Web hosting off in infra/dev (its outputs null) publishes nothing, which release.py
+      # refuses while infra/dev/main.tf turns web_hosting on. Dev only: prod's hosting comes with MA-418.
+      - name: Publish the web app
+        run: python3 scripts/release.py web-publish --env dev --outputs "$RUNNER_TEMP/dev-outputs.json" --build "$RUNNER_TEMP/web-build"
+      # Phase 1 (MA-268): the stack, and what dev serves: the api's health, its 401 perimeter, no stub route and no
+      # docs, the dashboard's headers and association file, and Cognito's fake challenge and refused wrong answer.
       - name: Smoke
         env:
           FORCE: ${{ github.event.inputs.force_smoke_failure == 'dev' && '--force-fail' || '' }}
         run: |
           # shellcheck disable=SC2086
-          python3 scripts/smoke.py --env dev --stack-outputs "$RUNNER_TEMP/dev-outputs.json" \
+          python3 scripts/smoke.py --env dev --up-to-phase 1 --stack-outputs "$RUNNER_TEMP/dev-outputs.json" \
             --secrets-outputs "$RUNNER_TEMP/dev-secrets-outputs.json" $FORCE
       - name: Roll the aliases back
         if: failure() && steps.snapshot.outcome == 'success'
@@ -337,12 +399,13 @@ jobs:
         run: python3 scripts/release.py lambdas snapshot --env prod --snapshot "$RUNNER_TEMP/aliases.json"
       - name: Publish and move the live aliases
         run: python3 scripts/release.py lambdas publish --env prod
+      # Phase 0: prod's stack, read only; prod serves no web app and has no pool yet (MA-418).
       - name: Smoke, read only
         env:
           FORCE: ${{ github.event.inputs.force_smoke_failure == 'prod' && '--force-fail' || '' }}
         run: |
           # shellcheck disable=SC2086
-          python3 scripts/smoke.py --env prod --stack-outputs "$RUNNER_TEMP/prod-outputs.json" \
+          python3 scripts/smoke.py --env prod --up-to-phase 0 --stack-outputs "$RUNNER_TEMP/prod-outputs.json" \
             --secrets-outputs "$RUNNER_TEMP/prod-secrets-outputs.json" $FORCE
       - name: Roll the aliases back
         if: failure() && steps.snapshot.outcome == 'success'

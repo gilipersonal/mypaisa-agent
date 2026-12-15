@@ -539,6 +539,43 @@ def test_the_admins_caller_must_be_a_role_name_and_an_account_id(role: str, acco
         CognitoAdmin(idp(), sts_client(), pool_id=POOL, role_name=role, account_id=account)
 
 
+# ---------- as the process's own role (the api Lambda's on dev and prod, MA-266): no caller to check ----------
+
+
+async def test_ma266_as_its_own_role_the_admin_makes_the_user_with_no_sts_call() -> None:
+    client, idp_stub = stubbed(idp())
+    a = CognitoAdmin(client, None, pool_id=POOL, password=lambda: PASSWORD)
+    idp_stub.add_response("admin_create_user", {"User": {"Username": USERNAME}}, CREATE_PARAMS)
+    idp_stub.add_response("admin_set_user_password", {}, PASSWORD_PARAMS)
+    await a.ensure_user(USERNAME, GOOGLE)
+    idp_stub.assert_no_pending_responses()
+
+
+async def test_ma266_as_its_own_role_an_existing_users_anchor_is_still_checked() -> None:
+    client, idp_stub = stubbed(idp())
+    a = CognitoAdmin(client, None, pool_id=POOL, password=lambda: PASSWORD)
+    idp_stub.add_client_error("admin_create_user", "UsernameExistsException", "made up", 400)
+    idp_stub.add_response("admin_get_user", user(sub="999"), GET_PARAMS)
+    with pytest.raises(ProofRefusedError):
+        await a.ensure_user(USERNAME, GOOGLE)
+    idp_stub.assert_no_pending_responses()
+
+
+async def test_ma266_an_admin_with_no_sts_refuses_to_be_asked_for_its_caller() -> None:
+    """It never passes without asking: a check asked of it is a fault in the wiring, raised."""
+    client, _ = stubbed(idp())
+    a = CognitoAdmin(client, None, pool_id=POOL)
+    with pytest.raises(RuntimeError, match="own role"):
+        await a.check_caller()
+    with pytest.raises(RuntimeError, match="own role"):
+        await a.check_caller()  # and not remembered as a pass
+
+
+def test_ma266_the_own_role_admins_repr_names_no_role() -> None:
+    a = CognitoAdmin(idp(), None, pool_id=POOL, password=lambda: PASSWORD)
+    assert repr(a) == f"CognitoAdmin(pool_id={POOL!r}, role_name=None)"
+
+
 def test_the_admins_repr_names_its_pool_and_role_alone() -> None:
     a = CognitoAdmin(idp(), sts_client(), pool_id=POOL, password=lambda: PASSWORD)
     assert repr(a) == f"CognitoAdmin(pool_id={POOL!r}, role_name='mypaisa-dev-local-api')"

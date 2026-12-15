@@ -1,10 +1,10 @@
 # The one image the Lambdas run, in two targets (ARCHITECTURE §3 and §17.4, MA-237):
 #
-#   lambda  every handler on the Lambda Python runtime: api (FastAPI on Mangum), agent, sender, worker and the Cognito
-#           broker's triggers (mypaisa_agent.handlers.cognito.handler, MA-109). There is no Lambda authorizer: the
-#           api's CurrentMember checks the session on every call (docs/backend/auth-design.md §3.5). Each function
-#           names its own handler (image_config.command in infra/), so the target sets none (the api's comes with
-#           MA-266, the others with MA-29).
+#   lambda  every handler on the Lambda Python runtime: api (FastAPI on Mangum, mypaisa_agent.handlers.api.handler,
+#           MA-266), agent, sender, worker and the Cognito broker's triggers (mypaisa_agent.handlers.cognito.handler,
+#           MA-109). There is no Lambda authorizer: the api's CurrentMember checks the session on every call
+#           (docs/backend/auth-design.md §3.5). Each function names its own handler (image_config.command in infra/),
+#           so the target sets none (the others' come with MA-29).
 #   stream  the SSE stream on the api host: FastAPI on Uvicorn behind the Lambda Web Adapter, streaming its response
 #           (§19.5, MA-266, which swaps the app it serves for the stream's own).
 #
@@ -45,7 +45,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # The image fails to build if the app, or a handler a function names in infra/ (image_config.command), cannot be
 # imported from what was installed. scripts/infra_guard_check.py image refuses an image function whose module is not
 # imported here (review R1-f1 of MA-109).
-RUN PYTHONPATH=/opt/pkg:/opt/deps /var/lang/bin/python3 -c "import mypaisa_agent.api.app; from mypaisa_agent.handlers.cognito import handler; assert callable(handler)"
+RUN PYTHONPATH=/opt/pkg:/opt/deps /var/lang/bin/python3 -c "import mypaisa_agent.api.app; from mypaisa_agent.handlers.cognito import handler; assert callable(handler); from mypaisa_agent.handlers.api import handler as api; assert callable(api)"
 
 # --- lambda ----------------------------------------------------------------------------------------------------------
 FROM public.ecr.aws/lambda/python:3.15@sha256:ff118eaa5fb0e4a322ae28c5b8a7337f5396eaca5f34d613b904b444f8a32dc0 AS lambda

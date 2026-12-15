@@ -25,8 +25,9 @@ ship-autopilot, independent-review, aws-changes). This file is how the code unde
 backend/src/mypaisa_agent/
   api/            controllers: FastAPI routers (routers/), request and response bodies (schemas/),
                   dependency wiring (deps.py), service errors as RFC 9457 problems (problems.py), the app factory,
-                  the composition root (container.py, MA-388), every cookie's name (cookies.py) and the Origin and
-                  JSON check on every write (origin.py, MA-75)
+                  the composition root (container.py, MA-388), every cookie's name (cookies.py), the Origin and
+                  JSON check on every write (origin.py, MA-75), and the correlation middleware that puts
+                  x-request-id and x-mypaisa-trace-id on every response, 2xx to 5xx (middleware.py, MA-266)
   services/       use cases: take repositories by constructor, return domain objects, raise core.errors; Home's reads
                   (home.py, MA-388) and Assets' (assets.py, MA-217); the session check (sessions.py, MA-75) and
                   sign-in (auth.py, MA-185)
@@ -38,7 +39,9 @@ backend/src/mypaisa_agent/
   gateways/       adapters to services outside the table (MA-185): Cognito's calls and the caller check (cognito.py),
                   the broker key from SSM (ssm.py), Google's signing keys over HTTPS, cached (google_keys.py)
   handlers/       the Lambda entry points, each a composition root: the broker's Cognito triggers (cognito.py, MA-109);
-                  the api's (api.py) with MA-266
+                  the api's (api.py, MA-266): Mangum over create_app() with lifespan "on", built once per container,
+                  so the broker key load runs on a cold start and a failed load fails the invocation; the Lambda
+                  `mypaisa-dev-api` on dev; the stream's comes with MA-30
   registry/       the DynamoDB single-table adapters (MA-270): keys, serde (Decimal kept as a number, no float;
                   Money quantizes itself), a table that refuses a Scan, the unit of work (versioned writes,
                   idempotency, the hash-chained audit row, never committed without it) and signed cursors; who may

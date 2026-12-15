@@ -301,7 +301,10 @@ Claude's:
   runs `python3 scripts/smoke.py --env dev --up-to-phase <N>` (health, deep
   read-only probe, OpenAPI `401` perimeter, synthetic sign-in, `/v1/stream`
   SSE, scripted chat turn, `RunRecord` and unbroken X-Ray trace, MA-232,
-  MA-268), then deploys prod with the exact
+  MA-268; `--up-to-phase` (1 on dev, 0 on prod), the HTTP checks through
+  `dashboard-dev` and `api-dev`, the web app built in a job with no
+  credentials, and its publish before dev's smoke are
+  built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it), then deploys prod with the exact
   same ECR `sha256` digests after your approval behind each Lambda's `live`
   alias, running `python3 scripts/smoke.py --env prod` (strictly read-only,
   zero synthetic writes to prod tables) and shifting every `live` alias back
@@ -1067,17 +1070,23 @@ arrives from phase 2.
   apply.
 - **The FastAPI REST application and correlation middleware (MA-266,
   `ARCHITECTURE.md` §8.4, §9.2, §9.3):** `handlers/api` on FastAPI behind
-  Mangum (`lifespan="off"`) and `handlers/stream` on FastAPI behind Uvicorn
+  Mangum (`lifespan="on"`, so the broker key load runs on a cold start and a
+  failed load fails the invocation closed) and `handlers/stream` on FastAPI behind Uvicorn
   and the Lambda Web Adapter 1.1; typed Pydantic v2 `RequestModel` and
   `ResponseModel` classes for every `/v1/*` route, `/v1/auth/*` included;
-  `CorrelationMiddleware` binding `trace_id`, `span_id`, `request_id` (API
-  Gateway's `aws_request_id` or `x-request-id`), `client_message_id`,
+  `CorrelationMiddleware` binding `trace_id`, `span_id`, `request_id` (from
+  the Lambda event, then one safe `x-amzn-requestid`, else a fresh one, never
+  the viewer's own `x-request-id`), `client_message_id`,
   `run_id`, `household_id` and `member_id` onto the Powertools Logger and the
   active OpenTelemetry span and echoing `x-mypaisa-trace-id` and
   `x-request-id` on every response and stream handshake;
   `opentelemetry-instrumentation-fastapi` setting `http.route` on every span
   for CloudWatch Application Signals; and `pnpm --dir web api:types` generating
-  `web/src/lib/api-types.d.ts` from `app.openapi()` for both doors.
+  `web/src/lib/api-types.d.ts` from `app.openapi()` for both doors. The api's
+  handler (`backend/src/mypaisa_agent/handlers/api.py`) and its middleware
+  (`backend/src/mypaisa_agent/api/middleware.py`) are built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it;
+  spans are recorded per route template but exported nowhere until MA-232;
+  `handlers/stream` is MA-30's and `GET /v1/app/minimum-version` MA-167's.
 - **Identity on AWS from day one (MA-109, MA-32, MA-168, `ARCHITECTURE.md`
   §4.5, `docs/backend/auth-design.md`):** a Cognito user pool per environment
   (Essentials) and one for the laptop, `mypaisa-local-users`, used at sign-in
@@ -1105,7 +1114,9 @@ arrives from phase 2.
   household, nor another member's detail unless shared.
 - **The dashboard site (MA-73):** `dashboard(-dev).mypaisapp.com` on S3 and
   CloudFront serves the web app, the iOS app's association file and the
-  invite page from this phase.
+  invite page from this phase. Dev's site, its `/v1/*` to the api and its
+  response headers are built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; prod's is Planned (MA-418), and the
+  association file's `applinks` and `webcredentials` are MA-162's.
 - **The web app's sign-in (MA-185):** sign-in with Google or a passkey in a
   browser (Apple's once MA-162 lands), through `/v1/auth/*`. The api keeps its
   own opaque session, `__Host-mp_session` (`HttpOnly`, `Secure`,
@@ -1158,7 +1169,10 @@ arrives from phase 2.
   every call and on the stream; there is no Lambda authorizer. The app reaches
   each environment on the api host; the web app reaches the same routes on
   its own origin, the dashboard's, through CloudFront's `/v1/*`; and the dev
-  build runs against dev or the laptop.
+  build runs against dev or the laptop. Dev's REST API, its throttling and
+  `api-dev.mypaisapp.com` are built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; the chat routes are
+  MA-31's and MA-139's, the stream MA-30's, AWS WAF is looked at again before
+  prod (OQ-13), and prod's api is MA-418's.
 - **The stream at both doors (MA-30, MA-266):** Server-Sent Events from
   `/v1/stream`, on the api host for the app and on the dashboard's origin for
   the web app, served by the FastAPI `stream` app on Uvicorn
