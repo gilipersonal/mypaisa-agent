@@ -15650,6 +15650,28 @@
       "notes": "Filed 14 Dec 2026 on the first real sign-ins after MA-185 merged: the picked boards draw Google's way in as a MyPaisa button, the twin of the passkey button, but the build used Google Identity Services' own iframe button, which cannot be restyled (40 px, Google's colours, square corners, sometimes \"Sign in as <name>\" on two lines). Arun: \"Does not look good, something is off with UX of google sign in\". Placed by the taxonomy's path table (the web's sign-in) under MA-10. Arun chose (14 Dec 2026, \"Our button, redirect\"): MyPaisa draws its own button as the board does, and pressing it goes to Google's sign-in page (OpenID Connect, response_type=id_token, the api's nonce, a state held in the tab, login_hint on a claim) and back to /auth/google, which hands the ID token to the page in memory; the api is unchanged and the CSP names no Google host. The boards are unchanged: they already draw this button. Started without plan-sync's start check, on Arun's \"No, just build\" (14 Dec 2026)."
     },
     {
+      "key": "MA-428",
+      "type": "Bug",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "Dev's release stops at API Gateway's account logging role: AWS refuses a role without its managed push-to-CloudWatch policy",
+      "status": "In Progress",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "17.2"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        "infra/modules/mypaisa/api.tf",
+        "scripts/infra_guard_check.py",
+        "infra/README.md"
+      ],
+      "notes": "Filed 15 Dec 2026 when the first release of PR 3 (MA-266, #226) stopped at aws_api_gateway_account.logs: API Gateway's UpdateAccount refused the logging role mypaisa-dev-api-gateway-logs, whose narrowed inline policy wrote only mypaisa-dev-api-access, with 'The role ARN does not have required permissions configured'. Placed by the taxonomy's path table (infra, the api's front door) under MA-10, beside MA-144. The fix gives the role AWS's managed AmazonAPIGatewayPushToCloudWatchLogs and nothing else, trusted by API Gateway alone inside dev's boundary; the next release finishes dev's apply, publishes the web app and runs the smoke."
+    },
+    {
       "key": "MA-425",
       "type": "Bug",
       "epic": "MA-10",

@@ -77,7 +77,7 @@ here, and the plan fails closed if no such certificate is issued.
     `mypaisa-dev-api-access`, the regional custom domain `api-dev.mypaisapp.com` with its Route 53 alias (`dns.tf`),
     and the execute-api endpoint off;
   - API Gateway's logging role `mypaisa-dev-api-gateway-logs` (`api.tf`), named in the account's API Gateway
-    settings and made by dev's root alone (`owns_account_observability`); it writes only `mypaisa-dev-api-access`.
+    settings and made by dev's root alone (`owns_account_observability`); it carries AWS's `AmazonAPIGatewayPushToCloudWatchLogs` and nothing else (API Gateway's UpdateAccount refused a narrower inline policy on dev's first release, MA-428); it is trusted by API Gateway alone, dev's boundary keeps it out of every prod log group, and with execution logs off API Gateway writes with it only `mypaisa-dev-api-access`.
     That setting is one per account and region, so prod's hosting (MA-418) needs its own answer;
   - CloudFront for `dashboard-dev.mypaisapp.com` (`site.tf`; `site/`, the CloudFront Function and its Node test): the
     site bucket through an origin access

@@ -359,13 +359,17 @@ resource "aws_api_gateway_base_path_mapping" "api" {
 #
 # A REST API writes its access log through the role the account's API Gateway settings name, set once per region; a
 # stage with an access log is refused until it is. Dev and prod share the account, so, like Transaction Search
-# (observability.tf), dev's root owns it (owns_account_observability). The role carries dev's boundary, as every role
-# dev's stack makes must (infra/bootstrap/prod_guard.tf), so it can never write a prod log group: prod's own web
-# hosting (OQ-12) brings a logging role the boundary does not hold.
+# (observability.tf), dev's root owns it (owns_account_observability).
 #
-# Least privilege: the access log's streams and events in this environment's access log group, and the list of log
-# groups API Gateway reads to find it. AWS's AmazonAPIGatewayPushToCloudWatchLogs would add every log group's events
-# to read and any group to make; execution logs, which would need their own groups, stay off.
+# The role carries AWS's AmazonAPIGatewayPushToCloudWatchLogs, exactly, and nothing else. API Gateway's UpdateAccount
+# refuses a role without that policy's permissions: the first dev release of PR 3 stopped here on a narrower inline
+# policy ("The role ARN does not have required permissions configured", MA-428). What holds the role in instead:
+#   - it is trusted by API Gateway alone, so no person, function or other service can act as it;
+#   - it carries dev's boundary, as every role dev's stack makes must (infra/bootstrap/prod_guard.tf), so the policy's
+#     logs actions reach every log group but prod's, which the boundary denies by name and by tag; prod's own web
+#     hosting (MA-418) brings a logging role the boundary does not hold;
+#   - API Gateway writes with it only what a stage asks: here, dev's access log, with execution logs off.
+# scripts/infra_guard_check.py holds the role to exactly this one managed policy, no inline policy, and that trust.
 
 data "aws_iam_policy_document" "api_gateway_trust" {
   statement {
@@ -387,30 +391,11 @@ resource "aws_iam_role" "api_gateway_logs" {
   permissions_boundary = local.role_boundary
 }
 
-data "aws_iam_policy_document" "api_gateway_logs" {
+resource "aws_iam_role_policy_attachment" "api_gateway_logs" {
   count = var.web_hosting && var.owns_account_observability ? 1 : 0
 
-  statement {
-    sid       = "WriteTheAccessLog"
-    effect    = "Allow"
-    actions   = ["logs:CreateLogStream", "logs:DescribeLogStreams", "logs:PutLogEvents"]
-    resources = ["arn:aws:logs:${local.region}:${local.account_id}:log-group:${local.prefix}-api-access:*"]
-  }
-
-  statement {
-    sid       = "FindTheLogGroup"
-    effect    = "Allow"
-    actions   = ["logs:DescribeLogGroups"]
-    resources = ["arn:aws:logs:${local.region}:${local.account_id}:log-group:*"]
-  }
-}
-
-resource "aws_iam_role_policy" "api_gateway_logs" {
-  count = var.web_hosting && var.owns_account_observability ? 1 : 0
-
-  name   = "api-gateway-logs"
-  role   = aws_iam_role.api_gateway_logs[0].name
-  policy = data.aws_iam_policy_document.api_gateway_logs[0].json
+  role       = aws_iam_role.api_gateway_logs[0].name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
 }
 
 resource "aws_api_gateway_account" "logs" {
@@ -418,5 +403,5 @@ resource "aws_api_gateway_account" "logs" {
 
   cloudwatch_role_arn = aws_iam_role.api_gateway_logs[0].arn
 
-  depends_on = [aws_iam_role_policy.api_gateway_logs]
+  depends_on = [aws_iam_role_policy_attachment.api_gateway_logs]
 }
