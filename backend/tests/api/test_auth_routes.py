@@ -455,15 +455,38 @@ def test_ma185_on_the_laptop_cognito_is_wired_with_its_admin_calls_and_two_start
 
 
 @pytest.mark.usefixtures("no_profile")
-def test_ma185_on_dev_the_admin_calls_wait_for_the_api_lambdas_role() -> None:
+@pytest.mark.parametrize("environment", ["dev", "prod"])
+def test_ma266_on_dev_and_prod_the_admin_calls_run_as_the_lambdas_own_role_with_no_caller_check(
+    environment: str,
+) -> None:
+    """MA-266 (§7 step 4): a claim works on dev, its admin calls made as the api Lambda's own role, which IAM holds to
+    its own pool; only the laptop checks who it runs as."""
     settings = Settings.model_validate(
-        {"environment": "dev", **COGNITO, "broker_key_param": "/mypaisa-agent/dev/auth/broker_key"}
+        {"environment": environment, **COGNITO, "broker_key_param": f"/mypaisa-agent/{environment}/auth/broker_key"}
     )
     built = build_container(settings, dynamodb=FakeDynamoClient())  # pyright: ignore[reportArgumentType]
     assert isinstance(built.broker, CognitoGateway)
-    assert built.identity_admin is None
     assert isinstance(built.broker_key, SsmBrokerKey)
-    assert built.on_start == (built.broker_key.load,)
+    assert isinstance(built.identity_admin, CognitoAdmin)
+    assert repr(built.identity_admin) == f"CognitoAdmin(pool_id={COGNITO['cognito_pool_id']!r}, role_name=None)"
+    assert built.on_start == (built.broker_key.load,)  # the key alone: no caller check
+    assert not built.broker_key.loaded
+
+
+@pytest.mark.usefixtures("no_profile")
+def test_ma266_on_dev_with_no_pool_named_there_are_no_admin_calls() -> None:
+    built = build_container(Settings(environment="dev"), dynamodb=FakeDynamoClient())  # pyright: ignore[reportArgumentType]
+    assert (built.broker, built.broker_key, built.identity_admin, built.on_start) == (None, None, None, ())
+
+
+@pytest.mark.usefixtures("no_profile")
+@pytest.mark.parametrize("left_out", list(COGNITO))
+def test_ma266_on_dev_cognito_half_named_stops_the_container_too(left_out: str) -> None:
+    named = {k: v for k, v in COGNITO.items() if k != left_out}
+    if "broker_key_param" in named:
+        named["broker_key_param"] = "/mypaisa-agent/dev/auth/broker_key"
+    with pytest.raises(ValueError, match="set together"):
+        build_container(Settings.model_validate({"environment": "dev", **named}), dynamodb=FakeDynamoClient())  # pyright: ignore[reportArgumentType]
 
 
 @pytest.mark.parametrize("left_out", list(COGNITO))

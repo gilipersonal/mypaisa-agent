@@ -96,7 +96,39 @@ the name the household knows them by, and the claim page names them as the picke
 `services/auth.py` `peek`, `components/auth/door.ts` `claimWords`; `test_ma416_a_claim_is_peeked_with_whose_it_is_and_the_address_to_hint`,
 `door.test.ts`). The household itself has no name stored yet, so the page says "your household".
 
-Everything else here is still the design, Planned with its story. Dev's smoke is Planned (MA-268). The stories are
+**What PR 3 builds** (MA-266, MA-144, MA-73, MA-268; 15 Dec 2026), dev serving the web app, section 7 step 4. Each
+piece is built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; prod's plan shows no change, since everything new sits behind the module's
+`web_hosting` flag, which only `infra/dev/main.tf` sets:
+
+- the api's Lambda handler, Mangum over `create_app()` with `lifespan="on"`, so the broker key load runs on a cold
+  start and a failed load fails the invocation closed (MA-266): `backend/src/mypaisa_agent/handlers/api.py`
+  (`backend/tests/unit/test_api_handler.py`); the Dockerfile's build step imports the handler and fails unless it is
+  callable;
+- the correlation middleware (MA-266): `backend/src/mypaisa_agent/api/middleware.py`
+  (`backend/tests/api/test_correlation.py`). The request id comes from the Lambda event first, then one safe
+  `x-amzn-requestid`, else a fresh one, never the viewer's own `x-request-id`; every response, 2xx to 5xx and
+  Starlette's own 500 included, carries `x-request-id` and `x-mypaisa-trace-id`, and `no-store` under `/v1`. Spans
+  are recorded per route template but exported nowhere yet (the exporter and the X-Ray link: MA-232);
+- the claim's admin calls on dev, as the Lambda's own role (MA-266): `api/container.py`, `gateways/cognito.py`
+  (`backend/tests/unit/test_gateways_cognito.py`, `backend/tests/api/test_auth_routes.py`);
+- the api Lambda `mypaisa-dev-api` and its role, the REST API `mypaisa-dev-api` with its three throttled proxy
+  resources, the custom domain `api-dev.mypaisapp.com` and API Gateway's logging role (MA-266, MA-144):
+  `infra/modules/mypaisa/api.tf`, `dns.tf`;
+- CloudFront on `dashboard-dev.mypaisapp.com`, its `/v1/*` behaviour, its CloudFront Function and its response
+  headers policy (MA-73): `infra/modules/mypaisa/site.tf`, `infra/modules/mypaisa/site/` (the Function and its Node
+  test), `dns.tf`, `s3.tf`, and `infra/dev/main.tf`, which sets `web_hosting`; the zone and the certificate are looked
+  up, never created or changed: the certificate by its name, `mypaisapp.com`, which carries `*.mypaisapp.com` as its
+  second name, and the plan fails closed if none is issued;
+- the web app's path to dev, and dev's smoke over HTTP with `--up-to-phase` (MA-268): CI's Web job builds the web app afresh on each push to `main` (`--frozen-lockfile`; `web_gates.sh --check-stub` and `--check-csp` and `release.py web-check` on that build) and uploads it as the `web-build` artifact; the release's `web` job fetches that artifact (`release.py web-fetch`), checks it again, and the dev job publishes those exact bytes before the smoke; nothing in `release.yml` installs or builds code (`.github/workflows/ci.yml`,
+  `.github/workflows/release.yml`, `scripts/release.py` `web-check`, `web-fetch` and `web-publish`); `scripts/smoke.py`.
+
+What PR 3 leaves, each with its story: the stream Lambda and `GET /v1/stream` (MA-30), the chat routes (MA-31,
+MA-139), `GET /v1/app/minimum-version` (MA-167), the iOS Dev scheme (MA-165), the association file's `applinks` and
+`webcredentials` (MA-162), the end-to-end X-Ray round trip (MA-232), prod's web hosting, the web manifest's rollback
+and the alarm check (MA-418), and AWS WAF, looked at again before prod (OQ-13). After the merge the owner adds dev's
+redirect URI to the Google client (§10 C), then seeds and claims dev (§10 G).
+
+Everything else here is still the design, Planned with its story. The stories are
 MA-143, MA-109, MA-347, MA-393, MA-75, MA-185, the web part of MA-172, MA-266, MA-144, MA-73 and MA-268's sign-in
 checks, plus three new ones, MA-416, MA-417 and MA-415 (section 11). Read it beside ARCHITECTURE §4.5, §8.4, §13 and
 §17, `backend/CLAUDE.md`, `web/CLAUDE.md`, `.claude/rules/aws-changes.md` and `.claude/rules/security.md`.
@@ -375,9 +407,12 @@ makes himself.
   `test_ma416_a_google_account_the_claim_was_not_made_for_is_refused_and_leaves_it_unused`). The checks run in this
   order: the claim (404, 410), the address (403), the member (`not_linked` if gone or left, `paused`), the member's own link
   (409 `member_already_linked`), the account's link here (409 `already_linked`).
-- Step 7: the admin calls are built only where `environment` is local, as the local api's role (§6.2). On dev a claim
-  answers 503 `sign_in_unavailable` until MA-266 gives the api Lambda its role
-  (`backend/tests/api/test_auth_routes.py`, `test_ma185_on_dev_the_admin_calls_wait_for_the_api_lambdas_role`).
+- Step 7: the admin calls were built only where `environment` is local, as the local api's role (§6.2), and on dev a
+  claim answered 503 `sign_in_unavailable`. Since PR 3 the api builds them on dev and prod too, as the Lambda's own
+  role, with no caller check, which may make only those three calls on `mypaisa-dev-users` (MA-266, MA-144;
+  `backend/tests/api/test_auth_routes.py`,
+  `test_ma266_on_dev_and_prod_the_admin_calls_run_as_the_lambdas_own_role_with_no_caller_check`):
+  built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; the laptop keeps its caller check.
 - Step 4's page and step 5's button are the web's, built (MA-416, round 2's c1, d and e):
   `web/src/routes/claim/+page.svelte`, `web/src/lib/components/auth/ClaimPage.svelte`, `door.ts`'s `claimWords` and
   `claimOutcome` (`web/src/lib/components/auth/door.test.ts`, `pages.test.ts`; `web/src/lib/auth/client.test.ts`).
@@ -833,9 +868,10 @@ Safari refuses `Secure` and `__Host-` cookies on `http://localhost`, hence the p
   holds no exemption yet, so MA-168's bearer path is Planned with that story
   (`backend/tests/api/test_origin_walker.py`, which also plants an unguarded route and finds every fault on it). The
   same middleware puts `Cache-Control: no-store` on every `/v1` response, a refusal included, replacing a route's own.
-  It does not reach an unexpected 500: Starlette's outermost error middleware writes that answer outside the guard,
-  so it carries no `no-store`, and no test covers that case. Refusing a request that carries two session cookies is
-  not built (the threat model's F-D).
+  It does not reach an unexpected 500: Starlette's outermost error middleware writes that answer outside the guard.
+  **As built (PR 3, MA-266):** the correlation middleware (`api/middleware.py`) answers that 500 itself, with
+  `no-store` under `/v1`, `x-request-id` and `x-mypaisa-trace-id` (`backend/tests/api/test_correlation.py`). Refusing
+  a request that carries two session cookies is not built (the threat model's F-D).
 - **No CSRF token is needed.** A cross-site request carries no cookie. A same-site sibling, such as the old tracker on
   `dev.mypaisapp.com`, is refused on Origin. A form cannot send JSON. Only a script on our own origin could pass
   these, and a token would not stop that script either.
@@ -956,8 +992,9 @@ The errors (`core/errors.py`) are subclasses of the existing classes, so `proble
   (`test_ma185_the_start_steps_run_once_in_order_as_the_app_starts`,
   `test_ma185_a_start_step_that_fails_stops_the_app_starting`). A pool, web client or key parameter named without the
   other two stops it too (`test_ma185_cognito_half_named_stops_the_container`).
-- `identity_admin` is built only where `environment` is local; elsewhere it is `None`, so a claim answers 503 until
-  MA-266 gives the api Lambda its role (`test_ma185_on_dev_the_admin_calls_wait_for_the_api_lambdas_role`).
+- `identity_admin` was built only where `environment` was local. **As built (PR 3, MA-266):** it is built on dev and
+  prod too, as the Lambda's own role, with no caller check; the laptop keeps its STS caller check (`api/container.py`,
+  `gateways/cognito.py`; `test_ma266_on_dev_and_prod_the_admin_calls_run_as_the_lambdas_own_role_with_no_caller_check`).
 - `Settings` also has `local_auth` (`stub` or `cognito`, the laptop's mode, refused anywhere but local, and `stub`
   refused beside any Cognito setting), checks `web_origin` is exactly what a browser sends (HTTPS, but on the laptop),
   `passkey_rp_id` against it, the pool id's region, the key parameter's environment, and that a session's idle days
@@ -1172,8 +1209,8 @@ address. `--owner` refuses unless the owner's database is up, and the plain form
   gateways, an RSA key pair made in the test for Google's tokens, and a software authenticator for WebAuthn. No test
   reaches AWS or Google.
 
-**As built (PR 2).** Planted tests 1, 2, 4 and 5 are built in the files the table in section 6.6 names; planted test 3
-is Planned with dev's smoke (MA-268). The backend's tests are built as the last bullet says. Planted test 4 also
+**As built (PR 2).** Planted tests 1, 2, 4 and 5 are built in the files the table in section 6.6 names; planted test 3,
+dev's smoke finding `/v1/auth/local` 404 (`scripts/smoke.py`), is built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it. The backend's tests are built as the last bullet says. Planted test 4 also
 counts `auth/local`, MA-198's older string (lesson 22). Every web bullet of this section is built (MA-417, MA-185): the
 removals (`web/src/lib/auth/session.test.ts`, "the stub has left the normal path"; `guard.test.ts`, "no address switch
 lets a page in any more"); what is kept; Home's five cards hidden by `hideWaiting` in `wealth-composite.ts`
@@ -1231,25 +1268,59 @@ lets a page in any more"); what is kept; Home's five cards hidden by `hideWaitin
        to `/index.html` and leaves `/.well-known/` and real files alone (MA-229).
      - The response headers policy [S8] sends HSTS (two years), `Content-Security-Policy: frame-ancestors 'none'`
        (a meta tag cannot carry it), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
-       `Cross-Origin-Opener-Policy: same-origin-allow-popups` (for Google's popup until MA-426, which opens none;
-       whether MA-73 keeps it, for Apple's popup in section 9, or sends `same-origin` is MA-73's to settle), and a
+       `Cross-Origin-Opener-Policy: same-origin` (settled by MA-73, 15 Dec 2026: Google's popup went with MA-426,
+       which opens none; `same-origin-allow-popups` was kept only for it, and Apple's JS, when MA-419 brings it,
+       is checked against `same-origin` then), and a
        `Permissions-Policy` that keeps `publickey-credentials-get=(self)` and `publickey-credentials-create=(self)`.
      - Price class 100; the `dashboard-dev` A and AAAA aliases.
    - **The certificate.** CloudFront and the regional domain both use the account's ACM certificate in us-east-1.
      Whether it covers `*.mypaisapp.com` is not known yet, so the infra lane looks it up with a `data` source by that
      name, and the plan fails closed if it is absent. Then a certificate of MyPaisa's own for `dashboard-dev` and
      `api-dev` needs DNS validation records in the tracker's zone, which the owner is asked about first (OQ-18).
+     As built (PR 3): the zone and the certificate are `data` sources, looked up and never created or changed; the
+     certificate by its name, `mypaisapp.com`, which carries `*.mypaisapp.com` as its second name; no certificate of
+     MyPaisa's own is made.
    - **The release's Dev app step:** `pnpm build`; `aws s3 sync` to `mypaisa-dev-site` with cache headers by file
      (`index.html` no-cache, hashed assets immutable, the association file as `application/json`); invalidate `/` and
      `/index.html`.
-   - **The smoke** (MA-268):
+   - **The smoke** (MA-268; against `dashboard_url`, through CloudFront, and `api_url`; read-only HTTP calls, and
+     prod keeps its read-only AWS checks):
      - `/v1/health` answers;
      - a `/v1` route with no session answers 401 with `no-store`;
      - `/v1/auth/local` answers 404, and `/docs` answers 404;
      - the security headers are present;
      - `InitiateAuth` for a username that does not exist answers with a challenge (the fake one), so Define and Create
        ran;
-     - a wrong answer is refused, so Verify ran.
+     - a wrong answer is refused, so Verify ran;
+     - the association file is served as `application/json`.
+
+   **As built (PR 3, 15 Dec 2026).** Step 4 is built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it, in the files "What PR 3 builds" names at
+   the top of this document. Every new resource is made only when the module's `web_hosting` is true, and only
+   `infra/dev/main.tf` sets it. Where the build differs from the list above:
+   - the role has no `TransactWriteItems`, which is no IAM action: a transaction is authorised as its parts,
+     `ConditionCheckItem`, `PutItem`, `UpdateItem` and `DeleteItem`;
+   - the REST API has three proxy resources, not two: `v1/auth/{proxy+}` at 5 a second with a burst of 10, and
+     `v1/{proxy+}` and `{proxy+}` at 20 with a burst of 40. A static resource's siblings are not matched by a greedy
+     proxy above it, so `/v1/health` needs `v1/{proxy+}`;
+   - the module's `api_id` is gone: the api's 5xx and latency alarms and widgets stand wherever `web_hosting` makes
+     the REST API, on its metrics (`5XXError`, `Latency`, by `ApiName` and `Stage`);
+   - API Gateway's logging role, `mypaisa-dev-api-gateway-logs`, is named in the account's API Gateway settings and
+     made by dev's root alone (`owns_account_observability`); it writes only `mypaisa-dev-api-access`. The setting is
+     one per account and region, so prod's hosting (MA-418) needs its own answer;
+   - the response headers policy is on `/v1/*` too; HSTS lasts two years without `includeSubDomains`; the
+     `Permissions-Policy` also turns off camera, microphone, geolocation, payment and usb;
+   - the certificate is looked up by its name, `mypaisapp.com`, which carries `*.mypaisapp.com` as its second name;
+     the plan fails closed if none is issued, and no certificate of MyPaisa's own is made (OQ-18 not needed);
+   - the release does not build the web app, as the step's bullet has it (`pnpm build` in the Dev app step): CI's Web job builds the web app afresh on each push to `main` (`--frozen-lockfile`; `web_gates.sh --check-stub` and `--check-csp` and `release.py web-check` on that build) and uploads it as the `web-build` artifact; the release's `web` job fetches that artifact (`release.py web-fetch`), checks it again, and the dev job publishes those exact bytes before the smoke; nothing in `release.yml` installs or builds code.
+     CI's Web job runs only on a push to `main`, holds `contents: read` and no role, and keeps the artifact 14 days,
+     hidden files included; the release's `web` job holds `contents: read` and `actions: read` only, no environment,
+     secret or `id-token`, takes the artifact of the same CI run the lambda digest comes from (for a run by hand, the
+     newest passing CI run of a push of that commit to `main`), refuses anything but exactly one live artifact of
+     that commit and run, and unpacks it with every path checked. CodeQL's cache-poisoning rule moved the build out:
+     a privileged workflow must not run a package manager on the commit. A run by hand whose artifact has expired
+     stops and says to rerun CI's Web job on it. The smoke reads the web app the dev job published. A failed smoke rolls back the Lambda aliases and leaves the new web app (its rollback:
+     MA-418). The smoke runs `--up-to-phase 1` on dev and `0` on prod;
+   - the api Lambda's alias `live` is made as the auth functions' are, so the release's publish moves it.
 5. **Data on dev:** `scripts/seed.sh dev` (MA-401, on the owner's word), then `scripts/seed.sh claim dev <member>` for
    each person.
 6. iOS later (MA-168): `api-dev.mypaisapp.com` directly, with an iOS app client and bearer tokens.
@@ -1422,7 +1493,8 @@ cannot drift. In short:
    - authorised JavaScript origins: `https://dashboard-dev.mypaisapp.com` and
      `https://local.dashboard-dev.mypaisapp.com`, each written with no port (OQ-3);
    - authorised redirect URIs: `https://local.dashboard-dev.mypaisapp.com/auth/google`, and
-     `https://dashboard-dev.mypaisapp.com/auth/google` once dev serves the web app (MA-266), each exactly as written.
+     `https://dashboard-dev.mypaisapp.com/auth/google` once the release applies PR 3 (MA-266, MA-73), each exactly
+     as written.
      Google sends the ID token back only to an address listed here (MA-426, 14 Dec 2026: Arun, "Our button,
      redirect"). Until MA-426 this list was empty, as Google Identity Services' popup needed none; on a client made
      before then, add the address now, under Clients, the client, Authorised redirect URIs, and save. The
@@ -1592,7 +1664,7 @@ Plan-sync and the security scan run on the owner's yes, in the one question. Thi
 | **The broker key**, the one new secret | Whoever holds K can mint Cognito sign-ins for that pool | SecureString, write-only placeholder, put by hand; the trigger fails closed on the placeholder; never logged (a log-scan test); one key per pool (OQ-1) |
 | **`/v1/*` through CloudFront** | A cached response carrying `Set-Cookie` would sign one member in as another | CachingDisabled; `no-store` from the api; the smoke checks both |
 | **The stub's walls** | A stub reaching the owner's figures, a build or AWS | Section 6.4's four refusals and the five planted tests |
-| **The first release that ships a Lambda** (MA-347) | A broken trigger stops every sign-in | The pool points at `live`; the release rolls the aliases back on a failed smoke; a smoke that calls the trigger is Planned (MA-420) |
+| **The first release that ships a Lambda** (MA-347) | A broken trigger stops every sign-in | The pool points at `live`; the release rolls the aliases back on a failed smoke; dev's smoke reaches the triggers through Cognito (the fake challenge, and a wrong answer refused; `scripts/smoke.py`, built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it); MA-420's release smoke that invokes a broker trigger once stays Planned (MA-420) |
 | **Cognito's 5-second trigger limit** | A slow cold start fails a sign-in | One SSM call, 1024 MB, no FastAPI import; the cold timing is measured and recorded; a zip fallback |
 | **The audit head** | Two sign-ins at once contend for it | The unit of work retries on `AuditChainMismatchError`, as for every write |
 | **Google's return to `/auth/google`** (MA-426) | A redirect URI listed loosely lets Google send a member's ID token elsewhere, and a missing one stops every Google sign-in; a forged return could sign a member in as someone else; a loose `back` could send a member off the site | Exact redirect URIs, one per web origin, never `localhost` on prod (§10 C) [S7]; the token comes back in the fragment, which reaches no server, and the page clears it first; `state` must equal this tab's `sessionStorage` entry, at most 10 minutes old; the api's nonce still binds the token to the browser that asked (§3.1 step 6); `back` only a path with exactly one leading `/`; the `MA-426 AC2:` and `AC3:` cases in `web/src/lib/auth/google.test.ts` |

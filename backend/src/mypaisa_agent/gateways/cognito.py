@@ -7,9 +7,11 @@ form is made; `revoke` is RevokeToken on the refresh token, so Cognito's tokens 
 
 `CognitoAdmin` is the `IdentityAdmin` port: the admin calls a claim alone makes (AdminCreateUser with the anchor and
 MessageAction SUPPRESS, AdminSetUserPassword with a permanent password nobody keeps, AdminGetUser to read back a user
-made before). They run only as the role they are given (§6.2): STS GetCallerIdentity must answer that role, assumed,
-in that account, before the first admin call; any other caller, root included, is refused. `check_caller` runs the
-same check at start-up.
+made before). On the laptop they run only as the role they are given (§6.2): STS GetCallerIdentity must answer that
+role, assumed, in that account, before the first admin call; any other caller, root included, is refused.
+`check_caller` runs the same check at start-up. On dev and prod they run as the process's own role, the api Lambda's
+(MA-266, §7 step 4), which IAM holds to its own pool: given no STS client, there is no caller to check, and
+`check_caller` refuses to be asked.
 
 How Cognito's answers are read: a refusal (a wrong answer, a disabled user, a used session) is a `ProofRefusedError`;
 an unknown user a `NotLinkedError`; throttling, Cognito out of reach, expired or missing credentials and a pool, client
@@ -227,16 +229,17 @@ class CognitoGateway:
 
 
 class CognitoAdmin:
-    """The `IdentityAdmin` port over one pool (§3.2 step 7), its calls made only as `role_name` in `account_id`
-    (§6.2): `LOCAL_API_ROLE` in `DEV_ACCOUNT_ID` on the laptop. `sts` answers who the calls run as; `password` makes
-    the permanent password nobody keeps (`identity/secrets.py`'s `random_password`)."""
+    """The `IdentityAdmin` port over one pool (§3.2 step 7). With `sts`, its calls are made only as `role_name` in
+    `account_id` (§6.2): `LOCAL_API_ROLE` in `DEV_ACCOUNT_ID` on the laptop, `sts` answering who the calls run as. With
+    `sts` None, as the process's own role (the api Lambda's on dev and prod, MA-266), with no caller check. `password`
+    makes the permanent password nobody keeps (`identity/secrets.py`'s `random_password`)."""
 
     __slots__ = ("_account_id", "_caller_checked", "_client", "_password", "_pool_id", "_role_name", "_sts")
 
     def __init__(  # noqa: PLR0913 - the pool, the caller it must be, and how a password is made, each keyword-only
         self,
         client: CognitoIdentityProviderClient,
-        sts: STSClient,
+        sts: STSClient | None,
         *,
         pool_id: str,
         role_name: str = LOCAL_API_ROLE,
@@ -257,15 +260,22 @@ class CognitoAdmin:
 
     @override
     def __repr__(self) -> str:
-        return f"CognitoAdmin(pool_id={self._pool_id!r}, role_name={self._role_name!r})"
+        caller = repr(self._role_name) if self._sts is not None else "None"  # None: the process's own role
+        return f"CognitoAdmin(pool_id={self._pool_id!r}, role_name={caller})"
 
     async def check_caller(self) -> None:
         """STS GetCallerIdentity must answer `arn:aws:sts::<account>:assumed-role/<role>/<session>` (§6.2). Anything
         else, root, a user or another role included, is a `SignInUnavailableError`, and no admin call is made. Once it
-        has passed it is not asked again: the credentials may be refreshed, never swapped for another role's."""
+        has passed it is not asked again: the credentials may be refreshed, never swapped for another role's. Asked of
+        an admin with no STS client, which runs as the process's own role, it is a `RuntimeError`: it never passes
+        without asking."""
+        sts = self._sts
+        if sts is None:
+            msg = "these admin calls run as the process's own role: there is no caller to check"
+            raise RuntimeError(msg)
         if self._caller_checked:
             return
-        out = await _call(self._sts.get_caller_identity)
+        out = await _call(sts.get_caller_identity)
         expected = re.compile(
             rf"arn:aws:sts::{re.escape(self._account_id)}:assumed-role/{re.escape(self._role_name)}/[\w+=,.@-]{{1,64}}"
         )
@@ -276,8 +286,10 @@ class CognitoAdmin:
 
     async def ensure_user(self, username: str, anchor: Anchor) -> None:
         """Make the user with its anchor and confirm it with a password nobody keeps; or, if it exists, go on only if
-        its anchor is this one, confirming it if an earlier attempt stopped before its password was set."""
-        await self.check_caller()
+        its anchor is this one, confirming it if an earlier attempt stopped before its password was set. The caller is
+        checked first, where there is one to check."""
+        if self._sts is not None:
+            await self.check_caller()
         try:
             await asyncio.to_thread(
                 lambda: self._client.admin_create_user(

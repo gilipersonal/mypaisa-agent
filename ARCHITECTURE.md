@@ -243,7 +243,7 @@ The other six pages zoom into one part each and are drawn in their sections.
 
 One container image and a handful of handlers: `api` (a FastAPI app wrapped in
 `Mangum` for the chat routes, the data routes, the one correction route and the
-owner's admin routes, MA-265, MA-266), `agent`,
+owner's admin routes, MA-265, MA-266; `handlers/api.py`, built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it), `agent`,
 `sender`, `worker` (which runs each background job by its type: the price
 ingest that values holdings, documents, check-ins, the nightly views and
 Projection runs, the insight job), `stream` (the SSE stream on the api host, a FastAPI app on
@@ -537,8 +537,11 @@ MA-75, MA-416: `services/auth.py`, `services/sessions.py`, `identity/google.py`,
 `identity/webauthn.py`, `gateways/cognito.py`, `gateways/ssm.py`,
 `gateways/google_keys.py`, `api/routers/auth.py`; `backend/tests/unit/test_sign_in_service.py`,
 `backend/tests/api/test_auth_routes.py`; what differs from the agreed design is
-noted section by section in `docs/backend/auth-design.md`); it signs no one in
-on dev until MA-266 deploys the api. Dev's smoke of the triggers is Planned (MA-268).
+noted section by section in `docs/backend/auth-design.md`). On dev it runs in the api's
+Lambda, `mypaisa-dev-api` (`backend/src/mypaisa_agent/handlers/api.py`,
+`infra/modules/mypaisa/api.tf`), built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it. Dev's smoke of the triggers
+(`scripts/smoke.py`: an unknown user gets the fake challenge and a wrong answer is
+refused) is built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it.
 
 | Step | How |
 | --- | --- |
@@ -599,8 +602,9 @@ The owner removes a member from Members and devices in the Admin center.
 `services/auth.py`, the page in `web/src/lib/components/auth/ClaimPage.svelte`;
 `backend/tests/unit/test_seed_claim.py`, `backend/tests/unit/test_sign_in_service.py`,
 `web/src/lib/components/auth/door.test.ts`; it runs on the laptop once Cognito
-mode has the laptop pool's ids, and on dev once MA-266 gives the api Lambda its
-role). A member who already exists in a seeded
+mode has the laptop pool's ids, and on dev through the api Lambda's own role,
+with no caller check, which may call `AdminCreateUser`, `AdminGetUser` and
+`AdminSetUserPassword` on `mypaisa-dev-users` alone, built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it). A member who already exists in a seeded
 database (household-v5, or the owner's own database on his laptop) is linked
 to their own Google account by a claim link the owner makes himself, on his
 own terminal (`scripts/local/stack.sh claim` on the laptop,
@@ -2437,16 +2441,29 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   with `Content-Type: application/json`. There is no S3 error-page fallback:
   a CloudFront Function sends extension-less page paths to the app's shell
   and leaves `/.well-known/` and every real file alone, so the association
-  file is always served as itself (MA-229).
+  file is always served as itself (MA-229). Serving it on dev, as JSON, by
+  the CloudFront Function and the release's upload, is built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it;
+  the file's `applinks` and `webcredentials` entries are Planned (MA-162),
+  and it stays empty until then.
 - **Hosting:** S3 and CloudFront per environment, with the existing wildcard
-  certificate (looked up by name; if it does not cover the dashboard, MyPaisa's
-  own certificate, Arun, 13 Dec 2026) and strict security headers; the
+  certificate (looked up by its name, `mypaisapp.com`, which carries
+  `*.mypaisapp.com` as its second name, and never created or changed: the plan
+  fails closed if none is issued; if it did not cover the dashboard, MyPaisa's
+  own certificate, Arun, 13 Dec 2026) and strict security headers on every
+  behaviour, `/v1/*` included: HSTS for two years without `includeSubDomains`,
+  `Cross-Origin-Opener-Policy: same-origin` (settled by MA-73: Google's popup
+  went with MA-426), and a `Permissions-Policy` that keeps passkeys for the page
+  and turns off camera, microphone, geolocation, payment and usb; the
   Content-Security-Policy carries the hashes SvelteKit generates for its inline
   scripts, so it needs no `unsafe-inline`; the static shell is public and holds
   no data. CloudFront sends `/v1/*` to the api with caching off, and the api
   marks every `/v1` answer `no-store`, so no cached answer can carry one
-  member's session cookie to another (CloudFront: MA-73, MA-144, Planned; the
-  api's side: every `POST`, `PUT`, `PATCH` and `DELETE` must carry the exact web Origin and a JSON body, or it is refused 403 `origin_refused` or 415 `unsupported_media`, and every `/v1` answer is `no-store` but an unexpected 500 (built, MA-75: `api/origin.py`; `backend/tests/api/test_origin_walker.py`)). Every figure
+  member's session cookie to another (CloudFront, its `/v1/*` behaviour with
+  the CachingDisabled policy, and its response headers policy:
+  `infra/modules/mypaisa/site.tf`, `site/`, built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; the smoke checks
+  the headers and `no-store` through CloudFront, `scripts/smoke.py`; prod's web
+  hosting is Planned, MA-418; the
+  api's side: every `POST`, `PUT`, `PATCH` and `DELETE` must carry the exact web Origin and a JSON body, or it is refused 403 `origin_refused` or 415 `unsupported_media`, and every `/v1` answer is `no-store` but an unexpected 500 (built, MA-75: `api/origin.py`; `backend/tests/api/test_origin_walker.py`); since PR 3 that 500 is `no-store` too (built in code, MA-266: `api/middleware.py`; `backend/tests/api/test_correlation.py`)). Every figure
   comes from the api: `CurrentMember` reads the session cookie alone and `SessionGate` checks the session, the member's status and their session epoch on every call (built, MA-75: `api/deps.py`, `services/sessions.py`; `backend/tests/unit/test_session_gate.py`, `backend/tests/api/test_current_member.py`).
 - **The laptop's sign-in** (built in code, MA-417, MA-416: `scripts/local/app.py`,
   `stack.sh`, `seed/claim.py`; `backend/tests/local/test_local_auth_modes.py`,
@@ -2592,7 +2609,7 @@ to start a fresh trace of its own.
 | Hop | Who carries it | How |
 | --- | --- | --- |
 | A tap or a sentence at a door | the iOS app, the web app | a new W3C `traceparent` per action, sent as a header on the call and kept beside the `client_message_id` in the door's own ring of events (MA-232, MA-234) |
-| API Gateway to `api` | API Gateway, the FastAPI `api` | API Gateway's tracing on; FastAPI's `CorrelationMiddleware` and `opentelemetry-instrumentation-fastapi` adopt the door's `traceparent` and API Gateway's `request_id`, record a span per route template (`http.route`) for Application Signals, answer `202` with `x-mypaisa-trace-id` and `x-request-id` (on errors and `422` validations too, MA-266), and write the trace id and request id into the access and application log lines |
+| API Gateway to `api` | API Gateway, the FastAPI `api` | API Gateway's tracing on; FastAPI's `CorrelationMiddleware` and `opentelemetry-instrumentation-fastapi` adopt the door's `traceparent` and API Gateway's `request_id`, record a span per route template (`http.route`) for Application Signals, answer `202` with `x-mypaisa-trace-id` and `x-request-id` (on errors and `422` validations too, MA-266; the api's middleware, `backend/src/mypaisa_agent/api/middleware.py`, is built in code: the request id from the Lambda event, then one safe `x-amzn-requestid`, else a fresh one, never the viewer's own; spans exported nowhere until MA-232), and write the trace id and request id into the access and application log lines |
 | `api` to `updates.fifo` to `agent` | SQS, Lambda | the header rides the message as its `AWSTraceHeader` system attribute, outside the size quota, and Lambda's SQS event source continues it with no code |
 | Inside the agent | the agent | one span per model call (§9.4), per tool call, per DynamoDB, S3 and SQS call and per push, each with `run_id`, the member's hash and the conversation id as attributes |
 | `agent` to `outbox.fifo` to `sender`, then the stream log, Apple push and Web Push | SQS, Lambda, the sender | the same header; the sender's append and each push are spans, and every `StreamEvent` and push payload carries the `run_id` and `trace_id` of the run that made it in its envelope, and nothing else of the trace (§19.5) |
@@ -3161,8 +3178,14 @@ exceptions, `ruff format --check` (Black-compatible, so Black itself is not run)
 package and the tests, `lint-imports`, pytest with branch coverage of at least 90%, and `pip-audit`;
 pre-commit runs the same tools on every commit. The app is built by `create_app(settings, container)` (MA-388);
 `/v1/health` says the process is up and `/v1/health/ready` asks every readiness probe at once, each within
-a timeout, and answers 503 naming the one that failed (for the smoke runner, MA-268). The Lambda handlers,
-the correlation middleware and OpenTelemetry wrap this app in MA-266; `CLAUDE.md` holds the working rules.
+a timeout, and answers 503 naming the one that failed (for the smoke runner, MA-268). The api's Lambda handler
+(`handlers/api.py`, Mangum over `create_app()` with `lifespan="on"`, so the broker key load runs on a cold start and a
+failed load fails the invocation closed), the correlation middleware (`api/middleware.py`: the request id from the
+Lambda event, then one safe `x-amzn-requestid`, else a fresh one, never the viewer's own; `x-request-id`,
+`x-mypaisa-trace-id` and, under `/v1`, `no-store` on every response, Starlette's own 500 included) and OpenTelemetry's
+span per route template, recorded but exported nowhere yet (the exporter and the X-Ray link: MA-232), wrap this app,
+built in code (MA-266; `backend/tests/unit/test_api_handler.py`, `backend/tests/api/test_correlation.py`); the stream's handler is MA-30's; `CLAUDE.md` holds the
+working rules.
 
 **How the layers are filled, from Home on (MA-388, Arun, 10 Dec 2026: "dependency injection, repository layer,
 service layer"; `docs/backend/home-slice-design.md`).** Two packages join the four:
@@ -3183,8 +3206,8 @@ work and sign-in's ports, and the api writes sign-in's items alone, through the 
 writes wait for H2 (MA-28). The registry's contracts above hold since MA-270, and the wealth contracts since MA-27.
 The composition root `api/container.py` is the api's one module that imports the registry and boto3 (MA-388); the seed's wiring, `seed/wiring.py`, is the other composition root and imports it since MA-110. The seed (`backend/src/mypaisa_agent/seed/`, MA-110) is a command, not a layer: `python -m mypaisa_agent.seed`, run only by `scripts/seed.sh` (§17.1), builds its own ports in `seed/wiring.py` and writes through the same write service; nothing in the package imports it. Who is asking is one dependency, `CurrentMember` (`api/deps.py`, built in MA-388), and no header path enters
 `backend/src`: `CurrentMember` reads the session cookie alone and `SessionGate` checks the session, the member's status and their session epoch on every call (built, MA-75: `api/deps.py`, `services/sessions.py`; `backend/tests/unit/test_session_gate.py`, `backend/tests/api/test_current_member.py`). It reads no header and no query; no cookie is 401 `unauthenticated`, an ended session
-401 `session_ended` with the cookie cleared, and a paused member 403 `paused`. No router changed. No app is deployed
-yet (MA-266). On the laptop nothing overrides it (`backend/tests/local/test_local_home.py`,
+401 `session_ended` with the cookie cleared, and a paused member 403 `paused`. No router changed. The api's Lambda
+on dev is built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it. On the laptop nothing overrides it (`backend/tests/local/test_local_home.py`,
 `test_ma417_the_local_app_overrides_nothing`): stub mode's `POST /v1/auth/local` (`scripts/local/app.py`) makes a real
 session for a household-v5 member, and the same check runs (§17.3). Home's
 three reads are built (MA-388): `GET /v1/overview` and `GET /v1/own-owe` (query `view`,
@@ -3815,7 +3838,7 @@ history the Excel importer (§17.5). No script writes to prod tables.
 `mypaisapp.com` is registered in Route 53. The zone, the registration and the
 certificate (the apex and `*.mypaisapp.com`, in `us-east-1`) belong to the
 wealth tracker's Terraform (`wealth-tracker/infra/terraform/dns/`, its own
-state). MyPaisa looks them up by name and creates only its own four records (`api` and `dashboard`, each for dev and prod); the
+state). MyPaisa looks them up by name and creates only its own four records (`api` and `dashboard`, each for dev and prod; dev's two, `api-dev` and `dashboard-dev`, each an A and AAAA alias, are built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; prod's are Planned, MA-418); the
 apex keeps serving the old tracker until the cutover of phase 9 (MA-97), when it
 redirects to `dashboard.mypaisapp.com` and the zone moves into this repo.
 The laptop's own name, `local.dashboard-dev.mypaisapp.com`, is in no DNS: the
@@ -3829,9 +3852,9 @@ passkeys see keeps no port (built, MA-425).
 
 | Name | What | dev | prod |
 | --- | --- | --- | --- |
-| API | API Gateway custom domain: the sign-in routes under `/v1/auth/` (`config`, `nonce`, `apple`, `google`, `claims/peek`, `passkey/options`, `passkey`, `passkey/register/options`, `passkey/register`, `sign-out`; §4.5), throttled by method in the REST API's stage settings at 5 requests a second with a burst of 10 (Planned, MA-144), `/v1/chat/...`, `/v1/...` (data, GET), `PATCH /v1/records/{id}` (a correction in place, §4.10), `/v1/admin/...`, `/v1/devices`, `/v1/uploads`, and `/v1/stream` (SSE to both doors, §19.5) | `api-dev.mypaisapp.com` | `api.mypaisapp.com` |
+| API | API Gateway custom domain: the sign-in routes under `/v1/auth/` (`config`, `nonce`, `apple`, `google`, `claims/peek`, `passkey/options`, `passkey`, `passkey/register/options`, `passkey/register`, `sign-out`; §4.5), throttled by method in the REST API's stage settings at 5 requests a second with a burst of 10, and every other route at 20 with a burst of 40 (three proxy resources: `v1/auth/{proxy+}`, `v1/{proxy+}` and `{proxy+}`, since a greedy proxy does not match a static resource's siblings; on dev, built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; AWS WAF Planned before prod, OQ-13), `/v1/chat/...`, `/v1/...` (data, GET), `PATCH /v1/records/{id}` (a correction in place, §4.10), `/v1/admin/...`, `/v1/devices`, `/v1/uploads`, and `/v1/stream` (SSE to both doors, §19.5) | `api-dev.mypaisapp.com` | `api.mypaisapp.com` |
 | Sign-in | No domain of its own: the app and the web app sign in through the api's `/v1/auth/*` routes, which check each proof and call Cognito's API; the passkeys' relying party is the dashboard's domain, and the laptop's is its own name (§4.5) | (`dashboard-dev.mypaisapp.com`) | (`dashboard.mypaisapp.com`) |
-| Dashboard | S3 + CloudFront: the web app (a SvelteKit PWA with the chat), the iOS app's `apple-app-site-association` file and the invite page; no data. CloudFront also sends `/v1/*` to the api, with caching off, so the web app and the api share one origin (Planned, MA-73, MA-144) | `dashboard-dev.mypaisapp.com` | `dashboard.mypaisapp.com` |
+| Dashboard | S3 + CloudFront: the web app (a SvelteKit PWA with the chat), the iOS app's `apple-app-site-association` file and the invite page; no data. CloudFront also sends `/v1/*` to the api, with caching off, so the web app and the api share one origin (on dev, built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; prod Planned, MA-418) | `dashboard-dev.mypaisapp.com` | `dashboard.mypaisapp.com` |
 
 The scheduled Lambdas (the price refreshers, the check-ins, the nightly
 views) have no public address. The iOS app calls `api` directly over HTTPS,
@@ -3899,7 +3922,7 @@ known string, with a planted file); and deployed settings refuse a plain-HTTP
 cookie, while no route the shipped app builds is the stub's. Tests 1, 2, 4 and 5 are built
 (`backend/tests/local/test_local_auth_modes.py`, `scripts/web_gates_selftest.sh`,
 `backend/tests/unit/test_settings.py`, `backend/tests/api/test_no_stub_route.py`);
-test 3 is Planned with dev's smoke (MA-268). As built, a table with no
+test 3, dev's smoke finding `/v1/auth/local` 404 (`scripts/smoke.py`), is built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it. As built, a table with no
 household yet also starts, and its stub sign-in answers no member until the
 seed marks it; the route reads the marker again on every sign-in; a stub
 session writes no audit row, and signing it out clears the cookie and leaves
@@ -3920,8 +3943,11 @@ role; root, or any other identity, is refused. Cognito's sign-in calls are publi
 an ordinary sign-in needs no IAM at all; only redeeming a claim does.
 
 On AWS dev, `dashboard-dev.mypaisapp.com` serves the web app and `/v1/*`
-reaches the api's Lambda through CloudFront (Planned: MA-266, MA-144, MA-73),
-and a member signs in there the same way.
+reaches the api's Lambda through CloudFront, built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it,
+and a member signs in there the same way once the owner adds dev's redirect
+URI to the Google client (`docs/backend/auth-design.md` §10 C) and seeds and
+claims dev (§10 G). The api's Lambda role reaches only the table (no `Scan`), the
+three Cognito admin calls on `mypaisa-dev-users` and dev's broker key.
 
 ### 17.4 Delivery
 
@@ -3951,10 +3977,10 @@ resource (`.claude/rules/aws-changes.md`).
 | Evals (L3 & L5) | every PR; live when it changes a prompt, a tool, a guard, the agent loop, the model routing, a kind template or the SDK; the full suite on a model-id change | T0: the recorded conversations replayed through the agent loop and its guards, and the coverage check; T1: the affected cases live in the `evals` workspace, three trials each, within $10 a run and $30 a month, a run stopped by its cap marked incomplete; T2: every case five times on the new model (§21.3; MA-246, MA-250, MA-251) |
 | Plan | every PR from this repository touching `infra/` | `terraform plan` for `infra/dev` and `infra/prod` with `ci-plan`, posted on the PR by a job that holds no AWS role; the secrets roots are planned only by the laptop (dev) and the release (prod; MA-25, MA-107) |
 | Build & image scan | merge to `main`; a PR that changes the Dockerfile, `.dockerignore` or the backend's lock (a PR, and a run started by hand on `main`, build without pushing; only a push to `main` pushes, MA-109 review R3-a9) | CI's `Images` job builds the Lambda images once, natively for `linux/arm64` on GitHub's `ubuntu-24.04-arm` runner, free and unlimited for a public repository (Arun, 24 Nov 2026: "MA-237, can we do the builds on Github ? We are public now"): the Dockerfile's `lambda` and `stream` targets, with BuildKit's layer cache; on a push to `main` it pushes each to ECR as `lambda-<sha>` and `stream-<sha>` (immutable tags, a plain single-platform manifest with no attestations, ECR Basic Scanning on push) through `mypaisa-ci-image`, and writes their digests to the run's summary and an `image-digest-<target>` artifact; a PR builds them without pushing and assumes no role; `trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed` joins on both images (MA-267); the same immutable `sha256` digest goes to both environments (MA-237, MA-347) |
-| Dev & smoke | after the build | apply dev, deploy, run `python3 scripts/smoke.py --env dev --up-to-phase <N>` (MA-268) against `api-dev` and `dashboard-dev`: verifies `/v1/health`, `/v1/health?deep=1`, OpenAPI `401` perimeter, synthetic member sign-in, `/v1/stream` SSE, a scripted chat turn, the `RunRecord`, and one unbroken trace from `api` to `sender` through the X-Ray API (§9.3, MA-232) |
-| Dev app | after dev passes (`environment: dev`, `main` only) | the web app synced to dev's dashboard bucket and its CloudFront cache cleared; the release never archives the iOS app (MA-166, Arun, 26 Nov 2026: no iOS build runs on GitHub Actions); when `ios/` changed, MyPaisa Dev is archived from the laptop with `testFlightInternalTestingOnly = true` and `ITSAppUsesNonExemptEncryption = false` (`ExportOptions-Internal.plist`; permanently locked to App Store Connect Internal Testing, `"Dev Dogfood"` group for Arun only, zero Beta App Review) and uploaded to TestFlight with the App Store Connect `.p8` API key kept on the laptop, not in GitHub; the script and where the key lives are decided in MA-167 (MA-164, MA-274) |
+| Dev & smoke | after the build | apply dev, deploy, publish the web app (Dev app, below), run `python3 scripts/smoke.py --env dev --up-to-phase <N>` (MA-268; dev runs `--up-to-phase 1` today) against `api-dev` and `dashboard-dev`: verifies `/v1/health`, `/v1/health?deep=1`, OpenAPI `401` perimeter, synthetic member sign-in, `/v1/stream` SSE, a scripted chat turn, the `RunRecord`, and one unbroken trace from `api` to `sender` through the X-Ray API (§9.3, MA-232). `--up-to-phase` and the HTTP checks are built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it: `/v1/health` 200, a `/v1` route with no session 401 with `no-store`, `/v1/auth/local` and `/docs` 404, the security headers on the dashboard, the association file served as JSON, and Cognito's fake challenge and a refused wrong answer; the rest is Planned: the stream (MA-30), the chat turn (MA-31, MA-139) and the trace (MA-232) |
+| Dev app | built by CI's Web job on a push to `main` (`.github/workflows/ci.yml`, `contents: read`, no role); fetched by the release's `web` job (`contents: read` and `actions: read` only, no environment, no secret, no `id-token`); published by the dev job (`environment: dev`, `main` only) after the apply and before the smoke, which reads it | CI's Web job builds the web app afresh on each push to `main` (`--frozen-lockfile`; `web_gates.sh --check-stub` and `--check-csp` and `release.py web-check` on that build) and uploads it as the `web-build` artifact; the release's `web` job fetches that artifact (`release.py web-fetch`), checks it again, and the dev job publishes those exact bytes before the smoke; nothing in `release.yml` installs or builds code (CodeQL's cache-poisoning rule: a privileged workflow runs no package manager on the commit). The fetch takes the `web-build` of the same CI run the release takes the lambda image digest from (for a run by hand, the newest passing CI run of a push of that commit to `main`), refuses anything but exactly one live artifact of that commit and run, and unpacks it with every path checked; a run by hand whose artifact has expired (14 days) stops and says to rerun CI's Web job on that commit. Pull requests and runs by hand of CI build and upload none. The dev job's publish (`scripts/release.py web-publish`): synced to dev's dashboard bucket, `index.html` and the service worker `no-cache`, hashed assets immutable, the association file as `application/json`, then `/` and `/index.html` invalidated (built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it); a failed smoke moves the Lambda aliases back and leaves the new web app (its rollback: MA-418); the release never archives the iOS app (MA-166, Arun, 26 Nov 2026: no iOS build runs on GitHub Actions); when `ios/` changed, MyPaisa Dev is archived from the laptop with `testFlightInternalTestingOnly = true` and `ITSAppUsesNonExemptEncryption = false` (`ExportOptions-Internal.plist`; permanently locked to App Store Connect Internal Testing, `"Dev Dogfood"` group for Arun only, zero Beta App Review) and uploaded to TestFlight with the App Store Connect `.p8` API key kept on the laptop, not in GitHub; the script and where the key lives are decided in MA-167 (MA-164, MA-274) |
 | Prod plan | after dev passes (MA-107) | `terraform plan` of `infra/prod` with `ci-plan`, before any approval: the whole plan in the run's summary with its digest, for Arun to read before he approves. The release starts only when CI passes on a push to `main` (`workflow_run`), and ships only when the commit changes something a release ships since the commit prod last ran; otherwise no job touches AWS and nothing is asked |
-| Prod & auto-rollback | after dev passes, T2 is green for the model ids it ships (§21.3), every `/mypaisa-agent/prod/*` parameter is past version 1 once the release ships a Lambda (version 1 is Terraform's placeholder; `DescribeParameters` shows the version, never the value), and Arun approves in the GitHub `prod` environment; the first run, in phase 0, applies prod's empty stack and ships no Lambda (Arun, 24 Nov 2026, MA-107) | plan `infra/prod` again with `ci-prod-deploy` and refuse it unless its digest is the one Arun read; plan `infra/prod-secrets` and refuse anything but a new parameter or a change to a parameter's tags, since any other change to an existing one sends an empty value or the placeholder over the value put by hand (the same rule holds for `infra/dev-secrets` in dev); apply prod with the exact same ECR `sha256` digests verified in dev, deploy behind each Lambda's `live` alias, and run `python3 scripts/smoke.py --env prod --up-to-phase <N>` (strictly read-only — zero synthetic writes to prod tables, `.claude/rules/aws-changes.md`): verifies `/v1/health`, `/v1/health?deep=1`, OpenAPI `401` perimeter, CloudFront headers and zero error alarms; on failure, shifts every Lambda's `live` alias back to its previous version in under five seconds, restores the S3 web manifest and alerts via SNS (MA-107, MA-268; the alias rollback and the version-1 refusal are proved on the first Lambda, MA-347); on pass, syncs the web app to prod's dashboard bucket; the release never uploads the app (MA-166), and MyPaisa (`testFlightInternalTestingOnly = true`, `"Household Beta"` Internal Group with least-privilege `Customer Support` or `Marketing` App Store Connect roles scoped strictly to `MyPaisa`, so the app stays 100% private and never enters public App Store distribution) is archived and uploaded to TestFlight from the laptop only after Arun's approval and once prod's Lambdas are live, a step Arun or the laptop script does after the release (MA-167 decides how), so a new app never meets an old api; every TestFlight build runs for 90 days (3 months) with silent in-place automatic updates preserving the Keychain and the offline store, renewed at day 60 by a rebuild from the laptop (MA-166, MA-167) and guarded by a day-60 SNS email alert from phase 0 (MA-231, joining §14.2's Admin alert router in phase 8, MA-137), a client-side `MYPAISA_BUILD_EPOCH` day-75 `itms-beta://` expiry banner from phase 0, and `GET /v1/app/minimum-version` on FastAPI from phase 1 (MA-167, MA-266, MA-274; `docs/RESEARCH.md` §8.8) |
+| Prod & auto-rollback | after dev passes, T2 is green for the model ids it ships (§21.3), every `/mypaisa-agent/prod/*` parameter is past version 1 once the release ships a Lambda (version 1 is Terraform's placeholder; `DescribeParameters` shows the version, never the value), and Arun approves in the GitHub `prod` environment; the first run, in phase 0, applies prod's empty stack and ships no Lambda (Arun, 24 Nov 2026, MA-107) | plan `infra/prod` again with `ci-prod-deploy` and refuse it unless its digest is the one Arun read; plan `infra/prod-secrets` and refuse anything but a new parameter or a change to a parameter's tags, since any other change to an existing one sends an empty value or the placeholder over the value put by hand (the same rule holds for `infra/dev-secrets` in dev); apply prod with the exact same ECR `sha256` digests verified in dev, deploy behind each Lambda's `live` alias, and run `python3 scripts/smoke.py --env prod --up-to-phase <N>` (`0` today) (strictly read-only — zero synthetic writes to prod tables, `.claude/rules/aws-changes.md`): verifies `/v1/health`, `/v1/health?deep=1`, OpenAPI `401` perimeter, CloudFront headers and zero error alarms (prod's web hosting, its web step, the alarm check and the web manifest's restore are Planned, MA-418); on failure, shifts every Lambda's `live` alias back to its previous version in under five seconds, restores the S3 web manifest and alerts via SNS (MA-107, MA-268; the alias rollback and the version-1 refusal are proved on the first Lambda, MA-347); on pass, syncs the web app to prod's dashboard bucket; the release never uploads the app (MA-166), and MyPaisa (`testFlightInternalTestingOnly = true`, `"Household Beta"` Internal Group with least-privilege `Customer Support` or `Marketing` App Store Connect roles scoped strictly to `MyPaisa`, so the app stays 100% private and never enters public App Store distribution) is archived and uploaded to TestFlight from the laptop only after Arun's approval and once prod's Lambdas are live, a step Arun or the laptop script does after the release (MA-167 decides how), so a new app never meets an old api; every TestFlight build runs for 90 days (3 months) with silent in-place automatic updates preserving the Keychain and the offline store, renewed at day 60 by a rebuild from the laptop (MA-166, MA-167) and guarded by a day-60 SNS email alert from phase 0 (MA-231, joining §14.2's Admin alert router in phase 8, MA-137), a client-side `MYPAISA_BUILD_EPOCH` day-75 `itms-beta://` expiry banner from phase 0, and `GET /v1/app/minimum-version` on FastAPI from phase 1 (MA-167, MA-266, MA-274; `docs/RESEARCH.md` §8.8) |
 | Drift & weekly CVE sweep | nightly & Monday 04:00 UTC | nightly `terraform plan` for both environments (MA-108); every Monday at 04:00 UTC, full `pip-audit`, `pnpm audit`, `trivy fs` and `trivy image` scan against `main` and the live ECR images so newly disclosed CVEs are caught even when no code changes (MA-267) |
 
 CI reaches AWS through the account's GitHub OIDC provider with its roles, four today; `ci-evals` Planned (MA-250):

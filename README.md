@@ -412,8 +412,9 @@ On the laptop the web app signs in to the local stack, never to dev. Cognito mod
 `mypaisa-local-users`, through the api's `/v1/auth/*` routes; stub mode, for automated tests on household-v5, stays on
 `http://localhost:5173` (Planned, MA-417, MA-185). Dev's Google web client lists
 `https://dashboard-dev.mypaisapp.com` and `https://local.dashboard-dev.mypaisapp.com`, each with no port, and never
-`localhost`. Deployed, the web app is `dashboard-dev.mypaisapp.com` and
-`dashboard.mypaisapp.com`, a PWA that a laptop, an iPad or a phone can install. It has the chat: anything new is
+`localhost`. Deployed, the web app is `dashboard-dev.mypaisapp.com` (built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; the owner's
+steps after the merge are in `infra/README.md`, "After PR 3 merges") and `dashboard.mypaisapp.com` (Planned,
+MA-418), a PWA that a laptop, an iPad or a phone can install. It has the chat: anything new is
 created there, and an existing figure is corrected in place on its screen, as in the app.
 
 ### 9. The seed, or the whole app on the laptop
@@ -537,7 +538,7 @@ outside AWS; MA-166, MA-167); anything that adds cost is asked about first, with
 | Lambda | `api` (the chat API, the dashboard's reads and the in-place corrections, for the app and the web app), `stream` (the SSE stream, through the Lambda Web Adapter, its own build target), `agent`, `sender` (to the open doors, by Apple push and by Web Push), `worker` (the price ingest, docs, check-ins and alerts by job type), and the Cognito broker's triggers, `mypaisa-dev-auth` and `mypaisa-dev-auth-local` (built in code, MA-109; no authorizer Lambda: `CurrentMember` checks each call inside the api), arm64 container images from one Dockerfile in ECR, a `live` alias per function |
 | API Gateway | per environment, a REST API on `api-dev.mypaisapp.com` and `api.mypaisapp.com`, which the web app reaches on its own origin through CloudFront's `/v1/*` (the sign-in routes under `/v1/auth/`, throttled by method in the stage settings, `/v1/chat/...`, `GET /v1/...`, `PATCH /v1/records/{id}` for the figures a kind marks editable, `/v1/admin/...` for admins), and the stream, `GET /v1/stream`, a route of the same REST API in API Gateway's streaming mode, through the Lambda Web Adapter (MA-229, measured by MA-195); no WebSocket API; `CurrentMember`, inside the api, checks every call and the stream (MA-75) |
 | Cognito | a user pool per environment and one for the laptop, `mypaisa-local-users`, used at sign-in only and reached only through the api's `/v1/auth/*` routes (no hosted domain). The api checks every proof itself (Apple's and Google's tokens, and passkeys, whose relying party is the dashboard's domain, or the laptop's own name); the custom-auth triggers check only the api's broker HMAC and the user's immutable anchor (built in code: `backend/src/mypaisa_agent/handlers/cognito.py`, `infra/modules/mypaisa/cognito.tf`; live on dev once the release applies it; MA-109) |
-| CloudFront + S3 | the web app on `dashboard-dev.mypaisapp.com` and `dashboard.mypaisapp.com`: the SvelteKit PWA, the iOS app's `apple-app-site-association` file and the invite page, and `/v1/*` sent to the api with caching off, so the web app and the api share one origin; the static shell holds no data (MA-73, MA-144) |
+| CloudFront + S3 | the web app on `dashboard-dev.mypaisapp.com` and `dashboard.mypaisapp.com`: the SvelteKit PWA, the iOS app's `apple-app-site-association` file and the invite page, and `/v1/*` sent to the api with caching off, so the web app and the api share one origin; the static shell holds no data (MA-73, MA-144; dev's built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; prod's Planned, MA-418) |
 | DNS | the `mypaisapp.com` zone and wildcard certificate belong to the wealth tracker's Terraform until phase 9 moves them here (MA-97); MyPaisa adds four records (`api` and `dashboard` for each environment) |
 | EventBridge Scheduler | `07:00` and `21:00` weekdays for prices; `23:30` daily; the daily check-in job; all `Europe/London` |
 | DynamoDB | on-demand tables per environment, with TTL (a request's idempotency key is kept at least 30 days; the table's TTL on `expires_at` (MA-393) clears it, built in code and live on dev once the release applies it); prod's with deletion protection and point-in-time recovery |
@@ -601,8 +602,9 @@ A secret-scanning step runs on every pull request.
 
 ### Releasing
 
-A merge to `main` builds the image once and pushes it to ECR by digest, applies dev, deploys and runs the smoke
-tests against `api-dev`; then it waits for your approval in the GitHub `prod` environment, applies prod and moves
+A merge to `main` builds the image once and pushes it to ECR by digest, and CI's Web job builds the web app once and
+uploads it; the release builds nothing: it applies dev, deploys, publishes that web app to dev's site bucket and clears its CloudFront cache, and runs the smoke tests against `dashboard-dev` and `api-dev` (the
+web step and the smoke's HTTP checks built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it); then it waits for your approval in the GitHub `prod` environment, applies prod and moves
 each function's `live` alias to the new version. A failed smoke test moves the alias back on its own. To roll back
 by hand, re-run the release workflow for the previous commit; prod is never applied from a laptop.
 

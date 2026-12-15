@@ -51,8 +51,8 @@ class RequestGuard:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        if _versioned(scope["path"]):
-            send = _no_store(send)
+        if versioned(scope["path"]):
+            send = no_store(send)
         refusal = self._refusal(scope)
         if refusal is not None:
             await refusal(scope, receive, send)
@@ -81,11 +81,15 @@ def install(app: FastAPI, settings: Settings) -> None:
     app.add_exception_handler(SessionEndedError, _ending_session(settings))
 
 
-def _versioned(path: str) -> bool:
+def versioned(path: str) -> bool:
+    """Whether `path` is under `/v1`."""
     return path == VERSIONED or path.startswith(f"{VERSIONED}/")
 
 
-def _no_store(send: Send) -> Send:
+def no_store(send: Send) -> Send:
+    """`send`, with `Cache-Control: no-store` set on the answer's start, replacing any value. `api/middleware.py`'s
+    outermost layer uses it too, for the answers made outside this guard (Starlette's own 500)."""
+
     async def sending(message: Message) -> None:
         if message["type"] == "http.response.start":
             MutableHeaders(scope=message)["Cache-Control"] = NO_STORE

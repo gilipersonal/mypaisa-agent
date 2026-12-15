@@ -9,26 +9,46 @@ and the parity gate pass their own.
 Since MA-75 and MA-185 (docs/backend/auth-design.md §5.1, §5.4): every request passes `api/origin.py`'s guard (the
 exact Origin and JSON on every write, `no-store` under `/v1`); the sign-in routes are `/v1/auth/...`; and `/docs` and
 `/openapi.json` are served only where `environment` is local [S4]. The container's start steps (reading the broker key
-from SSM, checking the admin calls' caller) run once as the app starts, in order, and one that fails stops the start.
+from SSM, checking the admin calls' caller) run once as the app starts, in order, and one that fails stops the start;
+on Lambda, Mangum runs them as each invocation starts, and once done they return at once (`handlers/api.py`).
 No route `/v1/auth/local` is ever built here, in any environment: the laptop's stub sign-in is mounted beside the local
 app alone (§6.4, planted test 5).
 
-The Lambda handlers (`api` on Mangum, `stream` on Uvicorn behind the Lambda Web Adapter), the correlation
-middleware and OpenTelemetry arrive with MA-266; they wrap this app, they do not change it.
+Since MA-266 (§7 step 4): every answer, 2xx to 5xx, carries `x-request-id` and `x-mypaisa-trace-id`, and each request
+is a span named for its route template, through `tracer_provider` (else `api/middleware.py`'s `tracer_provider()`);
+FastAPI's own telemetry is off, so nothing is traced twice and no request body reaches a span processor. The api's
+Lambda handler, `handlers/api.py`, puts Mangum over this app; the stream's comes with MA-30.
 """
 
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from typing import Final
 
 from fastapi import FastAPI
+from fastapi.telemetry import TelemetryConfig
+from opentelemetry.trace import TracerProvider
 
-from mypaisa_agent.api import origin, problems
+from mypaisa_agent.api import middleware, origin, problems
 from mypaisa_agent.api.container import Container, build_container
 from mypaisa_agent.api.routers import assets, auth, health, members, wealth
 from mypaisa_agent.core.config import Settings, get_settings
 
+# FastAPI's own OpenTelemetry, off: the spans are OpenTelemetry's FastAPI instrumentation's (`api/middleware.py`)
+NO_NATIVE_TELEMETRY: Final[TelemetryConfig] = {
+    "tracing": False,
+    "metrics": False,
+    "logs": False,
+    "operation_spans": False,
+    "auto_configure": False,
+}
 
-def create_app(settings: Settings | None = None, container: Container | None = None) -> FastAPI:
+
+def create_app(
+    settings: Settings | None = None,
+    container: Container | None = None,
+    *,
+    tracer_provider: TracerProvider | None = None,
+) -> FastAPI:
     settings = settings or get_settings()
     ports = container or build_container(settings)
 
@@ -46,11 +66,13 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         redoc_url=None,
         openapi_url="/openapi.json" if show_docs else None,
         lifespan=lifespan,
+        telemetry=NO_NATIVE_TELEMETRY,
     )
     app.state.settings = settings  # the one Settings every dependency reads (api/deps.py)
     app.state.container = ports  # the ports, and the readiness probes
     problems.install(app)
     origin.install(app, settings)
+    middleware.install(app, tracer_provider or middleware.tracer_provider())
     app.include_router(health.router)
     app.include_router(wealth.router)
     app.include_router(assets.router)

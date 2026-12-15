@@ -392,7 +392,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Plumbing only. The rich message and cards it streams are drawn on iOS (iPhone chat \u00b7 iPhone \u00b7 Chat home, MA-36) and on the web (Web v4 \u00b7 Shell and chat \u00b7 Web \u00b7 Chat beside Overview). MA-231 (24 Nov 2026): the story that makes the API passes its id to the module (api_id), and the api's 5xx and latency alarms and dashboard widgets appear; its stage writes the access log to mypaisa-<env>-api-access."
+      "notes": "Plumbing only. The rich message and cards it streams are drawn on iOS (iPhone chat \u00b7 iPhone \u00b7 Chat home, MA-36) and on the web (Web v4 \u00b7 Shell and chat \u00b7 Web \u00b7 Chat beside Overview). MA-231 (24 Nov 2026): the api's 5xx and latency alarms and dashboard widgets appear with the API; since PR 3 (MA-144, 15 Dec 2026) the module has no api_id: they stand wherever web_hosting makes the REST API, on its metrics (5XXError and Latency by ApiName and Stage), and its stage writes the access log to mypaisa-<env>-api-access."
     },
     {
       "key": "MA-31",
@@ -2105,7 +2105,17 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Moved to phase 1 by MA-161: the chat needs it from the start. It hosts pages others draw: the invite page on a device without the app is listed undrawn on MA-32, and the web app's pages are MA-183 to MA-185's. MA-194 created web/static/.well-known/apple-app-site-association as an empty placeholder; MA-73 fills applinks and webcredentials, and its CloudFront response headers send frame-ancestors, HSTS and the CSP a meta tag cannot carry. MA-301 (23 Nov 2026): a browser joins, so the page this site serves for a join link is the web app's join page. Settled: Dev's web origin: same origin through CloudFront (/v1/* on dashboard-dev) (Arun, 13 Dec 2026: \"Accept all\"), OQ-2. Settled: If the account's certificate does not cover *.mypaisapp.com: a MyPaisa certificate, if the plan shows it is needed (Arun, 13 Dec 2026: \"Accept all\"), OQ-18."
+      "notes": "Moved to phase 1 by MA-161: the chat needs it from the start. It hosts pages others draw: the invite page on a device without the app is listed undrawn on MA-32, and the web app's pages are MA-183 to MA-185's. MA-194 created web/static/.well-known/apple-app-site-association as an empty placeholder; MA-73 serves it, MA-162 fills applinks and webcredentials (moved by PR 3's contract, 15 Dec 2026), and MA-73's CloudFront response headers send frame-ancestors, HSTS and the CSP a meta tag cannot carry. MA-301 (23 Nov 2026): a browser joins, so the page this site serves for a join link is the web app's join page. Settled: Dev's web origin: same origin through CloudFront (/v1/* on dashboard-dev) (Arun, 13 Dec 2026: \"Accept all\"), OQ-2. Settled: If the account's certificate does not cover *.mypaisapp.com: a MyPaisa certificate, if the plan shows it is needed (Arun, 13 Dec 2026: \"Accept all\"), OQ-18. PR 3 (15 Dec 2026) built in code, for dev alone, CloudFront on dashboard-dev.mypaisapp.com behind the module's web_hosting flag (set only in infra/dev/main.tf): the site bucket through an origin access control, /v1/* to api-dev with caching off, the CloudFront Function for page paths, and the response headers policy, with Cross-Origin-Opener-Policy: same-origin settled here (Google's popup went with MA-426); the zone and the certificate (by its name, mypaisapp.com, carrying *.mypaisapp.com) are looked up, never managed, and the plan fails closed if none is issued; WAF not made (trivy AWS-0011 accepted in infra/.trivyignore on OQ-13); live on dev once the release applies it. It left prod's web hosting (MA-418) and the association file's applinks and webcredentials, which MA-162 fills (the file is served as JSON now, still empty).",
+      "code": [
+        "infra/modules/mypaisa/site*.tf",
+        "infra/modules/mypaisa/site/**",
+        "infra/modules/mypaisa/variables.tf",
+        "infra/modules/mypaisa/outputs.tf",
+        "infra/dev/main.tf",
+        "infra/modules/mypaisa/dns.tf",
+        "infra/modules/mypaisa/s3.tf",
+        "infra/.trivyignore"
+      ]
     },
     {
       "key": "MA-74",
@@ -4150,7 +4160,14 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Settled: Dev's web origin: same origin through CloudFront (/v1/* on dashboard-dev); api-dev stays for the iOS app (Arun, 13 Dec 2026: \"Accept all\"), OQ-2. A REST API, since only REST APIs stream (MA-229). Settled: AWS WAF on /v1/auth/* (about $5 a month, +$1 a rule) or API Gateway's method throttling in the REST API's stage settings (free): throttling now; WAF looked at again before prod (Arun, 13 Dec 2026: \"Accept all\"), OQ-13. Settled: If the account's certificate does not cover *.mypaisapp.com: a MyPaisa certificate for dashboard-dev and api-dev, validation records in the tracker's zone, if the plan shows it is needed (Arun, 13 Dec 2026: \"Accept all\"), OQ-18."
+      "notes": "Settled: Dev's web origin: same origin through CloudFront (/v1/* on dashboard-dev); api-dev stays for the iOS app (Arun, 13 Dec 2026: \"Accept all\"), OQ-2. A REST API, since only REST APIs stream (MA-229). Settled: AWS WAF on /v1/auth/* (about $5 a month, +$1 a rule) or API Gateway's method throttling in the REST API's stage settings (free): throttling now; WAF looked at again before prod (Arun, 13 Dec 2026: \"Accept all\"), OQ-13. Settled: If the account's certificate does not cover *.mypaisapp.com: a MyPaisa certificate for dashboard-dev and api-dev, validation records in the tracker's zone, if the plan shows it is needed (Arun, 13 Dec 2026: \"Accept all\"), OQ-18. PR 3 (15 Dec 2026) built in code, for dev alone, the api Lambda mypaisa-dev-api and its role, the REST API mypaisa-dev-api with three proxy resources, v1/auth/{proxy+} throttled at 5 a second (burst 10) and v1/{proxy+} and {proxy+} at 20 (burst 40), its access log and API Gateway's logging role mypaisa-dev-api-gateway-logs (the account setting is one per region, so prod's hosting, MA-418, needs its own), and the regional custom domain api-dev.mypaisapp.com with the execute-api endpoint off; the api's alarms read the REST API's metrics; live on dev once the release applies it. It left prod's api (MA-418), AWS WAF before prod (OQ-13) and the iOS Dev scheme that will call api-dev (MA-165).",
+      "code": [
+        "infra/modules/mypaisa/api*.tf",
+        "infra/modules/mypaisa/observability.tf",
+        "infra/modules/mypaisa/dashboard.tf",
+        "scripts/infra_guard_check.py",
+        "scripts/infra_gates.sh"
+      ]
     },
     {
       "key": "MA-145",
@@ -11662,7 +11679,34 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Filed from MA-265 (28 Oct 2026): handlers/api on FastAPI behind Mangum and handlers/stream on FastAPI behind Uvicorn and the Lambda Web Adapter 1.1; CorrelationMiddleware binding trace_id, span_id, request_id, client_message_id and run_id and echoing x-mypaisa-trace-id and x-request-id; opentelemetry-instrumentation-fastapi setting http.route on every span; and openapi-typescript generating web/src/lib/api-types.d.ts from app.openapi(). Build time is covered by MA-195, MA-31, MA-30 and MA-232. MA-274 (29 Oct 2026): also serves GET /v1/app/minimum-version with latest build metadata from Phase 1 for MA-167's hard minimum-version update prompt. MA-387 (10 Dec 2026): with the first handler, the local stack gains a profile that runs the lambda image under the Lambda Runtime Interface Emulator its AWS base carries (scripts/local/compose.yaml), and the local app is instrumented so its spans reach the local OpenTelemetry Collector and Jaeger."
+      "notes": "Filed from MA-265 (28 Oct 2026): handlers/api on FastAPI behind Mangum and handlers/stream on FastAPI behind Uvicorn and the Lambda Web Adapter 1.1; CorrelationMiddleware binding trace_id, span_id, request_id, client_message_id and run_id and echoing x-mypaisa-trace-id and x-request-id; opentelemetry-instrumentation-fastapi setting http.route on every span; and openapi-typescript generating web/src/lib/api-types.d.ts from app.openapi(). Build time is covered by MA-195, MA-31, MA-30 and MA-232. MA-274 (29 Oct 2026): also serves GET /v1/app/minimum-version with latest build metadata from Phase 1 for MA-167's hard minimum-version update prompt. MA-387 (10 Dec 2026): with the first handler, the local stack gains a profile that runs the lambda image under the Lambda Runtime Interface Emulator its AWS base carries (scripts/local/compose.yaml), and the local app is instrumented so its spans reach the local OpenTelemetry Collector and Jaeger. PR 3 (15 Dec 2026) built in code, for dev alone, the api's Lambda handler (Mangum over create_app(), handlers/api.py), Mangum with lifespan on, so the broker key load runs on a cold start and a failed load fails the invocation closed (test_api_handler.py); the correlation middleware putting x-request-id (from the Lambda event, then one safe x-amzn-requestid, else fresh, never the viewer's own) and x-mypaisa-trace-id on every response, 2xx to 5xx and Starlette's own 500 included, with no-store under /v1 (api/middleware.py, test_correlation.py); the claim's Cognito admin calls on dev and prod as the Lambda's own role, with no caller check (api/container.py, gateways/cognito.py); and the Dockerfile's check that the handler imports; spans are recorded per route template but exported nowhere until MA-232; live on dev once the release applies it. It left the stream handler and GET /v1/stream (MA-30), GET /v1/app/minimum-version (MA-167), the chat routes (MA-31, MA-139) and the end-to-end X-Ray round trip (MA-232).",
+      "code": [
+        "backend/src/mypaisa_agent/handlers/api.py",
+        "backend/src/mypaisa_agent/api/middleware.py",
+        "backend/src/mypaisa_agent/api/app.py",
+        "backend/tests/unit/test_api_handler.py",
+        "Dockerfile",
+        "backend/src/mypaisa_agent/api/origin.py",
+        "backend/src/mypaisa_agent/api/container.py",
+        "backend/src/mypaisa_agent/gateways/cognito.py",
+        "backend/src/mypaisa_agent/handlers/__init__.py",
+        "backend/tests/api/test_correlation.py",
+        "backend/tests/api/test_auth_routes.py",
+        "backend/tests/unit/test_gateways_cognito.py",
+        "infra/modules/mypaisa/api*.tf",
+        "infra/modules/mypaisa/site*.tf",
+        "infra/modules/mypaisa/site/**",
+        "infra/modules/mypaisa/dns.tf",
+        "infra/modules/mypaisa/observability.tf",
+        "infra/modules/mypaisa/dashboard.tf",
+        "infra/modules/mypaisa/variables.tf",
+        "infra/modules/mypaisa/outputs.tf",
+        "infra/modules/mypaisa/s3.tf",
+        "infra/dev/main.tf",
+        "infra/.trivyignore",
+        "backend/CLAUDE.md",
+        "infra/README.md"
+      ]
     },
     {
       "key": "MA-267",
@@ -11698,7 +11742,13 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Filed from MA-272 (28 Oct 2026): scripts/smoke.py --env dev|prod --up-to-phase N runs full synthetic round-trip and X-Ray trace assertions in dev and strictly read-only health, auth-perimeter and CloudWatch alarm checks in prod (never writing synthetic rows to prod tables, .claude/rules/aws-changes.md), triggering <5s Lambda live alias and CloudFront rollback on failure. Build time is covered by MA-107 and MA-232. MA-107 (24 Nov 2026) built scripts/smoke.py's base: the stack's read-only checks (the table, the buckets and the parameters, by describe, get and list calls only, refusing any other), --force-fail for the test runs, and the alias rollback in scripts/release.py. This story adds --up-to-phase and the api's checks: health, the 401 perimeter, the stream, the chat turn and the X-Ray trace."
+      "notes": "Filed from MA-272 (28 Oct 2026): scripts/smoke.py --env dev|prod --up-to-phase N runs full synthetic round-trip and X-Ray trace assertions in dev and strictly read-only health, auth-perimeter and CloudWatch alarm checks in prod (never writing synthetic rows to prod tables, .claude/rules/aws-changes.md), triggering <5s Lambda live alias and CloudFront rollback on failure. Build time is covered by MA-107 and MA-232. MA-107 (24 Nov 2026) built scripts/smoke.py's base: the stack's read-only checks (the table, the buckets and the parameters, by describe, get and list calls only, refusing any other), --force-fail for the test runs, and the alias rollback in scripts/release.py. This story adds --up-to-phase and the api's checks: health, the 401 perimeter, the stream, the chat turn and the X-Ray trace. PR 3 (15 Dec 2026) built in code, for dev alone, the web app's path to dev (CI's Web job builds it afresh on each push to main and uploads it as the web-build artifact after web_gates.sh --check-stub and --check-csp and release.py web-check; the release's web job fetches that artifact with release.py web-fetch, checks it again, and installs or builds nothing, after CodeQL's cache-poisoning rule) and the dev job's publish of those bytes before the smoke (release.py web-publish: sync with cache headers by file, invalidation of / and /index.html; a failed smoke rolls back the aliases and leaves the web app), and scripts/smoke.py's --up-to-phase (1 on dev, 0 on prod) and HTTP checks through dashboard-dev and api-dev (/v1/health 200, a /v1 route with no session 401 with no-store, /v1/auth/local and /docs 404, the security headers, the association file as JSON, Cognito's fake challenge and a refused wrong answer); live on dev once the release applies it. It left the stream, chat-turn and X-Ray checks (MA-30, MA-31, MA-232), prod's web step, the web manifest's rollback and the alarm check (MA-418).",
+      "code": [
+        "scripts/smoke.py",
+        ".github/workflows/release.yml",
+        ".github/workflows/ci.yml",
+        "scripts/release.py"
+      ]
     },
     {
       "key": "MA-269",
