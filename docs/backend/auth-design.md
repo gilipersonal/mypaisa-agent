@@ -1305,7 +1305,7 @@ lets a page in any more"); what is kept; Home's five cards hidden by `hideWaitin
    - the module's `api_id` is gone: the api's 5xx and latency alarms and widgets stand wherever `web_hosting` makes
      the REST API, on its metrics (`5XXError`, `Latency`, by `ApiName` and `Stage`);
    - API Gateway's logging role, `mypaisa-dev-api-gateway-logs`, is named in the account's API Gateway settings and
-     made by dev's root alone (`owns_account_observability`); it carries AWS's `AmazonAPIGatewayPushToCloudWatchLogs` and nothing else (API Gateway's UpdateAccount refused a narrower inline policy on dev's first release, MA-428); it is trusted by API Gateway alone, dev's boundary keeps it out of every prod log group, and with execution logs off API Gateway writes with it only `mypaisa-dev-api-access`. The setting is
+     made by dev's root alone (`owns_account_observability`); it carries AWS's `AmazonAPIGatewayPushToCloudWatchLogs` and nothing else (API Gateway's UpdateAccount refused a narrower inline policy on dev's first release, MA-428); that policy lets it create and write any log group and read and filter log events in the account; it is trusted by API Gateway alone, dev's boundary keeps it out of every prod log group, and with execution logs off API Gateway writes with it only `mypaisa-dev-api-access`. The setting is
      one per account and region, so prod's hosting (MA-418) needs its own answer;
    - the response headers policy is on `/v1/*` too; HSTS lasts two years without `includeSubDomains`; the
      `Permissions-Policy` also turns off camera, microphone, geolocation, payment and usb;

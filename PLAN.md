@@ -1242,6 +1242,14 @@ arrives from phase 2.
   and the chat column keeps its 1 px border outside its width, as the
   board's content-box CSS draws it; measured against the board at 1440,
   1280 and 390.
+- **Dev's release finishes (MA-428, bug):** API Gateway's logging role
+  carries AWS's managed push-to-CloudWatch policy, which UpdateAccount
+  requires, and the sign-in routes' method setting names its resource path
+  escaped with `~1`, which UpdateStage requires; the infra gate holds both.
+- **A claim for a missing member reads as one (MA-429, bug):** the identity
+  link's refusal names the cause of the condition that failed, so a claim
+  for a member who is gone never reads as a used claim; seen once as a
+  flaky integration test on #227's CI.
 - **Activity at every door (MA-196, `ARCHITECTURE.md` §9):** a list of runs
   and one run's detail: its trigger, its steps, each tool call with its time,
   what it proposed, its tokens and its cost, every figure from the
@@ -1573,7 +1581,8 @@ maths arrives.
   asker's role (`ARCHITECTURE.md` §4.5, §11); masking every other read is
   MA-396's. Then H2 (a
   correction in place, for real: MA-28, MA-74), H3 (live prices and rates:
-  MA-22) and H4 (Home on dev in AWS: MA-266, MA-347, MA-109, MA-75, MA-144).
+  MA-22) and H4 (Home on dev in AWS: MA-266, MA-347, MA-109, MA-75, MA-144,
+  and MA-428, the two refusals that stopped dev's first releases).
 - **Kind specs and the draft tools (MA-197, `ARCHITECTURE.md` §7).** A
   versioned kind spec holds its fields (typed; required, optional or derived;
   editable or not), its valuation method, the events it accepts, its
@@ -2679,7 +2688,7 @@ How the dates are worked out:
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 82.5 (and 3 of yours) | 66 | Mon 2 Nov 2026 | Wed 10 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 124 (and 0.5 of yours) | 100 | Thu 11 Feb 2027 | Tue 6 Jul 2027 |
+| 1 Talk: sign in and chat with the agent at every door | 124.5 (and 0.5 of yours) | 100 | Thu 11 Feb 2027 | Tue 6 Jul 2027 |
 | 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Wed 7 Jul 2027 | Fri 8 Oct 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Mon 11 Oct 2027 | Fri 29 Oct 2027 |
 | 4 Debts and check-ins | 19 | 16 | Mon 1 Nov 2027 | Mon 22 Nov 2027 |

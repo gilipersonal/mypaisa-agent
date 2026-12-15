@@ -77,7 +77,7 @@ here, and the plan fails closed if no such certificate is issued.
     `mypaisa-dev-api-access`, the regional custom domain `api-dev.mypaisapp.com` with its Route 53 alias (`dns.tf`),
     and the execute-api endpoint off;
   - API Gateway's logging role `mypaisa-dev-api-gateway-logs` (`api.tf`), named in the account's API Gateway
-    settings and made by dev's root alone (`owns_account_observability`); it carries AWS's `AmazonAPIGatewayPushToCloudWatchLogs` and nothing else (API Gateway's UpdateAccount refused a narrower inline policy on dev's first release, MA-428); it is trusted by API Gateway alone, dev's boundary keeps it out of every prod log group, and with execution logs off API Gateway writes with it only `mypaisa-dev-api-access`.
+    settings and made by dev's root alone (`owns_account_observability`); it carries AWS's `AmazonAPIGatewayPushToCloudWatchLogs` and nothing else (API Gateway's UpdateAccount refused a narrower inline policy on dev's first release, MA-428); that policy lets it create and write any log group and read and filter log events in the account; it is trusted by API Gateway alone, dev's boundary keeps it out of every prod log group, and with execution logs off API Gateway writes with it only `mypaisa-dev-api-access`.
     That setting is one per account and region, so prod's hosting (MA-418) needs its own answer;
   - CloudFront for `dashboard-dev.mypaisapp.com` (`site.tf`; `site/`, the CloudFront Function and its Node test): the
     site bucket through an origin access
@@ -233,7 +233,9 @@ infra/scripts/tf.sh dev apply dev.tfplan
 `.trivyignore`, each with its reason), the guard check's selftest, that every image function's handler is imported by
 the Dockerfile's build check and sets no OpenTelemetry wrapper the image does not carry
 (`scripts/infra_guard_check.py image`), that every metric alarm the composite alarm names carries
-`create_before_destroy`, so removing one never stops a release (`scripts/infra_guard_check.py alarms`, MA-423), and that
+`create_before_destroy`, so removing one never stops a release, and that every API Gateway method setting names `*/*` or
+its resource path escaped with `~1`, which UpdateStage requires for a nested resource (`scripts/infra_guard_check.py
+alarms`, MA-423, MA-428), and that
 `tf.sh` refuses what it must. Since PR 3 it also runs the CloudFront Function's test
 (`modules/mypaisa/site/viewer_request.test.js`), so it needs `node`.
 
