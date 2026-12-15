@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 154,
-   "sha256": "de6a96786b4e55b2e3e0bf4138daf89e0bcbc78b186e1342af44439d7fcf0214",
-   "source_sha256": "de6a96786b4e55b2e3e0bf4138daf89e0bcbc78b186e1342af44439d7fcf0214",
+   "version": 155,
+   "sha256": "fbdb061e1910a9ac1e40d64e966db9aaa1b092c76a5c8aa263be056a8c3cf284",
+   "source_sha256": "fbdb061e1910a9ac1e40d64e966db9aaa1b092c76a5c8aa263be056a8c3cf284",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -20,9 +20,9 @@
   "roadmap": {
    "id": "197112",
    "title": "Roadmap: the journey from phase 0 to phase 15",
-   "version": 66,
-   "sha256": "3e62068946ba7a740ae38d113f7cd8ffbe77126bec6100ad1a367acd519777a6",
-   "source_sha256": "3e62068946ba7a740ae38d113f7cd8ffbe77126bec6100ad1a367acd519777a6",
+   "version": 67,
+   "sha256": "8df1d1aed046aa6a550e68974de35d1dfd5d53d0ef88e98c35d957591cc291d0",
+   "source_sha256": "8df1d1aed046aa6a550e68974de35d1dfd5d53d0ef88e98c35d957591cc291d0",
    "readback_sha256": "c1af4fe1e83cdc430d6724e3b8a49170fee546fb7d4b3db7bc579101e7216b92",
    "readback_source_sha256": "3e62068946ba7a740ae38d113f7cd8ffbe77126bec6100ad1a367acd519777a6",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 107,
-   "sha256": "6dd5ca893ce93c065b026458a636a303484c31c158f59ead49dfd778e3a975e9",
-   "source_sha256": "6dd5ca893ce93c065b026458a636a303484c31c158f59ead49dfd778e3a975e9",
+   "version": 108,
+   "sha256": "2fc2ff1df73189418e6ffcec463fcbd6fbf31a85d4985ef7e79816b57a7d0e51",
+   "source_sha256": "2fc2ff1df73189418e6ffcec463fcbd6fbf31a85d4985ef7e79816b57a7d0e51",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -97,9 +97,9 @@
   "phase-01": {
    "id": "327939",
    "title": "Phase 1 · Talk: sign in and chat with the agent at every door",
-   "version": 63,
-   "sha256": "5acd02d4e9d5f4c028e233b68e0bcdbf5d079aeab9f98648c17ff8a82947d89a",
-   "source_sha256": "5acd02d4e9d5f4c028e233b68e0bcdbf5d079aeab9f98648c17ff8a82947d89a",
+   "version": 64,
+   "sha256": "818eed1f58652b60c8261ba9b861c0bb33bcb868187027b6ddb0b57b20f8a0ca",
+   "source_sha256": "818eed1f58652b60c8261ba9b861c0bb33bcb868187027b6ddb0b57b20f8a0ca",
    "readback_sha256": "7a9a72845b433d9d61a4c537cbac60a53b90fb8ac0e7b42102079736f9af6150",
    "readback_source_sha256": "b886bbe28c9115eb4f8aa76f254be5887563fc21a975adb725ae09a629271550",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 78,
-   "sha256": "fcf8cc5e5acc1fc729b16411bf70afbffa3ba69d3f58219593921930cc9c2b89",
-   "source_sha256": "fcf8cc5e5acc1fc729b16411bf70afbffa3ba69d3f58219593921930cc9c2b89",
+   "version": 79,
+   "sha256": "6216e088c23fc0ec7216183b44600806740bf74a76878a549e9050e66d16fb20",
+   "source_sha256": "6216e088c23fc0ec7216183b44600806740bf74a76878a549e9050e66d16fb20",
    "readback_sha256": "eb0b9ecda929f2a7acc6520a8fcf4163ad1590b9a97c051d5937ef6b9bda1d58",
    "readback_source_sha256": "3291058ab4f20329f1f00582937eb9c4860138dbb5956fec0e2fd82e515a3386",
    "readback_ok": true,
@@ -119,9 +119,9 @@
   "phase-03": {
    "id": "327959",
    "title": "Phase 3 · Deposits, policies and four currencies",
-   "version": 48,
-   "sha256": "2f5e207fc1a1c21704af271b76c8423a3d19c97c4ec6f4d08a1ac637592b04e3",
-   "source_sha256": "2f5e207fc1a1c21704af271b76c8423a3d19c97c4ec6f4d08a1ac637592b04e3",
+   "version": 49,
+   "sha256": "42d5d96b7756ab37c1b69ad50f64db746bebb2c57607a0bf5d0bfd4105a897b9",
+   "source_sha256": "42d5d96b7756ab37c1b69ad50f64db746bebb2c57607a0bf5d0bfd4105a897b9",
    "readback_sha256": "cc765f81d558074c705ed65dfdee8df30d4ebd030a8c35cba3da2abda2c94546",
    "readback_source_sha256": "d45c66e9ee893d2988b1689ef49306827d8f1f00ebad7ff643ad1ee176a8094c",
    "readback_ok": true,
@@ -130,9 +130,9 @@
   "phase-04": {
    "id": "66085",
    "title": "Phase 4 · Debts and check-ins",
-   "version": 47,
-   "sha256": "22d56aca6130d5a661bd9bd53616f820f14603c1fdcf15b4cffbedefe00052e7",
-   "source_sha256": "22d56aca6130d5a661bd9bd53616f820f14603c1fdcf15b4cffbedefe00052e7",
+   "version": 48,
+   "sha256": "df8b5d1c90e09d394438dbbb135d17feb5c495813f29ac9c410703fb2b3944c7",
+   "source_sha256": "df8b5d1c90e09d394438dbbb135d17feb5c495813f29ac9c410703fb2b3944c7",
    "readback_sha256": "aeb236d5723d426d993860a85c44e5f727755a8099fa0c5c23c7b17b95592d9c",
    "readback_source_sha256": "55e9a89fe799ec197dba41a22c6d582ef33dc98697102a802d2aa86953c0edad",
    "readback_ok": true,
@@ -141,9 +141,9 @@
   "phase-05": {
    "id": "327979",
    "title": "Phase 5 · Investments, priced",
-   "version": 49,
-   "sha256": "1051c7f0acb7cff619c051e75854a4270b3110641262e7de7859b8c38f955a5d",
-   "source_sha256": "1051c7f0acb7cff619c051e75854a4270b3110641262e7de7859b8c38f955a5d",
+   "version": 50,
+   "sha256": "d9f2db96694449fcbc0613c31256bb6e65e925357e265cae67b44395f3f1be76",
+   "source_sha256": "d9f2db96694449fcbc0613c31256bb6e65e925357e265cae67b44395f3f1be76",
    "readback_sha256": "93397fcb8e850483818490519b9bde73f43c71a9350fc743d81ea9182eb283c0",
    "readback_source_sha256": "f7a930b6b750779731a142e00e659e39faaa5725be093f3b06912ea461107906",
    "readback_ok": true,
@@ -152,9 +152,9 @@
   "phase-06": {
    "id": "66105",
    "title": "Phase 6 · Budget: statements and monthly check-ins",
-   "version": 44,
-   "sha256": "6789459b24d12b5bb78c1f63ab947c3dcbc55fe101fdfafa23ba1c8729baefac",
-   "source_sha256": "6789459b24d12b5bb78c1f63ab947c3dcbc55fe101fdfafa23ba1c8729baefac",
+   "version": 45,
+   "sha256": "6a77dfa00a73cf9d6eb8c95d2d1fbd5083feea9ad509fd21dcf4a601d6d15c40",
+   "source_sha256": "6a77dfa00a73cf9d6eb8c95d2d1fbd5083feea9ad509fd21dcf4a601d6d15c40",
    "readback_sha256": "c3cf48aa6b12a712167406be8ddf7fdb597b4e48159f19ad375f0a1c6fab305e",
    "readback_source_sha256": "934aa41d4b00c20a309c9f7918b1f2d2bf59276558cd3044c82bc7ff5e40336c",
    "readback_ok": true,
@@ -163,9 +163,9 @@
   "phase-07": {
    "id": "197193",
    "title": "Phase 7 · Projection",
-   "version": 54,
-   "sha256": "cb8b671752dec47bef4023309906afff073f51af844121ef812e676a165c6fef",
-   "source_sha256": "cb8b671752dec47bef4023309906afff073f51af844121ef812e676a165c6fef",
+   "version": 55,
+   "sha256": "77319e09c13a58c796e4b482c92da21cf4fcc8d383764eb8a6c28da536189f7c",
+   "source_sha256": "77319e09c13a58c796e4b482c92da21cf4fcc8d383764eb8a6c28da536189f7c",
    "readback_sha256": "c516d1c87e7772f6d82d0a5be98af33d9cbc41db32f5a35b71b11589796a26dc",
    "readback_source_sha256": "c228c1f7ebb416d6b13e5aac5b61d9bc2680c80705c2fe8fcb6cd606b028fd76",
    "readback_ok": true,
@@ -174,9 +174,9 @@
   "phase-08": {
    "id": "294962",
    "title": "Phase 8 · Audit, search and the Admin center at every door",
-   "version": 55,
-   "sha256": "64b1e2f3a74740005869bc8ffd0d84d15bd0e5b8339352bd4e6ef79f5d3d3e12",
-   "source_sha256": "64b1e2f3a74740005869bc8ffd0d84d15bd0e5b8339352bd4e6ef79f5d3d3e12",
+   "version": 56,
+   "sha256": "516b84a33b1558ac17eed9c089df3806b5db783572855dc74fb0cb0edfd0be69",
+   "source_sha256": "516b84a33b1558ac17eed9c089df3806b5db783572855dc74fb0cb0edfd0be69",
    "readback_sha256": "4ce3b122d42f156245bcd436da36ba9bda66792fcea386de27b1168c1c722918",
    "readback_source_sha256": "9d889a036c55de16d0e7c2af4d667f05bb757c309b20ed962d053e1f72b2b4bf",
    "readback_ok": true,
@@ -185,9 +185,9 @@
   "phase-09": {
    "id": "197213",
    "title": "Phase 9 · The whole dashboard, and the old wealth tracker retired",
-   "version": 48,
-   "sha256": "50e8263599f25d640548393cadcd6e58a89a50cca83891877461f1f2b222e98f",
-   "source_sha256": "50e8263599f25d640548393cadcd6e58a89a50cca83891877461f1f2b222e98f",
+   "version": 49,
+   "sha256": "e9c33f3c057fe5a072a46af06db14236c27dc5a3fcfbc5db5d5f9a50c1a9df30",
+   "source_sha256": "e9c33f3c057fe5a072a46af06db14236c27dc5a3fcfbc5db5d5f9a50c1a9df30",
    "readback_sha256": "4bb70e75353287613e636ed9247c876e85fb13c63b738ba8d8a5b05623c9278d",
    "readback_source_sha256": "35a060236ca850189ba96d89784a91328d834bfda5f6ed17796914e279e365fd",
    "readback_ok": true,
@@ -196,9 +196,9 @@
   "phase-10": {
    "id": "294982",
    "title": "Phase 10 · Alerts, charts and the Claude client",
-   "version": 42,
-   "sha256": "e212b13858164ac4b6bb5d74504bc8edbe28c512dddc208f5844ed44382633e1",
-   "source_sha256": "e212b13858164ac4b6bb5d74504bc8edbe28c512dddc208f5844ed44382633e1",
+   "version": 43,
+   "sha256": "679d372e30acaa83b89e1cbe0195f7c5436de7fb6e72ce3834c1ae5e3dfb89fe",
+   "source_sha256": "679d372e30acaa83b89e1cbe0195f7c5436de7fb6e72ce3834c1ae5e3dfb89fe",
    "readback_sha256": "d833522197d784838f262164f0d66488b47ca676983c9e6ba06438dbb2133ad2",
    "readback_source_sha256": "9f059ec8de5db718ecd6fc9b6b0c9ba08ed2c732abc5325a7ab63429ec7d5dea",
    "readback_ok": true,
@@ -207,9 +207,9 @@
   "phase-11": {
    "id": "327999",
    "title": "Phase 11 · Ask anything about the household's wealth",
-   "version": 48,
-   "sha256": "59566365fec0a8012c0273b7ce77d5edb437c17533fc8cfdf175ea70d60e9e65",
-   "source_sha256": "59566365fec0a8012c0273b7ce77d5edb437c17533fc8cfdf175ea70d60e9e65",
+   "version": 49,
+   "sha256": "a093200ecd346987272d34c6798ccf2cc0b5b4e7bf04ac9917102811269e1704",
+   "source_sha256": "a093200ecd346987272d34c6798ccf2cc0b5b4e7bf04ac9917102811269e1704",
    "readback_sha256": "82a940febdd5aedc74704a1ef361d32fa12c5781675550f9e537ddef52e3cb3a",
    "readback_source_sha256": "3a5c5f02aa25131d902e4f8922be0ce039ba6a7487103f8cd1e4135237779095",
    "readback_ok": true,
@@ -229,9 +229,9 @@
   "phase-13": {
    "id": "66125",
    "title": "Phase 13 · The agent team: configured, approved, self-healing, self-learning",
-   "version": 51,
-   "sha256": "0c9af2b815d882e8c8cc914727d03c72be92b43be342dae79a5bc2dcd7e84bec",
-   "source_sha256": "0c9af2b815d882e8c8cc914727d03c72be92b43be342dae79a5bc2dcd7e84bec",
+   "version": 52,
+   "sha256": "b9040a9764c911662d92d0b806d56df8cb22d56b5d1c54f8962d9aab0b49f2d3",
+   "source_sha256": "b9040a9764c911662d92d0b806d56df8cb22d56b5d1c54f8962d9aab0b49f2d3",
    "readback_sha256": "8a9064a944117983f4f578a92bdd9bb686efc90d3b7ac0feb67fa6c3ec9fc32e",
    "readback_source_sha256": "3ec5a6d45e9c994a785df75c914ea3c89c1c1efafa66a2950bdbe5322f43552d",
    "readback_ok": true,
@@ -240,9 +240,9 @@
   "phase-14": {
    "id": "328019",
    "title": "Phase 14 · Indian holdings and the existing Indian portfolio",
-   "version": 46,
-   "sha256": "8e719a036720dd4e76bca87d3900d908847a5edd250c634088d90cc22be18441",
-   "source_sha256": "8e719a036720dd4e76bca87d3900d908847a5edd250c634088d90cc22be18441",
+   "version": 47,
+   "sha256": "fdce4473ae675d3d67bb02906c41da77a6a9b69dffbba6c741376fc31e627626",
+   "source_sha256": "fdce4473ae675d3d67bb02906c41da77a6a9b69dffbba6c741376fc31e627626",
    "readback_sha256": "0505a8067f0a8daeae6515966943f30d7d4ee4e18568ff13e3ecda05c44b2f85",
    "readback_source_sha256": "d36aa930b325bd3d654603e471d93a7a837e14b40aaae239018925f35b1a0de4",
    "readback_ok": true,
@@ -251,9 +251,9 @@
   "phase-15": {
    "id": "197253",
    "title": "Phase 15 · The app beyond the chat: widgets, Siri, the share sheet, Live Activities",
-   "version": 45,
-   "sha256": "bc5d75fc57beb8bc1a548f1a0c597b5b89e90a4b723711742f60babe75da1783",
-   "source_sha256": "bc5d75fc57beb8bc1a548f1a0c597b5b89e90a4b723711742f60babe75da1783",
+   "version": 46,
+   "sha256": "4da6605be465b6cc70d7abd1a7e3050603a80ec7f2ed2098e6e40cc5624976c3",
+   "source_sha256": "4da6605be465b6cc70d7abd1a7e3050603a80ec7f2ed2098e6e40cc5624976c3",
    "readback_sha256": "1770e838f3d6604f02b3492755dddff251bb97eb826289b6658c4439853c063d",
    "readback_source_sha256": "4d29601956c6fcc3df90f129529a250e2948a6a4fbc47f3fe857c3443484bf21",
    "readback_ok": true,
@@ -396,9 +396,9 @@
   "home": {
    "id": "197044",
    "title": "mypaisaa-agent",
-   "version": 42,
-   "sha256": "5c2c985eb40f50a0c4d2f910aa898b10b0f2770fee8e3ef4d535dce33aaa929b",
-   "source_sha256": "5c2c985eb40f50a0c4d2f910aa898b10b0f2770fee8e3ef4d535dce33aaa929b",
+   "version": 43,
+   "sha256": "800231d20719ff681dc15b4f4f1bda46bc3218e3e1204e95a8888e185333dccf",
+   "source_sha256": "800231d20719ff681dc15b4f4f1bda46bc3218e3e1204e95a8888e185333dccf",
    "readback_sha256": "1da18caae5c7aa3384c14966064e6c93e9fb08d1ae28ff061519d362295e2bc3",
    "readback_source_sha256": "0eddb51075901dd3f3e841696e6d341dfdd3aa34822f7c3bacfee79c0beb61e8",
    "readback_ok": true,
@@ -605,9 +605,9 @@
   "rec-a-delivery": {
    "id": "1540302",
    "title": "🚀 §17 · Environments, domains and delivery",
-   "version": 84,
-   "sha256": "48aba688e87a821d51ed25adcbdf9b059cdac5be192efd4df57e5685123e90ae",
-   "source_sha256": "48aba688e87a821d51ed25adcbdf9b059cdac5be192efd4df57e5685123e90ae",
+   "version": 85,
+   "sha256": "8e89c9927119f031890ecc19442a4158f92461aad4669ef44d2a85b84035ceab",
+   "source_sha256": "8e89c9927119f031890ecc19442a4158f92461aad4669ef44d2a85b84035ceab",
    "readback_sha256": "3c7cc80e0d70325d16ac9801d2a1cc276bed0e65e8063bd46655d23bbd60ef56",
    "readback_source_sha256": "35bbf55145790ebc59540427db29bcc8c68a155c29d20ede89849b1fbd612351",
    "readback_ok": true,
@@ -883,9 +883,9 @@
  "images": {
   "roadmap.png": {
    "page": "hub",
-   "media": "6678283e-889b-4204-9439-b8e52e03b59c",
+   "media": "d12f9116-b8e3-4298-93ef-7d44a6137aea",
    "collection": "contentId-197090",
-   "source": "91a4151a096b09036dbd93de7b5615824aae38e2140b7e253513c73be2b91010"
+   "source": "e33247296b5e7856c4e7b826745b7b03c430a8e4564c0e82c362895d0f2e8eba"
   },
   "phase-00-web.jpg": {
    "page": "phase-00",
@@ -1381,9 +1381,9 @@
   },
   "journey.png": {
    "page": "roadmap",
-   "media": "acc5a3a3-fb00-4ef7-869d-efa28378c550",
+   "media": "08894a29-d9b6-47aa-b34d-6048b017aa68",
    "collection": "contentId-197112",
-   "source": "91a4151a096b09036dbd93de7b5615824aae38e2140b7e253513c73be2b91010"
+   "source": "e33247296b5e7856c4e7b826745b7b03c430a8e4564c0e82c362895d0f2e8eba"
   },
   "lucid-09-observability.png": {
    "page": "explainers",
@@ -2908,7 +2908,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "f8eed2f161e4bc1735ec0fa138dcc5066fc63e34eaacf32a9a0373b4e8c90af9"
+   "sha256": "d538528a28f49c07daadcda687b3511d9009326c048ed765fb4da4c16ad5692a"
   }
  }
 }
