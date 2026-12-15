@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 155,
-   "sha256": "fbdb061e1910a9ac1e40d64e966db9aaa1b092c76a5c8aa263be056a8c3cf284",
-   "source_sha256": "fbdb061e1910a9ac1e40d64e966db9aaa1b092c76a5c8aa263be056a8c3cf284",
+   "version": 156,
+   "sha256": "52a0c42eb2ac1212f1c5ddc0b71f9e2cfa06451b8bf3d9726fef7e061751071a",
+   "source_sha256": "52a0c42eb2ac1212f1c5ddc0b71f9e2cfa06451b8bf3d9726fef7e061751071a",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -20,9 +20,9 @@
   "roadmap": {
    "id": "197112",
    "title": "Roadmap: the journey from phase 0 to phase 15",
-   "version": 67,
-   "sha256": "8df1d1aed046aa6a550e68974de35d1dfd5d53d0ef88e98c35d957591cc291d0",
-   "source_sha256": "8df1d1aed046aa6a550e68974de35d1dfd5d53d0ef88e98c35d957591cc291d0",
+   "version": 68,
+   "sha256": "5ad9ee74bdebf75494d102374c899caf891ad4478f1c542eeeeff21df943c81f",
+   "source_sha256": "5ad9ee74bdebf75494d102374c899caf891ad4478f1c542eeeeff21df943c81f",
    "readback_sha256": "c1af4fe1e83cdc430d6724e3b8a49170fee546fb7d4b3db7bc579101e7216b92",
    "readback_source_sha256": "3e62068946ba7a740ae38d113f7cd8ffbe77126bec6100ad1a367acd519777a6",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 108,
-   "sha256": "2fc2ff1df73189418e6ffcec463fcbd6fbf31a85d4985ef7e79816b57a7d0e51",
-   "source_sha256": "2fc2ff1df73189418e6ffcec463fcbd6fbf31a85d4985ef7e79816b57a7d0e51",
+   "version": 109,
+   "sha256": "66d4c360e1cd7a0d926a9ecf906692aeab8152cb4400f1eb1f1ab6a1a2bf3c4a",
+   "source_sha256": "66d4c360e1cd7a0d926a9ecf906692aeab8152cb4400f1eb1f1ab6a1a2bf3c4a",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -97,9 +97,9 @@
   "phase-01": {
    "id": "327939",
    "title": "Phase 1 · Talk: sign in and chat with the agent at every door",
-   "version": 64,
-   "sha256": "818eed1f58652b60c8261ba9b861c0bb33bcb868187027b6ddb0b57b20f8a0ca",
-   "source_sha256": "818eed1f58652b60c8261ba9b861c0bb33bcb868187027b6ddb0b57b20f8a0ca",
+   "version": 65,
+   "sha256": "5f636ae0008c8ba65d7a049318b661855bc6c4a019ffbc64b16e67f54dd23307",
+   "source_sha256": "5f636ae0008c8ba65d7a049318b661855bc6c4a019ffbc64b16e67f54dd23307",
    "readback_sha256": "7a9a72845b433d9d61a4c537cbac60a53b90fb8ac0e7b42102079736f9af6150",
    "readback_source_sha256": "b886bbe28c9115eb4f8aa76f254be5887563fc21a975adb725ae09a629271550",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 79,
-   "sha256": "6216e088c23fc0ec7216183b44600806740bf74a76878a549e9050e66d16fb20",
-   "source_sha256": "6216e088c23fc0ec7216183b44600806740bf74a76878a549e9050e66d16fb20",
+   "version": 80,
+   "sha256": "2445179ac0f55080104f38f4e5d6f7316e9157aaf8418b04cf8f6511fa8fe1f4",
+   "source_sha256": "2445179ac0f55080104f38f4e5d6f7316e9157aaf8418b04cf8f6511fa8fe1f4",
    "readback_sha256": "eb0b9ecda929f2a7acc6520a8fcf4163ad1590b9a97c051d5937ef6b9bda1d58",
    "readback_source_sha256": "3291058ab4f20329f1f00582937eb9c4860138dbb5956fec0e2fd82e515a3386",
    "readback_ok": true,
@@ -484,9 +484,9 @@
   "rec-a-identity": {
    "id": "1540282",
    "title": "🔐 §4.5 · Identity, members and views",
-   "version": 36,
-   "sha256": "3de3cdf2f626b90b149778fac2f35aff70a751cbb9a31193e921ca830ff84a2a",
-   "source_sha256": "3de3cdf2f626b90b149778fac2f35aff70a751cbb9a31193e921ca830ff84a2a",
+   "version": 37,
+   "sha256": "ce85ae690d44e57c1ab0436314487b107df54e1eb9fcb4ef04fae4a183dc6874",
+   "source_sha256": "ce85ae690d44e57c1ab0436314487b107df54e1eb9fcb4ef04fae4a183dc6874",
    "readback_sha256": "74349065ed3ed70d016ecf576aed0a9e1334fbd071f593722b9a67b4664337af",
    "readback_source_sha256": "3de3cdf2f626b90b149778fac2f35aff70a751cbb9a31193e921ca830ff84a2a",
    "readback_ok": true,
@@ -2908,7 +2908,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "d538528a28f49c07daadcda687b3511d9009326c048ed765fb4da4c16ad5692a"
+   "sha256": "e49ce8741f017c5efabf8bd970d81157cfaac70aec4969eaf731797690aae07b"
   }
  }
 }

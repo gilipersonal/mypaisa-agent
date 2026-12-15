@@ -15669,7 +15669,24 @@
         "scripts/infra_guard_check.py",
         "infra/README.md"
       ],
-      "notes": "Filed 15 Dec 2026 when the first release of PR 3 (MA-266, #226) stopped at aws_api_gateway_account.logs: API Gateway's UpdateAccount refused the logging role mypaisa-dev-api-gateway-logs, whose narrowed inline policy wrote only mypaisa-dev-api-access, with 'The role ARN does not have required permissions configured'. Placed by the taxonomy's path table (infra, the api's front door) under MA-10, beside MA-144. The fix gives the role AWS's managed AmazonAPIGatewayPushToCloudWatchLogs and nothing else, trusted by API Gateway alone inside dev's boundary; the next release finishes dev's apply, publishes the web app and runs the smoke. Reopened 15 Dec 2026: the release after #227 created the account setting, the stage, the api-dev mapping, CloudFront and the dashboard-dev records, then UpdateStage refused the sign-in routes' method setting as an invalid method path; a nested resource's path is written with its slashes escaped as ~1 (~1v1~1auth~1{proxy+}/ANY), and infra_guard_check.py alarms holds every method path to */* or that form."
+      "notes": "Filed 15 Dec 2026 when the first release of PR 3 (MA-266, #226) stopped at aws_api_gateway_account.logs: API Gateway's UpdateAccount refused the logging role mypaisa-dev-api-gateway-logs, whose narrowed inline policy wrote only mypaisa-dev-api-access, with 'The role ARN does not have required permissions configured'. Placed by the taxonomy's path table (infra, the api's front door) under MA-10, beside MA-144. The fix gives the role AWS's managed AmazonAPIGatewayPushToCloudWatchLogs and nothing else, trusted by API Gateway alone inside dev's boundary; the next release finishes dev's apply, publishes the web app and runs the smoke. Reopened 15 Dec 2026: the release after #227 created the account setting, the stage, the api-dev mapping, CloudFront and the dashboard-dev records, then UpdateStage refused the sign-in routes' method setting as an invalid method path; a nested resource's path is written with its slashes escaped as ~1 (~1v1~1auth~1{proxy+}/ANY), and the method-path check in infra_guard_check.py alarms, run by the infra gate, holds every method path to */* or that form."
+    },
+    {
+      "key": "MA-429",
+      "type": "Bug",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "A claim for a member who is missing sometimes reads as a used claim: the identity link's refusal names the wrong cause on DynamoDB Local",
+      "status": "To Do",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "4.5"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 15 Dec 2026 from PR #227's CI (MA-428; run 49531758728): tests/integration/test_uow_identity.py::test_a_member_already_linked_or_missing_is_member_already_linked raised ClaimUsedError for a claim on a member who does not exist, where MemberAlreadyLinkedError is meant; it passed on a rerun and on main. Placed by the taxonomy's path table (the sign-in's identity link, backend/src/mypaisa_agent/registry/uow.py) under MA-10, beside MA-185. The fix reads the refusal from the cancellation reason of the item whose condition failed, and a test plants each failing condition alone."
     },
     {
       "key": "MA-425",

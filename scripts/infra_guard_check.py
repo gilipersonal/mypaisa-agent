@@ -75,7 +75,11 @@ statement overriding guard_dev's or guard_common's; and ci_image_trust to admit 
 StringEquals, for GitHub's audience, taken by ecr.tf's aws_iam_role.ci_image. A list, a role or a policy document built
 from a reference it cannot read is refused, as is a guard's policy or the boundary made by count or for_each. It reads
 nothing else: which roles dev's stack makes, and that each carries the boundary, are the plan check's.
-scripts/infra_gates.sh runs the selftest, `image`, `ecr` and `guard`.
+`alarms` reads infra/modules/**/*.tf: every metric alarm the composite alarm names carries create_before_destroy (MA-423),
+and every aws_api_gateway_method_settings names */* or its resource path escaped with ~1, built as
+replace(<resource>.path, "/", "~1")/<that resource's method>, since UpdateStage refuses a plain nested path (MA-428); a
+method path this reader cannot read, or no method setting at all, is refused.
+scripts/infra_gates.sh runs the selftest, `image`, `ecr`, `alarms` and `guard`.
 """
 
 from __future__ import annotations
@@ -1167,7 +1171,7 @@ def alarm_contract(tf_files: dict[str, str]) -> list[tuple[bool, str]]:
 
 
 METHOD_PATH = re.compile(r'^\s*method_path\s*=\s*"(.*)"\s*$', re.MULTILINE)
-ESCAPED_METHOD_PATH = re.compile(r'^\$\{replace\(aws_api_gateway_resource\.[\w-]+(\["[\w-]+"\])?\.path, "/", "~1"\)\}/\$\{aws_api_gateway_method\.[\w-]+(\["[\w-]+"\])?\.http_method\}$')  # noqa: E501
+ESCAPED_METHOD_PATH = re.compile(r'^\$\{replace\(aws_api_gateway_resource\.(?P<r>[\w-]+(\["[\w-]+"\])?)\.path, "/", "~1"\)\}/\$\{aws_api_gateway_method\.(?P=r)\.http_method\}$')  # noqa: E501
 
 
 def method_path_contract(tf_files: dict[str, str]) -> list[tuple[bool, str]]:
@@ -1181,7 +1185,7 @@ def method_path_contract(tf_files: dict[str, str]) -> list[tuple[bool, str]]:
             if len(paths) != 1:
                 raise Refused(f"{file}: aws_api_gateway_method_settings.{name} has {len(paths)} method_path lines this reader can read, not one")  # noqa: E501
             path = paths[0]
-            out.append((path == "*/*" or bool(ESCAPED_METHOD_PATH.match(path)), f"{file}: aws_api_gateway_method_settings.{name}'s method_path is */* or its resource path escaped with ~1"))  # noqa: E501
+            out.append((path == "*/*" or bool(ESCAPED_METHOD_PATH.match(path)), f"{file}: aws_api_gateway_method_settings.{name}'s method_path is */* or built as replace(<resource>.path, \"/\", \"~1\")/<that resource's method>"))  # noqa: E501
     if not out:
         raise Refused("no aws_api_gateway_method_settings in the Terraform files: the check read nothing")
     return out
@@ -2899,8 +2903,12 @@ def selftest() -> int:
         return [label for held, label in method_path_contract({api_path: text}) if not held]
 
     expect("method paths: the repository's own method settings hold", lambda: api_text.count(escaped) == 1 and paths_wrong(api_text) == [] and len(method_path_contract({api_path: api_text})) == 2)  # noqa: E501
-    expect("method paths: MA-428's plain nested path is refused", lambda: len(paths_wrong(mutated(api_text, escaped, plain))) == 1)  # noqa: E501
-    expect("method paths: a literal unescaped path is refused", lambda: len(paths_wrong(mutated(api_text, escaped, 'method_path = "v1/auth/{proxy+}/ANY"'))) == 1)  # noqa: E501
+    sign_in_wrong = [label for held, label in method_path_contract({api_path: api_text}) if "method_settings.sign_in'" in label]  # noqa: E501
+    expect("method paths: MA-428's plain nested path is WRONG on sign_in", lambda: paths_wrong(mutated(api_text, escaped, plain)) == sign_in_wrong)  # noqa: E501
+    expect("method paths: a literal unescaped path is WRONG on sign_in", lambda: paths_wrong(mutated(api_text, escaped, 'method_path = "v1/auth/{proxy+}/ANY"')) == sign_in_wrong)  # noqa: E501
+    expect("method paths: a resource and a method of different keys are WRONG on sign_in", lambda: paths_wrong(mutated(api_text, escaped, escaped.replace('aws_api_gateway_method.proxy["auth"]', 'aws_api_gateway_method.proxy["rest"]'))) == sign_in_wrong)  # noqa: E501
+    expect("method paths: a method path this reader cannot read (a local) is refused", lambda: method_path_contract({api_path: mutated(api_text, escaped, "method_path = local.p")}), "method_path lines this reader can read")  # noqa: E501
+    expect("method paths: two method paths in one block are refused", lambda: method_path_contract({api_path: mutated(api_text, escaped, escaped + "\n  " + escaped)}), "method_path lines this reader can read")  # noqa: E501
     expect("method paths: no method setting is refused", lambda: method_path_contract({api_path: api_text.replace('resource "aws_api_gateway_method_settings"', 'resource "aws_api_gateway_method_settings_x"')}), "no aws_api_gateway_method_settings")  # noqa: E501
     expect("alarms: a member with no block is refused", lambda: alarm_contract({obs_path: mutated(obs_text, 'resource "aws_cloudwatch_metric_alarm" "api_5xx" {', 'resource "aws_cloudwatch_metric_alarm" "api_5xx_old" {')}), "which no file holds")  # noqa: E501
     print(f"guard check selftest: {failures} failure(s)")

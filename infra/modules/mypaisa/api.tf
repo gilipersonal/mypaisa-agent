@@ -319,7 +319,8 @@ resource "aws_api_gateway_method_settings" "sign_in" {
   stage_name  = aws_api_gateway_stage.api[0].stage_name
   # A method setting names a nested resource with its path's slashes escaped as ~1 (~1v1~1auth~1{proxy+}/ANY): the
   # plain path (v1/auth/{proxy+}/ANY) is refused by UpdateStage as "Invalid method setting path" (MA-428, release run
-  # 49537102467). infra_guard_check.py alarms holds every method path to */* or this escaped form.
+  # 49537102467). The method-path check in infra_guard_check.py alarms, run by the infra gate, holds every method path
+  # to */* or this escaped form.
   method_path = "${replace(aws_api_gateway_resource.proxy["auth"].path, "/", "~1")}/${aws_api_gateway_method.proxy["auth"].http_method}"
 
   settings {
@@ -389,7 +390,7 @@ resource "aws_iam_role" "api_gateway_logs" {
   count = var.web_hosting && var.owns_account_observability ? 1 : 0
 
   name                 = "${local.prefix}-api-gateway-logs"
-  description          = "API Gateway's logging role, named in the account's settings: the REST APIs' access logs and nothing else (MA-144)"
+  description          = "API Gateway's logging role, named in the account's settings: AWS's AmazonAPIGatewayPushToCloudWatchLogs, any non-prod log group, through API Gateway alone (MA-144, MA-428)"
   assume_role_policy   = data.aws_iam_policy_document.api_gateway_trust.json
   permissions_boundary = local.role_boundary
 }

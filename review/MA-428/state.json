@@ -1,0 +1,162 @@
+{
+ "story": "MA-428",
+ "rounds": 1,
+ "reviewed_sha": "9d491ed8",
+ "status": "round 1 fixed; round 2 waits for Arun's yes",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "9d491ed8",
+   "range": "63f5a58e..9d491ed8",
+   "review_approval": "Arun, 15 Dec 2026: \"Review, then merge\" to \"Run plan-sync and the scan, raise the PR and merge it on green checks?\" (PR #228)",
+   "gate_results": [
+    {
+     "gate": "infra",
+     "command": "bash scripts/infra_gates.sh",
+     "result": "5 roots formatted and valid; tflint and trivy clean; the CloudFront Function holds; tf.sh refuses 8 of 8"
+    },
+    {
+     "gate": "guard selftest",
+     "command": "python3 scripts/infra_guard_check.py selftest",
+     "result": "0 failures"
+    },
+    {
+     "gate": "plan-sync",
+     "command": "python3 scripts/plan_sync.py selftest && python3 scripts/plan_sync.py check && python3 scripts/plan_sync.py pr-files",
+     "result": "0 wrong; 346 items, 0 drift; 0 and 0"
+    },
+    {
+     "gate": "security",
+     "command": "bash scripts/security_scan.sh",
+     "result": "all passed"
+    },
+    {
+     "gate": "ledger",
+     "command": "python3 scripts/review_regress.py MA-428",
+     "result": "no ledger yet"
+    }
+   ],
+   "deferred_gates": [],
+   "findings": [
+    {
+     "id": "R1-a1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "scripts/infra_guard_check.py:1181",
+     "evidence": "with 'if not paths: continue' added the selftest still passed, and a method path moved into a local passed alarms unchecked",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/infra_guard_check.py:1192",
+     "evidence": "removing method_path_contract from alarm_check left the selftest green and alarms passed MA-428's plain path",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/infra_guard_check.py:1170",
+     "evidence": "a resource and a method of different proxy keys passed",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/infra_guard_check.py:1184",
+     "evidence": "the label said 'escaped with ~1' while the literal escaped string is WRONG",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/infra_guard_check.py:78",
+     "evidence": "the docstring, the gate's comment and the README did not name the method-path check",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/infra_guard_check.py:2902",
+     "evidence": "two cases counted wrong labels and called them refused",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:15653",
+     "evidence": "git grep MA-429 found nothing in the repo while PR #228 named it",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "PLAN.md:1576",
+     "evidence": "PLAN.md cited no MA-428; 22 other traced items are not cited either and no check refuses it; MA-428 is now cited in H4 and a phase-1 bullet; the PLAN-citation check for the other 22 is left for Arun",
+     "status": "open"
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "Jira MA-428 description",
+     "evidence": "the acceptance named neither the method setting nor its check",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "infra/README.md:80",
+     "evidence": "no record said the role may read and filter log events",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:15672",
+     "evidence": "'infra_guard_check.py alarms holds every method path' read as broken",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f1",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "infra/modules/mypaisa/api.tf:392",
+     "evidence": "the role's IAM description still said 'access logs and nothing else'",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "infra/modules/mypaisa/api.tf:315",
+     "evidence": "no live proof that the ANY method setting throttles every verb; recorded in the threat model as not yet proved, a burst check on dev Planned",
+     "status": "open"
+    }
+   ],
+   "next_round": "Round 2 on 9d491ed8..HEAD (round 1's fixes): lanes a, b, f"
+  }
+ ]
+}
