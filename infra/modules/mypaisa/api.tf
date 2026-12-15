@@ -317,7 +317,10 @@ resource "aws_api_gateway_method_settings" "sign_in" {
 
   rest_api_id = aws_api_gateway_rest_api.api[0].id
   stage_name  = aws_api_gateway_stage.api[0].stage_name
-  method_path = "${trimprefix(aws_api_gateway_resource.proxy["auth"].path, "/")}/${aws_api_gateway_method.proxy["auth"].http_method}"
+  # A method setting names a nested resource with its path's slashes escaped as ~1 (~1v1~1auth~1{proxy+}/ANY): the
+  # plain path (v1/auth/{proxy+}/ANY) is refused by UpdateStage as "Invalid method setting path" (MA-428, release run
+  # 49537102467). infra_guard_check.py alarms holds every method path to */* or this escaped form.
+  method_path = "${replace(aws_api_gateway_resource.proxy["auth"].path, "/", "~1")}/${aws_api_gateway_method.proxy["auth"].http_method}"
 
   settings {
     throttling_rate_limit  = 5
