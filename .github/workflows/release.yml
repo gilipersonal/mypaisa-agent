@@ -14,8 +14,9 @@ name: Release
 #    parameter's value, apply both files, publish each Lambda and move its live alias, publish the web app the web job
 #    built to dev's site bucket and invalidate its page (MA-73), then the smoke, up to phase 1: the stack, and what dev
 #    serves over HTTPS and through Cognito (MA-268). A failed smoke moves dev's aliases back and stops the run before
-#    prod. The web app is built in a job of its own, with no credentials and no way to mint a token, since its install
-#    and build run the packages' own code; dev publishes exactly the files that job checked and uploaded.
+#    prod. Nothing here installs or builds the web app: CI's Web job built it on the push of this commit to main and
+#    kept it as web-build; the web job takes it from the same CI run the image digest comes from, with no credentials,
+#    checks those very files, and passes them on; dev publishes exactly them.
 # 3. Prod plan (ci-plan, read only, no approval): plan infra/prod and write the whole plan to this run's summary,
 #    with its digest, for Arun to read before he approves.
 # 4. Prod (ci-prod-deploy, environment prod: Arun approves; main only): plan infra/prod again and refuse it unless
@@ -118,42 +119,47 @@ jobs:
           # A test run by hand always ships: it is how the forced failures are shown.
           if [ "$EVENT" = workflow_dispatch ]; then echo "ship=true" >> "$GITHUB_OUTPUT"; fi
 
-  # The web app, built and checked where nothing can be deployed: contents: read alone, no environment, no secret and
-  # no id-token, so the packages its install and build run reach no role. The stub sign-in and the CSP are checked on
-  # the very files that ship (web_gates.sh, MA-417, MA-426), then release.py web-check reads their shape; the upload
-  # keeps .well-known/, a hidden folder.
+  # The web app CI's Web job built and kept for this commit (web-build), taken from the same CI run the lambda image's
+  # digest comes from (release.py web-fetch), with no credentials: contents and actions read alone, no environment, no
+  # secret and no id-token. No step in this workflow installs or builds anything (CodeQL's poisonable-step on PR
+  # #226). A missing, expired or malformed artifact stops the release here, before dev takes any role. The stub
+  # sign-in and the CSP are checked on the very files that ship (web_gates.sh, MA-417, MA-426), then release.py
+  # web-check reads their shape; the upload keeps .well-known/, a hidden folder, for the dev job.
   web:
-    name: Web app build
+    name: Web app, as CI built it
     needs: ready
     if: needs.ready.outputs.ship == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     permissions:
       contents: read
+      # To read the web-build artifact of the CI run on this commit.
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.ready.outputs.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24"
-          # No cache in a release: what ships is installed from the lockfile afresh, never restored from a cache.
-          package-manager-cache: false
-      - name: Install and build the web app (pnpm-lock.yaml as committed)
+      - name: The web app CI built for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.ready.outputs.sha }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
-          corepack pnpm@12.16.1 --dir web install --frozen-lockfile
-          corepack pnpm@12.16.1 --dir web build
+          args=(--sha "$SHA" --repo "$REPO" --out "$RUNNER_TEMP/web-build")
+          if [ -n "$RUN_ID" ]; then args+=(--run-id "$RUN_ID"); fi
+          python3 scripts/release.py web-fetch "${args[@]}"
       - name: No stub sign-in and no Google in the build
         run: |
-          scripts/web_gates.sh --check-stub "$GITHUB_WORKSPACE/web/build"
-          scripts/web_gates.sh --check-csp "$GITHUB_WORKSPACE/web/build"
+          scripts/web_gates.sh --check-stub "$RUNNER_TEMP/web-build"
+          scripts/web_gates.sh --check-csp "$RUNNER_TEMP/web-build"
       - name: The build holds what dev serves
-        run: python3 scripts/release.py web-check --build web/build
+        run: python3 scripts/release.py web-check --build "$RUNNER_TEMP/web-build"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web-build
-          path: web/build
+          path: ${{ runner.temp }}/web-build
           include-hidden-files: true
           if-no-files-found: error
           # A rerun of this job replaces its own artifact rather than failing on the name.

@@ -352,7 +352,7 @@ or the workflow) since the commit prod last ran. Otherwise it stops before AWS a
    to files, dev's with that digest
    (`-var lambda_image_digest=sha256:<64 hex>`, MA-347), and applies those files. It moves each Lambda's `live` alias,
    the broker triggers' and the api's among them. Then it publishes the web app (PR 3): the exact bytes the `web` job
-   built (below), synced to the `site_bucket` output (`index.html` and the service worker `no-cache`, hashed assets
+   fetched (below), synced to the `site_bucket` output (`index.html` and the service worker `no-cache`, hashed assets
    `public, max-age=31536000, immutable`, the association file as `application/json`), then `/` and `/index.html`
    invalidated on `site_distribution_id` (`scripts/release.py web-publish`). Then it runs
    `scripts/smoke.py --env dev --up-to-phase 1`, whose HTTP checks go through `dashboard_url` and `api_url`, so it
@@ -361,10 +361,13 @@ or the workflow) since the commit prod last ran. Otherwise it stops before AWS a
    Cognito (the fake challenge, and a wrong answer refused). A failed smoke moves the aliases back and stops the run;
    the new web app stays (its rollback is MA-418). Nothing of the web publish runs for prod (MA-418).
 
-   The **web** job builds the web app before it, where nothing can be deployed: `contents: read` alone, no
-   environment, no secret and no `id-token` (`corepack pnpm@12.16.1 --dir web install --frozen-lockfile`, the
-   build, the web gate's stub and CSP checks on the files that ship, then `scripts/release.py web-check`), and uploads
-   the build as the run's artifact, which the dev job downloads. Prod's plans take no digest: prod has no pool yet (OQ-12).
+   The release does not build the web app. CI's Web job builds the web app afresh on each push to `main` (`--frozen-lockfile`; `web_gates.sh --check-stub` and `--check-csp` and `release.py web-check` on that build) and uploads it as the `web-build` artifact; the release's `web` job fetches that artifact (`release.py web-fetch`), checks it again, and the dev job publishes those exact bytes before the smoke; nothing in `release.yml` installs or builds code. CI's Web job runs only on a push to `main`, with
+   `contents: read` and no role, and keeps the artifact 14 days, hidden files included. The release's **web** job
+   ("Web app, as CI built it": `contents: read` and `actions: read` only, no environment, no secret, no `id-token`)
+   takes the `web-build` of the same CI run the lambda digest comes from (for a run by hand, the newest passing CI
+   run of a push of that commit to `main`), refuses anything but exactly one live artifact of that commit and run,
+   unpacks it with every path checked, runs the three checks again and hands the files to the dev job. A release by
+   hand of a commit whose artifact has expired stops: rerun CI's Web job on that commit, then the release. Prod's plans take no digest: prod has no pool yet (OQ-12).
 2. **Prod plan**, with `mypaisa-ci-plan` and no approval: the whole plan of `infra/prod` goes in the run's summary,
    with its digest. Read it there.
 3. **Prod**, in the `prod` environment once you approve:

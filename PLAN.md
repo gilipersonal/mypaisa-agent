@@ -302,8 +302,7 @@ Claude's:
   read-only probe, OpenAPI `401` perimeter, synthetic sign-in, `/v1/stream`
   SSE, scripted chat turn, `RunRecord` and unbroken X-Ray trace, MA-232,
   MA-268; `--up-to-phase` (1 on dev, 0 on prod), the HTTP checks through
-  `dashboard-dev` and `api-dev`, the web app built in a job with no
-  credentials, and its publish before dev's smoke are
+  `dashboard-dev` and `api-dev`, and the web app's path: CI's Web job builds the web app afresh on each push to `main` (`--frozen-lockfile`; `web_gates.sh --check-stub` and `--check-csp` and `release.py web-check` on that build) and uploads it as the `web-build` artifact; the release's `web` job fetches that artifact (`release.py web-fetch`), checks it again, and the dev job publishes those exact bytes before the smoke; nothing in `release.yml` installs or builds code, are
   built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it), then deploys prod with the exact
   same ECR `sha256` digests after your approval behind each Lambda's `live`
   alias, running `python3 scripts/smoke.py --env prod` (strictly read-only,

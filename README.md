@@ -602,8 +602,8 @@ A secret-scanning step runs on every pull request.
 
 ### Releasing
 
-A merge to `main` builds the image once and pushes it to ECR by digest, builds the web app in a job that holds no
-credential, applies dev, deploys, publishes that web app to dev's site bucket and clears its CloudFront cache, and runs the smoke tests against `dashboard-dev` and `api-dev` (the
+A merge to `main` builds the image once and pushes it to ECR by digest, and CI's Web job builds the web app once and
+uploads it; the release builds nothing: it applies dev, deploys, publishes that web app to dev's site bucket and clears its CloudFront cache, and runs the smoke tests against `dashboard-dev` and `api-dev` (the
 web step and the smoke's HTTP checks built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it); then it waits for your approval in the GitHub `prod` environment, applies prod and moves
 each function's `live` alias to the new version. A failed smoke test moves the alias back on its own. To roll back
 by hand, re-run the release workflow for the previous commit; prod is never applied from a laptop.

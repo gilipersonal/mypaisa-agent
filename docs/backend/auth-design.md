@@ -119,8 +119,8 @@ piece is built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live
   test), `dns.tf`, `s3.tf`, and `infra/dev/main.tf`, which sets `web_hosting`; the zone and the certificate are looked
   up, never created or changed: the certificate by its name, `mypaisapp.com`, which carries `*.mypaisapp.com` as its
   second name, and the plan fails closed if none is issued;
-- the release's web job and dev's web publish, and dev's smoke over HTTP with `--up-to-phase` (MA-268):
-  `.github/workflows/release.yml`, `scripts/release.py` (`web-check`, `web-publish`), `scripts/smoke.py`.
+- the web app's path to dev, and dev's smoke over HTTP with `--up-to-phase` (MA-268): CI's Web job builds the web app afresh on each push to `main` (`--frozen-lockfile`; `web_gates.sh --check-stub` and `--check-csp` and `release.py web-check` on that build) and uploads it as the `web-build` artifact; the release's `web` job fetches that artifact (`release.py web-fetch`), checks it again, and the dev job publishes those exact bytes before the smoke; nothing in `release.yml` installs or builds code (`.github/workflows/ci.yml`,
+  `.github/workflows/release.yml`, `scripts/release.py` `web-check`, `web-fetch` and `web-publish`); `scripts/smoke.py`.
 
 What PR 3 leaves, each with its story: the stream Lambda and `GET /v1/stream` (MA-30), the chat routes (MA-31,
 MA-139), `GET /v1/app/minimum-version` (MA-167), the iOS Dev scheme (MA-165), the association file's `applinks` and
@@ -1311,10 +1311,14 @@ lets a page in any more"); what is kept; Home's five cards hidden by `hideWaitin
      `Permissions-Policy` also turns off camera, microphone, geolocation, payment and usb;
    - the certificate is looked up by its name, `mypaisapp.com`, which carries `*.mypaisapp.com` as its second name;
      the plan fails closed if none is issued, and no certificate of MyPaisa's own is made (OQ-18 not needed);
-   - the web app is built in the release's own `web` job (`contents: read`, no environment, no secret, no
-     `id-token`), checked there (the web gate's stub and CSP checks, `scripts/release.py web-check`) and uploaded as
-     the run's artifact; the dev job publishes those exact bytes (`scripts/release.py web-publish`) before the smoke,
-     which reads them. A failed smoke rolls back the Lambda aliases and leaves the new web app (its rollback:
+   - the release does not build the web app, as the step's bullet has it (`pnpm build` in the Dev app step): CI's Web job builds the web app afresh on each push to `main` (`--frozen-lockfile`; `web_gates.sh --check-stub` and `--check-csp` and `release.py web-check` on that build) and uploads it as the `web-build` artifact; the release's `web` job fetches that artifact (`release.py web-fetch`), checks it again, and the dev job publishes those exact bytes before the smoke; nothing in `release.yml` installs or builds code.
+     CI's Web job runs only on a push to `main`, holds `contents: read` and no role, and keeps the artifact 14 days,
+     hidden files included; the release's `web` job holds `contents: read` and `actions: read` only, no environment,
+     secret or `id-token`, takes the artifact of the same CI run the lambda digest comes from (for a run by hand, the
+     newest passing CI run of a push of that commit to `main`), refuses anything but exactly one live artifact of
+     that commit and run, and unpacks it with every path checked. CodeQL's cache-poisoning rule moved the build out:
+     a privileged workflow must not run a package manager on the commit. A run by hand whose artifact has expired
+     stops and says to rerun CI's Web job on it. The smoke reads the web app the dev job published. A failed smoke rolls back the Lambda aliases and leaves the new web app (its rollback:
      MA-418). The smoke runs `--up-to-phase 1` on dev and `0` on prod;
    - the api Lambda's alias `live` is made as the auth functions' are, so the release's publish moves it.
 5. **Data on dev:** `scripts/seed.sh dev` (MA-401, on the owner's word), then `scripts/seed.sh claim dev <member>` for
