@@ -1168,7 +1168,8 @@ arrives from phase 2.
   every call and on the stream; there is no Lambda authorizer. The app reaches
   each environment on the api host; the web app reaches the same routes on
   its own origin, the dashboard's, through CloudFront's `/v1/*`; and the dev
-  build runs against dev or the laptop. Dev's REST API, its throttling and
+  build runs against dev or the laptop. Dev's REST API, its stage throttle (the
+  sign-in routes' own comes back with MA-430) and
   `api-dev.mypaisapp.com` are built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; the chat routes are
   MA-31's and MA-139's, the stream MA-30's, AWS WAF is looked at again before
   prod (OQ-13), and prod's api is MA-418's.
@@ -1250,6 +1251,12 @@ arrives from phase 2.
   link's refusal names the cause of the condition that failed, so a claim
   for a member who is gone never reads as a used claim; seen once as a
   flaky integration test on #227's CI.
+- **The sign-in routes' own throttle comes back (MA-430):** `v1/auth/{proxy+}`
+  at 5 a second with a burst of 10 again (OQ-13), in a form API Gateway
+  accepts, proved on dev by a live request. API Gateway refused the method
+  setting twice (MA-428), and Arun said on 15 Dec 2026: "Yes remove throttle,
+  I want dev up"; until this lands, dev's sign-in routes share the stage's
+  20 a second with a burst of 40. AWS WAF stays Planned before prod.
 - **Activity at every door (MA-196, `ARCHITECTURE.md` §9):** a list of runs
   and one run's detail: its trigger, its steps, each tool call with its time,
   what it proposed, its tokens and its cost, every figure from the
@@ -2688,7 +2695,7 @@ How the dates are worked out:
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 82.5 (and 3 of yours) | 66 | Mon 2 Nov 2026 | Wed 10 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 124.5 (and 0.5 of yours) | 100 | Thu 11 Feb 2027 | Tue 6 Jul 2027 |
+| 1 Talk: sign in and chat with the agent at every door | 125 (and 0.5 of yours) | 100 | Thu 11 Feb 2027 | Tue 6 Jul 2027 |
 | 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Wed 7 Jul 2027 | Fri 8 Oct 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Mon 11 Oct 2027 | Fri 29 Oct 2027 |
 | 4 Debts and check-ins | 19 | 16 | Mon 1 Nov 2027 | Mon 22 Nov 2027 |

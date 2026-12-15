@@ -71,8 +71,12 @@ here, and the plan fails closed if no such certificate is issued.
     admin calls on `mypaisa-dev-users` and reads dev's broker key, and nothing else but its log group and X-Ray; its
     settings name the web origin, the relying party, the pool, the clients and the broker key's parameter, never a
     secret;
-  - the REST API `mypaisa-dev-api` (`api.tf`), stage `dev`, with three proxy resources: `v1/auth/{proxy+}`, throttled
-    at 5 a second with a burst of 10, and `v1/{proxy+}` and `{proxy+}`, at 20 with a burst of 40 (a static resource's
+  - the REST API `mypaisa-dev-api` (`api.tf`), stage `dev`, with three proxy resources, `v1/auth/{proxy+}`, `v1/{proxy+}`
+    and `{proxy+}`, all under the stage's `*/*` throttle at 20 a second with a burst of 40: on dev the sign-in routes share the stage's throttle, 20 a second with a burst of 40, until MA-430 gives them their own 5 a second with a burst of 10 again (Arun, 15 Dec 2026: "Yes remove throttle, I want dev up"). API Gateway
+    refused the sign-in routes' own method setting twice (`Invalid method setting path`, for `v1/auth/{proxy+}/ANY` and
+    for `~1v1~1auth~1{proxy+}/ANY`; release runs 49537102467 and 49548742806), so `api.tf` has none; the method-path
+    check in `scripts/infra_guard_check.py alarms` still holds any method setting to `*/*` or its path escaped with
+    `~1` (a static resource's
     siblings are not matched by a greedy proxy above it, so `/v1/health` needs `v1/{proxy+}`); its access log in
     `mypaisa-dev-api-access`, the regional custom domain `api-dev.mypaisapp.com` with its Route 53 alias (`dns.tf`),
     and the execute-api endpoint off;

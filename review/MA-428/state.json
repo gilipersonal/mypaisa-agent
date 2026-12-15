@@ -152,7 +152,7 @@
      "blocking": false,
      "lane": "f",
      "anchor": "infra/modules/mypaisa/api.tf:315",
-     "evidence": "no live proof that the ANY method setting throttles every verb; recorded in the threat model as not yet proved, a burst check on dev Planned",
+     "evidence": "no live proof that the ANY method setting throttles every verb; recorded in the threat model as not yet proved, a burst check on dev Planned; since 15 Dec 2026 the sign-in setting is off dev and its live burst check belongs to MA-430",
      "status": "open"
     }
    ],

@@ -292,8 +292,8 @@ resource "aws_api_gateway_stage" "api" {
   depends_on = [aws_api_gateway_account.logs]
 }
 
-# OQ-13: every method of the stage at 20 a second with a burst of 40, and the sign-in routes apart at 5 with a burst
-# of 10. Detailed per-method metrics stay off (they are paid custom metrics; the stage's own are free), and so do
+# OQ-13: every method of the stage at 20 a second with a burst of 40; the sign-in routes' own 5 and 10 waits for
+# MA-430 (below). Detailed per-method metrics stay off (they are paid custom metrics; the stage's own are free), and so do
 # execution logs and the cache.
 resource "aws_api_gateway_method_settings" "all" {
   count = var.web_hosting ? 1 : 0
@@ -312,29 +312,12 @@ resource "aws_api_gateway_method_settings" "all" {
   }
 }
 
-resource "aws_api_gateway_method_settings" "sign_in" {
-  count = var.web_hosting ? 1 : 0
-
-  rest_api_id = aws_api_gateway_rest_api.api[0].id
-  stage_name  = aws_api_gateway_stage.api[0].stage_name
-  # A method setting names a nested resource with its path's slashes escaped as ~1 (~1v1~1auth~1{proxy+}/ANY): the
-  # plain path (v1/auth/{proxy+}/ANY) is refused by UpdateStage as "Invalid method setting path" (MA-428, release run
-  # 49537102467). The method-path check in infra_guard_check.py alarms, run by the infra gate, holds every method path
-  # to */* or this escaped form.
-  method_path = "${replace(aws_api_gateway_resource.proxy["auth"].path, "/", "~1")}/${aws_api_gateway_method.proxy["auth"].http_method}"
-
-  settings {
-    throttling_rate_limit  = 5
-    throttling_burst_limit = 10
-    metrics_enabled        = false
-    logging_level          = "OFF"
-    data_trace_enabled     = false
-    caching_enabled        = false
-  }
-
-  # One change to the stage's settings at a time.
-  depends_on = [aws_api_gateway_method_settings.all]
-}
+# The sign-in routes' own throttle (OQ-13: 5 a second with a burst of 10 on v1/auth/{proxy+}) is not on dev:
+# UpdateStage refused its method setting as v1/auth/{proxy+}/ANY and as ~1v1~1auth~1{proxy+}/ANY ("Invalid method
+# setting path", release runs 49537102467 and 49548742806), and Arun chose dev up first (15 Dec 2026: "Yes remove
+# throttle, I want dev up"). The sign-in routes share the stage's 20 and 40 above until MA-430 brings theirs back in a
+# form proved on dev. The method-path check in infra_guard_check.py alarms still holds any method setting to */* or
+# its resource path escaped with ~1.
 
 # --- The custom domain ------------------------------------------------------------------------------------------------
 

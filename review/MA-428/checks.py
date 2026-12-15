@@ -25,7 +25,9 @@ def guard():
 def r0f1() -> bool:
     """The sign-in method setting is escaped with ~1, and the method-path check refuses MA-428's plain path."""
     g = guard()
-    text = (REPO / API).read_text()
+    # The sign-in setting is off dev until MA-430 (Arun, 15 Dec 2026: "Yes remove throttle, I want dev up"); the check
+    # still holds the form MA-428 settled on when that setting is planted back.
+    text = (REPO / API).read_text() + g.SIGN_IN_METHOD_SETTING
     if text.count(ESCAPED) != 1:
         return False
     held = all(ok for ok, _ in g.method_path_contract({API: text}))
@@ -37,7 +39,7 @@ def r0f1() -> bool:
 def r1a1() -> bool:
     """A method path the reader cannot read is refused, not skipped (R1-a1)."""
     g = guard()
-    text = (REPO / API).read_text().replace(ESCAPED, "method_path = local.p")
+    text = ((REPO / API).read_text() + g.SIGN_IN_METHOD_SETTING).replace(ESCAPED, "method_path = local.p")
     try:
         g.method_path_contract({API: text})
     except g.Refused as exc:
@@ -55,7 +57,7 @@ def r1a2() -> bool:
         for part in ("scripts", "infra/modules"):
             shutil.copytree(REPO / part, copy / part)
         api = copy / API
-        api.write_text(api.read_text().replace(ESCAPED, PLAIN))
+        api.write_text(api.read_text() + guard().SIGN_IN_METHOD_SETTING.replace(ESCAPED, PLAIN))
         run = subprocess.run([sys.executable, str(copy / "scripts" / "infra_guard_check.py"), "alarms"], capture_output=True, text=True, check=False)  # noqa: E501
         return run.returncode == 1 and "WRONG" in run.stdout
 

@@ -1174,6 +1174,34 @@ METHOD_PATH = re.compile(r'^\s*method_path\s*=\s*"(.*)"\s*$', re.MULTILINE)
 ESCAPED_METHOD_PATH = re.compile(r'^\$\{replace\(aws_api_gateway_resource\.(?P<r>[\w-]+(\["[\w-]+"\])?)\.path, "/", "~1"\)\}/\$\{aws_api_gateway_method\.(?P=r)\.http_method\}$')  # noqa: E501
 
 
+# The sign-in routes' method setting as MA-428 wrote it, planted by the selftest and the ledger (off dev until MA-430).
+SIGN_IN_METHOD_SETTING = """
+resource "aws_api_gateway_method_settings" "sign_in" {
+  count = var.web_hosting ? 1 : 0
+
+  rest_api_id = aws_api_gateway_rest_api.api[0].id
+  stage_name  = aws_api_gateway_stage.api[0].stage_name
+  # A method setting names a nested resource with its path's slashes escaped as ~1 (~1v1~1auth~1{proxy+}/ANY): the
+  # plain path (v1/auth/{proxy+}/ANY) is refused by UpdateStage as "Invalid method setting path" (MA-428, release run
+  # 49537102467). The method-path check in infra_guard_check.py alarms, run by the infra gate, holds every method path
+  # to */* or this escaped form.
+  method_path = "${replace(aws_api_gateway_resource.proxy["auth"].path, "/", "~1")}/${aws_api_gateway_method.proxy["auth"].http_method}"
+
+  settings {
+    throttling_rate_limit  = 5
+    throttling_burst_limit = 10
+    metrics_enabled        = false
+    logging_level          = "OFF"
+    data_trace_enabled     = false
+    caching_enabled        = false
+  }
+
+  # One change to the stage's settings at a time.
+  depends_on = [aws_api_gateway_method_settings.all]
+}
+"""
+
+
 def method_path_contract(tf_files: dict[str, str]) -> list[tuple[bool, str]]:
     """Each aws_api_gateway_method_settings names */* or a resource path with every slash escaped as ~1, built with
     replace(path, "/", "~1"): API Gateway's UpdateStage refuses a plain nested path (v1/auth/{proxy+}/ANY) as "Invalid
@@ -2895,14 +2923,17 @@ def selftest() -> int:
     expect("alarms: create_before_destroy only in a comment is WRONG", lambda: alarms_wrong(without_cbd(obs_text, "function").replace('resource "aws_cloudwatch_metric_alarm" "function" {', 'resource "aws_cloudwatch_metric_alarm" "function" {\n  # lifecycle { create_before_destroy = true }', 1)) == ["aws_cloudwatch_metric_alarm.function, in aws_cloudwatch_composite_alarm.unhealthy, has create_before_destroy"])  # noqa: E501
     expect("alarms: no composite alarm is refused", lambda: alarm_contract({obs_path: obs_text.replace('resource "aws_cloudwatch_composite_alarm"', 'resource "aws_cloudwatch_composite_alarm_x"')}), "no aws_cloudwatch_composite_alarm")  # noqa: E501
     api_path = next(k for k in tf_files if k.endswith("mypaisa/api.tf"))
-    api_text = tf_files[api_path]
+    # The sign-in routes' own method setting is off dev until MA-430; the cases plant it, in the form MA-428 settled on,
+    # into a copy of api.tf, so the check keeps refusing what it must.
+    api_text = tf_files[api_path] + SIGN_IN_METHOD_SETTING
     escaped = 'method_path = "${replace(aws_api_gateway_resource.proxy["auth"].path, "/", "~1")}/${aws_api_gateway_method.proxy["auth"].http_method}"'  # noqa: E501
     plain = 'method_path = "${trimprefix(aws_api_gateway_resource.proxy["auth"].path, "/")}/${aws_api_gateway_method.proxy["auth"].http_method}"'  # noqa: E501
 
     def paths_wrong(text: str) -> list[str]:
         return [label for held, label in method_path_contract({api_path: text}) if not held]
 
-    expect("method paths: the repository's own method settings hold", lambda: api_text.count(escaped) == 1 and paths_wrong(api_text) == [] and len(method_path_contract({api_path: api_text})) == 2)  # noqa: E501
+    expect("method paths: the repository's own method settings hold", lambda: paths_wrong(tf_files[api_path]) == [] and len(method_path_contract({api_path: tf_files[api_path]})) == 1)  # noqa: E501
+    expect("method paths: the planted sign-in setting, escaped, holds", lambda: api_text.count(escaped) == 1 and paths_wrong(api_text) == [] and len(method_path_contract({api_path: api_text})) == 2)  # noqa: E501
     sign_in_wrong = [label for held, label in method_path_contract({api_path: api_text}) if "method_settings.sign_in'" in label]  # noqa: E501
     expect("method paths: MA-428's plain nested path is WRONG on sign_in", lambda: paths_wrong(mutated(api_text, escaped, plain)) == sign_in_wrong)  # noqa: E501
     expect("method paths: a literal unescaped path is WRONG on sign_in", lambda: paths_wrong(mutated(api_text, escaped, 'method_path = "v1/auth/{proxy+}/ANY"')) == sign_in_wrong)  # noqa: E501
