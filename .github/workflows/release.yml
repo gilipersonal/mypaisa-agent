@@ -136,9 +136,11 @@ jobs:
       # To read the web-build artifact of the CI run on this commit.
       actions: read
     steps:
+      # The default branch's own scripts, never the released commit's: this job runs only release.py and web_gates.sh
+      # on the artifact, which is data (CodeQL's cache-poisoning rule on PR #226 flagged running the commit's code
+      # here). No ref: the checkout is the workflow's own commit, as in the ready job.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.ready.outputs.sha }}
           persist-credentials: false
       - name: The web app CI built for this commit
         env:

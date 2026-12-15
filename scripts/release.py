@@ -788,6 +788,7 @@ def plan_push_only(steps: list[str]) -> None:
 WEB_JOB = "web"
 WEB_BUILD = "--dir web build"
 UPLOAD_ACTION = "actions/upload-artifact@"
+CHECKOUT_ACTION = "actions/checkout@"
 DOWNLOAD_ACTION = "actions/download-artifact@"
 PUBLISH_COMMAND = "python3 scripts/release.py web-publish --env dev "
 FETCH_COMMAND = "python3 scripts/release.py web-fetch"
@@ -874,6 +875,12 @@ def web_wiring(text: str) -> str:
     if "secrets." in web or CREDENTIALS_ACTION in web:
         raise Refused(f"the {WEB_JOB} job reads a secret or takes AWS credentials")
     steps = job_steps(web)
+    checkouts = [st for st in steps if CHECKOUT_ACTION in (step_keys(st).get("uses") or ("", []))[0]]
+    if len(checkouts) != 1 or "ref" in step_with(checkouts[0]):
+        raise Refused(
+            f"the {WEB_JOB} job checks out {len(checkouts)} times or names a ref: it runs the default branch's own "
+            "scripts on the artifact, never the released commit's code (CodeQL's cache-poisoning rule, PR #226)"
+        )
 
     def web_index(what: str, test: Callable[[str], bool]) -> int:
         found = [i for i, s in enumerate(steps) if test(s)]
@@ -2568,6 +2575,9 @@ def _web_cases(expect: Callable[..., None], scratch: Path, workflow: str, ci_tex
     for name, copy, refusal in (
         # The old shape, and every other way of installing or building in the release (CodeQL's poisonable-step).
         ("the old shape: the web job installs and builds", lambda: in_job("web", fetch_step, old_build), "the web job runs a package manager"),
+        ("the web job checks out the released commit", lambda: in_job("web", "          persist-credentials: false\n      - name: The web app CI built",
+            "          ref: ${{ needs.ready.outputs.sha }}\n          persist-credentials: false\n      - name: The web app CI built"),
+         "names a ref"),
         ("the old shape beside the fetch", lambda: in_job("web", fetch_step, fetch_step + old_build), "the web job runs a package manager"),
         ("the web job sets up node", lambda: in_job("web", fetch_name, "      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0\n" + fetch_name),
          "the web job runs a package manager"),
