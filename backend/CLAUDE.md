@@ -53,10 +53,10 @@ backend/src/mypaisa_agent/
                   charts.py, deposits.py); pure, and imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
-  seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop, written through the write
-                  service as the system; the kinds as data (kinds.json), a pure plan, the guards, its own wiring.
-                  Run through scripts/seed.sh local|dev (its --dry-run aside, which connects to nothing); nothing
-                  imports it
+  seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop and, since MA-431, on
+                  dev, written through the write service as the system; the kinds as data (kinds.json), a pure
+                  plan, the guards, its own wiring. Run through scripts/seed.sh local|dev (its --dry-run aside,
+                  which connects to nothing); nothing imports it
 ```
 
 - **Imports point one way:** `api -> services -> repositories -> domain`. Only `api` imports FastAPI or Starlette;

@@ -1,12 +1,14 @@
 """The seed's command (MA-110): `python -m mypaisa_agent.seed --target local|dev --file PATH [--table NAME]
-[--portfolio ID] [--dry-run]`, run through `scripts/seed.sh`.
+[--portfolio ID] [--dry-run] [--replace]`, run through `scripts/seed.sh`.
 
 It resolves and checks the target (`guards.py`, exit 2 on a refusal or a usage error, with nothing read or written),
 reads and plans the whole file (exit 1 if it is refused, with nothing written), then connects (exit 2 if a dev client
 would not reach AWS's own DynamoDB in us-east-1; exit 1 if the endpoint does not answer, dev has no credentials, or
 there is no table; nothing written) and writes what is missing (`run.py`; exit 1 on a conflict with what is stored or a
-failed check after writing). `--dry-run` plans household-v5 and prints its counts, connecting to nothing; the rates are
-named by their key and the currencies they hold (MA-388), never their values.
+failed check after writing). `--replace` (MA-431, dev only, the owner's alone) empties dev's table once the file is
+planned and the client checked, then seeds it, and says how many items it deleted. `--dry-run` plans household-v5 and
+prints its counts, connecting to nothing; the rates are named by their key and the currencies they hold (MA-388),
+never their values.
 
 Its output is counts, ids and keys, never a figure, a name or anything else read from the file: one summary line and
 one "left out:" line on stdout, and each fault on its own line on stderr.
@@ -46,7 +48,7 @@ from mypaisa_agent.seed.figures import read_figures
 from mypaisa_agent.seed.guards import SeedTarget, is_checkout_v5, resolve_target
 from mypaisa_agent.seed.plan import SeedPlan, build_plan
 from mypaisa_agent.seed.run import SeedReport, seed
-from mypaisa_agent.seed.wiring import connect, connect_claim
+from mypaisa_agent.seed.wiring import connect, connect_claim, empty
 
 LONDON = ZoneInfo("Europe/London")  # the household's day (lesson 58)
 ITEMS = ("household", "rates", "kinds", "members", "records", "events")
@@ -64,6 +66,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--table", help="local only: a mypaisa-local-* or mypaisa-test-* table")
     parser.add_argument("--portfolio", default="household", help="the household's id (default: household)")
     parser.add_argument("--dry-run", action="store_true", help="plan household-v5 and print its counts; write nothing")
+    parser.add_argument("--replace", action="store_true", help="dev only: empty its table first (MA-431)")
     return parser
 
 
@@ -117,7 +120,13 @@ def main(
         return e.code if isinstance(e.code, int) else EXIT_REFUSED
     try:
         target = resolve_target(
-            args.target, file=args.file, table=args.table, portfolio=args.portfolio, env=environ, dry_run=args.dry_run
+            args.target,
+            file=args.file,
+            table=args.table,
+            portfolio=args.portfolio,
+            env=environ,
+            dry_run=args.dry_run,
+            replace=args.replace,
         )
     except SeedRefusedError as e:
         _err(f"seed: refused: {e}")
@@ -146,6 +155,8 @@ def _write(plan: SeedPlan, target: SeedTarget) -> int:
     """Connect to the target and write the plan: the command's exit code, as `main` says."""
     try:
         ports = connect(target)
+        if target.replace:
+            _out(f"emptied {target.table}: {empty(target, replace=True)} items deleted")
     except SeedRefusedError as e:
         _err(f"seed: refused: {e}")
         return EXIT_REFUSED

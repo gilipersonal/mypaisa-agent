@@ -10,7 +10,7 @@ import pytest
 
 from mypaisa_agent.core.errors import UnavailableError
 from mypaisa_agent.domain.kinds import EventType
-from mypaisa_agent.domain.members import Member, Role
+from mypaisa_agent.domain.members import Member, MemberStatus, Role
 from mypaisa_agent.domain.records import EventSource, Record
 from mypaisa_agent.seed.errors import SeedConflictError, SeedVerifyError
 from mypaisa_agent.seed.plan import SeedPlan
@@ -222,6 +222,44 @@ async def test_settings_a_kind_or_a_member_stored_differently_is_refused(world: 
     world.household.kinds["cash", 1] = cash
     world.household.members["mani"] = Member(member_id="mani", role=Role.ADMIN, display_name="Mani")
     with pytest.raises(SeedConflictError, match="member mani is stored differently"):
+        await seed(plan, world.ports())
+
+
+async def test_a_member_who_has_claimed_and_signed_in_is_found_on_a_second_seed(world: World, plan: SeedPlan) -> None:
+    """MA-401, MA-431: a claim links the member and signing in adds a session epoch, a passkey's handle or a pause; none
+    of that is the seed's, so the next seed finds every member and writes nothing (dev stopped on member akash)."""
+    await written_then(world, plan)
+    for member_id, member in list(world.household.members.items()):
+        world.household.members[member_id] = member.model_copy(
+            update={
+                "status": MemberStatus.PAUSED,
+                "session_epoch": T0,
+                "google_sub": "104857600123456789012",
+                "cognito_username": "g_" + "0123456789abcdef" * 2,
+                "linked_at": T0,
+                "webauthn_handle": "A" * 43,
+            }
+        )
+    audit = list(world.household.audit)
+    again = await seed(plan, world.ports())
+    assert counted(again, "written") == dict.fromkeys(ITEMS, 0)
+    assert again.found["members"] == plan.counts()["members"]
+    assert world.household.audit == audit
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"role": Role.MEMBER}, {"share_detail": True}, {"display_name": "Someone else"}],
+    ids=["role", "share_detail", "display_name"],
+)
+async def test_a_member_whose_seeded_fields_differ_is_still_refused(
+    world: World, plan: SeedPlan, change: dict[str, object]
+) -> None:
+    """MA-431 (lesson 22): the narrowed comparison still refuses a change to what the file gives a member."""
+    await written_then(world, plan)
+    owner = next(m for m in world.household.members.values() if m.role is Role.OWNER)
+    world.household.members[owner.member_id] = owner.model_copy(update=change)
+    with pytest.raises(SeedConflictError, match=f"member {owner.member_id} is stored differently"):
         await seed(plan, world.ports())
 
 

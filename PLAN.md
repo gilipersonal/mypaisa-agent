@@ -1556,10 +1556,11 @@ maths arrives.
   through MA-27's write service as the system actor, so it lands in this
   phase after MA-27 (Arun, 10 Dec 2026, moved from phase 0);
   `scripts/seed.sh local|dev` loads it. Data is written into dev only through
-  the seed (`scripts/seed.sh dev`; its first run waits for Arun's word,
-  MA-401) or the app. A second run writes nothing, nothing is wiped (a reseed
-  on the laptop is `stack.sh reset`, `up`, then `seed`; dev is never wiped),
-  and it refuses to run against prod. The owner's own figures load into his
+  the seed (`scripts/seed.sh dev`; its first run waited for Arun's word,
+  MA-401) or the app. A second run writes nothing, nothing is wiped on the
+  laptop (a reseed there is `stack.sh reset`, `up`, then `seed`; dev is wiped
+  only by the owner's `--replace`, MA-431), and it refuses to run against
+  prod. The owner's own figures load into his
   Docker database only through `stack.sh seed --owner`, which he alone runs
   (MA-387). Its acceptance was narrowed to what the seed holds (Arun, 11 Dec
   2026: "Narrow the acceptance"): dividends and last month's transactions
@@ -1568,6 +1569,14 @@ maths arrives.
 - **Dev seeded (MA-401, `ARCHITECTURE.md` §17.1):** dev's database is seeded
   with the made-up household, once its table exists (MA-26) and on Arun's
   word (11 Dec 2026: "Not yet, laptop only"; "Ask before seed.sh dev").
+- **Dev holds the owner's household (MA-431, `ARCHITECTURE.md` §17.1):** dev
+  shows the owner's own household, with its members and his real figures,
+  as local's owner mode does (Arun, 16 Dec 2026: "I need it like local", then
+  "Dev, change the rule"). From his own terminal,
+  `MYPAISA_SEED_FILE=<his file> scripts/seed.sh dev --replace` empties dev's
+  table once he types its name and loads his file; both are refused inside
+  Claude Code. A reseed after a member's claim writes nothing. Agents keep
+  read on dev's table (his answer: "Agents can read it"), an accepted risk.
 - **No seed in the deployed image (MA-402, `ARCHITECTURE.md` §12, §17.4):**
   the deployed api image carries no seed; today the Dockerfile copies
   `backend/src` whole, the seed with it.
@@ -1777,7 +1786,8 @@ default 6% a year when none is on record, and a pension's over its dated
 valuations (MA-217).
 
 **Exit:** dev and the laptop have the seed household loaded (MA-110; dev's
-load is MA-401's, on Arun's word), and
+load is MA-401's, on Arun's word, and since MA-431 dev holds the owner's own
+household), and
 Home reads it from the api (MA-388); you type "£5,000 in Monzo savings" on the iPhone; MyPaisa asks
 whose it is and shows the Confirm card, and on Confirm the net worth on the
 laptop's dashboard moves with no reload; you correct the figure in place on
@@ -2324,7 +2334,7 @@ tracker at `mypaisapp.com` switched off.
   your laptop through a one-time upload link you open in the app (your pick,
   29 Oct 2026), a dry run, Confirm with the second check, batch
   writes through the write service with audit rows, a fingerprint so a file
-  sent twice adds nothing, and rollback by import id. Tested on dev's
+  sent twice adds nothing, and rollback by import id. Tested on the laptop's
   synthetic data first, then used to hydrate prod with the past investments
   XIRR needs. Prod is filled only through the app: the chat, statements and
   this importer.
@@ -2696,20 +2706,20 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 82.5 (and 3 of yours) | 66 | Mon 2 Nov 2026 | Wed 10 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 125 (and 0.5 of yours) | 100 | Thu 11 Feb 2027 | Tue 6 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Wed 7 Jul 2027 | Fri 8 Oct 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Mon 11 Oct 2027 | Fri 29 Oct 2027 |
-| 4 Debts and check-ins | 19 | 16 | Mon 1 Nov 2027 | Mon 22 Nov 2027 |
-| 5 Investments, priced | 27 | 22 | Tue 23 Nov 2027 | Wed 22 Dec 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Thu 23 Dec 2027 | Fri 14 Jan 2028 |
-| 7 Projection | 36.5 | 30 | Mon 17 Jan 2028 | Fri 25 Feb 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Mon 28 Feb 2028 | Thu 30 Mar 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Fri 31 Mar 2028 | Fri 5 May 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Mon 8 May 2028 | Tue 23 May 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Wed 24 May 2028 | Mon 5 Jun 2028 |
+| 2 The first record: one dynamic structure, one write path | 84.5 | 68 | Wed 7 Jul 2027 | Mon 11 Oct 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Tue 12 Oct 2027 | Mon 1 Nov 2027 |
+| 4 Debts and check-ins | 19 | 16 | Tue 2 Nov 2027 | Tue 23 Nov 2027 |
+| 5 Investments, priced | 27 | 22 | Wed 24 Nov 2027 | Thu 23 Dec 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 4 Jan 2028 | Mon 17 Jan 2028 |
+| 7 Projection | 36.5 | 30 | Tue 18 Jan 2028 | Mon 28 Feb 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 29 Feb 2028 | Fri 31 Mar 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Mon 3 Apr 2028 | Mon 8 May 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 9 May 2028 | Wed 24 May 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Thu 25 May 2028 | Tue 6 Jun 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Tue 6 Jun 2028 | Tue 27 Jun 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 28 Jun 2028 | Mon 10 Jul 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Tue 11 Jul 2028 | Thu 20 Jul 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Wed 7 Jun 2028 | Wed 28 Jun 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Thu 29 Jun 2028 | Tue 11 Jul 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 12 Jul 2028 | Fri 21 Jul 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

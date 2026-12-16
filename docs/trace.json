@@ -15137,6 +15137,29 @@
       "notes": "Filed 11 Dec 2026 from MA-110's review round 1 (R1-b2), Left on MA-110: scripts/seed.sh dev is built and tested against fakes and moto, and never run (Arun, 11 Dec 2026: \"Not yet, laptop only\"). This task runs it once, with household-v5 only, after MA-26 makes dev's mypaisa-dev-core table and on Arun's word: scripts/seed.sh dev asks him first, a permission prompt in .claude/settings.json (Arun, 11 Dec 2026: \"Ask before seed.sh dev\"). Data is written into dev only through the seed (`scripts/seed.sh dev`; its first run waits for Arun's word, MA-401) or the app (.claude/rules/aws-changes.md). Phase 2's exit has dev's load here."
     },
     {
+      "key": "MA-431",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Dev holds the owner's real household in place of the made-up one, loaded from his figures file",
+      "status": "In Progress",
+      "labels": [],
+      "arch": [
+        "17.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [
+        "scripts/seed.sh",
+        "backend/src/mypaisa_agent/seed/**",
+        "backend/tests/unit/test_seed_guards.py",
+        "backend/tests/unit/test_seed_run.py",
+        "backend/tests/local/test_seed_sh.py"
+      ],
+      "notes": "Arun, 16 Dec 2026: \"I need it like local\", then \"Dev, change the rule\". His answers: replace the made-up household (dev's table emptied, then his file loaded); agents can read it (an accepted risk in the threat model); load from his figures file, as local's owner mode does. scripts/seed.sh dev takes MYPAISA_SEED_FILE only from his own interactive terminal, refused inside Claude Code; --replace empties mypaisa-dev-core after he types its name, dev only, never a dry run and never inside Claude Code; the seed compares a member only on what the file gives it, so a reseed after a claim writes nothing (the conflict MA-401 found on 16 Dec 2026). The empty and the load are his to run, then each member claims their own link."
+    },
+    {
       "key": "MA-402",
       "type": "Task",
       "epic": "MA-187",

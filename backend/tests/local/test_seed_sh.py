@@ -94,9 +94,12 @@ class Fakes:
             stdin=subprocess.DEVNULL,
         )
 
-    def run_on_a_terminal(self, script: Path, *args: str, ps: str, **env: str) -> tuple[int, str]:
+    def run_on_a_terminal(
+        self, script: Path, *args: str, ps: str, answer: str | None = None, **env: str
+    ) -> tuple[int, str]:
         """`script` with its stdin and stdout on a pseudo-terminal, as the owner's own shell has them; stderr is a pipe,
-        so its refusal is read whole. Returns the exit code and stderr."""
+        so its refusal is read whole. `answer` is typed at the terminal, as the owner would type it at a prompt.
+        Returns the exit code and stderr."""
         self.log.write_text("", encoding="utf-8")
         leader, follower = os.openpty()
         try:
@@ -110,6 +113,8 @@ class Fakes:
             )
             os.close(follower)
             follower = -1
+            if answer is not None:
+                os.write(leader, f"{answer}\n".encode())
             _, err = proc.communicate(timeout=60)
         finally:
             if follower != -1:
@@ -307,12 +312,16 @@ def test_local_hands_household_v5_to_the_seed_as_local_through_seed_sh(fakes: Fa
     ("env", "says"),
     [
         ({"MYPAISA_DYNAMODB_ENDPOINT": LOOPBACK}, "unset MYPAISA_DYNAMODB_ENDPOINT"),
-        ({"MYPAISA_SEED_FILE": "/made-up.json"}, "unset MYPAISA_SEED_FILE"),
-        ({"MYPAISA_SEED_FILE": ""}, "unset MYPAISA_SEED_FILE"),
+        ({"MYPAISA_SEED_FILE": "/made-up.json"}, "loaded into dev only from an interactive terminal"),
+        ({"MYPAISA_SEED_FILE": "/made-up.json", "CLAUDECODE": "1"}, "refused inside Claude Code"),
+        ({"MYPAISA_SEED_FILE": "", "CLAUDE_CODE_ENTRYPOINT": "cli"}, "refused inside Claude Code"),
     ],
 )
-def test_dev_refuses_an_endpoint_or_any_other_file(fakes: Fakes, env: dict[str, str], says: str) -> None:
-    """MA-110 AC1 and AC2: dev is AWS's own DynamoDB and household-v5 alone; the owner's figures never reach it."""
+def test_dev_refuses_an_endpoint_or_the_owners_file_from_anyone_but_him(
+    fakes: Fakes, env: dict[str, str], says: str
+) -> None:
+    """MA-110 AC1, MA-431: dev is AWS's own DynamoDB; the owner's figures reach it only from his own interactive
+    terminal, never from a pipe or inside Claude Code and its agents."""
     done = fakes.run("dev", **env)
     assert done.returncode == 2
     assert says in done.stderr
@@ -402,4 +411,87 @@ def test_dev_sees_an_edit_that_skip_worktree_hides_from_git_diff(fakes: Fakes, t
     done = seed_dev()
     assert done.returncode == 2
     assert "not as committed" in done.stderr
+    assert not fakes.ran_the_seed()
+
+
+# ---------- the owner's figures into dev, and --replace (MA-431) ----------
+
+
+def dev_uv_calls(fakes: Fakes) -> list[str]:
+    return [c for c in fakes.calls() if c.startswith("uv ")]
+
+
+def test_the_owners_file_on_a_terminal_reaches_the_seed_as_dev(fakes: Fakes, owner_file: Path) -> None:
+    """MA-431 (Arun, 16 Dec 2026: "Dev, change the rule"): from his own terminal, his file goes to dev's seed; the
+    household-v5 check against HEAD is not asked of it, and the laptop's Docker never is."""
+    code, err = fakes.run_on_a_terminal(SEED, "dev", ps="none", MYPAISA_SEED_FILE=str(owner_file))
+    assert code == 0, err
+    assert dev_uv_calls(fakes) == [
+        f"uv run --directory {REPO}/backend python -m mypaisa_agent.seed --target dev --file {owner_file}"
+    ]
+    assert not any(c.startswith(("docker", "git")) for c in fakes.calls())
+
+
+def test_an_empty_owner_file_is_refused_on_a_terminal(fakes: Fakes) -> None:
+    code, err = fakes.run_on_a_terminal(SEED, "dev", ps="none", MYPAISA_SEED_FILE="")
+    assert code == 2
+    assert "MYPAISA_SEED_FILE is empty" in err
+    assert not fakes.ran_the_seed()
+
+
+@pytest.mark.parametrize("mark", ["CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"])
+def test_replace_is_refused_under_claude_code_even_for_household_v5(fakes: Fakes, mark: str) -> None:
+    """MA-431: emptying dev's table is the owner's alone, whichever file is loaded after it."""
+    done = fakes.run("dev", "--replace", **{mark: "1"})
+    assert done.returncode == 2
+    assert "emptying dev's table is the owner's alone" in done.stderr
+    assert not fakes.ran_the_seed()
+
+
+def test_replace_is_refused_with_no_terminal(fakes: Fakes) -> None:
+    done = fakes.run("dev", "--replace")
+    assert done.returncode == 2
+    assert "emptied only from an interactive terminal" in done.stderr
+    assert not fakes.ran_the_seed()
+
+
+@pytest.mark.parametrize("answer", ["", "yes", "mypaisa-prod-core", "MYPAISA-DEV-CORE"])
+def test_replace_on_a_terminal_deletes_nothing_unless_he_types_the_tables_name(fakes: Fakes, answer: str) -> None:
+    code, err = fakes.run_on_a_terminal(SEED, "dev", "--replace", ps="none", answer=answer)
+    assert code == 2, err
+    assert "not confirmed: nothing deleted" in err
+    assert not fakes.ran_the_seed()
+
+
+@pytest.mark.parametrize("file", ["v5", "owner"])
+def test_replace_on_a_terminal_with_the_tables_name_hands_replace_to_the_seed(
+    fakes: Fakes, owner_file: Path, file: str
+) -> None:
+    env = {"MYPAISA_SEED_FILE": str(owner_file)} if file == "owner" else {}
+    chosen = owner_file if file == "owner" else V5
+    code, err = fakes.run_on_a_terminal(SEED, "dev", "--replace", ps="none", answer="mypaisa-dev-core", **env)
+    assert code == 0, err
+    assert dev_uv_calls(fakes) == [
+        f"uv run --directory {REPO}/backend python -m mypaisa_agent.seed --target dev --file {chosen} --replace"
+    ]
+
+
+def test_the_confirmation_bites(fakes: Fakes, tmp_path: Path) -> None:
+    """MA-431, lessons 3 and 16: a copy of seed.sh with the confirmation's check deleted hands --replace to the seed
+    on a wrong answer, so the refusal above is that line's own."""
+    line = '      [[ "$answer" == mypaisa-dev-core ]] || die "not confirmed: nothing deleted"\n'
+    text = SEED.read_text(encoding="utf-8")
+    assert text.count(line) == 1, "the confirmation's check is in seed.sh exactly once"
+    mutant = tmp_path / "mutant" / "scripts" / "seed.sh"
+    mutant.parent.mkdir(parents=True)
+    mutant.write_text(text.replace(line, ""), encoding="utf-8")
+    code, err = fakes.run_on_a_terminal(mutant, "dev", "--replace", ps="none", answer="yes")
+    assert code == 0, err
+    assert fakes.ran_the_seed()
+
+
+@pytest.mark.parametrize("args", [("local", "--replace"), ("dev", "--force"), ("dev", "--replace", "extra")])
+def test_replace_is_dev_s_one_flag(fakes: Fakes, args: tuple[str, ...]) -> None:
+    done = fakes.run(*args, MYPAISA_DYNAMODB_ENDPOINT=LOOPBACK)
+    assert done.returncode == 2
     assert not fakes.ran_the_seed()
