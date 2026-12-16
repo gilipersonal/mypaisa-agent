@@ -15155,7 +15155,9 @@
         "backend/src/mypaisa_agent/seed/**",
         "backend/tests/unit/test_seed_guards.py",
         "backend/tests/unit/test_seed_run.py",
-        "backend/tests/local/test_seed_sh.py"
+        "backend/tests/local/test_seed_sh.py",
+        "web/pnpm-workspace.yaml",
+        "web/pnpm-lock.yaml"
       ],
       "notes": "Arun, 16 Dec 2026: \"I need it like local\", then \"Dev, change the rule\". His answers: replace the made-up household (dev's table emptied, then his file loaded); agents can read it (an accepted risk in the threat model); load from his figures file, as local's owner mode does. scripts/seed.sh dev takes MYPAISA_SEED_FILE only from his own interactive terminal, refused inside Claude Code; --replace empties mypaisa-dev-core after he types its name, dev only, never a dry run and never inside Claude Code; the seed compares a member only on what the file gives it, so a reseed after a claim writes nothing (the conflict MA-401 found on 16 Dec 2026). The empty and the load are his to run, then each member claims their own link."
     },
