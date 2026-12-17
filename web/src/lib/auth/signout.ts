@@ -4,7 +4,7 @@
  * browser kept go while the curtain covers the window, it says "Signed out safely" with its line once the ring has
  * drained (MA-432 a2), and it fades on the sign-in page (the layout lifts it once that page is in). Nothing of the household is seen changing under it. When the api cannot
  * be reached, this browser still forgets what it kept, and the curtain does not say "safely": the sign-in page then
- * says what it can (offline, or no answer). */
+ * says what it can (offline, or no answer) and that the sign-out did not reach MyPaisa (MA-432 a2). */
 import { curtain } from '#lib/components/shell/curtain.ts';
 import { signOutOnApi } from './client.ts';
 import type { AppSession } from './session.ts';
@@ -13,7 +13,7 @@ import type { AppSession } from './session.ts';
 export const SIGNED_OUT_LINE = 'This browser has forgotten your sign-in. Your household’s records are untouched.';
 
 export async function signOutBehindCurtain(
-	session: Pick<AppSession, 'api' | 'forget'>,
+	session: Pick<AppSession, 'api' | 'forget' | 'note'>,
 	everywhere: boolean,
 	toSignIn: () => Promise<void>
 ): Promise<void> {
@@ -26,5 +26,6 @@ export async function signOutBehindCurtain(
 	}
 	session.forget();
 	if (ended) await curtain().done('Signed out safely', SIGNED_OUT_LINE);
+	else session.note('unreached');
 	await toSignIn();
 }

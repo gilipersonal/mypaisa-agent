@@ -58,6 +58,7 @@ describe('MA-185 AC3: each door state comes from the apiâ€™s code (auth-design Â
 		expect(momentOfOut('ended')).toBe('ended');
 		expect(momentOfOut('paused')).toBe('paused');
 		expect(momentOfOut('noanswer')).toBe('noanswer');
+		expect(momentOfOut('unreached')).toBe('noanswer'); // MA-432 a2: a sign-out the api never heard
 	});
 });
 

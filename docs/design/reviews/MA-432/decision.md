@@ -61,3 +61,16 @@ is the spec for the sheet and the curtain from now on; the sign-out and sign-in 
 it, their other frames stay. Before the build the board gets its remaining states: s1's second question on the new
 surface, the sheet at 320 px, and signing out when the api cannot be reached. A's proposed tokens move into
 `ds-v1/tokens.css` and `motion.css` and their copies.
+
+## Settled at the build
+
+Two calls the build made in the owner's place, settled by Arun on 17 Dec 2026 ("Yes, merge after", to "Settle the two
+calls as I recommend"):
+
+- **No "Checking it's you" after a sign-in.** Google or the passkey has just checked, so the curtain says "Opening
+  MyPaisa", then "Reading Home's figures", then the welcome. Board A's signing-in frames were changed to match.
+- **The sign-out that never reached the api is said on the sign-in page,** as drawn: "Signing out didn't reach MyPaisa.
+  This browser has cleared what it kept; sign out again once MyPaisa answers." under MyPaisa's no-answer notice (or the
+  offline one), once. Built in `web/src/lib/auth/signout.ts` and `SignInPage.svelte`.
+
+Still open, on MA-432: whether a failed sign-out should retry on its own.

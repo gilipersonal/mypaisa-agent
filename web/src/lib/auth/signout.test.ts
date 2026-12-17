@@ -28,7 +28,8 @@ function session(answer: () => Promise<Response>) {
 	return {
 		bodies,
 		api: createApiClient('http://api.test', fake as unknown as typeof fetch),
-		forget: () => steps.push('forgotten: the figures, the corrections and the chat’s outbox')
+		forget: () => steps.push('forgotten: the figures, the corrections and the chat’s outbox'),
+		note: (why: string) => steps.push(`noted for the door: ${why}`)
 	};
 }
 
@@ -74,6 +75,7 @@ describe('MA-172 AC1: signing out happens behind the curtain, through the api (M
 				'fall: Signing out…',
 				'api: /v1/auth/sign-out',
 				'forgotten: the figures, the corrections and the chat’s outbox',
+				'noted for the door: unreached',
 				'to sign-in'
 			]);
 		}

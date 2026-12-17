@@ -22,6 +22,7 @@
 		momentOfReturn,
 		navyOf,
 		takesFocus,
+		UNREACHED_LINE,
 		waysLive,
 		type Moment
 	} from './door.ts';
@@ -35,7 +36,10 @@
 	const returned = takeGoogleReturn();
 	// The page opens on why the app sent it here: nothing, a session that ended (b1), a paused member, or no answer; or,
 	// back from Google, signing in with its token, or the refusal.
-	const opening = momentOfReturn(momentOfOut(session.takeNotice()), returned);
+	const notice = session.takeNotice();
+	const opening = momentOfReturn(momentOfOut(notice), returned);
+	/** A sign-out the api never heard (MA-432 a2): said under the ways in, in place of the usual foot. */
+	const unreached = notice === 'unreached';
 	const idToken = opening === 'waiting' && returned?.kind === 'token' ? returned.idToken : undefined;
 	let moment = $state<Moment>(opening);
 	let busy = $state<Way | undefined>(idToken ? 'google' : undefined);
@@ -245,7 +249,9 @@
 				onpasskey={() => void withPasskey()}
 			/>
 			<p class="sr-only" role="status">{busy ? 'Signing in…' : ''}</p>
-			{#if words.foot}
+			{#if unreached && (shown === 'noanswer' || shown === 'offline')}
+				<p class="door-p mp-foot mp-ink2">{UNREACHED_LINE}</p>
+			{:else if words.foot}
 				<p class="door-p mp-foot mp-ink2">{words.foot}</p>
 			{/if}
 			{#if words.hair}
