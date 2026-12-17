@@ -40,6 +40,7 @@ from mypaisa_agent.registry.identity import (
 from mypaisa_agent.registry.records import DynamoHousehold, DynamoMembers
 from mypaisa_agent.registry.serde import to_item
 from mypaisa_agent.registry.uow import EXPIRES_AT, EXPIRES_AT_US, timed_item
+from tests.integration.scratch import scratch_table
 
 pytestmark = pytest.mark.anyio
 
@@ -69,7 +70,7 @@ async def table() -> AsyncIterator[DynamoTable]:
     except EndpointConnectionError:
         pytest.fail(f"DynamoDB Local is not answering at {ENDPOINT}: start it with scripts/local/stack.sh up")
     name = f"mypaisa-test-{uuid.uuid4().hex[:12]}"
-    aws.ensure_table(client, name)
+    scratch_table(client, name)
     yield DynamoTable(client, name)
     client.delete_table(TableName=name)
 
@@ -191,10 +192,10 @@ async def test_a_pre_auth_key_that_is_not_a_hash_is_refused(table: DynamoTable) 
         await store.consume(h("P") + "#x", Purpose.CLAIM, h("N"), NOW)
 
 
-# ---------- the table's TTL reads the attribute every deadline is written to ----------
+# ---------- every deadline is written to the attribute the table's TTL reads ----------
 
 
-async def test_the_tables_ttl_is_on_the_attribute_deadlines_are_written_to(table: DynamoTable) -> None:
+async def test_a_deadline_is_written_to_the_attribute_the_ttl_reads(table: DynamoTable) -> None:
     assert config.TABLE_TTL_ATTRIBUTE == EXPIRES_AT
     s = session()
     await table.put({**timed_item(s, keys.session_key(s.session_hash)), **STAMP})

@@ -16373,6 +16373,31 @@
       "design": "none",
       "code": [],
       "notes": "Filed 14 Dec 2026 with MA-423, which keeps the alarm one release. Removes retired_alarms = [\"probe\"] from infra/dev/main.tf once MA-423's release has applied dev."
+    },
+    {
+      "key": "MA-433",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "Integration tests fail at random because DynamoDB Local's TTL sweeper deletes items their fixed clock wrote with past deadlines",
+      "status": "In Progress",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "12.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        "backend/tests/integration/scratch.py",
+        "backend/tests/integration/test_uow_identity.py",
+        "backend/tests/integration/test_identity_items.py",
+        "backend/tests/integration/test_records.py",
+        "backend/tests/integration/test_registry.py",
+        "backend/CLAUDE.md"
+      ],
+      "notes": "Filed 17 Dec 2026 from CI's Backend job on PR #215, where test_an_account_that_holds_another_member_is_already_linked got ClaimUsedError for AlreadyLinkedError and passed on a re-run. Placed by the taxonomy's path table under MA-9, with MA-387, whose integration tests these are. The cause: the tests' fixed clock (NOW, 14 Dec 2026; T0, 2 Dec 2026) writes deadlines the real date has passed, on scratch tables whose TTL ensure_table turns on, and DynamoDB Local sweeps such an item within about a second; when a sweep fell between make_claim and link_identity the claim was gone, and _cancelled rightly named the claim's refusal, the first sent. Idempotency keys (T0 + 30 days, 1 Jan 2027) and sessions (NOW + 30 days, 13 Jan 2027) would have followed. The fix: the fixed-clock fixtures make their tables with tests/integration/scratch.py, the TTL off, and only a scratch table's name on a loopback endpoint; tests/local/test_table_definition.py still proves the TTL ensure_table gives a table. The security zone read (17 Dec 2026) found three P3s in the first cut, all fixed: a table left behind when turning its TTL off failed, no guard on the name or endpoint, and this note naming the wrong proof. The regression test checks the table has no TTL, then waits through two sweeps of a control table with the TTL on and links the claim: without the fix it failed 4 of 4 runs on the TTL check and 10 of 10 on the sweep half alone, against a throwaway DynamoDB Local (the owner's database was up, so the suite itself was not run on the laptop). Estimate 0: a test-only fix made the day it was filed, so no phase date moves."
     }
   ],
   "others": [

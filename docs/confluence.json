@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 160,
-   "sha256": "6245d9527be8c244e64e87bc433c419506c533ce4802982f889d8c83c509c64b",
-   "source_sha256": "6245d9527be8c244e64e87bc433c419506c533ce4802982f889d8c83c509c64b",
+   "version": 162,
+   "sha256": "a9ec461898e56cdc7a3129aeb6e6336014172b1584f410858dc7d2a379046923",
+   "source_sha256": "a9ec461898e56cdc7a3129aeb6e6336014172b1584f410858dc7d2a379046923",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 112,
-   "sha256": "6fafdea0f40c3cdde7359d3312d02f323f98f983d80d2024ba81ac4239effe34",
-   "source_sha256": "6fafdea0f40c3cdde7359d3312d02f323f98f983d80d2024ba81ac4239effe34",
+   "version": 114,
+   "sha256": "daef5f576e95ccfce7eb53a9d36e35d6e80857eb12fd839f6ef7e8453204e1b6",
+   "source_sha256": "daef5f576e95ccfce7eb53a9d36e35d6e80857eb12fd839f6ef7e8453204e1b6",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -86,9 +86,9 @@
   "phase-00": {
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
-   "version": 166,
-   "sha256": "a8e7afba9a7eb54cac4aa744294f62b1264d0d6043454bd5ee41cb0bdecbe842",
-   "source_sha256": "a8e7afba9a7eb54cac4aa744294f62b1264d0d6043454bd5ee41cb0bdecbe842",
+   "version": 167,
+   "sha256": "e5b8216735ed042d50790aa5168b00e257c3a1a335f5e464fc79f670c9b93fe4",
+   "source_sha256": "e5b8216735ed042d50790aa5168b00e257c3a1a335f5e464fc79f670c9b93fe4",
    "readback_sha256": "97015287fefc38bbf1265cc2e529dae8f7cb34d188c4a3e2fd4546afdf66bc50",
    "readback_source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
    "readback_ok": true,
@@ -561,9 +561,9 @@
   "rec-a-notify": {
    "id": "1703997",
    "title": "🔔 §10 to §12 · Notifications, the road from the wealth tracker, and the stack",
-   "version": 48,
-   "sha256": "eb4f81f427d4222c4d96f833e153cb714852687791cfffd09954497a2f803af1",
-   "source_sha256": "eb4f81f427d4222c4d96f833e153cb714852687791cfffd09954497a2f803af1",
+   "version": 49,
+   "sha256": "8a47484a554c610ee140f3a0b7285be225ee526933c8cbb5c36891718d5a51b1",
+   "source_sha256": "8a47484a554c610ee140f3a0b7285be225ee526933c8cbb5c36891718d5a51b1",
    "readback_sha256": "14b779acb9297a4ce8cd66f59d7cb8395c5c70d89b6f6e5a9325d0afe0761162",
    "readback_source_sha256": "e2d5ebbb40d294660f6587f955d0c65ecfe9e76fee4b74fa0e796a48c70eeb7c",
    "readback_ok": true,
@@ -2926,7 +2926,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "b22f2f15fb5a449b181fa8e2a2062bb35695a89e9ee0c1eaef4893d13f1df569"
+   "sha256": "03d2dbb8ccf71c589e5e965188f8d0fdc818b9034d65421ea833eb79530c3dc3"
   }
  }
 }

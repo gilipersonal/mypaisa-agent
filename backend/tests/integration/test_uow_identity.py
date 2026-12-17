@@ -6,12 +6,14 @@ Every value here is made up."""
 
 import hashlib
 import os
+import time
 import uuid
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any, cast
 
+import anyio
 import boto3
 import pytest
 from botocore.exceptions import EndpointConnectionError
@@ -40,9 +42,10 @@ from mypaisa_agent.registry.identity import (
 )
 from mypaisa_agent.registry.records import DynamoMembers, DynamoUnitOfWork
 from mypaisa_agent.registry.serde import to_item
-from mypaisa_agent.registry.uow import GENESIS, read_audit_head
+from mypaisa_agent.registry.uow import GENESIS, deadline_attributes, read_audit_head
 from mypaisa_agent.repositories.identity import IdentityUnitOfWork
 from mypaisa_agent.repositories.records import Change
+from tests.integration.scratch import scratch_table
 
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb import DynamoDBClient
@@ -112,7 +115,7 @@ async def stack() -> AsyncIterator[Stack]:
     except EndpointConnectionError:
         pytest.fail(f"DynamoDB Local is not answering at {ENDPOINT}: start it with scripts/local/stack.sh up")
     name = f"mypaisa-test-{uuid.uuid4().hex[:12]}"
-    aws.ensure_table(client, name)
+    scratch_table(client, name)
     recording = Recording(client)
     table = DynamoTable(cast("DynamoDBClient", recording), name)
     yield Stack(table=table, client=recording, uow=DynamoUnitOfWork(table))
@@ -362,6 +365,38 @@ async def test_an_account_that_holds_another_member_is_already_linked(stack: Sta
     kabir = await DynamoMembers(stack.table).get(PID, "kabir")
     assert kabir is not None
     assert not kabir.linked
+
+
+async def test_a_claim_made_on_the_fixed_clock_outlives_the_ttl_sweeper(stack: Stack) -> None:
+    """MA-433: NOW's claim expires on a day the real date has passed, and DynamoDB Local's time to live deletes such an
+    item within about a second, so a test that wrote it passed or failed as a sweep happened to fall (CI on PR #215:
+    `ClaimUsedError` for `AlreadyLinkedError`). This test's table has no TTL; a control table with one shows that two
+    sweeps have run since the claim was made, and the claim is still there and links."""
+    client = cast("DynamoDBClient", stack.client)
+    assert aws.ttl_attribute(client, stack.table.table_name) is None, "a fixed-clock test's table has no TTL"
+    await put_member(stack.table, Member(member_id="mani", role=Role.MEMBER))
+    made = await made_claim(stack)
+    assert made.expires_at < datetime.now(UTC), "the premise: the fixed clock's claim is past its real deadline"
+    # Made after this test's own table: DynamoDB Local finds a new table's items a sweep or two late (up to about 9 s),
+    # so once the control has been swept twice, this test's table has been through a sweep too.
+    control = f"mypaisa-test-{uuid.uuid4().hex[:12]}"
+    try:
+        aws.ensure_table(client, control)
+        for sweep in ("first", "second"):
+            canary = {"pk": {"S": "CANARY#MA-433"}, "sk": {"S": sweep}}
+            client.put_item(TableName=control, Item={**canary, **deadline_attributes(made.expires_at)})
+            give_up = time.monotonic() + 20
+            while "Item" in client.get_item(TableName=control, Key=canary, ConsistentRead=True):
+                if time.monotonic() > give_up:
+                    pytest.fail(f"DynamoDB Local made no {sweep} sweep in 20 s, so this test would prove nothing")
+                await anyio.sleep(0.1)
+    finally:
+        client.delete_table(TableName=control)
+    assert await DynamoClaimStore(stack.table).get(made.token_hash) == made
+    await stack.uow.link_identity(
+        PID, claim=used(made), link=link(), audit=audit(AuditAction.LINK), change=stack.change()
+    )
+    assert await DynamoIdentityIndex(stack.table).by_subject(Issuer.GOOGLE, SUB) is not None
 
 
 async def test_a_cognito_username_already_held_is_already_linked(stack: Stack) -> None:
