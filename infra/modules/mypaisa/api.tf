@@ -292,8 +292,8 @@ resource "aws_api_gateway_stage" "api" {
   depends_on = [aws_api_gateway_account.logs]
 }
 
-# OQ-13: every method of the stage at 20 a second with a burst of 40, and the sign-in routes apart at 5 with a burst
-# of 10. Detailed per-method metrics stay off (they are paid custom metrics; the stage's own are free), and so do
+# OQ-13: every method of the stage at 20 a second with a burst of 40; the sign-in routes' own 5 and 10 waits for
+# MA-430 (below). Detailed per-method metrics stay off (they are paid custom metrics; the stage's own are free), and so do
 # execution logs and the cache.
 resource "aws_api_gateway_method_settings" "all" {
   count = var.web_hosting ? 1 : 0
@@ -312,25 +312,12 @@ resource "aws_api_gateway_method_settings" "all" {
   }
 }
 
-resource "aws_api_gateway_method_settings" "sign_in" {
-  count = var.web_hosting ? 1 : 0
-
-  rest_api_id = aws_api_gateway_rest_api.api[0].id
-  stage_name  = aws_api_gateway_stage.api[0].stage_name
-  method_path = "${trimprefix(aws_api_gateway_resource.proxy["auth"].path, "/")}/${aws_api_gateway_method.proxy["auth"].http_method}"
-
-  settings {
-    throttling_rate_limit  = 5
-    throttling_burst_limit = 10
-    metrics_enabled        = false
-    logging_level          = "OFF"
-    data_trace_enabled     = false
-    caching_enabled        = false
-  }
-
-  # One change to the stage's settings at a time.
-  depends_on = [aws_api_gateway_method_settings.all]
-}
+# The sign-in routes' own throttle (OQ-13: 5 a second with a burst of 10 on v1/auth/{proxy+}) is not on dev:
+# UpdateStage refused its method setting as v1/auth/{proxy+}/ANY and as ~1v1~1auth~1{proxy+}/ANY ("Invalid method
+# setting path", release runs 49537102467 and 49548742806), and Arun chose dev up first (15 Dec 2026: "Yes remove
+# throttle, I want dev up"). The sign-in routes share the stage's 20 and 40 above until MA-430 brings theirs back in a
+# form proved on dev. The method-path check in infra_guard_check.py alarms still holds any method setting to */* or
+# its resource path escaped with ~1.
 
 # --- The custom domain ------------------------------------------------------------------------------------------------
 
@@ -359,13 +346,17 @@ resource "aws_api_gateway_base_path_mapping" "api" {
 #
 # A REST API writes its access log through the role the account's API Gateway settings name, set once per region; a
 # stage with an access log is refused until it is. Dev and prod share the account, so, like Transaction Search
-# (observability.tf), dev's root owns it (owns_account_observability). The role carries dev's boundary, as every role
-# dev's stack makes must (infra/bootstrap/prod_guard.tf), so it can never write a prod log group: prod's own web
-# hosting (OQ-12) brings a logging role the boundary does not hold.
+# (observability.tf), dev's root owns it (owns_account_observability).
 #
-# Least privilege: the access log's streams and events in this environment's access log group, and the list of log
-# groups API Gateway reads to find it. AWS's AmazonAPIGatewayPushToCloudWatchLogs would add every log group's events
-# to read and any group to make; execution logs, which would need their own groups, stay off.
+# The role carries AWS's AmazonAPIGatewayPushToCloudWatchLogs, exactly, and nothing else. API Gateway's UpdateAccount
+# refuses a role without that policy's permissions: the first dev release of PR 3 stopped here on a narrower inline
+# policy ("The role ARN does not have required permissions configured", MA-428). What holds the role in instead:
+#   - it is trusted by API Gateway alone, so no person, function or other service can act as it;
+#   - it carries dev's boundary, as every role dev's stack makes must (infra/bootstrap/prod_guard.tf), so the policy's
+#     logs actions reach every log group but prod's, which the boundary denies by name and by tag; prod's own web
+#     hosting (MA-418) brings a logging role the boundary does not hold;
+#   - API Gateway writes with it only what a stage asks: here, dev's access log, with execution logs off.
+# scripts/infra_guard_check.py holds the role to exactly this one managed policy, no inline policy, and that trust.
 
 data "aws_iam_policy_document" "api_gateway_trust" {
   statement {
@@ -382,35 +373,16 @@ resource "aws_iam_role" "api_gateway_logs" {
   count = var.web_hosting && var.owns_account_observability ? 1 : 0
 
   name                 = "${local.prefix}-api-gateway-logs"
-  description          = "API Gateway's logging role, named in the account's settings: the REST APIs' access logs and nothing else (MA-144)"
+  description          = "API Gateway's logging role, named in the account's settings: AWS's AmazonAPIGatewayPushToCloudWatchLogs, any non-prod log group, through API Gateway alone (MA-144, MA-428)"
   assume_role_policy   = data.aws_iam_policy_document.api_gateway_trust.json
   permissions_boundary = local.role_boundary
 }
 
-data "aws_iam_policy_document" "api_gateway_logs" {
+resource "aws_iam_role_policy_attachment" "api_gateway_logs" {
   count = var.web_hosting && var.owns_account_observability ? 1 : 0
 
-  statement {
-    sid       = "WriteTheAccessLog"
-    effect    = "Allow"
-    actions   = ["logs:CreateLogStream", "logs:DescribeLogStreams", "logs:PutLogEvents"]
-    resources = ["arn:aws:logs:${local.region}:${local.account_id}:log-group:${local.prefix}-api-access:*"]
-  }
-
-  statement {
-    sid       = "FindTheLogGroup"
-    effect    = "Allow"
-    actions   = ["logs:DescribeLogGroups"]
-    resources = ["arn:aws:logs:${local.region}:${local.account_id}:log-group:*"]
-  }
-}
-
-resource "aws_iam_role_policy" "api_gateway_logs" {
-  count = var.web_hosting && var.owns_account_observability ? 1 : 0
-
-  name   = "api-gateway-logs"
-  role   = aws_iam_role.api_gateway_logs[0].name
-  policy = data.aws_iam_policy_document.api_gateway_logs[0].json
+  role       = aws_iam_role.api_gateway_logs[0].name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
 }
 
 resource "aws_api_gateway_account" "logs" {
@@ -418,5 +390,5 @@ resource "aws_api_gateway_account" "logs" {
 
   cloudwatch_role_arn = aws_iam_role.api_gateway_logs[0].arn
 
-  depends_on = [aws_iam_role_policy.api_gateway_logs]
+  depends_on = [aws_iam_role_policy_attachment.api_gateway_logs]
 }

@@ -5,14 +5,16 @@
 #
 #   scripts/seed.sh local   into DynamoDB Local at MYPAISA_DYNAMODB_ENDPOINT (stack.sh seed sets it): household-v5,
 #                           or, with MYPAISA_SEED_FILE, the owner's own file (stack.sh seed --owner: the owner alone)
-#   scripts/seed.sh dev     household-v5, as committed, into AWS dev's table mypaisa-dev-core; never the owner's file
+#   scripts/seed.sh dev [--replace]   household-v5, as committed, into AWS dev's table mypaisa-dev-core, or, with
+#                           MYPAISA_SEED_FILE, the owner's own file (MA-431: the owner alone); --replace empties the
+#                           table first, after he types its name (the owner alone)
 #   scripts/seed.sh claim local|dev <member-id> [--email <address>]   a member's claim link (MA-416), the owner alone
 #
 # prod is never seeded. Exit 0: seeded, or nothing left to do; 1: the file refused, a conflict with what is stored, a
 # failed check after writing, the table missing, or the endpoint not answering or no AWS credentials; 2: a refusal
 # here, in the seed's guards (backend/src/mypaisa_agent/seed/guards.py) or at connect (dev's client must be AWS's own
 # DynamoDB in us-east-1), with nothing written. The owner's figures, like stack.sh's --owner, are refused inside Claude Code and its
-# agents and go only into his own database, while it is up; household-v5 never goes into his. A MYPAISA_ENVIRONMENT
+# agents; locally they go only into his own database, while it is up, and household-v5 never goes into his. A MYPAISA_ENVIRONMENT
 # already set must be the target; unset, it is set to the target.
 #
 # `claim` (MA-416, docs/backend/auth-design.md §3.2, §6.5) makes one single-use, 30-minute link that signs a member in
@@ -28,7 +30,7 @@ owner_volume=mypaisa-local-ddb-owner
 
 die() { printf 'seed: %s\n' "$1" >&2; exit "${2:-2}"; }
 
-usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 under_claude() { [[ -n "${CLAUDECODE:-}" || -n "${CLAUDE_CODE_ENTRYPOINT:-}" ]]; }
 
@@ -98,6 +100,11 @@ if [[ "$target" == claim ]]; then
   shift
   claim "$@"
 fi
+replace=""
+if [[ "$target" == dev && "${2:-}" == --replace ]]; then
+  replace=--replace
+  set -- "$1"
+fi
 [[ $# -le 1 ]] || usage
 case "$target" in
   local)
@@ -120,13 +127,27 @@ case "$target" in
     ;;
   dev)
     environment_is dev
-    [[ -z "${MYPAISA_SEED_FILE+set}" ]] || die "dev is seeded with household-v5 alone: unset MYPAISA_SEED_FILE"
     [[ -z "${MYPAISA_DYNAMODB_ENDPOINT+set}" ]] ||
       die "dev writes to AWS's own DynamoDB: unset MYPAISA_DYNAMODB_ENDPOINT"
-    committed_as_head docs/design/figures/household-v5.json ||
-      die "docs/design/figures/household-v5.json is not as committed: dev is seeded only with the committed file"
+    if [[ -n "${MYPAISA_SEED_FILE+set}" ]]; then
+      if under_claude; then die "the owner's figures are his alone: refused inside Claude Code and its agents"; fi
+      interactive || die "the owner's figures are loaded into dev only from an interactive terminal"
+      [[ -n "$MYPAISA_SEED_FILE" ]] || die "MYPAISA_SEED_FILE is empty: name the owner's figures file, or unset it"
+      file="$MYPAISA_SEED_FILE"
+    else
+      committed_as_head docs/design/figures/household-v5.json ||
+        die "docs/design/figures/household-v5.json is not as committed: dev is seeded only with the committed file"
+      file="$v5"
+    fi
+    if [[ -n "$replace" ]]; then
+      if under_claude; then die "emptying dev's table is the owner's alone: refused inside Claude Code and its agents"; fi
+      interactive || die "dev's table is emptied only from an interactive terminal"
+      printf 'This deletes every item in mypaisa-dev-core (AWS dev), then loads %s. It cannot be undone.\n' "$file"
+      read -r -p "Type mypaisa-dev-core to go on: " answer
+      [[ "$answer" == mypaisa-dev-core ]] || die "not confirmed: nothing deleted"
+    fi
     export MYPAISA_SEED_ENTRY=seed.sh
-    exec uv run --directory "$repo/backend" python -m mypaisa_agent.seed --target dev --file "$v5"
+    exec uv run --directory "$repo/backend" python -m mypaisa_agent.seed --target dev --file "$file" ${replace:+"$replace"}
     ;;
   *) usage ;;
 esac

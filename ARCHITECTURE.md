@@ -2859,8 +2859,9 @@ what it cost (MA-235).
 number, a token, a file, a push payload's plain line. Member ids are hashed on
 every line and span; API Gateway's access log has no bodies. Content lives in
 the household's own table (`ChatTurn`, `RunRecord`, §4.1) under the app's
-roles; dev's synthetic household may be captured in full behind a setting
-prod refuses (§9.4). The leak test holds the line in CI (§9.3).
+roles; dev's household may be captured in full behind a setting prod refuses
+(§9.4). Since MA-431 dev holds the owner's own household, so that setting stays
+off on dev unless Arun asks for it. The leak test holds the line in CI (§9.3).
 
 **Kept for:** logs 14 days; spans 30 days (`aws/spans`); metrics as CloudWatch
 keeps them, 15 months at no charge; `RunRecord` rows 90 days; the release's
@@ -3639,7 +3640,7 @@ a daily digest instead.
 Page 2: one account, what is shared in it, dev and prod side by side with their own keys, and how a change reaches each. [Open it in Lucid](https://lucid.app/lucidchart/350c6593-a915-495f-88f1-a781b3ed1c5b/edit).
 Arun's decisions, 24 Oct 2026 (MA-106): "I will be developing local, from day 1
 I need the auth to be fixed using AWS tech"; one AWS account with every
-component twice; dev seeded with synthetic data, prod a clean slate; everything
+component twice; dev seeded with synthetic data (the owner's own household since MA-431, 16 Dec 2026), prod a clean slate; everything
 on AWS through Terraform, read with the AWS MCP; prod deployed only by GitHub
 CI; a console host for the web app. On 25 Oct 2026 (MA-161) the Telegram bot
 gave way to the iOS app, which reached each environment through `api` and
@@ -3657,7 +3658,7 @@ shared between the two except the account, the DNS zone and the certificate.
 
 | Part | dev | prod |
 | --- | --- | --- |
-| DynamoDB (registry, transactions, audit) | `mypaisa-dev-*`, synthetic data | `mypaisa-prod-*`, empty at launch; deletion protection and point-in-time recovery |
+| DynamoDB (registry, transactions, audit) | `mypaisa-dev-*`, the owner's own household since MA-431 (made-up data until then) | `mypaisa-prod-*`, empty at launch; deletion protection and point-in-time recovery |
 | S3 (documents, the dashboard site, exports, imports) | `mypaisa-dev-*` | `mypaisa-prod-*`, versioned |
 | Lambdas, API, schedules | `mypaisa-dev-*`; the schedules are off unless switched on | `mypaisa-prod-*` |
 | Cognito user pool | `mypaisa-dev-users` | `mypaisa-prod-users` |
@@ -3793,28 +3794,44 @@ MA-210, and SIPs as commitments with MA-216.
 
 `scripts/seed.sh local|dev` runs it (`python -m mypaisa_agent.seed`). Data is
 written into dev only through the seed (`scripts/seed.sh dev`; its first run
-waits for Arun's word, MA-401) or the app. A second run writes nothing: the seed reads
+waited for Arun's word, MA-401) or the app. Since MA-431 (Arun, 16 Dec 2026:
+"I need it like local", then "Dev, change the rule") dev holds the owner's own
+household in place of household-v5: `MYPAISA_SEED_FILE=<his file>
+scripts/seed.sh dev --replace`, from his own interactive terminal, empties
+`mypaisa-dev-core` once he types its name, then loads his file. Emptying and
+loading his file are refused inside Claude Code and its agents and from a
+pipe; `--replace` is dev's alone, never local's or a dry run's, and never
+prod's. A second run writes nothing: the seed reads
 first, writes only what is missing, refuses a stored item that differs from the
 file rather than rewrite it, and then checks that every record folds to the
-file's figure on its day. Nothing is wiped (Arun, 11 Dec 2026): a reseed on the
-laptop is `stack.sh reset`, `up`, then `seed`, and dev is never wiped, since
-audit rows are never deleted (§4.6). Its guards (`seed/guards.py`,
+file's figure on its day. A member is compared only on what the file gives it
+(id, role, sharing, name): a claim's link and what signing in adds are not the
+seed's, so a reseed after a claim writes nothing (MA-401, MA-431). Nothing is
+wiped on the laptop (Arun, 11 Dec 2026): a reseed there is `stack.sh reset`,
+`up`, then `seed`. Dev is wiped only by the owner's `--replace` (MA-431, Arun's
+answer "Replace it"), which deletes every item in its table, audit rows
+included: an exception to §4.6 for dev's table alone, by his word, never prod's. Its guards (`seed/guards.py`,
 `scripts/seed.sh`) run before anything is read or written: prod is refused as a
 target, an environment or a table name; `local` needs a loopback endpoint and a
 `mypaisa-local-*` or `mypaisa-test-*` table, with a dummy key pair; `dev` takes
-no endpoint, no other table than `mypaisa-dev-core` and no owner's file, only
-household-v5 as committed; and the module runs only through `seed.sh`
+no endpoint and no other table than `mypaisa-dev-core`, and household-v5 as
+committed or, from the owner's own terminal, his file (MA-431); and the module
+runs only through `seed.sh`
 (`backend/tests/unit/test_seed_guards.py`, `backend/tests/local/test_seed_sh.py`).
 The guards catch a mistake; IAM is the boundary. The seed prints counts, ids and
-keys, never a figure or a name. Dev is not seeded yet (Arun, 11 Dec 2026: "Not
-yet, laptop only"): `seed.sh dev` is built and tested against fakes and moto,
-asks him first ("Ask before seed.sh dev"), and its first run waits for his word
-and MA-26's dev table (MA-401). The deployed images still carry the seed's
+keys, never a figure or a name. Dev was first seeded with household-v5 on 16 Dec
+2026, on Arun's word (MA-401); `seed.sh dev` is tested against fakes and moto. It reads `mypaisa-dev`
+through boto3's own chain, which reads the owner's `aws login` sign-in only with `botocore[crt]`, in the backend's
+dev dependencies (MA-401, `backend/tests/unit/test_seed_aws_login.py`). The deployed images still carry the seed's
 package, which nothing deployed imports; MA-402 leaves it out.
 
 household-v5 has the shape of the owner's own household with made-up
-figures (§8.4); the real figures load only on the owner's laptop, from a file
-git ignores, and are never seed data for the repo, its tests, CI or dev. In the
+figures (§8.4); the real figures load from a file git ignores, on the owner's
+laptop and, since MA-431, into dev from his own terminal; they are never seed
+data for the repo, its tests or CI. Dev's agents' read-only role keeps read on
+dev's table (Arun's answer, 16 Dec 2026: "Agents can read it"), so his figures
+may reach an agent's context while it debugs dev: an accepted risk in the threat
+model. In the
 Docker stack (MA-387) they have a database of their own: the volume
 `mypaisa-local-ddb-owner`, served by DynamoDB Local on 127.0.0.1:8000 with no
 sign-in while it is up. `stack.sh seed --owner`, which only the owner runs
@@ -3852,7 +3869,7 @@ passkeys see keeps no port (built, MA-425).
 
 | Name | What | dev | prod |
 | --- | --- | --- | --- |
-| API | API Gateway custom domain: the sign-in routes under `/v1/auth/` (`config`, `nonce`, `apple`, `google`, `claims/peek`, `passkey/options`, `passkey`, `passkey/register/options`, `passkey/register`, `sign-out`; §4.5), throttled by method in the REST API's stage settings at 5 requests a second with a burst of 10, and every other route at 20 with a burst of 40 (three proxy resources: `v1/auth/{proxy+}`, `v1/{proxy+}` and `{proxy+}`, since a greedy proxy does not match a static resource's siblings; on dev, built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; AWS WAF Planned before prod, OQ-13), `/v1/chat/...`, `/v1/...` (data, GET), `PATCH /v1/records/{id}` (a correction in place, §4.10), `/v1/admin/...`, `/v1/devices`, `/v1/uploads`, and `/v1/stream` (SSE to both doors, §19.5) | `api-dev.mypaisapp.com` | `api.mypaisapp.com` |
+| API | API Gateway custom domain: the sign-in routes under `/v1/auth/` (`config`, `nonce`, `apple`, `google`, `claims/peek`, `passkey/options`, `passkey`, `passkey/register/options`, `passkey/register`, `sign-out`; §4.5), throttled by method in the REST API's stage settings at 5 requests a second with a burst of 10, and every other route at 20 with a burst of 40 (three proxy resources: `v1/auth/{proxy+}`, `v1/{proxy+}` and `{proxy+}`, since a greedy proxy does not match a static resource's siblings; on dev, built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it, but on dev the sign-in routes share the stage's throttle, 20 a second with a burst of 40, until MA-430 gives them their own 5 a second with a burst of 10 again (Arun, 15 Dec 2026: "Yes remove throttle, I want dev up"); AWS WAF Planned before prod, OQ-13), `/v1/chat/...`, `/v1/...` (data, GET), `PATCH /v1/records/{id}` (a correction in place, §4.10), `/v1/admin/...`, `/v1/devices`, `/v1/uploads`, and `/v1/stream` (SSE to both doors, §19.5) | `api-dev.mypaisapp.com` | `api.mypaisapp.com` |
 | Sign-in | No domain of its own: the app and the web app sign in through the api's `/v1/auth/*` routes, which check each proof and call Cognito's API; the passkeys' relying party is the dashboard's domain, and the laptop's is its own name (§4.5) | (`dashboard-dev.mypaisapp.com`) | (`dashboard.mypaisapp.com`) |
 | Dashboard | S3 + CloudFront: the web app (a SvelteKit PWA with the chat), the iOS app's `apple-app-site-association` file and the invite page; no data. CloudFront also sends `/v1/*` to the api, with caching off, so the web app and the api share one origin (on dev, built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; prod Planned, MA-418) | `dashboard-dev.mypaisapp.com` | `dashboard.mypaisapp.com` |
 

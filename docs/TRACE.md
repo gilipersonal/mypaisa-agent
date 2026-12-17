@@ -220,6 +220,9 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-419 | A member signs in with Apple in a browser once the Apple Developer membership exists | To Do | §4.5, §8.4 | todo |  |
 | MA-425 | The laptop's HTTPS web host starts on macOS: Vite listens on an unprivileged port and a pf rule forwards 443 to it | In Progress | §17.2 | none |  |
 | MA-426 | Google sign-in looks as the picked board draws it: MyPaisa's own button, which goes to Google's sign-in page and back | In Progress | §8.4, §13 | picked | Web v4 · Real sign-in states.dc.html: Browser · Sign in, Google and a passkey · Desktop · Light; Web v4 · Real sign-in states.dc.html: Browser · Sign in, Google and a passkey · Desktop · Dark; Web v4 · Real sign-in states.dc.html: Browser · Sign in, Google and a passkey · Phone 390 · Light; Web v4 · Real sign-in states.dc.html: Browser · Sign in, Google and a passkey · Phone 390 · Dark; Web v4 · Real sign-in states.dc.html: Browser · Join from /join#t=, no Apple · Desktop · Light; Web v4 · Real sign-in states.dc.html: Browser · Join from /join#t=, no Apple · Phone 390 · Light |
+| MA-428 | Dev's release stops at API Gateway's account logging role: AWS refuses a role without its managed push-to-CloudWatch policy | In Progress | §17.2 | none |  |
+| MA-429 | A claim for a member who is missing sometimes reads as a used claim: the identity link's refusal names the wrong cause on DynamoDB Local | To Do | §4.5 | none |  |
+| MA-430 | The sign-in routes get their own throttle again, at 5 a second with a burst of 10, in a form API Gateway accepts | To Do | §17.2 | none |  |
 
 ## Phase 2: The first record: one dynamic structure, one write path (MA-187)
 
@@ -261,7 +264,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-397 | A weekly job walks the audit chain and checks every record and event against its audit row | To Do | §4.6, §9 | none |  |
 | MA-398 | A member's history read is bounded, and its time and cost tell nothing of the records they may not see | To Do | §4.1, §4.5 | none |  |
 | MA-400 | The records say what the registry does at its edges: TTL deadlines, Powertools items, early lookups, viewer masking by phase, valuation history and the explainers | To Do | §4.1, §4.5, §11 | none |  |
-| MA-401 | Dev's database is seeded with the made-up household, once its table exists and on Arun's word | To Do | §17.1 | none |  |
+| MA-401 | Dev's database is seeded with the made-up household, once its table exists and on Arun's word | In Progress | §17.1 | none |  |
 | MA-402 | The deployed api image carries no seed: the seed package and its kinds stay on the laptop and in CI | To Do | §12, §17.4 | none |  |
 | MA-403 | Home's short record names and leads come from each record's own data, not from rules keyed to household-v5's record ids | To Do | §12.1 | none |  |
 | MA-404 | The web stub gives a member who is not an admin only the Home tabs the api gives them | To Do | §4.5 | none |  |
@@ -275,6 +278,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-412 | In api mode the web app takes who is signed in, and every member's name, from the database | Done | §4.5, §8.4 | none |  |
 | MA-413 | An open menu stands clear of the page it opens over, in light and in dark | Done | §8.4 | picked | Web v5 · Menus 1a.dc.html: Browser · Menus 1a, whose view open over Home, Reading · Light; Web v5 · Menus 1a.dc.html: Browser · Menus 1a, whose view open over Home, Reading · Dark |
 | MA-414 | In api mode the web app signs in to the local stack as the member this browser signed in as | Done | §4.5, §8.4 | none |  |
+| MA-431 | Dev holds the owner's real household in place of the made-up one, loaded from his figures file | In Progress | §17.1 | none |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 

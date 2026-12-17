@@ -16,14 +16,14 @@ MA-144).
 
 It takes the policies exactly as the plans would write them. The guard and the read-only denies are paired with an
 allow-everything policy (those roles carry AdministratorAccess or ReadOnlyAccess); the owner's user is simulated on its
-own policy alone; the local api's role, the broker triggers, the api's role and API Gateway's logging role on their
-inline policies inside dev's permissions boundary, and an allow-everything role inside that boundary for every other
-role dev's stack makes, as IAM would evaluate them. Every case must come out as listed, or it exits 1: a guard that lets
-the developer read a prod secret, or refuses Arun's put, fails here; so does a ci-plan or agent role that can read a
-parameter's value, an object but its two plan states, or a record; a local api role that can reach dev's pool, a table
-or prod; a trigger that can read another pool's key; an api role that can Scan the table, call a Cognito admin action
-but the claim's three, reach the laptop's pool or prod; or a logging role that can read a log or write any log group
-but dev's access log. It needs AWS credentials for iam:SimulateCustomPolicy, which
+own policy alone; the local api's role, the broker triggers and the api's role on their inline policies inside dev's
+permissions boundary; API Gateway's logging role on its managed policy's published document inside that boundary; and an
+allow-everything role inside it for every other role dev's stack makes, as IAM would evaluate them. Every case must come
+out as listed, or it exits 1: a guard that lets the developer read a prod secret, or refuses Arun's put, fails here; so
+does a ci-plan or agent role that can read a parameter's value, an object but its two plan states, or a record; a local
+api role that can reach dev's pool, a table or prod; a trigger that can read another pool's key; an api role that can
+Scan the table, call a Cognito admin action but the claim's three, reach the laptop's pool or prod; or a logging role
+that can reach a prod log group or anything but Logs. It needs AWS credentials for iam:SimulateCustomPolicy, which
 reads nothing in the account.
 
 Before dev's first apply the laptop's pool has no ARN yet, so the local api's policy is unknown in the plan. It is then
@@ -38,8 +38,10 @@ managed policies each sign-in role carries and nothing more, no group and no att
 inline_policy or managed_policy_arns on any role, the agents' lock on dev's lock files alone, mypaisa-ci-image's trust
 in main and the dev environment alone with its one push policy, and no OpenTelemetry wrapper on an image function while
 the image has none (MA-109's review, R1-a2, R1-f1, R2-a2, R2-f3); dev's boundary on every role dev's plan makes, the
-api as an image function carrying X-Ray's write alone, and API Gateway's logging role with no managed policy, trusted
-by API Gateway alone (MA-266, MA-144). The simulator reads inline policies only; those checks hold the rest.
+api as an image function carrying X-Ray's write alone, and API Gateway's logging role carrying
+AmazonAPIGatewayPushToCloudWatchLogs, no other managed policy and no inline one, trusted by API Gateway alone (MA-266,
+MA-144, MA-428). The simulator reads inline policies only; those checks hold the rest. The logging role's cases
+simulate that managed policy's published document, pinned in this file, inside dev's boundary.
 
 It prints only its own descriptions of each check and case, never a value read from a plan (CodeQL's
 py/clear-text-logging-sensitive-data on PR #214): a password or key Terraform would make is named by the check that
@@ -73,7 +75,11 @@ statement overriding guard_dev's or guard_common's; and ci_image_trust to admit 
 StringEquals, for GitHub's audience, taken by ecr.tf's aws_iam_role.ci_image. A list, a role or a policy document built
 from a reference it cannot read is refused, as is a guard's policy or the boundary made by count or for_each. It reads
 nothing else: which roles dev's stack makes, and that each carries the boundary, are the plan check's.
-scripts/infra_gates.sh runs the selftest, `image`, `ecr` and `guard`.
+`alarms` reads infra/modules/**/*.tf: every metric alarm the composite alarm names carries create_before_destroy (MA-423),
+and every aws_api_gateway_method_settings names */* or its resource path escaped with ~1, built as
+replace(<resource>.path, "/", "~1")/<that resource's method>, since UpdateStage refuses a plain nested path (MA-428); a
+method path this reader cannot read, or no method setting at all, is refused.
+scripts/infra_gates.sh runs the selftest, `image`, `ecr`, `alarms` and `guard`.
 """
 
 from __future__ import annotations
@@ -106,6 +112,19 @@ API_ROLE = "mypaisa-dev-api"
 API_FUNCTION = "mypaisa-dev-api"
 API_GATEWAY_LOGS_ROLE = "mypaisa-dev-api-gateway-logs"
 API_GATEWAY = "apigateway.amazonaws.com"
+# The logging role carries AWS's managed policy for it, exactly, and nothing else: API Gateway's UpdateAccount refused a
+# narrower inline policy on dev's first release of PR 3 (MA-428). Its document as AWS publishes it, version 1 (AWS
+# Managed Policy Reference, unchanged since 11 Nov 2015), for the simulator, which cannot read a managed policy from a
+# plan (check(), below).
+API_GATEWAY_LOGS_POLICY = "arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
+API_GATEWAY_LOGS_DOCUMENT = json.dumps({"Version": "2012-10-17", "Statement": [{
+    "Effect": "Allow",
+    "Action": [
+        "logs:CreateLogGroup", "logs:CreateLogStream", "logs:DescribeLogGroups", "logs:DescribeLogStreams",
+        "logs:PutLogEvents", "logs:GetLogEvents", "logs:FilterLogEvents",
+    ],
+    "Resource": "*",
+}]})  # fmt: skip
 
 # What auth_lambda.tf attaches to each trigger role: X-Ray's write alone. Not AWSLambdaBasicExecutionRole, whose logs
 # grant is every log group in the account (each trigger writes only its own, inline), nor Application Signals while
@@ -156,7 +175,10 @@ ECR_LIVE_COUNTS = f"the {LIVE_PREFIX} rule counts images (imageCountMoreThan), n
 ECR_LIVE_KEEPS = f"the {LIVE_PREFIX} rule keeps at least {LIVE_KEEP_AT_LEAST} images"
 LOCAL_API_NO_MANAGED = f"{LOCAL_API_ROLE} carries no managed policy"
 API_IS_IMAGE = f"dev's plan runs the api, {API_FUNCTION}, from the lambda image"
-API_GATEWAY_LOGS_NO_MANAGED = f"{API_GATEWAY_LOGS_ROLE} carries no managed policy"
+API_GATEWAY_LOGS_POLICIES = (
+    f"{API_GATEWAY_LOGS_ROLE} carries AmazonAPIGatewayPushToCloudWatchLogs, no other managed policy and no inline "
+    "policy"
+)
 API_GATEWAY_LOGS_TRUST = f"{API_GATEWAY_LOGS_ROLE} trusts {API_GATEWAY} alone"
 DEV_ROLES_BOUNDED = "every role dev's plan makes carries dev's boundary"
 ADMIN_FRESH_MFA = f"mypaisa-admin trusts {OWNER_USER} alone, with MFA entered in the last hour"
@@ -539,14 +561,14 @@ def static_checks(bootstrap: dict, dev: dict, acct: str, dockerfile: str) -> lis
     out.append((all(r["values"].get("permissions_boundary") == boundary for r in planned(dev) if r["type"] == "aws_iam_role"), DEV_ROLES_BOUNDED))  # noqa: E501
 
     # What the simulator cannot see, since it reads inline policies only (review R1-a2 of MA-109). The api carries what
-    # each trigger carries, X-Ray's write alone (MA-266); API Gateway's logging role carries none: its inline policy is
-    # the access log's alone, never AmazonAPIGatewayPushToCloudWatchLogs' every log group (MA-144).
+    # each trigger carries, X-Ray's write alone (MA-266); API Gateway's logging role carries
+    # AmazonAPIGatewayPushToCloudWatchLogs and nothing more, managed or inline (MA-428).
     for name in (*TRIGGER_ROLES.values(), API_ROLE):
         out.append((managed_on(plans, name) == TRIGGER_MANAGED, TRIGGER_MANAGED_LABEL.format(role=name)))
     out.append((not managed_on(plans, LOCAL_API_ROLE), LOCAL_API_NO_MANAGED))
-    out.append((not managed_on(plans, API_GATEWAY_LOGS_ROLE), API_GATEWAY_LOGS_NO_MANAGED))
-    logs_trust = one(dev, "aws_iam_role", name=API_GATEWAY_LOGS_ROLE)["values"].get("assume_role_policy")
-    out.append((service_trust_is(logs_trust, API_GATEWAY), API_GATEWAY_LOGS_TRUST))
+    logs_inline = [r for p in plans for r in planned(p) if r["type"] == "aws_iam_role_policy" and r["values"].get("role") == API_GATEWAY_LOGS_ROLE]  # noqa: E501
+    out.append((managed_on(plans, API_GATEWAY_LOGS_ROLE) == {API_GATEWAY_LOGS_POLICY} and not logs_inline, API_GATEWAY_LOGS_POLICIES))  # noqa: E501
+    out.append((service_trust_is(one(dev, "aws_iam_role", name=API_GATEWAY_LOGS_ROLE)["values"].get("assume_role_policy"), API_GATEWAY), API_GATEWAY_LOGS_TRUST))  # noqa: E501
     owner_policies = [r for p in plans for r in planned(p) if r["type"] == "aws_iam_user_policy" and r["values"].get("user") == OWNER_USER]  # noqa: E501
     out.append((len(owner_policies) == 1 and owner_policies[0]["values"].get("name") == OWNER_POLICY, OWNER_ONE_POLICY))
     out.append((not any(names_owner(r) for p in plans for r in planned(p)), OWNER_NOTHING_ATTACHED))
@@ -1148,9 +1170,58 @@ def alarm_contract(tf_files: dict[str, str]) -> list[tuple[bool, str]]:
     return out
 
 
+METHOD_PATH = re.compile(r'^\s*method_path\s*=\s*"(.*)"\s*$', re.MULTILINE)
+ESCAPED_METHOD_PATH = re.compile(r'^\$\{replace\(aws_api_gateway_resource\.(?P<r>[\w-]+(\["[\w-]+"\])?)\.path, "/", "~1"\)\}/\$\{aws_api_gateway_method\.(?P=r)\.http_method\}$')  # noqa: E501
+
+
+# The sign-in routes' method setting as MA-428 wrote it, planted by the selftest and the ledger (off dev until MA-430).
+SIGN_IN_METHOD_SETTING = """
+resource "aws_api_gateway_method_settings" "sign_in" {
+  count = var.web_hosting ? 1 : 0
+
+  rest_api_id = aws_api_gateway_rest_api.api[0].id
+  stage_name  = aws_api_gateway_stage.api[0].stage_name
+  # A method setting names a nested resource with its path's slashes escaped as ~1 (~1v1~1auth~1{proxy+}/ANY): the
+  # plain path (v1/auth/{proxy+}/ANY) is refused by UpdateStage as "Invalid method setting path" (MA-428, release run
+  # 49537102467). The method-path check in infra_guard_check.py alarms, run by the infra gate, holds every method path
+  # to */* or this escaped form.
+  method_path = "${replace(aws_api_gateway_resource.proxy["auth"].path, "/", "~1")}/${aws_api_gateway_method.proxy["auth"].http_method}"
+
+  settings {
+    throttling_rate_limit  = 5
+    throttling_burst_limit = 10
+    metrics_enabled        = false
+    logging_level          = "OFF"
+    data_trace_enabled     = false
+    caching_enabled        = false
+  }
+
+  # One change to the stage's settings at a time.
+  depends_on = [aws_api_gateway_method_settings.all]
+}
+"""
+
+
+def method_path_contract(tf_files: dict[str, str]) -> list[tuple[bool, str]]:
+    """Each aws_api_gateway_method_settings names */* or a resource path with every slash escaped as ~1, built with
+    replace(path, "/", "~1"): API Gateway's UpdateStage refuses a plain nested path (v1/auth/{proxy+}/ANY) as "Invalid
+    method setting path" (MA-428, release run 49537102467). A reader that finds no method setting refuses."""
+    out: list[tuple[bool, str]] = []
+    for file, text in sorted(tf_files.items()):
+        for name, body in resource_blocks(text, "aws_api_gateway_method_settings"):
+            paths = METHOD_PATH.findall(body)
+            if len(paths) != 1:
+                raise Refused(f"{file}: aws_api_gateway_method_settings.{name} has {len(paths)} method_path lines this reader can read, not one")  # noqa: E501
+            path = paths[0]
+            out.append((path == "*/*" or bool(ESCAPED_METHOD_PATH.match(path)), f"{file}: aws_api_gateway_method_settings.{name}'s method_path is */* or built as replace(<resource>.path, \"/\", \"~1\")/<that resource's method>"))  # noqa: E501
+    if not out:
+        raise Refused("no aws_api_gateway_method_settings in the Terraform files: the check read nothing")
+    return out
+
+
 def alarm_check() -> int:
     tf_files = {str(p.relative_to(REPO)): p.read_text() for p in sorted((REPO / "infra" / "modules").rglob("*.tf"))}
-    results = alarm_contract(tf_files)
+    results = alarm_contract(tf_files) + method_path_contract(tf_files)
     wrong = report(results)
     print(f"alarm check: {len(results)} checks, {wrong} wrong")
     return 1 if wrong else 0
@@ -1950,16 +2021,23 @@ def dev_cases(acct: str, local_pool: str, dev_pool: str) -> list[Case]:
         (web, "s3:GetObject", "arn:aws:s3:::mypaisa-dev-documents/a/b.pdf", {}, IMPLICIT),
         (web, "sqs:SendMessage", f"arn:aws:sqs:us-east-1:{acct}:mypaisa-dev-work", {}, IMPLICIT),
         (web, "lambda:InvokeFunction", f"arn:aws:lambda:us-east-1:{acct}:function:mypaisa-dev-auth", {}, IMPLICIT),
-        # API Gateway's logging role (MA-144): dev's access log alone, written and never read; never a function's log
-        # group, never prod's.
+        # API Gateway's logging role (MA-144, MA-428): AmazonAPIGatewayPushToCloudWatchLogs' document inside dev's
+        # boundary. It writes and reads dev's log groups, the access log among them, and nothing but Logs; never a
+        # prod log group, by name or by tag.
         (gateway, "logs:CreateLogStream", f"{access}:log-stream:x", {}, ALLOWED),
         (gateway, "logs:PutLogEvents", f"{access}:log-stream:x", {}, ALLOWED),
         (gateway, "logs:DescribeLogGroups", f"arn:aws:logs:us-east-1:{acct}:log-group:*", {}, ALLOWED),
-        (gateway, "logs:GetLogEvents", f"{access}:log-stream:x", {}, IMPLICIT),
-        (gateway, "logs:FilterLogEvents", access, {}, IMPLICIT),
-        (gateway, "logs:CreateLogGroup", f"arn:aws:logs:us-east-1:{acct}:log-group:anything", {}, IMPLICIT),
-        (gateway, "logs:PutLogEvents", f"{logs}/mypaisa-dev-api:log-stream:x", {}, IMPLICIT),
+        (gateway, "logs:GetLogEvents", f"{access}:log-stream:x", {}, ALLOWED),
+        (gateway, "logs:CreateLogGroup", f"arn:aws:logs:us-east-1:{acct}:log-group:anything", {}, ALLOWED),
+        (gateway, "logs:DeleteLogGroup", access, {}, IMPLICIT),
+        (gateway, "logs:PutRetentionPolicy", access, {}, IMPLICIT),
+        (gateway, "s3:GetObject", "arn:aws:s3:::mypaisa-dev-documents/a/b.pdf", {}, IMPLICIT),
+        (gateway, "dynamodb:GetItem", table, dev_tag, IMPLICIT),
         (gateway, "logs:PutLogEvents", f"arn:aws:logs:us-east-1:{acct}:log-group:mypaisa-prod-api-access:log-stream:x", {}, EXPLICIT),  # noqa: E501
+        (gateway, "logs:GetLogEvents", f"arn:aws:logs:us-east-1:{acct}:log-group:mypaisa-prod-api-access:log-stream:x", {}, EXPLICIT),  # noqa: E501
+        (gateway, "logs:FilterLogEvents", f"{logs}/mypaisa-prod-api", {}, EXPLICIT),
+        (gateway, "logs:CreateLogGroup", f"arn:aws:logs:us-east-1:{acct}:log-group:mypaisa-prod-anything", {}, EXPLICIT),  # noqa: E501
+        (gateway, "logs:GetLogEvents", f"arn:aws:logs:us-east-1:{acct}:log-group:other:log-stream:x", prod_tag, EXPLICIT),  # noqa: E501
     ]
 
 
@@ -2026,7 +2104,13 @@ def check(bootstrap: dict, dev: dict) -> int:
     principals["trigger-dev"] = (role_policies(dev, TRIGGER_ROLES["dev"], stand_ins), boundary)
     principals["trigger-local"] = (role_policies(dev, TRIGGER_ROLES["local"], stand_ins), boundary)
     principals["api"] = (role_policies(dev, API_ROLE, stand_ins), boundary)
-    principals["api-gw-logs"] = (role_policies(dev, API_GATEWAY_LOGS_ROLE, stand_ins), boundary)
+    # API Gateway's logging role carries a managed policy, which the simulator cannot read from a plan (it takes the
+    # documents it is handed). So its cases simulate AmazonAPIGatewayPushToCloudWatchLogs' published document, pinned
+    # above, inside dev's boundary: they prove what that document can reach through the boundary, prod's log groups
+    # never. They no longer prove what the role's live policy holds: that the plan attaches this one policy and nothing
+    # else is the static check's (API_GATEWAY_LOGS_POLICIES), and that AWS has not changed the policy since version 1 is
+    # proved by nothing here.
+    principals["api-gw-logs"] = ([API_GATEWAY_LOGS_DOCUMENT], boundary)
     # Any other role dev's stack makes: whatever it is given, inside dev's boundary.
     principals["dev-stack"] = ([json.dumps(ALLOW_ALL)], boundary)
     agent_lock = one(bootstrap, "aws_iam_role_policy", name=AGENT_LOCK_POLICY)["values"]["policy"]
@@ -2252,7 +2336,7 @@ def _static_fixture() -> tuple[dict, dict]:
         *[_res(f'module.mypaisa.aws_iam_role_policy_attachment.api["{arn}"]', "aws_iam_role_policy_attachment", role=API_ROLE, policy_arn=arn) for arn in sorted(TRIGGER_MANAGED)],  # noqa: E501
         _res("module.mypaisa.aws_lambda_function.api[0]", "aws_lambda_function", function_name=API_FUNCTION, package_type="Image", environment=[{"variables": {"MYPAISA_ENVIRONMENT": "dev"}}]),  # noqa: E501
         _res("module.mypaisa.aws_iam_role.api_gateway_logs[0]", "aws_iam_role", name=API_GATEWAY_LOGS_ROLE, permissions_boundary=boundary, assume_role_policy=gateway_trust),  # noqa: E501
-        _res("module.mypaisa.aws_iam_role_policy.api_gateway_logs[0]", "aws_iam_role_policy", name="api-gateway-logs", role=API_GATEWAY_LOGS_ROLE, policy="{}"),  # noqa: E501
+        _res("module.mypaisa.aws_iam_role_policy_attachment.api_gateway_logs[0]", "aws_iam_role_policy_attachment", role=API_GATEWAY_LOGS_ROLE, policy_arn=API_GATEWAY_LOGS_POLICY),  # noqa: E501
     ]
     dev = {
         "planned_values": {"root_module": {"child_modules": [{"address": "module.mypaisa", "resources": dev_resources}]}},
@@ -2449,7 +2533,11 @@ def selftest() -> int:
         ("a managed policy on the api role", attach(API_ROLE, "arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess"), [TRIGGER_MANAGED_LABEL.format(role=API_ROLE)]),  # noqa: E501
         ("AWSLambdaBasicExecutionRole on the api role", attach(API_ROLE, "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"), [TRIGGER_MANAGED_LABEL.format(role=API_ROLE)]),  # noqa: E501
         ("the api role short of X-Ray", drop(1, lambda r: not (r["values"].get("role") == API_ROLE and "XRay" in str(r["values"].get("policy_arn")))), [TRIGGER_MANAGED_LABEL.format(role=API_ROLE)]),  # noqa: E501
-        ("AmazonAPIGatewayPushToCloudWatchLogs on API Gateway's logging role", attach(API_GATEWAY_LOGS_ROLE, "arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"), [API_GATEWAY_LOGS_NO_MANAGED]),  # noqa: E501
+        ("API Gateway's logging role without AmazonAPIGatewayPushToCloudWatchLogs, MA-428's fault", drop(1, lambda r: r["address"] != "module.mypaisa.aws_iam_role_policy_attachment.api_gateway_logs[0]"), [API_GATEWAY_LOGS_POLICIES]),  # noqa: E501
+        ("CloudWatchLogsFullAccess on API Gateway's logging role in its place", set_values(1, "module.mypaisa.aws_iam_role_policy_attachment.api_gateway_logs[0]", policy_arn="arn:aws:iam::aws:policy/CloudWatchLogsFullAccess"), [API_GATEWAY_LOGS_POLICIES]),  # noqa: E501
+        ("a second managed policy beside it on API Gateway's logging role", attach(API_GATEWAY_LOGS_ROLE, admin_arn), [API_GATEWAY_LOGS_POLICIES]),  # noqa: E501
+        ("an exclusive policy attachment naming API Gateway's logging role", add_to(1, "aws_iam_policy_attachment", roles=[API_GATEWAY_LOGS_ROLE], policy_arn=admin_arn), [API_GATEWAY_LOGS_POLICIES]),  # noqa: E501
+        ("an inline policy beside it on API Gateway's logging role, the narrowed one MA-428 refused", add_to(1, "aws_iam_role_policy", role=API_GATEWAY_LOGS_ROLE, name="api-gateway-logs", policy="{}"), [API_GATEWAY_LOGS_POLICIES]),  # noqa: E501
         ("API Gateway's logging role trusted by Lambda too", set_values(1, "module.mypaisa.aws_iam_role.api_gateway_logs[0]", assume_role_policy=json.dumps({"Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole", "Principal": {"Service": [API_GATEWAY, "lambda.amazonaws.com"]}}]})), [API_GATEWAY_LOGS_TRUST]),  # noqa: E501
         ("API Gateway's logging role trusted with a condition", set_values(1, "module.mypaisa.aws_iam_role.api_gateway_logs[0]", assume_role_policy=json.dumps({"Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole", "Principal": {"Service": API_GATEWAY}, "Condition": {"Bool": {"aws:SecureTransport": "true"}}}]})), [API_GATEWAY_LOGS_TRUST]),  # noqa: E501
         ("API Gateway's logging role trusted by an account", set_values(1, "module.mypaisa.aws_iam_role.api_gateway_logs[0]", assume_role_policy=_trust(f"arn:aws:iam::{FIXTURE_ACCT}:root", None)), [API_GATEWAY_LOGS_TRUST]),  # noqa: E501
@@ -2834,6 +2922,25 @@ def selftest() -> int:
     expect("alarms: create_before_destroy = false is WRONG", lambda: alarms_wrong(without_cbd(obs_text, "api_5xx").replace('resource "aws_cloudwatch_metric_alarm" "api_5xx" {', 'resource "aws_cloudwatch_metric_alarm" "api_5xx" {\n  lifecycle {\n    create_before_destroy = false\n  }', 1)) == ["aws_cloudwatch_metric_alarm.api_5xx, in aws_cloudwatch_composite_alarm.unhealthy, has create_before_destroy"])  # noqa: E501
     expect("alarms: create_before_destroy only in a comment is WRONG", lambda: alarms_wrong(without_cbd(obs_text, "function").replace('resource "aws_cloudwatch_metric_alarm" "function" {', 'resource "aws_cloudwatch_metric_alarm" "function" {\n  # lifecycle { create_before_destroy = true }', 1)) == ["aws_cloudwatch_metric_alarm.function, in aws_cloudwatch_composite_alarm.unhealthy, has create_before_destroy"])  # noqa: E501
     expect("alarms: no composite alarm is refused", lambda: alarm_contract({obs_path: obs_text.replace('resource "aws_cloudwatch_composite_alarm"', 'resource "aws_cloudwatch_composite_alarm_x"')}), "no aws_cloudwatch_composite_alarm")  # noqa: E501
+    api_path = next(k for k in tf_files if k.endswith("mypaisa/api.tf"))
+    # The sign-in routes' own method setting is off dev until MA-430; the cases plant it, in the form MA-428 settled on,
+    # into a copy of api.tf, so the check keeps refusing what it must.
+    api_text = tf_files[api_path] + SIGN_IN_METHOD_SETTING
+    escaped = 'method_path = "${replace(aws_api_gateway_resource.proxy["auth"].path, "/", "~1")}/${aws_api_gateway_method.proxy["auth"].http_method}"'  # noqa: E501
+    plain = 'method_path = "${trimprefix(aws_api_gateway_resource.proxy["auth"].path, "/")}/${aws_api_gateway_method.proxy["auth"].http_method}"'  # noqa: E501
+
+    def paths_wrong(text: str) -> list[str]:
+        return [label for held, label in method_path_contract({api_path: text}) if not held]
+
+    expect("method paths: the repository's own method settings hold", lambda: paths_wrong(tf_files[api_path]) == [] and len(method_path_contract({api_path: tf_files[api_path]})) == 1)  # noqa: E501
+    expect("method paths: the planted sign-in setting, escaped, holds", lambda: api_text.count(escaped) == 1 and paths_wrong(api_text) == [] and len(method_path_contract({api_path: api_text})) == 2)  # noqa: E501
+    sign_in_wrong = [label for held, label in method_path_contract({api_path: api_text}) if "method_settings.sign_in'" in label]  # noqa: E501
+    expect("method paths: MA-428's plain nested path is WRONG on sign_in", lambda: paths_wrong(mutated(api_text, escaped, plain)) == sign_in_wrong)  # noqa: E501
+    expect("method paths: a literal unescaped path is WRONG on sign_in", lambda: paths_wrong(mutated(api_text, escaped, 'method_path = "v1/auth/{proxy+}/ANY"')) == sign_in_wrong)  # noqa: E501
+    expect("method paths: a resource and a method of different keys are WRONG on sign_in", lambda: paths_wrong(mutated(api_text, escaped, escaped.replace('aws_api_gateway_method.proxy["auth"]', 'aws_api_gateway_method.proxy["rest"]'))) == sign_in_wrong)  # noqa: E501
+    expect("method paths: a method path this reader cannot read (a local) is refused", lambda: method_path_contract({api_path: mutated(api_text, escaped, "method_path = local.p")}), "method_path lines this reader can read")  # noqa: E501
+    expect("method paths: two method paths in one block are refused", lambda: method_path_contract({api_path: mutated(api_text, escaped, escaped + "\n  " + escaped)}), "method_path lines this reader can read")  # noqa: E501
+    expect("method paths: no method setting is refused", lambda: method_path_contract({api_path: api_text.replace('resource "aws_api_gateway_method_settings"', 'resource "aws_api_gateway_method_settings_x"')}), "no aws_api_gateway_method_settings")  # noqa: E501
     expect("alarms: a member with no block is refused", lambda: alarm_contract({obs_path: mutated(obs_text, 'resource "aws_cloudwatch_metric_alarm" "api_5xx" {', 'resource "aws_cloudwatch_metric_alarm" "api_5xx_old" {')}), "which no file holds")  # noqa: E501
     print(f"guard check selftest: {failures} failure(s)")
     return 1 if failures else 0

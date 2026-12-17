@@ -4160,7 +4160,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "Settled: Dev's web origin: same origin through CloudFront (/v1/* on dashboard-dev); api-dev stays for the iOS app (Arun, 13 Dec 2026: \"Accept all\"), OQ-2. A REST API, since only REST APIs stream (MA-229). Settled: AWS WAF on /v1/auth/* (about $5 a month, +$1 a rule) or API Gateway's method throttling in the REST API's stage settings (free): throttling now; WAF looked at again before prod (Arun, 13 Dec 2026: \"Accept all\"), OQ-13. Settled: If the account's certificate does not cover *.mypaisapp.com: a MyPaisa certificate for dashboard-dev and api-dev, validation records in the tracker's zone, if the plan shows it is needed (Arun, 13 Dec 2026: \"Accept all\"), OQ-18. PR 3 (15 Dec 2026) built in code, for dev alone, the api Lambda mypaisa-dev-api and its role, the REST API mypaisa-dev-api with three proxy resources, v1/auth/{proxy+} throttled at 5 a second (burst 10) and v1/{proxy+} and {proxy+} at 20 (burst 40), its access log and API Gateway's logging role mypaisa-dev-api-gateway-logs (the account setting is one per region, so prod's hosting, MA-418, needs its own), and the regional custom domain api-dev.mypaisapp.com with the execute-api endpoint off; the api's alarms read the REST API's metrics; live on dev once the release applies it. It left prod's api (MA-418), AWS WAF before prod (OQ-13) and the iOS Dev scheme that will call api-dev (MA-165).",
+      "notes": "Settled: Dev's web origin: same origin through CloudFront (/v1/* on dashboard-dev); api-dev stays for the iOS app (Arun, 13 Dec 2026: \"Accept all\"), OQ-2. A REST API, since only REST APIs stream (MA-229). Settled: AWS WAF on /v1/auth/* (about $5 a month, +$1 a rule) or API Gateway's method throttling in the REST API's stage settings (free): throttling now; WAF looked at again before prod (Arun, 13 Dec 2026: \"Accept all\"), OQ-13. Settled: If the account's certificate does not cover *.mypaisapp.com: a MyPaisa certificate for dashboard-dev and api-dev, validation records in the tracker's zone, if the plan shows it is needed (Arun, 13 Dec 2026: \"Accept all\"), OQ-18. PR 3 (15 Dec 2026) built in code, for dev alone, the api Lambda mypaisa-dev-api and its role, the REST API mypaisa-dev-api with three proxy resources, v1/auth/{proxy+} throttled at 5 a second (burst 10) and v1/{proxy+} and {proxy+} at 20 (burst 40) as built, its access log and API Gateway's logging role mypaisa-dev-api-gateway-logs (the account setting is one per region, so prod's hosting, MA-418, needs its own), and the regional custom domain api-dev.mypaisapp.com with the execute-api endpoint off; the api's alarms read the REST API's metrics; live on dev once the release applies it. It left prod's api (MA-418), AWS WAF before prod (OQ-13) and the iOS Dev scheme that will call api-dev (MA-165). Removed 15 Dec 2026 (MA-428): API Gateway refused the sign-in routes' own method setting twice (Invalid method setting path, for v1/auth/{proxy+}/ANY and for ~1v1~1auth~1{proxy+}/ANY; release runs 49537102467 and 49548742806), and Arun said \"Yes remove throttle, I want dev up\", so on dev every route, the sign-in routes included, shares the stage's */* throttle at 20 a second with a burst of 40; the sign-in routes' own 5 a second with a burst of 10 (OQ-13) comes back with MA-430.",
       "code": [
         "infra/modules/mypaisa/api*.tf",
         "infra/modules/mypaisa/observability.tf",
@@ -15125,7 +15125,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Dev's database is seeded with the made-up household, once its table exists and on Arun's word",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [],
       "arch": [
         "17.1"
@@ -15133,8 +15133,38 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "code": [],
-      "notes": "Filed 11 Dec 2026 from MA-110's review round 1 (R1-b2), Left on MA-110: scripts/seed.sh dev is built and tested against fakes and moto, and never run (Arun, 11 Dec 2026: \"Not yet, laptop only\"). This task runs it once, with household-v5 only, after MA-26 makes dev's mypaisa-dev-core table and on Arun's word: scripts/seed.sh dev asks him first, a permission prompt in .claude/settings.json (Arun, 11 Dec 2026: \"Ask before seed.sh dev\"). Data is written into dev only through the seed (`scripts/seed.sh dev`; its first run waits for Arun's word, MA-401) or the app (.claude/rules/aws-changes.md). Phase 2's exit has dev's load here."
+      "code": [
+        "backend/pyproject.toml",
+        "backend/uv.lock",
+        "backend/tests/unit/test_seed_aws_login.py"
+      ],
+      "notes": "Filed 11 Dec 2026 from MA-110's review round 1 (R1-b2), Left on MA-110: scripts/seed.sh dev is built and tested against fakes and moto, and never run (Arun, 11 Dec 2026: \"Not yet, laptop only\"). This task runs it once, with household-v5 only, after MA-26 makes dev's mypaisa-dev-core table and on Arun's word: scripts/seed.sh dev asks him first, a permission prompt in .claude/settings.json (Arun, 11 Dec 2026: \"Ask before seed.sh dev\"). Data is written into dev only through the seed (`scripts/seed.sh dev`; its first run waits for Arun's word, MA-401) or the app (.claude/rules/aws-changes.md). Phase 2's exit has dev's load here. Seeded with household-v5 on 16 Dec 2026, on Arun's word; the second run's conflict after a claim is MA-431's fix. Found running it: botocore reads the owner's aws login sign-in only with its crt extra, so scripts/seed.sh dev stopped with MissingDependencyException until credentials were exported by hand; botocore[crt] is in the backend's dev group (17 Dec 2026), never the deployed image (--no-dev), proved by backend/tests/unit/test_seed_aws_login.py, which fails without it."
+    },
+    {
+      "key": "MA-431",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Dev holds the owner's real household in place of the made-up one, loaded from his figures file",
+      "status": "In Progress",
+      "labels": [],
+      "arch": [
+        "17.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [
+        "scripts/seed.sh",
+        "backend/src/mypaisa_agent/seed/**",
+        "backend/tests/unit/test_seed_guards.py",
+        "backend/tests/unit/test_seed_run.py",
+        "backend/tests/local/test_seed_sh.py",
+        "web/pnpm-workspace.yaml",
+        "web/pnpm-lock.yaml",
+        "backend/CLAUDE.md"
+      ],
+      "notes": "Arun, 16 Dec 2026: \"I need it like local\", then \"Dev, change the rule\". His answers: replace the made-up household (dev's table emptied, then his file loaded); agents can read it (an accepted risk in the threat model); load from his figures file, as local's owner mode does. scripts/seed.sh dev takes MYPAISA_SEED_FILE only from his own interactive terminal, refused inside Claude Code; --replace empties mypaisa-dev-core after he types its name, dev only, never a dry run and never inside Claude Code; the seed compares a member only on what the file gives it, so a reseed after a claim writes nothing (the conflict MA-401 found on 16 Dec 2026). The empty and the load are his to run, then each member claims their own link."
     },
     {
       "key": "MA-402",
@@ -15648,6 +15678,60 @@
         "web/CLAUDE.md"
       ],
       "notes": "Filed 14 Dec 2026 on the first real sign-ins after MA-185 merged: the picked boards draw Google's way in as a MyPaisa button, the twin of the passkey button, but the build used Google Identity Services' own iframe button, which cannot be restyled (40 px, Google's colours, square corners, sometimes \"Sign in as <name>\" on two lines). Arun: \"Does not look good, something is off with UX of google sign in\". Placed by the taxonomy's path table (the web's sign-in) under MA-10. Arun chose (14 Dec 2026, \"Our button, redirect\"): MyPaisa draws its own button as the board does, and pressing it goes to Google's sign-in page (OpenID Connect, response_type=id_token, the api's nonce, a state held in the tab, login_hint on a claim) and back to /auth/google, which hands the ID token to the page in memory; the api is unchanged and the CSP names no Google host. The boards are unchanged: they already draw this button. Started without plan-sync's start check, on Arun's \"No, just build\" (14 Dec 2026)."
+    },
+    {
+      "key": "MA-428",
+      "type": "Bug",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "Dev's release stops at API Gateway's account logging role: AWS refuses a role without its managed push-to-CloudWatch policy",
+      "status": "In Progress",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "17.2"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        "infra/modules/mypaisa/api.tf",
+        "scripts/infra_guard_check.py",
+        "infra/README.md"
+      ],
+      "notes": "Filed 15 Dec 2026 when the first release of PR 3 (MA-266, #226) stopped at aws_api_gateway_account.logs: API Gateway's UpdateAccount refused the logging role mypaisa-dev-api-gateway-logs, whose narrowed inline policy wrote only mypaisa-dev-api-access, with 'The role ARN does not have required permissions configured'. Placed by the taxonomy's path table (infra, the api's front door) under MA-10, beside MA-144. The fix gives the role AWS's managed AmazonAPIGatewayPushToCloudWatchLogs and nothing else, trusted by API Gateway alone inside dev's boundary; the next release finishes dev's apply, publishes the web app and runs the smoke. Reopened 15 Dec 2026: the release after #227 created the account setting, the stage, the api-dev mapping, CloudFront and the dashboard-dev records, then UpdateStage refused the sign-in routes' method setting as an invalid method path; a nested resource's path is written with its slashes escaped as ~1 (~1v1~1auth~1{proxy+}/ANY), and the method-path check in infra_guard_check.py alarms, run by the infra gate, holds every method path to */* or that form. Removed 15 Dec 2026 (MA-428): API Gateway refused the sign-in routes' own method setting twice (Invalid method setting path, for v1/auth/{proxy+}/ANY and for ~1v1~1auth~1{proxy+}/ANY; release runs 49537102467 and 49548742806), and Arun said \"Yes remove throttle, I want dev up\", so on dev every route, the sign-in routes included, shares the stage's */* throttle at 20 a second with a burst of 40; the sign-in routes' own 5 a second with a burst of 10 (OQ-13) comes back with MA-430."
+    },
+    {
+      "key": "MA-429",
+      "type": "Bug",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "A claim for a member who is missing sometimes reads as a used claim: the identity link's refusal names the wrong cause on DynamoDB Local",
+      "status": "To Do",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "4.5"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 15 Dec 2026 from PR #227's CI (MA-428; run 49531758728): tests/integration/test_uow_identity.py::test_a_member_already_linked_or_missing_is_member_already_linked raised ClaimUsedError for a claim on a member who does not exist, where MemberAlreadyLinkedError is meant; it passed on a rerun and on main. Placed by the taxonomy's path table (the sign-in's identity link, backend/src/mypaisa_agent/registry/uow.py) under MA-10, beside MA-185. The fix reads the refusal from the cancellation reason of the item whose condition failed, and a test plants each failing condition alone."
+    },
+    {
+      "key": "MA-430",
+      "type": "Task",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "The sign-in routes get their own throttle again, at 5 a second with a burst of 10, in a form API Gateway accepts",
+      "status": "To Do",
+      "labels": [],
+      "arch": [
+        "17.2"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 15 Dec 2026 from MA-428: dev's release was refused twice at the sign-in routes' own method setting (UpdateStage: Invalid method setting path, for v1/auth/{proxy+}/ANY in release run 49537102467 and for ~1v1~1auth~1{proxy+}/ANY in release run 49548742806). Arun, 15 Dec 2026: \"Yes remove throttle, I want dev up\". So aws_api_gateway_method_settings.sign_in left infra/modules/mypaisa/api.tf, and on dev every route, the sign-in routes included, shares the stage's */* throttle at 20 a second with a burst of 40. This task brings back v1/auth/{proxy+}'s own 5 a second with a burst of 10 (OQ-13) in a form API Gateway accepts, proved on dev by a live request, not guessed; the method-path check in scripts/infra_guard_check.py alarms keeps any method setting to */* or its path escaped with ~1. Placed by the taxonomy's path table (infra, the api's front door) under MA-10, beside MA-144 and MA-428. AWS WAF stays Planned before prod (OQ-13)."
     },
     {
       "key": "MA-425",

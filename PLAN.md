@@ -1168,7 +1168,8 @@ arrives from phase 2.
   every call and on the stream; there is no Lambda authorizer. The app reaches
   each environment on the api host; the web app reaches the same routes on
   its own origin, the dashboard's, through CloudFront's `/v1/*`; and the dev
-  build runs against dev or the laptop. Dev's REST API, its throttling and
+  build runs against dev or the laptop. Dev's REST API, its stage throttle (the
+  sign-in routes' own comes back with MA-430) and
   `api-dev.mypaisapp.com` are built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; the chat routes are
   MA-31's and MA-139's, the stream MA-30's, AWS WAF is looked at again before
   prod (OQ-13), and prod's api is MA-418's.
@@ -1242,6 +1243,20 @@ arrives from phase 2.
   and the chat column keeps its 1 px border outside its width, as the
   board's content-box CSS draws it; measured against the board at 1440,
   1280 and 390.
+- **Dev's release finishes (MA-428, bug):** API Gateway's logging role
+  carries AWS's managed push-to-CloudWatch policy, which UpdateAccount
+  requires, and the sign-in routes' method setting names its resource path
+  escaped with `~1`, which UpdateStage requires; the infra gate holds both.
+- **A claim for a missing member reads as one (MA-429, bug):** the identity
+  link's refusal names the cause of the condition that failed, so a claim
+  for a member who is gone never reads as a used claim; seen once as a
+  flaky integration test on #227's CI.
+- **The sign-in routes' own throttle comes back (MA-430):** `v1/auth/{proxy+}`
+  at 5 a second with a burst of 10 again (OQ-13), in a form API Gateway
+  accepts, proved on dev by a live request. API Gateway refused the method
+  setting twice (MA-428), and Arun said on 15 Dec 2026: "Yes remove throttle,
+  I want dev up"; until this lands, dev's sign-in routes share the stage's
+  20 a second with a burst of 40. AWS WAF stays Planned before prod.
 - **Activity at every door (MA-196, `ARCHITECTURE.md` §9):** a list of runs
   and one run's detail: its trigger, its steps, each tool call with its time,
   what it proposed, its tokens and its cost, every figure from the
@@ -1541,10 +1556,11 @@ maths arrives.
   through MA-27's write service as the system actor, so it lands in this
   phase after MA-27 (Arun, 10 Dec 2026, moved from phase 0);
   `scripts/seed.sh local|dev` loads it. Data is written into dev only through
-  the seed (`scripts/seed.sh dev`; its first run waits for Arun's word,
-  MA-401) or the app. A second run writes nothing, nothing is wiped (a reseed
-  on the laptop is `stack.sh reset`, `up`, then `seed`; dev is never wiped),
-  and it refuses to run against prod. The owner's own figures load into his
+  the seed (`scripts/seed.sh dev`; its first run waited for Arun's word,
+  MA-401) or the app. A second run writes nothing, nothing is wiped on the
+  laptop (a reseed there is `stack.sh reset`, `up`, then `seed`; dev is wiped
+  only by the owner's `--replace`, MA-431), and it refuses to run against
+  prod. The owner's own figures load into his
   Docker database only through `stack.sh seed --owner`, which he alone runs
   (MA-387). Its acceptance was narrowed to what the seed holds (Arun, 11 Dec
   2026: "Narrow the acceptance"): dividends and last month's transactions
@@ -1553,6 +1569,14 @@ maths arrives.
 - **Dev seeded (MA-401, `ARCHITECTURE.md` §17.1):** dev's database is seeded
   with the made-up household, once its table exists (MA-26) and on Arun's
   word (11 Dec 2026: "Not yet, laptop only"; "Ask before seed.sh dev").
+- **Dev holds the owner's household (MA-431, `ARCHITECTURE.md` §17.1):** dev
+  shows the owner's own household, with its members and his real figures,
+  as local's owner mode does (Arun, 16 Dec 2026: "I need it like local", then
+  "Dev, change the rule"). From his own terminal,
+  `MYPAISA_SEED_FILE=<his file> scripts/seed.sh dev --replace` empties dev's
+  table once he types its name and loads his file; both are refused inside
+  Claude Code. A reseed after a member's claim writes nothing. Agents keep
+  read on dev's table (his answer: "Agents can read it"), an accepted risk.
 - **No seed in the deployed image (MA-402, `ARCHITECTURE.md` §12, §17.4):**
   the deployed api image carries no seed; today the Dockerfile copies
   `backend/src` whole, the seed with it.
@@ -1573,7 +1597,8 @@ maths arrives.
   asker's role (`ARCHITECTURE.md` §4.5, §11); masking every other read is
   MA-396's. Then H2 (a
   correction in place, for real: MA-28, MA-74), H3 (live prices and rates:
-  MA-22) and H4 (Home on dev in AWS: MA-266, MA-347, MA-109, MA-75, MA-144).
+  MA-22) and H4 (Home on dev in AWS: MA-266, MA-347, MA-109, MA-75, MA-144,
+  and MA-428, the two refusals that stopped dev's first releases).
 - **Kind specs and the draft tools (MA-197, `ARCHITECTURE.md` §7).** A
   versioned kind spec holds its fields (typed; required, optional or derived;
   editable or not), its valuation method, the events it accepts, its
@@ -1761,7 +1786,8 @@ default 6% a year when none is on record, and a pension's over its dated
 valuations (MA-217).
 
 **Exit:** dev and the laptop have the seed household loaded (MA-110; dev's
-load is MA-401's, on Arun's word), and
+load is MA-401's, on Arun's word, and since MA-431 dev holds the owner's own
+household), and
 Home reads it from the api (MA-388); you type "£5,000 in Monzo savings" on the iPhone; MyPaisa asks
 whose it is and shows the Confirm card, and on Confirm the net worth on the
 laptop's dashboard moves with no reload; you correct the figure in place on
@@ -2308,7 +2334,7 @@ tracker at `mypaisapp.com` switched off.
   your laptop through a one-time upload link you open in the app (your pick,
   29 Oct 2026), a dry run, Confirm with the second check, batch
   writes through the write service with audit rows, a fingerprint so a file
-  sent twice adds nothing, and rollback by import id. Tested on dev's
+  sent twice adds nothing, and rollback by import id. Tested on the laptop's
   synthetic data first, then used to hydrate prod with the past investments
   XIRR needs. Prod is filled only through the app: the chat, statements and
   this importer.
@@ -2679,21 +2705,21 @@ How the dates are worked out:
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 82.5 (and 3 of yours) | 66 | Mon 2 Nov 2026 | Wed 10 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 123.5 (and 0.5 of yours) | 99 | Thu 11 Feb 2027 | Mon 5 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Tue 6 Jul 2027 | Thu 7 Oct 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Fri 8 Oct 2027 | Thu 28 Oct 2027 |
-| 4 Debts and check-ins | 19 | 16 | Fri 29 Oct 2027 | Fri 19 Nov 2027 |
-| 5 Investments, priced | 27 | 22 | Mon 22 Nov 2027 | Tue 21 Dec 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Wed 22 Dec 2027 | Thu 13 Jan 2028 |
-| 7 Projection | 36.5 | 30 | Fri 14 Jan 2028 | Thu 24 Feb 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Fri 25 Feb 2028 | Wed 29 Mar 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 30 Mar 2028 | Thu 4 May 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Fri 5 May 2028 | Mon 22 May 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Tue 23 May 2028 | Fri 2 Jun 2028 |
+| 1 Talk: sign in and chat with the agent at every door | 125 (and 0.5 of yours) | 100 | Thu 11 Feb 2027 | Tue 6 Jul 2027 |
+| 2 The first record: one dynamic structure, one write path | 84.5 | 68 | Wed 7 Jul 2027 | Mon 11 Oct 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Tue 12 Oct 2027 | Mon 1 Nov 2027 |
+| 4 Debts and check-ins | 19 | 16 | Tue 2 Nov 2027 | Tue 23 Nov 2027 |
+| 5 Investments, priced | 27 | 22 | Wed 24 Nov 2027 | Thu 23 Dec 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 4 Jan 2028 | Mon 17 Jan 2028 |
+| 7 Projection | 36.5 | 30 | Tue 18 Jan 2028 | Mon 28 Feb 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 29 Feb 2028 | Fri 31 Mar 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Mon 3 Apr 2028 | Mon 8 May 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 9 May 2028 | Wed 24 May 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Thu 25 May 2028 | Tue 6 Jun 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 5 Jun 2028 | Mon 26 Jun 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 27 Jun 2028 | Fri 7 Jul 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 10 Jul 2028 | Wed 19 Jul 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Wed 7 Jun 2028 | Wed 28 Jun 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Thu 29 Jun 2028 | Tue 11 Jul 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 12 Jul 2028 | Fri 21 Jul 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

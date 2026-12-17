@@ -111,8 +111,8 @@ piece is built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live
   are recorded per route template but exported nowhere yet (the exporter and the X-Ray link: MA-232);
 - the claim's admin calls on dev, as the Lambda's own role (MA-266): `api/container.py`, `gateways/cognito.py`
   (`backend/tests/unit/test_gateways_cognito.py`, `backend/tests/api/test_auth_routes.py`);
-- the api Lambda `mypaisa-dev-api` and its role, the REST API `mypaisa-dev-api` with its three throttled proxy
-  resources, the custom domain `api-dev.mypaisapp.com` and API Gateway's logging role (MA-266, MA-144):
+- the api Lambda `mypaisa-dev-api` and its role, the REST API `mypaisa-dev-api` with its three proxy resources under
+  the stage's throttle (the sign-in routes' own: MA-430), the custom domain `api-dev.mypaisapp.com` and API Gateway's logging role (MA-266, MA-144):
   `infra/modules/mypaisa/api.tf`, `dns.tf`;
 - CloudFront on `dashboard-dev.mypaisapp.com`, its `/v1/*` behaviour, its CloudFront Function and its response
   headers policy (MA-73): `infra/modules/mypaisa/site.tf`, `infra/modules/mypaisa/site/` (the Function and its Node
@@ -1299,13 +1299,15 @@ lets a page in any more"); what is kept; Home's five cards hidden by `hideWaitin
    `infra/dev/main.tf` sets it. Where the build differs from the list above:
    - the role has no `TransactWriteItems`, which is no IAM action: a transaction is authorised as its parts,
      `ConditionCheckItem`, `PutItem`, `UpdateItem` and `DeleteItem`;
-   - the REST API has three proxy resources, not two: `v1/auth/{proxy+}` at 5 a second with a burst of 10, and
-     `v1/{proxy+}` and `{proxy+}` at 20 with a burst of 40. A static resource's siblings are not matched by a greedy
-     proxy above it, so `/v1/health` needs `v1/{proxy+}`;
+   - the REST API has three proxy resources, not two: `v1/auth/{proxy+}`, `v1/{proxy+}` and `{proxy+}`. A static
+     resource's siblings are not matched by a greedy proxy above it, so `/v1/health` needs `v1/{proxy+}`;
+   - the sign-in routes have no throttle of their own (MA-428): on dev the sign-in routes share the stage's throttle, 20 a second with a burst of 40, until MA-430 gives them their own 5 a second with a burst of 10 again (Arun, 15 Dec 2026: "Yes remove throttle, I want dev up"). API Gateway refused their method setting
+     twice, as `v1/auth/{proxy+}/ANY` and as `~1v1~1auth~1{proxy+}/ANY` (`Invalid method setting path`; release runs
+     49537102467 and 49548742806). MA-430 brings it back in a form API Gateway accepts, proved on dev;
    - the module's `api_id` is gone: the api's 5xx and latency alarms and widgets stand wherever `web_hosting` makes
      the REST API, on its metrics (`5XXError`, `Latency`, by `ApiName` and `Stage`);
    - API Gateway's logging role, `mypaisa-dev-api-gateway-logs`, is named in the account's API Gateway settings and
-     made by dev's root alone (`owns_account_observability`); it writes only `mypaisa-dev-api-access`. The setting is
+     made by dev's root alone (`owns_account_observability`); it carries AWS's `AmazonAPIGatewayPushToCloudWatchLogs` and nothing else (API Gateway's UpdateAccount refused a narrower inline policy on dev's first release, MA-428); that policy lets it create and write any log group and read and filter log events in the account; it is trusted by API Gateway alone, dev's boundary keeps it out of every prod log group, and with execution logs off API Gateway writes with it only `mypaisa-dev-api-access`. The setting is
      one per account and region, so prod's hosting (MA-418) needs its own answer;
    - the response headers policy is on `/v1/*` too; HSTS lasts two years without `includeSubDomains`; the
      `Permissions-Policy` also turns off camera, microphone, geolocation, payment and usb;

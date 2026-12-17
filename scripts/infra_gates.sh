@@ -88,6 +88,8 @@ python3 scripts/smoke.py selftest
 # a put on the shared repository; guard_developer and guard_dev source it whole; roles.tf puts guard_developer on the
 # developer role and guard_dev on ci-dev-deploy, and dev's boundary sources guard_dev; ci-image trusts main and the dev
 # environment alone (R3-a2, R4-a2). That each role dev's stack makes carries the boundary is the plan check's.
+# `alarms` holds the composite alarm's members to create_before_destroy (MA-423), and every API Gateway method setting's
+# path to */* or its resource path escaped with ~1, which UpdateStage requires for a nested resource (MA-428).
 python3 scripts/infra_guard_check.py selftest
 python3 scripts/infra_guard_check.py image
 python3 scripts/infra_guard_check.py ecr
