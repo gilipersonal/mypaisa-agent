@@ -15319,6 +15319,41 @@
       "notes": "Arun, 17 Dec 2026, from a screenshot of the chat sheet on dashboard-dev: \"when I bring up this chat, I want same background blurry effect like it's being done for the sign out and sign in pop-ups.\" His own design call, so no options round: the chat sheet's dim (MA-357) takes the sign-out sheet's scrim token and its blur (MA-432, board A), and the Chat sheet board was changed first to draw it (rule 4). Everything else MA-357 settled stays: the sidebar clear from 1024 px, a click on the dim closes the sheet, a pull fades the dim. Started without plan-sync's start check (Arun, 17 Dec 2026: \"Skip plan-sync\")."
     },
     {
+      "key": "MA-435",
+      "type": "Story",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "Signing in with Google shows it is working with real motion, and a hard refresh opens behind a better motion splash",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.1",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "planned",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Hard refresh on Home, the whole launch, live \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 Signing in, the curtain lifts, A, live \u00b7 Dark"
+        }
+      ],
+      "undrawn": [
+        "Signing in with Google, the wait before Google's page and back from it, in motion",
+        "The splash on a hard refresh, with better motion"
+      ],
+      "code": [],
+      "notes": "Arun, 17 Dec 2026: \"During google sign in, it Singing in ... I need better animation for that....\", and \"Also for the splash screen on force reload I need better motion graphics animation effect.. show me options\". Today the Google button only swaps its label to \"Signing in\u2026\" (Ways.svelte), and a hard refresh shows MA-390's pick 1c, the navy curtain with the mark's ring filling in three steps. The boards listed are the picked ones this story changes: its design-first round draws the options, Arun picks, and only then is code written (rule 3). Started without plan-sync's start check: the global rule asks it at the end of the work."
+    },
+    {
       "key": "MA-402",
       "type": "Task",
       "epic": "MA-187",

@@ -1,0 +1,89 @@
+# MA-435: the wait while Google signs in, and the splash on a hard refresh, in motion
+
+## The request
+
+Arun, 17 Dec 2026: "During google sign in, it Singing in ... I need better animation for that....", and "Also for the
+splash screen on force reload I need better motion graphics animation effect.. show me options". The round started
+without plan-sync's start check: the global rule asks it once, at the end of the work.
+
+What is there today:
+
+- While Google signs a member in, the pressed button only changes its words to "Signing in…"
+  (`web/src/lib/components/auth/Ways.svelte`). Nothing moves through either wait: before Google's page (the api's
+  nonce), and back from it while the api checks Google's token, until MA-432's curtain falls.
+- A hard refresh shows MA-390's pick 1c: the navy curtain `web/src/app.html` paints before any script, the mark, and a
+  coral ring that fills in three steps; `web/src/lib/components/shell/curtain.ts` lifts it once the first figures are
+  in (at most 4 s). MA-432's option A, picked the same day, gave that curtain its sign-in and sign-out motion.
+
+The captures in `current/`: the picked sign-in page (`Web v4 · Real sign-in states`), today's splash at 350 ms and
+1.1 s (`Web v5 · Splash and loading 1c`), and A's curtain at sign-in.
+
+## The round
+
+Artifact: https://claude.ai/artifact/RUtsRw8uSxpbCarfujUC14 (private; the host page is `options.html`).
+
+Two choices, made separately. Each option is one board in `app-v1/`, with live, replayable frames at desktop and 390 in
+light and dark, and still frames under Reduce Motion.
+
+### The wait while Google signs in
+
+| Option | Board | The motion |
+| --- | --- | --- |
+| **1c, recommended** | `Web v5 · Signing in with Google 1c.dc.html` | The hand-off: A's curtain comes over at the press; the mark's coral dot runs along a dotted line to Google's G and, back from Google, home again while MyPaisa checks; then A's welcome and lift |
+| 1b | `Web v5 · Signing in with Google 1b.dc.html` | The navy half of the sign-in page leads: its mark laps its ring with one status line per step, then the navy half spreads across the window and becomes the curtain |
+| 1a | `Web v5 · Signing in with Google 1a.dc.html` | The pressed button's outline traces round it as the progress of the round trip; A's curtain unchanged |
+
+Every option: past 4 s the wait settles into one slow breath every 2.4 s and says once "Taking longer than usual.
+Google has said yes; MyPaisa carries on by itself."; a refusal stops the motion, then shows "That Google account isn't
+linked to MyPaisa" with both ways live; Google's page is a plate, and the words say MyPaisa never sees the password.
+
+Why 1c: the return from Google is the longest wait (0.5 to 2 s or more), and today it reads as navy, then the sign-in
+page with "Signing in…", then navy again; 1c is the only option where the return lands on a curtain that stays down.
+It costs the most to build (a third curtain mode, the hand-off painted on `/auth/google`), and the page goes navy
+before Google's page arrives, so a cancel, a failed nonce or Back must lift it again.
+
+### The splash on a hard refresh
+
+| Option | Board | The motion |
+| --- | --- | --- |
+| **2c, recommended** | `Web v5 · Splash in motion 2c.dc.html` | One lap: the coral dot laps the coin once as the progress, comes home with one bounce, then the camera zooms through the coin onto the page (640 ms) |
+| 2a | `Web v5 · Splash in motion 2a.dc.html` | The mark draws itself, then the navy shrinks into Home's hero card and the mark flies to the sidebar's mark |
+| 2b | `Web v5 · Splash in motion 2b.dc.html` | The ledger: ruled lines, a coral margin and a total rule as progress; the curtain parts along the double rule |
+
+Each splash board also draws a fast load, the 4 s cap with a card still reading, a reload on Assets, Reduce Motion, and
+the PWA opened from the home screen.
+
+Why 2c: the most motion-graphic moment while using only the mark; a lap has a natural end, so it cannot loop; it lands
+on any page with nothing to measure; about 1.5 KB of CSS driven by the three steps `app.html` already has. It costs a
+clip-path circle over the window for 640 ms, and the separate ring goes, so A's sign-in and sign-out frames are
+redrawn with the lap (2b also removes the ring; 2a changes only A's sign-in lift).
+
+Together, 1c and 2c make the dot the progress everywhere: it travels to Google and back at sign-in and laps the coin on
+a reload, and both end in the same zoom.
+
+Proposed tokens, each only in its board's own style until the pick: `--mo-breath` (2400 ms, every 1x option); 2b
+`--mp-rule-hero` and `--mp-margin-hero`. 2a and 2c add none.
+
+## What the build would touch
+
+`web/src/lib/components/auth/Ways.svelte`, `SignInPage.svelte` and `Door.svelte` (1b), `web/src/app.html`,
+`web/src/lib/components/shell/curtain.ts` and its tests, `web/src/routes/+layout.svelte`, `web/src/lib/styles/loading.css`,
+`web/static/manifest.webmanifest` (a navy `background_color`, so the home-screen launch does not flash cream), and a
+picked token in `ds-v1/motion.css` and its copies. The picked boards replace the frames of 1c (MA-390) and A (MA-432)
+they redraw.
+
+## Found while drawing
+
+- `Web v5 · Splash and loading 1c.dc.html`: its "Home to Assets" frames show What we own as £512,330 while its own parts
+  add to £691,694.
+- `Web v5 · Sign out and the curtain A.dc.html`: a3's caption says the navy spreads from the left half, but it animates a
+  260 ms fade; its phone frame hardcodes the mark's travel scale (0.645, measured 0.774).
+- `web/src/routes/+layout.svelte` puts "Checking it's you" on the painted curtain for a door route, which covers the
+  return from Google, against A's settled call of no "Checking it's you" after a sign-in.
+- `curtain.ts` counts its 4 s cap from `afterNavigate`, not from the first paint, so a real cap can land near 4.5 s.
+- The splash curtain in `app.html` draws the compact coin with no orbit, where `docs/mark.svg` has one; every splash
+  option adds the orbit.
+
+## The pick
+
+Waiting for Arun's pick.

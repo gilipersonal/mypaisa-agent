@@ -1,0 +1,40 @@
+{
+ "app-v1/Web v4 · Real sign-in states.dc.html::Browser · Sign in, Google and a passkey · Desktop · Dark": {
+  "found": true,
+  "how": 0,
+  "file": "app-v1-web-v4-real-sign-in-states/browser-sign-in-google-and-a-passkey-desktop-dark.png",
+  "w": 1440,
+  "h": 900
+ },
+ "app-v1/Web v4 · Real sign-in states.dc.html::Browser · Sign in, Google and a passkey · Phone 390 · Light": {
+  "found": true,
+  "how": 0,
+  "file": "app-v1-web-v4-real-sign-in-states/browser-sign-in-google-and-a-passkey-phone-390-light.png",
+  "w": 390,
+  "h": 844
+ },
+ "app-v1/Web v4 · Real sign-in states.dc.html::__errors": [],
+ "app-v1/Web v5 · Splash and loading 1c.dc.html::Browser · Hard refresh on Home, the whole launch, live · Light": {
+  "found": true,
+  "how": 0,
+  "file": "app-v1-web-v5-splash-and-loading-1c/browser-hard-refresh-on-home-the-whole-launch-live-light.png",
+  "w": 1440,
+  "h": 900
+ },
+ "app-v1/Web v5 · Splash and loading 1c.dc.html::Browser · Hard refresh on Home, phone, live · Dark": {
+  "found": true,
+  "how": 0,
+  "file": "app-v1-web-v5-splash-and-loading-1c/browser-hard-refresh-on-home-phone-live-dark.png",
+  "w": 390,
+  "h": 844
+ },
+ "app-v1/Web v5 · Splash and loading 1c.dc.html::__errors": [],
+ "app-v1/Web v5 · Sign out and the curtain A.dc.html::Browser · Signing in, the curtain lifts, A, live · Dark": {
+  "found": true,
+  "how": 0,
+  "file": "app-v1-web-v5-sign-out-and-the-curtain-a/browser-signing-in-the-curtain-lifts-a-live-dark.png",
+  "w": 1440,
+  "h": 900
+ },
+ "app-v1/Web v5 · Sign out and the curtain A.dc.html::__errors": []
+}
