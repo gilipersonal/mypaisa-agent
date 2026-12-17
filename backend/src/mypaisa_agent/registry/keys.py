@@ -14,11 +14,22 @@ The household's own settings are one item, `sk = HOUSEHOLD` (MA-110). No other p
 `begins_with` read takes it in.
 
 The day's rates are one item a day, `sk = FX#<day>` (MA-388), so the newest is the last in key order. No other prefix
-begins with `F`, so `begins_with(sk, "FX#")` reads the rates and nothing else."""
+begins with `F`, so `begins_with(sk, "FX#")` reads the rates and nothing else.
 
+Sign-in's items live outside any household's partition (MA-75, MA-185, MA-416; docs/backend/auth-design.md §5.2),
+each under its own key, because each is found by what the browser or the provider holds, never by the household:
+`IDENTITY#<issuer>#<sub>` / `LINK`, `PASSKEY#<sha256 of the raw credential id>` / `PASSKEY`, `PREAUTH#<sha256(P)>` /
+the purpose, `SESSION#<sha256(S)>` / `SESSION` and `CLAIM#<sha256(T)>` / `CLAIM`. A hash in a key is 64 lowercase hex
+characters, never the secret itself; no email is ever a key. A member's passkeys are also listed in the household's
+own partition, `PASSKEYOF#<member>#<credential hash>` (MA-185), so `of_member` is one Query and never a Scan; no other
+prefix begins with `PASSKEYOF`."""
+
+import re
 from datetime import UTC, date, datetime
 from typing import NamedTuple, TypedDict
 
+from mypaisa_agent.domain.identity import GOOGLE_TOKEN_ISSUERS, HASH_PATTERN, Issuer, Purpose
+from mypaisa_agent.domain.members import SUBJECT_PATTERN
 from mypaisa_agent.registry.errors import InvalidKeyError
 
 SEP = "#"
@@ -44,6 +55,20 @@ TYPE_TXN = "TYPETXN#"  # every transaction, by its type, then date
 RECORD_VALUE = "RECVAL#"  # every recorded figure, by its record, then date
 BY_ACTOR = "BYACTOR#"  # every event, by who recorded it, then when
 RANGE_END = "$"  # sorts just after SEP, so a range's upper bound takes in every key under it
+
+# Sign-in's items, outside any household's partition (MA-185, auth-design §5.2).
+IDENTITY = "IDENTITY#"
+LINK = "LINK"
+PASSKEY = "PASSKEY#"
+PASSKEY_SK = "PASSKEY"
+PREAUTH = "PREAUTH#"
+SESSION = "SESSION#"
+SESSION_SK = "SESSION"
+CLAIM = "CLAIM#"
+CLAIM_SK = "CLAIM"
+# The partitions a household's change may write beside its own (registry/uow.py): never another PORTFOLIO#.
+OUTSIDE_PARTITIONS = (IDENTITY, PASSKEY, SESSION, CLAIM)
+PASSKEY_OF = "PASSKEYOF#"  # a member's passkeys, listed in the household's partition (MA-185)
 
 _TS_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"  # always 27 characters, so AUDIT# keys sort by time
 
@@ -116,6 +141,68 @@ def _day(day: date) -> str:
 
 def key(pk: str, sk: str) -> Key:
     return {"pk": pk, "sk": sk}
+
+
+# ---------- sign-in's keys (MA-185, auth-design §5.2) ----------
+
+
+def check_hash(value: str, what: str = "hash") -> str:
+    """`value`, if it is a SHA-256 as 64 lowercase hex characters (`domain/identity.py`'s `HASH_PATTERN`)."""
+    if not isinstance(value, str) or not re.fullmatch(HASH_PATTERN, value):  # pyright: ignore[reportUnnecessaryIsInstance]
+        msg = f"a {what} is 64 lowercase hex characters"
+        raise InvalidKeyError(msg)
+    return value
+
+
+def issuer_of(issuer: str) -> Issuer:
+    """The issuer a link is keyed by: Google's in its `https://` form, whichever form the token's `iss` took."""
+    if issuer in GOOGLE_TOKEN_ISSUERS:
+        return Issuer.GOOGLE
+    try:
+        return Issuer(issuer)
+    except ValueError as e:
+        msg = "not an issuer a link is kept under"
+        raise InvalidKeyError(msg) from e
+
+
+def identity_key(issuer: str, subject: str) -> Key:
+    """`IDENTITY#<issuer>#<sub>` / `LINK`. A subject is checked by the domain's pattern (no space, `#` or `|`, at most
+    255 characters), not by `check_id`'s 128: a provider's sub may be longer than a household's id."""
+    if not isinstance(subject, str) or not re.fullmatch(SUBJECT_PATTERN, subject):  # pyright: ignore[reportUnnecessaryIsInstance]
+        msg = "a subject is 1 to 255 printable characters, with no space, '#' or '|'"
+        raise InvalidKeyError(msg)
+    return key(IDENTITY + issuer_of(issuer).value + SEP + subject, LINK)
+
+
+def passkey_key(credential_hash: str) -> Key:
+    return key(PASSKEY + check_hash(credential_hash, "credential hash"), PASSKEY_SK)
+
+
+def preauth_key(pre_id_hash: str, purpose: Purpose) -> Key:
+    return key(PREAUTH + check_hash(pre_id_hash, "pre-auth hash"), Purpose(purpose).value)
+
+
+def session_key(session_hash: str) -> Key:
+    return key(SESSION + check_hash(session_hash, "session hash"), SESSION_SK)
+
+
+def claim_key(token_hash: str) -> Key:
+    return key(CLAIM + check_hash(token_hash, "claim hash"), CLAIM_SK)
+
+
+def passkey_of_prefix(member_id: str) -> str:
+    """The sk prefix of one member's passkeys in the household's partition, for a Query."""
+    return PASSKEY_OF + check_id(member_id, "member id") + SEP
+
+
+def passkey_of_sk(member_id: str, credential_hash: str) -> str:
+    return passkey_of_prefix(member_id) + check_hash(credential_hash, "credential hash")
+
+
+def parse_passkey_of_sk(sk: str) -> str:
+    """The credential hash a `PASSKEYOF#` item lists."""
+    _, hashed = _two_parts(_after(sk, PASSKEY_OF, "passkey list"), "passkey list")
+    return check_hash(hashed, "credential hash")
 
 
 def portfolio_pk(portfolio_id: str) -> str:

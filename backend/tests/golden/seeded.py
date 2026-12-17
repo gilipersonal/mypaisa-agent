@@ -30,6 +30,7 @@ from tests.fakes import (
     FakeStore,
     FakeUnitOfWork,
     TickingClock,
+    sign_in_fakes,
 )
 from tests.household import T0
 from tests.seedkit import PORTFOLIO, plan_of, v5
@@ -85,6 +86,7 @@ def container(store: FakeStore, clock: TickingClock) -> Container:
         household=FakeSettings(store),
         rates=FakeRates(store),
         clock=clock,
+        **sign_in_fakes(store),
     )
 
 

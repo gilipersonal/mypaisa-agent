@@ -1,8 +1,9 @@
 # --- S3: documents, exports, imports and the dashboard's site (ARCHITECTURE §17.1) ----------------------------------
 #
 # Private, owner-enforced, encrypted with S3's own key (free), TLS only; versioned where the data is kept (prod).
-# The site's CloudFront distribution and its dashboard(-dev) record come with the first release that serves the
-# web app (MA-107); until then the bucket only exists.
+# Where web_hosting is on (dev, MA-73), the dashboard's CloudFront distribution reads the site bucket through its
+# origin access control, and the site's policy admits that distribution alone (site.tf); elsewhere the bucket only
+# exists.
 
 locals {
   buckets = toset([
@@ -88,7 +89,9 @@ resource "aws_s3_bucket_policy" "tls_only" {
   for_each = aws_s3_bucket.this
 
   bucket = each.value.id
-  policy = data.aws_iam_policy_document.tls_only[each.key].json
+  # The site's own document holds TLS only too, and adds the dashboard's read (site.tf). Chosen per bucket, so the
+  # other buckets' policies never wait on the distribution.
+  policy = each.key == "site" && var.web_hosting ? one(data.aws_iam_policy_document.site_bucket[*].json) : data.aws_iam_policy_document.tls_only[each.key].json
 
   depends_on = [aws_s3_bucket_public_access_block.this]
 }

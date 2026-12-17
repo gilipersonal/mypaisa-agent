@@ -1,6 +1,4 @@
-import type { ResolvedConfig } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
-import { wealthSourceGuard } from '../../../vite.config.ts';
 import { createQueryClient, shouldRetry } from '#lib/query/client.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { buildOwnOwe } from '#lib/stub/home-charts.ts';
@@ -44,30 +42,28 @@ describe('ApiWealthSource', () => {
 		expect(urls).toEqual(['http://api.test/v1/own-owe?view=household&currency=EUR', 'http://api.test/v1/rates']);
 	});
 
-	it('MA-388 AC7: signs in before every read', async () => {
-		const order: string[] = [];
-		const fetchImpl = vi.fn(() => {
-			order.push('read');
+	it('MA-185 AC1: every read carries the session cookie, same-origin, and there is no sign-in step before it', async () => {
+		const seen: Request[] = [];
+		const fetchImpl = vi.fn((request: Request) => {
+			seen.push(request);
 			return Promise.resolve(json(200, {}));
 		}) as unknown as typeof fetch;
-		const ready = () => {
-			order.push('sign in');
-			return Promise.resolve();
-		};
-		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl), ready);
+		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
 		await api.overview(HOUSEHOLD, 'GBP');
 		await api.ownOwe(HOUSEHOLD, 'GBP');
 		await api.rates();
-		expect(order).toEqual(['sign in', 'read', 'sign in', 'read', 'sign in', 'read']);
-	});
-
-	it('MA-388 AC7: a refused sign-in reads nothing', async () => {
-		const { fetchImpl, urls } = answering();
-		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl), () =>
-			Promise.reject(new Error('answered 401'))
-		);
-		await expect(api.overview(HOUSEHOLD, 'GBP')).rejects.toThrow('answered 401');
-		expect(urls).toEqual([]);
+		await api.assets(HOUSEHOLD, 'GBP', { kind: 'deposits', country: 'IN', matures: 'year' });
+		await api.asset('home', 'GBP');
+		await api.members();
+		expect(seen.map((r) => new URL(r.url).pathname)).toEqual([
+			'/v1/overview',
+			'/v1/own-owe',
+			'/v1/rates',
+			'/v1/assets',
+			'/v1/assets/home',
+			'/v1/members'
+		]);
+		expect(seen.every((r) => r.credentials === 'same-origin')).toBe(true);
 	});
 
 	it.each([
@@ -106,15 +102,13 @@ describe('ApiWealthSource on the household’s members', () => {
 		]
 	};
 
-	it('MA-412: reads who is signed in and the household’s members, signed in first, as the api answers them', async () => {
+	it('MA-412: reads who is signed in and the household’s members, as the api answers them', async () => {
 		const { fetchImpl, urls } = answering(json(200, answer));
-		const ready = vi.fn(() => Promise.resolve());
-		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl), ready);
+		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
 		const queries = createQueryClient();
 		await expect(queries.query(membersQuery(api))).resolves.toStrictEqual(answer);
 		expect(membersQuery(api).queryKey).toBe(memberKeys.all);
 		expect(urls).toEqual(['http://api.test/v1/members']);
-		expect(ready).toHaveBeenCalledOnce();
 	});
 
 	it('MA-412: the signed-in member is their own entry, and nobody while the answer is not there', () => {
@@ -171,27 +165,6 @@ describe('ApiWealthSource on Assets', () => {
 		]);
 	});
 
-	it('MA-217 AC8: signs in before each read, and a refused sign-in reads nothing', async () => {
-		const order: string[] = [];
-		const fetchImpl = vi.fn(() => {
-			order.push('read');
-			return Promise.resolve(json(200, {}));
-		}) as unknown as typeof fetch;
-		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl), () => {
-			order.push('sign in');
-			return Promise.resolve();
-		});
-		await api.assets(HOUSEHOLD, 'GBP', filters);
-		await api.asset('home', 'GBP');
-		expect(order).toEqual(['sign in', 'read', 'sign in', 'read']);
-		const none = answering();
-		const refused = new ApiWealthSource(createApiClient('http://api.test', none.fetchImpl), () =>
-			Promise.reject(new Error('answered 401'))
-		);
-		await expect(refused.asset('home', 'GBP')).rejects.toThrow('answered 401');
-		expect(none.urls).toEqual([]);
-	});
-
 	it.each(['assets', 'asset'] as const)(
 		'MA-217 AC6: a viewer’s %s is a 403 not_for_viewers ApiError, said in place and never retried',
 		async (read) => {
@@ -222,27 +195,5 @@ describe('ApiWealthSource on Assets', () => {
 		expect(viewerRefusal(new ApiError(503, 'not_for_viewers', 'x'))).toBeUndefined();
 		expect(viewerRefusal(new Error('Assets are not shown to a viewer yet.'))).toBeUndefined();
 		expect(viewerRefusal(null)).toBeUndefined();
-	});
-});
-
-describe('the build guard', () => {
-	const run = (command: 'build' | 'serve', env: Record<string, string>) => {
-		const plugin = wealthSourceGuard();
-		const hook = plugin.configResolved as (config: ResolvedConfig) => void;
-		hook.call(plugin, { command, env } as unknown as ResolvedConfig);
-	};
-
-	it('MA-388 AC7: a build refuses api mode until MA-75', () => {
-		expect(() => {
-			run('build', { VITE_WEALTH_SOURCE: 'api' });
-		}).toThrow(/a build reads the stub until MA-75/);
-	});
-
-	it('MA-388 AC7: the dev server takes api mode, and a build takes the stub', () => {
-		expect(() => {
-			run('serve', { VITE_WEALTH_SOURCE: 'api' });
-			run('build', { VITE_WEALTH_SOURCE: 'stub' });
-			run('build', {});
-		}).not.toThrow();
 	});
 });

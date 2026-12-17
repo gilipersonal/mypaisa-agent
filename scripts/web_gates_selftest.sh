@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The web gate's axe check and its local-figures canary check (MA-378), proved to bite (MA-304, MA-362; lessons 12, 16 and 49 of .claude/rules/independent-review.md).
+# The web gate's axe check, its local-figures canary check (MA-378), its stub sign-in check (MA-417) and its CSP check (MA-426), proved to bite (MA-304, MA-362; lessons 12, 16 and 49 of .claude/rules/independent-review.md).
 # Each case copies web/e2e, web/src and web's top-level files into a fresh folder, plants one fault, runs the gate's own
 # check on it (scripts/web_gates.sh --check-axe) and expects the failure it names; the untouched copy must pass, so the
 # harness makes no failure of its own. scripts/web_gates.sh runs this after the check; run it alone the same way.
@@ -124,6 +124,135 @@ expect_local "an empty build folder" "$d" "read nothing"
 d=$(build local-blind)
 printf '<meta http-equiv="content-security-policy" content="script-src %s">\n' "'self'" >"$d/index.html"
 expect_local "an index.html with no known string" "$d" "read nothing"
+
+# The stub sign-in check (MA-417, planted test 4 of docs/backend/auth-design.md 6.6): the same made-up build folder,
+# with the CSP's sha256- hash as the string every build carries. Each forbidden string planted in one file is refused,
+# naming that string and that file; the untouched folder passes, so the harness makes no failure of its own; an empty
+# folder, an index.html with no known string, a missing folder and a file grep cannot read all fail closed.
+# expect_stub <case> <dir> <pass|text the failure must say>
+expect_stub() {
+  local name=$1 dir=$2 want=$3 out rc
+  set +e
+  out=$("$gate" --check-stub "$dir" 2>&1)
+  rc=$?
+  set -e
+  if [[ "$want" == pass ]]; then
+    if (( rc == 0 )); then passed=$((passed + 1)); else failed=$((failed + 1)); printf 'FAIL %s: expected a pass, got exit %s:\n%s\n' "$name" "$rc" "$out"; fi
+  elif (( rc != 0 )) && [[ "$out" == *"$want"* ]]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    printf 'FAIL %s: expected a failure saying "%s", got exit %s:\n%s\n' "$name" "$want" "$rc" "$out"
+  fi
+}
+
+d=$(build stub-clean); expect_stub "a build with no stub" "$d" pass
+
+d=$(build stub-v1-route)
+printf 'export const go = () => fetch("/v1/auth/local", { method: "POST" });\n' >"$d/_app/immutable/chunks/household.js"
+expect_stub "/v1/auth/local in a chunk" "$d" 'the build carries "/v1/auth/local" in _app/immutable/chunks/household.js: 1 line(s)'
+
+d=$(build stub-route)
+printf 'export const go = (base) => fetch(base + "auth/local");\n' >"$d/_app/immutable/chunks/household.js"
+expect_stub "auth/local without /v1/ (MA-198's refusal, kept)" "$d" 'the build carries "auth/local" in _app/immutable/chunks/household.js: 1 line(s)'
+
+d=$(build stub-cookie)
+mkdir -p "$d/_app/immutable/assets"
+printf 'document.cookie = "mp_local_session=akash";\n' >"$d/_app/immutable/assets/odd name:1.js"
+expect_stub "mp_local_session in a file whose name has a space and a colon" "$d" 'the build carries "mp_local_session" in _app/immutable/assets/odd name:1.js: 1 line(s)'
+
+d=$(build stub-class)
+mkdir -p "$d/_app/immutable/nodes"
+printf 'class StubSession {}\nexport { StubSession };\n' >"$d/_app/immutable/nodes/0.js"
+expect_stub "StubSession in a node, twice" "$d" 'the build carries "StubSession" in _app/immutable/nodes/0.js: 2 line(s)'
+
+d=$(build stub-storage)
+printf 'self.addEventListener("fetch", () => localStorage.getItem("mp.session"));\n' >"$d/service-worker.js"
+expect_stub "mp.session in the service worker" "$d" 'the build carries "mp.session" in service-worker.js: 1 line(s)'
+
+d=$(build stub-index)
+printf '<script>sessionStorage.removeItem("mp.session")</script>\n' >>"$d/index.html"
+expect_stub "mp.session in index.html" "$d" 'the build carries "mp.session" in index.html: 1 line(s)'
+
+d=$(build stub-dot)
+printf 'export const k = "mp-session";\n' >"$d/_app/immutable/chunks/household.js"
+expect_stub "mp-session is not mp.session (the dot is literal)" "$d" pass
+
+d="$work/stub-empty"; mkdir -p "$d"
+expect_stub "an empty build folder" "$d" "read nothing"
+
+d=$(build stub-blind)
+printf '<meta http-equiv="content-security-policy" content="script-src %s">\n' "'self'" >"$d/index.html"
+expect_stub "a build with no known string" "$d" "read nothing"
+
+expect_stub "no build folder" "$work/stub-missing" "no build folder at"
+
+d=$(build stub-unreadable)
+chmod 000 "$d/_app/immutable/chunks/household.js"
+if [[ -r "$d/_app/immutable/chunks/household.js" ]]; then
+  printf 'note: the unreadable-file case cannot run as root (chmod 000 leaves the file readable); not counted\n'
+else
+  expect_stub "a chunk grep cannot read" "$d" "grep failed"
+fi
+chmod 644 "$d/_app/immutable/chunks/household.js"
+
+# The CSP check (MA-426): a made-up index.html carrying the CSP a build emits. A host planted in style-src is refused,
+# Google's sign-in stylesheet (the one host allowed from MA-185 until MA-426) and Google Fonts included, with its scheme
+# or without, a bare scheme or a * (never expanded as a glob); Google named anywhere else in the CSP is refused; the
+# untouched policy passes, so the harness makes no failure of its own; no index.html, no CSP, a CSP with no default-src
+# and no style-src all fail closed.
+# expect_csp <case> <dir> <pass|text the failure must say>
+expect_csp() {
+  local name=$1 dir=$2 want=$3 out rc
+  set +e
+  out=$("$gate" --check-csp "$dir" 2>&1)
+  rc=$?
+  set -e
+  if [[ "$want" == pass ]]; then
+    if (( rc == 0 )); then passed=$((passed + 1)); else failed=$((failed + 1)); printf 'FAIL %s: expected a pass, got exit %s:\n%s\n' "$name" "$rc" "$out"; fi
+  elif (( rc != 0 )) && [[ "$out" == *"$want"* ]]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    printf 'FAIL %s: expected a failure saying "%s", got exit %s:\n%s\n' "$name" "$want" "$rc" "$out"
+  fi
+}
+csp_page() {
+  local dir="$work/$1"
+  mkdir -p "$dir"
+  printf '<meta http-equiv="content-security-policy" content="%s">\n' "$2" >"$dir/index.html"
+  printf '%s' "$dir"
+}
+script_src="script-src 'self' 'sha256-abc='"
+rest="font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'none'; object-src 'none'"
+policy() { printf "default-src 'self'; %s; style-src %s; %s" "${3:-$script_src}" "$1" "${2:-$rest}"; }
+host='names a host or a scheme'
+
+d=$(csp_page csp-clean "$(policy "'self' 'unsafe-inline'")"); expect_csp "the policy as a build emits it" "$d" pass
+d=$(csp_page csp-hash "$(policy "'self' 'sha256-Zm9v+/='")"); expect_csp "a style hash" "$d" pass
+d=$(csp_page csp-gsi "$(policy "'self' 'unsafe-inline' https://accounts.google.com/gsi/style")")
+expect_csp "Google's sign-in stylesheet, allowed until MA-426" "$d" "$host (https://accounts.google.com/gsi/style)"
+d=$(csp_page csp-fonts "$(policy "'self' https://fonts.googleapis.com 'unsafe-inline'")")
+expect_csp "Google Fonts in style-src" "$d" "$host (https://fonts.googleapis.com)"
+d=$(csp_page csp-bare-host "$(policy "'self' cdn.example.com")")
+expect_csp "a host with no scheme" "$d" "$host (cdn.example.com)"
+d=$(csp_page csp-scheme "$(policy "'self' https:")")
+expect_csp "a bare scheme" "$d" "$host (https:)"
+d=$(csp_page csp-star "$(policy "'self' *")")
+expect_csp "a * (not expanded as a glob)" "$d" "$host (*)"
+d=$(csp_page csp-script "$(policy "'self' 'unsafe-inline'" "" "script-src 'self' https://accounts.google.com/gsi/client")")
+expect_csp "Google's script in script-src" "$d" "the CSP names Google"
+d=$(csp_page csp-frame "$(policy "'self' 'unsafe-inline'" "connect-src 'self'; frame-src https://ACCOUNTS.GOOGLE.COM/gsi/")")
+expect_csp "Google's frames in frame-src, in capitals" "$d" "the CSP names Google"
+d=$(csp_page csp-connect "$(policy "'self' 'unsafe-inline'" "connect-src 'self' https://oauth2.googleapis.com")")
+expect_csp "a Google host in connect-src" "$d" "the CSP names Google"
+d=$(csp_page csp-no-style "default-src 'self'; $script_src; $rest")
+expect_csp "no style-src" "$d" "the CSP has no style-src"
+d=$(csp_page csp-blind "$script_src; style-src 'self'; $rest")
+expect_csp "a CSP with no default-src (read nothing)" "$d" "read nothing"
+d="$work/csp-no-meta"; mkdir -p "$d"; printf '<html><head></head></html>\n' >"$d/index.html"
+expect_csp "a page with no CSP" "$d" "the built page has no CSP"
+expect_csp "no index.html" "$work/csp-missing" "no index.html under"
 
 # The second clock's canary (MA-35 review round 2, R2-a1): the canary passes when the suite runs on the clock the gate
 # names, and fails when the tests run on another (as a config pinning them to London would make them).

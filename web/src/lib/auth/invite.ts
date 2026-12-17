@@ -7,9 +7,9 @@
  * - The admin's member invite of Mon 26 Oct 10:20, cancelled at 10:24 before anyone used it.
  * MA-380: who sent them and who joined are the stub household's own members (household-v5: its admin, and the first
  * member who is not one), never a name written here.
- * MA-143 reads the real invite from the api. Review switches: `/join/used`, `/join/expired`, `/join/viewer` and
- * `/join/cancelled`, and the board's own addresses (`/join/k2v9Qh7RmT4x` for the viewer's invite, `/join/W8nd3PcV5xKa`
- * for the cancelled link); any other token opens the admin's member invite. */
+ * MA-32 reads the real invite from the api. The token rides in the fragment, `/join#t=<token>` (MA-185, auth-design §1.3):
+ * `#t=used`, `#t=expired`, `#t=viewer` and `#t=cancelled`, and the board's own tokens (`#t=k2v9Qh7RmT4x` for the viewer's
+ * invite, `#t=W8nd3PcV5xKa` for the cancelled link); any other token opens the admin's member invite. */
 import { DEFAULT_MEMBERS } from '#lib/stub/household.ts';
 
 /** The role an invite joins with (§4.5: a link is bound to the household and that role). */

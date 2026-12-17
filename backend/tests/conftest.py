@@ -9,7 +9,16 @@ from mypaisa_agent.api.app import create_app
 from mypaisa_agent.api.container import Container
 from mypaisa_agent.core.config import Settings
 from mypaisa_agent.repositories.probes import ReadinessProbe
-from tests.fakes import FakeKinds, FakeMembers, FakeRates, FakeRecords, FakeSettings, FakeStore, FixedClock
+from tests.fakes import (
+    FakeKinds,
+    FakeMembers,
+    FakeRates,
+    FakeRecords,
+    FakeSettings,
+    FakeStore,
+    FixedClock,
+    sign_in_fakes,
+)
 
 # The stub's day (home-slice-design S6): 2 Dec 2026, mid-morning in London.
 TEST_NOW = datetime(2026, 12, 2, 9, 0, tzinfo=UTC)
@@ -26,6 +35,7 @@ def fake_container(store: FakeStore | None = None, probes: Sequence[ReadinessPro
         rates=FakeRates(store),
         clock=FixedClock(TEST_NOW),
         probes=tuple(probes),
+        **sign_in_fakes(store),
     )
 
 

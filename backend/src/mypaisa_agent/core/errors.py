@@ -118,3 +118,118 @@ class ViewerNotYetError(ForbiddenError):
     alone would leave in sight (MA-217 S2). The api answers it with a 403."""
 
     code = "not_for_viewers"
+
+
+# Sign-in raises these (MA-75, MA-185, MA-172, MA-416; docs/backend/auth-design.md §3.8, §5.1 and §5.6). Each `code` is
+# the one §5.1 names; the api answers each with its parent's status.
+class ProofRefusedError(UnauthenticatedError):
+    """Google's token or a passkey's assertion does not hold: forged, for another audience, too old, or with a wrong,
+    reused or expired nonce or challenge (§3.1 steps 5 and 6, §3.4). The api answers it with a 401."""
+
+    code = "proof_refused"
+
+
+class NotLinkedError(UnauthenticatedError):
+    """No member here is linked to that account or passkey, or that member has left or lost their link (§3.1 step 7,
+    §3.4 step 3): the same refusal for each, so none can be told apart. The api answers it with a 401."""
+
+    code = "not_linked"
+
+
+class SessionEndedError(UnauthenticatedError):
+    """The session cookie names no live session: gone, expired, idle too long, made before the member's session epoch,
+    or its member has left or lost their link (§3.5). The api answers it with a 401 and clears the cookie."""
+
+    code = "session_ended"
+
+
+class SignInAgainError(UnauthenticatedError):
+    """Adding a passkey needs a session made in the last 10 minutes (§3.3 step 1, OQ-7). The api answers it with a
+    401."""
+
+    code = "sign_in_again"
+
+
+class PausedError(ForbiddenError):
+    """The household's owner has paused this member's access (§3.1 step 7, §3.5 step 3; MA-102 pauses). The api
+    answers it with a 403."""
+
+    code = "paused"
+
+
+class OriginRefusedError(ForbiddenError):
+    """A state-changing request whose `Origin` is not exactly the web origin (§5.4): missing, `null`, a sibling
+    subdomain or another site. The api answers it with a 403."""
+
+    code = "origin_refused"
+
+
+class AlreadyLinkedError(ConflictError):
+    """The Google account a claim is redeemed with already holds another member of this household (§3.2 steps 6 and
+    8). The api answers it with a 409."""
+
+    code = "already_linked"
+
+
+class MemberAlreadyLinkedError(ConflictError):
+    """The member a claim names is already linked to an account (§3.2 steps 6 and 8). The api answers it with a 409."""
+
+    code = "member_already_linked"
+
+
+class PasskeyKnownError(ConflictError):
+    """That passkey is already registered (§3.3 step 5). The api answers it with a 409."""
+
+    code = "passkey_known"
+
+
+class GoneError(MyPaisaError):
+    """What the request names existed, and can no longer be used. The api answers it with a 410."""
+
+    code = "gone"
+
+
+class ClaimUsedError(GoneError):
+    """The claim link was used already (§3.2 steps 4 and 8). The api answers it with a 410."""
+
+    code = "claim_used"
+
+
+class ClaimExpiredError(GoneError):
+    """The claim link's 30 minutes have passed (§3.2 step 4). The api answers it with a 410."""
+
+    code = "claim_expired"
+
+
+class ClaimWrongAccountError(ForbiddenError):
+    """The Google account's verified email is not the one the owner named on the claim (§3.2 step 6, the email guard).
+    The claim stays unused, so the right person can still use it. Arun, 14 Dec 2026 (MA-185 round 2): its own answer,
+    so the page shows the drawn wrong-account state. The api answers it with a 403."""
+
+    code = "claim_wrong_account"
+
+
+class ClaimUnknownError(NotFoundError):
+    """No claim link has that token (§3.2 step 4). The api answers it with a 404."""
+
+    code = "claim_unknown"
+
+
+class UnsupportedMediaError(MyPaisaError):
+    """A state-changing request whose body is not `application/json` (§5.4). The api answers it with a 415."""
+
+    code = "unsupported_media"
+
+
+class SignInUnavailableError(UnavailableError):
+    """Cognito, or Google's keys, cannot be reached, or sign-in is not set up here (no broker, §5.6). The api answers
+    it with a 503."""
+
+    code = "sign_in_unavailable"
+
+
+class RegistrationRefusedError(InvalidInputError):
+    """A new passkey's registration does not hold: a wrong origin, relying party or challenge, or no user verification
+    (§3.3 step 4). §5.1 answers it `400 proof_refused`, not a 401: the member is signed in, and stays so."""
+
+    code = "proof_refused"

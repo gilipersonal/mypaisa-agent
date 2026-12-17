@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The infra gate (MA-26, MA-25): every Terraform root is formatted and valid, offline, with no AWS credentials;
-# tflint finds nothing; trivy finds no HIGH or CRITICAL misconfiguration; and tf.sh refuses what it must.
+# tflint finds nothing; trivy finds no HIGH or CRITICAL misconfiguration; the dashboard's CloudFront Function sends each
+# path where it belongs (MA-73); and tf.sh refuses what it must.
 # `terraform plan` needs credentials and runs through infra/scripts/tf.sh, and in CI's Plan job, not here.
 #
 # tflint and trivy are release binaries pinned here and checked against their published SHA-256 before they run, as
@@ -9,6 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 command -v terraform >/dev/null || { echo "infra gate: terraform is not installed" >&2; exit 1; }
+command -v node >/dev/null || { echo "infra gate: node is not installed (the CloudFront Function's test needs it)" >&2; exit 1; }
 
 TFLINT_VERSION=0.66.0
 TRIVY_VERSION=0.76.2
@@ -67,12 +69,32 @@ mkdir -p "$trivy_dir" && tar -xzf "$archive" -C "$trivy_dir" trivy
 "$trivy_dir/trivy" config --quiet --cache-dir "$CACHE/trivy-cache" --severity HIGH,CRITICAL --exit-code 1 \
   --ignorefile infra/.trivyignore infra
 
+# The dashboard's viewer-request function (MA-229, MA-73), as CloudFront runs it: page paths to the shell, every real
+# file and /.well-known/ as themselves; and each mutated copy of the function is caught.
+node infra/modules/mypaisa/site/viewer_request.test.js
+
 # The plan comment CI posts refuses an output with no summary and fits GitHub's limit (MA-25).
 python3 scripts/plan_comment.py --selftest >/dev/null
 
 # The release's checks and its smoke refuse what they must, each against canned answers (MA-107).
 python3 scripts/release.py selftest
 python3 scripts/smoke.py selftest
+
+# The guard check's plan readers and its plan checks refuse what they must, offline, and no value read from a plan
+# reaches its output (review R1-a4 of MA-109; CodeQL on PR #214). The image functions hold against the Dockerfile:
+# each handler imported by its build check, and no OpenTelemetry wrapper the image does not carry (R1-f1, R2-f1). The
+# repository's lifecycle keeps the images an environment runs, its live- rule ahead of every target's (R1-a1, R2-a1).
+# `guard` reads infra/bootstrap/prod_guard.tf, roles.tf and ecr.tf, with no plan and no credentials: guard_common denies
+# a put on the shared repository; guard_developer and guard_dev source it whole; roles.tf puts guard_developer on the
+# developer role and guard_dev on ci-dev-deploy, and dev's boundary sources guard_dev; ci-image trusts main and the dev
+# environment alone (R3-a2, R4-a2). That each role dev's stack makes carries the boundary is the plan check's.
+# `alarms` holds the composite alarm's members to create_before_destroy (MA-423), and every API Gateway method setting's
+# path to */* or its resource path escaped with ~1, which UpdateStage requires for a nested resource (MA-428).
+python3 scripts/infra_guard_check.py selftest
+python3 scripts/infra_guard_check.py image
+python3 scripts/infra_guard_check.py ecr
+python3 scripts/infra_guard_check.py alarms
+python3 scripts/infra_guard_check.py guard
 
 # tf.sh refuses, before it touches terraform or AWS: a prod apply outside CI, an apply without a plan file, destroy.
 tf=infra/scripts/tf.sh
@@ -91,5 +113,13 @@ expect_refused "apply takes a saved plan file" dev apply
 expect_refused "apply takes a saved plan file" dev apply -auto-approve
 expect_refused "destroy is refused" dev destroy
 expect_refused "usage:" staging plan
+# dev is never applied, nor planned to a file on the laptop, on the stand-in digest CI's pull-request plan uses
+# (MA-109 review R1-a5).
+stand_in="sha256:$(printf '%064d' 0)"
+stand_in_plan=$(mktemp -d)/dev.tfplan
+python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1], "w").writestr("tfplan", sys.argv[2])' "$stand_in_plan" "$stand_in"
+expect_refused "stand-in lambda image digest" dev apply "$stand_in_plan"
+expect_refused "stand-in lambda image digest" dev plan -var "lambda_image_digest=$stand_in" -out=dev.tfplan
+rm -rf "$(dirname "$stand_in_plan")"
 
-echo "infra gate: ${#roots[@]} roots formatted and valid; tflint and trivy clean; tf.sh refuses 6 of 6 cases"
+echo "infra gate: ${#roots[@]} roots formatted and valid; tflint and trivy clean; the CloudFront Function holds; tf.sh refuses 8 of 8 cases"

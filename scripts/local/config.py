@@ -37,6 +37,42 @@ MEMBERS = {"owner_arun": "owner", "member_asha": "member", "viewer_guest": "view
 # The household the seed writes by default (MA-110), whose members also sign in here and read Home (MA-388).
 PORTFOLIO = "household"
 
+# The laptop's two sign-in modes (MA-417, docs/backend/auth-design.md §6.1): MYPAISA_LOCAL_AUTH=stub, for tests and
+# agents on household-v5 alone, or cognito, for people. Unset, the local app runs in stub mode; stack.sh always sets it.
+LOCAL_AUTH = "MYPAISA_LOCAL_AUTH"
+STUB = "stub"
+COGNITO = "cognito"
+# Stub mode's page (§6.3): the web app over plain HTTP. MYPAISA_WEB_ORIGIN names another, such as Playwright's preview.
+STUB_ORIGIN = "http://localhost:5173"
+# Cognito mode's page and passkey relying party (§6.3, OQ-3): the laptop's own HTTPS host, served on 443.
+LAPTOP_HOST = "local.dashboard-dev.mypaisapp.com"
+LAPTOP_ORIGIN = f"https://{LAPTOP_HOST}"
+# The laptop's pool, mypaisa-local-users (infra/modules/mypaisa/cognito.tf, MA-109): its public ids, which dev's
+# Terraform output `cognito_pools` gives once the release has applied it, and the dev Google web client's id (MA-143,
+# the owner's to make). Public, so they live in reviewed code (OQ-5). Until each is set here, Cognito mode refuses to
+# start, naming what is missing; stub mode needs none of them.
+LOCAL_POOL_ID: str | None = "us-east-1_927dNRXcw"  # mypaisa-local-users, read 14 Dec 2026
+LOCAL_WEB_CLIENT_ID: str | None = "2g8s2idnmajodl7ug1c8u273q3"  # mypaisa-local-web
+# The dev Google web client "MyPaisa dev web" (MA-143, made 14 Dec 2026 in the Google Cloud project MyPaisa Dev,
+# emergency-766), whose authorised origins are https://dashboard-dev.mypaisapp.com and LAPTOP_ORIGIN. MyPaisa uses no
+# client secret.
+GOOGLE_WEB_CLIENT_ID: str | None = "568205030327-6qcsauvfdarl0v2ia1a1n6169cv2ktql.apps.googleusercontent.com"
+LOCAL_BROKER_KEY_PARAM = "/mypaisa-agent/dev/auth/local_broker_key"  # its name only; the api reads it from SSM
+# What a stub-mode process must not find in its environment (§6.4 item 4): any AWS credential, profile or way to get
+# one. stack.sh refuses `up` with any of them set, and the stub's process refuses to start beside one.
+AWS_CREDENTIAL_VARIABLES = (
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_SESSION_TOKEN",
+    "AWS_SECURITY_TOKEN",
+    "AWS_PROFILE",
+    "AWS_DEFAULT_PROFILE",
+    "AWS_ROLE_ARN",
+    "AWS_WEB_IDENTITY_TOKEN_FILE",
+    "AWS_CONTAINER_CREDENTIALS_FULL_URI",
+    "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
+)
+
 # The household's day on the laptop (MA-388, S6): MYPAISA_LOCAL_TODAY=YYYY-MM-DD pins it, so Home on the laptop can be
 # set beside the stub's day (the lead sets 2026-12-02); unset, the system clock's.
 LOCAL_TODAY = "MYPAISA_LOCAL_TODAY"
@@ -61,6 +97,9 @@ def local_today() -> date | None:
 TABLE_KEYS = (("pk", "HASH"), ("sk", "RANGE"))
 TABLE_ATTRIBUTES = (("pk", "S"), ("sk", "S"))
 TABLE_BILLING = "PAY_PER_REQUEST"
+# The table's time to live, on, on this attribute (epoch seconds): the sign-in items' expiry (MA-393,
+# docs/backend/auth-design.md §5.2). The code checks each deadline itself; the TTL only tidies.
+TABLE_TTL_ATTRIBUTE = "expires_at"
 
 
 # Docker writes this file into every container; an environment variable alone could be set on the laptop by mistake.

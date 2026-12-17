@@ -7,9 +7,16 @@ name: Release
 # 1. Ready: CI passed on a push of this commit to main (the MA-25 gates, before any deploy job), and the commit
 #    changes something a release ships since the commit prod last ran. Nothing to ship: no job touches AWS, and
 #    Arun is asked nothing.
-# 2. Dev (ci-dev-deploy, environment dev): plan dev-secrets and dev to files, refuse a secrets plan that would touch
-#    an existing parameter's value, apply both files, publish each Lambda and move its live alias, then the smoke.
-#    A failed smoke moves dev's aliases back and stops the run before prod.
+# 2. Dev (environment dev): read the lambda image's digest from the image-digest-lambda artifact of the CI run on
+#    this very commit (MA-237, MA-347), and refuse to go on without one; as ci-image, the CI role that pushes, check
+#    that image is still in ECR and tag it live-dev-<sha>, which the lifecycle never expires (MA-109 review R1-a1,
+#    R2-a2); then as ci-dev-deploy plan dev-secrets and dev to files, dev with that digest; refuse a secrets plan that would touch an existing
+#    parameter's value, apply both files, publish each Lambda and move its live alias, publish the web app the web job
+#    built to dev's site bucket and invalidate its page (MA-73), then the smoke, up to phase 1: the stack, and what dev
+#    serves over HTTPS and through Cognito (MA-268). A failed smoke moves dev's aliases back and stops the run before
+#    prod. Nothing here installs or builds the web app: CI's Web job built it on the push of this commit to main and
+#    kept it as web-build; the web job takes it from the same CI run the image digest comes from, with no credentials,
+#    checks those very files, and passes them on; dev publishes exactly them.
 # 3. Prod plan (ci-plan, read only, no approval): plan infra/prod and write the whole plan to this run's summary,
 #    with its digest, for Arun to read before he approves.
 # 4. Prod (ci-prod-deploy, environment prod: Arun approves; main only): plan infra/prod again and refuse it unless
@@ -19,9 +26,12 @@ name: Release
 #    alias back to the version it held before, and the run fails, which GitHub reports to Arun.
 #
 # The first run, in phase 0, ships no Lambda: it applies dev's and prod's empty stacks and runs the read-only smoke
-# against the placeholders (Arun, 24 Nov 2026). What later stories add here: the image digests, the same in dev and
-# prod (MA-237, MA-347); the wait for a green T2 on the model ids a release ships (MA-251); the owner told in the app
-# and by push, and the deploy's RunRecord (MA-347); the web app and TestFlight (MA-167); the api's smoke (MA-268).
+# against the placeholders (Arun, 24 Nov 2026). Dev takes the lambda image's digest since MA-347 (the Cognito
+# triggers); prod takes none until it has a pool (OQ-12), and release.py's selftest refuses a copy of this file that
+# gives one to any job but dev. What later stories add here: the same digest in prod (OQ-12); the wait for a green
+# T2 on the model ids a release ships (MA-251); the owner told in the app and by push, and the deploy's RunRecord
+# (MA-347); prod's web app, the web manifest's rollback and the alarm check (MA-418); TestFlight (MA-167); the smoke's
+# later phases (MA-268, MA-232).
 #
 # No AWS key exists anywhere: every AWS step assumes a role through GitHub's OIDC token (infra/bootstrap/roles.tf).
 # Actions are pinned to commit SHAs; permissions are contents: read but where a job needs more; a deploy job is never
@@ -109,12 +119,62 @@ jobs:
           # A test run by hand always ships: it is how the forced failures are shown.
           if [ "$EVENT" = workflow_dispatch ]; then echo "ship=true" >> "$GITHUB_OUTPUT"; fi
 
-  dev:
-    name: Dev
+  # The web app CI's Web job built and kept for this commit (web-build), taken from the same CI run the lambda image's
+  # digest comes from (release.py web-fetch), with no credentials: contents and actions read alone, no environment, no
+  # secret and no id-token. No step in this workflow installs or builds anything (CodeQL's poisonable-step on PR
+  # #226). A missing, expired or malformed artifact stops the release here, before dev takes any role. The stub
+  # sign-in and the CSP are checked on the very files that ship (web_gates.sh, MA-417, MA-426), then release.py
+  # web-check reads their shape; the upload keeps .well-known/, a hidden folder, for the dev job.
+  web:
+    name: Web app, as CI built it
     needs: ready
     if: needs.ready.outputs.ship == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # To read the web-build artifact of the CI run on this commit.
+      actions: read
+    steps:
+      # The default branch's own scripts, never the released commit's: this job runs only release.py and web_gates.sh
+      # on the artifact, which is data (CodeQL's cache-poisoning rule on PR #226 flagged running the commit's code
+      # here). No ref: the checkout is the workflow's own commit, as in the ready job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The web app CI built for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.ready.outputs.sha }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          args=(--sha "$SHA" --repo "$REPO" --out "$RUNNER_TEMP/web-build")
+          if [ -n "$RUN_ID" ]; then args+=(--run-id "$RUN_ID"); fi
+          python3 scripts/release.py web-fetch "${args[@]}"
+      - name: No stub sign-in and no Google in the build
+        run: |
+          scripts/web_gates.sh --check-stub "$RUNNER_TEMP/web-build"
+          scripts/web_gates.sh --check-csp "$RUNNER_TEMP/web-build"
+      - name: The build holds what dev serves
+        run: python3 scripts/release.py web-check --build "$RUNNER_TEMP/web-build"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-build
+          path: ${{ runner.temp }}/web-build
+          include-hidden-files: true
+          if-no-files-found: error
+          # A rerun of this job replaces its own artifact rather than failing on the name.
+          overwrite: true
+          retention-days: 7
+
+  dev:
+    name: Dev
+    needs: [ready, web]
+    if: needs.ready.outputs.ship == 'true'
+    runs-on: ubuntu-latest
+    # A first apply of dev's CloudFront distribution waits for it to deploy (MA-73).
+    timeout-minutes: 45
     environment: dev
     concurrency:
       group: release-dev
@@ -122,28 +182,84 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      # To read the image-digest-lambda artifact of the CI run on this commit.
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.ready.outputs.sha }}
           persist-credentials: false
+      # This run's own web-build artifact, as the web job uploaded it; download-artifact refuses one whose digest
+      # differs.
+      - name: The web app the web job built
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-build
+          path: ${{ runner.temp }}/web-build
+      # The lambda image CI's Images job pushed for this very commit (MA-237), by its digest, for dev's plan (MA-347):
+      # read from the artifact of the CI run that started this release, or of the newest CI run that passed on the
+      # commit when the release was started by hand. No run, no artifact, an expired or malformed one: the run stops
+      # here, before any credentials or plan.
+      - name: The lambda image this commit built
+        id: image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.ready.outputs.sha }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          args=(--target lambda --sha "$SHA" --repo "$REPO")
+          if [ -n "$RUN_ID" ]; then args+=(--run-id "$RUN_ID"); fi
+          python3 scripts/release.py image-digest "${args[@]}"
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      # The keep is a put-image, so it runs as mypaisa-ci-image, the CI role that pushes to the repository; dev's own
+      # role pushes nothing (MA-109 review R2-a2). ci-image trusts this job through its environment, dev, so any step of
+      # this job could assume it (Planned: MA-421; threat model F-N).
+      - name: Credentials to keep the image (mypaisa-ci-image)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::545595341442:role/mypaisa-ci-image
+          role-session-name: mypaisa-release-dev-image-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+      # The repository keeps only the last five lambda-<sha> images, so the one dev runs could expire under it (MA-109
+      # review R1-a1). Before the plan: the image must still be in ECR, or the run stops here; then it is tagged
+      # live-dev-<sha>, which a lifecycle rule keeps (infra/bootstrap/ecr.tf). The tags are immutable, so a rerun finds
+      # the tag on this same image and goes on; on another image, it stops. Prod keeps none until it takes a digest.
+      # One command, never skipped and never let fail (R2-a3): release.py's selftest refuses a copy that is.
+      - name: Keep the image dev will run
+        env:
+          SHA: ${{ needs.ready.outputs.sha }}
+          LAMBDA_IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+        run: python3 scripts/release.py image-keep --env dev --sha "$SHA" --digest "$LAMBDA_IMAGE_DIGEST"
+      # ci-image's session is dropped and dev's role taken afresh: the plan, the apply and the aliases run as it.
+      - name: Credentials for dev's plan and apply (mypaisa-ci-dev-deploy)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: arn:aws:iam::545595341442:role/mypaisa-ci-dev-deploy
           role-session-name: mypaisa-release-dev-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
+          unset-current-credentials: true
       - name: Plan dev-secrets and dev
         env:
           # The admin's address for the alarms' topic (MA-231): a secret, never in this public repository, and
           # sensitive in Terraform, so the plan shows it as (sensitive value).
           TF_VAR_alert_email: ${{ secrets.MYPAISA_ALERT_EMAIL }}
+          LAMBDA_IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
         run: |
+          if ! [[ "$LAMBDA_IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "no lambda image digest for dev's plan (got '$LAMBDA_IMAGE_DIGEST')" >&2
+            exit 1
+          fi
           for root in dev-secrets dev; do
-            infra/scripts/tf.sh "$root" plan -input=false -lock-timeout=300s -no-color -out="$RUNNER_TEMP/$root.tfplan"
+            # Only dev's root takes the image (the Cognito triggers' functions); the secrets root declares no variable
+            # for it, and prod takes none until it has a pool (OQ-12).
+            vars=()
+            if [ "$root" = dev ]; then vars=(-var "lambda_image_digest=$LAMBDA_IMAGE_DIGEST"); fi
+            infra/scripts/tf.sh "$root" plan -input=false -lock-timeout=300s -no-color "${vars[@]}" \
+              -out="$RUNNER_TEMP/$root.tfplan"
             infra/scripts/tf.sh "$root" show -json "$RUNNER_TEMP/$root.tfplan" > "$RUNNER_TEMP/$root.json"
             {
               echo "<details><summary>Plan: infra/$root</summary>"
@@ -167,12 +283,20 @@ jobs:
         run: python3 scripts/release.py lambdas snapshot --env dev --snapshot "$RUNNER_TEMP/aliases.json"
       - name: Publish and move the live aliases
         run: python3 scripts/release.py lambdas publish --env dev
+      # After the api it calls is live, before the smoke reads it (auth-design §7 step 4): the hashed assets immutable,
+      # the page, the service worker and every other file no-cache, the association file as application/json; then
+      # / and /index.html invalidated. Web hosting off in infra/dev (its outputs null) publishes nothing, which release.py
+      # refuses while infra/dev/main.tf turns web_hosting on. Dev only: prod's hosting comes with MA-418.
+      - name: Publish the web app
+        run: python3 scripts/release.py web-publish --env dev --outputs "$RUNNER_TEMP/dev-outputs.json" --build "$RUNNER_TEMP/web-build"
+      # Phase 1 (MA-268): the stack, and what dev serves: the api's health, its 401 perimeter, no stub route and no
+      # docs, the dashboard's headers and association file, and Cognito's fake challenge and refused wrong answer.
       - name: Smoke
         env:
           FORCE: ${{ github.event.inputs.force_smoke_failure == 'dev' && '--force-fail' || '' }}
         run: |
           # shellcheck disable=SC2086
-          python3 scripts/smoke.py --env dev --stack-outputs "$RUNNER_TEMP/dev-outputs.json" \
+          python3 scripts/smoke.py --env dev --up-to-phase 1 --stack-outputs "$RUNNER_TEMP/dev-outputs.json" \
             --secrets-outputs "$RUNNER_TEMP/dev-secrets-outputs.json" $FORCE
       - name: Roll the aliases back
         if: failure() && steps.snapshot.outcome == 'success'
@@ -283,12 +407,13 @@ jobs:
         run: python3 scripts/release.py lambdas snapshot --env prod --snapshot "$RUNNER_TEMP/aliases.json"
       - name: Publish and move the live aliases
         run: python3 scripts/release.py lambdas publish --env prod
+      # Phase 0: prod's stack, read only; prod serves no web app and has no pool yet (MA-418).
       - name: Smoke, read only
         env:
           FORCE: ${{ github.event.inputs.force_smoke_failure == 'prod' && '--force-fail' || '' }}
         run: |
           # shellcheck disable=SC2086
-          python3 scripts/smoke.py --env prod --stack-outputs "$RUNNER_TEMP/prod-outputs.json" \
+          python3 scripts/smoke.py --env prod --up-to-phase 0 --stack-outputs "$RUNNER_TEMP/prod-outputs.json" \
             --secrets-outputs "$RUNNER_TEMP/prod-secrets-outputs.json" $FORCE
       - name: Roll the aliases back
         if: failure() && steps.snapshot.outcome == 'success'

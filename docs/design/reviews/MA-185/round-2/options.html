@@ -1,0 +1,197 @@
+<meta charset="utf-8">
+<title>MA-185 round 2: real sign-in states</title>
+<meta name="claude:search" content="A design review page with tabs of options for a web app's sign-in states: a passkey not held, signed out while open, a claim link page and its refusals, expired links, sign out everywhere, and a dashboard with some cards hidden. Each tab shows drawn boards to compare and pick from.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* One reading column: each state is a tab over the round's board, with its options and trade-offs above it. Warm ledger tokens (MyPaisa DS v1). Plain ASCII page; entities for anything else. */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); margin: 0; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 32px/38px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 75ch; color: var(--hero-ink2); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; text-align: left; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.tabs button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.panel { display: none; flex-direction: column; gap: 14px; }
+.panel.on { display: flex; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; }
+.prob { margin: 0; color: var(--ink2); max-width: 80ch; }
+.prob b { color: var(--ink); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+.opt { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); }
+.opt.rec { box-shadow: inset 0 0 0 2px var(--accent); }
+.opt p { margin: 0 0 6px; font-size: 15px; line-height: 21px; }
+.opt p:last-child { margin: 0; color: var(--ink2); }
+.rec-t { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); margin-left: 6px; }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(980px, 86vh); border: 0; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; align-items: start; }
+.shots figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.shots img { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+.shots figcaption { font-size: 13px; color: var(--ink2); }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+@media (max-width: 520px) { .top h1 { font-size: 26px; line-height: 32px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-185 &middot; design round 2 &middot; Mon 14 Dec 2026</span>
+    <h1>Real sign-in: the states still to draw</h1>
+    <p>Real sign-in (Google and a passkey, MA-185; the claim link, MA-416; the laptop's modes, MA-417) adds states the navy door you picked on 25 Nov does not draw yet. Each is below, on its own tab. Where there is a real choice there are two options, the one I would pick first; where the picked style leaves one obvious drawing, it is drawn once and says so.</p>
+    <p>Two settled decisions are already on the picked boards: Apple's button hidden until MA-162, with a note (OQ-4), and the invite link as /join#t=&lt;token&gt; (auth-design &sect;1.3). Nothing is built from this round until you pick.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="States">
+    <button type="button" role="tab" id="t-a" aria-selected="true" data-p="a">1 &middot; A passkey not held</button>
+    <button type="button" role="tab" id="t-b" aria-selected="false" data-p="b">2 &middot; Signed out while open</button>
+    <button type="button" role="tab" id="t-c" aria-selected="false" data-p="c">3 &middot; The claim page</button>
+    <button type="button" role="tab" id="t-d" aria-selected="false" data-p="d">4 &middot; Claim refused</button>
+    <button type="button" role="tab" id="t-e" aria-selected="false" data-p="e">5 &middot; Expired links</button>
+    <button type="button" role="tab" id="t-f" aria-selected="false" data-p="f">6, 7 &middot; Apple hidden, /join#t=</button>
+    <button type="button" role="tab" id="t-h" aria-selected="false" data-p="h">8 &middot; Home's hidden cards</button>
+    <button type="button" role="tab" id="t-s" aria-selected="false" data-p="s">Sign out everywhere</button>
+  </div>
+
+  <section class="panel on" id="p-a" role="tabpanel" aria-labelledby="t-a">
+    <h2>A passkey this device does not hold</h2>
+    <p class="prob">The browser offers a passkey MyPaisa does not know (401 not_linked). Google always works for a linked member, so it comes first.</p>
+    <div class="opts">
+      <div class="opt rec"><p><b>a1 &middot; Said in the heading</b><span class="rec-t">Recommended</span> &ldquo;That passkey isn't linked to MyPaisa&rdquo;, as the picked isn't-linked page says it for Google; the buttons stay live under it.</p><p>Gives up: it reads as a refusal for what is often a harmless mix-up.</p></div>
+      <div class="opt"><p><b>a2 &middot; Said above the buttons</b> The page stays &ldquo;Sign in&rdquo; and a line above the buttons says what happened, as no answer does.</p><p>Gives up: two patterns for &ldquo;not linked&rdquo;, and a banner is easier to read past.</p></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-b" role="tabpanel" aria-labelledby="t-b">
+    <h2>A session that ends while the app is open</h2>
+    <p class="prob">401 session_ended: a week unused, 30 days old, or Sign out everywhere from another device. The app has already cleared its figures and outboxes, in both options.</p>
+    <div class="opts">
+      <div class="opt rec"><p><b>b1 &middot; Back to the door, said in the heading</b><span class="rec-t">Recommended</span> /sign-in with &ldquo;You've been signed out&rdquo;, why it happens, and the way back to the page you were on.</p><p>Gives up: a jump away from your page, and back after signing in.</p></div>
+      <div class="opt"><p><b>b2 &middot; A sheet over your page</b> The page keeps its title, its figures turn to bones, and signing in is a sheet; the page fills again in place.</p><p>Gives up: the shell must draw with no session (the cost you turned down in round 1's 1c), bones can read as a failed load, and auth-design &sect;8.2 changes.</p></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-c" role="tabpanel" aria-labelledby="t-c">
+    <h2>The claim page (MA-416)</h2>
+    <p class="prob">The single-use, 30-minute link you make on your laptop for a member of a seeded household: /claim#t=&lt;token&gt;, &ldquo;Sign in as Asha&rdquo; with Google's button. Checking the link is drawn once.</p>
+    <div class="opts">
+      <div class="opt rec"><p><b>c1 &middot; The invite's twin</b><span class="rec-t">Recommended</span> The navy says who set you up; one Google button; how long the link lasts. A claim and an invite read as one family.</p><p>Gives up: it does not show which Google account to pick, so a wrong one is caught after Google's window (drawn on tab 4).</p></div>
+      <div class="opt"><p><b>c2 &middot; Who the link is for, first</b> &ldquo;Is this you?&rdquo;, her name and the masked Google address, then the button.</p><p>Gives up: part of an email address on the page, and a block that exists nowhere else on the door.</p></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-d" role="tabpanel" aria-labelledby="t-d">
+    <h2>The claim refused, and the wrong Google account</h2>
+    <p class="prob"><b>One drawing each.</b> Already linked (409): only you can mend it with a new link, so the page says so and offers Sign in, no Google button. The wrong account (the address check): the link is still good, so Google's button stays live.</p>
+  </section>
+
+  <section class="panel" id="p-e" role="tabpanel" aria-labelledby="t-e">
+    <h2>Expired and used links</h2>
+    <p class="prob"><b>One drawing each</b>, in the used page's own shape: the invite expired (with Sign in), and a claim expired, used, or not known (404, which auth-design leaves undrawn).</p>
+  </section>
+
+  <section class="panel" id="p-f" role="tabpanel" aria-labelledby="t-f">
+    <h2>Apple hidden until MA-162, and the invite link as /join#t=</h2>
+    <p class="prob"><b>Settled, one drawing.</b> The sign-in page with Google and a passkey, the words that change, and the join page with Google only. The address bar shows /join, because the page drops the token from it as it loads; the picked board's join frames now read /join too. A member whose only way in is Apple cannot sign in on the web until MA-419.</p>
+  </section>
+
+  <section class="panel" id="p-h" role="tabpanel" aria-labelledby="t-h">
+    <h2>Home while five cards wait for their backend (OQ-6, for MA-417)</h2>
+    <p class="prob"><b>One drawing.</b> What moved net worth, Where the saving went, Invested against owed, the month's cash flow and What's due are hidden; the rest close up in their own order. Below: the built app with those five taken out (household-v5's figures), and the page plan on Web v4 &middot; Home charts. <b>Assets hides nothing:</b> its page already reads only the api; the &ldquo;Portfolio card&rdquo; OQ-6 names is the chat's card (MA-36), not on Assets.</p>
+    <div class="shots">
+      <figure><img id="i-1440l" alt="Home at 1440, light, with the five cards hidden"><figcaption>1440 &middot; Light</figcaption></figure>
+      <figure><img id="i-1440d" alt="Home at 1440, dark, with the five cards hidden"><figcaption>1440 &middot; Dark</figcaption></figure>
+      <figure><img id="i-390l" alt="Home at 390, light, with the five cards hidden"><figcaption>390 &middot; Light</figcaption></figure>
+      <figure><img id="i-390d" alt="Home at 390, dark, with the five cards hidden"><figcaption>390 &middot; Dark</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="panel" id="p-s" role="tabpanel" aria-labelledby="t-s">
+    <h2>Sign out everywhere, on the sign-out sheet</h2>
+    <p class="prob">You already draws it (Where you're signed in). The sheet that asks before signing out does not. Leaving the household stays on You behind the second check, as you settled today.</p>
+    <div class="opts">
+      <div class="opt rec"><p><b>s1 &middot; A second way out, under the first</b><span class="rec-t">Recommended</span> Today's sheet, with &ldquo;Sign out everywhere instead&rdquo; under a hairline; tapped, the sheet asks the bigger question in its own words.</p><p>Gives up: a third button, and a second step for everywhere.</p></div>
+      <div class="opt"><p><b>s2 &middot; Choose where, in the sheet</b> This browser or Everywhere, chosen first; the red button names the choice.</p><p>Gives up: every sign-out, nearly always this browser, passes a choice.</p></div>
+    </div>
+  </section>
+
+  <div class="frame"><iframe id="f-board" title="The open state's board"></iframe></div>
+  <p class="open"><a id="o-board" target="_blank" rel="noopener">Open this board on its own</a></p>
+
+  <p class="foot">Illustrative names and times (talk-v5: Arun owns the Dutta household, Asha is a member; the sign-out sheet keeps MA-390's Akash). Every colour is a DS v1 token but Google's own button. No token added. Not checked by any gate: you judge the round by eye.</p>
+</div>
+<script>
+(function () {
+  // Each tab's board and each picture, written here when the page is built; never read back from the page. Two sets of
+  // the same paths: published as an Artifact, this page sits at the root of docs/design; opened from the repo
+  // (docs/design/reviews/MA-185/round-2/options.html, on any static server) it sits three folders down.
+  var STATES = "app-v1/Web%20v4%20%C2%B7%20Real%20sign-in%20states.dc.html";
+  var AT_ROOT = {
+    "a": STATES + "?embed=a", "b": STATES + "?embed=b", "c": STATES + "?embed=c", "d": STATES + "?embed=d",
+    "e": STATES + "?embed=e", "f": STATES + "?embed=f",
+    "h": "app-v1/Web%20v4%20%C2%B7%20Home%20charts.dc.html#t9",
+    "s": "app-v1/Web%20v5%20%C2%B7%20Sign%20out%20everywhere.dc.html",
+    "i-1440l": "reviews/MA-185/round-2/comps/home-hidden-1440-light.jpg",
+    "i-1440d": "reviews/MA-185/round-2/comps/home-hidden-1440-dark.jpg",
+    "i-390l": "reviews/MA-185/round-2/comps/home-hidden-390-light.jpg",
+    "i-390d": "reviews/MA-185/round-2/comps/home-hidden-390-dark.jpg"
+  };
+  var IN_PLACE = {};
+  Object.keys(AT_ROOT).forEach(function (k) {
+    var s = AT_ROOT[k];
+    IN_PLACE[k] = s.indexOf("reviews/MA-185/round-2/") === 0 ? s.slice(23) : "../../../" + s;
+  });
+  var inPlace = /\/reviews\/MA-185\/round-2\/options\.html$/.test(location.pathname);
+  var SRC = inPlace ? IN_PLACE : AT_ROOT;
+  if (inPlace) { var icon = document.createElement("link"); icon.rel = "icon"; icon.href = "data:,"; document.head.appendChild(icon); }
+  var root = document.documentElement;
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function src(key) {
+    var s = Object.prototype.hasOwnProperty.call(SRC, key) ? SRC[key] : "";
+    if (!s || key.charAt(0) === "i") return s;
+    var t = root.getAttribute("data-theme");
+    var dark = t === "dark" || (t !== "light" && !!(mq && mq.matches));
+    if (!dark) return s;
+    var hash = s.indexOf("#") < 0 ? "" : s.slice(s.indexOf("#"));
+    var base = hash ? s.slice(0, s.indexOf("#")) : s;
+    return base + (base.indexOf("?") < 0 ? "?" : "&") + "theme=dark" + hash;
+  }
+  ["i-1440l", "i-1440d", "i-390l", "i-390d"].forEach(function (k) { document.getElementById(k).src = src(k); });
+  var frame = document.getElementById("f-board"), own = document.getElementById("o-board");
+  var current = "a", shown = "";
+  function paint() {
+    var s = src(current);
+    if (s && s !== shown) { shown = s; frame.src = s; }
+    own.href = s;
+  }
+  paint();
+  if (window.MutationObserver) new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  if (mq && mq.addEventListener) mq.addEventListener("change", paint);
+  var tabs = document.querySelectorAll(".tabs button");
+  tabs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var p = b.getAttribute("data-p");
+      if (!src(p)) return;
+      tabs.forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      document.querySelectorAll(".panel").forEach(function (x) { x.classList.toggle("on", x.id === "p-" + p); });
+      current = p;
+      paint();
+    });
+  });
+})();
+</script>

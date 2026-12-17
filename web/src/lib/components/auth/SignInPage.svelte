@@ -1,82 +1,205 @@
 <script lang="ts">
-	// The sign-in page (MA-185, option 1b "The navy door", picked by the owner on 25 Nov 2026), on the stubbed session: Apple,
-	// Google or a passkey signs in with no network, then the passkey offer (after a first Apple or Google sign-in on this
-	// browser) or Home. MA-109, MA-143 and MA-73 bring the real sign-in behind the same page. `?state=<moment>` shows
-	// each moment for review (./door.ts).
+	// The sign-in page (MA-185, option 1b "The navy door", picked 25 Nov 2026; round 2 picked 14 Dec 2026), signing in for
+	// real through the api (auth-design §3.1, §3.4): MyPaisa's own Google button, which goes to Google's sign-in page with
+	// a nonce from the api and back (MA-426, #lib/auth/google.ts), and a passkey on a browser that has them; then the
+	// passkey offer, once per browser after a first Google sign-in here, or the page the member was on (b1), else Home.
+	// Each moment comes from the api's answer (./door.ts); a cancel at Google's page or a cancelled passkey sheet leaves
+	// the page as it was. Apple's button is hidden until MA-162 (OQ-4).
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { onMount, tick } from 'svelte';
-	import { browserSession, type Way } from '#lib/auth/session.ts';
+	import { authConfig, googleNonce, signInWithGoogle, type AuthConfig, type MemberOut } from '#lib/auth/client.ts';
+	import { goToGoogle, takeGoogleReturn } from '#lib/auth/google.ts';
+	import { addPasskey, browserPasskeys, isCancel, signInWithPasskey } from '#lib/auth/passkey.ts';
+	import { appSession, type Way } from '#lib/auth/session.ts';
 	import { curtain } from '#lib/components/shell/curtain.ts';
-	import { personOf } from '#lib/stub/you.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import Door from './Door.svelte';
-	import { navyOf, takesFocus, waysLive, type Moment } from './door.ts';
+	import {
+		backLabel,
+		doorWords,
+		momentOfOut,
+		momentOfRefusal,
+		momentOfReturn,
+		navyOf,
+		takesFocus,
+		waysLive,
+		type Moment
+	} from './door.ts';
 	import Notice from './Notice.svelte';
 	import PasskeyOffer from './PasskeyOffer.svelte';
 	import Ways from './Ways.svelte';
 
-	/** How long the stub takes to sign in, so the waiting moment shows. */
-	const STUB_WAIT_MS = 700;
-
-	let { initial }: { initial: Moment } = $props();
-
-	const session = browserSession();
-	// The page opens on the moment the address asks for; it moves on from there as the member signs in.
-	// svelte-ignore state_referenced_locally
-	let moment = $state<Moment>(initial);
-	// svelte-ignore state_referenced_locally
-	let busy = $state<Way | undefined>(initial === 'waiting' ? 'apple' : undefined);
-	let signedInWith = $state<Way>('apple');
+	const session = appSession();
+	// Back from Google's sign-in page (MA-426): the ID token Google sent, handed over in memory by /auth/google, or the
+	// refusal of a return that did not hold. Taken once, as the page opens.
+	const returned = takeGoogleReturn();
+	// The page opens on why the app sent it here: nothing, a session that ended (b1), a paused member, or no answer; or,
+	// back from Google, signing in with its token, or the refusal.
+	const opening = momentOfReturn(momentOfOut(session.takeNotice()), returned);
+	const idToken = opening === 'waiting' && returned?.kind === 'token' ? returned.idToken : undefined;
+	let moment = $state<Moment>(opening);
+	let busy = $state<Way | undefined>(idToken ? 'google' : undefined);
+	/** The way whose sign-in MyPaisa did not answer. */
+	let failedWay = $state<Way | undefined>();
+	let signedInWith = $state<Way>('google');
 	let online = $state(true);
+	/** Signing in could not be set up (the api's config or a nonce): no answer, before any way. */
+	let trouble = $state(false);
+	let googleOn = $state(true);
+	let passkeyOn = $state(false);
+	let adding = $state(false);
 	let message: HTMLElement | undefined = $state();
+	let me: MemberOut | undefined;
+	let config: AuthConfig | undefined;
+	let setup: Promise<void> = Promise.resolve();
+	/** The moment the page left for Google's page from, to come back to if the browser restores it as it was. */
+	let leftFrom: Moment | undefined;
 
 	/** With no connection the page says so, unless it is already further on. */
-	const shown = $derived<Moment>(!online && (moment === 'ready' || moment === 'noanswer') ? 'offline' : moment);
+	const shown = $derived<Moment>(
+		!online && (moment === 'ready' || moment === 'noanswer' || moment === 'refused') ? 'offline' : moment
+	);
 	const navy = $derived(navyOf(shown));
+	const words = $derived(doorWords(shown, backLabel(session.returnTo())));
 
 	onMount(() => {
 		online = navigator.onLine;
 		const on = () => (online = true);
 		const off = () => (online = false);
+		// Back from Google's page by the browser's Back button, with the page restored as it was left: busy no more.
+		const restored = (event: PageTransitionEvent) => {
+			if (!event.persisted || leftFrom === undefined) return;
+			moment = leftFrom;
+			busy = undefined;
+			leftFrom = undefined;
+		};
 		window.addEventListener('online', on);
 		window.addEventListener('offline', off);
+		window.addEventListener('pageshow', restored);
 		if (takesFocus(moment)) message?.focus();
+		if (moment !== 'paused') {
+			setup = start();
+			if (idToken) void setup.then(() => withGoogle(idToken));
+		}
 		return () => {
 			window.removeEventListener('online', on);
 			window.removeEventListener('offline', off);
+			window.removeEventListener('pageshow', restored);
 		};
 	});
 
-	async function signIn(way: Way) {
-		if (!waysLive(shown)) return;
-		busy = way;
-		moment = 'waiting';
-		await new Promise((done) => setTimeout(done, STUB_WAIT_MS));
-		const { offer } = session.signIn(way);
-		busy = undefined;
-		if (offer) {
-			signedInWith = way;
-			moment = 'passkey';
-			await tick();
-		} else {
-			await toHome();
+	/** The ways this environment offers (§3.1 step 1). */
+	async function start() {
+		passkeyOn = browserPasskeys.supported();
+		await readConfig();
+	}
+
+	async function readConfig(): Promise<AuthConfig | undefined> {
+		try {
+			config = await authConfig(session.api);
+			googleOn = config.providers.includes('google');
+			passkeyOn = browserPasskeys.supported() && config.providers.includes('passkey');
+			return config;
+		} catch {
+			trouble = true;
+			return undefined;
 		}
 	}
 
-	/** Signed in, the curtain falls over the sign-in page with a welcome, and lifts on Home once its figures are in
-	 * (MA-390 1c, t7): the layout lifts it. */
-	async function toHome() {
-		const name = personOf(session.current()?.member).name.split(' ')[0] ?? '';
-		await curtain().fall(name ? `Welcome back, ${name}` : 'Welcome back', 'session');
-		await goto(resolve('/'));
+	/** Google's button (§3.1 steps 2 and 3): busy while the api's nonce is fetched, then Google's sign-in page. A nonce,
+	 * or the ways themselves, that cannot be had says MyPaisa did not answer, and the page stays as it was. */
+	async function pressGoogle() {
+		if (!waysLive(shown) || busy) return;
+		const before = moment;
+		busy = 'google';
+		moment = 'waiting';
+		trouble = false;
+		try {
+			await setup;
+			const c = config ?? (await readConfig());
+			if (!c) throw new Error('MyPaisa’s ways in could not be read');
+			await goToGoogle({
+				purpose: 'google_sign_in',
+				clientId: c.googleClientId,
+				nonce: () => googleNonce(session.api, 'google_sign_in'),
+				back: `${location.pathname}${location.search}`
+			});
+			leftFrom = before;
+		} catch {
+			busy = undefined;
+			moment = before;
+			trouble = true;
+		}
 	}
 
-	async function finishOffer() {
-		// Opened by the review switch with no one signed in: the offer signs in as it would have.
-		if (!session.current()) session.signIn(signedInWith);
-		session.markOffered();
-		await toHome();
+	async function refused(error: unknown, way: Way, before: Moment) {
+		busy = undefined;
+		failedWay = way;
+		moment = isCancel(error) ? before : momentOfRefusal(error, way);
+		await tick();
+		if (takesFocus(moment)) message?.focus();
+	}
+
+	/** Google's ID token, back from its page, to the api (§3.1 step 4); the page opened busy with it. */
+	async function withGoogle(token: string) {
+		try {
+			await signedIn('google', await signInWithGoogle(session.api, token));
+		} catch (error) {
+			await refused(error, 'google', 'ready');
+		}
+	}
+
+	async function withPasskey() {
+		if (!waysLive(shown) || busy) return;
+		const before = moment;
+		busy = 'passkey';
+		moment = 'waiting';
+		try {
+			await signedIn('passkey', await signInWithPasskey(session.api, browserPasskeys));
+		} catch (error) {
+			await refused(error, 'passkey', before);
+		}
+	}
+
+	/** Signed in: the offer, once per browser after Google (and only where a passkey can be made), else on. */
+	async function signedIn(way: Way, member: MemberOut) {
+		me = member;
+		session.signedIn();
+		busy = undefined;
+		trouble = false;
+		if (way !== 'passkey' && passkeyOn && session.offerDue()) {
+			session.markOffered();
+			signedInWith = way;
+			moment = 'passkey';
+			await tick();
+			return;
+		}
+		await onward();
+	}
+
+	async function add() {
+		adding = true;
+		try {
+			await addPasskey(session.api, browserPasskeys);
+		} catch (error) {
+			// A cancelled sheet keeps the offer; anything else goes on, as the offer can be taken up later from You.
+			if (isCancel(error)) {
+				adding = false;
+				return;
+			}
+		}
+		adding = false;
+		await onward();
+	}
+
+	/** The curtain falls over the sign-in page with a welcome, and lifts on the page once its figures are in (MA-390
+	 * 1c, t7): the layout lifts it. The page is the one the member was on (b1), else Home. */
+	async function onward() {
+		const first = me?.name.trim().split(/\s+/)[0] ?? '';
+		await curtain().fall(first ? `Welcome back, ${first}` : 'Welcome back', 'session');
+		// The address kept is this app's own path (session.ts, appPath); resolve() takes only route ids.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		await goto(session.takeReturn());
 	}
 </script>
 
@@ -90,38 +213,45 @@
 				The household’s owner has paused your access to MyPaisa.
 			</p>
 		{:else if shown === 'passkey'}
-			<PasskeyOffer way={signedInWith} ondone={() => void finishOffer()} />
+			<PasskeyOffer way={signedInWith} {adding} onadd={() => void add()} onlater={() => void onward()} />
 		{:else}
-			{#if shown === 'unlinked'}
-				<h1 bind:this={message} class="door-h sm" role="alert" tabindex="-1">
-					That Google account isn’t linked to MyPaisa
-				</h1>
-				<p class="door-p mp-body mp-ink2">
-					Sign in with the account you joined with. If that was Apple, sign in with Apple; you can add Google
-					afterwards, from You.
-				</p>
-			{:else}
-				<h1 class="door-h">Sign in</h1>
-				<p class="door-p mp-body mp-ink2">With the Apple or Google account you joined with.</p>
-			{/if}
+			<h1
+				bind:this={message}
+				class="door-h"
+				class:sm={words.small}
+				role={words.alert ? 'alert' : undefined}
+				tabindex="-1"
+			>
+				{words.heading}
+			</h1>
+			<p class="door-p mp-body mp-ink2">{words.body}</p>
 			{#if shown === 'offline'}
 				<Notice kind="offline" />
 			{:else if shown === 'noanswer'}
+				<Notice kind="noanswer" way={failedWay} />
+			{:else if shown === 'refused'}
+				<Notice kind="refused" />
+			{:else if trouble}
 				<Notice kind="noanswer" />
 			{/if}
-			<Ways verb="Sign in" {busy} live={waysLive(shown)} onway={(way: Way) => void signIn(way)} />
+			<Ways
+				verb="Sign in"
+				google={googleOn}
+				passkey={passkeyOn}
+				{busy}
+				live={waysLive(shown)}
+				ongoogle={() => void pressGoogle()}
+				onpasskey={() => void withPasskey()}
+			/>
 			<p class="sr-only" role="status">{busy ? 'Signing in…' : ''}</p>
-			{#if shown !== 'unlinked'}
-				<p class="door-p mp-foot mp-ink2">
-					No password. A passkey works after your first sign-in with Apple or Google.
-				</p>
+			{#if words.foot}
+				<p class="door-p mp-foot mp-ink2">{words.foot}</p>
 			{/if}
-			<div class="door-hair">
-				<p class="door-p mp-foot mp-ink2">
-					{shown === 'unlinked' ? 'Not a member yet?' : 'New here?'} MyPaisa is by invite. Ask your household’s owner for
-					a link.
-				</p>
-			</div>
+			{#if words.hair}
+				<div class="door-hair">
+					<p class="door-p mp-foot mp-ink2">{words.hair}</p>
+				</div>
+			{/if}
 		{/if}
 	</Door>
 </div>

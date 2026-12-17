@@ -2,24 +2,28 @@
 	import '../app.css';
 	import { QueryClientProvider } from '@tanstack/svelte-query';
 	import type { Snippet } from 'svelte';
-	import { afterNavigate, onNavigate } from '$app/navigation';
+	import { afterNavigate, goto, onNavigate } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { isDoor } from '#lib/auth/guard.ts';
-	import { browserStorage } from '#lib/auth/session.ts';
+	import { SIGN_IN, isDoor } from '#lib/auth/guard.ts';
+	import { appSession, browserStorage } from '#lib/auth/session.ts';
 	import AppShell from '#lib/components/shell/AppShell.svelte';
 	import { applyAppearance, readAppearance, systemDark } from '#lib/components/shell/appearance.ts';
 	import { CAP_MS, curtain, settled } from '#lib/components/shell/curtain.ts';
 	import { routing } from '#lib/components/shell/route.svelte.ts';
-	import { createQueryClient } from '#lib/query/client.ts';
 
 	let { children }: { children: Snippet } = $props();
-	const queryClient = createQueryClient();
+	// The one QueryClient is the session's (MA-185, auth-design §8.2): who is signed in is its members query, and a
+	// session that ends while the app is open clears it and goes to the sign-in page through the app's own router.
+	const session = appSession();
+	session.go = () => goto(resolve(SIGN_IN));
+	const queryClient = session.queries;
 
 	/** Between two pages the old one holds this long under the route line while the new one reads (MA-390 1c, t2). */
 	const HOLD_MS = 300;
 
-	// The sign-in and join pages (MA-185, 1b) are drawn without the shell; they keep the appearance chosen in this
-	// browser, which the shell applies everywhere else.
+	// The sign-in, join and claim pages (MA-185, 1b; MA-416) are drawn without the shell; they keep the appearance chosen
+	// in this browser, which the shell applies everywhere else.
 	const door = $derived(isDoor(page.url.pathname));
 	$effect(() => {
 		if (door) applyAppearance(document.documentElement, readAppearance(browserStorage()), systemDark());

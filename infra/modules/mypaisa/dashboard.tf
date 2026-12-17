@@ -1,8 +1,8 @@
 # The dashboard (ARCHITECTURE §9.5, MA-231): one per environment (three are free), eight panels.
 #
 # Widgets carry a width and a height but no position: CloudWatch lays them out in order, so a panel that gains a widget
-# (the api's, once MA-30 passes its id) moves nothing by hand. Every widget is bound to a metric, an alarm or a log
-# group this module names; the custom metrics stay empty until the code that emits them lands.
+# (the api's, where web_hosting makes the REST API) moves nothing by hand. Every widget is bound to a metric, an alarm
+# or a log group this module names; the custom metrics stay empty until the code that emits them lands.
 
 locals {
   fn_list = [for p in local.function_parts : local.function_names[p]]
@@ -36,10 +36,10 @@ locals {
         { title = "Duration p95 by function (ms)", lines = local.lambda_lines.Duration, stat = "p95", period = 300 },
         { title = "Application Signals: faults", lines = local.signals_lines.Fault, stat = "Sum", period = 300 },
         { title = "Application Signals: latency p95 (ms)", lines = local.signals_lines.Latency, stat = "p95", period = 300 },
-        ], var.api_id == null ? [] : [
-        { title = "The api: 5xx", lines = [["AWS/ApiGateway", "5xx", "ApiId", var.api_id]], stat = "Sum", period = 300 },
-        { title = "The api: latency p95 (ms)", lines = [["AWS/ApiGateway", "Latency", "ApiId", var.api_id]], stat = "p95", period = 300 },
-      ])
+        ], var.web_hosting ? [
+        { title = "The api: 5xx", lines = [["AWS/ApiGateway", "5XXError", "ApiName", local.api_name, "Stage", local.api_stage]], stat = "Sum", period = 300 },
+        { title = "The api: latency p95 (ms)", lines = [["AWS/ApiGateway", "Latency", "ApiName", local.api_name, "Stage", local.api_stage]], stat = "p95", period = 300 },
+      ] : [])
       alarms = true
       logs   = []
     },

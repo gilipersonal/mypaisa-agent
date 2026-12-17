@@ -2,15 +2,18 @@
 settings and its `Container`, `api/container.py`), so a test builds an app with its own, or swaps a provider through
 `app.dependency_overrides`.
 
-Who is asking is one dependency, `CurrentMember` (MA-388 AC5). Deployed, MA-75's authorizer will answer it (H4); until
-then it refuses every request. It reads no header, cookie or query parameter, so there is no other way in. On the
-laptop, `scripts/local/app.py` overrides it from the local stand-in's session; that shortcut lives beside the local
-app and never in this package (lesson 62)."""
+Who is asking is one dependency, `CurrentMember` (MA-388 AC5), answered by the api's own session (MA-75;
+docs/backend/auth-design.md §3.5): the session cookie, read through `api/cookies.py`, and `services/sessions.py`'s
+`SessionGate`. It reads the session cookie and nothing else: no header, no query, no token. No cookie is 401
+`unauthenticated`; an ended session is 401 `session_ended`, answered with the cookie cleared (`api/origin.py`
+registers that answer); a paused member is 403 `paused`. No stub path lives in this package (lesson 62): the laptop's
+stub mode makes a real session, after which this same check runs."""
 
 from typing import Annotated
 
 from fastapi import Depends, Request
 
+from mypaisa_agent.api import cookies
 from mypaisa_agent.api.container import Container
 from mypaisa_agent.core.config import Settings
 from mypaisa_agent.core.errors import UnauthenticatedError
@@ -20,6 +23,7 @@ from mypaisa_agent.services.assets import AssetsReader, AssetsService
 from mypaisa_agent.services.health import HealthService
 from mypaisa_agent.services.home import HomeReader, OverviewService, OwnOweService, RatesService
 from mypaisa_agent.services.members import MembersService
+from mypaisa_agent.services.sessions import SessionGate
 
 SIGN_IN_FIRST = "Sign in first."
 
@@ -27,6 +31,9 @@ SIGN_IN_FIRST = "Sign in first."
 def get_settings(request: Request) -> Settings:
     settings: Settings = request.app.state.settings
     return settings
+
+
+SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 
 def get_container(request: Request) -> Container:
@@ -42,7 +49,7 @@ def get_probes(container: ContainerDep) -> tuple[ReadinessProbe, ...]:
 
 
 def get_health_service(
-    settings: Annotated[Settings, Depends(get_settings)],
+    settings: SettingsDep,
     probes: Annotated[tuple[ReadinessProbe, ...], Depends(get_probes)],
 ) -> HealthService:
     return HealthService(settings, probes)
@@ -51,10 +58,17 @@ def get_health_service(
 HealthServiceDep = Annotated[HealthService, Depends(get_health_service)]
 
 
-async def get_current_member() -> Principal:
-    """Who is asking. Deployed, MA-75's authorizer answers it (H4); until then every request is refused. On the laptop
-    scripts/local/app.py overrides this dependency. It reads no header, cookie or query: there is no other way in."""
-    raise UnauthenticatedError(SIGN_IN_FIRST)
+async def get_current_member(request: Request) -> Principal:
+    """Who is asking (MA-75, §3.5): the member of the live session the session cookie names. No cookie is
+    `UnauthenticatedError`, before any store is read; `SessionGate` raises `SessionEndedError` or `PausedError`. It
+    declares no parameter and no sub-dependency, so nothing but the session cookie can say who asks."""
+    settings = get_settings(request)
+    token = cookies.read_session(request, settings)
+    if token is None:
+        raise UnauthenticatedError(SIGN_IN_FIRST)
+    c = get_container(request)
+    gate = SessionGate(sessions=c.sessions, members=c.members, clock=c.clock, settings=settings)
+    return await gate.principal(token)
 
 
 CurrentMember = Annotated[Principal, Depends(get_current_member)]
