@@ -15275,6 +15275,50 @@
       "notes": "Arun, 17 Dec 2026, from a screenshot of dashboard-dev in dark mode: \"The visiility of this logout popup in dark mode does not look good\", and \"when login and logout curtain is shown, I need better animation effect on it\". The sheet's scrim is a 45% near-black wash and its surface is the cards' own colour, so in dark mode nothing lifts it; the curtain is MA-390's pick 1c. The boards listed are the picked ones this story changes: its design-first round draws the options, Arun picks, and only then is code written (rule 3). Started without plan-sync's start check (Arun, 17 Dec 2026: \"Start, skip plan-sync\"). Settled by the pick: Arun picked A on 17 Dec 2026 (\"A, as drawn\"): the raised menu paper over a 72% dim with a light blur, and the curtain led by the mark (docs/design/reviews/MA-432/decision.md). Its board supersedes the sign-out and sign-in frames of 1c (MA-390) and s1 (MA-185); their other frames stay. Drawn: Sign out everywhere, the second question, on A's surface (board A, its two 'Sign out everywhere, the question, A' frames). Drawn: The sheet at 320 px ('Browser · Sign out, A · Phone 320 · Dark'). Drawn: Signing out when the api cannot be reached ('Browser · Signing out, the api cannot be reached, A, live · Dark'). Settled: the build skips \"Checking it's you\" after a sign-in, and the sign-in page says when a sign-out never reached the api (Arun, 17 Dec 2026, \"Yes, merge after\"): board A was changed to the first and the second was built as drawn."
     },
     {
+      "key": "MA-434",
+      "type": "Story",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "The chat sheet dims and blurs the page behind it, as the sign-out sheet does",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.1",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Chat sheet.dc.html",
+          "board": "Browser \u00b7 Chat sheet, open at 1440 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Chat sheet.dc.html",
+          "board": "Browser \u00b7 Chat sheet, open at 1440 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Chat sheet.dc.html",
+          "board": "Browser \u00b7 Chat sheet, open at 1280 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Chat sheet.dc.html",
+          "board": "Browser \u00b7 Chat sheet, open at 1024 \u00b7 Light"
+        }
+      ],
+      "code": [
+        "web/src/lib/styles/shell.css",
+        "web/src/lib/components/shell/chat-scrim.test.ts"
+      ],
+      "notes": "Arun, 17 Dec 2026, from a screenshot of the chat sheet on dashboard-dev: \"when I bring up this chat, I want same background blurry effect like it's being done for the sign out and sign in pop-ups.\" His own design call, so no options round: the chat sheet's dim (MA-357) takes the sign-out sheet's scrim token and its blur (MA-432, board A), and the Chat sheet board was changed first to draw it (rule 4). Everything else MA-357 settled stays: the sidebar clear from 1024 px, a click on the dim closes the sheet, a pull fades the dim. Started without plan-sync's start check (Arun, 17 Dec 2026: \"Skip plan-sync\")."
+    },
+    {
       "key": "MA-402",
       "type": "Task",
       "epic": "MA-187",

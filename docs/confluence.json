@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 162,
-   "sha256": "a9ec461898e56cdc7a3129aeb6e6336014172b1584f410858dc7d2a379046923",
-   "source_sha256": "a9ec461898e56cdc7a3129aeb6e6336014172b1584f410858dc7d2a379046923",
+   "version": 163,
+   "sha256": "2c4062fcaa66ee281e59212bab2a0bb0946a153c5863abf3549d59399569c4c0",
+   "source_sha256": "2c4062fcaa66ee281e59212bab2a0bb0946a153c5863abf3549d59399569c4c0",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -20,9 +20,9 @@
   "roadmap": {
    "id": "197112",
    "title": "Roadmap: the journey from phase 0 to phase 15",
-   "version": 71,
-   "sha256": "ce6a6406d961d9482aed7aad7d287fa39de53d61808562474eb9888c98919e19",
-   "source_sha256": "ce6a6406d961d9482aed7aad7d287fa39de53d61808562474eb9888c98919e19",
+   "version": 72,
+   "sha256": "b0164f116efd6b07a6b36b51a904da2707a4368a1352aa136a014bf4b878c591",
+   "source_sha256": "b0164f116efd6b07a6b36b51a904da2707a4368a1352aa136a014bf4b878c591",
    "readback_sha256": "c1af4fe1e83cdc430d6724e3b8a49170fee546fb7d4b3db7bc579101e7216b92",
    "readback_source_sha256": "3e62068946ba7a740ae38d113f7cd8ffbe77126bec6100ad1a367acd519777a6",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 114,
-   "sha256": "daef5f576e95ccfce7eb53a9d36e35d6e80857eb12fd839f6ef7e8453204e1b6",
-   "source_sha256": "daef5f576e95ccfce7eb53a9d36e35d6e80857eb12fd839f6ef7e8453204e1b6",
+   "version": 115,
+   "sha256": "53ee6ea248bebdadec42b718c339de96696280900e7e6c04037821b7a9904cd1",
+   "source_sha256": "53ee6ea248bebdadec42b718c339de96696280900e7e6c04037821b7a9904cd1",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -86,9 +86,9 @@
   "phase-00": {
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
-   "version": 167,
-   "sha256": "e5b8216735ed042d50790aa5168b00e257c3a1a335f5e464fc79f670c9b93fe4",
-   "source_sha256": "e5b8216735ed042d50790aa5168b00e257c3a1a335f5e464fc79f670c9b93fe4",
+   "version": 168,
+   "sha256": "d9b863d0b0f8a222e3827f057b08837f99570936f8bb0dc9ab5f5a4afab8f85c",
+   "source_sha256": "d9b863d0b0f8a222e3827f057b08837f99570936f8bb0dc9ab5f5a4afab8f85c",
    "readback_sha256": "97015287fefc38bbf1265cc2e529dae8f7cb34d188c4a3e2fd4546afdf66bc50",
    "readback_source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
    "readback_ok": true,
@@ -97,9 +97,9 @@
   "phase-01": {
    "id": "327939",
    "title": "Phase 1 · Talk: sign in and chat with the agent at every door",
-   "version": 67,
-   "sha256": "c73d57f5cc41ad07ade191074e0a4f4ad91c46e5427cc9cf6354efd2446e307a",
-   "source_sha256": "c73d57f5cc41ad07ade191074e0a4f4ad91c46e5427cc9cf6354efd2446e307a",
+   "version": 68,
+   "sha256": "3d7e00f4e2e4fbba3615454255134537748f57f6416de742249f04de60a29e7b",
+   "source_sha256": "3d7e00f4e2e4fbba3615454255134537748f57f6416de742249f04de60a29e7b",
    "readback_sha256": "7a9a72845b433d9d61a4c537cbac60a53b90fb8ac0e7b42102079736f9af6150",
    "readback_source_sha256": "b886bbe28c9115eb4f8aa76f254be5887563fc21a975adb725ae09a629271550",
    "readback_ok": true,
@@ -297,9 +297,9 @@
   "screens-shell": {
    "id": "295002",
    "title": "Screens · Shell, chat and sign-in",
-   "version": 29,
-   "sha256": "c053ca3c60e003ce2bec02669aa90fddcf93d5b807501102d03dfa200fa95e59",
-   "source_sha256": "c053ca3c60e003ce2bec02669aa90fddcf93d5b807501102d03dfa200fa95e59",
+   "version": 30,
+   "sha256": "76a55df9b90ddc5036545ff74746feac835b719caf24b1bf20ed031bc227902a",
+   "source_sha256": "76a55df9b90ddc5036545ff74746feac835b719caf24b1bf20ed031bc227902a",
    "readback_sha256": "21d5305e68cf0289a3c0c5c9baa253c9985bc659652833f774326d26e94934e7",
    "readback_source_sha256": "ae4a35340f4f39ac0d6097d41bb7e67a25e32677ddce3a175fe65877de07ce5c",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 103,
-   "sha256": "87faaa1d9175b8634d482751b7a3ea781a1d37feb7b1369b7f9e1d2ba6540f04",
-   "source_sha256": "87faaa1d9175b8634d482751b7a3ea781a1d37feb7b1369b7f9e1d2ba6540f04",
+   "version": 104,
+   "sha256": "fbe1dc94f0cd96114bc3166e3a4c859d1557173ce27ab8e3b3d14609315b61f8",
+   "source_sha256": "fbe1dc94f0cd96114bc3166e3a4c859d1557173ce27ab8e3b3d14609315b61f8",
    "readback_sha256": "f32b7fef0bbcc9f663586818ef6ad82dad012055fa4f6ead619bc549726d70f4",
    "readback_source_sha256": "7afe1c853085a13fd5549b8980aff02370d5447f190ba463f61de250c5086f2f",
    "readback_ok": true,
@@ -889,9 +889,9 @@
   },
   "phase-00-web.jpg": {
    "page": "phase-00",
-   "media": "854a9955-1d1b-4e7c-919a-25d1338a8be4",
+   "media": "5a83767a-c97b-432d-9575-87ca2d7f7653",
    "collection": "contentId-294942",
-   "source": "4eccd56ee3bf710dbb5c5993e1a960279f7bc480999321acf8d9c35a514df0ca"
+   "source": "f1d1f7b433e3a361ddd11ccff6f7a04219b2cddf02e5f22a2ed49816d0bc5867"
   },
   "phase-00-ios.jpg": {
    "page": "phase-00",
@@ -2611,9 +2611,9 @@
   },
   "screens-shell-web-v4-chat-sheet.jpg": {
    "page": "screens-shell",
-   "media": "9678216f-d2e6-4531-a8fb-54c378b73c41",
+   "media": "bcdb7ab4-2bac-438c-a575-934b0358fbaf",
    "collection": "contentId-295002",
-   "source": "6d47018e0f59a67cecd17a6e4db8ea97dd73eeb86752f828987de6d0a4cd3ffa"
+   "source": "e134df5852d91dd76eb9afc54fd98ee20685f3b2cecd18f384b7e06f3c86ba12"
   },
   "screens-shell-web-v4-header-controls-1.jpg": {
    "page": "screens-shell",
@@ -2911,22 +2911,22 @@
   },
   "phase-01-web-1.jpg": {
    "page": "phase-01",
-   "media": "ad38e909-d4b9-4627-a6d1-5ede14937061",
+   "media": "ccbf684e-536c-4f82-90aa-eeaffcaa598f",
    "collection": "contentId-327939",
-   "source": "c4daff26d6fd5935758468ec3a6ff9dbde48c1c3ab3629a7c4d8c582047178a7"
+   "source": "66ae75e9d76cea1c0b880b67fcd42912b70bd7ea5476af97dc02b67048c9627b"
   },
   "phase-01-web-2.jpg": {
    "page": "phase-01",
-   "media": "de7c3c31-2a47-48a3-b7bb-73924bd886bd",
+   "media": "626717ea-092b-416f-be0b-3c91516e0800",
    "collection": "contentId-327939",
-   "source": "820deb354768d63c855508c500193c017ed0ebd0c645dfd24f609e597e82059c"
+   "source": "2d5c89683a06b1430f27f698a9fa2ab22346ac66660fbfee067df558c2fcadf0"
   }
  },
  "databases": {
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "03d2dbb8ccf71c589e5e965188f8d0fdc818b9034d65421ea833eb79530c3dc3"
+   "sha256": "18bc3502fb5f75ccd2eb6de521e8e43abad1726d97d2c89348d90c7e44603576"
   }
  }
 }

@@ -644,13 +644,23 @@
 	.csheet.pulling {
 		transition: none;
 	}
+	/* MA-434 (Arun, 17 Dec 2026): the sign-out sheet's own dim (--mp-scrim, 72% in dark and 45% in light) and its light
+	   blur where the browser has one, so the page recedes behind the chat; the plain dim where it has not. The blur
+	   fades with the dim's opacity, so a pull still lightens both together. */
 	.scrim {
 		display: block;
 		z-index: 7;
+		background: var(--mp-scrim);
 		opacity: 0;
 		pointer-events: none;
 		cursor: pointer;
 		transition: opacity var(--mo-base) linear;
+	}
+	@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+		.scrim {
+			-webkit-backdrop-filter: blur(var(--mp-scrim-blur));
+			backdrop-filter: blur(var(--mp-scrim-blur));
+		}
 	}
 	.scrim.open {
 		opacity: var(--dim, 1);

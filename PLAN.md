@@ -1151,6 +1151,9 @@ arrives from phase 2.
   with an edge, its inner box and Sign out everywhere legible), and the
   curtain's fall at sign-out and lift at sign-in move better; designed first,
   Arun picks (17 Dec 2026).
+- **The chat sheet's dim (MA-434):** the chat sheet dims and blurs the page
+  behind it with the sign-out sheet's own scrim, as Arun asked (17 Dec 2026);
+  the sidebar stays clear from 1024 px.
 - **One count-up (MA-391):** the headline figures count up through one shared
   helper, and Home's generic cards wash a figure a refetch changed.
 - **The second check (MA-76):** a fresh Sign in with Apple or passkey under
@@ -2710,7 +2713,7 @@ How the dates are worked out:
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 82.5 (and 3 of yours) | 66 | Mon 2 Nov 2026 | Wed 10 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 126 (and 0.5 of yours) | 101 | Thu 11 Feb 2027 | Wed 7 Jul 2027 |
+| 1 Talk: sign in and chat with the agent at every door | 126.25 (and 0.5 of yours) | 101 | Thu 11 Feb 2027 | Wed 7 Jul 2027 |
 | 2 The first record: one dynamic structure, one write path | 84.5 | 68 | Thu 8 Jul 2027 | Tue 12 Oct 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Wed 13 Oct 2027 | Tue 2 Nov 2027 |
 | 4 Debts and check-ins | 19 | 16 | Wed 3 Nov 2027 | Wed 24 Nov 2027 |
