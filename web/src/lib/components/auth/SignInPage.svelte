@@ -4,7 +4,10 @@
 	// a nonce from the api and back (MA-426, #lib/auth/google.ts), and a passkey on a browser that has them; then the
 	// passkey offer, once per browser after a first Google sign-in here, or the page the member was on (b1), else Home.
 	// Each moment comes from the api's answer (./door.ts); a cancel at Google's page or a cancelled passkey sheet leaves
-	// the page as it was. Apple's button is hidden until MA-162 (OQ-4).
+	// the page as it was. Apple's button is hidden until MA-162 (OQ-4). MA-435 (1c, the hand-off): the press brings the
+	// curtain over at once and the mark's dot runs to Google's G; back from Google the curtain is already down with the
+	// dot coming home, and stays down to Home; a refusal, a cancel at Google, a nonce that fails and the Back button
+	// release it onto this page as it should be (./handoff.ts).
 	import { goto } from '$app/navigation';
 	import { onMount, tick } from 'svelte';
 	import { authConfig, googleNonce, signInWithGoogle, type AuthConfig, type MemberOut } from '#lib/auth/client.ts';
@@ -14,6 +17,7 @@
 	import { curtain } from '#lib/components/shell/curtain.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import Door from './Door.svelte';
+	import { CHECKING_BUSY, GOING_BUSY, handToGoogle } from './handoff.ts';
 	import {
 		backLabel,
 		doorWords,
@@ -43,6 +47,8 @@
 	const idToken = opening === 'waiting' && returned?.kind === 'token' ? returned.idToken : undefined;
 	let moment = $state<Moment>(opening);
 	let busy = $state<Way | undefined>(idToken ? 'google' : undefined);
+	/** What the pressed way says while it is busy: going to Google, checking Google's answer, or signing in. */
+	let busyWords = $state(idToken ? CHECKING_BUSY : 'Signing in…');
 	/** The way whose sign-in MyPaisa did not answer. */
 	let failedWay = $state<Way | undefined>();
 	let signedInWith = $state<Way>('google');
@@ -76,11 +82,15 @@
 			moment = leftFrom;
 			busy = undefined;
 			leftFrom = undefined;
+			void curtain().release();
 		};
 		window.addEventListener('online', on);
 		window.addEventListener('offline', off);
 		window.addEventListener('pageshow', restored);
 		if (takesFocus(moment)) message?.focus();
+		// Back from Google with nothing to check (a cancel, a return that did not hold, a paused member): the hand-off the
+		// cover painted lifts onto this page as it opened.
+		if (!idToken) void curtain().release();
 		if (moment !== 'paused') {
 			setup = start();
 			if (idToken) void setup.then(() => withGoogle(idToken));
@@ -110,30 +120,36 @@
 		}
 	}
 
-	/** Google's button (§3.1 steps 2 and 3): busy while the api's nonce is fetched, then Google's sign-in page. A nonce,
-	 * or the ways themselves, that cannot be had says MyPaisa did not answer, and the page stays as it was. */
+	/** Google's button (§3.1 steps 2 and 3): the hand-off comes over at once (1c) while the api's nonce is fetched, then
+	 * Google's sign-in page. A nonce, or the ways themselves, that cannot be had says MyPaisa did not answer, and the
+	 * curtain lifts onto the page as it was. */
 	async function pressGoogle() {
 		if (!waysLive(shown) || busy) return;
 		const before = moment;
 		busy = 'google';
+		busyWords = GOING_BUSY;
 		moment = 'waiting';
 		trouble = false;
-		try {
-			await setup;
-			const c = config ?? (await readConfig());
-			if (!c) throw new Error('MyPaisa’s ways in could not be read');
-			await goToGoogle({
-				purpose: 'google_sign_in',
-				clientId: c.googleClientId,
-				nonce: () => googleNonce(session.api, 'google_sign_in'),
-				back: `${location.pathname}${location.search}`
-			});
-			leftFrom = before;
-		} catch {
-			busy = undefined;
-			moment = before;
-			trouble = true;
-		}
+		const going = await handToGoogle(
+			curtain(),
+			async () => {
+				await setup;
+				const c = config ?? (await readConfig());
+				if (!c) throw new Error('MyPaisa’s ways in could not be read');
+				await goToGoogle({
+					purpose: 'google_sign_in',
+					clientId: c.googleClientId,
+					nonce: () => googleNonce(session.api, 'google_sign_in'),
+					back: `${location.pathname}${location.search}`
+				});
+			},
+			() => {
+				busy = undefined;
+				moment = before;
+				trouble = true;
+			}
+		);
+		if (going) leftFrom = before;
 	}
 
 	async function refused(error: unknown, way: Way, before: Moment) {
@@ -142,6 +158,8 @@
 		moment = isCancel(error) ? before : momentOfRefusal(error, way);
 		await tick();
 		if (takesFocus(moment)) message?.focus();
+		// back from Google, the hand-off stops and the curtain fades onto the refusal, both ways live (1c)
+		await curtain().release();
 	}
 
 	/** Google's ID token, back from its page, to the api (§3.1 step 4); the page opened busy with it. */
@@ -157,6 +175,7 @@
 		if (!waysLive(shown) || busy) return;
 		const before = moment;
 		busy = 'passkey';
+		busyWords = 'Signing in…';
 		moment = 'waiting';
 		try {
 			await signedIn('passkey', await signInWithPasskey(session.api, browserPasskeys));
@@ -176,6 +195,8 @@
 			signedInWith = way;
 			moment = 'passkey';
 			await tick();
+			// back from Google, the offer is this page's: the hand-off lifts onto it
+			await curtain().release();
 			return;
 		}
 		await onward();
@@ -244,11 +265,12 @@
 				google={googleOn}
 				passkey={passkeyOn}
 				{busy}
+				busyLabel={busyWords}
 				live={waysLive(shown)}
 				ongoogle={() => void pressGoogle()}
 				onpasskey={() => void withPasskey()}
 			/>
-			<p class="sr-only" role="status">{busy ? 'Signing in…' : ''}</p>
+			<p class="sr-only" role="status">{busy ? busyWords : ''}</p>
 			{#if unreached && (shown === 'noanswer' || shown === 'offline')}
 				<p class="door-p mp-foot mp-ink2">{UNREACHED_LINE}</p>
 			{:else if words.foot}

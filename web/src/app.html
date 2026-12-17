@@ -24,15 +24,29 @@
 			type="font/woff2"
 			crossorigin="anonymous"
 		/>
-		<!-- MA-390 (1c, the curtain): painted before any script, so a hard refresh never shows a blank or half-drawn page.
-		     curtain.ts fills its ring and lifts it when the page's first figures are in (at most 4 s). MA-432 (option A):
-		     40 px of navy below the window, so the sign-out's spring never shows a gap; "Signed out safely" and its line.
-		     What shows only after the app's styles are in (a sign-in, a sign-out) reads the design system's tokens. -->
+		<!-- MA-390 (1c, the curtain): painted before the app's script, so a hard refresh never shows a blank or half-drawn
+		     page. curtain.ts fills its ring and lifts it when the page's first figures are in (at most 4 s from the first
+		     paint). MA-432 (option A): 40 px of navy below the window, so the sign-out's spring never shows a gap; "Signed
+		     out safely" and its line. MA-435 (2a, board Web v5 · Splash in motion 2a): the full mark draws itself (the
+		     orbit, the coin, the pound written stroke by stroke, the dot landing last) while the ring fills; held whole
+		     when opened from the home screen. MA-435 (1c, board Web v5 · Signing in with Google 1c): under .mp-g, which
+		     static/curtain.js sets on /auth/google, it paints the hand-off instead: the mark, the dotted line, Google's G
+		     and the coral dot on its way home. What shows only after the app's styles are in reads the design system's
+		     tokens. -->
 		<style>
 			html {
 				background: #f6f4f1;
 			}
 			.mpc {
+				--R: 120px;
+				--lg: 72px;
+				--dx: 81.2px;
+				--dy: 38.8px;
+				--dr: 5.7px;
+				--L: 92px;
+				--D: 64px;
+				--dd: 125px;
+				--ho: -84px;
 				position: fixed;
 				inset: 0 0 -40px 0;
 				padding-bottom: 40px;
@@ -41,7 +55,6 @@
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				background: #13213a;
 				color: #fff;
 				font:
 					400 16px/22px -apple-system,
@@ -51,8 +64,28 @@
 					system-ui,
 					sans-serif;
 			}
+			/* 2a at 390: a 104 px ring and a 62 px mark; 1c's pair is narrower */
+			@media (max-width: 599px) {
+				.mpc {
+					--R: 104px;
+					--lg: 62px;
+					--dx: 70.3px;
+					--dy: 33.7px;
+					--dr: 4.9px;
+					--L: 56px;
+					--D: 52px;
+					--dd: 86px;
+					--ho: -60px;
+				}
+			}
 			.mpc[hidden] {
 				display: none;
+			}
+			/* the navy is its own layer, so the lift can gather it into the hero card while the mark flies free (2a) */
+			.mpc-bg {
+				position: absolute;
+				inset: 0;
+				background: #13213a;
 			}
 			.mpc::after {
 				content: '';
@@ -71,6 +104,7 @@
 				background: linear-gradient(0deg, rgba(5, 8, 14, 0.26), rgba(5, 8, 14, 0));
 			}
 			.mpc-in {
+				position: relative;
 				display: flex;
 				flex-direction: column;
 				align-items: center;
@@ -78,10 +112,14 @@
 				padding: 0 24px;
 				text-align: center;
 			}
+			.mpc-ho {
+				position: relative;
+				margin-bottom: 6px;
+			}
 			.mpc-mark {
 				position: relative;
-				width: 104px;
-				height: 104px;
+				width: var(--R);
+				height: var(--R);
 			}
 			.mpc-ring,
 			.mpc-logo {
@@ -119,9 +157,14 @@
 				stroke-dashoffset: 100;
 			}
 			.mpc-logo {
-				inset: 16px;
-				width: 72px;
-				height: 72px;
+				inset: calc((var(--R) - var(--lg)) / 2);
+				width: var(--lg);
+				height: var(--lg);
+			}
+			.mpc-orb {
+				fill: none;
+				stroke: #b7c2d6;
+				stroke-width: 1.6;
 			}
 			.mpc-coin {
 				fill: #1c2e4d;
@@ -193,18 +236,102 @@
 					Inter,
 					system-ui,
 					sans-serif;
-				color: var(--mp-hero-ink-2);
+				color: #b7c2d6;
 				text-wrap: pretty;
 			}
 			.mpc-ok[hidden],
 			.mpc-sub[hidden] {
 				display: none;
 			}
+			/* 1c, the hand-off: the mark stands left of centre, the dotted line and Google's G (Google's own button
+			   colours) to its right, and the coral dot travels between them; transform and opacity only */
+			.mpc-pair,
+			.mpc-gd {
+				display: none;
+			}
+			.mp-g .mpc-ho {
+				transform: translateX(var(--ho));
+			}
+			.mp-g .mpc[data-phase='seat'] .mpc-ho {
+				transform: none;
+			}
+			.mp-g .mpc-pair,
+			.mp-g .mpc-gd {
+				display: block;
+			}
+			.mpc-gl {
+				position: absolute;
+				left: calc(var(--R) + 6px);
+				top: calc(var(--R) / 2 - 1px);
+				width: var(--L);
+				height: 2px;
+				background: linear-gradient(90deg, #b7c2d6 0 4px, transparent 4px 8px) 0 0 / 8px 2px repeat-x;
+				opacity: 0.55;
+			}
+			.mpc-g {
+				position: absolute;
+				left: calc(var(--R) + var(--L) + 12px);
+				top: calc(var(--R) / 2 - var(--D) / 2);
+				width: var(--D);
+				height: var(--D);
+				border-radius: 50%;
+				background: #fff;
+				box-shadow:
+					inset 0 0 0 1px #747775,
+					0 8px 22px rgba(0, 0, 0, 0.24);
+				display: grid;
+				place-items: center;
+			}
+			.mpc-g svg {
+				width: 50%;
+				height: 50%;
+			}
+			.mpc-gd {
+				position: absolute;
+				z-index: 2;
+				left: calc(var(--dx) - var(--dr));
+				top: calc(var(--dy) - var(--dr));
+				width: calc(var(--dr) * 2);
+				height: calc(var(--dr) * 2);
+				border-radius: 50%;
+				background: #ff6b4f;
+				transform-origin: calc(var(--R) / 2 - var(--dx) + var(--dr)) calc(var(--R) / 2 - var(--dy) + var(--dr));
+				transform: translateX(calc(var(--dd) * 0.25)) rotate(45deg);
+			}
+			.mp-g .mpc[data-phase='away'] .mpc-gd {
+				transform: translateX(var(--dd)) rotate(45deg);
+			}
+			.mp-g .mpc-dot {
+				opacity: 0;
+			}
+			.mp-g .mpc[data-phase='seat'] .mpc-dot {
+				opacity: 1;
+			}
+			.mp-g .mpc[data-phase='seat'] .mpc-gd {
+				display: none;
+			}
+			/* painted on Google's way back, before the app's script: the ring empty and the return's words */
+			.mp-g .mpc:not([data-mode]) .mpc-f {
+				stroke-dashoffset: 100;
+			}
+			.mp-g .mpc:not([data-mode]) .mpc-line {
+				font-size: 0;
+			}
+			.mp-g .mpc:not([data-mode]) .mpc-line::before {
+				content: 'Back from Google';
+				font-size: 16px;
+			}
+			.mp-g .mpc:not([data-mode]) .mpc-sub {
+				display: block;
+			}
+			.mp-g .mpc:not([data-mode]) .mpc-sub::before {
+				content: 'Google has said yes. MyPaisa is checking its answer.';
+			}
 			@media (prefers-color-scheme: dark) {
 				html:not(.t-light) {
 					background: #0a0f18;
 				}
-				html:not(.t-light) .mpc {
+				html:not(.t-light) .mpc-bg {
 					background: #1a2944;
 				}
 				html:not(.t-light) .mpc-coin {
@@ -213,16 +340,66 @@
 				html:not(.t-light) .mpc-t {
 					stroke: #40598a;
 				}
+				html:not(.t-light) .mpc-g {
+					background: #131314;
+					box-shadow:
+						inset 0 0 0 1px #8e918f,
+						0 8px 22px rgba(0, 0, 0, 0.24);
+				}
+			}
+			/* Reduce Motion: the dot does not travel; it is drawn half-way while MyPaisa checks */
+			@media (prefers-reduced-motion: reduce) {
+				.mpc-gd {
+					transform: translateX(calc(var(--dd) * 0.5)) rotate(45deg);
+				}
 			}
 			@media (prefers-reduced-motion: no-preference) {
-				/* the painted launch (1c): the ring fills and the mark settles once; a sign-in or a sign-out moves them
-				   itself (curtain.ts). Under Reduce Motion the ring jumps. */
-				.mpc:not([data-mode]) .mpc-f {
-					transition: stroke-dashoffset 420ms cubic-bezier(0.32, 0.72, 0, 1);
-					animation: mpc-fill 600ms cubic-bezier(0.32, 0.72, 0, 1) both;
+				/* 2a, the painted launch: the orbit from the dot's notch round, the coin settles, the pound is written,
+				   the dot lands last with its one bounce; the track comes in, and the ring fills 35% at 0.5 s, 60% with the
+				   session, full in 240 ms once the figures are in. A sign-in or a sign-out moves them itself (curtain.ts).
+				   Under Reduce Motion the mark stands whole and the ring jumps. */
+				:root:not(.mp-g) .mpc:not([data-mode]) .mpc-orb {
+					stroke-dasharray: 1 1;
+					animation: mpc-w 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 				}
-				.mpc:not([data-mode]) .mpc-logo {
-					animation: mpc-settle 440ms cubic-bezier(0.32, 0.72, 0, 1) both;
+				:root:not(.mp-g) .mpc:not([data-mode]) .mpc-coin {
+					transform-origin: 24px 24px;
+					animation: mpc-settle 0.44s cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+				}
+				:root:not(.mp-g) .mpc:not([data-mode]) .mpc-pound path {
+					stroke-dasharray: 1 1;
+					animation: mpc-w 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+				}
+				:root:not(.mp-g) .mpc:not([data-mode]) .mpc-pound path + path {
+					animation-duration: 0.16s;
+					animation-delay: 0.48s;
+				}
+				:root:not(.mp-g) .mpc:not([data-mode]) .mpc-pound path + path + path {
+					animation-duration: 0.14s;
+					animation-delay: 0.58s;
+				}
+				:root:not(.mp-g) .mpc:not([data-mode]) .mpc-dot {
+					transform-box: fill-box;
+					transform-origin: 50% 50%;
+					animation: mpc-dot 0.42s cubic-bezier(0.3, 1.18, 0.5, 1) 0.6s both;
+				}
+				:root:not(.mp-g) .mpc:not([data-mode]) .mpc-t {
+					animation: mpc-in 0.2s linear 0.38s both;
+				}
+				:root:not(.mp-g) .mpc:not([data-mode]) .mpc-f {
+					transition: stroke-dashoffset 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+					animation: mpc-fill 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+				}
+				.mpc:not([data-mode])[data-step='data'] .mpc-f {
+					transition-duration: 0.24s;
+				}
+				/* 1c, painted on Google's way back: the dot rests at the G, then comes most of the way home and waits;
+				   past 4 s it breathes once every 2.4 s while the wait lasts */
+				.mp-g .mpc:not([data-phase]) .mpc-gd {
+					animation: mpc-creep 4s linear both;
+				}
+				.mp-g .mpc[data-phase='slow'] .mpc-gd {
+					animation: mpc-breath var(--mo-breath, 2.4s) ease-in-out 12;
 				}
 				/* a sign-in's ring: 35% and 60% in 300 ms each, full in 500 ms (MA-432 a3) */
 				.mpc[data-mode='in'] .mpc-f {
@@ -231,9 +408,9 @@
 				.mpc[data-mode='in'][data-step='data'] .mpc-f {
 					transition-duration: 500ms;
 				}
-				@keyframes mpc-fill {
+				@keyframes mpc-w {
 					from {
-						stroke-dashoffset: 100;
+						stroke-dashoffset: 1;
 					}
 				}
 				@keyframes mpc-settle {
@@ -242,30 +419,97 @@
 						transform: scale(0.86);
 					}
 				}
+				@keyframes mpc-dot {
+					from {
+						opacity: 0;
+						transform: translateY(-9px) scale(0.4);
+					}
+				}
+				@keyframes mpc-in {
+					from {
+						opacity: 0;
+					}
+				}
+				@keyframes mpc-fill {
+					from {
+						stroke-dashoffset: 100;
+					}
+				}
+				@keyframes mpc-creep {
+					0%,
+					15% {
+						transform: translateX(var(--dd)) rotate(45deg);
+						animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
+					}
+				}
+				@keyframes mpc-breath {
+					50% {
+						opacity: 0.45;
+					}
+				}
+			}
+			/* opened from the home screen: the system's launch already showed the whole mark, so only the ring fills */
+			@media (display-mode: standalone) {
+				.mpc .mpc-orb,
+				.mpc .mpc-coin,
+				.mpc .mpc-pound path,
+				.mpc .mpc-dot,
+				.mpc .mpc-t {
+					animation: none;
+				}
 			}
 		</style>
 		<title>MyPaisa</title>
 		%sveltekit.head%
+		<!-- MA-435: marks the first paint and, on Google's way back, asks for the hand-off (static/curtain.js) -->
+		<script src="%sveltekit.assets%/curtain.js"></script>
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<div id="mp-curtain" class="mpc" data-step="shell" role="status" aria-live="polite">
+			<div class="mpc-bg"></div>
 			<div class="mpc-in">
-				<div class="mpc-mark" aria-hidden="true">
-					<svg class="mpc-ring" viewBox="0 0 104 104">
-						<circle class="mpc-t" cx="52" cy="52" r="50" pathLength="100"></circle>
-						<circle class="mpc-f" cx="52" cy="52" r="50" pathLength="100"></circle>
-					</svg>
-					<svg class="mpc-logo" viewBox="0 0 48 48">
-						<path class="mpc-coin" d="M40.65 16.71 A19.5 19.5 0 1 1 31.29 7.35 A6.8 6.8 0 0 0 40.65 16.71 Z"></path>
-						<g class="mpc-pound" stroke-width="3.84">
-							<path
-								d="M27.96 20.65 C27.65 18.1 25.98 16.55 23.74 16.55 C21.2 16.55 19.53 18.35 19.53 20.89 L19.53 28.83 C19.53 30.75 18.85 31.99 17.3 33.05"
-							></path>
-							<path d="M17.3 33.05 L29.2 33.05"></path>
-							<path d="M16.8 25.73 L24.86 25.73"></path>
-						</g>
-						<circle class="mpc-dot" cx="37.07" cy="10.93" r="5.4"></circle>
-					</svg>
+				<div class="mpc-ho" aria-hidden="true">
+					<div class="mpc-mark">
+						<svg class="mpc-ring" viewBox="0 0 112 112">
+							<circle class="mpc-t" cx="56" cy="56" r="53.5" pathLength="100"></circle>
+							<circle class="mpc-f" cx="56" cy="56" r="53.5" pathLength="100"></circle>
+						</svg>
+						<svg class="mpc-logo" viewBox="0 0 48 48">
+							<path class="mpc-orb" pathLength="1" d="M41.32 14A20 20 0 1 1 34 6.68"></path>
+							<circle class="mpc-coin" cx="24" cy="24" r="14.6"></circle>
+							<g class="mpc-pound" stroke-width="2.46">
+								<path
+									pathLength="1"
+									d="M28.58 20.25 C28.3 17.95 26.79 16.55 24.77 16.55 C22.48 16.55 20.96 18.18 20.96 20.47 L20.96 27.64 C20.96 29.38 20.35 30.5 18.95 31.45"
+								></path>
+								<path pathLength="1" d="M18.95 31.45 L29.7 31.45"></path>
+								<path pathLength="1" d="M18.5 24.84 L25.78 24.84"></path>
+							</g>
+							<circle class="mpc-dot" cx="38.14" cy="9.86" r="3.8"></circle>
+						</svg>
+					</div>
+					<span class="mpc-pair"
+						><span class="mpc-gl"></span
+						><span class="mpc-g"
+							><svg viewBox="0 0 48 48">
+								<path
+									fill="#EA4335"
+									d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+								></path>
+								<path
+									fill="#4285F4"
+									d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+								></path>
+								<path
+									fill="#FBBC05"
+									d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+								></path>
+								<path
+									fill="#34A853"
+									d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+								></path></svg></span
+					></span>
+					<span class="mpc-gd"></span>
 				</div>
 				<p class="mpc-name">MyPaisa</p>
 				<p class="mpc-line" id="mp-curtain-line">Opening MyPaisa</p>

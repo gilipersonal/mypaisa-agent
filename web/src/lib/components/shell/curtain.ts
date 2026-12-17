@@ -14,13 +14,29 @@
  *   on the same spring, its content rising ahead, while the page's cards cascade in.
  * - Under Reduce Motion (a4) nothing travels, bounces or springs: the curtain cross-fades in and out in 150 ms, the ring
  *   jumps from step to step and every line cross-fades. The same holds apply, so the words can be read.
- * Nothing loops: every animation runs once.
+ *
+ * MA-435 (the owner's picks of 17 Dec 2026: 2a, board Web v5 · Splash in motion 2a; 1c, board Web v5 · Signing in with
+ * Google 1c):
+ * - The hard refresh (2a): app.html draws the mark itself while the ring fills (CSS, before any script). A fast load is
+ *   held until the drawing is done, played 1.4 times faster; the ring closes in 240 ms; then the navy gathers into the
+ *   page's navy hero card (a clip-path) while the mark flies to the sidebar's mark (or, with no sidebar, settles away),
+ *   and the cards cascade in around them. A page with no navy hero lifts as before. The 4 s cap counts from the first
+ *   paint, and at the cap the curtain lifts without closing the ring. A sign-in's lift (a3) gathers the same way.
+ * - Google's sign-in (1c, `google`): at the press the curtain comes over at once, the mark travels into its ring with
+ *   Google's G beside it, and the mark's coral dot runs a quarter round the ring and along a dotted line to the G
+ *   (`away`); the browser leaves for Google without waiting for it. Back from Google, app.html paints the same picture
+ *   (static/curtain.js marks /auth/google), the dot coming most of the way home while MyPaisa checks; past 4 s it
+ *   breathes once every 2.4 s and the words say so once. The answer brings it home, the G steps away, the mark slides to
+ *   the middle and a3 carries on (`arrive`). A refusal, a cancel at Google, a nonce that fails and the Back button stop
+ *   the hand-off and fade the curtain onto the page under it (`release`).
+ * Nothing loops past the wait it marks.
  *
  * The element is `app.html`'s; this module only moves it, so a test passes its own element and clock. */
 
 export type Step = 'shell' | 'session' | 'data';
 
-/** How long the curtain waits for the first figures before it lifts anyway (t1, "4 s and What we owe still reading"). */
+/** How long the curtain waits for the first figures before it lifts anyway (t1, "4 s and What we owe still reading"),
+ * counted from the first paint on a hard refresh (MA-435). */
 export const CAP_MS = 4000;
 /** The least a launch is held, so the ring is seen to fill rather than flash (t0, "held at least 700 ms"). */
 export const MIN_MS = 700;
@@ -76,13 +92,76 @@ export const CASCADE_MS = 100 + 7 * 45 + 520;
 export const STILL_STEP_MS = 500;
 export const STILL_HOLD_MS = 800;
 
+// The hard refresh (MA-435 2a). Times are from the first paint, then from the lift.
+/** The painted drawing ends at 1.02 s; a fast load plays what is left of it this much faster. */
+export const DRAWN_MS = 1020;
+export const FAST_RATE = 1.4;
+/** Once the figures are in, the ring closes in 240 ms. */
+export const RING_CLOSE_MS = 240;
+/** A slow page: after the session the ring creeps from 60% towards 83% on one slow curve, the only thing moving. */
+export const CREEP_AT = 300;
+export const CREEP_MS = 3000;
+export const CREEP_TO = 17;
+/** The lift: the navy gathers into the hero card and the mark flies to the sidebar's mark, on --mo-travel. */
+export const GATHER_MS = 620;
+/** The name and the line go up and out, the ring fades, the orbit fades. */
+export const WORDS_OUT_MS = 200;
+export const RING_OUT_MS = 150;
+export const ORBIT_OUT_MS = 260;
+/** The mark lands on the sidebar's at 560 ms, which then fades in over 120 ms; with no sidebar it settles away. */
+export const LANDED_AT = 560;
+export const BRAND_IN_MS = 120;
+export const SETTLE_MS = 260;
+/** The navy, gathered, fades away from 600 ms in 160 ms; the cards' cascade is done by 955 ms (loading.css). */
+export const GATHER_FADE_AT = 600;
+export const GATHER_FADE_MS = 160;
+export const GATHER_CASCADE_MS = 120 + 7 * 45 + 520;
+
+// Google's sign-in (MA-435 1c). At the press, from the moment the curtain comes over; back, from the first paint.
+/** The press is seen (the button's tap) before the curtain comes over. */
+export const PRESS_AT = 60;
+/** "Going to Google" and the name rise, the line under them, then Google's G and the dotted line come in. */
+export const WORDS_AT = 300;
+export const SUB_AT = 370;
+export const PAIR_AT = 380;
+export const PAIR_MS = 200;
+/** The dot leaves: a quarter round its ring, then along the line to the G, 900 ms in all. */
+export const GO_AT = 560;
+export const GO_MS = 900;
+/** Back from Google: "Checking with MyPaisa" from 0.7 s; past 4 s the wait is slow and says so once. */
+export const BACK_WORDS_AT = 700;
+export const SLOW_AT = 4000;
+/** The answer: the dot runs home (420 ms), the G and the line step away (200 ms), the mark slides to the middle
+ * (420 ms), and a3's ring starts filling 120 ms after the dot is home. */
+export const HOME_MS = 420;
+export const PAIR_OUT_MS = 200;
+export const CENTER_MS = 420;
+export const HAND_RING_AT = 120;
+/** A refusal or a cancel: the hand-off stops in 150 ms, then the curtain fades (FADE_MS) from 240 ms. */
+export const STOP_MS = 150;
+export const RELEASE_AT = 240;
+
 /** While the curtain is down the page's reveal waits: `.mp-reveal` holds its cascade until this class goes. */
 export const CURTAINED = 'mp-curtained';
 /** While the curtain lifts after a sign-in, the page's cascade plays at a3's pace (loading.css). */
 export const ARRIVING = 'mp-arriving';
+/** While the navy gathers into the hero, the cards cascade from 120 ms and the hero fades in under it (loading.css). */
+export const GATHERING = 'mp-gather';
+/** While the curtain hands the member to Google and back, app.html draws the hand-off (static/curtain.js sets it). */
+export const HANDING = 'mp-g';
+/** Google's way back: the page app.html paints the hand-off on. */
+export const GOOGLE_RETURN_PATH = '/auth/google';
 
 /** The words of the steps after a sign-in (a3); the page's own reading line comes from the layout. */
 export const OPENING = 'Opening MyPaisa';
+/** The hand-off's words (1c). */
+export const GOING = 'Going to Google';
+export const GOING_SUB = 'Google asks for your password on its own page. MyPaisa never sees it.';
+export const BACK = 'Back from Google';
+export const CHECKING = 'Checking with MyPaisa';
+export const CHECKING_SUB = 'Google has said yes. MyPaisa is checking its answer.';
+export const STILL_CHECKING = 'Still checking with MyPaisa';
+export const SLOW_SUB = 'Taking longer than usual. Google has said yes; MyPaisa carries on by itself.';
 
 /** The parts of the curtain (and of the door under it) that move on their own. */
 export type Part =
@@ -95,7 +174,22 @@ export type Part =
 	| 'done' // "Signed out safely", with its tick
 	| 'doneText' // its words
 	| 'sub' // the line under it
-	| 'doorBox'; // the sign-in box on the door
+	| 'doorBox' // the sign-in box on the door
+	| 'ring' // the ring, its track and fill together
+	| 'orbit' // the mark's orbit
+	| 'row' // the mark with the hand-off beside it (1c)
+	| 'pair' // the dotted line and Google's G (1c)
+	| 'handDot' // the coral dot that travels to Google and back (1c)
+	| 'logoDot' // the mark's own coral dot
+	| 'brand' // the sidebar's mark and name, where the mark lands (2a)
+	| 'navy'; // the curtain's navy, its own layer, which gathers into the hero (2a)
+
+/** Where the lift gathers to (2a): the navy's clip-path onto the page's hero card, and how the mark travels to the
+ * sidebar's mark (none where there is no sidebar). */
+export interface Gather {
+	clip: string;
+	to: { x: number; y: number; scale: number } | null;
+}
 
 export interface CurtainEnv {
 	el(): HTMLElement | null;
@@ -107,6 +201,16 @@ export interface CurtainEnv {
 	ease(token: string): string;
 	/** Where the door's mark sits, from the middle of the curtain's ring, and its size against the curtain's mark. */
 	origin(): { x: number; y: number; scale: number } | null;
+	/** Whether app.html painted the hand-off: Google's way back (1c). */
+	handing(): boolean;
+	/** When the curtain was first painted, on `now()`'s clock (static/curtain.js marks it). */
+	paintedAt(): number;
+	/** The painted drawing played `rate` times faster; resolves when it is done (2a, a fast load). */
+	drawn(rate: number): Promise<void>;
+	/** The page's navy hero card and the sidebar's mark, measured now; null where the page has no hero in view. */
+	gather(): Gather | null;
+	/** A part's transform as it stands now, mid-animation included. */
+	transformOf(name: Part): string | null;
 	now(): number;
 	wait(ms: number): Promise<void>;
 }
@@ -133,13 +237,23 @@ export function browserCurtainEnv(): CurtainEnv {
 		done: '.mpc-ok',
 		doneText: '#mp-curtain-done',
 		sub: '#mp-curtain-sub',
-		doorBox: '.door-box'
+		doorBox: '.door-box',
+		ring: '.mpc-ring',
+		orbit: '.mpc-orb',
+		row: '.mpc-ho',
+		pair: '.mpc-pair',
+		handDot: '.mpc-gd',
+		logoDot: '.mpc-dot',
+		brand: '.mp-shell-side .brand',
+		navy: '.mpc-bg'
 	};
+	const outside: readonly Part[] = ['doorBox', 'brand'];
+	const part = (name: Part): Element | null =>
+		outside.includes(name) ? document.querySelector(parts[name]) : (curtainEl()?.querySelector(parts[name]) ?? null);
 	return {
 		el: curtainEl,
 		line: () => document.getElementById('mp-curtain-line'),
-		part: (name) =>
-			name === 'doorBox' ? document.querySelector(parts[name]) : (curtainEl()?.querySelector(parts[name]) ?? null),
+		part,
 		root: () => document.documentElement,
 		reduced: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 		ease: (token) => {
@@ -161,6 +275,29 @@ export function browserCurtainEnv(): CurtainEnv {
 				scale: from.width / logo.width
 			};
 		},
+		handing: () =>
+			document.documentElement.classList.contains(HANDING) || window.location.pathname === GOOGLE_RETURN_PATH,
+		paintedAt: () => {
+			try {
+				return performance.getEntriesByName('mp-paint')[0]?.startTime ?? 0;
+			} catch {
+				return 0;
+			}
+		},
+		drawn: async (rate) => {
+			const el = curtainEl();
+			if (typeof el?.getAnimations !== 'function') return;
+			const runs = el
+				.getAnimations({ subtree: true })
+				.filter((run) => 'animationName' in run && run.playState !== 'finished');
+			for (const run of runs) run.updatePlaybackRate(rate);
+			await Promise.all(runs.map((run) => run.finished.catch(() => undefined)));
+		},
+		gather: () => measureGather(curtainEl(), document, window.innerHeight),
+		transformOf: (name) => {
+			const p = part(name);
+			return p ? getComputedStyle(p).transform : null;
+		},
 		now: () => performance.now(),
 		wait: (ms) =>
 			new Promise((done) => {
@@ -169,8 +306,44 @@ export function browserCurtainEnv(): CurtainEnv {
 	};
 }
 
-/** What brought the curtain down: the painted launch, a sign-out (a2) or a sign-in (a3). */
-type Mode = 'launch' | 'out' | 'in';
+const px = (n: number) => `${String(Math.round(n))}px`;
+
+/** Where the navy gathers to and the mark flies to (2a), as the board measures them: the clip-path that leaves the
+ * curtain's own box only over the page's first navy hero card in view, with its corner; and from the middle of the
+ * curtain's ring to the sidebar coin's own centre, scaled coin to coin (the curtain's coin has r 14.6 of 48, the
+ * sidebar's compact coin r 19.5). */
+export function measureGather(
+	cur: Element | null,
+	doc: Pick<Document, 'querySelectorAll' | 'querySelector'>,
+	height: number,
+	corner: (hero: Element) => string = (hero) => getComputedStyle(hero).borderTopLeftRadius
+): Gather | null {
+	if (!cur) return null;
+	const hero = [...doc.querySelectorAll('#main .mp-hero')].find((h) => {
+		const r = h.getBoundingClientRect();
+		return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < height;
+	});
+	if (!hero) return null;
+	const box = cur.getBoundingClientRect();
+	const r = hero.getBoundingClientRect();
+	const round = corner(hero) || '0px';
+	const clip = `inset(${px(r.top - box.top)} ${px(box.right - r.right)} ${px(box.bottom - r.bottom)} ${px(r.left - box.left)} round ${round})`;
+	const mark = cur.querySelector('.mpc-mark')?.getBoundingClientRect();
+	const logo = cur.querySelector('.mpc-logo')?.getBoundingClientRect();
+	const side = doc.querySelector('.mp-shell-side .brand .mpm')?.getBoundingClientRect();
+	const to =
+		mark?.width && logo?.width && side?.width
+			? {
+					x: side.left + (side.width * 23) / 48 - (mark.left + mark.width / 2),
+					y: side.top + (side.height * 25) / 48 - (mark.top + mark.height / 2),
+					scale: (side.width * 19.5) / (logo.width * 14.6)
+				}
+			: null;
+	return { clip, to };
+}
+
+/** What brought the curtain down: the painted launch, a sign-out (a2), a sign-in (a3) or Google's hand-off (1c). */
+type Mode = 'launch' | 'out' | 'in' | 'google';
 
 const RANK: Record<Step, number> = { shell: 0, session: 1, data: 2 };
 const UP: Keyframe[] = [
@@ -184,7 +357,7 @@ export class Curtain {
 	#down = true;
 	#moving: Promise<void> = Promise.resolve();
 	#mode: Mode = 'launch';
-	/** When the current move started: the rise at sign-out, the answer at sign-in. */
+	/** When the current move started: the rise at sign-out, the answer at sign-in, the first paint back from Google. */
 	#t0 = 0;
 	/** Sign-in: the ring's steps, paced; the last step shown (-1, empty); the welcome kept for the close. */
 	#ring: Promise<void> = Promise.resolve();
@@ -194,13 +367,21 @@ export class Curtain {
 	#doneAt: number | undefined;
 	/** Animations held at their end until the curtain is hidden (the content gone ahead of the lift). */
 	#held: Animation[] = [];
+	/** A slow hard refresh: the ring's creep towards 83% (2a). */
+	#creep: Animation | undefined;
+	/** Which cover a timer belongs to: a timer of an earlier cover does nothing. */
+	#run = 0;
 
 	constructor(env: CurtainEnv) {
 		this.#env = env;
 		this.#since = env.now();
+		const el = env.el();
 		// app.html paints it down; the page under it holds its reveal until it lifts.
-		if (env.el() && !env.el()?.hidden) env.root().classList.add(CURTAINED);
-		else this.#down = false;
+		if (el && !el.hidden) {
+			env.root().classList.add(CURTAINED);
+			this.#since = env.paintedAt();
+			if (env.handing()) this.#back(el);
+		} else this.#down = false;
 	}
 
 	/** Whether the curtain covers the page. */
@@ -213,8 +394,22 @@ export class Curtain {
 		return this.#down && this.#mode === 'in';
 	}
 
+	/** Whether the curtain is handing the member to Google or back (1c): the sign-in and claim pages move it, not the
+	 * layout. */
+	get handing(): boolean {
+		return this.#down && this.#mode === 'google';
+	}
+
+	/** How long the layout waits for the first figures: on a hard refresh, what is left of the 4 s since the first
+	 * paint; else 4 s. */
+	capLeft(): number {
+		if (this.#mode !== 'launch') return CAP_MS;
+		return Math.max(0, CAP_MS - (this.#env.now() - this.#env.paintedAt()));
+	}
+
 	/** The ring's step and, if given, its status line (a 150 ms cross-fade: a change of state, not movement). After a
-	 * sign-in the steps are paced, so the ring is seen to fill. */
+	 * sign-in the steps are paced, so the ring is seen to fill. On a hard refresh a page slow to read creeps the ring on
+	 * after the session; the figures close it. */
 	step(step: Step, line?: string): void {
 		const el = this.#env.el();
 		if (!el) return;
@@ -224,6 +419,18 @@ export class Curtain {
 		}
 		el.dataset.step = step;
 		if (line !== undefined) this.say(line);
+		if (this.#mode !== 'launch' || !this.#down) return;
+		if (step === 'session' && !this.#creep && !this.#env.reduced())
+			this.#creep = this.#animate('fill', [{ strokeDashoffset: 40 }, { strokeDashoffset: CREEP_TO }], {
+				duration: CREEP_MS,
+				delay: CREEP_AT,
+				easing: 'cubic-bezier(0.25, 0.6, 0.4, 1)',
+				fill: 'forwards'
+			});
+		if (step === 'data' && this.#creep) {
+			this.#creep.cancel();
+			this.#creep = undefined;
+		}
 	}
 
 	say(line: string): void {
@@ -237,35 +444,50 @@ export class Curtain {
 		}
 	}
 
-	/** Lifts the curtain, as what brought it down asks (a launch: the ring fills and the curtain rises away; a sign-out:
-	 * it holds on its words, then fades over the sign-in page; a sign-in: the ring closes, the mark bounces with the
-	 * welcome, and the curtain lifts away), and the page's reveal plays. Held at least `MIN_MS` from when it came down. */
-	lift(): Promise<void> {
+	/** Lifts the curtain, as what brought it down asks (a launch: the drawing finishes, the ring closes and the navy
+	 * gathers into the page's hero; a sign-out: it holds on its words, then fades over the sign-in page; a sign-in: the
+	 * ring closes, the mark bounces with the welcome, and the navy gathers into the hero), and the page's reveal plays.
+	 * With no hero in view a launch lifts like a blind and a sign-in lifts away on the spring. `capped`: the figures did
+	 * not come in by the cap, so a launch lifts without closing the ring. Held at least `MIN_MS` from when it came down.
+	 * The hand-off (1c) is not lifted but released. */
+	lift(capped = false): Promise<void> {
+		if (this.handing) return this.release();
 		this.#moving = this.#moving.then(async () => {
 			const el = this.#env.el();
 			if (!this.#down || !el) return;
 			const reduced = this.#env.reduced();
 			if (this.#mode === 'in') await this.#close(reduced);
-			else if (this.#mode === 'launch') this.step('data');
+			else if (this.#mode === 'launch' && !capped) {
+				if (!reduced) await this.#env.drawn(FAST_RATE);
+				this.step('data');
+				if (!reduced) await this.#env.wait(RING_CLOSE_MS);
+			}
 			await this.#hold();
 			if (!this.down) return;
-			this.#env.root().classList.remove(CURTAINED);
+			const root = this.#env.root();
 			if (this.#mode === 'out') {
+				root.classList.remove(CURTAINED);
 				if (!reduced)
 					this.#animate('doorBox', UP, { duration: BOX_MS, easing: this.#env.ease('mo-smooth'), fill: 'backwards' });
 				await this.#play(el, [{ opacity: 1 }, { opacity: 0 }], reduced ? STILL_MS : FADE_MS, 'linear');
-			} else if (this.#mode === 'in') {
-				if (reduced) await this.#play(el, [{ opacity: 1 }, { opacity: 0 }], STILL_MS, 'linear');
-				else await this.#away(el);
+			} else if (reduced) {
+				root.classList.remove(CURTAINED);
+				await this.#play(el, [{ opacity: 1 }, { opacity: 0 }], STILL_MS, 'linear');
 			} else {
-				await this.#play(
-					el,
-					reduced
-						? [{ opacity: 1 }, { opacity: 0 }]
-						: [{ transform: 'none' }, { transform: 'translateY(calc(-100% - 48px))' }],
-					reduced ? STILL_MS : LAUNCH_LIFT_MS,
-					reduced ? 'linear' : this.#env.ease('mo-sheet')
-				);
+				// the hero is measured where the gather leaves it: risen in place, under the navy
+				root.classList.add(GATHERING);
+				const to = this.#env.gather();
+				if (!to) root.classList.remove(GATHERING);
+				root.classList.remove(CURTAINED);
+				if (to) await this.#gather(el, to);
+				else if (this.#mode === 'in') await this.#away(el);
+				else
+					await this.#play(
+						el,
+						[{ transform: 'none' }, { transform: 'translateY(calc(-100% - 48px))' }],
+						LAUNCH_LIFT_MS,
+						this.#env.ease('mo-sheet')
+					);
 			}
 			this.#reset(el);
 		});
@@ -331,11 +553,9 @@ export class Curtain {
 				if (left > 0) await this.#env.wait(left);
 			}
 			const text = this.#env.part('doneText');
-			const under = this.#env.part('sub');
 			if (text) text.textContent = line;
-			if (under) under.textContent = sub;
 			this.#env.part('done')?.removeAttribute('hidden');
-			under?.removeAttribute('hidden');
+			this.#sub(sub);
 			this.#doneAt = this.#env.now();
 			if (reduced) return;
 			const smooth = this.#env.ease('mo-smooth');
@@ -346,12 +566,18 @@ export class Curtain {
 	}
 
 	/** Brings the curtain down for a sign-in (a3), keeping `welcome` ("Welcome back, Akash") for when the ring closes;
-	 * resolves when the navy covers the door. The mark travels from the door's mark into the ring as the page loads. */
+	 * resolves when the navy covers the door. The mark travels from the door's mark into the ring as the page loads.
+	 * Back from Google (1c) the curtain is already down: the dot comes home, the G steps away, the mark slides to the
+	 * middle, and a3 carries on from there. */
 	arrive(welcome: string): Promise<void> {
 		this.#moving = this.#moving.then(async () => {
 			const el = this.#env.el();
 			if (!el) return;
 			this.#welcome = welcome;
+			if (this.#down && this.#mode === 'google') {
+				await this.#home(el);
+				return;
+			}
 			if (this.#down) {
 				this.#mode = 'in';
 				return;
@@ -379,29 +605,7 @@ export class Curtain {
 				],
 				{ duration: BOX_DOWN_MS, easing: smooth, fill: 'forwards' }
 			);
-			const from = this.#env.origin();
-			if (from)
-				this.#animate(
-					'mark',
-					[
-						{ transform: `translate(${String(from.x)}px, ${String(from.y)}px) scale(${String(from.scale)})` },
-						{ transform: 'none' }
-					],
-					{ duration: TRAVEL_MS, easing: this.#env.ease('mo-travel'), fill: 'backwards' }
-				);
-			else
-				this.#animate(
-					'mark',
-					[
-						{ opacity: 0, transform: 'translateY(36px) scale(0.72)' },
-						{ opacity: 1, transform: 'none' }
-					],
-					{
-						duration: LAND_MS,
-						easing: this.#env.ease('mo-spring-soft'),
-						fill: 'backwards'
-					}
-				);
+			this.#travel();
 			this.#animate('track', [{ opacity: 0 }, { opacity: 1 }], {
 				duration: STILL_MS,
 				delay: TRACK_AT,
@@ -409,12 +613,183 @@ export class Curtain {
 				fill: 'backwards'
 			});
 			this.#animate('name', UP, { duration: UP_MS, delay: TRACK_AT, easing: smooth, fill: 'backwards' });
-			const out = this.#env.line();
-			if (typeof out?.animate === 'function')
-				out.animate(UP, { duration: UP_MS, delay: TRACK_AT, easing: smooth, fill: 'backwards' });
+			this.#lineUp(TRACK_AT);
 			await this.#play(el, [{ opacity: 0 }, { opacity: 1 }], ARRIVE_MS, 'linear');
 		});
 		return this.#moving;
+	}
+
+	/** Google's button is pressed (1c, the press): the curtain comes over at once, the door's mark travels into its ring
+	 * with Google's G beside it, and the mark's coral dot runs a quarter round the ring and along the line to the G, with
+	 * "Going to Google" and the password line. Resolves when the navy covers the door; Google's page cuts it short. Under
+	 * Reduce Motion it cross-fades in with the dot already at Google. */
+	away(): Promise<void> {
+		this.#moving = this.#moving.then(async () => {
+			const el = this.#env.el();
+			if (!el || this.#down) return;
+			const reduced = this.#env.reduced();
+			this.#mode = 'google';
+			el.dataset.mode = 'google';
+			el.dataset.phase = 'away';
+			el.dataset.ring = 'empty';
+			this.#env.root().classList.add(HANDING);
+			if (!reduced) await this.#env.wait(PRESS_AT);
+			this.#cover(el);
+			this.say(GOING);
+			this.#sub(GOING_SUB);
+			if (reduced) {
+				await this.#play(el, [{ opacity: 0 }, { opacity: 1 }], STILL_MS, 'linear');
+				return;
+			}
+			const smooth = this.#env.ease('mo-smooth');
+			this.#animate(
+				'doorBox',
+				[
+					{ opacity: 1, transform: 'none' },
+					{ opacity: 0, transform: 'translateY(8px)' }
+				],
+				{ duration: BOX_DOWN_MS, easing: smooth, fill: 'forwards' },
+				true
+			);
+			this.#travel();
+			this.#animate('track', [{ opacity: 0 }, { opacity: 1 }], {
+				duration: STILL_MS,
+				delay: TRACK_AT,
+				easing: 'linear',
+				fill: 'backwards'
+			});
+			this.#animate('pair', [{ opacity: 0 }, { opacity: 1 }], {
+				duration: PAIR_MS,
+				delay: PAIR_AT,
+				easing: 'linear',
+				fill: 'backwards'
+			});
+			this.#animate('name', UP, { duration: UP_MS, delay: WORDS_AT, easing: smooth, fill: 'backwards' });
+			this.#lineUp(WORDS_AT);
+			this.#animate('sub', UP, { duration: UP_MS, delay: SUB_AT, easing: smooth, fill: 'backwards' });
+			// the mark keeps its own dot until it leaves; then the travelling dot goes, from the same place
+			this.#animate('logoDot', [{ opacity: 1 }, { opacity: 1 }], { duration: GO_AT });
+			this.#animate('handDot', [{ opacity: 0 }, { opacity: 0 }], { duration: GO_AT });
+			this.#animate(
+				'handDot',
+				[
+					{ transform: 'translateX(0px) rotate(0deg)', easing: smooth },
+					{ transform: 'translateX(0px) rotate(45deg)', offset: 0.35, easing: this.#env.ease('mo-travel') }
+				],
+				{ duration: GO_MS, delay: GO_AT, fill: 'backwards' }
+			);
+			await this.#play(el, [{ opacity: 0 }, { opacity: 1 }], ARRIVE_MS, 'linear');
+		});
+		return this.#moving;
+	}
+
+	/** The hand-off stops (1c): a refusal, a cancel at Google's page, a nonce that fails, or the page restored by the
+	 * browser's Back button. The travelling dot fades and the mark's own dot fades back into its place, the G, the line
+	 * and the words go (150 ms, nothing travels), then the curtain fades (320 ms) onto the page under it, which is
+	 * already as it should be. Does nothing unless the curtain is handing. */
+	release(): Promise<void> {
+		this.#moving = this.#moving.then(async () => {
+			const el = this.#env.el();
+			if (!el || !this.handing) return;
+			this.#run += 1;
+			const reduced = this.#env.reduced();
+			if (!reduced) {
+				const out = [{ opacity: 1 }, { opacity: 0 }];
+				const stop = { duration: STOP_MS, easing: 'linear', fill: 'forwards' } as const;
+				this.#animate('handDot', out, stop, true);
+				this.#animate('logoDot', [{ opacity: 0 }, { opacity: 1 }], stop, true);
+				this.#animate('pair', out, { ...stop, duration: PAIR_OUT_MS }, true);
+				this.#animateEl(this.#env.line(), out, stop, true);
+				this.#animate('sub', out, stop, true);
+				await this.#env.wait(RELEASE_AT);
+			}
+			this.#env.root().classList.remove(CURTAINED);
+			await this.#play(el, [{ opacity: 1 }, { opacity: 0 }], reduced ? STILL_MS : FADE_MS, 'linear');
+			this.#reset(el);
+		});
+		return this.#moving;
+	}
+
+	/** Back from Google (1c): app.html painted the hand-off; the words follow it from the first paint ("Back from
+	 * Google", "Checking with MyPaisa" from 0.7 s), and past 4 s the wait is slow: the dot breathes and the words say so
+	 * once. */
+	#back(el: HTMLElement): void {
+		this.#mode = 'google';
+		this.#env.root().classList.add(HANDING);
+		el.dataset.mode = 'google';
+		el.dataset.ring = 'empty';
+		el.setAttribute('aria-busy', 'true');
+		this.#t0 = this.#since;
+		this.say(BACK);
+		this.#sub(CHECKING_SUB);
+		const run = this.#run;
+		const waiting = () => run === this.#run && this.handing && el.dataset.phase === undefined;
+		void this.#at(BACK_WORDS_AT).then(() => {
+			if (waiting()) this.say(CHECKING);
+		});
+		void this.#at(SLOW_AT).then(() => {
+			if (!waiting()) return;
+			el.dataset.phase = 'slow';
+			this.say(STILL_CHECKING);
+			this.#sub(SLOW_SUB);
+		});
+	}
+
+	/** The answer is in, back from Google (1c): the dot runs home along the line and round into its place (420 ms), the
+	 * G and the line step away (200 ms), the mark slides to the middle (420 ms), and a3's ring fills from 120 ms after the
+	 * dot is home. Under Reduce Motion the G and the line cross-fade away and a4 carries on. */
+	async #home(el: HTMLElement): Promise<void> {
+		this.#run += 1;
+		const reduced = this.#env.reduced();
+		const smooth = this.#env.ease('mo-smooth');
+		if (!reduced) {
+			const from = this.#env.transformOf('handDot');
+			el.dataset.phase = 'home';
+			const start: Keyframe[] = from && from !== 'none' ? [{ transform: from, easing: smooth }] : [];
+			this.#animate(
+				'handDot',
+				[
+					...start,
+					{ transform: 'translateX(0px) rotate(45deg)', offset: 0.55, easing: smooth },
+					{ transform: 'translateX(0px) rotate(0deg)' }
+				],
+				{ duration: HOME_MS, fill: 'forwards' },
+				true
+			);
+			await this.#env.wait(HOME_MS);
+		}
+		const shift = reduced ? null : this.#env.transformOf('row');
+		el.dataset.phase = 'seat';
+		this.#animate(
+			'pair',
+			[{ opacity: 1 }, { opacity: 0 }],
+			{
+				duration: reduced ? STILL_MS : PAIR_OUT_MS,
+				easing: 'linear',
+				fill: 'forwards'
+			},
+			true
+		);
+		this.#animate(
+			'sub',
+			[{ opacity: 1 }, { opacity: 0 }],
+			{
+				duration: reduced ? STILL_MS : PAIR_OUT_MS,
+				easing: 'linear',
+				fill: 'forwards'
+			},
+			true
+		);
+		if (shift && shift !== 'none')
+			this.#animate('row', [{ transform: shift }, { transform: 'none' }], { duration: CENTER_MS, easing: smooth });
+		this.say(OPENING);
+		this.#mode = 'in';
+		el.dataset.mode = 'in';
+		this.#shown = -1;
+		this.#ring = Promise.resolve();
+		this.#t0 = this.#env.now() - (reduced ? 0 : RING_AT.shell - HAND_RING_AT);
+		if (reduced) delete el.dataset.ring;
+		void this.#pace('shell');
 	}
 
 	/** The curtain comes down: shown, busy, and the page's reveal held. */
@@ -426,6 +801,52 @@ export class Curtain {
 		this.#since = this.#env.now();
 		this.#t0 = this.#since;
 		this.#doneAt = undefined;
+	}
+
+	/** The door's mark travels into the ring on --mo-travel, or, with no door mark to leave from, lands in it. */
+	#travel(): void {
+		const from = this.#env.origin();
+		if (from)
+			this.#animate(
+				'mark',
+				[
+					{ transform: `translate(${String(from.x)}px, ${String(from.y)}px) scale(${String(from.scale)})` },
+					{ transform: 'none' }
+				],
+				{ duration: TRAVEL_MS, easing: this.#env.ease('mo-travel'), fill: 'backwards' }
+			);
+		else
+			this.#animate(
+				'mark',
+				[
+					{ opacity: 0, transform: 'translateY(36px) scale(0.72)' },
+					{ opacity: 1, transform: 'none' }
+				],
+				{ duration: LAND_MS, easing: this.#env.ease('mo-spring-soft'), fill: 'backwards' }
+			);
+	}
+
+	#lineUp(delay: number): void {
+		this.#animateEl(this.#env.line(), UP, {
+			duration: UP_MS,
+			delay,
+			easing: this.#env.ease('mo-smooth'),
+			fill: 'backwards'
+		});
+	}
+
+	/** The line under the status: its words, shown. */
+	#sub(text: string): void {
+		const under = this.#env.part('sub');
+		if (!under) return;
+		under.textContent = text;
+		under.removeAttribute('hidden');
+	}
+
+	/** Resolves `at` ms after the current move started. */
+	#at(at: number): Promise<void> {
+		const left = this.#t0 + at - this.#env.now();
+		return left > 0 ? this.#env.wait(left) : Promise.resolve();
 	}
 
 	/** A sign-in's ring takes its next step no sooner than the board paces it (a3; a4 under Reduce Motion), and never
@@ -475,8 +896,69 @@ export class Curtain {
 		if (held < least) await this.#env.wait(least - held);
 	}
 
-	/** A sign-in's lift (a3): the content rises 56 px ahead and the curtain lifts away on the spring, while the page's
-	 * cards cascade in at a3's pace. */
+	/** The lift that becomes the page (2a): the navy gathers into the hero card in 620 ms on --mo-travel while the
+	 * mark flies to the sidebar's mark (or settles away) and the words, the ring and the orbit go; at 600 ms the gathered
+	 * navy fades in 160 ms over the hero, which has faded in under it, and the cards cascade in around them. */
+	async #gather(el: HTMLElement, to: Gather): Promise<void> {
+		const root = this.#env.root();
+		const travel = this.#env.ease('mo-travel');
+		const smooth = this.#env.ease('mo-smooth');
+		const out = [
+			{ opacity: 1, transform: 'none' },
+			{ opacity: 0, transform: 'translateY(-8px)' }
+		];
+		const fade = [{ opacity: 1 }, { opacity: 0 }];
+		this.#animate('name', out, { duration: WORDS_OUT_MS, easing: smooth, fill: 'forwards' }, true);
+		this.#animateEl(this.#env.line(), out, { duration: WORDS_OUT_MS, easing: smooth, fill: 'forwards' }, true);
+		this.#animate('ring', fade, { duration: RING_OUT_MS, easing: 'linear', fill: 'forwards' }, true);
+		this.#animate('orbit', fade, { duration: ORBIT_OUT_MS, easing: 'linear', fill: 'forwards' }, true);
+		if (to.to) {
+			const { x, y, scale } = to.to;
+			this.#animate(
+				'logo',
+				[{ transform: 'none' }, { transform: `translate(${String(x)}px, ${String(y)}px) scale(${String(scale)})` }],
+				{ duration: GATHER_MS, easing: travel, fill: 'forwards' },
+				true
+			);
+			this.#animate('logo', fade, { duration: 1, delay: LANDED_AT, fill: 'forwards' }, true);
+			this.#animate(
+				'brand',
+				[{ opacity: 0 }, { opacity: 0, offset: LANDED_AT / (LANDED_AT + BRAND_IN_MS) }, { opacity: 1 }],
+				{
+					duration: LANDED_AT + BRAND_IN_MS,
+					easing: 'linear'
+				}
+			);
+		} else {
+			this.#animate(
+				'logo',
+				[
+					{ opacity: 1, transform: 'none' },
+					{ opacity: 0, transform: 'scale(0.72)' }
+				],
+				{ duration: SETTLE_MS, easing: smooth, fill: 'forwards' },
+				true
+			);
+		}
+		this.#animate(
+			'navy',
+			[{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: to.clip }],
+			{
+				duration: GATHER_MS,
+				easing: travel,
+				fill: 'forwards'
+			},
+			true
+		);
+		await this.#env.wait(GATHER_FADE_AT);
+		await this.#play(el, [{ opacity: 1 }, { opacity: 0 }], GATHER_FADE_MS, 'linear');
+		void this.#env.wait(GATHER_CASCADE_MS - GATHER_FADE_AT - GATHER_FADE_MS).then(() => {
+			root.classList.remove(GATHERING);
+		});
+	}
+
+	/** A sign-in's lift (a3) where the page has no navy hero: the content rises 56 px ahead and the curtain lifts away on
+	 * the spring, while the page's cards cascade in at a3's pace. */
 	async #away(el: HTMLElement): Promise<void> {
 		const root = this.#env.root();
 		root.classList.add(ARRIVING);
@@ -500,29 +982,45 @@ export class Curtain {
 		});
 	}
 
-	/** Hidden again, as app.html would leave it after a launch: no mode, the welcome and "Signed out safely" gone. */
+	/** Hidden again, as app.html would leave it after a launch: no mode, the welcome, the hand-off and "Signed out safely"
+	 * gone. */
 	#reset(el: HTMLElement): void {
 		el.hidden = true;
 		el.removeAttribute('aria-busy');
 		delete el.dataset.mode;
 		delete el.dataset.ring;
+		delete el.dataset.phase;
+		this.#env.root().classList.remove(HANDING);
 		this.#env.part('done')?.setAttribute('hidden', '');
 		this.#env.part('sub')?.setAttribute('hidden', '');
 		for (const run of this.#held.splice(0)) run.cancel();
+		this.#creep?.cancel();
+		this.#creep = undefined;
+		this.#run += 1;
 		this.#mode = 'launch';
 		this.#welcome = '';
 		this.#doneAt = undefined;
 		this.#down = false;
 	}
 
-	#animate(name: Part, frames: Keyframe[], options: KeyframeAnimationOptions, hold = false): void {
-		const part = this.#env.part(name);
-		if (typeof part?.animate !== 'function') return;
+	#animate(name: Part, frames: Keyframe[], options: KeyframeAnimationOptions, hold = false): Animation | undefined {
+		return this.#animateEl(this.#env.part(name), frames, options, hold);
+	}
+
+	#animateEl(
+		part: Element | null,
+		frames: Keyframe[],
+		options: KeyframeAnimationOptions,
+		hold = false
+	): Animation | undefined {
+		if (typeof part?.animate !== 'function') return undefined;
 		try {
 			const run = part.animate(frames, options);
 			if (hold) this.#held.push(run);
+			return run;
 		} catch {
 			// an easing the browser cannot run: the part rests where its styles put it
+			return undefined;
 		}
 	}
 
@@ -550,8 +1048,9 @@ export function curtain(): Curtain {
 	return shared;
 }
 
-/** Waits until no query is fetching (the page's first figures are in), or `cap` ms, whichever is first. Starts after a
- * frame, so the page's queries have been created; a query that is already settled resolves at once. */
+/** Waits until no query is fetching (the page's first figures are in), or `cap` ms, whichever is first: true when the
+ * figures came in, false at the cap. Starts after a frame, so the page's queries have been created; a query that is
+ * already settled resolves at once. */
 export function settled(
 	cache: { isFetching(): number; getQueryCache(): { subscribe(fn: () => void): () => void } },
 	cap: number,
@@ -561,19 +1060,21 @@ export function settled(
 				done();
 			});
 		})
-): Promise<void> {
+): Promise<boolean> {
 	return frame().then(
 		() =>
-			new Promise<void>((done) => {
+			new Promise<boolean>((done) => {
 				let stop = (): void => undefined;
-				const timer = setTimeout(finish, cap);
-				function finish(): void {
+				const timer = setTimeout(() => {
+					finish(false);
+				}, cap);
+				function finish(inTime: boolean): void {
 					clearTimeout(timer);
 					stop();
-					done();
+					done(inTime);
 				}
 				const check = (): void => {
-					if (cache.isFetching() === 0) finish();
+					if (cache.isFetching() === 0) finish(true);
 				};
 				stop = cache.getQueryCache().subscribe(() => {
 					queueMicrotask(check);

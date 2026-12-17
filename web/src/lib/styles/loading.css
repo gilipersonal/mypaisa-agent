@@ -52,7 +52,7 @@
 @keyframes mp-reveal-rise {
 	from {
 		opacity: 0;
-		transform: translateY(16px);
+		transform: translateY(var(--rv-rise, 16px));
 	}
 	to {
 		opacity: 1;
@@ -481,6 +481,24 @@
 		animation-duration: 520ms;
 		animation-timing-function: var(--mo-smooth);
 		animation-delay: calc(100ms + min(var(--i, 0), 7) * 45ms);
+	}
+}
+
+/* MA-435 (2a, board Web v5 · Splash in motion 2a): as the navy gathers into the page's hero card (curtain.ts adds
+   html.mp-gather for the lift) the cards cascade from 120 ms, 45 ms apart, eight at most, 520 ms each on --mo-smooth,
+   and the hero does not rise: it fades in under the navy from 460 ms in 340 ms. Only the delay, the duration and the
+   rise change, never the animation's name, so nothing plays again when the class goes. */
+@media (prefers-reduced-motion: no-preference) {
+	html.mp-gather .mp-reveal > * {
+		animation-duration: 520ms;
+		animation-timing-function: var(--mo-smooth);
+		animation-delay: calc(120ms + min(var(--i, 0), 7) * 45ms);
+	}
+	html.mp-gather .mp-reveal > .mp-hero {
+		--rv-rise: 0px;
+		animation-duration: 340ms;
+		animation-timing-function: linear;
+		animation-delay: 460ms;
 	}
 }
 

@@ -15406,7 +15406,21 @@
           "board": "PWA \u00b7 Opened from the home screen, 2a, live \u00b7 Phone 390 \u00b7 Light"
         }
       ],
-      "code": [],
+      "code": [
+        "web/src/app.html",
+        "web/static/curtain.js",
+        "web/static/manifest.webmanifest",
+        "web/src/lib/components/shell/curtain.ts",
+        "web/src/lib/components/shell/curtain.test.ts",
+        "web/src/routes/+layout.svelte",
+        "web/src/lib/styles/loading.css",
+        "web/src/lib/styles/motion.css",
+        "web/src/lib/components/auth/handoff.ts",
+        "web/src/lib/components/auth/handoff.test.ts",
+        "web/src/lib/components/auth/SignInPage.svelte",
+        "web/src/lib/components/auth/ClaimPage.svelte",
+        "web/src/lib/components/auth/pages.test.ts"
+      ],
       "notes": "Arun, 17 Dec 2026: \"During google sign in, it Singing in ... I need better animation for that....\", and \"Also for the splash screen on force reload I need better motion graphics animation effect.. show me options\". Today the Google button only swaps its label to \"Signing in\u2026\" (Ways.svelte), and a hard refresh shows MA-390's pick 1c, the navy curtain with the mark's ring filling in three steps. The boards listed are the picked ones this story changes: its design-first round draws the options, Arun picks, and only then is code written (rule 3). Started without plan-sync's start check: the global rule asks it at the end of the work. Settled by the pick: Arun picked 1c for the Google wait and 2a for the splash on 17 Dec 2026 (docs/design/reviews/MA-435/decision.md). Their boards supersede the hard-refresh frames of 1c (MA-390) and the sign-in lift of A (MA-432); their other frames stay. Drawn: Signing in with Google, the wait before Google's page and back from it, in motion (Web v5 \u00b7 Signing in with Google 1c). Drawn: The splash on a hard refresh, with better motion (Web v5 \u00b7 Splash in motion 2a)."
     },
     {

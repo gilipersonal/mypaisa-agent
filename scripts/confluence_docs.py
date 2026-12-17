@@ -112,6 +112,7 @@ AREAS = [
       "Web v4 · Login, invite and responsive.dc.html", "Web v4 · Real sign-in states.dc.html",
       "Web v5 · Sign out everywhere.dc.html",
       "Web v5 · Sign out and the curtain A.dc.html",
+      "Web v5 · Signing in with Google 1c.dc.html", "Web v5 · Splash in motion 2a.dc.html",
       "Web v4 · Members and invites 1a.dc.html",
       "Web v4 · Chat and guided flows.dc.html", "Shell options.dc.html", "Web v4 · Guided flows 1a.dc.html",
       "iPhone v4 · Chat and guided flows.dc.html", "iPhone v4 · Sign-in and invite.dc.html",

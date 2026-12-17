@@ -8,7 +8,9 @@
 	// signs them in, then the passkey offer, then Home. The link's token never goes into Google's address. Its refusals are
 	// drawn (d): the wrong Google account keeps Google's button live; an account already linked here sends to Sign in; a
 	// link used, expired or unknown reads as the used page (e). No passkey on this page: there is no member to add one to
-	// until the claim is done.
+	// until the claim is done. MA-435 (1c, the hand-off): Continue with Google brings the curtain over at once with the
+	// mark's dot running to Google's G; back from Google it stays down while the link and the claim are checked, and
+	// carries on to Home, or is released onto this page for anything else (./handoff.ts).
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, tick } from 'svelte';
@@ -27,6 +29,7 @@
 	import { curtain } from '#lib/components/shell/curtain.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import Door from './Door.svelte';
+	import { GOING_BUSY, handToGoogle } from './handoff.ts';
 	import { claimOutcome, claimWords, navyOf, takesFocus, type ClaimLink, type ClaimMoment } from './door.ts';
 	import Notice from './Notice.svelte';
 	import PasskeyOffer from './PasskeyOffer.svelte';
@@ -49,6 +52,8 @@
 	let notice = $state<'offline' | 'noanswer' | 'refused' | undefined>();
 	let online = $state(true);
 	let adding = $state(false);
+	/** On the way to Google's page, before any claim. */
+	let going = $state(false);
 	let passkeyOn = false;
 	let config: AuthConfig | undefined;
 	let message: HTMLElement | undefined = $state();
@@ -73,10 +78,13 @@
 			if (!event.persisted || leftFrom === undefined) return;
 			moment = leftFrom;
 			leftFrom = undefined;
+			going = false;
+			void curtain().release();
 		};
 		window.addEventListener('online', on);
 		window.addEventListener('offline', off);
 		window.addEventListener('pageshow', restored);
+		if (!linkToken) void curtain().release();
 		void peek();
 		return () => {
 			window.removeEventListener('online', on);
@@ -88,13 +96,15 @@
 	async function settle(outcome: ReturnType<typeof claimOutcome>, error: unknown) {
 		if (outcome === 'offline' || outcome === 'noanswer' || outcome === 'refused') {
 			notice = outcome;
-			return;
+		} else {
+			notice = undefined;
+			refusal = error instanceof ApiError ? error : undefined;
+			moment = outcome;
+			await tick();
+			if (takesFocus(moment)) message?.focus();
 		}
-		notice = undefined;
-		refusal = error instanceof ApiError ? error : undefined;
-		moment = outcome;
-		await tick();
-		if (takesFocus(moment)) message?.focus();
+		// back from Google, the hand-off stops and the curtain fades onto what the page now says (1c)
+		await curtain().release();
 	}
 
 	/** Who the link is for (§3.2 step 4), then Google's button for them; back from Google, the claim at once. */
@@ -114,6 +124,7 @@
 			const idToken = pending;
 			pending = undefined;
 			if (idToken) await claim(idToken);
+			else void curtain().release();
 		} catch (error) {
 			await settle(claimOutcome(error), error);
 		}
@@ -137,24 +148,31 @@
 	async function pressGoogle() {
 		if (!linkToken || !link || !live) return;
 		const before = moment;
+		const hint = link.hint;
 		moment = 'waiting';
+		going = true;
 		notice = undefined;
-		try {
-			const c = config ?? (await readConfig());
-			if (!c) throw new Error('MyPaisa’s ways in could not be read');
-			await goToGoogle({
-				purpose: 'claim',
-				clientId: c.googleClientId,
-				nonce: () => googleNonce(session.api, 'claim'),
-				back: `${location.pathname}${location.search}`,
-				claim: linkToken,
-				loginHint: link.hint
-			});
-			leftFrom = before;
-		} catch {
-			moment = before;
-			notice = 'noanswer';
-		}
+		const gone = await handToGoogle(
+			curtain(),
+			async () => {
+				const c = config ?? (await readConfig());
+				if (!c) throw new Error('MyPaisa’s ways in could not be read');
+				await goToGoogle({
+					purpose: 'claim',
+					clientId: c.googleClientId,
+					nonce: () => googleNonce(session.api, 'claim'),
+					back: `${location.pathname}${location.search}`,
+					claim: linkToken,
+					loginHint: hint
+				});
+			},
+			() => {
+				moment = before;
+				going = false;
+				notice = 'noanswer';
+			}
+		);
+		if (gone) leftFrom = before;
 	}
 
 	/** Google's token with the link's (§3.2 steps 5 to 9): linked and signed in, or the drawn refusal. */
@@ -169,12 +187,15 @@
 			if (isCancel(error)) moment = before;
 			else await settle(claimOutcome(error), error);
 			if (moment === 'waiting') moment = before;
+			void curtain().release();
 			return;
 		}
 		session.signedIn();
 		if (passkeyOn && session.offerDue()) {
 			session.markOffered();
 			moment = 'offer';
+			await tick();
+			await curtain().release();
 			return;
 		}
 		await onward();
@@ -235,12 +256,14 @@
 					verb="Continue"
 					passkey={false}
 					busy={moment === 'waiting' ? 'google' : undefined}
-					busyLabel="Linking…"
+					busyLabel={going ? GOING_BUSY : 'Linking…'}
 					{live}
 					googleId={TestIDs.claimGoogle}
 					ongoogle={() => void pressGoogle()}
 				/>
-				<p class="sr-only" role="status">{moment === 'waiting' ? 'Linking your Google account…' : ''}</p>
+				<p class="sr-only" role="status">
+					{moment === 'waiting' ? (going ? 'Going to Google' : 'Linking your Google account…') : ''}
+				</p>
 			{/if}
 			{#if words.foot}
 				<p class="door-p mp-foot mp-ink2">{words.foot}</p>

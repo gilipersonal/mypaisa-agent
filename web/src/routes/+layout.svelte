@@ -33,9 +33,15 @@
 	const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	// MA-390 (1c): the curtain app.html paints covers a hard refresh, a sign-in and a sign-out. Once a page is in and
-	// its first figures are read (at most 4 s), it lifts and the page reveals; on the door there is nothing to read.
+	// its first figures are read (at most 4 s from the first paint, MA-435), it lifts and the page reveals; on the door
+	// there is nothing to read. While it hands the member to Google and back (MA-435 1c) the sign-in and claim pages
+	// move it, so "Checking it's you" never shows after a sign-in; off the door it has nothing to hand, and goes.
 	afterNavigate(() => {
 		const shade = curtain();
+		if (shade.handing) {
+			if (!door) void shade.release();
+			return;
+		}
 		if (shade.down) {
 			// The shell is in and the session checked: the ring at its second step while the page reads; lift() fills it.
 			// On a hard refresh and after a sign-in it says what it reads (the welcome waits for the ring to close, MA-432
@@ -44,7 +50,7 @@
 			const reads = !launched || shade.arriving;
 			shade.step('session', reads ? (door ? 'Checking it’s you' : `Reading ${title}`) : undefined);
 			launched = true;
-			void settled(queryClient, CAP_MS).then(() => shade.lift());
+			void settled(queryClient, shade.capLeft()).then((inTime) => shade.lift(!inTime));
 			return;
 		}
 		// Between pages: the line runs until the new page's first figures are in.

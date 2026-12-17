@@ -147,12 +147,15 @@ describe('MA-426 AC3: the sign-in page, back from Google’s sign-in page', () =
 		takeGoogleReturn();
 	});
 
-	it('MA-426 AC3: with Google’s token it opens signing in with it: the Google button busy, the token nowhere on the page', () => {
+	it('MA-435 AC2: with Google’s token it opens checking it: the Google button busy, never disabled, the token nowhere on the page', () => {
 		expect(backFromGoogle(`#id_token=eyJ.page.token&state=${STATE}`, SIGN_IN_ENTRY)).toBe('/sign-in');
 		const { body } = render(SignInPage);
 		const g = googleButton(body);
 		expect(g).toContain('aria-busy="true"');
-		expect(words(g)).toBe('Signing in…');
+		expect(g).not.toMatch(/\sdisabled[\s=>]|aria-disabled/);
+		expect(words(g)).toBe('Checking with MyPaisa…');
+		// the polite live region says what happens, under the curtain's own
+		expect(body).toMatch(/<p class="sr-only" role="status">Checking with MyPaisa…<\/p>/);
 		expect(googleButton(body, TestIDs.signInPasskey)).toBe('');
 		expect(body).not.toContain('eyJ');
 		// taken once: the next page to open is the plain sign-in page
