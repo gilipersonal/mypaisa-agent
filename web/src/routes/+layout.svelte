@@ -38,9 +38,11 @@
 		const shade = curtain();
 		if (shade.down) {
 			// The shell is in and the session checked: the ring at its second step while the page reads; lift() fills it.
-			// On a hard refresh it says what it reads; after a sign-in or a sign-out it keeps its own words.
+			// On a hard refresh and after a sign-in it says what it reads (the welcome waits for the ring to close, MA-432
+			// a3); after a sign-out it keeps its own words.
 			const title = page.url.pathname === '/' ? 'Home’s figures' : 'your figures';
-			shade.step('session', launched ? undefined : door ? 'Checking it’s you' : `Reading ${title}`);
+			const reads = !launched || shade.arriving;
+			shade.step('session', reads ? (door ? 'Checking it’s you' : `Reading ${title}`) : undefined);
 			launched = true;
 			void settled(queryClient, CAP_MS).then(() => shade.lift());
 			return;

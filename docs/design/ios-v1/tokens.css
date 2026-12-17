@@ -74,6 +74,10 @@
   --mp-raised-line: #C9C2B7;
   --mp-raised-hover: #F0EDE8;
   --mp-shadow-raised: 0 1px 2px rgba(20, 23, 31, 0.10), 0 6px 14px rgba(20, 23, 31, 0.10), 0 18px 44px rgba(20, 23, 31, 0.16);
+  /* a sheet's dim, and a box recessed into the raised paper (MA-432 A, Arun's pick, 17 Dec 2026) */
+  --mp-scrim: rgba(10, 15, 24, 0.45);   /* the dim behind a sheet (MA-432) */
+  --mp-scrim-blur: 4px;   /* the blur behind a sheet, so the page recedes (MA-432) */
+  --mp-sunk-line: #DDD7CE;   /* the edge of a box recessed into raised paper (MA-432) */
   color-scheme: light;
 }
 
@@ -131,6 +135,10 @@
   --mp-raised-line: #4C576B;
   --mp-raised-hover: #303A4A;
   --mp-shadow-raised: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 18px rgba(0, 0, 0, 0.45), 0 22px 52px rgba(0, 0, 0, 0.6);
+  /* a sheet's dim, and a box recessed into the raised paper (MA-432 A, Arun's pick, 17 Dec 2026) */
+  --mp-scrim: rgba(3, 5, 10, 0.72);   /* the dim behind a sheet (MA-432) */
+  --mp-scrim-blur: 6px;   /* the blur behind a sheet, so the page recedes (MA-432) */
+  --mp-sunk-line: #10151E;   /* the edge of a box recessed into raised paper (MA-432) */
   color-scheme: dark;
 }
 
@@ -188,6 +196,10 @@
     --mp-raised-line: #4C576B;
     --mp-raised-hover: #303A4A;
     --mp-shadow-raised: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 18px rgba(0, 0, 0, 0.45), 0 22px 52px rgba(0, 0, 0, 0.6);
+    /* a sheet's dim, and a box recessed into the raised paper (MA-432 A, Arun's pick, 17 Dec 2026) */
+    --mp-scrim: rgba(3, 5, 10, 0.72);   /* the dim behind a sheet (MA-432) */
+    --mp-scrim-blur: 6px;   /* the blur behind a sheet, so the page recedes (MA-432) */
+    --mp-sunk-line: #10151E;   /* the edge of a box recessed into raised paper (MA-432) */
     color-scheme: dark;
   }
 }

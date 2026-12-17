@@ -192,11 +192,12 @@
 		await onward();
 	}
 
-	/** The curtain falls over the sign-in page with a welcome, and lifts on the page once its figures are in (MA-390
-	 * 1c, t7): the layout lifts it. The page is the one the member was on (b1), else Home. */
+	/** The curtain comes over the sign-in page, the mark travels into its ring, and once the page's figures are in the
+	 * ring closes with a welcome and the curtain lifts (MA-390 1c, t7; MA-432 a3): the layout lifts it. The page is the
+	 * one the member was on (b1), else Home. */
 	async function onward() {
 		const first = me?.name.trim().split(/\s+/)[0] ?? '';
-		await curtain().fall(first ? `Welcome back, ${first}` : 'Welcome back', 'session');
+		await curtain().arrive(first ? `Welcome back, ${first}` : 'Welcome back');
 		// The address kept is this app's own path (session.ts, appPath); resolve() takes only route ids.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		await goto(session.takeReturn());
