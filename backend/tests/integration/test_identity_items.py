@@ -192,10 +192,10 @@ async def test_a_pre_auth_key_that_is_not_a_hash_is_refused(table: DynamoTable) 
         await store.consume(h("P") + "#x", Purpose.CLAIM, h("N"), NOW)
 
 
-# ---------- the table's TTL reads the attribute every deadline is written to ----------
+# ---------- every deadline is written to the attribute the table's TTL reads ----------
 
 
-async def test_the_tables_ttl_is_on_the_attribute_deadlines_are_written_to(table: DynamoTable) -> None:
+async def test_a_deadline_is_written_to_the_attribute_the_ttl_reads(table: DynamoTable) -> None:
     assert config.TABLE_TTL_ATTRIBUTE == EXPIRES_AT
     s = session()
     await table.put({**timed_item(s, keys.session_key(s.session_hash)), **STAMP})

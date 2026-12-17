@@ -380,8 +380,8 @@ async def test_a_claim_made_on_the_fixed_clock_outlives_the_ttl_sweeper(stack: S
     # Made after this test's own table: DynamoDB Local finds a new table's items a sweep or two late (up to about 9 s),
     # so once the control has been swept twice, this test's table has been through a sweep too.
     control = f"mypaisa-test-{uuid.uuid4().hex[:12]}"
-    aws.ensure_table(client, control)
     try:
+        aws.ensure_table(client, control)
         for sweep in ("first", "second"):
             canary = {"pk": {"S": "CANARY#MA-433"}, "sk": {"S": sweep}}
             client.put_item(TableName=control, Item={**canary, **deadline_attributes(made.expires_at)})

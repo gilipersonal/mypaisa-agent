@@ -561,9 +561,9 @@
   "rec-a-notify": {
    "id": "1703997",
    "title": "🔔 §10 to §12 · Notifications, the road from the wealth tracker, and the stack",
-   "version": 48,
-   "sha256": "eb4f81f427d4222c4d96f833e153cb714852687791cfffd09954497a2f803af1",
-   "source_sha256": "eb4f81f427d4222c4d96f833e153cb714852687791cfffd09954497a2f803af1",
+   "version": 49,
+   "sha256": "8a47484a554c610ee140f3a0b7285be225ee526933c8cbb5c36891718d5a51b1",
+   "source_sha256": "8a47484a554c610ee140f3a0b7285be225ee526933c8cbb5c36891718d5a51b1",
    "readback_sha256": "14b779acb9297a4ce8cd66f59d7cb8395c5c70d89b6f6e5a9325d0afe0761162",
    "readback_source_sha256": "e2d5ebbb40d294660f6587f955d0c65ecfe9e76fee4b74fa0e796a48c70eeb7c",
    "readback_ok": true,
@@ -2908,7 +2908,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "19e21ddd368b9d865d8b4f3ca29088c796620cf423768db5ab477bbe395c50e0"
+   "sha256": "7242627cfe4b3d2f7661bb84f8422d5479b57077b1562f8957310e511265ccbc"
   }
  }
 }
