@@ -163,7 +163,9 @@ The laptop has two sign-in modes (auth-design §6.1): stub mode (`scripts/local/
   Fakes for the ports live in `tests/fakes.py`; no test reaches AWS. The DynamoDB adapters' integration tests (MA-270
   on) run against AWS's own DynamoDB Local in `tests/integration/` (MA-387): the gate starts ddb only when it is not
   answering and stops it if it started it, CI's Backend job runs it as a service container, and `tests/integration/`
-  and its conftest refuse while the owner's database is up. The S3 and SSM adapters' tests will use moto. The local
+  and its conftest refuse while the owner's database is up. A test on a fixed clock makes its table with
+  `tests/integration/scratch.py`, the TTL off: once the real date passes a deadline the clock wrote, DynamoDB Local
+  sweeps that item within about a second, and the test passes or fails as the sweep falls (MA-433). The S3 and SSM adapters' tests will use moto. The local
   stack's own tests (`tests/local/`) run moto in process for all three, besides the Docker-mode tests.
 - No TODO without its story: write `MA-<n>` and file the story if there is none (`.claude/rules/jira-flow.md`).
 - Run locally, from `backend/`: `uv run uvicorn mypaisa_agent.api.app:create_app --factory --reload`.

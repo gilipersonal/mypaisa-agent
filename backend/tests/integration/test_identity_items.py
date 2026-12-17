@@ -40,6 +40,7 @@ from mypaisa_agent.registry.identity import (
 from mypaisa_agent.registry.records import DynamoHousehold, DynamoMembers
 from mypaisa_agent.registry.serde import to_item
 from mypaisa_agent.registry.uow import EXPIRES_AT, EXPIRES_AT_US, timed_item
+from tests.integration.scratch import scratch_table
 
 pytestmark = pytest.mark.anyio
 
@@ -69,7 +70,7 @@ async def table() -> AsyncIterator[DynamoTable]:
     except EndpointConnectionError:
         pytest.fail(f"DynamoDB Local is not answering at {ENDPOINT}: start it with scripts/local/stack.sh up")
     name = f"mypaisa-test-{uuid.uuid4().hex[:12]}"
-    aws.ensure_table(client, name)
+    scratch_table(client, name)
     yield DynamoTable(client, name)
     client.delete_table(TableName=name)
 

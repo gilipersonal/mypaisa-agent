@@ -27,6 +27,7 @@ from mypaisa_agent.registry.errors import (
 from mypaisa_agent.registry.pagination import CursorCodec
 from mypaisa_agent.registry.serde import from_attributes, from_item, to_item
 from mypaisa_agent.registry.uow import GENESIS, TransactWriteUnit, chain_hash, read_audit_head
+from tests.integration.scratch import scratch_table
 
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb import DynamoDBClient
@@ -67,7 +68,7 @@ async def table() -> AsyncIterator[DynamoTable]:
     except EndpointConnectionError:
         pytest.fail(f"DynamoDB Local is not answering at {ENDPOINT}: start it with scripts/local/stack.sh up")
     name = f"mypaisa-test-{uuid.uuid4().hex[:12]}"
-    aws.ensure_table(client, name)
+    scratch_table(client, name)
     yield DynamoTable(client, name)
     client.delete_table(TableName=name)
 

@@ -72,6 +72,7 @@ from tests.household import (
     txn,
     valuation,
 )
+from tests.integration.scratch import scratch_table
 from tests.paging import EVER, events_of, questions, token_words, walk
 
 if TYPE_CHECKING:
@@ -133,7 +134,7 @@ async def stack() -> AsyncIterator[Stack]:
     except EndpointConnectionError:
         pytest.fail(f"DynamoDB Local is not answering at {ENDPOINT}: start it with scripts/local/stack.sh up")
     name = f"mypaisa-test-{uuid.uuid4().hex[:12]}"
-    aws.ensure_table(raw, name)
+    scratch_table(raw, name)
     client = Recording(raw)
     table = DynamoTable(cast("DynamoDBClient", client), name)
     clock = FixedClock(T0)

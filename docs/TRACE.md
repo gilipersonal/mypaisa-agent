@@ -155,6 +155,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-422 | The image and lock hardening MA-109's security scan found is done: live images kept by age, the release checks the tag's digest, the agents hold only dev's infra lock | To Do | §13, §17.1, §17.4 | none |  |
 | MA-423 | Dev's release can remove a function's alarms: the composite alarm drops them before they are deleted | In Progress | §9.6 | none |  |
 | MA-424 | The probe's leftover errors alarm is removed from dev, one release after the composite dropped it | To Do | §9.6 | none |  |
+| MA-433 | Integration tests fail at random because DynamoDB Local's TTL sweeper deletes items their fixed clock wrote with past deadlines | In Progress | §12.1 | none |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 
