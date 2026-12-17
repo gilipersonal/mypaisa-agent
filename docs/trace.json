@@ -15129,7 +15129,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Dev's database is seeded with the made-up household, once its table exists and on Arun's word",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [],
       "arch": [
         "17.1"
@@ -15137,8 +15137,12 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "code": [],
-      "notes": "Filed 11 Dec 2026 from MA-110's review round 1 (R1-b2), Left on MA-110: scripts/seed.sh dev is built and tested against fakes and moto, and never run (Arun, 11 Dec 2026: \"Not yet, laptop only\"). This task runs it once, with household-v5 only, after MA-26 makes dev's mypaisa-dev-core table and on Arun's word: scripts/seed.sh dev asks him first, a permission prompt in .claude/settings.json (Arun, 11 Dec 2026: \"Ask before seed.sh dev\"). Data is written into dev only through the seed (`scripts/seed.sh dev`; its first run waits for Arun's word, MA-401) or the app (.claude/rules/aws-changes.md). Phase 2's exit has dev's load here."
+      "code": [
+        "backend/pyproject.toml",
+        "backend/uv.lock",
+        "backend/tests/unit/test_seed_aws_login.py"
+      ],
+      "notes": "Filed 11 Dec 2026 from MA-110's review round 1 (R1-b2), Left on MA-110: scripts/seed.sh dev is built and tested against fakes and moto, and never run (Arun, 11 Dec 2026: \"Not yet, laptop only\"). This task runs it once, with household-v5 only, after MA-26 makes dev's mypaisa-dev-core table and on Arun's word: scripts/seed.sh dev asks him first, a permission prompt in .claude/settings.json (Arun, 11 Dec 2026: \"Ask before seed.sh dev\"). Data is written into dev only through the seed (`scripts/seed.sh dev`; its first run waits for Arun's word, MA-401) or the app (.claude/rules/aws-changes.md). Phase 2's exit has dev's load here. Seeded with household-v5 on 16 Dec 2026, on Arun's word; the second run's conflict after a claim is MA-431's fix. Found running it: botocore reads the owner's aws login sign-in only with its crt extra, so scripts/seed.sh dev stopped with MissingDependencyException until credentials were exported by hand; botocore[crt] is in the backend's dev group (17 Dec 2026), never the deployed image (--no-dev), proved by backend/tests/unit/test_seed_aws_login.py, which fails without it."
     },
     {
       "key": "MA-431",

@@ -227,6 +227,9 @@ You also need, in the AWS account `545595341442`, the owner's own sign-in: one I
 no access key, signed in with `aws login`, and the profiles of [`infra/README.md`, "The first time", step 5](infra/README.md#the-first-time-arun):
 `mypaisa-dev` for every write, `mypaisa-admin` for a bootstrap apply, and `agent-toolkit`, the read-only agent role
 (`mypaisa-dev-agent-readonly`), for agents and the AWS MCP.
+The backend's own scripts (`scripts/seed.sh`) read these profiles through boto3, which reads an `aws login` sign-in
+only with `botocore[crt]`; the backend's dev dependencies carry it, and the deployed images, built with `--no-dev`, do
+not (MA-401).
 The SSM parameters listed under [Secrets](#secrets) are not a prerequisite: step 4's apply makes dev's (prod's are made
 by its first release), and steps 5 and 6 put dev's values in. The Anthropic API key comes from
 a workspace in the [Claude Console](https://platform.claude.com) organisation linked to your Max or Team plan, with
