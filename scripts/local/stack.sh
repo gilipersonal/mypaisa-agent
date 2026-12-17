@@ -1,13 +1,24 @@
 #!/usr/bin/env bash
 # The local stack in Docker (MA-387, ARCHITECTURE §17.1). One compose file, scripts/local/compose.yaml.
 #
-#   scripts/local/stack.sh up [--images]   start every service on household-v5's database and wait for them
-#   scripts/local/stack.sh up --owner      the same on the owner's own database (the owner alone, never an agent)
-#   scripts/local/stack.sh down            stop the stack; the databases stay in their volumes
-#   scripts/local/stack.sh reset [--owner] stop it and empty that database
-#   scripts/local/stack.sh seed [--owner]  load household-v5, or the owner's own figures from his git-ignored file
-#   scripts/local/stack.sh check           every service answers, and the table, queues and bucket are there
+#   scripts/local/stack.sh up [--images]     household-v5's database, sign-in in stub mode (tests, agents, QA)
+#   scripts/local/stack.sh up --cognito      household-v5's database, sign-in in Cognito mode (the owner alone)
+#   scripts/local/stack.sh up --owner        the owner's own database, in Cognito mode (the owner alone)
+#   scripts/local/stack.sh auth              restart the api with fresh credentials in Cognito mode (the owner alone)
+#   scripts/local/stack.sh claim [--owner] <member-id> [--email <address>]   a claim link (the owner alone)
+#   scripts/local/stack.sh down              stop the stack; the databases stay in their volumes
+#   scripts/local/stack.sh reset [--owner]   stop it and empty that database
+#   scripts/local/stack.sh seed [--owner]    load household-v5, or the owner's own figures from his git-ignored file
+#   scripts/local/stack.sh check             every service answers, and the table, queues and bucket are there
 #   scripts/local/stack.sh ps | logs [service]
+#
+# Sign-in (MA-417, docs/backend/auth-design.md §6.1 to §6.5). Plain `up` is stub mode: no Cognito, and no AWS
+# credential anywhere: it refuses while the environment holds one (AWS_ACCESS_KEY_ID, AWS_PROFILE and the rest, named,
+# never shown), and while the owner's database is up. `--cognito` and `--owner` are Cognito mode, from the owner's own
+# terminal alone: they take the local api role's credentials for an hour (`aws configure export-credentials --profile
+# mypaisa-local-api`, which asks for his MFA code) into the api container's environment only, never shown or written
+# by this script. `claim` makes a member's single-use sign-in link through scripts/seed.sh claim local, only on the
+# database that is up and only in Cognito mode.
 #
 # The owner's database (Arun, 10 Dec 2026: "My real file, laptop only") is its own volume, mypaisa-local-ddb-owner.
 # Every --owner action refuses to run under Claude Code or a crew agent (CLAUDECODE is set there), and `check` and the
@@ -21,6 +32,10 @@ compose=(docker compose -f "$here/compose.yaml")
 v5_volume=mypaisa-local-ddb-v5
 owner_volume=mypaisa-local-ddb-owner
 owner_file="$repo/.local/household-local.json"
+local_api_profile=mypaisa-local-api
+aws_credentials=(AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_SECURITY_TOKEN AWS_PROFILE
+  AWS_DEFAULT_PROFILE AWS_ROLE_ARN AWS_WEB_IDENTITY_TOKEN_FILE AWS_CONTAINER_CREDENTIALS_FULL_URI
+  AWS_CONTAINER_CREDENTIALS_RELATIVE_URI)
 
 die() { printf 'stack: %s\n' "$1" >&2; exit "${2:-1}"; }
 
@@ -29,9 +44,10 @@ need_docker() {
 }
 
 owner_only() {
-  # The owner's figures are his alone: refused under Claude Code and every crew agent, which set CLAUDECODE.
+  # The owner's figures, Cognito mode and claim links are his alone: refused under Claude Code and every crew agent,
+  # which set CLAUDECODE. $1 names what was asked, for the refusal.
   if [[ -n "${CLAUDECODE:-}" || -n "${CLAUDE_CODE_ENTRYPOINT:-}" ]]; then
-    die "--owner is the owner's alone: it is refused inside Claude Code and its agents" 2
+    die "${1:---owner} is the owner's alone: it is refused inside Claude Code and its agents" 2
   fi
 }
 
@@ -50,23 +66,122 @@ owner_up() {
 
 interactive() { [[ -t 0 && -t 1 ]]; }
 
+v5_up() {
+  # household-v5's database is up when a running container mounts its volume; counted as owner_up counts (lesson 49).
+  local listed n
+  listed=$(docker ps --filter "volume=$v5_volume" --format 'container {{.ID}}') ||
+    die "docker ps failed: cannot tell which database is up"
+  n=$(printf '%s\n' "$listed" | grep -c '^container ' || true)
+  [[ "${n:-0}" -gt 0 ]]
+}
+
+no_aws_credentials() {
+  # Stub mode runs with no AWS credential (auth-design §6.4 item 4): each one set is named, never its value.
+  local name found=()
+  for name in "${aws_credentials[@]}"; do
+    if [[ -n "${!name:-}" ]]; then found+=("$name"); fi
+  done
+  if [[ ${#found[@]} -gt 0 ]]; then
+    die "stub mode runs with no AWS credentials: unset ${found[*]}, then run this again" 2
+  fi
+}
+
+cognito_credentials() {
+  # The local api role's credentials for an hour (§6.2), exported for the compose command alone: never shown, never
+  # written by this script. The AWS CLI asks for the owner's MFA code through the mypaisa-dev profile it chains from.
+  local exported key value
+  for key in "${aws_credentials[@]}"; do unset "$key"; done
+  exported=$(aws configure export-credentials --profile "$local_api_profile" --format env-no-export) ||
+    die "could not get the $local_api_profile role's credentials: sign in (aws login), then run this again"
+  while IFS='=' read -r key value; do
+    case "$key" in
+      AWS_ACCESS_KEY_ID | AWS_SECRET_ACCESS_KEY | AWS_SESSION_TOKEN) export "$key=$value" ;;
+    esac
+  done <<<"$exported"
+  [[ -n "${AWS_ACCESS_KEY_ID:-}" && -n "${AWS_SECRET_ACCESS_KEY:-}" && -n "${AWS_SESSION_TOKEN:-}" ]] ||
+    die "the $local_api_profile profile gave no temporary credentials: check ~/.aws/config"
+}
+
+api_mode_is_cognito() {
+  # Whether the running api was started in Cognito mode: docker answers only whether its environment holds exactly
+  # MYPAISA_LOCAL_AUTH=cognito, so nothing else of that environment is read here. Fails closed when docker cannot say.
+  local id said
+  id=$("${compose[@]}" ps -q api) || die "docker compose ps failed: cannot tell the api's sign-in mode"
+  [[ -n "$id" ]] || return 1
+  said=$(docker inspect --format '{{range .Config.Env}}{{if eq . "MYPAISA_LOCAL_AUTH=cognito"}}cognito{{end}}{{end}}' \
+    "$id") || die "docker inspect failed: cannot tell the api's sign-in mode"
+  [[ "$said" == cognito ]]
+}
+
+start() {
+  # Start every service on the volume and in the mode given: $1 the volume, $2 stub or cognito, then compose's flags.
+  export MYPAISA_DB_VOLUME="$1" MYPAISA_LOCAL_AUTH="$2"
+  shift 2
+  "${compose[@]}" "$@" up -d --build --wait --wait-timeout 180
+  printf '\nlocal stack up on %s, sign-in in %s mode: api http://127.0.0.1:8787, traces http://127.0.0.1:16686\n' \
+    "$MYPAISA_DB_VOLUME" "$MYPAISA_LOCAL_AUTH"
+}
+
 cmd="${1:-}"
 shift || true
 case "$cmd" in
   up)
-    need_docker
-    owner="" profiles=()
+    owner="" mode=stub profiles=()
     for a in "$@"; do
       case "$a" in
-        --owner) owner_only; owner="--owner" ;;
+        --owner) owner_only; owner="--owner"; mode=cognito ;;
+        --cognito) owner_only --cognito; mode=cognito ;;
         --images) profiles=(--profile images) ;;
-        *) die "up takes --owner or --images, not $a" ;;
+        *) die "up takes --owner, --cognito or --images, not $a" ;;
       esac
     done
-    export MYPAISA_DB_VOLUME
-    MYPAISA_DB_VOLUME="$(volume_for "$owner")"
-    "${compose[@]}" ${profiles[@]+"${profiles[@]}"} up -d --build --wait --wait-timeout 180
-    printf '\nlocal stack up on %s: api http://127.0.0.1:8787, traces http://127.0.0.1:16686\n' "$MYPAISA_DB_VOLUME"
+    if [[ "$mode" == stub ]]; then no_aws_credentials; fi
+    need_docker
+    if [[ -z "$owner" ]] && owner_up; then
+      die "the owner's own database is up: household-v5's stack would take its place (stack.sh down first)"
+    fi
+    if [[ "$mode" == cognito ]]; then
+      interactive || die "Cognito mode starts only from the owner's own interactive terminal" 2
+      cognito_credentials
+    fi
+    start "$(volume_for "$owner")" "$mode" ${profiles[@]+"${profiles[@]}"}
+    ;;
+  auth)
+    # Fresh credentials for the api in Cognito mode (§6.2): they last an hour, and a claim redeemed after that asks
+    # for this. The api restarts on the database that is up, in Cognito mode; nothing else changes.
+    [[ $# -eq 0 ]] || die "auth takes nothing, not $*" 2
+    owner_only auth
+    interactive || die "auth runs only from the owner's own interactive terminal" 2
+    need_docker
+    api_mode_is_cognito || die "the api is not up in Cognito mode: start it with stack.sh up --cognito or up --owner"
+    cognito_credentials
+    if owner_up; then start "$owner_volume" cognito; else start "$v5_volume" cognito; fi
+    ;;
+  claim)
+    # A member's single-use sign-in link (MA-416, auth-design §3.2, §6.5), on the database that is up.
+    owner_only claim
+    interactive || die "claim runs only from the owner's own interactive terminal" 2
+    owner="" member="" email=""
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --owner) owner="--owner"; shift ;;
+        --email) [[ $# -ge 2 ]] || die "--email takes an address" 2; email="$2"; shift 2 ;;
+        -*) die "claim takes [--owner] <member-id> [--email <address>], not $1" 2 ;;
+        *) [[ -z "$member" ]] || die "claim takes one member id" 2; member="$1"; shift ;;
+      esac
+    done
+    [[ -n "$member" ]] || die "claim takes [--owner] <member-id> [--email <address>]" 2
+    need_docker
+    if [[ -n "$owner" ]]; then
+      owner_up || die "the owner's database is not up: run stack.sh up --owner first"
+    else
+      ! owner_up || die "the owner's own database is up: a claim without --owner is for household-v5's"
+      v5_up || die "household-v5's database is not up: run stack.sh up --cognito first"
+    fi
+    api_mode_is_cognito || die "the api is not in Cognito mode: a claim link is for a Google sign-in (stack.sh up --cognito)"
+    [[ -x "$repo/scripts/seed.sh" ]] || die "scripts/seed.sh is missing or not executable; no link made" 3
+    MYPAISA_DYNAMODB_ENDPOINT=http://127.0.0.1:8000 "$repo/scripts/seed.sh" claim local "$member" \
+      ${email:+--email "$email"}
     ;;
   down)
     need_docker

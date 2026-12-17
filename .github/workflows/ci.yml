@@ -189,7 +189,7 @@ jobs:
   web:
     name: Web
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -203,6 +203,29 @@ jobs:
         run: corepack enable && corepack prepare pnpm@12.16.1 --activate
       - name: Types, lint, format, tests, build and the dependency audit
         run: scripts/web_gates.sh
+      # The web app dev serves (MA-73), on a push to main and on no other event: built again from the lockfile with no
+      # figures flag (the gate's own build carries a canary), checked for the stub sign-in, Google and its shape, and
+      # kept as web-build. The release takes it from this run, as it takes the lambda image's digest (release.py
+      # web-fetch), and installs and builds nothing itself. This job holds contents: read and no role.
+      - name: Build the web app dev serves
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          corepack pnpm@12.16.1 --dir web install --frozen-lockfile
+          corepack pnpm@12.16.1 --dir web build
+          scripts/web_gates.sh --check-stub "$GITHUB_WORKSPACE/web/build"
+          scripts/web_gates.sh --check-csp "$GITHUB_WORKSPACE/web/build"
+          python3 scripts/release.py web-check --build web/build
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-build
+          path: web/build
+          # .well-known/, the association file's folder, is hidden.
+          include-hidden-files: true
+          if-no-files-found: error
+          # A rerun of this job builds and keeps it again, the way back once it has expired.
+          overwrite: true
+          retention-days: 14
 
   ios-shell:
     name: iOS shell

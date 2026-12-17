@@ -1,5 +1,5 @@
-"""The api's composition root (MA-388): the one module of the api that imports the registry and AWS's SDK, as
-`seed/wiring.py` is the seed's (MA-110). `lint-imports` holds that no other module of the api or core does.
+"""The api's composition root (MA-388): the one module of the api that imports the registry, the gateways and AWS's
+SDK, as `seed/wiring.py` is the seed's (MA-110). `lint-imports` holds that no other module of the api or core does.
 
 `build_container` builds the registry's DynamoDB adapters over one client and the clock; it makes the client and calls
 nothing, so building an app reads no table and needs no network. With `Settings.dynamodb_endpoint` set (DynamoDB Local
@@ -7,8 +7,18 @@ on the laptop) the client sends the dummy pair `local`/`local`, so a real profil
 without one it takes the default credential chain and reads no secret. A test, the local app and the parity gate pass
 a `Container` of their own (fakes, or a client of theirs) instead.
 
-No unit of work here until H2 (MA-28): the api writes nothing yet."""
+Sign-in's ports (MA-75, MA-185, MA-416; docs/backend/auth-design.md §5.6): the unit of work and the table's sign-in
+items (the registry's), and Google's signing keys over HTTPS (`gateways/google_keys.py`), always. Cognito's broker, its
+key in SSM and its admin calls only where the settings name a pool, its web client and the key's parameter, all three
+or none (stub mode and the tests that need no Cognito have none, and their sign-in routes answer 503). The admin calls
+run on the laptop only as the local api's role, checked (§6.2); on dev and prod as the api Lambda's own role, which IAM
+holds to its own pool, with no caller to check (MA-266, §7 step 4). Nothing is called here: the key is read from SSM,
+and on the laptop the admin calls' caller checked, by the app at start (`on_start`, `api/app.py`'s lifespan); either
+failing stops the app from starting.
 
+The writes go through `services/records.py`'s write service over `uow`; the api itself writes only sign-in's items."""
+
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -16,8 +26,37 @@ import boto3
 from botocore.config import Config
 
 from mypaisa_agent.core.config import Settings
+from mypaisa_agent.gateways.cognito import CognitoAdmin, CognitoGateway
+from mypaisa_agent.gateways.google_keys import GoogleKeys
+from mypaisa_agent.gateways.ssm import SsmBrokerKey
 from mypaisa_agent.registry.client import DynamoTable
-from mypaisa_agent.registry.records import DynamoHousehold, DynamoKinds, DynamoMembers, DynamoRates, DynamoRecords
+from mypaisa_agent.registry.identity import (
+    DynamoClaimStore,
+    DynamoIdentityIndex,
+    DynamoPasskeyStore,
+    DynamoPreAuthStore,
+    DynamoSessionStore,
+)
+from mypaisa_agent.registry.records import (
+    DynamoHousehold,
+    DynamoKinds,
+    DynamoMembers,
+    DynamoRates,
+    DynamoRecords,
+    DynamoUnitOfWork,
+)
+from mypaisa_agent.repositories.identity import (
+    BrokerKey,
+    ClaimStore,
+    CognitoBroker,
+    IdentityAdmin,
+    IdentityIndex,
+    IdentityUnitOfWork,
+    PasskeyStore,
+    PreAuthStore,
+    ProviderKeys,
+    SessionStore,
+)
 from mypaisa_agent.repositories.probes import ReadinessProbe
 from mypaisa_agent.repositories.records import (
     Clock,
@@ -30,15 +69,25 @@ from mypaisa_agent.repositories.records import (
 from mypaisa_agent.repositories.system import SystemClock
 
 if TYPE_CHECKING:
+    from mypy_boto3_cognito_idp import CognitoIdentityProviderClient
     from mypy_boto3_dynamodb import DynamoDBClient
+    from mypy_boto3_ssm import SSMClient
+    from mypy_boto3_sts import STSClient
 
 LOCAL_KEY = "local"  # DynamoDB Local takes any pair; this one is never a credential (MA-387)
 TIMEOUTS = Config(connect_timeout=2, read_timeout=5, retries={"max_attempts": 3, "mode": "standard"})
+COGNITO_TOGETHER = "cognito_pool_id, cognito_web_client_id and broker_key_param are set together, or none of them"
+
+type StartStep = Callable[[], Awaitable[None]]
 
 
 @dataclass(frozen=True, slots=True)
 class Container:
-    """Every port the api's services read through, and the readiness probes `/v1/health/ready` asks."""
+    """Every port the api's services read and write through, and the readiness probes `/v1/health/ready` asks.
+
+    `broker`, `broker_key` and `identity_admin` are `None` where sign-in has no Cognito (stub mode, a test that needs
+    none); the sign-in routes then answer 503 `sign_in_unavailable`. `on_start` is what the app runs once as it starts
+    (reading the broker key, checking the admin calls' caller), in order; a step that fails stops the start."""
 
     records: RecordRepository
     kinds: KindRepository
@@ -46,7 +95,18 @@ class Container:
     household: HouseholdRepository
     rates: RatesRepository
     clock: Clock
+    uow: IdentityUnitOfWork
+    identities: IdentityIndex
+    preauth: PreAuthStore
+    sessions: SessionStore
+    passkeys: PasskeyStore
+    claims: ClaimStore
+    google_keys: ProviderKeys
+    broker: CognitoBroker | None = None
+    broker_key: BrokerKey | None = None
+    identity_admin: IdentityAdmin | None = None
     probes: tuple[ReadinessProbe, ...] = ()
+    on_start: tuple[StartStep, ...] = ()
 
 
 def dynamodb_client(settings: Settings) -> DynamoDBClient:
@@ -66,12 +126,50 @@ def dynamodb_client(settings: Settings) -> DynamoDBClient:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class CognitoPorts:
+    """Cognito's three ports, as `cognito_ports` makes them, and what the app runs at start for them."""
+
+    broker: CognitoBroker
+    broker_key: BrokerKey
+    identity_admin: IdentityAdmin
+    on_start: tuple[StartStep, ...]
+
+
+def cognito_ports(settings: Settings) -> CognitoPorts | None:
+    """The broker over the pool's web client, the broker key from SSM and the admin calls: on the laptop as the local
+    api's role, its caller checked at start (§6.2); on dev and prod as the process's own role, the api Lambda's
+    (MA-266). Each is over a client made with the default chain in `settings.aws_region` and never called here; `None`
+    where the settings name no pool. A pool, client or key named without the other two is a `ValueError`: the app does
+    not start half set up."""
+    named = (settings.cognito_pool_id, settings.cognito_web_client_id, settings.broker_key_param)
+    if all(v is None for v in named):
+        return None
+    pool_id, client_id, key_param = named
+    if pool_id is None or client_id is None or key_param is None:
+        raise ValueError(COGNITO_TOGETHER)
+    make = boto3.client  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+    cognito: CognitoIdentityProviderClient = make("cognito-idp", region_name=settings.aws_region, config=TIMEOUTS)
+    ssm: SSMClient = make("ssm", region_name=settings.aws_region, config=TIMEOUTS)
+    key = SsmBrokerKey(ssm, key_param)
+    start: tuple[StartStep, ...] = (key.load,)
+    if settings.environment == "local":
+        sts: STSClient = make("sts", region_name=settings.aws_region, config=TIMEOUTS)
+        admin = CognitoAdmin(cognito, sts, pool_id=pool_id)
+        start = (*start, admin.check_caller)
+    else:
+        admin = CognitoAdmin(cognito, None, pool_id=pool_id)
+    broker = CognitoGateway(cognito, pool_id=pool_id, client_id=client_id)
+    return CognitoPorts(broker=broker, broker_key=key, identity_admin=admin, on_start=start)
+
+
 def build_container(
     settings: Settings, *, dynamodb: DynamoDBClient | None = None, clock: Clock | None = None
 ) -> Container:
-    """The registry's adapters over `dynamodb` (or a client made from the settings) on `settings.table`, and `clock`
-    (or the system's)."""
+    """The registry's adapters over `dynamodb` (or a client made from the settings) on `settings.table`, Google's keys,
+    Cognito's ports where the settings name a pool, and `clock` (or the system's)."""
     table = DynamoTable(dynamodb or dynamodb_client(settings), settings.table)
+    cognito = cognito_ports(settings)
     return Container(
         records=DynamoRecords(table),
         kinds=DynamoKinds(table),
@@ -79,4 +177,15 @@ def build_container(
         household=DynamoHousehold(table),
         rates=DynamoRates(table),
         clock=clock or SystemClock(),
+        uow=DynamoUnitOfWork(table),
+        identities=DynamoIdentityIndex(table),
+        preauth=DynamoPreAuthStore(table),
+        sessions=DynamoSessionStore(table),
+        passkeys=DynamoPasskeyStore(table),
+        claims=DynamoClaimStore(table),
+        google_keys=GoogleKeys(),
+        broker=None if cognito is None else cognito.broker,
+        broker_key=None if cognito is None else cognito.broker_key,
+        identity_admin=None if cognito is None else cognito.identity_admin,
+        on_start=() if cognito is None else cognito.on_start,
     )

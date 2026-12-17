@@ -167,6 +167,59 @@
         "title": "AssetsSummary",
         "type": "object"
       },
+      "AuthConfig": {
+        "description": "The ways to sign in offered here, and Google's web client id (public, OQ-5). Apple is hidden until MA-162.",
+        "properties": {
+          "google_client_id": {
+            "title": "Google Client Id",
+            "type": "string"
+          },
+          "providers": {
+            "items": {
+              "enum": [
+                "google",
+                "passkey",
+                "apple"
+              ],
+              "type": "string"
+            },
+            "title": "Providers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "providers",
+          "google_client_id"
+        ],
+        "title": "AuthConfig",
+        "type": "object"
+      },
+      "AuthenticatorSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "requireResidentKey": {
+            "title": "Requireresidentkey",
+            "type": "boolean"
+          },
+          "residentKey": {
+            "const": "required",
+            "title": "Residentkey",
+            "type": "string"
+          },
+          "userVerification": {
+            "const": "required",
+            "title": "Userverification",
+            "type": "string"
+          }
+        },
+        "required": [
+          "residentKey",
+          "requireResidentKey",
+          "userVerification"
+        ],
+        "title": "AuthenticatorSelection",
+        "type": "object"
+      },
       "AxisTick": {
         "properties": {
           "at": {
@@ -386,6 +439,168 @@
         "title": "Chip",
         "type": "object"
       },
+      "ClaimPeekIn": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "ClaimPeekIn",
+        "type": "object"
+      },
+      "ClaimPeekOut": {
+        "description": "Whose a claim link is, the address Google's button is hinted with, and when the link stops working.",
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "login_hint": {
+            "title": "Login Hint",
+            "type": "string"
+          },
+          "member_name": {
+            "title": "Member Name",
+            "type": "string"
+          },
+          "owner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Name"
+          }
+        },
+        "required": [
+          "member_name",
+          "login_hint",
+          "expires_at"
+        ],
+        "title": "ClaimPeekOut",
+        "type": "object"
+      },
+      "CreationOptions": {
+        "additionalProperties": false,
+        "description": "`PublicKeyCredentialCreationOptionsJSON` (\u00a73.3 step 2).",
+        "properties": {
+          "attestation": {
+            "const": "none",
+            "title": "Attestation",
+            "type": "string"
+          },
+          "authenticatorSelection": {
+            "$ref": "#/components/schemas/AuthenticatorSelection"
+          },
+          "challenge": {
+            "title": "Challenge",
+            "type": "string"
+          },
+          "excludeCredentials": {
+            "items": {
+              "$ref": "#/components/schemas/CredentialDescriptor"
+            },
+            "title": "Excludecredentials",
+            "type": "array"
+          },
+          "pubKeyCredParams": {
+            "items": {
+              "$ref": "#/components/schemas/CredentialParameter"
+            },
+            "title": "Pubkeycredparams",
+            "type": "array"
+          },
+          "rp": {
+            "$ref": "#/components/schemas/RelyingParty"
+          },
+          "timeout": {
+            "title": "Timeout",
+            "type": "integer"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserEntity"
+          }
+        },
+        "required": [
+          "rp",
+          "user",
+          "challenge",
+          "pubKeyCredParams",
+          "timeout",
+          "excludeCredentials",
+          "authenticatorSelection",
+          "attestation"
+        ],
+        "title": "CreationOptions",
+        "type": "object"
+      },
+      "CredentialDescriptor": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "public-key",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "CredentialDescriptor",
+        "type": "object"
+      },
+      "CredentialIn": {
+        "additionalProperties": false,
+        "description": "A passkey's `AuthenticationResponseJSON` or `RegistrationResponseJSON`, as `@simplewebauthn/browser` makes it.",
+        "properties": {
+          "credential": {
+            "additionalProperties": true,
+            "title": "Credential",
+            "type": "object"
+          }
+        },
+        "required": [
+          "credential"
+        ],
+        "title": "CredentialIn",
+        "type": "object"
+      },
+      "CredentialParameter": {
+        "additionalProperties": false,
+        "properties": {
+          "alg": {
+            "title": "Alg",
+            "type": "integer"
+          },
+          "type": {
+            "const": "public-key",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "alg"
+        ],
+        "title": "CredentialParameter",
+        "type": "object"
+      },
       "DatedChip": {
         "properties": {
           "text": {
@@ -534,6 +749,13 @@
           "items"
         ],
         "title": "DuePart",
+        "type": "object"
+      },
+      "EmptyIn": {
+        "additionalProperties": false,
+        "description": "`{}`: the options routes take no fields.",
+        "properties": {},
+        "title": "EmptyIn",
         "type": "object"
       },
       "Environment": {
@@ -757,6 +979,35 @@
           "count"
         ],
         "title": "FilterOption",
+        "type": "object"
+      },
+      "GoogleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "claim": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim"
+          },
+          "id_token": {
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Id Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_token"
+        ],
+        "title": "GoogleIn",
         "type": "object"
       },
       "GroupRest": {
@@ -1480,6 +1731,38 @@
         "title": "NoMatch",
         "type": "object"
       },
+      "NonceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "purpose": {
+            "enum": [
+              "google_sign_in",
+              "claim"
+            ],
+            "maxLength": 32,
+            "title": "Purpose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "purpose"
+        ],
+        "title": "NonceIn",
+        "type": "object"
+      },
+      "NonceOut": {
+        "properties": {
+          "nonce": {
+            "title": "Nonce",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nonce"
+        ],
+        "title": "NonceOut",
+        "type": "object"
+      },
       "Overview": {
         "description": "Home's Overview (GET /v1/overview). `masked` is present, and true, only when the api masked it for a viewer.",
         "properties": {
@@ -1746,6 +2029,20 @@
             "$ref": "#/components/schemas/OwnOwePart"
           }
         ]
+      },
+      "PasskeysOut": {
+        "description": "How many passkeys the member has, the new one included.",
+        "properties": {
+          "passkeys": {
+            "title": "Passkeys",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "passkeys"
+        ],
+        "title": "PasskeysOut",
+        "type": "object"
       },
       "PerPound": {
         "description": "Units of each currency to \u00a31, as decimal strings: GBP \"1\", INR \"110.18\", USD \"1.2485\", EUR \"1.17\".",
@@ -2084,6 +2381,64 @@
         "title": "RecordTo",
         "type": "object"
       },
+      "RelyingParty": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "id"
+        ],
+        "title": "RelyingParty",
+        "type": "object"
+      },
+      "RequestOptions": {
+        "additionalProperties": false,
+        "description": "`PublicKeyCredentialRequestOptionsJSON` (\u00a73.4 step 1): an empty `allowCredentials` asks for a discoverable\ncredential.",
+        "properties": {
+          "allowCredentials": {
+            "items": {
+              "$ref": "#/components/schemas/CredentialDescriptor"
+            },
+            "title": "Allowcredentials",
+            "type": "array"
+          },
+          "challenge": {
+            "title": "Challenge",
+            "type": "string"
+          },
+          "rpId": {
+            "title": "Rpid",
+            "type": "string"
+          },
+          "timeout": {
+            "title": "Timeout",
+            "type": "integer"
+          },
+          "userVerification": {
+            "const": "required",
+            "title": "Userverification",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge",
+          "timeout",
+          "rpId",
+          "allowCredentials",
+          "userVerification"
+        ],
+        "title": "RequestOptions",
+        "type": "object"
+      },
       "RingPart": {
         "properties": {
           "alt": {
@@ -2314,6 +2669,31 @@
           "href"
         ],
         "title": "ShowAll",
+        "type": "object"
+      },
+      "SignOutIn": {
+        "description": "`{everywhere: boolean}`: this browser alone, or every session of the member (\u00a73.6, \u00a73.7).",
+        "properties": {
+          "everywhere": {
+            "default": false,
+            "title": "Everywhere",
+            "type": "boolean"
+          }
+        },
+        "title": "SignOutIn",
+        "type": "object"
+      },
+      "SignedInOut": {
+        "description": "Who is now signed in (\u00a73.1 step 10).",
+        "properties": {
+          "me": {
+            "$ref": "#/components/schemas/MemberOut"
+          }
+        },
+        "required": [
+          "me"
+        ],
+        "title": "SignedInOut",
         "type": "object"
       },
       "SingleSection": {
@@ -2620,6 +3000,30 @@
           "text"
         ],
         "title": "TextPart",
+        "type": "object"
+      },
+      "UserEntity": {
+        "additionalProperties": false,
+        "properties": {
+          "displayName": {
+            "title": "Displayname",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "displayName"
+        ],
+        "title": "UserEntity",
         "type": "object"
       },
       "ValidationError": {
@@ -3164,6 +3568,456 @@
         "summary": "One asset's sheet, with its XIRR and how it was worked out, in a currency",
         "tags": [
           "assets"
+        ]
+      }
+    },
+    "/v1/auth/claims/peek": {
+      "post": {
+        "operationId": "peek_claim_v1_auth_claims_peek_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimPeekIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimPeekOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Not from MyPaisa's own page (origin_refused)"
+          },
+          "404": {
+            "description": "No claim link has that token (claim_unknown)"
+          },
+          "410": {
+            "description": "The claim link was used (claim_used) or has expired (claim_expired)"
+          },
+          "415": {
+            "description": "Not sent as application/json (unsupported_media)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable)"
+          }
+        },
+        "summary": "Whose a claim link is, before signing in with it",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/config": {
+      "get": {
+        "operationId": "config_v1_auth_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "description": "Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable)"
+          }
+        },
+        "summary": "The ways to sign in here, and Google's web client id",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/google": {
+      "post": {
+        "operationId": "google_v1_auth_google_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedInOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "The proof does not hold (proof_refused), or the account or passkey is linked to no one here (not_linked)"
+          },
+          "403": {
+            "description": "Not from MyPaisa's own page (origin_refused), a paused member (paused), or, for a claim, a Google account the link was not made for (claim_wrong_account)"
+          },
+          "404": {
+            "description": "No claim link has that token (claim_unknown)"
+          },
+          "409": {
+            "description": "The Google account holds another member here (already_linked), or the member is linked already (member_already_linked)"
+          },
+          "410": {
+            "description": "The claim link was used (claim_used) or has expired (claim_expired)"
+          },
+          "415": {
+            "description": "Not sent as application/json (unsupported_media)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable)"
+          }
+        },
+        "summary": "Sign in with Google's ID token, or redeem a claim link with it",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/nonce": {
+      "post": {
+        "operationId": "nonce_v1_auth_nonce_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NonceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NonceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "A purpose that is not google_sign_in or claim (invalid)"
+          },
+          "403": {
+            "description": "Not from MyPaisa's own page (origin_refused)"
+          },
+          "415": {
+            "description": "Not sent as application/json (unsupported_media)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable)"
+          }
+        },
+        "summary": "A nonce for Google's button, kept against this browser's pre-auth cookie",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/passkey": {
+      "post": {
+        "operationId": "passkey_v1_auth_passkey_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredentialIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedInOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "The proof does not hold (proof_refused), or the account or passkey is linked to no one here (not_linked)"
+          },
+          "403": {
+            "description": "Not from MyPaisa's own page (origin_refused), or a paused member (paused)"
+          },
+          "415": {
+            "description": "Not sent as application/json (unsupported_media)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable)"
+          }
+        },
+        "summary": "Sign in with a passkey",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/passkey/options": {
+      "post": {
+        "operationId": "passkey_options_v1_auth_passkey_options_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Not from MyPaisa's own page (origin_refused)"
+          },
+          "415": {
+            "description": "Not sent as application/json (unsupported_media)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable)"
+          }
+        },
+        "summary": "Options for signing in with a passkey, kept against this browser's pre-auth cookie",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/passkey/register": {
+      "post": {
+        "operationId": "register_v1_auth_passkey_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredentialIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeysOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The new passkey does not hold (proof_refused)"
+          },
+          "401": {
+            "description": "No session (unauthenticated), one that has ended (session_ended), or one older than 10 minutes (sign_in_again)"
+          },
+          "403": {
+            "description": "Not from MyPaisa's own page (origin_refused), or a paused member (paused)"
+          },
+          "409": {
+            "description": "That passkey is registered already (passkey_known)"
+          },
+          "415": {
+            "description": "Not sent as application/json (unsupported_media)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable)"
+          }
+        },
+        "summary": "Add the passkey the browser made",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/passkey/register/options": {
+      "post": {
+        "operationId": "register_options_v1_auth_passkey_register_options_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No session (unauthenticated), one that has ended (session_ended), or one older than 10 minutes (sign_in_again)"
+          },
+          "403": {
+            "description": "Not from MyPaisa's own page (origin_refused), or a paused member (paused)"
+          },
+          "415": {
+            "description": "Not sent as application/json (unsupported_media)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable)"
+          }
+        },
+        "summary": "Options for adding a passkey, for a member signed in in the last 10 minutes",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/sign-out": {
+      "post": {
+        "operationId": "sign_out_v1_auth_sign_out_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignOutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Not from MyPaisa's own page (origin_refused)"
+          },
+          "415": {
+            "description": "Not sent as application/json (unsupported_media)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign out of this browser, or everywhere; always 204, with the session cookie cleared",
+        "tags": [
+          "auth"
         ]
       }
     },

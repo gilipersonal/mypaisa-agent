@@ -66,12 +66,26 @@ module "mypaisa" {
   # with the broker triggers (MA-231, MA-347).
   owns_account_observability = true
   probe                      = false
+  # The probe's errors alarm stays one release, out of the composite, so the composite drops it before it goes
+  # (MA-423); MA-424 removes this line.
+  retired_alarms = ["probe"]
 
   # Sign-in (auth-design.md §4, MA-109): dev's own pool, mypaisa-dev-users, and the laptop's, mypaisa-local-users
   # (Arun, 13 Dec 2026, OQ-1). Each pool's broker trigger joins the functions, for its log group and its alarms.
   cognito_pools       = ["dev", "local"]
   lambda_image_digest = var.lambda_image_digest
   functions           = ["api", "agent", "sender", "worker", "stream", "auth", "auth-local"]
+
+  # Dev serves the web app (auth-design.md §7 step 4; MA-266, MA-144, MA-73): the api Lambda behind its REST API on
+  # api-dev, and CloudFront on dashboard-dev with /v1/* to the api, so the web app and the api share one origin
+  # (OQ-2). The zone and the certificate are the wealth tracker's, looked up by name (ARCHITECTURE §17.2). The Google
+  # web client's id is public and lives in reviewed code (OQ-5): dev's "MyPaisa dev web" (MA-143), the same id as
+  # scripts/local/config.py's GOOGLE_WEB_CLIENT_ID.
+  web_hosting          = true
+  zone_name            = "mypaisapp.com"
+  dashboard_host       = "dashboard-dev.mypaisapp.com"
+  api_host             = "api-dev.mypaisapp.com"
+  google_web_client_id = "568205030327-6qcsauvfdarl0v2ia1a1n6169cv2ktql.apps.googleusercontent.com"
 }
 
 # X-Ray made aws/spans on dev's first span (24 Nov 2026, MA-231); the module holds its 30 days from here on.
@@ -106,4 +120,24 @@ output "cognito_pools" {
 
 output "local_api_role_arn" {
   value = module.mypaisa.local_api_role_arn
+}
+
+output "site_bucket" {
+  value = module.mypaisa.site_bucket
+}
+
+output "site_distribution_id" {
+  value = module.mypaisa.site_distribution_id
+}
+
+output "dashboard_url" {
+  value = module.mypaisa.dashboard_url
+}
+
+output "api_url" {
+  value = module.mypaisa.api_url
+}
+
+output "api_function_name" {
+  value = module.mypaisa.api_function_name
 }

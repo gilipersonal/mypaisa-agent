@@ -1,19 +1,53 @@
-"""In-memory stand-ins for the repository ports, so a service is tested with no AWS."""
+"""In-memory stand-ins for the repository ports, so a service is tested with no AWS; and, for sign-in (MA-185), the
+proofs a browser brings, made in the test: Google's ID tokens signed by an RSA key made here (`FakeGoogle`), and a
+passkey authenticator in software (`SoftAuthenticator`). Nothing here reaches AWS, Google or the network."""
 
 import asyncio
+import hashlib
+import json
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-from typing import Any
+from typing import Any, TypedDict, cast
 
+import jwt
 from botocore.exceptions import ClientError
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from pydantic import SecretStr
+from webauthn.helpers import encode_cbor
 
-from mypaisa_agent.core.errors import ConflictError, DuplicateIdempotencyKeyError, OptimisticLockError
+from mypaisa_agent.core.errors import (
+    AlreadyLinkedError,
+    ClaimUsedError,
+    ConflictError,
+    DuplicateIdempotencyKeyError,
+    MemberAlreadyLinkedError,
+    OptimisticLockError,
+    PasskeyKnownError,
+    ProofRefusedError,
+)
 from mypaisa_agent.domain.audit import AuditEvent
 from mypaisa_agent.domain.household import HouseholdSettings
+from mypaisa_agent.domain.identity import (
+    Anchor,
+    BrokerAnswer,
+    BrokerChallenge,
+    Claim,
+    CognitoTokens,
+    IdentityLink,
+    Issuer,
+    Passkey,
+    Provider,
+    Purpose,
+    Session,
+)
 from mypaisa_agent.domain.kinds import TRANSACTIONS, AttrValue, EventType, KindSpec
 from mypaisa_agent.domain.members import Member
 from mypaisa_agent.domain.rates import DayRates
 from mypaisa_agent.domain.records import Event, Record, RecordState
+from mypaisa_agent.identity import broker
+from mypaisa_agent.identity.secrets import b64url_bytes, b64url_text
 from mypaisa_agent.registry import keys
 from mypaisa_agent.registry.pagination import CursorCodec
 from mypaisa_agent.repositories.records import DEFAULT_PAGE, Change, EventPage
@@ -90,11 +124,25 @@ class FakeHousehold:
     rates: dict[date, DayRates] = field(default_factory=dict[date, DayRates])  # each FX#<day> item (MA-388)
 
 
+@dataclass(frozen=True, slots=True)
+class FakePreAuth:
+    """A `PREAUTH#<hash>` / purpose item: the hash it holds, and until when (auth-design §5.2)."""
+
+    value_hash: str
+    until: datetime
+
+
 @dataclass
 class FakeStore:
-    """Every household's items, kept apart by household as the table keeps them apart by partition."""
+    """Every household's items, kept apart by household as the table keeps them apart by partition; and sign-in's
+    items, which live outside any household's partition (auth-design §5.2), each by its own key."""
 
     households: dict[str, FakeHousehold] = field(default_factory=dict[str, FakeHousehold])
+    links: dict[tuple[str, str], IdentityLink] = field(default_factory=dict[tuple[str, str], IdentityLink])
+    preauth: dict[tuple[str, Purpose], FakePreAuth] = field(default_factory=dict[tuple[str, Purpose], FakePreAuth])
+    sessions: dict[str, Session] = field(default_factory=dict[str, Session])
+    passkeys: dict[str, Passkey] = field(default_factory=dict[str, Passkey])
+    claims: dict[str, Claim] = field(default_factory=dict[str, Claim])
 
     def of(self, portfolio_id: str) -> FakeHousehold:
         return self.households.setdefault(portfolio_id, FakeHousehold())
@@ -405,6 +453,458 @@ class FakeUnitOfWork:
         household.requests[change.idempotency_key] = change
         household.audit.append(audit)
 
+    # ---------- sign-in's writes (repositories/identity.py's IdentityUnitOfWork, MA-185) ----------
+
+    def _done(self, household: FakeHousehold, audit: AuditEvent, change: Change) -> None:
+        household.requests[change.idempotency_key] = change
+        household.audit.append(audit)
+
+    async def make_claim(self, portfolio_id: str, *, claim: Claim, audit: AuditEvent, change: Change) -> None:
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        if claim.token_hash in self.store.claims:
+            msg = "The item already exists."
+            raise ConflictError(msg)
+        self.store.claims[claim.token_hash] = claim
+        self._done(household, audit, change)
+
+    async def link_identity(
+        self, portfolio_id: str, *, claim: Claim, link: IdentityLink, audit: AuditEvent, change: Change
+    ) -> None:
+        """Refuses as the table's conditions do, in the order the transaction lists its items: the claim, the two
+        links, the member."""
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        stored = self.store.claims.get(claim.token_hash)
+        if stored is None or stored.used or stored.expires_at <= change.at:
+            msg = "That claim link was used already."
+            raise ClaimUsedError(msg)
+        twin = link.twin
+        if any((k.issuer, k.subject) in self.store.links for k in (link, twin)):
+            msg = "That account already holds another member here."
+            raise AlreadyLinkedError(msg)
+        sub = "google_sub" if link.provider is Provider.GOOGLE else "apple_sub"
+        member = household.members.get(link.member_id)
+        if member is None or getattr(member, sub) is not None:
+            msg = "That member is already linked."
+            raise MemberAlreadyLinkedError(msg)
+        self.store.claims[claim.token_hash] = claim
+        for k in (link, twin):
+            self.store.links[k.issuer, k.subject] = k
+        update = {sub: link.subject, "cognito_username": link.cognito_username, "linked_at": link.linked_at}
+        household.members[member.member_id] = Member.model_validate({**member.model_dump(), **update})
+        self._done(household, audit, change)
+
+    async def record_sign_in(
+        self, portfolio_id: str, *, session: Session, passkey: Passkey | None, audit: AuditEvent, change: Change
+    ) -> None:
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        if session.session_hash in self.store.sessions:
+            msg = "The item already exists."
+            raise ConflictError(msg)
+        if passkey is not None and passkey.credential_hash not in self.store.passkeys:
+            msg = "The passkey changed since it was read."
+            raise OptimisticLockError(msg)
+        self.store.sessions[session.session_hash] = session
+        if passkey is not None:
+            self.store.passkeys[passkey.credential_hash] = passkey
+        self._done(household, audit, change)
+
+    async def record_sign_out(self, portfolio_id: str, *, session_hash: str, audit: AuditEvent, change: Change) -> None:
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        self.store.sessions.pop(session_hash, None)
+        self._done(household, audit, change)
+
+    async def end_sessions(  # noqa: PLR0913 - the port's own parameters
+        self,
+        portfolio_id: str,
+        *,
+        member_id: str,
+        epoch: datetime,
+        session_hash: str | None,
+        audit: AuditEvent,
+        change: Change,
+    ) -> None:
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        member = household.members.get(member_id)
+        if member is None:
+            msg = "The member changed since it was read."
+            raise OptimisticLockError(msg)
+        household.members[member_id] = Member.model_validate({**member.model_dump(), "session_epoch": epoch})
+        if session_hash is not None:
+            self.store.sessions.pop(session_hash, None)
+        self._done(household, audit, change)
+
+    async def add_passkey(
+        self,
+        portfolio_id: str,
+        *,
+        passkey: Passkey,
+        webauthn_handle: str | None,
+        audit: AuditEvent,
+        change: Change,
+    ) -> None:
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        if passkey.credential_hash in self.store.passkeys:
+            msg = "That passkey is already registered."
+            raise PasskeyKnownError(msg)
+        member = household.members.get(passkey.member_id)
+        if webauthn_handle is not None and (member is None or member.webauthn_handle is not None):
+            msg = "The member changed since it was read."
+            raise OptimisticLockError(msg)
+        self.store.passkeys[passkey.credential_hash] = passkey
+        if webauthn_handle is not None and member is not None:
+            update = {"webauthn_handle": webauthn_handle}
+            household.members[member.member_id] = Member.model_validate({**member.model_dump(), **update})
+        self._done(household, audit, change)
+
+
+# ---------- the sign-in ports (MA-185, repositories/identity.py): the table's items over the same store ----------
+
+
+@dataclass
+class FakeIdentityIndex:
+    store: FakeStore
+
+    async def by_subject(self, issuer: str, subject: str) -> IdentityLink | None:
+        return self.store.links.get((issuer, subject))
+
+    async def by_cognito(self, username: str) -> IdentityLink | None:
+        return self.store.links.get((Issuer.COGNITO, username))
+
+
+@dataclass
+class FakePreAuthStore:
+    """Issues each value once and consumes it once, as the table's conditional delete does: only the value it holds,
+    only before its `until`."""
+
+    store: FakeStore
+
+    async def issue(self, pre_id_hash: str, purpose: Purpose, value_hash: str, until: datetime) -> None:
+        if (pre_id_hash, purpose) in self.store.preauth:
+            msg = "The item already exists."
+            raise ConflictError(msg)
+        self.store.preauth[pre_id_hash, purpose] = FakePreAuth(value_hash, until)
+
+    async def consume(self, pre_id_hash: str, purpose: Purpose, value_hash: str, now: datetime) -> bool:
+        held = self.store.preauth.get((pre_id_hash, purpose))
+        if held is None or held.value_hash != value_hash or now >= held.until:
+            return False
+        del self.store.preauth[pre_id_hash, purpose]
+        return True
+
+
+@dataclass
+class FakeSessionStore:
+    store: FakeStore
+    touched: list[str] = field(default_factory=list[str])
+
+    async def get(self, session_hash: str) -> Session | None:
+        return self.store.sessions.get(session_hash)
+
+    async def touch(self, session_hash: str, seen: datetime, idle_until: datetime) -> None:
+        """Only a session that still exists: one signed out meanwhile stays gone."""
+        session = self.store.sessions.get(session_hash)
+        if session is None:
+            return
+        self.touched.append(session_hash)
+        update = {"last_seen_at": seen, "idle_until": idle_until}
+        self.store.sessions[session_hash] = Session.model_validate({**session.model_dump(), **update})
+
+
+@dataclass
+class FakePasskeyStore:
+    store: FakeStore
+
+    async def get(self, credential_hash: str) -> Passkey | None:
+        return self.store.passkeys.get(credential_hash)
+
+    async def of_member(self, portfolio_id: str, member_id: str) -> tuple[Passkey, ...]:
+        found = [p for p in self.store.passkeys.values() if (p.portfolio_id, p.member_id) == (portfolio_id, member_id)]
+        return tuple(sorted(found, key=lambda p: p.credential_hash))
+
+
+@dataclass
+class FakeClaimStore:
+    store: FakeStore
+
+    async def get(self, token_hash: str) -> Claim | None:
+        return self.store.claims.get(token_hash)
+
+
+# ---------- the gateways' ports: Cognito's pool, its broker key, Google's keys ----------
+
+FAKE_POOL_ID = "us-east-1_FakePool1"
+FAKE_CLIENT_ID = "fakewebclient1"
+FAKE_BROKER_KEY = b"k" * 32
+
+
+@dataclass
+class FakePool:
+    """One Cognito user pool's users, by username, each with its immutable anchor: shared by the broker and the admin
+    fakes, as one pool is behind both."""
+
+    users: dict[str, Anchor] = field(default_factory=dict[str, Anchor])
+
+
+@dataclass
+class FakeBrokerKey:
+    key: bytes = FAKE_BROKER_KEY
+
+    def mac(self, message: bytes) -> bytes:
+        return broker.digest(self.key, message)
+
+
+@dataclass
+class FakeCognitoBroker:
+    """Cognito's custom auth, as the broker's triggers answer it (auth-design §4.3): `start` issues a fresh C for a
+    session; `answer` issues tokens only once per session, only for a user in the pool whose anchor is the answer's
+    subject, and only for the MAC the pool's key makes over this pool, client, username and C. Anything else is a
+    `ProofRefusedError`. `fails` stands in for Cognito out of reach."""
+
+    pool: FakePool
+    key: bytes = FAKE_BROKER_KEY
+    pool_id: str = FAKE_POOL_ID
+    client_id: str = FAKE_CLIENT_ID
+    fails: Exception | None = None
+    started: list[str] = field(default_factory=list[str])
+    answered: list[BrokerAnswer] = field(default_factory=list[BrokerAnswer])
+    revoked: list[str] = field(default_factory=list[str])
+    _spent: set[str] = field(default_factory=set[str])
+
+    async def start(self, username: str) -> BrokerChallenge:
+        if self.fails is not None:
+            raise self.fails
+        self.started.append(username)
+        n = len(self.started)
+        return BrokerChallenge(
+            pool_id=self.pool_id,
+            client_id=self.client_id,
+            username=username,
+            session=SecretStr(f"cognito-session-{n}"),
+            challenge=broker.new_challenge(),
+        )
+
+    async def answer(self, challenge: BrokerChallenge, answer: BrokerAnswer) -> CognitoTokens:
+        if self.fails is not None:
+            raise self.fails
+        self.answered.append(answer)
+        session = challenge.session.get_secret_value()
+        anchor = self.pool.users.get(challenge.username)
+        text = broker.message(
+            pool_id=self.pool_id,
+            client_id=self.client_id,
+            username=challenge.username,
+            challenge=challenge.challenge,
+            provider=answer.provider.value,
+            subject=answer.subject,
+        )
+        right = broker.digest(self.key, text) == answer.mac
+        if session in self._spent or anchor is None or anchor.subject != answer.subject or not right:
+            self._spent.add(session)
+            msg = "Cognito refused the answer."
+            raise ProofRefusedError(msg)
+        self._spent.add(session)
+        n = len(self.answered)
+        return CognitoTokens(
+            id_token=SecretStr(f"id-{n}"),
+            access_token=SecretStr(f"access-{n}"),
+            refresh_token=SecretStr(f"refresh-{n}"),
+        )
+
+    async def revoke(self, refresh_token: SecretStr) -> None:
+        if self.fails is not None:
+            raise self.fails
+        self.revoked.append(refresh_token.get_secret_value())
+
+
+@dataclass
+class FakeIdentityAdmin:
+    """Cognito's admin calls over the same pool: makes a user with its anchor, or checks the anchor of one that exists;
+    another anchor is a `ProofRefusedError`."""
+
+    pool: FakePool
+    fails: Exception | None = None
+    ensured: list[str] = field(default_factory=list[str])
+
+    async def ensure_user(self, username: str, anchor: Anchor) -> None:
+        if self.fails is not None:
+            raise self.fails
+        self.ensured.append(username)
+        held = self.pool.users.setdefault(username, anchor)
+        if held != anchor:
+            msg = "That Cognito user has another anchor."
+            raise ProofRefusedError(msg)
+
+
+@dataclass
+class FakeProviderKeys:
+    """A provider's signing keys, as PEM, by issuer and `kid`: an unknown one is a `ProofRefusedError`, and `fails`
+    stands in for the JWKS out of reach."""
+
+    keys: dict[tuple[str, str], bytes] = field(default_factory=dict[tuple[str, str], bytes])
+    fails: Exception | None = None
+    asked: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
+
+    async def signing_key(self, issuer: str, kid: str) -> bytes:
+        if self.fails is not None:
+            raise self.fails
+        self.asked.append((issuer, kid))
+        key = self.keys.get((issuer, kid))
+        if key is None:
+            msg = "No such signing key."
+            raise ProofRefusedError(msg)
+        return key
+
+
+class SignInFakes(TypedDict):
+    """Every sign-in port a `Container` takes that is not Cognito's, over one store (MA-185, `api/container.py`):
+    `Container(..., **sign_in_fakes(store))`."""
+
+    uow: FakeUnitOfWork
+    identities: FakeIdentityIndex
+    preauth: FakePreAuthStore
+    sessions: FakeSessionStore
+    passkeys: FakePasskeyStore
+    claims: FakeClaimStore
+    google_keys: FakeProviderKeys
+
+
+def sign_in_fakes(store: FakeStore, google_keys: FakeProviderKeys | None = None) -> SignInFakes:
+    return SignInFakes(
+        uow=FakeUnitOfWork(store),
+        identities=FakeIdentityIndex(store),
+        preauth=FakePreAuthStore(store),
+        sessions=FakeSessionStore(store),
+        passkeys=FakePasskeyStore(store),
+        claims=FakeClaimStore(store),
+        google_keys=google_keys or FakeProviderKeys(),
+    )
+
+
+# ---------- the proofs a browser brings (MA-185): made here, never Google's or a device's ----------
+
+FAKE_GOOGLE_CLIENT_ID = "1234567890-fakewebclient.apps.googleusercontent.com"
+FAKE_GOOGLE_KID = "fake-kid-1"
+_RSA_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)  # once per run: making one is slow
+
+
+@dataclass
+class FakeGoogle:
+    """Google's signing side, in the test: an RSA key made here, published to a `FakeProviderKeys` under `kid`, and
+    ID tokens signed with it, each claim of which a test may set or leave out (`None` leaves it out)."""
+
+    kid: str = FAKE_GOOGLE_KID
+    audience: str = FAKE_GOOGLE_CLIENT_ID
+    key: rsa.RSAPrivateKey = field(default_factory=lambda: _RSA_KEY)
+
+    @property
+    def public_pem(self) -> bytes:
+        return self.key.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+        )
+
+    def publish(self, keys: FakeProviderKeys) -> FakeProviderKeys:
+        keys.keys[Issuer.GOOGLE, self.kid] = self.public_pem
+        return keys
+
+    def token(  # noqa: PLR0913 - each claim a test may change
+        self,
+        *,
+        sub: str,
+        nonce: str | None,
+        now: datetime,
+        email: str | None = None,
+        email_verified: bool = True,
+        audience: str | None = None,
+        issuer: str = "https://accounts.google.com",
+        kid: str | None = None,
+    ) -> str:
+        claims: dict[str, object] = {
+            "iss": issuer,
+            "aud": audience or self.audience,
+            "sub": sub,
+            "iat": int(now.timestamp()),
+            "exp": int(now.timestamp()) + 3600,
+            "email_verified": email_verified,
+        }
+        if email is not None:
+            claims["email"] = email
+        if nonce is not None:
+            claims["nonce"] = nonce
+        return jwt.encode(claims, self.key, algorithm="RS256", headers={"kid": kid or self.kid})
+
+
+_EC_KEY = ec.generate_private_key(ec.SECP256R1())
+_UP, _UV, _AT = 0x01, 0x04, 0x40
+_FAKE_AAGUID = bytes.fromhex("0123456789abcdef0123456789abcdef")
+
+
+def _client_data(kind: str, challenge: str, origin: str) -> str:
+    text = json.dumps({"type": kind, "challenge": challenge, "origin": origin, "crossOrigin": False})
+    return b64url_text(text.encode())
+
+
+@dataclass
+class SoftAuthenticator:
+    """A passkey authenticator in software, driven by the options the api gives, as `@simplewebauthn/browser` drives a
+    device: `register` makes the `RegistrationResponseJSON` for creation options (and keeps the member's handle it was
+    given), `assertion` the `AuthenticationResponseJSON` for request options, signed with its ES256 key. `count` is
+    the sign count it reports (0, as synced passkeys do, unless a test sets it); `origin` is the page it runs on."""
+
+    origin: str
+    credential_id: bytes = bytes(range(16))
+    count: int = 0
+    user_handle: str | None = None
+    key: ec.EllipticCurvePrivateKey = field(default_factory=lambda: _EC_KEY)
+
+    @property
+    def raw_id(self) -> str:
+        return b64url_text(self.credential_id)
+
+    def _cose(self) -> dict[int, object]:
+        numbers = self.key.public_key().public_numbers()
+        return {1: 2, 3: -7, -1: 1, -2: numbers.x.to_bytes(32), -3: numbers.y.to_bytes(32)}
+
+    def register(self, options: Mapping[str, Any], *, origin: str | None = None) -> dict[str, object]:
+        rp_id = cast("str", options["rp"]["id"])
+        self.user_handle = cast("str", options["user"]["id"])
+        auth_data = (
+            hashlib.sha256(rp_id.encode()).digest()
+            + bytes([_UP | _UV | _AT])
+            + self.count.to_bytes(4)
+            + _FAKE_AAGUID
+            + len(self.credential_id).to_bytes(2)
+            + self.credential_id
+            + encode_cbor(self._cose())
+        )
+        attestation = encode_cbor({"fmt": "none", "attStmt": {}, "authData": auth_data})
+        data = _client_data("webauthn.create", cast("str", options["challenge"]), origin or self.origin)
+        response: dict[str, object] = {
+            "clientDataJSON": data,
+            "attestationObject": b64url_text(attestation),
+            "transports": ["internal"],
+        }
+        return {"id": self.raw_id, "rawId": self.raw_id, "type": "public-key", "response": response}
+
+    def assertion(self, options: Mapping[str, Any], *, origin: str | None = None) -> dict[str, object]:
+        rp_id = cast("str", options["rpId"])
+        auth_data = hashlib.sha256(rp_id.encode()).digest() + bytes([_UP | _UV]) + self.count.to_bytes(4)
+        data = _client_data("webauthn.get", cast("str", options["challenge"]), origin or self.origin)
+        signed = auth_data + hashlib.sha256(b64url_bytes(data, limit=len(data))).digest()
+        response: dict[str, object] = {
+            "clientDataJSON": data,
+            "authenticatorData": b64url_text(auth_data),
+            "signature": b64url_text(self.key.sign(signed, ec.ECDSA(hashes.SHA256()))),
+        }
+        if self.user_handle is not None:
+            response["userHandle"] = self.user_handle
+        return {"id": self.raw_id, "rawId": self.raw_id, "type": "public-key", "response": response}
+
 
 @dataclass
 class FixedClock:
@@ -439,3 +939,49 @@ class CountingIds:
     def new_id(self) -> str:
         self.issued += 1
         return f"{self.prefix}{self.issued}"
+
+
+FAKE_ORIGIN = "https://local.dashboard-dev.mypaisapp.com"
+FAKE_RP_ID = "local.dashboard-dev.mypaisapp.com"
+
+
+@dataclass
+class SignInWorld:
+    """One household's sign-in, all on fakes (MA-185): its store and clock, Google's side (`google`, publishing to
+    `keys`), and one Cognito pool behind the broker and the admin calls. `linked` adds a member already linked to a
+    Google account, as a redeemed claim leaves them."""
+
+    store: FakeStore
+    clock: FixedClock
+    google: FakeGoogle = field(default_factory=FakeGoogle)
+    keys: FakeProviderKeys = field(default_factory=FakeProviderKeys)
+    pool: FakePool = field(default_factory=FakePool)
+    broker: FakeCognitoBroker = field(init=False)
+    broker_key: FakeBrokerKey = field(init=False)
+    admin: FakeIdentityAdmin = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.google.publish(self.keys)
+        self.broker = FakeCognitoBroker(self.pool)
+        self.broker_key = FakeBrokerKey()
+        self.admin = FakeIdentityAdmin(self.pool)
+
+    def linked(self, portfolio_id: str, member: Member, sub: str) -> Member:
+        """`member`, linked to the Google account `sub`: on the member, under both identity keys, and in the pool."""
+        username = "g_" + hashlib.sha256(f"mp-user-v1|google|{sub}".encode()).hexdigest()[:32]
+        update = {"google_sub": sub, "cognito_username": username, "linked_at": self.clock.at}
+        linked = Member.model_validate({**member.model_dump(), **update})
+        self.store.add_member(portfolio_id, linked)
+        link = IdentityLink(
+            issuer=Issuer.GOOGLE,
+            subject=sub,
+            portfolio_id=portfolio_id,
+            member_id=member.member_id,
+            cognito_username=username,
+            provider=Provider.GOOGLE,
+            linked_at=self.clock.at,
+        )
+        for k in (link, link.twin):
+            self.store.links[k.issuer, k.subject] = k
+        self.pool.users[username] = Anchor(provider=Provider.GOOGLE, subject=sub)
+        return linked

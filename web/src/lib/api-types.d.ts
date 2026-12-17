@@ -38,6 +38,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/claims/peek": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Whose a claim link is, before signing in with it */
+        post: operations["peek_claim_v1_auth_claims_peek_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ways to sign in here, and Google's web client id */
+        get: operations["config_v1_auth_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with Google's ID token, or redeem a claim link with it */
+        post: operations["google_v1_auth_google_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/nonce": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A nonce for Google's button, kept against this browser's pre-auth cookie */
+        post: operations["nonce_v1_auth_nonce_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/passkey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with a passkey */
+        post: operations["passkey_v1_auth_passkey_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/passkey/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Options for signing in with a passkey, kept against this browser's pre-auth cookie */
+        post: operations["passkey_options_v1_auth_passkey_options_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/passkey/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add the passkey the browser made */
+        post: operations["register_v1_auth_passkey_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/passkey/register/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Options for adding a passkey, for a member signed in in the last 10 minutes */
+        post: operations["register_options_v1_auth_passkey_register_options_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out of this browser, or everywhere; always 204, with the session cookie cleared */
+        post: operations["sign_out_v1_auth_sign_out_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -205,6 +358,31 @@ export interface components {
             methods?: components["schemas"]["XirrMethods"];
             whose?: components["schemas"]["Whose"];
         };
+        /**
+         * AuthConfig
+         * @description The ways to sign in offered here, and Google's web client id (public, OQ-5). Apple is hidden until MA-162.
+         */
+        AuthConfig: {
+            /** Google Client Id */
+            google_client_id: string;
+            /** Providers */
+            providers: ("google" | "passkey" | "apple")[];
+        };
+        /** AuthenticatorSelection */
+        AuthenticatorSelection: {
+            /** Requireresidentkey */
+            requireResidentKey: boolean;
+            /**
+             * Residentkey
+             * @constant
+             */
+            residentKey: "required";
+            /**
+             * Userverification
+             * @constant
+             */
+            userVerification: "required";
+        };
         /** AxisTick */
         AxisTick: {
             /** At */
@@ -300,6 +478,80 @@ export interface components {
              */
             tone: "pause" | "neutral" | "add";
         };
+        /** ClaimPeekIn */
+        ClaimPeekIn: {
+            /** Token */
+            token: string;
+        };
+        /**
+         * ClaimPeekOut
+         * @description Whose a claim link is, the address Google's button is hinted with, and when the link stops working.
+         */
+        ClaimPeekOut: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Login Hint */
+            login_hint: string;
+            /** Member Name */
+            member_name: string;
+            /** Owner Name */
+            owner_name?: string | null;
+        };
+        /**
+         * CreationOptions
+         * @description `PublicKeyCredentialCreationOptionsJSON` (§3.3 step 2).
+         */
+        CreationOptions: {
+            /**
+             * Attestation
+             * @constant
+             */
+            attestation: "none";
+            authenticatorSelection: components["schemas"]["AuthenticatorSelection"];
+            /** Challenge */
+            challenge: string;
+            /** Excludecredentials */
+            excludeCredentials: components["schemas"]["CredentialDescriptor"][];
+            /** Pubkeycredparams */
+            pubKeyCredParams: components["schemas"]["CredentialParameter"][];
+            rp: components["schemas"]["RelyingParty"];
+            /** Timeout */
+            timeout: number;
+            user: components["schemas"]["UserEntity"];
+        };
+        /** CredentialDescriptor */
+        CredentialDescriptor: {
+            /** Id */
+            id: string;
+            /**
+             * Type
+             * @constant
+             */
+            type: "public-key";
+        };
+        /**
+         * CredentialIn
+         * @description A passkey's `AuthenticationResponseJSON` or `RegistrationResponseJSON`, as `@simplewebauthn/browser` makes it.
+         */
+        CredentialIn: {
+            /** Credential */
+            credential: {
+                [key: string]: unknown;
+            };
+        };
+        /** CredentialParameter */
+        CredentialParameter: {
+            /** Alg */
+            alg: number;
+            /**
+             * Type
+             * @constant
+             */
+            type: "public-key";
+        };
         /** DatedChip */
         DatedChip: {
             /** Text */
@@ -363,6 +615,11 @@ export interface components {
              */
             kind: "due";
         };
+        /**
+         * EmptyIn
+         * @description `{}`: the options routes take no fields.
+         */
+        EmptyIn: Record<string, never>;
         /** @enum {string} */
         Environment: "local" | "dev" | "prod";
         /** EventsSection */
@@ -455,6 +712,13 @@ export interface components {
             sub?: string;
             /** Title */
             title: string;
+        };
+        /** GoogleIn */
+        GoogleIn: {
+            /** Claim */
+            claim?: string | null;
+            /** Id Token */
+            id_token: string;
         };
         /** GroupRest */
         GroupRest: {
@@ -735,6 +999,19 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** NonceIn */
+        NonceIn: {
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "google_sign_in" | "claim";
+        };
+        /** NonceOut */
+        NonceOut: {
+            /** Nonce */
+            nonce: string;
+        };
         /**
          * Overview
          * @description Home's Overview (GET /v1/overview). `masked` is present, and true, only when the api masked it for a viewer.
@@ -832,6 +1109,14 @@ export interface components {
             note: string;
         };
         Part: components["schemas"]["MetersPart"] | components["schemas"]["StackPart"] | components["schemas"]["DuePart"] | components["schemas"]["RunoffPart"] | components["schemas"]["RowsPart"] | components["schemas"]["ListPart"] | components["schemas"]["TextPart"] | components["schemas"]["LinkPart"] | components["schemas"]["OwnOwePart"];
+        /**
+         * PasskeysOut
+         * @description How many passkeys the member has, the new one included.
+         */
+        PasskeysOut: {
+            /** Passkeys */
+            passkeys: number;
+        };
         /**
          * PerPound
          * @description Units of each currency to £1, as decimal strings: GBP "1", INR "110.18", USD "1.2485", EUR "1.17".
@@ -986,6 +1271,33 @@ export interface components {
             /** Record */
             record: string;
         };
+        /** RelyingParty */
+        RelyingParty: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /**
+         * RequestOptions
+         * @description `PublicKeyCredentialRequestOptionsJSON` (§3.4 step 1): an empty `allowCredentials` asks for a discoverable
+         *     credential.
+         */
+        RequestOptions: {
+            /** Allowcredentials */
+            allowCredentials: components["schemas"]["CredentialDescriptor"][];
+            /** Challenge */
+            challenge: string;
+            /** Rpid */
+            rpId: string;
+            /** Timeout */
+            timeout: number;
+            /**
+             * Userverification
+             * @constant
+             */
+            userVerification: "required";
+        };
         /** RingPart */
         RingPart: {
             /** Alt */
@@ -1067,6 +1379,24 @@ export interface components {
             href: string;
             /** Label */
             label: string;
+        };
+        /**
+         * SignOutIn
+         * @description `{everywhere: boolean}`: this browser alone, or every session of the member (§3.6, §3.7).
+         */
+        SignOutIn: {
+            /**
+             * Everywhere
+             * @default false
+             */
+            everywhere: boolean;
+        };
+        /**
+         * SignedInOut
+         * @description Who is now signed in (§3.1 step 10).
+         */
+        SignedInOut: {
+            me: components["schemas"]["MemberOut"];
         };
         /** SingleSection */
         SingleSection: {
@@ -1199,6 +1529,15 @@ export interface components {
             kind: "text";
             /** Text */
             text: string;
+        };
+        /** UserEntity */
+        UserEntity: {
+            /** Displayname */
+            displayName: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -1450,6 +1789,540 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    peek_claim_v1_auth_claims_peek_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimPeekIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimPeekOut"];
+                };
+            };
+            /** @description Not from MyPaisa's own page (origin_refused) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No claim link has that token (claim_unknown) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The claim link was used (claim_used) or has expired (claim_expired) */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not sent as application/json (unsupported_media) */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    config_v1_auth_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthConfig"];
+                };
+            };
+            /** @description Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    google_v1_auth_google_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignedInOut"];
+                };
+            };
+            /** @description The proof does not hold (proof_refused), or the account or passkey is linked to no one here (not_linked) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not from MyPaisa's own page (origin_refused), a paused member (paused), or, for a claim, a Google account the link was not made for (claim_wrong_account) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No claim link has that token (claim_unknown) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The Google account holds another member here (already_linked), or the member is linked already (member_already_linked) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The claim link was used (claim_used) or has expired (claim_expired) */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not sent as application/json (unsupported_media) */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    nonce_v1_auth_nonce_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NonceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NonceOut"];
+                };
+            };
+            /** @description A purpose that is not google_sign_in or claim (invalid) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not from MyPaisa's own page (origin_refused) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not sent as application/json (unsupported_media) */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    passkey_v1_auth_passkey_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CredentialIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignedInOut"];
+                };
+            };
+            /** @description The proof does not hold (proof_refused), or the account or passkey is linked to no one here (not_linked) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not from MyPaisa's own page (origin_refused), or a paused member (paused) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not sent as application/json (unsupported_media) */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    passkey_options_v1_auth_passkey_options_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmptyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestOptions"];
+                };
+            };
+            /** @description Not from MyPaisa's own page (origin_refused) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not sent as application/json (unsupported_media) */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    register_v1_auth_passkey_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CredentialIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeysOut"];
+                };
+            };
+            /** @description The new passkey does not hold (proof_refused) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No session (unauthenticated), one that has ended (session_ended), or one older than 10 minutes (sign_in_again) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not from MyPaisa's own page (origin_refused), or a paused member (paused) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description That passkey is registered already (passkey_known) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not sent as application/json (unsupported_media) */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    register_options_v1_auth_passkey_register_options_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmptyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreationOptions"];
+                };
+            };
+            /** @description No session (unauthenticated), one that has ended (session_ended), or one older than 10 minutes (sign_in_again) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not from MyPaisa's own page (origin_refused), or a paused member (paused) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not sent as application/json (unsupported_media) */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Sign-in is not set up here, or cannot reach Cognito or Google just now (sign_in_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sign_out_v1_auth_sign_out_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignOutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not from MyPaisa's own page (origin_refused) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not sent as application/json (unsupported_media) */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

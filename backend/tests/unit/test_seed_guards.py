@@ -1,14 +1,16 @@
 """MA-110: the seed's guards, its command and its wiring. Every guard is a refusal with exit 2 before any client is
 made: `boto3.client` is replaced by one that fails the test if it is ever called. prod is refused as a target, an
-environment and a table; local writes only to loopback and a local or test table; dev only household-v5 as a git
-checkout holds it, never the owner's file; and a file other than a checkout's household-v5 is refused under Claude
-Code. The dev client is built under moto, never against AWS. Every environment here is the test's own mapping: none
-is read from the process, and no figure file but household-v5 and copies made here is read."""
+environment and a table; local writes only to loopback and a local or test table; dev takes household-v5 as a git
+checkout holds it, or since MA-431 the owner's file; a file other than a checkout's household-v5 is refused under
+Claude Code; and `--replace`, which empties dev's table, is dev's alone and refused under Claude Code and in a dry
+run. The dev client is built under moto, never against AWS. Every environment here is the test's own mapping: none is
+read from the process, and no figure file but household-v5 and copies made here is read."""
 
 import json
 import runpy
 import socket
 import sys
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -140,7 +142,10 @@ def run(*argv: str, env: dict[str, str]) -> int:
         (("--target", "dev"), {**DEV_ENV, "AWS_ENDPOINT_URL_DYNAMODB": LOOPBACK}, "unset AWS_ENDPOINT_URL_DYNAMODB"),
         (("--target", "dev"), {**DEV_ENV, "AWS_ENDPOINT_URL_DYNAMODB": ""}, "unset AWS_ENDPOINT_URL_DYNAMODB"),
         (("--target", "dev", "--table", "mypaisa-dev-core"), DEV_ENV, "--table is refused"),
-        (("--target", "dev"), {**DEV_ENV, "MYPAISA_SEED_FILE": "/elsewhere.json"}, "household-v5 alone"),
+        (("--target", "local", "--replace"), LOCAL_ENV, "--replace empties dev's table"),
+        (("--target", "dev", "--replace"), {**DEV_ENV, "CLAUDECODE": "1"}, "--replace empties dev's table"),
+        (("--target", "dev", "--replace"), {**DEV_ENV, "CLAUDE_CODE_ENTRYPOINT": "cli"}, "--replace empties dev's"),
+        (("--target", "dev", "--replace", "--dry-run"), DEV_ENV, "--replace empties dev's table"),
     ],
 )
 def test_a_guard_refuses_with_exit_2_before_any_client_or_read(
@@ -193,10 +198,29 @@ def test_dev_takes_household_v5_from_a_checkout_into_its_one_table() -> None:
     assert target == SeedTarget("dev", DEV_TABLE, None, "us-east-1", "household", V5)
 
 
-def test_dev_never_takes_the_owners_file(owner_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """MA-110 AC1 and AC2: dev is household-v5 alone, as a checkout holds it; the owner's figures never reach it."""
-    assert run("--target", "dev", "--file", str(owner_file), env=DEV_ENV) == 2
-    assert "the owner's figures never reach AWS" in capsys.readouterr().err
+def test_dev_takes_the_owners_file_outside_claude_code(owner_file: Path) -> None:
+    """MA-431 (Arun, 16 Dec 2026: "Dev, change the rule"): dev holds the owner's household, from his own file; seed.sh
+    hands it over only from his interactive terminal (test_seed_sh.py)."""
+    target = resolve_target("dev", file=owner_file, table=None, portfolio="household", env=DEV_ENV)
+    assert (target.target, target.table, target.file, target.replace) == ("dev", DEV_TABLE, owner_file, False)
+
+
+@pytest.mark.parametrize("mark", ["CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"])
+def test_the_owners_file_for_dev_is_refused_under_claude_code(
+    owner_file: Path, mark: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """MA-431 (lesson 22): opening dev to the owner's file keeps it his alone: refused inside Claude Code and its
+    agents, before any client is made."""
+    assert run("--target", "dev", "--file", str(owner_file), env={**DEV_ENV, mark: "1"}) == 2
+    assert "the owner's figures are his alone" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("file", ["v5", "owner"])
+def test_dev_takes_replace_from_the_owner_with_either_file(owner_file: Path, file: str) -> None:
+    """MA-431: --replace empties dev's table before loading his figures, or household-v5 to go back to it."""
+    chosen = V5 if file == "v5" else owner_file
+    target = resolve_target("dev", file=chosen, table=None, portfolio="household", env=DEV_ENV, replace=True)
+    assert (target.target, target.file, target.replace) == ("dev", chosen, True)
 
 
 @pytest.mark.parametrize("mark", ["CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"])
@@ -524,3 +548,123 @@ def test_an_endpoint_in_the_aws_config_file_is_refused_for_dev(
 def test_the_dev_client_built_with_no_config_talks_to_awss_own_dynamodb() -> None:
     client = wiring.client_for(resolve_target("dev", file=V5, table=None, portfolio="household", env=DEV_ENV))
     assert (client.meta.endpoint_url, client.meta.region_name) == (AWS_DYNAMODB, "us-east-1")
+
+
+# ---------- emptying dev's table before a replace (MA-431) ----------
+
+
+def dev_target(*, replace: bool = True) -> SeedTarget:
+    return resolve_target("dev", file=V5, table=None, portfolio="household", env=DEV_ENV, replace=replace)
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        dev_target(replace=False),
+        SeedTarget("local", LOCAL_TABLE, LOOPBACK, REGION, "household", V5, replace=True),
+        SeedTarget("dev", "mypaisa-dev-other", None, REGION, "household", V5, replace=True),
+    ],
+    ids=["not-asked", "local", "another-table"],
+)
+def test_only_dev_s_table_is_emptied_and_only_when_asked(target: SeedTarget) -> None:
+    """MA-431: emptying is dev's one table, on --replace; anything else is refused before a client is made (the
+    autouse `no_client` fails the test if one is)."""
+    with pytest.raises(SeedRefusedError, match="only mypaisa-dev-core is emptied"):
+        wiring.empty(target, replace=target.replace)
+
+
+@pytest.mark.usefixtures("moto_env")
+def test_replace_empties_dev_s_table_whatever_its_keys() -> None:
+    """MA-431: under moto, dev's table in Terraform's shape with more items than one batch of 25, under several
+    partitions: every one deleted, read from the table's own key schema, and the count returned."""
+    target = dev_target()
+    client = wiring.client_for(target)
+    aws.ensure_table(client, DEV_TABLE)
+    schema = client.describe_table(TableName=DEV_TABLE).get("Table", {}).get("KeySchema", [])
+    hash_key, range_key = (k["AttributeName"] for k in schema)
+    for i in range(60):
+        item = {hash_key: {"S": f"P#{i % 4}"}, range_key: {"S": f"I#{i}"}, "note": {"S": "made up"}}
+        client.put_item(TableName=DEV_TABLE, Item=item)
+    assert wiring.empty(target, replace=True) == 60
+    assert client.scan(TableName=DEV_TABLE, Select="COUNT")["Count"] == 0
+    assert wiring.empty(target, replace=True) == 0
+
+
+@dataclass
+class BatchClient:
+    """A dev client holding `items` keys, whose `batch_write_item` leaves the first delete of each call unprocessed
+    `refusals` times in all."""
+
+    items: int
+    refusals: int
+    sent: list[int] = field(default_factory=list[int])
+    meta: Meta = field(default_factory=Meta)
+
+    def describe_table(self, **_: object) -> object:
+        return {"Table": {"KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}]}}
+
+    def get_paginator(self, _: str) -> object:
+        items = [{"pk": {"S": str(i)}} for i in range(self.items)]
+
+        class Pages:
+            def paginate(self, **_: object) -> list[dict[str, object]]:
+                return [{"Items": items}]
+
+        return Pages()
+
+    def batch_write_item(self, *, RequestItems: dict[str, list[object]]) -> object:  # noqa: N803 - boto3's own name
+        requests = RequestItems[DEV_TABLE]
+        self.sent.append(len(requests))
+        if self.refusals > 0:
+            self.refusals -= 1
+            return {"UnprocessedItems": {DEV_TABLE: requests[:1]}}
+        return {"UnprocessedItems": {}}
+
+
+def test_unprocessed_deletes_are_sent_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(time, "sleep", lambda _s: None)  # pyright: ignore[reportUnknownLambdaType, reportUnknownArgumentType]
+    client = BatchClient(items=30, refusals=2)
+    assert wiring.empty(dev_target(), replace=True, client=cast("DynamoDBClient", client)) == 30
+    assert client.sent == [25, 1, 1, 5]
+
+
+def test_deletes_still_refused_after_every_try_stop_the_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(time, "sleep", lambda _s: None)  # pyright: ignore[reportUnknownLambdaType, reportUnknownArgumentType]
+    client = BatchClient(items=3, refusals=99)
+    with pytest.raises(UnreachableError, match="only partly emptied"):
+        wiring.empty(dev_target(), replace=True, client=cast("DynamoDBClient", client))
+    assert len(client.sent) == wiring.TRIES
+
+
+def test_replace_empties_after_the_plan_and_before_the_seed(
+    monkeypatch: pytest.MonkeyPatch, world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """MA-431: the command plans the file first (a refused file empties nothing), then empties, then seeds."""
+    steps: list[str] = []
+
+    def connect(_target: SeedTarget) -> SeedPorts:
+        steps.append("connect")
+        return world.ports()
+
+    def empty(target: SeedTarget, *, replace: bool) -> int:
+        steps.append(f"empty {target.table} {replace}")
+        return 7
+
+    monkeypatch.setattr(cli, "connect", connect)
+    monkeypatch.setattr(cli, "empty", empty)
+    assert run("--target", "dev", "--file", str(V5), "--replace", env=DEV_ENV) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert steps == ["connect", f"empty {DEV_TABLE} True"]
+    assert out[0] == f"emptied {DEV_TABLE}: 7 items deleted"
+    assert out[1].startswith(f"seed dev {DEV_TABLE}: household 1 written")
+
+
+def test_a_refused_file_empties_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    bad = tmp_path / "bad.json"
+    bad.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(cli, "connect", lambda _t: pytest.fail("connected"))  # pyright: ignore[reportUnknownLambdaType, reportUnknownArgumentType]
+    monkeypatch.setattr(cli, "empty", lambda _t, **_k: pytest.fail("emptied"))  # pyright: ignore[reportUnknownLambdaType, reportUnknownArgumentType]
+    assert run("--target", "dev", "--file", str(bad), "--replace", env=DEV_ENV) == 1
+    assert "nothing written" in capsys.readouterr().err

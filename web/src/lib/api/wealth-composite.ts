@@ -1,8 +1,9 @@
-/** Home and Assets on the api, with the stub beside it (MA-388, H1; MA-217, AC8): the api answers the overview, What
- * we own and owe, the rates, Assets and one asset's sheet; five Home cards it does not compose yet stay on the stub,
- * each in its own place on the page. The api names the place of the cards it keeps for the stub with a held card (`id`
- * only); the stub's card goes in there. Every other method is the stub's (Debts, the Portfolio card and the rest),
- * except a correction in place, which waits for MA-28 (the owner, 11 Dec 2026, D4).
+/** Home and Assets on the api, with the stub beside them for every page whose backend is not built (MA-388, H1; MA-217,
+ * AC8; MA-185): the api answers the overview, What we own and owe, the rates, Assets and one asset's sheet, for the
+ * member its session names. Home's five cards the api does not compose yet are hidden until their backend lands, and
+ * the page closes up around them (OQ-6, the owner, 13 Dec 2026: "Accept all"; Web v4 · Home charts, block 7); Assets hides
+ * nothing (the owner, 14 Dec 2026: "Nothing to hide"). Every other method is the stub's (Debts, the chat's Portfolio card and
+ * the rest), except a correction in place, which waits for MA-28 (the owner, 11 Dec 2026, D4).
  * Shared by both doors (lesson 48): no Svelte, no Svelte Query, no `import.meta.env`, nothing from `#lib/stub/`. */
 import type { Rates } from '../formatting/fx.ts';
 import type { BudgetAsk, BudgetCorrection, BudgetMonth, BudgetView } from '../wealth/budget.ts';
@@ -15,72 +16,47 @@ import type { AssetFilters, AssetsPage, DebtsPage, RecordSheet } from '../wealth
 import type { ApiReads } from './wealth-api.ts';
 import type { WealthSource } from './wealth.ts';
 
-/** The cards the stub still draws on Home in api mode, by id: what's due, the month's cash flow, what moved net worth,
- * where the saving went, and invested against owed. */
-export const STUBBED_CARDS = ['due', 'cash-flow', 'moved', 'saving', 'invested-owed'] as const;
+/** Home's cards that wait for their backend, by id: what's due, the month's cash flow, what moved net worth, where the
+ * saving went, and invested against owed. The api keeps a place for each (a held card, `id` only). */
+export const WAITING_CARDS = ['due', 'cash-flow', 'moved', 'saving', 'invested-owed'] as const;
 
-/** What a correction in place says in api mode until MA-28 brings its route (D4). */
+/** What a correction in place says on a page read from the api until MA-28 brings its route (D4). */
 export const SAVE_WAITS = 'Saving a correction here comes with MA-28. Nothing has changed; your figure is still here.';
 
-function stubbed(id: string): boolean {
-	return (STUBBED_CARDS as readonly string[]).includes(id);
+/** What Invested against owed answers while it waits: its card is hidden, so nothing should ask. */
+export const INVESTED_OWED_WAITS = 'Invested against owed is hidden until its backend lands (OQ-6).';
+
+function waiting(id: string): boolean {
+	return (WAITING_CARDS as readonly string[]).includes(id);
 }
 
-/** The place the api keeps for a card the stub draws. */
+/** The place the api keeps for a card that waits for its backend. */
 export function heldCard(id: string): WealthCard {
 	return { id, title: '', aside: '', parts: [] };
 }
 
-function cardsOf(rows: readonly CardRow[]): WealthCard[] {
-	return rows.flatMap((row) => row.columns.flat());
-}
-
-/** The stub's overview as the api composes it: a row of stubbed cards only is dropped, every other stubbed card is
- * held in its place, and nothing else changes. The golden files the parity gate compares the api with are written
- * through it (`#lib/stub/golden-home.test.ts`). */
+/** The stub's overview as the api composes it: a row of waiting cards only is dropped, every other waiting card is held
+ * in its place, and nothing else changes. The golden files the parity gate compares the api with are written through
+ * it (`#lib/stub/golden-home.test.ts`; kept until the owner retires them, lesson 41). */
 export function heldOverview(stub: Overview): Overview {
 	const rows = stub.rows
-		.filter((row) => !row.columns.every((column) => column.every((card) => stubbed(card.id))))
+		.filter((row) => !row.columns.every((column) => column.every((card) => waiting(card.id))))
 		.map((row) => ({
 			...row,
-			columns: row.columns.map((column) => column.map((card) => (stubbed(card.id) ? heldCard(card.id) : card)))
+			columns: row.columns.map((column) => column.map((card) => (waiting(card.id) ? heldCard(card.id) : card)))
 		}));
 	return { ...stub, rows };
 }
 
-function sameIds(a: readonly WealthCard[], b: readonly WealthCard[]): boolean {
-	return a.length === b.length && a.every((card, i) => card.id === b[i]?.id);
-}
-
-/** The page in api mode. When the api's cards are the stub's own, in the stub's order, the stub's rows are the
- * skeleton (so the cards the api drops, what moved and invested against owed, keep their rows) with the api's card in
- * every place that is not stubbed. Otherwise the api's rows lead: each held card becomes the stub's, a held card the
- * stub lacks goes, and so do the columns and rows left empty; a two-column row left with one column is one. Every
- * field beside the rows (the hero, the views, the head, the foot, `masked`) is the api's. */
-export function composeOverview(api: Overview, stub: Overview): Overview {
-	const fromApi = new Map(cardsOf(api.rows).map((card) => [card.id, card]));
-	const fromStub = new Map(cardsOf(stub.rows).map((card) => [card.id, card]));
-	const apiOwn = cardsOf(api.rows).filter((card) => !stubbed(card.id));
-	const stubOwn = cardsOf(stub.rows).filter((card) => !stubbed(card.id));
-	if (sameIds(apiOwn, stubOwn)) {
-		const rows = stub.rows.map((row) => ({
-			...row,
-			columns: row.columns.map((column) =>
-				column.map((card) => (stubbed(card.id) ? card : (fromApi.get(card.id) ?? card)))
-			)
-		}));
-		return { ...api, rows };
-	}
+/** The api's overview with the waiting cards hidden (Home charts, block 7, composeOverview's old rule for a card the
+ * api leaves out): a row left with no card goes, a column left empty goes, and a two-column row left with one column is
+ * one. Every other card keeps its order and its column, and every field beside the rows (the hero, the views, the head,
+ * the foot, `masked`) is the api's. */
+export function hideWaiting(api: Overview): Overview {
 	const rows: CardRow[] = [];
 	for (const row of api.rows) {
 		const columns = row.columns
-			.map((column) =>
-				column.flatMap((card) => {
-					if (!stubbed(card.id)) return [card];
-					const drawn = fromStub.get(card.id);
-					return drawn ? [drawn] : [];
-				})
-			)
+			.map((column) => column.filter((card) => !waiting(card.id)))
 			.filter((column) => column.length > 0);
 		if (columns.length === 0) continue;
 		rows.push({ ...row, layout: columns.length === 1 ? 'one' : row.layout, columns });
@@ -88,19 +64,16 @@ export function composeOverview(api: Overview, stub: Overview): Overview {
 	return { ...api, rows };
 }
 
-/** The wealth seam in api mode (`AppShell.svelte` chooses it when `VITE_WEALTH_SOURCE` is `api`). */
+/** The wealth seam (`AppShell.svelte`): Home and Assets from the api, every page with no backend yet from the stub. */
 export class CompositeWealthSource implements WealthSource {
 	constructor(
 		private readonly api: ApiReads,
 		private readonly stub: WealthSource
 	) {}
 
-	/** The api's overview first, then the stub's for the view the api answered (a view without a tab is the
-	 * household's), composed. */
+	/** The api's overview, with the cards that wait for their backend hidden. */
 	async overview(view: string, currency: DisplayCurrency): Promise<Overview> {
-		const api = await this.api.overview(view, currency);
-		const stub = await this.stub.overview(api.view, currency);
-		return composeOverview(api, stub);
+		return hideWaiting(await this.api.overview(view, currency));
 	}
 
 	ownOwe(view: string, currency: DisplayCurrency): Promise<OwnOwe> {
@@ -116,8 +89,9 @@ export class CompositeWealthSource implements WealthSource {
 		return Promise.reject(new Error(SAVE_WAITS));
 	}
 
-	investedOwed(view: string, currency: DisplayCurrency): Promise<InvestedOwed> {
-		return this.stub.investedOwed(view, currency);
+	/** Hidden on Home until its backend lands: never the stub's figures beside the api's. */
+	investedOwed(): Promise<InvestedOwed> {
+		return Promise.reject(new Error(INVESTED_OWED_WAITS));
 	}
 
 	projection(horizon: Horizon, money: MoneyBasis, currency: DisplayCurrency): Promise<Projection> {

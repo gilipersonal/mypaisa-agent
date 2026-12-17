@@ -134,9 +134,10 @@ Yours:
   it has no link to AWS. The consent screen is "External" (a personal Gmail
   cannot choose "Internal") with only the basic email and profile scopes, so
   it can be published without Google's review. The iOS client is for that
-  environment's bundle id; the web client (Google Identity Services) has the
-  dashboard host as its JavaScript origin, and dev's also the laptop's own
-  name, `https://local.dashboard-dev.mypaisapp.com`, written with no port;
+  environment's bundle id; the web client has the dashboard host as its
+  JavaScript origin and `<host>/auth/google` as its redirect URI (MA-426),
+  and dev's also the laptop's own name,
+  `https://local.dashboard-dev.mypaisapp.com`, written with no port;
   neither secret is used; the ids are public, so they go in reviewed code and
   Terraform, not SSM (Arun, 13 Dec 2026, OQ-5 of `docs/backend/auth-design.md`).
   Sign in with Apple needs the app id in the app (MA-162) and a Services ID
@@ -300,7 +301,9 @@ Claude's:
   runs `python3 scripts/smoke.py --env dev --up-to-phase <N>` (health, deep
   read-only probe, OpenAPI `401` perimeter, synthetic sign-in, `/v1/stream`
   SSE, scripted chat turn, `RunRecord` and unbroken X-Ray trace, MA-232,
-  MA-268), then deploys prod with the exact
+  MA-268; `--up-to-phase` (1 on dev, 0 on prod), the HTTP checks through
+  `dashboard-dev` and `api-dev`, and the web app's path: CI's Web job builds the web app afresh on each push to `main` (`--frozen-lockfile`; `web_gates.sh --check-stub` and `--check-csp` and `release.py web-check` on that build) and uploads it as the `web-build` artifact; the release's `web` job fetches that artifact (`release.py web-fetch`), checks it again, and the dev job publishes those exact bytes before the smoke; nothing in `release.yml` installs or builds code, are
+  built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it), then deploys prod with the exact
   same ECR `sha256` digests after your approval behind each Lambda's `live`
   alias, running `python3 scripts/smoke.py --env prod` (strictly read-only,
   zero synthetic writes to prod tables) and shifting every `live` alias back
@@ -1066,17 +1069,23 @@ arrives from phase 2.
   apply.
 - **The FastAPI REST application and correlation middleware (MA-266,
   `ARCHITECTURE.md` §8.4, §9.2, §9.3):** `handlers/api` on FastAPI behind
-  Mangum (`lifespan="off"`) and `handlers/stream` on FastAPI behind Uvicorn
+  Mangum (`lifespan="on"`, so the broker key load runs on a cold start and a
+  failed load fails the invocation closed) and `handlers/stream` on FastAPI behind Uvicorn
   and the Lambda Web Adapter 1.1; typed Pydantic v2 `RequestModel` and
   `ResponseModel` classes for every `/v1/*` route, `/v1/auth/*` included;
-  `CorrelationMiddleware` binding `trace_id`, `span_id`, `request_id` (API
-  Gateway's `aws_request_id` or `x-request-id`), `client_message_id`,
+  `CorrelationMiddleware` binding `trace_id`, `span_id`, `request_id` (from
+  the Lambda event, then one safe `x-amzn-requestid`, else a fresh one, never
+  the viewer's own `x-request-id`), `client_message_id`,
   `run_id`, `household_id` and `member_id` onto the Powertools Logger and the
   active OpenTelemetry span and echoing `x-mypaisa-trace-id` and
   `x-request-id` on every response and stream handshake;
   `opentelemetry-instrumentation-fastapi` setting `http.route` on every span
   for CloudWatch Application Signals; and `pnpm --dir web api:types` generating
-  `web/src/lib/api-types.d.ts` from `app.openapi()` for both doors.
+  `web/src/lib/api-types.d.ts` from `app.openapi()` for both doors. The api's
+  handler (`backend/src/mypaisa_agent/handlers/api.py`) and its middleware
+  (`backend/src/mypaisa_agent/api/middleware.py`) are built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it;
+  spans are recorded per route template but exported nowhere until MA-232;
+  `handlers/stream` is MA-30's and `GET /v1/app/minimum-version` MA-167's.
 - **Identity on AWS from day one (MA-109, MA-32, MA-168, `ARCHITECTURE.md`
   §4.5, `docs/backend/auth-design.md`):** a Cognito user pool per environment
   (Essentials) and one for the laptop, `mypaisa-local-users`, used at sign-in
@@ -1104,7 +1113,9 @@ arrives from phase 2.
   household, nor another member's detail unless shared.
 - **The dashboard site (MA-73):** `dashboard(-dev).mypaisapp.com` on S3 and
   CloudFront serves the web app, the iOS app's association file and the
-  invite page from this phase.
+  invite page from this phase. Dev's site, its `/v1/*` to the api and its
+  response headers are built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; prod's is Planned (MA-418), and the
+  association file's `applinks` and `webcredentials` are MA-162's.
 - **The web app's sign-in (MA-185):** sign-in with Google or a passkey in a
   browser (Apple's once MA-162 lands), through `/v1/auth/*`. The api keeps its
   own opaque session, `__Host-mp_session` (`HttpOnly`, `Secure`,
@@ -1157,7 +1168,11 @@ arrives from phase 2.
   every call and on the stream; there is no Lambda authorizer. The app reaches
   each environment on the api host; the web app reaches the same routes on
   its own origin, the dashboard's, through CloudFront's `/v1/*`; and the dev
-  build runs against dev or the laptop.
+  build runs against dev or the laptop. Dev's REST API, its stage throttle (the
+  sign-in routes' own comes back with MA-430) and
+  `api-dev.mypaisapp.com` are built in code for dev alone (PR 3: MA-266, MA-144, MA-73, MA-268); live on dev once the release applies it; the chat routes are
+  MA-31's and MA-139's, the stream MA-30's, AWS WAF is looked at again before
+  prod (OQ-13), and prod's api is MA-418's.
 - **The stream at both doors (MA-30, MA-266):** Server-Sent Events from
   `/v1/stream`, on the api host for the app and on the dashboard's origin for
   the web app, served by the FastAPI `stream` app on Uvicorn
@@ -1228,6 +1243,20 @@ arrives from phase 2.
   and the chat column keeps its 1 px border outside its width, as the
   board's content-box CSS draws it; measured against the board at 1440,
   1280 and 390.
+- **Dev's release finishes (MA-428, bug):** API Gateway's logging role
+  carries AWS's managed push-to-CloudWatch policy, which UpdateAccount
+  requires, and the sign-in routes' method setting names its resource path
+  escaped with `~1`, which UpdateStage requires; the infra gate holds both.
+- **A claim for a missing member reads as one (MA-429, bug):** the identity
+  link's refusal names the cause of the condition that failed, so a claim
+  for a member who is gone never reads as a used claim; seen once as a
+  flaky integration test on #227's CI.
+- **The sign-in routes' own throttle comes back (MA-430):** `v1/auth/{proxy+}`
+  at 5 a second with a burst of 10 again (OQ-13), in a form API Gateway
+  accepts, proved on dev by a live request. API Gateway refused the method
+  setting twice (MA-428), and Arun said on 15 Dec 2026: "Yes remove throttle,
+  I want dev up"; until this lands, dev's sign-in routes share the stage's
+  20 a second with a burst of 40. AWS WAF stays Planned before prod.
 - **Activity at every door (MA-196, `ARCHITECTURE.md` §9):** a list of runs
   and one run's detail: its trigger, its steps, each tool call with its time,
   what it proposed, its tokens and its cost, every figure from the
@@ -1527,10 +1556,11 @@ maths arrives.
   through MA-27's write service as the system actor, so it lands in this
   phase after MA-27 (Arun, 10 Dec 2026, moved from phase 0);
   `scripts/seed.sh local|dev` loads it. Data is written into dev only through
-  the seed (`scripts/seed.sh dev`; its first run waits for Arun's word,
-  MA-401) or the app. A second run writes nothing, nothing is wiped (a reseed
-  on the laptop is `stack.sh reset`, `up`, then `seed`; dev is never wiped),
-  and it refuses to run against prod. The owner's own figures load into his
+  the seed (`scripts/seed.sh dev`; its first run waited for Arun's word,
+  MA-401) or the app. A second run writes nothing, nothing is wiped on the
+  laptop (a reseed there is `stack.sh reset`, `up`, then `seed`; dev is wiped
+  only by the owner's `--replace`, MA-431), and it refuses to run against
+  prod. The owner's own figures load into his
   Docker database only through `stack.sh seed --owner`, which he alone runs
   (MA-387). Its acceptance was narrowed to what the seed holds (Arun, 11 Dec
   2026: "Narrow the acceptance"): dividends and last month's transactions
@@ -1539,6 +1569,14 @@ maths arrives.
 - **Dev seeded (MA-401, `ARCHITECTURE.md` §17.1):** dev's database is seeded
   with the made-up household, once its table exists (MA-26) and on Arun's
   word (11 Dec 2026: "Not yet, laptop only"; "Ask before seed.sh dev").
+- **Dev holds the owner's household (MA-431, `ARCHITECTURE.md` §17.1):** dev
+  shows the owner's own household, with its members and his real figures,
+  as local's owner mode does (Arun, 16 Dec 2026: "I need it like local", then
+  "Dev, change the rule"). From his own terminal,
+  `MYPAISA_SEED_FILE=<his file> scripts/seed.sh dev --replace` empties dev's
+  table once he types its name and loads his file; both are refused inside
+  Claude Code. A reseed after a member's claim writes nothing. Agents keep
+  read on dev's table (his answer: "Agents can read it"), an accepted risk.
 - **No seed in the deployed image (MA-402, `ARCHITECTURE.md` §12, §17.4):**
   the deployed api image carries no seed; today the Dockerfile copies
   `backend/src` whole, the seed with it.
@@ -1559,7 +1597,8 @@ maths arrives.
   asker's role (`ARCHITECTURE.md` §4.5, §11); masking every other read is
   MA-396's. Then H2 (a
   correction in place, for real: MA-28, MA-74), H3 (live prices and rates:
-  MA-22) and H4 (Home on dev in AWS: MA-266, MA-347, MA-109, MA-75, MA-144).
+  MA-22) and H4 (Home on dev in AWS: MA-266, MA-347, MA-109, MA-75, MA-144,
+  and MA-428, the two refusals that stopped dev's first releases).
 - **Kind specs and the draft tools (MA-197, `ARCHITECTURE.md` §7).** A
   versioned kind spec holds its fields (typed; required, optional or derived;
   editable or not), its valuation method, the events it accepts, its
@@ -1747,7 +1786,8 @@ default 6% a year when none is on record, and a pension's over its dated
 valuations (MA-217).
 
 **Exit:** dev and the laptop have the seed household loaded (MA-110; dev's
-load is MA-401's, on Arun's word), and
+load is MA-401's, on Arun's word, and since MA-431 dev holds the owner's own
+household), and
 Home reads it from the api (MA-388); you type "£5,000 in Monzo savings" on the iPhone; MyPaisa asks
 whose it is and shows the Confirm card, and on Confirm the net worth on the
 laptop's dashboard moves with no reload; you correct the figure in place on
@@ -2294,7 +2334,7 @@ tracker at `mypaisapp.com` switched off.
   your laptop through a one-time upload link you open in the app (your pick,
   29 Oct 2026), a dry run, Confirm with the second check, batch
   writes through the write service with audit rows, a fingerprint so a file
-  sent twice adds nothing, and rollback by import id. Tested on dev's
+  sent twice adds nothing, and rollback by import id. Tested on the laptop's
   synthetic data first, then used to hydrate prod with the past investments
   XIRR needs. Prod is filled only through the app: the chat, statements and
   this importer.
@@ -2664,22 +2704,22 @@ How the dates are worked out:
 <!-- roadmap:start -->
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
-| 0 Foundations at every door | 82 (and 3 of yours) | 66 | Mon 2 Nov 2026 | Wed 10 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 122.25 (and 0.5 of yours) | 98 | Thu 11 Feb 2027 | Fri 2 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 83.5 | 67 | Mon 5 Jul 2027 | Wed 6 Oct 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Thu 7 Oct 2027 | Wed 27 Oct 2027 |
-| 4 Debts and check-ins | 19 | 16 | Thu 28 Oct 2027 | Thu 18 Nov 2027 |
-| 5 Investments, priced | 27 | 22 | Fri 19 Nov 2027 | Mon 20 Dec 2027 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 21 Dec 2027 | Wed 12 Jan 2028 |
-| 7 Projection | 36.5 | 30 | Thu 13 Jan 2028 | Wed 23 Feb 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Thu 24 Feb 2028 | Tue 28 Mar 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Wed 29 Mar 2028 | Wed 3 May 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Thu 4 May 2028 | Fri 19 May 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Mon 22 May 2028 | Thu 1 Jun 2028 |
+| 0 Foundations at every door | 82.5 (and 3 of yours) | 66 | Mon 2 Nov 2026 | Wed 10 Feb 2027 |
+| 1 Talk: sign in and chat with the agent at every door | 125 (and 0.5 of yours) | 100 | Thu 11 Feb 2027 | Tue 6 Jul 2027 |
+| 2 The first record: one dynamic structure, one write path | 84.5 | 68 | Wed 7 Jul 2027 | Mon 11 Oct 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Tue 12 Oct 2027 | Mon 1 Nov 2027 |
+| 4 Debts and check-ins | 19 | 16 | Tue 2 Nov 2027 | Tue 23 Nov 2027 |
+| 5 Investments, priced | 27 | 22 | Wed 24 Nov 2027 | Thu 23 Dec 2027 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 4 Jan 2028 | Mon 17 Jan 2028 |
+| 7 Projection | 36.5 | 30 | Tue 18 Jan 2028 | Mon 28 Feb 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 29 Feb 2028 | Fri 31 Mar 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Mon 3 Apr 2028 | Mon 8 May 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 9 May 2028 | Wed 24 May 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Thu 25 May 2028 | Tue 6 Jun 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Fri 2 Jun 2028 | Fri 23 Jun 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Mon 26 Jun 2028 | Thu 6 Jul 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Fri 7 Jul 2028 | Tue 18 Jul 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Wed 7 Jun 2028 | Wed 28 Jun 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Thu 29 Jun 2028 | Tue 11 Jul 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 12 Jul 2028 | Fri 21 Jul 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

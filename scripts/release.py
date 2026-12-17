@@ -18,6 +18,14 @@ and the GitHub CLI the runner already has, so the release adds no dependency.
   release.py secrets-safe PLAN.json                     a secrets root may create a parameter or change its tags
   release.py values-ready PLAN.json --env prod          a release that ships a Lambda waits for prod's values
   release.py lambdas snapshot|publish|rollback --env E [--snapshot FILE]
+  release.py web-fetch --sha SHA --repo OWNER/REPO --out DIR [--run-id ID]
+                                                        the web-build artifact CI's Web job kept for SHA, from the
+                                                        same CI run image-digest reads, unpacked into DIR
+  release.py web-check --build DIR                      the web build holds what dev serves, each file with its
+                                                        cache headers and type (the web job, before its upload)
+  release.py web-publish --env dev --outputs OUT.json --build DIR
+                                                        the web app to dev's site bucket, cache headers by file, then
+                                                        / and /index.html invalidated; nothing while hosting is off
   release.py selftest                                   every refusal above, against canned answers
 
 Exit 0 passes, 1 refuses (with the reason on stderr), 2 is a usage error.
@@ -33,8 +41,12 @@ import itertools
 import json
 import os
 import re
+import shutil
+import stat
 import subprocess
 import sys
+import tempfile
+import warnings
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
@@ -80,6 +92,54 @@ CI_WORKFLOW = RELEASE_WORKFLOW.parent / "ci.yml"
 CI_IMAGE_ROLE = "arn:aws:iam::545595341442:role/mypaisa-ci-image"
 DEV_DEPLOY_ROLE = "arn:aws:iam::545595341442:role/mypaisa-ci-dev-deploy"
 CREDENTIALS_ACTION = "aws-actions/configure-aws-credentials@"
+
+# The web app (MA-73; docs/backend/auth-design.md §7 step 4): dev serves it from its site bucket through CloudFront.
+# Dev's outputs name the site when infra/dev turns web_hosting on, and are all null while it is off. Prod's hosting
+# comes later (MA-418): nothing here publishes to prod.
+WEB_ENVS = ("dev",)
+# CI's Web job builds the web app on a push to main, from the lockfile, and keeps it as this artifact; the release
+# takes it from the same CI run it takes the lambda image's digest from, and never installs or builds anything itself
+# (CodeQL's actions/cache-poisoning/poisonable-step on PR #226: a package manager run on the checked-out commit in a
+# workflow_run or workflow_dispatch workflow). Kept 14 days: once expired, CI's Web job is rerun on that commit.
+WEB_ARTIFACT = "web-build"
+WEB_ARTIFACT_DAYS = 14
+WEB_ARCHIVE_MAX_BYTES = 256 * 1024 * 1024
+WEB_ARCHIVE_MAX_FILES = 10000
+WEB_OUTPUTS = ("site_bucket", "site_distribution_id", "dashboard_url", "api_url", "api_function_name")
+DEV_ROOT = RELEASE_WORKFLOW.parent.parent.parent / "infra" / "dev" / "main.tf"
+SITE_BUCKET = "mypaisa-{env}-site"
+DISTRIBUTION_ID = re.compile(r"E[A-Z0-9]{7,20}")
+# Hashed by the build, so a name never holds other bytes: cached for a year. Every other file may change under its
+# name at the next release, so it is revalidated on every use: the page, the service worker, the version file the app
+# polls, the association file, the manifest, the fonts and the icons.
+IMMUTABLE_DIR = "_app/immutable/"
+IMMUTABLE = "public, max-age=31536000, immutable"
+NO_CACHE = "no-cache"
+ASSOCIATION = ".well-known/apple-app-site-association"
+REQUIRED_FILES = ("index.html", "service-worker.js", ASSOCIATION)
+# Uploaded last, in this order, so a browser that loads the new page finds every file it names already there.
+ENTRY_POINTS = ("_app/version.json", "service-worker.js", "index.html")
+INVALIDATE = ("/", "/index.html")
+# Each kind of file the build may hold, with the type it is served as (X-Content-Type-Options: nosniff, so a guessed
+# type would break a script or a font). A kind not named here is refused: it is added, with its type, before it ships.
+CONTENT_TYPES = {
+    "html": "text/html; charset=utf-8",
+    "js": "text/javascript; charset=utf-8",
+    "css": "text/css; charset=utf-8",
+    "json": "application/json",
+    "webmanifest": "application/manifest+json",
+    "svg": "image/svg+xml",
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "webp": "image/webp",
+    "woff2": "font/woff2",
+    "txt": "text/plain; charset=utf-8",
+    "pdf": "application/pdf",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
+# A key the upload's --include patterns would read as a pattern or an option, or a control character.
+UNSAFE_KEY = re.compile(r"[*?\[\]\\\x00-\x1f\x7f]|^-")
 
 Runner = Callable[[list[str]], Any]
 Fetcher = Callable[[str], bytes]
@@ -352,9 +412,15 @@ def keep_image(env: str, sha: str, digest: str, aws: Runner = aws_cli) -> str:
     got = aws(["ecr", "batch-get-image", *repo, *by_digest, "--accepted-media-types", *MANIFEST_TYPES])
     if got.get("failures"):
         raise Refused(f"ECR could not give the manifest of {digest}: {got['failures']}")
+    # ECR answers one entry per tag on the image: an image released before (an infra-only change reuses it) carries
+    # several (MA-423's release). Each must be this digest, with one manifest and one type between them.
     images = got.get("images") or []
-    if len(images) != 1 or (images[0].get("imageId") or {}).get("imageDigest") != digest:
-        raise Refused(f"ECR answered {len(images)} manifests for {digest}, not its own one")
+    if not images:
+        raise Refused(f"ECR answered no manifest for {digest}")
+    if any((i.get("imageId") or {}).get("imageDigest") != digest for i in images):
+        raise Refused(f"ECR answered a manifest of another image for {digest}")
+    if len({(i.get("imageManifest"), i.get("imageManifestMediaType")) for i in images}) != 1:
+        raise Refused(f"ECR answered {len(images)} entries for {digest} with different manifests")
     manifest = images[0].get("imageManifest")
     media_type = images[0].get("imageManifestMediaType")
     if not manifest or media_type not in MANIFEST_TYPES:
@@ -719,6 +785,251 @@ def plan_push_only(steps: list[str]) -> None:
         raise Refused("the images job's plan step sets push=true other than once, on a push to main")
 
 
+WEB_JOB = "web"
+WEB_BUILD = "--dir web build"
+UPLOAD_ACTION = "actions/upload-artifact@"
+CHECKOUT_ACTION = "actions/checkout@"
+DOWNLOAD_ACTION = "actions/download-artifact@"
+PUBLISH_COMMAND = "python3 scripts/release.py web-publish --env dev "
+FETCH_COMMAND = "python3 scripts/release.py web-fetch"
+FETCH_ENV = {"SHA": "${{ needs.ready.outputs.sha }}", "RUN_ID": "${{ github.event.workflow_run.id }}",
+             "REPO": "${{ github.repository }}", "GH_TOKEN": "${{ github.token }}"}
+WEB_FETCHED_ENV = "$RUNNER_TEMP/web-build"
+WEB_FETCHED = f'"{WEB_FETCHED_ENV}"'
+STUB_CHECK = "scripts/web_gates.sh --check-stub"
+CSP_CHECK = "scripts/web_gates.sh --check-csp"
+SHAPE_CHECK = "python3 scripts/release.py web-check "
+# A package manager, a JavaScript build or setup-node: none may run in the release workflow, on the checked-out commit
+# or anything else (CodeQL's poisonable-step). A word, not a part of one: "npm" in "pnpm" counts as pnpm.
+PACKAGE_STEP = re.compile(
+    r"(?<![\w.-])(pnpm|npm|npx|yarn|corepack|bun|bunx|deno|vite|svelte-kit|turbo|lerna)(?![\w-])"
+    r"|actions/setup-node@|--frozen-lockfile|\bpip3? install\b|\buv (sync|pip|run|tool)\b|\bmake\b"
+)
+PUBLISH_ARGS = ('--outputs "$RUNNER_TEMP/dev-outputs.json"', '--build "$RUNNER_TEMP/web-build"')
+WEB_DOWNLOAD_PATH = "${{ runner.temp }}/web-build"
+# What publishes or fetches the web app: no job but the web job and dev may hold any of it.
+WEB_MARKS = ("web-publish", WEB_ARTIFACT, "create-invalidation", "s3 cp", "s3 sync", WEB_BUILD)
+
+
+def job_block(body: str, key: str) -> dict[str, str] | str | None:
+    """A job's own key (indented 4): its inline value, or the pairs under it (indented 6); None when it has none."""
+    lines = body.splitlines()
+    for i, line in enumerate(lines):
+        found = re.fullmatch(rf"    {re.escape(key)}:\s*(.*?)\s*", line)
+        if not found:
+            continue
+        if found.group(1):
+            return found.group(1)
+        pairs: dict[str, str] = {}
+        for under in lines[i + 1 :]:
+            if not under.strip():
+                continue
+            if not under.startswith("      "):
+                break
+            pair = re.fullmatch(r"      ([A-Za-z0-9_-]+):\s*(.*?)\s*", under)
+            pairs[pair.group(1) if pair else under.strip()] = pair.group(2) if pair else ""
+        return pairs
+    return None
+
+
+def single_command(run: str, command: str, what: str) -> None:
+    """The step's run is that one command: its exit is the step's (as the keep step is held, R2-a3 of MA-109)."""
+    if not run.startswith(command):
+        raise Refused(f"{what} does not start with '{command.strip()}': {run[:80]!r}")
+    if "||" in run:
+        raise Refused(f"{what} has '||' in its run: a refusal must stop the release")
+    one = run.replace("\\\n", " ")
+    if "\n" in one or re.search(r"[;&|`]", one):
+        raise Refused(f"{what} runs more than '{command.strip()}': {run[:120]!r}")
+
+
+def web_wiring(text: str) -> str:
+    """release.yml installs and builds nothing: no step runs a package manager, a JavaScript build or setup-node
+    (CodeQL's actions/cache-poisoning/poisonable-step on PR #226). The web job takes the web-build artifact CI's Web
+    job kept, from the CI run image-digest reads (release.py web-fetch, its exit the step's), holding contents and
+    actions read and nothing else (no environment, no secret, no credentials, no token); it checks those very files
+    (the stub sign-in, the CSP, their shape) and passes them on with .well-known/ kept. The dev job needs it, downloads
+    that artifact, and publishes it with release.py web-publish after its apply and before its smoke, a step never
+    skipped whose exit is the step's; dev's smoke runs up to phase 1, prod's up to phase 0; and no other job publishes
+    or fetches the web app (prod's hosting comes with MA-418)."""
+    preamble, jobs = workflow_jobs(text)
+    for job in (WEB_JOB, "dev", "prod"):
+        if job not in jobs:
+            raise Refused(f"release.yml has no '{job}' job")
+    for where, body in (("the workflow's own settings", preamble), *((f"the {job} job", b) for job, b in sorted(jobs.items()))):
+        found = PACKAGE_STEP.search(body)
+        if found:
+            raise Refused(
+                f"{where} runs a package manager or a build ({found.group(0)!r}): the release installs and builds "
+                "nothing, it takes the web app CI's Web job built (CodeQL's poisonable-step)"
+            )
+    web = jobs[WEB_JOB]
+    permissions = job_block(web, "permissions")
+    if permissions != {"contents": "read", "actions": "read"}:
+        raise Refused(
+            f"the {WEB_JOB} job's permissions are {permissions!r}, not contents: read and actions: read alone: it "
+            "reads CI's artifact, and must reach no role and mint no token"
+        )
+    if job_block(web, "environment") is not None:
+        raise Refused(f"the {WEB_JOB} job runs in an environment: an environment's roles trust any job in it")
+    if "secrets." in web or CREDENTIALS_ACTION in web:
+        raise Refused(f"the {WEB_JOB} job reads a secret or takes AWS credentials")
+    steps = job_steps(web)
+    checkouts = [st for st in steps if CHECKOUT_ACTION in (step_keys(st).get("uses") or ("", []))[0]]
+    if len(checkouts) != 1 or "ref" in step_with(checkouts[0]):
+        raise Refused(
+            f"the {WEB_JOB} job checks out {len(checkouts)} times or names a ref: it runs the default branch's own "
+            "scripts on the artifact, never the released commit's code (CodeQL's cache-poisoning rule, PR #226)"
+        )
+
+    def web_index(what: str, test: Callable[[str], bool]) -> int:
+        found = [i for i, s in enumerate(steps) if test(s)]
+        if len(found) != 1:
+            raise Refused(f"the {WEB_JOB} job has {len(found)} steps that {what}, not one")
+        return found[0]
+
+    def uses(step: str) -> str:
+        return (step_keys(step).get("uses") or ("", []))[0]
+
+    fetch = web_index("fetch CI's web build (release.py web-fetch)", lambda s: FETCH_COMMAND in step_run(s))
+    stub = web_index("check the build for the stub sign-in", lambda s: f"{STUB_CHECK} {WEB_FETCHED}" in step_run(s))
+    csp = web_index("check the build's CSP", lambda s: f"{CSP_CHECK} {WEB_FETCHED}" in step_run(s))
+    shape = web_index("check the build's shape (release.py web-check)", lambda s: SHAPE_CHECK in step_run(s))
+    upload = web_index("upload it", lambda s: UPLOAD_ACTION in uses(s))
+    if not all(fetch < i < upload for i in (stub, csp, shape)):
+        raise Refused(f"the {WEB_JOB} job checks its build before it fetches it, or passes it on before it checks it")
+    fetch_step = steps[fetch]
+    run = step_run(fetch_step)
+    if "||" in run or ERREXIT_OFF.search(run) or "GITHUB_OUTPUT" in fetch_step:
+        raise Refused(f"the {WEB_JOB} job's fetch lets a refusal pass ('||', set +e, trap, '!' or its own output)")
+    last = [line.strip() for line in run.replace("\\\n", " ").splitlines() if line.strip()][-1:]
+    if not last or not last[0].startswith(FETCH_COMMAND) or re.search(r"[;&|`]", last[0]):
+        raise Refused(f"the {WEB_JOB} job's fetch does not end with '{FETCH_COMMAND}' alone: its exit must be the step's")
+    if f'--out "{WEB_FETCHED_ENV}"' not in run:
+        raise Refused(f"the {WEB_JOB} job's fetch does not unpack into {WEB_FETCHED_ENV}, the folder it checks and passes on")
+    for name, value in FETCH_ENV.items():
+        if not re.search(rf"^\s+{name}:\s*{re.escape(value)}\s*$", fetch_step, re.MULTILINE):
+            raise Refused(f"the {WEB_JOB} job's fetch does not take {name} from {value}")
+    inputs = step_with(steps[upload])
+    want = {"name": WEB_ARTIFACT, "path": WEB_DOWNLOAD_PATH, "include-hidden-files": "true", "if-no-files-found": "error"}
+    if any(inputs.get(k) != v for k, v in want.items()):
+        raise Refused(
+            f"the {WEB_JOB} job's upload is not {want}: .well-known/ is a hidden folder, and an empty upload must fail"
+        )
+    if f'--build "{WEB_FETCHED_ENV}"' not in step_run(steps[shape]):
+        raise Refused(f"the {WEB_JOB} job checks the shape of another folder than {WEB_FETCHED_ENV}")
+    for i in (fetch, stub, csp, shape, upload):
+        if "if" in step_keys(steps[i]) or "shell" in step_keys(steps[i]):
+            raise Refused(f"the {WEB_JOB} job's step {i + 1} carries an 'if:' or picks its own shell: its build is "
+                          "always fetched, checked and kept, and a failed check fails it")
+    for i in (stub, csp, shape):
+        if "||" in step_run(steps[i]) or ERREXIT_OFF.search(step_run(steps[i])):
+            raise Refused(f"the {WEB_JOB} job's step {i + 1} lets a failure pass ('||', set +e, trap or '!')")
+
+    dev = jobs["dev"]
+    needs = job_block(dev, "needs")
+    if not isinstance(needs, str) or WEB_JOB not in [n.strip() for n in needs.strip("[]").split(",")]:
+        raise Refused(f"the dev job does not need the {WEB_JOB} job")
+    dev_steps = job_steps(dev)
+
+    def dev_index(what: str, test: Callable[[str], bool]) -> int:
+        found = [i for i, s in enumerate(dev_steps) if test(s)]
+        if len(found) != 1:
+            raise Refused(f"the dev job has {len(found)} steps that {what}, not one")
+        return found[0]
+
+    download = dev_index("download the web build", lambda s: DOWNLOAD_ACTION in uses(s))
+    got = step_with(dev_steps[download])
+    if got.get("name") != WEB_ARTIFACT or got.get("path") != WEB_DOWNLOAD_PATH or set(got) - {"name", "path"}:
+        raise Refused(f"the dev job's download is not this run's {WEB_ARTIFACT} into {WEB_DOWNLOAD_PATH}: {got}")
+    publish = dev_index("publish the web app", lambda s: "scripts/release.py web-publish" in s)
+    apply = dev_index("apply dev", lambda s: "tf.sh dev apply" in step_run(s))
+    smoke = dev_index("run the smoke", lambda s: "scripts/smoke.py --env dev " in step_run(s))
+    if not download < publish:
+        raise Refused("the dev job publishes the web app before it downloads it")
+    if not apply < publish < smoke:
+        raise Refused("the dev job publishes the web app other than after its apply and before its smoke")
+    run = step_run(dev_steps[publish])
+    single_command(run, PUBLISH_COMMAND, "the dev step that publishes the web app")
+    if not all(arg in run for arg in PUBLISH_ARGS):
+        raise Refused(f"the dev step that publishes the web app does not pass {' '.join(PUBLISH_ARGS)}")
+    for what, i in (("downloads the web build", download), ("publishes the web app", publish), ("runs the smoke", smoke)):
+        keys = step_keys(dev_steps[i])
+        if "if" in keys or "shell" in keys:
+            raise Refused(f"the dev step that {what} carries an 'if:' or picks its own shell: it runs on every release")
+    if "--up-to-phase 1 " not in step_run(dev_steps[smoke]):
+        raise Refused("dev's smoke does not run up to phase 1: what dev serves would go unchecked")
+    prod_smoke = [step_run(s) for s in job_steps(jobs["prod"]) if "scripts/smoke.py --env prod " in step_run(s)]
+    if len(prod_smoke) != 1 or "--up-to-phase 0 " not in prod_smoke[0]:
+        raise Refused("prod's smoke does not run up to phase 0 alone: prod serves no web app yet (MA-418)")
+    leaks = sorted(job for job, body in jobs.items() if job not in (WEB_JOB, "dev") and any(m in body for m in WEB_MARKS))
+    if leaks:
+        raise Refused(f"{', '.join(leaks)} publishes or fetches the web app, but only dev serves it yet (MA-418)")
+    return (f"release.yml installs and builds nothing; its {WEB_JOB} job fetches and checks CI's web build with no role, "
+            "dev publishes it between its apply and its smoke, and no other job touches it")
+
+
+CI_WEB_JOB = "web"
+PUSH_MAIN_IF = "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+# The build CI's Web job keeps for the release, line by line: from the lockfile, with no figures flag, checked for the
+# stub sign-in, Google and its shape. Compared whole, so a '|| true', a flag or a dropped check is refused.
+CI_WEB_BUILD = (
+    "corepack pnpm@12.16.1 --dir web install --frozen-lockfile",
+    "corepack pnpm@12.16.1 --dir web build",
+    'scripts/web_gates.sh --check-stub "$GITHUB_WORKSPACE/web/build"',
+    'scripts/web_gates.sh --check-csp "$GITHUB_WORKSPACE/web/build"',
+    "python3 scripts/release.py web-check --build web/build",
+)
+
+
+def ci_web_wiring(text: str) -> str:
+    """ci.yml's Web job keeps the web app the release ships: on a push to main and no other event, it builds it again
+    from the lockfile with no figures flag, checks it, and uploads web/build as web-build with .well-known/ kept and an
+    empty upload failing. The job holds the workflow's contents: read and nothing more (no token, no role, no secret, no
+    environment), and no other job uploads web-build."""
+    preamble, jobs = workflow_jobs(text)
+    body = jobs.get(CI_WEB_JOB)
+    if body is None:
+        raise Refused(f"ci.yml has no '{CI_WEB_JOB}' job")
+    top = re.search(r"^permissions:\n((?:  .*\n)+)", preamble + "\n", re.MULTILINE)
+    if not top or [line.strip() for line in top.group(1).splitlines()] != ["contents: read"]:
+        raise Refused("ci.yml's workflow permissions are not contents: read alone")
+    if job_block(body, "permissions") not in (None, {"contents": "read"}):
+        raise Refused(f"ci.yml's {CI_WEB_JOB} job holds more than contents: read: it builds the web app, and must reach no role")
+    if (job_block(body, "environment") is not None or job_block(body, "defaults") is not None
+            or "secrets." in body or CREDENTIALS_ACTION in body or "id-token" in body):
+        raise Refused(f"ci.yml's {CI_WEB_JOB} job takes an environment, a shell default, a secret, credentials or a token")
+    steps = job_steps(body)
+
+    def uses(step: str) -> str:
+        return (step_keys(step).get("uses") or ("", []))[0]
+
+    builds = [i for i, s in enumerate(steps) if "--dir web build" in step_run(s)]
+    uploads = [i for i, s in enumerate(steps) if UPLOAD_ACTION in uses(s)]
+    if len(builds) != 1 or len(uploads) != 1:
+        raise Refused(f"ci.yml's {CI_WEB_JOB} job has {len(builds)} builds and {len(uploads)} uploads, not one of each")
+    build, upload = steps[builds[0]], steps[uploads[0]]
+    for what, step in (("builds the web app dev serves", build), ("keeps it", upload)):
+        keys = step_keys(step)
+        if keys.get("if", ("", []))[0] != PUSH_MAIN_IF:
+            raise Refused(f"ci.yml's step that {what} runs other than exactly on a push to main ({PUSH_MAIN_IF})")
+        if "shell" in keys or "env" in keys or "continue-on-error" in keys:
+            raise Refused(f"ci.yml's step that {what} picks its own shell, sets its own env or may fail")
+    lines = [line.strip() for line in step_run(build).splitlines() if line.strip()]
+    if tuple(lines) != CI_WEB_BUILD:
+        raise Refused(f"ci.yml's build of the web app dev serves is not, line by line, {list(CI_WEB_BUILD)}: {lines}")
+    inputs = step_with(upload)
+    want = {"name": WEB_ARTIFACT, "path": "web/build", "include-hidden-files": "true", "if-no-files-found": "error"}
+    if any(inputs.get(k) != v for k, v in want.items()):
+        raise Refused(f"ci.yml's upload of the web app is not {want}: .well-known/ is hidden, and an empty upload must fail")
+    if not builds[0] < uploads[0]:
+        raise Refused("ci.yml keeps the web app before it builds and checks it")
+    others = sorted(job for job, b in jobs.items() if job != CI_WEB_JOB and WEB_ARTIFACT in b)
+    if others:
+        raise Refused(f"{', '.join(others)} in ci.yml names {WEB_ARTIFACT}: only the {CI_WEB_JOB} job keeps the web app")
+    return f"ci.yml's {CI_WEB_JOB} job builds, checks and keeps {WEB_ARTIFACT} on a push to main alone, with no role"
+
+
 # --- Plans ------------------------------------------------------------------------------------------------------------
 
 
@@ -902,6 +1213,219 @@ def rollback(taken: dict[str, str], aws: Runner = aws_cli) -> dict[str, str]:
     return taken
 
 
+# --- The web app ------------------------------------------------------------------------------------------------------
+
+
+def load_outputs(path: str) -> dict[str, Any]:
+    """`terraform output -json`, each output by its value. Terraform leaves a null output out altogether."""
+    try:
+        raw = json.loads(Path(path).read_text())
+    except (OSError, ValueError) as exc:
+        raise Refused(f"cannot read the outputs {path}: {exc}") from exc
+    if not isinstance(raw, dict):
+        raise Refused(f"{path} is not 'terraform output -json'")
+    return {k: v.get("value") if isinstance(v, dict) else v for k, v in raw.items()}
+
+
+def hosting_on(text: str) -> bool:
+    """Whether a root's main.tf turns web hosting on: any web_hosting setting that is not plainly false counts as on
+    (a variable, an expression), so the publish never skips while the code may say the site exists."""
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+    text = "\n".join(re.sub(r"(#|//).*$", "", line) for line in text.splitlines())
+    values = re.findall(r"^\s*web_hosting\s*=\s*(.*?)\s*$", text, re.MULTILINE)
+    return any(v != "false" for v in values)
+
+
+def web_site(env: str, outs: dict[str, Any], hosting: bool) -> tuple[str, str] | None:
+    """The site bucket and the distribution the web app goes to, or None while web hosting is off: every web output
+    null, and the root's code not turning it on. The outputs come all together or not at all; a bucket that is not
+    this environment's site, or a distribution id that is not one, refuses."""
+    if env not in WEB_ENVS:
+        raise Refused(f"only {', '.join(WEB_ENVS)} serves the web app yet; {env}'s hosting comes later (MA-418)")
+    given = {k: outs[k] for k in WEB_OUTPUTS if outs.get(k) not in (None, "")}
+    if not given:
+        if hosting:
+            raise Refused(
+                f"infra/{env}/main.tf turns web_hosting on, but {env}'s outputs name none of {', '.join(WEB_OUTPUTS)}: "
+                "nothing would be published to a site the code says exists"
+            )
+        return None
+    missing = [k for k in WEB_OUTPUTS if k not in given]
+    if missing:
+        raise Refused(
+            f"{env}'s outputs name {', '.join(sorted(given))} but not {', '.join(missing)}: the web outputs come all "
+            "together, or not at all"
+        )
+    bucket, distribution = str(given["site_bucket"]), str(given["site_distribution_id"])
+    if bucket != SITE_BUCKET.format(env=env):
+        raise Refused(f"site_bucket is {bucket[:80]!r}, not {SITE_BUCKET.format(env=env)}")
+    if not DISTRIBUTION_ID.fullmatch(distribution):
+        raise Refused(f"site_distribution_id is {distribution[:40]!r}, not a CloudFront distribution id")
+    return bucket, distribution
+
+
+def unpack_web(blob: bytes, out: Path, max_bytes: int = WEB_ARCHIVE_MAX_BYTES,
+               max_files: int = WEB_ARCHIVE_MAX_FILES) -> int:
+    """The web-build artifact's zip, unpacked into an empty or absent folder: every entry read before any is written.
+    Refused: not a zip; an entry with an absolute path, a backslash, '..', '.' or an empty part; a link; a name twice;
+    more files or more bytes than a web build holds; an entry whose bytes do not match its CRC."""
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(blob))
+    except zipfile.BadZipFile as exc:
+        raise Refused(f"the {WEB_ARTIFACT} artifact is not a zip: {exc}") from exc
+    with archive:
+        entries = [info for info in archive.infolist() if not info.is_dir()]
+        names: set[str] = set()
+        total = 0
+        for info in entries:
+            name = info.filename
+            parts = name.split("/")
+            if name.startswith("/") or "\\" in name or any(part in ("", ".", "..") for part in parts):
+                raise Refused(f"the {WEB_ARTIFACT} artifact holds {name[:120]!r}, a path outside the build")
+            if stat.S_ISLNK(info.external_attr >> 16):
+                raise Refused(f"the {WEB_ARTIFACT} artifact holds a link, {name[:120]!r}: a build is files alone")
+            if name in names:
+                raise Refused(f"the {WEB_ARTIFACT} artifact holds {name[:120]!r} twice")
+            names.add(name)
+            total += info.file_size
+        if len(entries) > max_files or total > max_bytes:
+            raise Refused(
+                f"the {WEB_ARTIFACT} artifact holds {len(entries)} files and {total} bytes, more than a web build "
+                f"({max_files} files, {max_bytes} bytes)"
+            )
+        if not entries:
+            raise Refused(f"the {WEB_ARTIFACT} artifact is empty")
+        if out.exists() and (not out.is_dir() or any(out.iterdir())):
+            raise Refused(f"{out} is not an empty folder to unpack the web build into")
+        try:
+            files = {info.filename: archive.read(info) for info in entries}
+        except (zipfile.BadZipFile, OSError) as exc:  # a CRC that does not match, a truncated entry
+            raise Refused(f"the {WEB_ARTIFACT} artifact cannot be read: {exc}") from exc
+    for name, body in files.items():
+        target = out / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(body)
+    return len(files)
+
+
+def web_fetch(sha: str, repo: str, out: Path, run_id: str | None = None, gh: Runner = gh_cli,
+              fetch: Fetcher = gh_bytes) -> str:
+    """The web build CI's Web job kept for exactly this commit, from the CI run image-digest reads (the one that started
+    this release, else the newest that passed on a push of this commit to main), unpacked into out. No such run, no
+    artifact, an expired one, one made from another commit or run, two, or a malformed zip: refused, before any
+    credentials, so dev never publishes a guessed or stale build."""
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise Refused(f"not a commit: {sha!r}")
+    run = ci_run(sha, repo, run_id, gh)
+    rid = str(run["id"])
+    listing = gh([f"repos/{repo}/actions/runs/{rid}/artifacts?name={WEB_ARTIFACT}&per_page=100"])
+    found = [a for a in listing.get("artifacts", []) if a.get("name") == WEB_ARTIFACT]
+    if not found:
+        raise Refused(
+            f"CI run {rid} on {sha[:12]} left no {WEB_ARTIFACT} artifact: CI's Web job keeps the web app on a push to "
+            "main alone"
+        )
+    live = [a for a in found if not a.get("expired")]
+    if not live:
+        raise Refused(
+            f"the {WEB_ARTIFACT} artifact of CI run {rid} has expired (kept {WEB_ARTIFACT_DAYS} days): rerun CI's Web "
+            f"job on {sha[:12]}, which builds and keeps it again, then the release"
+        )
+    if len(live) != 1:
+        raise Refused(f"CI run {rid} kept {len(live)} {WEB_ARTIFACT} artifacts for {sha[:12]}: which one ships is unclear")
+    artifact = live[0]
+    made = artifact.get("workflow_run") or {}
+    if made.get("head_sha") != sha:
+        raise Refused(f"the {WEB_ARTIFACT} artifact {artifact.get('id')} was made from {str(made.get('head_sha'))[:12]}, not {sha[:12]}")
+    if str(made.get("id")) != rid:
+        raise Refused(f"the {WEB_ARTIFACT} artifact {artifact.get('id')} was made by run {made.get('id')}, not {rid}")
+    if not str(artifact.get("id", "")).isdigit():
+        raise Refused(f"the {WEB_ARTIFACT} artifact has no id: {str(artifact)[:120]}")
+    count = unpack_web(fetch(f"repos/{repo}/actions/artifacts/{artifact['id']}/zip"), out)
+    return f"web build of `{sha[:12]}` from CI run {rid} (artifact {artifact['id']}): {count} files in {out}"
+
+
+def content_type(key: str) -> str:
+    if key == ASSOCIATION:
+        return "application/json"
+    name = key.rsplit("/", 1)[-1]
+    ext = name.rsplit(".", 1)[1].lower() if "." in name[1:] else ""
+    if ext not in CONTENT_TYPES:
+        raise Refused(
+            f"{key}: the release names no Content-Type for {'.' + ext if ext else 'a file with no extension'}; add it "
+            "to CONTENT_TYPES in scripts/release.py, with the type it must be served as, before it ships"
+        )
+    return CONTENT_TYPES[ext]
+
+
+def web_files(build: Path) -> list[tuple[str, str, str]]:
+    """Each file of the build as (key, Cache-Control, Content-Type), the hashed assets immutable and every other file
+    no-cache. Refused: no build; no index.html, service worker or association file (or one that is not a JSON object);
+    no hashed asset; a link; a name the upload cannot carry; a kind of file with no type here."""
+    if not build.is_dir():
+        raise Refused(f"no web build at {build}")
+    found = []
+    for path in sorted(build.rglob("*")):
+        key = path.relative_to(build).as_posix()
+        if path.is_symlink():
+            raise Refused(f"the build holds a link, {key}: the release uploads files alone")
+        if path.is_dir():
+            continue
+        if not path.is_file():
+            raise Refused(f"the build holds {key}, which is not a file")
+        if UNSAFE_KEY.search(key):
+            raise Refused(f"the build holds {key!r}, a name the upload would read as a pattern or an option")
+        found.append((key, IMMUTABLE if key.startswith(IMMUTABLE_DIR) else NO_CACHE, content_type(key)))
+    keys = {key for key, _, _ in found}
+    for need in REQUIRED_FILES:
+        if need not in keys:
+            raise Refused(f"the build has no {need}")
+    if not any(key.startswith(IMMUTABLE_DIR) for key in keys):
+        raise Refused(f"the build has no hashed asset under {IMMUTABLE_DIR}")
+    try:
+        association = json.loads((build / ASSOCIATION).read_text())
+    except (OSError, ValueError) as exc:
+        raise Refused(f"{ASSOCIATION} is not JSON: {exc}") from exc
+    if not isinstance(association, dict):
+        raise Refused(f"{ASSOCIATION} is JSON, but not an object")
+    return found
+
+
+def upload_batches(files: list[tuple[str, str, str]]) -> list[tuple[str, str, list[str]]]:
+    """The uploads in order, each one Cache-Control and one Content-Type: the hashed assets first, then every other
+    file, then the entry points one at a time, the page last."""
+    groups: dict[tuple[int, str, str], list[str]] = {}
+    for key, cache, ctype in files:
+        if key not in ENTRY_POINTS:
+            groups.setdefault((0 if cache == IMMUTABLE else 1, cache, ctype), []).append(key)
+    batches = [(cache, ctype, keys) for (_, cache, ctype), keys in sorted(groups.items())]
+    by_key = {key: (cache, ctype) for key, cache, ctype in files}
+    batches += [(by_key[key][0], by_key[key][1], [key]) for key in ENTRY_POINTS if key in by_key]
+    return batches
+
+
+def publish_web(env: str, outs: dict[str, Any], build: Path, hosting: bool, aws: Runner = aws_cli) -> str:
+    """The web app to the environment's site bucket, each file with its cache headers and type, nothing deleted (a
+    page still open asks for the hashed files it loaded with); then / and /index.html invalidated. While hosting is
+    off, nothing: no call is made."""
+    site = web_site(env, outs, hosting)
+    files = web_files(build)
+    if site is None:
+        return f"web hosting is off in infra/{env} (its outputs name no site): the web app is not published"
+    bucket, distribution = site
+    for cache, ctype, keys in upload_batches(files):
+        includes = [arg for key in keys for arg in ("--include", key)]
+        aws(["s3", "cp", str(build), f"s3://{bucket}/", "--recursive", "--exclude", "*", *includes,
+             "--cache-control", cache, "--content-type", ctype, "--only-show-errors"])
+    answer = aws(["cloudfront", "create-invalidation", "--distribution-id", distribution, "--paths", *INVALIDATE])
+    invalidation = (answer.get("Invalidation") or {}).get("Id")
+    if not invalidation:
+        raise Refused(f"CloudFront answered no invalidation for {distribution}: {str(answer)[:200]}")
+    hashed = sum(1 for _, cache, _ in files if cache == IMMUTABLE)
+    return (f"**{env}**: web app published to s3://{bucket}/: {len(files)} files ({hashed} hashed, immutable; the rest "
+            f"no-cache); {' and '.join(INVALIDATE)} invalidated on {distribution} ({invalidation})")
+
+
 # --- The commands -----------------------------------------------------------------------------------------------------
 
 
@@ -992,6 +1516,20 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--env", required=True, choices=["dev", "prod"])
     p.add_argument("--snapshot", help="the snapshot file: written by snapshot, read by rollback")
 
+    p = sub.add_parser("web-fetch")
+    p.add_argument("--sha", required=True)
+    p.add_argument("--repo", required=True)
+    p.add_argument("--out", required=True, help="an empty folder to unpack the web build into")
+    p.add_argument("--run-id", help="the CI run that started this release; without it, the newest that passed")
+
+    p = sub.add_parser("web-check")
+    p.add_argument("--build", required=True, help="the web build CI made, as web-fetch unpacked it")
+
+    p = sub.add_parser("web-publish")
+    p.add_argument("--env", required=True, choices=list(WEB_ENVS))
+    p.add_argument("--outputs", required=True, help="terraform output -json of infra/<env>")
+    p.add_argument("--build", required=True, help="the web build the web job checked")
+
     sub.add_parser("selftest")
 
     args = parser.parse_args(argv)
@@ -1037,6 +1575,19 @@ def main(argv: list[str] | None = None) -> int:
             summary(values_ready(plan, args.env))
         elif args.cmd == "lambdas":
             cmd_lambdas(args)
+        elif args.cmd == "web-fetch":
+            summary(web_fetch(args.sha, args.repo, Path(args.out), args.run_id))
+        elif args.cmd == "web-check":
+            files = web_files(Path(args.build))
+            hashed = sum(1 for _, cache, _ in files if cache == IMMUTABLE)
+            summary(f"web build: {len(files)} files, {hashed} hashed under {IMMUTABLE_DIR}; index.html, the service worker "
+                    "and the association file present, every file's type known")
+        elif args.cmd == "web-publish":
+            try:
+                root = DEV_ROOT.read_text()
+            except OSError as exc:
+                raise Refused(f"cannot read {DEV_ROOT} to tell whether web hosting is on: {exc}") from exc
+            summary(publish_web(args.env, load_outputs(args.outputs), Path(args.build), hosting_on(root)))
         else:
             return selftest()
     except Refused as exc:
@@ -1290,8 +1841,9 @@ def selftest() -> int:
         def __init__(self, held: tuple[str, ...] = (kept, elsewhere), tags: dict[str, str] | None = None,
                      put_error: Refused | None = None, media: str = MANIFEST_TYPES[1],
                      failures: list[Any] | None = None, writes: bool = True,
-                     describe_error: Refused | None = None) -> None:
+                     describe_error: Refused | None = None, answer: list[Any] | None = None) -> None:
             self.held, self.tags, self.put_error = set(held), dict(tags or {}), put_error
+            self.answer = answer
             self.describe_error = describe_error
             self.media, self.failures, self.writes = media, failures, writes
             self.calls: list[list[str]] = []
@@ -1310,8 +1862,13 @@ def selftest() -> int:
                 if self.failures:
                     return {"images": [], "failures": self.failures}
                 wanted = args[args.index("--image-ids") + 1].split("=", 1)[1]
-                return {"images": [{"imageId": {"imageDigest": wanted}, "imageManifest": manifest,
-                                    "imageManifestMediaType": self.media}], "failures": []}
+                if self.answer is not None:
+                    return {"images": self.answer, "failures": []}
+                # As ECR does: one entry per tag on the image, or one untagged entry.
+                tags = [t for t, d in self.tags.items() if d == wanted] or [None]
+                return {"images": [{"imageId": {"imageDigest": wanted, **({"imageTag": t} if t else {})},
+                                    "imageManifest": manifest, "imageManifestMediaType": self.media} for t in tags],
+                        "failures": []}
             if args[:2] == ["ecr", "put-image"]:
                 if self.put_error:
                     raise self.put_error
@@ -1353,6 +1910,19 @@ def selftest() -> int:
     expect("image-keep: no manifest for the digest", lambda: keep_with(FakeEcr(failures=[{"failureCode": "ImageNotFound"}])), "could not give the manifest")
     expect("image-keep: an index, not a manifest", lambda: keep_with(FakeEcr(media="application/vnd.oci.image.index.v1+json")), "cannot run")
     expect("image-keep: put-image said yes but the tag is not there", lambda: keep_with(FakeEcr(writes=False)), "cannot be read back")
+    # MA-423: an image released before carries several tags, and ECR answers one entry for each.
+    released = {f"lambda-{'a' * 40}": kept, f"live-dev-{'a' * 40}": kept, f"lambda-{'b' * 40}": kept}
+    reused = FakeEcr(tags=released)
+    expect("image-keep: an image already released (three tags, three entries) is kept again", lambda: _true(
+        bool(keep_with(reused)) and reused.tags[kept_tag] == kept and len(reused.tags) == 4))
+
+    def entry(digest: str, body: str = manifest, media: str = MANIFEST_TYPES[1]) -> dict[str, Any]:
+        return {"imageId": {"imageDigest": digest}, "imageManifest": body, "imageManifestMediaType": media}
+
+    expect("image-keep: no entry at all", lambda: keep_with(FakeEcr(answer=[])), "no manifest for")
+    expect("image-keep: an entry of another image beside this one's", lambda: keep_with(FakeEcr(answer=[entry(kept), entry(elsewhere)])), "of another image")  # noqa: E501
+    expect("image-keep: two entries with different manifests", lambda: keep_with(FakeEcr(answer=[entry(kept), entry(kept, manifest + " ")])), "different manifests")  # noqa: E501
+    expect("image-keep: two entries with different types", lambda: keep_with(FakeEcr(answer=[entry(kept), entry(kept, media=MANIFEST_TYPES[0])])), "different manifests")  # noqa: E501
     expect("image-keep: prod keeps nothing yet", lambda: keep_with(FakeEcr(), env="prod"), "takes no digest")
     expect("image-keep: not a digest", lambda: keep_with(FakeEcr(), digest="sha256:" + "f" * 63), "not an image digest")
     expect("image-keep: not a commit", lambda: keep_with(FakeEcr(), at="main"), "not a commit")
@@ -1681,27 +2251,503 @@ def selftest() -> int:
     expect("load-plan: not a plan", lambda: _load_text('{"a": 1}'), "is not a plan")
     expect("load-plan: not JSON", lambda: _load_text("terraform [prod] show"), "cannot read the plan")
 
+    # The web app (MA-73): what the build must hold, how each file is served, and where it goes.
+    scratch = Path(tempfile.mkdtemp(prefix="release-selftest-"))
+    _web_cases(expect, scratch, workflow, ci_text)
+
+    # web-fetch: the web build CI kept for this very commit, from the run image-digest reads, unpacked safely.
+    web_zip = zipped(GOOD_BUILD)
+    folders = itertools.count()
+
+    def web_art(i: int = 1, made_from: str = sha, expired: bool = False, run: int = 7) -> dict[str, Any]:
+        return {"id": i, "name": WEB_ARTIFACT, "expired": expired, "workflow_run": {"id": run, "head_sha": made_from}}
+
+    def new_folder() -> Path:
+        return scratch / f"fetched-{next(folders)}"
+
+    def web_of(fake: FakeGh, run_id: str | None = "7", at: str = sha, out: Path | None = None) -> str:
+        return web_fetch(at, "o/r", out or new_folder(), run_id, fake, fake.fetch)
+
+    def web_gh(**over: Any) -> FakeGh:
+        return FakeGh(**{"artifacts": [web_art()], "zips": {1: web_zip}, **over})
+
+    fetched, fetched_gh = new_folder(), web_gh()
+    expect("web-fetch: the run that started the release, this commit's build", lambda: web_of(fetched_gh, out=fetched))
+    expect("web-fetch: every file unpacked as CI built it, the hidden folder included", lambda: _true(
+        {p.relative_to(fetched).as_posix(): p.read_text() for p in fetched.rglob("*") if p.is_file()} == GOOD_BUILD
+        and bool(web_files(fetched))))
+    expect("web-fetch: read from that run's own artifact, for this commit", lambda: _true(fetched_gh.calls == [
+        "repos/o/r/actions/runs/7", f"repos/o/r/actions/runs/7/artifacts?name={WEB_ARTIFACT}&per_page=100",
+        "repos/o/r/actions/artifacts/1/zip"]))
+    by_hand_web = web_gh(runs=[ci(id=5, created_at="2026-12-12T10:00:00Z"), ci(id=7), ci(other, id=9, created_at="2026-12-14T10:00:00Z")])
+    expect("web-fetch: by hand, the newest run that passed on this commit", lambda: _true(
+        bool(web_of(by_hand_web, None)) and f"repos/o/r/actions/runs/7/artifacts?name={WEB_ARTIFACT}&per_page=100" in by_hand_web.calls))
+    for name, fake, run_id, at, refusal in (
+        ("by hand, no run on this commit", web_gh(runs=[ci(other)]), None, sha, "no CI run passed"),
+        ("the run is a pull request's", web_gh(run=ci(event="pull_request")), "7", sha, "not a push to main"),
+        ("the run failed", web_gh(run=ci(conclusion="failure")), "7", sha, "has not passed"),
+        ("the run is from a fork", web_gh(run=ci(head_repository={"full_name": "f/r"})), "7", sha, "not o/r"),
+        ("GitHub cannot be read", web_gh(run=Refused("gh api failed: 403")), "7", sha, "403"),
+        ("not a commit", web_gh(), "7", "main", "not a commit"),
+        ("not a run id", web_gh(), "7; rm", sha, "not a run id"),
+        ("no web build kept (a pull request's run, or the job skipped)", web_gh(artifacts=[]), "7", sha, "left no web-build"),
+        ("only the image's artifact", web_gh(artifacts=[art(name="image-digest-lambda")]), "7", sha, "left no web-build"),
+        ("the build expired", web_gh(artifacts=[web_art(expired=True)]), "7", sha, "has expired"),
+        ("two builds kept", web_gh(artifacts=[web_art(1), web_art(2)], zips={1: web_zip, 2: web_zip}), "7", sha, "2 web-build artifacts"),
+        ("a build made from another commit", web_gh(artifacts=[web_art(made_from=other)]), "7", sha, "made from bbbbbbbbbbbb"),
+        ("a build made by another run", web_gh(artifacts=[web_art(run=9)]), "7", sha, "made by run 9"),
+        ("not a zip", web_gh(zips={1: b"<html>"}), "7", sha, "is not a zip"),
+        ("a malformed build (a path outside it)", web_gh(zips={1: zipped({**GOOD_BUILD, "../escape.js": "x"})}), "7", sha,
+         "a path outside the build"),
+    ):
+        expect(f"web-fetch: {name}", lambda fake=fake, run_id=run_id, at=at: web_of(fake, run_id, at), refusal)
+    expect("web-fetch: one expired build beside the live one is no second build", lambda: web_of(
+        web_gh(artifacts=[web_art(1), web_art(2, expired=True)])))
+
+    def zip_with(entries: list[tuple[zipfile.ZipInfo | str, bytes]]) -> bytes:
+        buf = io.BytesIO()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")  # a name twice is what one case plants
+            with zipfile.ZipFile(buf, "w") as zf:
+                for info, body in entries:
+                    zf.writestr(info, body)
+        return buf.getvalue()
+
+    link = zipfile.ZipInfo("icons/passwd.svg")
+    link.external_attr = (stat.S_IFLNK | 0o777) << 16
+    crc_blob = zipped({"index.html": "A" * 64})
+    planted = new_folder()
+    for name, blob, refusal in (
+        ("an absolute path", zip_with([("/etc/cron.d/x", b"x")]), "a path outside the build"),
+        ("a parent folder", zip_with([("_app/../../x.js", b"x")]), "a path outside the build"),
+        ("a backslash", zip_with([("_app\\..\\x.js", b"x")]), "a path outside the build"),
+        ("a '.' part", zip_with([("./index.html", b"x")]), "a path outside the build"),
+        ("an empty part", zip_with([("_app//x.js", b"x")]), "a path outside the build"),
+        ("a link", zip_with([("index.html", b"x"), (link, b"/etc/passwd")]), "holds a link"),
+        ("a name twice", zip_with([("index.html", b"a"), ("index.html", b"b")]), "twice"),
+        ("an empty build", zip_with([]), "is empty"),
+        ("a byte changed after the zip was made (its CRC)", crc_blob.replace(b"A" * 64, b"A" * 63 + b"B"), "cannot be read"),
+    ):
+        expect(f"web-unpack: {name}", lambda blob=blob: unpack_web(blob, new_folder()), refusal)
+    expect("web-unpack: more files than a web build holds", lambda: unpack_web(web_zip, new_folder(), max_files=3), "more than a web build")
+    expect("web-unpack: more bytes than a web build holds", lambda: unpack_web(web_zip, new_folder(), max_bytes=10), "more than a web build")
+    expect("web-unpack: nothing is written when an entry is refused", lambda: _true(
+        _refuses(lambda: unpack_web(zip_with([("index.html", b"x"), ("../x", b"y")]), planted)) and not planted.exists()))
+    full = new_folder()
+    full.mkdir(parents=True)
+    (full / "stale.js").write_text("x")
+    expect("web-unpack: into a folder that already holds files", lambda: unpack_web(web_zip, full), "not an empty folder")
+
     failed = 0
-    for name, fn, refusal in cases:
-        try:
-            fn()
-            ok = refusal is None
-            got = "passed"
-        except Refused as exc:
-            ok = refusal is not None and refusal in str(exc)
-            got = f"refused: {exc}"
-        except AssertionError:
-            ok, got = False, "the expectation did not hold"
-        if not ok:
-            failed += 1
-            want = f"a refusal naming '{refusal}'" if refusal else "a pass"
-            print(f"FAIL {name}: wanted {want}, got {got}", file=sys.stderr)
+    try:
+        for name, fn, refusal in cases:
+            try:
+                fn()
+                ok = refusal is None
+                got = "passed"
+            except Refused as exc:
+                ok = refusal is not None and refusal in str(exc)
+                got = f"refused: {exc}"
+            except AssertionError:
+                ok, got = False, "the expectation did not hold"
+            if not ok:
+                failed += 1
+                want = f"a refusal naming '{refusal}'" if refusal else "a pass"
+                print(f"FAIL {name}: wanted {want}, got {got}", file=sys.stderr)
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
     refusals = sum(1 for _, _, r in cases if r)
     if failed:
         print(f"release selftest: {failed} of {len(cases)} cases failed", file=sys.stderr)
         return 1
     print(f"release selftest: {len(cases)} cases, {refusals} of them refusals, all as expected")
     return 0
+
+
+GOOD_BUILD = {
+    "index.html": "<!doctype html>",
+    "service-worker.js": "self.addEventListener('fetch', () => {});",
+    "_app/version.json": '{"version":"1"}',
+    "_app/immutable/entry/start.Ab12.js": "export {};",
+    "_app/immutable/assets/app.Cd34.css": "body{}",
+    ASSOCIATION: '{"applinks":{"details":[]},"webcredentials":{"apps":[]}}',
+    "manifest.webmanifest": "{}",
+    "fonts/inter.woff2": "w",
+    "icons/icon.svg": "<svg/>",
+}
+
+
+def _web_cases(expect: Callable[..., None], scratch: Path, workflow: str, ci_text: str) -> None:  # noqa: PLR0915
+    """The web app's cases: the build's shape, the uploads, the publish's refusals, and release.yml's wiring, each
+    fault planted in a copy (lessons 12, 16)."""
+    counter = itertools.count()
+
+    def tree(changes: dict[str, Any] | None = None, links: dict[str, str] | None = None) -> Path:
+        root = scratch / f"build-{next(counter)}"
+        for key, body in {**GOOD_BUILD, **(changes or {})}.items():
+            if body is None:
+                continue
+            path = root / key
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body)
+        for key, target in (links or {}).items():
+            (root / key).parent.mkdir(parents=True, exist_ok=True)
+            (root / key).symlink_to(target)
+        root.mkdir(parents=True, exist_ok=True)
+        return root
+
+    good = tree()
+    files = web_files(good)
+    by_key = {key: (cache, ctype) for key, cache, ctype in files}
+    expect("web-files: a whole build", lambda: _true(set(by_key) == set(GOOD_BUILD)))
+    expect("web-files: the page, the service worker and the version file no-cache", lambda: _true(
+        all(by_key[k][0] == NO_CACHE for k in ("index.html", "service-worker.js", "_app/version.json"))))
+    expect("web-files: the hashed assets immutable for a year", lambda: _true(
+        by_key["_app/immutable/entry/start.Ab12.js"] == (IMMUTABLE, "text/javascript; charset=utf-8")
+        and by_key["_app/immutable/assets/app.Cd34.css"] == (IMMUTABLE, "text/css; charset=utf-8")
+        and IMMUTABLE == "public, max-age=31536000, immutable"))
+    expect("web-files: the association file as application/json, no-cache", lambda: _true(
+        by_key[ASSOCIATION] == (NO_CACHE, "application/json")))
+    expect("web-files: the page as HTML, the fonts and the manifest by their own types", lambda: _true(
+        by_key["index.html"][1] == "text/html; charset=utf-8" and by_key["fonts/inter.woff2"][1] == "font/woff2"
+        and by_key["manifest.webmanifest"][1] == "application/manifest+json"))
+    for name, changes, refusal in (
+        ("no page", {"index.html": None}, "has no index.html"),
+        ("no service worker", {"service-worker.js": None}, "has no service-worker.js"),
+        ("no association file (a hidden folder dropped)", {ASSOCIATION: None}, f"has no {ASSOCIATION}"),
+        ("the association file not JSON", {ASSOCIATION: "<html>"}, "is not JSON"),
+        ("the association file a JSON list", {ASSOCIATION: "[]"}, "not an object"),
+        ("no hashed asset", {"_app/immutable/entry/start.Ab12.js": None, "_app/immutable/assets/app.Cd34.css": None},
+         "no hashed asset"),
+        ("a source map, a kind with no type", {"_app/immutable/entry/start.Ab12.js.map": "{}"}, "no Content-Type for .map"),
+        ("a file with no extension", {"LICENSE": "x"}, "a file with no extension"),
+        ("a .DS_Store", {"icons/.DS_Store": "x"}, "a file with no extension"),
+        ("a name the upload would read as a pattern", {"icons/a*.svg": "x"}, "as a pattern or an option"),
+        ("a name the upload would read as an option", {"-x.svg": "x"}, "as a pattern or an option"),
+    ):
+        built = tree(changes)
+        expect(f"web-files: {name}", lambda built=built: web_files(built), refusal)
+    linked = tree(links={"icons/passwd.svg": "/etc/passwd"})
+    expect("web-files: a link in the build", lambda: web_files(linked), "holds a link")
+    expect("web-files: no build", lambda: web_files(scratch / "nowhere"), "no web build at")
+
+    batches = upload_batches(files)
+    flat = [key for _, _, keys in batches for key in keys]
+    expect("web-upload: every file once", lambda: _true(sorted(flat) == sorted(GOOD_BUILD)))
+    expect("web-upload: the hashed assets first", lambda: _true(
+        [cache for cache, _, _ in batches][:2] == [IMMUTABLE, IMMUTABLE] and IMMUTABLE not in [c for c, _, _ in batches[2:]]))
+    expect("web-upload: the version file, the service worker, then the page, last and alone", lambda: _true(
+        [keys for _, _, keys in batches[-3:]] == [["_app/version.json"], ["service-worker.js"], ["index.html"]]))
+
+    dev_outs = {"site_bucket": "mypaisa-dev-site", "site_distribution_id": "E2ABCDEFGHIJKL",
+                "dashboard_url": "https://dashboard-dev.mypaisapp.com", "api_url": "https://api-dev.mypaisapp.com",
+                "api_function_name": "mypaisa-dev-api", "table_name": "mypaisa-dev-core"}
+    cloud = {"s3 cp": {}, "cloudfront create-invalidation": {"Invalidation": {"Id": "I2ABC", "Status": "InProgress"}}}
+
+    def flag_of(call: list[str], name: str) -> str | None:
+        return call[call.index(name) + 1] if name in call[:-1] else None
+
+    def includes(call: list[str]) -> list[str]:
+        return [call[i + 1] for i, arg in enumerate(call[:-1]) if arg == "--include"]
+
+    expect("web-publish: dev, hosting on", lambda: publish_web("dev", dev_outs, good, True, FakeAws(cloud)))
+    sent = FakeAws(cloud)
+    publish_web("dev", dev_outs, good, True, sent)
+    copies = [c for c in sent.calls if c[:2] == ["s3", "cp"]]
+    expect("web-publish: each upload copies the build into the site bucket, all of it excluded but its own files",
+           lambda: _true(bool(copies) and all(
+               c[2] == str(good) and c[3] == "s3://mypaisa-dev-site/" and "--recursive" in c and flag_of(c, "--exclude") == "*"
+               for c in copies)))
+    expect("web-publish: every file uploaded once, in the order of the batches", lambda: _true(
+        [k for c in copies for k in includes(c)] == flat))
+    expect("web-publish: each upload sets its Cache-Control and its Content-Type", lambda: _true(
+        [(flag_of(c, "--cache-control"), flag_of(c, "--content-type")) for c in copies] == [(b[0], b[1]) for b in batches]))
+    expect("web-publish: the page uploaded last, no-cache, as HTML", lambda: _true(
+        includes(copies[-1]) == ["index.html"] and flag_of(copies[-1], "--cache-control") == NO_CACHE
+        and flag_of(copies[-1], "--content-type") == "text/html; charset=utf-8"))
+    expect("web-publish: then / and /index.html invalidated, and nothing else", lambda: _true(
+        sent.calls[-1] == ["cloudfront", "create-invalidation", "--distribution-id", "E2ABCDEFGHIJKL", "--paths", "/", "/index.html"]
+        and [c[:2] for c in sent.calls].count(["cloudfront", "create-invalidation"]) == 1))
+    expect("web-publish: nothing deleted, nothing synced", lambda: _true(all(
+        "--delete" not in c and c[1] in ("cp", "create-invalidation") for c in sent.calls)))
+    quiet = FakeAws(cloud)
+    expect("web-publish: hosting off (outputs null, code silent) publishes nothing", lambda: _true(
+        "is not published" in publish_web("dev", {"table_name": "mypaisa-dev-core"}, good, False, quiet) and quiet.calls == []))
+    expect("web-publish: outputs null while infra/dev/main.tf turns web_hosting on",
+           lambda: publish_web("dev", {"table_name": "mypaisa-dev-core"}, good, True, FakeAws(cloud)), "turns web_hosting on")
+    expect("web-publish: the outputs only partly there", lambda: publish_web(
+        "dev", {k: v for k, v in dev_outs.items() if k != "api_function_name"}, good, True, FakeAws(cloud)),
+        "but not api_function_name")
+    expect("web-publish: prod's bucket in dev's outputs", lambda: publish_web(
+        "dev", {**dev_outs, "site_bucket": "mypaisa-prod-site"}, good, True, FakeAws(cloud)), "not mypaisa-dev-site")
+    expect("web-publish: not a distribution id", lambda: publish_web(
+        "dev", {**dev_outs, "site_distribution_id": "d111.cloudfront.net"}, good, True, FakeAws(cloud)),
+        "not a CloudFront distribution id")
+    expect("web-publish: prod (its hosting comes with MA-418)", lambda: publish_web(
+        "prod", {**dev_outs, "site_bucket": "mypaisa-prod-site"}, good, True, FakeAws(cloud)), "only dev serves")
+    bad_build = tree({"index.html": None})
+    untouched = FakeAws(cloud)
+    expect("web-publish: a bad build refused before any upload", lambda: _true(
+        _refuses(lambda: publish_web("dev", dev_outs, bad_build, True, untouched)) and untouched.calls == []))
+    denied = FakeAws({**cloud, "s3 cp": Refused("aws s3 cp failed: AccessDenied")})
+    expect("web-publish: an upload refused stops the publish", lambda: publish_web("dev", dev_outs, good, True, denied), "AccessDenied")
+    expect("web-publish: no invalidation after a refused upload", lambda: _true(
+        _refuses(lambda: publish_web("dev", dev_outs, good, True, denied))
+        and all(c[0] != "cloudfront" for c in denied.calls)))
+    expect("web-publish: CloudFront answers no invalidation", lambda: publish_web(
+        "dev", dev_outs, good, True, FakeAws({**cloud, "cloudfront create-invalidation": {}})), "no invalidation")
+    expect("web-publish: --env prod is a usage error", lambda: _true(_usage_error(
+        ["web-publish", "--env", "prod", "--outputs", "x", "--build", "y"])))
+
+    for name, text, on in (
+        ("on", 'module "m" {\n  web_hosting = true\n}\n', True),
+        ("on, with a comment after it", "  web_hosting   = true # dev serves it\n", True),
+        ("on through a variable", "  web_hosting = var.web_hosting\n", True),
+        ("off", "  web_hosting = false\n", False),
+        ("not set (the module's default, off)", 'module "m" {\n  env = "dev"\n}\n', False),
+        ("commented out with #", "  # web_hosting = true\n", False),
+        ("commented out with //", "  // web_hosting = true\n", False),
+        ("in a block comment", "/*\n  web_hosting = true\n*/\n", False),
+    ):
+        expect(f"hosting-on: {name}", lambda text=text, on=on: _true(hosting_on(text) is on))
+    outs_file = scratch / "outputs.json"
+    outs_file.write_text(json.dumps({"site_bucket": {"value": "mypaisa-dev-site", "type": "string", "sensitive": False}}))
+    expect("load-outputs: each output by its value", lambda: _true(load_outputs(str(outs_file)) == {"site_bucket": "mypaisa-dev-site"}))
+    expect("load-outputs: no file", lambda: load_outputs(str(scratch / "none.json")), "cannot read the outputs")
+
+    # release.yml's web wiring: as it is, then a copy with each fault planted.
+    def in_job(job: str, old: str, new: str, text: str | None = None) -> str:
+        text = workflow if text is None else text
+        start = text.index(f"\n  {job}:\n")
+        after = re.search(r"\n  [A-Za-z0-9_-]+:\n", text[start + 1 :])
+        end = start + 1 + after.start() if after else len(text)
+        body = text[start:end]
+        if body.count(old) != 1:
+            raise AssertionError(f"the planted copy's text is not once in the {job} job: {old[:60]!r}")
+        return text[:start] + body.replace(old, new) + text[end:]
+
+    def once_in(job: str, part: str, text: str | None = None) -> bool:
+        try:
+            in_job(job, part, part, text)
+        except (AssertionError, ValueError):
+            return False
+        return True
+
+    perms = ("    permissions:\n      contents: read\n      # To read the web-build artifact of the CI run on this commit.\n"
+             "      actions: read\n    steps:\n")
+    fetch_name = "      - name: The web app CI built for this commit\n"
+    fetch_last = '          python3 scripts/release.py web-fetch "${args[@]}"\n'
+    fetch_out = '--out "$RUNNER_TEMP/web-build"'
+    run_id_env = "          RUN_ID: ${{ github.event.workflow_run.id }}\n"
+    sha_env = "          SHA: ${{ needs.ready.outputs.sha }}\n"
+    stub = '          scripts/web_gates.sh --check-stub "$RUNNER_TEMP/web-build"\n'
+    csp = '          scripts/web_gates.sh --check-csp "$RUNNER_TEMP/web-build"\n'
+    shape_step = ('      - name: The build holds what dev serves\n'
+                  '        run: python3 scripts/release.py web-check --build "$RUNNER_TEMP/web-build"\n')
+    upload = "      - uses: actions/upload-artifact@"
+    upload_step = workflow[workflow.index(upload):workflow.index("\n\n", workflow.index(upload)) + 1] if upload in workflow else ""
+    hidden = "          include-hidden-files: true\n"
+    upload_path = "          path: ${{ runner.temp }}/web-build\n"
+    fetch_step = workflow[workflow.index(fetch_name):workflow.index("      - name: No stub sign-in", workflow.index(fetch_name))] \
+        if fetch_name in workflow and "      - name: No stub sign-in" in workflow else ""
+    old_build = ("      - name: Install and build the web app (pnpm-lock.yaml as committed)\n        run: |\n"
+                 "          corepack pnpm@12.16.1 --dir web install --frozen-lockfile\n"
+                 "          corepack pnpm@12.16.1 --dir web build\n")
+    publish_run = 'run: python3 scripts/release.py web-publish --env dev --outputs "$RUNNER_TEMP/dev-outputs.json" --build "$RUNNER_TEMP/web-build"'
+    publish_step = "      - name: Publish the web app\n        " + publish_run + "\n"
+    apply_line = "      - name: Apply dev-secrets, then dev\n"
+    smoke_line = "      - name: Smoke\n"
+    download_with = "          name: web-build\n          path: ${{ runner.temp }}/web-build\n"
+    dev_smoke = "python3 scripts/smoke.py --env dev --up-to-phase 1 "
+    prod_smoke = "python3 scripts/smoke.py --env prod --up-to-phase 0 "
+    prod_apply = "      - name: Apply prod-secrets, then prod\n"
+    ready_sha = "      - name: The commit this release ships\n"
+    skip = "        if: github.event_name == 'workflow_run'\n"
+    expect("web-wiring: release.yml as it is", lambda: web_wiring(workflow))
+    expect("web-wiring: the planted copies start from the real steps", lambda: _true(
+        all(once_in("web", x) for x in (perms, fetch_name, fetch_last, run_id_env, sha_env, stub, csp, shape_step, hidden,
+                                        upload_path))
+        and all(once_in("dev", x) for x in (publish_step, apply_line, download_with, dev_smoke, smoke_line))
+        and once_in("prod", prod_smoke) and once_in("prod", prod_apply) and once_in("ready", ready_sha)
+        and upload_step.startswith(upload) and fetch_step.startswith(fetch_name) and fetch_out in fetch_step))
+    expect("web-wiring: a word that holds a package manager's name inside it is not one", lambda: web_wiring(
+        in_job("dev", apply_line, "      - name: Remake the npmrc-free Unbundled summary\n        run: echo ok\n" + apply_line)))
+    for name, copy, refusal in (
+        # The old shape, and every other way of installing or building in the release (CodeQL's poisonable-step).
+        ("the old shape: the web job installs and builds", lambda: in_job("web", fetch_step, old_build), "the web job runs a package manager"),
+        ("the web job checks out the released commit", lambda: in_job("web", "          persist-credentials: false\n      - name: The web app CI built",
+            "          ref: ${{ needs.ready.outputs.sha }}\n          persist-credentials: false\n      - name: The web app CI built"),
+         "names a ref"),
+        ("the old shape beside the fetch", lambda: in_job("web", fetch_step, fetch_step + old_build), "the web job runs a package manager"),
+        ("the web job sets up node", lambda: in_job("web", fetch_name, "      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0\n" + fetch_name),
+         "the web job runs a package manager"),
+        ("the web app built in the dev job", lambda: in_job("dev", apply_line,
+            "      - run: corepack pnpm@12.16.1 --dir web build\n" + apply_line), "the dev job runs a package manager"),
+        ("npm ci in the dev job", lambda: in_job("dev", apply_line, "      - run: npm ci --prefix web\n" + apply_line),
+         "the dev job runs a package manager"),
+        ("a vite build in prod", lambda: in_job("prod", prod_apply, "      - run: npx vite build\n" + prod_apply),
+         "the prod job runs a package manager"),
+        ("yarn in the ready job", lambda: in_job("ready", ready_sha, "      - run: yarn install\n" + ready_sha),
+         "the ready job runs a package manager"),
+        ("a pip install in dev", lambda: in_job("dev", apply_line, "      - run: pip install -e backend\n" + apply_line),
+         "the dev job runs a package manager"),
+        ("a make in prod-plan", lambda: in_job("prod-plan", "      - name: Its digest\n", "      - run: make web\n      - name: Its digest\n"),
+         "the prod-plan job runs a package manager"),
+        ("pnpm in the workflow's own env", lambda: workflow.replace("env:\n  AWS_REGION:", "env:\n  PNPM_HOME: /opt/pnpm\n  X: pnpm\n  AWS_REGION:", 1),
+         "the workflow's own settings runs a package manager"),
+        # The web job's role, token and secrets.
+        ("the web job may mint a token", lambda: in_job("web", perms, perms.replace("actions: read\n", "actions: read\n      id-token: write\n")),
+         "not contents: read and actions: read alone"),
+        ("the web job may write to the repository", lambda: in_job("web", perms, perms.replace("contents: read", "contents: write")),
+         "not contents: read and actions: read alone"),
+        ("the web job cannot read CI's artifacts", lambda: in_job("web", perms, perms.replace("      actions: read\n", "")),
+         "not contents: read and actions: read alone"),
+        ("the web job in the dev environment", lambda: in_job("web", perms, "    environment: dev\n" + perms), "runs in an environment"),
+        ("the web job reads a secret", lambda: in_job("web", shape_step, shape_step.replace(
+            "        run:", "        env:\n          X: ${{ secrets.MYPAISA_ALERT_EMAIL }}\n        run:")), "reads a secret"),
+        ("the web job takes AWS credentials", lambda: in_job("web", shape_step, shape_step +
+            "      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2\n"),
+         "takes AWS credentials"),
+        # The fetch: one step, its exit the step's, from the run and the commit the release ships.
+        ("no fetch", lambda: in_job("web", fetch_step, ""), "0 steps that fetch CI's web build"),
+        ("the fetch let fail", lambda: in_job("web", fetch_last, fetch_last.replace('"\n', '" || true\n')), "lets a refusal pass"),
+        ("the fetch after set +e", lambda: in_job("web", fetch_last, "          set +e\n" + fetch_last), "lets a refusal pass"),
+        ("the fetch writes its own output", lambda: in_job("web", fetch_last, fetch_last + '          echo "ok=true" >> "$GITHUB_OUTPUT"\n'),
+         "lets a refusal pass"),
+        ("the fetch followed by '; true'", lambda: in_job("web", fetch_last, fetch_last.replace('"\n', '"; true\n')), "does not end with"),
+        ("the fetch followed by a second line", lambda: in_job("web", fetch_last, fetch_last + "          echo fetched\n"), "does not end with"),
+        ("the fetch skipped", lambda: in_job("web", fetch_name, fetch_name + skip), "carries an 'if:'"),
+        ("the fetch in a shell without -e", lambda: in_job("web", fetch_name, fetch_name + "        shell: bash {0}\n"), "picks its own shell"),
+        ("the fetch from a fixed run", lambda: in_job("web", run_id_env, '          RUN_ID: "123"\n'), "does not take RUN_ID"),
+        ("the fetch of the commit that ran the workflow", lambda: in_job("web", sha_env, "          SHA: ${{ github.sha }}\n"),
+         "does not take SHA"),
+        ("the fetch into another folder", lambda: in_job("web", fetch_out, '--out "web/build"'), "does not unpack into"),
+        # The checks run on the very files fetched, before they are passed on.
+        ("no stub check on the build", lambda: in_job("web", stub, ""), "0 steps that check the build for the stub"),
+        ("the stub check on another folder", lambda: in_job("web", stub, stub.replace("$RUNNER_TEMP/web-build", "web/build")),
+         "0 steps that check the build for the stub"),
+        ("the stub check let fail", lambda: in_job("web", stub, stub.replace('build"\n', 'build" || true\n')), "lets a failure pass"),
+        ("no CSP check on the build", lambda: in_job("web", csp, ""), "0 steps that check the build's CSP"),
+        ("no shape check on the build", lambda: in_job("web", shape_step, ""), "0 steps that check the build's shape"),
+        ("the shape check on another folder", lambda: in_job("web", shape_step, shape_step.replace('"$RUNNER_TEMP/web-build"', "web/build")),
+         "checks the shape of another folder"),
+        ("the checks before the fetch", lambda: in_job("web", fetch_step + "      - name: No stub sign-in",
+            "      - name: No stub sign-in").replace(shape_step, shape_step + fetch_step, 1), "checks its build before it fetches it"),
+        ("the upload without the hidden folder", lambda: in_job("web", hidden, ""), "upload is not"),
+        ("the upload of another folder", lambda: in_job("web", upload_path, "          path: web/build\n"), "upload is not"),
+        ("the upload before the checks", lambda: in_job("web", shape_step + upload_step, upload_step + shape_step),
+         "passes it on before it checks it"),
+        # The dev job and prod, as before.
+        ("dev does not need the web job", lambda: in_job("dev", "    needs: [ready, web]\n", "    needs: ready\n"),
+         "does not need the web job"),
+        ("dev downloads nothing", lambda: in_job("dev", "      - name: The web app the web job built\n        uses: actions/download-artifact@",
+                                                 "      - name: The web app the web job built\n        uses: actions/cache@"),
+         "0 steps that download the web build"),
+        ("dev downloads another run's build", lambda: in_job("dev", download_with,
+            download_with + "          run-id: ${{ github.event.workflow_run.id }}\n"), "is not this run's web-build"),
+        ("dev downloads the build with an if", lambda: in_job("dev", "      - name: The web app the web job built\n",
+            "      - name: The web app the web job built\n" + skip), "downloads the web build carries an 'if:'"),
+        ("dev publishes nothing", lambda: in_job("dev", publish_step, ""), "0 steps that publish the web app"),
+        ("dev publishes before its apply", lambda: in_job("dev", publish_step, "").replace(apply_line, publish_step + apply_line, 1),
+         "other than after its apply"),
+        ("dev publishes after its smoke", lambda: in_job("dev", publish_step, "").replace(
+            "      - name: Roll the aliases back\n        if: failure() && steps.snapshot.outcome == 'success'\n        run: python3 scripts/release.py lambdas rollback --env dev",
+            publish_step + "      - name: Roll the aliases back\n        if: failure() && steps.snapshot.outcome == 'success'\n        run: python3 scripts/release.py lambdas rollback --env dev", 1),
+         "before its smoke"),
+        ("dev's publish skipped", lambda: in_job("dev", publish_step, publish_step.replace("        run:", skip + "        run:")),
+         "publishes the web app carries an 'if:'"),
+        ("dev's publish let fail", lambda: in_job("dev", publish_run, publish_run + " || true"), "has '||'"),
+        ("dev's publish piped", lambda: in_job("dev", publish_run, publish_run + " | tee web.log"), "runs more than"),
+        ("dev's publish of prod's outputs", lambda: in_job("dev", publish_run, publish_run.replace("dev-outputs", "prod-outputs")),
+         "does not pass"),
+        ("dev's publish to prod", lambda: in_job("dev", publish_run, publish_run.replace("--env dev", "--env prod")),
+         "does not start with"),
+        ("dev's smoke at phase 0", lambda: in_job("dev", dev_smoke, dev_smoke.replace("phase 1", "phase 0")),
+         "does not run up to phase 1"),
+        ("prod's smoke at phase 1", lambda: in_job("prod", prod_smoke, prod_smoke.replace("phase 0", "phase 1")),
+         "prod's smoke does not run up to phase 0"),
+        ("prod publishes the web app", lambda: in_job("prod", prod_apply, publish_step.replace("--env dev", "--env prod") + prod_apply),
+         "prod publishes or fetches the web app"),
+        ("prod downloads the web build", lambda: in_job("prod", prod_apply,
+            "      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2\n        with:\n"
+            "          name: web-build\n" + prod_apply), "prod publishes or fetches the web app"),
+        ("prod-plan invalidates CloudFront", lambda: in_job("prod-plan", "      - name: Its digest\n",
+            "      - run: aws cloudfront create-invalidation --distribution-id E1 --paths /\n      - name: Its digest\n"),
+         "prod-plan publishes or fetches the web app"),
+    ):
+        expect(f"web-wiring: {name}", lambda copy=copy: web_wiring(copy()), refusal)
+
+    # ci.yml's Web job keeps the web app on a push to main alone, built from the lockfile and checked, with no role.
+    ci_build_if = ("      - name: Build the web app dev serves\n"
+                   "        if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n")
+    ci_upload_if = ("      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n"
+                    "        uses: actions/upload-artifact@")
+    ci_lines = {k: f"          {line}\n" for k, line in zip(("install", "build", "stub", "csp", "shape"), CI_WEB_BUILD, strict=True)}
+    ci_header = "  web:\n    name: Web\n    runs-on: ubuntu-latest\n"
+    ci_top = "permissions:\n  contents: read\n\nconcurrency:"
+    ci_hidden = "          include-hidden-files: true\n"
+    ci_no_files = "          if-no-files-found: error\n"
+    ci_build_step = ci_text[ci_text.index(ci_build_if):ci_text.index(ci_upload_if)] if ci_build_if in ci_text and ci_upload_if in ci_text else ""
+    on_push = "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+    expect("ci-web: ci.yml as it is", lambda: ci_web_wiring(ci_text))
+    expect("ci-web: the planted copies start from the real Web job", lambda: _true(
+        all(once_in("web", x, ci_text) for x in (ci_build_if, ci_upload_if, ci_hidden, ci_no_files, *ci_lines.values()))
+        and ci_text.count(ci_header) == 1 and ci_text.count(ci_top) == 1 and ci_build_step.startswith(ci_build_if)))
+    for name, copy, refusal in (
+        ("kept on every event", lambda: in_job("web", ci_upload_if, ci_upload_if.replace(f"      - if: {on_push}\n        uses", "      - uses"), ci_text),
+         "runs other than exactly on a push to main"),
+        ("kept for a pull request too", lambda: in_job("web", ci_upload_if, ci_upload_if.replace(
+            "refs/heads/main'\n", "refs/heads/main' || github.event_name == 'pull_request'\n"), ci_text), "runs other than exactly on a push to main"),
+        ("built on every event", lambda: in_job("web", ci_build_if, "      - name: Build the web app dev serves\n", ci_text),
+         "runs other than exactly on a push to main"),
+        ("built on a run by hand too", lambda: in_job("web", ci_build_if, ci_build_if.replace(
+            "github.event_name == 'push'", "github.event_name != 'pull_request'"), ci_text), "runs other than exactly on a push to main"),
+        ("installed without the lockfile", lambda: in_job("web", ci_lines["install"], ci_lines["install"].replace(" --frozen-lockfile", ""), ci_text),
+         "line by line"),
+        ("built with the owner's figures flag", lambda: in_job("web", ci_lines["build"], "          MYPAISA_FIGURES=local " + ci_lines["build"].lstrip(), ci_text),
+         "line by line"),
+        ("the figures flag in the step's env", lambda: in_job("web", ci_build_if, ci_build_if + "        env:\n          MYPAISA_FIGURES: local\n", ci_text),
+         "sets its own env"),
+        ("no stub check", lambda: in_job("web", ci_lines["stub"], "", ci_text), "line by line"),
+        ("no CSP check", lambda: in_job("web", ci_lines["csp"], "", ci_text), "line by line"),
+        ("no shape check", lambda: in_job("web", ci_lines["shape"], "", ci_text), "line by line"),
+        ("the stub check let fail", lambda: in_job("web", ci_lines["stub"], ci_lines["stub"].replace('build"\n', 'build" || true\n'), ci_text),
+         "line by line"),
+        ("the build may fail", lambda: in_job("web", ci_build_if, ci_build_if + "        continue-on-error: true\n", ci_text), "may fail"),
+        ("the build in its own shell", lambda: in_job("web", ci_build_if, ci_build_if + "        shell: bash {0}\n", ci_text), "picks its own shell"),
+        ("kept without the hidden folder", lambda: in_job("web", ci_hidden, "", ci_text), "upload of the web app is not"),
+        ("an empty upload let pass", lambda: in_job("web", ci_no_files, "          if-no-files-found: warn\n", ci_text), "upload of the web app is not"),
+        ("the Web job may mint a token", lambda: in_job("web", ci_header, ci_header + "    permissions:\n      contents: read\n      id-token: write\n", ci_text),
+         "holds more than contents: read"),
+        ("the workflow may write", lambda: ci_text.replace(ci_top, ci_top.replace("contents: read", "contents: write"), 1),
+         "workflow permissions are not contents: read alone"),
+        ("the Web job takes AWS credentials", lambda: in_job("web", ci_build_if,
+            "      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2\n" + ci_build_if, ci_text),
+         "credentials or a token"),
+        ("the Web job in an environment", lambda: in_job("web", ci_header, ci_header + "    environment: dev\n", ci_text),
+         "takes an environment"),
+        ("kept before it is built", lambda: in_job("web", ci_build_step, "", ci_text).replace(
+            "          retention-days: 14\n", "          retention-days: 14\n" + ci_build_step, 1), "keeps the web app before"),
+        ("a second build", lambda: in_job("web", ci_build_step, ci_build_step + ci_build_step.replace(ci_build_if, "      - name: Again\n" + f"        if: {on_push}\n"), ci_text),
+         "2 builds"),
+        ("another job keeps web-build", lambda: in_job("images", "          name: image-digest-${{ matrix.target }}\n",
+            "          name: web-build\n", ci_text), "only the web job keeps the web app"),
+    ):
+        expect(f"ci-web: {name}", lambda copy=copy: ci_web_wiring(copy()), refusal)
+
+
+def _usage_error(argv: list[str]) -> bool:
+    """main() exits 2 on argv, saying nothing to the selftest's own output."""
+    saved = sys.stderr
+    try:
+        with open(os.devnull, "w") as quiet:
+            sys.stderr = quiet
+            main(argv)
+    except SystemExit as exc:
+        return exc.code == 2  # noqa: PLR2004
+    finally:
+        sys.stderr = saved
+    return False
 
 
 def _refuses(fn: Callable[[], Any]) -> bool:

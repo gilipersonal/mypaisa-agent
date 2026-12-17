@@ -1,6 +1,6 @@
-/** Who is signed in, as the shell resolved it once for the life of the page: a dev switch in the address (`?as=meera`)
- * or the stubbed session's member (MA-185), so a page reached by a link later, with no switch in its address, still
- * shows the same person (MA-32: You). */
+/** Who is signed in, as the shell resolved it once for the life of the page from the api's session (`GET /v1/members`,
+ * MA-185; no address switch since MA-417), so a page reached by a link later still shows the same person (MA-32:
+ * You). */
 import { getContext, setContext } from 'svelte';
 
 const KEY = Symbol('mp.member');

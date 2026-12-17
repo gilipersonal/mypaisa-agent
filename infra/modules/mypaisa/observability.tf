@@ -42,8 +42,8 @@ resource "aws_cloudwatch_log_group" "function" {
   retention_in_days = 14
 }
 
-# The api's access log in JSON (§9.7): request id, trace id, route, status, latency, the member's hash, never a body.
-# The API's stage writes to it when it is made (MA-30).
+# The api's access log in JSON (§9.7): request id, trace id, route, status, latency, never a body. The REST API's stage
+# writes to it where web_hosting is on (api.tf, MA-144).
 resource "aws_cloudwatch_log_group" "api_access" {
   name              = "${local.prefix}-api-access"
   retention_in_days = 14
@@ -68,12 +68,17 @@ resource "aws_sns_topic_subscription" "admin" {
 # --- The alarms that need no code (§9.6) -----------------------------------------------------------------------------
 
 locals {
-  function_alarms = merge([
+  # A retired function's errors alarm stays one release after its function goes, out of the composite (MA-423):
+  # CloudWatch will not delete an alarm a composite still names, and an alarm state recorded without
+  # create_before_destroy is deleted before the composite drops it. The next release removes it.
+  function_alarms = merge(concat([
     for p, n in local.function_names : {
       "${p}-errors"    = { function = n, metric = "Errors" }
       "${p}-throttles" = { function = n, metric = "Throttles" }
     }
-  ]...)
+    ], [
+    for p in var.retired_alarms : { "${p}-errors" = { function = "${local.prefix}-${p}", metric = "Errors" } }
+  ])...)
 }
 
 resource "aws_cloudwatch_metric_alarm" "function" {
@@ -92,6 +97,13 @@ resource "aws_cloudwatch_metric_alarm" "function" {
   treat_missing_data  = "notBreaching"
   alarm_actions       = local.alert_actions
   ok_actions          = local.alert_actions
+  # The composite alarm below names this alarm, and CloudWatch refuses to delete an alarm a composite still names.
+  # create_before_destroy makes Terraform update the composite before it deletes a removed alarm (MA-423: removing the
+  # probe stopped dev's release). The name is the only argument that forces a new alarm, so a replacement never
+  # collides with the old one.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_cloudwatch_metric_alarm" "queue_age" {
@@ -128,17 +140,29 @@ resource "aws_cloudwatch_metric_alarm" "dead_letters" {
   treat_missing_data  = "notBreaching"
   alarm_actions       = local.alert_actions
   ok_actions          = local.alert_actions
+  # The composite alarm below names this alarm, and CloudWatch refuses to delete an alarm a composite still names.
+  # create_before_destroy makes Terraform update the composite before it deletes a removed alarm (MA-423: removing the
+  # probe stopped dev's release). The name is the only argument that forces a new alarm, so a replacement never
+  # collides with the old one.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
-# The api's 5xx and its p95 over 2 s for fifteen minutes: they need the API's id, so they appear when MA-30 passes it.
+# The api's 5xx and its p95 over 2 s for fifteen minutes, on the REST API's stage (api.tf): a REST API reports
+# 5XXError and Latency by ApiName and Stage, never an HTTP API's 5xx by ApiId. They stand with the API (web_hosting).
+locals {
+  api_metric_dimensions = { ApiName = local.api_name, Stage = local.api_stage }
+}
+
 resource "aws_cloudwatch_metric_alarm" "api_5xx" {
-  count = var.api_id == null ? 0 : 1
+  count = var.web_hosting ? 1 : 0
 
   alarm_name          = "${local.prefix}-api-5xx"
-  alarm_description   = "The api answered with a 5xx (ARCHITECTURE §9.6)."
+  alarm_description   = "The api answered with a 5xx: 5XXError on the REST API's stage (ARCHITECTURE §9.6)."
   namespace           = "AWS/ApiGateway"
-  metric_name         = "5xx"
-  dimensions          = { ApiId = var.api_id }
+  metric_name         = "5XXError"
+  dimensions          = local.api_metric_dimensions
   statistic           = "Sum"
   period              = 300
   evaluation_periods  = 1
@@ -147,16 +171,23 @@ resource "aws_cloudwatch_metric_alarm" "api_5xx" {
   treat_missing_data  = "notBreaching"
   alarm_actions       = local.alert_actions
   ok_actions          = local.alert_actions
+  # The composite alarm below names this alarm, and CloudWatch refuses to delete an alarm a composite still names.
+  # create_before_destroy makes Terraform update the composite before it deletes a removed alarm (MA-423: removing the
+  # probe stopped dev's release). The name is the only argument that forces a new alarm, so a replacement never
+  # collides with the old one.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_cloudwatch_metric_alarm" "api_latency" {
-  count = var.api_id == null ? 0 : 1
+  count = var.web_hosting ? 1 : 0
 
   alarm_name          = "${local.prefix}-api-latency"
-  alarm_description   = "The api's p95 latency is over 2 s for fifteen minutes (ARCHITECTURE §9.6)."
+  alarm_description   = "The api's p95 latency is over 2 s for fifteen minutes, on the REST API's stage (ARCHITECTURE §9.6)."
   namespace           = "AWS/ApiGateway"
   metric_name         = "Latency"
-  dimensions          = { ApiId = var.api_id }
+  dimensions          = local.api_metric_dimensions
   extended_statistic  = "p95"
   period              = 300
   evaluation_periods  = 3

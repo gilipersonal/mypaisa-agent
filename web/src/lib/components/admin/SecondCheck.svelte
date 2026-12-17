@@ -15,7 +15,8 @@
 	import OctagonX from '@lucide/svelte/icons/octagon-x';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import { checkWaysQuery, type AdminAction, type Outcome, type WayIn } from '#lib/api/admin.ts';
-	import { browserSession } from '#lib/auth/session.ts';
+	import { appSession } from '#lib/auth/session.ts';
+	import { signOutBehindCurtain } from '#lib/auth/signout.ts';
 	import { useAdmin } from './context.ts';
 	import WayMark from './WayMark.svelte';
 	import { doorLabel, leadOf, noticeOf, waitingLead, waysNote, type CheckNotice } from './check.ts';
@@ -74,8 +75,7 @@
 	}
 
 	async function signInAgain() {
-		browserSession().signOut();
-		await goto(resolve('/sign-in'));
+		await signOutBehindCurtain(appSession(), false, () => goto(resolve('/sign-in')));
 	}
 </script>
 

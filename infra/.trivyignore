@@ -12,3 +12,8 @@ AWS-0132
 # (.claude/rules/aws-changes.md). The topic carries alarm names and states, never a household's content (ARCHITECTURE
 # §9.9). A CMK comes only with Arun's word.
 AWS-0095
+
+# AWS-0011 (HIGH), dev's dashboard distribution has no AWS WAF in front (MA-73). Arun chose the REST API's method
+# throttling over WAF until prod (docs/backend/auth-design.md OQ-13, 13 Dec 2026): WAF costs about $5 a month and
+# $1 a rule, and anything that costs money is asked first (.claude/rules/aws-changes.md). Looked at again before prod.
+AWS-0011

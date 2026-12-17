@@ -3,7 +3,8 @@
 # runs) and waits for every service to be healthy.
 #
 # Every image is pinned by digest; every published port binds to 127.0.0.1 alone; no service holds a credential (the
-# clients send a dummy pair). Inside the network the app reaches the stand-ins by service name.
+# clients send a dummy pair), but the api in Cognito mode, which gets the local api role's for an hour (MA-417). Inside
+# the network the app reaches the stand-ins by service name.
 name: mypaisa-local
 
 services:
@@ -77,6 +78,18 @@ services:
       OTEL_SERVICE_NAME: mypaisa-local-api
       # Home's day (MA-388): YYYY-MM-DD pins it (the stub's is 2026-12-02); empty, the system clock's.
       MYPAISA_LOCAL_TODAY: ${MYPAISA_LOCAL_TODAY:-}
+      # The sign-in mode (MA-417, docs/backend/auth-design.md §6.1): stub, for tests and agents on household-v5 alone,
+      # or cognito, for people (stack.sh up --cognito, up --owner). stack.sh always sets it; unset, it is stub.
+      MYPAISA_LOCAL_AUTH: ${MYPAISA_LOCAL_AUTH:-stub}
+      # Stub mode's page, when it is not http://localhost:5173 (Playwright's preview, say). No value: passed only if
+      # set where compose runs, and left out of the container otherwise.
+      MYPAISA_WEB_ORIGIN:
+      # Cognito mode's credentials, the local api role's for an hour (§6.2): stack.sh exports them for this one
+      # command, from the owner's own terminal. No value: passed only if set where compose runs, so in stub mode, where
+      # stack.sh refuses any AWS credential, the container has none.
+      AWS_ACCESS_KEY_ID:
+      AWS_SECRET_ACCESS_KEY:
+      AWS_SESSION_TOKEN:
     ports:
       - "127.0.0.1:8787:8787"
     depends_on:

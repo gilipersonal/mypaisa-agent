@@ -20,7 +20,7 @@ from mypaisa_agent.core.errors import (
     NotAWriterError,
     SystemOnlyError,
 )
-from mypaisa_agent.domain.audit import AuditAction, AuditEntity
+from mypaisa_agent.domain.audit import AuditAction, AuditEntity, AuditVia
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import EventType
 from mypaisa_agent.domain.members import Member, Principal, Role
@@ -95,7 +95,7 @@ class World:
     clock: FixedClock
     writes: RecordWriteService
 
-    def audit(self) -> list[tuple[str, EventSource, AuditAction, AuditEntity, str]]:
+    def audit(self) -> list[tuple[str, AuditVia, AuditAction, AuditEntity, str]]:
         return [(a.actor, a.via, a.action, a.entity, a.entity_id) for a in self.store.of(PID).audit]
 
     def unchanged(self, *, records: int = 0) -> None:

@@ -11,6 +11,10 @@ ship-autopilot, independent-review, aws-changes). This file is how the code unde
    states is checked against the tool results (ARCHITECTURE §1, §21, MA-248).
 2. **Secrets live in SSM only.** Code reads them at run time through the SSM client; nothing prints, logs,
    returns or commits one, and no setting in `core/config.py` holds one (`.claude/rules/aws-changes.md`).
+   Sign-in's settings hold none either (MA-185, `docs/backend/auth-design.md` §5.3, §6.1): Google's and Cognito's
+   client ids are public, the broker key is named by its SSM parameter (`broker_key_param`), never its value, and
+   `core/config.py` refuses at start a plain-HTTP session cookie (`session_cookie_secure=False`) or a `local_auth`
+   mode anywhere but `environment == "local"`, and stub mode beside any Cognito setting.
 3. **Every write leaves an audit row, and every handler a RunRecord.** A write goes through the one write
    service with its `AuditEvent` in the same transaction (§4.10, MA-27, MA-28); every Lambda run records a
    RunRecord with its trace id (§9, MA-29).
@@ -21,11 +25,23 @@ ship-autopilot, independent-review, aws-changes). This file is how the code unde
 backend/src/mypaisa_agent/
   api/            controllers: FastAPI routers (routers/), request and response bodies (schemas/),
                   dependency wiring (deps.py), service errors as RFC 9457 problems (problems.py), the app factory,
-                  and the composition root (container.py, MA-388)
+                  the composition root (container.py, MA-388), every cookie's name (cookies.py), the Origin and
+                  JSON check on every write (origin.py, MA-75), and the correlation middleware that puts
+                  x-request-id and x-mypaisa-trace-id on every response, 2xx to 5xx (middleware.py, MA-266)
   services/       use cases: take repositories by constructor, return domain objects, raise core.errors; Home's reads
-                  (home.py, MA-388) and Assets' (assets.py, MA-217)
+                  (home.py, MA-388) and Assets' (assets.py, MA-217); the session check (sessions.py, MA-75) and
+                  sign-in (auth.py, MA-185)
   repositories/   ports: Protocols the services read and write through; adapters implement them
-                  (the DynamoDB single-table registry, MA-270; S3; SSM)
+                  (the DynamoDB single-table registry, MA-270; S3; SSM); sign-in's ports (identity.py, MA-185), which
+                  the gateways and the registry implement
+  identity/       pure checks of who is signing in (MA-109, MA-185): the broker's MAC (broker.py), Google's token
+                  (google.py), the passkey's assertion (webauthn.py), random values and their hashes (secrets.py)
+  gateways/       adapters to services outside the table (MA-185): Cognito's calls and the caller check (cognito.py),
+                  the broker key from SSM (ssm.py), Google's signing keys over HTTPS, cached (google_keys.py)
+  handlers/       the Lambda entry points, each a composition root: the broker's Cognito triggers (cognito.py, MA-109);
+                  the api's (api.py, MA-266): Mangum over create_app() with lifespan "on", built once per container,
+                  so the broker key load runs on a cold start and a failed load fails the invocation; the Lambda
+                  `mypaisa-dev-api` on dev; the stream's comes with MA-30
   registry/       the DynamoDB single-table adapters (MA-270): keys, serde (Decimal kept as a number, no float;
                   Money quantizes itself), a table that refuses a Scan, the unit of work (versioned writes,
                   idempotency, the hash-chained audit row, never committed without it) and signed cursors; who may
@@ -37,10 +53,10 @@ backend/src/mypaisa_agent/
                   charts.py, deposits.py); pure, and imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
-  seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop, written through the write
-                  service as the system; the kinds as data (kinds.json), a pure plan, the guards, its own wiring.
-                  Run through scripts/seed.sh local|dev (its --dry-run aside, which connects to nothing); nothing
-                  imports it
+  seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop and, since MA-431, on
+                  dev, written through the write service as the system; the kinds as data (kinds.json), a pure
+                  plan, the guards, its own wiring. Run through scripts/seed.sh local|dev (its --dry-run aside,
+                  which connects to nothing); nothing imports it
 ```
 
 - **Imports point one way:** `api -> services -> repositories -> domain`. Only `api` imports FastAPI or Starlette;
@@ -51,6 +67,22 @@ backend/src/mypaisa_agent/
   never import `wealth` (MA-27); nothing imports the seed, `mypaisa_agent.seed` (MA-110); the api never imports
   `domain/system.py` directly (MA-110). The composition root `api/container.py` is the api's one module that imports the registry and boto3 (MA-388); the seed's wiring, `seed/wiring.py`, is the other composition root and imports it since
   MA-110.
+- **The sign-in packages keep their own rules** (MA-109, MA-185; auth-design §5.5), each a `lint-imports` contract
+  proved by planted imports in `tests/unit/test_layer_contracts.py`:
+  - `identity` is pure: it imports no `api`, `services`, `repositories`, `registry`, `core`, `seed`, `handlers`,
+    `wealth` or `gateways`, no boto3, botocore or boto3 stub, no FastAPI, Starlette, Mangum, uvicorn or anthropic, and
+    no HTTP client or socket (httpx, requests, urllib, urllib3, httpcore, h11, websockets, http, ssl, socket). It may
+    import the domain, PyJWT, py_webauthn, cryptography and the rest of the standard library.
+  - `gateways` never imports `api`, `services`, `registry`, `seed` or `handlers`, nor FastAPI, Starlette, Mangum or
+    uvicorn; it may import the domain, the ports, core and boto3. Only the composition roots import it:
+    `api/container.py` and the handlers. The services, the ports, the domain, core, the registry, the wealth maths,
+    identity, the seed and every other module of the api never do; the services reach a gateway through its port in
+    `repositories/identity.py`. In the api, `api/container.py` may also import Cognito's, SSM's and STS's boto3 stubs.
+  - Nothing imports `handlers` (its contract names every other top-level package, as the seed's does). The Cognito
+    triggers, `handlers/cognito.py`, import no other layer of ours but `identity`, and no FastAPI, Starlette, Mangum,
+    uvicorn, Pydantic, pydantic-settings, anthropic, HTTP client or socket, directly or through what they import.
+  - `test_layer_contracts.py` names every top-level package and fails when one is missing from the rule that nothing
+    imports the seed, that nothing imports the handlers, or that only the composition roots import the gateways.
 - **The seed stands apart** (MA-110), and every line of this is enforced: `lint-imports` holds that nothing imports
   `seed` (its contract names every other top-level package of `mypaisa_agent`, and `tests/unit/test_layer_contracts.py`
   fails when one is missing), that `seed` knows no HTTP, that in `seed` only `seed/wiring.py` imports the registry,
@@ -74,11 +106,24 @@ backend/src/mypaisa_agent/
   (`api/container.py`) holds one adapter per port and the readiness probes; with none given, `build_container` makes
   it from the settings, building a DynamoDB client and calling nothing. `api/deps.py` reads everything from the app. A
   test builds its own app with a `Container` of fakes, or uses `app.dependency_overrides`; nothing is a module global.
-- **Who is asking is one dependency,** `CurrentMember` (`api/deps.py`, MA-388). Until MA-75's authorizer answers it
-  (H4), it refuses every request with a 401 (`unauthenticated`); it reads no header, cookie or query, so there is no
-  other way in. On the laptop `scripts/local/app.py` overrides it; that shortcut never enters `backend/src`
-  (lesson 62).
-- **Every route is versioned** under `/v1/`. Prod serves no `/docs` and no `/openapi.json`.
+- **Who is asking is one dependency,** `CurrentMember` (`api/deps.py`, MA-388), and the api's own session answers it
+  (MA-75; auth-design §3.5). It reads the session cookie and nothing else: no header, no query, no token. No cookie is
+  401 `unauthenticated`. `services/sessions.py` reads the `SESSION#` item and the member with consistent reads; a
+  session that is missing, past its `session_days` or idle past its `session_idle_days`, a member who has left or is
+  unlinked, or a session made before the member's `session_epoch` is 401 `session_ended`, and the cookie is cleared; a
+  paused member is 403 `paused`. Once an hour of use it moves the session's idle limit on. There is no API Gateway
+  authorizer: this is the check on every call. Cookie names live only in `api/cookies.py` (`__Host-mp_session`, and
+  `mp_session` without `Secure` for stub mode over plain HTTP on the laptop).
+- **Every write checks its Origin and its body** (`api/origin.py`, MA-75; auth-design §5.4): a `POST`, `PUT`, `PATCH`
+  or `DELETE` whose `Origin` is not exactly `web_origin` is 403 `origin_refused`, and one whose content type is not
+  `application/json` is 415 `unsupported_media`. A route walker test holds every write route `create_app()` builds to
+  both. The cookie is `SameSite=Strict`, so there is no CSRF token and no CORS.
+- **No stub path in `backend/src`** (lesson 62): no stub route, header, token or cookie. The laptop's stub sign-in,
+  `POST /v1/auth/local`, lives only in `scripts/local/app.py`, only in stub mode on household-v5, and writes a real
+  session, after which the real `CurrentMember` runs. `tests/api/test_no_stub_route.py` holds that `create_app()`
+  builds no `/v1/auth/local` in any environment.
+- **Every route is versioned** under `/v1/`. Only the laptop (`environment == "local"`) serves `/docs` and
+  `/openapi.json` (MA-185).
 - **Money is `Decimal`,** never `float`, from the record to the reply (§4.8). Every number in an audit row, its
   owners text or the audit chain's hash goes through `domain/numbers.decimal_text`; every number a caller gives (a
   field, a share, units, a rate) is bounded by `domain/kinds.storable`, and money by its currency's `quantize`.
@@ -105,6 +150,8 @@ stops ddb itself, only if it was not answering before: `docker compose -f script
 then `docker compose -f scripts/local/compose.yaml stop ddb`.
 
 No agent runs `stack.sh up|seed|reset --owner`, sets `MYPAISA_DB_VOLUME`, reads `.local/`, or works against the local stack while the owner's database is up; agents use household-v5 (`stack.sh up`) alone, and a `--owner` refusal is never worked around.
+
+The laptop has two sign-in modes (auth-design §6.1): stub mode (`scripts/local/stack.sh up`, household-v5 only), the one way in for agents, tests and QA, where `POST /v1/auth/local` in `scripts/local/app.py` makes a real session for a household-v5 member; and Cognito mode (`stack.sh up --cognito`, or `--owner` on the owner's database), the owner's alone, with no stub route. QA and e2e sign in through stub mode on household-v5 only, never on the owner's database.
 
 `uv run --directory backend pre-commit install` once per clone runs ruff, pyright, the layers and the lock check on every commit.
 
