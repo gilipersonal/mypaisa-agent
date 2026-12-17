@@ -86,4 +86,16 @@ they redraw.
 
 ## The pick
 
-Waiting for Arun's pick.
+**1c** for the Google wait and **2a** for the splash, picked by Arun on 17 Dec 2026 (one answer each, in the round's
+question). Their boards, `app-v1/Web v5 · Signing in with Google 1c.dc.html` and
+`app-v1/Web v5 · Splash in motion 2a.dc.html`, are the spec from now on. They supersede the hard-refresh frames of
+`Web v5 · Splash and loading 1c` (MA-390) and the sign-in lift of `Web v5 · Sign out and the curtain A` (MA-432); the
+other frames of both stay.
+
+How the two meet: 1c's return from Google ends in A's welcome, and the lift after it becomes 2a's, the navy shrinking
+into Home's hero card and the mark flying to the sidebar's mark (or the curtain lifting as A's on a page with no navy
+hero). 2a adds no token; 1c adds `--mo-breath` (2400 ms), which goes into `ds-v1/motion.css` and its copies.
+
+States the build carries that the boards name but do not draw frame by frame: a cancel at Google's page, a nonce that
+fails, and the browser's Back button from Google's page each lift 1c's early curtain back onto the sign-in page as it
+was.
