@@ -13205,7 +13205,11 @@
         "web/package.json",
         "web/pnpm-lock.yaml",
         "web/pnpm-workspace.yaml",
-        "ios/package.json"
+        "ios/package.json",
+        "ios/MyPaisa.xcodeproj/.spm-injected.json",
+        "ios/MyPaisa.xcodeproj/xcshareddata/xcschemes/MyPaisa Dev.xcscheme",
+        "ios/ReactNativeSPM/Scripts/sync-autolinking.sh",
+        "web/static/fonts/*.woff2"
       ],
       "notes": "Arun, 3 Nov 2026: \"make sure the CI is perfect...running all the scans as per best practices.\" scripts/security_scan.sh (gitleaks, semgrep, osv-scanner, zizmor), CI's Security job, security-weekly.yml, dependabot.yml, gitleaks in pre-commit, pip-audit --strict. Claims the lockfiles and manifests Dependabot updates (backend/ and, since MA-194, web/), so its PRs pass pr-files as MA-326's. MA-194 added web's semgrep TypeScript and JavaScript rules, its lockfile and pnpm audit; MA-267 keeps eslint-plugin-security for web, iOS, Terraform and image scanning."
     },
