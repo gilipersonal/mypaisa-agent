@@ -376,6 +376,7 @@
   "MA-401": 0.5,
   "MA-431": 1,
   "MA-432": 1,
+  "MA-434": 0.25,
   "MA-402": 0.5,
   "MA-403": 1,
   "MA-404": 0.5,
@@ -419,7 +420,7 @@
   "1": {
    "epic": "MA-10",
    "title": "Talk: sign in and chat with the agent at every door",
-   "lane_days": 126.0,
+   "lane_days": 126.25,
    "arun_days": 0.5,
    "working_days": 101,
    "start": "2027-02-11",
