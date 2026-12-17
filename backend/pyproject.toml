@@ -27,6 +27,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "boto3-stubs[cognito-idp,dynamodb,events,s3,sns,sqs,ssm,stepfunctions,sts]>=1.40",
+    "botocore[crt]>=1.40",
     "httpx>=0.28",
     "import-linter>=2.5",
     "moto[dynamodb,s3,server,sqs]>=5.1",
