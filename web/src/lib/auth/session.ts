@@ -21,6 +21,10 @@ export type Way = 'apple' | 'google' | 'passkey';
  * (`paused`), or an api that did not answer (`noanswer`). */
 export type Out = 'none' | 'ended' | 'paused' | 'noanswer';
 
+/** What the sign-in page is told as it opens: why the app is at the door, or a sign-out the api never heard
+ * (`unreached`, MA-432 a2). */
+export type DoorNotice = Out | 'unreached';
+
 export type Check = { kind: 'in'; members: Members } | { kind: 'out'; why: Out };
 
 /** What the members query's refusal says about the session (§3.5, §3.8). */
@@ -95,7 +99,7 @@ export class AppSession {
 	readonly here: () => string;
 	readonly #browser: Kept;
 	readonly #tab: Kept;
-	#notice: Out | undefined;
+	#notice: DoorNotice | undefined;
 	#checking = 0;
 	#leaving = false;
 	/** A refusal came while a check was reading: what this browser kept is forgotten once the check has its answer. */
@@ -191,12 +195,12 @@ export class AppSession {
 	}
 
 	/** Why the door is shown, for the sign-in page to say: a reason already noted is kept, as `none` says less. */
-	note(why: Out): void {
+	note(why: DoorNotice): void {
 		if (why !== 'none' || this.#notice === undefined) this.#notice = why;
 	}
 
 	/** Why the door is shown, once: the sign-in page reads it as it opens. */
-	takeNotice(): Out | undefined {
+	takeNotice(): DoorNotice | undefined {
 		const why = this.#notice;
 		this.#notice = undefined;
 		return why;

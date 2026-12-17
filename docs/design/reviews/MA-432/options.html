@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MA-432 · Sign out and the curtain</title>
+<meta name="claude:search" content="A design review page with three options for MyPaisa's sign-out sheet in dark mode and the navy curtain that falls at sign-out and lifts at sign-in. Each option opens its live boards, at desktop and phone width, in light and dark, with its timings and trade-offs. A tab shows how it looks today.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f2ea,#0e1420);--card:light-dark(#fffdf8,#172033);--ink:light-dark(#13213a,#eef1f6);--ink2:light-dark(#47546b,#b4bdcc);--line:light-dark(#e2dacb,#2a354a);--navy:#1b2a4a;--coral:#e8735a;--coral-ink:light-dark(#b4462d,#ff9a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#f4f1ea;padding:28px 20px 0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 10px;font-weight:800}
+.ask{color:#cfd6e3;max-width:70ch;margin:0 0 18px}
+.ask q{color:#fff}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;font:600 15px/1 inherit;font-family:inherit;color:#cfd6e3;background:transparent;border:0;border-radius:12px 12px 0 0;padding:14px 18px;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav button:focus-visible{outline:3px solid var(--coral);outline-offset:-3px}
+.rec{font:700 11px/1 inherit;font-family:inherit;color:#13213a;background:var(--coral);border-radius:99px;padding:4px 8px;margin-left:8px;vertical-align:2px}
+main{padding:24px 20px 48px}
+.sum{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+@media(max-width:860px){.sum{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.box h2{font-size:26px;line-height:1.1;margin:0 0 8px}
+.box h3{font-size:15px;margin:14px 0 4px}
+.box p,.box li{color:var(--ink2);margin:0 0 6px}
+.box ul{margin:0;padding-left:18px}
+.best{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2);font-weight:600}
+.frame{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.frame p{margin:0;padding:10px 16px;color:var(--ink2);font-size:14px;border-bottom:1px solid var(--line)}
+iframe{display:block;width:100%;height:88vh;border:0;background:#fff}
+.today{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
+.today figure{margin:0}
+.today img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#000}
+.today figcaption{color:var(--ink2);font-size:14px;margin-top:6px}
+.note{color:var(--ink2);font-size:14px;margin-top:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Sign out and the curtain</h1>
+  <p class="ask">MA-432. Arun, 17 Dec 2026: <q>The visibility of this logout popup in dark mode does not look good</q>, and <q>when login and logout curtain is shown, I need better animation effect on it</q>. Three answers, each with the sheet at desktop and phone width in light and dark, the curtain falling at sign-out and lifting at sign-in (press Replay on a live frame), and the curtain under Reduce Motion. Figures and names are household-v5's, illustrative.</p>
+  <nav id="tabs" role="tablist" aria-label="Options"></nav>
+</div></header>
+<main><div class="wrap" id="view"></div></main>
+<script>
+{
+  // every board path is written here, in the page's own table; nothing is read back from the page
+  const OPTIONS = [
+    { k: "a", name: "A · Lifted sheet, the mark leads the curtain", rec: true,
+      lead: "The sheet keeps its words and order, but in dark mode it sits on the raised paper menus already use (a step lighter than the cards, a light edge and a long soft shadow) over a 72% dim with a 6 px blur, so the page clearly recedes. The “This browser forgets” box sits recessed; “Sign out everywhere instead” becomes a full row with its icon and a chevron. The focus ring shows only from the keyboard.",
+      curtain: "Signing out: the page settles back to 98%, the navy rises from the bottom on a soft spring, the £ mark lands and its ring drains once, then “Signed out safely”. Signing in: the mark travels from the sign-in page into the ring, the ring fills in three steps, the mark gives one small bounce with “Welcome back, Akash”, and the curtain lifts away while Home’s cards cascade in.",
+      best: "Fixes dark mode with a layer the system already has, so every future sheet can reuse it; one continuous story led by the mark.",
+      cost: "About a second more motion on a fast sign-in (about 3.6 s against 2.5 s today); the navy holds a beat longer at sign-out so the drain is seen.",
+      tokens: [["--mp-scrim", "rgba(10,15,24,.45)", "rgba(3,5,10,.72)"], ["--mp-scrim-blur", "4px", "6px"], ["--mp-sunk-line", "#DDD7CE", "#10151E"], ["--mo-spring-soft", "a damped spring, both themes", ""]],
+      file: "app-v1/Web v5 · Sign out and the curtain A.dc.html" },
+    { k: "b", name: "B · Frosted focus, the iris curtain",
+      lead: "The page behind goes soft and dark (a 16 px blur under a 58% dim). The question sits on the lighter raised paper with an edge all round and a thin coral rule on top. “This browser forgets” loses its box and becomes three plain rows at full ink; “Sign out everywhere instead” becomes an outline button under the main pair. Keyboard-only focus ring.",
+      curtain: "An iris from the mark: at sign-out the navy closes as a circle onto the £ mark, the mark holds while the session ends, then the sign-in page opens out from it. At sign-in the ring fills in three steps, then the navy opens as a widening circle and Home’s cards cascade.",
+      best: "Fixes dark mode through structure (a lighter layer, an edge, a real dim), and gives sign-in and sign-out one gesture tied to the mark.",
+      cost: "The blur costs paint time on slow phones (the build falls back to a plain dim where blur is missing); the iris needs @property, and each way is a little longer than today (640 and 680 ms against 440 and 560 ms). On the phone the buttons sit side by side, where today’s board stacks them.",
+      tokens: [["--mp-scrim-frost", "rgba(19,33,58,.44)", "rgba(5,8,14,.58)"], ["--mp-scrim-blur", "16px", "16px"], ["--mp-iris-rim", "coral at 85%", "coral at 85%"]],
+      file: "app-v1/Web v5 · Sign out and the curtain B.dc.html" },
+    { k: "c", name: "C · The ledger sheet, a sweep with the coral line",
+      lead: "The sheet becomes warm ledger paper, light in both themes, over a 66% dim in dark (52% in light), with a coral rule along its top. “This browser forgets” is a tinted band with ruled rows; “Sign out everywhere instead” is a plain link with its line beneath. In dark mode it stands out by contrast (about 18:1) rather than by elevation.",
+      curtain: "A sweep: at sign-out a thin coral line draws across the top, then the navy sweeps down behind it like a ledger page turning, the mark fades up with “Signed out”. At sign-in the ring fills, a coral rule draws under the mark, then leads the curtain up and off the top as Home cascades.",
+      best: "The most decisive fix for dark mode, and one coral line ties the sheet, the curtain and today’s loading line together.",
+      cost: "A bright surface at night (the paper is near white), the only light surface in dark mode (other confirming sheets would need to follow it), and about 0.3 s more than today.",
+      tokens: [["--mp-paper", "#FBF7F0", "#FBF7F0"], ["--mp-paper-band", "#F2EBDF", "#F2EBDF"], ["--mp-paper-line", "#E2D9CB", "#E2D9CB"], ["--mp-scrim-sheet", "rgba(14,20,32,.52)", "rgba(3,5,10,.66)"], ["--mo-sweep", "cubic-bezier(.65,0,.35,1)", ""]],
+      file: "app-v1/Web v5 · Sign out and the curtain C.dc.html" },
+    { k: "today", name: "Today" }
+  ];
+  const TODAY = [
+    ["current/arun-dark-signout-dev.webp", "Arun's screenshot: the sheet over Home on dashboard-dev, dark. The dim is light and the sheet is the cards' own colour."],
+    ["current/browser-sign-out-the-question-phone-live-dark.png", "The picked board (1c), phone, dark: the inner box and the buttons sit on near-identical navies."],
+    ["current/browser-sign-out-everywhere-the-question-s1-phone-dark.png", "s1's second question, phone, dark."],
+    ["current/browser-sign-out-the-question-live-light.png", "The picked board, desktop, light."],
+    ["current/browser-signing-in-the-whole-moment-live-dark.png", "Today's curtain at sign-in: a navy cover with the ring; it lifts in 560 ms and falls in 440 ms."]
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const tabs = document.getElementById("tabs"), view = document.getElementById("view");
+  tabs.innerHTML = OPTIONS.map(o => `<button role="tab" id="tab-${o.k}" aria-selected="false">${esc(o.k === "today" ? o.name : o.name.split(" · ")[0])}${o.rec ? '<span class="rec">Recommended</span>' : ""}</button>`).join("");
+  function show(k) {
+    const o = OPTIONS.find(x => x.k === k) || OPTIONS[0];
+    for (const b of tabs.children) b.setAttribute("aria-selected", String(b.id === "tab-" + o.k));
+    if (o.k === "today") {
+      view.innerHTML = `<div class="box" style="margin-bottom:16px"><h2>How it looks today</h2><p>The picked boards (MA-390's 1c, MA-185's s1) and the live page. Each option changes these.</p></div><div class="today">${TODAY.map(([src, cap]) => `<figure><img src="${encodeURI(src)}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>`;
+    } else {
+      view.innerHTML = `<div class="sum"><div class="box"><h2>${esc(o.name)}</h2><h3>The sheet</h3><p>${esc(o.lead)}</p><h3>The curtain</h3><p>${esc(o.curtain)}</p><h3>Best at</h3><p class="best">${esc(o.best)}</p><h3>Gives up</h3><p>${esc(o.cost)}</p></div><div class="box"><h3 style="margin-top:0">Proposed tokens</h3><table><thead><tr><th>Token</th><th>Light</th><th>Dark</th></tr></thead><tbody>${o.tokens.map(t => `<tr><td><code>${esc(t[0])}</code></td><td>${esc(t[1])}</td><td>${esc(t[2])}</td></tr>`).join("")}</tbody></table><p class="note">Reduce Motion: every option becomes a 150 ms cross-fade, and the ring steps without travel. Nothing loops.</p></div></div><div class="frame"><p>The board, live: scroll it, and press Replay on a frame to play the curtain again.</p><iframe title="${esc(o.name)} board" src="${encodeURI("../../" + o.file)}"></iframe></div>`;
+    }
+    try { if (location.hash !== "#" + o.k) history.replaceState(null, "", "#" + o.k); } catch (e) {}
+  }
+  for (const b of tabs.children) b.addEventListener("click", () => show(b.id.slice(4)));
+  addEventListener("hashchange", () => show(location.hash.slice(1)));
+  show(location.hash.slice(1) || "a");
+}
+</script>
+</body>
+</html>

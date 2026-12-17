@@ -317,8 +317,12 @@
 	// everywhere instead" under the sheet's buttons ends every session the member has (MA-172, auth-design §3.7).
 	let asking = $state(false);
 	async function signOut(everywhere: boolean) {
-		asking = false;
-		await signOutBehindCurtain(session, everywhere, () => goto(resolve('/sign-in')));
+		// The sheet stays, under the curtain, until the sign-in page is in: it steps back as the curtain rises (MA-432 a2).
+		try {
+			await signOutBehindCurtain(session, everywhere, () => goto(resolve('/sign-in')));
+		} finally {
+			asking = false;
+		}
 	}
 	const open = $derived(roomy && sheet.open);
 

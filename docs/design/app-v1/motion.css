@@ -10,6 +10,7 @@
   --mo-snappy: cubic-bezier(0.3, 1.25, 0.5, 1);     /* .snappy(extraBounce: 0.08): controls answering a touch */
   --mo-bouncy: cubic-bezier(0.3, 1.18, 0.5, 1);    /* .bouncy, kept calm: success moments only (Saved, Face ID passed); a few per cent past, then home in the same time (MA-300) */
   --mo-sheet: cubic-bezier(0.32, 0.72, 0, 1);       /* the system sheet */
+  --mo-spring-soft: linear(0, 0.0207 2.5%, 0.0737 5%, 0.1479 7.5%, 0.2343 10%, 0.3260 12.5%, 0.4180 15%, 0.5065 17.5%, 0.5891 20%, 0.6643 22.5%, 0.7311 25%, 0.7894 27.5%, 0.8394 30%, 0.8814 32.5%, 0.9161 35%, 0.9441 37.5%, 0.9664 40%, 0.9836 42.5%, 0.9966 45%, 1.0060 47.5%, 1.0125 50%, 1.0166 52.5%, 1.0189 55%, 1.0199 57.5%, 1.0197 60%, 1.0189 62.5%, 1.0175 65%, 1.0159 67.5%, 1.0141 70%, 1.0122 72.5%, 1.0104 75%, 1.0087 77.5%, 1.0072 80%, 1.0058 82.5%, 1.0046 85%, 1.0035 87.5%, 1.0026 90%, 1.0019 92.5%, 1.0013 95%, 1.0008 97.5%, 1);   /* a damped spring (damping 0.78), 2% past and home: the curtain's rise and lift (MA-432 A) */
   --mo-fast: 180ms; --mo-base: 340ms; --mo-slow: 520ms; --mo-draw: 950ms; --mo-count: 750ms;
   --mo-step: 45ms;                                   /* the stagger between siblings, capped at eight */
 }
