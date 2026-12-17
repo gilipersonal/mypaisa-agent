@@ -8,7 +8,7 @@ import { ApiError } from '#lib/api/client.ts';
 import type { GoogleReturn } from '#lib/auth/google.ts';
 import type { InviteRole } from '#lib/auth/invite.ts';
 import { isCancel } from '#lib/auth/passkey.ts';
-import type { Out, Way } from '#lib/auth/session.ts';
+import type { DoorNotice, Way } from '#lib/auth/session.ts';
 import { placeOf } from '#lib/components/shell/nav.ts';
 import { londonWall } from '#lib/stub/clock.ts';
 import { dayLabel } from '#lib/stub/dates.ts';
@@ -40,8 +40,9 @@ export function momentOfRefusal(error: unknown, way: Way): Moment {
 }
 
 /** The moment the sign-in page opens on, from why the app sent it there. */
-export function momentOfOut(why: Out | undefined): Moment {
+export function momentOfOut(why: DoorNotice | undefined): Moment {
 	if (why === 'ended' || why === 'paused' || why === 'noanswer') return why;
+	if (why === 'unreached') return 'noanswer';
 	return 'ready';
 }
 
@@ -124,6 +125,11 @@ export interface DoorWords {
 	foot?: string;
 	hair?: string;
 }
+
+/** The foot when a sign-out never reached the api (MA-432 a2): this browser forgot what it kept, but only the api can
+ * end the session its cookie holds. */
+export const UNREACHED_LINE =
+	'Signing out didn’t reach MyPaisa. This browser has cleared what it kept; sign out again once MyPaisa answers.';
 
 const INVITE_ONLY = 'MyPaisa is by invite. Ask your household’s owner for a link.';
 const CLEARED = 'This browser has cleared what it kept: the figures, and anything typed in the chat and not sent.';

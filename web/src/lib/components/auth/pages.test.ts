@@ -121,6 +121,19 @@ describe('MA-185 AC3: the sign-in page as it opens (Web v4 · Real sign-in state
 		expect(words(body)).toContain('This browser has cleared what it kept');
 	});
 
+	it('MA-432 AC2: a sign-out the api never heard (a2) says so under the ways in, with MyPaisa’s no-answer notice', () => {
+		appSession().note('unreached');
+		const text = words(render(SignInPage).body);
+		expect(text).toContain('Sign in With the Google account you joined with.');
+		expect(text).toContain('MyPaisa didn’t answer.');
+		expect(text).toContain(
+			'Signing out didn’t reach MyPaisa. This browser has cleared what it kept; sign out again once MyPaisa answers.'
+		);
+		expect(text).not.toContain('No password. A passkey works after your first sign-in with Google.');
+		// Said once: the next time the page opens it is the plain door.
+		expect(words(render(SignInPage).body)).not.toContain('Signing out didn’t reach MyPaisa.');
+	});
+
 	it('MA-185 AC3: a paused member gets the one line, and no way in', () => {
 		appSession().note('paused');
 		const { body } = render(SignInPage);

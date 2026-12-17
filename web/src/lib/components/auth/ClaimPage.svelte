@@ -196,7 +196,7 @@
 
 	async function onward() {
 		const first = me?.name.trim().split(/\s+/)[0] ?? '';
-		await curtain().fall(first ? `Welcome, ${first}` : 'Welcome', 'session');
+		await curtain().arrive(first ? `Welcome, ${first}` : 'Welcome');
 		await goto(resolve('/'));
 	}
 </script>

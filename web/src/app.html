@@ -25,14 +25,18 @@
 			crossorigin="anonymous"
 		/>
 		<!-- MA-390 (1c, the curtain): painted before any script, so a hard refresh never shows a blank or half-drawn page.
-		     curtain.ts fills its ring and lifts it when the page's first figures are in (at most 4 s). -->
+		     curtain.ts fills its ring and lifts it when the page's first figures are in (at most 4 s). MA-432 (option A):
+		     40 px of navy below the window, so the sign-out's spring never shows a gap; "Signed out safely" and its line.
+		     What shows only after the app's styles are in (a sign-in, a sign-out) reads the design system's tokens. -->
 		<style>
 			html {
 				background: #f6f4f1;
 			}
 			.mpc {
 				position: fixed;
-				inset: 0;
+				inset: 0 0 -40px 0;
+				padding-bottom: 40px;
+				box-sizing: border-box;
 				z-index: 1000;
 				display: flex;
 				align-items: center;
@@ -59,6 +63,12 @@
 				height: 44px;
 				pointer-events: none;
 				background: linear-gradient(180deg, rgba(5, 8, 14, 0.22), rgba(5, 8, 14, 0));
+			}
+			/* a sign-out rises from the foot of the window: its shade goes above its top edge (MA-432 a2, a3) */
+			.mpc[data-mode]::after {
+				top: auto;
+				bottom: 100%;
+				background: linear-gradient(0deg, rgba(5, 8, 14, 0.26), rgba(5, 8, 14, 0));
 			}
 			.mpc-in {
 				display: flex;
@@ -96,13 +106,17 @@
 				stroke-linecap: round;
 				stroke-dasharray: 100 100;
 				stroke-dashoffset: 65;
-				transition: stroke-dashoffset 420ms cubic-bezier(0.32, 0.72, 0, 1);
 			}
 			.mpc[data-step='session'] .mpc-f {
 				stroke-dashoffset: 40;
 			}
 			.mpc[data-step='data'] .mpc-f {
 				stroke-dashoffset: 0;
+			}
+			/* a sign-out's ring drains and rests empty; a sign-in's starts empty until the mark is in (MA-432) */
+			.mpc[data-ring='empty'] .mpc-f,
+			.mpc[data-mode='out'] .mpc-f {
+				stroke-dashoffset: 100;
 			}
 			.mpc-logo {
 				inset: 16px;
@@ -136,6 +150,56 @@
 				min-height: 22px;
 				color: #b7c2d6;
 			}
+			/* a sign-out shows the mark, then "Signed out safely": its "Signing out…" is read aloud, not drawn (a2) */
+			.mpc[data-mode='out'] .mpc-line {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				min-height: 0;
+				margin: -1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
+			}
+			.mpc-ok {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				margin: 0;
+				font:
+					600 17px/22px -apple-system,
+					'SF Pro Text',
+					Inter,
+					system-ui,
+					sans-serif;
+				color: var(--mp-hero-ink);
+			}
+			.mpc-ok svg {
+				width: 22px;
+				height: 22px;
+				flex: none;
+				fill: none;
+				stroke: var(--mp-hero-up);
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+			.mpc-sub {
+				margin: -4px 0 0;
+				max-width: 340px;
+				font:
+					400 14px/20px -apple-system,
+					'SF Pro Text',
+					Inter,
+					system-ui,
+					sans-serif;
+				color: var(--mp-hero-ink-2);
+				text-wrap: pretty;
+			}
+			.mpc-ok[hidden],
+			.mpc-sub[hidden] {
+				display: none;
+			}
 			@media (prefers-color-scheme: dark) {
 				html:not(.t-light) {
 					background: #0a0f18;
@@ -151,11 +215,21 @@
 				}
 			}
 			@media (prefers-reduced-motion: no-preference) {
-				.mpc-f {
+				/* the painted launch (1c): the ring fills and the mark settles once; a sign-in or a sign-out moves them
+				   itself (curtain.ts). Under Reduce Motion the ring jumps. */
+				.mpc:not([data-mode]) .mpc-f {
+					transition: stroke-dashoffset 420ms cubic-bezier(0.32, 0.72, 0, 1);
 					animation: mpc-fill 600ms cubic-bezier(0.32, 0.72, 0, 1) both;
 				}
-				.mpc-logo {
+				.mpc:not([data-mode]) .mpc-logo {
 					animation: mpc-settle 440ms cubic-bezier(0.32, 0.72, 0, 1) both;
+				}
+				/* a sign-in's ring: 35% and 60% in 300 ms each, full in 500 ms (MA-432 a3) */
+				.mpc[data-mode='in'] .mpc-f {
+					transition: stroke-dashoffset 300ms var(--mo-smooth);
+				}
+				.mpc[data-mode='in'][data-step='data'] .mpc-f {
+					transition-duration: 500ms;
 				}
 				@keyframes mpc-fill {
 					from {
@@ -195,6 +269,16 @@
 				</div>
 				<p class="mpc-name">MyPaisa</p>
 				<p class="mpc-line" id="mp-curtain-line">Opening MyPaisa</p>
+				<p class="mpc-ok" hidden>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path
+							d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+						></path>
+						<path d="m9 12 2 2 4-4"></path>
+					</svg>
+					<span id="mp-curtain-done"></span>
+				</p>
+				<p class="mpc-sub" id="mp-curtain-sub" hidden></p>
 			</div>
 		</div>
 		<div style="display: contents">%sveltekit.body%</div>

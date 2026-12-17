@@ -22,6 +22,7 @@
 		momentOfReturn,
 		navyOf,
 		takesFocus,
+		UNREACHED_LINE,
 		waysLive,
 		type Moment
 	} from './door.ts';
@@ -35,7 +36,10 @@
 	const returned = takeGoogleReturn();
 	// The page opens on why the app sent it here: nothing, a session that ended (b1), a paused member, or no answer; or,
 	// back from Google, signing in with its token, or the refusal.
-	const opening = momentOfReturn(momentOfOut(session.takeNotice()), returned);
+	const notice = session.takeNotice();
+	const opening = momentOfReturn(momentOfOut(notice), returned);
+	/** A sign-out the api never heard (MA-432 a2): said under the ways in, in place of the usual foot. */
+	const unreached = notice === 'unreached';
 	const idToken = opening === 'waiting' && returned?.kind === 'token' ? returned.idToken : undefined;
 	let moment = $state<Moment>(opening);
 	let busy = $state<Way | undefined>(idToken ? 'google' : undefined);
@@ -192,11 +196,12 @@
 		await onward();
 	}
 
-	/** The curtain falls over the sign-in page with a welcome, and lifts on the page once its figures are in (MA-390
-	 * 1c, t7): the layout lifts it. The page is the one the member was on (b1), else Home. */
+	/** The curtain comes over the sign-in page, the mark travels into its ring, and once the page's figures are in the
+	 * ring closes with a welcome and the curtain lifts (MA-390 1c, t7; MA-432 a3): the layout lifts it. The page is the
+	 * one the member was on (b1), else Home. */
 	async function onward() {
 		const first = me?.name.trim().split(/\s+/)[0] ?? '';
-		await curtain().fall(first ? `Welcome back, ${first}` : 'Welcome back', 'session');
+		await curtain().arrive(first ? `Welcome back, ${first}` : 'Welcome back');
 		// The address kept is this app's own path (session.ts, appPath); resolve() takes only route ids.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		await goto(session.takeReturn());
@@ -244,7 +249,9 @@
 				onpasskey={() => void withPasskey()}
 			/>
 			<p class="sr-only" role="status">{busy ? 'Signing in…' : ''}</p>
-			{#if words.foot}
+			{#if unreached && (shown === 'noanswer' || shown === 'offline')}
+				<p class="door-p mp-foot mp-ink2">{UNREACHED_LINE}</p>
+			{:else if words.foot}
 				<p class="door-p mp-foot mp-ink2">{words.foot}</p>
 			{/if}
 			{#if words.hair}
