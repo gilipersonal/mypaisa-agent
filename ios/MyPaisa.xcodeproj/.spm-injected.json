@@ -60,6 +60,7 @@
   ],
   "artifactsVersionOverride": null,
   "configCommand": null,
+  "cxxApiDefines": [],
   "scheme": {
     "file": "MyPaisa Dev.xcscheme",
     "created": false
