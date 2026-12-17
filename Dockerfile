@@ -16,11 +16,11 @@
 #
 # Every base is pinned by digest; Dependabot moves them (.github/dependabot.yml).
 
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uv
 FROM public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0@sha256:17cfd08eff1dfea3f6a9a1e9c65fdac80aa4919b6085e746615530f43f57d2f1 AS adapter
 
 # --- build: the locked runtime dependencies into /opt/deps, the package into /opt/pkg ---------------------------------
-FROM public.ecr.aws/lambda/python:3.15@sha256:ff118eaa5fb0e4a322ae28c5b8a7337f5396eaca5f34d613b904b444f8a32dc0 AS build
+FROM public.ecr.aws/lambda/python:3.15@sha256:20f7db7b2c48914f18f26b42818f7a65cebb645bd4026a51174e7057149dd05c AS build
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -48,12 +48,12 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 RUN PYTHONPATH=/opt/pkg:/opt/deps /var/lang/bin/python3 -c "import mypaisa_agent.api.app; from mypaisa_agent.handlers.cognito import handler; assert callable(handler); from mypaisa_agent.handlers.api import handler as api; assert callable(api)"
 
 # --- lambda ----------------------------------------------------------------------------------------------------------
-FROM public.ecr.aws/lambda/python:3.15@sha256:ff118eaa5fb0e4a322ae28c5b8a7337f5396eaca5f34d613b904b444f8a32dc0 AS lambda
+FROM public.ecr.aws/lambda/python:3.15@sha256:20f7db7b2c48914f18f26b42818f7a65cebb645bd4026a51174e7057149dd05c AS lambda
 COPY --from=build /opt/deps ${LAMBDA_TASK_ROOT}
 COPY --from=build /opt/pkg ${LAMBDA_TASK_ROOT}
 
 # --- stream ----------------------------------------------------------------------------------------------------------
-FROM public.ecr.aws/lambda/python:3.15@sha256:ff118eaa5fb0e4a322ae28c5b8a7337f5396eaca5f34d613b904b444f8a32dc0 AS stream
+FROM public.ecr.aws/lambda/python:3.15@sha256:20f7db7b2c48914f18f26b42818f7a65cebb645bd4026a51174e7057149dd05c AS stream
 COPY --from=adapter /lambda-adapter /opt/extensions/lambda-adapter
 COPY --from=build /opt/deps ${LAMBDA_TASK_ROOT}
 COPY --from=build /opt/pkg ${LAMBDA_TASK_ROOT}
