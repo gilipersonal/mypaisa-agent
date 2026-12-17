@@ -82,3 +82,6 @@ overrides:
   # GHSA-37g9-w4hg-h9qr (7.5 high), fixed in 6.2.7 and 7.5.14: React Native's CLI dev server, dev tooling only (MA-95).
   'ws@6': '^6.2.7'
   'ws@7': '^7.5.14'
+  # GHSA-rfgr-cjwv-66j6 (6.2 medium), fixed in 7.8.6: semver 7 across the web and iOS shell tooling (MA-431,
+  # found by its scan on 16 Dec 2026).
+  'semver@7': '^7.8.6'

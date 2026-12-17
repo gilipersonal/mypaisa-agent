@@ -10,9 +10,14 @@ Before anything is read, `connect` checks that a dev client talks to AWS's own D
 config file or the environment set (R1-f7), and names an endpoint that does not answer, or a dev run with no
 credentials, as an `UnreachableError` saying what to do, never a botocore traceback (R1-a5).
 
+`empty` (MA-431) deletes every item in dev's table, for `seed.sh dev --replace`: the owner's alone, refused for any
+other target or table, and only after the same checks as `connect`.
+
 `connect_claim` (MA-416) builds the same write service over the same checks for a claim link (`claim.py`): the claim
 and its audit row are written by the registry's unit of work, the system's alone."""
 
+import time
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Protocol
 
 import boto3
@@ -32,12 +37,13 @@ from mypaisa_agent.repositories.records import Clock
 from mypaisa_agent.repositories.system import SystemClock
 from mypaisa_agent.seed.claim import ClaimPorts
 from mypaisa_agent.seed.errors import NoTableError, SeedRefusedError, UnreachableError
-from mypaisa_agent.seed.guards import AWS_DYNAMODB, REGION, Target
+from mypaisa_agent.seed.guards import AWS_DYNAMODB, DEV_TABLE, REGION, Target
 from mypaisa_agent.seed.run import PlannedIds, SeedPorts
 from mypaisa_agent.services.records import RecordWriteService
 
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb import DynamoDBClient
+    from mypy_boto3_dynamodb.type_defs import WriteRequestUnionTypeDef
 
 LOCAL_KEY = "local"  # DynamoDB Local takes any pair; this one is never a credential (MA-387)
 LOCAL_DOWN = "DynamoDB Local is not answering at the endpoint: run stack.sh up first"
@@ -145,6 +151,48 @@ def connect(target: Where, *, client: DynamoDBClient | None = None, clock: Clock
         rates=DynamoRates(table),
         ids=ids,
     )
+
+
+BATCH = 25  # BatchWriteItem's most requests in one call
+TRIES = 8  # sends of one batch's unprocessed deletes before the run stops, waiting longer each time
+
+
+def empty(target: Where, *, replace: bool, client: DynamoDBClient | None = None) -> int:
+    """Delete every item in dev's table (MA-431, `seed.sh dev --replace`), and return how many: the table's own key
+    attributes, read from its key schema, are all a delete needs. Refused unless the run asked to replace and the target
+    is dev's one table, before any client is made; unprocessed deletes are sent again, a few times, waiting longer each
+    time, and the run stops with an `UnreachableError` if some are still left."""
+    if not replace or target.target != "dev" or target.table != DEV_TABLE:
+        msg = f"only {DEV_TABLE} is emptied, and only by seed.sh dev --replace"
+        raise SeedRefusedError(msg)
+    dynamodb = client or client_for(target)
+    require_aws(dynamodb, target)
+    require_table(dynamodb, target)
+    schema = dynamodb.describe_table(TableName=target.table).get("Table", {}).get("KeySchema", [])
+    if not schema:
+        msg = f"{target.table} names no key schema: nothing deleted"
+        raise UnreachableError(msg)
+    names = {f"#k{i}": key["AttributeName"] for i, key in enumerate(schema)}
+    pages = dynamodb.get_paginator("scan").paginate(
+        TableName=target.table,
+        ProjectionExpression=", ".join(names),
+        ExpressionAttributeNames=names,
+        ConsistentRead=True,
+    )
+    keys = [item for page in pages for item in page.get("Items", [])]
+    for start in range(0, len(keys), BATCH):
+        batch = keys[start : start + BATCH]
+        requests: Sequence[WriteRequestUnionTypeDef] = [{"DeleteRequest": {"Key": key}} for key in batch]
+        for attempt in range(TRIES):
+            done = dynamodb.batch_write_item(RequestItems={target.table: requests})
+            requests = list(done.get("UnprocessedItems", {}).get(target.table, []))
+            if not requests:
+                break
+            time.sleep(0.1 * 2**attempt)
+        if requests:
+            msg = f"{target.table} is only partly emptied: DynamoDB kept refusing deletes; run again"
+            raise UnreachableError(msg)
+    return len(keys)
 
 
 def connect_claim(target: Where, *, client: DynamoDBClient | None = None, clock: Clock | None = None) -> ClaimPorts:
