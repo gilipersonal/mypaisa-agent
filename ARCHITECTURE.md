@@ -3820,7 +3820,9 @@ runs only through `seed.sh`
 (`backend/tests/unit/test_seed_guards.py`, `backend/tests/local/test_seed_sh.py`).
 The guards catch a mistake; IAM is the boundary. The seed prints counts, ids and
 keys, never a figure or a name. Dev was first seeded with household-v5 on 16 Dec
-2026, on Arun's word (MA-401); `seed.sh dev` is tested against fakes and moto. The deployed images still carry the seed's
+2026, on Arun's word (MA-401); `seed.sh dev` is tested against fakes and moto. It reads `mypaisa-dev`
+through boto3's own chain, which reads the owner's `aws login` sign-in only with `botocore[crt]`, in the backend's
+dev dependencies (MA-401, `backend/tests/unit/test_seed_aws_login.py`). The deployed images still carry the seed's
 package, which nothing deployed imports; MA-402 leaves it out.
 
 household-v5 has the shape of the owner's own household with made-up
