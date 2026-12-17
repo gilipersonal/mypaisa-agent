@@ -15,8 +15,14 @@
 #   - apply takes only a saved plan file: "plan to a file, read all of it, then apply that file";
 #   - prod and prod-secrets are applied only by CI, from the GitHub prod environment (MA-107): a local apply of
 #     either is refused;
-#   - destroy is refused everywhere: the data stores carry prevent_destroy, and nothing here is torn down by hand.
+#   - destroy is refused everywhere: the data stores carry prevent_destroy, and nothing here is torn down by hand;
+#   - dev is never applied on the stand-in lambda image digest (sha256: and 64 zeros) that CI's pull-request plan
+#     uses because a pull request pushes no image: an apply of a plan file that holds it is refused everywhere, and
+#     a plan to a file with it is refused outside CI (MA-109 review R1-a5).
 set -euo pipefail
+
+# CI's pull-request plan of dev passes this digest, which names no image (.github/workflows/ci.yml, the plan job).
+STAND_IN_DIGEST="sha256:$(printf '%064d' 0)"
 
 ROOT=${1:-}
 # Each root's state key. The secrets roots keep theirs beside their environment's, under mypaisa-agent/<env>/, so the
@@ -51,6 +57,39 @@ case "$CMD" in
     if [[ $# -lt 2 || $last == -* || ! -f $last ]]; then
       echo "tf.sh: apply takes a saved plan file: plan -out=<file>, read it with show, then apply <file>" >&2
       exit 1
+    fi
+    # A plan file is a zip whose members hold the variables and planned values as raw strings; one that cannot be
+    # read is refused too, so the check never passes on a file it did not read.
+    if [[ $ROOT == dev ]]; then
+      python3 - "$last" "$STAND_IN_DIGEST" <<'PY' || exit 1
+import sys, zipfile
+path, stand_in = sys.argv[1], sys.argv[2].encode()
+try:
+    with zipfile.ZipFile(path) as zf:
+        found = any(stand_in in zf.read(name) for name in zf.namelist())
+except (OSError, zipfile.BadZipFile, KeyError) as exc:
+    sys.exit(f"tf.sh: {path} cannot be read as a saved plan file: {exc}")
+if found:
+    sys.exit(
+        f"tf.sh: {path} holds the stand-in lambda image digest ({sys.argv[2][:15]}...), which only CI's pull-request "
+        "plan uses; plan dev again with the digest CI pushed for the commit (-var lambda_image_digest=sha256:<64 hex>)"
+    )
+PY
+    fi
+    ;;
+  plan)
+    # Outside CI, a plan of dev to a file on the stand-in digest is a plan made to be applied: refuse it here.
+    if [[ $ROOT == dev && ${GITHUB_ACTIONS:-} != true ]]; then
+      stand_in=false out=false
+      [[ ${TF_VAR_lambda_image_digest:-} == "$STAND_IN_DIGEST" ]] && stand_in=true
+      for arg in "$@"; do
+        [[ $arg == *"lambda_image_digest=$STAND_IN_DIGEST"* ]] && stand_in=true
+        [[ $arg == -out || $arg == -out=* ]] && out=true
+      done
+      if [[ $stand_in == true && $out == true ]]; then
+        echo "tf.sh: dev is planned to a file on the stand-in lambda image digest, which names no image; pass the digest CI pushed for the commit (-var lambda_image_digest=sha256:<64 hex>)" >&2
+        exit 1
+      fi
     fi
     ;;
 esac

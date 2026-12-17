@@ -11,11 +11,13 @@ from starlette.exceptions import HTTPException
 from mypaisa_agent.core.errors import (
     ConflictError,
     ForbiddenError,
+    GoneError,
     InvalidInputError,
     MyPaisaError,
     NotFoundError,
     UnauthenticatedError,
     UnavailableError,
+    UnsupportedMediaError,
 )
 
 PROBLEM_JSON = "application/problem+json"
@@ -27,6 +29,8 @@ STATUS: dict[type[MyPaisaError], HTTPStatus] = {
     ConflictError: HTTPStatus.CONFLICT,
     ForbiddenError: HTTPStatus.FORBIDDEN,
     UnavailableError: HTTPStatus.SERVICE_UNAVAILABLE,
+    GoneError: HTTPStatus.GONE,  # a used or expired claim link (MA-416)
+    UnsupportedMediaError: HTTPStatus.UNSUPPORTED_MEDIA_TYPE,  # a write that is not JSON (MA-75, auth-design §5.4)
 }
 
 

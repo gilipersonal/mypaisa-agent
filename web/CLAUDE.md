@@ -74,35 +74,73 @@ job. In order:
    `MP_WRITE_GOLDEN=1 corepack pnpm@12.16.1 --dir web exec vitest run src/lib/stub/golden-home.test.ts`;
    it holds Assets and every asset's sheet the same way, against `backend/tests/golden/assets/` (MA-217,
    `src/lib/stub/golden-assets.test.ts`, written again with `MP_WRITE_GOLDEN=1` on that file);
-7. the build, which must emit the CSP and the service worker;
+7. the build, which must emit the CSP and the service worker, and carry no stub sign-in: the gate fails on
+   `/v1/auth/local`, `auth/local`, `mp_local_session`, `StubSession` or `mp.session` in the build, counting with `grep -c` after it
+   reads a known string, and `scripts/web_gates_selftest.sh` plants each to prove it bites (MA-185, lesson 49);
 8. `pnpm audit` at high.
 
 Playwright runs on the laptop, by `crew:qa-web`, when Arun asks (MA-304). axe and Argos run only in `qa-web.yml` on GitHub, started by hand, never on the laptop (MA-362, `.claude/rules/testing.md`).
 
 Needs Node 24 or later with corepack (on Node 25 and later, `brew install corepack` first). Run locally:
 `corepack pnpm@12.16.1 --dir web dev`, with the local stack running (`scripts/local/README.md`): Vite proxies `/v1` to it on
-port 8787, or to `MYPAISA_API_PROXY`.
+port 8787, or to `MYPAISA_API_PROXY`, so the api is same-origin and there is no CORS. Stub mode serves
+`http://localhost:5173`; the owner's Cognito mode serves `https://local.dashboard-dev.mypaisapp.com` over HTTPS, which
+`vite.config.ts` turns on only when `MYPAISA_DEV_HOST` and its certificate paths are set (auth-design §6.3). Vite listens
+on `MYPAISA_DEV_PORT` (8443 by default), and a pf rule forwards 443 to it, since macOS gives no ordinary process port 443
+on 127.0.0.1 (MA-425, auth-design §10 E).
 
-**Where Home's and Assets' figures come from (MA-388, MA-217, MA-411).** Every finished screen loads from the database
-on the laptop (Arun, 11 Dec 2026: "in future everything should load from DB for the screens completed"):
-`corepack pnpm@12.16.1 --dir web dev` reads them from the api by default, with the local stack up and seeded, and the
-stub only on request, `pnpm dev:stub` (or `VITE_WEALTH_SOURCE=stub`; `pnpm dev:local` is stub mode too), chosen in
-`#lib/api/source-mode.ts`; a build reads the stub. A story that finishes a screen's backend moves that screen's reads to
-the api in the same change. In api mode Home's overview (the
-hero and its seven cards), What we own and owe and the day's rates come from the api (`#lib/api/wealth-api.ts`),
-signed in as the stub's member through the local app's `POST /v1/auth/local` and its HttpOnly cookie
-(`#lib/local/session.ts`), while the five cards the api does not compose yet (`due`, `cash-flow`, `moved`, `saving`,
-`invested-owed`) stay on the stub in their places. Since MA-217 the Assets page and one asset's sheet come from the
-api too (`GET /v1/assets`, `GET /v1/assets/{record_id}`), each XIRR with its method chip and working as the api composes
-them; Debts, the Portfolio card and every other read are the stub's (`#lib/api/wealth-composite.ts`; Arun, 11 Dec
-2026). A viewer is refused Assets by the api until MA-396 (403 `not_for_viewers`), and the page says so in its place
-(`viewerRefusal` in `#lib/api/wealth-api.ts`). A correction's Save is refused in api mode with "Saving a correction here comes with MA-28.
-Nothing has changed; your figure is still here." A document the api masked for a viewer holds privacy mode on while it
-is drawn (`components/shell/privacy.svelte.ts`). A build with `VITE_WEALTH_SOURCE=api` is refused (`wealthSourceGuard`
-in `vite.config.ts`) until MA-75 signs members in.
+The laptop has two sign-in modes (auth-design §6.1): stub mode (`scripts/local/stack.sh up`, household-v5 only), the one way in for agents, tests and QA, where `POST /v1/auth/local` in `scripts/local/app.py` makes a real session for a household-v5 member; and Cognito mode (`stack.sh up --cognito`, or `--owner` on the owner's database), the owner's alone, with no stub route. QA and e2e sign in through stub mode on household-v5 only, never on the owner's database.
+
+**Who is signed in (MA-75, MA-185; auth-design §8.2).** The session is the api's: TanStack Query's `members` query
+(`GET /v1/members`, MA-412), in `#lib/auth/session.ts`. Success means signed in; a 401 means signed out, and
+`#lib/auth/guard.ts` sends it to `/sign-in`. The api sets the session cookie, HttpOnly, so the app never reads or holds a
+token, and every fetch is `credentials: "same-origin"`. A 401 `session_ended` from any call clears the query cache, the
+correction outbox and the chat outbox and goes to `/sign-in` with the ended state; a 403 `paused` goes to the paused
+page (`#lib/api/client.ts`). Sign out calls `POST /v1/auth/sign-out`, then clears the same three (`#lib/auth/signout.ts`).
+There is no stub session, no `?as=` and no `?stub=` sign-in switch, and the sign-in page has no `?state=` review switch:
+its states come from the api's codes and are proved in Vitest. The app has no button for stub mode; Playwright's
+fixture (`web/e2e/fixtures`) signs in through `POST /v1/auth/local`.
+
+**Google's button, the CSP and passkeys (MA-185, MA-426; auth-design §3.1, §8.4).** MyPaisa's own Google button sends
+the browser to Google's sign-in page and back to `/auth/google`, which hands the ID token to the page in memory; no
+Google script, frame or style is on the page, and the CSP names no Google host (Arun, 14 Dec 2026, MA-426: "Our button,
+redirect"). The button is the passkey button's twin, a real `<button>` in `Ways.svelte` (`TestIDs.signInGoogle` stays on
+it), `aria-busy` while busy and never `disabled`. A press fetches the api's nonce (`#lib/auth/client.ts`), writes one
+`sessionStorage` entry, `mp.google-return` (`{v: 1, state, purpose, back, claim?, at}`; never a key or text the web
+gate's stub canary refuses), and goes to `https://accounts.google.com/o/oauth2/v2/auth` with `response_type=id_token`,
+the nonce, the `state` and, on a claim, `login_hint`; the claim token never goes into Google's address
+(`#lib/auth/google.ts`). `src/routes/auth/google/+page.svelte` clears the fragment with `history.replaceState` before
+anything else, reads and deletes the entry, refuses a missing, broken or 10-minute-old entry or a `state` that is not
+the entry's, takes `#error=` as a cancel, and hands the token over in memory, taken once by `takeGoogleReturn()`; `back`
+is followed only when it is a path with exactly one leading `/`. `vite.config.ts`'s CSP is held by
+`#lib/auth/csp.test.ts` and by the web gate's `style-src` check, which allows no host; going to Google is a top-level
+navigation, which the CSP does not govern. Google Identity Services, its script, frames and stylesheet, and its button
+with a "Sign in as" line naming the account went with MA-426. Fonts stay self-hosted (MA-340). The Google client needs
+the authorised redirect URI `<origin>/auth/google` (auth-design §10 C). Passkeys go through `@simplewebauthn/browser`
+(`#lib/auth/passkey.ts`); a browser without WebAuthn hides the passkey button, with no error. The service worker never
+caches a cross-origin request.
+
+**Where Home's and Assets' figures come from (MA-388, MA-217, MA-411, MA-185).** Every finished screen loads from the
+database (Arun, 11 Dec 2026: "in future everything should load from DB for the screens completed"). Home and Assets
+read only the api (`#lib/api/wealth-api.ts`), for the member signed in, in `pnpm dev`, a preview and a build alike: Home's
+overview (the hero and its seven cards), What we own and owe and the day's rates, the Assets page and one asset's sheet
+(`GET /v1/assets`, `GET /v1/assets/{record_id}`), each XIRR with its method chip and working as the api composes them.
+Home's five cards the api does not compose yet (`due`, `cash-flow`, `moved`, `saving`, `invested-owed`) are hidden until
+their backend lands, never stub figures beside real ones; Assets hides nothing, since it reads only the api and has no
+Portfolio card (Arun, 14 Dec 2026, MA-185 round 2: "Nothing to hide"). Debts and every page with no
+backend yet read the stub through `#lib/api/wealth-composite.ts` until its own backend story moves it (Arun, 11 Dec
+2026). A story that finishes a screen's backend moves that screen's reads to the api in the same change. A viewer is
+refused Assets by the api until MA-396 (403 `not_for_viewers`), and the page says so in its place (`viewerRefusal` in
+`#lib/api/wealth-api.ts`). A correction's Save on a page read from the api is refused with "Saving a correction here
+comes with MA-28. Nothing has changed; your figure is still here." A document the api masked for a viewer holds privacy
+mode on while it is drawn (`components/shell/privacy.svelte.ts`). MA-185 retired the stub source for Home and Assets:
+`pnpm dev:stub`, `pnpm dev:api`, `VITE_WEALTH_SOURCE`, `#lib/api/source-mode.ts`, `wealthSourceGuard` in
+`vite.config.ts` and MA-414's `#lib/local/session.ts` are gone, and the web gate's no-stub check (step 7) replaces the
+guard. The golden parity tests (step 6) stay until Arun retires them (lesson 41).
 
 `pnpm dev:local` (MA-378) is the owner's alone: it lays his own figures from `../.local/household-local.json` (or
-`MYPAISA_LOCAL_FIGURES`) over the stub through `local-figures.ts`, dev server only, and every page's title reads "Local
+`MYPAISA_LOCAL_FIGURES`) over the pages still read from the stub, and those alone, through `local-figures.ts`, dev
+server only, and every page's title reads "Local
 figures · …"; a build, a preview, vitest and CI always get null, and the web gate's canary proves no build carries it.
 No agent runs `dev:local`, and no agent reads anything under `.local/`.
 No agent runs `stack.sh up|seed|reset --owner`, sets `MYPAISA_DB_VOLUME`, reads `.local/`, or works against the local stack while the owner's database is up; agents use household-v5 (`stack.sh up`) alone, and a `--owner` refusal is never worked around.

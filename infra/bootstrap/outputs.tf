@@ -1,6 +1,21 @@
 output "developer_role_arn" {
-  description = "The role the agent-toolkit profile assumes (infra/README.md)."
+  description = "The role the owner's mypaisa-dev profile assumes, with MFA (infra/README.md)."
   value       = aws_iam_role.developer.arn
+}
+
+output "owner_user_arn" {
+  description = "mypaisa-owner, the one human identity: no password or key in Terraform; `aws login` signs the CLI in (MA-415)."
+  value       = aws_iam_user.owner.arn
+}
+
+output "agent_readonly_role_arn" {
+  description = "The role the agent-toolkit profile and the AWS MCP assume: configuration, never contents (MA-415)."
+  value       = aws_iam_role.agent_readonly.arn
+}
+
+output "admin_role_arn" {
+  description = "Break-glass mypaisa-admin: applies infra/bootstrap only, an hour at a time (MA-415)."
+  value       = aws_iam_role.admin.arn
 }
 
 output "ci_role_arns" {

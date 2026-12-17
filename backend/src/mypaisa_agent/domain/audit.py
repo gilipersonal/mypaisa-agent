@@ -7,7 +7,15 @@ the seed writes through the write service (`services/records.py`) as the system 
 row it writes `via: migration`. MA-388 adds `entity: rates`, for the day's rates the seed writes through the write
 service's `set_rates`, as part of what the seed adds. Planned (MA-28): MA-28 completes the audit model: every `via`
 of §4.1, the actions and entities beyond what the seed adds (MA-110), and the reading of rows back for the Audit screen
-and `get_audit`."""
+and `get_audit`.
+
+Sign-in's rows (MA-75, MA-185, MA-172, MA-416; docs/backend/auth-design.md §5.7): a member's `link`, `sign_in`,
+`sign_out`, `end_sessions` and `passkey_add`, each with `entity: member` and the member's id, on the household's
+chain. Their `via` is how the member came: `claim`, `google` or `passkey` (`AuthVia`). These are not sources of a
+record's event, so they are their own enum beside `EventSource`, never added to it: a member's record write can never
+claim to come from Google. MA-28 makes them part of the audit model it completes. A row's `before` and `after` hold the
+provider and the first 8 hex characters of a session or credential hash, never a token, nonce, challenge, email, sub or
+public key."""
 
 from enum import StrEnum
 
@@ -22,6 +30,22 @@ from mypaisa_agent.domain.records import EventSource
 class AuditAction(StrEnum):
     CREATE = "create"
     UPDATE = "update"
+    LINK = "link"
+    SIGN_IN = "sign_in"
+    SIGN_OUT = "sign_out"
+    END_SESSIONS = "end_sessions"
+    PASSKEY_ADD = "passkey_add"
+
+
+class AuthVia(StrEnum):
+    """How a member came to a sign-in row (§5.7): by a claim link, by Google, or by a passkey."""
+
+    CLAIM = "claim"
+    GOOGLE = "google"
+    PASSKEY = "passkey"
+
+
+type AuditVia = EventSource | AuthVia  # a record's source for a change to the records; how they came for sign-in
 
 
 class AuditEntity(StrEnum):
@@ -34,7 +58,7 @@ class AuditEntity(StrEnum):
 
 class AuditEvent(DomainModel):
     actor: str = Field(pattern=ID_PATTERN)
-    via: EventSource
+    via: AuditVia
     action: AuditAction
     entity: AuditEntity
     entity_id: str = Field(pattern=ID_PATTERN)

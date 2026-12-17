@@ -7,9 +7,11 @@ members, in the file's order, each stamped by the write service with when it joi
 registered (its opening) and its events appended from seq 2; present, its kind, owners, country, currency and liquidity,
 and each stored event, must be the plan's, and only the events after the last stored one are appended. Anything stored
 that differs from the plan is refused (`SeedConflictError`), naming the item, never rewritten. A stored member is
-compared without its `joined_at`, which the write service stamps and the file never gives; the stored rates are the
-household's newest day, compared whole. So a seed stopped part way finishes on the next run, and a second run writes
-nothing.
+compared on what the file gives (`SEEDED_MEMBER`: id, role, sharing and name) and nothing else: its `joined_at`, which
+the write service stamps, and what signing in adds later (a claim's link, a passkey's handle, a session epoch, a pause)
+are not the seed's, so a member who has claimed their link is found, not a conflict (MA-401, MA-431); the stored rates
+are the household's newest day, compared whole. So a seed stopped part way finishes on the next run, and a second run
+writes nothing.
 
 Each write carries an idempotency key the seed makes from what it writes (`seed:kind:<kind>:<version>`,
 `seed:member:<id>`, `seed:household`, `seed:rates:<day>`, `seed:record:<id>`, `seed:event:<id>:<seq>`), so a second seed
@@ -17,14 +19,22 @@ racing this one cannot write anything twice: its write is a `DuplicateIdempotenc
 found.
 
 After writing, every record's view must hold the file's figure, dated F, at the planned status; any other is a
-`SeedVerifyError` naming the records."""
+`SeedVerifyError` naming the records.
+
+**The seed marker** (MA-417, docs/backend/auth-design.md §5.2, §6.4). The household's settings say what they were
+seeded from, `seeded_from`: `household-v5` for the made-up household, `owner` for the owner's own figures. The command
+(`cli.py`) always says which; the laptop's stub sign-in starts only on a table marked household-v5. A stored household
+with another marker, or none (seeded before MA-417), is refused like any other difference, naming the reseed, so
+household-v5 never lands in a database the owner's figures were written to, nor the reverse."""
 
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from mypaisa_agent.core.errors import DuplicateIdempotencyKeyError
+from mypaisa_agent.domain.household import HouseholdSettings, SeededFrom
 from mypaisa_agent.domain.kinds import EventType, KindSpec
+from mypaisa_agent.domain.members import Member
 from mypaisa_agent.domain.records import Event, EventSource, Record
 from mypaisa_agent.domain.system import SystemActor
 from mypaisa_agent.repositories.records import (
@@ -40,7 +50,13 @@ from mypaisa_agent.services.records import RecordWriteService
 from mypaisa_agent.wealth.valuation import opening_payload
 
 KEY = "seed"
+SEEDED_MEMBER = ("member_id", "role", "share_detail", "display_name")  # what the file gives a member
 ATTEMPTS = 5  # reads of one record before a racing seed is taken to be stuck
+
+
+def _seeded(member: Member) -> tuple[object, ...]:
+    """A member as the file gives it: the fields in `SEEDED_MEMBER`, in order."""
+    return tuple(getattr(member, name) for name in SEEDED_MEMBER)
 
 
 class PlannedIds:
@@ -85,9 +101,10 @@ class SeedPorts:
     ids: PlannedIds
 
 
-async def seed(plan: SeedPlan, ports: SeedPorts) -> SeedReport:
-    """Write what of `plan` is missing, then check every record; the report says what was written and found."""
-    run = _Run(plan, ports)
+async def seed(plan: SeedPlan, ports: SeedPorts, *, seeded_from: SeededFrom | None = None) -> SeedReport:
+    """Write what of `plan` is missing, then check every record; the report says what was written and found. With
+    `seeded_from`, the household's settings carry that marker (MA-417): the command always gives it."""
+    run = _Run(plan, ports, seeded_from)
     await run.household()
     await run.rates()
     await run.kinds()
@@ -99,9 +116,12 @@ async def seed(plan: SeedPlan, ports: SeedPorts) -> SeedReport:
 
 
 class _Run:
-    def __init__(self, plan: SeedPlan, ports: SeedPorts) -> None:
+    def __init__(self, plan: SeedPlan, ports: SeedPorts, seeded_from: SeededFrom | None) -> None:
         self.plan = plan
         self.ports = ports
+        self.settings = (
+            plan.household if seeded_from is None else plan.household.model_copy(update={"seeded_from": seeded_from})
+        )
         self.pid = plan.portfolio_id
         self.actor = SystemActor(portfolio_id=plan.portfolio_id)
         self.report = SeedReport(left_out=plan.left_out)
@@ -114,16 +134,28 @@ class _Run:
         stored = await self.ports.household.get(self.pid)
         if stored is None:
             try:
-                await self.ports.service.set_household(self.actor, self.plan.household, f"{KEY}:household")
+                await self.ports.service.set_household(self.actor, self.settings, f"{KEY}:household")
             except DuplicateIdempotencyKeyError:
                 stored = await self.ports.household.get(self.pid)
             else:
                 self._count("household", written=True)
                 return
-        if stored != self.plan.household:
-            msg = "the household's settings differ from the file's"
-            raise SeedConflictError(msg)
+        if stored != self.settings:
+            raise SeedConflictError(self._differs(stored))
         self._count("household", written=False)
+
+    def _differs(self, stored: HouseholdSettings | None) -> str:
+        """What differs in a stored household: its marker first (MA-417), then its settings."""
+        want = self.settings.seeded_from
+        have = None if stored is None else stored.seeded_from
+        if want is not None and have != want:
+            if have is None:
+                return (
+                    f"the household carries no seed marker (seeded before MA-417), and this run marks it {want}: "
+                    "reseed it (stack.sh reset, stack.sh up, then stack.sh seed)"
+                )
+            return f"the household was seeded from {have}, not {want}: its database is not this file's"
+        return "the household's settings differ from the file's"
 
     async def rates(self) -> None:
         """The day's rates, written once; the household's newest stored day must be the plan's, whole (MA-388)."""
@@ -169,7 +201,7 @@ class _Run:
                 else:
                     self._count("members", written=True)
                     continue
-            if stored is None or stored.model_copy(update={"joined_at": None}) != member:
+            if stored is None or _seeded(stored) != _seeded(member):
                 msg = f"member {member.member_id} is stored differently from the file's"
                 raise SeedConflictError(msg)
             self._count("members", written=False)

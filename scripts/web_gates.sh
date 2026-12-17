@@ -4,6 +4,8 @@
 #   scripts/web_gates.sh --offline  # every gate but the dependency audit, which needs the network
 #   scripts/web_gates.sh --check-axe <web folder>  # only the one-axe-importer check, on that folder (its selftest uses it)
 #   scripts/web_gates.sh --check-local-figures <build folder> <marker>  # only the local-figures canary check (MA-378)
+#   scripts/web_gates.sh --check-stub <build folder>  # only the check that no build carries the stub sign-in (MA-417)
+#   scripts/web_gates.sh --check-csp <build folder>   # only the check that the built CSP names no Google and no style host (MA-426)
 # Playwright, axe and Argos do not run here (MA-303, MA-304, MA-362); only the check that axe has one importer does. Playwright functional tests run locally, by crew:qa-web, only when Arun asks.
 # axe and Argos run only in .github/workflows/qa-web.yml on GitHub, started only when Arun asks; axe never runs on the laptop.
 set -euo pipefail
@@ -74,12 +76,90 @@ local_figures_check() {
   echo "local figures check: no canary in the build"
 }
 
+# No web build carries the stub sign-in (MA-417, planted test 4 of docs/backend/auth-design.md 6.6; it replaces MA-198's
+# grep for auth/local and keeps that refusal, lesson 22). It reads the build with grep -c, file by file, and fails closed:
+# a folder or index.html it cannot find, a grep that errors, or a count it cannot read is a failure. It first counts a
+# string every build carries (the CSP's sha256- hash, which the gate already requires in index.html) with the same reader,
+# so a read that sees nothing fails rather than passing (lesson 49); then it counts each forbidden string and fails on
+# any count above 0, naming the string and the file. scripts/web_gates_selftest.sh plants each string and expects it.
+stub_strings=('/v1/auth/local' 'auth/local' 'mp_local_session' 'StubSession' 'mp.session')
+# stub_count <fixed string> <folder>: prints "<count> <file>" for each file under the folder holding the string.
+stub_count() {
+  local out rc line n
+  set +e
+  out=$(grep -rcF -- "$1" "$2")
+  rc=$?
+  set -e
+  (( rc <= 1 )) || { echo "stub check: grep failed (exit $rc) reading $2" >&2; return 1; }
+  while IFS= read -r line; do
+    [[ -n "$line" ]] || continue
+    n=${line##*:}
+    [[ "$n" =~ ^[0-9]+$ ]] || { echo "stub check: cannot read grep's count in: $line" >&2; return 1; }
+    if (( n > 0 )); then printf '%s %s\n' "$n" "${line%:*}"; fi
+  done <<<"$out"
+  return 0
+}
+stub_check() {
+  local root=${1%/} s out line file known=0 bad=0
+  [[ -d "$root" ]] || { echo "stub check: no build folder at $root" >&2; return 1; }
+  [[ -f "$root/index.html" ]] || { echo "stub check: no index.html under $root (read nothing)" >&2; return 1; }
+  out=$(stub_count 'sha256-' "$root") || return 1
+  while IFS= read -r line; do [[ -z "$line" ]] || known=$((known + ${line%% *})); done <<<"$out"
+  (( known >= 1 )) || { echo "stub check: read nothing (no file under $root carries the CSP's sha256- hash)" >&2; return 1; }
+  for s in "${stub_strings[@]}"; do
+    out=$(stub_count "$s" "$root") || return 1
+    while IFS= read -r line; do
+      [[ -n "$line" ]] || continue
+      bad=$((bad + 1))
+      file=${line#* }
+      echo "stub check: the build carries \"$s\" in ${file#"$root"/}: ${line%% *} line(s)" >&2
+    done <<<"$out"
+  done
+  (( bad == 0 )) || { echo "stub check: the stub sign-in is in the build ($bad hit(s)); see docs/backend/auth-design.md 6.7" >&2; return 1; }
+  echo "stub check: none of ${#stub_strings[@]} stub strings in the build (read $known known line(s))"
+}
+
+# The built page's CSP names no Google host and lets in no stylesheet host (MA-426: Google's sign-in is MyPaisa's own
+# button and a top-level navigation to Google's page, which the CSP does not govern; MA-340: fonts and stylesheets are the
+# app's own). It fails closed: no index.html, no CSP, a CSP with no default-src (a read that saw nothing, lesson 49) or
+# no style-src is a failure. Each style-src source is read on its own, with no glob expanded, and must be a quoted
+# keyword or hash ('self', 'unsafe-inline', 'sha256-...'): a host, with its scheme or without, a bare scheme or a * fails.
+# Then "google", in any case, anywhere in the policy fails. scripts/web_gates_selftest.sh plants each and expects it.
+csp_check() {
+  local root=${1%/} csp style source known google
+  local -a sources=()
+  [[ -f "$root/index.html" ]] || { echo "csp check: no index.html under $root (read nothing)" >&2; return 1; }
+  csp=$(grep -o 'http-equiv="content-security-policy" content="[^"]*"' "$root/index.html" || true)
+  [[ -n "$csp" ]] || { echo "csp check: the built page has no CSP" >&2; return 1; }
+  known=$(printf '%s\n' "$csp" | grep -c "default-src" || true)
+  [[ "$known" == 1 ]] || { echo "csp check: read nothing (the CSP carries no default-src)" >&2; return 1; }
+  style=$(printf '%s' "$csp" | grep -o "style-src [^;\"]*" || true)
+  [[ -n "$style" ]] || { echo "csp check: the CSP has no style-src" >&2; return 1; }
+  read -r -a sources <<<"${style#style-src }"
+  (( ${#sources[@]} >= 1 )) || { echo "csp check: the CSP's style-src names no source" >&2; return 1; }
+  for source in "${sources[@]}"; do
+    [[ "$source" =~ ^\'[A-Za-z0-9+/=_-]+\'$ ]] \
+      || { echo "csp check: the CSP's style-src names a host or a scheme ($source): $style" >&2; return 1; }
+  done
+  google=$(printf '%s\n' "$csp" | grep -ci "google" || true)
+  [[ "$google" == 0 ]] || { echo "csp check: the CSP names Google: ${csp#*content=}" >&2; return 1; }
+  echo "csp check: no Google and no style-src host in the CSP (${#sources[@]} style-src source(s))"
+}
+
 if [[ "${1:-}" == "--check-axe" ]]; then
   axe_check "${2:?--check-axe needs the web folder to check}"
   exit
 fi
 if [[ "${1:-}" == "--check-local-figures" ]]; then
   local_figures_check "${2:?--check-local-figures needs the build folder}" "${3:?--check-local-figures needs the marker}"
+  exit
+fi
+if [[ "${1:-}" == "--check-stub" ]]; then
+  stub_check "${2:?--check-stub needs the build folder}"
+  exit
+fi
+if [[ "${1:-}" == "--check-csp" ]]; then
+  csp_check "${2:?--check-csp needs the build folder}"
   exit
 fi
 
@@ -130,8 +210,9 @@ local_figures_check build "$marker"
 step "fonts: from the app's own origin, preloaded, never from Google (MA-340)"
 font_src=$(printf '%s' "$csp" | grep -o "font-src [^;\"]*" || true)
 [[ "$font_src" == "font-src 'self'" ]] || { echo "the CSP's font-src is not 'self' alone: ${font_src:-none}" >&2; exit 1; }
-style_src=$(printf '%s' "$csp" | grep -o "style-src [^;\"]*" || true)
-[[ -n "$style_src" && "$style_src" != *"http"* ]] || { echo "the CSP's style-src names another host: ${style_src:-none}" >&2; exit 1; }
+# No stylesheet host at all, Google Fonts included, and no Google anywhere in the CSP (MA-426 took out Google's sign-in
+# stylesheet, the one host style-src allowed since MA-185).
+csp_check build
 google=$( (grep -rlE 'fonts\.(googleapis|gstatic)\.com' build || true) | wc -l | tr -d ' ')
 [[ "$google" == 0 ]] || { echo "the build names Google Fonts in $google file(s)" >&2; exit 1; }
 preloads=$( (grep -o 'as="font"' build/index.html || true) | wc -l | tr -d ' ')
@@ -139,8 +220,8 @@ preloads=$( (grep -o 'as="font"' build/index.html || true) | wc -l | tr -d ' ')
 for f in inter-latin-wght-normal.woff2 inter-latin-ext-wght-normal.woff2 nunito-figures-latin-800.woff2 nunito-figures-rupee-800.woff2; do
   test -s "build/fonts/$f" || { echo "the build has no fonts/$f" >&2; exit 1; }
 done
-step "the local stack's sign-in stub is not in the build (MA-198)"
-! grep -rl 'auth/local' build >/dev/null || { echo "the build carries the local sign-in stub" >&2; exit 1; }
+step "the stub sign-in is not in the build (MA-198, MA-417)"
+stub_check build
 if [[ "${1:-}" != "--offline" ]]; then
   step "dependencies: pnpm audit, no high or critical advisory"
   pnpm audit --audit-level high

@@ -16,7 +16,8 @@
 	import Users from '@lucide/svelte/icons/users';
 	import { onDestroy, untrack } from 'svelte';
 	import { useMember } from '#lib/auth/member.ts';
-	import { browserSession, type Way } from '#lib/auth/session.ts';
+	import { appSession, type Way } from '#lib/auth/session.ts';
+	import { signOutBehindCurtain } from '#lib/auth/signout.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import '#lib/styles/you.css';
@@ -114,9 +115,9 @@
 		say(signedOutToast(place));
 	}
 
-	async function signOutHere() {
-		browserSession().signOut();
-		await goto(resolve('/sign-in'));
+	/** Signs out through the api (MA-185, MA-172): this browser, or with `everywhere` every session the member has. */
+	async function signOutHere(everywhere = false) {
+		await signOutBehindCurtain(appSession(), everywhere, () => goto(resolve('/sign-in')));
 	}
 </script>
 
@@ -145,7 +146,7 @@
 				onAdd={(way: Way) => void add(way)}
 				onRemove={(way: Way) => (removing = way)}
 			/>
-			<PlacesCard {you} onSignOut={signOutOne} onSignOutAll={() => void signOutHere()} />
+			<PlacesCard {you} onSignOut={signOutOne} onSignOutAll={() => void signOutHere(true)} />
 		</div>
 		<div class="mp-col mp-reveal">
 			<section class="mp-card cpad" aria-labelledby="you-notes">

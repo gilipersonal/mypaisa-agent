@@ -27,6 +27,11 @@ locals {
       "apple/siwa_key"     = "Sign in with Apple key that revokes tokens, p8 (MA-164)"
     },
     var.evals_key ? { "anthropic/evals_key" = "The evals workspace's key, read only by ci-evals (MA-21, MA-250)" } : {},
+    # Each Cognito pool's broker HMAC key, read only by that pool's trigger and its api (docs/backend/auth-design.md
+    # §4.4, MA-109). Whoever holds one can mint a sign-in for its pool: the one new secret (lesson 66). Put by hand,
+    # each a fresh `openssl rand -base64 48`, after the apply that made it (§10, step D).
+    contains(var.cognito_pools, var.env) ? { "auth/broker_key" = "Cognito broker HMAC key for mypaisa-${var.env}-users (MA-109)" } : {},
+    contains(var.cognito_pools, "local") ? { "auth/local_broker_key" = "Cognito broker HMAC key for mypaisa-local-users (MA-109); dev only" } : {},
   )
 
   # Ids: not secret, but put by hand the same way so the two kinds follow one rule.

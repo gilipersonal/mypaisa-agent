@@ -410,6 +410,11 @@ number, so a reference to it holds wherever it now sits.
 
 69. **A ledger check is proved where it runs:** a check that needs a service (DynamoDB Local) runs in a CI job that starts it, or CI fails it on every PR (MA-27 round 3: four checks failed in Review tooling for want of DynamoDB Local).
 
+70. **A value a cloud API keys by a path is written in the API's own escaped form, and the check that holds it refuses a
+    form it cannot read:** API Gateway names a nested resource in a method setting as `~1v1~1auth~1{proxy+}/ANY`,
+    while the provider's documented `trimprefix(path, "/")` works only one level deep; dev's release stopped on it, and
+    the first guard for it passed a method path held in a local (MA-428 round 1).
+
 ## The lessons from the design-board era
 
 Lessons 1 (its board half), 9 to 11, 13, 19, 21 (its board half), 24 to 31

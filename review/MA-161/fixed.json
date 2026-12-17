@@ -282,9 +282,9 @@
     "check": {
       "type": "grep",
       "file": "ARCHITECTURE.md",
-      "pattern": "^\\| A passkey \\|[^\\n]*`/auth/passkey`[^\\n]*relying-party id is the environment's dashboard domain"
+      "pattern": "^\\| A passkey \\|[^\\n]*`/v1/auth/passkey`[^\\n]*relying-party id is the environment's dashboard domain"
     },
-    "amended": "MA-186, 26 Oct 2026: the relying party is the dashboard host"
+    "amended": "MA-186, 26 Oct 2026: the relying party is the dashboard host; MA-109, 13 Dec 2026: every sign-in route is under /v1/auth (Arun, OQ-11 of docs/backend/auth-design.md, \"Accept all\"), so the path reads /v1/auth/passkey"
   },
   {
     "id": "r1-c6",
@@ -630,12 +630,12 @@
       "type": "grep",
       "files": [
         "ARCHITECTURE.md",
-        "README.md",
         "TECH_STACK.md",
         "PLAN.md"
       ],
-      "pattern": "/auth/nonce`?[\\s\\S]{0,200}/auth/passkey/options[\\s\\S]{0,40}/auth/passkey(?![/\\w])"
-    }
+      "pattern": "(?:/v1/auth/nonce`?[\\s\\S]{0,3000}?/v1/auth/passkey/options[\\s\\S]{0,600}?/v1/auth/passkey(?![/\\w])|/v1/auth/` \\([^)]*`nonce`[^)]*`passkey/options`, `passkey`)"
+    },
+  "amended": "MA-109, 13 Dec 2026: every sign-in route is under /v1/auth (Arun, OQ-11 of docs/backend/auth-design.md, \"Accept all\"); README now names them only as /v1/auth/*, so it lists no routes and leaves the files"
   },
   {
     "id": "r2-b2-jira",

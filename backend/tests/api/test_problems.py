@@ -118,7 +118,12 @@ async def test_an_unknown_route_is_a_problem_too(client: AsyncClient) -> None:
     assert r.json()["type"] == "about:blank#not_found"
 
 
-async def test_a_wrong_method_is_a_problem_too(client: AsyncClient) -> None:
-    r = await client.post("/v1/health")
+async def test_a_wrong_method_is_a_problem_too() -> None:
+    # A write must pass the Origin and JSON check first (MA-75, api/origin.py), so this one is sent as the web app sends
+    # one: from the configured origin, with a JSON body.
+    origin = "http://localhost:5173"
+    app = create_app(Settings(environment="local", version="0.0.0-test", web_origin=origin), fake_container())
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        r = await client.post("/v1/health", json={}, headers={"Origin": origin})
     assert r.status_code == 405
     assert r.json()["type"] == "about:blank#method_not_allowed"

@@ -40,15 +40,11 @@ export function signedInMember(answer: Members | undefined): MemberName | undefi
 /** The reads the api answers today. */
 export type ApiReads = Pick<WealthSource, 'overview' | 'ownOwe' | 'rates' | 'assets' | 'asset'>;
 
+/** The reads, for the member the session cookie names (MA-185: the api's own session, carried on every call). */
 export class ApiWealthSource implements ApiReads {
-	constructor(
-		private readonly client: ApiClient,
-		/** Run before each read: on the laptop, the local sign-in (`#lib/local/session.ts`). */
-		private readonly ready: () => Promise<void> = () => Promise.resolve()
-	) {}
+	constructor(private readonly client: ApiClient) {}
 
 	async overview(view: string, currency: DisplayCurrency): Promise<Overview> {
-		await this.ready();
 		const { data, error, response } = await this.client.GET('/v1/overview', {
 			params: { query: { view, currency } }
 		});
@@ -57,7 +53,6 @@ export class ApiWealthSource implements ApiReads {
 	}
 
 	async ownOwe(view: string, currency: DisplayCurrency): Promise<OwnOwe> {
-		await this.ready();
 		const { data, error, response } = await this.client.GET('/v1/own-owe', {
 			params: { query: { view, currency } }
 		});
@@ -66,7 +61,6 @@ export class ApiWealthSource implements ApiReads {
 	}
 
 	async rates(): Promise<Rates> {
-		await this.ready();
 		const { data, error, response } = await this.client.GET('/v1/rates');
 		if (data === undefined) throw toApiError(response.status, error);
 		return data;
@@ -74,7 +68,6 @@ export class ApiWealthSource implements ApiReads {
 
 	/** The Assets page for a view, a currency and the filters set (MA-217, AC1). */
 	async assets(view: string, currency: DisplayCurrency, filters: AssetFilters): Promise<AssetsPage> {
-		await this.ready();
 		const { data, error, response } = await this.client.GET('/v1/assets', {
 			params: {
 				query: { view, currency, kind: filters.kind, country: filters.country, matures: filters.matures }
@@ -86,7 +79,6 @@ export class ApiWealthSource implements ApiReads {
 
 	/** One asset's sheet, with its XIRR chip and working (MA-217, AC2); no record is the `missing` sheet, not an error. */
 	async asset(id: string, currency: DisplayCurrency): Promise<RecordSheet> {
-		await this.ready();
 		const { data, error, response } = await this.client.GET('/v1/assets/{record_id}', {
 			params: { path: { record_id: id }, query: { currency } }
 		});
@@ -96,7 +88,6 @@ export class ApiWealthSource implements ApiReads {
 
 	/** Who is signed in, and the household's members, named as the database holds them (MA-412). */
 	async members(): Promise<Members> {
-		await this.ready();
 		const { data, error, response } = await this.client.GET('/v1/members');
 		if (data === undefined) throw toApiError(response.status, error);
 		return data;

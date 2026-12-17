@@ -1,0 +1,42 @@
+[
+ {
+  "id": "r0-f1",
+  "round": 0,
+  "finding": "Dev's release stopped at the sign-in routes' method setting: UpdateStage refused the plain nested path v1/auth/{proxy+}/ANY as an invalid method setting path (release run 49537102467).",
+  "fix": "The method path is built as replace(<resource>.path, \"/\", \"~1\")/<method>, giving ~1v1~1auth~1{proxy+}/ANY; the method-path check in infra_guard_check.py alarms holds every method setting to */* or that form.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-428/checks.py r0-f1"
+  }
+ },
+ {
+  "id": "r1-a1",
+  "round": 1,
+  "finding": "No selftest case proved the method-path check refuses a method path it cannot read; a reader that skipped one passed the selftest.",
+  "fix": "Two selftest cases plant a local and a second method_path line and expect the refusal.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-428/checks.py r1-a1"
+  }
+ },
+ {
+  "id": "r1-a2",
+  "round": 1,
+  "finding": "Nothing proved the infra gate's alarms mode still runs the method-path check.",
+  "fix": "The ledger runs alarms on a copy of the repo with MA-428's plain path planted and expects it to fail.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-428/checks.py r1-a2"
+  }
+ },
+ {
+  "id": "r1-b1",
+  "round": 1,
+  "finding": "MA-429, filed during MA-428's work, had no trace row, estimate or PLAN bullet (plan-sync rule 1).",
+  "fix": "MA-429 traced under MA-10, phase 1, estimate 0.5, with its PLAN bullet; the explorer row published.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-428/checks.py r1-b1"
+  }
+ }
+]
