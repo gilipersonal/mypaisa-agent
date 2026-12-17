@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 161,
-   "sha256": "e421bb3c4bc6221b485874bfc0549a761f94d620aa51132f1cb960b593bf7785",
-   "source_sha256": "e421bb3c4bc6221b485874bfc0549a761f94d620aa51132f1cb960b593bf7785",
+   "version": 162,
+   "sha256": "a9ec461898e56cdc7a3129aeb6e6336014172b1584f410858dc7d2a379046923",
+   "source_sha256": "a9ec461898e56cdc7a3129aeb6e6336014172b1584f410858dc7d2a379046923",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 113,
-   "sha256": "92eeb9b6b8b2713eff316e77de3c4a2a06857a861f652328e7fabc3b874a841f",
-   "source_sha256": "92eeb9b6b8b2713eff316e77de3c4a2a06857a861f652328e7fabc3b874a841f",
+   "version": 114,
+   "sha256": "daef5f576e95ccfce7eb53a9d36e35d6e80857eb12fd839f6ef7e8453204e1b6",
+   "source_sha256": "daef5f576e95ccfce7eb53a9d36e35d6e80857eb12fd839f6ef7e8453204e1b6",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -2926,7 +2926,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "7242627cfe4b3d2f7661bb84f8422d5479b57077b1562f8957310e511265ccbc"
+   "sha256": "03d2dbb8ccf71c589e5e965188f8d0fdc818b9034d65421ea833eb79530c3dc3"
   }
  }
 }
