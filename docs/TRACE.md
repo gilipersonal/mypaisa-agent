@@ -223,6 +223,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-428 | Dev's release stops at API Gateway's account logging role: AWS refuses a role without its managed push-to-CloudWatch policy | In Progress | §17.2 | none |  |
 | MA-429 | A claim for a member who is missing sometimes reads as a used claim: the identity link's refusal names the wrong cause on DynamoDB Local | To Do | §4.5 | none |  |
 | MA-430 | The sign-in routes get their own throttle again, at 5 a second with a burst of 10, in a form API Gateway accepts | To Do | §17.2 | none |  |
+| MA-432 | The sign-out sheet stands clear of the page in dark mode, and the curtain moves better at sign-in and sign-out | In Progress | §8.1, §8.4 | planned | Web v5 · Sign out everywhere.dc.html: Browser · Sign out, with everywhere below, s1 · Light; Web v5 · Sign out everywhere.dc.html: Browser · Sign out everywhere, the question, s1, phone · Dark; Web v5 · Splash and loading 1c.dc.html: Browser · Sign out, the question, live · Light; Web v5 · Splash and loading 1c.dc.html: Browser · Sign out, the question, phone, live · Dark; Web v5 · Splash and loading 1c.dc.html: Browser · Signing in, the whole moment, live · Dark |
 
 ## Phase 2: The first record: one dynamic structure, one write path (MA-187)
 

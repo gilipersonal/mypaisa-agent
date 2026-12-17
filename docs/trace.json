@@ -15167,6 +15167,52 @@
       "notes": "Arun, 16 Dec 2026: \"I need it like local\", then \"Dev, change the rule\". His answers: replace the made-up household (dev's table emptied, then his file loaded); agents can read it (an accepted risk in the threat model); load from his figures file, as local's owner mode does. scripts/seed.sh dev takes MYPAISA_SEED_FILE only from his own interactive terminal, refused inside Claude Code; --replace empties mypaisa-dev-core after he types its name, dev only, never a dry run and never inside Claude Code; the seed compares a member only on what the file gives it, so a reseed after a claim writes nothing (the conflict MA-401 found on 16 Dec 2026). The empty and the load are his to run, then each member claims their own link."
     },
     {
+      "key": "MA-432",
+      "type": "Story",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "The sign-out sheet stands clear of the page in dark mode, and the curtain moves better at sign-in and sign-out",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.1",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "planned",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 · Sign out everywhere.dc.html",
+          "board": "Browser · Sign out, with everywhere below, s1 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Sign out everywhere.dc.html",
+          "board": "Browser · Sign out everywhere, the question, s1, phone · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Sign out, the question, live · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Sign out, the question, phone, live · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 · Splash and loading 1c.dc.html",
+          "board": "Browser · Signing in, the whole moment, live · Dark"
+        }
+      ],
+      "code": [],
+      "notes": "Arun, 17 Dec 2026, from a screenshot of dashboard-dev in dark mode: \"The visiility of this logout popup in dark mode does not look good\", and \"when login and logout curtain is shown, I need better animation effect on it\". The sheet's scrim is a 45% near-black wash and its surface is the cards' own colour, so in dark mode nothing lifts it; the curtain is MA-390's pick 1c. The boards listed are the picked ones this story changes: its design-first round draws the options, Arun picks, and only then is code written (rule 3). Started without plan-sync's start check (Arun, 17 Dec 2026: \"Start, skip plan-sync\")."
+    },
+    {
       "key": "MA-402",
       "type": "Task",
       "epic": "MA-187",
