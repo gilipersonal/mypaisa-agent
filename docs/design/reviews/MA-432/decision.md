@@ -56,4 +56,8 @@ its copies. The picked board replaces the sign-out and sign-in frames of 1c and 
 
 ## The pick
 
-Waiting for Arun.
+**A**, picked by Arun on 17 Dec 2026: "A, as drawn". Its board, `app-v1/Web v5 · Sign out and the curtain A.dc.html`,
+is the spec for the sheet and the curtain from now on; the sign-out and sign-in frames of 1c and s1 are superseded by
+it, their other frames stay. Before the build the board gets its remaining states: s1's second question on the new
+surface, the sheet at 320 px, and signing out when the api cannot be reached. A's proposed tokens move into
+`ds-v1/tokens.css` and `motion.css` and their copies.
