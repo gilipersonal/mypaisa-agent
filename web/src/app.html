@@ -310,7 +310,8 @@
 			.mp-g .mpc[data-phase='seat'] .mpc-gd {
 				display: none;
 			}
-			/* painted on Google's way back, before the app's script: the ring empty and the return's words */
+			/* painted on Google's way back, before the app's script and before anything is checked: the ring empty and the
+			   return's words, true of a cancel and a forged return too; that Google said yes waits for curtain.ts (F3) */
 			.mp-g .mpc:not([data-mode]) .mpc-f {
 				stroke-dashoffset: 100;
 			}
@@ -325,7 +326,7 @@
 				display: block;
 			}
 			.mp-g .mpc:not([data-mode]) .mpc-sub::before {
-				content: 'Google has said yes. MyPaisa is checking its answer.';
+				content: 'MyPaisa is checking Google’s answer.';
 			}
 			@media (prefers-color-scheme: dark) {
 				html:not(.t-light) {

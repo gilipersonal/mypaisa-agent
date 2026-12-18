@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	AHEAD_MS,
 	ARRIVE_MS,
@@ -37,6 +37,7 @@ import {
 	UP_MS,
 	WELCOME_HOLD_MS,
 	BACK,
+	BACK_SUB,
 	BACK_WORDS_AT,
 	BRAND_IN_MS,
 	CENTER_MS,
@@ -57,6 +58,7 @@ import {
 	GOING,
 	GOING_SUB,
 	HANDING,
+	HAND_CAP_MS,
 	HAND_RING_AT,
 	HOME_MS,
 	LANDED_AT,
@@ -71,6 +73,8 @@ import {
 	SETTLE_MS,
 	SLOW_AT,
 	SLOW_SUB,
+	SLOW_UNSURE_SUB,
+	STAYED_MS,
 	STILL_CHECKING,
 	STOP_MS,
 	SUB_AT,
@@ -78,7 +82,9 @@ import {
 	WORDS_OUT_MS,
 	measureGather,
 	settled,
+	timer,
 	tokenEase,
+	watchStay,
 	type CurtainEnv,
 	type Gather,
 	type Part
@@ -106,6 +112,8 @@ function env(
 		paintedAt?: number;
 		gather?: Gather | null;
 		transforms?: Partial<Record<Part, string>>;
+		/** The clock stands still: no wait ever ends (to see what is said before one does). */
+		frozen?: boolean;
 	} = {}
 ) {
 	let clock = 0;
@@ -179,10 +187,18 @@ function env(
 	const classes = new Set<string>();
 	const waits: number[] = [];
 	const drawn: { at: number; rate: number }[] = [];
+	// the page under the curtain, made inert while the hand-off covers it
+	const page = fake('page');
+	// the hand-off's watches (F2): its cap, and whether the browser left
+	const timers: { ms: number; fn: () => void; off: boolean }[] = [];
+	const stays: { ms: number; back: () => void; off: boolean }[] = [];
+	// every line the sub says, in order
+	const subs: string[] = [];
 	const e: CurtainEnv = {
 		el: () => el as unknown as HTMLElement,
 		line: () => line as unknown as HTMLElement,
 		part: (name) => part(name) as unknown as Element,
+		page: () => page as unknown as Element,
 		root: () =>
 			({
 				classList: {
@@ -204,10 +220,36 @@ function env(
 		now: () => clock,
 		wait: (ms) => {
 			waits.push(ms);
+			if (opts.frozen) return new Promise(() => undefined);
 			clock += ms;
 			return Promise.resolve();
+		},
+		later: (fn, ms) => {
+			const t = { ms, fn, off: false };
+			timers.push(t);
+			return () => {
+				t.off = true;
+			};
+		},
+		stayed: (back, ms) => {
+			const w = { ms, back, off: false };
+			stays.push(w);
+			return () => {
+				w.off = true;
+			};
 		}
 	};
+	const sub = part('sub');
+	if (sub) {
+		let text = '';
+		Object.defineProperty(sub, 'textContent', {
+			get: () => text,
+			set: (v: string) => {
+				text = v;
+				subs.push(v);
+			}
+		});
+	}
 	return {
 		e,
 		el,
@@ -219,6 +261,14 @@ function env(
 		classes,
 		waits,
 		drawn,
+		page,
+		timers,
+		stays,
+		subs,
+		/** Every watch still armed, its time come. */
+		fire: () => {
+			for (const t of timers.filter((w) => !w.off)) t.fn();
+		},
 		played: () => log.filter((p) => p.who === 'curtain'),
 		of: (who: string) => log.filter((p) => p.who === who),
 		get clock() {
@@ -1106,7 +1156,7 @@ describe('MA-435 AC2: back from Google, the painted hand-off stays down to the a
 
 	it('MA-435 AC2: past 4 s from the first paint the dot breathes and the words change once', async () => {
 		const t = env({ handing: true });
-		new Curtain(t.e);
+		new Curtain(t.e).accepted(); // the page took Google's token (F3)
 		await flush();
 		expect(t.waits).toEqual([BACK_WORDS_AT, SLOW_AT - BACK_WORDS_AT]);
 		expect(t.el.dataset.phase).toBe('slow');
@@ -1208,6 +1258,250 @@ describe('MA-435 AC2: back from Google, the painted hand-off stays down to the a
 	});
 });
 
+describe('MA-435 AC2: back from Google, the curtain says Google has said yes only once the page has taken its token (F3)', () => {
+	it('MA-435 AC2: painted and before anything is checked it says only that MyPaisa is checking Google’s answer', async () => {
+		const t = env({ handing: true });
+		new Curtain(t.e);
+		await flush();
+		// a cancel, a forged state or a bare link: no token is ever taken, and nothing says Google said yes
+		expect(t.subs[0]).toBe(BACK_SUB);
+		expect(t.subs.at(-1)).toBe(SLOW_UNSURE_SUB);
+		expect(t.subs.join(' ')).not.toContain('said yes');
+	});
+
+	it('MA-435 AC2: taken before 0.7 s, the words wait for 0.7 s; then “Google has said yes”, and the slow line says so', async () => {
+		const still = env({ handing: true, frozen: true });
+		const c = new Curtain(still.e);
+		c.accepted();
+		expect(still.subs).toEqual([BACK_SUB]);
+		const t = env({ handing: true });
+		const d = new Curtain(t.e);
+		d.accepted();
+		await flush();
+		expect(t.subs).toContain(CHECKING_SUB);
+		expect(t.subs.at(-1)).toBe(SLOW_SUB);
+	});
+
+	it('MA-435 AC2: taken after the slow line, the slow line says Google has said yes; a second take changes nothing', async () => {
+		const t = env({ handing: true });
+		const c = new Curtain(t.e);
+		await flush();
+		expect(t.subs.at(-1)).toBe(SLOW_UNSURE_SUB);
+		c.accepted();
+		expect(t.subs.at(-1)).toBe(SLOW_SUB);
+		c.accepted();
+		expect(t.subs.filter((w) => w === SLOW_SUB)).toHaveLength(1);
+	});
+
+	it('MA-435 AC2: at the press, or with no hand-off, a token taken says nothing', async () => {
+		const t = env({ hidden: true });
+		const c = new Curtain(t.e);
+		await c.away();
+		c.accepted();
+		expect(t.subs).toEqual([GOING_SUB]);
+		const u = env({ hidden: true });
+		new Curtain(u.e).accepted();
+		expect(u.subs).toEqual([]);
+	});
+});
+
+describe('MA-435 AC4: the hand-off never stays beyond its wait (F2)', () => {
+	it('MA-435 AC4: back from Google it is released 35 s after the first paint, onto the page as it stands', async () => {
+		const t = env({ handing: true, paintedAt: 0 });
+		const c = new Curtain(t.e);
+		expect(t.timers.map((w) => w.ms)).toEqual([HAND_CAP_MS]);
+		await flush();
+		t.fire();
+		await flush();
+		expect(c.down).toBe(false);
+		expect(c.handing).toBe(false);
+		expect(t.el.hidden).toBe(true);
+		expect(t.classes.has(HANDING)).toBe(false);
+		expect(t.classes.has(CURTAINED)).toBe(false);
+	});
+
+	it('MA-435 AC4: the cap counts from the first paint, not from when the app’s script came in', () => {
+		const t = env({ handing: true, paintedAt: -2000 });
+		new Curtain(t.e);
+		expect(t.timers.map((w) => w.ms)).toEqual([HAND_CAP_MS - 2000]);
+	});
+
+	it('MA-435 AC4: an answer before the cap stops it: a3 carries on, and the cap firing late does nothing', async () => {
+		const t = env({ handing: true });
+		const c = new Curtain(t.e);
+		await flush();
+		await c.arrive('Welcome back, Akash');
+		expect(t.timers.every((w) => w.off)).toBe(true);
+		for (const w of t.timers) w.fn();
+		await flush();
+		expect(c.down).toBe(true);
+		expect(c.arriving).toBe(true);
+	});
+
+	it('MA-435 AC4: a refusal released first stops the cap', async () => {
+		const t = env({ handing: true });
+		const c = new Curtain(t.e);
+		await c.release();
+		expect(t.timers.every((w) => w.off)).toBe(true);
+		expect(c.down).toBe(false);
+	});
+
+	it('MA-435 AC4: at the press, a browser that did not leave puts the page back as it was, then releases the curtain', async () => {
+		const t = env({ hidden: true });
+		const c = new Curtain(t.e);
+		const log: string[] = [];
+		await c.away(() => log.push(`restore, down ${String(c.down)}`));
+		expect(t.timers.map((w) => w.ms)).toEqual([HAND_CAP_MS]);
+		c.gone();
+		await flush();
+		expect(t.stays.map((w) => w.ms)).toEqual([STAYED_MS]);
+		t.stays[0]?.back();
+		await flush();
+		expect(log).toEqual(['restore, down true']); // the page is put back under the curtain, then it fades
+		expect(c.down).toBe(false);
+		expect(c.handing).toBe(false);
+		expect([...t.timers, ...t.stays].every((w) => w.off)).toBe(true);
+	});
+
+	it('MA-435 AC4: at the press, 35 s with no answer puts the page back and releases it, gone or not', async () => {
+		const t = env({ hidden: true });
+		const c = new Curtain(t.e);
+		let restored = 0;
+		await c.away(() => (restored += 1));
+		t.fire();
+		await flush();
+		expect(restored).toBe(1);
+		expect(c.down).toBe(false);
+		t.fire(); // nothing armed is left
+		expect(restored).toBe(1);
+	});
+
+	it('MA-435 AC4: the Back button’s release stops the watches: nothing puts the page back twice', async () => {
+		const t = env({ hidden: true });
+		const c = new Curtain(t.e);
+		let restored = 0;
+		await c.away(() => (restored += 1));
+		c.gone();
+		await c.release();
+		expect([...t.timers, ...t.stays].every((w) => w.off)).toBe(true);
+		for (const w of t.stays) w.back();
+		for (const w of t.timers) w.fn();
+		await flush();
+		expect(restored).toBe(0);
+	});
+
+	it('MA-435 AC4: gone does nothing when the curtain is not handing', async () => {
+		const t = env({ hidden: true });
+		const c = new Curtain(t.e);
+		c.gone();
+		await flush();
+		expect(t.stays).toEqual([]);
+	});
+});
+
+describe('MA-435 AC4: watchStay, whether the browser left for Google (F2)', () => {
+	class Doc extends EventTarget {
+		visibilityState: DocumentVisibilityState = 'visible';
+		show(state: DocumentVisibilityState): void {
+			this.visibilityState = state;
+			this.dispatchEvent(new Event('visibilitychange'));
+		}
+	}
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+	function watch(start: DocumentVisibilityState = 'visible') {
+		vi.useFakeTimers();
+		const win = new EventTarget();
+		const doc = new Doc();
+		doc.visibilityState = start;
+		let back = 0;
+		const stop = watchStay(win, doc, timer, () => (back += 1), STAYED_MS);
+		return { win, doc, stop, back: () => back };
+	}
+
+	it('MA-435 AC4: still shown 5 s on with no pagehide (Stop, Esc), it calls back once', () => {
+		const w = watch();
+		vi.advanceTimersByTime(STAYED_MS - 1);
+		expect(w.back()).toBe(0);
+		vi.advanceTimersByTime(1);
+		expect(w.back()).toBe(1);
+		w.doc.show('hidden');
+		w.doc.show('visible');
+		vi.advanceTimersByTime(STAYED_MS);
+		expect(w.back()).toBe(1);
+	});
+
+	it('MA-435 AC4: hidden, then shown again (Google’s page opened elsewhere and closed), it calls back at once', () => {
+		const w = watch();
+		w.doc.show('hidden');
+		vi.advanceTimersByTime(STAYED_MS * 10);
+		expect(w.back()).toBe(0);
+		w.doc.show('visible');
+		expect(w.back()).toBe(1);
+		vi.advanceTimersByTime(STAYED_MS);
+		expect(w.back()).toBe(1);
+	});
+
+	it('MA-435 AC4: hidden from the start, it waits to be shown again', () => {
+		const w = watch('hidden');
+		vi.advanceTimersByTime(STAYED_MS * 2);
+		expect(w.back()).toBe(0);
+		w.doc.show('visible');
+		expect(w.back()).toBe(1);
+	});
+
+	it('MA-435 AC4: a pagehide means the browser left: nothing is called, whatever follows', () => {
+		const w = watch();
+		w.win.dispatchEvent(new Event('pagehide'));
+		vi.advanceTimersByTime(STAYED_MS * 2);
+		w.doc.show('hidden');
+		w.doc.show('visible');
+		expect(w.back()).toBe(0);
+	});
+
+	it('MA-435 AC4: stopped, it calls nothing', () => {
+		const w = watch();
+		w.stop();
+		vi.advanceTimersByTime(STAYED_MS * 2);
+		w.doc.show('hidden');
+		w.doc.show('visible');
+		expect(w.back()).toBe(0);
+	});
+});
+
+describe('MA-435 AC2: while the hand-off covers it, the page under the curtain is inert', () => {
+	it('MA-435 AC2: at the press the page goes inert as the curtain comes over, and comes back as it is released', async () => {
+		const t = env({ hidden: true });
+		const c = new Curtain(t.e);
+		await c.away();
+		expect(t.page.attrs.inert).toBe('');
+		await c.release();
+		expect(t.page.attrs.inert).toBeUndefined();
+	});
+
+	it('MA-435 AC2: back from Google it is inert from the first paint, until the answer hands on to a3 or the release', async () => {
+		const t = env({ handing: true });
+		const c = new Curtain(t.e);
+		expect(t.page.attrs.inert).toBe('');
+		await c.arrive('Welcome back');
+		expect(t.page.attrs.inert).toBeUndefined();
+		const u = env({ handing: true });
+		const d = new Curtain(u.e);
+		await d.release();
+		expect(u.page.attrs.inert).toBeUndefined();
+	});
+
+	it('MA-435 AC2: a launch, a sign-in and a sign-out never make the page inert', async () => {
+		const t = env();
+		const c = new Curtain(t.e);
+		await c.lift();
+		await c.arrive('Welcome back');
+		await c.fall('Signing out…');
+		expect(t.page.attrs.inert).toBeUndefined();
+	});
+});
+
 describe('MA-435 AC1: the painted curtain, the painted script, the manifest and the token follow the boards', () => {
 	const read = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8');
 	const html = read('../../../app.html');
@@ -1239,7 +1533,7 @@ describe('MA-435 AC1: the painted curtain, the painted script, the manifest and 
 
 	it('MA-435 AC2: on Google’s way back it paints the hand-off’s words before any script, and the drawing does not run there', () => {
 		expect(style).toContain("content: 'Back from Google';");
-		expect(style).toContain("content: 'Google has said yes. MyPaisa is checking its answer.';");
+		expect(style).toContain(`content: '${BACK_SUB}';`);
 		expect(style.match(/:root:not\(\.mp-g\) \.mpc:not\(\[data-mode\]\)/g)?.length).toBeGreaterThanOrEqual(8);
 		expect(html).toMatch(/<span class="mpc-g"\s*><svg viewBox="0 0 48 48"/);
 	});
@@ -1252,22 +1546,63 @@ describe('MA-435 AC1: the painted curtain, the painted script, the manifest and 
 		expect(html.match(/<script/g)).toHaveLength(1);
 	});
 
+	/** An object that answers only `keys`, and throws on anything else read of it, asked of it or listed. */
+	function only<T extends object>(what: string, value: T, keys: readonly string[]): T {
+		const refuse = (key: string | symbol) => {
+			throw new Error(`curtain.js read ${what}.${String(key)}`);
+		};
+		return new Proxy(value, {
+			get: (target, key) => (keys.includes(String(key)) ? Reflect.get(target, key) : refuse(key)),
+			has: (_target, key) => refuse(key),
+			ownKeys: () => refuse('(its keys)'),
+			getOwnPropertyDescriptor: (_target, key) => refuse(key),
+			set: (_target, key) => refuse(key)
+		});
+	}
+
+	/** static/curtain.js run as the head runs it, with the address's path alone: `location` throws on any other key (the
+	 * fragment, where Google's ID token sits, above all), the document gives only its root's classes, and there is no
+	 * sessionStorage, localStorage, history, fetch or sendBeacon to reach. */
+	function runCurtainJs(code: string, pathname: string, performance: object): Set<string> {
+		const classes = new Set<string>();
+		const add = (c: string) => classes.add(c);
+		runInNewContext(code, {
+			location: only('location', { pathname, hash: '#id_token=eyJ.secret', href: 'x' }, ['pathname']),
+			document: only(
+				'document',
+				{ documentElement: only('documentElement', { classList: only('classList', { add }, ['add']) }, ['classList']) },
+				['documentElement']
+			),
+			performance
+		});
+		return classes;
+	}
+
 	it('MA-435 AC2: curtain.js marks the first paint, and asks for the hand-off on /auth/google alone', () => {
 		const code = read('../../../../static/curtain.js');
-		function run(pathname: string, performance: object) {
-			const classes = new Set<string>();
-			runInNewContext(code, {
-				location: { pathname },
-				document: { documentElement: { classList: { add: (c: string) => classes.add(c) } } },
-				performance
-			});
-			return classes;
-		}
 		const marks: string[] = [];
-		expect([...run('/auth/google', { mark: (n: string) => marks.push(n) })]).toEqual([HANDING]);
+		expect([...runCurtainJs(code, '/auth/google', { mark: (n: string) => marks.push(n) })]).toEqual([HANDING]);
 		expect(marks).toEqual(['mp-paint']);
-		expect([...run('/sign-in', { mark: () => undefined })]).toEqual([]);
-		expect([...run('/auth/google', {})]).toEqual([HANDING]); // no User Timing: still the hand-off
+		expect([...runCurtainJs(code, '/sign-in', { mark: () => undefined })]).toEqual([]);
+		expect([...runCurtainJs(code, '/auth/google', {})]).toEqual([HANDING]); // no User Timing: still the hand-off
+	});
+
+	it('MA-435 AC2: curtain.js reads only the address’s path: a copy that reads the fragment, the address or storage fails', () => {
+		const code = read('../../../../static/curtain.js');
+		expect(code.match(/location\.pathname/g)).toHaveLength(1);
+		const planted = [
+			code.replace('location.pathname', 'location.hash'),
+			code.replace('location.pathname', 'location.href'),
+			code.replace('location.pathname', 'String(location)'),
+			`${code}\nsessionStorage.getItem('mp.google-return');`,
+			`${code}\nlocalStorage.setItem('x', '1');`,
+			`${code}\nhistory.replaceState(null, '', '/');`,
+			`${code}\nfetch('/x');`,
+			`${code}\nnavigator.sendBeacon('/x');`,
+			`${code}\ndocument.cookie;`
+		];
+		for (const copy of planted)
+			expect(() => runCurtainJs(copy, '/auth/google', { mark: () => undefined }), copy).toThrow();
 	});
 
 	it('MA-435 AC3: the home-screen launch is the curtain’s navy, so it never flashes cream', () => {
@@ -1321,8 +1656,11 @@ describe('MA-435 AC1: the painted curtain, the painted script, the manifest and 
 			STOP_MS: 150,
 			RELEASE_AT: 240
 		});
+		expect({ HAND_CAP_MS, STAYED_MS }).toEqual({ HAND_CAP_MS: 35_000, STAYED_MS: 5000 });
+		expect(BACK_SUB).toBe('MyPaisa is checking Google’s answer.');
 		expect(CHECKING_SUB).toBe('Google has said yes. MyPaisa is checking its answer.');
 		expect(SLOW_SUB).toBe('Taking longer than usual. Google has said yes; MyPaisa carries on by itself.');
+		expect(SLOW_UNSURE_SUB).toBe('Taking longer than usual. MyPaisa carries on by itself.');
 	});
 });
 

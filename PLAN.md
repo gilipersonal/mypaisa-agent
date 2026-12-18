@@ -1158,6 +1158,9 @@ arrives from phase 2.
   the page shows it is working with real motion, before Google's page and
   back from it, until the curtain falls; and a hard refresh opens behind a
   better motion splash; designed first, Arun picks (17 Dec 2026).
+- **Focus after a put-back hand-off (MA-436):** when a Google press is put
+  back without leaving, keyboard focus returns to the pressed button, not the
+  page body.
 - **One count-up (MA-391):** the headline figures count up through one shared
   helper, and Home's generic cards wash a figure a refetch changed.
 - **The second check (MA-76):** a fresh Sign in with Apple or passkey under

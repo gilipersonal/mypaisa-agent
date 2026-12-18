@@ -29,6 +29,12 @@
  *   breathes once every 2.4 s and the words say so once. The answer brings it home, the G steps away, the mark slides to
  *   the middle and a3 carries on (`arrive`). A refusal, a cancel at Google, a nonce that fails and the Back button stop
  *   the hand-off and fade the curtain onto the page under it (`release`).
+ * - Nothing holds the hand-off for ever (MA-435's security read, F2, F3): back from Google it is released 35 s after the
+ *   first paint whatever the page has heard, onto the page as it then stands; at the press it is released, with the page
+ *   put back as it was, when the browser did not leave (shown again after it was hidden, or still shown 5 s after it was
+ *   sent, with no `pagehide`), or 35 s after the press. The painted words say only that MyPaisa is checking Google's
+ *   answer; "Google has said yes" waits for the page to take a token whose `state` was this tab's (`accepted`). While
+ *   the hand-off covers it, the page under the curtain is inert, so neither a screen reader nor the keyboard reaches it.
  * Nothing loops past the wait it marks.
  *
  * The element is `app.html`'s; this module only moves it, so a test passes its own element and clock. */
@@ -140,6 +146,12 @@ export const HAND_RING_AT = 120;
 /** A refusal or a cancel: the hand-off stops in 150 ms, then the curtain fades (FADE_MS) from 240 ms. */
 export const STOP_MS = 150;
 export const RELEASE_AT = 240;
+/** The hand-off is never left over a page (F2): back from Google it is released this long after the first paint, past
+ * the api's own limit (API Gateway answers within 29 s); at the press, this long after it. */
+export const HAND_CAP_MS = 35_000;
+/** At the press: the browser is still on the page this long after it was sent to Google, with no `pagehide`, so the
+ * navigation was stopped; the page is put back as it was and the curtain released (F2). */
+export const STAYED_MS = 5000;
 
 /** While the curtain is down the page's reveal waits: `.mp-reveal` holds its cascade until this class goes. */
 export const CURTAINED = 'mp-curtained';
@@ -158,10 +170,15 @@ export const OPENING = 'Opening MyPaisa';
 export const GOING = 'Going to Google';
 export const GOING_SUB = 'Google asks for your password on its own page. MyPaisa never sees it.';
 export const BACK = 'Back from Google';
+/** The line app.html paints on the way back, before anything is checked: true of a cancel and a forged return too (F3). */
+export const BACK_SUB = 'MyPaisa is checking Google’s answer.';
 export const CHECKING = 'Checking with MyPaisa';
+/** Said from 0.7 s only once the page has taken a token whose `state` was this tab's (`accepted`). */
 export const CHECKING_SUB = 'Google has said yes. MyPaisa is checking its answer.';
 export const STILL_CHECKING = 'Still checking with MyPaisa';
 export const SLOW_SUB = 'Taking longer than usual. Google has said yes; MyPaisa carries on by itself.';
+/** The slow line where no token has been taken yet. */
+export const SLOW_UNSURE_SUB = 'Taking longer than usual. MyPaisa carries on by itself.';
 
 /** The parts of the curtain (and of the door under it) that move on their own. */
 export type Part =
@@ -195,6 +212,8 @@ export interface CurtainEnv {
 	el(): HTMLElement | null;
 	line(): HTMLElement | null;
 	part(name: Part): Element | null;
+	/** The page under the curtain (app.html's element after it), made inert while the hand-off covers it. */
+	page(): Element | null;
 	root(): HTMLElement;
 	reduced(): boolean;
 	/** The value of a motion token (`mo-spring-soft`), or a plain easing where the browser has none or cannot run it. */
@@ -213,6 +232,55 @@ export interface CurtainEnv {
 	transformOf(name: Part): string | null;
 	now(): number;
 	wait(ms: number): Promise<void>;
+	/** Runs `fn` after `ms` unless what it returns is called first. */
+	later(fn: () => void, ms: number): () => void;
+	/** Calls `back` if the browser, sent to Google's page, did not leave (`watchStay`); returns what stops watching. */
+	stayed(back: () => void, ms: number): () => void;
+}
+
+/** A timer that can be stopped. */
+export function timer(fn: () => void, ms: number): () => void {
+	const t = setTimeout(fn, ms);
+	return () => {
+		clearTimeout(t);
+	};
+}
+
+/** What `watchStay` needs of the window and the document. */
+type Events = Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
+
+/** The browser was sent to Google's page (F2): calls `back` once if it did not leave, that is, if the page is shown again
+ * after it was hidden (Google's page opened elsewhere, a standalone app's sheet, and was closed), or is still shown `ms`
+ * on with no `pagehide` (the navigation was stopped: Stop, Esc). A `pagehide` means the browser left: nothing more is
+ * watched, and a page restored by the Back button is the page's own (`pageshow`). Returns what stops watching. */
+export function watchStay(
+	win: Events,
+	doc: Events & { readonly visibilityState: DocumentVisibilityState },
+	later: (fn: () => void, ms: number) => () => void,
+	back: () => void,
+	ms: number
+): () => void {
+	let hidden = doc.visibilityState === 'hidden';
+	let cancel = hidden ? () => undefined : later(fire, ms);
+	function stop(): void {
+		cancel();
+		win.removeEventListener('pagehide', stop);
+		doc.removeEventListener('visibilitychange', seen);
+	}
+	function fire(): void {
+		stop();
+		back();
+	}
+	function seen(): void {
+		if (doc.visibilityState === 'hidden') {
+			hidden = true;
+			cancel();
+			cancel = () => undefined;
+		} else if (hidden) fire();
+	}
+	win.addEventListener('pagehide', stop);
+	doc.addEventListener('visibilitychange', seen);
+	return stop;
 }
 
 /** A motion token's value from the page's styles, when the browser can run it; else the next token, else a plain
@@ -254,6 +322,7 @@ export function browserCurtainEnv(): CurtainEnv {
 		el: curtainEl,
 		line: () => document.getElementById('mp-curtain-line'),
 		part,
+		page: () => curtainEl()?.nextElementSibling ?? null,
 		root: () => document.documentElement,
 		reduced: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 		ease: (token) => {
@@ -302,7 +371,9 @@ export function browserCurtainEnv(): CurtainEnv {
 		wait: (ms) =>
 			new Promise((done) => {
 				setTimeout(done, ms);
-			})
+			}),
+		later: timer,
+		stayed: (back, ms) => watchStay(window, document, timer, back, ms)
 	};
 }
 
@@ -371,6 +442,13 @@ export class Curtain {
 	#creep: Animation | undefined;
 	/** Which cover a timer belongs to: a timer of an earlier cover does nothing. */
 	#run = 0;
+	/** The hand-off's watches (F2): its cap, and at the press whether the browser left; each stops on a release. */
+	#watches: (() => void)[] = [];
+	/** At the press, what puts the page back as it was if the browser does not leave. */
+	#restore: (() => void) | undefined;
+	/** Back from Google: whether the page has taken a token whose `state` was this tab's (F3). */
+	#returning = false;
+	#accepted = false;
 
 	constructor(env: CurtainEnv) {
 		this.#env = env;
@@ -622,8 +700,9 @@ export class Curtain {
 	/** Google's button is pressed (1c, the press): the curtain comes over at once, the door's mark travels into its ring
 	 * with Google's G beside it, and the mark's coral dot runs a quarter round the ring and along the line to the G, with
 	 * "Going to Google" and the password line. Resolves when the navy covers the door; Google's page cuts it short. Under
-	 * Reduce Motion it cross-fades in with the dot already at Google. */
-	away(): Promise<void> {
+	 * Reduce Motion it cross-fades in with the dot already at Google. `restore` puts the page back as it was, should the
+	 * browser not leave (`gone`) or nothing happen for 35 s (F2). */
+	away(restore?: () => void): Promise<void> {
 		this.#moving = this.#moving.then(async () => {
 			const el = this.#env.el();
 			if (!el || this.#down) return;
@@ -633,8 +712,11 @@ export class Curtain {
 			el.dataset.phase = 'away';
 			el.dataset.ring = 'empty';
 			this.#env.root().classList.add(HANDING);
+			this.#restore = restore;
 			if (!reduced) await this.#env.wait(PRESS_AT);
 			this.#cover(el);
+			this.#inert(true);
+			this.#arm(HAND_CAP_MS);
 			this.say(GOING);
 			this.#sub(GOING_SUB);
 			if (reduced) {
@@ -683,6 +765,32 @@ export class Curtain {
 		return this.#moving;
 	}
 
+	/** The browser has been sent to Google's page (F2). Should it not leave (the navigation stopped, or Google's page
+	 * opened elsewhere and closed), the page is put back as it was (`away`'s `restore`, as the Back button does) and the
+	 * curtain released: when the page is shown again after it was hidden, or is still shown `STAYED_MS` on with no
+	 * `pagehide`. */
+	gone(): void {
+		this.#moving = this.#moving.then(() => {
+			if (!this.handing) return;
+			const run = this.#run;
+			this.#watches.push(
+				this.#env.stayed(() => {
+					this.#stuck(run);
+				}, STAYED_MS)
+			);
+		});
+	}
+
+	/** Back from Google, the page has taken a token whose `state` was this tab's (#lib/auth/google.ts): only now does
+	 * the curtain say that Google has said yes, from 0.7 s (F3). */
+	accepted(): void {
+		const el = this.#env.el();
+		if (!el || !this.handing || !this.#returning || this.#accepted) return;
+		this.#accepted = true;
+		if (this.#env.now() - this.#t0 < BACK_WORDS_AT) return;
+		this.#sub(el.dataset.phase === 'slow' ? SLOW_SUB : CHECKING_SUB);
+	}
+
 	/** The hand-off stops (1c): a refusal, a cancel at Google's page, a nonce that fails, or the page restored by the
 	 * browser's Back button. The travelling dot fades and the mark's own dot fades back into its place, the G, the line
 	 * and the words go (150 ms, nothing travels), then the curtain fades (320 ms) onto the page under it, which is
@@ -704,6 +812,7 @@ export class Curtain {
 				await this.#env.wait(RELEASE_AT);
 			}
 			this.#env.root().classList.remove(CURTAINED);
+			this.#inert(false);
 			await this.#play(el, [{ opacity: 1 }, { opacity: 0 }], reduced ? STILL_MS : FADE_MS, 'linear');
 			this.#reset(el);
 		});
@@ -711,28 +820,66 @@ export class Curtain {
 	}
 
 	/** Back from Google (1c): app.html painted the hand-off; the words follow it from the first paint ("Back from
-	 * Google", "Checking with MyPaisa" from 0.7 s), and past 4 s the wait is slow: the dot breathes and the words say so
-	 * once. */
+	 * Google", "Checking with MyPaisa" from 0.7 s, and "Google has said yes" only once the page has taken its token), and
+	 * past 4 s the wait is slow: the dot breathes and the words say so once. Released 35 s after the first paint whatever
+	 * the page has heard, onto the page as it then stands (F2). */
 	#back(el: HTMLElement): void {
 		this.#mode = 'google';
+		this.#returning = true;
 		this.#env.root().classList.add(HANDING);
 		el.dataset.mode = 'google';
 		el.dataset.ring = 'empty';
 		el.setAttribute('aria-busy', 'true');
 		this.#t0 = this.#since;
 		this.say(BACK);
-		this.#sub(CHECKING_SUB);
+		this.#sub(BACK_SUB);
+		this.#inert(true);
+		this.#arm(Math.max(0, this.#t0 + HAND_CAP_MS - this.#env.now()));
 		const run = this.#run;
 		const waiting = () => run === this.#run && this.handing && el.dataset.phase === undefined;
 		void this.#at(BACK_WORDS_AT).then(() => {
-			if (waiting()) this.say(CHECKING);
+			if (!waiting()) return;
+			this.say(CHECKING);
+			if (this.#accepted) this.#sub(CHECKING_SUB);
 		});
 		void this.#at(SLOW_AT).then(() => {
 			if (!waiting()) return;
 			el.dataset.phase = 'slow';
 			this.say(STILL_CHECKING);
-			this.#sub(SLOW_SUB);
+			this.#sub(this.#accepted ? SLOW_SUB : SLOW_UNSURE_SUB);
 		});
+	}
+
+	/** The hand-off's cap (F2): `ms` from now, it is released, the page put back first at the press. */
+	#arm(ms: number): void {
+		const run = this.#run;
+		this.#watches.push(
+			this.#env.later(() => {
+				this.#stuck(run);
+			}, ms)
+		);
+	}
+
+	/** A watch fired: if the same hand-off still covers the page, the page is put back (at the press) and it is released. */
+	#stuck(run: number): void {
+		if (run !== this.#run || !this.handing) return;
+		const restore = this.#restore;
+		this.#restore = undefined;
+		restore?.();
+		void this.release();
+	}
+
+	#disarm(): void {
+		for (const stop of this.#watches.splice(0)) stop();
+		this.#restore = undefined;
+	}
+
+	/** While the hand-off covers it, the page under the curtain is inert: neither a screen reader nor the keyboard reaches
+	 * the sign-in page under "Going to Google". */
+	#inert(on: boolean): void {
+		const page = this.#env.page();
+		if (on) page?.setAttribute('inert', '');
+		else page?.removeAttribute('inert');
 	}
 
 	/** The answer is in, back from Google (1c): the dot runs home along the line and round into its place (420 ms), the
@@ -740,6 +887,9 @@ export class Curtain {
 	 * dot is home. Under Reduce Motion the G and the line cross-fade away and a4 carries on. */
 	async #home(el: HTMLElement): Promise<void> {
 		this.#run += 1;
+		this.#disarm();
+		this.#returning = false;
+		this.#inert(false);
 		const reduced = this.#env.reduced();
 		const smooth = this.#env.ease('mo-smooth');
 		if (!reduced) {
@@ -996,6 +1146,10 @@ export class Curtain {
 		for (const run of this.#held.splice(0)) run.cancel();
 		this.#creep?.cancel();
 		this.#creep = undefined;
+		this.#disarm();
+		this.#inert(false);
+		this.#returning = false;
+		this.#accepted = false;
 		this.#run += 1;
 		this.#mode = 'launch';
 		this.#welcome = '';
