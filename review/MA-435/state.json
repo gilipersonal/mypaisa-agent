@@ -1,0 +1,221 @@
+{
+ "story": "MA-435",
+ "rounds": 1,
+ "reviewed_sha": "4500d2c4",
+ "status": "round 1 fixed except R1-b1 and R1-b2, which wait for Arun's word",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "4500d2c4",
+   "range": "60898b19..4500d2c4 (everything)",
+   "review_approval": "Yes (Arun, 18 Dec 2026, to: Settle the build's calls as built, then sync, scan, raise the PR and merge? A bare yes reviews first, MA-157)",
+   "gate_results": [
+    {
+     "command": "bash scripts/web_gates.sh --offline",
+     "result": "PASS: 2264 tests on three clocks, CSP, fonts and no-stub canaries"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py check",
+     "result": "PASS: 354 items, 0 drift"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py pr-files",
+     "result": "PASS: 16 product files, all claimed by MA-435"
+    },
+    {
+     "command": "python3 scripts/review_regress.py MA-435",
+     "result": "no ledger yet"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "claude-security:scan (wave 2)",
+     "reason": "A Workflow, which needs Arun's explicit opt-in; waves 1 (secrets, sast, the zone read) ran and its four P3s are fixed"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-f1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/app.html:510",
+     "evidence": "The standalone hold (0,2,0) lost to the drawing rules (0,5,0): in Chromium with the media forced, getAnimations() still listed the drawing.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/shell/curtain.ts:770",
+     "evidence": "release() faded the curtain before cancelling the door box's held fade-out; the test looked only after the release.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/shell/curtain.ts:184",
+     "evidence": "STAYED_MS 5 s can put the page back while a slow Google response is still coming.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/app.html:384",
+     "evidence": "The painted return line could be heard as both 'Back from Google' and the hidden 'Opening MyPaisa', then blinked on #back.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/shell/curtain.ts:946",
+     "evidence": "aria-busy sat on the curtain's own live region for the whole hand-off.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/app.html:6",
+     "evidence": "theme-color stayed cream over the navy curtain from the home screen.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:15322",
+     "evidence": "The claim page's Continue with Google hands off on 1c's curtain, but no board draws the claim page's hand-off (rule 4).",
+     "status": "open"
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b, c",
+     "anchor": "docs/trace.json:15427",
+     "evidence": "Calls made after the pick (board 1c's words, the unchecked slow line, the put-back paths, the Reduce Motion dot, the passkey fade) were never put to Arun (lesson 57); also R1-c1.",
+     "status": "open"
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b, c",
+     "anchor": "docs/trace.json:6409",
+     "evidence": "MA-390's and MA-432's rows and decisions did not name the frames MA-435 supersedes (lessons 8, 14); also R1-c3.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:15371",
+     "evidence": "The row did not cite 1c's Reduce Motion press frame.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:15427",
+     "evidence": "MA-435's notes did not name what it leaves to MA-436 (lesson 54).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/roadmap.json:380",
+     "evidence": "The phase epics' due dates in Jira lagged the schedule by a day.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:15427",
+     "evidence": "The notes misstated why the start check was not run; also R1-c4.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a1",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "docs/design/artifacts.json:179",
+     "evidence": "Round artifacts (MA-435 and eight earlier) are not listed in artifacts.json.",
+     "status": "deferred MA-438"
+    },
+    {
+     "id": "R1-a2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/confluence_docs.py:183",
+     "evidence": "The Decisions page lists 6 of 37 design rounds while saying every round.",
+     "status": "deferred MA-438"
+    },
+    {
+     "id": "R1-c2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c",
+     "anchor": "docs/backend/auth-design.md:284",
+     "evidence": "auth-design, web/CLAUDE.md and ARCHITECTURE still said the return page clears the fragment first (lessons 2, 17, 60).",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/design/reviews/MA-435/decision.md:75",
+     "evidence": "'Found while drawing' listed defects with no key or outcome; the board figure is filed as MA-437.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/design/reviews/MA-435/decision.md:108",
+     "evidence": "'as 1c does on a refresh' named the wrong 1c.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2023",
+     "evidence": "§8.1 and §8.4 did not describe the hand-off, the breath or the splash's gather.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md:378",
+     "evidence": "Row I had the order of curtain.js and the paint reversed; refused() for #refused; no MA-435 line in Boundary 12.",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 2 on round 1's fixes only: git diff 4500d2c4..HEAD and its joins (lanes a, b, c, f), on Arun's yes, after he settles R1-b1 and R1-b2."
+  }
+ ]
+}

@@ -3,8 +3,22 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="theme-color" content="#F6F4F1" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#0A0F18" media="(prefers-color-scheme: dark)" />
+		<!-- MA-435 (2a, R1-f6): every load paints the curtain, so the bar starts on its navy (white on navy, from the home
+		     screen); curtain.ts swaps each to data-page when the curtain lifts, and back to data-curtain when it falls. -->
+		<meta
+			name="theme-color"
+			content="#13213A"
+			data-curtain="#13213A"
+			data-page="#F6F4F1"
+			media="(prefers-color-scheme: light)"
+		/>
+		<meta
+			name="theme-color"
+			content="#1A2944"
+			data-curtain="#1A2944"
+			data-page="#0A0F18"
+			media="(prefers-color-scheme: dark)"
+		/>
 		<meta name="color-scheme" content="light dark" />
 		<link rel="icon" href="%sveltekit.assets%/icons/icon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/icons/icon.svg" />
@@ -315,12 +329,16 @@
 			.mp-g .mpc:not([data-mode]) .mpc-f {
 				stroke-dashoffset: 100;
 			}
+			/* the launch's "Opening MyPaisa" is hidden from sight and from a screen reader alike (visibility), so the
+			   painted words are the only ones heard; curtain.ts puts them in as text, unfaded, when it takes over (R1-f4) */
 			.mp-g .mpc:not([data-mode]) .mpc-line {
 				font-size: 0;
+				visibility: hidden;
 			}
 			.mp-g .mpc:not([data-mode]) .mpc-line::before {
 				content: 'Back from Google';
 				font-size: 16px;
+				visibility: visible;
 			}
 			.mp-g .mpc:not([data-mode]) .mpc-sub {
 				display: block;
@@ -449,13 +467,11 @@
 					}
 				}
 			}
-			/* opened from the home screen: the system's launch already showed the whole mark, so only the ring fills */
+			/* opened from the home screen: the system's launch already showed the whole mark, so only the ring fills. The
+			   curtain's id outranks every drawing rule above (classes only, up to 0,5,3), so this wins wherever it applies;
+			   web/scripts/curtain-check.js proves it in Chromium (MA-435 R1-f1) */
 			@media (display-mode: standalone) {
-				.mpc .mpc-orb,
-				.mpc .mpc-coin,
-				.mpc .mpc-pound path,
-				.mpc .mpc-dot,
-				.mpc .mpc-t {
+				#mp-curtain :is(.mpc-orb, .mpc-coin, .mpc-pound path, .mpc-dot, .mpc-t) {
 					animation: none;
 				}
 			}

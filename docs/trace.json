@@ -6406,7 +6406,7 @@
         "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Theme/MPColor.swift",
         "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/skel*.colorset/**"
       ],
-      "notes": "Arun, 10 Dec 2026: \"I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)\". Widened the same day: \"I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....\" Web app only: iOS waits for Arun's word (1 Dec 2026). Its options round is docs/design/reviews/MA-390/. Widened again the same day: \"Also I need a good looking animation/transition effect for light/dark mode\"; its own options round (Web v5 \u00b7 Theme change 2a to 2c). Arun picked 1c, the curtain, then one reveal, on Thu 10 Dec 2026 (docs/design/reviews/MA-390/decision.md); spec: Web v5 \u00b7 Splash and loading 1c. Drawn: the splash on a hard refresh; Drawn: signing in and signing out; Drawn: the sign-out confirmation; Drawn: the loading animation on every screen: Home, a list, a record and the chat, and the rule the rest follow. Arun picked 2a, the light spreads from your tap, on Thu 10 Dec 2026; spec: Web v5 \u00b7 Theme change 2a. Drawn: the change between light and dark."
+      "notes": "Arun, 10 Dec 2026: \"I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)\". Widened the same day: \"I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....\" Web app only: iOS waits for Arun's word (1 Dec 2026). Its options round is docs/design/reviews/MA-390/. Widened again the same day: \"Also I need a good looking animation/transition effect for light/dark mode\"; its own options round (Web v5 \u00b7 Theme change 2a to 2c). Arun picked 1c, the curtain, then one reveal, on Thu 10 Dec 2026 (docs/design/reviews/MA-390/decision.md); spec: Web v5 \u00b7 Splash and loading 1c. Drawn: the splash on a hard refresh; Drawn: signing in and signing out; Drawn: the sign-out confirmation; Drawn: the loading animation on every screen: Home, a list, a record and the chat, and the rule the rest follow. Arun picked 2a, the light spreads from your tap, on Thu 10 Dec 2026; spec: Web v5 \u00b7 Theme change 2a. Drawn: the change between light and dark. Superseded in part by MA-435 (Arun picked 1c and 2a on 17 Dec 2026; docs/design/reviews/MA-435/decision.md): Web v5 \u00b7 Splash in motion 2a supersedes this board's hard-refresh frames, 'Browser \u00b7 Hard refresh on Home, the whole launch, live \u00b7 Light', 'Browser \u00b7 Hard refresh on Home, phone, live \u00b7 Dark', 'Browser \u00b7 Hard refresh, 0.3 s, the shell is in \u00b7 Light', 'Browser \u00b7 Hard refresh, 1.3 s, reading Home \u00b7 Light', 'Browser \u00b7 Hard refresh, 1.3 s, at 320 \u00b7 Light', 'Browser \u00b7 Hard refresh, 2.3 s, the curtain lifting \u00b7 Light', 'Browser \u00b7 Hard refresh, 2.8 s, one reveal \u00b7 Light', 'Browser \u00b7 Hard refresh, 4 s and What we owe still reading \u00b7 Light', the four 'Browser \u00b7 Hard refresh, phone, 0.3 s to 2.8 s \u00b7 Dark' frames and 'Browser \u00b7 Hard refresh under Reduce Motion, live \u00b7 Light'. 'Browser \u00b7 Hard refresh, offline, phone \u00b7 Dark' stays (2a draws no offline frame), as do the moving between pages, refetch, page opening, chat and theme change frames; the sign-out and sign-in frames were superseded earlier by MA-432's A. A page with no navy hero still lifts as this 1c does on a refresh (MA-435, settled 18 Dec 2026). Its 'Home to Assets' frames show What we own as \u00a3512,330 while their own parts add to \u00a3691,694: filed as MA-437."
     },
     {
       "key": "MA-391",
@@ -15176,7 +15176,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The sign-out sheet stands clear of the page in dark mode, and the curtain moves better at sign-in and sign-out",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -15189,63 +15189,63 @@
       "boards": [
         {
           "project": "app",
-          "file": "Web v5 · Sign out and the curtain A.dc.html",
-          "board": "Browser · Sign out, A · Desktop · Dark"
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 Sign out, A \u00b7 Desktop \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Sign out and the curtain A.dc.html",
-          "board": "Browser · Sign out, A · Desktop · Light"
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 Sign out, A \u00b7 Desktop \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Sign out and the curtain A.dc.html",
-          "board": "Browser · Sign out, A · Phone 390 · Dark"
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 Sign out, A \u00b7 Phone 390 \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Sign out and the curtain A.dc.html",
-          "board": "Browser · Sign out, A · Phone 390 · Light"
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 Sign out, A \u00b7 Phone 390 \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Sign out and the curtain A.dc.html",
-          "board": "Browser · Signing out, the curtain falls, A, live · Dark"
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 Signing out, the curtain falls, A, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Sign out and the curtain A.dc.html",
-          "board": "Browser · Signing in, the curtain lifts, A, live · Dark"
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 Signing in, the curtain lifts, A, live \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Sign out and the curtain A.dc.html",
-          "board": "Browser · Signing in, the curtain lifts, A, phone, live · Light"
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 Signing in, the curtain lifts, A, phone, live \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Sign out and the curtain A.dc.html",
-          "board": "Browser · The curtain under Reduce Motion, A · Dark"
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 The curtain under Reduce Motion, A \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Sign out and the curtain A.dc.html",
-          "board": "Browser · Sign out everywhere, the question, A · Desktop · Dark"
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 Sign out everywhere, the question, A \u00b7 Desktop \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Sign out and the curtain A.dc.html",
-          "board": "Browser · Sign out everywhere, the question, A, phone · Light"
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 Sign out everywhere, the question, A, phone \u00b7 Light"
         },
         {
           "project": "app",
-          "file": "Web v5 · Sign out and the curtain A.dc.html",
-          "board": "Browser · Sign out, A · Phone 320 · Dark"
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 Sign out, A \u00b7 Phone 320 \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 · Sign out and the curtain A.dc.html",
-          "board": "Browser · Signing out, the api cannot be reached, A, live · Dark"
+          "file": "Web v5 \u00b7 Sign out and the curtain A.dc.html",
+          "board": "Browser \u00b7 Signing out, the api cannot be reached, A, live \u00b7 Dark"
         }
       ],
       "code": [
@@ -15272,7 +15272,7 @@
         "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/scrim.colorset/**",
         "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/sunkLine.colorset/**"
       ],
-      "notes": "Arun, 17 Dec 2026, from a screenshot of dashboard-dev in dark mode: \"The visiility of this logout popup in dark mode does not look good\", and \"when login and logout curtain is shown, I need better animation effect on it\". The sheet's scrim is a 45% near-black wash and its surface is the cards' own colour, so in dark mode nothing lifts it; the curtain is MA-390's pick 1c. The boards listed are the picked ones this story changes: its design-first round draws the options, Arun picks, and only then is code written (rule 3). Started without plan-sync's start check (Arun, 17 Dec 2026: \"Start, skip plan-sync\"). Settled by the pick: Arun picked A on 17 Dec 2026 (\"A, as drawn\"): the raised menu paper over a 72% dim with a light blur, and the curtain led by the mark (docs/design/reviews/MA-432/decision.md). Its board supersedes the sign-out and sign-in frames of 1c (MA-390) and s1 (MA-185); their other frames stay. Drawn: Sign out everywhere, the second question, on A's surface (board A, its two 'Sign out everywhere, the question, A' frames). Drawn: The sheet at 320 px ('Browser · Sign out, A · Phone 320 · Dark'). Drawn: Signing out when the api cannot be reached ('Browser · Signing out, the api cannot be reached, A, live · Dark'). Settled: the build skips \"Checking it's you\" after a sign-in, and the sign-in page says when a sign-out never reached the api (Arun, 17 Dec 2026, \"Yes, merge after\"): board A was changed to the first and the second was built as drawn."
+      "notes": "Arun, 17 Dec 2026, from a screenshot of dashboard-dev in dark mode: \"The visiility of this logout popup in dark mode does not look good\", and \"when login and logout curtain is shown, I need better animation effect on it\". The sheet's scrim is a 45% near-black wash and its surface is the cards' own colour, so in dark mode nothing lifts it; the curtain is MA-390's pick 1c. The boards listed are the picked ones this story changes: its design-first round draws the options, Arun picks, and only then is code written (rule 3). Started without plan-sync's start check (Arun, 17 Dec 2026: \"Start, skip plan-sync\"). Settled by the pick: Arun picked A on 17 Dec 2026 (\"A, as drawn\"): the raised menu paper over a 72% dim with a light blur, and the curtain led by the mark (docs/design/reviews/MA-432/decision.md). Its board supersedes the sign-out and sign-in frames of 1c (MA-390) and s1 (MA-185); their other frames stay. Drawn: Sign out everywhere, the second question, on A's surface (board A, its two 'Sign out everywhere, the question, A' frames). Drawn: The sheet at 320 px ('Browser \u00b7 Sign out, A \u00b7 Phone 320 \u00b7 Dark'). Drawn: Signing out when the api cannot be reached ('Browser \u00b7 Signing out, the api cannot be reached, A, live \u00b7 Dark'). Settled: the build skips \"Checking it's you\" after a sign-in, and the sign-in page says when a sign-out never reached the api (Arun, 17 Dec 2026, \"Yes, merge after\"): board A was changed to the first and the second was built as drawn. Superseded in part by MA-435 (Arun picked 1c and 2a on 17 Dec 2026; docs/design/reviews/MA-435/decision.md): in a3, signing in ('Browser \u00b7 Signing in, the curtain lifts, A, live \u00b7 Dark' and 'Browser \u00b7 Signing in, the curtain lifts, A, phone, live \u00b7 Light'), the lift is superseded by 2a's, the navy gathering into Home's hero and the mark flying to the sidebar's mark (on a page with no navy hero, as MA-390's 1c does), and, for a Google sign-in, a3's opening is superseded by 1c's hand-off; a3's opening stays for a passkey, A's welcome stays, and every other frame of A (a1, a2, a4, a5, a6) stays. Done: merged in PR #234."
     },
     {
       "key": "MA-434",
@@ -15372,6 +15372,11 @@
         },
         {
           "project": "app",
+          "file": "Web v5 \u00b7 Signing in with Google 1c.dc.html",
+          "board": "Browser \u00b7 Signing in with Google, Reduce Motion, the press, 1c \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
           "file": "Web v5 \u00b7 Splash in motion 2a.dc.html",
           "board": "Browser \u00b7 Hard refresh on Home, 2a, live \u00b7 Desktop \u00b7 Light"
         },
@@ -15422,9 +15427,11 @@
         "web/src/lib/components/auth/pages.test.ts",
         "web/src/lib/components/auth/sign-in.svelte.ts",
         "web/src/lib/components/auth/claim.svelte.ts",
-        "web/src/lib/components/auth/back-from-google.test.ts"
+        "web/src/lib/components/auth/back-from-google.test.ts",
+        "web/scripts/curtain-check.js",
+        "web/CLAUDE.md"
       ],
-      "notes": "Arun, 17 Dec 2026: \"During google sign in, it Singing in ... I need better animation for that....\", and \"Also for the splash screen on force reload I need better motion graphics animation effect.. show me options\". Today the Google button only swaps its label to \"Signing in\u2026\" (Ways.svelte), and a hard refresh shows MA-390's pick 1c, the navy curtain with the mark's ring filling in three steps. The boards listed are the picked ones this story changes: its design-first round draws the options, Arun picks, and only then is code written (rule 3). Started without plan-sync's start check: the global rule asks it at the end of the work. Settled by the pick: Arun picked 1c for the Google wait and 2a for the splash on 17 Dec 2026 (docs/design/reviews/MA-435/decision.md). Their boards supersede the hard-refresh frames of 1c (MA-390) and the sign-in lift of A (MA-432); their other frames stay. Drawn: Signing in with Google, the wait before Google's page and back from it, in motion (Web v5 \u00b7 Signing in with Google 1c). Drawn: The splash on a hard refresh, with better motion (Web v5 \u00b7 Splash in motion 2a). Settled: the build's three calls, as built (Arun, 18 Dec 2026, \"Yes\" to settling them as built): a page with no navy hero lifts as 1c does on a refresh; the refresh says \"Opening MyPaisa\" then \"Reading Home's figures\", with no \"Checking it's you\"; the hero's figure counts up from the lift. Board 2a was changed to match."
+      "notes": "Arun, 17 Dec 2026: \"During google sign in, it Singing in ... I need better animation for that....\", and \"Also for the splash screen on force reload I need better motion graphics animation effect.. show me options\". Today the Google button only swaps its label to \"Signing in\u2026\" (Ways.svelte), and a hard refresh shows MA-390's pick 1c, the navy curtain with the mark's ring filling in three steps. The boards listed are the picked ones this story changes: its design-first round draws the options, Arun picks, and only then is code written (rule 3). It was not checked against Jira and Confluence before it started (plan-sync's start check was not asked); plan-sync ran at the end, on Arun's yes of 18 Dec 2026. Settled by the pick: Arun picked 1c for the Google wait and 2a for the splash on 17 Dec 2026 (docs/design/reviews/MA-435/decision.md). Their boards supersede the hard-refresh frames of 1c (MA-390), all but 'Browser \u00b7 Hard refresh, offline, phone \u00b7 Dark', and the sign-in lift of A (MA-432) with, for a Google sign-in, a3's opening, which 1c's hand-off replaces; a3's opening stays for a passkey, A's welcome stays, and every other frame of both stays (MA-390's and MA-432's notes name them). Drawn: Signing in with Google, the wait before Google's page and back from it, in motion (Web v5 \u00b7 Signing in with Google 1c). Drawn: The splash on a hard refresh, with better motion (Web v5 \u00b7 Splash in motion 2a). Settled: the build's three calls, as built (Arun, 18 Dec 2026, \"Yes\" to settling them as built): a page with no navy hero lifts as MA-390's 1c does on a refresh; the refresh says \"Opening MyPaisa\" then \"Reading Home's figures\", with no \"Checking it's you\"; the hero's figure counts up from the lift. Board 2a was changed to match. Calls made after the pick, put to Arun on 18 Dec 2026 (decision.md, 'Calls made after the pick, put to Arun'): board 1c's words since the security fixes, \"MyPaisa is checking Google's answer.\" for 0 to 0.7 s, \"Google has said yes\" only after a checked return, and \"Taking longer than usual. MyPaisa carries on by itself.\" when no return was checked (board 1c was changed to match); the press put back while the browser is still going, after 15 s with no pagehide, on Stop or Esc, when the page is shown again, and at the 35 s cap; under Reduce Motion the return's dot drawn half-way from first paint; the passkey offer getting the hand-off's fade; and the claim page's Continue with Google handing off on 1c's curtain, which no board draws (MA-416 owns the claim page). Leaves to MA-436: focus after a put-back hand-off returns to the pressed button. Found while drawing, the \u00a3512,330 figure on MA-390's board is filed as MA-437."
     },
     {
       "key": "MA-436",
@@ -15443,6 +15450,51 @@
       "design": "none",
       "code": [],
       "notes": "Filed 18 Dec 2026 from MA-435's security fixes: the page under the hand-off curtain is inert, so a press put back without leaving for Google (stayed visible, shown again, the 35 s cap) ends with focus on body. No new screen: the fix returns focus to the pressed button. Estimate 0 (a small fix beside MA-435's code)."
+    },
+    {
+      "key": "MA-437",
+      "type": "Bug",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "The picked splash board's Assets frames show What we own as \u00a3512,330 while their own parts add to \u00a3691,694",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "design"
+      ],
+      "arch": [
+        "8.4"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Home to Assets, live \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
+          "board": "Browser \u00b7 Home to Assets, phone, live \u00b7 Dark"
+        }
+      ],
+      "code": [],
+      "notes": "Filed 18 Dec 2026 from MA-435's review (R1-c5), found while drawing MA-435's round: MA-390's picked board 1c shows What we own as \u00a3512,330 in its Home to Assets frames while the parts they show add to \u00a3691,694. A fix to the picked board's figure only; the built Assets page reads its figures from the api and is not affected. Estimate 0 (a figure on a board)."
+    },
+    {
+      "key": "MA-438",
+      "type": "Task",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "Every design round's Artifact is listed in artifacts.json and every pick is on the Decisions page, with a check that holds both",
+      "status": "To Do",
+      "labels": [],
+      "arch": [],
+      "ui": false,
+      "design": "none",
+      "code": [],
+      "notes": "Filed 18 Dec 2026 from MA-435's review, round 1 (R1-a1, R1-a2): nine design rounds' private Artifacts are missing from docs/design/artifacts.json, and the Decisions page lists 6 of 37 rounds while saying every round. Estimate 0.5."
     },
     {
       "key": "MA-402",

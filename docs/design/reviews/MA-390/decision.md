@@ -101,3 +101,18 @@ Arun picked **2a, the light spreads from your tap**, on Thu 10 Dec 2026. Built i
 `appearance.ts` so a system change is one class change too. One difference from the board's build note: the cross-fade
 moves the elements' own colours with CSS transitions under `html.theme-fading` rather than registering every colour
 token with `@property`; it looks the same and changes no token file.
+
+## Superseded in part (MA-432, MA-435)
+
+Arun picked MA-432's A on 17 Dec 2026, and it superseded 1c's sign-out and sign-in frames. Arun picked MA-435's 1c and
+2a the same day (`docs/design/reviews/MA-435/decision.md`): `app-v1/Web v5 · Splash in motion 2a.dc.html` supersedes
+1c's hard-refresh frames, `Browser · Hard refresh on Home, the whole launch, live · Light`,
+`Browser · Hard refresh on Home, phone, live · Dark`, `Browser · Hard refresh, 0.3 s, the shell is in · Light`,
+`Browser · Hard refresh, 1.3 s, reading Home · Light`, `Browser · Hard refresh, 1.3 s, at 320 · Light`,
+`Browser · Hard refresh, 2.3 s, the curtain lifting · Light`, `Browser · Hard refresh, 2.8 s, one reveal · Light`,
+`Browser · Hard refresh, 4 s and What we owe still reading · Light`, the four
+`Browser · Hard refresh, phone, 0.3 s` to `2.8 s · Dark` frames and `Browser · Hard refresh under Reduce Motion, live · Light`.
+`Browser · Hard refresh, offline, phone · Dark` stays, since 2a draws no offline frame, and so do the frames for moving
+between pages, refetches, each page opening, the chat and the theme change (2a). A page with no navy hero still lifts
+as this 1c does on a refresh (MA-435, settled 18 Dec 2026). The "Home to Assets" frames show What we own as £512,330
+while their own parts add to £691,694: filed as MA-437.

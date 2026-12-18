@@ -101,7 +101,8 @@ function cover() {
 			return Promise.resolve();
 		},
 		later: () => () => undefined,
-		stayed: () => () => undefined
+		stayed: () => () => undefined,
+		theme: () => undefined
 	};
 	const c = new Curtain(env);
 	return {

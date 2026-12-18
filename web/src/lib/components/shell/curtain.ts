@@ -31,10 +31,13 @@
  *   the hand-off and fade the curtain onto the page under it (`release`).
  * - Nothing holds the hand-off for ever (MA-435's security read, F2, F3): back from Google it is released 35 s after the
  *   first paint whatever the page has heard, onto the page as it then stands; at the press it is released, with the page
- *   put back as it was, when the browser did not leave (shown again after it was hidden, or still shown 5 s after it was
+ *   put back as it was, when the browser did not leave (shown again after it was hidden, or still shown 15 s after it was
  *   sent, with no `pagehide`), or 35 s after the press. The painted words say only that MyPaisa is checking Google's
  *   answer; "Google has said yes" waits for the page to take a token whose `state` was this tab's (`accepted`). While
  *   the hand-off covers it, the page under the curtain is inert, so neither a screen reader nor the keyboard reaches it.
+ * - A put-back (a nonce that fails, the stay watch, the Back button, the cap) brings the sign-in box back as the curtain
+ *   fades, never after it (R1-f2). The curtain, a live region, is never itself busy: `aria-busy` goes on the page under
+ *   it, so its words are read as they change (R1-f5). While it is down the browser's bar takes its navy (R1-f6).
  * Nothing loops past the wait it marks.
  *
  * The element is `app.html`'s; this module only moves it, so a test passes its own element and clock. */
@@ -150,8 +153,14 @@ export const RELEASE_AT = 240;
  * the api's own limit (API Gateway answers within 29 s); at the press, this long after it. */
 export const HAND_CAP_MS = 35_000;
 /** At the press: the browser is still on the page this long after it was sent to Google, with no `pagehide`, so the
- * navigation was stopped; the page is put back as it was and the curtain released (F2). */
-export const STAYED_MS = 5000;
+ * navigation was stopped; the page is put back as it was and the curtain released (F2).
+ *
+ * The trade-off (R1-f3): the old document stays shown until Google's first bytes arrive, so a slow mobile connection
+ * looks the same as a stopped navigation. 5 s put the page back under a member whose Google page was still on its way,
+ * and Google's page then replaced it. 15 s covers a slow connection's first response; a member who pressed Stop (or Esc)
+ * waits up to 15 s on the curtain instead, still well inside the 35 s cap. Shown again after being hidden still puts the
+ * page back at once. */
+export const STAYED_MS = 15_000;
 
 /** While the curtain is down the page's reveal waits: `.mp-reveal` holds its cascade until this class goes. */
 export const CURTAINED = 'mp-curtained';
@@ -236,6 +245,8 @@ export interface CurtainEnv {
 	later(fn: () => void, ms: number): () => void;
 	/** Calls `back` if the browser, sent to Google's page, did not leave (`watchStay`); returns what stops watching. */
 	stayed(back: () => void, ms: number): () => void;
+	/** The browser's bar (`theme-color`): the curtain's navy while it is down, the page's own once it lifts (R1-f6). */
+	theme(down: boolean): void;
 }
 
 /** A timer that can be stopped. */
@@ -281,6 +292,15 @@ export function watchStay(
 	win.addEventListener('pagehide', stop);
 	doc.addEventListener('visibilitychange', seen);
 	return stop;
+}
+
+/** The browser's bar (R1-f6): each of app.html's theme-color tags, light and dark, carries both of its values; it takes
+ * `data-curtain` while the curtain is down and `data-page` once it lifts. A tag with no such value is left as it is. */
+export function swapTheme(metas: Iterable<Pick<HTMLMetaElement, 'dataset' | 'content'>>, down: boolean): void {
+	for (const meta of metas) {
+		const value = down ? meta.dataset.curtain : meta.dataset.page;
+		if (value) meta.content = value;
+	}
 }
 
 /** A motion token's value from the page's styles, when the browser can run it; else the next token, else a plain
@@ -373,7 +393,10 @@ export function browserCurtainEnv(): CurtainEnv {
 				setTimeout(done, ms);
 			}),
 		later: timer,
-		stayed: (back, ms) => watchStay(window, document, timer, back, ms)
+		stayed: (back, ms) => watchStay(window, document, timer, back, ms),
+		theme: (down) => {
+			swapTheme(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'), down);
+		}
 	};
 }
 
@@ -446,6 +469,8 @@ export class Curtain {
 	#watches: (() => void)[] = [];
 	/** At the press, what puts the page back as it was if the browser does not leave. */
 	#restore: (() => void) | undefined;
+	/** At the press, the sign-in box held faded under the curtain; a release brings it back as the curtain fades. */
+	#boxHold: Animation | undefined;
 	/** Back from Google: whether the page has taken a token whose `state` was this tab's (F3). */
 	#returning = false;
 	#accepted = false;
@@ -724,7 +749,7 @@ export class Curtain {
 				return;
 			}
 			const smooth = this.#env.ease('mo-smooth');
-			this.#animate(
+			this.#boxHold = this.#animate(
 				'doorBox',
 				[
 					{ opacity: 1, transform: 'none' },
@@ -794,7 +819,8 @@ export class Curtain {
 	/** The hand-off stops (1c): a refusal, a cancel at Google's page, a nonce that fails, or the page restored by the
 	 * browser's Back button. The travelling dot fades and the mark's own dot fades back into its place, the G, the line
 	 * and the words go (150 ms, nothing travels), then the curtain fades (320 ms) onto the page under it, which is
-	 * already as it should be. Does nothing unless the curtain is handing. */
+	 * already as it should be: at the press, the sign-in box rises back (380 ms, as a2's) as the fade starts, so the
+	 * curtain never fades onto a door with no box (R1-f2). Does nothing unless the curtain is handing. */
 	release(): Promise<void> {
 		this.#moving = this.#moving.then(async () => {
 			const el = this.#env.el();
@@ -813,6 +839,7 @@ export class Curtain {
 			}
 			this.#env.root().classList.remove(CURTAINED);
 			this.#inert(false);
+			this.#boxBack(reduced);
 			await this.#play(el, [{ opacity: 1 }, { opacity: 0 }], reduced ? STILL_MS : FADE_MS, 'linear');
 			this.#reset(el);
 		});
@@ -829,9 +856,10 @@ export class Curtain {
 		this.#env.root().classList.add(HANDING);
 		el.dataset.mode = 'google';
 		el.dataset.ring = 'empty';
-		el.setAttribute('aria-busy', 'true');
+		this.#env.page()?.setAttribute('aria-busy', 'true');
 		this.#t0 = this.#since;
-		this.say(BACK);
+		// app.html already paints these words: they become the line's text with no cross-fade, so nothing blinks (R1-f4)
+		this.#put(BACK);
 		this.#sub(BACK_SUB);
 		this.#inert(true);
 		this.#arm(Math.max(0, this.#t0 + HAND_CAP_MS - this.#env.now()));
@@ -848,6 +876,18 @@ export class Curtain {
 			this.say(STILL_CHECKING);
 			this.#sub(this.#accepted ? SLOW_SUB : SLOW_UNSURE_SUB);
 		});
+	}
+
+	/** At the press, the sign-in box was held faded: the hold goes and the box rises back as the curtain fades (a2's
+	 * rise), or under Reduce Motion simply stands, so the curtain never fades onto a door with no box (R1-f2). */
+	#boxBack(reduced: boolean): void {
+		const hold = this.#boxHold;
+		this.#boxHold = undefined;
+		if (!hold) return;
+		hold.cancel();
+		this.#held = this.#held.filter((run) => run !== hold);
+		if (!reduced)
+			this.#animate('doorBox', UP, { duration: BOX_MS, easing: this.#env.ease('mo-smooth'), fill: 'backwards' });
 	}
 
 	/** The hand-off's cap (F2): `ms` from now, it is released, the page put back first at the press. */
@@ -942,10 +982,12 @@ export class Curtain {
 		void this.#pace('shell');
 	}
 
-	/** The curtain comes down: shown, busy, and the page's reveal held. */
+	/** The curtain comes down: shown, the page under it busy (never the curtain: a busy live region may hold back what
+	 * it says, R1-f5), the browser's bar navy, and the page's reveal held. */
 	#cover(el: HTMLElement): void {
 		el.hidden = false;
-		el.setAttribute('aria-busy', 'true');
+		this.#env.page()?.setAttribute('aria-busy', 'true');
+		this.#env.theme(true);
 		this.#env.root().classList.add(CURTAINED);
 		this.#down = true;
 		this.#since = this.#env.now();
@@ -983,6 +1025,12 @@ export class Curtain {
 			easing: this.#env.ease('mo-smooth'),
 			fill: 'backwards'
 		});
+	}
+
+	/** The status line's words, set with no cross-fade: where the curtain already paints them. */
+	#put(line: string): void {
+		const out = this.#env.line();
+		if (out) out.textContent = line;
 	}
 
 	/** The line under the status: its words, shown. */
@@ -1136,7 +1184,8 @@ export class Curtain {
 	 * gone. */
 	#reset(el: HTMLElement): void {
 		el.hidden = true;
-		el.removeAttribute('aria-busy');
+		this.#env.page()?.removeAttribute('aria-busy');
+		this.#env.theme(false);
 		delete el.dataset.mode;
 		delete el.dataset.ring;
 		delete el.dataset.phase;
@@ -1144,6 +1193,7 @@ export class Curtain {
 		this.#env.part('done')?.setAttribute('hidden', '');
 		this.#env.part('sub')?.setAttribute('hidden', '');
 		for (const run of this.#held.splice(0)) run.cancel();
+		this.#boxHold = undefined;
 		this.#creep?.cancel();
 		this.#creep = undefined;
 		this.#disarm();

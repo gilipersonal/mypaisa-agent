@@ -28,6 +28,8 @@ web/
       cards/            the chat cards' envelope (MA-174 owns the schema)
       styles/           DS v1's tokens.css and motion.css, held equal to docs/design/ds-v1/ by a test; fonts.css,
                         the @font-face rules for static/fonts/ (scripts/fonts.py, MA-340: nothing from Google)
+  static/
+    curtain.js          marks the first paint and flags /auth/google for the painted curtain (MA-435)
 ```
 
 ## The rules
@@ -109,16 +111,18 @@ it), `aria-busy` while busy and never `disabled`. A press fetches the api's nonc
 `sessionStorage` entry, `mp.google-return` (`{v: 1, state, purpose, back, claim?, at}`; never a key or text the web
 gate's stub canary refuses), and goes to `https://accounts.google.com/o/oauth2/v2/auth` with `response_type=id_token`,
 the nonce, the `state` and, on a claim, `login_hint`; the claim token never goes into Google's address
-(`#lib/auth/google.ts`). `src/routes/auth/google/+page.svelte` clears the fragment with `history.replaceState` before
-anything else, reads and deletes the entry, refuses a missing, broken or 10-minute-old entry or a `state` that is not
-the entry's, takes `#error=` as a cancel, and hands the token over in memory, taken once by `takeGoogleReturn()`; `back`
-is followed only when it is a path with exactly one leading `/`. `vite.config.ts`'s CSP is held by
-`#lib/auth/csp.test.ts` and by the web gate's `style-src` check, which allows no host; going to Google is a top-level
-navigation, which the CSP does not govern. Google Identity Services, its script, frames and stylesheet, and its button
-with a "Sign in as" line naming the account went with MA-426. Fonts stay self-hosted (MA-340). The Google client needs
-the authorised redirect URI `<origin>/auth/google` (auth-design §10 C). Passkeys go through `@simplewebauthn/browser`
-(`#lib/auth/passkey.ts`); a browser without WebAuthn hides the passkey button, with no error. The service worker never
-caches a cross-origin request.
+(`#lib/auth/google.ts`). Since MA-435, `web/src/app.html` paints the hand-off's curtain and a first-party head script,
+`web/static/curtain.js`, runs before the route's first act; curtain.js reads only `location.pathname` (held by the
+`curtain.test.ts` cases that give it a `location` which throws on any other key); then the route clears the fragment
+with `history.replaceState` before anything else of its own. The route then reads and deletes the entry, refuses a
+missing, broken or 10-minute-old entry or a `state` that is not the entry's, takes `#error=` as a cancel, and hands the
+token over in memory, taken once by `takeGoogleReturn()`; `back` is followed only when it is a path with exactly one
+leading `/`. `vite.config.ts`'s CSP is held by `#lib/auth/csp.test.ts` and by the web gate's `style-src` check, which
+allows no host; going to Google is a top-level navigation, which the CSP does not govern. Google Identity Services, its
+script, frames and stylesheet, and its button with a "Sign in as" line naming the account went with MA-426. Fonts stay
+self-hosted (MA-340). The Google client needs the authorised redirect URI `<origin>/auth/google` (auth-design §10 C).
+Passkeys go through `@simplewebauthn/browser` (`#lib/auth/passkey.ts`); a browser without WebAuthn hides the passkey
+button, with no error. The service worker never caches a cross-origin request.
 
 **Where Home's and Assets' figures come from (MA-388, MA-217, MA-411, MA-185).** Every finished screen loads from the
 database (Arun, 11 Dec 2026: "in future everything should load from DB for the screens completed"). Home and Assets

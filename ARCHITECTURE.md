@@ -2023,7 +2023,11 @@ streamed words fade in as they arrive; a red alert's mark pulses once.
 MyPaisa's own mark moves only when it works: it arrives once when the app
 opens, its dot makes one lap when MyPaisa starts on a message, and it swells
 once with a ring when a change is saved (MA-360; Arun, 25 Nov 2026, MA-355
-d 1a). Haptics:
+d 1a); in the web app, at the press of Google sign-in its dot runs to Google's G
+and back while MyPaisa checks, past 4 s settling into a slow breath every 2.4 s,
+at most 12, and on a hard refresh the mark draws itself and flies to the
+sidebar's mark as the navy gathers into Home's hero (Arun, 17 Dec 2026, MA-435
+1c and 2a). Haptics:
 success on Saved, a warning on a refusal, selection on chips, segments and
 scrubbing, a light impact on Send. Nothing loops forever, and under Reduce
 Motion every movement becomes a short cross-fade or lands at once. The web app
@@ -2402,7 +2406,9 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   MyPaisa's own Google button sends the browser to Google's sign-in page and
   back to `/auth/google`, which hands the ID token to the page in memory; no
   Google script, frame or style is on the page, and the CSP names no Google
-  host (Arun, 14 Dec 2026, MA-426: "Our button, redirect"). The api keeps its own
+  host (Arun, 14 Dec 2026, MA-426: "Our button, redirect"). The press hands
+  off on the curtain (Arun, 17 Dec 2026, MA-435 pick 1c): it comes over before
+  Google's page and is painted again on the return. Since MA-435, `web/src/app.html` paints the hand-off's curtain and a first-party head script, `web/static/curtain.js`, runs before the route's first act; curtain.js reads only `location.pathname` (held by the `curtain.test.ts` cases that give it a `location` which throws on any other key); then the route clears the fragment with `history.replaceState` before anything else of its own. The api keeps its own
   opaque session, `__Host-mp_session`, and no Cognito token ever reaches the
   browser: the cookie is `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`,
   lasting 30 days at most and ending after 7 days unused. The web app and the

@@ -74,3 +74,11 @@ calls as I recommend"):
   offline one), once. Built in `web/src/lib/auth/signout.ts` and `SignInPage.svelte`.
 
 Still open, on MA-432: whether a failed sign-out should retry on its own.
+
+## Superseded in part (MA-435)
+
+Arun picked MA-435's 1c and 2a on 17 Dec 2026 (`docs/design/reviews/MA-435/decision.md`). In a3, signing in
+(`Browser · Signing in, the curtain lifts, A, live · Dark` and `Browser · Signing in, the curtain lifts, A, phone, live · Light`),
+the lift is superseded by 2a's, the navy gathering into Home's hero and the mark flying to the sidebar's mark (on a page
+with no navy hero, as MA-390's 1c does), and, for a Google sign-in, a3's opening is superseded by 1c's hand-off; a3's
+opening stays for a passkey, A's welcome stays, and every other frame of A (a1, a2, a4, a5, a6) stays.

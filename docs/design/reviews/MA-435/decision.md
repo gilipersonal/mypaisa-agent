@@ -3,8 +3,9 @@
 ## The request
 
 Arun, 17 Dec 2026: "During google sign in, it Singing in ... I need better animation for that....", and "Also for the
-splash screen on force reload I need better motion graphics animation effect.. show me options". The round started
-without plan-sync's start check: the global rule asks it once, at the end of the work.
+splash screen on force reload I need better motion graphics animation effect.. show me options". The story was not
+checked against Jira and Confluence before it started (plan-sync's start check was not asked); plan-sync ran at the
+end, on Arun's yes of 18 Dec 2026.
 
 What is there today:
 
@@ -75,26 +76,33 @@ they redraw.
 ## Found while drawing
 
 - `Web v5 · Splash and loading 1c.dc.html`: its "Home to Assets" frames show What we own as £512,330 while its own parts
-  add to £691,694.
+  add to £691,694. **Filed** as MA-437 (18 Dec 2026, from the review's R1-c5).
 - `Web v5 · Sign out and the curtain A.dc.html`: a3's caption says the navy spreads from the left half, but it animates a
-  260 ms fade; its phone frame hardcodes the mark's travel scale (0.645, measured 0.774).
+  260 ms fade; its phone frame hardcodes the mark's travel scale (0.645, measured 0.774). **Not resolved and not
+  filed:** for a Google sign-in a3's opening is superseded by 1c's hand-off, but it stays for a passkey, so the caption
+  and the scale still stand on board A.
 - `web/src/routes/+layout.svelte` puts "Checking it's you" on the painted curtain for a door route, which covers the
-  return from Google, against A's settled call of no "Checking it's you" after a sign-in.
+  return from Google, against A's settled call of no "Checking it's you" after a sign-in. **Resolved** at the build:
+  the curtain says "Opening MyPaisa", then "Reading Home's figures", with no "Checking it's you" (settled 18 Dec 2026,
+  below).
 - `curtain.ts` counts its 4 s cap from `afterNavigate`, not from the first paint, so a real cap can land near 4.5 s.
+  **Resolved** at the build: the cap now counts from the first paint, which `web/static/curtain.js` marks.
 - The splash curtain in `app.html` draws the compact coin with no orbit, where `docs/mark.svg` has one; every splash
-  option adds the orbit.
+  option adds the orbit. **Resolved** at the build: the orbit is added to `app.html`'s mark.
 
 ## The pick
 
 **1c** for the Google wait and **2a** for the splash, picked by Arun on 17 Dec 2026 (one answer each, in the round's
 question). Their boards, `app-v1/Web v5 · Signing in with Google 1c.dc.html` and
 `app-v1/Web v5 · Splash in motion 2a.dc.html`, are the spec from now on. They supersede the hard-refresh frames of
-`Web v5 · Splash and loading 1c` (MA-390) and the sign-in lift of `Web v5 · Sign out and the curtain A` (MA-432); the
-other frames of both stay.
+`Web v5 · Splash and loading 1c` (MA-390), all but `Browser · Hard refresh, offline, phone · Dark`, and the sign-in
+lift of `Web v5 · Sign out and the curtain A` (MA-432) with, for a Google sign-in, a3's opening, which 1c's hand-off
+replaces; a3's opening stays for a passkey, A's welcome stays, and every other frame of both stays. MA-390's and
+MA-432's decision records and trace rows name the frames.
 
 How the two meet: 1c's return from Google ends in A's welcome, and the lift after it becomes 2a's, the navy shrinking
-into Home's hero card and the mark flying to the sidebar's mark (or the curtain lifting as A's on a page with no navy
-hero). 2a adds no token; 1c adds `--mo-breath` (2400 ms), which goes into `ds-v1/motion.css` and its copies.
+into Home's hero card and the mark flying to the sidebar's mark (or the curtain lifting as MA-390's 1c does on a page with
+no navy hero). 2a adds no token; 1c adds `--mo-breath` (2400 ms), which goes into `ds-v1/motion.css` and its copies.
 
 States the build carries that the boards name but do not draw frame by frame: a cancel at Google's page, a nonce that
 fails, and the browser's Back button from Google's page each lift 1c's early curtain back onto the sign-in page as it
@@ -105,7 +113,7 @@ was.
 The build differed from board 2a in three places. Arun settled all three as built on 18 Dec 2026 ("Yes", to "Settle
 the build's calls as built, then sync, scan, raise the PR and merge?"), and board 2a was changed to match:
 
-- **A page with no navy hero** (the chat, Audit, Activity) lifts as 1c does on a refresh, the whole navy rising like a
+- **A page with no navy hero** (the chat, Audit, Activity) lifts as MA-390's 1c does on a refresh, the whole navy rising like a
   blind in 560 ms, at every width; the board had gathered it into the sidebar mark's coin.
 - **The words on a refresh** are "Opening MyPaisa", then "Reading Home's figures", with no "Checking it's you" between
   them, as MA-432 already settled after a sign-in.
@@ -114,3 +122,20 @@ the build's calls as built, then sync, scan, raise the PR and merge?"), and boar
 Two smaller differences the build carries and the boards do not draw frame by frame: under Reduce Motion the return
 from Google draws the dot half-way from the first paint, and the passkey offer after a first Google sign-in gets the
 hand-off's fade.
+
+## Calls made after the pick, put to Arun (18 Dec 2026)
+
+The security fixes and the build made these calls in the owner's place after the pick. Each is put to Arun as a
+question; none is settled here.
+
+- **Board 1c's words.** "MyPaisa is checking Google's answer." for the first 0 to 0.7 s; "Google has said yes" only
+  after a checked return; and, when no return was checked, the slow line "Taking longer than usual. MyPaisa carries on
+  by itself." Board 1c was changed to match.
+- **The press put back while the browser is still going:** after 15 s with no `pagehide`, on Stop or Esc, when the page
+  is shown again, and at the 35 s cap.
+- **Under Reduce Motion** the return's dot is drawn half-way from the first paint.
+- **The passkey offer** after a first Google sign-in gets the hand-off's fade.
+- **The claim page's hand-off.** The claim page's Continue with Google now hands off on 1c's curtain, and no board draws
+  the claim page's hand-off. MA-416 owns the claim page.
+
+Left to MA-436: focus after a put-back hand-off returns to the pressed button.

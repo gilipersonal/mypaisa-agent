@@ -82,6 +82,7 @@ import {
 	WORDS_OUT_MS,
 	measureGather,
 	settled,
+	swapTheme,
 	timer,
 	tokenEase,
 	watchStay,
@@ -118,6 +119,8 @@ function env(
 ) {
 	let clock = 0;
 	const log: Played[] = [];
+	// every animation's start and every cancel, in the order they happened (the fake clock does not move in a fade)
+	const events: string[] = [];
 	const said: { at: number; text: string }[] = [];
 	const steps: { at: number; step: string }[] = [];
 	function fake(who: string) {
@@ -127,6 +130,8 @@ function env(
 			attrs: {} as Record<string, string>,
 			textContent: '',
 			cancelled: 0,
+			/** The clock at each cancel of an animation on this element. */
+			cancelledAt: [] as number[],
 			setAttribute(k: string, v: string) {
 				this.attrs[k] = v;
 			},
@@ -134,6 +139,7 @@ function env(
 				Reflect.deleteProperty(this.attrs, k);
 			},
 			animate(frames: Keyframe[], o: KeyframeAnimationOptions) {
+				events.push(`start ${who} ${String(o.duration)}`);
 				log.push({
 					who,
 					frames,
@@ -148,6 +154,8 @@ function env(
 					finished: Promise.resolve(),
 					cancel: () => {
 						node.cancelled += 1;
+						node.cancelledAt.push(clock);
+						events.push(`cancel ${who}`);
 					}
 				};
 			}
@@ -194,6 +202,8 @@ function env(
 	const stays: { ms: number; back: () => void; off: boolean }[] = [];
 	// every line the sub says, in order
 	const subs: string[] = [];
+	// the browser's bar: true when it took the curtain's navy, false when the page's own (R1-f6)
+	const themes: { at: number; down: boolean }[] = [];
 	const e: CurtainEnv = {
 		el: () => el as unknown as HTMLElement,
 		line: () => line as unknown as HTMLElement,
@@ -237,6 +247,9 @@ function env(
 			return () => {
 				w.off = true;
 			};
+		},
+		theme: (down) => {
+			themes.push({ at: clock, down });
 		}
 	};
 	const sub = part('sub');
@@ -265,6 +278,8 @@ function env(
 		timers,
 		stays,
 		subs,
+		themes,
+		events,
 		/** Every watch still armed, its time come. */
 		fire: () => {
 			for (const t of timers.filter((w) => !w.off)) t.fn();
@@ -357,13 +372,14 @@ describe('MA-390 AC2: signing in and out happen behind the curtain', () => {
 		await c.fall('Signed out safely');
 		expect(c.down).toBe(true);
 		expect(t.el.hidden).toBe(false);
-		expect(t.el.attrs['aria-busy']).toBe('true');
+		expect(t.page.attrs['aria-busy']).toBe('true');
+		expect(t.el.attrs['aria-busy']).toBeUndefined();
 		expect(t.line.textContent).toBe('Signed out safely');
 		expect(t.played().at(-1)?.ms).toBe(FALL_MS);
 		expect(t.classes.has(CURTAINED)).toBe(true);
 		t.tick(MIN_MS);
 		await c.lift();
-		expect(t.el.attrs['aria-busy']).toBeUndefined();
+		expect(t.page.attrs['aria-busy']).toBeUndefined();
 	});
 
 	it('falls with a cross-fade under Reduce Motion, from the step it is given', async () => {
@@ -1035,7 +1051,8 @@ describe('MA-435 AC2: the press of Google’s button brings the hand-off at once
 		expect(t.el.dataset).toMatchObject({ mode: 'google', phase: 'away', ring: 'empty' });
 		expect(t.classes.has(HANDING)).toBe(true);
 		expect(t.classes.has(CURTAINED)).toBe(true);
-		expect(t.el.attrs['aria-busy']).toBe('true');
+		expect(t.page.attrs['aria-busy']).toBe('true');
+		expect(t.el.attrs['aria-busy']).toBeUndefined();
 		expect(t.line.textContent).toBe(GOING);
 		expect(t.part('sub')?.textContent).toBe(GOING_SUB);
 		expect(t.part('sub')?.attrs.hidden).toBeUndefined();
@@ -1149,7 +1166,8 @@ describe('MA-435 AC2: back from Google, the painted hand-off stays down to the a
 		expect(c.down).toBe(true);
 		expect(t.el.dataset).toMatchObject({ mode: 'google', ring: 'empty' });
 		expect(t.classes.has(HANDING)).toBe(true);
-		expect(t.el.attrs['aria-busy']).toBe('true');
+		expect(t.page.attrs['aria-busy']).toBe('true');
+		expect(t.el.attrs['aria-busy']).toBeUndefined();
 		expect(t.said.map((s) => s.text).slice(0, 2)).toEqual([BACK, CHECKING]);
 		expect(t.waits[0]).toBe(BACK_WORDS_AT);
 	});
@@ -1399,6 +1417,215 @@ describe('MA-435 AC4: the hand-off never stays beyond its wait (F2)', () => {
 	});
 });
 
+describe('MA-435 AC4: a put-back brings the sign-in box back as the curtain fades, never after it (R1-f2)', () => {
+	const rise = [
+		{ opacity: 0, transform: 'translateY(8px)' },
+		{ opacity: 1, transform: 'none' }
+	];
+
+	/** Pressed, then put back by `how`; what the box and the curtain did, in order. */
+	async function putBack(how: (c: Curtain, t: ReturnType<typeof env>) => Promise<void>, reduced = false) {
+		const t = env({ hidden: true, reduced });
+		const c = new Curtain(t.e);
+		await c.away(() => undefined);
+		await how(c, t);
+		expect(c.down).toBe(false);
+		return t;
+	}
+
+	const paths: [string, (c: Curtain, t: ReturnType<typeof env>) => Promise<void>][] = [
+		['a nonce that fails, or the Back button (release)', (c) => c.release()],
+		[
+			'the stay watch',
+			async (c, t) => {
+				c.gone();
+				await flush();
+				t.stays[0]?.back();
+				await flush();
+			}
+		],
+		[
+			'the 35 s cap',
+			async (_c, t) => {
+				t.fire();
+				await flush();
+			}
+		]
+	];
+
+	for (const [name, how] of paths)
+		it(`MA-435 AC4: ${name}: the box's hold goes and it rises in 380 ms as the fade starts`, async () => {
+			const t = await putBack(how);
+			const fade = t.played().at(-1);
+			expect(fade).toMatchObject({ frames: [{ opacity: 1 }, { opacity: 0 }], ms: FADE_MS });
+			const box = t.of('doorBox');
+			expect(box[0]).toMatchObject({ ms: BOX_DOWN_MS, fill: 'forwards' }); // held faded at the press
+			expect(box.at(-1)).toMatchObject({
+				frames: rise,
+				ms: BOX_MS,
+				easing: 'ease:mo-smooth',
+				fill: 'backwards',
+				at: fade?.at
+			});
+			// the hold is gone before the fade starts, once only, and the rise starts with it
+			const fadeAt = t.events.lastIndexOf(`start curtain ${String(FADE_MS)}`);
+			expect(t.events.indexOf('cancel doorBox')).toBeGreaterThan(-1);
+			expect(t.events.indexOf('cancel doorBox')).toBeLessThan(fadeAt);
+			expect(t.events.lastIndexOf(`start doorBox ${String(BOX_MS)}`)).toBeLessThan(fadeAt);
+			expect(t.part('doorBox')?.cancelled).toBe(1);
+		});
+
+	it('MA-435 AC4: under Reduce Motion nothing held the box, so nothing rises', async () => {
+		const t = await putBack((c) => c.release(), true);
+		expect(t.of('doorBox')).toEqual([]);
+	});
+
+	it('MA-435 AC4: back from Google no box was held, so a refusal raises none', async () => {
+		const t = env({ handing: true });
+		const c = new Curtain(t.e);
+		await c.release();
+		expect(t.of('doorBox')).toEqual([]);
+	});
+});
+
+describe('MA-435 AC2: back from Google the painted words become text without a blink (R1-f4)', () => {
+	it('MA-435 AC2: “Back from Google” is put in as the line’s text with no cross-fade; later words still cross-fade', async () => {
+		const t = env({ handing: true, frozen: true });
+		new Curtain(t.e);
+		await flush();
+		expect(t.line.textContent).toBe(BACK);
+		expect(t.said).toEqual([{ at: 0, text: BACK }]);
+		expect(t.of('line')).toEqual([]);
+		const u = env({ handing: true });
+		new Curtain(u.e);
+		await flush();
+		expect(u.said.map((x) => x.text).slice(0, 2)).toEqual([BACK, CHECKING]);
+		// every change after it cross-fades in 150 ms; only the painted words come in unfaded
+		expect(u.of('line').length).toBeGreaterThan(0);
+		expect(u.of('line')).toHaveLength(u.said.length - 1);
+		expect(u.of('line').every((p) => p.ms === STILL_MS)).toBe(true);
+	});
+});
+
+describe('MA-435 AC2: the curtain, a live region, is never busy; the page under it is (R1-f5)', () => {
+	const covers: [string, (t: ReturnType<typeof env>) => Promise<Curtain>][] = [
+		[
+			'the press of Google’s button',
+			async (t) => {
+				const c = new Curtain(t.e);
+				await c.away();
+				return c;
+			}
+		],
+		[
+			'back from Google',
+			(t) => {
+				t.e.handing = () => true;
+				t.el.hidden = false;
+				return Promise.resolve(new Curtain(t.e));
+			}
+		],
+		[
+			'a sign-out',
+			async (t) => {
+				const c = new Curtain(t.e);
+				await c.fall('Signing out…');
+				return c;
+			}
+		],
+		[
+			'a sign-in',
+			async (t) => {
+				const c = new Curtain(t.e);
+				await c.arrive('Welcome back');
+				return c;
+			}
+		]
+	];
+	for (const [name, cover] of covers)
+		it(`MA-435 AC2: ${name}: the page is busy while the curtain covers it, never the curtain, and neither once it lifts`, async () => {
+			const t = env({ hidden: true });
+			const c = await cover(t);
+			expect(c.down).toBe(true);
+			expect(t.el.attrs['aria-busy']).toBeUndefined();
+			expect(t.page.attrs['aria-busy']).toBe('true');
+			if (c.handing) await c.release();
+			else {
+				t.tick(DONE_HOLD_MS);
+				await c.lift();
+			}
+			expect(c.down).toBe(false);
+			expect(t.el.attrs['aria-busy']).toBeUndefined();
+			expect(t.page.attrs['aria-busy']).toBeUndefined();
+		});
+});
+
+describe('MA-435 AC3: while the curtain is down the browser’s bar is its navy, and the page’s own once it lifts (R1-f6)', () => {
+	it('MA-435 AC3: a hard refresh starts navy (app.html) and the lift gives the bar back to the page', async () => {
+		const t = env();
+		const c = new Curtain(t.e);
+		expect(t.themes).toEqual([]);
+		await c.lift();
+		expect(t.themes.map((x) => x.down)).toEqual([false]);
+	});
+
+	it('MA-435 AC3: the press of Google’s button turns it navy as the curtain comes over; a put-back gives it back', async () => {
+		const t = env({ hidden: true });
+		const c = new Curtain(t.e);
+		await c.away();
+		expect(t.themes).toEqual([{ at: PRESS_AT, down: true }]);
+		await c.release();
+		expect(t.themes.map((x) => x.down)).toEqual([true, false]);
+	});
+
+	it('MA-435 AC3: a sign-out and a sign-in turn it navy as they cover the page, and back as they lift', async () => {
+		const t = env({ hidden: true });
+		const c = new Curtain(t.e);
+		await c.fall('Signing out…');
+		expect(t.themes.map((x) => x.down)).toEqual([true]);
+		t.tick(DONE_HOLD_MS);
+		await c.lift();
+		await c.arrive('Welcome back');
+		await c.lift();
+		expect(t.themes.map((x) => x.down)).toEqual([true, false, true, false]);
+	});
+});
+
+describe('MA-435 AC3: swapTheme, the browser’s bar from app.html’s two theme-color tags (R1-f6)', () => {
+	it('MA-435 AC3: down, each tag takes its curtain navy; up, the page’s own colour; a tag with neither is left alone', () => {
+		const tag = (curtain?: string, page?: string) => ({
+			content: 'as painted',
+			dataset: { ...(curtain ? { curtain } : {}), ...(page ? { page } : {}) } as DOMStringMap
+		});
+		const light = tag('#13213A', '#F6F4F1');
+		const dark = tag('#1A2944', '#0A0F18');
+		const other = tag();
+		swapTheme([light, dark, other], false);
+		expect([light.content, dark.content, other.content]).toEqual(['#F6F4F1', '#0A0F18', 'as painted']);
+		swapTheme([light, dark, other], true);
+		expect([light.content, dark.content, other.content]).toEqual(['#13213A', '#1A2944', 'as painted']);
+	});
+});
+
+describe('MA-435 AC2: with no page under it and no status line, the hand-off still covers and lets go', () => {
+	it('MA-435 AC2: back from Google and at the press, nothing is asked of a page or a line that is not there', async () => {
+		const t = env({ handing: true });
+		t.e.page = () => null;
+		t.e.line = () => null;
+		const c = new Curtain(t.e);
+		expect(c.handing).toBe(true);
+		await c.release();
+		expect(c.down).toBe(false);
+		const u = env({ hidden: true });
+		u.e.page = () => null;
+		const d = new Curtain(u.e);
+		await d.away();
+		expect(d.handing).toBe(true);
+		await d.release();
+		expect(d.down).toBe(false);
+	});
+});
+
 describe('MA-435 AC4: watchStay, whether the browser left for Google (F2)', () => {
 	class Doc extends EventTarget {
 		visibilityState: DocumentVisibilityState = 'visible';
@@ -1420,7 +1647,7 @@ describe('MA-435 AC4: watchStay, whether the browser left for Google (F2)', () =
 		return { win, doc, stop, back: () => back };
 	}
 
-	it('MA-435 AC4: still shown 5 s on with no pagehide (Stop, Esc), it calls back once', () => {
+	it('MA-435 AC4: still shown 15 s on with no pagehide (Stop, Esc, or no answer yet on a slow line), it calls back once', () => {
 		const w = watch();
 		vi.advanceTimersByTime(STAYED_MS - 1);
 		expect(w.back()).toBe(0);
@@ -1502,6 +1729,63 @@ describe('MA-435 AC2: while the hand-off covers it, the page under the curtain i
 	});
 });
 
+/** The leaf rules of a style sheet (inside @media too), each with where it starts; comments dropped. */
+function cssRules(css: string): { selector: string; body: string; at: number }[] {
+	const text = css.replace(/\/\*[\s\S]*?\*\//g, (c) => ' '.repeat(c.length));
+	return [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+		.map((m) => ({ selector: (m[1] ?? '').trim(), body: m[2] ?? '', at: m.index }))
+		.filter((r) => !r.selector.startsWith('@') && !/^(from|to|[\d.]+%)(\s*,|$)/.test(r.selector));
+}
+
+/** A selector list split at its top-level commas. */
+function selectors(list: string): string[] {
+	const out: string[] = [];
+	let depth = 0;
+	let from = 0;
+	for (let i = 0; i < list.length; i += 1) {
+		const ch = list[i];
+		if (ch === '(') depth += 1;
+		else if (ch === ')') depth -= 1;
+		else if (ch === ',' && depth === 0) {
+			out.push(list.slice(from, i).trim());
+			from = i + 1;
+		}
+	}
+	out.push(list.slice(from).trim());
+	return out.filter(Boolean);
+}
+
+/** A selector's specificity [ids, classes, types] as Selectors 4 counts it: :is() and :not() take their most specific
+ * argument, :where() counts nothing. Enough for app.html's own selectors. */
+function specificity(selector: string): [number, number, number] {
+	const total: [number, number, number] = [0, 0, 0];
+	let rest = selector;
+	const fn = /:(is|not|where)\(([^()]*)\)/;
+	for (let m = fn.exec(rest); m; m = fn.exec(rest)) {
+		if (m[1] !== 'where') {
+			const best = selectors(m[2] ?? '')
+				.map(specificity)
+				.reduce<[number, number, number]>((a, b) => (weight3(b) > weight3(a) ? b : a), [0, 0, 0]);
+			total[0] += best[0];
+			total[1] += best[1];
+			total[2] += best[2];
+		}
+		rest = `${rest.slice(0, m.index)} ${rest.slice(m.index + m[0].length)}`;
+	}
+	const pseudoElements = rest.match(/::[\w-]+/g) ?? [];
+	rest = rest.replace(/::[\w-]+/g, ' ');
+	total[0] += (rest.match(/#[\w-]+/g) ?? []).length;
+	total[1] += (rest.match(/\.[\w-]+|\[[^\]]*\]|:[\w-]+/g) ?? []).length;
+	total[2] += (rest.match(/(^|[\s>+~])[a-zA-Z][\w-]*/g) ?? []).length + pseudoElements.length;
+	return total;
+}
+
+const weight3 = ([a, b, c]: [number, number, number]) => a * 1e6 + b * 1e3 + c;
+const weight = (selector: string) => weight3(specificity(selector));
+
+/** Whether a selector names a class as a class of its own (`.mpc-t`, never `.mpc-txt`). */
+const names = (selector: string, cls: string) => new RegExp(`${cls.replace('.', '\\.')}(?![\\w-])`).test(selector);
+
 describe('MA-435 AC1: the painted curtain, the painted script, the manifest and the token follow the boards', () => {
 	const read = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8');
 	const html = read('../../../app.html');
@@ -1514,15 +1798,83 @@ describe('MA-435 AC1: the painted curtain, the painted script, the manifest and 
 		expect(html.match(/<path\s+pathLength="1"/g)).toHaveLength(3);
 	});
 
-	it('MA-435 AC4: the drawing and the hand-off move only where motion is allowed, and are held whole from the home screen', () => {
+	it('MA-435 AC4: the drawing and the hand-off move only where motion is allowed', () => {
 		const motion = style.indexOf('@media (prefers-reduced-motion: no-preference)');
 		for (const name of ['mpc-w ', 'mpc-dot ', 'mpc-settle ', 'mpc-creep ', 'mpc-breath ']) {
 			const at = style.indexOf(`animation: ${name}`);
 			expect(at, name).toBeGreaterThan(motion);
 		}
-		expect(style).toMatch(/@media \(display-mode: standalone\) \{[^@]*\.mpc \.mpc-orb,[^@]*animation: none;/);
 		expect(style).not.toMatch(/infinite/);
 		expect(style).toContain('animation: mpc-breath var(--mo-breath, 2.4s) ease-in-out 12;');
+	});
+
+	it('MA-435 AC4: from the home screen the mark is held whole: the hold outranks every drawing rule, and the ring still fills (R1-f1)', () => {
+		// web/scripts/curtain-check.js proves it in Chromium; this guard needs no browser, and fails on the old rule
+		const rules = cssRules(style);
+		const media = style.indexOf('@media (display-mode: standalone)');
+		expect(media).toBeGreaterThan(0);
+		const hold = rules.filter((r) => r.at > media);
+		expect(hold).toHaveLength(1);
+		const [over] = hold;
+		expect(over?.body).toMatch(/(^|[\s;])animation: none;/);
+		const drawn = ['.mpc-orb', '.mpc-coin', '.mpc-pound', '.mpc-dot', '.mpc-t'];
+		const drawing = rules.filter(
+			(r) => r !== over && /(^|[\s;])animation:/.test(r.body) && drawn.some((c) => names(r.selector, c))
+		);
+		// the drawing animates each of the five, and the hold names each
+		for (const c of drawn) {
+			expect(
+				drawing.some((r) => names(r.selector, c)),
+				c
+			).toBe(true);
+			expect(names(over?.selector ?? '', c), c).toBe(true);
+		}
+		expect(names(over?.selector ?? '', '.mpc-f')).toBe(false);
+		const weakest = Math.min(...selectors(over?.selector ?? '').map(weight));
+		for (const r of drawing)
+			for (const sel of selectors(r.selector))
+				expect(weight(sel), `${sel} against ${over?.selector ?? ''}`).toBeLessThan(weakest);
+	});
+
+	it('MA-435 AC4: the specificity guard bites: the old hold loses to the drawing, and :is() counts its most specific argument', () => {
+		expect(specificity('.mpc .mpc-orb')).toEqual([0, 2, 0]);
+		expect(specificity(':root:not(.mp-g) .mpc:not([data-mode]) .mpc-orb')).toEqual([0, 5, 0]);
+		expect(specificity(':root:not(.mp-g) .mpc:not([data-mode]) .mpc-pound path + path + path')).toEqual([0, 5, 3]);
+		expect(specificity('#mp-curtain :is(.mpc-orb, .mpc-pound path)')).toEqual([1, 1, 1]);
+		expect(specificity('.mp-g .mpc:not([data-mode]) .mpc-line::before')).toEqual([0, 4, 1]);
+		expect(weight('.mpc .mpc-orb')).toBeLessThan(weight(':root:not(.mp-g) .mpc:not([data-mode]) .mpc-orb'));
+	});
+
+	it('MA-435 AC2: on Google’s way back the launch’s words are hidden from a screen reader too, so only the painted ones are heard (R1-f4)', () => {
+		// web/scripts/curtain-check.js reads Chromium's accessibility tree for it
+		const rules = cssRules(style);
+		const line = rules.find((r) => r.selector === '.mp-g .mpc:not([data-mode]) .mpc-line');
+		const painted = rules.find((r) => r.selector === '.mp-g .mpc:not([data-mode]) .mpc-line::before');
+		expect(line?.body).toMatch(/visibility: hidden;/);
+		expect(painted?.body).toMatch(/visibility: visible;/);
+		expect(painted?.body).toContain(`content: '${BACK}';`);
+	});
+
+	it('MA-435 AC3: the browser’s bar starts on the curtain’s navy, and each scheme names the page’s own colour to go back to (R1-f6)', () => {
+		const metas = [...html.matchAll(/<meta\s+name="theme-color"([^>]*)\/>/g)].map((m) => m[1] ?? '');
+		expect(metas).toHaveLength(2);
+		const attr = (meta: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(meta)?.[1]?.toLowerCase();
+		const want = {
+			'(prefers-color-scheme: light)': { curtain: '#13213a', page: '#f6f4f1' },
+			'(prefers-color-scheme: dark)': { curtain: '#1a2944', page: '#0a0f18' }
+		};
+		for (const meta of metas) {
+			const media = attr(meta, 'media') as keyof typeof want;
+			expect(want[media], media).toBeDefined();
+			expect(attr(meta, 'content')).toBe(want[media].curtain);
+			expect(attr(meta, 'data-curtain')).toBe(want[media].curtain);
+			expect(attr(meta, 'data-page')).toBe(want[media].page);
+		}
+		// the navies are the curtain's own, the page colours the document's
+		expect(style).toMatch(/\.mpc-bg \{[^}]*background: #13213a;/);
+		expect(style).toMatch(/html:not\(\.t-light\) \.mpc-bg \{[^}]*background: #1a2944;/);
+		expect(style).toMatch(/html \{[^}]*background: #f6f4f1;/);
+		expect(style).toMatch(/html:not\(\.t-light\) \{[^}]*background: #0a0f18;/);
 	});
 
 	it('MA-435 AC3: the navy is its own layer behind the mark, so the lift can gather it alone', () => {
@@ -1656,7 +2008,8 @@ describe('MA-435 AC1: the painted curtain, the painted script, the manifest and 
 			STOP_MS: 150,
 			RELEASE_AT: 240
 		});
-		expect({ HAND_CAP_MS, STAYED_MS }).toEqual({ HAND_CAP_MS: 35_000, STAYED_MS: 5000 });
+		expect({ HAND_CAP_MS, STAYED_MS }).toEqual({ HAND_CAP_MS: 35_000, STAYED_MS: 15_000 });
+		expect(STAYED_MS).toBeLessThan(HAND_CAP_MS);
 		expect(BACK_SUB).toBe('MyPaisa is checking Google’s answer.');
 		expect(CHECKING_SUB).toBe('Google has said yes. MyPaisa is checking its answer.');
 		expect(SLOW_SUB).toBe('Taking longer than usual. Google has said yes; MyPaisa carries on by itself.');

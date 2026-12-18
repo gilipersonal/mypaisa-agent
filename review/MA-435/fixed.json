@@ -1,0 +1,38 @@
+[
+ {
+  "id": "r1-f1",
+  "finding": "The home-screen hold on the painted splash (display-mode: standalone) lost to the drawing rules' specificity, so the mark still drew itself when opened from the home screen.",
+  "fix": "The hold is scoped under #mp-curtain (1,1,x), beating every class-only drawing rule; only the ring's fill runs.",
+  "check": {
+   "type": "cmd",
+   "run": "node web/scripts/curtain-check.js"
+  }
+ },
+ {
+  "id": "r1-f2",
+  "finding": "A put-back hand-off (failed nonce, stay watch, Back button, 35 s cap) faded the curtain onto a door with no sign-in box, which popped in after the fade.",
+  "fix": "release() cancels the box's hold and starts its rise together with the curtain's fade.",
+  "check": {
+   "type": "cmd",
+   "run": "corepack pnpm@12.16.1 --dir web exec vitest run src/lib/components/shell/curtain.test.ts -t 'R1-f2'"
+  }
+ },
+ {
+  "id": "r1-b3",
+  "finding": "MA-390's and MA-432's rows and decision records did not say which of their frames MA-435 supersedes.",
+  "fix": "Both rows' notes and both decision records name the superseded frames and what stays (a3's opening for a passkey, A's welcome).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-435/checks.py supersession"
+  }
+ },
+ {
+  "id": "r1-c2",
+  "finding": "auth-design, web/CLAUDE.md and ARCHITECTURE still said the Google return page clears the fragment before anything else renders or loads, which curtain.js and the painted curtain now precede.",
+  "fix": "One sentence carried into every record of the guard: curtain.js (reads only location.pathname) runs before the route's first act, then the route clears the fragment.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-435/checks.py fragment"
+  }
+ }
+]
