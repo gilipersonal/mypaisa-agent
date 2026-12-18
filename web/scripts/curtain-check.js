@@ -14,10 +14,12 @@
 //
 // Prints a line per check, then PASS or FAIL; exits 0 on PASS, 1 on a failed check, 2 when it cannot run, and never
 // runs longer than 60 s. It starts no server, reads no network and installs nothing: the page is set from the file's
-// text, in the Chromium of the first Playwright here whose browser is installed, the web app's own (@playwright/test),
-// else the repo tooling's (scripts/node_modules/playwright-core).
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// text, in Chromium. It tries the web app's own Playwright first, @playwright/test from web/node_modules (what CI's
+// Review tooling job installs, with its Chromium); if that or its browser is missing, the laptop's fallback, the repo
+// tooling's scripts/node_modules/playwright-core. If neither launches it fails closed (exit 2), naming both and the
+// command that installs the first one's browser.
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const LIMIT_MS = 60_000;
 const DRAWING = ['mpc-dot', 'mpc-fill', 'mpc-in', 'mpc-settle', 'mpc-w'];
@@ -45,22 +47,36 @@ function painted({ standalone = false, google = false } = {}) {
 	return `<!doctype html><html lang="en-GB"${google ? ' class="mp-g"' : ''}><head>${css}</head><body>${curtain}</body></html>`;
 }
 
-/** The first Playwright whose Chromium is on this machine, launched. */
-async function launch() {
-	const sources = [
-		'@playwright/test',
-		new URL('../../scripts/node_modules/playwright-core/index.mjs', import.meta.url).href
+const INSTALL = 'corepack pnpm@12.16.1 --dir web exec playwright install chromium';
+
+/** Where each Playwright is, in the order tried: the web app's own, then the laptop's fallback. */
+function sources() {
+	const web = fileURLToPath(new URL('../node_modules/@playwright/test/index.mjs', import.meta.url));
+	const tooling = fileURLToPath(new URL('../../scripts/node_modules/playwright-core/index.mjs', import.meta.url));
+	return [
+		{ name: '@playwright/test in web/node_modules', path: web },
+		{ name: 'the fallback, playwright-core in scripts/node_modules', path: tooling }
 	];
+}
+
+/** Chromium from the first Playwright that launches one: the web app's own, else the fallback. */
+async function launch() {
 	const missed = [];
-	for (const source of sources) {
+	for (const { name, path } of sources()) {
+		if (!existsSync(path)) {
+			missed.push(`${name}: not installed (${path})`);
+			continue;
+		}
 		try {
-			const { chromium } = await import(source);
+			const { chromium } = await import(pathToFileURL(path).href);
 			return await chromium.launch({ timeout: 20_000 });
 		} catch (error) {
-			missed.push(`${source}: ${(error instanceof Error ? error.message : String(error)).split('\n')[0]}`);
+			missed.push(`${name}: ${(error instanceof Error ? error.message : String(error)).split('\n')[0]}`);
 		}
 	}
-	throw new Error(`no Chromium to run the check in (${missed.join('; ')})`);
+	throw new Error(
+		`no Chromium to run the check in. Tried ${missed.join('; then ')}. Install the web app's Chromium with: ${INSTALL}`
+	);
 }
 
 /** A fresh tab with motion allowed, the page set; `read` gets the tab and returns what it saw. */

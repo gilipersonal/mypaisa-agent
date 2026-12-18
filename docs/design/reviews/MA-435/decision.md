@@ -75,12 +75,13 @@ they redraw.
 
 ## Found while drawing
 
-- `Web v5 · Splash and loading 1c.dc.html`: its "Home to Assets" frames show What we own as £512,330 while its own parts
-  add to £691,694. **Filed** as MA-437 (18 Dec 2026, from the review's R1-c5).
+- `Web v5 · Splash and loading 1c.dc.html`: its "Home to Assets, 1.6 s, the reveal" frames show What we own as £512,330.
+  **Not a fault:** the board's own caption says What we own counts up there; the live frames show £691,694, the sum of
+  its parts. MA-437, filed on 18 Dec 2026 on this misreading, is put to Arun to retire (review round 2, R2-b1).
 - `Web v5 · Sign out and the curtain A.dc.html`: a3's caption says the navy spreads from the left half, but it animates a
-  260 ms fade; its phone frame hardcodes the mark's travel scale (0.645, measured 0.774). **Not resolved and not
-  filed:** for a Google sign-in a3's opening is superseded by 1c's hand-off, but it stays for a passkey, so the caption
-  and the scale still stand on board A.
+  260 ms fade; its phone frame hardcodes the mark's travel scale (0.645, measured 0.774). **Filed** as MA-439
+  (review round 2, R2-c2): for a Google sign-in a3's opening is superseded by 1c's hand-off, but it stays for a
+  passkey, so the caption and the scale still stand on board A until MA-439.
 - `web/src/routes/+layout.svelte` puts "Checking it's you" on the painted curtain for a door route, which covers the
   return from Google, against A's settled call of no "Checking it's you" after a sign-in. **Resolved** at the build:
   the curtain says "Opening MyPaisa", then "Reading Home's figures", with no "Checking it's you" (settled 18 Dec 2026,

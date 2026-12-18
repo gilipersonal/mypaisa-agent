@@ -14,8 +14,9 @@
   "fix": "release() cancels the box's hold and starts its rise together with the curtain's fade.",
   "check": {
    "type": "cmd",
-   "run": "corepack pnpm@12.16.1 --dir web exec vitest run src/lib/components/shell/curtain.test.ts -t 'R1-f2'"
-  }
+   "run": "bash review/MA-37/check.sh src/lib/components/shell/curtain.test.ts 'R1-f2' 5"
+  },
+  "note": "Round 2 (R2-a3, R2-f2): counted through MA-37's wrapper, which holds the web lock and fails unless exactly 5 tests pass; a -t filter that matches nothing passed before."
  },
  {
   "id": "r1-b3",
@@ -43,6 +44,33 @@
   "check": {
    "type": "cmd",
    "run": "python3 review/MA-435/checks.py settled"
+  }
+ },
+ {
+  "id": "r2-a1",
+  "finding": "The ledger check for r1-f1 (node web/scripts/curtain-check.js) failed in CI's Review tooling job, which installed no Chromium.",
+  "fix": "The Review tooling job installs the web app and its pinned Playwright Chromium before the ledger runs.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-435/checks.py ci"
+  }
+ },
+ {
+  "id": "r2-a2",
+  "finding": "MA-435's manifest test read web/static/manifest.webmanifest, so MA-194's csp-no-manifest case failed on ENOENT before the gate could say 'no manifest.webmanifest'.",
+  "fix": "The test fails with 'no manifest.webmanifest' when the manifest is missing, so MA-194's case holds.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-194/check.sh csp-no-manifest"
+  }
+ },
+ {
+  "id": "r2-c1",
+  "finding": "The threat model's hand-off row still said 5 s and cited stale curtain.ts lines after R1-f3 made it 15 s.",
+  "fix": "The row says 15 s, names the wait after Stop or Esc, and cites curtain.ts by function names.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-435/checks.py threat"
   }
  }
 ]

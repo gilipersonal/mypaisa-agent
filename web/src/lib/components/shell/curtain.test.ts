@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -115,6 +115,8 @@ function env(
 		transforms?: Partial<Record<Part, string>>;
 		/** The clock stands still: no wait ever ends (to see what is said before one does). */
 		frozen?: boolean;
+		/** The curtain's own animations never finish (to see what waits for one to end, R2-f3). */
+		pending?: boolean;
 	} = {}
 ) {
 	let clock = 0;
@@ -151,7 +153,7 @@ function env(
 					at: clock
 				});
 				return {
-					finished: Promise.resolve(),
+					finished: opts.pending && who === 'curtain' ? new Promise<void>(() => undefined) : Promise.resolve(),
 					cancel: () => {
 						node.cancelled += 1;
 						node.cancelledAt.push(clock);
@@ -250,6 +252,7 @@ function env(
 		},
 		theme: (down) => {
 			themes.push({ at: clock, down });
+			events.push(`theme ${String(down)}`);
 		}
 	};
 	const sub = part('sub');
@@ -1591,6 +1594,43 @@ describe('MA-435 AC3: while the curtain is down the browser’s bar is its navy,
 	});
 });
 
+describe('MA-435 AC3: the sign-out’s rise turns the browser’s bar navy only once it covers the page (R2-f3)', () => {
+	it('MA-435 AC3: the bar stays the page’s own while the curtain rises, and turns navy when the rise ends', async () => {
+		const t = env({ hidden: true });
+		const c = new Curtain(t.e);
+		await c.fall('Signing out…');
+		const rise = t.events.indexOf(`start curtain ${String(FALL_MS)}`);
+		expect(rise).toBeGreaterThan(-1);
+		expect(t.events.indexOf('theme true')).toBeGreaterThan(rise);
+		expect(t.themes.map((x) => x.down)).toEqual([true]);
+	});
+
+	it('MA-435 AC3: while the rise has not ended the bar is not navy', async () => {
+		const t = env({ hidden: true, pending: true });
+		const c = new Curtain(t.e);
+		void c.fall('Signing out…');
+		for (let i = 0; i < 20; i += 1) await Promise.resolve();
+		expect(t.events).toContain(`start curtain ${String(FALL_MS)}`);
+		expect(t.themes).toEqual([]);
+	});
+
+	it('MA-435 AC3: the reduced sign-out and the other covers turn it navy as they come down, before their fade', async () => {
+		const reduced = env({ hidden: true, reduced: true, pending: true });
+		void new Curtain(reduced.e).fall('Signing out…');
+		for (let i = 0; i < 20; i += 1) await Promise.resolve();
+		expect(reduced.events.indexOf('theme true')).toBeGreaterThan(-1);
+		expect(reduced.events.indexOf('theme true')).toBeLessThan(
+			reduced.events.indexOf(`start curtain ${String(STILL_MS)}`)
+		);
+		const signIn = env({ hidden: true });
+		await new Curtain(signIn.e).arrive('Welcome back');
+		expect(signIn.events.indexOf('theme true')).toBeGreaterThan(-1);
+		expect(signIn.events.indexOf('theme true')).toBeLessThan(
+			signIn.events.indexOf(`start curtain ${String(ARRIVE_MS)}`)
+		);
+	});
+});
+
 describe('MA-435 AC3: swapTheme, the browser’s bar from app.html’s two theme-color tags (R1-f6)', () => {
 	it('MA-435 AC3: down, each tag takes its curtain navy; up, the page’s own colour; a tag with neither is left alone', () => {
 		const tag = (curtain?: string, page?: string) => ({
@@ -1958,7 +1998,10 @@ describe('MA-435 AC1: the painted curtain, the painted script, the manifest and 
 	});
 
 	it('MA-435 AC3: the home-screen launch is the curtain’s navy, so it never flashes cream', () => {
-		const manifest = JSON.parse(read('../../../../static/manifest.webmanifest')) as { background_color: string };
+		// MA-194's ledger check (csp-no-manifest) deletes the manifest and expects the web gate to say so in these words
+		const path = fileURLToPath(new URL('../../../../static/manifest.webmanifest', import.meta.url));
+		if (!existsSync(path)) throw new Error(`no manifest.webmanifest: ${path} is missing`);
+		const manifest = JSON.parse(readFileSync(path, 'utf8')) as { background_color: string };
 		expect(manifest.background_color).toBe('#13213A');
 	});
 

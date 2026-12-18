@@ -612,7 +612,9 @@ export class Curtain {
 			this.#mode = 'out';
 			el.dataset.mode = 'out';
 			if (!reduced) await this.#env.wait(BEAT_MS);
-			this.#cover(el);
+			// the rise from the foot of the window turns the browser's bar navy only once it covers the page, so the bar
+			// is never navy above a page still light (R2-f3); the reduced fade turns it at once, as the other covers do
+			this.#cover(el, reduced);
 			if (reduced) {
 				await this.#play(el, [{ opacity: 0 }, { opacity: 1 }], STILL_MS, 'linear');
 				return;
@@ -640,6 +642,7 @@ export class Curtain {
 				fill: 'backwards'
 			});
 			await this.#play(el, [{ transform: 'translateY(calc(100% + 8px))' }, { transform: 'none' }], FALL_MS, spring);
+			this.#env.theme(true);
 		});
 		return this.#moving;
 	}
@@ -983,11 +986,12 @@ export class Curtain {
 	}
 
 	/** The curtain comes down: shown, the page under it busy (never the curtain: a busy live region may hold back what
-	 * it says, R1-f5), the browser's bar navy, and the page's reveal held. */
-	#cover(el: HTMLElement): void {
+	 * it says, R1-f5), the browser's bar navy (unless `bar` is false: the sign-out's rise turns it once it covers the
+	 * page, R2-f3), and the page's reveal held. */
+	#cover(el: HTMLElement, bar = true): void {
 		el.hidden = false;
 		this.#env.page()?.setAttribute('aria-busy', 'true');
-		this.#env.theme(true);
+		if (bar) this.#env.theme(true);
 		this.#env.root().classList.add(CURTAINED);
 		this.#down = true;
 		this.#since = this.#env.now();

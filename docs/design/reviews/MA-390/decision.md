@@ -111,8 +111,10 @@ Arun picked MA-432's A on 17 Dec 2026, and it superseded 1c's sign-out and sign-
 `Browser · Hard refresh, 1.3 s, reading Home · Light`, `Browser · Hard refresh, 1.3 s, at 320 · Light`,
 `Browser · Hard refresh, 2.3 s, the curtain lifting · Light`, `Browser · Hard refresh, 2.8 s, one reveal · Light`,
 `Browser · Hard refresh, 4 s and What we owe still reading · Light`, the four
-`Browser · Hard refresh, phone, 0.3 s` to `2.8 s · Dark` frames and `Browser · Hard refresh under Reduce Motion, live · Light`.
+`Browser · Hard refresh, phone, 0.3 s · Dark`, `Browser · Hard refresh, phone, 1.3 s · Dark`,
+`Browser · Hard refresh, phone, 2.3 s · Dark` and `Browser · Hard refresh, phone, 2.8 s · Dark` and `Browser · Hard refresh under Reduce Motion, live · Light`.
 `Browser · Hard refresh, offline, phone · Dark` stays, since 2a draws no offline frame, and so do the frames for moving
 between pages, refetches, each page opening, the chat and the theme change (2a). A page with no navy hero still lifts
-as this 1c does on a refresh (MA-435, settled 18 Dec 2026). The "Home to Assets" frames show What we own as £512,330
-while their own parts add to £691,694: filed as MA-437.
+as this 1c does on a refresh (MA-435, settled 18 Dec 2026). The "Home to Assets, 1.6 s, the reveal" frames show What we own
+part way through its count-up (£512,330), drawn so; the live frames show £691,694, the sum of its parts. MA-437,
+filed on 18 Dec 2026 on a misreading, is put to Arun to retire (MA-435 review round 2, R2-b1).

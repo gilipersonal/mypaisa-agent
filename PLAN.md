@@ -1164,8 +1164,11 @@ arrives from phase 2.
 - **Focus after a put-back hand-off (MA-436):** when a Google press is put
   back without leaving, keyboard focus returns to the pressed button, not the
   page body.
-- **The splash board's Assets figure (MA-437):** the picked splash board's
-  Home to Assets frames show What we own as the sum of their own parts.
+- **The superseded curtain boards (MA-439):** the curtain boards MA-435
+  superseded say so on their canvases, and board A's sign-in caption matches
+  its motion.
+- **The splash board's Assets figure (MA-437):** filed on a misreading (the
+  1.6 s frames show the count-up part way, drawn so); put to Arun to retire.
 - **One count-up (MA-391):** the headline figures count up through one shared
   helper, and Home's generic cards wash a figure a refetch changed.
 - **The second check (MA-76):** a fresh Sign in with Apple or passkey under

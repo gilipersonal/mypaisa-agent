@@ -1,10 +1,13 @@
 <script lang="ts">
 	// Google's way back (MA-426; auth-design §3.1 step 4, §3.2 step 5): `/auth/google#id_token=…&state=…`, or
-	// `#error=…&state=…` after a cancel. Drawn without the app's shell, for anyone, asking the api nothing (guard.ts). Its
-	// first act, before anything else renders or loads: the fragment is read and taken out of the address bar and the
-	// history, then this tab's entry is read and deleted (#lib/auth/google.ts). A good token goes to the page it came from
-	// in memory only; a cancel goes back as that page was; a return that does not hold goes to the sign-in page's
-	// refusal. Nothing is drawn here but the door's ground, under the curtain.
+	// `#error=…&state=…` after a cancel. Drawn without the app's shell, for anyone, asking the api nothing (guard.ts).
+	// Since MA-435, `web/src/app.html` paints the hand-off's curtain and a first-party head script, `web/static/curtain.js`,
+	// runs before the route's first act; curtain.js reads only `location.pathname` (held by the `curtain.test.ts` cases
+	// that give it a `location` which throws on any other key); then the route clears the fragment with
+	// `history.replaceState` before anything else of its own. Then this tab's entry is read and deleted
+	// (#lib/auth/google.ts). A good token goes to the page it came from in memory only; a cancel goes back as that page
+	// was; a return that does not hold goes to the sign-in page's refusal. Nothing is drawn here but the door's ground,
+	// under the curtain.
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { landFromGoogle } from '#lib/auth/google.ts';
