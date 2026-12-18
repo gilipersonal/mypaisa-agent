@@ -38,26 +38,47 @@ SUPERSEDED_432 = [
 ]
 
 
+HEDGE = r"may (be )?supersede|to be decided|kept in full|keeps every one|not yet superseded"
+
+
+def _span(text: str, start: str, end: str) -> str:
+    i = text.find(start)
+    if i < 0:
+        return ""
+    j = text.find(end, i + len(start))
+    return text[i:] if j < 0 else text[i:j]
+
+
 def supersession() -> list[str]:
-    """r1-b3, tightened in round 2 (R2-a4): every superseded frame is named by its title in both records, and what stays."""
+    """r1-b3, tightened in rounds 2 and 3 (R2-a4, R3-a1): inside each record's supersession span (the notes from
+    'Superseded in part by MA-435', the decision's 'Superseded in part' section), every superseded frame is named by its
+    title and said to be superseded, with no hedge, and what stays is tied to its own title. The round-1 refusals stay
+    (lesson 22)."""
     bad = []
     rows = {r["key"]: r for r in json.loads((ROOT / "docs/trace.json").read_text())["items"]}
     for key, frames in (("MA-390", SUPERSEDED_390), ("MA-432", SUPERSEDED_432)):
-        records = {f"{key}'s trace notes": rows[key].get("notes", ""),
-                   f"{key}'s decision.md": (ROOT / f"docs/design/reviews/{key}/decision.md").read_text()}
-        for where, text in records.items():
-            flat = " ".join(text.split())
-            if "MA-435" not in flat:
-                bad.append(f"{where} does not name MA-435")
-            bad += [f"{where} does not name the superseded frame {f!r}" for f in frames if f not in flat]
-            if key == "MA-390" and not re.search(re.escape(STAYS_390) + r"[^.]{0,30}stays", flat):
+        notes = " ".join(rows[key].get("notes", "").split())
+        decision = " ".join((ROOT / f"docs/design/reviews/{key}/decision.md").read_text().split())
+        spans = {f"{key}'s trace notes": _span(notes, "Superseded in part by MA-435", " Settled:"),
+                 f"{key}'s decision.md": _span(decision, "## Superseded in part (", " ## ")}
+        for where, span in spans.items():
+            if not span or "MA-435" not in span:
+                bad.append(f"{where} has no supersession span naming MA-435")
+                continue
+            if not re.search(r"supersede[sd]", span):
+                bad.append(f"{where} does not say the frames are superseded")
+            if re.search(HEDGE, span, re.I):
+                bad.append(f"{where} hedges the supersession")
+            bad += [f"{where} does not name the superseded frame {f!r}" for f in frames if f not in span]
+            if key == "MA-390" and not re.search(re.escape(STAYS_390) + r"['`]?,? stays", span):
                 bad.append(f"{where} does not say {STAYS_390!r} stays")
-            if key == "MA-432" and not re.search(r"a3's opening stays for a passkey", flat):
+            if key == "MA-432" and "a3's opening stays for a passkey" not in span:
                 bad.append(f"{where} does not say a3's opening stays for a passkey")
     return bad
 
 
-OLD = (r"first act,? before anything", r"before anything else (renders|loads|runs)", r"clears? (it|the fragment) first",
+OLD = (r"first act,? before anything", r"before anything (else )?(renders|loads|runs)", r"before any script",
+       r"(clears?|takes?) (it|the fragment|its fragment) first",
        r"nothing[^.]{0,40}runs before", r"before it renders or loads")
 NEW = "runs before the route's first act"
 FILES = ("docs/backend/auth-design.md", "web/CLAUDE.md", "ARCHITECTURE.md", "docs/security/threat-model.md",
@@ -65,13 +86,19 @@ FILES = ("docs/backend/auth-design.md", "web/CLAUDE.md", "ARCHITECTURE.md", "doc
 
 
 def fragment() -> list[str]:
-    """r1-c2, widened in round 2 (R2-a5): every phrasing of the old order is refused, and every record carries the new one."""
+    """r1-c2, widened in rounds 2 and 3 (R2-a5, R3-a3): every phrasing of the old order is refused, in the records and
+    anywhere in web/src, and every named record carries the new one."""
     bad = []
     for f in FILES:
         text = " ".join((ROOT / f).read_text().split()).lower()  # across line breaks (lesson 2), in any case
         bad += [f"{f} still says the old order ({o!r})" for o in OLD if re.search(o, text)]
         if NEW.lower() not in text:
             bad.append(f"{f} does not carry the shared sentence ({NEW!r})")
+    for f in sorted((ROOT / "web/src").rglob("*")):
+        if f.suffix in (".ts", ".svelte", ".js", ".html") and f.is_file() and ".test." not in f.name:
+            text = " ".join(f.read_text().split()).lower()
+            if "fragment" in text:
+                bad += [f"{f.relative_to(ROOT)} still says the old order ({o!r})" for o in OLD if re.search(o, text)]
     return bad
 
 
@@ -110,37 +137,52 @@ def ci() -> list[str]:
 
 
 def threat() -> list[str]:
-    """R2-c1: the threat model's hand-off row says what the code does: 15 s, the Stop wait, and no stale curtain.ts line."""
-    text = " ".join((ROOT / "docs/security/threat-model.md").read_text().split())
-    row = next((r for r in text.split(" | D | ") if r.startswith("The hand-off cover left over a door page")), "")
-    bad = [] if row else ["the threat model has no 'hand-off cover' row"]
-    if row:
-        if "15 s after it was sent" not in row or "slower than 15 s" not in row:
-            bad.append("the hand-off row does not say 15 s")
-        if re.search(r"\b5 s after it was sent|slower than 5 s", row):
-            bad.append("the hand-off row still says 5 s")
-        if "Stop or Esc" not in row:
-            bad.append("the hand-off row does not name the wait after Stop or Esc")
-        if re.search(r"curtain\.ts:\d", row):
-            bad.append("the hand-off row cites curtain.ts by a line number")
+    """r2-c1, narrowed in round 3 (R3-a4): the threat model's one hand-off row says what the code does."""
+    line = next((l for l in (ROOT / "docs/security/threat-model.md").read_text().splitlines()
+                 if l.startswith("| D | The hand-off cover left over a door page")), "")
+    if not line:
+        return ["the threat model has no 'hand-off cover' row"]
+    bad = []
+    if "15 s after it was sent" not in line or "slower than 15 s" not in line:
+        bad.append("the hand-off row does not say 15 s")
+    if re.search(r"\b5 s after it was sent|slower than 5 s", line):
+        bad.append("the hand-off row still says 5 s")
+    if "Stop or Esc" not in line:
+        bad.append("the hand-off row does not name the wait after Stop or Esc")
+    if re.search(r"curtain\.ts:\d", line):
+        bad.append("the hand-off row cites curtain.ts by a line number")
     return bad
 
 
 def round2() -> list[str]:
-    """o2: Arun's round-2 answers are in the records: MA-437 retired (out of the phases, PLAN and the roadmap, kept in
-    others with the retired label), and the slow press settled as built."""
+    """o2, widened in round 3 (R3-a2): Arun's round-2 answers are in every record: MA-437 retired (out of the phases,
+    PLAN and the roadmap, kept in others with the retired label; every record that named it says retired), and the slow
+    press settled as built, in the notes and the decision."""
     bad = []
     t = json.loads((ROOT / "docs/trace.json").read_text())
-    if any(r["key"] == "MA-437" for r in t["items"]):
+    rows = {r["key"]: r for r in t["items"]}
+    if "MA-437" in rows:
         bad.append("MA-437 is still a row in the phases")
     other = next((r for r in t["others"] if r["key"] == "MA-437"), None)
     if not other or "retired" not in other.get("labels", []) or other.get("status") != "Done":
         bad.append("MA-437 is not in others, Done, with the retired label")
     if "MA-437" in (ROOT / "PLAN.md").read_text() or "MA-437" in (ROOT / "docs/roadmap.json").read_text():
         bad.append("MA-437 is still in PLAN.md or the roadmap")
-    notes = next(r for r in t["items"] if r["key"] == "MA-435")["notes"]
-    if "Settled: A design call for Arun (R2-f4), as built" not in notes:
+    records = {"MA-390's notes": rows["MA-390"]["notes"], "MA-435's notes": rows["MA-435"]["notes"],
+               "MA-390's decision.md": (ROOT / "docs/design/reviews/MA-390/decision.md").read_text(),
+               "MA-435's decision.md": (ROOT / "docs/design/reviews/MA-435/decision.md").read_text()}
+    for where, text in records.items():
+        flat = " ".join(text.split())
+        if "put to Arun to retire" in flat:
+            bad.append(f"{where} still says MA-437 is put to Arun")
+        if re.search(r"[Ff]iled(\*\*)? as MA-437(?!.{0,200}retired)", flat):
+            bad.append(f"{where} says MA-437 is filed without saying it was retired")
+        if not re.search(r"(retired by Arun|Arun retired it)", flat):
+            bad.append(f"{where} does not say Arun retired MA-437")
+    if "Settled: keep the slow press still (R2-f4), as built" not in rows["MA-435"]["notes"]:
         bad.append("MA-435's notes carry no Settled: line for the slow press")
+    if "The slow press** (R2-f4)" not in records["MA-435's decision.md"]:
+        bad.append("MA-435's decision.md has no settled entry for the slow press")
     return bad
 
 

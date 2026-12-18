@@ -1165,8 +1165,8 @@ arrives from phase 2.
   back without leaving, keyboard focus returns to the pressed button, not the
   page body.
 - **The superseded curtain boards (MA-439):** the curtain boards MA-435
-  superseded say so on their canvases, and board A's sign-in caption matches
-  its motion.
+  superseded say so on their canvases, and board A's sign-in caption and its
+  phone frame's travel scale match the motion.
 - **One count-up (MA-391):** the headline figures count up through one shared
   helper, and Home's generic cards wash a figure a refetch changed.
 - **The second check (MA-76):** a fresh Sign in with Apple or passkey under

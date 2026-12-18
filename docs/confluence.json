@@ -97,9 +97,9 @@
   "phase-01": {
    "id": "327939",
    "title": "Phase 1 · Talk: sign in and chat with the agent at every door",
-   "version": 71,
-   "sha256": "438aa9b8108a4f79979c9adfc051f9e5b936c9b2bf719da38f83e63fe56a885b",
-   "source_sha256": "438aa9b8108a4f79979c9adfc051f9e5b936c9b2bf719da38f83e63fe56a885b",
+   "version": 72,
+   "sha256": "ffdd57ba21c8d013f9557fd8e40b52fcf331eafc6f5e8eb1e08c52a8141ea0c1",
+   "source_sha256": "ffdd57ba21c8d013f9557fd8e40b52fcf331eafc6f5e8eb1e08c52a8141ea0c1",
    "readback_sha256": "7a9a72845b433d9d61a4c537cbac60a53b90fb8ac0e7b42102079736f9af6150",
    "readback_source_sha256": "b886bbe28c9115eb4f8aa76f254be5887563fc21a975adb725ae09a629271550",
    "readback_ok": true,
@@ -297,9 +297,9 @@
   "screens-shell": {
    "id": "295002",
    "title": "Screens · Shell, chat and sign-in",
-   "version": 32,
-   "sha256": "6c6b9f881dab967a7e2c42dc8d4a414f3e61bd5aa32f15d0ab03d717ae43114e",
-   "source_sha256": "6c6b9f881dab967a7e2c42dc8d4a414f3e61bd5aa32f15d0ab03d717ae43114e",
+   "version": 33,
+   "sha256": "",
+   "source_sha256": "",
    "readback_sha256": "21d5305e68cf0289a3c0c5c9baa253c9985bc659652833f774326d26e94934e7",
    "readback_source_sha256": "ae4a35340f4f39ac0d6097d41bb7e67a25e32677ddce3a175fe65877de07ce5c",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 108,
-   "sha256": "137eb3ccc765ce1a8787ab6bc97286878763dbd3eafeb003f1062c3a56f1b582",
-   "source_sha256": "137eb3ccc765ce1a8787ab6bc97286878763dbd3eafeb003f1062c3a56f1b582",
+   "version": 109,
+   "sha256": "",
+   "source_sha256": "",
    "readback_sha256": "f32b7fef0bbcc9f663586818ef6ad82dad012055fa4f6ead619bc549726d70f4",
    "readback_source_sha256": "7afe1c853085a13fd5549b8980aff02370d5447f190ba463f61de250c5086f2f",
    "readback_ok": true,
@@ -2917,9 +2917,9 @@
   },
   "phase-01-web-2.jpg": {
    "page": "phase-01",
-   "media": "32dd9bcd-ada1-41a0-b1f2-7a91c9a24e27",
+   "media": "f74a5b4c-933a-47af-a24a-3f7422f51e59",
    "collection": "contentId-327939",
-   "source": "e648b2202f76633bacb5bf3b9bf09e7d3a72a0409e75bf12d0db4fb66f584bf8"
+   "source": "4973e4d697b7b06fabef69033cbd7488d34265a69aece264dc997c0cd0437bc8"
   },
   "screens-shell-web-v5-signing-in-with-google-1c.jpg": {
    "page": "screens-shell",
@@ -2938,7 +2938,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "b495c770f352498ca25c376359f227d36bf0ae7f9faa4a422bc8843fa410b4ca"
+   "sha256": "b849d3909c182c3ccd0e1ceeafb4edfb34793f8c84a1d5664dcb372182747a09"
   }
  }
 }

@@ -1,8 +1,8 @@
 {
  "story": "MA-435",
- "rounds": 2,
- "reviewed_sha": "1f8dc016",
- "status": "round 2 fixed; R2-b1 and R2-f4 settled by Arun (18 Dec 2026)",
+ "rounds": 3,
+ "reviewed_sha": "45c8bc08",
+ "status": "round 3: R3-a1 and R3-a2 fixed; R3-f1 being fixed",
  "history": [
   {
    "round": 1,
@@ -368,6 +368,114 @@
     }
    ],
    "next_round": "Round 3 on round 2's fixes only: git diff 1f8dc016..HEAD and its joins, on Arun's yes, after he answers R2-b1 (retire MA-437) and R2-f4 (a slow press)."
+  },
+  {
+   "round": 3,
+   "reviewed_sha": "45c8bc08",
+   "range": "1f8dc016..45c8bc08 (round 2's fixes and their joins)",
+   "review_approval": "Yes (Arun, 18 Dec 2026, to: Shall I retire MA-437, keep the slow press still, publish the remaining pages, run round 3 on round 2's fixes and merge if it's clean, or merge now with no further review?)",
+   "gate_results": [
+    {
+     "command": "bash scripts/web_gates.sh --offline",
+     "result": "PASS: 2286 tests on three clocks"
+    },
+    {
+     "command": "python3 scripts/review_regress.py MA-435",
+     "result": "PASS: 9 of 9"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "python3 scripts/review_regress.py --every",
+     "reason": "Its integration checks reach DynamoDB Local on 127.0.0.1:8000, which serves the owner's own database on the laptop; CI runs it (run 50274938914: MA-435's 9 pass; the reds are Confluence pages awaiting publish)"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R3-a1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-435/checks.py:41",
+     "evidence": "supersession passed with the records hedged ('may supersede'), the section renamed 'Kept in full', or the offline frame said to go; it dropped round 1's refusal (lesson 22).",
+     "status": "fixed",
+     "ledger": "r1-b3"
+    },
+    {
+     "id": "R3-a2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "review/MA-435/checks.py:129",
+     "evidence": "round2 passed with MA-390's and MA-435's records back to 'filed as MA-437' or 'put to Arun to retire', and with no slow-press entry in decision.md.",
+     "status": "fixed",
+     "ledger": "o2"
+    },
+    {
+     "id": "R3-a3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/src/lib/auth/guard.ts:5",
+     "evidence": "guard.ts said Google's return takes its fragment before anything loads; fragment's patterns missed 'before anything loads'.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-a4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-435/checks.py:115",
+     "evidence": "threat read 9,335 characters past the hand-off row.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-b1",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:15456",
+     "evidence": "MA-439 did not cite board A's phone frame or name the travel scale.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-b2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:15435",
+     "evidence": "The slow-press Settled line was not worded on the question as put.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-c1",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2026",
+     "evidence": "ARCHITECTURE had the press breathe past 4 s; only the return does.",
+     "status": "fixed"
+    },
+    {
+     "id": "R3-f1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "review/MA-194/check.sh:62",
+     "evidence": "MA-194's csp-no-manifest case passes on the MA-435 test's words, so it no longer proves the build step's manifest check (shown with the check removed in a copy).",
+     "status": "open"
+    },
+    {
+     "id": "R3-f2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/shell/curtain.ts:645",
+     "evidence": "At sign-out the bar turns navy about 346 ms after the rise covers the window.",
+     "status": "open"
+    }
+   ],
+   "next_round": "Round 4 on round 3's fixes only: git diff 45c8bc08..HEAD and its joins, on Arun's yes."
   }
  ]
 }

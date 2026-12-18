@@ -2024,8 +2024,9 @@ MyPaisa's own mark moves only when it works: it arrives once when the app
 opens, its dot makes one lap when MyPaisa starts on a message, and it swells
 once with a ring when a change is saved (MA-360; Arun, 25 Nov 2026, MA-355
 d 1a); in the web app, at the press of Google sign-in its dot runs to Google's G
-and back while MyPaisa checks, past 4 s settling into a slow breath every 2.4 s,
-at most 12, and on a hard refresh the mark draws itself and flies to the
+and rests there until Google's page arrives or the press is put back at 15 s,
+and back from Google it comes home while MyPaisa checks, past 4 s settling into
+a slow breath every 2.4 s, at most 12; on a hard refresh the mark draws itself and flies to the
 sidebar's mark as the navy gathers into Home's hero (Arun, 17 Dec 2026, MA-435
 1c and 2a). Haptics:
 success on Saved, a warning on a refusal, selection on chips, segments and
