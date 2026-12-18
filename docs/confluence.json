@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 164,
-   "sha256": "594452fdd7871172fd001ad7efc3fad1712567552c2a374de033bd9202a744de",
-   "source_sha256": "594452fdd7871172fd001ad7efc3fad1712567552c2a374de033bd9202a744de",
+   "version": 165,
+   "sha256": "97bc80d8b4490a1c1f395bc377a32db338b20d279aa52a6b383482a2833024f8",
+   "source_sha256": "97bc80d8b4490a1c1f395bc377a32db338b20d279aa52a6b383482a2833024f8",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 116,
-   "sha256": "d075980ac36baa617c705079c8a7eb87a799466e2dd0a0a57ee762ed18084369",
-   "source_sha256": "d075980ac36baa617c705079c8a7eb87a799466e2dd0a0a57ee762ed18084369",
+   "version": 117,
+   "sha256": "b52169464855c9d211a13751a1413557229e6c54e8b3363a894aff1489021e28",
+   "source_sha256": "b52169464855c9d211a13751a1413557229e6c54e8b3363a894aff1489021e28",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -97,9 +97,9 @@
   "phase-01": {
    "id": "327939",
    "title": "Phase 1 · Talk: sign in and chat with the agent at every door",
-   "version": 69,
-   "sha256": "ed7456c2f94b5df281b070cfa2ea0341d87edb0643a4b1cfa5c6c788cc490b57",
-   "source_sha256": "ed7456c2f94b5df281b070cfa2ea0341d87edb0643a4b1cfa5c6c788cc490b57",
+   "version": 70,
+   "sha256": "f3e3fcf029b787ea1f9f9ad58fabdf364ac9c7007518b9a7c7195ff7cb46f128",
+   "source_sha256": "f3e3fcf029b787ea1f9f9ad58fabdf364ac9c7007518b9a7c7195ff7cb46f128",
    "readback_sha256": "7a9a72845b433d9d61a4c537cbac60a53b90fb8ac0e7b42102079736f9af6150",
    "readback_source_sha256": "b886bbe28c9115eb4f8aa76f254be5887563fc21a975adb725ae09a629271550",
    "readback_ok": true,
@@ -298,8 +298,8 @@
    "id": "295002",
    "title": "Screens · Shell, chat and sign-in",
    "version": 31,
-   "sha256": "10448295a4bcca9853f04a91fd59d6a29f0e74bf053d1cfc6fa1fd2edb690767",
-   "source_sha256": "10448295a4bcca9853f04a91fd59d6a29f0e74bf053d1cfc6fa1fd2edb690767",
+   "sha256": "bcdfe51dfd761a2f631ad9165542fba50d480e821292c2521b7fe5bf01e3cdc2",
+   "source_sha256": "bcdfe51dfd761a2f631ad9165542fba50d480e821292c2521b7fe5bf01e3cdc2",
    "readback_sha256": "21d5305e68cf0289a3c0c5c9baa253c9985bc659652833f774326d26e94934e7",
    "readback_source_sha256": "ae4a35340f4f39ac0d6097d41bb7e67a25e32677ddce3a175fe65877de07ce5c",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 105,
-   "sha256": "7cb8770046827114d9772b85ad57bffe9eae8bdb72c7bf0309cdf0a5d0bb1767",
-   "source_sha256": "7cb8770046827114d9772b85ad57bffe9eae8bdb72c7bf0309cdf0a5d0bb1767",
+   "version": 106,
+   "sha256": "ad773a1cc79b1dca83443e8a0501a0e93b63e73736b9ab27fa33ded084529181",
+   "source_sha256": "ad773a1cc79b1dca83443e8a0501a0e93b63e73736b9ab27fa33ded084529181",
    "readback_sha256": "f32b7fef0bbcc9f663586818ef6ad82dad012055fa4f6ead619bc549726d70f4",
    "readback_source_sha256": "7afe1c853085a13fd5549b8980aff02370d5447f190ba463f61de250c5086f2f",
    "readback_ok": true,
@@ -2938,7 +2938,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "a99eb0af0cf6cb6375e7e6bf2d70a9fb3b4b79ba315ad54bdfefa22c0af75dde"
+   "sha256": "f955aa16d47f1abc5c0bd8f134a20b20ae2930cea05257d3e14922c3611ad575"
   }
  }
 }
