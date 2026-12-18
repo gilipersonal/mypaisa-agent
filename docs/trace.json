@@ -15440,6 +15440,7 @@
         "8.4"
       ],
       "ui": false,
+      "design": "none",
       "code": [],
       "notes": "Filed 18 Dec 2026 from MA-435's security fixes: the page under the hand-off curtain is inert, so a press put back without leaving for Google (stayed visible, shown again, the 35 s cap) ends with focus on body. No new screen: the fix returns focus to the pressed button. Estimate 0 (a small fix beside MA-435's code)."
     },
