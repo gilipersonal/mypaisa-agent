@@ -191,13 +191,16 @@ function parts(returned: GoogleReturn | undefined, routes: Record<string, Answer
 	};
 }
 
-/** The page's words, with its markup gone. */
-const words = (html: string) =>
-	html
-		.replace(/<!--[\s\S]*?-->/g, '')
-		.replace(/<[^>]+>/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim();
+/** The page's words, with its markup gone. Stripped until nothing changes, then any stray `<` or `>` dropped, so no
+ * fragment of a comment or tag survives (CodeQL, incomplete multi-character sanitization). */
+const words = (html: string) => {
+	let text = html;
+	for (let before = ''; before !== text;) {
+		before = text;
+		text = text.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, ' ');
+	}
+	return text.replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim();
+};
 
 const CONFIG: Answer = () => json(200, { providers: ['google'], google_client_id: 'web.apps' });
 const CONFIG_PASSKEY: Answer = () => json(200, { providers: ['google', 'passkey'], google_client_id: 'web.apps' });
