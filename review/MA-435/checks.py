@@ -3,6 +3,7 @@
 
     python3 review/MA-435/checks.py supersession   # r1-b3: MA-390's and MA-432's rows and decisions name what MA-435 supersedes
     python3 review/MA-435/checks.py fragment       # r1-c2: no record still says the Google return page clears the fragment first
+    python3 review/MA-435/checks.py settled        # o1: Arun's settling of R1-b1 and R1-b2 is in every record
 """
 import json
 import sys
@@ -42,8 +43,21 @@ def fragment() -> list[str]:
     return bad
 
 
+def settled() -> list[str]:
+    bad = []
+    rows = {r["key"]: r for r in json.loads((ROOT / "docs/trace.json").read_text())["items"]}
+    if "Settled: Calls made after the pick" not in rows["MA-435"]["notes"]:
+        bad.append("MA-435's notes carry no Settled: line for the calls made after the pick")
+    if "claim page" not in rows["MA-416"]["notes"] or "MA-435" not in rows["MA-416"]["notes"]:
+        bad.append("MA-416's notes do not name the claim page's hand-off")
+    text = (ROOT / "docs/design/reviews/MA-435/decision.md").read_text()
+    if "settled as built (18 Dec 2026)" not in text or "none is settled here" in text:
+        bad.append("decision.md does not record the calls as settled")
+    return bad
+
+
 def main(argv: list[str]) -> int:
-    checks = {"supersession": supersession, "fragment": fragment}
+    checks = {"supersession": supersession, "fragment": fragment, "settled": settled}
     if len(argv) != 2 or argv[1] not in checks:
         print(__doc__)
         return 2

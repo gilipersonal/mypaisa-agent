@@ -34,5 +34,15 @@
    "type": "cmd",
    "run": "python3 review/MA-435/checks.py fragment"
   }
+ },
+ {
+  "id": "o1",
+  "finding": "R1-b1 and R1-b2: the claim page's hand-off and the calls made after the pick were never put to Arun.",
+  "fix": "Arun settled both as built on 18 Dec 2026; MA-435's notes carry the Settled: line, MA-416's notes name the claim page's hand-off, and decision.md records the answer.",
+  "decision": "Arun, 18 Dec 2026: \"Yes\" to settling both calls as built",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-435/checks.py settled"
+  }
  }
 ]

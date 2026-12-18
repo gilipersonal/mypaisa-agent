@@ -2,7 +2,7 @@
  "story": "MA-435",
  "rounds": 1,
  "reviewed_sha": "4500d2c4",
- "status": "round 1 fixed except R1-b1 and R1-b2, which wait for Arun's word",
+ "status": "round 1 fixed; R1-b1 and R1-b2 settled by Arun as built (18 Dec 2026)",
  "history": [
   {
    "round": 1,
@@ -95,7 +95,8 @@
      "lane": "b",
      "anchor": "docs/trace.json:15322",
      "evidence": "The claim page's Continue with Google hands off on 1c's curtain, but no board draws the claim page's hand-off (rule 4).",
-     "status": "open"
+     "status": "fixed",
+     "ledger": "o1"
     },
     {
      "id": "R1-b2",
@@ -104,7 +105,8 @@
      "lane": "b, c",
      "anchor": "docs/trace.json:15427",
      "evidence": "Calls made after the pick (board 1c's words, the unchecked slow line, the put-back paths, the Reduce Motion dot, the passkey fade) were never put to Arun (lesson 57); also R1-c1.",
-     "status": "open"
+     "status": "fixed",
+     "ledger": "o1"
     },
     {
      "id": "R1-b3",

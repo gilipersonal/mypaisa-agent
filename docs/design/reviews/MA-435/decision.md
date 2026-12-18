@@ -123,10 +123,13 @@ Two smaller differences the build carries and the boards do not draw frame by fr
 from Google draws the dot half-way from the first paint, and the passkey offer after a first Google sign-in gets the
 hand-off's fade.
 
-## Calls made after the pick, put to Arun (18 Dec 2026)
+## Calls made after the pick, settled as built (18 Dec 2026)
 
-The security fixes and the build made these calls in the owner's place after the pick. Each is put to Arun as a
-question; none is settled here.
+The security fixes and the build made these calls in the owner's place after the pick. They were put to Arun on
+18 Dec 2026, and he settled every one as built ("Yes", to "Should I settle both calls as built, publish the 27 pages,
+run round 2 on round 1's fixes and merge if it's clean, or merge now with no further review?"). The claim page's
+hand-off is 1c's picture on the claim page: the same curtain, the dot to Google's G and back, then the claim's own
+outcomes.
 
 - **Board 1c's words.** "MyPaisa is checking Google's answer." for the first 0 to 0.7 s; "Google has said yes" only
   after a checked return; and, when no return was checked, the slow line "Taking longer than usual. MyPaisa carries on
