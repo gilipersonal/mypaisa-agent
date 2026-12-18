@@ -82,5 +82,14 @@
    "type": "cmd",
    "run": "python3 review/MA-435/checks.py round2"
   }
+ },
+ {
+  "id": "r3-f1",
+  "finding": "MA-194's csp-no-manifest case passed on MA-435's test words, so it no longer proved the build step's manifest check (it passed with that check removed).",
+  "fix": "web_gates.sh holds the build check once, in build_check, with a --check-build mode; MA-194's case builds a copy, deletes build/manifest.webmanifest and expects the build check's refusal, and keeps the test-words refusal beside it.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-194/check.sh build-no-manifest"
+  }
  }
 ]

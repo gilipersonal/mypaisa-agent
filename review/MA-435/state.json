@@ -2,7 +2,7 @@
  "story": "MA-435",
  "rounds": 3,
  "reviewed_sha": "45c8bc08",
- "status": "round 3: R3-a1 and R3-a2 fixed; R3-f1 being fixed",
+ "status": "round 3 fixed",
  "history": [
   {
    "round": 1,
@@ -463,7 +463,7 @@
      "lane": "f",
      "anchor": "review/MA-194/check.sh:62",
      "evidence": "MA-194's csp-no-manifest case passes on the MA-435 test's words, so it no longer proves the build step's manifest check (shown with the check removed in a copy).",
-     "status": "open"
+     "status": "fixed"
     },
     {
      "id": "R3-f2",
@@ -472,7 +472,7 @@
      "lane": "f",
      "anchor": "web/src/lib/components/shell/curtain.ts:645",
      "evidence": "At sign-out the bar turns navy about 346 ms after the rise covers the window.",
-     "status": "open"
+     "status": "fixed"
     }
    ],
    "next_round": "Round 4 on round 3's fixes only: git diff 45c8bc08..HEAD and its joins, on Arun's yes."

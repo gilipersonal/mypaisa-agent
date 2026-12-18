@@ -59,6 +59,10 @@ export const LAUNCH_LIFT_MS = 560;
 export const BEAT_MS = 200;
 /** The curtain rises from the foot of the window, on --mo-spring-soft. */
 export const FALL_MS = 640;
+/** When the rise covers the window, from its start: --mo-spring-soft first reaches 1 between its 45% (0.9966) and
+ * 47.5% (1.0060) stops, at about 45.9% of FALL_MS, so 294 ms; the browser's bar turns navy then (R3-f2). The test reads
+ * the token's stops from motion.css and holds this to them. */
+export const COVERED_AT = 294;
 /** The mark lands in its ring (from 72% and 36 px low), from this long into the rise. */
 export const LAND_AT = 320;
 export const LAND_MS = 520;
@@ -612,8 +616,9 @@ export class Curtain {
 			this.#mode = 'out';
 			el.dataset.mode = 'out';
 			if (!reduced) await this.#env.wait(BEAT_MS);
-			// the rise from the foot of the window turns the browser's bar navy only once it covers the page, so the bar
-			// is never navy above a page still light (R2-f3); the reduced fade turns it at once, as the other covers do
+			// the rise from the foot of the window turns the browser's bar navy when it covers the window (COVERED_AT into
+			// the rise, R3-f2), so the bar is never navy above a page still light (R2-f3) nor the page's colour above the
+			// navy; the reduced fade turns it at once, as the other covers do
 			this.#cover(el, reduced);
 			if (reduced) {
 				await this.#play(el, [{ opacity: 0 }, { opacity: 1 }], STILL_MS, 'linear');
@@ -641,8 +646,27 @@ export class Curtain {
 				easing: smooth,
 				fill: 'backwards'
 			});
-			await this.#play(el, [{ transform: 'translateY(calc(100% + 8px))' }, { transform: 'none' }], FALL_MS, spring);
-			this.#env.theme(true);
+			const rise = this.#play(
+				el,
+				[{ transform: 'translateY(calc(100% + 8px))' }, { transform: 'none' }],
+				FALL_MS,
+				spring
+			);
+			// the bar turns once: at the cover (a timer beside the rise, not a wait before it) if this same sign-out is
+			// still rising or down, else when the rise ends (a cancelled rise still turns it, as before)
+			const run = this.#run;
+			let barred = false;
+			const bar = () => {
+				if (barred) return;
+				barred = true;
+				this.#env.theme(true);
+			};
+			const stop = this.#env.later(() => {
+				if (run === this.#run && this.#down && this.#mode === 'out') bar();
+			}, COVERED_AT);
+			await rise;
+			stop();
+			bar();
 		});
 		return this.#moving;
 	}

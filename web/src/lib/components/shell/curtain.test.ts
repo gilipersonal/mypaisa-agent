@@ -19,6 +19,7 @@ import {
 	DRAIN_AT,
 	DRAIN_MS,
 	FADE_MS,
+	COVERED_AT,
 	FALL_MS,
 	LAND_AT,
 	LAND_MS,
@@ -124,6 +125,8 @@ function env(
 	// every animation's start and every cancel, in the order they happened (the fake clock does not move in a fade)
 	const events: string[] = [];
 	const said: { at: number; text: string }[] = [];
+	// the curtain's pending animations, ended by finish()
+	const finishers: (() => void)[] = [];
 	const steps: { at: number; step: string }[] = [];
 	function fake(who: string) {
 		const node = {
@@ -153,7 +156,12 @@ function env(
 					at: clock
 				});
 				return {
-					finished: opts.pending && who === 'curtain' ? new Promise<void>(() => undefined) : Promise.resolve(),
+					finished:
+						opts.pending && who === 'curtain'
+							? new Promise<void>((done) => {
+									finishers.push(done);
+								})
+							: Promise.resolve(),
 					cancel: () => {
 						node.cancelled += 1;
 						node.cancelledAt.push(clock);
@@ -286,6 +294,10 @@ function env(
 		/** Every watch still armed, its time come. */
 		fire: () => {
 			for (const t of timers.filter((w) => !w.off)) t.fn();
+		},
+		/** Every pending animation of the curtain's own ends. */
+		finish: () => {
+			for (const done of finishers.splice(0)) done();
 		},
 		played: () => log.filter((p) => p.who === 'curtain'),
 		of: (who: string) => log.filter((p) => p.who === who),
@@ -1594,8 +1606,8 @@ describe('MA-435 AC3: while the curtain is down the browser’s bar is its navy,
 	});
 });
 
-describe('MA-435 AC3: the sign-out’s rise turns the browser’s bar navy only once it covers the page (R2-f3)', () => {
-	it('MA-435 AC3: the bar stays the page’s own while the curtain rises, and turns navy when the rise ends', async () => {
+describe('MA-435 AC3: the sign-out’s rise turns the browser’s bar navy only once it covers the page (R2-f3, R3-f2)', () => {
+	it('MA-435 AC3: the bar stays the page’s own while the curtain rises, and turns navy by the time the rise ends', async () => {
 		const t = env({ hidden: true });
 		const c = new Curtain(t.e);
 		await c.fall('Signing out…');
@@ -1605,13 +1617,71 @@ describe('MA-435 AC3: the sign-out’s rise turns the browser’s bar navy only 
 		expect(t.themes.map((x) => x.down)).toEqual([true]);
 	});
 
-	it('MA-435 AC3: while the rise has not ended the bar is not navy', async () => {
+	it('MA-435 AC3: before the rise covers the window the bar is not navy; at COVERED_AT it turns, while the rise goes on', async () => {
 		const t = env({ hidden: true, pending: true });
 		const c = new Curtain(t.e);
-		void c.fall('Signing out…');
+		const fell = c.fall('Signing out…');
 		for (let i = 0; i < 20; i += 1) await Promise.resolve();
 		expect(t.events).toContain(`start curtain ${String(FALL_MS)}`);
 		expect(t.themes).toEqual([]);
+		// the cover's timer, set as the rise starts (the fake clock stands at the rise's start)
+		expect(t.timers.map((w) => w.ms)).toEqual([COVERED_AT]);
+		t.tick(COVERED_AT);
+		t.fire();
+		expect(t.themes).toEqual([{ at: BEAT_MS + COVERED_AT, down: true }]);
+		// the rise ends: the bar is not turned twice
+		t.finish();
+		await fell;
+		expect(t.themes.map((x) => x.down)).toEqual([true]);
+		expect(c.down).toBe(true);
+	});
+
+	it('MA-435 AC3: a rise that ends before its cover’s timer turns the bar then, and the timer does nothing after', async () => {
+		const t = env({ hidden: true, pending: true });
+		const c = new Curtain(t.e);
+		const fell = c.fall('Signing out…');
+		for (let i = 0; i < 20; i += 1) await Promise.resolve();
+		t.finish();
+		await fell;
+		expect(t.themes.map((x) => x.down)).toEqual([true]);
+		// the rise's end stops the timer
+		expect(t.timers.map((w) => w.off)).toEqual([true]);
+		t.tick(DONE_HOLD_MS);
+		// the lift's own fades are pending too: each is ended as it starts
+		const lift = c.lift();
+		for (let i = 0; i < 100; i += 1) {
+			await Promise.resolve();
+			t.finish();
+		}
+		await lift;
+		expect(c.down).toBe(false);
+		expect(t.themes.map((x) => x.down)).toEqual([true, false]);
+		// a stale cover timer, run anyway, leaves the page's own bar alone
+		for (const w of t.timers) w.fn();
+		expect(t.themes.map((x) => x.down)).toEqual([true, false]);
+	});
+
+	it('MA-435 AC3: COVERED_AT is where --mo-spring-soft first reaches 1, read from motion.css’s stops (R3-f2)', () => {
+		const css = readFileSync(fileURLToPath(new URL('../../styles/motion.css', import.meta.url)), 'utf8');
+		const token = /--mo-spring-soft:\s*linear\(([^)]*)\)/.exec(css)?.[1];
+		expect(token).toBeDefined();
+		const raw = (token ?? '').split(',').map((s) => s.trim().split(/\s+/));
+		// linear()'s stops: a value and its place; the first and the last stand at 0% and 100% when they name none
+		const stops = raw.map(([v, at], i) => ({
+			v: Number(v),
+			at: at === undefined ? (i === 0 ? 0 : 1) : Number(at.replace('%', '')) / 100
+		}));
+		expect(stops.length).toBeGreaterThan(10);
+		for (const s of stops) expect(Number.isFinite(s.v) && Number.isFinite(s.at)).toBe(true);
+		const k = stops.findIndex((s) => s.v >= 1);
+		expect(k).toBeGreaterThan(0);
+		const [a, b] = [stops[k - 1], stops[k]];
+		if (!a || !b) throw new Error('motion.css: --mo-spring-soft has no stop before the one that reaches 1');
+		const reaches = a.at + ((1 - a.v) / (b.v - a.v)) * (b.at - a.at);
+		expect(COVERED_AT).toBe(Math.ceil(reaches * FALL_MS));
+		// about 0.46 of the rise, well before its end
+		expect(COVERED_AT).toBeGreaterThan(0.45 * FALL_MS);
+		expect(COVERED_AT).toBeLessThan(0.475 * FALL_MS);
 	});
 
 	it('MA-435 AC3: the reduced sign-out and the other covers turn it navy as they come down, before their fade', async () => {
@@ -1998,7 +2068,8 @@ describe('MA-435 AC1: the painted curtain, the painted script, the manifest and 
 	});
 
 	it('MA-435 AC3: the home-screen launch is the curtain’s navy, so it never flashes cream', () => {
-		// MA-194's ledger check (csp-no-manifest) deletes the manifest and expects the web gate to say so in these words
+		// MA-194's ledger check (csp-no-manifest, its manifest-test half) deletes the manifest and expects the web gate to say
+		// so in these words; its build-no-manifest half proves the build step's own check (R3-f1)
 		const path = fileURLToPath(new URL('../../../../static/manifest.webmanifest', import.meta.url));
 		if (!existsSync(path)) throw new Error(`no manifest.webmanifest: ${path} is missing`);
 		const manifest = JSON.parse(readFileSync(path, 'utf8')) as { background_color: string };
