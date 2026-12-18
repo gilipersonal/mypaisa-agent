@@ -99,3 +99,18 @@ hero). 2a adds no token; 1c adds `--mo-breath` (2400 ms), which goes into `ds-v1
 States the build carries that the boards name but do not draw frame by frame: a cancel at Google's page, a nonce that
 fails, and the browser's Back button from Google's page each lift 1c's early curtain back onto the sign-in page as it
 was.
+
+## Settled at the build
+
+The build differed from board 2a in three places. Arun settled all three as built on 18 Dec 2026 ("Yes", to "Settle
+the build's calls as built, then sync, scan, raise the PR and merge?"), and board 2a was changed to match:
+
+- **A page with no navy hero** (the chat, Audit, Activity) lifts as 1c does on a refresh, the whole navy rising like a
+  blind in 560 ms, at every width; the board had gathered it into the sidebar mark's coin.
+- **The words on a refresh** are "Opening MyPaisa", then "Reading Home's figures", with no "Checking it's you" between
+  them, as MA-432 already settled after a sign-in.
+- **The hero's figure counts up from the lift**, not 560 ms after it.
+
+Two smaller differences the build carries and the boards do not draw frame by frame: under Reduce Motion the return
+from Google draws the dot half-way from the first paint, and the passkey offer after a first Google sign-in gets the
+hand-off's fade.
