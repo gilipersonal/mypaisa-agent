@@ -6406,7 +6406,7 @@
         "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Theme/MPColor.swift",
         "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/skel*.colorset/**"
       ],
-      "notes": "Arun, 10 Dec 2026: \"I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)\". Widened the same day: \"I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....\" Web app only: iOS waits for Arun's word (1 Dec 2026). Its options round is docs/design/reviews/MA-390/. Widened again the same day: \"Also I need a good looking animation/transition effect for light/dark mode\"; its own options round (Web v5 \u00b7 Theme change 2a to 2c). Arun picked 1c, the curtain, then one reveal, on Thu 10 Dec 2026 (docs/design/reviews/MA-390/decision.md); spec: Web v5 \u00b7 Splash and loading 1c. Drawn: the splash on a hard refresh; Drawn: signing in and signing out; Drawn: the sign-out confirmation; Drawn: the loading animation on every screen: Home, a list, a record and the chat, and the rule the rest follow. Arun picked 2a, the light spreads from your tap, on Thu 10 Dec 2026; spec: Web v5 \u00b7 Theme change 2a. Drawn: the change between light and dark. Superseded in part by MA-435 (Arun picked 1c and 2a on 17 Dec 2026; docs/design/reviews/MA-435/decision.md): Web v5 \u00b7 Splash in motion 2a supersedes this board's hard-refresh frames, 'Browser \u00b7 Hard refresh on Home, the whole launch, live \u00b7 Light', 'Browser \u00b7 Hard refresh on Home, phone, live \u00b7 Dark', 'Browser \u00b7 Hard refresh, 0.3 s, the shell is in \u00b7 Light', 'Browser \u00b7 Hard refresh, 1.3 s, reading Home \u00b7 Light', 'Browser \u00b7 Hard refresh, 1.3 s, at 320 \u00b7 Light', 'Browser \u00b7 Hard refresh, 2.3 s, the curtain lifting \u00b7 Light', 'Browser \u00b7 Hard refresh, 2.8 s, one reveal \u00b7 Light', 'Browser \u00b7 Hard refresh, 4 s and What we owe still reading \u00b7 Light', 'Browser \u00b7 Hard refresh, phone, 0.3 s \u00b7 Dark', 'Browser \u00b7 Hard refresh, phone, 1.3 s \u00b7 Dark', 'Browser \u00b7 Hard refresh, phone, 2.3 s \u00b7 Dark', 'Browser \u00b7 Hard refresh, phone, 2.8 s \u00b7 Dark' and 'Browser \u00b7 Hard refresh under Reduce Motion, live \u00b7 Light'. 'Browser \u00b7 Hard refresh, offline, phone \u00b7 Dark' stays (2a draws no offline frame), as do the moving between pages, refetch, page opening, chat and theme change frames; the sign-out and sign-in frames were superseded earlier by MA-432's A. A page with no navy hero still lifts as this 1c does on a refresh (MA-435, settled 18 Dec 2026). Its 'Home to Assets, 1.6 s, the reveal' frames show What we own part way through its count-up (\u00a3512,330), drawn so; MA-437, filed on that misreading, is put to Arun to retire (MA-435 review round 2, R2-b1)."
+      "notes": "Arun, 10 Dec 2026: \"I need proper splash screens, 1. For login and logout (Logout should ask for a confirmation) 2. When loading, proper hydration effect loading animation should play 3. If I do hard refresh I need a proper splash (so that network loads are concealed)\". Widened the same day: \"I need proper loading effect across all screens, if network calls are made it should not show blank. Make it like modern applications are handled....\" Web app only: iOS waits for Arun's word (1 Dec 2026). Its options round is docs/design/reviews/MA-390/. Widened again the same day: \"Also I need a good looking animation/transition effect for light/dark mode\"; its own options round (Web v5 \u00b7 Theme change 2a to 2c). Arun picked 1c, the curtain, then one reveal, on Thu 10 Dec 2026 (docs/design/reviews/MA-390/decision.md); spec: Web v5 \u00b7 Splash and loading 1c. Drawn: the splash on a hard refresh; Drawn: signing in and signing out; Drawn: the sign-out confirmation; Drawn: the loading animation on every screen: Home, a list, a record and the chat, and the rule the rest follow. Arun picked 2a, the light spreads from your tap, on Thu 10 Dec 2026; spec: Web v5 \u00b7 Theme change 2a. Drawn: the change between light and dark. Superseded in part by MA-435 (Arun picked 1c and 2a on 17 Dec 2026; docs/design/reviews/MA-435/decision.md): Web v5 \u00b7 Splash in motion 2a supersedes this board's hard-refresh frames, 'Browser \u00b7 Hard refresh on Home, the whole launch, live \u00b7 Light', 'Browser \u00b7 Hard refresh on Home, phone, live \u00b7 Dark', 'Browser \u00b7 Hard refresh, 0.3 s, the shell is in \u00b7 Light', 'Browser \u00b7 Hard refresh, 1.3 s, reading Home \u00b7 Light', 'Browser \u00b7 Hard refresh, 1.3 s, at 320 \u00b7 Light', 'Browser \u00b7 Hard refresh, 2.3 s, the curtain lifting \u00b7 Light', 'Browser \u00b7 Hard refresh, 2.8 s, one reveal \u00b7 Light', 'Browser \u00b7 Hard refresh, 4 s and What we owe still reading \u00b7 Light', 'Browser \u00b7 Hard refresh, phone, 0.3 s \u00b7 Dark', 'Browser \u00b7 Hard refresh, phone, 1.3 s \u00b7 Dark', 'Browser \u00b7 Hard refresh, phone, 2.3 s \u00b7 Dark', 'Browser \u00b7 Hard refresh, phone, 2.8 s \u00b7 Dark' and 'Browser \u00b7 Hard refresh under Reduce Motion, live \u00b7 Light'. 'Browser \u00b7 Hard refresh, offline, phone \u00b7 Dark' stays (2a draws no offline frame), as do the moving between pages, refetch, page opening, chat and theme change frames; the sign-out and sign-in frames were superseded earlier by MA-432's A. A page with no navy hero still lifts as this 1c does on a refresh (MA-435, settled 18 Dec 2026). Its 'Home to Assets, 1.6 s, the reveal' frames show What we own part way through its count-up (\u00a3512,330), drawn so; MA-437, filed on that misreading, was retired by Arun on 18 Dec 2026 (MA-435 review round 2, R2-b1)."
     },
     {
       "key": "MA-391",
@@ -15432,7 +15432,7 @@
         "web/CLAUDE.md",
         "web/src/routes/auth/google/+page.svelte"
       ],
-      "notes": "Arun, 17 Dec 2026: \"During google sign in, it Singing in ... I need better animation for that....\", and \"Also for the splash screen on force reload I need better motion graphics animation effect.. show me options\". Today the Google button only swaps its label to \"Signing in\u2026\" (Ways.svelte), and a hard refresh shows MA-390's pick 1c, the navy curtain with the mark's ring filling in three steps. The boards listed are the picked ones this story changes: its design-first round draws the options, Arun picks, and only then is code written (rule 3). It was not checked against Jira and Confluence before it started (plan-sync's start check was not asked); plan-sync ran at the end, on Arun's yes of 18 Dec 2026. Settled by the pick: Arun picked 1c for the Google wait and 2a for the splash on 17 Dec 2026 (docs/design/reviews/MA-435/decision.md). Their boards supersede the hard-refresh frames of 1c (MA-390), all but 'Browser \u00b7 Hard refresh, offline, phone \u00b7 Dark', and the sign-in lift of A (MA-432) with, for a Google sign-in, a3's opening, which 1c's hand-off replaces; a3's opening stays for a passkey, A's welcome stays, and every other frame of both stays (MA-390's and MA-432's notes name them). Drawn: Signing in with Google, the wait before Google's page and back from it, in motion (Web v5 \u00b7 Signing in with Google 1c). Drawn: The splash on a hard refresh, with better motion (Web v5 \u00b7 Splash in motion 2a). Settled: the build's three calls, as built (Arun, 18 Dec 2026, \"Yes\" to settling them as built): a page with no navy hero lifts as MA-390's 1c does on a refresh; the refresh says \"Opening MyPaisa\" then \"Reading Home's figures\", with no \"Checking it's you\"; the hero's figure counts up from the lift. Board 2a was changed to match. Calls made after the pick are listed in decision.md, 'Calls made after the pick, settled as built (18 Dec 2026)'. Leaves to MA-436: focus after a put-back hand-off returns to the pressed button. Found while drawing, the \u00a3512,330 figure on MA-390's board was filed as MA-437 on a misreading (the 1.6 s frames show the count-up part way, drawn so) and is put to Arun to retire. Settled: Calls made after the pick, put to Arun on 18 Dec 2026, as built (Arun, 18 Dec 2026, \"Yes\" to settling both calls as built): board 1c's words since the security fixes, the put-back paths, the Reduce Motion half-way dot, the passkey offer's fade, and the claim page's Continue with Google handing off on 1c's curtain; no board draws the claim page's hand-off."
+      "notes": "Arun, 17 Dec 2026: \"During google sign in, it Singing in ... I need better animation for that....\", and \"Also for the splash screen on force reload I need better motion graphics animation effect.. show me options\". Today the Google button only swaps its label to \"Signing in\u2026\" (Ways.svelte), and a hard refresh shows MA-390's pick 1c, the navy curtain with the mark's ring filling in three steps. The boards listed are the picked ones this story changes: its design-first round draws the options, Arun picks, and only then is code written (rule 3). It was not checked against Jira and Confluence before it started (plan-sync's start check was not asked); plan-sync ran at the end, on Arun's yes of 18 Dec 2026. Settled by the pick: Arun picked 1c for the Google wait and 2a for the splash on 17 Dec 2026 (docs/design/reviews/MA-435/decision.md). Their boards supersede the hard-refresh frames of 1c (MA-390), all but 'Browser \u00b7 Hard refresh, offline, phone \u00b7 Dark', and the sign-in lift of A (MA-432) with, for a Google sign-in, a3's opening, which 1c's hand-off replaces; a3's opening stays for a passkey, A's welcome stays, and every other frame of both stays (MA-390's and MA-432's notes name them). Drawn: Signing in with Google, the wait before Google's page and back from it, in motion (Web v5 \u00b7 Signing in with Google 1c). Drawn: The splash on a hard refresh, with better motion (Web v5 \u00b7 Splash in motion 2a). Settled: the build's three calls, as built (Arun, 18 Dec 2026, \"Yes\" to settling them as built): a page with no navy hero lifts as MA-390's 1c does on a refresh; the refresh says \"Opening MyPaisa\" then \"Reading Home's figures\", with no \"Checking it's you\"; the hero's figure counts up from the lift. Board 2a was changed to match. Calls made after the pick are listed in decision.md, 'Calls made after the pick, settled as built (18 Dec 2026)'. Leaves to MA-436: focus after a put-back hand-off returns to the pressed button. Found while drawing, the \u00a3512,330 figure on MA-390's board was filed as MA-437 on a misreading (the 1.6 s frames show the count-up part way, drawn so); Arun retired it on 18 Dec 2026. Settled: Calls made after the pick, put to Arun on 18 Dec 2026, as built (Arun, 18 Dec 2026, \"Yes\" to settling both calls as built): board 1c's words since the security fixes, the put-back paths, the Reduce Motion half-way dot, the passkey offer's fade, and the claim page's Continue with Google handing off on 1c's curtain; no board draws the claim page's hand-off. Settled: A design call for Arun (R2-f4), as built (Arun, 18 Dec 2026, \"Yes\" to keeping the slow press still): after the press the curtain rests from about 1.5 s, the dot at Google's G, and on a slow line stays still until Google's page arrives or the page is put back at 15 s; no slow-press frame is drawn."
     },
     {
       "key": "MA-436",
@@ -15482,37 +15482,6 @@
       ],
       "code": [],
       "notes": "Filed 18 Dec 2026 from MA-435's review, round 2 (R2-c2, R2-c3): the superseded sections of MA-390's 1c and MA-432's A carry no superseded note, and A's a3 caption says the navy spreads from the left half over a 260 ms fade, with a hardcoded travel scale. Board edits only. Estimate 0."
-    },
-    {
-      "key": "MA-437",
-      "type": "Bug",
-      "epic": "MA-10",
-      "phase": 1,
-      "summary": "The picked splash board's Assets frames show What we own as \u00a3512,330 while their own parts add to \u00a3691,694",
-      "status": "To Do",
-      "labels": [
-        "bug",
-        "design"
-      ],
-      "arch": [
-        "8.4"
-      ],
-      "ui": true,
-      "design": "picked",
-      "boards": [
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
-          "board": "Browser \u00b7 Home to Assets, live \u00b7 Light"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Splash and loading 1c.dc.html",
-          "board": "Browser \u00b7 Home to Assets, phone, live \u00b7 Dark"
-        }
-      ],
-      "code": [],
-      "notes": "Filed 18 Dec 2026 from MA-435's review (R1-c5), found while drawing MA-435's round: MA-390's picked board 1c shows What we own as \u00a3512,330 in its Home to Assets frames while the parts they show add to \u00a3691,694. A fix to the picked board's figure only; the built Assets page reads its figures from the api and is not affected. Estimate 0 (a figure on a board). Filed on a misreading (MA-435 review round 2, R2-b1): the board's own caption says What we own counts up on the 1.6 s frames, and the live frames show \u00a3691,694; put to Arun to retire."
     },
     {
       "key": "MA-438",
@@ -17278,6 +17247,18 @@
       "status": "Done",
       "labels": [],
       "notes": "Repo assessment and handoff only: docs/design/reviews/MA-328/handoff.md, coverage/evidence, and review/MA-328/. Two independent review rounds completed; round 2 clean. The report identifies ten design findings for Claude to fix later; this task changes no product UI or design boards. Includes review-checklist lessons 50-52. No phase implementation scope or roadmap estimate."
+    },
+    {
+      "key": "MA-437",
+      "type": "Bug",
+      "summary": "The picked splash board's Assets frames show What we own as \u00a3512,330 while their own parts add to \u00a3691,694",
+      "status": "Done",
+      "notes": "Filed 18 Dec 2026 from MA-435's review (R1-c5) on a misreading: the \u00a3512,330 is the 1.6 s count-up still on MA-390's board, drawn so (R2-b1). Retired by Arun's decision on 18 Dec 2026 (\"Yes\" to \"Shall I retire MA-437, keep the slow press still, ...\"): there is no fault to fix.",
+      "labels": [
+        "bug",
+        "design",
+        "retired"
+      ]
     }
   ]
 }

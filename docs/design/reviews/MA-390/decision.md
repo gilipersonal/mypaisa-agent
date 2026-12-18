@@ -117,4 +117,4 @@ Arun picked MA-432's A on 17 Dec 2026, and it superseded 1c's sign-out and sign-
 between pages, refetches, each page opening, the chat and the theme change (2a). A page with no navy hero still lifts
 as this 1c does on a refresh (MA-435, settled 18 Dec 2026). The "Home to Assets, 1.6 s, the reveal" frames show What we own
 part way through its count-up (£512,330), drawn so; the live frames show £691,694, the sum of its parts. MA-437,
-filed on 18 Dec 2026 on a misreading, is put to Arun to retire (MA-435 review round 2, R2-b1).
+filed on 18 Dec 2026 on a misreading, was retired by Arun on 18 Dec 2026 (MA-435 review round 2, R2-b1).

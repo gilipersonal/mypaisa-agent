@@ -1167,8 +1167,6 @@ arrives from phase 2.
 - **The superseded curtain boards (MA-439):** the curtain boards MA-435
   superseded say so on their canvases, and board A's sign-in caption matches
   its motion.
-- **The splash board's Assets figure (MA-437):** filed on a misreading (the
-  1.6 s frames show the count-up part way, drawn so); put to Arun to retire.
 - **One count-up (MA-391):** the headline figures count up through one shared
   helper, and Home's generic cards wash a figure a refetch changed.
 - **The second check (MA-76):** a fresh Sign in with Apple or passkey under

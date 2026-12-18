@@ -77,7 +77,7 @@ they redraw.
 
 - `Web v5 · Splash and loading 1c.dc.html`: its "Home to Assets, 1.6 s, the reveal" frames show What we own as £512,330.
   **Not a fault:** the board's own caption says What we own counts up there; the live frames show £691,694, the sum of
-  its parts. MA-437, filed on 18 Dec 2026 on this misreading, is put to Arun to retire (review round 2, R2-b1).
+  its parts. MA-437, filed on 18 Dec 2026 on this misreading, was retired by Arun on 18 Dec 2026 (review round 2, R2-b1).
 - `Web v5 · Sign out and the curtain A.dc.html`: a3's caption says the navy spreads from the left half, but it animates a
   260 ms fade; its phone frame hardcodes the mark's travel scale (0.645, measured 0.774). **Filed** as MA-439
   (review round 2, R2-c2): for a Google sign-in a3's opening is superseded by 1c's hand-off, but it stays for a
@@ -143,3 +143,10 @@ outcomes.
   the claim page's hand-off. MA-416 owns the claim page.
 
 Left to MA-436: focus after a put-back hand-off returns to the pressed button.
+
+## Settled in round 2 (18 Dec 2026)
+
+- **The slow press** (R2-f4): after the press the curtain rests from about 1.5 s, the dot at Google's G, and on a slow
+  line stays still until Google's page arrives or the page is put back at 15 s. Arun kept it as built ("Yes" to
+  "Shall I retire MA-437, keep the slow press still, ..."); no slow-press frame is drawn.
+- **MA-437** was retired by Arun the same day: filed on a misreading of the 1.6 s count-up still.

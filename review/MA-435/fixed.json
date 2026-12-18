@@ -72,5 +72,15 @@
    "type": "cmd",
    "run": "python3 review/MA-435/checks.py threat"
   }
+ },
+ {
+  "id": "o2",
+  "finding": "R2-b1 and R2-f4: MA-437 was filed on a misreading, and the slow press was a design call no board drew.",
+  "fix": "Arun retired MA-437 and kept the slow press still as built on 18 Dec 2026; the records carry both.",
+  "decision": "Arun, 18 Dec 2026: \"Yes\" to retiring MA-437 and keeping the slow press still",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-435/checks.py round2"
+  }
  }
 ]

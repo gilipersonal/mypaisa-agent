@@ -6,6 +6,7 @@
     python3 review/MA-435/checks.py settled        # o1: Arun's settling of R1-b1 and R1-b2 is in every record
     python3 review/MA-435/checks.py ci             # r2-a1: CI's Review tooling installs Chromium before the ledger
     python3 review/MA-435/checks.py threat         # r2-c1: the hand-off row says 15 s and the Stop wait
+    python3 review/MA-435/checks.py round2         # o2: MA-437 retired, the slow press settled
 """
 import json
 import re
@@ -125,8 +126,26 @@ def threat() -> list[str]:
     return bad
 
 
+def round2() -> list[str]:
+    """o2: Arun's round-2 answers are in the records: MA-437 retired (out of the phases, PLAN and the roadmap, kept in
+    others with the retired label), and the slow press settled as built."""
+    bad = []
+    t = json.loads((ROOT / "docs/trace.json").read_text())
+    if any(r["key"] == "MA-437" for r in t["items"]):
+        bad.append("MA-437 is still a row in the phases")
+    other = next((r for r in t["others"] if r["key"] == "MA-437"), None)
+    if not other or "retired" not in other.get("labels", []) or other.get("status") != "Done":
+        bad.append("MA-437 is not in others, Done, with the retired label")
+    if "MA-437" in (ROOT / "PLAN.md").read_text() or "MA-437" in (ROOT / "docs/roadmap.json").read_text():
+        bad.append("MA-437 is still in PLAN.md or the roadmap")
+    notes = next(r for r in t["items"] if r["key"] == "MA-435")["notes"]
+    if "Settled: A design call for Arun (R2-f4), as built" not in notes:
+        bad.append("MA-435's notes carry no Settled: line for the slow press")
+    return bad
+
+
 def main(argv: list[str]) -> int:
-    checks = {"supersession": supersession, "fragment": fragment, "settled": settled, "ci": ci, "threat": threat}
+    checks = {"supersession": supersession, "fragment": fragment, "settled": settled, "ci": ci, "threat": threat, "round2": round2}
     if len(argv) != 2 or argv[1] not in checks:
         print(__doc__)
         return 2

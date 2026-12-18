@@ -2,7 +2,7 @@
  "story": "MA-435",
  "rounds": 2,
  "reviewed_sha": "1f8dc016",
- "status": "round 2 fixed except R2-b1 and R2-f4, which wait for Arun",
+ "status": "round 2 fixed; R2-b1 and R2-f4 settled by Arun (18 Dec 2026)",
  "history": [
   {
    "round": 1,
@@ -299,7 +299,8 @@
      "lane": "b",
      "anchor": "docs/trace.json:15455",
      "evidence": "MA-437's frames show £691,694; £512,330 is the 1.6 s count-up still, drawn so: the bug was filed on a misreading.",
-     "status": "open"
+     "status": "fixed",
+     "ledger": "o2"
     },
     {
      "id": "R2-b2",
@@ -362,7 +363,8 @@
      "lane": "f",
      "anchor": "web/src/lib/components/shell/curtain.ts:163",
      "evidence": "After the press nothing moves from 1.46 s, up to 15 s on a slow line; no board draws a slow press.",
-     "status": "open"
+     "status": "fixed",
+     "ledger": "o2"
     }
    ],
    "next_round": "Round 3 on round 2's fixes only: git diff 1f8dc016..HEAD and its joins, on Arun's yes, after he answers R2-b1 (retire MA-437) and R2-f4 (a slow press)."
