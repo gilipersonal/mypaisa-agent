@@ -191,15 +191,19 @@ function parts(returned: GoogleReturn | undefined, routes: Record<string, Answer
 	};
 }
 
-/** The page's words, with its markup gone. Stripped until nothing changes, then any stray `<` or `>` dropped, so no
- * fragment of a comment or tag survives (CodeQL, incomplete multi-character sanitization). */
+/** The page's words, with its markup gone: every character from a `<` to its `>` (a tag or a comment) is left out, by a
+ * scan rather than a pattern, so nothing of a tag survives (CodeQL, incomplete multi-character sanitization). */
 const words = (html: string) => {
-	let text = html;
-	for (let before = ''; before !== text;) {
-		before = text;
-		text = text.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, ' ');
+	let text = '';
+	let inTag = false;
+	for (const ch of html) {
+		if (ch === '<') inTag = true;
+		else if (ch === '>' && inTag) {
+			inTag = false;
+			text += ' ';
+		} else if (!inTag) text += ch;
 	}
-	return text.replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim();
+	return text.replace(/\s+/g, ' ').trim();
 };
 
 const CONFIG: Answer = () => json(200, { providers: ['google'], google_client_id: 'web.apps' });
