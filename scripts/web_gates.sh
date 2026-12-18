@@ -6,6 +6,7 @@
 #   scripts/web_gates.sh --check-local-figures <build folder> <marker>  # only the local-figures canary check (MA-378)
 #   scripts/web_gates.sh --check-stub <build folder>  # only the check that no build carries the stub sign-in (MA-417)
 #   scripts/web_gates.sh --check-csp <build folder>   # only the check that the built CSP names no Google and no style host (MA-426)
+#   scripts/web_gates.sh --check-build <build folder> # only the build step's own check: its files and its script-src (MA-194, MA-435 R3-f1)
 # Playwright, axe and Argos do not run here (MA-303, MA-304, MA-362); only the check that axe has one importer does. Playwright functional tests run locally, by crew:qa-web, only when Arun asks.
 # axe and Argos run only in .github/workflows/qa-web.yml on GitHub, started only when Arun asks; axe never runs on the laptop.
 set -euo pipefail
@@ -146,6 +147,26 @@ csp_check() {
   echo "csp check: no Google and no style-src host in the CSP (${#sources[@]} style-src source(s))"
 }
 
+# The build step's own check (MA-194 R1-a1; its own mode since MA-435 R3-f1, so MA-194's ledger case proves it on a build
+# rather than on a test that refuses first): the build carries the page, the service worker, the manifest and the
+# app-site association, and the page's CSP has a script-src that carries SvelteKit's sha256- hash and no unsafe-inline.
+# It fails closed: a folder that is not there fails, and a page with no CSP script-src fails. The gate's build step calls
+# it, so there is one copy; scripts/web_gates_selftest.sh plants each fault and expects it.
+build_files=(index.html service-worker.js manifest.webmanifest .well-known/apple-app-site-association)
+build_check() {
+  local root=${1%/} f csp script_src
+  [[ -d "$root" ]] || { echo "build check: no build folder at $root" >&2; return 1; }
+  for f in "${build_files[@]}"; do
+    test -f "$root/$f" || { echo "the build has no $f" >&2; return 1; }
+  done
+  csp=$(grep -o 'http-equiv="content-security-policy" content="[^"]*"' "$root/index.html" || true)
+  script_src=$(printf '%s' "$csp" | grep -o "script-src [^;\"]*" || true)
+  [[ -n "$script_src" ]] || { echo "the built page has no CSP script-src" >&2; return 1; }
+  [[ "$script_src" == *"'sha256-"* ]] || { echo "the CSP's script-src carries no SvelteKit hash: $script_src" >&2; return 1; }
+  [[ "$script_src" != *"unsafe-inline"* ]] || { echo "the CSP's script-src allows unsafe-inline: $script_src" >&2; return 1; }
+  echo "build check: ${#build_files[@]} files and a hashed script-src with no unsafe-inline"
+}
+
 if [[ "${1:-}" == "--check-axe" ]]; then
   axe_check "${2:?--check-axe needs the web folder to check}"
   exit
@@ -160,6 +181,10 @@ if [[ "${1:-}" == "--check-stub" ]]; then
 fi
 if [[ "${1:-}" == "--check-csp" ]]; then
   csp_check "${2:?--check-csp needs the build folder}"
+  exit
+fi
+if [[ "${1:-}" == "--check-build" ]]; then
+  build_check "${2:?--check-build needs the build folder}"
   exit
 fi
 
@@ -197,14 +222,8 @@ step "build: adapter-static, the service worker, the CSP; with the local figures
 marker="mypaisa-local-canary-$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')"
 printf '{"schema":"household-v5","about":"%s"}\n' "$marker" >"$canary"
 MYPAISA_FIGURES=local MYPAISA_LOCAL_FIGURES="$canary" pnpm --silent build >/dev/null
-for f in index.html service-worker.js manifest.webmanifest .well-known/apple-app-site-association; do
-  test -f "build/$f" || { echo "the build has no $f" >&2; exit 1; }
-done
+build_check build
 csp=$(grep -o 'http-equiv="content-security-policy" content="[^"]*"' build/index.html || true)
-script_src=$(printf '%s' "$csp" | grep -o "script-src [^;\"]*" || true)
-[[ -n "$script_src" ]] || { echo "the built page has no CSP script-src" >&2; exit 1; }
-[[ "$script_src" == *"'sha256-"* ]] || { echo "the CSP's script-src carries no SvelteKit hash: $script_src" >&2; exit 1; }
-[[ "$script_src" != *"unsafe-inline"* ]] || { echo "the CSP's script-src allows unsafe-inline: $script_src" >&2; exit 1; }
 step "the owner's local figures are not in the build (MA-378)"
 local_figures_check build "$marker"
 step "fonts: from the app's own origin, preloaded, never from Google (MA-340)"

@@ -1014,6 +1014,9 @@ Claude's:
   found in MA-27's review.
 - **Already done:** the architecture and its records (MA-106, MA-112,
   MA-138, MA-141, MA-150), plan-sync (MA-155) and the opt-in review (MA-157).
+- **Design rounds on the record (MA-438):** every design round's Artifact is
+  listed in artifacts.json and every pick is on the Decisions page, with a
+  check that holds both.
 
 **Tests:** the skeleton's gates on the empty project; `terraform validate`
 and a plan for both environments; the web shell at 390 and 1440 in both
@@ -1154,6 +1157,16 @@ arrives from phase 2.
 - **The chat sheet's dim (MA-434):** the chat sheet dims and blurs the page
   behind it with the sign-out sheet's own scrim, as Arun asked (17 Dec 2026);
   the sidebar stays clear from 1024 px.
+- **Signing in and the splash in motion (MA-435):** while Google signs in,
+  the page shows it is working with real motion, before Google's page and
+  back from it, until the curtain falls; and a hard refresh opens behind a
+  better motion splash; designed first, Arun picks (17 Dec 2026).
+- **Focus after a put-back hand-off (MA-436):** when a Google press is put
+  back without leaving, keyboard focus returns to the pressed button, not the
+  page body.
+- **The superseded curtain boards (MA-439):** the curtain boards MA-435
+  superseded say so on their canvases, and board A's sign-in caption and its
+  phone frame's travel scale match the motion.
 - **One count-up (MA-391):** the headline figures count up through one shared
   helper, and Home's generic cards wash a figure a refetch changed.
 - **The second check (MA-76):** a fresh Sign in with Apple or passkey under
@@ -2712,22 +2725,22 @@ How the dates are worked out:
 <!-- roadmap:start -->
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
-| 0 Foundations at every door | 82.5 (and 3 of yours) | 66 | Mon 2 Nov 2026 | Wed 10 Feb 2027 |
-| 1 Talk: sign in and chat with the agent at every door | 126.25 (and 0.5 of yours) | 101 | Thu 11 Feb 2027 | Wed 7 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 84.5 | 68 | Thu 8 Jul 2027 | Tue 12 Oct 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Wed 13 Oct 2027 | Tue 2 Nov 2027 |
-| 4 Debts and check-ins | 19 | 16 | Wed 3 Nov 2027 | Wed 24 Nov 2027 |
-| 5 Investments, priced | 27 | 22 | Thu 25 Nov 2027 | Tue 4 Jan 2028 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Wed 5 Jan 2028 | Tue 18 Jan 2028 |
-| 7 Projection | 36.5 | 30 | Wed 19 Jan 2028 | Tue 29 Feb 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Wed 1 Mar 2028 | Mon 3 Apr 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Tue 4 Apr 2028 | Tue 9 May 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Wed 10 May 2028 | Thu 25 May 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Fri 26 May 2028 | Wed 7 Jun 2028 |
+| 0 Foundations at every door | 83 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
+| 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
+| 2 The first record: one dynamic structure, one write path | 84.5 | 68 | Mon 12 Jul 2027 | Thu 14 Oct 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Fri 15 Oct 2027 | Thu 4 Nov 2027 |
+| 4 Debts and check-ins | 19 | 16 | Fri 5 Nov 2027 | Fri 26 Nov 2027 |
+| 5 Investments, priced | 27 | 22 | Mon 29 Nov 2027 | Thu 6 Jan 2028 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 7 Jan 2028 | Thu 20 Jan 2028 |
+| 7 Projection | 36.5 | 30 | Fri 21 Jan 2028 | Thu 2 Mar 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Fri 3 Mar 2028 | Wed 5 Apr 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 6 Apr 2028 | Thu 11 May 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Fri 12 May 2028 | Tue 30 May 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Wed 31 May 2028 | Fri 9 Jun 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Thu 8 Jun 2028 | Thu 29 Jun 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Fri 30 Jun 2028 | Wed 12 Jul 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Thu 13 Jul 2028 | Mon 24 Jul 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 12 Jun 2028 | Mon 3 Jul 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 4 Jul 2028 | Fri 14 Jul 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 17 Jul 2028 | Wed 26 Jul 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

@@ -57,9 +57,9 @@
         "scripts/boards_page/viewer.html"
       ],
       "note": "index.html is built by scripts/boards_page/build.py from the three board folders; see its docstring for the publish. Retired by MA-296 on 30 Oct 2026 and kept in sync again since MA-324.",
-      "sources_sha256": "e094d6111509ef25ca261c2f2e9374d4f34a8488fc41205f41629a553b51011c",
-      "version": "1797523831-3c9f",
-      "published_at": "2026-12-17"
+      "sources_sha256": "a21d8384fc07057bf15a05165c05ba53dcca8417ecd306ca7327889b944ffeff",
+      "version": "1797562850-c3b4",
+      "published_at": "2026-12-18"
     },
     {
       "name": "MyPaisa Agent Journey",

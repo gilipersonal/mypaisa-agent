@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MA-435 · Signing in and the splash in motion</title>
+<meta name="claude:search" content="A design review page with two sets of options for MyPaisa's web app: three for the wait while Google signs a member in, and three for the motion of the splash on a hard refresh. Each option opens its live boards at desktop and phone width, in light and dark, with replayable frames, its timings and its trade-offs. A tab shows how both look today.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f2ea,#0e1420);--card:light-dark(#fffdf8,#172033);--ink:light-dark(#13213a,#eef1f6);--ink2:light-dark(#47546b,#b4bdcc);--line:light-dark(#e2dacb,#2a354a);--navy:#1b2a4a;--coral:#e8735a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#f4f1ea;padding:28px 20px 0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 10px;font-weight:800}
+.ask{color:#cfd6e3;max-width:74ch;margin:0 0 14px}
+.ask q{color:#fff}
+.grp{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:end}
+.grp span{color:#9fb0cc;font-size:13px;font-weight:600;padding:0 4px 6px;width:100%}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;font:600 15px/1 inherit;font-family:inherit;color:#cfd6e3;background:transparent;border:0;border-radius:12px 12px 0 0;padding:14px 16px;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav button:focus-visible{outline:3px solid var(--coral);outline-offset:-3px}
+.rec{font:700 11px/1 inherit;font-family:inherit;color:#13213a;background:var(--coral);border-radius:99px;padding:4px 8px;margin-left:8px;vertical-align:2px}
+main{padding:24px 20px 48px}
+.sum{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+@media(max-width:860px){.sum{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.box h2{font-size:26px;line-height:1.1;margin:0 0 8px}
+.box h3{font-size:15px;margin:14px 0 4px}
+.box p,.box li{color:var(--ink2);margin:0 0 6px}
+.box ul{margin:0;padding-left:18px}
+.best{color:var(--ink)}
+.frame{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.frame p{margin:0;padding:10px 16px;color:var(--ink2);font-size:14px;border-bottom:1px solid var(--line)}
+iframe{display:block;width:100%;height:88vh;border:0;background:#fff}
+.today{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.today figure{margin:0}
+.today img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#000}
+.today figcaption{color:var(--ink2);font-size:14px;margin-top:6px}
+.note{color:var(--ink2);font-size:14px;margin-top:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Signing in and the splash, in motion</h1>
+  <p class="ask">MA-435. Arun, 17 Dec 2026: <q>During google sign in, it [says] Signing in … I need better animation for that</q>, and <q>for the splash screen on force reload I need better motion graphics animation effect.. show me options</q>. Two choices, made separately: one of 1a to 1c for the Google wait, and one of 2a to 2c for the splash. Each board has desktop and phone frames in light and dark; press Replay on a live frame to play it again. Figures and names are illustrative.</p>
+  <div class="grp" id="tabs"></div>
+</div></header>
+<main><div class="wrap" id="view"></div></main>
+<script>
+{
+  // every board path is written here, in the page's own table; nothing is read back from the page
+  const GROUPS = [
+    { title: "The wait while Google signs you in", keys: ["1c", "1b", "1a"] },
+    { title: "The splash on a hard refresh", keys: ["2c", "2a", "2b"] },
+    { title: "Now", keys: ["today"] }
+  ];
+  const OPTIONS = [
+    { k: "1c", name: "1c · The hand-off", rec: true,
+      what: "At the press, the curtain from your sign-in (option A, picked on 17 Dec) comes over the page early, and the mark goes into its ring. Google's G sits beside it in a disc, in Google's own colours. The coral dot goes a quarter way round the ring, then along a dotted line to the G (900 ms), with “Going to Google” and a line saying MyPaisa never sees the password. Back from Google, the cover already shows the same picture: the dot comes most of the way back while MyPaisa checks, goes home in 420 ms when it answers, the G steps away and the mark slides to the centre, and A's welcome and lift carry on.",
+      slow: "Past 4 s it settles into one slow breath every 2.4 s and says once: “Taking longer than usual. Google has said yes; MyPaisa carries on by itself.” A refusal stops the hand-off in 150 ms and the curtain fades in 320 ms onto “That Google account isn't linked to MyPaisa”.",
+      best: "One unbroken navy moment from Google's page to Home, with no lift and fall in between, and the motion shows who is handing you to whom. Today the return probably reads as navy, then the sign-in page with “Signing in…”, then navy again.",
+      cost: "The page goes navy before Google's white page arrives. A cancel, a nonce that fails or the Back button must lift the curtain again. The most to build: a third curtain mode in curtain.ts, the hand-off painted in app.html on /auth/google with no lift there, and SignInPage.svelte and +layout.svelte.",
+      tokens: "--mo-breath: 2400 ms, the calm wait's breath. No new colours.",
+      file: "app-v1/Web v5 · Signing in with Google 1c.dc.html" },
+    { k: "1b", name: "1b · The navy panel leads",
+      what: "At the press the tagline steps back and the mark moves to the middle of the navy half of the sign-in page (560 ms). Its coral dot laps its own ring once every 2 s (a 1.2 s lap, then a rest), with “Going to Google”, then, back from Google, “Checking with MyPaisa”. When MyPaisa answers, the navy half spreads across the window in 460 ms and becomes the curtain.",
+      slow: "Past 4 s the same slow breath and the same one-line change of words. A refusal stops the lap and the page shows the refusal with both ways live.",
+      best: "The brand does the waiting, on the half of the page that is MyPaisa's, and the curtain's arrival is the same gesture as the wait.",
+      cost: "The motion is away from the button you pressed, and the tagline is hidden while it waits. It changes A's first beat at sign-in from a 260 ms fade to the spread. The build touches Door.svelte, SignInPage.svelte, curtain.ts and app.html.",
+      tokens: "--mo-breath: 2400 ms. No new colours.",
+      file: "app-v1/Web v5 · Signing in with Google 1b.dc.html" },
+    { k: "1a", name: "1a · The button answers",
+      what: "The motion stays in the button you pressed: its outline traces round it as the progress of the round trip, to 38% in 450 ms and 72% by 1.5 s before Google's page. Back from Google it carries on from 72%, creeps to 86% while MyPaisa checks, closes in 240 ms, and A's curtain runs unchanged.",
+      slow: "Past 4 s the same slow breath and one-line change. A refusal drains the outline in 240 ms, then the words cross-fade in 150 ms.",
+      best: "The cheapest change, and A's sign-in moment is untouched.",
+      cost: "The brand barely speaks, the phone gets the quietest motion, and the return from Google still shows the sign-in page before the curtain. The build touches Ways.svelte, SignInPage.svelte, app.html and +layout.svelte.",
+      tokens: "--mo-breath: 2400 ms. The trace is --mp-accent.",
+      file: "app-v1/Web v5 · Signing in with Google 1a.dc.html" },
+    { k: "2c", name: "2c · One lap, then through the coin", rec: true,
+      what: "The mark is the progress: the coral dot leaves its notch and laps the coin once, drawing the orbit behind it, so how far it has gone is how far the app has got (126°, then 216° with the session, home in 320 ms once the figures are in). The trail settles into the mark's own orbit and the dot bounces once. Then the camera flies through the coin: it grows past the window while its middle opens onto the page, in 640 ms.",
+      slow: "A typical load (figures at 1.2 s): curtain gone at 2.3 s, Home settled by 2.6 s. A fast load goes straight home and zooms at 1.1 s. At the 4 s cap the dot is parked about 80% round and it zooms anyway.",
+      best: "One idea, nothing else on screen: the mark already has an orbit and a dot, and this gives them a job. A lap has a natural end, so it cannot loop; it lands on any page the same way with nothing to measure. About 1.5 KB of CSS, driven by the three steps app.html already has, with no script.",
+      cost: "A clip-path circle over the whole window for 640 ms. A dot going round is close to a spinner, though it is paced by the load and stops when it waits. The separate ring goes, so A's sign-in and sign-out frames are redrawn: sign-in laps then zooms, sign-out unwinds the lap.",
+      tokens: "None new.",
+      file: "app-v1/Web v5 · Splash in motion 2c.dc.html" },
+    { k: "2a", name: "2a · The mark draws itself, then becomes the page",
+      what: "The orbit, the coin, the pound and the dot draw themselves in turn (0 to 1 s) while the ring fills. At the lift the navy shrinks into Home's own navy hero card and the mark flies to the sidebar's mark, so the splash becomes the page (620 ms).",
+      slow: "Curtain gone at 2.0 s, Home settled at 2.4 s on a typical load. A fast load is held to 0.93 s so the drawing finishes. At the 4 s cap it lifts at 4.0 s.",
+      best: "The best continuity: nothing disappears, it turns into the page you came for. Only A's sign-in lift changes, to the same shrink into the hero.",
+      cost: "The most choreography at the lift: curtain.ts must measure the hero and the logo, the shrink uses clip-path, and pages with no navy hero need a fallback. About 1.3 KB of CSS.",
+      tokens: "None new.",
+      file: "app-v1/Web v5 · Splash in motion 2a.dc.html" },
+    { k: "2b", name: "2b · The ledger",
+      what: "Fine ruled lines sweep across the navy, a coral margin drops down, and a total rule under the mark fills as the progress. When the figures are in, the rule is drawn twice (the books balance), and the curtain parts along it: the top half up and the bottom half down.",
+      slow: "Parts at 1.5 s, Home settled at 2.4 s on a typical load. A fast load parts at 0.95 s. At the 4 s cap it parts on a single rule.",
+      best: "The most Warm ledger of the three, and its lift is transform only.",
+      cost: "The most decoration and CSS (about 2.2 KB), two moving edges at the lift, and the ring goes from every curtain moment, so A's frames are redrawn.",
+      tokens: "--mp-rule-hero (the ruled line on navy) and --mp-margin-hero (the coral margin at 42%), decoration only.",
+      file: "app-v1/Web v5 · Splash in motion 2b.dc.html" },
+    { k: "today", name: "Today" }
+  ];
+  const TODAY = [
+    ["current/app-v1-web-v4-real-sign-in-states/browser-sign-in-google-and-a-passkey-desktop-dark.png", "The picked sign-in page (MA-185, MA-426). While Google signs you in, only the button's words change, to “Signing in…”."],
+    ["current/app-v1-web-v4-real-sign-in-states/browser-sign-in-google-and-a-passkey-phone-390-light.png", "The same at 390, light."],
+    ["current/splash-today-phone-dark-350ms.png", "Today's splash on a hard refresh (MA-390's 1c), 350 ms in: the mark and a coral ring filling in three steps."],
+    ["current/splash-today-desktop-light-1100ms.png", "The same at desktop, 1.1 s in."],
+    ["current/app-v1-web-v5-sign-out-and-the-curtain-a/browser-signing-in-the-curtain-lifts-a-live-dark.png", "The curtain at sign-in, option A, picked on 17 Dec 2026: each option above hands over to it or changes it as it says."]
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const tabs = document.getElementById("tabs"), view = document.getElementById("view");
+  tabs.innerHTML = GROUPS.map(g => `<div><span>${esc(g.title)}</span><nav role="tablist" aria-label="${esc(g.title)}">${g.keys.map(k => { const o = OPTIONS.find(x => x.k === k); return `<button role="tab" id="tab-${o.k}" aria-selected="false">${esc(o.k === "today" ? o.name : o.name.split(" · ")[0])}${o.rec ? '<span class="rec">Recommended</span>' : ""}</button>`; }).join("")}</nav></div>`).join("");
+  const buttons = [...tabs.querySelectorAll("button")];
+  function show(k) {
+    const o = OPTIONS.find(x => x.k === k) || OPTIONS[0];
+    for (const b of buttons) b.setAttribute("aria-selected", String(b.id === "tab-" + o.k));
+    if (o.k === "today") {
+      view.innerHTML = `<div class="box" style="margin-bottom:16px"><h2>How it looks today</h2><p>The picked boards each option changes. On a hard refresh today the splash shows the mark with a ring that fills; while Google signs you in, the button only says “Signing in…”.</p></div><div class="today">${TODAY.map(([src, cap]) => `<figure><img src="${encodeURI(src)}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>`;
+    } else {
+      const both = o.k.startsWith("1") ? "If you pick 1c and 2c together, the dot is the progress everywhere: it travels to Google and back at sign-in, and laps the coin on a reload; both end in the same zoom." : "If you pick 2c with 1c, the dot is the progress everywhere: it travels to Google and back at sign-in, and laps the coin on a reload; both end in the same zoom.";
+      view.innerHTML = `<div class="sum"><div class="box"><h2>${esc(o.name)}</h2><h3>The motion</h3><p>${esc(o.what)}</p><h3>Slow, fast and refused</h3><p>${esc(o.slow)}</p><h3>Best at</h3><p class="best">${esc(o.best)}</p><h3>Gives up</h3><p>${esc(o.cost)}</p></div><div class="box"><h3 style="margin-top:0">Proposed tokens</h3><p>${esc(o.tokens)}</p><h3>Reduce Motion</h3><p>Every option becomes a still mark and a short cross-fade. Nothing loops.</p>${o.rec ? `<h3>Together</h3><p>${esc(both)}</p>` : ""}<p class="note">Every word on the navy is the hero ink (about 16:1) or hero ink 2 (about 9:1), legible at 25% brightness; nothing uses the tertiary grey.</p></div></div><div class="frame"><p>The board, live: scroll it, and press Replay on a frame to play it again.</p><iframe title="${esc(o.name)} board" src="${encodeURI("../../" + o.file)}"></iframe></div>`;
+    }
+    try { if (location.hash !== "#" + o.k) history.replaceState(null, "", "#" + o.k); } catch (e) {}
+  }
+  for (const b of buttons) b.addEventListener("click", () => show(b.id.slice(4)));
+  addEventListener("hashchange", () => show(location.hash.slice(1)));
+  show(location.hash.slice(1) || "1c");
+}
+</script>
+</body>
+</html>

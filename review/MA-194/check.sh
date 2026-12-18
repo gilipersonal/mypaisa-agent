@@ -46,6 +46,30 @@ refuses() {
   grep -qE -- "$2" <<<"$out" || { echo "the web gate failed, but not with: $2" >&2; tail -5 <<<"$out" >&2; return 1; }
 }
 
+# no_manifest_test DIR: with web/static's manifest gone, the gate refuses in MA-435's manifest test's own words (vitest,
+# step 6, runs before the build; lesson 22: the refusal the old case caught is kept).
+no_manifest_test() {
+  rm "$1/web/static/manifest.webmanifest"
+  refuses "$1" "no manifest\.webmanifest: .*manifest\.webmanifest is missing"
+}
+
+# no_manifest_build DIR: the build step's own check (web_gates.sh --check-build, MA-435 R3-f1) passes on the copy's
+# untouched build, so the harness makes no failure of its own (lesson 16), and refuses it with its manifest taken away.
+no_manifest_build() {
+  local out
+  cp web/static/manifest.webmanifest "$1/web/static/manifest.webmanifest"
+  (cd "$1/web" && pnpm --silent build >/dev/null)
+  out=$(bash "$1/scripts/web_gates.sh" --check-build "$1/web/build" 2>&1) \
+    || { echo "the build check refused an untouched build:" >&2; tail -5 <<<"$out" >&2; return 1; }
+  rm "$1/web/build/manifest.webmanifest"
+  if out=$(bash "$1/scripts/web_gates.sh" --check-build "$1/web/build" 2>&1); then
+    echo "the build check passed a build with no manifest.webmanifest" >&2
+    return 1
+  fi
+  grep -qF -- "the build has no manifest.webmanifest" <<<"$out" \
+    || { echo "the build check failed, but not with: the build has no manifest.webmanifest" >&2; tail -5 <<<"$out" >&2; return 1; }
+}
+
 case "${1:-}" in
   csp-unsafe-inline)  # R1-a1: script-src that allows unsafe-inline fails the gate
     d=$(copy); trap 'rm -rf "$d"' EXIT
@@ -59,10 +83,16 @@ case "${1:-}" in
   clean-copy)  # the harness makes no failure of its own (lesson 16): an untouched copy passes the gate
     d=$(copy); trap 'rm -rf "$d"' EXIT
     bash "$d/scripts/web_gates.sh" --offline >/dev/null ;;
-  csp-no-manifest)  # R1-a1: a build with no manifest fails the gate
+  csp-no-manifest)  # R1-a1: a build with no manifest fails the gate; since MA-435 (R3-f1) both refusals, in one copy
     d=$(copy); trap 'rm -rf "$d"' EXIT
-    rm "$d/web/static/manifest.webmanifest"
-    refuses "$d" "no manifest.webmanifest" ;;
+    no_manifest_test "$d"
+    no_manifest_build "$d" ;;
+  manifest-test)  # MA-435's manifest test refuses a web/static with no manifest, in its own words
+    d=$(copy); trap 'rm -rf "$d"' EXIT
+    no_manifest_test "$d" ;;
+  build-no-manifest)  # R1-a1, MA-435 R3-f1: the build step's own check refuses a build with no manifest
+    d=$(copy); trap 'rm -rf "$d"' EXIT
+    no_manifest_build "$d" ;;
   dependabot-web)  # R1-a2 / R1-b1: a Dependabot PR on web/'s lockfiles passes pr-files as MA-326's
     python3 - <<'P'
 import json, sys
@@ -87,6 +117,6 @@ P
   targets)  # R1-f5, R1-f6: the skip link and the shell's button keep 44 px targets
     grep -q "focus:min-h-11" web/src/lib/components/shell/AppShell.svelte
     grep -q 'class="min-h-11"' web/src/lib/components/shell/ApiStatus.svelte ;;
-  *) echo "usage: $0 clean-copy|csp-unsafe-inline|csp-no-manifest|dependabot-web|service-worker|dark-variant|money-compact|targets" >&2; exit 2 ;;
+  *) echo "usage: $0 clean-copy|csp-unsafe-inline|csp-no-manifest|manifest-test|build-no-manifest|dependabot-web|service-worker|dark-variant|money-compact|targets" >&2; exit 2 ;;
 esac
 echo "ok: $1"

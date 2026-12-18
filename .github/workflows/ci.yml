@@ -128,6 +128,15 @@ jobs:
       - name: Install the backend's locked environment
         working-directory: backend
         run: uv sync --locked
+      # Ledger checks that run a browser (MA-435's r1-f1, node web/scripts/curtain-check.js) launch the web app's own
+      # pinned Playwright Chromium, so this job installs the web app and that browser, as qa-web.yml does (MA-435
+      # round 2, R2-a1: the check failed here with no Chromium; lesson 69).
+      - name: Install pnpm
+        run: corepack enable && corepack prepare pnpm@12.16.1 --activate
+      - name: Install the web app and its Playwright Chromium
+        run: |
+          corepack pnpm@12.16.1 --dir web install --frozen-lockfile
+          corepack pnpm@12.16.1 --dir web exec playwright install --with-deps chromium
       - name: The regression runner's own cases
         run: python3 scripts/review_regress.py --selftest
       # Fixed stays fixed: every live check in every story's ledger. Exit 3 means

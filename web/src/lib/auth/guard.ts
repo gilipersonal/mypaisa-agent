@@ -2,7 +2,7 @@
  * every page of the app goes to the sign-in page, and the page asked for is kept for this tab, to go back to after
  * signing in (b1). The sign-in page sends a signed-in member Home. An invite link (`/join#t=`), a claim link
  * (`/claim#t=`) and Google's return (`/auth/google#id_token=`, MA-426) open for anyone, and ask the api nothing, so
- * Google's return takes its fragment before anything loads. No address switch lets a page in. */
+ * Google's return takes its fragment before any call to the api. No address switch lets a page in. */
 
 export const SIGN_IN = '/sign-in' as const;
 export const HOME = '/' as const;

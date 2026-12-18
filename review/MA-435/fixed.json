@@ -1,0 +1,95 @@
+[
+ {
+  "id": "r1-f1",
+  "finding": "The home-screen hold on the painted splash (display-mode: standalone) lost to the drawing rules' specificity, so the mark still drew itself when opened from the home screen.",
+  "fix": "The hold is scoped under #mp-curtain (1,1,x), beating every class-only drawing rule; only the ring's fill runs.",
+  "check": {
+   "type": "cmd",
+   "run": "node web/scripts/curtain-check.js"
+  }
+ },
+ {
+  "id": "r1-f2",
+  "finding": "A put-back hand-off (failed nonce, stay watch, Back button, 35 s cap) faded the curtain onto a door with no sign-in box, which popped in after the fade.",
+  "fix": "release() cancels the box's hold and starts its rise together with the curtain's fade.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-37/check.sh src/lib/components/shell/curtain.test.ts 'R1-f2' 5"
+  },
+  "note": "Round 2 (R2-a3, R2-f2): counted through MA-37's wrapper, which holds the web lock and fails unless exactly 5 tests pass; a -t filter that matches nothing passed before."
+ },
+ {
+  "id": "r1-b3",
+  "finding": "MA-390's and MA-432's rows and decision records did not say which of their frames MA-435 supersedes.",
+  "fix": "Both rows' notes and both decision records name the superseded frames and what stays (a3's opening for a passkey, A's welcome).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-435/checks.py supersession"
+  }
+ },
+ {
+  "id": "r1-c2",
+  "finding": "auth-design, web/CLAUDE.md and ARCHITECTURE still said the Google return page clears the fragment before anything else renders or loads, which curtain.js and the painted curtain now precede.",
+  "fix": "One sentence carried into every record of the guard: curtain.js (reads only location.pathname) runs before the route's first act, then the route clears the fragment.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-435/checks.py fragment"
+  }
+ },
+ {
+  "id": "o1",
+  "finding": "R1-b1 and R1-b2: the claim page's hand-off and the calls made after the pick were never put to Arun.",
+  "fix": "Arun settled both as built on 18 Dec 2026; MA-435's notes carry the Settled: line, MA-416's notes name the claim page's hand-off, and decision.md records the answer.",
+  "decision": "Arun, 18 Dec 2026: \"Yes\" to settling both calls as built",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-435/checks.py settled"
+  }
+ },
+ {
+  "id": "r2-a1",
+  "finding": "The ledger check for r1-f1 (node web/scripts/curtain-check.js) failed in CI's Review tooling job, which installed no Chromium.",
+  "fix": "The Review tooling job installs the web app and its pinned Playwright Chromium before the ledger runs.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-435/checks.py ci"
+  }
+ },
+ {
+  "id": "r2-a2",
+  "finding": "MA-435's manifest test read web/static/manifest.webmanifest, so MA-194's csp-no-manifest case failed on ENOENT before the gate could say 'no manifest.webmanifest'.",
+  "fix": "The test fails with 'no manifest.webmanifest' when the manifest is missing, so MA-194's case holds.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-194/check.sh csp-no-manifest"
+  }
+ },
+ {
+  "id": "r2-c1",
+  "finding": "The threat model's hand-off row still said 5 s and cited stale curtain.ts lines after R1-f3 made it 15 s.",
+  "fix": "The row says 15 s, names the wait after Stop or Esc, and cites curtain.ts by function names.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-435/checks.py threat"
+  }
+ },
+ {
+  "id": "o2",
+  "finding": "R2-b1 and R2-f4: MA-437 was filed on a misreading, and the slow press was a design call no board drew.",
+  "fix": "Arun retired MA-437 and kept the slow press still as built on 18 Dec 2026; the records carry both.",
+  "decision": "Arun, 18 Dec 2026: \"Yes\" to retiring MA-437 and keeping the slow press still",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-435/checks.py round2"
+  }
+ },
+ {
+  "id": "r3-f1",
+  "finding": "MA-194's csp-no-manifest case passed on MA-435's test words, so it no longer proved the build step's manifest check (it passed with that check removed).",
+  "fix": "web_gates.sh holds the build check once, in build_check, with a --check-build mode; MA-194's case builds a copy, deletes build/manifest.webmanifest and expects the build check's refusal, and keeps the test-words refusal beside it.",
+  "check": {
+   "type": "cmd",
+   "run": "bash review/MA-194/check.sh build-no-manifest"
+  }
+ }
+]
