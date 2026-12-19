@@ -5,17 +5,46 @@
  "pending": [],
  "missing": [],
  "query": {
-  "jql": "project = MA AND (updated >= \"2026-12-12\" OR key in (MA-109, MA-143, MA-421, MA-422, MA-423, MA-424)) ORDER BY key ASC",
+  "jql": "project = MA AND (updated >= \"2026-12-12\" OR key in (MA-9, MA-10, MA-12, MA-13, MA-14, MA-18, MA-127, MA-147, MA-175, MA-187, MA-188, MA-189, MA-190, MA-191, MA-192, MA-401, MA-421, MA-422, MA-423, MA-424, MA-425, MA-426, MA-428, MA-429, MA-430, MA-431, MA-432, MA-433, MA-434, MA-435, MA-436, MA-437, MA-438, MA-439, MA-440)) ORDER BY key ASC",
   "kind": "incremental",
   "keys": [
-   "MA-109",
-   "MA-143",
+   "MA-9",
+   "MA-10",
+   "MA-12",
+   "MA-13",
+   "MA-14",
+   "MA-18",
+   "MA-127",
+   "MA-147",
+   "MA-175",
+   "MA-187",
+   "MA-188",
+   "MA-189",
+   "MA-190",
+   "MA-191",
+   "MA-192",
+   "MA-401",
    "MA-421",
    "MA-422",
    "MA-423",
-   "MA-424"
+   "MA-424",
+   "MA-425",
+   "MA-426",
+   "MA-428",
+   "MA-429",
+   "MA-430",
+   "MA-431",
+   "MA-432",
+   "MA-433",
+   "MA-434",
+   "MA-435",
+   "MA-436",
+   "MA-437",
+   "MA-438",
+   "MA-439",
+   "MA-440"
   ],
-  "at": "2026-12-14T19:56:48+00:00"
+  "at": "2026-12-19T08:49:50+00:00"
  },
  "issues": {
   "MA-1": {
@@ -1697,6 +1726,14 @@
   "MA-420": {
    "jira": "ae5dbc31c3d0",
    "repo": "d4ef14f2d4f7"
+  },
+  "MA-440": {
+   "jira": "3d3f48a1aa88",
+   "repo": "3b59becc1a29"
+  },
+  "MA-441": {
+   "jira": "3c889db6a8a1",
+   "repo": "9dc1dfd57492"
   }
  }
 }

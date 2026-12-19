@@ -1,0 +1,110 @@
+[
+ {
+  "id": "r1-b1",
+  "round": 1,
+  "lanes": [
+   "b",
+   "c"
+  ],
+  "finding": "MA-441 recorded a recommendation against Arun's standing pick (MA-377, 2 Dec 2026: a PR runs only the ledgers whose watched paths it changes) as if settled, and neither MA-440 nor MA-441 named MA-377.",
+  "fix": "MA-441's notes and Jira description say skipping ledgers on PRs stays with MA-377; MA-440's notes name what it leaves to MA-377.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json,sys; n=[i for i in json.load(open('docs/trace.json'))['items'] if i['key']=='MA-441'][0]['notes']; sys.exit(0 if 'Skipping ledgers on PRs stays with MA-377' in n and 'recommended against' not in n else 1)\""
+  },
+  "amended": "MA-440 review round 2 (R2-a3): the check also refuses the old 'recommended against' left beside the new words (lesson 17)"
+ },
+ {
+  "id": "r1-b1-440",
+  "round": 1,
+  "lanes": [
+   "b"
+  ],
+  "finding": "MA-440's notes did not say what it leaves to MA-377 (R1-b1's second half).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json,sys; n=[i for i in json.load(open('docs/trace.json'))['items'] if i['key']=='MA-440'][0]['notes']; t=n.split('Left to MA-377',1); sys.exit(0 if len(t)==2 and 'reusing the Web job' in t[1] and 'only the ledgers whose watched paths it changes' in t[1] else 1)\""
+  },
+  "amended": "MA-440 review round 2 (R2-a3): the check reads what is left to MA-377, not only that the words 'Left to MA-377' appear"
+ },
+ {
+  "id": "r1-b2",
+  "round": 1,
+  "lanes": [
+   "a",
+   "b"
+  ],
+  "finding": "PR #238 ticked 'its run time on CI is recorded in the PR' with a laptop time (220 s) before CI had run.",
+  "fix": "The PR body records run 50471629169's times (Review tooling 11 min 3 s, the ledger step 9 min 58 s, refusals between 7 min 24 s and 9 min 58 s) and ticks headroom for the PR only, main's half left open until main's run.",
+  "check": {
+   "type": "manual",
+   "what": "PR #238's body records CI's times from run 50471629169 and leaves main's half of the headroom line unticked until main's run after the merge"
+  }
+ },
+ {
+  "id": "r1-b3",
+  "round": 1,
+  "lanes": [
+   "b"
+  ],
+  "finding": "MA-440's trace row said To Do with no code while its PR was open and the branch changed four files.",
+  "fix": "Its row names the four files it changes (status follows Jira).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json,sys; c=set([i for i in json.load(open('docs/trace.json'))['items'] if i['key']=='MA-440'][0].get('code') or []); sys.exit(0 if {'review/MA-194/check.sh','review/MA-194/fixed.json','review/MA-435/fixed.json','.github/workflows/ci.yml'} <= c else 1)\""
+  },
+  "amended": "MA-440 review round 2 (R2-a4): the check holds all four paths, as a subset so later paths may be added (lesson 40)"
+ },
+ {
+  "id": "r1-b1-jira",
+  "round": 1,
+  "lanes": [
+   "b"
+  ],
+  "finding": "r1-b1's fix names MA-441's Jira description, which no entry held (R2-b4, R2-a3).",
+  "check": {
+   "type": "manual",
+   "what": "MA-441's Jira description says skipping ledgers on PRs stays with MA-377 (Arun's pick, 2 Dec 2026), not this task"
+  }
+ },
+ {
+  "id": "r2-b1",
+  "round": 2,
+  "lanes": [
+   "b",
+   "c"
+  ],
+  "finding": "MA-441 said 'CI refuses' in its summary but 'the run flags' in PLAN and its notes after round 1, a change of meaning made in Arun's place.",
+  "fix": "PLAN, the trace notes and Jira say CI refuses a check that runs past its budget, under its own 'over budget' label, matching the summary Arun approved.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json,re,sys; n=[i for i in json.load(open('docs/trace.json'))['items'] if i['key']=='MA-441'][0]['notes']; p=' '.join(open('PLAN.md').read().split()); b=p.split('(MA-441):',1)[1][:400] if '(MA-441):' in p else ''; sys.exit(0 if 'CI refuses a check that runs past it' in n and 'CI refuses a check that runs past it' in b and 'flags' not in b and 'flags' not in n else 1)\""
+  }
+ },
+ {
+  "id": "r2-c2",
+  "round": 2,
+  "lanes": [
+   "a",
+   "c"
+  ],
+  "finding": "The PR body, MA-440's and MA-441's notes and ci.yml quoted one CI run (11 min 3 s; refusals 7 min 24 s to 9 min 58 s) where PR #238's three runs took 9 min 23 s to 14 min 32 s.",
+  "fix": "Each record gives the range across the three runs and the worst headroom (27%).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json,sys; d={i['key']:i for i in json.load(open('docs/trace.json'))['items']}; y=' '.join(open('.github/workflows/ci.yml').read().replace('#',' ').split()); sys.exit(0 if '14 min 32 s' in d['MA-440']['notes'] and '13 min 42 s' in d['MA-441']['notes'] and '14 min 32 s' in y else 1)\""
+  }
+ },
+ {
+  "id": "r2-c2-pr",
+  "round": 2,
+  "lanes": [
+   "c"
+  ],
+  "finding": "PR #238's body gave one run as the PR's time (R2-c2's PR half).",
+  "check": {
+   "type": "manual",
+   "what": "PR #238's body lists runs 50475115199, 50471629169 and 50473020022 with the worst headroom (27%), and keeps run 50471629169's figures"
+  }
+ }
+]

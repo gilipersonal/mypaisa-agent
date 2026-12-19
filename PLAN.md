@@ -969,9 +969,9 @@ Claude's:
   label arrival centres every chart label on its point, so an end label meant
   to sit beside its point hangs past the card's edge; found while drawing
   MA-95's Hide amounts boards.
-- **The Review tooling job's time limit (MA-370):** CI's Review tooling job now
-  runs every ledger to within seconds of its 10-minute limit, so a clean run can
-  be cancelled; the limit or MA-194's ledger changes so it finishes well inside.
+- **The Review tooling job's time limit (MA-370):** CI's Review tooling job ran
+  every ledger to within seconds of its then 10-minute limit, so a clean run
+  could be cancelled; the limit became 20 minutes on 1 Dec 2026.
 - **The Review tooling job in about 3 minutes (MA-377):** MA-194's ledger
   reuses the Web job's install and build instead of making its own, and a PR
   runs only the ledgers whose watched paths it changes; every ledger still runs
@@ -1017,6 +1017,14 @@ Claude's:
 - **Design rounds on the record (MA-438):** every design round's Artifact is
   listed in artifacts.json and every pick is on the Decisions page, with a
   check that holds both.
+- **Review tooling inside its limits (MA-440, bug):** MA-194's web gate check
+  proves the same refusals with less repeated work, so CI's Review tooling job
+  finishes with at least a quarter of its 20-minute limit to spare, on a PR and
+  on main; MA-377 takes it further.
+- **Each ledger check's time on show (MA-441):** the review runner prints each
+  check's time and the slowest five, and each check has a recorded budget well
+  under its timeout, and CI refuses a check that runs past it, so a slow check
+  is caught the day it lands; skipping ledgers on a PR stays with MA-377.
 
 **Tests:** the skeleton's gates on the empty project; `terraform validate`
 and a plan for both environments; the web shell at 390 and 1440 in both
@@ -2725,7 +2733,7 @@ How the dates are worked out:
 <!-- roadmap:start -->
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
-| 0 Foundations at every door | 83 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
+| 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
 | 2 The first record: one dynamic structure, one write path | 84.5 | 68 | Mon 12 Jul 2027 | Thu 14 Oct 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Fri 15 Oct 2027 | Thu 4 Nov 2027 |

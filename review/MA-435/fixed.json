@@ -61,8 +61,10 @@
   "fix": "The test fails with 'no manifest.webmanifest' when the manifest is missing, so MA-194's case holds.",
   "check": {
    "type": "cmd",
-   "run": "bash review/MA-194/check.sh csp-no-manifest"
-  }
+   "run": "bash review/MA-194/check.sh refusals",
+   "timeout": 1020
+  },
+  "amended": "MA-440, 19 Dec 2026: main's CI timed out this check at 1020 s (run 50317807719); MA-194 r1-a1 and MA-435 r2-a2 and r3-f1 now run one command, check.sh refusals, which proves the same refusals in two copies of the web app rather than five (four gate runs and three extra builds before), reusing the clean gate's build, so the runner runs it once for all three"
  },
  {
   "id": "r2-c1",
@@ -89,7 +91,9 @@
   "fix": "web_gates.sh holds the build check once, in build_check, with a --check-build mode; MA-194's case builds a copy, deletes build/manifest.webmanifest and expects the build check's refusal, and keeps the test-words refusal beside it.",
   "check": {
    "type": "cmd",
-   "run": "bash review/MA-194/check.sh build-no-manifest"
-  }
+   "run": "bash review/MA-194/check.sh refusals",
+   "timeout": 1020
+  },
+  "amended": "MA-440, 19 Dec 2026: main's CI timed out this check at 1020 s (run 50317807719); MA-194 r1-a1 and MA-435 r2-a2 and r3-f1 now run one command, check.sh refusals, which proves the same refusals in two copies of the web app rather than five (four gate runs and three extra builds before), reusing the clean gate's build, so the runner runs it once for all three"
  }
 ]
