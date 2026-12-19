@@ -16635,15 +16635,17 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The probe's leftover errors alarm is removed from dev, one release after the composite dropped it",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [],
       "arch": [
         "9.6"
       ],
       "ui": false,
       "design": "none",
-      "code": [],
-      "notes": "Filed 14 Dec 2026 with MA-423, which keeps the alarm one release. Removes retired_alarms = [\"probe\"] from infra/dev/main.tf once MA-423's release has applied dev."
+      "code": [
+        "infra/dev/main.tf"
+      ],
+      "notes": "Filed 14 Dec 2026 with MA-423, which keeps the alarm one release. Removes retired_alarms = [\"probe\"] from infra/dev/main.tf once MA-423's release has applied dev. Built 19 Dec 2026: dev's release of 17 Dec (run 50104875191, MA-423 merged earlier) applied dev, so the line goes; the next dev apply deletes mypaisa-dev-probe-errors, which no composite names. The retired_alarms variable stays, empty by default, for the next function that goes."
     },
     {
       "key": "MA-433",
