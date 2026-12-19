@@ -15506,13 +15506,13 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Every design round's Artifact is listed in artifacts.json and every pick is on the Decisions page, with a check that holds both",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [],
       "arch": [],
       "ui": false,
       "design": "none",
       "code": [],
-      "notes": "Filed 18 Dec 2026 from MA-435's review, round 1 (R1-a1, R1-a2): nine design rounds' private Artifacts are missing from docs/design/artifacts.json, and the Decisions page lists 6 of 37 rounds while saying every round. Estimate 0.5."
+      "notes": "Filed 18 Dec 2026 from MA-435's review, round 1 (R1-a1, R1-a2): nine design rounds' private Artifacts are missing from docs/design/artifacts.json, and the Decisions page lists 6 of 37 rounds while saying every round. Estimate 0.5. Built 19 Dec 2026: the nine rounds are recorded in artifacts.json (the four this account cannot read with no version), `plan_sync.py check` refuses an Artifact link in any record under docs/design/reviews/ that artifacts.json does not list (its selftest plants one, drops a listed round, and feeds it an unreadable record and manifest), and the Decisions page's table, generated from every decision.md, lists each round with its pick or says it records none."
     },
     {
       "key": "MA-440",

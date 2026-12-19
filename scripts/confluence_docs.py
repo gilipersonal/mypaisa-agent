@@ -885,7 +885,7 @@ def render_hub(ctx: Ctx) -> str:
         + "</section>"
         '<section data-type="layout-three-equal">'
         + "".join(f'<div data-type="column">{cpanel(c, i, f"<h3>{ctx.link(sl, t)}</h3><p>{esc(d)}</p>")}</div>' for sl, t, d, c, i in (
-            ("decisions", "Design decisions", "Every design round: the question, the options drawn, the pick and why.", "#FFEBE6", ":dart:"),
+            ("decisions", "Design decisions", "Every design round and its pick; the first rounds' questions, options and reasons in full.", "#FFEBE6", ":dart:"),
             ("explainers", "Explainers", "The Inside MyPaisa, Architecture v4, Agent Journey and Guardrails and Evals pages, the clickable prototype, the architecture drawings.", "#E6FCFF", ":movie_camera:"),
             ("sync", "Staying in step", "How this space, Jira, the boards, the plan and the code are kept the same.", "#F4F5F7", ":link:")))
         + "</section>",
@@ -1090,11 +1090,83 @@ def render_area(ctx: Ctx, area: tuple) -> str:
     return "".join(out) + footer(ctx)
 
 
+PICK_HEADING = re.compile(r"^## (?:The picks?|Pick|Arun's pick)\b")  # a decision record's pick section, as the records title it
+PICK_MAX = 300  # characters of a pick shown in the table of rounds; the record holds the rest
+
+
+def round_records() -> list[Path]:
+    """Every design round's decision record (MA-438): each folder's decision.md under docs/design/reviews/ and a later
+    round's in its round-N/, by key, newest key first, each key's rounds in order. Fails closed: none is a RecordError."""
+    import confluence_record  # noqa: PLC0415
+    files = list(REVIEWS.glob("*/decision.md")) + list(REVIEWS.glob("*/round-*/decision.md"))
+    if not files:
+        raise confluence_record.RecordError("decisions page: no decision.md under docs/design/reviews")
+
+    def order(f: Path) -> tuple[int, int]:
+        rel = f.relative_to(REVIEWS).parts
+        m = re.fullmatch(r"round-(\d+)", rel[1]) if len(rel) == 3 else None
+        return (-key_n(rel[0]), int(m.group(1)) if m else 1)
+    return sorted(files, key=order)
+
+
+def round_pick(text: str) -> str | None:
+    """A record's pick, in its own words: the opening paragraph of its last pick section that is not a placeholder (with the
+    list a paragraph ending in a colon introduces), else its `Picked:` line; None when it records no pick."""
+    found = None
+    for sec in re.split(r"(?m)^(?=## )", text):
+        if not PICK_HEADING.match(sec):
+            continue
+        paras = [p.strip() for p in re.split(r"\n\s*\n", sec.split("\n", 1)[1] if "\n" in sec else "") if p.strip()]
+        if paras and not paras[0].startswith("(To be recorded"):
+            found = paras[0] + ("\n" + paras[1] if paras[0].endswith(":") and len(paras) > 1 else "")
+    if found is None and (m := re.search(r"(?m)^Picked: .+$", text)):
+        found = m.group(0)
+    if found is None:
+        return None
+    items: list[str] = []
+    table_rows = 0
+    for line in found.splitlines():
+        line = line.strip().removeprefix("> ").strip()
+        if line.startswith("|"):  # a table of picks: each row after the header as "first cell: second cell"
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            table_rows += 1
+            if table_rows > 1 and not all(re.fullmatch(r":?-+:?", c) for c in cells if c):
+                items.append(": ".join(c for c in cells[:2] if c))
+        elif line.startswith(("- ", "* ")) or not items:
+            items.append(line[2:].strip() if line.startswith(("- ", "* ")) else line)
+        elif line:
+            items[-1] += " " + line
+    head, rest = (items[0], items[1:]) if items[0].endswith(":") else ("", items)
+    s = (head + " " if head else "") + "; ".join(i.rstrip(".;") if k < len(rest) - 1 else i for k, i in enumerate(rest))
+    if len(s) > PICK_MAX:
+        cut = s.rfind(". ", 0, PICK_MAX)
+        s = s[:cut + 1] if cut > 80 else s[:s.rfind(" ", 0, PICK_MAX)] + " …"
+    for mark in ("`", "**"):  # never leave a code span or a bold half open at the cut
+        while s.count(mark) % 2:
+            s = s[:s.rfind(mark)].rstrip() + " …"
+    return s
+
+
+def rounds_table() -> str:
+    rows = []
+    for f in round_records():
+        text = f.read_text()
+        title = text.splitlines()[0].lstrip("# ").strip() if text.strip() else f.parent.name
+        pick = round_pick(text)
+        rows.append(f'<tr><td><a href="{gh(str(f.relative_to(ROOT)))}">{esc(title)}</a></td>'
+                    f"<td>{inline(pick) if pick else '<em>No pick recorded</em>'}</td></tr>")
+    return ('<table data-layout="full-width"><thead><tr><th>The round (its record)</th><th>The pick</th></tr></thead><tbody>'
+            + "".join(rows) + "</tbody></table>")
+
+
 def render_decisions(ctx: Ctx) -> str:
     out = [cpanel("#FFEBE6", ":dart:", "<p>Every design round ends in a decision record in the repo: the request in Arun's words, the options "
                   "drawn, the one recommended and why, and the pick. Picked boards are the spec (plan-sync rule 4); the options not picked stay "
-                  "drawn as the record. Each tab holds a record's request, options, boards and pick; the full record is linked.</p>"),
-           "<h2>🃏 Every pick at a glance</h2>", app_embed(ctx, "decision-cards", 720), decision_cards(), "<h2>📜 The records</h2>"]
+                  "drawn as the record. The table lists every decision record in <code>docs/design/reviews/</code>, each with the opening "
+                  "words of its pick, or says it records none; the cards and the tabs below hold the first rounds only (October 2026): "
+                  "the cards their picks, the tabs six of their records, with the request, options, boards and pick.</p>"),
+           "<h2>🗂️ Every round and its pick</h2>", rounds_table(),
+           "<h2>🃏 The first picks at a glance</h2>", app_embed(ctx, "decision-cards", 720), decision_cards(), "<h2>📜 The first records</h2>"]
     parts = []
     for k in DECISIONS:
         path = REVIEWS / k / "decision.md"
