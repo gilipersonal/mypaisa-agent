@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 166,
-   "sha256": "7709eb65446f4821312ca4d07b9115313916572c1b3e82b363cddc4f06ef1b42",
-   "source_sha256": "7709eb65446f4821312ca4d07b9115313916572c1b3e82b363cddc4f06ef1b42",
+   "version": 167,
+   "sha256": "77897a54452e44b86aa90c89c5e3be12860ca43e4cc7d3c55b177554832eb344",
+   "source_sha256": "77897a54452e44b86aa90c89c5e3be12860ca43e4cc7d3c55b177554832eb344",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -20,9 +20,9 @@
   "roadmap": {
    "id": "197112",
    "title": "Roadmap: the journey from phase 0 to phase 15",
-   "version": 74,
-   "sha256": "320debaed5d0a62ed02132600d3796d38d0b750548c4a7bf6d467040cff79d29",
-   "source_sha256": "320debaed5d0a62ed02132600d3796d38d0b750548c4a7bf6d467040cff79d29",
+   "version": 75,
+   "sha256": "bc489aa93805bdac21ddd5ae3fec7bb95b30e3462e69dceaebedc3590f63f0b8",
+   "source_sha256": "bc489aa93805bdac21ddd5ae3fec7bb95b30e3462e69dceaebedc3590f63f0b8",
    "readback_sha256": "c1af4fe1e83cdc430d6724e3b8a49170fee546fb7d4b3db7bc579101e7216b92",
    "readback_source_sha256": "3e62068946ba7a740ae38d113f7cd8ffbe77126bec6100ad1a367acd519777a6",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 118,
-   "sha256": "157412484ec0a07c9f52df9a7b0a4a1820d34d896739de22536feeb6625227a4",
-   "source_sha256": "157412484ec0a07c9f52df9a7b0a4a1820d34d896739de22536feeb6625227a4",
+   "version": 119,
+   "sha256": "7a0bc744fdd5058bd882caca8dbfd527cd3a7fa683a719bbb7b02f3a444dd468",
+   "source_sha256": "7a0bc744fdd5058bd882caca8dbfd527cd3a7fa683a719bbb7b02f3a444dd468",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -86,9 +86,9 @@
   "phase-00": {
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
-   "version": 169,
-   "sha256": "c17ec71bb90cb5c7d2166c2ca03591dc272c8ad203acf908a231472110008dbf",
-   "source_sha256": "c17ec71bb90cb5c7d2166c2ca03591dc272c8ad203acf908a231472110008dbf",
+   "version": 170,
+   "sha256": "72701c48e1c46e35392df7478b328e56d67bef5e3a7aaa5f0be18387a15ca710",
+   "source_sha256": "72701c48e1c46e35392df7478b328e56d67bef5e3a7aaa5f0be18387a15ca710",
    "readback_sha256": "97015287fefc38bbf1265cc2e529dae8f7cb34d188c4a3e2fd4546afdf66bc50",
    "readback_source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
    "readback_ok": true,
@@ -2938,7 +2938,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "2eaddfd47ec0b4c69f3815dcf93afbe25f19955a31e70bc1865e6788d0bb800d"
+   "sha256": "770d44d867b860419a49fe930406b48a7cf0efdb4355a0cf493ca8916d8f349e"
   }
  }
 }
