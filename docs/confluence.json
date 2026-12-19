@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 174,
-   "sha256": "e6886b7459a3131aebca35cb724a3d614c9fe91c91758ec47ade533cf909852c",
-   "source_sha256": "e6886b7459a3131aebca35cb724a3d614c9fe91c91758ec47ade533cf909852c",
+   "version": 176,
+   "sha256": "cad67b2560fbddc5b6c739b1ef5d29548a9132b55f773e29539c6060f5e09ab9",
+   "source_sha256": "cad67b2560fbddc5b6c739b1ef5d29548a9132b55f773e29539c6060f5e09ab9",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -97,9 +97,9 @@
   "phase-01": {
    "id": "327939",
    "title": "Phase 1 · Talk: sign in and chat with the agent at every door",
-   "version": 74,
-   "sha256": "d2f2ebd08a58f173361d26ba6e1b5520525d7903337abd3c9f540d8b1fb2189d",
-   "source_sha256": "d2f2ebd08a58f173361d26ba6e1b5520525d7903337abd3c9f540d8b1fb2189d",
+   "version": 76,
+   "sha256": "8a4835d59215e16232c87e8245ed60f711eb36ee447f86a1a0cb3b340a1e78b7",
+   "source_sha256": "8a4835d59215e16232c87e8245ed60f711eb36ee447f86a1a0cb3b340a1e78b7",
    "readback_sha256": "7a9a72845b433d9d61a4c537cbac60a53b90fb8ac0e7b42102079736f9af6150",
    "readback_source_sha256": "b886bbe28c9115eb4f8aa76f254be5887563fc21a975adb725ae09a629271550",
    "readback_ok": true,
@@ -298,8 +298,8 @@
    "id": "295002",
    "title": "Screens · Shell, chat and sign-in",
    "version": 34,
-   "sha256": "ce7c430762c7e9ce38e7f746c44693058e93b6a58e451a67e4969de45d20c037",
-   "source_sha256": "ce7c430762c7e9ce38e7f746c44693058e93b6a58e451a67e4969de45d20c037",
+   "sha256": "e0a9648a0425584a1c751a755c9427e68353249dc8f0345424b0685dc87dd2c1",
+   "source_sha256": "e0a9648a0425584a1c751a755c9427e68353249dc8f0345424b0685dc87dd2c1",
    "readback_sha256": "21d5305e68cf0289a3c0c5c9baa253c9985bc659652833f774326d26e94934e7",
    "readback_source_sha256": "ae4a35340f4f39ac0d6097d41bb7e67a25e32677ddce3a175fe65877de07ce5c",
    "readback_ok": true,
@@ -484,9 +484,9 @@
   "rec-a-identity": {
    "id": "1540282",
    "title": "🔐 §4.5 · Identity, members and views",
-   "version": 37,
-   "sha256": "ce85ae690d44e57c1ab0436314487b107df54e1eb9fcb4ef04fae4a183dc6874",
-   "source_sha256": "ce85ae690d44e57c1ab0436314487b107df54e1eb9fcb4ef04fae4a183dc6874",
+   "version": 38,
+   "sha256": "6e235bae226a7ffd63ce313f97cc2b032ed4fa31dc606a476fb9f0c4429d365f",
+   "source_sha256": "6e235bae226a7ffd63ce313f97cc2b032ed4fa31dc606a476fb9f0c4429d365f",
    "readback_sha256": "74349065ed3ed70d016ecf576aed0a9e1334fbd071f593722b9a67b4664337af",
    "readback_source_sha256": "3de3cdf2f626b90b149778fac2f35aff70a751cbb9a31193e921ca830ff84a2a",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 112,
-   "sha256": "05dccb933dd58644b300c2ced8be9b6014fef2c28ff5539db485feb9eac4d2f0",
-   "source_sha256": "05dccb933dd58644b300c2ced8be9b6014fef2c28ff5539db485feb9eac4d2f0",
+   "version": 113,
+   "sha256": "06cd700e284bba56a43e999a6c080143e5617bb7d47d1bd0939f747cb2f47393",
+   "source_sha256": "06cd700e284bba56a43e999a6c080143e5617bb7d47d1bd0939f747cb2f47393",
    "readback_sha256": "f32b7fef0bbcc9f663586818ef6ad82dad012055fa4f6ead619bc549726d70f4",
    "readback_source_sha256": "7afe1c853085a13fd5549b8980aff02370d5447f190ba463f61de250c5086f2f",
    "readback_ok": true,
@@ -2869,9 +2869,9 @@
   },
   "screens-shell-web-v5-splash-and-loading-1c.jpg": {
    "page": "screens-shell",
-   "media": "1a12d5d3-bf3d-43db-a729-63ae857e225d",
+   "media": "3b87a06b-468b-4574-a0d3-31122a251258",
    "collection": "contentId-295002",
-   "source": "2c622564b5148901ed0d731ed35325b764c2b78eb9d93091527e7cdcf9af45f8"
+   "source": "ecaf0d7ef6a5ceb2c4ade1b39ad9fea43827f0278411a761a03cab9b5656a856"
   },
   "screens-shell-web-v5-theme-change-2a.jpg": {
    "page": "screens-shell",
@@ -2905,21 +2905,21 @@
   },
   "screens-shell-web-v5-sign-out-and-the-curtain-a.jpg": {
    "page": "screens-shell",
-   "media": "128226b3-4959-479d-9856-93b3a559b3fc",
+   "media": "549bd078-828c-49cf-aebc-1a09f2d91bd8",
    "collection": "contentId-295002",
-   "source": "f98e5d97fb63910fbfe2bc6415dc98c5dbca2bb8e741b642e384b3fbd01a4a72"
+   "source": "7b4bebdcc3dd8f6abba24e15ff8cf70f34b8cd5d19c53fa323d0defdb620ae3d"
   },
   "phase-01-web-1.jpg": {
    "page": "phase-01",
-   "media": "ccbf684e-536c-4f82-90aa-eeaffcaa598f",
+   "media": "302b4495-cc4c-4b36-976b-bdfcfd2e2bba",
    "collection": "contentId-327939",
-   "source": "66ae75e9d76cea1c0b880b67fcd42912b70bd7ea5476af97dc02b67048c9627b"
+   "source": "ad751e37621549c3b0ed2481adb95b639ad1769b3512920f4c2bf3d688f9dca0"
   },
   "phase-01-web-2.jpg": {
    "page": "phase-01",
-   "media": "f74a5b4c-933a-47af-a24a-3f7422f51e59",
+   "media": "b192bbf0-0ca8-400b-9d08-d9d1e8b5a4bc",
    "collection": "contentId-327939",
-   "source": "4973e4d697b7b06fabef69033cbd7488d34265a69aece264dc997c0cd0437bc8"
+   "source": "e7881d25818ebd7a66be909228a42786e3b36f6533c0798fe829ab6a81a688f4"
   },
   "screens-shell-web-v5-signing-in-with-google-1c.jpg": {
    "page": "screens-shell",
@@ -2938,7 +2938,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "b17d6e7e9e91c760ca2e1fb91a439ce9061512b74e7f123b3df663761dfbb024"
+   "sha256": "eaa9c6d670de4080996313e0fa4eb323eb40c1b7dc0d835e0705e9f5fa5235cb"
   }
  }
 }

@@ -15470,7 +15470,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The curtain boards MA-435 superseded say so on their own canvases, and board A's sign-in caption and its phone frame's travel scale match the motion",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "bug",
         "design"
@@ -15498,7 +15498,7 @@
         }
       ],
       "code": [],
-      "notes": "Filed 18 Dec 2026 from MA-435's review, round 2 (R2-c2, R2-c3): the superseded sections of MA-390's 1c and MA-432's A carry no superseded note, and A's a3 caption says the navy spreads from the left half over a 260 ms fade, with a hardcoded travel scale. Board edits only. Estimate 0."
+      "notes": "Filed 18 Dec 2026 from MA-435's review, round 2 (R2-c2, R2-c3): the superseded sections of MA-390's 1c and MA-432's A carry no superseded note, and A's a3 caption says the navy spreads from the left half over a 260 ms fade, with a hardcoded travel scale. Board edits only. Estimate 0. Built 19 Dec 2026: 1c's t1 and t8 and A's a3 each carry a \"Superseded on 17 Dec 2026 (Arun, MA-435)\" note naming the board that replaces them, a3's lead and phone caption say the navy fades in over the whole page in 260 ms, and the phone frame measures its travel from the door mark and the ring mark (data-from, as MA-435's boards do), to 0.645 (40 px over 62 px, as curtain.ts measures at 390), not the 0.774 the review gave."
     },
     {
       "key": "MA-438",
@@ -16118,7 +16118,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "A claim for a member who is missing sometimes reads as a used claim: the identity link's refusal names the wrong cause on DynamoDB Local",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "bug"
       ],
@@ -16127,7 +16127,12 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Filed 15 Dec 2026 from PR #227's CI (MA-428; run 49531758728): tests/integration/test_uow_identity.py::test_a_member_already_linked_or_missing_is_member_already_linked raised ClaimUsedError for a claim on a member who does not exist, where MemberAlreadyLinkedError is meant; it passed on a rerun and on main. Placed by the taxonomy's path table (the sign-in's identity link, backend/src/mypaisa_agent/registry/uow.py) under MA-10, beside MA-185. The fix reads the refusal from the cancellation reason of the item whose condition failed, and a test plants each failing condition alone."
+      "code": [
+        "backend/src/mypaisa_agent/registry/uow.py",
+        "backend/tests/unit/test_registry_uow.py",
+        "backend/tests/integration/test_uow_identity.py"
+      ],
+      "notes": "Filed 15 Dec 2026 from PR #227's CI (MA-428; run 49531758728): tests/integration/test_uow_identity.py::test_a_member_already_linked_or_missing_is_member_already_linked raised ClaimUsedError for a claim on a member who does not exist, where MemberAlreadyLinkedError is meant; it passed on a rerun and on main. Placed by the taxonomy's path table (the sign-in's identity link, backend/src/mypaisa_agent/registry/uow.py) under MA-10, beside MA-185. The fix reads the refusal from the cancellation reason of the item whose condition failed, and a test plants each failing condition alone. Found 19 Dec 2026: the cause was MA-433's, DynamoDB Local's TTL sweeping the fixed-clock claim, so the claim's condition failed beside the member's (CI's reasons at indexes 0 and 3) and the mapping, which was right, named the claim, sent first, as the port orders it; no behaviour changed, and a unit test of each index and of that precedence, and an integration test of each condition alone (ten runs each, on MA-433's scratch tables with no TTL), now pin it."
     },
     {
       "key": "MA-430",
