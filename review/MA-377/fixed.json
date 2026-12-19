@@ -52,5 +52,32 @@
    "field": "notes",
    "contains": "read from the first web PR after the merge"
   }
+ },
+ {
+  "id": "r2-a1",
+  "round": 2,
+  "lanes": [
+   "a",
+   "c"
+  ],
+  "finding": "MA-35 r1-b4 was marked slow but its records half (MA-35's notes say 'as drawn except') was held by no quick entry, so a trace-only PR skipped it.",
+  "fix": "A quick entry, MA-35 r1-b4-records, holds r1-b4's records half and its greps; r1-b4 is unchanged.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json,sys; L={e['id']:e for e in json.load(open('review/MA-35/fixed.json'))}; e=L.get('r1-b4-records'); sys.exit(0 if e and not e.get('slow') and e['check']['type']=='cmd' and 'as drawn except' in e['check'].get('run','') and L['r1-b4'].get('slow') is True else 1)\" && python3 scripts/review_regress.py MA-35 --only r1-b4-records"
+  }
+ },
+ {
+  "id": "r2-b1",
+  "round": 2,
+  "lanes": [
+   "b"
+  ],
+  "finding": "MA-377's notes still said an unwatched ledger skips its cmd entries and named six watch files, after round 1 changed both.",
+  "fix": "The notes use the rule's wording (only entries marked slow are skipped) and name the nine ledgers with watch files.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json,sys; n=[i for i in json.load(open('docs/trace.json'))['items'] if i['key']=='MA-377'][0]['notes']; sys.exit(0 if 'skips only its entries marked slow' in n and 'skips its cmd entries' not in n and 'Nine ledgers have watch files' in n else 1)\""
+  }
  }
 ]

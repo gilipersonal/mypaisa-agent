@@ -130,21 +130,27 @@ build_refuses_no_manifest() {
 }
 
 # dark_variant_held < CSS: Tailwind's dark: variant is emitted inside the system's dark mode alone. It walks the CSS's
-# blocks (quoted strings skipped), and each ":root:not(.t-light) *" must have a "prefers-color-scheme:dark" @media among
-# the blocks around it; at least one must be found, and none outside such a block (MA-377 R1-a2).
+# blocks (comments, then quoted strings, skipped), and each ":root:not(.t-light) *" must have a "prefers-color-scheme:dark"
+# @media among the blocks around it, one whose query has no "not" (MA-377 R2-a2); at least one must be found, and none
+# outside such a block (MA-377 R1-a2).
 dark_variant_held() {
   python3 -I -c 'import re, sys
 css = sys.stdin.read()
 needle, dark = ":root:not(.t-light) *", re.compile(r"@media[^{]*prefers-color-scheme\s*:\s*dark")
+negated = re.compile(r"@media[^{]*\bnot\b", re.I)
 stack, start, inside, outside, i = [], 0, 0, 0, 0
 while i < len(css):
     ch = css[i]
+    if css.startswith("/*", i):
+        j = css.find("*/", i + 2)
+        i = len(css) if j < 0 else j + 2
+        continue
     if ch in "\"'"'"'":
         j = css.find(ch, i + 1)
         i = len(css) if j < 0 else j + 1
         continue
     if css.startswith(needle, i):
-        if any(dark.search(p) for p in stack):
+        if any(dark.search(p) and not negated.search(p) for p in stack):
             inside += 1
         else:
             outside += 1
@@ -163,6 +169,23 @@ if stack:
     sys.exit("the CSS leaves a block open")
 if not inside or outside:
     sys.exit(f"the dark variant is inside prefers-color-scheme: dark {inside} time(s) and outside it {outside} time(s)")'
+}
+
+# dark_variant_bites: dark_variant_held passes good CSS and refuses each planted fault (MA-377 R2-a2, lesson 12): the
+# variant with its @media wrapper removed, under a "not" query, and only inside a comment.
+dark_variant_bites() {
+  local v=".dark\\:x:where(:root:not(.t-light) *,:root:not(.t-light)){color:red}" name css want
+  local -a cases=(
+    "good|0|/* it's */@media (prefers-color-scheme:dark){$v}"
+    "wrapper removed|1|$v"
+    "a not query|1|@media not (prefers-color-scheme:dark){$v}"
+    "between comments|1|@media (prefers-color-scheme:dark){/* $v */.y{color:blue}}"
+  )
+  for c in "${cases[@]}"; do
+    name=${c%%|*}; c=${c#*|}; want=${c%%|*}; css=${c#*|}
+    if dark_variant_held <<<"$css" 2>/dev/null; then got=0; else got=1; fi
+    [[ $got == "$want" ]] || { echo "dark_variant_held on planted CSS ($name): exit $got, expected $want" >&2; return 1; }
+  done
 }
 
 # plant_unsafe_inline DIR: script-src allows unsafe-inline in DIR's vite.config.ts. MA-185 put Google's sign-in script
@@ -229,6 +252,7 @@ P
     (cd web && locked corepack pnpm@12.16.1 --silent exec vitest run src/lib/sw/shell.test.ts)
     grep -q "shellFiles(" web/src/service-worker.ts && grep -q "kind === 'page'" web/src/service-worker.ts ;;
   dark-variant)  # R1-f4: Tailwind's dark: follows the system unless .t-light forces light
+    dark_variant_bites
     if [[ -n "${MP_WEB_BUILD:-}" ]]; then
       d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
       take_build "$d"  # CI (MA-377): the Web job's build of this commit

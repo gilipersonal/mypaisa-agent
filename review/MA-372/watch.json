@@ -1,10 +1,3 @@
 [
- "web/**",
- "scripts/web_gates.sh",
- "scripts/web_gates_selftest.sh",
- "backend/openapi.json",
- "docs/design/ds-v1/**",
- "docs/design/figures/*",
- "backend/tests/golden/home/**",
- "backend/tests/golden/assets/**"
+ "web/**"
 ]

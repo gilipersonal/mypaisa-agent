@@ -57,6 +57,7 @@ pool, printing a section per story and one total.
 
 Watched paths (MA-377). An entry whose command is slow (a build, a test suite, a browser, DynamoDB Local, pnpm or uv
 running one) carries `"slow": true`; `slow` on any other kind of entry, or not a boolean, is a malformed ledger (exit 2).
+A slow entry's records half (what it reads in docs/, a top-level *.md or .claude/) must also be held by a quick entry.
 A ledger with slow entries may have review/<key>/watch.json: a JSON list of repo-relative globs naming the code, tools
 and fixtures its slow entries run, read or copy. Globs match as `plan_sync.py pr-files` matches a story's code paths
 (`plan_sync.claims`: a path covers itself and what is under it, `*` and `?` stay in one folder, `**` spans folders).
