@@ -69,7 +69,7 @@ jobs:
       - name: Every fixed finding still holds
         run: |
           set +e
-          python3 scripts/review_regress.py --every --jobs 4
+          python3 scripts/review_regress.py --every --jobs 4 --summary "$GITHUB_STEP_SUMMARY"
           code=$?
           if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then exit "$code"; fi
       - name: Every review state file is whole

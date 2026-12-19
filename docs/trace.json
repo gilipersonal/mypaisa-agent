@@ -15544,7 +15544,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Every review ledger check reports its time, and CI refuses a check that runs past its budget",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "ci"
       ],
@@ -15553,8 +15553,13 @@
       ],
       "ui": false,
       "design": "none",
-      "code": [],
-      "notes": "Filed 19 Dec 2026 from MA-440, on Arun's ask about Review tooling's time (\"Can we just like maybe optimize it?\"): one check took 17 of the job's 18 minutes and nothing showed it growing inside its timeout. Each check gets a recorded budget, well under its timeout, set from measured CI times, and CI refuses a check that runs past it, under its own \"over budget\" label, distinct from a timeout; any entry whose budget is raised is put to Arun. On CI, MA-194's check.sh refusals took between 6 min 5 s and 13 min 42 s across PR #238's three runs (50475115199, 50471629169, 50473020022), so the budget is not set from one run. Skipping ledgers on PRs stays with MA-377 (Arun's pick, 2 Dec 2026). Estimate 0.5."
+      "code": [
+        "scripts/review_regress.py",
+        ".github/workflows/ci.yml",
+        ".github/workflows/review-nightly.yml",
+        "review/*/fixed.json"
+      ],
+      "notes": "Filed 19 Dec 2026 from MA-440, on Arun's ask about Review tooling's time (\"Can we just like maybe optimize it?\"): one check took 17 of the job's 18 minutes and nothing showed it growing inside its timeout. Each check gets a recorded budget, well under its timeout, set from measured CI times, and CI refuses a check that runs past it, under its own \"over budget\" label, distinct from a timeout; any entry whose budget is raised is put to Arun. On CI, MA-194's check.sh refusals took between 6 min 5 s and 13 min 42 s across PR #238's three runs (50475115199, 50471629169, 50473020022), so the budget is not set from one run. Skipping ledgers on PRs stays with MA-377 (Arun's pick, 2 Dec 2026). Estimate 0.5. Started 19 Dec 2026: review_regress.py prints each check's time and the slowest five (also to CI's job summary), and a command past its budget (300 s by default, or its check's own, under its timeout) fails as over budget; the budgets raised past the default are put to Arun."
     },
     {
       "key": "MA-442",
@@ -15576,6 +15581,25 @@
       "open": [
         "A Jira credential in CI: should CI hold a Jira API token scoped to project MA so a failed main or nightly ledger run files or reopens a Bug, or keep GitHub's failure notice, or open a GitHub issue that /plan-sync turns into a Bug?"
       ]
+    },
+    {
+      "key": "MA-443",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "CI's Review tooling takes about 6 minutes on a PR even when every slow review check is skipped",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "ci"
+      ],
+      "arch": [
+        "17.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [],
+      "notes": "Filed 19 Dec 2026 from MA-377's first measured PR (#243, Review tooling 5 min 45 s with 45 slow checks skipped). MA-441's per-check times show where the time goes. Estimate 0 until planned."
     },
     {
       "key": "MA-402",

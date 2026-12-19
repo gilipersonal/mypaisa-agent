@@ -5,8 +5,10 @@
     "finding": "the design label marks exactly the stories with UI, and the check compares them",
     "check": {
       "type": "cmd",
-      "run": "python3 scripts/plan_sync.py check"
-    }
+      "run": "python3 scripts/plan_sync.py check",
+      "budget": 450
+    },
+    "amended": "MA-441, 19 Dec 2026: budget 450 s, raised past the 300 s default: in CI's Review tooling this command took 100 to 261 s (the print gap before its line, 13 runs of 19 Dec 2026, at most 280 s from the step's start), against 2 s on the laptop and about 10 s in CI's own Plan sync job; the time is the ledger pool's contention, which MA-443 looks into"
   },
   {
     "id": "r1-B2",
@@ -55,8 +57,10 @@
     "finding": "the board check refuses names not on the canvas",
     "check": {
       "type": "cmd",
-      "run": "python3 scripts/plan_sync.py selftest"
-    }
+      "run": "python3 scripts/plan_sync.py selftest",
+      "budget": 450
+    },
+    "amended": "MA-441, 19 Dec 2026: budget 450 s, raised past the 300 s default: in CI's Review tooling the forced plan_sync.py selftest ended 113 to 280 s from the step's start (7 runs of 19 Dec 2026), against 22 s on the laptop and about 55 s for CI's own Plan-sync selftest job; the pool's contention, which MA-443 looks into"
   },
   {
     "id": "r2-B3",
@@ -101,8 +105,10 @@
     "finding": "a board's number is tied to its own name",
     "check": {
       "type": "cmd",
-      "run": "python3 scripts/plan_sync.py selftest"
-    }
+      "run": "python3 scripts/plan_sync.py selftest",
+      "budget": 450
+    },
+    "amended": "MA-441, 19 Dec 2026: budget 450 s, as r2-B2's, the same command (plan_sync.py selftest), raised past the 300 s default: in CI's Review tooling it ended 113 to 280 s from the step's start (7 runs of 19 Dec 2026), against 22 s on the laptop; the pool's contention, which MA-443 looks into"
   },
   {
     "id": "r3-B3",
@@ -132,8 +138,10 @@
     "finding": "stray strings are not board titles",
     "check": {
       "type": "cmd",
-      "run": "python3 scripts/plan_sync.py selftest"
-    }
+      "run": "python3 scripts/plan_sync.py selftest",
+      "budget": 450
+    },
+    "amended": "MA-441, 19 Dec 2026: budget 450 s, as r2-B2's, the same command (plan_sync.py selftest), raised past the 300 s default: in CI's Review tooling it ended 113 to 280 s from the step's start (7 runs of 19 Dec 2026), against 22 s on the laptop; the pool's contention, which MA-443 looks into"
   },
   {
     "id": "r4-B2",
@@ -171,8 +179,10 @@
     "finding": "an option's title expands only with option numbers; script fragments are not titles",
     "check": {
       "type": "cmd",
-      "run": "python3 scripts/plan_sync.py selftest"
-    }
+      "run": "python3 scripts/plan_sync.py selftest",
+      "budget": 450
+    },
+    "amended": "MA-441, 19 Dec 2026: budget 450 s, as r2-B2's, the same command (plan_sync.py selftest), raised past the 300 s default: in CI's Review tooling it ended 113 to 280 s from the step's start (7 runs of 19 Dec 2026), against 22 s on the laptop; the pool's contention, which MA-443 looks into"
   },
   {
     "id": "r5-B2",
@@ -199,8 +209,10 @@
     "finding": "a board's number is the one its chip prints",
     "check": {
       "type": "cmd",
-      "run": "python3 scripts/plan_sync.py selftest"
-    }
+      "run": "python3 scripts/plan_sync.py selftest",
+      "budget": 450
+    },
+    "amended": "MA-441, 19 Dec 2026: budget 450 s, as r2-B2's, the same command (plan_sync.py selftest), raised past the 300 s default: in CI's Review tooling it ended 113 to 280 s from the step's start (7 runs of 19 Dec 2026), against 22 s on the laptop; the pool's contention, which MA-443 looks into"
   },
   {
     "id": "r6-B2",
