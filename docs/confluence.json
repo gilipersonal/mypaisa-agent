@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 173,
-   "sha256": "7a598c5d67665e11ccae7880be52637a49de160a2c910b633dad90057b680903",
-   "source_sha256": "7a598c5d67665e11ccae7880be52637a49de160a2c910b633dad90057b680903",
+   "version": 175,
+   "sha256": "9ba37fa75d50e5944b3c3aa73db192c88a6d2479f8d790b4a5c4b1b249ccee9b",
+   "source_sha256": "9ba37fa75d50e5944b3c3aa73db192c88a6d2479f8d790b4a5c4b1b249ccee9b",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -97,9 +97,9 @@
   "phase-01": {
    "id": "327939",
    "title": "Phase 1 · Talk: sign in and chat with the agent at every door",
-   "version": 74,
-   "sha256": "d2f2ebd08a58f173361d26ba6e1b5520525d7903337abd3c9f540d8b1fb2189d",
-   "source_sha256": "d2f2ebd08a58f173361d26ba6e1b5520525d7903337abd3c9f540d8b1fb2189d",
+   "version": 75,
+   "sha256": "bd4757d5d125d02942377020e35aedc5abe8085219d1bc2170c591b0106bb043",
+   "source_sha256": "bd4757d5d125d02942377020e35aedc5abe8085219d1bc2170c591b0106bb043",
    "readback_sha256": "7a9a72845b433d9d61a4c537cbac60a53b90fb8ac0e7b42102079736f9af6150",
    "readback_source_sha256": "b886bbe28c9115eb4f8aa76f254be5887563fc21a975adb725ae09a629271550",
    "readback_ok": true,
@@ -484,9 +484,9 @@
   "rec-a-identity": {
    "id": "1540282",
    "title": "🔐 §4.5 · Identity, members and views",
-   "version": 37,
-   "sha256": "ce85ae690d44e57c1ab0436314487b107df54e1eb9fcb4ef04fae4a183dc6874",
-   "source_sha256": "ce85ae690d44e57c1ab0436314487b107df54e1eb9fcb4ef04fae4a183dc6874",
+   "version": 38,
+   "sha256": "6e235bae226a7ffd63ce313f97cc2b032ed4fa31dc606a476fb9f0c4429d365f",
+   "source_sha256": "6e235bae226a7ffd63ce313f97cc2b032ed4fa31dc606a476fb9f0c4429d365f",
    "readback_sha256": "74349065ed3ed70d016ecf576aed0a9e1334fbd071f593722b9a67b4664337af",
    "readback_source_sha256": "3de3cdf2f626b90b149778fac2f35aff70a751cbb9a31193e921ca830ff84a2a",
    "readback_ok": true,
@@ -2938,7 +2938,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "4614c6382ae7b428cbd4d995e30c764d70ec8e8fee528cdb64ba8ab8776dbb07"
+   "sha256": "e55e8bbc455c3abadc507ab8bcbb015c61160ac8b80284c524760da64034b19a"
   }
  }
 }

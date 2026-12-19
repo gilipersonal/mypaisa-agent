@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, cast
 import anyio
 import boto3
 import pytest
-from botocore.exceptions import EndpointConnectionError
+from botocore.exceptions import ClientError, EndpointConnectionError
 
 from local import aws, config
 from mypaisa_agent.core.errors import (
@@ -42,7 +42,7 @@ from mypaisa_agent.registry.identity import (
 )
 from mypaisa_agent.registry.records import DynamoMembers, DynamoUnitOfWork
 from mypaisa_agent.registry.serde import to_item
-from mypaisa_agent.registry.uow import GENESIS, deadline_attributes, read_audit_head
+from mypaisa_agent.registry.uow import GENESIS, deadline_attributes, read_audit_head, timed_item
 from mypaisa_agent.repositories.identity import IdentityUnitOfWork
 from mypaisa_agent.repositories.records import Change
 from tests.integration.scratch import scratch_table
@@ -418,6 +418,65 @@ async def test_a_member_already_linked_or_missing_is_member_already_linked(stack
     await stack.uow.make_claim(PID, claim=for_ghost, audit=audit(AuditAction.CREATE), change=stack.change())
     await unchanged_after(stack, MemberAlreadyLinkedError, used(for_ghost), link(member_id="ghost"))
     assert await DynamoMembers(stack.table).get(PID, "ghost") is None
+
+
+# Each condition the link can fail, planted alone: its refusal, and the index of the one part DynamoDB names. The link
+# sends the claim (0), the link and its Cognito twin (1, 2), the member (3), the idempotency key and the audit row and
+# head (4 to 6).
+SINGLE_CONDITIONS: dict[str, tuple[type[Exception], int]] = {
+    "claim used": (ClaimUsedError, 0),
+    "claim expired": (ClaimUsedError, 0),
+    "member missing": (MemberAlreadyLinkedError, 3),
+    "member already linked": (MemberAlreadyLinkedError, 3),
+}
+
+
+async def plant(stack: Stack, condition: str) -> tuple[Claim, Claim, IdentityLink, datetime]:
+    """Plant `condition` and nothing else: the claim as stored, the claim as redeemed, the link, and when."""
+    member = "ghost" if condition == "member missing" else "mani"
+    if condition == "member already linked":
+        linked_at = {"google_sub": "1", "cognito_username": "g_" + "c" * 32, "linked_at": NOW}
+        await put_member(stack.table, Member.model_validate({"member_id": "mani", "role": Role.MEMBER, **linked_at}))
+    elif condition != "member missing":
+        await put_member(stack.table, Member(member_id="mani", role=Role.MEMBER))
+    made = claim(token_hash=h(condition), member_id=member)
+    if condition == "claim used":  # used by another sign-in, while its member is still unlinked
+        stored = used(made)
+        planted = timed_item(stored, keys.claim_key(made.token_hash))
+        await stack.table.put({**planted, "schema_version": {"N": "1"}, "version": {"N": "2"}})
+    else:
+        stored = made
+        await stack.uow.make_claim(PID, claim=made, audit=audit(AuditAction.CREATE), change=stack.change())
+    at = made.expires_at if condition == "claim expired" else NOW + timedelta(minutes=1)
+    return stored, used(made, at), link(member_id=member), at
+
+
+@pytest.mark.parametrize("run", range(10))
+@pytest.mark.parametrize("condition", list(SINGLE_CONDITIONS))
+async def test_each_link_condition_alone_is_refused_by_its_own_index(stack: Stack, condition: str, run: int) -> None:
+    """MA-429: PR #227's CI read `ClaimUsedError` for a missing member, because DynamoDB Local's TTL had swept the
+    fixed-clock claim (MA-433), so the claim's condition failed beside the member's and the claim, sent first, won.
+    Here each condition fails alone, on a scratch table with no TTL, and the refusal is the failed part's own; ten
+    runs of each, since the fault came and went."""
+    del run
+    client = cast("DynamoDBClient", stack.client)
+    assert aws.ttl_attribute(client, stack.table.table_name) is None, "a fixed-clock test's table has no TTL"
+    refused, index = SINGLE_CONDITIONS[condition]
+    stored, redeemed, google, at = await plant(stack, condition)
+    assert await DynamoClaimStore(stack.table).get(stored.token_hash) == stored, "the claim is there before the link"
+    seq = await audit_seq(stack.table)
+    with pytest.raises(refused) as raised:
+        await stack.uow.link_identity(
+            PID, claim=redeemed, link=google, audit=audit(AuditAction.LINK, AuthVia.CLAIM), change=stack.change(at=at)
+        )
+    assert type(raised.value) is refused
+    cancelled = raised.value.__cause__
+    assert isinstance(cancelled, ClientError)
+    reasons = cast("list[dict[str, str]]", cancelled.response.get("CancellationReasons", []))
+    assert len(reasons) == len(stack.transactions()[-1])
+    assert [i for i, reason in enumerate(reasons) if reason.get("Code", "None") != "None"] == [index]
+    assert await audit_seq(stack.table) == seq
+    assert await DynamoClaimStore(stack.table).get(stored.token_hash) == stored
 
 
 async def test_a_claim_redeemed_for_another_member_is_refused_before_it_is_sent(stack: Stack) -> None:

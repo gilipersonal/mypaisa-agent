@@ -4,13 +4,22 @@ past 100 items, and names what a cancelled transaction means by the index of the
 import hashlib
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, override
 
 import pytest
 from botocore.exceptions import ClientError
 from pydantic import BaseModel
 
-from mypaisa_agent.core.errors import ConflictError, MyPaisaError, UnavailableError
+from mypaisa_agent.core.errors import (
+    AlreadyLinkedError,
+    ClaimUsedError,
+    ConflictError,
+    MemberAlreadyLinkedError,
+    MyPaisaError,
+    UnavailableError,
+)
+from mypaisa_agent.domain.audit import AuditAction, AuditEntity, AuditEvent, AuthVia
+from mypaisa_agent.domain.identity import CLAIM_FOR, Claim, IdentityLink, Issuer, Provider
 from mypaisa_agent.domain.money import Money
 from mypaisa_agent.registry.client import DynamoTable
 from mypaisa_agent.registry.errors import (
@@ -25,11 +34,13 @@ from mypaisa_agent.registry.serde import from_attributes, to_item
 from mypaisa_agent.registry.uow import (
     GENESIS,
     AuditHead,
+    ChangeWriter,
     TransactWriteUnit,
     canonical_json,
     chain_hash,
     read_audit_head,
 )
+from mypaisa_agent.repositories.records import Change
 from tests.fakes import FakeDynamoClient, client_error
 
 if TYPE_CHECKING:
@@ -361,6 +372,105 @@ async def test_a_throttled_transaction_is_unavailable() -> None:
     fake = FakeDynamoClient(fails=client_error("ThrottlingException", "TransactWriteItems"))
     with pytest.raises(UnavailableError):
         await a_full_unit(fake).commit()
+
+
+# ---------- the identity link's refusals, each by its reason's index (MA-429) ----------
+
+
+class FailsOnCommit(FakeDynamoClient):
+    """The household has no audit head yet (every read finds nothing); the transaction raises `fails`."""
+
+    @override
+    def get_item(self, **kwargs: Any) -> dict[str, Any]:
+        self.calls.append(("get_item", kwargs))
+        return {}
+
+
+LINK_AT = datetime(2026, 12, 14, 9, 0, tzinfo=UTC)
+LINKED_AS = "g_" + "0123456789abcdef" * 2
+
+
+def link_parts() -> tuple[Claim, IdentityLink, AuditEvent, Change]:
+    made = Claim(
+        token_hash="a" * 64,
+        portfolio_id="p1",
+        member_id="mani",
+        email=None,
+        created_by="system:migration",
+        created_at=LINK_AT,
+        expires_at=LINK_AT + CLAIM_FOR,
+        used_by=LINKED_AS,
+        used_at=LINK_AT,
+    )
+    link = IdentityLink(
+        issuer=Issuer.GOOGLE,
+        subject="104857600123456789012",
+        portfolio_id="p1",
+        member_id="mani",
+        cognito_username=LINKED_AS,
+        provider=Provider.GOOGLE,
+        linked_at=LINK_AT,
+    )
+    audit = AuditEvent(
+        actor="mani", via=AuthVia.CLAIM, action=AuditAction.LINK, entity=AuditEntity.MEMBER, entity_id="mani"
+    )
+    return made, link, audit, Change(idempotency_key="req-1", request_hash="h1", at=LINK_AT)
+
+
+async def link_cancelled(*failed: int) -> Exception:
+    """Link a claim while DynamoDB cancels the transaction with `ConditionalCheckFailed` at each index in `failed`."""
+    codes = ["ConditionalCheckFailed" if i in failed else "None" for i in range(7)]
+    fake = FailsOnCommit(fails=cancelled(*codes))
+    made, link, audit, change = link_parts()
+    with pytest.raises(MyPaisaError) as raised:
+        await ChangeWriter(DynamoTable(cast("DynamoDBClient", fake), TABLE)).link_identity(
+            "p1", claim=made, link=link, audit=audit, change=change
+        )
+    # The indexes below are the order the parts are sent in: the claim, the link, its twin, the member, the
+    # idempotency key, the audit row, the audit head.
+    order: list[tuple[str, str, str]] = []
+    for part in sent_items(fake):
+        ((op, body),) = part.items()
+        at = body.get("Key") or body["Item"]
+        order.append((op, at["pk"]["S"].split("#")[0], at["sk"]["S"].split("#")[0]))
+    assert order == [
+        ("Update", "CLAIM", "CLAIM"),
+        ("Put", "IDENTITY", "LINK"),
+        ("Put", "IDENTITY", "LINK"),
+        ("Update", "PORTFOLIO", "MEMBER"),
+        ("Put", "PORTFOLIO", "IDEMPOTENCY"),
+        ("Put", "PORTFOLIO", "AUDIT"),
+        ("Update", "PORTFOLIO", "AUDITHEAD"),
+    ]
+    assert isinstance(raised.value.__cause__, ClientError)
+    return raised.value
+
+
+@pytest.mark.parametrize(
+    ("failed", "expected"),
+    [
+        # each part's own condition, alone, is named by that part
+        ((0,), ClaimUsedError),  # the claim: gone, used, expired, or another member's
+        ((1,), AlreadyLinkedError),  # the provider's account holds a member already
+        ((2,), AlreadyLinkedError),  # its Cognito twin does
+        ((3,), MemberAlreadyLinkedError),  # the member: missing, or linked already
+        ((4,), DuplicateIdempotencyKeyError),
+        ((5,), AuditChainMismatchError),
+        ((6,), AuditChainMismatchError),
+        # several at once: by index, the first sent wins, in the port's order. PR #227's CI: the claim swept by
+        # DynamoDB Local's TTL (MA-433) and the member missing, reasons at 0 and 3.
+        ((0, 3), ClaimUsedError),
+        ((1, 3), AlreadyLinkedError),
+        ((0, 1, 2, 3), ClaimUsedError),
+        # a replay is named first; a part's own refusal comes before a moved chain
+        ((0, 3, 4), DuplicateIdempotencyKeyError),
+        ((3, 6), MemberAlreadyLinkedError),
+    ],
+)
+async def test_an_identity_link_is_refused_by_the_part_whose_condition_failed(
+    failed: tuple[int, ...], expected: type[Exception]
+) -> None:
+    assert type(await link_cancelled(*failed)) is expected
 
 
 # ---------- one portfolio per unit ----------
