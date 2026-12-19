@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 173,
-   "sha256": "7a598c5d67665e11ccae7880be52637a49de160a2c910b633dad90057b680903",
-   "source_sha256": "7a598c5d67665e11ccae7880be52637a49de160a2c910b633dad90057b680903",
+   "version": 174,
+   "sha256": "e6886b7459a3131aebca35cb724a3d614c9fe91c91758ec47ade533cf909852c",
+   "source_sha256": "e6886b7459a3131aebca35cb724a3d614c9fe91c91758ec47ade533cf909852c",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -86,9 +86,9 @@
   "phase-00": {
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
-   "version": 175,
-   "sha256": "805163abb0e3693f58a16ba706552f0acf92ad856a1ea5600aaa952041e94903",
-   "source_sha256": "805163abb0e3693f58a16ba706552f0acf92ad856a1ea5600aaa952041e94903",
+   "version": 176,
+   "sha256": "e7d99f8a267c19a820ac88c40d01a24913b17f1da124cf8d3abe90cb1c3c2699",
+   "source_sha256": "e7d99f8a267c19a820ac88c40d01a24913b17f1da124cf8d3abe90cb1c3c2699",
    "readback_sha256": "97015287fefc38bbf1265cc2e529dae8f7cb34d188c4a3e2fd4546afdf66bc50",
    "readback_source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
    "readback_ok": true,
@@ -2938,7 +2938,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "4614c6382ae7b428cbd4d995e30c764d70ec8e8fee528cdb64ba8ab8776dbb07"
+   "sha256": "b17d6e7e9e91c760ca2e1fb91a439ce9061512b74e7f123b3df663761dfbb024"
   }
  }
 }
