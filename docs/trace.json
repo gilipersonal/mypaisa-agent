@@ -14993,7 +14993,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "CI's Review tooling job runs in about 2 to 3 minutes: MA-194's ledger reuses the Web job's build, and a PR runs only the ledgers it touches",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "ci"
       ],
@@ -15002,7 +15002,14 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Arun, 2 Dec 2026, options 2 and 3 of the Review tooling question (\"lets do this\"): MA-194's ledger reuses the Web job's install and build, a PR runs only the ledgers whose watched paths it changes, and --every still runs on main and nightly. Follows MA-370. CI only, no screen; estimate 0, moving no date. Traced 8 Dec 2026 on MA-36's branch."
+      "notes": "Arun, 2 Dec 2026, options 2 and 3 of the Review tooling question (\"lets do this\"): MA-194's ledger reuses the Web job's install and build, a PR runs only the ledgers whose watched paths it changes, and --every still runs on main and nightly. Follows MA-370. CI only, no screen; estimate 0, moving no date. Traced 8 Dec 2026 on MA-36's branch. Built 19 Dec 2026 (Arun: \"Start MA-377 now\"): review_regress.py --every --changed <base> reads each ledger's review/MA-<n>/watch.json; a ledger whose watched code did not change runs its quick checks (grep, trace, manual) and skips its cmd entries, saying how many; a ledger with no watch file, or whose own files changed, runs all; a change to the runner, plan_sync.py, ci.yml or a watch.json runs everything; git failing runs everything. Six heavy ledgers have watch files (MA-194, MA-435, MA-27, MA-270, MA-110, MA-387). Review tooling needs the Web job and reuses its build through the Actions cache (MP_WEB_BUILD); check.sh refusals then proves the clean harness by requiring the planted copy to fail on its plants alone. Everything still runs on main and nightly (review-nightly.yml, 03:23 UTC). Open for Arun: whether a failed nightly or main run files a Jira Bug automatically (CI holds no Jira credential).",
+      "code": [
+        "scripts/review_regress.py",
+        ".github/workflows/ci.yml",
+        ".github/workflows/review-nightly.yml",
+        "review/MA-194/check.sh",
+        "review/*/watch.json"
+      ]
     },
     {
       "key": "MA-382",

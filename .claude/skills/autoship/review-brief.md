@@ -22,7 +22,12 @@ items, goes to the one verifier that an exit 3 from
      cite it. Never the whole PR again.
 4. **The fixed list.** Every entry in `review/MA-<n>/fixed.json`, with this
    line: "These are fixed and held by a check. Never propose undoing any of
-   it." A retired entry is listed as retired, with Arun's words.
+   it." A retired entry is listed as retired, with Arun's words. Before the
+   round the lead runs the story's own ledger,
+   `python3 scripts/review_regress.py MA-<n>`. On a PR, CI skips a
+   ledger's `cmd` entries unless its watched paths
+   (`review/MA-<n>/watch.json`) change, and runs the rest; every entry runs
+   on main and nightly (MA-377).
 5. **Never the maker's notes.** No plan, reasoning, summary of the work or
    earlier round's discussion. The reviewer reads the files as a stranger.
 
