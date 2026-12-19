@@ -1020,6 +1020,9 @@ Claude's:
 - **Review tooling inside its limits (MA-440, bug):** MA-194's web gate check
   proves the same refusals with less repeated work, so CI's Review tooling job
   on main no longer fails on timing.
+- **Each ledger check's time on show (MA-441):** the review runner prints each
+  check's time and the slowest five, and CI refuses a check that runs past
+  its budget, so a slow check is caught the day it lands.
 
 **Tests:** the skeleton's gates on the empty project; `terraform validate`
 and a plan for both environments; the web shell at 390 and 1440 in both
@@ -2728,7 +2731,7 @@ How the dates are worked out:
 <!-- roadmap:start -->
 | Phase | Build days | Working days | Starts | Target end |
 | --- | --- | --- | --- | --- |
-| 0 Foundations at every door | 83.25 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
+| 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
 | 2 The first record: one dynamic structure, one write path | 84.5 | 68 | Mon 12 Jul 2027 | Thu 14 Oct 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Fri 15 Oct 2027 | Thu 4 Nov 2027 |

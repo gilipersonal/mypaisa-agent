@@ -158,6 +158,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-433 | Integration tests fail at random because DynamoDB Local's TTL sweeper deletes items their fixed clock wrote with past deadlines | In Progress | §12.1 | none |  |
 | MA-438 | Every design round's Artifact is listed in artifacts.json and every pick is on the Decisions page, with a check that holds both | To Do |  | none |  |
 | MA-440 | CI's Review tooling job finishes well inside its limits: MA-194's web gate check no longer runs past 1020 s on main | To Do |  | none |  |
+| MA-441 | Every review ledger check reports its time, and CI refuses a check that runs past its budget | To Do |  | none |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 

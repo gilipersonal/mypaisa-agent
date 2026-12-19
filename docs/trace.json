@@ -15521,6 +15521,22 @@
       "notes": "Filed 19 Dec 2026: main's CI failed on the merge of PR #237 (MA-435, run 50317807719) when MA-194's r1-a1 ran past its 1020 s limit, so the release for 69246a34 was skipped and MA-435 did not reach dev. The PR's own run passed at 18 min of the job's 20. Placed by the taxonomy's path table (.github, the review tooling) under MA-9. Estimate 0.25."
     },
     {
+      "key": "MA-441",
+      "type": "Task",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "Every review ledger check reports its time, and CI refuses a check that runs past its budget",
+      "status": "To Do",
+      "labels": [
+        "ci"
+      ],
+      "arch": [],
+      "ui": false,
+      "design": "none",
+      "code": [],
+      "notes": "Filed 19 Dec 2026 from MA-440, on Arun's ask about Review tooling's time (\"Can we just like maybe optimize it?\"): one check took 17 of the job's 18 minutes and nothing showed it. Skipping ledgers on PRs is left out: recommended against while the job is under 10 minutes. Estimate 0.5."
+    },
+    {
       "key": "MA-402",
       "type": "Task",
       "epic": "MA-187",
