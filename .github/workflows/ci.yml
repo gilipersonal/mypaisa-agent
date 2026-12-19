@@ -102,10 +102,11 @@ jobs:
     # 18 Dec 2026 main took 18 min 26 s when MA-194's r1-a1 ran past its own 1020 s limit; MA-440 made MA-194's and
     # MA-435's CSP and manifest checks one command (check.sh refusals), run once, in two copies of the web app rather
     # than five, and the job took 9 min 23 s to 14 min 32 s on PR #238's three runs. MA-377 goes further: a pull
-    # request runs only the ledgers whose watched paths it changes (review/MA-<n>/watch.json; a ledger with none always
-    # runs), a push to main runs every ledger, and review-nightly.yml runs every ledger each night the laptop's way.
+    # request skips a ledger's slow entries unless its watched paths change (review/MA-<n>/watch.json; a ledger with none
+    # runs in full), a push to main runs every ledger, and review-nightly.yml runs every ledger each night the laptop's way.
     # MA-194's checks read the Web job's own build of this run (a cache entry keyed by the run, restored as
-    # MP_WEB_BUILD) rather than build it again, so this job waits for the Web job.
+    # MP_WEB_BUILD) rather than build it again, so this job waits for the Web job. A failed or cancelled Web job skips
+    # this job; on main, review-nightly.yml then runs every ledger that night (no fallback build here).
     needs: web
     timeout-minutes: 20
     # AWS's own DynamoDB Local, as the Backend job has it: ledger checks that run the integration tests (MA-27's

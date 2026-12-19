@@ -5,7 +5,7 @@
     python3 scripts/review_regress.py MA-240 --jobs 4            the checks in 4 worker threads, printed in ledger order
     python3 scripts/review_regress.py MA-240 --only r2-23,r2-37  only these entries (an id the ledger lacks is an error)
     python3 scripts/review_regress.py --every --jobs 4           every review/*/fixed.json as one pool, one total
-    python3 scripts/review_regress.py --every --changed HEAD^1   only the ledgers the change since HEAD^1 touches (a PR in CI)
+    python3 scripts/review_regress.py --every --changed HEAD^1   a PR: unwatched ledgers skip their slow entries
     python3 scripts/review_regress.py --every --changed origin/main --plan   print that selection, run nothing
     python3 scripts/review_regress.py --state MA-161             validate review/MA-161/state.json
     python3 scripts/review_regress.py --selftest                 prove the runner's own refusals on temporary ledgers
@@ -55,25 +55,24 @@ is the same as a serial run. `--only <id,id,...>` runs just those entries of one
 ledger does not hold fails the run (exit 2) rather than check nothing. `--every` runs every review/*/fixed.json as one
 pool, printing a section per story and one total.
 
-Watched paths (MA-377). A ledger whose commands are slow (builds, test suites, a browser, DynamoDB Local) may have
-review/<key>/watch.json: a JSON list of repo-relative globs naming the code, tools and fixtures its `cmd` and
-`cmd_fails` entries run, read or copy, but not the records (docs/trace.json, PLAN.md, ARCHITECTURE.md and the like),
-which every story's PR edits. Globs match as `plan_sync.py pr-files` matches a story's code paths (`plan_sync.claims`:
-a path covers itself and what is under it, `*` and `?` stay in one folder, `**` spans folders). One that is not a list
-of non-empty strings, or names a path outside the repo, is a malformed ledger (exit 2, before anything runs).
+Watched paths (MA-377). An entry whose command is slow (a build, a test suite, a browser, DynamoDB Local, pnpm or uv
+running one) carries `"slow": true`; `slow` on any other kind of entry, or not a boolean, is a malformed ledger (exit 2).
+A ledger with slow entries may have review/<key>/watch.json: a JSON list of repo-relative globs naming the code, tools
+and fixtures its slow entries run, read or copy. Globs match as `plan_sync.py pr-files` matches a story's code paths
+(`plan_sync.claims`: a path covers itself and what is under it, `*` and `?` stay in one folder, `**` spans folders).
+One that is not a list of non-empty strings, names a path outside the repo, or matches no tracked file (`git ls-files`;
+if git cannot say, every watch.json is refused) is a malformed ledger, exit 2 before anything runs.
 `--every --changed <ref>` (CI passes HEAD^1 on a pull request: its merge commit's first parent, the base) runs a ledger
 in full when it has no watch.json, a file under its own review/<key>/ changed, or a watched glob matches a changed
-file; otherwise it runs its quick checks only: its `grep`, `trace` and `manual` entries, which read the records and take
-milliseconds, run, and its live `cmd` and `cmd_fails` entries are skipped and counted. So a command entry that reads only
-records runs on such a PR only when the watched code changes, and always on main and nightly. A change to this script,
-to scripts/plan_sync.py (the matcher and the change reader), to .github/workflows/ci.yml or to any watch.json runs every
+file; otherwise it runs all but its live slow entries, which are skipped and counted. A change to this script, to
+scripts/plan_sync.py (the matcher and the change reader), to .github/workflows/ci.yml or to any watch.json runs every
 ledger in full. The changed files are `plan_sync.changed_files`'s: everything since the merge-base with <ref>,
 committed, uncommitted and untracked, a rename as its old path and its new one. If git cannot say (a ref that does not
-exist, no repository), every ledger runs in full and the run says why: it fails closed. Before anything runs it prints
-one line per ledger, `<key>: run all (<why>)` or `<key>: run quick checks only (<n> skipped: no watched path changed;
-...)`, and a total; each story's summary and the run's total count the skipped entries. `--plan` prints that selection
-and runs nothing (exit 0, or 2 on a malformed ledger). Plain `--every` (main and the nightly run) runs every entry of
-every ledger. `REVIEW_REGRESS_GIT` points `--changed` at another checkout (the selftest's temporary repository).
+exist), every ledger runs in full and the run says why: it fails closed. Before anything runs it prints one line per
+ledger, `<key>: run all (<why>)` or `<key>: run all but <n> slow checks (no watched path changed; ...)`, and a total;
+each story's summary and the run's total count the skipped entries. `--plan` prints that selection and runs nothing
+(exit 0, or 2 on a malformed ledger). Plain `--every` (main and the nightly run) runs every entry of every ledger.
+`REVIEW_REGRESS_GIT` points `--changed` and the tracked-file check at another checkout (the selftest's repository).
 
 `REVIEW_REGRESS_DIR` points the runner at another review folder (the selftest's temporary ledgers); commands still
 run from the repo's root.
@@ -283,6 +282,8 @@ def entry_faults(e) -> list[str]:
     if "retired" in e and not (isinstance(e["retired"], str) and e["retired"].strip()):
         out.append(f"{eid}: retired must be the owner's words, a non-empty string")
     c = e.get("check")
+    if "slow" in e and not (isinstance(e["slow"], bool) and isinstance(c, dict) and c.get("type") in CMD):
+        out.append(f"{eid}: slow must be true or false, on a cmd or cmd_fails entry (MA-377)")
     if not isinstance(c, dict):
         return out + [f"{eid}: no check object"]
     kind = c.get("type")
@@ -352,7 +353,27 @@ def load_watch(folder: Path) -> tuple[list[str] | None, list[str]]:
         return None, [f"{folder.name}: watch.json must be a non-empty list of non-empty strings (repo-relative globs)"]
     out = [f"{folder.name}: watch.json names {g!r}, outside the repo" for g in globs
            if g.startswith("/") or ".." in Path(g).parts]
+    tracked, why = tracked_files()
+    if tracked is None:
+        return globs, out + [f"{folder.name}: watch.json cannot be checked: git could not list the tracked files ({why})"]
+    claims = _claims().claims
+    out += [f"{folder.name}: watch.json names {g!r}, which matches no tracked file" for g in globs
+            if not any(claims(g, f) for f in tracked)]
     return globs, out
+
+
+_TRACKED: list = []
+
+
+def tracked_files() -> tuple[list[str] | None, str]:
+    """The repo's tracked files (`git ls-files`, in REVIEW_REGRESS_GIT's checkout when set), read once; None and why
+    when git cannot say, which makes every watch.json malformed (it fails closed)."""
+    if not _TRACKED:
+        where = os.environ.get("REVIEW_REGRESS_GIT") or str(ROOT)
+        r = subprocess.run(["git", "-C", where, "ls-files", "-z"], capture_output=True, text=True)
+        _TRACKED.append((None, (r.stderr.strip().splitlines() or ["no output"])[-1]) if r.returncode
+                        else ([f for f in r.stdout.split("\0") if f], ""))
+    return _TRACKED[0]
 
 
 def _claims():
@@ -373,19 +394,19 @@ def changed_since(ref: str) -> tuple[list[str] | None, str]:
 
 
 def heavy(e: dict) -> bool:
-    """An entry a ledger with no watched change leaves out: a live cmd or cmd_fails. Its grep, trace and manual entries
-    take milliseconds and read the records, so they run on every change; a retired entry is listed as ever."""
-    return "retired" not in e and e["check"]["type"] in CMD
+    """An entry a ledger with no watched change leaves out: a live entry marked `slow` (MA-377 R1-a1). Every other entry,
+    a quick command that reads the records included, runs on every change; a retired entry is listed as ever."""
+    return "retired" not in e and e.get("slow") is True
 
 
 def select(stories: list[tuple[str, list[dict], int]], watches: dict[str, list[str] | None],
            ref: str | None) -> tuple[list[tuple[str, list[dict], int]], dict[str, int], list[str]]:
     """The stories to run, each with the entries it runs; how many command entries each leaves out; and one line per
-    ledger saying whether it runs all or its quick checks only, and why, then a total."""
+    ledger saying whether it runs all or all but its slow entries, and why, then a total."""
     if ref is None:
         return stories, {}, [f"{k}: run all (--every runs every ledger)" for k, _, _ in stories] + [
-            f"review-regress selection: {len(stories)} ledgers: {len(stories)} run all, 0 quick checks only; "
-            f"0 command entries skipped"]
+            f"review-regress selection: {len(stories)} ledgers: {len(stories)} run all, 0 run all but their slow "
+            f"checks; 0 slow checks skipped"]
     files, about = changed_since(ref)
     lines = []
     if files is None:
@@ -416,13 +437,13 @@ def select(stories: list[tuple[str, list[dict], int]], watches: dict[str, list[s
                 skipped[key] = len(entries) - len(left)
                 quick += 1
                 out.append((key, left, size))
-                lines.append(f"{key}: run quick checks only ({skipped[key]} skipped: no watched path changed; "
-                             f"{len(left)} of {len(entries)} entries run; {len(globs)} paths watched)")
+                lines.append(f"{key}: run all but {skipped[key]} slow checks (no watched path changed; "
+                             f"{len(globs)} paths watched)")
                 continue
         out.append((key, entries, size))
         lines.append(f"{key}: run all ({why})")
-    lines.append(f"review-regress selection: {len(stories)} ledgers: {len(stories) - quick} run all, {quick} quick "
-                 f"checks only; {sum(skipped.values())} command entries skipped")
+    lines.append(f"review-regress selection: {len(stories)} ledgers: {len(stories) - quick} run all, {quick} run all but "
+                 f"their slow checks; {sum(skipped.values())} slow checks skipped")
     return out, skipped, lines
 
 
@@ -463,7 +484,7 @@ def run_ledgers(stories: list[tuple[str, list[dict], int]], jobs: int, every: bo
             n["checks"] = n["skipped"]
             if every:
                 print(f"\n== {key} ({len(entries) + n['skipped']} checks"
-                      + (f", {n['skipped']} command entries skipped: no watched path changed" if n["skipped"] else "")
+                      + (f", {n['skipped']} slow checks skipped: no watched path changed" if n["skipped"] else "")
                       + ")", flush=True)
             for e, fut, dup in rows:
                 n["checks"] += 1
@@ -492,7 +513,7 @@ def run_ledgers(stories: list[tuple[str, list[dict], int]], jobs: int, every: bo
             print(f"review-regress {key}: {n['checks']} checks{scope}: {n['run']} run ({n['passed']} passed, "
                   f"{n['failed']} failed), {n['retired']} retired, {n['manual']} manual"
                   + (f", {n['reused']} reused a command already run" if n["reused"] else "")
-                  + (f", {n['skipped']} skipped (no watched path changed)" if n["skipped"] else ""), flush=True)
+                  + (f", {n['skipped']} slow skipped (no watched path changed)" if n["skipped"] else ""), flush=True)
             for k in tot:
                 tot[k] += n[k]
     finally:
@@ -500,7 +521,7 @@ def run_ledgers(stories: list[tuple[str, list[dict], int]], jobs: int, every: bo
     if every:
         print(f"\nreview-regress, every ledger ({len(stories)} stories): {tot['checks']} checks: {tot['run']} run "
               f"({tot['passed']} passed, {tot['failed']} failed), {tot['retired']} retired, {tot['manual']} manual, "
-              f"{tot['skipped']} skipped (no watched path changed); {len(first_of)} distinct commands run, "
+              f"{tot['skipped']} slow skipped (no watched path changed); {len(first_of)} distinct commands run, "
               f"{tot['reused']} reused")
     if tot["failed"]:
         return 1
@@ -967,8 +988,8 @@ def selftest() -> int:
             case(f"a {kind} whose program does not exist FAILs", r.returncode == 1 and "FAIL" in r.stdout
                  and "could not start" in r.stdout, r.stdout + r.stderr)
 
-        # 11. MA-377: --every --changed runs only the ledgers a change touches, on a temporary repository. MA-W1 watches
-        # web/**, MA-W2 has no watch.json, MA-W3 watches docs/design/figures/*.json; each check leaves a marker, so a
+        # 11. MA-377: --every --changed skips the slow entries of ledgers a change leaves unwatched, on a temporary
+        # repository. MA-W1 watches web/**, MA-W2 has no watch.json, MA-W3 watches docs/design/figures/*.json; each check leaves a marker, so a
         # case sees what ran and not only what was printed.
         shutil.rmtree(rev, ignore_errors=True)
         repo, marks = t / "repo", t / "marks"
@@ -985,27 +1006,30 @@ def selftest() -> int:
         repo.mkdir()
         git("init", "-q", "-b", "main")
         for rel in ("web/app.ts", "docs/notes.md", "docs/design/figures/a.json", "docs/design/figures/sub/b.json",
-                    "scripts/review_regress.py", "review/MA-W1/notes.md", "review/MA-W3/watch.json"):
+                    "scripts/review_regress.py", "review/MA-W1/notes.md", "review/MA-W3/watch.json", "ios/Base.swift",
+                    "web/keep.ts"):
             put(rel)
         git("add", "-A")
         git("commit", "-q", "-m", "base")
         git("tag", "base")
         for key, watch in (("MA-W1", ["web/**"]), ("MA-W2", None), ("MA-W3", ["docs/design/figures/*.json"])):
-            ledger(key, [{"id": "r1-1", "finding": "f", "check": {"type": "cmd", "run": f"touch {marks / key}"}}])
+            ledger(key, [{"id": "r1-1", "finding": "f", "slow": True, "check": {"type": "cmd", "run": f"touch {marks / key}"}}])
             if watch is not None:
                 (rev / key / "watch.json").write_text(json.dumps(watch))
-        # MA-W4 watches ios/** and holds every kind: a cmd and a cmd_fails that leave markers, a grep and a trace that
-        # read the repo, and a retired cmd.
+        # MA-W4 watches ios/** and holds every kind: a slow cmd and a slow cmd_fails that leave markers, a quick cmd that
+        # leaves one, a grep and a trace that read the repo, and a retired cmd.
         ledger("MA-W4", [
-            {"id": "r1-1", "finding": "cmd", "check": {"type": "cmd", "run": f"touch {marks / 'MA-W4'}"}},
-            {"id": "r1-2", "finding": "cmd_fails", "check": {"type": "cmd_fails", "run": f"touch {marks / 'MA-W4f'}; exit 1"}},
+            {"id": "r1-1", "finding": "cmd", "slow": True, "check": {"type": "cmd", "run": f"touch {marks / 'MA-W4'}"}},
+            {"id": "r1-2", "finding": "cmd_fails", "slow": True,
+             "check": {"type": "cmd_fails", "run": f"touch {marks / 'MA-W4f'}; exit 1"}},
+            {"id": "r1-6", "finding": "quick cmd", "slow": False, "check": {"type": "cmd", "run": f"touch {marks / 'MA-W4q'}"}},
             {"id": "r1-3", "finding": "quick grep", "check": {"type": "grep", "file": "scripts/review_regress.py",
                                                               "pattern": "def heavy"}},
             {"id": "r1-4", "finding": "quick trace", "check": {"type": "trace", "key": "MA-194", "field": "key",
                                                                "value": "MA-194"}},
             {"id": "r1-5", "finding": "retired", "retired": "Arun: stop it", "check": {"type": "cmd", "run": "false"}}])
         (rev / "MA-W4" / "watch.json").write_text(json.dumps(["ios/**"]))
-        every = {"MA-W1", "MA-W2", "MA-W3", "MA-W4", "MA-W4f"}
+        every = {"MA-W1", "MA-W2", "MA-W3", "MA-W4", "MA-W4f", "MA-W4q"}
 
         def change(name: str, edit, *args: str) -> tuple[subprocess.CompletedProcess, set[str]]:
             """Branch from base, make the change, commit it, run the selection; returns the run and the ledgers that ran."""
@@ -1022,29 +1046,31 @@ def selftest() -> int:
 
         r, ran = change("web", lambda: put("web/deep/er/x.ts"), "--changed", "base")
         case("a change under web/ runs the ledger watching web/** (** spans folders), not one watching figures",
-             r.returncode == 0 and ran == {"MA-W1", "MA-W2"} and "MA-W1: run all (web/deep/er/x.ts matches web/**)" in r.stdout
-             and "MA-W3: run quick checks only (1 skipped: no watched path changed; 0 of 1 entries run" in r.stdout
-             and "4 ledgers: 2 run all, 2 quick checks only; 3 command entries skipped" in r.stdout, r.stdout + r.stderr)
-        case("a ledger left to its quick checks runs its grep and trace entries and skips its cmd and cmd_fails ones",
-             not ran & {"MA-W4", "MA-W4f"} and "ok     r1-3: quick grep" in r.stdout and "ok     r1-4: quick trace" in r.stdout
-             and "RETIRED: r1-5" in r.stdout and "MA-W4: run quick checks only (2 skipped: no watched path changed; "
-             "3 of 5 entries run" in r.stdout and "review-regress MA-W4: 5 checks: 2 run (2 passed, 0 failed), 1 retired, "
-             "0 manual, 2 skipped (no watched path changed)" in r.stdout, r.stdout + r.stderr)
+             r.returncode == 0 and ran == {"MA-W1", "MA-W2", "MA-W4q"} and "MA-W1: run all (web/deep/er/x.ts matches web/**)"
+             in r.stdout and "MA-W3: run all but 1 slow checks (no watched path changed; 1 paths watched)" in r.stdout
+             and "4 ledgers: 2 run all, 2 run all but their slow checks; 3 slow checks skipped" in r.stdout,
+             r.stdout + r.stderr)
+        case("an unwatched ledger skips its slow cmd and cmd_fails and runs the rest: a quick cmd, grep and trace",
+             not ran & {"MA-W4", "MA-W4f"} and "MA-W4q" in ran and "ok     r1-6: quick cmd" in r.stdout
+             and "ok     r1-3: quick grep" in r.stdout and "ok     r1-4: quick trace" in r.stdout and "RETIRED: r1-5" in r.stdout
+             and "MA-W4: run all but 2 slow checks (no watched path changed" in r.stdout
+             and "review-regress MA-W4: 6 checks: 3 run (3 passed, 0 failed), 1 retired, 0 manual, 2 slow skipped "
+             "(no watched path changed)" in r.stdout, r.stdout + r.stderr)
         case("the run's total counts the skipped entries",
-             "3 skipped (no watched path changed)" in r.stdout.splitlines()[-1], r.stdout + r.stderr)
+             "3 slow skipped (no watched path changed)" in r.stdout.splitlines()[-1], r.stdout + r.stderr)
         r, ran = change("ios", lambda: put("ios/App.swift"), "--changed", "base")
         case("a watched change runs the ledger in full: cmd, cmd_fails, grep and trace",
-             {"MA-W4", "MA-W4f"} <= ran and "MA-W4: run all (ios/App.swift matches ios/**)" in r.stdout
-             and "review-regress MA-W4: 5 checks: 4 run (4 passed, 0 failed), 1 retired" in r.stdout, r.stdout + r.stderr)
+             {"MA-W4", "MA-W4f", "MA-W4q"} <= ran and "MA-W4: run all (ios/App.swift matches ios/**)" in r.stdout
+             and "review-regress MA-W4: 6 checks: 5 run (5 passed, 0 failed), 1 retired" in r.stdout, r.stdout + r.stderr)
         r, ran = change("docs", lambda: put("docs/notes.md", "y\n"), "--changed", "base")
         case("a docs-only change skips the ledger watching web/** and says so",
-             r.returncode == 0 and ran == {"MA-W2"} and "MA-W1: run quick checks only (1 skipped" in r.stdout,
+             r.returncode == 0 and ran == {"MA-W2", "MA-W4q"} and "MA-W1: run all but 1 slow checks" in r.stdout,
              r.stdout + r.stderr)
         case("a ledger with no watch.json runs on any change, and says why",
              "MA-W2" in ran and "MA-W2: run all (no watch.json, so it runs every time)" in r.stdout, r.stdout + r.stderr)
         r, ran = change("own", lambda: put("review/MA-W1/notes.md", "y\n"), "--changed", "base")
         case("a change to a ledger's own file runs it",
-             ran == {"MA-W1", "MA-W2"} and "MA-W1: run all (its own file review/MA-W1/notes.md changed)" in r.stdout,
+             ran == {"MA-W1", "MA-W2", "MA-W4q"} and "MA-W1: run all (its own file review/MA-W1/notes.md changed)" in r.stdout,
              r.stdout + r.stderr)
         r, ran = change("runner", lambda: put("scripts/review_regress.py", "y\n"), "--changed", "base")
         case("a change to review_regress.py runs every ledger",
@@ -1057,26 +1083,26 @@ def selftest() -> int:
         r, ran = change("badref", lambda: put("docs/notes.md", "z\n"), "--changed", "no-such-ref-mypaisa")
         case("a ref git cannot find runs every ledger and says git could not list the changes (fails closed)",
              r.returncode == 0 and ran == every and "git could not list the changes" in r.stdout
-             and "0 quick checks only; 0 command entries skipped" in r.stdout, r.stdout + r.stderr)
+             and "0 run all but their slow checks; 0 slow checks skipped" in r.stdout, r.stdout + r.stderr)
         r, ran = change("star", lambda: put("docs/design/figures/sub/b.json", "y\n"), "--changed", "base")
         case("* stays in one folder: figures/sub/b.json does not match figures/*.json",
-             ran == {"MA-W2"} and "MA-W3: run quick checks only" in r.stdout, r.stdout + r.stderr)
+             ran == {"MA-W2", "MA-W4q"} and "MA-W3: run all but 1 slow checks" in r.stdout, r.stdout + r.stderr)
         r, ran = change("star2", lambda: put("docs/design/figures/a.json", "y\n"), "--changed", "base")
         case("* matches within its folder: figures/a.json matches figures/*.json",
-             ran == {"MA-W2", "MA-W3"} and "MA-W3: run all (docs/design/figures/a.json matches" in r.stdout,
+             ran == {"MA-W2", "MA-W3", "MA-W4q"} and "MA-W3: run all (docs/design/figures/a.json matches" in r.stdout,
              r.stdout + r.stderr)
         r, ran = change("rename", lambda: (repo / "web/app.ts").rename(repo / "docs/app.ts"), "--changed", "base")
         case("a rename counts its old path: web/app.ts moved to docs/ runs the ledger watching web/**",
              "MA-W1" in ran and "web/app.ts matches web/**" in r.stdout, r.stdout + r.stderr)
         r, ran = change("plan", lambda: put("web/y.ts"), "--changed", "base", "--plan")
         case("--plan prints the selection and runs nothing",
-             r.returncode == 0 and not ran and "MA-W1: run all" in r.stdout and "MA-W3: run quick checks only" in r.stdout
+             r.returncode == 0 and not ran and "MA-W1: run all" in r.stdout and "MA-W3: run all but 1 slow" in r.stdout
              and "ok     r1-3" not in r.stdout, r.stdout + r.stderr)
         r, ran = change("plain", lambda: put("docs/notes.md", "w\n"))
         case("plain --every runs every ledger, whatever its watch.json says",
              r.returncode == 0 and ran == every and "MA-W1: run all (--every runs every ledger)" in r.stdout,
              r.stdout + r.stderr)
-        for bad in ("[]", '["web/**", ""]', '{"web": 1}', '["../outside"]', "not json"):
+        for bad in ("[]", '["web/**", ""]', '{"web": 1}', '["../outside"]', "not json", '["nowhere/**"]'):
             (rev / "MA-W3" / "watch.json").write_text(bad)
             for extra in ((), ("--plan",)):
                 r, ran = change("malformed", lambda: put("web/z.ts"), "--changed", "base", *extra)
@@ -1087,6 +1113,43 @@ def selftest() -> int:
         (rev / "MA-W3" / "watch.json").write_text('["docs/design/figures/*.json"]')
         r = run("--changed", "base")
         case("--changed without --every is a usage error", r.returncode == 2, r.stdout + r.stderr)
+        for name, bad in (("on a grep entry", {"id": "r1-9", "finding": "f", "slow": True, "check": {
+                              "type": "grep", "file": "README.md", "pattern": "x"}}),
+                          ("that is not a boolean", {"id": "r1-9", "finding": "f", "slow": "yes", "check": {
+                              "type": "cmd", "run": "true"}})):
+            ledger("MA-W5", [{"id": "r1-1", "finding": "f", "check": {"type": "cmd", "run": f"touch {marks / 'MA-W5'}"}}, bad])
+            r, ran = change("slowbad", lambda: put("docs/notes.md", "v\n"), "--changed", "base")
+            case(f"a slow key {name} is a malformed ledger: exit 2 before anything runs",
+                 r.returncode == 2 and not ran and "r1-9: slow must be" in r.stderr, r.stdout + r.stderr)
+            shutil.rmtree(rev / "MA-W5")
+        (rev / "MA-W3" / "watch.json").write_text('["docs/design/figures/*.json"]')
+        r = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--every", "--plan"], cwd=ROOT,
+                           env=dict(os.environ, REVIEW_REGRESS_DIR=str(rev), REVIEW_REGRESS_GIT=str(t / "no-repo")),
+                           capture_output=True, text=True, timeout=120)
+        case("a watch.json is refused when git cannot list the tracked files (fails closed)",
+             r.returncode == 2 and "git could not list the tracked files" in r.stderr, r.stdout + r.stderr)
+
+    # 12. the real review/ folder (R1-a3): a change under web/src runs MA-194 and MA-435 in full; a docs-only change
+    # leaves each running all but its slow entries
+    global changed_since
+    real, was = review_dir(), changed_since
+    try:
+        stories = []
+        for p in sorted(real.glob("*/fixed.json")):
+            stories.append((p.parent.name, load_ledger(p)[0], 0))
+        watches = {k: load_watch(real / k)[0] for k, _, _ in stories}
+        for path, full in (("web/src/x.ts", True), ("docs/x.md", False)):
+            changed_since = lambda ref, path=path: ([path], "test")  # noqa: E731
+            out, skipped, lines = select(stories, watches, "base")
+            got = {k: [ln for ln in lines if ln.startswith(f"{k}: ")] for k in ("MA-194", "MA-435")}
+            slow = {k: sum(1 for e in dict((x[0], x[1]) for x in stories)[k] if heavy(e)) for k in got}
+            ok = all(g and (g[0].startswith(f"{k}: run all (") if full else
+                            g[0].startswith(f"{k}: run all but {slow[k]} slow checks") and slow[k] > 0)
+                     for k, g in got.items())
+            case(f"on the real review/, {path} runs MA-194 and MA-435 " + ("in full" if full else "but their slow entries"),
+                 ok, "\n".join(sum(got.values(), [])))
+    finally:
+        changed_since = was
     print(f"review-regress selftest: {cases} cases, {len(wrong)} wrong")
     return 1 if wrong else 0
 

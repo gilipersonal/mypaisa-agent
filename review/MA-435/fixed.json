@@ -6,7 +6,9 @@
   "check": {
    "type": "cmd",
    "run": "node web/scripts/curtain-check.js"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs Chromium, through Playwright), so a PR that changes none of this ledger's watched paths skips it and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-f2",
@@ -16,7 +18,9 @@
    "type": "cmd",
    "run": "bash review/MA-37/check.sh src/lib/components/shell/curtain.test.ts 'R1-f2' 5"
   },
-  "note": "Round 2 (R2-a3, R2-f2): counted through MA-37's wrapper, which holds the web lock and fails unless exactly 5 tests pass; a -t filter that matches nothing passed before."
+  "note": "Round 2 (R2-a3, R2-f2): counted through MA-37's wrapper, which holds the web lock and fails unless exactly 5 tests pass; a -t filter that matches nothing passed before.",
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs Vitest in web/, through pnpm), so a PR that changes none of this ledger's watched paths skips it and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-b3",
@@ -64,7 +68,8 @@
    "run": "bash review/MA-194/check.sh refusals",
    "timeout": 1020
   },
-  "amended": "MA-440, 19 Dec 2026: main's CI timed out this check at 1020 s (run 50317807719); MA-194 r1-a1 and MA-435 r2-a2 and r3-f1 now run one command, check.sh refusals, which proves the same refusals in two copies of the web app rather than five (four gate runs and three extra builds before), reusing the clean gate's build, so the runner runs it once for all three; MA-377, 19 Dec 2026: the command is unchanged, but where CI's Review tooling sets MP_WEB_BUILD (the Web job's build of the same commit) it checks that build rather than run the whole clean gate in a copy, and the planted copy must fail on its plants alone (only_planted: every failed test is one of the plants', Vitest's counts agree, no unhandled error), which keeps lesson 16's guarantee; with it unset (the laptop, review-nightly.yml) the clean gate runs as before, and only_planted runs too"
+  "amended": "MA-440, 19 Dec 2026: main's CI timed out this check at 1020 s (run 50317807719); MA-194 r1-a1 and MA-435 r2-a2 and r3-f1 now run one command, check.sh refusals, which proves the same refusals in two copies of the web app rather than five (four gate runs and three extra builds before), reusing the clean gate's build, so the runner runs it once for all three; MA-377, 19 Dec 2026: the command is unchanged, but where CI's Review tooling sets MP_WEB_BUILD (the Web job's build of the same commit) it checks that build rather than run the whole clean gate in a copy, and the planted copy must fail on its plants alone (only_planted: every failed test is one of the plants', Vitest's counts agree, no unhandled error), which keeps lesson 16's guarantee; with it unset (the laptop, review-nightly.yml) the clean gate runs as before, and only_planted runs too; MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the web gate in copies of the web app), so a PR that changes none of this ledger's watched paths skips it and main and the nightly run run it; the command is unchanged",
+  "slow": true
  },
  {
   "id": "r2-c1",
@@ -94,6 +99,7 @@
    "run": "bash review/MA-194/check.sh refusals",
    "timeout": 1020
   },
-  "amended": "MA-440, 19 Dec 2026: main's CI timed out this check at 1020 s (run 50317807719); MA-194 r1-a1 and MA-435 r2-a2 and r3-f1 now run one command, check.sh refusals, which proves the same refusals in two copies of the web app rather than five (four gate runs and three extra builds before), reusing the clean gate's build, so the runner runs it once for all three; MA-377, 19 Dec 2026: the command is unchanged, but where CI's Review tooling sets MP_WEB_BUILD (the Web job's build of the same commit) it checks that build rather than run the whole clean gate in a copy, and the planted copy must fail on its plants alone (only_planted: every failed test is one of the plants', Vitest's counts agree, no unhandled error), which keeps lesson 16's guarantee; with it unset (the laptop, review-nightly.yml) the clean gate runs as before, and only_planted runs too"
+  "amended": "MA-440, 19 Dec 2026: main's CI timed out this check at 1020 s (run 50317807719); MA-194 r1-a1 and MA-435 r2-a2 and r3-f1 now run one command, check.sh refusals, which proves the same refusals in two copies of the web app rather than five (four gate runs and three extra builds before), reusing the clean gate's build, so the runner runs it once for all three; MA-377, 19 Dec 2026: the command is unchanged, but where CI's Review tooling sets MP_WEB_BUILD (the Web job's build of the same commit) it checks that build rather than run the whole clean gate in a copy, and the planted copy must fail on its plants alone (only_planted: every failed test is one of the plants', Vitest's counts agree, no unhandled error), which keeps lesson 16's guarantee; with it unset (the laptop, review-nightly.yml) the clean gate runs as before, and only_planted runs too; MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the web gate in copies of the web app), so a PR that changes none of this ledger's watched paths skips it and main and the nightly run run it; the command is unchanged",
+  "slow": true
  }
 ]

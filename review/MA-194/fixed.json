@@ -11,7 +11,8 @@
    "run": "bash review/MA-194/check.sh refusals",
    "timeout": 1020
   },
-  "amended": "MA-440, 19 Dec 2026: main's CI timed out this check at 1020 s (run 50317807719); MA-194 r1-a1 and MA-435 r2-a2 and r3-f1 now run one command, check.sh refusals, which proves the same refusals in two copies of the web app rather than five (four gate runs and three extra builds before), reusing the clean gate's build, so the runner runs it once for all three; MA-377, 19 Dec 2026: the command is unchanged, but where CI's Review tooling sets MP_WEB_BUILD (the Web job's build of the same commit) it checks that build rather than run the whole clean gate in a copy, and the planted copy must fail on its plants alone (only_planted: every failed test is one of the plants', Vitest's counts agree, no unhandled error), which keeps lesson 16's guarantee; with it unset (the laptop, review-nightly.yml) the clean gate runs as before, and only_planted runs too"
+  "amended": "MA-440, 19 Dec 2026: main's CI timed out this check at 1020 s (run 50317807719); MA-194 r1-a1 and MA-435 r2-a2 and r3-f1 now run one command, check.sh refusals, which proves the same refusals in two copies of the web app rather than five (four gate runs and three extra builds before), reusing the clean gate's build, so the runner runs it once for all three; MA-377, 19 Dec 2026: the command is unchanged, but where CI's Review tooling sets MP_WEB_BUILD (the Web job's build of the same commit) it checks that build rather than run the whole clean gate in a copy, and the planted copy must fail on its plants alone (only_planted: every failed test is one of the plants', Vitest's counts agree, no unhandled error), which keeps lesson 16's guarantee; with it unset (the laptop, review-nightly.yml) the clean gate runs as before, and only_planted runs too; MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the web gate in copies of the web app), so a PR that changes none of this ledger's watched paths skips it and main and the nightly run run it; the command is unchanged",
+  "slow": true
  },
  {
   "id": "r1-a2",
@@ -148,7 +149,9 @@
   "check": {
    "type": "cmd",
    "run": "bash review/MA-194/check.sh service-worker"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs Vitest in web/, through pnpm), so a PR that changes none of this ledger's watched paths skips it and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-f4",
@@ -162,7 +165,8 @@
    "type": "cmd",
    "run": "bash review/MA-194/check.sh dark-variant"
   },
-  "amended": "MA-377, 19 Dec 2026: the command is unchanged; where CI's Review tooling sets MP_WEB_BUILD it reads the CSS of a throwaway copy of the Web job's build of the same commit rather than build a copy again; with it unset it builds as before; and it also requires \":root:not(.t-light) *\", which only the dark variant emits: the two looser strings came from tokens.css and the other stylesheets too, so the check passed with the variant reverted to .t-dark alone (found by MA-377's planted fault, lesson 3)"
+  "amended": "MA-377, 19 Dec 2026: the command is unchanged; where CI's Review tooling sets MP_WEB_BUILD it reads the CSS of a throwaway copy of the Web job's build of the same commit rather than build a copy again; with it unset it builds as before; and it also requires \":root:not(.t-light) *\", which only the dark variant emits: the two looser strings came from tokens.css and the other stylesheets too, so the check passed with the variant reverted to .t-dark alone (found by MA-377's planted fault, lesson 3); MA-377 R1-a1, 19 Dec 2026: marked slow (it runs a build of the web app, or reads the Web job's), so a PR that changes none of this ledger's watched paths skips it and main and the nightly run run it; the command is unchanged; MA-377 R1-a2, 19 Dec 2026: and every \":root:not(.t-light) *\" must sit inside a prefers-color-scheme: dark block and none outside one (dark_variant_held parses the CSS's blocks), so a variant with its @media wrapper removed fails too",
+  "slow": true
  },
  {
   "id": "r1-f5",
@@ -187,6 +191,8 @@
   "check": {
    "type": "cmd",
    "run": "bash review/MA-194/check.sh money-compact"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs Vitest in web/, through pnpm), so a PR that changes none of this ledger's watched paths skips it and main and the nightly run run it; the command is unchanged"
  }
 ]

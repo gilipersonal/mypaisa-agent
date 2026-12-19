@@ -1,8 +1,8 @@
 name: Review ledgers, nightly
 
 # Every story's review ledger, every night (MA-377). On a pull request CI's
-# Review tooling job runs only the ledgers whose watched paths the PR changes
-# (review/MA-<n>/watch.json), and MA-194's checks there read the Web job's
+# Review tooling job skips a ledger's slow entries unless its watched paths
+# change (review/MA-<n>/watch.json), and MA-194's checks there read the Web job's
 # build; on a push to main it runs every ledger. Here every ledger runs the
 # laptop's way, with no MP_WEB_BUILD: MA-194's checks build the web app
 # themselves and its refusals case runs the whole clean gate, so nothing a PR

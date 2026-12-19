@@ -129,6 +129,42 @@ build_refuses_no_manifest() {
     || { echo "the build check failed, but not with: the build has no manifest.webmanifest" >&2; tail -5 <<<"$out" >&2; return 1; }
 }
 
+# dark_variant_held < CSS: Tailwind's dark: variant is emitted inside the system's dark mode alone. It walks the CSS's
+# blocks (quoted strings skipped), and each ":root:not(.t-light) *" must have a "prefers-color-scheme:dark" @media among
+# the blocks around it; at least one must be found, and none outside such a block (MA-377 R1-a2).
+dark_variant_held() {
+  python3 -I -c 'import re, sys
+css = sys.stdin.read()
+needle, dark = ":root:not(.t-light) *", re.compile(r"@media[^{]*prefers-color-scheme\s*:\s*dark")
+stack, start, inside, outside, i = [], 0, 0, 0, 0
+while i < len(css):
+    ch = css[i]
+    if ch in "\"'"'"'":
+        j = css.find(ch, i + 1)
+        i = len(css) if j < 0 else j + 1
+        continue
+    if css.startswith(needle, i):
+        if any(dark.search(p) for p in stack):
+            inside += 1
+        else:
+            outside += 1
+    if ch == "{":
+        stack.append(css[start:i])
+        start = i + 1
+    elif ch == "}":
+        if not stack:
+            sys.exit("the CSS closes a block it never opened")
+        stack.pop()
+        start = i + 1
+    elif ch == ";":
+        start = i + 1
+    i += 1
+if stack:
+    sys.exit("the CSS leaves a block open")
+if not inside or outside:
+    sys.exit(f"the dark variant is inside prefers-color-scheme: dark {inside} time(s) and outside it {outside} time(s)")'
+}
+
 # plant_unsafe_inline DIR: script-src allows unsafe-inline in DIR's vite.config.ts. MA-185 put Google's sign-in script
 # beside 'self', so the plant matches 'self' with or without what follows it.
 plant_unsafe_inline() {
@@ -202,9 +238,10 @@ P
     fi
     css=$(cat "$d"/web/build/_app/immutable/assets/*.css)
     # MA-377: ":root:not(.t-light) *" is what the variant itself emits; the two looser strings alone also came from
-    # tokens.css and the other stylesheets, so they passed with the variant reverted to .t-dark alone (lesson 3).
-    grep -q "prefers-color-scheme:dark" <<<"$css" && grep -q ":not(.t-light)" <<<"$css" \
-      && grep -qF ":root:not(.t-light) *" <<<"$css" ;;
+    # tokens.css and the other stylesheets, so they passed with the variant reverted to .t-dark alone (lesson 3). And
+    # it must sit inside a prefers-color-scheme: dark block, at any depth, and nowhere outside one (MA-377 R1-a2): a
+    # variant with its @media wrapper removed would force dark on every page that is not .t-light.
+    dark_variant_held <<<"$css" ;;
   money-compact)  # R1-f7: compact amounts move up a unit when rounding reaches it
     (cd web && locked corepack pnpm@12.16.1 --silent exec vitest run src/lib/formatting/money.test.ts -t "moves up a unit") ;;
   targets)  # R1-f5, R1-f6: the skip link and the shell's button keep 44 px targets

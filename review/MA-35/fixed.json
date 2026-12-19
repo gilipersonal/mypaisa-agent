@@ -24,7 +24,9 @@
   "check": {
    "type": "cmd",
    "run": "python3 -c \"import json;r={x['key']:x for x in json.load(open('docs/trace.json'))['items']}['MA-35'];assert 'as drawn except' in r['notes'];assert 'PauseBanner' in open('web/src/lib/components/admin/AdminHead.svelte').read() and 'PauseBanner' in open('web/src/lib/components/admin/AdminFrame.svelte').read()\" && bash review/MA-35/check.sh src/lib/stub/audit.test.ts 'each is a row, newest first' 1"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs Vitest in web/, through pnpm), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-b5",
@@ -42,7 +44,9 @@
   "check": {
    "type": "cmd",
    "run": "bash review/MA-35/check.sh src/lib/chat/setup.test.ts 'tapped after her setup ends|folded currency asks again' 2"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs Vitest in web/, through pnpm), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r2-a1",
@@ -51,7 +55,9 @@
   "check": {
    "type": "cmd",
    "run": "grep -c 'MP_GATE_CLOCK=$clock pnpm --silent exec vitest run src/lib/stub/gate-clock.test.ts' scripts/web_gates.sh && (cd web && TZ=Asia/Kolkata MP_GATE_CLOCK=Asia/Kolkata corepack pnpm@12.16.1 --silent exec vitest run src/lib/stub/gate-clock.test.ts) && ! (cd web && TZ=Europe/London MP_GATE_CLOCK=Asia/Kolkata corepack pnpm@12.16.1 --silent exec vitest run src/lib/stub/gate-clock.test.ts)"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs Vitest in web/, through pnpm), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r2-b1",
@@ -114,6 +120,8 @@
   "check": {
    "type": "cmd",
    "run": "bash review/MA-35/check.sh src/lib/stub/audit.test.ts 'R2-f1\\)' 2"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs Vitest in web/, through pnpm), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  }
 ]
