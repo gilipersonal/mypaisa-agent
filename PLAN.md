@@ -969,9 +969,9 @@ Claude's:
   label arrival centres every chart label on its point, so an end label meant
   to sit beside its point hangs past the card's edge; found while drawing
   MA-95's Hide amounts boards.
-- **The Review tooling job's time limit (MA-370):** CI's Review tooling job now
-  runs every ledger to within seconds of its 10-minute limit, so a clean run can
-  be cancelled; the limit or MA-194's ledger changes so it finishes well inside.
+- **The Review tooling job's time limit (MA-370):** CI's Review tooling job ran
+  every ledger to within seconds of its then 10-minute limit, so a clean run
+  could be cancelled; the limit became 20 minutes on 1 Dec 2026.
 - **The Review tooling job in about 3 minutes (MA-377):** MA-194's ledger
   reuses the Web job's install and build instead of making its own, and a PR
   runs only the ledgers whose watched paths it changes; every ledger still runs
@@ -1023,8 +1023,8 @@ Claude's:
   on main; MA-377 takes it further.
 - **Each ledger check's time on show (MA-441):** the review runner prints each
   check's time and the slowest five, and each check has a recorded budget well
-  under its timeout that the run flags when passed, so a slow check is caught
-  the day it lands; skipping ledgers on a PR stays with MA-377.
+  under its timeout, and CI refuses a check that runs past it, so a slow check
+  is caught the day it lands; skipping ledgers on a PR stays with MA-377.
 
 **Tests:** the skeleton's gates on the empty project; `terraform validate`
 and a plan for both environments; the web shell at 390 and 1440 in both

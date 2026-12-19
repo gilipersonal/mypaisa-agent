@@ -102,11 +102,11 @@ case "${1:-}" in
     plant_unsafe_inline "$e"
     rm "$e/web/static/manifest.webmanifest"
     refuses "$e" "$unsafe_inline_words" "$manifest_test_words" ;;
-  csp-unsafe-inline)  # R1-a1: script-src that allows unsafe-inline fails the gate
+  csp-unsafe-inline)  # by hand since MA-440 (the ledger runs refusals): script-src that allows unsafe-inline fails the gate
     d=$(copy); trap 'rm -rf "$d"' EXIT
     plant_unsafe_inline "$d"
     refuses "$d" "$unsafe_inline_words" ;;
-  clean-copy)  # the harness makes no failure of its own (lesson 16): an untouched copy passes the gate
+  clean-copy)  # by hand since MA-440 (the ledger runs refusals): an untouched copy passes the gate (lesson 16)
     d=$(copy); trap 'rm -rf "$d"' EXIT
     bash "$d/scripts/web_gates.sh" --offline >/dev/null ;;
   csp-no-manifest)  # by hand since MA-440 (the ledger runs refusals): a build with no manifest fails the gate, both refusals, in one copy

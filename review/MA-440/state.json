@@ -1,8 +1,8 @@
 {
  "story": "MA-440",
- "rounds": 1,
- "reviewed_sha": "d9a000d1",
- "status": "round 1 fixed; round 2 on Arun's yes",
+ "rounds": 2,
+ "reviewed_sha": "8b13cb5d",
+ "status": "round 2 fixed; round 3 on Arun's yes",
  "history": [
   {
    "round": 1,
@@ -46,7 +46,7 @@
      "id": "R1-b1",
      "severity": "P1",
      "blocking": true,
-     "lane": "b",
+     "lane": "b, c",
      "anchor": "docs/trace.json:15537",
      "evidence": "MA-441's notes: 'Skipping ledgers on PRs is left out: recommended against while the job is under 10 minutes', against MA-377's 'Arun, 2 Dec 2026 ... a PR runs only the ledgers whose watched paths it changes' (PLAN.md:975); lane c's R1-c1 is the same finding",
      "status": "fixed",
@@ -100,7 +100,7 @@
      "lane": "a",
      "anchor": "web/src/lib/components/shell/curtain.test.ts:2071",
      "evidence": "the test's comment still names csp-no-manifest and build-no-manifest as the ledger's cases",
-     "status": "open"
+     "status": "deferred MA-436"
     },
     {
      "id": "R1-b4",
@@ -149,6 +149,181 @@
     }
    ],
    "next_round": "Round 2 on round 1's fixes only: git diff d9a000d1..HEAD and its joins, on Arun's yes."
+  },
+  {
+   "round": 2,
+   "reviewed_sha": "8b13cb5d",
+   "range": "d9a000d1..8b13cb5d (round 1's fixes and their joins)",
+   "review_approval": "Yes, and run round 2 review. (Arun, 19 Dec 2026, to: Shall I publish those pages and merge now, or publish, run review round 2 on round 1's fixes only, and merge if it comes back clean?)",
+   "gate_results": [
+    {
+     "command": "python3 scripts/review_regress.py MA-440",
+     "result": "exit 3: 3 passed, 1 manual (r1-b2), held by a fresh verifier"
+    },
+    {
+     "command": "python3 scripts/review_regress.py --state MA-440",
+     "result": "PASS"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py check",
+     "result": "PASS: 0 drift after the publish"
+    },
+    {
+     "command": "CI run 50475115199 on 8b13cb5d",
+     "result": "PASS: every check; Review tooling 9 min 23 s"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "python3 scripts/review_regress.py --every",
+     "reason": "Its integration checks reach DynamoDB Local on 127.0.0.1:8000, which serves the owner's own database on the laptop; CI runs it"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R2-b1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b, c",
+     "anchor": "docs/trace.json:15535",
+     "evidence": "MA-441's summary (and Jira, TRACE.md, stories.csv, two page tables) said 'CI refuses a check that runs past its budget' while round 1 had changed PLAN.md:1024 and its notes to 'the run flags when passed'; Phase 0's page said both (lane c's R2-c1)",
+     "status": "fixed",
+     "ledger": [
+      "r2-b1"
+     ]
+    },
+    {
+     "id": "R2-c2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "c, a",
+     "anchor": "PR #238 body, acceptance lines 2 and 3",
+     "evidence": "quoted run 50471629169 alone (11 min 3 s, 45%); runs 50473020022 (14 min 32 s, 27%) and 50475115199 (9 min 23 s) on the same PR; refusals took up to 13 min 42 s, above MA-441's recorded range (lane a's R2-a1)",
+     "status": "fixed",
+     "ledger": [
+      "r2-c2",
+      "r2-c2-pr"
+     ]
+    },
+    {
+     "id": "R2-b2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:15546",
+     "evidence": "notes 'any entry over it is put to Arun' against Jira's 'any entry whose budget is raised is put to Arun'",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:15528",
+     "evidence": "main's half of the headroom had no owner after Done",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b, a",
+     "anchor": "review/MA-440/fixed.json:10",
+     "evidence": "r1-b1's fix named MA-441's Jira description but no entry held it (lane a's R2-a3 second half)",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-a2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-194/check.sh:105",
+     "evidence": "csp-unsafe-inline and clean-copy not marked as by-hand cases",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-a3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-440/fixed.json:15",
+     "evidence": "r1-b1 and r1-b1-440 passed with the fault's words left beside the fix (lesson 17)",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-a4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-440/fixed.json:58",
+     "evidence": "r1-b3 held one of four paths",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-a5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-440/state.json:49",
+     "evidence": "R1-b1 named lane b alone",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-a6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-440/state.json:103",
+     "evidence": "R1-a4 open with no owner",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "PR #238 body, What",
+     "evidence": "'three web gates and a fourth build, each in its own copy' miscounted the copies",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "PLAN.md:972",
+     "evidence": "MA-370's bullet in the present tense against the 20-minute limit",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-d1",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/rules/independent-review.md:38",
+     "evidence": "'the same run and timeout' left out argv and the default time limit",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-v2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "v",
+     "anchor": "PR #238 body, acceptance line 2",
+     "evidence": "'finished last, between 7 min 24 s and 9 min 58 s' read as a finish time; lower end 7 min 23 s",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-v3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "v",
+     "anchor": "PR #238 body, What",
+     "evidence": "'every other ledger had finished four minutes in' is shown only for those before MA-194",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 3 on round 2's fixes only: git diff 8b13cb5d..HEAD and its joins, on Arun's yes."
   }
  ]
 }
