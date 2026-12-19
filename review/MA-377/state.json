@@ -2,7 +2,7 @@
  "story": "MA-377",
  "rounds": 2,
  "reviewed_sha": "aa06d3aa",
- "status": "round 2 fixed; round 3 on Arun's yes",
+ "status": "merged after round 2 on Arun's word; no round 3",
  "history": [
   {
    "round": 1,
@@ -218,7 +218,7 @@
      "status": "fixed"
     }
    ],
-   "next_round": "Round 3 on round 2's fixes only: git diff aa06d3aa..HEAD and its joins, on Arun's yes."
+   "next_round": "None: Arun, 19 Dec 2026: \"Merge it now\". Round 2's fixes merged without a third round."
   }
  ]
 }
