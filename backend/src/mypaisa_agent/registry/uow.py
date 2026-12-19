@@ -617,7 +617,8 @@ class ChangeWriter:
         """Redeem a claim and link its member (§3.2 step 8), in the order the port names its refusals: the claim
         (`ClaimUsedError`: missing, used, expired at `change.at`, or another member's or household's), the link and
         its Cognito twin (`AlreadyLinkedError`), the member (`MemberAlreadyLinkedError`: missing, or with a sub for
-        that provider already)."""
+        that provider already). When several fail in one transaction, each read by its reason's index, the first sent
+        wins, in the port's order: a claim gone (swept by the TTL) for a missing member is `ClaimUsedError` (MA-429)."""
         if not claim.used:
             msg = "a claim is redeemed as it is to be stored: used, with no email"
             raise ValueError(msg)
