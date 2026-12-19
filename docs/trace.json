@@ -15441,7 +15441,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "When the Google hand-off is put back without leaving, keyboard focus lands on the page body instead of the Google button",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "bug"
       ],
@@ -15450,8 +15450,12 @@
       ],
       "ui": false,
       "design": "none",
-      "code": [],
-      "notes": "Filed 18 Dec 2026 from MA-435's security fixes: the page under the hand-off curtain is inert, so a press put back without leaving for Google (stayed visible, shown again, the 35 s cap) ends with focus on body. No new screen: the fix returns focus to the pressed button. Estimate 0 (a small fix beside MA-435's code)."
+      "code": [
+        "web/src/lib/components/shell/curtain.ts",
+        "web/src/lib/components/shell/curtain.test.ts",
+        "web/src/lib/components/auth/back-from-google.test.ts"
+      ],
+      "notes": "Filed 18 Dec 2026 from MA-435's security fixes: the page under the hand-off curtain is inert, so a press put back without leaving for Google (stayed visible, shown again, the 35 s cap) ends with focus on body. No new screen: the fix returns focus to the pressed button. Estimate 0 (a small fix beside MA-435's code). Built 19 Dec 2026: the curtain remembers the element that had the focus at the press, and once a put-back's fade ends gives it the focus back, unless it has left the page or the focus has moved to something else on it (curtain.ts #refocus); the test drives the three put-back paths and Reduce Motion. Also names check.sh refusals in curtain.test.ts's manifest comment (MA-440 review, R1-a4)."
     },
     {
       "key": "MA-439",

@@ -83,6 +83,7 @@ function cover() {
 		line: () => part('in') as unknown as HTMLElement,
 		part: (name) => part(name) as unknown as Element,
 		page: () => page as unknown as Element,
+		focused: () => null,
 		root: () =>
 			({
 				classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c) }
