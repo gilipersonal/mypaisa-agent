@@ -34,7 +34,10 @@ As `ship-autopilot.md` "Review first" says, and `/autoship` step 3 does:
   built code when Arun asks: MA-304 for the web app (Playwright, with the 25% contrast floors and the 320 to 1920 width sweep; it depends on MA-194; axe and Argos run only in `qa-web.yml` on GitHub, never on the laptop, MA-362), and MA-273 for the iOS app (Maestro on the laptop).
 - **The runner's exits.** `review_regress.py` skips a ledger entry marked
   `retired` and counts it; every command has a timeout, and its process group
-  is killed when it runs over; a FAIL shows the tail of its output; identical
+  is killed when it runs over; each check's line shows its time and the run
+  ends with the slowest five; a command past its budget (300 s, or its
+  check's `budget`, under its timeout) FAILs as over budget, not timed out
+  (MA-441); a FAIL shows the tail of its output; identical
   commands (the same `run` or `argv`, with the same time limit) run once. Exit 0 means every check passed. Exit 3 means every
   command passed but `manual` checks remain: one fresh verifier sub-agent,
   blind to the making, looks at those items and reports each held or broken,

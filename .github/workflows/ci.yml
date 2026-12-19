@@ -159,14 +159,16 @@ jobs:
       # each ledger it runs and why, and each it skips. On a push to main, or by
       # hand, every ledger runs. Exit 3 means every check passed and only checks
       # a person makes remain, so it passes here; the review's verifier looks at
-      # those.
+      # those. Each check's line carries its time, a command past its budget
+      # fails as over budget (MA-441), and the slowest five go to the job's
+      # summary page.
       - name: Every fixed finding still holds
         env:
           MP_WEB_BUILD: ${{ github.workspace }}/web/build
           CHANGED: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
         run: |
           set +e
-          python3 scripts/review_regress.py --every ${CHANGED:+--changed "$CHANGED"} --jobs 4
+          python3 scripts/review_regress.py --every ${CHANGED:+--changed "$CHANGED"} --jobs 4 --summary "$GITHUB_STEP_SUMMARY"
           code=$?
           if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then exit "$code"; fi
       - name: Every review state file is whole

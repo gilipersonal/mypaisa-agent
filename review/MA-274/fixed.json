@@ -14,8 +14,10 @@
   "finding": "confluence_docs.py had no fail-closed structural check or mutated-repo selftest cases for RESEARCH 6, 7 and 8; research_errors() and RECORD_CASES now refuse missing/duplicate headings, empty sections and split numbered lists (lane A)",
   "check": {
    "type": "cmd",
-   "run": "python3 scripts/plan_sync.py selftest"
-  }
+   "run": "python3 scripts/plan_sync.py selftest",
+   "budget": 450
+  },
+  "amended": "MA-441, 19 Dec 2026: budget 450 s, as MA-155 r2-B2's, the same command (plan_sync.py selftest), raised past the 300 s default: in CI's Review tooling it ended 113 to 280 s from the step's start (7 runs of 19 Dec 2026), against 23 s on the laptop; the pool's contention, which MA-443 looks into"
  },
  {
   "id": "r1-b1-c8a",

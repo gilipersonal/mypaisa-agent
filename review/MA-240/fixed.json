@@ -200,8 +200,10 @@
   "finding": "The Kind icons board was in no Confluence screen area, which hid every other Confluence check",
   "check": {
    "type": "cmd",
-   "run": "python3 scripts/plan_sync.py check"
-  }
+   "run": "python3 scripts/plan_sync.py check",
+   "budget": 450
+  },
+  "amended": "MA-441, 19 Dec 2026: budget 450 s, as MA-155 r1-B1's, the same command (plan_sync.py check), raised past the 300 s default: in CI's Review tooling it took 100 to 261 s (13 runs of 19 Dec 2026, at most 280 s from the step's start), against 2 s on the laptop; the pool's contention, which MA-443 looks into"
  },
  {
   "id": "r1-11",

@@ -7,6 +7,7 @@
     python3 scripts/review_regress.py --every --jobs 4           every review/*/fixed.json as one pool, one total
     python3 scripts/review_regress.py --every --changed HEAD^1   a PR: unwatched ledgers skip their slow entries
     python3 scripts/review_regress.py --every --changed origin/main --plan   print that selection, run nothing
+    python3 scripts/review_regress.py --every --jobs 4 --summary "$GITHUB_STEP_SUMMARY"   also the slowest five, as markdown
     python3 scripts/review_regress.py --state MA-161             validate review/MA-161/state.json
     python3 scripts/review_regress.py --selftest                 prove the runner's own refusals on temporary ledgers
 
@@ -44,6 +45,17 @@ lost and the line says so. A command that cannot start (an `argv` whose program 
 `cmd_fails` alike. A FAIL prints the last 8 lines of the command's output (stdout and stderr together), indented.
 Identical commands (the same `run` string, or the same `argv`, with the same `timeout`) run once per invocation,
 across stories under `--every`; later entries reuse the result and say so.
+
+Times and budgets (MA-441). Every check's line carries its run time (`ok     r1-a1 (12.3 s): ...`; a reused command
+shows the time of its one run, a manual or retired entry none), and each run ends with `slowest 5:`, the five slowest
+runs with their story, id and seconds (a reused command once). `--summary <file>` appends the same five, as a markdown
+table, to the file (CI passes $GITHUB_STEP_SUMMARY). Every command has a budget: DEFAULT_BUDGET seconds, or the
+check's own `"budget": <seconds>`, beside its `timeout` and below it (a budget not under the timeout, not a positive
+number, on a check that runs no command, or on the entry rather than its check is a malformed ledger, exit 2). A
+command that does what its type expects but runs past its budget FAILs as "over budget: N s > B s", which is not a
+timeout: the timeout still kills a command and says "timed out after N s". The budget sits well under the timeout so a
+check that grows is refused the day it passes its budget, before it runs into its timeout and turns main red (MA-440:
+one check took 17 of Review tooling's 18 minutes). A raised budget carries an `amended` note citing its measured times.
 
 Exit codes: 0 every check passed; 1 a check FAILed (a regression: fix it before the round starts), or `--state`
 found a fault, or the selftest went wrong; 2 a malformed ledger (an entry with no `finding`, a grep `pattern` that is
@@ -95,6 +107,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_TIMEOUT = 600
+# MA-441: a command's budget unless its check sets one. Set from CI's Review tooling runs of 19 Dec 2026, where four
+# commands share a 4-vCPU runner with MA-194's web builds: a command that takes about 10 s alone took up to 273 s
+# there (plan_sync.py check, MA-155 r1-B1). Half the default timeout, so a check that grows fails here long before it
+# times out.
+DEFAULT_BUDGET = 300
 TAIL = 8
 CMD = ("cmd", "cmd_fails")
 KINDS = CMD + ("grep", "trace", "manual")
@@ -173,16 +190,25 @@ def run_command(c: dict) -> dict:
             "secs": time.monotonic() - start}
 
 
+def budget(c: dict) -> float:
+    """A command's budget in seconds: its check's own, or DEFAULT_BUDGET (MA-441)."""
+    return c.get("budget", DEFAULT_BUDGET)
+
+
 def judge(c: dict, res: dict) -> tuple[bool, str, list[str]]:
-    """A cmd or cmd_fails entry's verdict on a command's result: (ok, what, the output's tail on a failure)."""
+    """A cmd or cmd_fails entry's verdict on a command's result: (ok, what, the output's tail on a failure). A command
+    that did what its type expects but ran past its budget FAILs as over budget, never as a timeout (MA-441)."""
     tail = [ln for ln in res["output"].rstrip("\n").splitlines()][-TAIL:]
     if res.get("error"):  # never a pass, for cmd_fails either: nothing ran to fail
         return False, f"{cmd_text(c)} ({res['error']})", tail
     if res["timed_out"]:
         return False, f"{cmd_text(c)} (timed out after {res['timeout']} s)", tail
     ok = (res["rc"] == 0) == (c["type"] == "cmd")
-    what = cmd_text(c) if ok else f"{cmd_text(c)} (exit {res['rc']}, {'expected 0' if c['type'] == 'cmd' else 'expected non-zero'})"
-    return ok, what, ([] if ok else tail)
+    if not ok:
+        return False, f"{cmd_text(c)} (exit {res['rc']}, {'expected 0' if c['type'] == 'cmd' else 'expected non-zero'})", tail
+    if res["secs"] > budget(c):
+        return False, f"{cmd_text(c)} (over budget: {res['secs']:.1f} s > {budget(c):g} s)", []
+    return True, cmd_text(c), []
 
 
 # ---- the other checks -----------------------------------------------------------------------------------------
@@ -191,6 +217,13 @@ def run_check(c: dict) -> tuple[bool | None, str]:
     """One check's verdict: True, False, or None for a manual check; with what it checked. (MA-158's ledger calls this.)"""
     ok, what, _ = _check(c)
     return ok, what
+
+
+def _timed_check(c: dict) -> tuple[bool | None, str, list[str], float]:
+    """_check with its run time, for a check that runs no command (MA-441)."""
+    start = time.monotonic()
+    ok, what, tail = _check(c)
+    return ok, what, tail, time.monotonic() - start
 
 
 def _check(c: dict) -> tuple[bool | None, str, list[str]]:
@@ -285,6 +318,8 @@ def entry_faults(e) -> list[str]:
     c = e.get("check")
     if "slow" in e and not (isinstance(e["slow"], bool) and isinstance(c, dict) and c.get("type") in CMD):
         out.append(f"{eid}: slow must be true or false, on a cmd or cmd_fails entry (MA-377)")
+    if "budget" in e:
+        out.append(f"{eid}: budget goes on the check, beside its timeout, not on the entry (MA-441)")
     if not isinstance(c, dict):
         return out + [f"{eid}: no check object"]
     kind = c.get("type")
@@ -303,6 +338,14 @@ def entry_faults(e) -> list[str]:
         t = c.get("timeout", DEFAULT_TIMEOUT)
         if isinstance(t, bool) or not isinstance(t, (int, float)) or t <= 0:
             out.append(f"{eid}: timeout must be a positive number of seconds, got {t!r}")
+        elif "budget" in c:
+            b = c["budget"]
+            if isinstance(b, bool) or not isinstance(b, (int, float)) or b <= 0:
+                out.append(f"{eid}: budget must be a positive number of seconds, got {b!r} (MA-441)")
+            elif b >= t:
+                out.append(f"{eid}: budget {b!r} s must be under the timeout, {t!r} s (MA-441)")
+    elif "budget" in c:
+        out.append(f"{eid}: budget is for a cmd or cmd_fails check, not {kind} (MA-441)")
     elif kind == "grep" and not (isinstance(c.get("pattern"), str) and (c.get("files") or c.get("file"))):
         out.append(f"{eid}: a grep check needs a pattern and a file or files")
     elif kind == "grep":
@@ -450,11 +493,34 @@ def select(stories: list[tuple[str, list[dict], int]], watches: dict[str, list[s
 
 # ---- running ledgers ------------------------------------------------------------------------------------------
 
+SLOWEST = 5
+
+
+def slowest_lines(times: list[tuple[float, str, float | None]]) -> list[str]:
+    """The run's slowest SLOWEST runs, each as `<secs> s  <story> <id>` with its budget (MA-441)."""
+    top = sorted(times, key=lambda x: -x[0])[:SLOWEST]
+    return [f"  {s:7.1f} s  {who}" + (f" (budget {b:g} s)" if b is not None else "") for s, who, b in top]
+
+
+def write_summary(path: str, times: list[tuple[float, str, float | None]], failed: int) -> None:
+    """Append the slowest runs to a markdown file (CI's job summary). Only story keys, ids and numbers go in."""
+    top = sorted(times, key=lambda x: -x[0])[:SLOWEST]
+    rows = [f"| {who} | {s:.1f} s | {'' if b is None else f'{b:g} s'} |" for s, who, b in top]
+    text = "\n".join([f"### Review ledgers: the slowest {len(top)} checks", "",
+                      (f"{len(times)} checks timed, {failed} failed. A command past its budget fails as over budget "
+                       "(scripts/review_regress.py, MA-441)."), "",
+                      "| Check | Time | Budget |", "| --- | ---: | ---: |", *rows, ""])
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(text + "\n")
+
+
 def run_ledgers(stories: list[tuple[str, list[dict], int]], jobs: int, every: bool,
-                skipped: dict[str, int] | None = None) -> int:
+                skipped: dict[str, int] | None = None, summary: str | None = None) -> int:
     """Run (key, entries, ledger size) stories as one pool, print in ledger order, return the exit code. `skipped` holds
-    how many command entries --changed left out of a story; they are counted and printed, never dropped silently."""
+    how many command entries --changed left out of a story; they are counted and printed, never dropped silently. Each
+    line carries its run time; the run ends with the slowest five, also appended to `summary` when given (MA-441)."""
     skipped = skipped or {}
+    times: list[tuple[float, str, float | None]] = []  # one per run, a reused command once: (secs, story id, budget)
     pool = ThreadPoolExecutor(max_workers=jobs)
     first_of: dict[tuple, tuple[Future, str]] = {}
     plan = []  # per story: [(entry, future or None, the entry whose command this reuses)]
@@ -474,7 +540,7 @@ def run_ledgers(stories: list[tuple[str, list[dict], int]], jobs: int, every: bo
                 first_of[k] = (fut, f"{key} {e['id']}" if every else e["id"])
                 rows.append((e, fut, None))
             else:
-                rows.append((e, pool.submit(_check, c), None))
+                rows.append((e, pool.submit(_timed_check, c), None))
         plan.append(rows)
 
     tot = {"checks": 0, "run": 0, "retired": 0, "passed": 0, "failed": 0, "manual": 0, "reused": 0, "skipped": 0}
@@ -495,19 +561,25 @@ def run_ledgers(stories: list[tuple[str, list[dict], int]], jobs: int, every: bo
                     continue
                 c = e["check"]
                 if c["type"] in CMD:
-                    ok, what, tail = judge(c, fut.result())
+                    res = fut.result()
+                    ok, what, tail = judge(c, res)
+                    secs = res["secs"]
                     if dup:
                         n["reused"] += 1
                         what += f"; same command as {dup}, run once"
+                    else:
+                        times.append((secs, f"{key} {e['id']}", budget(c)))
                 else:
-                    ok, what, tail = fut.result()
+                    ok, what, tail, secs = fut.result()
                 if ok is None:
                     n["manual"] += 1
                     print(f"MANUAL {e['id']}: {e['finding']} [{what}]", flush=True)
                     continue
+                if c["type"] not in CMD:
+                    times.append((secs, f"{key} {e['id']}", None))
                 n["run"] += 1
                 n["passed" if ok else "failed"] += 1
-                print(f"{'ok    ' if ok else 'FAIL  '} {e['id']}: {e['finding']} [{what}]", flush=True)
+                print(f"{'ok    ' if ok else 'FAIL  '} {e['id']} ({secs:.1f} s): {e['finding']} [{what}]", flush=True)
                 for ln in tail:
                     print(f"        | {ln}", flush=True)
             scope = f" (--only: {len(entries)} of {size})" if len(entries) + n["skipped"] != size else ""
@@ -524,6 +596,10 @@ def run_ledgers(stories: list[tuple[str, list[dict], int]], jobs: int, every: bo
               f"({tot['passed']} passed, {tot['failed']} failed), {tot['retired']} retired, {tot['manual']} manual, "
               f"{tot['skipped']} slow skipped (no watched path changed); {len(first_of)} distinct commands run, "
               f"{tot['reused']} reused")
+    if times:
+        print(f"slowest {min(SLOWEST, len(times))}:\n" + "\n".join(slowest_lines(times)), flush=True)
+    if summary:
+        write_summary(summary, times, tot["failed"])
     if tot["failed"]:
         return 1
     return 3 if tot["manual"] else 0
@@ -1052,13 +1128,16 @@ def selftest() -> int:
              and "4 ledgers: 2 run all, 2 run all but their slow checks; 3 slow checks skipped" in r.stdout,
              r.stdout + r.stderr)
         case("an unwatched ledger skips its slow cmd and cmd_fails and runs the rest: a quick cmd, grep and trace",
-             not ran & {"MA-W4", "MA-W4f"} and "MA-W4q" in ran and "ok     r1-6: quick cmd" in r.stdout
-             and "ok     r1-3: quick grep" in r.stdout and "ok     r1-4: quick trace" in r.stdout and "RETIRED: r1-5" in r.stdout
+             not ran & {"MA-W4", "MA-W4f"} and "MA-W4q" in ran and re.search(r"ok     r1-6 \(\d+\.\d s\): quick cmd", r.stdout)
+             and re.search(r"ok     r1-3 \(\d+\.\d s\): quick grep", r.stdout)
+             and re.search(r"ok     r1-4 \(\d+\.\d s\): quick trace", r.stdout) and "RETIRED: r1-5" in r.stdout
              and "MA-W4: run all but 2 slow checks (no watched path changed" in r.stdout
              and "review-regress MA-W4: 6 checks: 3 run (3 passed, 0 failed), 1 retired, 0 manual, 2 slow skipped "
              "(no watched path changed)" in r.stdout, r.stdout + r.stderr)
         case("the run's total counts the skipped entries",
-             "3 slow skipped (no watched path changed)" in r.stdout.splitlines()[-1], r.stdout + r.stderr)
+             "3 slow skipped (no watched path changed)" in next((ln for ln in r.stdout.splitlines()
+                                                                 if ln.startswith("review-regress, every ledger")), ""),
+             r.stdout + r.stderr)
         r, ran = change("ios", lambda: put("ios/App.swift"), "--changed", "base")
         case("a watched change runs the ledger in full: cmd, cmd_fails, grep and trace",
              {"MA-W4", "MA-W4f", "MA-W4q"} <= ran and "MA-W4: run all (ios/App.swift matches ios/**)" in r.stdout
@@ -1130,6 +1209,79 @@ def selftest() -> int:
         case("a watch.json is refused when git cannot list the tracked files (fails closed)",
              r.returncode == 2 and "git could not list the tracked files" in r.stderr, r.stdout + r.stderr)
 
+        # 13. MA-441: each line carries its time; the run ends with the slowest five (a reused command once), also
+        # appended to --summary's file; a command past its budget FAILs as over budget, not as a timeout; a budget
+        # that is not under the timeout, not a number, on a check that runs no command or on the entry is refused
+        py = sys.executable
+
+        def nap(secs: float) -> dict:
+            return {"type": "cmd", "argv": [py, "-c", f"import time; time.sleep({secs})"]}
+
+        ledger("MA-B1", [{"id": "r1-1", "finding": "slow", "check": dict(nap(1.5), budget=0.5, timeout=30)}])
+        r = run("MA-B1")
+        case("a planted command past its budget FAILs as over budget, not as a timeout",
+             r.returncode == 1 and re.search(r"FAIL   r1-1 \(\d+\.\d s\): slow \[.*\(over budget: \d+\.\d s > 0\.5 s\)\]", r.stdout)
+             and "timed out" not in r.stdout, r.stdout + r.stderr)
+        ledger("MA-B1", [{"id": "r1-1", "finding": "slow", "check": {
+            "type": "cmd_fails", "argv": [py, "-c", "import sys, time; time.sleep(1.5); sys.exit(1)"], "budget": 0.5,
+            "timeout": 30}}])
+        r = run("MA-B1")
+        case("... and a cmd_fails check that exits as expected but past its budget FAILs too",
+             r.returncode == 1 and "over budget: " in r.stdout, r.stdout + r.stderr)
+        ledger("MA-B2", [{"id": "r1-1", "finding": "quick", "check": dict(nap(0.2), budget=20)}])
+        r = run("MA-B2")
+        case("a command under its budget passes, its line carrying its time",
+             r.returncode == 0 and re.search(r"ok     r1-1 \(\d+\.\d s\): quick", r.stdout) and "over budget" not in r.stdout,
+             r.stdout + r.stderr)
+        ledger("MA-B3", [{"id": "r1-1", "finding": "hangs", "check": dict(nap(300), budget=1, timeout=2)}])
+        r = run("MA-B3")
+        case("a command that runs into its timeout still says timed out, not over budget",
+             r.returncode == 1 and "timed out after 2 s" in r.stdout and "over budget" not in r.stdout, r.stdout + r.stderr)
+        for name, e in (("a budget equal to the timeout", {"check": dict(nap(0), budget=30, timeout=30)}),
+                        ("a budget over the default timeout", {"check": dict(nap(0), budget=DEFAULT_TIMEOUT + 1)}),
+                        ("a budget that is not a number", {"check": dict(nap(0), budget="60")}),
+                        ("a budget of true", {"check": dict(nap(0), budget=True)}),
+                        ("a budget of 0", {"check": dict(nap(0), budget=0)}),
+                        ("a budget on a grep check", {"check": {"type": "grep", "file": "README.md", "pattern": "x",
+                                                                "budget": 5}}),
+                        ("a budget on the entry, not its check", {"budget": 5, "check": nap(0)})):
+            ran = t / "ran-b"
+            ran.unlink(missing_ok=True)
+            ledger("MA-B4", [{"id": "r1-1", "finding": "f", "check": {"type": "cmd", "run": f"touch {ran}"}},
+                             dict(e, id="r1-2", finding="f")])
+            r = run("MA-B4")
+            case(f"{name} is a malformed ledger: exit 2 before anything runs",
+                 r.returncode == 2 and not ran.exists() and "r1-2: budget" in r.stderr, r.stdout + r.stderr)
+        shutil.rmtree(rev / "MA-B4")
+        ok_run = {"rc": 0, "timed_out": False, "timeout": DEFAULT_TIMEOUT, "output": ""}
+        over = judge({"type": "cmd", "run": "x"}, dict(ok_run, secs=DEFAULT_BUDGET + 0.5))
+        under = judge({"type": "cmd", "run": "x"}, dict(ok_run, secs=DEFAULT_BUDGET - 0.5))
+        case(f"a check with no budget of its own has DEFAULT_BUDGET ({DEFAULT_BUDGET} s), under the default timeout",
+             not over[0] and "over budget" in over[1] and under[0] and DEFAULT_BUDGET < DEFAULT_TIMEOUT, f"{over} {under}")
+        # seven checks of known lengths, a reused command among them: the slowest five, slowest first, each run once
+        naps = [0.1, 2.0, 0.4, 1.6, 0.2, 1.2, 0.8]  # 0.4 s apart at the top, so a loaded runner keeps the order
+        ledger("MA-B5", [{"id": f"r1-{i}", "finding": f"n{i}", "check": nap(x)} for i, x in enumerate(naps)]
+               + [{"id": "r1-dup", "finding": "again", "check": nap(2.0)},
+                  {"id": "r1-g", "finding": "grep", "check": {"type": "grep", "file": "README.md", "pattern": "."}}])
+        summ = t / "summary.md"
+        summ.write_text("before\n")
+        r = run("MA-B5", "--jobs", "9", "--summary", str(summ))
+        block = r.stdout.split("slowest 5:\n", 1)[1].splitlines() if "slowest 5:\n" in r.stdout else []
+        who = [ln.split(" s  ", 1)[1].split(" (")[0] for ln in block if " s  " in ln]
+        t1 = re.search(r"ok     r1-1 \((\d+\.\d) s\)", r.stdout)
+        t2 = re.search(r"ok     r1-dup \((\d+\.\d) s\)", r.stdout)
+        case("the run ends with the slowest five, slowest first, a reused command once, its time on each line",
+             r.returncode == 0 and who == ["MA-B5 r1-1", "MA-B5 r1-3", "MA-B5 r1-5", "MA-B5 r1-6", "MA-B5 r1-2"]
+             and bool(t1) and bool(t2) and t1.group(1) == t2.group(1) and f"(budget {DEFAULT_BUDGET} s)" in block[0],
+             r.stdout + r.stderr)
+        text = summ.read_text()
+        case("--summary appends the slowest five to its file as a markdown table",
+             text.startswith("before\n") and "| MA-B5 r1-1 |" in text and "| MA-B5 r1-2 |" in text
+             and "| MA-B5 r1-0 |" not in text and text.count("| MA-B5 ") == 5 and "8 checks timed, 0 failed" in text,
+             text)
+        r = run("--state", "MA-B5", "--summary", str(summ))
+        case("--summary with --state is a usage error", r.returncode == 2, r.stdout + r.stderr)
+
     # 12. the real review/ folder (R1-a3): a change under web/src runs MA-194 and MA-435 in full; a docs-only change
     # leaves each running all but its slow entries
     global changed_since
@@ -1159,11 +1311,11 @@ def selftest() -> int:
 
 def parse(argv: list[str]) -> dict:
     o = {"key": None, "jobs": 1, "only": None, "every": False, "state": None, "selftest": False, "changed": None,
-         "plan": False, "err": None}
+         "plan": False, "summary": None, "err": None}
     rest = list(argv[1:])
     while rest:
         a = rest.pop(0)
-        if a in ("--jobs", "--only", "--state", "--changed"):
+        if a in ("--jobs", "--only", "--state", "--changed", "--summary"):
             if not rest:
                 o["err"] = f"{a} needs a value"
                 return o
@@ -1183,6 +1335,11 @@ def parse(argv: list[str]) -> dict:
                     o["err"] = f"--changed takes a git ref (the PR's base), got {v!r}"
                     return o
                 o["changed"] = v
+            elif a == "--summary":
+                if not v.strip() or v.startswith("-"):
+                    o["err"] = f"--summary takes a file to append the slowest checks to, got {v!r}"
+                    return o
+                o["summary"] = v
             else:
                 o["state"] = v
         elif a == "--every":
@@ -1206,6 +1363,8 @@ def parse(argv: list[str]) -> dict:
         o["err"] = "--only works on one story's ledger"
     elif (o["changed"] or o["plan"]) and not o["every"]:
         o["err"] = "--changed and --plan work with --every"
+    elif o["summary"] and not (o["key"] or o["every"]):
+        o["err"] = "--summary works with a story key or --every"
     return o
 
 
@@ -1240,7 +1399,7 @@ def main(argv: list[str]) -> int:
         print("\n".join(lines), flush=True)
         if o["plan"]:
             return 0
-        return run_ledgers(stories, o["jobs"], every=True, skipped=skipped)
+        return run_ledgers(stories, o["jobs"], every=True, skipped=skipped, summary=o["summary"])
     key, only = o["key"], o["only"]
     if key is None:
         print(__doc__)
@@ -1265,7 +1424,7 @@ def main(argv: list[str]) -> int:
             print(f"review-regress {key}: --only names ids the ledger does not hold: {', '.join(unknown)}", file=sys.stderr)
             return 2
         entries = [e for e in entries if e["id"] in set(only)]
-    return run_ledgers([(key, entries, total)], o["jobs"], every=False)
+    return run_ledgers([(key, entries, total)], o["jobs"], every=False, summary=o["summary"])
 
 
 if __name__ == "__main__":

@@ -8,9 +8,10 @@
   "finding": "CI's pr-files could never fail: a pull request is a detached merge commit, so no MA key was found and it exited 0",
   "check": {
    "type": "cmd",
-   "run": "python3 scripts/plan_sync.py selftest && grep -q 'a detached HEAD in CI with no key fails closed' scripts/plan_sync.py && grep -q 'a detached HEAD with GITHUB_HEAD_REF set refuses an unclaimed file' scripts/plan_sync.py && grep -q 'pr-files --base HEAD^1' .github/workflows/ci.yml && grep -q 'GITHUB_HEAD_REF' .github/workflows/ci.yml"
+   "run": "python3 scripts/plan_sync.py selftest && grep -q 'a detached HEAD in CI with no key fails closed' scripts/plan_sync.py && grep -q 'a detached HEAD with GITHUB_HEAD_REF set refuses an unclaimed file' scripts/plan_sync.py && grep -q 'pr-files --base HEAD^1' .github/workflows/ci.yml && grep -q 'GITHUB_HEAD_REF' .github/workflows/ci.yml",
+   "budget": 450
   },
-  "amended": "MA-305 (2 Nov 2026): the PR job moved from plan-sync.yml into ci.yml; the check reads it there."
+  "amended": "MA-305 (2 Nov 2026): the PR job moved from plan-sync.yml into ci.yml; the check reads it there; MA-441, 19 Dec 2026: budget 450 s, raised past the 300 s default: this command runs plan_sync.py selftest in full, 27 s on the laptop; in CI's Review tooling it ended 251 and 361 s from the step's start on the two PR runs of 19 Dec 2026 that skipped MA-194's refusals (50509011928, 50506887354), and behind those refusals on main (at most 318 to 496 s); the pool's contention, which MA-443 looks into"
  },
  {
   "id": "r1-a2",
@@ -21,8 +22,10 @@
   "finding": "jira-sync record moved last_sync for any file, so a one-story read skipped every issue updated since",
   "check": {
    "type": "cmd",
-   "run": "python3 scripts/plan_sync.py selftest && grep -q 'a partial file is refused and leaves last_sync' scripts/plan_sync.py && grep -q 'a one-key record leaves last_sync' scripts/plan_sync.py"
-  }
+   "run": "python3 scripts/plan_sync.py selftest && grep -q 'a partial file is refused and leaves last_sync' scripts/plan_sync.py && grep -q 'a one-key record leaves last_sync' scripts/plan_sync.py",
+   "budget": 450
+  },
+  "amended": "MA-441, 19 Dec 2026: budget 450 s, raised past the 300 s default: this command runs plan_sync.py selftest in full, 27 s on the laptop; in CI's Review tooling it ended 256 and 421 s from the step's start on the two PR runs of 19 Dec 2026 that skipped MA-194's refusals (50509011928, 50506887354), and behind those refusals on main (at most 318 to 496 s); the pool's contention, which MA-443 looks into"
  },
  {
   "id": "r1-a101",
@@ -219,8 +222,10 @@
   "finding": "Owner decision (Arun, 2 Nov 2026, MA-303 review): keep plan-sync's board-name check; it reads each cited board's canvas titles only",
   "check": {
    "type": "cmd",
-   "run": "python3 scripts/plan_sync.py selftest && grep -q 'def canvas_titles' scripts/plan_sync.py"
-  }
+   "run": "python3 scripts/plan_sync.py selftest && grep -q 'def canvas_titles' scripts/plan_sync.py",
+   "budget": 450
+  },
+  "amended": "MA-441, 19 Dec 2026: budget 450 s, raised past the 300 s default: this command runs plan_sync.py selftest in full, 27 s on the laptop; in CI's Review tooling it ended 284 and 441 s from the step's start on the two PR runs of 19 Dec 2026 that skipped MA-194's refusals (50509011928, 50506887354), and behind those refusals on main (at most 318 to 496 s); the pool's contention, which MA-443 looks into"
  },
  {
   "id": "r1-o2",
