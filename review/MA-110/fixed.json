@@ -6,7 +6,9 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/local/test_seed_sh.py -k 'environment_that_is_not_the_target'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-a2",
@@ -15,7 +17,9 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/local/test_seed_sh.py -k 'owner_file_on_a_terminal'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-b1",
@@ -78,7 +82,9 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_layer_contracts.py -k 'names_neither_the_system_actor or naming_the_system_through_any_module'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-d1",
@@ -87,6 +93,8 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_layer_contracts.py -k 'importing_the_registry_or_aws_outside_its_wiring or seeds_wiring_importing_the_registry_or_aws_keeps'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  }
 ]

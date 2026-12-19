@@ -39,6 +39,12 @@ As `ship-autopilot.md` "Review first" says, and `/autoship` step 3 does:
   command passed but `manual` checks remain: one fresh verifier sub-agent,
   blind to the making, looks at those items and reports each held or broken,
   before any lane starts. `--every` runs every story's ledger as one pool.
+  On a PR, CI runs a ledger in full when it has no `watch.json`, when its own
+  files, `scripts/review_regress.py`, `scripts/plan_sync.py`,
+  `.github/workflows/ci.yml` or any `watch.json` change, or when a watched
+  path changes; otherwise it skips only the ledger's `slow` entries. Main and
+  `review-nightly.yml` run everything, and the lead runs the story's own
+  ledger in full before a round (MA-377).
 - **Lanes:** (a) scripts and checks; (b) the trace against Jira; (c) the spec
   docs (`ARCHITECTURE.md`, `PLAN.md`, `TECH_STACK.md`, `README.md`, the
   explainer pages); (d) the rules and skills; (f) the code (`web/`, `ios/`,

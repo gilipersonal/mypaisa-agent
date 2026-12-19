@@ -97,12 +97,17 @@ jobs:
   review-tooling:
     name: Review tooling
     runs-on: ubuntu-latest
-    # Every ledger runs here (review_regress.py --every). On 1 Dec 2026 MA-194's took about 7 minutes and a clean run of
+    # The ledgers run here (review_regress.py --every). On 1 Dec 2026 MA-194's took about 7 minutes and a clean run of
     # all 205 checks was cancelled three seconds after its summary at 10 minutes (MA-370), so the limit became 20. On
     # 18 Dec 2026 main took 18 min 26 s when MA-194's r1-a1 ran past its own 1020 s limit; MA-440 made MA-194's and
     # MA-435's CSP and manifest checks one command (check.sh refusals), run once, in two copies of the web app rather
-    # than five, and the job took 9 min 23 s to 14 min 32 s on PR #238's three runs. MA-377 (a PR runs only the
-    # ledgers it touches) goes further.
+    # than five, and the job took 9 min 23 s to 14 min 32 s on PR #238's three runs. MA-377 goes further: a pull
+    # request skips a ledger's slow entries unless its watched paths change (review/MA-<n>/watch.json; a ledger with none
+    # runs in full), a push to main runs every ledger, and review-nightly.yml runs every ledger each night the laptop's way.
+    # MA-194's checks read the Web job's own build of this run (a cache entry keyed by the run, restored as
+    # MP_WEB_BUILD) rather than build it again, so this job waits for the Web job. A failed or cancelled Web job skips
+    # this job; on main, review-nightly.yml then runs every ledger that night (no fallback build here).
+    needs: web
     timeout-minutes: 20
     # AWS's own DynamoDB Local, as the Backend job has it: ledger checks that run the integration tests (MA-27's
     # r1-f1, r1-c3, r2-f1, r2-f2) reach it on 127.0.0.1:8000 (MA-27 round 3, R3-a1).
@@ -143,13 +148,25 @@ jobs:
           corepack pnpm@12.16.1 --dir web exec playwright install --with-deps chromium
       - name: The regression runner's own cases
         run: python3 scripts/review_regress.py --selftest
-      # Fixed stays fixed: every live check in every story's ledger. Exit 3 means
-      # every check passed and only checks a person makes remain, so it passes
-      # here; the review's verifier looks at those.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: web/build
+          key: web-gate-build-${{ github.run_id }}
+          fail-on-cache-miss: true
+      # Fixed stays fixed: every live check in the ledgers this run selects. On a
+      # pull request, HEAD^1 is the merge commit's first parent, the base, so
+      # --changed reads the PR's own change (as pr-files does) and the run lists
+      # each ledger it runs and why, and each it skips. On a push to main, or by
+      # hand, every ledger runs. Exit 3 means every check passed and only checks
+      # a person makes remain, so it passes here; the review's verifier looks at
+      # those.
       - name: Every fixed finding still holds
+        env:
+          MP_WEB_BUILD: ${{ github.workspace }}/web/build
+          CHANGED: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
         run: |
           set +e
-          python3 scripts/review_regress.py --every --jobs 4
+          python3 scripts/review_regress.py --every ${CHANGED:+--changed "$CHANGED"} --jobs 4
           code=$?
           if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then exit "$code"; fi
       - name: Every review state file is whole
@@ -216,6 +233,13 @@ jobs:
         run: corepack enable && corepack prepare pnpm@12.16.1 --activate
       - name: Types, lint, format, tests, build and the dependency audit
         run: scripts/web_gates.sh
+      # The gate's own build, cached for this run's Review tooling job (MA-377), whose MA-194 checks read it rather
+      # than install and build the app again. A cache, keyed by the run, not an artifact: the one upload here is the
+      # build dev serves (release.py ci_web_wiring), and this is never that build. A rerun keeps the first attempt's.
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: web/build
+          key: web-gate-build-${{ github.run_id }}
       # The web app dev serves (MA-73), on a push to main and on no other event: built again from the lockfile with no
       # figures flag (the gate's own build carries a canary), checked for the stub sign-in, Google and its shape, and
       # kept as web-build. The release takes it from this run, as it takes the lambda image's digest (release.py

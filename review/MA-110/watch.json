@@ -1,0 +1,8 @@
+[
+ "backend/**",
+ "scripts/local/**",
+ "scripts/seed.sh",
+ "scripts/backend_gates.sh",
+ "docs/design/figures/**",
+ "infra/modules/mypaisa/**"
+]

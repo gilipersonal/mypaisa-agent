@@ -6,7 +6,9 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_record_services.py tests/unit/test_wealth_valuation.py tests/unit/test_records_domain.py tests/integration/test_records.py -k 'tokens_tell_nothing_else or gathers_across_short_reads or carries_a_mark_that_resumes or one_query_each_and_carry_no_marks'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-f2",
@@ -15,7 +17,9 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_record_services.py tests/unit/test_wealth_valuation.py tests/unit/test_records_domain.py tests/integration/test_records.py -k 'dated_after_the_households_today or far_in_the_future_cannot_freeze or dated_before_its_records_opening or correction_dated_before_the_figure_still_wins or rate_changes_by_date or back_dated_rate_change'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-b3",
@@ -24,7 +28,9 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_record_services.py tests/unit/test_wealth_valuation.py tests/unit/test_records_domain.py tests/integration/test_records.py -k 'viewer_reads_a_sharers_records or viewer_who_shares_reads_their_own or viewer_sees_what_a_sharer_shares'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-c3",
@@ -33,7 +39,9 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_record_services.py tests/unit/test_wealth_valuation.py tests/unit/test_records_domain.py tests/integration/test_records.py -k 'audit_row_holds_everything or audit_row_holds_its_seq or different_owner_share_gives_a_different_audit_hash or audit_rows_in_the_table_hold'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-c2",
@@ -96,7 +104,9 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_numbers.py tests/unit/test_record_services.py tests/unit/test_records_domain.py tests/integration/test_records.py -k 'written_as_before or written_exactly_not_rounded or hashes_apart_from_its_28_digit or 32_digit_share_pair'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r2-f2",
@@ -105,7 +115,9 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_numbers.py tests/unit/test_record_services.py tests/unit/test_records_domain.py tests/integration/test_records.py -k 'edges_of_the_tables_range or past_the_tables_range or tables_smallest or tables_edges or the_table_itself_refuses'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r2-f3",
@@ -357,6 +369,8 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_registry_serde.py tests/integration/test_records.py -k 'read_in_full_is_storable or spelled_in_full_can_be_written'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  }
 ]

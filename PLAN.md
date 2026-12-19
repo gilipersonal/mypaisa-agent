@@ -864,7 +864,8 @@ Claude's:
   2026, MA-362); `scripts/web_gates.sh` (lockfile, api types, svelte-check, eslint, prettier, vitest, the build with its CSP, pnpm audit) runs in CI's Web job on every PR.
   Depends on MA-194.
 - **One CI workflow, its jobs in parallel (MA-305):** CI runs Plan sync,
-  Plan-sync selftest, Review tooling (every ledger and state file), Confluence
+  Plan-sync selftest, Review tooling (every state file, and every ledger but the
+  slow checks a PR cannot affect, MA-377), Confluence
   receipts and Workflow lint side by side, as mypaisaa-prediction does
   (Arun, 2 Nov 2026); a superseded run is cancelled, actions are pinned to
   commit SHAs, and a description edit no longer reruns the checks. jira-key
@@ -973,10 +974,10 @@ Claude's:
   every ledger to within seconds of its then 10-minute limit, so a clean run
   could be cancelled; the limit became 20 minutes on 1 Dec 2026.
 - **The Review tooling job in about 3 minutes (MA-377):** MA-194's ledger
-  reuses the Web job's install and build instead of making its own, and a PR
-  runs only the ledgers whose watched paths it changes; every ledger still runs
-  on each push to `main` and nightly, and the job says which ledgers it skipped
-  and why.
+  reuses the Web job's build instead of making its own, and on a PR a ledger
+  skips its slow checks unless its watched paths change; every check still
+  runs on each push to `main` and nightly, and the job says, ledger by ledger,
+  what it ran and how many slow checks it skipped.
 - **The stub's prices and histories on household-v5 (MA-384):** only four
   holdings of 32 have a price and a day's move, 27 show no buy history, and
   UJAAS is valued at nothing; found bringing MA-36 onto household-v5.
@@ -1025,6 +1026,9 @@ Claude's:
   check's time and the slowest five, and each check has a recorded budget well
   under its timeout, and CI refuses a check that runs past it, so a slow check
   is caught the day it lands; skipping ledgers on a PR stays with MA-377.
+- **A failed ledger run files a Bug (MA-442):** a failed review ledger run on
+  `main` or the nightly run files or reopens a Jira Bug, once Arun settles
+  whether CI holds a Jira credential.
 
 **Tests:** the skeleton's gates on the empty project; `terraform validate`
 and a plan for both environments; the web shell at 390 and 1440 in both

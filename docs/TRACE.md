@@ -139,7 +139,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-370 | CI's Review tooling job reaches its 10-minute limit as it finishes, so a clean run is cancelled | Done | §17.4 | none |  |
 | MA-371 | Design options for wave 1 of the web UI: cards that open their pages, the chat's basics, files in the chat, what changed this week, the Portfolio and Confirm cards, the currency check, corrections and deleting in the chat | Done | §8.2, §8.3, §8.4 | picked | Web v4 · Ask and card links.dc.html: Browser · Home, Ask a1 · Light; Web v4 · Chat basics.dc.html: Browser · Chat basics b1, help · Light; Web v4 · A file in the chat.dc.html: Browser · A file in the chat c2, a factsheet asks about the mix · Light; Web v4 · What changed this week.dc.html: Browser · What changed this week d1 · Light; Web v4 · Portfolio and Confirm cards.dc.html: Browser · Portfolio card e1, household at 1440 · Light; Web v4 · Correct in place.dc.html: Browser · Home, correct in place f1, editing · Light; Web v4 · Delete and restore.dc.html: Browser · Delete the car loan g1 · Light; Web v4 · Currency check.dc.html: Browser · Currency check h1, the question, at 1440 · Light |
 | MA-373 | Two picked boards show figures that disagree with their own lists and with the figure set | To Do | §8.3 | none |  |
-| MA-377 | CI's Review tooling job runs in about 2 to 3 minutes: MA-194's ledger reuses the Web job's build, and a PR runs only the ledgers it touches | To Do | §17.4 | none |  |
+| MA-377 | CI's Review tooling job runs in about 2 to 3 minutes: MA-194's ledger reuses the Web job's build, and a PR runs only the ledgers it touches | In Review | §17.4 | none |  |
 | MA-378 | The stub household takes the real household's shape with made-up figures, and the real figures load only on the owner's laptop | Done | §8.4 | none |  |
 | MA-379 | The boards draw household-v5's figures, the same screens with the new figure set | To Do | §8.3 | none |  |
 | MA-380 | The web app runs on household-v5 by default, every page and test on its figures | Done | §8.4 | none |  |
@@ -159,6 +159,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-438 | Every design round's Artifact is listed in artifacts.json and every pick is on the Decisions page, with a check that holds both | To Do |  | none |  |
 | MA-440 | CI's Review tooling job finishes well inside its limits: MA-194's web gate check no longer runs past 1020 s on main | In Review | §17.4 | none |  |
 | MA-441 | Every review ledger check reports its time, and CI refuses a check that runs past its budget | To Do | §17.4 | none |  |
+| MA-442 | A failed review ledger run on main or the nightly run files or reopens a Jira Bug | To Do | §17.4 | none |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 
