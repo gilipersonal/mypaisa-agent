@@ -227,6 +227,8 @@ export interface CurtainEnv {
 	part(name: Part): Element | null;
 	/** The page under the curtain (app.html's element after it), made inert while the hand-off covers it. */
 	page(): Element | null;
+	/** The element that has the keyboard's focus (`document.activeElement`): the button pressed, at the press (MA-436). */
+	focused(): Element | null;
 	root(): HTMLElement;
 	reduced(): boolean;
 	/** The value of a motion token (`mo-spring-soft`), or a plain easing where the browser has none or cannot run it. */
@@ -251,6 +253,12 @@ export interface CurtainEnv {
 	stayed(back: () => void, ms: number): () => void;
 	/** The browser's bar (`theme-color`): the curtain's navy while it is down, the page's own once it lifts (R1-f6). */
 	theme(down: boolean): void;
+}
+
+/** `el` when it can take the focus back (MA-436), else undefined: the body and a missing element cannot. */
+function focusable(el: Element | null): HTMLElement | undefined {
+	if (!el || el === el.ownerDocument.body) return undefined;
+	return typeof (el as HTMLElement).focus === 'function' ? (el as HTMLElement) : undefined;
 }
 
 /** A timer that can be stopped. */
@@ -347,6 +355,7 @@ export function browserCurtainEnv(): CurtainEnv {
 		line: () => document.getElementById('mp-curtain-line'),
 		part,
 		page: () => curtainEl()?.nextElementSibling ?? null,
+		focused: () => document.activeElement,
 		root: () => document.documentElement,
 		reduced: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 		ease: (token) => {
@@ -475,6 +484,8 @@ export class Curtain {
 	#restore: (() => void) | undefined;
 	/** At the press, the sign-in box held faded under the curtain; a release brings it back as the curtain fades. */
 	#boxHold: Animation | undefined;
+	/** The button pressed for Google (MA-436): `inert` blurs it, so a put-back gives it the focus back once the fade ends. */
+	#pressed: HTMLElement | undefined;
 	/** Back from Google: whether the page has taken a token whose `state` was this tab's (F3). */
 	#returning = false;
 	#accepted = false;
@@ -765,6 +776,7 @@ export class Curtain {
 			el.dataset.ring = 'empty';
 			this.#env.root().classList.add(HANDING);
 			this.#restore = restore;
+			this.#pressed = focusable(this.#env.focused());
 			if (!reduced) await this.#env.wait(PRESS_AT);
 			this.#cover(el);
 			this.#inert(true);
@@ -869,8 +881,20 @@ export class Curtain {
 			this.#boxBack(reduced);
 			await this.#play(el, [{ opacity: 1 }, { opacity: 0 }], reduced ? STILL_MS : FADE_MS, 'linear');
 			this.#reset(el);
+			this.#refocus();
 		});
 		return this.#moving;
+	}
+
+	/** A put-back is over (MA-436): the button pressed for Google gets the focus back, unless it has left the page or the
+	 * focus has already moved to something else on it (`inert` left it on the body). */
+	#refocus(): void {
+		const pressed = this.#pressed;
+		this.#pressed = undefined;
+		if (!pressed?.isConnected) return;
+		const now = this.#env.focused();
+		if (now && now !== pressed && this.#env.page()?.contains(now)) return;
+		pressed.focus({ preventScroll: true });
 	}
 
 	/** Back from Google (1c): app.html painted the hand-off; the words follow it from the first paint ("Back from
@@ -954,6 +978,7 @@ export class Curtain {
 	 * dot is home. Under Reduce Motion the G and the line cross-fade away and a4 carries on. */
 	async #home(el: HTMLElement): Promise<void> {
 		this.#run += 1;
+		this.#pressed = undefined;
 		this.#disarm();
 		this.#returning = false;
 		this.#inert(false);

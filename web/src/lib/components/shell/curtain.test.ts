@@ -206,7 +206,34 @@ function env(
 	const waits: number[] = [];
 	const drawn: { at: number; rate: number }[] = [];
 	// the page under the curtain, made inert while the hand-off covers it
-	const page = fake('page');
+	const page = Object.assign(fake('page'), {
+		/** What the page holds: its Google button and its other links (MA-436). */
+		inside: new Set<unknown>(),
+		contains(node: unknown) {
+			return this.inside.has(node);
+		}
+	});
+	// the keyboard's focus (MA-436): the body until something on the page takes it
+	const doc: { body?: unknown } = {};
+	const body = { name: 'body', ownerDocument: doc };
+	doc.body = body;
+	let focus: unknown = body;
+	/** An element on the page that can take the focus; `isConnected` false once it has left the page. */
+	const focusTarget = (name: string) => {
+		const node = {
+			name,
+			isConnected: true,
+			ownerDocument: doc,
+			focusedAt: [] as number[],
+			focus(o?: FocusOptions) {
+				events.push(`focus ${name} ${String(o?.preventScroll ?? false)}`);
+				this.focusedAt.push(clock);
+				focus = node;
+			}
+		};
+		page.inside.add(node);
+		return node;
+	};
 	// the hand-off's watches (F2): its cap, and whether the browser left
 	const timers: { ms: number; fn: () => void; off: boolean }[] = [];
 	const stays: { ms: number; back: () => void; off: boolean }[] = [];
@@ -219,6 +246,7 @@ function env(
 		line: () => line as unknown as HTMLElement,
 		part: (name) => part(name) as unknown as Element,
 		page: () => page as unknown as Element,
+		focused: () => focus as Element | null,
 		root: () =>
 			({
 				classList: {
@@ -286,6 +314,15 @@ function env(
 		waits,
 		drawn,
 		page,
+		body,
+		focusTarget,
+		/** The keyboard's focus moves to `node` (the body when `inert` blurs what had it). */
+		focusOn: (node: unknown) => {
+			focus = node;
+		},
+		get focus() {
+			return focus;
+		},
 		timers,
 		stays,
 		subs,
@@ -2068,8 +2105,8 @@ describe('MA-435 AC1: the painted curtain, the painted script, the manifest and 
 	});
 
 	it('MA-435 AC3: the home-screen launch is the curtain’s navy, so it never flashes cream', () => {
-		// MA-194's ledger check (csp-no-manifest, its manifest-test half) deletes the manifest and expects the web gate to say
-		// so in these words; its build-no-manifest half proves the build step's own check (R3-f1)
+		// MA-194's ledger check (review/MA-194/check.sh refusals, since MA-440) deletes the manifest and expects the web gate
+		// to say so in these words; the same command proves the build step's own check on the clean gate's build (R3-f1)
 		const path = fileURLToPath(new URL('../../../../static/manifest.webmanifest', import.meta.url));
 		if (!existsSync(path)) throw new Error(`no manifest.webmanifest: ${path} is missing`);
 		const manifest = JSON.parse(readFileSync(path, 'utf8')) as { background_color: string };
@@ -2141,5 +2178,96 @@ describe('MA-435 AC3: settled says whether the figures came in or the cap came f
 	it('MA-435 AC3: true when the figures are in, false at the cap', async () => {
 		expect(await settled(cache(0), 10_000, now)).toBe(true);
 		expect(await settled(cache(1), 5, now)).toBe(false);
+	});
+});
+
+describe('MA-436 AC1: a put-back gives the focus back to the Google button once the fade ends', () => {
+	const paths: [string, (c: Curtain, t: ReturnType<typeof env>) => Promise<void>][] = [
+		['a nonce that fails, or the Back button (release)', (c) => c.release()],
+		[
+			'the stay watch (stayed visible, or shown again)',
+			async (c, t) => {
+				c.gone();
+				await flush();
+				t.stays[0]?.back();
+				await flush();
+			}
+		],
+		[
+			'the 35 s cap',
+			async (_c, t) => {
+				t.fire();
+				await flush();
+			}
+		]
+	];
+
+	/** Google's button has the focus and is pressed; `inert` then blurs it to the body, as the browser does. */
+	async function pressed(reduced = false) {
+		const t = env({ hidden: true, reduced });
+		const c = new Curtain(t.e);
+		const button = t.focusTarget('google');
+		t.focusOn(button);
+		await c.away(() => undefined);
+		expect(t.page.attrs.inert).toBe('');
+		t.focusOn(t.body);
+		return { t, c, button };
+	}
+
+	for (const [name, how] of paths)
+		it(`MA-436 AC2: ${name}: focus ends on the button, after inert goes and after the fade`, async () => {
+			const { t, c, button } = await pressed();
+			await how(c, t);
+			expect(c.down).toBe(false);
+			expect(t.focus).toBe(button);
+			expect(t.page.attrs.inert).toBeUndefined();
+			// once, without scrolling, and only after the curtain's fade started (the fake fade ends at once)
+			expect(button.focusedAt).toHaveLength(1);
+			const fadeAt = t.events.lastIndexOf(`start curtain ${String(FADE_MS)}`);
+			expect(fadeAt).toBeGreaterThan(-1);
+			expect(t.events.indexOf('focus google true')).toBeGreaterThan(fadeAt);
+		});
+
+	it('MA-436 AC2: under Reduce Motion the cross-fade ends with the focus on the button too', async () => {
+		const { t, c, button } = await pressed(true);
+		await c.release();
+		expect(t.focus).toBe(button);
+		expect(button.focusedAt).toHaveLength(1);
+	});
+
+	it('MA-436 AC1: focus that has moved to something else on the page stays there', async () => {
+		const { t, c, button } = await pressed();
+		const other = t.focusTarget('passkey');
+		t.focusOn(other);
+		await c.release();
+		expect(t.focus).toBe(other);
+		expect(button.focusedAt).toEqual([]);
+	});
+
+	it('MA-436 AC1: a button that has left the page is not given the focus', async () => {
+		const { t, c, button } = await pressed();
+		button.isConnected = false;
+		await c.release();
+		expect(button.focusedAt).toEqual([]);
+		expect(t.focus).toBe(t.body);
+	});
+
+	it('MA-436 AC1: a press with nothing focused (the body) gives nothing the focus after a put-back', async () => {
+		const t = env({ hidden: true });
+		const c = new Curtain(t.e);
+		const button = t.focusTarget('google');
+		await c.away(() => undefined);
+		await c.release();
+		expect(button.focusedAt).toEqual([]);
+		expect(t.focus).toBe(t.body);
+	});
+
+	it('MA-436 AC1: a second put-back with no new press gives the old button nothing', async () => {
+		const { t, c, button } = await pressed();
+		await c.release();
+		expect(button.focusedAt).toHaveLength(1);
+		t.focusOn(t.body);
+		await c.release(); // nothing is handing: does nothing
+		expect(button.focusedAt).toHaveLength(1);
 	});
 });
