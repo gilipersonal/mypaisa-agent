@@ -53,9 +53,9 @@
   "decisions": {
    "id": "327919",
    "title": "Design decisions and the UX choices kept",
-   "version": 6,
-   "sha256": "e82ecc0e4960bac1e5aea10917ac5300c38883589ef7174c4f969938ce1ed8af",
-   "source_sha256": "e82ecc0e4960bac1e5aea10917ac5300c38883589ef7174c4f969938ce1ed8af",
+   "version": 7,
+   "sha256": "5fb487c468fc340a05f254dfb608033253b1a0ece11576868fff76c5451ff1e6",
+   "source_sha256": "5fb487c468fc340a05f254dfb608033253b1a0ece11576868fff76c5451ff1e6",
    "readback_sha256": "44cbbad1b40f69a29768029f4939541bbc981a27d90700eee064499c970fa78e",
    "readback_source_sha256": "e82ecc0e4960bac1e5aea10917ac5300c38883589ef7174c4f969938ce1ed8af",
    "readback_ok": true,
