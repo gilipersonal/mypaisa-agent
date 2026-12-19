@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 168,
-   "sha256": "4e1edcbd0fbd5a735836b45d30ee62a0c76a441ba098bcbc155341e94b23b726",
-   "source_sha256": "4e1edcbd0fbd5a735836b45d30ee62a0c76a441ba098bcbc155341e94b23b726",
+   "version": 170,
+   "sha256": "581d3cfcb9c43270261ca4b3814e83df9e5381fa1fda4b87e43151c157d245ab",
+   "source_sha256": "581d3cfcb9c43270261ca4b3814e83df9e5381fa1fda4b87e43151c157d245ab",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -86,9 +86,9 @@
   "phase-00": {
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
-   "version": 172,
-   "sha256": "259d3303073a14be5b0b2dccbdeabe8bad10e934e1228a91880699d11ac56348",
-   "source_sha256": "259d3303073a14be5b0b2dccbdeabe8bad10e934e1228a91880699d11ac56348",
+   "version": 173,
+   "sha256": "cf19d785af098863bf9dfabde9ef8bf07fba8f27933c66cc8d9f874b342c6d12",
+   "source_sha256": "cf19d785af098863bf9dfabde9ef8bf07fba8f27933c66cc8d9f874b342c6d12",
    "readback_sha256": "97015287fefc38bbf1265cc2e529dae8f7cb34d188c4a3e2fd4546afdf66bc50",
    "readback_source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
    "readback_ok": true,
@@ -550,9 +550,9 @@
   "rec-a-observability": {
    "id": "1671230",
    "title": "🔭 §9 · Observability: one trace from the door to the model",
-   "version": 32,
-   "sha256": "7d6e15c0d8bf66ae8b038b1351879ff634d004edcabdcb0e51a993f1697bcae9",
-   "source_sha256": "7d6e15c0d8bf66ae8b038b1351879ff634d004edcabdcb0e51a993f1697bcae9",
+   "version": 33,
+   "sha256": "12bacd0aa6ebfbe58acabb324ed4e9f59a75499f722bd0b237b31e60bc917e9c",
+   "source_sha256": "12bacd0aa6ebfbe58acabb324ed4e9f59a75499f722bd0b237b31e60bc917e9c",
    "readback_sha256": "a11a4c1378718bb8b35904ac5e5edc6899c7529105023aaecbfaa33a204e513f",
    "readback_source_sha256": "5f4c5064ce90e67252943ab1c5bdbb6b2f5941418714e1e8c001b4c9ec7a449e",
    "readback_ok": true,
@@ -2938,7 +2938,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "14e14ade7d8eb2086ee8978a0bf731b891489ef236fcd2134c08cac18289a3d4"
+   "sha256": "f955fce886dc9301ccfa61e6b193736ad430e74fb71af0018211d9a15afcbc11"
   }
  }
 }
