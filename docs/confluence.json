@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 176,
-   "sha256": "cad67b2560fbddc5b6c739b1ef5d29548a9132b55f773e29539c6060f5e09ab9",
-   "source_sha256": "cad67b2560fbddc5b6c739b1ef5d29548a9132b55f773e29539c6060f5e09ab9",
+   "version": 177,
+   "sha256": "34f9ce51676f5af8c03105331ef3b0e42f61afe37989bf14322677b20b1a37d5",
+   "source_sha256": "34f9ce51676f5af8c03105331ef3b0e42f61afe37989bf14322677b20b1a37d5",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -2938,7 +2938,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "eaa9c6d670de4080996313e0fa4eb323eb40c1b7dc0d835e0705e9f5fa5235cb"
+   "sha256": "767a6813ee5e758631218e990e990503f261834894f3eab6223f21326ce050e2"
   }
  }
 }
