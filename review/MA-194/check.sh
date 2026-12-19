@@ -39,26 +39,34 @@ copy() {
   echo "$dir"
 }
 
-# refuses DIR WORDS: the gate must fail in DIR and say WORDS.
+# refuses DIR WORDS...: the gate must fail in DIR, once, and say each of WORDS (MA-440: one run for several plants).
 refuses() {
-  local out
-  if out=$(bash "$1/scripts/web_gates.sh" --offline 2>&1); then echo "the web gate passed: $2" >&2; return 1; fi
-  grep -qE -- "$2" <<<"$out" || { echo "the web gate failed, but not with: $2" >&2; tail -5 <<<"$out" >&2; return 1; }
+  local out dir=$1 w; shift
+  if out=$(bash "$dir/scripts/web_gates.sh" --offline 2>&1); then echo "the web gate passed: $*" >&2; return 1; fi
+  for w in "$@"; do
+    grep -qE -- "$w" <<<"$out" || { echo "the web gate failed, but not with: $w" >&2; tail -5 <<<"$out" >&2; return 1; }
+  done
 }
 
 # no_manifest_test DIR: with web/static's manifest gone, the gate refuses in MA-435's manifest test's own words (vitest,
 # step 6, runs before the build; lesson 22: the refusal the old case caught is kept).
 no_manifest_test() {
   rm "$1/web/static/manifest.webmanifest"
-  refuses "$1" "no manifest\.webmanifest: .*manifest\.webmanifest is missing"
+  refuses "$1" "$manifest_test_words"
 }
 
 # no_manifest_build DIR: the build step's own check (web_gates.sh --check-build, MA-435 R3-f1) passes on the copy's
 # untouched build, so the harness makes no failure of its own (lesson 16), and refuses it with its manifest taken away.
 no_manifest_build() {
-  local out
   cp web/static/manifest.webmanifest "$1/web/static/manifest.webmanifest"
   (cd "$1/web" && pnpm --silent build >/dev/null)
+  build_refuses_no_manifest "$1"
+}
+
+# build_refuses_no_manifest DIR: the build already in DIR/web/build passes the build check, then is refused with its
+# manifest taken away (MA-440: the refusals case reuses the clean gate's own build rather than build again).
+build_refuses_no_manifest() {
+  local out
   out=$(bash "$1/scripts/web_gates.sh" --check-build "$1/web/build" 2>&1) \
     || { echo "the build check refused an untouched build:" >&2; tail -5 <<<"$out" >&2; return 1; }
   rm "$1/web/build/manifest.webmanifest"
@@ -70,16 +78,34 @@ no_manifest_build() {
     || { echo "the build check failed, but not with: the build has no manifest.webmanifest" >&2; tail -5 <<<"$out" >&2; return 1; }
 }
 
+# plant_unsafe_inline DIR: script-src allows unsafe-inline in DIR's vite.config.ts. MA-185 put Google's sign-in script
+# beside 'self', so the plant matches 'self' with or without what follows it.
+plant_unsafe_inline() {
+  sed -i.bak "s/'script-src': \['self'/'script-src': ['self', 'unsafe-inline'/" "$1/web/vite.config.ts"
+  grep -q "'script-src': \['self', 'unsafe-inline'" "$1/web/vite.config.ts"
+}
+# Since MA-185 the CSP's own test (web/src/lib/auth/csp.test.ts) refuses unsafe-inline before the build does; either
+# refusal is the gate refusing it. Since MA-426 that test says it as "no script runs inline", Vitest's own words for
+# which are "to not include 'unsafe-inline'".
+unsafe_inline_words="allows unsafe-inline|carries no SvelteKit hash|no other host is named anywhere|to not include 'unsafe-inline'"
+manifest_test_words="no manifest\.webmanifest: .*manifest\.webmanifest is missing"
+
 case "${1:-}" in
+  refusals)  # MA-194 R1-a1 and MA-435 R2-a2, R3-f1, in two copies of the web app rather than four (MA-440)
+    d=$(copy); e=$(copy); trap 'rm -rf "$d" "$e"' EXIT
+    # An untouched copy passes the whole gate (lesson 16); the build the gate leaves passes the build check, then is
+    # refused with its manifest taken away.
+    bash "$d/scripts/web_gates.sh" --offline >/dev/null
+    build_refuses_no_manifest "$d"
+    # One copy with both plants: the gate fails at its tests, and Vitest reports every failing test, so each refusal
+    # must be there in its own words; neither can pass on the other's.
+    plant_unsafe_inline "$e"
+    rm "$e/web/static/manifest.webmanifest"
+    refuses "$e" "$unsafe_inline_words" "$manifest_test_words" ;;
   csp-unsafe-inline)  # R1-a1: script-src that allows unsafe-inline fails the gate
     d=$(copy); trap 'rm -rf "$d"' EXIT
-    # MA-185 put Google's sign-in script beside 'self', so the plant matches 'self' with or without what follows it.
-    sed -i.bak "s/'script-src': \['self'/'script-src': ['self', 'unsafe-inline'/" "$d/web/vite.config.ts"
-    grep -q "'script-src': \['self', 'unsafe-inline'" "$d/web/vite.config.ts"
-    # Since MA-185 the CSP's own test (web/src/lib/auth/csp.test.ts) refuses it before the build does; either refusal is
-    # the gate refusing it. Since MA-426 that test says it as "no script runs inline", Vitest's own words for which are
-    # "to not include 'unsafe-inline'".
-    refuses "$d" "allows unsafe-inline|carries no SvelteKit hash|no other host is named anywhere|to not include 'unsafe-inline'" ;;
+    plant_unsafe_inline "$d"
+    refuses "$d" "$unsafe_inline_words" ;;
   clean-copy)  # the harness makes no failure of its own (lesson 16): an untouched copy passes the gate
     d=$(copy); trap 'rm -rf "$d"' EXIT
     bash "$d/scripts/web_gates.sh" --offline >/dev/null ;;
@@ -117,6 +143,6 @@ P
   targets)  # R1-f5, R1-f6: the skip link and the shell's button keep 44 px targets
     grep -q "focus:min-h-11" web/src/lib/components/shell/AppShell.svelte
     grep -q 'class="min-h-11"' web/src/lib/components/shell/ApiStatus.svelte ;;
-  *) echo "usage: $0 clean-copy|csp-unsafe-inline|csp-no-manifest|manifest-test|build-no-manifest|dependabot-web|service-worker|dark-variant|money-compact|targets" >&2; exit 2 ;;
+  *) echo "usage: $0 refusals|clean-copy|csp-unsafe-inline|csp-no-manifest|manifest-test|build-no-manifest|dependabot-web|service-worker|dark-variant|money-compact|targets" >&2; exit 2 ;;
 esac
 echo "ok: $1"

@@ -99,6 +99,8 @@ jobs:
     runs-on: ubuntu-latest
     # Every ledger runs here (review_regress.py --every); MA-194's alone takes about 7 minutes, and on 1 Dec 2026 a clean
     # run of all 205 checks was cancelled three seconds after its summary at 10 minutes (MA-370). 20 leaves room.
+    # On 18 Dec 2026 main reached 18 min 26 s and MA-194's r1-a1 passed its own 1020 s; MA-440 made MA-194's and
+    # MA-435's CSP and manifest checks one command (check.sh refusals), run once, in two copies of the web app, not four.
     timeout-minutes: 20
     # AWS's own DynamoDB Local, as the Backend job has it: ledger checks that run the integration tests (MA-27's
     # r1-f1, r1-c3, r2-f1, r2-f2) reach it on 127.0.0.1:8000 (MA-27 round 3, R3-a1).
