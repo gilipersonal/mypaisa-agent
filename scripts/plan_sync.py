@@ -341,6 +341,39 @@ def board_files(projects: dict, root: Path = ROOT) -> tuple[list[Path], list[str
     return files, errors
 
 
+ARTIFACT_LINK = re.compile(r"claude\.ai/(?:public/)?artifacts?/([A-Za-z0-9_-]+)")
+
+
+def round_artifact_errors(root: Path = ROOT) -> list[str]:
+    """MA-438: every Artifact a design round's records link (each .md under docs/design/reviews/, decision.md and its
+    round-N/ included) is listed in docs/design/artifacts.json, as rule 7 says the manifest lists every published
+    artifact. Fails closed: a manifest it cannot read, no record to read, or a record it cannot read is a failure."""
+    reviews, manifest = root / "docs" / "design" / "reviews", root / "docs" / "design" / "artifacts.json"
+    try:
+        listed = {m.group(1) for a in json.loads(manifest.read_text()).get("artifacts", [])
+                  if (m := ARTIFACT_LINK.search(str(a.get("url", ""))))}
+    except (OSError, ValueError, AttributeError) as e:
+        return [f"artifacts: the design rounds' Artifact links cannot be checked: docs/design/artifacts.json cannot be read "
+                f"({type(e).__name__})"]
+    records = sorted(f for f in reviews.rglob("*.md") if f.is_file()) if reviews.is_dir() else []
+    if not any(f.name == "decision.md" for f in records):
+        return ["artifacts: no decision.md under docs/design/reviews to read: the design rounds' Artifact links cannot be checked"]
+    out = []
+    for f in records:
+        rel = f.relative_to(root).as_posix()
+        try:
+            text = f.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            out.append(f"artifacts: {rel} cannot be read ({type(e).__name__}), so its Artifact links cannot be checked")
+            continue
+        for m in ARTIFACT_LINK.finditer(text):
+            if m.group(1) not in listed:
+                out.append(f"artifacts: {rel}:{text.count(chr(10), 0, m.start()) + 1} links the Artifact "
+                           f"https://claude.ai/artifact/{m.group(1)}, which docs/design/artifacts.json does not list: "
+                           "record it there (rule 7, MA-438)")
+    return out
+
+
 def check(trace: dict) -> tuple[list[str], list[str]]:
     errors, warnings = shape_errors(trace), []
     if errors:
@@ -423,6 +456,7 @@ def check(trace: dict) -> tuple[list[str], list[str]]:
         errors.append(f"the artifacts check cannot run: {e}")
     else:
         errors += artifacts_sync.errors()
+    errors += round_artifact_errors()
 
     # Product code that no story claims.
     claimed = [c.rstrip("/") for it in code_rows(trace) if isinstance(it.get("code"), list) for c in it["code"] if isinstance(c, str)]
@@ -817,6 +851,18 @@ RECORD_CASES = [
      r"artifacts: MyPaisa Boards \(https://claude\.ai/artifact/G6Dzu3QYtNPVkqyH4q9d6g\) is older than its sources"),
     ("the Boards artifact's builder gone", "scripts/boards_page/viewer.html", None,
      r"artifacts: MyPaisa Boards: input scripts/boards_page/viewer\.html is not in the repo"),
+    # MA-438: a design round's record links an Artifact the manifest does not list (MA-435 review, R1-a1 and R1-a2).
+    ("a decision.md linking an Artifact artifacts.json does not list", "docs/design/reviews/MA-156/decision.md",
+     lambda t: t.replace("\n", "\nPlanted: https://claude.ai/artifact/PlantedByMA438NotListed\n", 1),
+     r"artifacts: docs/design/reviews/MA-156/decision\.md:2 links the Artifact https://claude\.ai/artifact/PlantedByMA438NotListed, "
+     r"which docs/design/artifacts\.json does not list"),
+    ("a design round's record dropped from artifacts.json", "docs/design/artifacts.json",
+     lambda m: (m.update(artifacts=[a for a in m["artifacts"] if a.get("name") != "MA-435 design review"]), m)[1],
+     r"artifacts: docs/design/reviews/MA-435/decision\.md:\d+ links the Artifact https://claude\.ai/artifact/RUtsRw8uSxpbCarfujUC14, "
+     r"which docs/design/artifacts\.json does not list"),
+    ("a round-2 record's Artifact dropped from artifacts.json", "docs/design/artifacts.json",
+     lambda m: (m.update(artifacts=[a for a in m["artifacts"] if a.get("name") != "MA-217 round 2 design review"]), m)[1],
+     r"artifacts: docs/design/reviews/MA-217/round-2/decision\.md:\d+ links the Artifact https://claude\.ai/artifact/HWJpd8YzoedYATCBLDaKEP"),
     # MA-307 review, F1: an explainer page's sources line cites sections by number; a renumbering that moves one fails.
     ("a section an explainer page cites renamed by a renumbering", "ARCHITECTURE.md",
      lambda s: s.replace("### 17.4 Delivery", "### 17.4 Something else", 1),
@@ -1382,6 +1428,7 @@ SELFTEST_DAYS = 7  # a recorded pass older than this is run again
 
 def selftest_inputs(trace: dict) -> list[str]:
     fixtures = {rel for _, rel, _, _ in RECORD_CASES} | {"docs/trace.json"}  # the board-name cases read BOARD_SNIPPETS, here
+    fixtures |= {"docs/design/reviews/MA-435/decision.md", "docs/design/reviews/MA-217/round-2/decision.md"}  # MA-438's cases read their links
     return list(SELFTEST_CODE) + sorted(fixtures - set(SELFTEST_CODE))
 
 
@@ -1438,6 +1485,49 @@ def cache_selftest() -> tuple[int, int]:
     return bad, len(cases)
 
 
+# MA-438: round_artifact_errors fails closed, and reads every form of the link (lessons 12, 20). Each case: (what, the
+# manifest's text, {record path: its bytes}, the words the refusal must hold, or None where it must pass).
+LISTED_ID = "ListedRound438abcdefgh"
+ROUND_LINK_CASES = [
+    ("a listed link passes", json.dumps({"artifacts": [{"url": f"https://claude.ai/artifact/{LISTED_ID}"}]}),
+     {"MA-1/decision.md": f"# MA-1\n\nhttps://claude.ai/artifact/{LISTED_ID}\n".encode()}, None),
+    ("a link in a round-2 record not listed", json.dumps({"artifacts": []}),
+     {"MA-1/decision.md": b"# MA-1\n", "MA-1/round-2/decision.md": b"# r2\n\nx https://claude.ai/artifact/RoundTwoNotListed1 y\n"},
+     "MA-1/round-2/decision.md:3 links the Artifact https://claude.ai/artifact/RoundTwoNotListed1,"),
+    ("the plural and public forms of a link not listed", json.dumps({"artifacts": []}),
+     {"MA-1/decision.md": b"claude.ai/artifacts/PluralNotListed11\nclaude.ai/public/artifacts/PublicNotListed11\n"},
+     "https://claude.ai/artifact/PublicNotListed11, which"),
+    ("a decision.md that is not UTF-8", json.dumps({"artifacts": []}), {"MA-1/decision.md": b"# MA-1 \xff\xfe\n"},
+     "docs/design/reviews/MA-1/decision.md cannot be read (UnicodeDecodeError)"),
+    ("no decision.md to read", json.dumps({"artifacts": []}), {"MA-1/notes.md": b"# notes\n"}, "no decision.md under docs/design/reviews"),
+    ("a manifest that is not JSON", "{", {"MA-1/decision.md": b"# MA-1\n"}, "artifacts.json cannot be read (JSONDecodeError)"),
+    ("a manifest that is not an object", "[]", {"MA-1/decision.md": b"# MA-1\n"}, "artifacts.json cannot be read (AttributeError)"),
+]
+
+
+def round_link_selftest() -> tuple[int, int]:
+    bad = 0
+    for what, manifest, records, words in ROUND_LINK_CASES:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "design" / "reviews").mkdir(parents=True)
+            (root / "docs" / "design" / "artifacts.json").write_text(manifest)
+            for rel, body in records.items():
+                (root / "docs" / "design" / "reviews" / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / "docs" / "design" / "reviews" / rel).write_bytes(body)
+            got = round_artifact_errors(root)
+        if words is None and got:
+            bad += 1
+            print(f"FAIL: round links: {what}: refused: {got}")
+        elif words is not None and not any(words in e for e in got):
+            bad += 1
+            print(f"FAIL: round links: {what}: wanted {words!r}, got {got}")
+        elif what.startswith("the plural") and len(got) != 2:
+            bad += 1
+            print(f"FAIL: round links: {what}: wanted both links refused, got {got}")
+    return bad, len(ROUND_LINK_CASES)
+
+
 def selftest(trace: dict, force: bool = False) -> int:
     if bad_shape := shape_errors(trace):
         for e in bad_shape:
@@ -1463,13 +1553,15 @@ def selftest(trace: dict, force: bool = False) -> int:
     jira_bad, jira_n = jira_selftest()
     bad += cache_bad + jira_bad
     bad += record_cases()
+    link_bad, link_n = round_link_selftest()
+    bad += link_bad
     # MA-260: the PR and edit hooks check the checkout a call acts on, a worktree included (it prints its own line).
     hook = ROOT / ".claude" / "hooks" / "plan_sync_hook.py"
     r = subprocess.run([sys.executable, "-I", str(hook), "selftest"], capture_output=True, text=True) if hook.is_file() else None
     print(r.stdout.strip() if r else "FAIL: the plan-sync hook selftest cannot run: .claude/hooks/plan_sync_hook.py is missing")
     bad += 0 if r and r.returncode == 0 else 1
     print(f"plan-sync selftest: {len(BOARD_CASES)} board names, {len(PR_CASES) + 1 + len(PR_RUN_CASES)} pr-files cases, "
-          f"{cache_n} cache cases, {jira_n} jira-sync cases and {len(RECORD_CASES)} mutated records, {bad} wrong")
+          f"{cache_n} cache cases, {jira_n} jira-sync cases, {len(RECORD_CASES)} mutated records and {link_n} round-link cases, {bad} wrong")
     if not bad:
         entries = [e for e in _cache() if e.get("sha256") != digest][-19:]
         entries.append({"sha256": digest, "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "result": "PASS"})

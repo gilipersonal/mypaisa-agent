@@ -180,6 +180,68 @@
       "url": "https://claude.ai/artifact/R3HoPFhz8jp6oGLNfXxhtp",
       "status": "record",
       "note": "MA-197's options round, 1 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-197/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-197/."
+    },
+    {
+      "name": "MA-185 round 2 design review",
+      "url": "https://claude.ai/artifact/EkBfFQpBa2CFy2xyWVczzK",
+      "status": "record",
+      "version": "1797268419-7d46",
+      "published_at": "2026-12-14",
+      "note": "MA-185's second options round, 14 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-185/round-2/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-185/round-2/. Recorded by MA-438 on 19 Dec 2026. The version is the one its decision record gives; it was not read from the artifact server."
+    },
+    {
+      "name": "MA-217 round 2 design review",
+      "url": "https://claude.ai/artifact/HWJpd8YzoedYATCBLDaKEP",
+      "status": "record",
+      "note": "MA-217's second options round, 11 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-217/round-2/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-217/round-2/. Recorded by MA-438 on 19 Dec 2026. Its decision record gives no version and none was read from the artifact server, so none is recorded."
+    },
+    {
+      "name": "MA-371 design review",
+      "url": "https://claude.ai/artifact/4Cab3RsBHJE5S86zBavqTu",
+      "status": "record",
+      "note": "MA-371's options round, 1 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-371/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-371/. Recorded by MA-438 on 19 Dec 2026. Its version could not be read from this account on 19 Dec 2026 (the artifact server answers \"not found\": it may live on Arun's other account), so none is recorded."
+    },
+    {
+      "name": "MA-381 design review",
+      "url": "https://claude.ai/artifact/12UEx8cmjVLCgzkbZRy4wK",
+      "status": "record",
+      "version": "1796243660-f9dd",
+      "published_at": "2026-12-02",
+      "note": "MA-381's options round, 2 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-381/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-381/. Recorded by MA-438 on 19 Dec 2026. Published as \"Lists at a Glance\"; its version as read on 19 Dec 2026."
+    },
+    {
+      "name": "MA-390 design review",
+      "url": "https://claude.ai/artifact/9vzezyxcAPbEEKKZXrCTE4",
+      "status": "record",
+      "version": "1796934384-436a",
+      "published_at": "2026-12-10",
+      "note": "MA-390's options round, 10 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-390/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-390/. Recorded by MA-438 on 19 Dec 2026. Published as \"Splash and Loading\"; its version as read on 19 Dec 2026, the one its round 2 names (its decision record gives the first publish, 1796932270-8b08)."
+    },
+    {
+      "name": "MA-413 design review",
+      "url": "https://claude.ai/artifact/UMVyAb2Hh1gmd1f7efvJWs",
+      "status": "record",
+      "version": "1797025846-af57",
+      "published_at": "2026-12-11",
+      "note": "MA-413's options round, 11 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-413/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-413/. Recorded by MA-438 on 19 Dec 2026. Published as \"MA-413 · Menus that stand clear of the page: three options\"; its version as read on 19 Dec 2026."
+    },
+    {
+      "name": "MA-432 design review",
+      "url": "https://claude.ai/artifact/GQrVDQRZ7a1NbBcNk41kfk",
+      "status": "record",
+      "note": "MA-432's options round, 17 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-432/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-432/. Recorded by MA-438 on 19 Dec 2026. Its version could not be read from this account on 19 Dec 2026 (the artifact server answers \"not found\": it may live on Arun's other account), so none is recorded."
+    },
+    {
+      "name": "MA-435 design review",
+      "url": "https://claude.ai/artifact/RUtsRw8uSxpbCarfujUC14",
+      "status": "record",
+      "note": "MA-435's options round, 17 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-435/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-435/. Recorded by MA-438 on 19 Dec 2026. Its version could not be read from this account on 19 Dec 2026 (the artifact server answers \"not found\": it may live on Arun's other account), so none is recorded."
+    },
+    {
+      "name": "MA-95 design review",
+      "url": "https://claude.ai/artifact/LrgNAfFUcwCnw7n182C41p",
+      "status": "record",
+      "note": "MA-95's options round, 1 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-95/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-95/. Recorded by MA-438 on 19 Dec 2026. Its version could not be read from this account on 19 Dec 2026 (the artifact server answers \"not found\": it may live on Arun's other account), so none is recorded."
     }
   ]
 }
