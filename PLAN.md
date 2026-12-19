@@ -1019,10 +1019,12 @@ Claude's:
   check that holds both.
 - **Review tooling inside its limits (MA-440, bug):** MA-194's web gate check
   proves the same refusals with less repeated work, so CI's Review tooling job
-  on main no longer fails on timing.
+  finishes with at least a quarter of its 20-minute limit to spare, on a PR and
+  on main; MA-377 takes it further.
 - **Each ledger check's time on show (MA-441):** the review runner prints each
-  check's time and the slowest five, and CI refuses a check that runs past
-  its budget, so a slow check is caught the day it lands.
+  check's time and the slowest five, and each check has a recorded budget well
+  under its timeout that the run flags when passed, so a slow check is caught
+  the day it lands; skipping ledgers on a PR stays with MA-377.
 
 **Tests:** the skeleton's gates on the empty project; `terraform validate`
 and a plan for both environments; the web shell at 390 and 1440 in both

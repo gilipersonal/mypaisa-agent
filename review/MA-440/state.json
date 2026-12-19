@@ -1,0 +1,154 @@
+{
+ "story": "MA-440",
+ "rounds": 1,
+ "reviewed_sha": "d9a000d1",
+ "status": "round 1 fixed; round 2 on Arun's yes",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "d9a000d1",
+   "range": "69246a34..d9a000d1 (the whole PR)",
+   "review_approval": "Yes (Arun, 19 Dec 2026, to: Shall I sync and merge it, or review it first? And shall I file the per-check time budget as its own story?)",
+   "gate_results": [
+    {
+     "command": "python3 scripts/review_regress.py MA-194 --jobs 4",
+     "result": "PASS: 13 of 13 in 5 min 5 s"
+    },
+    {
+     "command": "python3 scripts/review_regress.py MA-435 --only r2-a2,r3-f1",
+     "result": "PASS: 2, 1 reused"
+    },
+    {
+     "command": "python3 scripts/review_regress.py --selftest",
+     "result": "PASS: 53 cases, 0 wrong"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py selftest && check && pr-files",
+     "result": "PASS: 0 drift, 0 product files"
+    },
+    {
+     "command": "scripts/security_scan.sh",
+     "result": "PASS: all passed"
+    },
+    {
+     "command": "CI run 50471629169",
+     "result": "Review tooling PASS in 11 min 3 s; Backend FAIL in its dependency audit (pypi.org read timeout) after 3311 tests passed"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "python3 scripts/review_regress.py --every",
+     "reason": "Its integration checks reach DynamoDB Local on 127.0.0.1:8000, which serves the owner's own database on the laptop; CI runs it"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-b1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:15537",
+     "evidence": "MA-441's notes: 'Skipping ledgers on PRs is left out: recommended against while the job is under 10 minutes', against MA-377's 'Arun, 2 Dec 2026 ... a PR runs only the ledgers whose watched paths it changes' (PLAN.md:975); lane c's R1-c1 is the same finding",
+     "status": "fixed",
+     "ledger": [
+      "r1-b1",
+      "r1-b1-440"
+     ]
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "a, b",
+     "anchor": "PR #238 body, Acceptance criteria line 2",
+     "evidence": "ticked with '220 s on the laptop' while Review tooling was pending; Jira asks for the run time on CI; lane a's R1-a1 is the same finding",
+     "status": "fixed",
+     "ledger": "r1-b2"
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:15512",
+     "evidence": "MA-440: status To Do, code [] while PR #238 was open and the branch changed check.sh, two ledgers and ci.yml",
+     "status": "fixed",
+     "ledger": "r1-b3"
+    },
+    {
+     "id": "R1-a2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a, c",
+     "anchor": "review/MA-194/check.sh:94",
+     "evidence": "'two copies ... rather than four' in five places; main's ledgers made five copies (r1-a1 three, r2-a2 one, r3-f1 one); lane c's R1-c2 count half",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a, c",
+     "anchor": ".github/workflows/ci.yml:100",
+     "evidence": "'MA-194's alone takes about 7 minutes' in the present tense, and 'passed its own 1020 s' read as passing; lane c's R1-c2",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/src/lib/components/shell/curtain.test.ts:2071",
+     "evidence": "the test's comment still names csp-no-manifest and build-no-manifest as the ledger's cases",
+     "status": "open"
+    },
+    {
+     "id": "R1-b4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:15537",
+     "evidence": "MA-441's proposed 300 s budget was not checked against refusals' CI time",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:15517",
+     "evidence": "arch [] on MA-440 and MA-441 where every Review-tooling row cites 17.4",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "PLAN.md:1020",
+     "evidence": "the bullet promised only 'no longer fails on timing', not the acceptance's quarter of headroom",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "PLAN.md:1023",
+     "evidence": "'CI refuses a check that runs past its budget' did not say how a budget differs from the timeout",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": ".claude/rules/independent-review.md:37",
+     "evidence": "'identical commands run once' omits that the timeout must match too",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 2 on round 1's fixes only: git diff d9a000d1..HEAD and its joins, on Arun's yes."
+  }
+ ]
+}

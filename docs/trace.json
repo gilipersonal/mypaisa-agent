@@ -15509,16 +15509,23 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "CI's Review tooling job finishes well inside its limits: MA-194's web gate check no longer runs past 1020 s on main",
-      "status": "To Do",
+      "status": "In Review",
       "labels": [
         "bug",
         "ci"
       ],
-      "arch": [],
+      "arch": [
+        "17.4"
+      ],
       "ui": false,
       "design": "none",
-      "code": [],
-      "notes": "Filed 19 Dec 2026: main's CI failed on the merge of PR #237 (MA-435, run 50317807719) when MA-194's r1-a1 ran past its 1020 s limit, so the release for 69246a34 was skipped and MA-435 did not reach dev. The PR's own run passed at 18 min of the job's 20. Placed by the taxonomy's path table (.github, the review tooling) under MA-9. Estimate 0.25."
+      "code": [
+        "review/MA-194/check.sh",
+        "review/MA-194/fixed.json",
+        "review/MA-435/fixed.json",
+        ".github/workflows/ci.yml"
+      ],
+      "notes": "Filed 19 Dec 2026: main's CI failed on the merge of PR #237 (MA-435, run 50317807719) when MA-194's r1-a1 ran past its 1020 s limit, so the release for 69246a34 was skipped and MA-435 did not reach dev. The PR's own run passed at 18 min of the job's 20. Placed by the taxonomy's path table (.github, the review tooling) under MA-9. Estimate 0.25. Built 19 Dec 2026 (PR #238): MA-194's r1-a1 and MA-435's r2-a2 and r3-f1 run one command, check.sh refusals, in two copies of the web app rather than five; on PR #238 Review tooling took 11 min 3 s (run 50471629169), from 18 min 26 s on main. Left to MA-377 (Arun's pick, 2 Dec 2026): reusing the Web job's build, and a PR running only the ledgers whose watched paths it changes."
     },
     {
       "key": "MA-441",
@@ -15530,11 +15537,13 @@
       "labels": [
         "ci"
       ],
-      "arch": [],
+      "arch": [
+        "17.4"
+      ],
       "ui": false,
       "design": "none",
       "code": [],
-      "notes": "Filed 19 Dec 2026 from MA-440, on Arun's ask about Review tooling's time (\"Can we just like maybe optimize it?\"): one check took 17 of the job's 18 minutes and nothing showed it. Skipping ledgers on PRs is left out: recommended against while the job is under 10 minutes. Estimate 0.5."
+      "notes": "Filed 19 Dec 2026 from MA-440, on Arun's ask about Review tooling's time (\"Can we just like maybe optimize it?\"): one check took 17 of the job's 18 minutes and nothing showed it growing inside its timeout. The budget is a recorded time per check, well under its timeout, that a check may not pass without the run saying so; on CI, MA-194's check.sh refusals takes between 7 min 24 s and 9 min 58 s (run 50471629169), so the budget is set from measured times, not 300 s, and any entry over it is put to Arun. Skipping ledgers on PRs stays with MA-377 (Arun's pick, 2 Dec 2026). Estimate 0.5."
     },
     {
       "key": "MA-402",

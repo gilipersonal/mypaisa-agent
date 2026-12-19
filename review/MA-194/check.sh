@@ -91,7 +91,7 @@ unsafe_inline_words="allows unsafe-inline|carries no SvelteKit hash|no other hos
 manifest_test_words="no manifest\.webmanifest: .*manifest\.webmanifest is missing"
 
 case "${1:-}" in
-  refusals)  # MA-194 R1-a1 and MA-435 R2-a2, R3-f1, in two copies of the web app rather than four (MA-440)
+  refusals)  # MA-194 R1-a1 and MA-435 R2-a2, R3-f1, in two copies of the web app rather than five (MA-440)
     d=$(copy); e=$(copy); trap 'rm -rf "$d" "$e"' EXIT
     # An untouched copy passes the whole gate (lesson 16); the build the gate leaves passes the build check, then is
     # refused with its manifest taken away.
@@ -109,14 +109,14 @@ case "${1:-}" in
   clean-copy)  # the harness makes no failure of its own (lesson 16): an untouched copy passes the gate
     d=$(copy); trap 'rm -rf "$d"' EXIT
     bash "$d/scripts/web_gates.sh" --offline >/dev/null ;;
-  csp-no-manifest)  # R1-a1: a build with no manifest fails the gate; since MA-435 (R3-f1) both refusals, in one copy
+  csp-no-manifest)  # by hand since MA-440 (the ledger runs refusals): a build with no manifest fails the gate, both refusals, in one copy
     d=$(copy); trap 'rm -rf "$d"' EXIT
     no_manifest_test "$d"
     no_manifest_build "$d" ;;
   manifest-test)  # MA-435's manifest test refuses a web/static with no manifest, in its own words
     d=$(copy); trap 'rm -rf "$d"' EXIT
     no_manifest_test "$d" ;;
-  build-no-manifest)  # R1-a1, MA-435 R3-f1: the build step's own check refuses a build with no manifest
+  build-no-manifest)  # by hand since MA-440 (the ledger runs refusals): the build step's own check refuses a build with no manifest
     d=$(copy); trap 'rm -rf "$d"' EXIT
     no_manifest_build "$d" ;;
   dependabot-web)  # R1-a2 / R1-b1: a Dependabot PR on web/'s lockfiles passes pr-files as MA-326's

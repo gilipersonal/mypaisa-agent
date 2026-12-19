@@ -35,7 +35,7 @@ As `ship-autopilot.md` "Review first" says, and `/autoship` step 3 does:
 - **The runner's exits.** `review_regress.py` skips a ledger entry marked
   `retired` and counts it; every command has a timeout, and its process group
   is killed when it runs over; a FAIL shows the tail of its output; identical
-  commands run once. Exit 0 means every check passed. Exit 3 means every
+  commands (the same `run` and `timeout`) run once. Exit 0 means every check passed. Exit 3 means every
   command passed but `manual` checks remain: one fresh verifier sub-agent,
   blind to the making, looks at those items and reports each held or broken,
   before any lane starts. `--every` runs every story's ledger as one pool.

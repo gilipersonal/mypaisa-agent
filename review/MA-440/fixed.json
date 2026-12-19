@@ -1,0 +1,61 @@
+[
+ {
+  "id": "r1-b1",
+  "round": 1,
+  "lanes": [
+   "b",
+   "c"
+  ],
+  "finding": "MA-441 recorded a recommendation against Arun's standing pick (MA-377, 2 Dec 2026: a PR runs only the ledgers whose watched paths it changes) as if settled, and neither MA-440 nor MA-441 named MA-377.",
+  "fix": "MA-441's notes and Jira description say skipping ledgers on PRs stays with MA-377; MA-440's notes name what it leaves to MA-377.",
+  "check": {
+   "type": "trace",
+   "key": "MA-441",
+   "field": "notes",
+   "contains": "Skipping ledgers on PRs stays with MA-377"
+  }
+ },
+ {
+  "id": "r1-b1-440",
+  "round": 1,
+  "lanes": [
+   "b"
+  ],
+  "finding": "MA-440's notes did not say what it leaves to MA-377 (R1-b1's second half).",
+  "check": {
+   "type": "trace",
+   "key": "MA-440",
+   "field": "notes",
+   "contains": "Left to MA-377"
+  }
+ },
+ {
+  "id": "r1-b2",
+  "round": 1,
+  "lanes": [
+   "a",
+   "b"
+  ],
+  "finding": "PR #238 ticked 'its run time on CI is recorded in the PR' with a laptop time (220 s) before CI had run.",
+  "fix": "The PR body records run 50471629169's times (Review tooling 11 min 3 s, the ledger step 9 min 58 s, refusals between 7 min 24 s and 9 min 58 s) and ticks headroom for the PR only, main's half left open until main's run.",
+  "check": {
+   "type": "manual",
+   "what": "PR #238's body records CI's times from run 50471629169 and leaves main's half of the headroom line unticked until main's run after the merge"
+  }
+ },
+ {
+  "id": "r1-b3",
+  "round": 1,
+  "lanes": [
+   "b"
+  ],
+  "finding": "MA-440's trace row said To Do with no code while its PR was open and the branch changed four files.",
+  "fix": "Its row names the four files it changes (status follows Jira).",
+  "check": {
+   "type": "trace",
+   "key": "MA-440",
+   "field": "code",
+   "contains": "review/MA-194/check.sh"
+  }
+ }
+]
