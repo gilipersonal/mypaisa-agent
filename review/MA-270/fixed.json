@@ -6,7 +6,9 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_layer_contracts.py"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-d2",
@@ -51,7 +53,9 @@
   "check": {
    "type": "cmd",
    "run": "python3 -c \"import re,sys; q=chr(34)+chr(39); b=chr(96); t=open('PLAN.md').read(); bad=re.search('mode *= *['+q+']json|model_dump_json', t); sys.exit(0 if bad is None and 'each field read from the model, so a '+b+'Decimal'+b+' stays a number' in t else 1)\" && uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_registry_serde.py"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-f2",
@@ -60,7 +64,9 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/unit/test_registry_uow.py -k 'earlier_than_the_head or heads_own_time'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-f4",
@@ -69,6 +75,8 @@
   "check": {
    "type": "cmd",
    "run": "uv run --directory backend pytest -q -p no:cacheprovider tests/api/test_problems.py tests/unit/test_registry_keys.py -k 'invalid_id or callers_fault or another_partition'"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs the backend's pytest, through uv, some of it on DynamoDB Local), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  }
 ]

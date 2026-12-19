@@ -1,0 +1,79 @@
+name: Review ledgers, nightly
+
+# Every story's review ledger, every night (MA-377). On a pull request CI's
+# Review tooling job skips a ledger's slow entries unless its watched paths
+# change (review/MA-<n>/watch.json), and MA-194's checks there read the Web job's
+# build; on a push to main it runs every ledger. Here every ledger runs the
+# laptop's way, with no MP_WEB_BUILD: MA-194's checks build the web app
+# themselves and its refusals case runs the whole clean gate, so nothing a PR
+# skipped goes unchecked for more than a day.
+#
+# A failure fails this run, and GitHub tells the owner. Filing or reopening a
+# Jira Bug from it is not automated: CI holds no Jira credential.
+#
+# It is its own workflow so the schedule runs these checks alone, not every
+# job in ci.yml.
+
+on:
+  schedule:
+    - cron: "23 3 * * *" # 03:23 UTC, a quiet hour
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-nightly
+  cancel-in-progress: false
+
+jobs:
+  every-ledger:
+    name: Every ledger
+    runs-on: ubuntu-latest
+    # Every ledger, MA-194's builds and its whole clean gate included, took 9 to
+    # 15 minutes in CI before MA-377.
+    timeout-minutes: 30
+    # The same DynamoDB Local as ci.yml's Backend and Review tooling jobs: ledger
+    # checks that run the integration tests reach it on 127.0.0.1:8000.
+    services:
+      ddb:
+        image: amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86
+        ports:
+          - "8000:8000" # the runner is ephemeral and holds no data
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Some fixed-finding checks compare with an older commit (MA-240 r2-35).
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Install uv
+        run: python3 -m pip install --disable-pip-version-check "uv==0.12.9"
+      - name: Install the backend's locked environment
+        working-directory: backend
+        run: uv sync --locked
+      - name: Install pnpm
+        run: corepack enable && corepack prepare pnpm@12.16.1 --activate
+      - name: Install the web app and its Playwright Chromium
+        run: |
+          corepack pnpm@12.16.1 --dir web install --frozen-lockfile
+          corepack pnpm@12.16.1 --dir web exec playwright install --with-deps chromium
+      - name: The regression runner's own cases
+        run: python3 scripts/review_regress.py --selftest
+      # Exit 3 means every check passed and only checks a person makes remain.
+      - name: Every fixed finding still holds
+        run: |
+          set +e
+          python3 scripts/review_regress.py --every --jobs 4
+          code=$?
+          if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then exit "$code"; fi
+      - name: Every review state file is whole
+        run: |
+          for f in review/*/state.json; do
+            python3 scripts/review_regress.py --state "$(basename "$(dirname "$f")")"
+          done

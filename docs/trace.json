@@ -14993,7 +14993,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "CI's Review tooling job runs in about 2 to 3 minutes: MA-194's ledger reuses the Web job's build, and a PR runs only the ledgers it touches",
-      "status": "To Do",
+      "status": "In Review",
       "labels": [
         "ci"
       ],
@@ -15002,7 +15002,14 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Arun, 2 Dec 2026, options 2 and 3 of the Review tooling question (\"lets do this\"): MA-194's ledger reuses the Web job's install and build, a PR runs only the ledgers whose watched paths it changes, and --every still runs on main and nightly. Follows MA-370. CI only, no screen; estimate 0, moving no date. Traced 8 Dec 2026 on MA-36's branch."
+      "notes": "Arun, 2 Dec 2026, options 2 and 3 of the Review tooling question (\"lets do this\"): MA-194's ledger reuses the Web job's install and build, a PR runs only the ledgers whose watched paths it changes, and --every still runs on main and nightly. Follows MA-370. CI only, no screen; estimate 0, moving no date. Traced 8 Dec 2026 on MA-36's branch. Built 19 Dec 2026 (Arun: \"Start MA-377 now\"): review_regress.py --every --changed <base> reads each ledger's review/MA-<n>/watch.json; a ledger whose watched code did not change runs its quick checks (grep, trace, manual) and skips its cmd entries, saying how many; a ledger with no watch file, or whose own files changed, runs all; a change to the runner, plan_sync.py, ci.yml or a watch.json runs everything; git failing runs everything. Six heavy ledgers have watch files (MA-194, MA-435, MA-27, MA-270, MA-110, MA-387). Review tooling needs the Web job and reuses its build through the Actions cache (MP_WEB_BUILD); check.sh refusals then proves the clean harness by requiring the planted copy to fail on its plants alone. Everything still runs on main and nightly (review-nightly.yml, 03:23 UTC). Left after the merge: filing or reopening a Jira Bug on a failed main or nightly run goes to MA-442, which holds Arun's question about a Jira credential in CI. The 3-minute target is not yet measured: this PR changes the runner, so its own run executes every ledger (a hand-run on the branch, 50493299142, took Review tooling 8 min 37 s); it is read from the first web PR after the merge and recorded on MA-377, and a time over about 3 minutes goes to MA-441, which sets each check's budget from measured times.",
+      "code": [
+        "scripts/review_regress.py",
+        ".github/workflows/ci.yml",
+        ".github/workflows/review-nightly.yml",
+        "review/MA-194/check.sh",
+        "review/*/watch.json"
+      ]
     },
     {
       "key": "MA-382",
@@ -15548,6 +15555,27 @@
       "design": "none",
       "code": [],
       "notes": "Filed 19 Dec 2026 from MA-440, on Arun's ask about Review tooling's time (\"Can we just like maybe optimize it?\"): one check took 17 of the job's 18 minutes and nothing showed it growing inside its timeout. Each check gets a recorded budget, well under its timeout, set from measured CI times, and CI refuses a check that runs past it, under its own \"over budget\" label, distinct from a timeout; any entry whose budget is raised is put to Arun. On CI, MA-194's check.sh refusals took between 6 min 5 s and 13 min 42 s across PR #238's three runs (50475115199, 50471629169, 50473020022), so the budget is not set from one run. Skipping ledgers on PRs stays with MA-377 (Arun's pick, 2 Dec 2026). Estimate 0.5."
+    },
+    {
+      "key": "MA-442",
+      "type": "Task",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "A failed review ledger run on main or the nightly run files or reopens a Jira Bug",
+      "status": "To Do",
+      "labels": [
+        "ci"
+      ],
+      "arch": [
+        "17.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [],
+      "notes": "Filed 19 Dec 2026 from MA-377's review (R1-b1): MA-377's acceptance says a failed main or nightly ledger run files or reopens a Bug; CI holds no Jira credential, so today the run fails visibly and GitHub notifies Arun. Estimate 0 until Arun settles its open question, as MA-421 and MA-422.",
+      "open": [
+        "A Jira credential in CI: should CI hold a Jira API token scoped to project MA so a failed main or nightly ledger run files or reopens a Bug, or keep GitHub's failure notice, or open a GitHub issue that /plan-sync turns into a Bug?"
+      ]
     },
     {
       "key": "MA-402",

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "r1-a1",
+  "round": 1,
+  "lanes": [
+   "a"
+  ],
+  "finding": "On a PR, an unwatched ledger skipped every cmd entry by type, including about 31 cheap ones that read only the records (e.g. MA-270 r1-d3), so a docs PR could break them and pass.",
+  "fix": "Only entries marked \"slow\": true are skipped; every other entry runs on every PR.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 scripts/review_regress.py --selftest && python3 -c \"import json,sys; L={e['id']:e for e in json.load(open('review/MA-270/fixed.json'))}; M={e['id']:e for e in json.load(open('review/MA-194/fixed.json'))}; sys.exit(0 if not L['r1-d3'].get('slow') and not M['r1-a2'].get('slow') and M['r1-a1'].get('slow') is True else 1)\""
+  }
+ },
+ {
+  "id": "r1-d1",
+  "round": 1,
+  "lanes": [
+   "d"
+  ],
+  "finding": "The rule and the review brief said a PR skips a ledger's commands unless its watched paths change, which read as skipping every ledger with no watch.json, the opposite of the code.",
+  "fix": "One phrase, word for word in both, says a ledger with no watch.json runs in full on every PR.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import sys; n=lambda p: ' '.join(open(p).read().split()); a=n('.claude/rules/independent-review.md'); b=n('.claude/skills/autoship/review-brief.md'); k='On a PR, CI runs a ledger in full when it has no \\x60watch.json\\x60'; sys.exit(0 if k in a and k in b else 1)\""
+  }
+ },
+ {
+  "id": "r1-b1",
+  "round": 1,
+  "lanes": [
+   "b"
+  ],
+  "finding": "The acceptance line 'a failure there files or reopens a Bug' was unbuilt with no owner, so Done would close it.",
+  "fix": "MA-442 owns it with Arun's question on its open list; MA-377's notes name it.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 -c \"import json,sys; d={i['key']:i for i in json.load(open('docs/trace.json'))['items']}; sys.exit(0 if 'MA-442' in d['MA-377']['notes'] and (d['MA-442'].get('open') or 'Settled: A Jira credential in CI' in d['MA-442']['notes']) else 1)\""
+  }
+ },
+ {
+  "id": "r1-b2",
+  "round": 1,
+  "lanes": [
+   "b"
+  ],
+  "finding": "The 3-minute target was unmeasured and no record said who measures it or what follows a miss.",
+  "fix": "MA-377's notes say it is not yet measured, that the first web PR after the merge measures it, and that a miss goes to MA-441.",
+  "check": {
+   "type": "trace",
+   "key": "MA-377",
+   "field": "notes",
+   "contains": "read from the first web PR after the merge"
+  }
+ }
+]

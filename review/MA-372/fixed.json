@@ -6,7 +6,9 @@
   "check": {
    "type": "cmd",
    "run": "bash review/MA-372/check.sh src/lib/chat/flows.test.ts 'MA-372.*\\(R1-f1\\)' 3"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs Vitest in web/, through pnpm), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-f2",
@@ -15,7 +17,9 @@
   "check": {
    "type": "cmd",
    "run": "bash review/MA-372/check.sh src/lib/chat/amounts-read.test.ts 'MA-372.*\\(R1-f2\\)' 6 && bash review/MA-372/check.sh src/lib/privacy/mask.test.ts 'MA-372.*\\(R1-f2\\)' 4 && bash review/MA-372/check.sh src/lib/chat/timeline.test.ts 'MA-372.*\\(R1-f2\\)' 2 && bash review/MA-372/check.sh src/lib/components/chat/message.test.ts 'MA-372.*\\(R1-f2\\)' 1"
-  }
+  },
+  "slow": true,
+  "amended": "MA-377 R1-a1, 19 Dec 2026: marked slow (it runs Vitest in web/, through pnpm), so a PR that changes none of this ledger's watched paths skips it, and main and the nightly run run it; the command is unchanged"
  },
  {
   "id": "r1-c1",

@@ -1,0 +1,135 @@
+{
+ "story": "MA-377",
+ "rounds": 1,
+ "reviewed_sha": "f17ef97c",
+ "status": "round 1 fixed; round 2 on Arun's yes",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "f17ef97c",
+   "range": "4c13ef01..f17ef97c (the whole PR)",
+   "review_approval": "Yes (Arun, 19 Dec 2026, to: Shall I sync and merge MA-377 on green checks, or review it first?)",
+   "gate_results": [
+    {
+     "command": "python3 scripts/review_regress.py --selftest",
+     "result": "PASS: 80 cases"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py check",
+     "result": "PASS: 0 drift"
+    },
+    {
+     "command": "scripts/security_scan.sh",
+     "result": "PASS"
+    },
+    {
+     "command": "CI run 50493299142 (by hand)",
+     "result": "Review tooling 8 min 37 s, every heavy ledger passed; plan-sync drift before the publish"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "python3 scripts/review_regress.py --every",
+     "reason": "Its integration checks reach DynamoDB Local on 127.0.0.1:8000, which serves the owner's own database on the laptop; CI runs it"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-a1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "scripts/review_regress.py:375",
+     "evidence": "--every --plan --changed HEAD skipped 92 cmd entries; at least 31 read only records (MA-270 r1-d3 counts 'Built in part (MA-270)' in threat-model.md)",
+     "status": "fixed",
+     "ledger": "r1-a1"
+    },
+    {
+     "id": "R1-d1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "d",
+     "anchor": ".claude/rules/independent-review.md:42",
+     "evidence": "'CI skips a ledger's commands unless its watched paths change' read as skipping the 19 ledgers with no watch.json; --plan printed 'run all' for them",
+     "status": "fixed",
+     "ledger": "r1-d1"
+    },
+    {
+     "id": "R1-b1",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:15005",
+     "evidence": "the Bug-on-failure acceptance line was unbuilt, noted only in notes, no open list, no follow-up key",
+     "status": "fixed",
+     "ledger": "r1-b1"
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:15005",
+     "evidence": "the 3-minute target unmeasured; no record named who measures it",
+     "status": "fixed",
+     "ledger": "r1-b2"
+    },
+    {
+     "id": "R1-a2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-194/check.sh:206",
+     "evidence": "dark-variant passed with the prefers-color-scheme wrapper removed",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "scripts/review_regress.py:353",
+     "evidence": "a watch glob matching no file narrowed silently; no selftest tied the real review/ to the acceptance",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": ".github/workflows/ci.yml:109",
+     "evidence": "needs: web skips Review tooling when Web fails, unstated",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b, d",
+     "anchor": "PLAN.md:975",
+     "evidence": "PLAN said a PR runs only the touched ledgers and reuses the install; the build skips slow checks and reuses the build",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/confluence/phase-00.html",
+     "evidence": "MA-440 shows In Review on the page while Jira says Done (one step of lag)",
+     "status": "open"
+    },
+    {
+     "id": "R1-d2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": ".claude/skills/autoship/review-brief.md:28",
+     "evidence": "the rule worded two ways; cmd_fails skipped too",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 2 on round 1's fixes only: git diff f17ef97c..HEAD and its joins, on Arun's yes."
+  }
+ ]
+}

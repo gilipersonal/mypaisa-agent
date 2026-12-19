@@ -39,13 +39,64 @@ copy() {
   echo "$dir"
 }
 
-# refuses DIR WORDS...: the gate must fail in DIR, once, and say each of WORDS (MA-440: one run for several plants).
+# MP_WEB_BUILD (MA-377): CI's Review tooling job sets it to the Web job's own build of the same commit (the
+# web-gate-build artifact), so a check that needs only a built app reads a throwaway copy of it rather than install and
+# build the app again. Unset (the laptop, review-nightly.yml), every check builds as before. Set to a folder that holds
+# no built app, a check that would read it fails.
+# take_build DIR: a throwaway copy of MP_WEB_BUILD at DIR/web/build.
+take_build() {
+  [[ -f "$MP_WEB_BUILD/index.html" ]] || { echo "MP_WEB_BUILD ($MP_WEB_BUILD) holds no built app: no index.html" >&2; return 1; }
+  mkdir -p "$1/web/build" && cp -R "$MP_WEB_BUILD/." "$1/web/build/"
+}
+
+# refuses DIR WORDS...: the gate must fail in DIR, once, and say each of WORDS (MA-440: one run for several plants). The
+# gate's output is left in gate_out for only_planted.
+gate_out=
 refuses() {
   local out dir=$1 w; shift
   if out=$(bash "$dir/scripts/web_gates.sh" --offline 2>&1); then echo "the web gate passed: $*" >&2; return 1; fi
+  gate_out=$out
   for w in "$@"; do
     grep -qE -- "$w" <<<"$out" || { echo "the web gate failed, but not with: $w" >&2; tail -5 <<<"$out" >&2; return 1; }
   done
+}
+
+# only_planted: in gate_out, the gate failed at its tests and only on the two plants (MA-377, lesson 16): every test
+# Vitest reports failed is one of csp.test.ts's, failing on unsafe-inline, or curtain.test.ts's one manifest test,
+# failing on the missing manifest; each plant failed at least one; Vitest's own counts of failed tests and files agree
+# with what was read, and it reported no unhandled error. A harness that broke anything else in the copy fails here, so
+# the clean gate run CI leaves out (refusals, with MP_WEB_BUILD set) is not needed to show the copy is sound. Vitest
+# colours its output on CI, so its colour codes are stripped first.
+only_planted() {
+  python3 -I -c 'import re, sys
+out = re.sub(r"\x1b\[[0-9;]*m", "", sys.stdin.read())
+lines = out.splitlines()
+plants = {"src/lib/auth/csp.test.ts": "unsafe-inline", "src/lib/components/shell/curtain.test.ts": "no manifest.webmanifest"}
+fails = []  # (file, the first line of its error, the FAIL line)
+for i, line in enumerate(lines):
+    m = re.match(r"^ ?FAIL +(\S+) +[>\[]", line)
+    if m:
+        err = next((x.strip() for x in lines[i + 1:] if x.strip()), "")
+        fails.append((m.group(1), err, line.strip()))
+bad = [f"{name}: {err}" for f, err, name in fails if f not in plants or plants[f] not in err]
+tests = re.search(r"^\s*Tests\s+(\d+) failed", out, re.M)
+files = re.search(r"^\s*Test Files\s+(\d+) failed", out, re.M)
+manifest = sum(f == "src/lib/components/shell/curtain.test.ts" for f, _, _ in fails)
+if not fails or not tests or not files:
+    bad.append("read no failed test, or no Vitest summary of failed tests and files")
+else:
+    if int(tests.group(1)) != len(fails):
+        bad.append(f"Vitest counts {tests.group(1)} failed tests, but {len(fails)} were read")
+    if int(files.group(1)) != len({f for f, _, _ in fails}):
+        bad.append(f"Vitest counts {files.group(1)} failed files, but the failed tests are in {sorted({f for f, _, _ in fails})}")
+if set(plants) - {f for f, _, _ in fails}:
+    bad.append(f"no test failed in {sorted(set(plants) - {f for f, _, _ in fails})}")
+if manifest > 1:
+    bad.append(f"{manifest} tests failed in curtain.test.ts, not the one manifest test")
+if re.search(r"Unhandled (Error|Rejection)", out):
+    bad.append("Vitest reported an unhandled error")
+if bad:
+    sys.exit("the planted copy failed on more than its plants:\n  " + "\n  ".join(bad))' <<<"$gate_out"
 }
 
 # no_manifest_test DIR: with web/static's manifest gone, the gate refuses in MA-435's manifest test's own words (vitest,
@@ -78,6 +129,42 @@ build_refuses_no_manifest() {
     || { echo "the build check failed, but not with: the build has no manifest.webmanifest" >&2; tail -5 <<<"$out" >&2; return 1; }
 }
 
+# dark_variant_held < CSS: Tailwind's dark: variant is emitted inside the system's dark mode alone. It walks the CSS's
+# blocks (quoted strings skipped), and each ":root:not(.t-light) *" must have a "prefers-color-scheme:dark" @media among
+# the blocks around it; at least one must be found, and none outside such a block (MA-377 R1-a2).
+dark_variant_held() {
+  python3 -I -c 'import re, sys
+css = sys.stdin.read()
+needle, dark = ":root:not(.t-light) *", re.compile(r"@media[^{]*prefers-color-scheme\s*:\s*dark")
+stack, start, inside, outside, i = [], 0, 0, 0, 0
+while i < len(css):
+    ch = css[i]
+    if ch in "\"'"'"'":
+        j = css.find(ch, i + 1)
+        i = len(css) if j < 0 else j + 1
+        continue
+    if css.startswith(needle, i):
+        if any(dark.search(p) for p in stack):
+            inside += 1
+        else:
+            outside += 1
+    if ch == "{":
+        stack.append(css[start:i])
+        start = i + 1
+    elif ch == "}":
+        if not stack:
+            sys.exit("the CSS closes a block it never opened")
+        stack.pop()
+        start = i + 1
+    elif ch == ";":
+        start = i + 1
+    i += 1
+if stack:
+    sys.exit("the CSS leaves a block open")
+if not inside or outside:
+    sys.exit(f"the dark variant is inside prefers-color-scheme: dark {inside} time(s) and outside it {outside} time(s)")'
+}
+
 # plant_unsafe_inline DIR: script-src allows unsafe-inline in DIR's vite.config.ts. MA-185 put Google's sign-in script
 # beside 'self', so the plant matches 'self' with or without what follows it.
 plant_unsafe_inline() {
@@ -92,16 +179,24 @@ manifest_test_words="no manifest\.webmanifest: .*manifest\.webmanifest is missin
 
 case "${1:-}" in
   refusals)  # MA-194 R1-a1 and MA-435 R2-a2, R3-f1, in two copies of the web app rather than five (MA-440)
-    d=$(copy); e=$(copy); trap 'rm -rf "$d" "$e"' EXIT
-    # An untouched copy passes the whole gate (lesson 16); the build the gate leaves passes the build check, then is
-    # refused with its manifest taken away.
-    bash "$d/scripts/web_gates.sh" --offline >/dev/null
+    if [[ -n "${MP_WEB_BUILD:-}" ]]; then
+      # CI (MA-377): the Web job's build of this commit passes the build check, then is refused with its manifest
+      # taken away; the gate script and that build are all the check reads, so no copy of the app is made for it.
+      d=$(mktemp -d); e=$(copy); trap 'rm -rf "$d" "$e"' EXIT
+      mkdir -p "$d/scripts" && cp scripts/web_gates.sh "$d/scripts/"
+      take_build "$d"
+    else
+      d=$(copy); e=$(copy); trap 'rm -rf "$d" "$e"' EXIT
+      # An untouched copy passes the whole gate (lesson 16); the build the gate leaves is the one checked below.
+      bash "$d/scripts/web_gates.sh" --offline >/dev/null
+    fi
     build_refuses_no_manifest "$d"
     # One copy with both plants: the gate fails at its tests, and Vitest reports every failing test, so each refusal
-    # must be there in its own words; neither can pass on the other's.
+    # must be there in its own words; neither can pass on the other's; and nothing but the plants fails (only_planted).
     plant_unsafe_inline "$e"
     rm "$e/web/static/manifest.webmanifest"
-    refuses "$e" "$unsafe_inline_words" "$manifest_test_words" ;;
+    refuses "$e" "$unsafe_inline_words" "$manifest_test_words"
+    only_planted ;;
   csp-unsafe-inline)  # by hand since MA-440 (the ledger runs refusals): script-src that allows unsafe-inline fails the gate
     d=$(copy); trap 'rm -rf "$d"' EXIT
     plant_unsafe_inline "$d"
@@ -134,10 +229,19 @@ P
     (cd web && locked corepack pnpm@12.16.1 --silent exec vitest run src/lib/sw/shell.test.ts)
     grep -q "shellFiles(" web/src/service-worker.ts && grep -q "kind === 'page'" web/src/service-worker.ts ;;
   dark-variant)  # R1-f4: Tailwind's dark: follows the system unless .t-light forces light
-    d=$(copy); trap 'rm -rf "$d"' EXIT
-    (cd "$d/web" && pnpm --silent build >/dev/null)
+    if [[ -n "${MP_WEB_BUILD:-}" ]]; then
+      d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+      take_build "$d"  # CI (MA-377): the Web job's build of this commit
+    else
+      d=$(copy); trap 'rm -rf "$d"' EXIT
+      (cd "$d/web" && pnpm --silent build >/dev/null)
+    fi
     css=$(cat "$d"/web/build/_app/immutable/assets/*.css)
-    grep -q "prefers-color-scheme:dark" <<<"$css" && grep -q ":not(.t-light)" <<<"$css" ;;
+    # MA-377: ":root:not(.t-light) *" is what the variant itself emits; the two looser strings alone also came from
+    # tokens.css and the other stylesheets, so they passed with the variant reverted to .t-dark alone (lesson 3). And
+    # it must sit inside a prefers-color-scheme: dark block, at any depth, and nowhere outside one (MA-377 R1-a2): a
+    # variant with its @media wrapper removed would force dark on every page that is not .t-light.
+    dark_variant_held <<<"$css" ;;
   money-compact)  # R1-f7: compact amounts move up a unit when rounding reaches it
     (cd web && locked corepack pnpm@12.16.1 --silent exec vitest run src/lib/formatting/money.test.ts -t "moves up a unit") ;;
   targets)  # R1-f5, R1-f6: the skip link and the shell's button keep 44 px targets
