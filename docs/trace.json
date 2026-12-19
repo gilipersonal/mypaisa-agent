@@ -16118,7 +16118,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "A claim for a member who is missing sometimes reads as a used claim: the identity link's refusal names the wrong cause on DynamoDB Local",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "bug"
       ],
@@ -16127,7 +16127,12 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Filed 15 Dec 2026 from PR #227's CI (MA-428; run 49531758728): tests/integration/test_uow_identity.py::test_a_member_already_linked_or_missing_is_member_already_linked raised ClaimUsedError for a claim on a member who does not exist, where MemberAlreadyLinkedError is meant; it passed on a rerun and on main. Placed by the taxonomy's path table (the sign-in's identity link, backend/src/mypaisa_agent/registry/uow.py) under MA-10, beside MA-185. The fix reads the refusal from the cancellation reason of the item whose condition failed, and a test plants each failing condition alone."
+      "code": [
+        "backend/src/mypaisa_agent/registry/uow.py",
+        "backend/tests/unit/test_registry_uow.py",
+        "backend/tests/integration/test_uow_identity.py"
+      ],
+      "notes": "Filed 15 Dec 2026 from PR #227's CI (MA-428; run 49531758728): tests/integration/test_uow_identity.py::test_a_member_already_linked_or_missing_is_member_already_linked raised ClaimUsedError for a claim on a member who does not exist, where MemberAlreadyLinkedError is meant; it passed on a rerun and on main. Placed by the taxonomy's path table (the sign-in's identity link, backend/src/mypaisa_agent/registry/uow.py) under MA-10, beside MA-185. The fix reads the refusal from the cancellation reason of the item whose condition failed, and a test plants each failing condition alone. Found 19 Dec 2026: the cause was MA-433's, DynamoDB Local's TTL sweeping the fixed-clock claim, so the claim's condition failed beside the member's (CI's reasons at indexes 0 and 3) and the mapping, which was right, named the claim, sent first, as the port orders it; no behaviour changed, and a unit test of each index and of that precedence, and an integration test of each condition alone (ten runs each, on MA-433's scratch tables with no TTL), now pin it."
     },
     {
       "key": "MA-430",
