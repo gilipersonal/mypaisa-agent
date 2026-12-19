@@ -86,9 +86,9 @@
   "phase-00": {
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
-   "version": 171,
-   "sha256": "a5e4e35b66357c9fac07ea8c9f42d3b81137f3e8fc19342c2ecd2af62caa45c1",
-   "source_sha256": "a5e4e35b66357c9fac07ea8c9f42d3b81137f3e8fc19342c2ecd2af62caa45c1",
+   "version": 172,
+   "sha256": "259d3303073a14be5b0b2dccbdeabe8bad10e934e1228a91880699d11ac56348",
+   "source_sha256": "259d3303073a14be5b0b2dccbdeabe8bad10e934e1228a91880699d11ac56348",
    "readback_sha256": "97015287fefc38bbf1265cc2e529dae8f7cb34d188c4a3e2fd4546afdf66bc50",
    "readback_source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
    "readback_ok": true,

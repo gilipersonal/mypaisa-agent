@@ -2,7 +2,7 @@
  "story": "MA-440",
  "rounds": 2,
  "reviewed_sha": "8b13cb5d",
- "status": "round 2 fixed; round 3 on Arun's yes",
+ "status": "merged after round 2 on Arun's word; no round 3",
  "history": [
   {
    "round": 1,
@@ -323,7 +323,7 @@
      "status": "fixed"
     }
    ],
-   "next_round": "Round 3 on round 2's fixes only: git diff 8b13cb5d..HEAD and its joins, on Arun's yes."
+   "next_round": "None: Arun, 19 Dec 2026: \"Republish and merge. No more rounds. And merge it then.\" Round 2's fixes merged without a third round."
   }
  ]
 }
