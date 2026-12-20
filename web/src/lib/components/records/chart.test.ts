@@ -110,8 +110,31 @@ const deposit: LineChart = {
 	aria: 'The value'
 };
 
-const strip = (s: string) => s.replace(/<!--[^>]*-->/g, '');
-const text = (s: string) => s.replace(/<[^>]+>/g, '').trim();
+/** The rendered HTML without Svelte's hydration comments, cut out by position (no regex, so nothing is left half-removed). */
+function strip(s: string): string {
+	let out = '';
+	let at = 0;
+	for (;;) {
+		const open = s.indexOf('<!--', at);
+		if (open < 0) return out + s.slice(at);
+		const close = s.indexOf('-->', open + 4);
+		if (close < 0) return out + s.slice(at, open);
+		out += s.slice(at, open);
+		at = close + 3;
+	}
+}
+
+/** A label's text: every character outside a tag, read one by one. */
+function text(s: string): string {
+	let out = '';
+	let inTag = false;
+	for (const c of s) {
+		if (c === '<') inTag = true;
+		else if (c === '>') inTag = false;
+		else if (!inTag) out += c;
+	}
+	return out.trim();
+}
 const pct = (style: string, prop: string) =>
 	Number(new RegExp(`${prop}:\\s*([-\\d.e]+)%`).exec(style)?.[1] ?? 'NaN') / 100;
 
