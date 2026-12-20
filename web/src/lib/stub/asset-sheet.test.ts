@@ -182,11 +182,87 @@ describe('one asset’s sheet', () => {
 			`INR ${String(flat.value)}`
 		]);
 		expect(JSON.stringify(s)).not.toMatch(/[Pp]aid so far|[Ss]till to pay|by possession/);
-		// No record holds the payment schedule yet, so neither door shows its stages or "N of M stages" (MA-217 Q1 c).
-		expect(section(s, 'events')).toBeUndefined();
+		// No record holds the payment schedule yet, so neither door shows its stages or "N of M stages" (MA-217 Q1 c);
+		// its Events (MA-445) hold only the valuation.
+		expect(section(s, 'events')?.rows.map((r) => r.id)).toEqual(['valued']);
 		expect(JSON.stringify(s)).not.toMatch(/\d+ of \d+|Payment schedule|Next stage/);
 		expect(s.valueEdit).toBeUndefined();
 		expect(s.xirr).toBeUndefined();
+	});
+
+	it('MA-445 item 2: the flat being built has an Events section after its stats and before its files', () => {
+		const flat = assetOf('property_under_construction_1');
+		const s = buildAssetSheet(boards(), flat.id, 'GBP');
+		expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'events', 'files']);
+		const events = section(s, 'events');
+		expect([events?.title, events?.aside]).toEqual(['Events', '1 event']);
+		expect(events?.rows.map((r) => [r.id, r.icon, r.title, r.note, amount(r.fig)])).toEqual([
+			[
+				'valued',
+				'house',
+				`Valuation · ${dayLabel(flat.valued ?? '', true)}`,
+				`${ADMIN.name}, in the chat`,
+				`INR ${String(flat.value)}`
+			]
+		]);
+	});
+
+	it('MA-445 item 2: the flat being built builds its Events as a property does: check-in, valuation, purchase', () => {
+		const flat = assetOf('property_under_construction_1');
+		const set = figuresWith((raw) => {
+			raw.assets = raw.assets.map((a) =>
+				a.id === flat.id || a.id === 'property_1'
+					? { ...a, valuation_due: '2100-01-04', bought: ['2019-07-01', 6500000] as const }
+					: a
+			);
+		});
+		const h = new StubHousehold({ figures: set });
+		const rows = (id: string) => section(buildAssetSheet(h, id, 'GBP'), 'events')?.rows ?? [];
+		expect(rows(flat.id).map((r) => r.id)).toEqual(['checkin', 'valued', 'bought']);
+		expect(rows(flat.id).map((r) => [r.id, r.icon, r.title])).toEqual(
+			rows('property_1').map((r) => [r.id, r.icon, r.title])
+		);
+		expect(rows(flat.id).at(-1)).toEqual(rows('property_1').at(-1));
+		expect(rows(flat.id)[0]?.note).toBe(`Is ${money(flat.value, 'INR')} still about right? Not answered yet`);
+	});
+
+	it('MA-445 item 1: a property with one valuation today and no price shows one value, and no Bought or Gain on paper', () => {
+		const set = figuresWith((raw) => {
+			raw.assets = raw.assets.map((a) => {
+				if (a.id !== 'property_1') return a;
+				const { bought: _bought, ...bare } = a;
+				return { ...bare, valued: TODAY };
+			});
+		});
+		const s = buildAssetSheet(new StubHousehold({ figures: set }), 'property_1', 'INR');
+		expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'events']);
+		expect(section(s, 'single')?.title).toBe('One value on record');
+		expect(section(s, 'stats')?.stats.map((x) => x.id)).toEqual(['mortgage', 'equity', 'half', 'valued']);
+		expect(section(s, 'events')?.rows.map((r) => r.id)).toEqual(['valued']);
+		expect(JSON.stringify(s)).not.toMatch(/Bought|Gain on paper/);
+	});
+
+	it('MA-445 item 1: household-v5’s undated flats with no price show one value; Home and Pune keep their charts', () => {
+		for (const id of ['property_1', 'property_2']) {
+			const s = buildAssetSheet(boards(), id, 'INR');
+			expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'events']);
+			expect(section(s, 'stats')?.stats.some((x) => x.id === 'bought' || x.id === 'gain')).toBe(false);
+		}
+		for (const id of ['home', 'pune']) expect(buildAssetSheet(boards(), id, 'GBP').sections[0]?.kind).toBe('chart');
+	});
+
+	it('MA-445 item 1: a purchase and a valuation on one day are one point; the price and its gain stay', () => {
+		const home = assetOf('home');
+		const set = figuresWith((raw) => {
+			raw.assets = raw.assets.map((a) => (a.id === 'home' ? { ...a, valued: home.bought?.[0] ?? '' } : a));
+		});
+		const s = buildAssetSheet(new StubHousehold({ figures: set }), 'home', 'GBP');
+		expect(s.sections[0]?.kind).toBe('single');
+		expect(
+			section(s, 'stats')
+				?.stats.slice(0, 2)
+				.map((x) => x.id)
+		).toEqual(['bought', 'gain']);
 	});
 
 	it('MA-444 AC2: its chips are Being built, its handover and An estimate, with no Locked; its sub names the handover', () => {

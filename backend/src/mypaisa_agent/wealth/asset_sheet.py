@@ -711,86 +711,13 @@ def deposit_sections(s: Sheet) -> Built:
 # ---------- a property: its valuations as steps, what it is worth to each owner ----------
 
 
-def property_sections(s: Sheet) -> Built:
-    """A property: its value as recorded, a step at each valuation from what it was bought for; the gain on paper, the
-    loan on it and the equity; each owner's equal share; when it is next valued."""
-    ccy, today, admin = s.ccy, s.today, s.admin
-    bought_on = text_attr(s.holding, "bought_on") or today
-    bought_for = money_attr(s.holding, "bought_for")
-    if bought_for is None:
-        bought_for = s.value
-    valued = text_attr(s.holding, "valued") or today
+def property_events(s: Sheet, valued: str) -> list[DatedRow]:
+    """A property's events, newest first, and a flat being built's the same way (MA-445): the open check-in when a
+    valuation is due, the valuation, and the purchase only when its price is on record (never a price made up)."""
+    ccy, today = s.ccy, s.today
     value = s.value
-    steps = [(bought_on, bought_for), (valued, bought_for), (valued, value), (today, value)]
-    top = max(v for _, v in steps)
-    axis = Axis(
-        date.fromisoformat(bought_on),
-        s.h.today,
-        WIDE.multiply(bought_for, PROPERTY_LOW),
-        WIDE.multiply(top, PROPERTY_HIGH),
-    )
-    loan = loan_on(s)
-    owed = amount_of(loan) if loan is not None else ZERO
-    gain = WIDE.subtract(value, bought_for)
-    rising = gain >= 0
-    arrow = "▲" if rising else "▼"
-    due = text_attr(s.holding, "valuation_due")
-    record_id = s.holding.record.record_id
-    owners = s.holding.record.owners
-    stats = [
-        Stat(
-            id="bought",
-            label="Bought",
-            fig=fig(bought_for, ccy),
-            note=day_label(bought_on, with_year=True),
-            edit=edit_for(
-                admin,
-                RecordEdit(
-                    record_id=record_id,
-                    field="bought",
-                    kind="amount",
-                    label="Bought for",
-                    current=decimal_text(bought_for),
-                    lead=CURRENCY_SYMBOL[ccy],
-                    currency=ccy,
-                    note=SAVE_NOTE,
-                ),
-            ),
-        ),
-        Stat(
-            id="gain",
-            label="Gain on paper",
-            fig=fig(gain, ccy, f"{arrow} "),
-            up=rising,
-            note=f"{arrow} {pct_of(abs(gain), bought_for)} on the price",
-        ),
-        Stat(
-            id="mortgage",
-            label="Loan on it" if ccy == "INR" else "Mortgage on it",
-            fig=fig(owed, ccy),
-            note=(
-                f"{lender_of(name_of(loan))}, "
-                f"{'joint' if len(loan.record.owners) > 1 else whose_split(s.a, loan.record.owners)}"
-                if loan is not None
-                else "none on record"
-            ),
-        ),
-        Stat(id="equity", label="Equity", fig=fig(WIDE.subtract(value, owed), ccy), note="value less the mortgage"),
-    ]
-    noun = equal_share(owners)
-    if noun is not None:
-        stats.append(each_share(s, noun))
-    if due:
-        due_note = f"overdue since {day_label(due)}" if due < today else f"due again {day_label(due)}"
-    else:
-        due_note = "the one valuation on record"
-    stats.append(Stat(id="valued", label="Last valued", text=day_label(valued), note=due_note))
-
-    lead_owner = owners[0].member  # a record has an owner, always (`check_owners`)
-    joint = len(owners) > 1
-    who_bought = whose_split(s.a, owners).replace("\u2019s", "", 1) if joint else called(s.h, lead_owner, "")
     events: list[DatedRow] = []
-    if due:
+    if text_attr(s.holding, "valuation_due"):
         events.append(
             DatedRow(
                 id="checkin",
@@ -800,35 +727,49 @@ def property_sections(s: Sheet) -> Built:
                 text="open",
             )
         )
-    events.extend(
-        [
-            DatedRow(
-                id="valued",
-                icon="house",
-                title=f"Valuation · {day_label(valued, with_year=True)}",
-                note=f"{admin_name(s.a)}, in the chat",
-                fig=fig(value, ccy),
-            ),
+    events.append(
+        DatedRow(
+            id="valued",
+            icon="house",
+            title=f"Valuation · {day_label(valued, with_year=True)}",
+            note=f"{admin_name(s.a)}, in the chat",
+            fig=fig(value, ccy),
+        )
+    )
+    bought_for = money_attr(s.holding, "bought_for")
+    if bought_for is not None:
+        bought_on = text_attr(s.holding, "bought_on") or today
+        owners = s.holding.record.owners
+        lead_owner = owners[0].member  # a record has an owner, always (`check_owners`)
+        joint = len(owners) > 1
+        who_bought = whose_split(s.a, owners).replace("\u2019s", "", 1) if joint else called(s.h, lead_owner, "")
+        events.append(
             DatedRow(
                 id="bought",
                 icon="flag",
                 title=f"Bought · {day_label(bought_on, with_year=True)}",
                 note=who_bought,
                 fig=fig(bought_for, ccy),
-            ),
-        ]
-    )
-    chips = [RecChip(tone="neutral", icon="lock", text="Locked")]
-    if due:
-        chips.append(
-            RecChip(tone="pause", icon="clock", text=f"Valuation overdue since {short_day(due)}")
-            if due < today
-            else RecChip(tone="pause", icon="clock", text=f"Valuation due {day_label(due)}")
+            )
         )
+    return events
+
+
+def property_chart(s: Sheet, bought_on: str, bought_for: Decimal, valued: str) -> LineChart:
+    """A property's value as recorded: a step at its valuation from what it was bought for, to today."""
+    ccy, today, value = s.ccy, s.today, s.value
+    steps = [(bought_on, bought_for), (valued, bought_for), (valued, value), (today, value)]
+    top = max(v for _, v in steps)
+    axis = Axis(
+        date.fromisoformat(bought_on),
+        s.h.today,
+        WIDE.multiply(bought_for, PROPERTY_LOW),
+        WIDE.multiply(top, PROPERTY_HIGH),
+    )
     start_year = int(bought_on[:4])
     mid = str(js_round(WIDE.divide(Decimal(start_year + s.h.today.year), Decimal(2))))
     step = PROPERTY_STEP_INR if ccy == "INR" else PROPERTY_STEP
-    chart = LineChart(
+    return LineChart(
         kind="line",
         steps=False,
         value=points(axis, steps),
@@ -848,12 +789,108 @@ def property_sections(s: Sheet) -> Built:
         legend=(LegendItem(key="line", text="Value as recorded, a step at each valuation"),),
         aria=f"The value from {day_label(bought_on, with_year=True)}, a step at each valuation",
     )
+
+
+def bought_stats(s: Sheet, bought_for: Decimal) -> list[Stat]:
+    """What a property was bought for, and its gain on paper against that price: only for a price on record."""
+    ccy, today, admin, value = s.ccy, s.today, s.admin, s.value
+    bought_on = text_attr(s.holding, "bought_on") or today
+    gain = WIDE.subtract(value, bought_for)
+    rising = gain >= 0
+    arrow = "▲" if rising else "▼"
+    return [
+        Stat(
+            id="bought",
+            label="Bought",
+            fig=fig(bought_for, ccy),
+            note=day_label(bought_on, with_year=True),
+            edit=edit_for(
+                admin,
+                RecordEdit(
+                    record_id=s.holding.record.record_id,
+                    field="bought",
+                    kind="amount",
+                    label="Bought for",
+                    current=decimal_text(bought_for),
+                    lead=CURRENCY_SYMBOL[ccy],
+                    currency=ccy,
+                    note=SAVE_NOTE,
+                ),
+            ),
+        ),
+        Stat(
+            id="gain",
+            label="Gain on paper",
+            fig=fig(gain, ccy, f"{arrow} "),
+            up=rising,
+            note=f"{arrow} {pct_of(abs(gain), bought_for)} on the price",
+        ),
+    ]
+
+
+def property_sections(s: Sheet) -> Built:
+    """A property: its value as recorded, a step at each valuation from what it was bought for; the gain on paper, the
+    loan on it and the equity; each owner's equal share; when it is next valued.
+
+    MA-445: the chart needs two dated points on different days, the purchase (its day, with its price on record) and the
+    valuation (its day on record); with fewer it is the one value on record. With no price on record there is no Bought
+    and no Gain on paper: a price is never made up from the value."""
+    ccy, today, admin = s.ccy, s.today, s.admin
+    bought_day = text_attr(s.holding, "bought_on")
+    bought_for = money_attr(s.holding, "bought_for")
+    valued_day = text_attr(s.holding, "valued")
+    valued = valued_day or today
+    value = s.value
+    loan = loan_on(s)
+    owed = amount_of(loan) if loan is not None else ZERO
+    due = text_attr(s.holding, "valuation_due")
+    owners = s.holding.record.owners
+    stats = bought_stats(s, bought_for) if bought_for is not None else []
+    stats.extend(
+        [
+            Stat(
+                id="mortgage",
+                label="Loan on it" if ccy == "INR" else "Mortgage on it",
+                fig=fig(owed, ccy),
+                note=(
+                    f"{lender_of(name_of(loan))}, "
+                    f"{'joint' if len(loan.record.owners) > 1 else whose_split(s.a, loan.record.owners)}"
+                    if loan is not None
+                    else "none on record"
+                ),
+            ),
+            Stat(id="equity", label="Equity", fig=fig(WIDE.subtract(value, owed), ccy), note="value less the mortgage"),
+        ]
+    )
+    noun = equal_share(owners)
+    if noun is not None:
+        stats.append(each_share(s, noun))
+    if due:
+        due_note = f"overdue since {day_label(due)}" if due < today else f"due again {day_label(due)}"
+    else:
+        due_note = "the one valuation on record"
+    stats.append(Stat(id="valued", label="Last valued", text=day_label(valued), note=due_note))
+
+    events = property_events(s, valued)
+    chips = [RecChip(tone="neutral", icon="lock", text="Locked")]
+    if due:
+        chips.append(
+            RecChip(tone="pause", icon="clock", text=f"Valuation overdue since {short_day(due)}")
+            if due < today
+            else RecChip(tone="pause", icon="clock", text=f"Valuation due {day_label(due)}")
+        )
+    dated = {d for d in (bought_day if bought_for is not None else None, valued_day) if d}
+    shown: SheetSection = (
+        ChartSection(kind="chart", chart=property_chart(s, bought_day, bought_for, valued))
+        if bought_for is not None and bought_day and len(dated) >= TWO_VALUATIONS
+        else single()
+    )
     return Built(
         chips=tuple(chips),
         value_note=f"valued {day_label(valued)}",
         sub=f"Locked · valued {day_label(valued)}",
         sections=(
-            ChartSection(kind="chart", chart=chart),
+            shown,
             StatsSection(kind="stats", title="The property", aside=aside(admin), cols=3, stats=tuple(stats)),
             EventsSection(kind="events", title="Events", aside=plural(len(events), "event"), rows=tuple(events)),
         ),
@@ -885,8 +922,8 @@ def building_sections(s: Sheet) -> Built:
     note as its line, never what is paid so far (the payments are followed on the loan). Chips: Being built, its
     handover, an estimate; Locked leaves the chips (the list and the totals still count it locked). One block, The
     flat: the loan drawn against it and the equity, each owner's equal share of the valuation, when it was valued, the
-    handover and the price at completion. The payment stages are left out until a story seeds the schedule (Q1 c).
-    Nothing on it is corrected in place."""
+    handover and the price at completion; then its Events, built as a property's are (MA-445). The payment stages are
+    left out until a story seeds the schedule (Q1 c). Nothing on it is corrected in place."""
     ccy, today = s.ccy, s.today
     valued = text_attr(s.holding, "valued") or today
     price = money_attr(s.holding, "at_completion")
@@ -942,6 +979,7 @@ def building_sections(s: Sheet) -> Built:
     if estimate:
         chips.append(RecChip(tone="pause", icon="circle-question-mark", text="An estimate"))
     note = text_attr(s.holding, "value_note") or text_attr(s.holding, "estimate_basis")
+    events = property_events(s, valued)  # MA-445: the property's Events, built the same way
     return Built(
         chips=tuple(chips),
         value_note=f"valued {day_label(valued, with_year=True)}",
@@ -950,6 +988,7 @@ def building_sections(s: Sheet) -> Built:
         sections=(
             single(),
             StatsSection(kind="stats", title="The flat", aside="as recorded", cols=3, stats=tuple(stats)),
+            EventsSection(kind="events", title="Events", aside=plural(len(events), "event"), rows=tuple(events)),
             no_files("A demand letter"),
         ),
     )

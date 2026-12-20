@@ -452,10 +452,60 @@ def test_ma217_ac2_a_property_overdue_its_loan_and_one_bought_unrecorded() -> No
     assert stat(stats, "mortgage").note == "HDFC, Akash\u2019s"
     assert stat(stats, "valued").note == "overdue since Wed 15 Jul"
     tattvam = stats_of(sheet("property_1"), "The property")
-    assert stat(tattvam, "gain").note == "▲ 0.0% on the price"  # bought on no recorded day: at its value, today
     assert stat(tattvam, "mortgage").note == "SBI, Akash\u2019s"
     assert stat(tattvam, "valued").note == "the one valuation on record"
     assert stat(stats_of(sheet("property_2"), "The property"), "mortgage").note == "none on record"
+
+
+def no_price(a: AssetFigures, record_id: str, **attrs: object) -> AssetFigures:
+    """`a` with the record's purchase taken off (no `bought_for`, no `bought_on`) and `attrs` set."""
+    return changed(a, record_id, attrs={"bought_for": None, "bought_on": None, **attrs})
+
+
+def test_ma445_item1_a_property_with_one_valuation_today_and_no_price_shows_one_value_and_no_bought() -> None:
+    reader, a = read()
+    today = a.figures.today.isoformat()
+    s = compose_asset(no_price(a, "property_1", valued=today), reader, "property_1", "INR")
+    assert [x.kind for x in s.sections] == ["single", "stats", "events"]
+    (one,) = sections(s, SingleSection)
+    assert isinstance(one, SingleSection)
+    assert one.title == "One value on record"
+    stats = stats_of(s, "The property")
+    # No price is made up from the value: no Bought, no Gain on paper; the loan, equity, shares and last valued stay.
+    assert [x.id for x in stats.stats] == ["mortgage", "equity", "half", "valued"]
+    assert stat(stats, "mortgage").note == "SBI, Akash\u2019s"
+    assert stat(stats, "valued").note == "the one valuation on record"
+    assert [r.id for r in events_of(s).rows] == ["valued"]
+    assert "Bought" not in s.model_dump_json()
+    assert all(f.pre != "▲ " for f in figs(s))
+
+
+def test_ma445_item1_household_v5s_undated_flats_with_no_price_show_one_value() -> None:
+    for record_id in ("property_1", "property_2"):
+        for currency in ("GBP", "INR"):
+            s = sheet(record_id, currency)
+            assert [x.kind for x in s.sections] == ["single", "stats", "events"], (record_id, currency)
+            assert {"bought", "gain"}.isdisjoint(x.id for x in stats_of(s, "The property").stats)
+
+
+def test_ma445_item1_a_purchase_and_a_valuation_on_one_day_are_one_point_but_the_price_stays() -> None:
+    reader, a = read()
+    bought_on = holding("home").state.attrs["bought_on"]
+    s = compose_asset(changed(a, "home", attrs={"valued": bought_on}), reader, "home", "GBP")
+    assert [x.kind for x in s.sections] == ["single", "stats", "events"]
+    assert [x.id for x in stats_of(s, "The property").stats][:2] == ["bought", "gain"]
+    assert [r.id for r in events_of(s).rows] == ["checkin", "valued", "bought"]
+
+
+def test_ma445_item1_a_price_with_no_valuation_day_is_one_point() -> None:
+    reader, a = read()
+    s = compose_asset(changed(a, "home", attrs={"valued": None}), reader, "home", "GBP")
+    assert s.sections[0].kind == "single"
+
+
+def test_ma445_item1_a_purchase_and_a_valuation_on_two_days_still_draw_the_chart() -> None:
+    assert sheet("home").sections[0].kind == "chart"
+    assert sheet("pune").sections[0].kind == "chart"
 
 
 def test_ma217_ac2_a_property_below_its_price_shows_the_loss() -> None:
@@ -487,8 +537,39 @@ def test_ma444_a_flat_being_built_shows_its_valuation_dated_with_its_own_note() 
         "Akash's valuation of the flat, an estimate. The money paid towards it is followed on the SBI loan."
     )
     assert s.sub == "Being built · handover 2029"
-    assert [x.kind for x in s.sections] == ["single", "stats", "files"]  # Q1 c: no payment schedule
+    assert [x.kind for x in s.sections] == ["single", "stats", "events", "files"]  # Q1 c: no payment schedule
     assert s.value_edit is None  # not corrected in place: Arun's question on MA-444
+
+
+def test_ma445_item2_a_flat_being_built_has_events_after_its_stats_and_before_its_files() -> None:
+    s = sheet(FLAT, "INR")
+    kinds = [x.kind for x in s.sections]
+    assert kinds.index("stats") < kinds.index("events") < kinds.index("files")
+    events = events_of(s)
+    assert (events.title, events.aside) == ("Events", "1 event")
+    assert [(r.id, r.icon, r.title, r.note, r.fig) for r in events.rows] == [
+        (
+            "valued",
+            "house",
+            "Valuation · Wed 2 Dec 2026",
+            "Akash, in the chat",
+            Fig(amount=Decimal(3_413_684), currency="INR"),
+        )
+    ]
+
+
+def test_ma445_item2_a_flat_being_built_builds_its_events_as_a_property_does() -> None:
+    reader, a = read()
+    inr = Money(amount=Decimal(6_500_000), currency="INR")
+    attrs: dict[str, object] = {"valuation_due": "2100-01-04", "bought_on": "2019-07-01", "bought_for": inr}
+    flat = events_of(compose_asset(changed(a, FLAT, attrs=attrs), reader, FLAT, "INR"))
+    house = events_of(compose_asset(changed(a, "property_1", attrs=attrs), reader, "property_1", "INR"))
+    assert [r.id for r in flat.rows] == ["checkin", "valued", "bought"]
+    # The same rows, each in the same words; only the value each asks about differs.
+    assert [(r.id, r.icon, r.title) for r in flat.rows] == [(r.id, r.icon, r.title) for r in house.rows]
+    assert flat.rows[-1] == house.rows[-1]
+    assert flat.rows[-1].fig == Fig(amount=Decimal(6_500_000), currency="INR")
+    assert "Is ₹34,13,684 still about right?" in (flat.rows[0].note or "")
 
 
 def test_ma444_a_flat_being_built_says_nothing_of_what_is_paid_so_far() -> None:

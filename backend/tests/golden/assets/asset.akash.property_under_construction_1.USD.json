@@ -89,6 +89,23 @@
       "title": "The flat"
     },
     {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "fig": {
+            "amount": "3413684",
+            "currency": "INR"
+          },
+          "icon": "house",
+          "id": "valued",
+          "note": "Akash, in the chat",
+          "title": "Valuation · Wed 2 Dec 2026"
+        }
+      ],
+      "title": "Events"
+    },
+    {
       "aside": "none yet",
       "empty": "No files yet. A demand letter sent in the chat is kept with this record, and opens from here.",
       "kind": "files",

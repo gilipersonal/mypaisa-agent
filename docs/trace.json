@@ -15665,6 +15665,55 @@
       "notes": "Filed 20 Dec 2026 from Arun's Merlin Ivy figures: \"The valuation is valuation\", and a handover date to see. No board draws the being-built sheet yet; its design-first round draws one before any code. Picked: option A, Arun, 20 Dec 2026 (\"A\"): the valuation leads, with Being built and Handover chips, loan, equity, each share, last valued, handover and a quiet price at completion (docs/design/reviews/MA-444/decision.md)."
     },
     {
+      "key": "MA-445",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "An asset's sheet draws a collapsed chart for one valuation, leaves a flat being built without its events, and overlaps a chart's labels",
+      "status": "In Progress",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "8.3"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/tests/golden/assets/*",
+        "backend/tests/unit/test_wealth_asset_sheet.py",
+        "web/src/lib/components/records/ChartCases.svelte",
+        "web/src/lib/components/records/LineChart.svelte",
+        "web/src/lib/components/records/chart.test.ts",
+        "web/src/lib/components/records/chart.ts",
+        "web/src/lib/stub/asset-sheet.test.ts",
+        "web/src/lib/stub/asset-sheet.ts",
+        "web/src/lib/stub/record-shapes.test.ts"
+      ],
+      "notes": "Filed 20 Dec 2026 from Arun's screenshots of his local app. Bug fixes with one obvious fix each, inside the picked MA-217 and MA-444 layouts, so no design round. Estimate 0 until planned."
+    },
+    {
+      "key": "MA-446",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Assets and Debts lead with interactive charts: tap a part to see its value, and the debts chart answers a tap",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.3"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 20 Dec 2026 from Arun's ask for interactive top-level charts on Assets and Debts; its design-first round draws the options before any code. Estimate 0 until planned."
+    },
+    {
       "key": "MA-402",
       "type": "Task",
       "epic": "MA-187",
