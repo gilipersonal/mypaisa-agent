@@ -132,4 +132,4 @@ as the run-off's own card without changing anything else.
 
 ## Pick
 
-Pending. Nothing is built.
+Option A, Arun, 20 Dec 2026: "Option A". A bar you tap on Assets (Kind, Owner, Country) and on Debts (Loan, Member, Country), each part's panel with £ and ₹, its share and one button to where it lives, and the Debts run-off read at any month. Built on the web and the backend; iOS when Arun says.

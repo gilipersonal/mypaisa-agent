@@ -15708,10 +15708,71 @@
         "8.3"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts charts.dc.html",
+          "board": "Browser \u00b7 Assets charts \u00b7 Option A \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts charts.dc.html",
+          "board": "Browser \u00b7 Assets charts, phone \u00b7 Option A \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts charts.dc.html",
+          "board": "Browser \u00b7 Assets charts, amounts hidden \u00b7 Option A \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts charts.dc.html",
+          "board": "Browser \u00b7 Debts charts \u00b7 Option A \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts charts.dc.html",
+          "board": "Browser \u00b7 Debts charts, phone, the line read \u00b7 Option A \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Assets and debts charts.dc.html",
+          "board": "Browser \u00b7 Debts charts, phone, amounts hidden \u00b7 Option A \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 Assets and debts charts.dc.html",
+          "board": "iPhone \u00b7 Assets charts \u00b7 Option A \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 Assets and debts charts.dc.html",
+          "board": "iPhone \u00b7 Assets charts \u00b7 Option A \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 Assets and debts charts.dc.html",
+          "board": "iPhone \u00b7 Assets charts, amounts hidden \u00b7 Option A \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 Assets and debts charts.dc.html",
+          "board": "iPhone \u00b7 Debts charts \u00b7 Option A \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 Assets and debts charts.dc.html",
+          "board": "iPhone \u00b7 Debts charts, the line read \u00b7 Option A \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 Assets and debts charts.dc.html",
+          "board": "iPhone \u00b7 Debts charts, amounts hidden \u00b7 Option A \u00b7 Dark"
+        }
+      ],
       "code": [],
-      "notes": "Filed 20 Dec 2026 from Arun's ask for interactive top-level charts on Assets and Debts; its design-first round draws the options before any code. Estimate 0 until planned."
+      "notes": "Filed 20 Dec 2026 from Arun's ask for interactive top-level charts on Assets and Debts; its design-first round draws the options before any code. Estimate 0 until planned. Picked: option A, Arun, 20 Dec 2026 (\"Option A\"): a bar you tap on Assets and Debts, and the Debts run-off read at any month (docs/design/reviews/MA-446/decision.md). Its Debts half reads the records once MA-447 serves Debts from the backend."
     },
     {
       "key": "MA-447",
