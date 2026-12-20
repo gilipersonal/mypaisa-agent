@@ -13,6 +13,13 @@ The sign-in mode is MYPAISA_LOCAL_AUTH (MA-417, docs/backend/auth-design.md §6.
 agents; cognito for people, which `stack.sh up --cognito` and `up --owner` set. Stub mode refuses to start beside any
 AWS credential in the environment (§6.4 item 4), named and never shown; the app itself refuses the rest at start
 (`app.py`'s `refuse_to_start`), and uvicorn then exits.
+
+Live mode (MA-448): with MYPAISA_LOCAL_RELOAD=1 inside the container (`stack.sh up --owner --live` or
+`up --cognito --live`, which mount backend/src and scripts/local read-only over the image's copies through
+`compose.live.yaml`), uvicorn runs `live_app` as a factory with reload on, watching both mounted folders, and builds
+the app again in a fresh process after each saved change. The factory builds what `run_in_docker` builds without it:
+the same settings from `start_settings`, the same endpoints, the same `create_local_app`, so every refusal runs again
+on each reload. Without the variable nothing changes.
 """
 
 import argparse
@@ -22,6 +29,7 @@ from pathlib import Path
 
 import boto3
 import uvicorn
+from fastapi import FastAPI
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -33,6 +41,15 @@ from mypaisa_agent.core.config import Settings
 DEV_KEY_PARAMETER = (
     "/mypaisa-agent/dev/anthropic/api_key"  # read at run time, never printed or stored (ARCHITECTURE §13)
 )
+AGENTS = ("scripted", "claude")
+
+# Live mode (MA-448): compose.live.yaml mounts these over the image's copies. The backend is installed editable by the
+# image's `uv sync` (its .pth names /app/backend/src), so the mounted src is the code imported.
+RELOAD = "MYPAISA_LOCAL_RELOAD"
+LIVE_AGENT = "MYPAISA_LOCAL_AGENT"  # the agent the reloading parent hands each fresh process; set by run_in_docker
+LIVE_APP_DIR = "/app/scripts/local"
+LIVE_DIRS = ("/app/backend/src", LIVE_APP_DIR)
+LIVE_FACTORY = "run:live_app"  # this file, imported from LIVE_APP_DIR in each fresh process
 
 
 def build_agent(name: str) -> Agent:
@@ -62,7 +79,7 @@ def start_settings() -> Settings:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="The whole app on the laptop.")
-    parser.add_argument("--agent", choices=["scripted", "claude"], default="scripted")
+    parser.add_argument("--agent", choices=AGENTS, default="scripted")
     parser.add_argument("--port", type=int, default=config.API_PORT)
     parser.add_argument("--moto-port", type=int, default=config.MOTO_PORT)
     parser.add_argument("--docker", action="store_true", help="inside compose.yaml's api container (MA-387)")
@@ -82,20 +99,69 @@ def main() -> None:
         moto.stop()
 
 
-def run_in_docker(agent: str, port: int, settings: Settings | None = None) -> None:
-    """The app against compose.yaml's stand-ins, in the mode `settings` (else `start_settings()`) names. Refused
-    outside the container, before anything else, so it never binds wider than loopback on the laptop itself."""
-    if not config.in_docker():
-        message = "--docker runs only inside compose.yaml's api container (MYPAISA_LOCAL_DOCKER=1)"
+def live_reload() -> bool:
+    """Whether MYPAISA_LOCAL_RELOAD asks for live mode: "1" is on, unset, empty or "0" off, and anything else a
+    `SystemExit`, so a typo never leaves the stack quietly in the other mode."""
+    value = os.environ.get(RELOAD, "")
+    if value not in {"", "0", "1"}:
+        message = f'{RELOAD} is "1" (live mode) or "0" or unset, not {value!r}'
         raise SystemExit(message)
-    settings = settings or start_settings()
+    return value == "1"
+
+
+def docker_app(agent: str, settings: Settings) -> FastAPI:
+    """The app against compose.yaml's stand-ins, at the endpoints the container is given, in the mode `settings`
+    names: what the api container serves, live or not."""
     endpoints = aws.Endpoints(
         dynamodb=os.environ["MYPAISA_DYNAMODB_ENDPOINT"],
         sqs=os.environ["MYPAISA_SQS_ENDPOINT"],
         s3=os.environ["MYPAISA_S3_ENDPOINT"],
     )
-    app = create_local_app(aws.connect_services(endpoints), build_agent(agent), settings=settings)
-    print(f"local stack in Docker: http://{config.HOST}:{port} (agent: {agent}, sign-in: {settings.local_auth})")  # noqa: T201
+    return create_local_app(aws.connect_services(endpoints), build_agent(agent), settings=settings)
+
+
+def refuse_outside_docker() -> None:
+    if not config.in_docker():
+        message = "--docker runs only inside compose.yaml's api container (MYPAISA_LOCAL_DOCKER=1)"
+        raise SystemExit(message)
+
+
+def live_app() -> FastAPI:
+    """Live mode's factory, which uvicorn calls in each fresh process: refused outside the container, then exactly
+    what `run_in_docker` builds, with the settings worked out again by `start_settings`, so its refusals run on every
+    reload. The agent is the one the reloading parent was started with (MYPAISA_LOCAL_AGENT)."""
+    refuse_outside_docker()
+    agent = os.environ.get(LIVE_AGENT, "")
+    if agent not in AGENTS:
+        message = f"live mode's factory needs {LIVE_AGENT} set to one of {', '.join(AGENTS)} by run_in_docker"
+        raise SystemExit(message)
+    return docker_app(agent, start_settings())
+
+
+def run_in_docker(agent: str, port: int, settings: Settings | None = None) -> None:
+    """The app against compose.yaml's stand-ins, in the mode `settings` (else `start_settings()`) names. Refused
+    outside the container, before anything else, so it never binds wider than loopback on the laptop itself. Under
+    MYPAISA_LOCAL_RELOAD=1, uvicorn serves `live_app` with reload on (live mode, MA-448); otherwise the app is built
+    here, once."""
+    refuse_outside_docker()
+    settings = settings or start_settings()
+    where = f"http://{config.HOST}:{port} (agent: {agent}, sign-in: {settings.local_auth}"
+    if live_reload():
+        os.environ[LIVE_AGENT] = agent  # each fresh process is spawned with this environment
+        print(f"local stack in Docker, live: {where}, reloading on changes in {', '.join(LIVE_DIRS)})")  # noqa: T201
+        uvicorn.run(
+            LIVE_FACTORY,
+            factory=True,
+            reload=True,
+            reload_dirs=list(LIVE_DIRS),
+            app_dir=LIVE_APP_DIR,
+            host="0.0.0.0",  # noqa: S104 - published on 127.0.0.1 only
+            port=port,
+            log_level="warning",
+        )
+        return
+    app = docker_app(agent, settings)
+    print(f"local stack in Docker: {where})")  # noqa: T201
     uvicorn.run(app, host="0.0.0.0", port=port, log_level="warning")  # noqa: S104 - published on 127.0.0.1 only
 
 

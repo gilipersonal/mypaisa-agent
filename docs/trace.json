@@ -15758,6 +15758,27 @@
       "notes": "Filed 20 Dec 2026: the web app's Debts and loan pages read the stub even in api mode, so the owner's stack showed made-up debts. Ports the stub's Debts composer to the backend, as MA-217 did for Assets, with goldens for both doors; the picked Debts boards stand. Settled: Debts for a viewer: shown to everyone, viewers included (Arun, 20 Dec 2026). Estimate 0 until planned."
     },
     {
+      "key": "MA-448",
+      "type": "Task",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The owner's local stack runs live: the api reloads from the checkout as code changes, so each change shows on the laptop at once",
+      "status": "In Progress",
+      "labels": [
+        "dev-experience"
+      ],
+      "arch": [
+        "17.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [
+        "backend/tests/local/test_live_mode.py"
+      ],
+      "notes": "Filed 20 Dec 2026 from Arun: \"Keep the backend running throughout and show me live updates on the local. That's how the development should be.\" Estimate 0 until planned."
+    },
+    {
       "key": "MA-402",
       "type": "Task",
       "epic": "MA-187",

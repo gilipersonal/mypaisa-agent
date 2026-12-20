@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# The local stack in Docker (MA-387, ARCHITECTURE §17.1). One compose file, scripts/local/compose.yaml.
+# The local stack in Docker (MA-387, ARCHITECTURE §17.1): scripts/local/compose.yaml, and compose.live.yaml for --live.
 #
 #   scripts/local/stack.sh up [--images]     household-v5's database, sign-in in stub mode (tests, agents, QA)
-#   scripts/local/stack.sh up --cognito      household-v5's database, sign-in in Cognito mode (the owner alone)
-#   scripts/local/stack.sh up --owner        the owner's own database, in Cognito mode (the owner alone)
+#   scripts/local/stack.sh up --cognito [--live]   household-v5's database, sign-in in Cognito mode (the owner alone)
+#   scripts/local/stack.sh up --owner [--live]     the owner's own database, in Cognito mode (the owner alone)
 #   scripts/local/stack.sh auth              restart the api with fresh credentials in Cognito mode (the owner alone)
 #   scripts/local/stack.sh claim [--owner] <member-id> [--email <address>]   a claim link (the owner alone)
 #   scripts/local/stack.sh down              stop the stack; the databases stay in their volumes
@@ -19,6 +19,11 @@
 # mypaisa-local-api`, which asks for his MFA code) into the api container's environment only, never shown or written
 # by this script. `claim` makes a member's single-use sign-in link through scripts/seed.sh claim local, only on the
 # database that is up and only in Cognito mode.
+#
+# Live mode (MA-448): `--live` beside `--cognito` or `--owner` adds compose.live.yaml, which mounts this checkout's
+# backend/src and scripts/local read-only into the api and runs it with reload on, so a saved change is served within
+# seconds, with no rebuild. Plain `up` refuses it: tests and agents run the built image. It changes nothing else: every
+# refusal above holds, in the same order.
 #
 # The owner's database (Arun, 10 Dec 2026: "My real file, laptop only") is its own volume, mypaisa-local-ddb-owner.
 # Every --owner action refuses to run under Claude Code or a crew agent (CLAUDECODE is set there), and `check` and the
@@ -126,15 +131,19 @@ cmd="${1:-}"
 shift || true
 case "$cmd" in
   up)
-    owner="" mode=stub profiles=()
+    owner="" mode=stub live="" profiles=()
     for a in "$@"; do
       case "$a" in
         --owner) owner_only; owner="--owner"; mode=cognito ;;
         --cognito) owner_only --cognito; mode=cognito ;;
         --images) profiles=(--profile images) ;;
-        *) die "up takes --owner, --cognito or --images, not $a" ;;
+        --live) live=1 ;;
+        *) die "up takes --owner, --cognito, --live or --images, not $a" ;;
       esac
     done
+    if [[ -n "$live" && "$mode" == stub ]]; then
+      die "--live goes with --owner or --cognito: plain up (stub mode, for tests and agents) runs the built image" 2
+    fi
     if [[ "$mode" == stub ]]; then no_aws_credentials; fi
     need_docker
     if [[ -z "$owner" ]] && owner_up; then
@@ -144,7 +153,13 @@ case "$cmd" in
       interactive || die "Cognito mode starts only from the owner's own interactive terminal" 2
       cognito_credentials
     fi
-    start "$(volume_for "$owner")" "$mode" ${profiles[@]+"${profiles[@]}"}
+    live_files=()
+    if [[ -n "$live" ]]; then
+      # compose.live.yaml mounts this checkout's code into the api; MYPAISA_LIVE_ROOT names it for compose alone.
+      export MYPAISA_LIVE_ROOT="$repo"
+      live_files=(-f "$here/compose.live.yaml")
+    fi
+    start "$(volume_for "$owner")" "$mode" ${live_files[@]+"${live_files[@]}"} ${profiles[@]+"${profiles[@]}"}
     ;;
   auth)
     # Fresh credentials for the api in Cognito mode (§6.2): they last an hour, and a claim redeemed after that asks

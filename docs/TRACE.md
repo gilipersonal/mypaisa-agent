@@ -161,6 +161,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-441 | Every review ledger check reports its time, and CI refuses a check that runs past its budget | In Progress | §17.4 | none |  |
 | MA-442 | A failed review ledger run on main or the nightly run files or reopens a Jira Bug | To Do | §17.4 | none |  |
 | MA-443 | CI's Review tooling takes about 6 minutes on a PR even when every slow review check is skipped | To Do | §17.4 | none |  |
+| MA-448 | The owner's local stack runs live: the api reloads from the checkout as code changes, so each change shows on the laptop at once | In Progress | §17.1 | none |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 
