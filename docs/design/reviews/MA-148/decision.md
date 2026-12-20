@@ -160,4 +160,10 @@ picture, A's dialog can take a "full window" toggle later without changing its p
 
 ## The pick
 
-Not yet picked.
+Picked: **A, a viewer over the page**, 21 Dec 2026 (Arun: "A, as recommended", with the recommended answers).
+
+- Settled: Hide amounts: a file opens covered while amounts are hidden, until the member taps Show.
+- Settled: PDFs: their pages are drawn in the app with pdf.js, which needs a CORS rule on the documents bucket (GET from
+  the web app's own origin) and the bucket's host allowed for fetches and images in the CSP.
+- Settled: Download after the five minutes: it asks again, a second opening logged in Audit.
+- Before the build, A gets its remaining states: 320 and 1920, iPad, AX5 text, a long name.

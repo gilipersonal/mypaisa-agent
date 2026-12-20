@@ -4254,9 +4254,29 @@
           "project": "ios",
           "file": "iPhone v4 · Assets and debts.dc.html",
           "board": "iPhone · A deposit"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file opened.dc.html",
+          "board": "Browser · A file opened, A · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file opened.dc.html",
+          "board": "Browser · A file opened, A · PDF · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file opened.dc.html",
+          "board": "Browser · A file opened, A · Phone 390 · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · A file opened.dc.html",
+          "board": "iPhone · A file opened, A · Light"
         }
       ],
-      "notes": "Its output is shown on Audit and files · Browser · Files and iPhone audit and activity · iPhone · Audit and files (drawn for the stories with UI). Design: docs/backend/files-design.md, accepted by Arun on 21 Dec 2026 (\"Accept all\"). Settled: A deposit's sheet has no Files section: add it, board first (decision 1), so the story has UI: the deposit boards gain the Files section every other sheet draws, and MA-450's MIS board draws it with a kept slip. The other nine decisions are the design's section 10.",
+      "notes": "Its output is shown on Audit and files · Browser · Files and iPhone audit and activity · iPhone · Audit and files (drawn for the stories with UI). Design: docs/backend/files-design.md, accepted by Arun on 21 Dec 2026 (\"Accept all\"). Settled: A deposit's sheet has no Files section: add it, board first (decision 1), so the story has UI: the deposit boards gain the Files section every other sheet draws, and MA-450's MIS board draws it with a kept slip. The other nine decisions are the design's section 10. Arun, 21 Dec 2026, after the first build: \"The file opener is not looking good. I want it to be opening in a pop-up like thing inside the app.\" Picked: A, a viewer over the page (\"A, as recommended\"; docs/design/reviews/MA-148/decision.md). Settled: Hide amounts: a file opens covered until Show. Settled: PDFs: pages drawn in the app with pdf.js. Settled: Download after the five minutes: asks again, logged.",
       "code": [
         "backend/CLAUDE.md",
         "backend/openapi.json",
