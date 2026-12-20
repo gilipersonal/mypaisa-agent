@@ -21,6 +21,15 @@ header. The laptop signs in one of two ways, `MYPAISA_LOCAL_AUTH` (`local_settin
 As the app starts, `refuse_to_start` runs first, then the shipped app's own start steps (the container's: the broker
 key, the caller check), then the stand-ins' pipeline; a refusal stops the start, and uvicorn exits.
 
+**Live mode outlasts its hour (MA-449, §6.2).** The local api role's credentials last an hour, and live mode builds
+the app again on every reload, so a reload after the hour would fail the start on expired credentials alone. In live
+mode, and in Cognito mode, a start whose one fault is `CREDENTIALS_EXPIRED` starts with sign-in waiting
+(`start_or_wait`): the start steps are skipped, so the broker key stays unread and a new sign-in or a claim answers
+that sign-in is unavailable (`SsmBrokerKey.mac`), while a member already signed in keeps working, since a session
+lives in the stack's table and needs no AWS. The caller is still checked before any admin call
+(`CognitoAdmin.ensure_user`). Every other refusal (another role, no admin calls, stub mode's) still stops the start,
+and outside live mode expired credentials still do. `stack.sh auth` restarts the api with fresh credentials, live.
+
 The chat's stand-ins (MA-198: `owner_arun`, `member_asha`, `viewer_guest`, no member of any household) keep their own
 token for the stand-in chat api and stream alone, in stub mode alone: `POST /v1/auth/local` answers a stand-in with
 `local.<id>`, sent back as `Authorization: Bearer` or the `mp_local_chat` cookie, and refused on a table whose
@@ -35,7 +44,7 @@ import asyncio
 import json
 import os
 from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, Mapping
-from contextlib import asynccontextmanager
+from contextlib import AbstractAsyncContextManager, asynccontextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated, Any, Final, Protocol
@@ -59,7 +68,7 @@ from mypaisa_agent.core.errors import SignInUnavailableError
 from mypaisa_agent.domain.household import SeededFrom
 from mypaisa_agent.domain.identity import Session, SessionWay
 from mypaisa_agent.domain.members import ID_PATTERN
-from mypaisa_agent.gateways.cognito import CognitoAdmin
+from mypaisa_agent.gateways.cognito import CREDENTIALS_EXPIRED, CognitoAdmin
 from mypaisa_agent.identity.secrets import new_token, token_hash
 from mypaisa_agent.registry import keys
 from mypaisa_agent.registry.client import DynamoTable
@@ -187,6 +196,28 @@ async def household_v5(household: HouseholdRepository) -> bool:
     """Whether this table's household says it was seeded from household-v5: the only one a stub sign-in answers."""
     settings = await household.get(config.PORTFOLIO)
     return settings is not None and settings.seeded_from is SeededFrom.HOUSEHOLD_V5
+
+
+SIGN_IN_WAITS: Final = (
+    "dev's credentials have expired: members signed in keep working; a new sign-in or a claim waits for "
+    "stack.sh auth (auth-design §6.2)."
+)
+
+
+async def start_or_wait(settings: Settings, container: Container, *, live: bool) -> bool:
+    """Run `refuse_to_start` and, in live mode, the container's own start steps (the broker key, the caller check;
+    each runs once, so the shipped lifespan's second call reads nothing). True when the start goes on with sign-in
+    waiting: live mode, Cognito mode, and the one fault expired credentials (MA-449). Any other refusal is raised."""
+    try:
+        await refuse_to_start(settings, container)
+        if live and settings.local_auth == config.COGNITO:
+            for step in container.on_start:
+                await step()
+    except (LocalStartRefusedError, SignInUnavailableError) as error:
+        if live and settings.local_auth == config.COGNITO and str(error) == CREDENTIALS_EXPIRED:
+            return True
+        raise
+    return False
 
 
 async def refuse_to_start(settings: Settings, container: Container) -> None:
@@ -354,10 +385,12 @@ def create_local_app(  # noqa: PLR0913 - the stack, the agent and what a test pa
     *,
     settings: Settings | None = None,
     sessions: StubSessions | None = None,
+    live: bool = False,
 ) -> FastAPI:
     """The real app with the stand-ins, in the mode `settings` (else `local_settings()`) names. Its reads go through
     `container` (a test passes fakes), else the real one over the stack's DynamoDB; stub sessions through `sessions`,
-    else the stack's table."""
+    else the stack's table. `live` is live mode's (MA-448), where expired credentials start with sign-in waiting
+    (MA-449)."""
     settings = settings or local_settings()
     pacing = pacing or config.Pacing()
     log = StreamLog(stack)
@@ -370,8 +403,11 @@ def create_local_app(  # noqa: PLR0913 - the stack, the agent and what a test pa
 
     @asynccontextmanager
     async def lifespan(started: FastAPI) -> AsyncGenerator[None]:
-        await refuse_to_start(settings, container)
-        async with shipped(started):
+        waiting = await start_or_wait(settings, container, live=live)
+        if waiting:
+            print(f"local stack: {SIGN_IN_WAITS}", flush=True)  # noqa: T201 - the owner reads it in stack.sh logs
+        steps: AbstractAsyncContextManager[object] = nullcontext() if waiting else shipped(started)
+        async with steps:
             task = asyncio.create_task(parts.pipeline.run())
             yield
             task.cancel()

@@ -1099,6 +1099,15 @@ The key is read once at start-up and held in memory, and an ordinary sign-in nee
 claim being redeemed. That claim then answers "dev's credentials have expired: run `stack.sh auth`", which restarts
 the api with fresh ones. Agents never get here: both flags are owner-only.
 
+**Live mode past the hour (MA-449).** Live mode (MA-448) builds the app again on every reload, and the start reads the
+key and checks the caller, so a reload after the hour would stop the api. In live mode and Cognito mode alone, a start
+whose one fault is expired credentials starts with sign-in waiting (`scripts/local/app.py`, `start_or_wait`): the key
+is not read, so a new sign-in or a claim answers that sign-in is unavailable, while a member already signed in keeps
+working, since the session lives in the laptop's table. The caller is still checked before any admin call
+(`CognitoAdmin.ensure_user`), so expired credentials can make none. Every other refusal stops the start as before (the
+wrong role, no admin calls), and outside live mode expired credentials still do
+(`backend/tests/local/test_live_credentials.py`). `stack.sh auth` restarts a live api live.
+
 **Why not dev's pool (OQ-1, settled):** the role would then be scoped to `mypaisa-dev-users` and dev's broker key, and
 the laptop could mint a Cognito sign-in for any person in dev's pool. That is why the laptop has a pool of its own.
 

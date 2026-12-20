@@ -47,6 +47,7 @@ class Built:
     """What `create_local_app` was handed, and what uvicorn was asked to serve."""
 
     apps: list[tuple[aws.Endpoints, type, Settings]] = field(default_factory=list[tuple[aws.Endpoints, type, Settings]])
+    lives: list[bool] = field(default_factory=list[bool])
     served: list[tuple[object, dict[str, Any]]] = field(default_factory=list[tuple[object, dict[str, Any]]])
 
 
@@ -69,8 +70,9 @@ def built(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Built:
     def connect(endpoints: aws.Endpoints) -> aws.Endpoints:
         return endpoints  # stands in for the Stack: what it was connected to
 
-    def create(stack: aws.Endpoints, agent: object, *, settings: Settings) -> object:
+    def create(stack: aws.Endpoints, agent: object, *, settings: Settings, live: bool = False) -> object:
         record.apps.append((stack, type(agent), settings))
+        record.lives.append(live)
         return object()
 
     def serve(app: object, **kwargs: Any) -> None:
@@ -92,6 +94,7 @@ def test_the_live_factory_builds_the_same_app_as_the_built_image_path(
     assert len(built.apps) == 2, "the live parent builds no app itself; the factory builds one"
     image, live = built.apps
     assert image == live
+    assert built.lives == [False, True], "only the factory builds the app live, where expired credentials wait"
     assert image == (
         aws.Endpoints(dynamodb="http://ddb:8000", sqs="http://sqs:9324", s3="http://aws:5000"),
         ScriptedAgent,
