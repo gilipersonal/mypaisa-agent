@@ -7831,7 +7831,7 @@
         "8.3"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "app",
@@ -7855,7 +7855,7 @@
         }
       ],
       "code": [],
-      "notes": "Filed 20 Dec 2026 from Arun: \"I need you to show a monthly payout for MIS, because MIS means monthly income scheme, and show percentage and other things.\" Estimate 0 until planned. Drawn: The one-asset sheet of an MIS deposit, with its payout, rate and payouts to come (20 Dec 2026, one board at both doors, docs/design/reviews/MA-450/).",
+      "notes": "Filed 20 Dec 2026 from Arun: \"I need you to show a monthly payout for MIS, because MIS means monthly income scheme, and show percentage and other things.\" Estimate 0 until planned. Drawn: The one-asset sheet of an MIS deposit, with its payout, rate and payouts to come (20 Dec 2026, one board at both doors, docs/design/reviews/MA-450/). Picked: the one board (Arun, 21 Dec 2026, \"Accept all\"; docs/design/reviews/MA-450/decision.md). Settled: Should an admin correct the rate, the principal or the opening date in place: yes, as a fixed deposit's Terms. Settled: Keep Locked as a third chip: no. Settled: Should the payout show to the rupee: no, paise shown.",
       "undrawn": []
     },
     {

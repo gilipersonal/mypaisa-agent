@@ -112,4 +112,11 @@ figure is set in tabular numerals; no `--mp-ink-3` carries anything a member rea
 
 ## The pick
 
-(left blank: Arun's word goes here)
+Picked: the one board, 21 Dec 2026 (Arun: "Accept all", to the board and the recommended answers).
+
+- Settled: Should an admin correct the rate, the principal or the opening date in place: yes, as on a fixed deposit's
+  Terms (pencils on those three; the board's Update stays).
+- Settled: Keep Locked as a third chip: no; Monthly income and Matures are the chips.
+- Settled: Should the payout show to the rupee: no; a payout with paise shows its paise, and the totals are worked
+  from the exact figure.
+- The "One value on record" note leaves the MIS sheet, as drawn.
