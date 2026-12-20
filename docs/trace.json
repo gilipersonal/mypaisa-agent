@@ -4349,6 +4349,7 @@
         "web/pnpm-lock.yaml",
         "web/pnpm-workspace.yaml",
         "web/src/lib/api-types.d.ts",
+        "web/src/lib/api/document-hosts.ts",
         "web/src/lib/api/documents.test.ts",
         "web/src/lib/api/documents.ts",
         "web/src/lib/auth/csp.test.ts",
