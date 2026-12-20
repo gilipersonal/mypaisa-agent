@@ -15891,7 +15891,8 @@
       "design": "none",
       "boards": [],
       "code": [
-        "backend/tests/local/test_live_credentials.py"
+        "backend/tests/local/test_live_credentials.py",
+        "backend/tests/local/test_live_mode.py"
       ],
       "notes": "Filed 20 Dec 2026 after Arun's live api stopped on a reload past its one-hour credentials (\"Yes, fix it\"). Estimate 0 until planned."
     },
