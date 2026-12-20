@@ -3,6 +3,7 @@
  * and answers a link that works for five minutes; nothing opens a tab any more. Download asks again, with
  * `from: "download"`, so it is an opening of its own. On any failure the viewer says, in plain words, that the file could
  * not be opened. A row with no `id` is a file the api does not list yet: its Open opens the chat on it, as before. */
+import { DOCUMENT_HOSTS, LOOPBACK_DOCUMENT_HOST } from '#lib/api/document-hosts.ts';
 import { openRefusal, type OpenFrom, type OpenLink } from '#lib/api/documents.ts';
 import type { FileRow } from '#lib/wealth/records.ts';
 
@@ -16,14 +17,23 @@ export function opensFile(row: FileRow): row is FileRow & { id: string } {
 	return typeof row.id === 'string' && row.id !== '';
 }
 
-/** Only a web link is used: the api answers an https link (on the laptop, the loopback file store's http one). */
-export function webLink(url: string): boolean {
+/** The origins a kept file's link may have: exactly the CSP's. */
+const HOSTS: ReadonlySet<string> = new Set(DOCUMENT_HOSTS);
+
+/** Only a document host's link is used, to view or to download: its origin must be exactly one of the hosts the CSP
+ * names (DOCUMENT_HOSTS), over https, or over plain http only for the laptop's loopback file store, with no user or
+ * password in it. Any other origin, a link with no origin (`javascript:`, `data:`) or text that is not a URL is refused, and the viewer says the file could
+ * not be opened. */
+export function documentLink(url: string): boolean {
+	let parsed: URL;
 	try {
-		const { protocol } = new URL(url);
-		return protocol === 'https:' || protocol === 'http:';
+		parsed = new URL(url);
 	} catch {
 		return false;
 	}
+	const { origin, protocol, username, password } = parsed;
+	if (!HOSTS.has(origin) || username !== '' || password !== '') return false;
+	return protocol === 'https:' || (protocol === 'http:' && origin === LOOPBACK_DOCUMENT_HOST);
 }
 
 /** Asks the api to open the document (`openDocument` on the app's client). */
@@ -32,11 +42,12 @@ export type AskOpen = (documentId: string, from: OpenFrom) => Promise<OpenLink>;
 /** What one ask came to: the link, or the refusal in plain words. */
 export type Opened = { link: OpenLink; refusal?: undefined } | { link?: undefined; refusal: string };
 
-/** Asks the api once, so one press is one logged opening. An answer whose link is not a web link is never used. */
+/** Asks the api once, so one press is one logged opening. An answer whose link is not a document host's is never
+ * used: it comes back as the refusal, in the same words as any file that could not be opened. */
 export async function askOpen(documentId: string, from: OpenFrom, ask: AskOpen): Promise<Opened> {
 	try {
 		const link = await ask(documentId, from);
-		if (!webLink(link.url)) throw new Error('the answer carried no web link');
+		if (!documentLink(link.url)) throw new Error('the answer carried no document host’s link');
 		return { link };
 	} catch (error) {
 		return { refusal: openRefusal(error) };
@@ -50,9 +61,9 @@ export interface LinkDocument {
 }
 
 /** Follows a download's link through a hidden link, then takes the link away. The api answers the download as an
- * attachment, so the browser saves it and the page stays. */
+ * attachment, so the browser saves it and the page stays. A link that is not a document host's is never followed. */
 export function saveLink(url: string, name: string, doc: LinkDocument): void {
-	if (!webLink(url)) return;
+	if (!documentLink(url)) return;
 	const a = doc.createElement('a');
 	a.href = url;
 	a.download = name;

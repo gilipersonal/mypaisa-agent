@@ -4,13 +4,13 @@
 	// build (it carries its own polyfills, so the phones a household has still draw it), and its worker is a same-origin
 	// asset of the app's own (`worker-src 'self'`). The file is fetched once, whole, from the bucket's host
 	// (`connect-src`), with no range requests, so the bucket's CORS rule needs GET from the app's origin and nothing
-	// more; no font, cMap or WebAssembly file is fetched. The pages are drawn while the file is covered, and not shown.
+	// more; no font, cMap or WebAssembly file is fetched. While the file is covered this is not on the page at all
+	// (ViewerStage.svelte, `viewer.drawn`): nothing is fetched and no canvas is made until Show.
 	import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 	import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 	import type { FileViewerState } from './viewer.svelte.ts';
 
-	let { url, name, viewer, covered }: { url: string; name: string; viewer: FileViewerState; covered: boolean } =
-		$props();
+	let { url, name, viewer }: { url: string; name: string; viewer: FileViewerState } = $props();
 
 	let scroller: HTMLDivElement | undefined = $state();
 	/** The stage's width inside its padding: a page's width at Fit width. */
@@ -131,7 +131,6 @@
 	class="fo-stage fo-pdf"
 	bind:this={scroller}
 	tabindex="-1"
-	hidden={covered}
 	role="group"
 	aria-label="{name}, at {Math.round(viewer.zoom * 100)}% of the width"
 	aria-busy={doc === undefined}

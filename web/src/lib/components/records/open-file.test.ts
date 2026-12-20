@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '#lib/api/client.ts';
 import type { OpenFrom, OpenLink } from '#lib/api/documents.ts';
-import { askOpen, fileKey, opensFile, saveLink, webLink, type LinkDocument } from './open-file.ts';
+import { DOCUMENT_HOSTS } from '#lib/api/document-hosts.ts';
+import { askOpen, documentLink, fileKey, opensFile, saveLink, type LinkDocument } from './open-file.ts';
 
 const LINK: OpenLink = {
-	url: 'https://files.test/h/m/2026/12/doc1?X-Amz-Signature=s',
+	url: 'https://mypaisa-dev-documents.s3.amazonaws.com/h/m/2026/12/doc1?X-Amz-Signature=s',
 	expiresAt: '2026-12-21T10:19:00Z',
 	name: 'deposit-slip.jpg',
 	mime: 'image/jpeg',
@@ -59,7 +60,62 @@ describe('MA-148 AC3: Open asks the api once, a logged opening', () => {
 			await expect(askOpen('doc1', 'sheet', a.ask)).resolves.toEqual({
 				refusal: 'This file could not be opened. Nothing has changed; try again.'
 			});
-			expect(webLink(url)).toBe(false);
+			expect(documentLink(url)).toBe(false);
+		}
+	});
+});
+
+/** Links on hosts the CSP does not name, or on a named host in a form that is not its origin: each refused. */
+const STRANGERS = [
+	'https://files.test/h/doc1?X-Amz-Signature=s',
+	'https://evil.example/mypaisa-dev-documents.s3.amazonaws.com/doc1',
+	'https://mypaisa-dev-documents.s3.amazonaws.com.evil.example/doc1',
+	'https://mypaisa-staging-documents.s3.amazonaws.com/doc1',
+	'https://mypaisa-dev-documents.s3.us-east-1.amazonaws.com/doc1',
+	'https://s3.amazonaws.com/mypaisa-dev-documents/doc1',
+	'https://mypaisa-dev-documents.s3.amazonaws.com:8443/doc1',
+	'http://mypaisa-dev-documents.s3.amazonaws.com/doc1',
+	'http://mypaisa-prod-documents.s3.amazonaws.com/doc1',
+	'https://127.0.0.1:7070/b/k',
+	'http://127.0.0.1:7071/b/k',
+	'http://localhost:7070/b/k',
+	'http://127.0.0.1/b/k',
+	'http://[::1]:7070/b/k',
+	'https://user:pass@mypaisa-dev-documents.s3.amazonaws.com/doc1',
+	'http://x@127.0.0.1:7070/b/k',
+	'//mypaisa-dev-documents.s3.amazonaws.com/doc1',
+	'blob:https://mypaisa-dev-documents.s3.amazonaws.com/0b1c'
+];
+
+describe('MA-148 AC3: only a link on a document host the CSP names is used, to view or to download', () => {
+	it('MA-148 AC3: takes each named host’s link, https on S3 and plain http only on the laptop’s file store', () => {
+		expect(documentLink('https://mypaisa-dev-documents.s3.amazonaws.com/h/doc1?X-Amz-Signature=s')).toBe(true);
+		expect(documentLink('https://mypaisa-prod-documents.s3.amazonaws.com/h/doc1?X-Amz-Signature=s')).toBe(true);
+		expect(documentLink('https://MYPAISA-PROD-DOCUMENTS.s3.amazonaws.com:443/h/doc1')).toBe(true);
+		expect(documentLink('http://127.0.0.1:7070/b/k?sig=1')).toBe(true);
+		for (const host of DOCUMENT_HOSTS) expect(documentLink(`${host}/h/doc1`), host).toBe(true);
+	});
+
+	it('MA-148 AC3: refuses any other origin, a host near a named one, the wrong scheme or port, and a link with a user in it', () => {
+		for (const url of STRANGERS) expect(documentLink(url), url).toBe(false);
+	});
+
+	it('MA-148 AC3: Open refuses an answer on any other host with the “could not be opened” words, and never uses it', async () => {
+		for (const url of STRANGERS) {
+			const a = api(() => Promise.resolve({ ...LINK, url }));
+			await expect(askOpen('doc1', 'sheet', a.ask), url).resolves.toEqual({
+				refusal: 'This file could not be opened. Nothing has changed; try again.'
+			});
+			expect(a.asked).toEqual([['doc1', 'sheet']]);
+		}
+	});
+
+	it('MA-148 AC3: Download refuses an answer on any other host the same way, and follows nothing', async () => {
+		for (const url of STRANGERS) {
+			const a = api(() => Promise.resolve({ ...LINK, url }));
+			await expect(askOpen('doc1', 'download', a.ask), url).resolves.toEqual({
+				refusal: 'This file could not be opened. Nothing has changed; try again.'
+			});
 		}
 	});
 });
@@ -97,6 +153,19 @@ describe('MA-148 AC3: Download follows its link through a hidden link', () => {
 		const p = page();
 		saveLink('javascript:alert(1)', 'x', p.doc);
 		expect(p.log).toEqual([]);
+	});
+
+	it('MA-148 AC3: never follows a web link on a host the CSP does not name', () => {
+		const p = page();
+		for (const url of STRANGERS) saveLink(url, 'x', p.doc);
+		expect(p.log).toEqual([]);
+		expect(p.made).toEqual([]);
+	});
+
+	it('MA-148 AC3: follows the laptop file store’s http link', () => {
+		const p = page();
+		saveLink('http://127.0.0.1:7070/b/k?sig=1', 'slip.jpg', p.doc);
+		expect(p.log).toEqual(['append', 'click http://127.0.0.1:7070/b/k?sig=1 as slip.jpg', 'remove']);
 	});
 });
 

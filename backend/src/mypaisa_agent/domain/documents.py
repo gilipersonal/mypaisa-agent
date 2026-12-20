@@ -6,7 +6,10 @@ key), its real type read from its bytes (`sniff`: JPEG, PNG, WebP, HEIC or PDF; 
 among them, is refused), its size (at most `MAX_BYTES`, 20 MB), its SHA-256, where its bytes are kept, when it was
 sent, how it came (`migration` now, the chat with MA-37), its kind and its caption. Its id is worked out from the
 sender and the file's SHA-256 (`document_id_for`), so keeping the same file again finds the same document. Its bytes
-are kept under `<household>/<member>/<yyyy>/<mm>/<document_id>` (`s3_key_for`), the month on UTC.
+are kept under `<household>/<member>/<yyyy>/<mm>/<document_id>` (`s3_key_for`), the month on UTC; every part of that
+key is from a safe set (`KEY_PART`: letters, digits, `_` and `-`, 1 to 96 of them; the year and month their digits),
+any other refused, and a `Document` holds only the key `s3_key_for` makes from its own fields. A name is kept with the
+extension of the type its bytes say (`kept_name`), so a JPEG named `x.html` is kept as `x.jpg`.
 
 A `DocumentLink` ties one document to one record and copies the document's display fields, so a record's sheet lists
 its files in one read. An `OpenLink` is what opening a file answers: a link that works for `OPEN_FOR`, five minutes,
@@ -14,6 +17,7 @@ with what the app's viewer shows beside it (the file's name, type and size, who 
 them by, when, and its caption); it is never stored."""
 
 import hashlib
+import re
 import unicodedata
 from datetime import UTC, date, datetime, timedelta
 from enum import StrEnum
@@ -34,6 +38,10 @@ OPEN_FOR: Final = timedelta(minutes=5)  # how long an opened file's link works (
 NO_NAME: Final = "file"  # a name that cleans to nothing
 HOUSEHOLD_ZONE: Final = ZoneInfo("Europe/London")  # the household's day, for the day a file was sent (lesson 58)
 DOCUMENT_ID_HEX: Final = 32  # a document id is the first 32 hex characters of its derivation's SHA-256
+# A part of a file's key (its household, member and document id): letters, digits, `_` and `-`, 1 to 96 of them, so no
+# part can be `..`, hold a `/` or a `%`, or be empty (MA-148, S1).
+KEY_PART: Final = re.compile(r"[A-Za-z0-9_-]{1,96}")
+KEY_SEPARATOR: Final = "/"
 
 # What a file's first bytes say it is. HEIC's brands are the ISO box's major brand at offset 8; AVIF's is not one.
 _JPEG: Final = b"\xff\xd8\xff"
@@ -57,6 +65,20 @@ class Mime(StrEnum):
     WEBP = "image/webp"
     HEIC = "image/heic"
     PDF = "application/pdf"
+
+
+# The extension a kept name ends with, by the type its bytes say; each type's first is the one given to a name that has
+# a wrong one or none (MA-148, S3). Compared without case, so `slip.JPG` and `slip.jpeg` stay as they came.
+EXTENSIONS: Final[dict[Mime, tuple[str, ...]]] = {
+    Mime.JPEG: ("jpg", "jpeg"),
+    Mime.PNG: ("png",),
+    Mime.WEBP: ("webp",),
+    Mime.HEIC: ("heic", "heif"),
+    Mime.PDF: ("pdf",),
+}
+# What reads as an extension after a name's last dot: 1 to 10 ASCII letters and digits, at least one a letter, so
+# `slip 12.2026` has none and keeps its digits.
+_EXTENSION: Final = re.compile(r"(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{1,10}")
 
 
 class DocumentKind(StrEnum):
@@ -96,12 +118,18 @@ def document_id_for(sent_by: str, sha256_hex: str) -> str:
 
 
 def s3_key_for(portfolio_id: str, sent_by: str, sent_at: datetime, document_id: str) -> str:
-    """Where the file's bytes are kept: `<household>/<member>/<yyyy>/<mm>/<document_id>`, the month on UTC."""
+    """Where the file's bytes are kept: `<household>/<member>/<yyyy>/<mm>/<document_id>`, the month on UTC. A
+    `ValueError` for a part outside `KEY_PART` (`..`, `a/b`, `%2f`, empty, over 96 characters) or a time with no zone:
+    a key is never made from a part that could climb out of its folder or be read two ways."""
+    for what, part in (("household", portfolio_id), ("member", sent_by), ("document id", document_id)):
+        if KEY_PART.fullmatch(part) is None:
+            msg = f"a file's {what} in its key is 1 to 96 letters, digits, '_' or '-', not {part!r}"
+            raise ValueError(msg)
     if sent_at.tzinfo is None or sent_at.utcoffset() is None:
         msg = "a file's time carries its time zone"
         raise ValueError(msg)
     when = sent_at.astimezone(UTC)
-    return f"{portfolio_id}/{sent_by}/{when.year:04d}/{when.month:02d}/{document_id}"
+    return KEY_SEPARATOR.join((portfolio_id, sent_by, f"{when.year:04d}", f"{when.month:02d}", document_id))
 
 
 def _shown(text: str) -> str:
@@ -118,6 +146,23 @@ def clean_name(name: str) -> str:
     if len(shown) > MAX_NAME:
         shown = shown[-MAX_NAME:].strip()
     return shown or NO_NAME
+
+
+def kept_name(name: str, mime: Mime) -> str:
+    """The name a file is kept under: `clean_name`'s, ending with the extension of the type its bytes say (`mime`). A
+    right extension stays as it came; a wrong one is replaced (`x.html` of a JPEG is `x.jpg`); a name with none gets
+    one (`slip` of a PDF is `slip.pdf`). The name is cut from its start to stay within `MAX_NAME`. Applied when a file
+    is kept, so a document kept before keeps the name it was given."""
+    cleaned = clean_name(name)
+    stem, dot, ending = cleaned.rpartition(".")
+    if dot and _EXTENSION.fullmatch(ending) is not None:
+        if stem and ending.casefold() in EXTENSIONS[mime]:
+            return cleaned
+    else:
+        stem = cleaned  # no extension: the whole name is its stem
+    extension = f".{EXTENSIONS[mime][0]}"
+    stem = stem.rstrip(". ")[-(MAX_NAME - len(extension)) :].strip() or NO_NAME
+    return f"{stem}{extension}"
 
 
 def clean_caption(caption: str | None) -> str | None:
@@ -150,6 +195,10 @@ class Document(DomainModel):
             raise ValueError(msg)
         if self.document_id != document_id_for(self.sent_by, self.sha256):
             msg = "a document's id is worked out from its sender and its SHA-256"
+            raise ValueError(msg)
+        household = self.s3_key.split(KEY_SEPARATOR, 1)[0]
+        if self.s3_key != s3_key_for(household, self.sent_by, self.sent_at, self.document_id):
+            msg = "a document's key is <household>/<sender>/<yyyy>/<mm>/<document id>, from its own fields"
             raise ValueError(msg)
         return self
 

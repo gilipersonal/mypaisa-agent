@@ -64,9 +64,13 @@ So **a file kept on the laptop survives `down` and `up`**, as the database does.
 start (`aws.py`'s `connect_services`), reaches versitygw as `http://s3:7070` inside the network, and signs a file's
 five-minute link for `http://127.0.0.1:7070`, the address the browser opens it at. moto stays, for SNS and SSM alone.
 On every start it also puts one CORS rule on `mypaisa-local-documents` alone (`aws.py`'s `ensure_cors`, from
-`config.py`'s `DOCUMENTS_CORS_*`), replacing any rule before it: GET and HEAD from `LAPTOP_ORIGIN` and `STUB_ORIGIN`,
-the `Range` header allowed, the headers pdf.js reads exposed, max age 300 s, so the web app's viewer opens a kept PDF in
-the page (MA-148); `stack.sh check` reads the rule back and sends a preflight from each page and from one it refuses.
+`config.py`'s `DOCUMENTS_CORS_*`), replacing any rule before it: GET and HEAD from the pages of the mode the api runs in
+alone (`aws.py`'s `documents_cors_origins`): in Cognito mode `LAPTOP_ORIGIN`; in stub mode `STUB_ORIGIN`, the e2e
+preview `E2E_ORIGIN` (`http://localhost:4173`) and `MYPAISA_WEB_ORIGIN` when set. The `Range` header is allowed, the
+headers pdf.js reads exposed, max age 300 s, so the web app's viewer opens a kept PDF in the page (MA-148). `stack.sh
+check` reads the api container's `MYPAISA_LOCAL_AUTH` and `MYPAISA_WEB_ORIGIN` (docker prints those two lines and no
+other), reads the rule back, and from each of the mode's pages and from every page it must refuse sends a Range
+preflight and a plain GET with an Origin, as pdf.js does, reading `Access-Control-Allow-Origin` on each answer.
 
 ```bash
 scripts/local/stack.sh keep <record-id> <file> --caption "the deposit slip"

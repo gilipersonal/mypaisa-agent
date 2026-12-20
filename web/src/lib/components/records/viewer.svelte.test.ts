@@ -304,31 +304,71 @@ describe('MA-148 AC3: Hide amounts covers the file until Show', () => {
 		expect(v.state.covered(true)).toBe(true);
 	});
 
-	it('MA-148 AC3: draws the cover and Show the photo, the photo loaded but hidden, Download waiting', async () => {
+	it('MA-148 AC3: draws the cover and Show the photo, with no image on the page until Show, Download waiting', async () => {
 		const v = viewer(PHOTO);
 		v.state.open(RECEIPT, opener());
 		await settle();
+		expect(v.state.drawn(true)).toBe(false);
 		const html = draw(v.state, true);
 		const w = words(html);
 		expect(w).toContain('Amounts are hidden');
 		expect(w).toContain('This photo may show amounts, so it opens covered. Show it when no one can see your screen.');
 		expect(html).toMatch(new RegExp(`data-testid="${TestIDs.fileViewerShow}"[^>]*>.*Show the photo`, 's'));
-		expect(html).toMatch(/class="fo-stage fo-img"[^>]*hidden/);
+		// Nothing of the file is on the page: no image element, no canvas, no stage for it, not its link.
+		expect(html).not.toContain('<img');
+		expect(html).not.toContain('<canvas');
+		expect(html).not.toContain('fo-img');
+		expect(html).not.toContain(PHOTO.url.replaceAll('&', '&amp;'));
 		expect(w).toContain('Nothing is shown until you ask; the opening was logged at 10:14.');
 		expect(html).toMatch(new RegExp(`data-testid="${TestIDs.fileViewerDownload}"[^>]*aria-disabled="true"`));
 		v.state.show();
+		expect(v.state.drawn(true)).toBe(true);
 		const shown = draw(v.state, true);
 		expect(words(shown)).not.toContain('Amounts are hidden');
+		expect(shown).toMatch(/class="fo-stage fo-img"/);
 		expect(shown).not.toMatch(/class="fo-stage fo-img"[^>]*hidden/);
+		expect(shown).toMatch(/<img[^>]*src="https:\/\/mypaisa-dev-documents\.s3\.amazonaws\.com\/h\/doc1/);
 	});
 
-	it('MA-148 AC3: a PDF is covered the same way, its pages drawn but not shown', async () => {
+	it('MA-148 AC3: a PDF is covered the same way: no pages, no canvas and no fetch until Show', async () => {
 		const v = viewer(PDF);
 		v.state.open(ADVICE, opener());
 		await settle();
+		expect(v.state.drawn(true)).toBe(false);
 		const html = draw(v.state, true);
 		expect(words(html)).toContain('This file may show amounts');
-		expect(html).toMatch(/class="fo-stage fo-pdf"[^>]*hidden/);
+		expect(html).not.toContain('fo-pdf');
+		expect(html).not.toContain('<canvas');
+		expect(html).not.toContain('<img');
+		v.state.show();
+		const shown = draw(v.state, true);
+		expect(shown).toMatch(/class="fo-stage fo-pdf"/);
+		expect(shown).not.toMatch(/class="fo-stage fo-pdf"[^>]*hidden/);
+	});
+
+	it('MA-148 AC3: the file is drawn only once it is open and not covered', async () => {
+		const v = viewer(PHOTO);
+		expect(v.state.drawn(false)).toBe(false);
+		v.hold();
+		v.state.open(RECEIPT, opener());
+		expect(v.state.drawn(false)).toBe(false);
+		expect(draw(v.state, false)).not.toContain('<img');
+		v.answer(PHOTO);
+		await settle();
+		expect(v.state.drawn(false)).toBe(true);
+		expect(v.state.drawn(true)).toBe(false);
+		v.state.drawFailed();
+		expect(v.state.drawn(false)).toBe(false);
+		expect(draw(v.state, false)).not.toContain('<img');
+	});
+
+	it('MA-148 AC3: a hidden stage stays hidden without Tailwind’s preflight, over the photo’s and the PDF’s own display', () => {
+		const css = readFileSync(fileURLToPath(new URL('../../styles/viewer.css', import.meta.url)), 'utf8');
+		const rule = /([^{}]+)\{([^}]*)\}/g;
+		const hiding = [...css.matchAll(rule)]
+			.filter(([, , body]) => /display:\s*none\s*!important/.test(body ?? ''))
+			.flatMap(([, selectors]) => (selectors ?? '').split(',').map((x) => x.replace(/\/\*[\s\S]*?\*\//g, '').trim()));
+		expect(hiding).toEqual(expect.arrayContaining(['.fo-stage.fo-img[hidden]', '.fo-stage.fo-pdf[hidden]']));
 	});
 });
 
@@ -385,6 +425,33 @@ describe('MA-148 AC3: Download posts from: "download", its own logged opening', 
 		expect(v.state.downloadRefusal).toBe('This file could not be opened: there is no file here that you can open.');
 		expect(words(draw(v.state))).toContain('there is no file here that you can open');
 		expect(v.saved).toEqual([]);
+	});
+
+	it('MA-148 AC3: a download whose link is on a host the CSP does not name is refused in plain words, and nothing is saved', async () => {
+		for (const url of ['https://evil.example/doc1', 'http://mypaisa-dev-documents.s3.amazonaws.com/doc1']) {
+			const v = viewer(PHOTO, { ...PHOTO, url });
+			v.state.open(RECEIPT, opener());
+			await settle();
+			await v.state.download(false);
+			expect(
+				v.asked.filter(([, from]) => from === 'download'),
+				url
+			).toHaveLength(1);
+			expect(v.state.downloadRefusal, url).toBe('This file could not be opened. Nothing has changed; try again.');
+			expect(v.saved, url).toEqual([]);
+		}
+	});
+
+	it('MA-148 AC3: an opening whose link is on a host the CSP does not name says it could not be opened, and draws nothing', async () => {
+		const v = viewer({ ...PHOTO, url: 'https://evil.example/doc1' });
+		v.state.open(RECEIPT, opener());
+		await settle();
+		expect(v.state.phase).toBe('failed');
+		expect(v.state.link).toBeUndefined();
+		const html = draw(v.state);
+		expect(words(html)).toContain('This file could not be opened');
+		expect(html).not.toContain('evil.example');
+		expect(html).not.toContain('<img');
 	});
 
 	it('MA-148 AC3: a download still on its way when the viewer closes saves nothing', async () => {

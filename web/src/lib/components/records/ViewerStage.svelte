@@ -2,7 +2,8 @@
 	// The viewer's stage (MA-148, board Web v4 · A file opened, A): recessed into the paper, it holds the file and each
 	// state the board draws. Opening: the file's shape, breathing three times at most, and what is happening while the
 	// opening is logged. Could not open: the refusal's words with Try again, which takes the focus. Covered: while Hide
-	// amounts is on, the file is loaded but not shown until Show the photo, for this opening only. Open: the photo fit
+	// amounts is on, the file is not put on the page at all (no <img>, no PDF canvas, nothing fetched) until Show the
+	// photo, for this opening only (`viewer.drawn`). Open: the photo fit
 	// to the stage, zoomed with the toolbar, + − and 0, pinch and double-tap, and dragged to look around; or the PDF's
 	// pages one under another (PdfPages.svelte).
 	import { tick } from 'svelte';
@@ -34,6 +35,8 @@
 	const photo = $derived(viewer.photo);
 	const word = $derived(photo ? 'photo' : 'file');
 	const covered = $derived(viewer.phase === 'open' && viewer.covered(hidden));
+	/** The file itself is on the page: open and not covered. */
+	const drawn = $derived(viewer.drawn(hidden));
 	const failed = $derived(viewer.phase === 'failed' ? refusalParts(viewer.refusal ?? '') : undefined);
 	const link = $derived(viewer.link);
 
@@ -159,16 +162,14 @@
 				</button>
 			</div>
 		</div>
-	{/if}
-	{#if viewer.pdf}
-		<PdfPages url={link.url} name={link.name} {viewer} {covered} />
-	{:else}
+	{:else if drawn && viewer.pdf}
+		<PdfPages url={link.url} name={link.name} {viewer} />
+	{:else if drawn}
 		<div
 			class="fo-stage fo-img"
 			class:fo-zoomed={viewer.zoom !== ZOOM_FIT}
 			bind:this={stage}
 			tabindex="-1"
-			hidden={covered}
 			role="group"
 			aria-label="{link.name}, at {Math.round(viewer.zoom * 100)}%"
 			onpointerdown={down}

@@ -8715,6 +8715,86 @@
       "notes": "Filed 21 Dec 2026 from MA-148's decision 6 (Arun: \"Accept all\"): the loan sheet's Files rows come from kept files, as an asset's do, and the stub's invented statement row goes. Its boards are the loan sheet's picked boards, whose Files section it fills. Estimate 0 until planned."
     },
     {
+      "key": "MA-452",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Every record's sheet shows its key details, the account number among them, with \"Not applicable\" where none is given",
+      "status": "To Do",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.3",
+        "13",
+        "21.3"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "notes": "Filed 21 Dec 2026 from MA-148's security check, from Arun's ask: \"Can you please track that too? If no account number is given, just leave that field not applicable.\" Each record's sheet shows its key details, the account number among them, and \"Not applicable\" where none is given. Also: the agent's evals gain a document-reading set (Arun: \"the agent has to be evaluated using this kind of techniques so that it can understand different images and PDFs\"). No board yet: the sheets' key details are drawn with /design-first before it starts. Estimate 0 until planned.",
+      "open": [
+        "Account numbers on a record: MA-148's acceptance says extracted records never keep a PAN, an address or account numbers; keep the account number in full shown masked with the full number for an admin, in full, or the last four digits only?"
+      ]
+    },
+    {
+      "key": "MA-453",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The laptop's file store and DynamoDB Local answer a public key and any Host, so a page or local process can reach the owner's files and figures",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "13",
+        "17.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 21 Dec 2026 from MA-148's security check: versitygw's root pair is the public `local`/`local` (scripts/local/compose.yaml), and neither it nor DynamoDB Local checks the Host header the way the local api does, so any local process, or a web page through DNS rebinding, can read, overwrite or delete the owner's kept files and read his figures while his stack is up; DynamoDB Local may answer CORS with * by default (unverified). Threat model: Boundary 6, Boundary 9, A9 (P2). Estimate 0 until planned."
+    },
+    {
+      "key": "MA-454",
+      "type": "Bug",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "The file viewer's pdf.js worker gets a strict CSP of its own, and each environment's page trusts only its own documents bucket",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "8.4",
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 21 Dec 2026 from MA-148's security check: the CSP is a meta tag, so pdf.js's worker, a file of its own, runs with no CSP; and one build names every environment's documents bucket in img-src and connect-src, so dev's page also trusts prod's bucket and the laptop's (web/vite.config.ts). Threat model: Boundary 1, Boundary 6; standards map V3 (3.4.3). Estimate 0 until planned."
+    },
+    {
+      "key": "MA-455",
+      "type": "Bug",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "Opening a kept file is limited per member and file, and a file's name and caption are masked while amounts are hidden",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "4.6",
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 21 Dec 2026 from MA-148's security check: POST /v1/documents/{document_id}/open writes an audit row and signs a link on every call, with no limit per member or per file beyond the stage's throttle; and with Hide amounts on, a kept file's name and caption still show in the sheet's Files rows and beside the viewer, where a figure in them would be seen. Threat model: Boundary 1, Boundary 3. Estimate 0 until planned."
+    },
+    {
       "key": "MA-206",
       "type": "Story",
       "epic": "MA-189",

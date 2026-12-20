@@ -4,9 +4,11 @@
 JPEG, PNG, WebP, HEIC or PDF) and its size (1 byte to 20 MB); then the sender and the record are checked; then its
 bytes are put into the file store, once, under `<household>/<member>/<yyyy>/<mm>/<document_id>`; and only then are its
 rows written through the one write service (`services/records.py`), its `DOC#` item, its `DOCOF#` link and their audit
-row, in one transaction. A failed put writes no row. The document's id comes from its sender and its SHA-256, so the
-same file kept again with the same record changes nothing, and with another record adds only that link; a retry after
-the rows failed puts the same bytes under the same key (in the same month), which the store takes as no fault.
+row, in one transaction. Its name is kept with the extension of the type its bytes say (`kept_name`: a JPEG sent as
+`x.html` is kept, shown and downloaded as `x.jpg`). A failed put writes no row. The document's id comes from its sender
+and its SHA-256, so the same file kept again with the same record changes nothing, and with another record adds only
+that link; a retry after the rows failed puts the same bytes under the same key (in the same month), which the store
+takes as no fault.
 
 **Open** (`DocumentService.open`): who asks must be a member (else `NotAMemberError`); a viewer opens nothing (403
 `not_for_viewers`); a file that is not kept, or that `domain/access.py`'s `can_open` keeps from the reader, is 404
@@ -41,8 +43,8 @@ from mypaisa_agent.domain.documents import (
     DocumentLink,
     OpenLink,
     clean_caption,
-    clean_name,
     document_id_for,
+    kept_name,
     kind_of,
     s3_key_for,
     sniff,
@@ -122,7 +124,7 @@ class DocumentService:
         document = Document(
             document_id=document_id,
             sent_by=sent_by,
-            original_name=clean_name(name),
+            original_name=kept_name(name, mime),
             mime=mime,
             size=len(content),
             sha256=sha256,

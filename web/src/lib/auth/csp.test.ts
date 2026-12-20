@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ConfigEnv, Plugin, UserConfig } from 'vite';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CSP_DIRECTIVES, DOCUMENT_HOSTS, devHost } from '../../../vite.config.ts';
+import { DOCUMENT_HOSTS, LOOPBACK_DOCUMENT_HOST } from '#lib/api/document-hosts.ts';
+import { CSP_DIRECTIVES, devHost } from '../../../vite.config.ts';
 
 describe('MA-426 AC4: the CSP names no Google host (auth-design §8.4)', () => {
 	it('MA-426 AC4: no Google anywhere in the policy: going to Google is a top-level navigation, which the CSP does not govern', () => {
@@ -38,6 +39,11 @@ describe('MA-148 AC3: the CSP lets a kept file into the viewer, and nothing else
 			expect(new URL(host).pathname).toBe('/');
 			expect(new URL(host).origin).toBe(host);
 		}
+	});
+
+	it('MA-148 AC3: plain http only for exactly the laptop’s file store, every other document host https', () => {
+		expect(LOOPBACK_DOCUMENT_HOST).toBe('http://127.0.0.1:7070');
+		expect(DOCUMENT_HOSTS.filter((h) => new URL(h).protocol !== 'https:')).toEqual([LOOPBACK_DOCUMENT_HOST]);
 	});
 
 	it('MA-148 AC3: lets the bucket in for images (the photo) and fetches (pdf.js reads the PDF), and in no other directive', () => {

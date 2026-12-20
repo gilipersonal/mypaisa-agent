@@ -1,8 +1,9 @@
 """MA-148 (docs/backend/files-design.md §1, §3): a kept file's domain. Its type is read from its bytes (JPEG, PNG, WebP,
 HEIC, PDF; HTML, SVG, zip, AVIF and text refused); its id comes from its sender and its SHA-256; its bytes' key is
-`<household>/<member>/<yyyy>/<mm>/<document_id>`; its name and caption are cleaned; a document holds at most 20 MB and
-its kind follows its type; who may open it is `can_open`; what opening answers (`OpenLink`) carries the viewer's
-fields within the document's own bounds. Every name here is made up."""
+`<household>/<member>/<yyyy>/<mm>/<document_id>`, every part from a safe set, and a document holds only the key its own
+fields make (S1); its name and caption are cleaned, and a kept name ends with its type's extension (S3); a document
+holds at most 20 MB and its kind follows its type; who may open it is `can_open`; what opening answers (`OpenLink`)
+carries the viewer's fields within the document's own bounds. Every name here is made up."""
 
 import hashlib
 from datetime import UTC, datetime, timedelta, timezone
@@ -24,6 +25,7 @@ from mypaisa_agent.domain.documents import (
     clean_caption,
     clean_name,
     document_id_for,
+    kept_name,
     kind_of,
     s3_key_for,
     sniff,
@@ -37,19 +39,26 @@ SENT = datetime(2026, 12, 20, 10, 30, tzinfo=UTC)
 
 def document(**changes: object) -> Document:
     sha = hashlib.sha256(PNG).hexdigest()
+    document_id = document_id_for("asha", sha)
     fields: dict[str, object] = {
-        "document_id": document_id_for("asha", sha),
+        "document_id": document_id,
         "sent_by": "asha",
         "original_name": "slip.png",
         "mime": Mime.PNG,
         "size": len(PNG),
         "sha256": sha,
-        "s3_key": "household/asha/2026/12/x",
         "sent_at": SENT,
         "via": EventSource.MIGRATION,
         "kind": DocumentKind.PHOTO,
     }
-    return Document.model_validate({**fields, **changes})
+    merged = {**fields, **changes}
+    if "s3_key" not in merged:  # the key its own fields make, unless a test gives one
+        sent_at, sent_by, made_id = merged["sent_at"], merged["sent_by"], merged["document_id"]
+        assert isinstance(sent_at, datetime)
+        assert isinstance(sent_by, str)
+        assert isinstance(made_id, str)
+        merged["s3_key"] = f"household/{sent_by}/{sent_at.astimezone(UTC):%Y/%m}/{made_id}"
+    return Document.model_validate(merged)
 
 
 @pytest.mark.parametrize(
@@ -102,6 +111,116 @@ def test_ma148_the_bytes_are_kept_under_household_member_year_and_month_on_utc()
     assert s3_key_for("household", "asha", late, "abc") == "household/asha/2026/12/abc"
     with pytest.raises(ValueError, match="time zone"):
         s3_key_for("household", "asha", datetime(2026, 12, 20), "abc")  # noqa: DTZ001 - the naive time refused
+
+
+@pytest.mark.parametrize(
+    ("portfolio_id", "sent_by", "document_id"),
+    [
+        ("..", "asha", "abc"),
+        ("household", "..", "abc"),
+        ("household", "asha", ".."),
+        ("a/b", "asha", "abc"),
+        ("household", "a/b", "abc"),
+        ("household", "asha", "a/b"),
+        ("household", "a%2fb", "abc"),
+        ("%2f", "asha", "abc"),
+        ("household", "asha", "%2e%2e"),
+        ("", "asha", "abc"),
+        ("household", "", "abc"),
+        ("household", "asha", ""),
+        ("h" * 97, "asha", "abc"),
+        ("household", "a" * 97, "abc"),
+        ("household", "asha", "d" * 97),
+        ("house hold", "asha", "abc"),
+        ("household", "asha.k", "abc"),
+        ("household", "asha\\k", "abc"),
+        ("household", "äsha", "abc"),
+    ],
+)
+def test_ma148_s1_a_key_part_outside_the_safe_set_is_refused(portfolio_id: str, sent_by: str, document_id: str) -> None:
+    with pytest.raises(ValueError, match="1 to 96 letters, digits"):
+        s3_key_for(portfolio_id, sent_by, SENT, document_id)
+
+
+def test_ma148_s1_a_key_part_of_96_safe_characters_is_kept() -> None:
+    part = "A-z_0" * 19 + "9"  # 96 characters
+    assert len(part) == 96
+    assert s3_key_for(part, part, SENT, part) == f"{part}/{part}/2026/12/{part}"
+
+
+def test_ma148_s1_a_documents_key_is_the_one_its_own_fields_make() -> None:
+    doc = document()
+    for wrong in (
+        f"household/asha/2026/11/{doc.document_id}",  # another month
+        f"household/ravi/2026/12/{doc.document_id}",  # another sender
+        f"household/asha/2026/12/{'0' * 32}",  # another document
+        f"household/asha/2026/12/{doc.document_id}/x",  # one part more
+        f"../asha/2026/12/{doc.document_id}",  # a household that climbs out
+        f"a%2fb/asha/2026/12/{doc.document_id}",
+        f"/asha/2026/12/{doc.document_id}",  # an empty household
+        f"{'h' * 97}/asha/2026/12/{doc.document_id}",
+        "x",
+    ):
+        with pytest.raises(ValidationError, match=r"from its own fields|1 to 96 letters"):
+            document(s3_key=wrong)
+
+
+def test_ma148_s1_a_document_written_before_still_reads_back_when_its_key_matches() -> None:
+    """A document kept before the safe set came in (its key made by the old f-string) reads back unchanged, its name
+    as it was kept, wrong extension and all: the name rule applies only to files kept from now on."""
+    sha = hashlib.sha256(PNG).hexdigest()
+    document_id = document_id_for("akash", sha)
+    at = datetime(2026, 12, 21, 9, 0, tzinfo=UTC)
+    old_key = f"household/akash/{at:%Y}/{at:%m}/{document_id}"
+    kept = document(document_id=document_id, sent_by="akash", sent_at=at, s3_key=old_key, original_name="slip")
+    assert (kept.s3_key, kept.original_name) == (old_key, "slip")
+    assert Document.model_validate(kept.model_dump()) == kept
+
+
+@pytest.mark.parametrize(
+    ("given", "mime", "kept"),
+    [
+        # a wrong extension is replaced by the type's own
+        ("x.html", Mime.JPEG, "x.jpg"),
+        ("x.html", Mime.PNG, "x.png"),
+        ("x.html", Mime.WEBP, "x.webp"),
+        ("x.html", Mime.HEIC, "x.heic"),
+        ("x.html", Mime.PDF, "x.pdf"),
+        ("slip.pdf", Mime.JPEG, "slip.jpg"),
+        ("photo.svg", Mime.PNG, "photo.png"),
+        ("scan.v2", Mime.PDF, "scan.pdf"),
+        ("../../evil.HTM", Mime.JPEG, "evil.jpg"),
+        # none: the type's own is put on
+        ("x", Mime.JPEG, "x.jpg"),
+        ("slip", Mime.PNG, "slip.png"),
+        ("slip", Mime.WEBP, "slip.webp"),
+        ("slip", Mime.HEIC, "slip.heic"),
+        ("statement", Mime.PDF, "statement.pdf"),
+        ("slip 12.2026", Mime.PDF, "slip 12.2026.pdf"),  # digits after a dot are no extension
+        ("slip.", Mime.JPEG, "slip.jpg"),
+        (".html", Mime.JPEG, "file.jpg"),
+        ("", Mime.PDF, "file.pdf"),
+        ("x.html.", Mime.JPEG, "x.html.jpg"),
+        # a right one stays as it came, in any case
+        ("x.jpg", Mime.JPEG, "x.jpg"),
+        ("x.JPEG", Mime.JPEG, "x.JPEG"),
+        ("x.png", Mime.PNG, "x.png"),
+        ("x.webp", Mime.WEBP, "x.webp"),
+        ("x.HEIC", Mime.HEIC, "x.HEIC"),
+        ("x.heif", Mime.HEIC, "x.heif"),
+        ("slip one.pdf", Mime.PDF, "slip one.pdf"),
+    ],
+)
+def test_ma148_s3_a_kept_name_ends_with_the_extension_its_bytes_say(given: str, mime: Mime, kept: str) -> None:
+    assert kept_name(given, mime) == kept
+
+
+def test_ma148_s3_a_long_kept_name_stays_within_its_bound_with_its_extension() -> None:
+    for given in ("a" * 500 + ".html", "a" * 500, "a" * (MAX_NAME - 4) + ".gif"):
+        name = kept_name(given, Mime.JPEG)
+        assert len(name) <= MAX_NAME
+        assert name.endswith(".jpg")
+    assert kept_name("a" * (MAX_NAME - 4) + ".pdf", Mime.PDF) == "a" * (MAX_NAME - 4) + ".pdf"
 
 
 @pytest.mark.parametrize(

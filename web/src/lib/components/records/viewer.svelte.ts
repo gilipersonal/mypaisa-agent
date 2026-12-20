@@ -3,7 +3,7 @@
  * minutes; then the photo or the PDF's pages show on the stage, with About this photo (or file) beside it. It is a modal
  * dialog from 600 px and a full-height sheet under it (FileViewer.svelte). States: opening, open, could not open (the
  * refusal's words, with Try again), and covered: while Hide amounts is on, the file opens covered until Show, for this
- * opening only. Download asks the api again with `from: "download"`, so it is an opening of its own. Close, Escape and a
+ * opening only, and nothing of it is on the page until then: no <img>, no PDF canvas (`drawn`). Download asks the api again with `from: "download"`, so it is an opening of its own. Close, Escape and a
  * click on the dim close it, and the focus goes back to the Open that was pressed. */
 import type { OpenLink } from '#lib/api/documents.ts';
 import type { Focusable } from '#lib/components/shell/sheet.svelte.ts';
@@ -135,6 +135,12 @@ export class FileViewerState {
 	/** Covered while Hide amounts is on, until Show; only once there is a file to cover. */
 	covered(hidden: boolean): boolean {
 		return hidden && !this.shown;
+	}
+
+	/** Whether the file itself is put on the page: once it is open, and not covered. While it is covered no <img> and no
+	 * PDF canvas is made, so the photo or the pages are not in the page at all until Show, whatever the styles do. */
+	drawn(hidden: boolean): boolean {
+		return this.phase === 'open' && this.link !== undefined && !this.covered(hidden);
 	}
 
 	/** Open on a row: the viewer shows at once and the api is asked once, so one press is one logged opening. A press

@@ -42,7 +42,7 @@ def link(  # noqa: PLR0913 - a made-up file's parts, keyword-only
         mime=mime,
         size=size,
         sha256=sha,
-        s3_key=f"household/akash/2026/12/{document_id}",
+        s3_key=f"household/akash/{at.astimezone(UTC):%Y/%m}/{document_id}",
         sent_at=at,
         via=EventSource.MIGRATION,
         kind=DocumentKind.PDF if mime is Mime.PDF else DocumentKind.PHOTO,

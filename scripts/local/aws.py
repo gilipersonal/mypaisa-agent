@@ -8,6 +8,8 @@ on a volume since MA-148 (a moto server before it, which lost every file on a re
 Either way the table, bucket and queues are made only if missing, so a database kept in a Docker volume survives a
 restart with its data."""
 
+import os
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -15,6 +17,7 @@ import boto3
 from botocore.exceptions import ClientError
 
 from local import config
+from mypaisa_agent.core.config import origin_host
 
 if TYPE_CHECKING:
     from moto.server import ThreadedMotoServer
@@ -126,13 +129,37 @@ def ensure_bucket(s3: S3Client, bucket: str = config.BUCKET) -> None:
             raise
 
 
-def documents_cors() -> CORSConfigurationTypeDef:
+def documents_cors_origins(environ: Mapping[str, str]) -> tuple[str, ...]:
+    """The pages the documents bucket's CORS rule admits: those of the mode the api runs in, `MYPAISA_LOCAL_AUTH` in
+    `environ` (stub when unset or empty, as `local_settings` reads it), and no other (F7). Cognito mode, the owner's and
+    household-v5's for people: `config.LAPTOP_ORIGIN` alone. Stub mode: `config.STUB_ORIGIN`, the e2e preview's
+    `config.E2E_ORIGIN`, and `MYPAISA_WEB_ORIGIN` when it names another page, which must be exactly an origin a browser
+    sends (`origin_host`), as the api's own settings require. Any other mode, or a malformed origin, is a `ValueError`:
+    the rule is never widened by a value it cannot read."""
+    mode = environ.get(config.LOCAL_AUTH) or config.STUB
+    if mode == config.COGNITO:
+        return (config.LAPTOP_ORIGIN,)
+    if mode != config.STUB:
+        message = f"{config.LOCAL_AUTH} is {config.STUB} or {config.COGNITO}, not {mode!r}"
+        raise ValueError(message)
+    origins = [config.STUB_ORIGIN, config.E2E_ORIGIN]
+    named = environ.get(config.WEB_ORIGIN)
+    if named:
+        origin_host(named, plain_http=True)  # a ValueError for anything a browser would not send as Origin
+        if named not in origins:
+            origins.append(named)
+    return tuple(origins)
+
+
+def documents_cors(origins: tuple[str, ...] | None = None) -> CORSConfigurationTypeDef:
     """The documents bucket's one CORS rule (config.DOCUMENTS_CORS_*, MA-148): the web app's viewer reads a kept file
-    through its presigned link from the laptop's two pages alone, GET and HEAD, asking for a Range."""
+    through its presigned link, GET and HEAD, asking for a Range, from `origins`, else the pages of the mode this
+    process runs in (`documents_cors_origins` of its environment)."""
+    allowed = origins if origins is not None else documents_cors_origins(os.environ)
     return {
         "CORSRules": [
             {
-                "AllowedOrigins": list(config.DOCUMENTS_CORS_ORIGINS),
+                "AllowedOrigins": list(allowed),
                 "AllowedMethods": list(config.DOCUMENTS_CORS_METHODS),
                 "AllowedHeaders": list(config.DOCUMENTS_CORS_ALLOWED_HEADERS),
                 "ExposeHeaders": list(config.DOCUMENTS_CORS_EXPOSE_HEADERS),
@@ -143,9 +170,10 @@ def documents_cors() -> CORSConfigurationTypeDef:
 
 
 def ensure_cors(s3: S3Client, bucket: str = config.BUCKET) -> None:
-    """Puts the documents bucket's CORS rule on every start. S3 (versitygw, moto) replaces a bucket's whole CORS
-    configuration on each put, so a rule changed here reaches a bucket kept in a volume, and a second start leaves one
-    rule. A refusal is raised: the viewer cannot open a file without it."""
+    """Puts the documents bucket's CORS rule on every start, for the mode this process runs in. S3 (versitygw, moto)
+    replaces a bucket's whole CORS configuration on each put, so a rule changed here, or a start in the other mode,
+    reaches a bucket kept in a volume, and a second start leaves one rule. A refusal is raised: the viewer cannot open
+    a file without it."""
     s3.put_bucket_cors(Bucket=bucket, CORSConfiguration=documents_cors())
 
 
@@ -163,7 +191,7 @@ def ensure_queue(sqs: SQSClient, name: str, attributes: dict[str, str]) -> str:
 def connect_services(endpoints: Endpoints) -> Stack:
     """Clients for each stand-in, and the table, buckets and queues the real stack has, under `mypaisa-local-` names:
     all four of Terraform's buckets (config.BUCKETS), the documents one being config.BUCKET, which alone gets the
-    viewer's CORS rule (ensure_cors)."""
+    viewer's CORS rule, for the mode this process runs in (ensure_cors)."""
     dynamodb = client("dynamodb", endpoints.dynamodb)
     sqs = client("sqs", endpoints.sqs)
     s3 = client("s3", endpoints.s3)

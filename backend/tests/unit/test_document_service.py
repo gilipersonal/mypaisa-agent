@@ -393,6 +393,48 @@ async def test_ma148_a_download_is_its_own_opening_and_saves_the_file() -> None:
     assert all(saved.url not in str(r.after) for r in rows)
 
 
+JPEG = b"\xff\xd8\xff\xe0made-up pixels"
+
+
+@pytest.mark.parametrize(
+    ("content", "sent_as", "kept_as", "mime"),
+    [
+        (JPEG, "x.html", "x.jpg", Mime.JPEG),
+        (PNG, "x.html", "x.png", Mime.PNG),
+        (PDF, "statement", "statement.pdf", Mime.PDF),
+        (PDF, "statement.PDF", "statement.PDF", Mime.PDF),
+    ],
+)
+async def test_ma148_s3_a_file_is_kept_shown_and_downloaded_under_its_types_extension(
+    content: bytes, sent_as: str, kept_as: str, mime: Mime
+) -> None:
+    """S3: the name a file is kept under ends with the extension its bytes say, so a JPEG sent as `x.html` is shown and
+    saved as `x.jpg`, and its audit row records that name."""
+    w = world()
+    link = await w.service.keep(
+        SYSTEM, record_id="fd_1", content=content, name=sent_as, sent_by="asha", via=EventSource.MIGRATION
+    )
+    assert link.original_name == kept_as
+    assert w.store.of(PID).documents[link.document_id].original_name == kept_as
+    after = w.store.of(PID).audit[0].after
+    assert after is not None
+    assert after["name"] == kept_as
+    shown = await w.service.open(asking("asha"), link.document_id, OpenVia.SHEET)
+    saved = await w.service.open(asking("asha"), link.document_id, OpenVia.DOWNLOAD)
+    assert (shown.name, shown.mime) == (kept_as, mime)
+    assert f"&name={kept_as}&as=attachment" in saved.url
+
+
+async def test_ma148_s1_a_sender_whose_id_cannot_be_a_key_part_is_refused_before_anything_is_put() -> None:
+    w = world()
+    w.store.add_member(PID, Member(member_id="mira.k", role=Role.MEMBER))  # a member id the key's safe set refuses
+    with pytest.raises(ValueError, match="1 to 96 letters, digits"):
+        await keep(w, sent_by="mira.k")
+    assert w.files.log == []
+    assert w.store.of(PID).documents == {}
+    assert w.store.of(PID).audit == []
+
+
 @pytest.mark.parametrize("via", list(OpenVia))
 async def test_ma148_every_way_of_opening_keeps_the_same_refusals(via: OpenVia) -> None:
     w = world()

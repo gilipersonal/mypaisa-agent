@@ -199,8 +199,12 @@
 	order: 1;
 	outline: none;
 }
-.fo-stage[hidden] {
-	display: none;
+/* A hidden stage stays hidden on its own, without Tailwind's preflight: .fo-img and .fo-pdf set their own display, which
+ * would otherwise win over [hidden]. (The covered file is not on the page at all: ViewerStage.svelte, viewer.drawn.) */
+.fo-stage[hidden],
+.fo-stage.fo-img[hidden],
+.fo-stage.fo-pdf[hidden] {
+	display: none !important;
 }
 .fo-stage.fo-state {
 	flex-direction: column;
