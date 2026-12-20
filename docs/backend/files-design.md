@@ -1,7 +1,7 @@
 # Every file kept, shown and opened from its record (MA-148)
 
-Status: **proposed, 21 Dec 2026, waiting for Arun's word** (his rule: the backend design is shown before any backend
-code). ARCHITECTURE §4.6, "Every file is kept, and opens from the log", is the requirement; this is how MA-148 builds
+Status: **accepted, 21 Dec 2026** (Arun: "Accept all", to every recommended answer in section 10; his rule is that the
+backend design is shown before any backend code). ARCHITECTURE §4.6, "Every file is kept, and opens from the log", is the requirement; this is how MA-148 builds
 it. The Audit screen's Files view is MA-149; the chat's upload is MA-37. Examples use made-up names.
 
 ## 1. What it does
@@ -109,7 +109,7 @@ import ids (MA-111), Debts' Files rows (decision 6), prod's grant (MA-418), Obje
 
 ## 10. Decisions for Arun
 
-| # | Question | Recommended |
+| # | Question | Settled (Arun, 21 Dec 2026: "Accept all") |
 | --- | --- | --- |
 | 1 | A deposit's sheet has no Files section. Add it, board first? | Yes. MA-450's MIS board already draws it; the fixed deposit's board gets the same section |
 | 2 | A file row's note | `Photo · <caption>` with a caption, else `Photo · <day> · <size>` |

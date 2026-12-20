@@ -4233,17 +4233,40 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "Every file and image a member sends is kept in S3 for good, with a Document row and an audit entry that point to it",
-      "status": "To Do",
-      "labels": [],
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
       "arch": [
         "4.1",
         "4.6",
         "13"
       ],
-      "ui": false,
-      "design": "none",
-      "boards": [],
-      "notes": "Its output is shown on Audit and files \u00b7 Browser \u00b7 Files and iPhone audit and activity \u00b7 iPhone \u00b7 Audit and files (drawn for the stories with UI)."
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 · Assets and debts.dc.html",
+          "board": "Browser · A deposit"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Assets and debts.dc.html",
+          "board": "iPhone · A deposit"
+        }
+      ],
+      "notes": "Its output is shown on Audit and files · Browser · Files and iPhone audit and activity · iPhone · Audit and files (drawn for the stories with UI). Design: docs/backend/files-design.md, accepted by Arun on 21 Dec 2026 (\"Accept all\"). Settled: A deposit's sheet has no Files section: add it, board first (decision 1), so the story has UI: the deposit boards gain the Files section every other sheet draws, and MA-450's MIS board draws it with a kept slip. The other nine decisions are the design's section 10.",
+      "code": [
+        "backend/src/mypaisa_agent/domain/documents.py",
+        "backend/src/mypaisa_agent/repositories/documents.py",
+        "backend/src/mypaisa_agent/registry/documents.py",
+        "backend/src/mypaisa_agent/gateways/s3.py",
+        "backend/src/mypaisa_agent/services/documents.py",
+        "backend/src/mypaisa_agent/api/routers/documents.py",
+        "backend/src/mypaisa_agent/api/schemas/documents.py",
+        "backend/src/mypaisa_agent/seed/keep.py"
+      ]
     },
     {
       "key": "MA-149",
