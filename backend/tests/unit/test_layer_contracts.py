@@ -27,7 +27,13 @@ HTTP framework; only the composition roots import it, `api/container.py` and the
 domain, core, the registry, the wealth maths, identity, the seed, the Cognito triggers or any other module of the api
 importing it breaks a rule, and that rule too lists every other top-level package. The container may build a gateway
 that imports boto3 without breaking the api's AWS rule. The two boto3 stubs the gateways use, Cognito's and STS's, are
-named by every rule that names each stub. Each is proved by a planted import."""
+named by every rule that names each stub. Each is proved by a planted import.
+
+The kept files' (MA-148, docs/backend/files-design.md §3): three contracts gain one allowed import each, the
+container's S3 stub (`mypy_boto3_s3`), and in the seed its composition root, `seed/wiring.py`, building S3's file store
+(a gateway, and its stub). Every other module of the seed importing a gateway still breaks the roots rule; the
+documents router, schemas and deps importing the registry or boto3 break theirs; the documents service importing the
+registry, boto3 or a gateway breaks its. Each is proved by a planted import."""
 
 import ast
 import re
@@ -763,7 +769,14 @@ def test_a_gateway_reading_the_domain_ports_core_and_boto3_keeps_every_rule(tree
         "wealth/valuation.py",
         "core/errors.py",
         "identity/__init__.py",
-        "seed/wiring.py",
+        "seed/keep.py",
+        "seed/cli.py",
+        "services/documents.py",
+        "repositories/documents.py",
+        "registry/documents.py",
+        "domain/documents.py",
+        "api/routers/documents.py",
+        "api/schemas/documents.py",
         "api/routers/health.py",
         "api/deps.py",
         "api/app.py",
@@ -821,11 +834,14 @@ def test_a_handler_may_import_a_gateway(tree: Path) -> None:
 
 
 def test_the_roots_rules_only_exception_is_the_container() -> None:
-    """The exception names the container alone, no indirect import is allowed, and the gateways' own rule has none:
-    a widening is caught here."""
+    """The exceptions name the container and, since MA-148, the seed's wiring alone; no indirect import is allowed,
+    and the gateways' own rule has none: a widening is caught here."""
     contracts = tomllib.loads((BACKEND / "pyproject.toml").read_text())["tool"]["importlinter"]["contracts"]
     (roots,) = [c for c in contracts if c["name"] == ROOTS_RULE]
-    assert roots["ignore_imports"] == ["mypaisa_agent.api.container -> mypaisa_agent.gateways.**"]
+    assert roots["ignore_imports"] == [
+        "mypaisa_agent.api.container -> mypaisa_agent.gateways.**",
+        "mypaisa_agent.seed.wiring -> mypaisa_agent.gateways.**",
+    ]
     assert not roots.get("allow_indirect_imports", False)
     (gateways,) = [c for c in contracts if c["name"] == GATEWAYS_RULE]
     assert "ignore_imports" not in gateways
@@ -880,3 +896,51 @@ def test_the_wealth_walk_bites_on_a_planted_import(tree: Path, line: str) -> Non
     assert outside_imports(wealth) == []
     plant(wealth / "valuation.py", line)
     assert len(outside_imports(wealth)) == 1
+
+
+# ---------- the kept files (MA-148) ----------
+
+
+def test_the_seeds_wiring_building_s3s_file_store_keeps_every_rule(tree: Path) -> None:
+    """MA-148: the seed's composition root builds S3's file store for the seed's keep, with its stub."""
+    plant(tree / "src/mypaisa_agent/seed/wiring.py", "from mypaisa_agent.gateways import s3, ssm\nimport mypy_boto3_s3")
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, ROOTS_RULE)
+    assert not broken(done.stdout, WIRING_RULE)
+
+
+def test_the_container_importing_s3s_stub_keeps_the_api_aws_rule(tree: Path) -> None:
+    plant(tree / "src/mypaisa_agent/api/container.py", "from mypy_boto3_s3 import S3Client")
+    done = lint(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not broken(done.stdout, API_AWS_RULE)
+
+
+@pytest.mark.parametrize(
+    ("planted", "line", "rule"),
+    [
+        ("api/routers/documents.py", "from mypaisa_agent.registry import documents", REGISTRY_RULE),
+        ("api/schemas/documents.py", "from mypaisa_agent.registry.documents import DynamoDocuments", REGISTRY_RULE),
+        ("api/routers/documents.py", "import mypy_boto3_s3", API_AWS_RULE),
+        ("api/deps.py", "from mypy_boto3_s3 import S3Client", API_AWS_RULE),
+        ("api/routers/documents.py", "from mypaisa_agent.gateways import s3", ROOTS_RULE),
+        ("services/documents.py", "from mypaisa_agent.registry import documents", ADAPTER_RULE),
+        ("services/documents.py", "import mypy_boto3_s3", BOTO3_RULE),
+        ("services/documents.py", "from mypaisa_agent.gateways import s3", ROOTS_RULE),
+        ("repositories/documents.py", "import boto3", BOTO3_RULE),
+        ("domain/documents.py", "import boto3", BOTO3_RULE),
+        ("seed/keep.py", "import mypy_boto3_s3", WIRING_RULE),
+        ("seed/keep.py", "from mypaisa_agent.gateways import s3", ROOTS_RULE),
+        ("gateways/s3.py", "from mypaisa_agent.services import documents", GATEWAYS_RULE),
+        ("gateways/s3.py", "from mypaisa_agent.registry import documents", GATEWAYS_RULE),
+        ("wealth/asset_sheet.py", "from mypaisa_agent.repositories import documents", WEALTH_RULE),
+        ("registry/documents.py", "from mypaisa_agent.api import deps", "The registry never imports the api or"),
+    ],
+)
+def test_the_kept_files_modules_keep_their_layers(tree: Path, planted: str, line: str, rule: str) -> None:
+    """MA-148: each new module is held by the rules its layer keeps, each proved by a planted import."""
+    plant(tree / "src/mypaisa_agent" / planted, line)
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, rule)

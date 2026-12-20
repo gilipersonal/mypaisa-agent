@@ -99,12 +99,15 @@ class EventsSection(DomainModel):
 
 
 class FileRow(DomainModel):
+    """A kept file on a sheet (MA-148): `id` is its document's, which Open sends; `name` the name it came with."""
+
     name: str
     note: str
+    id: str | None = None
 
 
 class FilesSection(DomainModel):
-    """Empty until MA-80 brings files: `rows` is `()` and `empty` says so."""
+    """A record's kept files, newest first (MA-148); with none, `rows` is `()` and `empty` says so."""
 
     kind: Literal["files"]
     aside: str

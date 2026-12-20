@@ -747,7 +747,9 @@ a screenshot, a CAS statement, a broker export, a spreadsheet) is copied to
 `s3://mypaisa-<env>-documents/<household>/<member>/<yyyy>/<mm>/` before
 anything reads it, whatever happens next, with a `Document` row and an audit
 row of its own; every change made from it carries its `document_id`
-(MA-148). Nothing is deleted after reading: the bucket has no expiry rule,
+(MA-148; built for a file kept with a record, `docs/backend/files-design.md`:
+the bytes first, then the `Document`, its link to the record and the audit
+row in one transaction; the chat's upload is MA-37's). Nothing is deleted after reading: the bucket has no expiry rule,
 and prod's is versioned and protected from destruction. On the Audit screen a
 row made from a file shows its kind, name and size, a thumbnail for an
 image, and Open; a Files view lists every file with the changes it fed
@@ -1107,8 +1109,10 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   `records.changed` (§19.5).
 - **The api's correction route** is `PATCH /v1/records/{id}`, only from an
   admin, for the spec's editable fields (and plan items and saved Projection
-  assumptions, §6) only; every other data route is GET. Adding and deleting
-  have no route: they go through the chat.
+  assumptions, §6) only; every other data route is GET, but one: opening a
+  kept file is `POST /v1/documents/{id}/open`, since it writes the opening's
+  audit row (Arun, 21 Dec 2026, MA-148; `docs/backend/files-design.md`).
+  Adding and deleting have no route: they go through the chat.
 - **Who may change what:** only an admin adds, corrects or deletes, on any
   member's records, and alone saves plan items, a rearrangement's Confirm and
   the Projection's assumptions (§4.5, §6). The owner grants or takes back

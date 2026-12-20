@@ -425,6 +425,9 @@ class EventsSection(Wire):
 
 
 class FileRow(Wire):
+    """A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none."""
+
+    id: str | SkipJsonSchema[None] = None
     name: str
     note: str
 
@@ -795,7 +798,10 @@ def section_out(x: s.SheetSection) -> SheetSection:
             )
         case s.FilesSection():
             return FilesSection(
-                kind=x.kind, aside=x.aside, rows=[FileRow(name=f.name, note=f.note) for f in x.rows], empty=x.empty
+                kind=x.kind,
+                aside=x.aside,
+                rows=[FileRow(id=f.id, name=f.name, note=f.note) for f in x.rows],
+                empty=x.empty,
             )
 
 

@@ -237,6 +237,7 @@ ignore_imports = [
     "mypaisa_agent.api.container -> mypy_boto3_cognito_idp",  # gitleaks:allow (a module name, not a key)
     "mypaisa_agent.api.container -> mypy_boto3_ssm",
     "mypaisa_agent.api.container -> mypy_boto3_sts",
+    "mypaisa_agent.api.container -> mypy_boto3_s3",  # the kept files' S3 clients (MA-148)
 ]
 
 # The wealth maths reads the domain and none of the packages named below (MA-27, MA-388): none of our other layers,
@@ -433,7 +434,8 @@ forbidden_modules = [
 # top-level package, as the seed's and the handlers' rules do; tests/unit/test_layer_contracts.py fails when one is
 # missing, and proves the rule by planted imports. The container's exception names no import until it builds a gateway
 # (wave 0 writes the rule first), so an unmatched one warns here instead of failing; the lead takes the warning off at
-# the join, once the container imports one.
+# the join, once the container imports one. Since MA-148 the seed's composition root, seed/wiring.py, builds S3's file
+# store for the seed's keep, the rule's second exception.
 [[tool.importlinter.contracts]]
 name = "Only the composition roots import the gateways (MA-185)"
 type = "forbidden"
@@ -449,7 +451,10 @@ source_modules = [
     "mypaisa_agent.seed",
 ]
 forbidden_modules = ["mypaisa_agent.gateways"]
-ignore_imports = ["mypaisa_agent.api.container -> mypaisa_agent.gateways.**"]
+ignore_imports = [
+    "mypaisa_agent.api.container -> mypaisa_agent.gateways.**",
+    "mypaisa_agent.seed.wiring -> mypaisa_agent.gateways.**",  # the seed's keep puts a file through S3's (MA-148)
+]
 
 # Inside the seed, only its composition root touches the registry and AWS (MA-110, R1-d1): seed/wiring.py builds the
 # registry's adapters over a boto3 client; the plan, the guards, the run and the command import neither the registry
@@ -479,6 +484,7 @@ ignore_imports = [
     "mypaisa_agent.seed.wiring -> boto3",
     "mypaisa_agent.seed.wiring -> botocore",
     "mypaisa_agent.seed.wiring -> mypy_boto3_dynamodb",
+    "mypaisa_agent.seed.wiring -> mypy_boto3_s3",  # the seed's keep makes S3's client (MA-148)
 ]
 allow_indirect_imports = true
 

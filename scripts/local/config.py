@@ -1,5 +1,6 @@
 """The fixed facts of the local stack. Everything binds to loopback, and every AWS call goes to a stand-in: moto in
-this process, or since MA-387 the containers of `compose.yaml` (DynamoDB Local, ElasticMQ, a moto server)."""
+this process, or since MA-387 the containers of `compose.yaml` (DynamoDB Local, ElasticMQ, a moto server, and since
+MA-148 versitygw for S3)."""
 
 import os
 from dataclasses import dataclass
@@ -11,8 +12,10 @@ from urllib.parse import urlsplit
 HOST = "127.0.0.1"
 API_PORT = 8787  # the port `docs/RESEARCH.md` §8.4 gives the Maestro flows
 MOTO_PORT = 8788
-# Inside `compose.yaml` the app reaches its stand-ins by these service names, and nothing else (MA-387).
-DOCKER_HOSTS = frozenset({"ddb", "sqs", "aws", "otel", "prices"})
+# Inside `compose.yaml` the app reaches its stand-ins by these service names, and nothing else (MA-387; `s3`, MA-148).
+DOCKER_HOSTS = frozenset({"ddb", "sqs", "aws", "s3", "otel", "prices"})
+# versitygw, compose.yaml's `s3` service, on its own port on 127.0.0.1 (MA-148): the laptop's view of the files.
+S3_PORT = 7070
 REGION = "us-east-1"
 TABLE = "mypaisa-local-core"
 # The four buckets Terraform makes (infra/modules/mypaisa/s3.tf), under local names; a test holds the two equal.

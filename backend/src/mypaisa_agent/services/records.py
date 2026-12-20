@@ -39,7 +39,15 @@ liquidity, parent, instrument, opening date, attributes and figure; an event's t
 So an edit made later in the table to a record or an event item (its owners, its date) no longer agrees with its audit
 row. Nothing finds such a disagreement yet: the reconciliation that compares the items with their audit rows is
 Planned (MA-397, the weekly audit-chain walk). The hash chain covers only the audit rows. The chain itself breaks
-only when an audit row is edited. A removed row leaves the next one following nothing."""
+only when an audit row is edited. A removed row leaves the next one following nothing.
+
+**The kept files** (MA-148, docs/backend/files-design.md §3). A file's rows are written here too, each through the unit
+of work with its audit row (`entity: document`, the document's id): keeping it (`create`, its `DOC#` item and its first
+`DOCOF#` link, the row holding the document's fields and the record), keeping it with another record (`link`), and
+opening it (`open`, `via: sheet`, the row holding when its link expires). The bytes are put before any of these, by
+`services/documents.py`; no row ever holds the bytes or a link. The system keeps a file as `migration` for a member
+of its household (the seed's `keep`, MA-148); a member keeps only a file they sent, as the chat will (MA-37), and a
+viewer none. Only a member opens a file, and only one `domain/access.py`'s `can_open` lets them."""
 
 import hashlib
 import json
@@ -54,6 +62,8 @@ from mypaisa_agent.core.errors import (
     ConflictError,
     DoesNotFitKindError,
     DuplicateIdempotencyKeyError,
+    FileNotFoundForReaderError,
+    FilesNotForViewersError,
     ForbiddenError,
     InvalidInputError,
     MemberAlreadyLinkedError,
@@ -63,7 +73,9 @@ from mypaisa_agent.core.errors import (
     OptimisticLockError,
     SystemOnlyError,
 )
-from mypaisa_agent.domain.audit import AuditAction, AuditEntity, AuditEvent, AuthVia
+from mypaisa_agent.domain.access import can_open
+from mypaisa_agent.domain.audit import AuditAction, AuditEntity, AuditEvent, AuthVia, OpenVia
+from mypaisa_agent.domain.documents import Document, DocumentLink
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.identity import CLAIM_FOR, Claim, IdentityLink, Issuer, Passkey, Session, SessionWay
 from mypaisa_agent.domain.kinds import FIGURE, AttrValue, EventType, KindSpec, KindViolation
@@ -703,6 +715,147 @@ class RecordWriteService:
         await self._uow.add_passkey(
             who.portfolio_id, passkey=passkey, webauthn_handle=webauthn_handle, audit=audit, change=change
         )
+
+    # ---------- the kept files (MA-148, docs/backend/files-design.md §3) ----------
+
+    async def _keeper(self, who: Writer, sent_by: str) -> _Author:
+        """Who keeps a file: the system, for a member of its household; or a member, who is not a viewer, for a file
+        they sent themselves."""
+        match who:
+            case SystemActor():
+                if await self._members.get(who.portfolio_id, sent_by) is None:
+                    msg = "The file's sender is not a member of this household."
+                    raise InvalidInputError(msg)
+                return _Author(actor=who.actor_id, system=True)
+            case Principal():
+                member = await self._members.get(who.portfolio_id, who.member_id)
+                if member is None:
+                    msg = "You are not a member of this household."
+                    raise ForbiddenError(msg)
+                if member.role is Role.VIEWER:
+                    msg = "A viewer sends no file."
+                    raise FilesNotForViewersError(msg)
+                if sent_by != member.member_id:
+                    msg = "A member keeps only the files they sent."
+                    raise InvalidInputError(msg)
+                return _Author(actor=member.member_id, system=False)
+            case _:  # a caller outside pyright's reach passed neither: refused, never treated as either
+                msg = "a file is kept by a member or by the system"
+                raise TypeError(msg)
+
+    async def _kept_with(self, who: Writer, document: Document, record_id: str) -> _Author:
+        """The checks every keeping and linking makes: the source rule, who keeps it, where its bytes are, and that
+        the record is the household's."""
+        _check_source(who, document.via)
+        author = await self._keeper(who, document.sent_by)
+        pid = who.portfolio_id
+        if not document.s3_key.startswith(f"{pid}/{document.sent_by}/"):
+            msg = "A file's bytes are kept under its household and its sender."
+            raise InvalidInputError(msg)
+        if await self._records.get(pid, record_id) is None:
+            msg = "There is no such record."
+            raise NotFoundError(msg)
+        return author
+
+    async def keep_document(
+        self, who: Writer, document: Document, record_id: str, idempotency_key: str
+    ) -> DocumentLink:
+        """Keep a file whose bytes are already put: its `DOC#` item, its `DOCOF#` link to `record_id` and one audit
+        row (`create`), in one transaction. A file already kept is a `ConflictError` from the unit of work."""
+        author = await self._kept_with(who, document, record_id)
+        link = DocumentLink.of(document, record_id)
+        audit = AuditEvent(
+            actor=author.actor,
+            via=document.via,
+            action=AuditAction.CREATE,
+            entity=AuditEntity.DOCUMENT,
+            entity_id=document.document_id,
+            after=_kept(document, record_id),
+            document_id=document.document_id,
+        )
+        change = Change(
+            idempotency_key=idempotency_key,
+            request_hash=request_hash("keep_document", document.model_dump_json(), record_id),
+            at=self._clock.now(),
+            result={"document_id": document.document_id, "record_id": record_id},
+        )
+        await self._uow.keep_document(who.portfolio_id, document=document, link=link, audit=audit, change=change)
+        return link
+
+    async def link_document(
+        self, who: Writer, document: Document, record_id: str, idempotency_key: str
+    ) -> DocumentLink:
+        """Keep an already kept file with another record: its `DOCOF#` link and one audit row (`link`). A link that
+        exists is a `ConflictError` from the unit of work."""
+        author = await self._kept_with(who, document, record_id)
+        link = DocumentLink.of(document, record_id)
+        audit = AuditEvent(
+            actor=author.actor,
+            via=document.via,
+            action=AuditAction.LINK,
+            entity=AuditEntity.DOCUMENT,
+            entity_id=document.document_id,
+            after={"record_id": record_id, "name": document.original_name},
+            document_id=document.document_id,
+        )
+        change = Change(
+            idempotency_key=idempotency_key,
+            request_hash=request_hash("link_document", document.document_id, record_id),
+            at=self._clock.now(),
+            result={"document_id": document.document_id, "record_id": record_id},
+        )
+        await self._uow.link_document(who.portfolio_id, link=link, audit=audit, change=change)
+        return link
+
+    async def record_opening(self, who: Principal, document: Document, *, via: OpenVia, expires_at: datetime) -> None:
+        """A member opening a file: its audit row (`open`), holding when the link expires, written before any link is
+        made. Only a member `can_open` lets open it (a viewer is a `FilesNotForViewersError`, anyone else a
+        `FileNotFoundForReaderError`); the system never opens one."""
+        if not isinstance(who, Principal):  # pyright: ignore[reportUnnecessaryIsInstance]
+            msg = "a file is opened by a member"
+            raise TypeError(msg)
+        member = await self._members.get(who.portfolio_id, who.member_id)
+        if member is None:
+            msg = "You are not a member of this household."
+            raise NotAMemberError(msg)
+        if member.role is Role.VIEWER:
+            msg = "A viewer opens no file."
+            raise FilesNotForViewersError(msg)
+        if not can_open(member, document.sent_by):
+            msg = "There is no such file."
+            raise FileNotFoundForReaderError(msg)
+        if expires_at.tzinfo is None or expires_at.utcoffset() is None:
+            msg = "A link's end carries its time zone."
+            raise InvalidInputError(msg)
+        audit = AuditEvent(
+            actor=member.member_id,
+            via=via,
+            action=AuditAction.OPEN,
+            entity=AuditEntity.DOCUMENT,
+            entity_id=document.document_id,
+            after={"expires_at": expires_at.isoformat()},
+            document_id=document.document_id,
+        )
+        change = self._change("open", document.document_id, expires_at.isoformat(), member_id=member.member_id)
+        await self._uow.record_opening(who.portfolio_id, audit=audit, change=change)
+
+
+def _kept(document: Document, record_id: str) -> dict[str, AttrValue]:
+    """A kept file's audit row: the document's fields and the record it is kept with; never its bytes or a link."""
+    after: dict[str, AttrValue] = {
+        "record_id": record_id,
+        "name": document.original_name,
+        "mime": document.mime.value,
+        "size": Decimal(document.size),
+        "sha256": document.sha256,
+        "s3_key": document.s3_key,
+        "sent_by": document.sent_by,
+        "sent_at": document.sent_at.isoformat(),
+        "kind": document.kind.value,
+    }
+    if document.caption is not None:
+        after["caption"] = document.caption
+    return after
 
 
 def owners_text(owners: Sequence[Owner]) -> str:

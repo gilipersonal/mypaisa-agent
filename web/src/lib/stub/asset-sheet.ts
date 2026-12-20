@@ -461,7 +461,9 @@ function depositSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency, 
 				aside: count(events.length, 'event'),
 				rows: events,
 				...(nextQ ? { foot: `Next interest: ${dayLabel(nextQ.day, true)}.` } : {})
-			}
+			},
+			// MA-148 decision 1: a deposit's sheet ends with its Files, empty until a receipt is kept.
+			noFiles('A deposit receipt')
 		] satisfies SheetSection[],
 		atMaturity,
 		now

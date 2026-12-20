@@ -20,7 +20,14 @@ household-v5, `owner` for any other file (`run.py`), so a copy of household-v5 i
 makes one claim link (MA-416, `claim.py`), run through `scripts/seed.sh claim`: exit 2 on a refusal (inside Claude
 Code, from no terminal, a guard, the member, the owner not yet bound), with nothing written; 1 when the table or the
 endpoint is not there, or the write fails. It prints the link once on stdout, with the member's id and when the link
-ends; never the address."""
+ends; never the address.
+
+`python -m mypaisa_agent.seed keep --target local|dev --record ID --file PATH [--member ID] [--caption TEXT] [--table
+NAME] [--portfolio ID]` keeps one file with a record (MA-148, `keep.py`), run through `scripts/seed.sh keep`: exit 2 on
+a refusal (dev from anything but the owner's hand, a guard, the owner's household without his hand, the member), with
+nothing written; 1 when the file cannot be read, is refused (not a photo or a PDF, over 20 MB), the record, table,
+bucket or endpoint is not there, or the write fails. It prints the document's id, its record, its type and its size,
+never the file's name."""
 
 import argparse
 import asyncio
@@ -31,6 +38,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from mypaisa_agent.core.errors import MyPaisaError
+from mypaisa_agent.domain.documents import MAX_BYTES
 from mypaisa_agent.domain.household import SeededFrom
 from mypaisa_agent.domain.rates import CURRENCY_ORDER
 from mypaisa_agent.repositories.system import SystemClock
@@ -45,10 +53,12 @@ from mypaisa_agent.seed.errors import (
     UnreachableError,
 )
 from mypaisa_agent.seed.figures import read_figures
-from mypaisa_agent.seed.guards import SeedTarget, is_checkout_v5, resolve_target
+from mypaisa_agent.seed.guards import SeedTarget, is_checkout_v5, resolve_keep_target, resolve_target
+from mypaisa_agent.seed.keep import KeptFile, keep_file, owners_hand
+from mypaisa_agent.seed.keep import refuse_unless_the_owners_hand as keep_needs_the_owner
 from mypaisa_agent.seed.plan import SeedPlan, build_plan
 from mypaisa_agent.seed.run import SeedReport, seed
-from mypaisa_agent.seed.wiring import connect, connect_claim, empty
+from mypaisa_agent.seed.wiring import connect, connect_claim, connect_keep, empty
 
 LONDON = ZoneInfo("Europe/London")  # the household's day (lesson 58)
 ITEMS = ("household", "rates", "kinds", "members", "records", "events")
@@ -111,9 +121,10 @@ def main(
     claim's test); unset, they are looked at."""
     environ: Mapping[str, str] = os.environ if env is None else env
     args_given = list(sys.argv[1:] if argv is None else argv)
-    if args_given[:1] == ["claim"]:
+    if args_given[:1] in (["claim"], ["keep"]):
         here = sys.stdin.isatty() and sys.stdout.isatty() if interactive is None else interactive
-        return _claim(args_given[1:], environ, interactive=here)
+        run = _claim if args_given[0] == "claim" else _keep
+        return run(args_given[1:], environ, interactive=here)
     try:
         args = _parser().parse_args(argv)
     except SystemExit as e:  # argparse's own exit: 0 for --help, 2 for a usage error
@@ -220,4 +231,71 @@ def _made(made: MadeClaim, table: str) -> str:
     return (
         f"claim link for member {made.member_id} in {table}, single use, until {until} London time. "
         "Open it in their own browser profile; it is shown once:"
+    )
+
+
+# ---------- keeping a file (MA-148) ----------
+
+
+def _keep_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m mypaisa_agent.seed keep",
+        description="Keep one file with a record, as the system (MA-148). Run it through scripts/seed.sh keep.",
+    )
+    parser.add_argument("--target", required=True, help="local (DynamoDB Local and the S3 stand-in) or dev")
+    parser.add_argument("--record", required=True, help="the record's id")
+    parser.add_argument("--file", required=True, type=Path, help="the photo or PDF")
+    parser.add_argument("--member", help="who sent it (default: the household's owner)")
+    parser.add_argument("--caption", help="a few words shown with it on the record's sheet")
+    parser.add_argument("--table", help="local only: a mypaisa-local-* or mypaisa-test-* table")
+    parser.add_argument("--portfolio", default="household", help="the household's id (default: household)")
+    return parser
+
+
+def read_file(file: Path) -> bytes:
+    """The file's bytes, at most one past the cap, so a larger file is refused by the service and never read whole."""
+    with file.open("rb") as handle:
+        return handle.read(MAX_BYTES + 1)
+
+
+def _keep(argv: Sequence[str], environ: Mapping[str, str], *, interactive: bool) -> int:
+    """Keep one file: dev refused before anything is read but from the owner's hand, then the target's guards, then
+    the household and the member; the document's id printed."""
+    try:
+        args = _keep_parser().parse_args(argv)
+        keep_needs_the_owner(args.target, environ, interactive=interactive)
+        target = resolve_keep_target(args.target, table=args.table, portfolio=args.portfolio, env=environ)
+        content = read_file(args.file)
+        ports = connect_keep(target)
+        kept = asyncio.run(
+            keep_file(
+                ports,
+                portfolio_id=target.portfolio,
+                record_id=args.record,
+                content=content,
+                name=args.file.name,
+                member_id=args.member,
+                caption=args.caption,
+                hand=owners_hand(environ, interactive=interactive),
+            )
+        )
+    except SystemExit as e:  # argparse's own exit: 0 for --help, 2 for a usage error
+        return e.code if isinstance(e.code, int) else EXIT_REFUSED
+    except SeedRefusedError as e:
+        _err(f"seed keep: refused: {e}; nothing written")
+        return EXIT_REFUSED
+    except OSError as e:  # the file cannot be read: its name and the OS's words stay out of the output
+        _err(f"seed keep: the file cannot be read ({type(e).__name__}); nothing written")
+        return 1
+    except (NoTableError, UnreachableError, MyPaisaError) as e:
+        _err(f"seed keep: {type(e).__name__}: {e}")
+        return 1
+    _out(_kept(kept, target.table, target.bucket))
+    return 0
+
+
+def _kept(kept: KeptFile, table: str, bucket: str) -> str:
+    return (
+        f"kept document {kept.document_id} with record {kept.record_id} in {table} and {bucket}: "
+        f"{kept.mime}, {kept.size} bytes"
     )

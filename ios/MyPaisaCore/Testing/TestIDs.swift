@@ -147,4 +147,6 @@ public enum TestIDs {
   public static let partsClear = "mp.parts.clear"
   public static let runoffScrub = "mp.runoff.scrub"
   public static let runoffReading = "mp.runoff.reading"
+  // MA-148 Open on a file kept with a record
+  public static let sheetFileOpen = "mp.sheet.file.open"
 }

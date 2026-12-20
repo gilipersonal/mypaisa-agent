@@ -6,16 +6,20 @@
 	// the one way every page does (MA-201, f1): its row opens into the editor, and once saved keeps the audit line; saved
 	// offline, it waits in this browser. A member who is not one sees no pencil and no Update, and a line saying who
 	// can. Update opens the chat on the record, and its Ask is the page head's (MA-80 a1): nothing is created or deleted here.
-	// Its value counts up once as it reveals (MA-390 1c).
+	// Its value counts up once as it reveals (MA-390 1c). A file the api lists opens in a new tab, its opening logged
+	// (MA-148, open-file.ts).
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import CircleX from '@lucide/svelte/icons/circle-x';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import Lock from '@lucide/svelte/icons/lock';
 	import SquarePen from '@lucide/svelte/icons/square-pen';
+	import { openDocument } from '#lib/api/documents.ts';
 	import { correctRecordMutation, wealthKeys } from '#lib/api/queries.ts';
+	import { appSession } from '#lib/auth/session.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import EditFigure from '#lib/components/correct/EditFigure.svelte';
 	import Editor from '#lib/components/correct/Editor.svelte';
@@ -34,6 +38,7 @@
 	import DatedRows from './DatedRows.svelte';
 	import LineChart from './LineChart.svelte';
 	import Money from './Money.svelte';
+	import { fileKey, openFile, opensFile } from './open-file.ts';
 	import { ACTIVITY, AUDIT } from './places.ts';
 	import RecChip from './RecChip.svelte';
 	import RecIcon from './RecIcon.svelte';
@@ -122,6 +127,25 @@
 	const headOf = (fields: readonly string[]) =>
 		fields.map((f) => corrections.head(keyOf(f))).find((h) => h !== 'Saved') ?? 'Saved';
 	const statFields = (stats: readonly Stat[]) => stats.flatMap((s) => (s.edit ? [s.edit.field] : []));
+
+	/** The files being opened, and the line under each that could not be, by document id (MA-148). */
+	let openingFiles = $state<Record<string, boolean>>({});
+	let fileLines = $state<Record<string, string | undefined>>({});
+
+	/** Open on a file the api lists: the tab opens inside this click (open-file.ts), never after an await. A second press
+	 * while it is on its way does nothing; the button stays enabled, so focus stays put. */
+	function openKept(id: string) {
+		if (openingFiles[id]) return;
+		openingFiles = { ...openingFiles, [id]: true };
+		fileLines = { ...fileLines, [id]: undefined };
+		void openFile(id, {
+			openTab: (url, target) => window.open(url, target),
+			ask: (documentId) => openDocument(appSession().api, documentId)
+		}).then((line) => {
+			openingFiles = { ...openingFiles, [id]: false };
+			fileLines = { ...fileLines, [id]: line };
+		});
+	}
 </script>
 
 {#snippet acts(where: 'top' | 'low')}
@@ -369,23 +393,52 @@
 					<span class="mp-foot mp-ink2">{s.aside}</span>
 				</div>
 				{#if s.rows.length > 0}
-					{#each s.rows as f (f.name)}
-						<div class="filerow">
-							<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
-							<div class="rt">
-								<span class="mp-foot mp-w6">{f.name}</span>
-								<span class="mp-foot mp-ink2">{f.note}</span>
+					{#each s.rows as f, j (fileKey(f))}
+						{#if opensFile(f)}
+							{@const id = f.id}
+							{@const line = fileLines[id]}
+							<div class="filerow">
+								<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
+								<div class="rt">
+									<span class="mp-foot mp-w6">{f.name}</span>
+									<span class="mp-foot mp-ink2">{f.note}</span>
+								</div>
+								<button
+									type="button"
+									class="mp-btn mp-btn-plain min-h-11"
+									data-testid={TestIDs.sheetFileOpen}
+									aria-busy={openingFiles[id] === true}
+									aria-describedby={line ? `${uid}-f${String(i)}-${String(j)}` : undefined}
+									onclick={() => {
+										openKept(id);
+									}}
+								>
+									Open<span class="sr-only"> {f.name}</span>
+								</button>
 							</div>
-							<button
-								type="button"
-								class="mp-btn mp-btn-plain"
-								onclick={() => {
-									shell.openChat(`Open ${f.name}`);
-								}}
-							>
-								Open<span class="sr-only"> {f.name}</span>
-							</button>
-						</div>
+							{#if line}
+								<p id="{uid}-f{i}-{j}" class="cx-warn pp" role="alert">
+									<CircleX class="lc" aria-hidden="true" /><span>{line}</span>
+								</p>
+							{/if}
+						{:else}
+							<div class="filerow">
+								<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
+								<div class="rt">
+									<span class="mp-foot mp-w6">{f.name}</span>
+									<span class="mp-foot mp-ink2">{f.note}</span>
+								</div>
+								<button
+									type="button"
+									class="mp-btn mp-btn-plain"
+									onclick={() => {
+										shell.openChat(`Open ${f.name}`);
+									}}
+								>
+									Open<span class="sr-only"> {f.name}</span>
+								</button>
+							</div>
+						{/if}
 					{/each}
 					<p class="ftn mp-foot mp-ink2 pp">
 						<Lock class="lc" aria-hidden="true" /><span>

@@ -225,6 +225,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/documents/{document_id}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open a kept file: its audit row is written, then a link that works for five minutes */
+        post: operations["open_document_v1_documents__document_id__open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -918,8 +935,13 @@ export interface components {
             /** Pre */
             pre?: string;
         };
-        /** FileRow */
+        /**
+         * FileRow
+         * @description A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none.
+         */
         FileRow: {
+            /** Id */
+            id?: string;
             /** Name */
             name: string;
             /** Note */
@@ -1264,6 +1286,8 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** @enum {string} */
+        MimeOut: "image/jpeg" | "image/png" | "image/webp" | "image/heic" | "application/pdf";
         /** NoMatch */
         NoMatch: {
             /** Line */
@@ -1283,6 +1307,34 @@ export interface components {
         NonceOut: {
             /** Nonce */
             nonce: string;
+        };
+        /**
+         * OpenIn
+         * @description Where the file is opened from: a record's sheet (the Audit screen's Files view is MA-149's). A field it does
+         *     not know is refused.
+         */
+        OpenIn: {
+            /**
+             * From
+             * @constant
+             */
+            from: "sheet";
+        };
+        /**
+         * OpenOut
+         * @description The file's link, which works until `expiresAt` (five minutes), and its name and type.
+         */
+        OpenOut: {
+            /**
+             * Expiresat
+             * Format: date-time
+             */
+            expiresAt: string;
+            mime: components["schemas"]["MimeOut"];
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
         };
         /**
          * Overview
@@ -2851,6 +2903,77 @@ export interface operations {
                 };
             };
             /** @description No rates are stored (no_rates), no settings are (no_settings), or a record cannot be read (record_unreadable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    open_document_v1_documents__document_id__open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The kept file's id, as its sheet's file row names it */
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenOut"];
+                };
+            };
+            /** @description No member is signed in (unauthenticated), or the session ended */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not from MyPaisa's own page (origin_refused), not one of the household's members (not_a_member), or a viewer, who opens no file (not_for_viewers) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such file, or one the member may not open: the same answer for each (file_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not sent as application/json (unsupported_media) */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No file store is set up here (files_unavailable) */
             503: {
                 headers: {
                     [name: string]: unknown;

@@ -18,8 +18,8 @@ scripts/local/stack.sh check
 corepack pnpm@12.16.1 --dir web dev
 ```
 
-`up` builds and starts every service of `compose.yaml` in stub mode, and waits for `ddb` and `api` to be healthy (the
-only two with health checks) and for the others to have started. `check` reads only: it proves each service answers and runs the
+`up` builds and starts every service of `compose.yaml` in stub mode, and waits for `ddb`, `s3` and `api` to be healthy
+(the only three with health checks) and for the others to have started. `check` reads only: it proves each service answers and runs the
 chat journey, matched to its own message, through them, and it refuses while the owner's database is up. The web app
 proxies `/v1` to the `api` container. Every port binds to 127.0.0.1 alone, every image is pinned by digest, and no
 service holds a credential: every client sends a dummy key pair to a loopback endpoint, or inside the network a
@@ -30,16 +30,17 @@ for an hour (below).
 | --- | --- | --- |
 | `ddb` | 8000 | AWS's own DynamoDB Local, its data in a named volume; the table `mypaisa-local-core`, in Terraform's shape (held equal by `backend/tests/local/test_table_definition.py`) |
 | `sqs` | 9324 | ElasticMQ: the FIFO queues and their dead-letter queues, written by hand in `docker/elasticmq.conf` after ARCHITECTURE §19.3 and held equal to `config.py` by a test (Terraform makes no queue yet); lost on `down` |
-| `aws` | 5000 | a moto server for S3, SNS and SSM, with the four buckets Terraform makes (documents, exports, imports, site); lost on `down` |
+| `aws` | 5000 | a moto server for SNS and SSM; lost on `down` |
+| `s3` | 7070 | versitygw (MA-148) for S3, with the four buckets Terraform makes (documents, exports, imports, site), its files in a named volume beside the database's |
 | `otel` | 4317, 4318 | the OpenTelemetry Collector, up and accepting OTLP, passing traces to Jaeger (`docker/otel-collector.yaml`); nothing sends it spans until MA-266 wires OpenTelemetry into the app |
 | `jaeger` | 16686 | the traces: http://127.0.0.1:16686 |
 | `prices` | 8089 | WireMock (`docker/prices/mappings`): only a `/ping` mapping today; Twelve Data's and the ECB's recordings come with H3's price story |
 | `api` | 8787 | this folder's local app on the backend's locked dependencies (`docker/api.Dockerfile`) |
 | `stream` | 8790 | the shipped `stream` image itself, under `stack.sh up --images` |
 
-The commands are `stack.sh up | auth | claim | down | reset | seed | check | ps | logs`. `down` stops it and keeps
-DynamoDB Local's data; S3's and the queues' data last until `down`. `reset` empties a database; `ps` and `logs
-[service]` show it.
+The commands are `stack.sh up | auth | claim | keep | down | reset | seed | check | ps | logs`. `down` stops it and keeps
+DynamoDB Local's data and the files; the queues' data last until `down`. `reset` empties a database (and household-v5's
+files with it; below, "Files on the laptop"); `ps` and `logs [service]` show it.
 
 **Two databases.** `up` serves household-v5's database (the volume `mypaisa-local-ddb-v5`), which agents, tests and CI
 use; it refuses while the owner's database is up, so it never takes his place. `up --owner` serves the owner's own
@@ -47,6 +48,42 @@ use; it refuses while the owner's database is up, so it never takes his place. `
 sign-in. `seed --owner` fills it from his git-ignored `.local/household-local.json`: his alone, never in the repo or
 AWS. `--owner` needs an interactive terminal and is refused inside Claude Code and its agents; `seed --owner` refuses
 unless the owner's volume is up, and plain `seed` refuses while it is.
+
+## Files on the laptop (MA-148)
+
+S3 on the laptop is versitygw (`compose.yaml`'s `s3`, Apache-2.0, the official image pinned by digest; MinIO has had no
+official image since October 2025), on 127.0.0.1:7070 alone, with the dummy root pair every client sends. Its POSIX
+backend keeps each bucket as a folder in a named volume beside the database's, chosen as the database's is:
+
+| Database | Its volume | Its files' volume |
+| --- | --- | --- |
+| household-v5's | `mypaisa-local-ddb-v5` | `mypaisa-local-s3-v5` |
+| the owner's | `mypaisa-local-ddb-owner` | `mypaisa-local-s3-owner` |
+
+So **a file kept on the laptop survives `down` and `up`**, as the database does. The api makes the four buckets on
+start (`aws.py`'s `connect_services`), reaches versitygw as `http://s3:7070` inside the network, and signs a file's
+five-minute link for `http://127.0.0.1:7070`, the address the browser opens it at. moto stays, for SNS and SSM alone.
+
+```bash
+scripts/local/stack.sh keep <record-id> <file> --caption "the deposit slip"
+```
+
+`keep` keeps one file on one record of household-v5's database: it runs `scripts/seed.sh keep local`, the same keep the
+chat will use (the file checked and put in S3 first, then its Document, its link to the record and its audit row), with
+DynamoDB Local and versitygw at their 127.0.0.1 addresses. `--member <id>` names who sent it. It needs household-v5's
+database and its files up and the owner's database down; agents and tests use it with made-up images only. It never
+prints the file's name or content, not even in a refusal.
+
+`keep --owner` keeps a file on the owner's own database: his alone, from his own interactive terminal, refused inside
+Claude Code and its agents, and only while his database is up.
+
+**Emptying:** `reset` empties household-v5's database and its files together. `reset --owner` empties the owner's
+database alone and keeps his files (his decision 5, 21 Dec 2026); only `reset --owner --files`, his alone from his own
+interactive terminal, empties his files too. `--files` without `--owner` is refused: plain `reset` already empties
+household-v5's files.
+
+**A stack started before MA-148** has no `s3` service: `stack.sh up` again (or `up --owner`) starts it, and its api's
+S3 moves from moto to versitygw. moto's buckets held nothing that lasted, so nothing is lost.
 
 ## Live mode (MA-448)
 
@@ -270,7 +307,7 @@ waits for the iOS sign-in of MA-168.
 
 | Piece | Here | Real one |
 | --- | --- | --- |
-| DynamoDB, S3, SQS | DynamoDB Local, moto and ElasticMQ in Docker (or moto in process), `mypaisa-local-*` names | Terraform, MA-26 |
+| DynamoDB, S3, SQS | DynamoDB Local, versitygw (MA-148) and ElasticMQ in Docker (or moto in process), `mypaisa-local-*` names | Terraform, MA-26 |
 | Sign-in | Stub mode: `POST /v1/auth/local`, a real session (a `SESSION#` item, `way: stub`) for a member of household-v5, and the chat's stand-ins' token; Cognito mode: the real sign-in against `mypaisa-local-users` (MA-417) | Cognito and the api's own session (MA-75, MA-185) |
 | Chat api | `POST /v1/chat/messages`: `202`, then `updates.fifo` | MA-31 |
 | The stream | `GET /v1/stream`, §19.5's wire | MA-30, after the spike MA-195 |

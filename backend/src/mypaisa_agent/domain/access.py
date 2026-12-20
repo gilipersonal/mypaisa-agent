@@ -11,7 +11,11 @@ which records a reader may see at all. The household's totals come with MA-388.
 
 The tabs a reader has on Home (§4.5, Views; MA-388): the household's owner or an admin has a tab for every member who is
 not a viewer; a member has their own, then one for each other non-viewer who shares detail; a viewer one for each
-non-viewer who shares detail. Viewers never have a tab. The household view is everyone's, and is no tab."""
+non-viewer who shares detail. Viewers never have a tab. The household view is everyone's, and is no tab.
+
+Who opens a kept file (§4.5, §4.6; MA-148, docs/backend/files-design.md §1 item 4): the household's owner or an admin
+any file, a member only the files they sent, a viewer none (`can_open`). A file the reader may not open is not listed
+on a sheet, and opening it is answered as if it did not exist."""
 
 from collections.abc import Iterable, Sequence
 
@@ -45,3 +49,10 @@ def tabs(reader: Member, members: Sequence[Member]) -> tuple[str, ...]:
         return reader.role is not Role.VIEWER and member.member_id == reader.member_id
 
     return tuple(m.member_id for m in members if has_tab(m))
+
+
+def can_open(reader: Member, sent_by: str) -> bool:
+    """Whether `reader` may open a file `sent_by` sent: the owner or an admin any, a member their own, a viewer none."""
+    if reader.sees_everything:
+        return True
+    return reader.role is Role.MEMBER and reader.member_id == sent_by

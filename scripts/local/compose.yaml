@@ -1,6 +1,6 @@
 # The local stack in Docker (MA-387, ARCHITECTURE §17.1). Run it through scripts/local/stack.sh, not directly: the
-# script picks the database volume (household-v5 by default; the owner's own only with --owner, which an agent never
-# runs) and waits for every service to be healthy.
+# script picks the database volume and the files volume beside it (household-v5's by default; the owner's own only with
+# --owner, which an agent never runs) and waits for every service to be healthy.
 #
 # Every image is pinned by digest; every published port binds to 127.0.0.1 alone; no service holds a credential (the
 # clients send a dummy pair), but the api in Cognito mode, which gets the local api role's for an hour (MA-417). Inside
@@ -33,10 +33,37 @@ services:
       - "127.0.0.1:9324:9324"
 
   aws:
-    # A moto server for S3, SNS and SSM, which have no AWS local image. Its data lasts until the container stops.
+    # A moto server for SNS and SSM, which have no AWS local image. Its data lasts until the container stops. S3 is the
+    # `s3` service's since MA-148: moto lost every file on a restart.
     image: motoserver/moto@sha256:9d6a02f85c40484818cece7a5f54cb27ca4a5eabcfe395c8da1462dcd4997219
     ports:
       - "127.0.0.1:5000:5000"
+
+  s3:
+    # versitygw v1.12.0 (Apache-2.0, the official image) for S3, its files on a named volume, so a kept file outlasts
+    # `down` and `up` (MA-148, docs/backend/files-design.md §6, decision 10). The POSIX backend keeps each bucket as a
+    # folder of /data and its metadata (checksums included) in extended attributes. The root pair is the dummy one
+    # every client of the stack sends (scripts/local/aws.py's KEY), never a credential. The api makes the four buckets
+    # on start, as it made them in moto (aws.py's connect_services, config.py's BUCKETS).
+    image: versity/versitygw@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+    environment:
+      ROOT_ACCESS_KEY_ID: local
+      ROOT_SECRET_ACCESS_KEY: local
+      VGW_REGION: us-east-1
+      VGW_PORT: ":7070"
+      VGW_HEALTH: /health
+      VGW_BACKEND: posix
+      VGW_BACKEND_ARG: /data
+    volumes:
+      - s3-data:/data
+    ports:
+      - "127.0.0.1:7070:7070"
+    healthcheck:
+      # The image is Alpine, so busybox's wget is there; the health path answers before any signature is checked.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7070/health"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
 
   jaeger:
     # Jaeger shows the traces the collector sends it: http://127.0.0.1:16686
@@ -73,7 +100,11 @@ services:
     environment:
       MYPAISA_DYNAMODB_ENDPOINT: http://ddb:8000
       MYPAISA_SQS_ENDPOINT: http://sqs:9324
-      MYPAISA_S3_ENDPOINT: http://aws:5000
+      # The files (MA-148): the api reaches versitygw by its service name, and signs a file's five-minute link for the
+      # address the browser uses, 127.0.0.1:7070, since the signature covers the host.
+      MYPAISA_S3_ENDPOINT: http://s3:7070
+      MYPAISA_S3_LINK_ENDPOINT: http://127.0.0.1:7070
+      MYPAISA_DOCUMENTS_BUCKET_NAME: mypaisa-local-documents
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel:4318
       OTEL_SERVICE_NAME: mypaisa-local-api
       # Home's day (MA-388): YYYY-MM-DD pins it (the stub's is 2026-12-02); empty, the system clock's.
@@ -96,6 +127,7 @@ services:
       ddb: { condition: service_healthy }
       sqs: { condition: service_started }
       aws: { condition: service_started }
+      s3: { condition: service_healthy }
       otel: { condition: service_started }
     healthcheck:
       test: ["CMD", "/app/backend/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/v1/health', timeout=2)"]
@@ -122,3 +154,7 @@ volumes:
   ddb-data:
     # household-v5 by default; the owner's own figures only under `stack.sh up --owner` (MYPAISA_DB_VOLUME).
     name: ${MYPAISA_DB_VOLUME:-mypaisa-local-ddb-v5}
+  s3-data:
+    # The files beside each database (MA-148): household-v5's by default, the owner's own only under
+    # `stack.sh up --owner` (MYPAISA_S3_VOLUME, chosen with MYPAISA_DB_VOLUME).
+    name: ${MYPAISA_S3_VOLUME:-mypaisa-local-s3-v5}

@@ -17,7 +17,11 @@ command's exit 2. They read the environment they are given and the file system's
   (`CLAUDECODE` or `CLAUDE_CODE_ENTRYPOINT` set), as `stack.sh`'s `--owner` is; a dry run, which `seed.sh` never
   makes, reads household-v5 alone. `seed.sh` takes it only from an interactive terminal.
 - **Replace** (MA-431): emptying the table before the load is dev's alone, and the owner's alone: refused for local,
-  under Claude Code and its agents, and in a dry run, whichever file is loaded."""
+  under Claude Code and its agents, and in a dry run, whichever file is loaded.
+- **Keep** (MA-148, `keep.py`): a file kept with a record, through the same targets' guards, and the file store's: on
+  local the S3 stand-in at `MYPAISA_S3_ENDPOINT` on loopback and a `mypaisa-local-*` bucket
+  (`MYPAISA_DOCUMENTS_BUCKET_NAME`); on dev AWS's own S3, no S3 endpoint set, and the bucket `mypaisa-dev-documents`
+  and no other. Whose hand may keep one is `keep.py`'s."""
 
 import ipaddress
 import re
@@ -147,4 +151,99 @@ def _dev(*, file: Path, table: str | None, portfolio: str, env: Mapping[str, str
         raise SeedRefusedError(msg)
     return SeedTarget(
         target="dev", table=DEV_TABLE, endpoint=None, region=REGION, portfolio=portfolio, file=file, replace=replace
+    )
+
+
+# ---------- keep (MA-148) ----------
+
+LOCAL_BUCKETS = re.compile(r"mypaisa-local-[a-z0-9-]{1,48}")
+DEV_BUCKET = "mypaisa-dev-documents"
+S3_ENDPOINT_VARIABLES = ("MYPAISA_S3_ENDPOINT", "AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_S3")
+
+
+@dataclass(frozen=True, slots=True)
+class KeepTarget:
+    """Where one keep writes: the table, as a seed's, and the file store's endpoint and bucket. Read by
+    `wiring.connect_keep`."""
+
+    target: Target
+    table: str
+    endpoint: str | None
+    region: str
+    portfolio: str
+    s3_endpoint: str | None
+    bucket: str
+
+
+def resolve_keep_target(target: str, *, table: str | None, portfolio: str, env: Mapping[str, str]) -> KeepTarget:
+    """The keep's target, by the seed's own guards and the file store's, or a `SeedRefusedError` naming the one that
+    refused it. Nothing is read or written before it."""
+    environment = env.get("MYPAISA_ENVIRONMENT", "local")
+    if target == "prod" or environment == "prod" or "prod" in (table or ""):
+        msg = "prod is never written from here: its files come only through the app (aws-changes)"
+        raise SeedRefusedError(msg)
+    if target not in {"local", "dev"}:
+        msg = "--target is local or dev"
+        raise SeedRefusedError(msg)
+    if environment != target:
+        msg = f"MYPAISA_ENVIRONMENT is not {target}"
+        raise SeedRefusedError(msg)
+    if PORTFOLIO.fullmatch(portfolio) is None:
+        msg = "--portfolio is an id of 1 to 96 printable characters, no space and no '#'"
+        raise SeedRefusedError(msg)
+    if env.get("MYPAISA_SEED_ENTRY") != ENTRY:
+        msg = "keep a file through scripts/seed.sh keep local|dev"
+        raise SeedRefusedError(msg)
+    bucket = env.get("MYPAISA_DOCUMENTS_BUCKET_NAME")
+    if target == "local":
+        return _keep_local(table=table, portfolio=portfolio, env=env, bucket=bucket)
+    return _keep_dev(table=table, portfolio=portfolio, env=env, bucket=bucket)
+
+
+def _keep_local(*, table: str | None, portfolio: str, env: Mapping[str, str], bucket: str | None) -> KeepTarget:
+    endpoint = env.get("MYPAISA_DYNAMODB_ENDPOINT")
+    if endpoint is None or not is_loopback(endpoint):
+        msg = "local writes only to DynamoDB Local on this machine: MYPAISA_DYNAMODB_ENDPOINT is its address"
+        raise SeedRefusedError(msg)
+    s3 = env.get("MYPAISA_S3_ENDPOINT")
+    if s3 is None or not is_loopback(s3):
+        msg = "local keeps files only in the S3 stand-in on this machine: MYPAISA_S3_ENDPOINT is its address"
+        raise SeedRefusedError(msg)
+    name = table or LOCAL_TABLE
+    if LOCAL_TABLES.fullmatch(name) is None:
+        msg = "a local table is mypaisa-local-* or mypaisa-test-*"
+        raise SeedRefusedError(msg)
+    if bucket is None or LOCAL_BUCKETS.fullmatch(bucket) is None:
+        msg = "local keeps files in a mypaisa-local-* bucket: MYPAISA_DOCUMENTS_BUCKET_NAME names it"
+        raise SeedRefusedError(msg)
+    return KeepTarget(
+        target="local",
+        table=name,
+        endpoint=endpoint,
+        region=REGION,
+        portfolio=portfolio,
+        s3_endpoint=s3,
+        bucket=bucket,
+    )
+
+
+def _keep_dev(*, table: str | None, portfolio: str, env: Mapping[str, str], bucket: str | None) -> KeepTarget:
+    for name in (*ENDPOINT_VARIABLES, *S3_ENDPOINT_VARIABLES):
+        if name in env:
+            msg = f"dev writes to AWS's own DynamoDB and S3: unset {name}"
+            raise SeedRefusedError(msg)
+    if table is not None:
+        msg = f"dev's table is {DEV_TABLE}, and --table is refused"
+        raise SeedRefusedError(msg)
+    if bucket is not None and bucket != DEV_BUCKET:
+        msg = f"dev's files are kept in {DEV_BUCKET} and no other bucket"
+        raise SeedRefusedError(msg)
+    return KeepTarget(
+        target="dev",
+        table=DEV_TABLE,
+        endpoint=None,
+        region=REGION,
+        portfolio=portfolio,
+        s3_endpoint=None,
+        bucket=DEV_BUCKET,
     )

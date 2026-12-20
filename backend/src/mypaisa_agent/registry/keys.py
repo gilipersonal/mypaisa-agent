@@ -22,7 +22,11 @@ each under its own key, because each is found by what the browser or the provide
 the purpose, `SESSION#<sha256(S)>` / `SESSION` and `CLAIM#<sha256(T)>` / `CLAIM`. A hash in a key is 64 lowercase hex
 characters, never the secret itself; no email is ever a key. A member's passkeys are also listed in the household's
 own partition, `PASSKEYOF#<member>#<credential hash>` (MA-185), so `of_member` is one Query and never a Scan; no other
-prefix begins with `PASSKEYOF`."""
+prefix begins with `PASSKEYOF`.
+
+A kept file (MA-148, docs/backend/files-design.md §3) is `DOC#<document_id>`, and each record it is kept with lists it
+as `DOCOF#<record_id>#<sent at>#<document_id>`, so a record's files are one Query in the order they were sent, and no
+index is added (§4.1). `begins_with(sk, "DOC#")` never reads a `DOCOF#` item: their fourth characters differ."""
 
 import re
 from datetime import UTC, date, datetime
@@ -69,6 +73,8 @@ CLAIM_SK = "CLAIM"
 # The partitions a household's change may write beside its own (registry/uow.py): never another PORTFOLIO#.
 OUTSIDE_PARTITIONS = (IDENTITY, PASSKEY, SESSION, CLAIM)
 PASSKEY_OF = "PASSKEYOF#"  # a member's passkeys, listed in the household's partition (MA-185)
+DOC = "DOC#"  # a kept file (MA-148)
+DOC_OF = "DOCOF#"  # a record's kept files, by when each was sent (MA-148)
 
 _TS_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"  # always 27 characters, so AUDIT# keys sort by time
 
@@ -203,6 +209,19 @@ def parse_passkey_of_sk(sk: str) -> str:
     """The credential hash a `PASSKEYOF#` item lists."""
     _, hashed = _two_parts(_after(sk, PASSKEY_OF, "passkey list"), "passkey list")
     return check_hash(hashed, "credential hash")
+
+
+def doc_sk(document_id: str) -> str:
+    return DOC + check_id(document_id, "document id")
+
+
+def doc_of_prefix(record_id: str) -> str:
+    """The sk prefix of one record's kept files, for a Query."""
+    return DOC_OF + check_id(record_id, "record id") + SEP
+
+
+def doc_of_sk(record_id: str, sent_at: datetime, document_id: str) -> str:
+    return doc_of_prefix(record_id) + _timestamp(sent_at) + SEP + check_id(document_id, "document id")
 
 
 def portfolio_pk(portfolio_id: str) -> str:

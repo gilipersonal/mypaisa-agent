@@ -150,7 +150,9 @@ export const TestIDs = {
 	partsOpen: 'mp.parts.open',
 	partsClear: 'mp.parts.clear',
 	runoffScrub: 'mp.runoff.scrub',
-	runoffReading: 'mp.runoff.reading'
+	runoffReading: 'mp.runoff.reading',
+	// MA-148 Open on a file kept with a record
+	sheetFileOpen: 'mp.sheet.file.open'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

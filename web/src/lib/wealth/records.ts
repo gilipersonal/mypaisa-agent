@@ -502,7 +502,16 @@ export type SheetSection =
 			note: string;
 	  }
 	| { kind: 'events'; title: string; aside: string; rows: DatedRow[]; link?: string; foot?: string }
-	| { kind: 'files'; aside: string; rows: { name: string; note: string }[]; empty?: string };
+	| { kind: 'files'; aside: string; rows: FileRow[]; empty?: string };
+
+/** A file kept with the record (MA-148): its name and note, and, once the api lists it, the document's `id`, which Open
+ * asks the api to open (null when the api writes none, as the backend's model may). A row with no `id` opens the chat
+ * on the file, as before. */
+export interface FileRow {
+	id?: string | null;
+	name: string;
+	note: string;
+}
 
 /** What the sheet says once a correction is kept: the audit row's line and what follows, with the way to it. */
 export interface SavedNote extends Saved {

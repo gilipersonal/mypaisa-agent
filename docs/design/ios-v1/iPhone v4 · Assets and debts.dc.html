@@ -575,8 +575,9 @@ const ev = card('Events', '3 events', [list([
 { hasI: true, i: 'add_card', name: 'Interest added · Wed 10 Jun 2026', sub: 'first quarter', a: V('+' + inr(fdQ[1][1] - fdQ[0][1]), priv), b: V(inr(fdQ[1][1]), priv) },
 { hasI: true, i: 'flag', name: 'Opened · Tue 10 Mar 2026', sub: 'for 3 years at 7.1%', a: V(inr(500000), priv) }
 ]), F('Next interest: Thu 10 Dec 2026.', 'event_upcoming')]);
-if (o.phase === 'end') return { title: 'Fixed deposit · SBI', meta: '', cols: [[out, mat, terms, ev]], end: true, bottom: true };
-return { title: 'Fixed deposit · SBI', meta: 'India · Arun’s · locked until Sat 10 Mar 2029 · rupees first, pounds beside at ' + RATE, cols: [[top, out], [mat, terms, ev]] };
+const docs = card('Files', 'none yet', [P('', 'No files yet. A deposit receipt sent in the chat is kept with this record, and opens from here.'), F('A file opens with a link that works for five minutes, and the opening is logged.', 'lock')]);
+if (o.phase === 'end') return { title: 'Fixed deposit · SBI', meta: '', cols: [[out, mat, terms, ev, docs]], end: true, bottom: true };
+return { title: 'Fixed deposit · SBI', meta: 'India · Arun’s · locked until Sat 10 Mar 2029 · rupees first, pounds beside at ' + RATE, cols: [[top, out], [mat, terms, ev, docs]] };
 };
 
 /* Home, Reading: the valuation corrected in place, £415,000 → £428,000 */

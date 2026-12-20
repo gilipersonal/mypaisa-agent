@@ -114,7 +114,7 @@ class Report:
 def check_aws(report: Report, dynamodb) -> None:  # noqa: ANN001 - boto3's client
     """The table, queues and buckets, looked up and never made; and the one scratch key."""
     sqs = aws.client("sqs", f"{HOST}:9324")
-    s3 = aws.client("s3", f"{HOST}:5000")
+    s3 = aws.client("s3", f"{HOST}:{config.S3_PORT}")  # versitygw, the `s3` service (MA-148); moto keeps SNS and SSM
     name = "ddb: the table in Terraform's shape"
     table = report.read(name, lambda: dynamodb.describe_table(TableName=config.TABLE)["Table"])
     if table is not None:
@@ -130,7 +130,7 @@ def check_aws(report: Report, dynamodb) -> None:  # noqa: ANN001 - boto3's clien
         if report.read(name, lambda q=queue: sqs.get_queue_url(QueueName=q)) is not None:
             report.ok(name, passed=True)
     for bucket in config.BUCKETS:
-        name = f"aws: the {bucket} bucket"
+        name = f"s3: the {bucket} bucket"
         if report.read(name, lambda b=bucket: s3.head_bucket(Bucket=b)) is not None:
             report.ok(name, passed=True)
 

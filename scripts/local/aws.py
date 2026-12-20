@@ -3,7 +3,8 @@
 endpoint (or, inside `compose.yaml`, a stand-in's service name).
 
 Two ways to run (MA-387): moto in this process, one endpoint for all three (`start_moto`, then `connect`); or the
-containers of `compose.yaml`, one endpoint each (`connect_services`): DynamoDB Local, ElasticMQ and a moto server.
+containers of `compose.yaml`, one endpoint each (`connect_services`): DynamoDB Local, ElasticMQ and, for S3, versitygw
+on a volume since MA-148 (a moto server before it, which lost every file on a restart).
 Either way the table, bucket and queues are made only if missing, so a database kept in a Docker volume survives a
 restart with its data."""
 

@@ -15,8 +15,16 @@ What they hold is checked here, so a mistake stops the process at start rather t
   planted test 5's settings half (§6.6).
 - `local_auth` is the laptop's sign-in mode (§6.1): `stub` for tests and agents, `cognito` for people. It is refused
   unless `environment` is local, and `stub` is refused beside any Cognito setting (§6.4, item 4).
+
+The kept files' store (MA-148, docs/backend/files-design.md §3) is named by `documents_bucket_name`, a
+`mypaisa-<environment>-*` bucket; with none, nothing is kept or opened here (503 `files_unavailable`), whatever else
+is set. On the laptop alone, `s3_endpoint` names the S3 stand-in the api writes to (the compose network's host, so not
+loopback) and `s3_link_endpoint` the same store as the browser reaches it, on loopback, since a link's signature
+covers its host. The laptop never builds a client for AWS's own S3: a bucket named there needs both endpoints; an
+endpoint anywhere but the laptop is refused. Each is optional, so an app with none still starts.
 """
 
+import ipaddress
 import re
 from functools import lru_cache
 from typing import Final, Literal, Self
@@ -42,6 +50,36 @@ _CLIENT_ID: Final = re.compile(r"[0-9A-Za-z]{1,128}")
 _BROKER_PARAM: Final = re.compile(r"/mypaisa-agent/(dev|prod)/auth/[a-z_]{1,64}")
 _KEYS_UNDER: Final = {"local": "dev", "dev": "dev", "prod": "prod"}
 MAX_COOKIE_DAYS: Final = 400  # browsers cap a cookie's Max-Age at 400 days
+_BUCKET: Final = re.compile(r"[a-z0-9][a-z0-9-]{1,61}[a-z0-9]")  # an S3 bucket's name, without dots
+
+
+def is_loopback(endpoint: str) -> bool:
+    """An http(s) endpoint on this machine: `localhost`, or an address that is loopback."""
+    parts = urlsplit(endpoint)
+    host = parts.hostname
+    if parts.scheme not in {"http", "https"} or host is None:
+        return False
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def is_endpoint(endpoint: str) -> bool:
+    """An http(s) URL with a host and nothing after it but a port."""
+    parts = urlsplit(endpoint)
+    try:
+        _ = parts.port
+    except ValueError:
+        return False
+    return (
+        parts.scheme in {"http", "https"}
+        and bool(parts.hostname)
+        and parts.path in {"", "/"}
+        and not (parts.query or parts.fragment or parts.username or parts.password)
+    )
 
 
 def origin_host(origin: str, *, plain_http: bool) -> str:
@@ -91,6 +129,11 @@ class Settings(BaseSettings):
     session_idle_days: int = Field(default=7, ge=1, le=MAX_COOKIE_DAYS)  # since last seen (OQ-9)
     local_auth: LocalAuth | None = None  # the laptop's mode (§6.1); None everywhere else
 
+    # The kept files (MA-148). A bucket's name, and on the laptop alone the S3 stand-in's two addresses: no secret.
+    documents_bucket_name: str | None = None
+    s3_endpoint: str | None = None  # the laptop's S3 stand-in, as the api reaches it
+    s3_link_endpoint: str | None = None  # the same, as the browser reaches it: loopback
+
     @field_validator("google_web_client_id")
     @classmethod
     def _google_client(cls, client_id: str | None) -> str | None:
@@ -128,7 +171,36 @@ class Settings(BaseSettings):
                 msg = f"the broker key's parameter is /mypaisa-agent/{_KEYS_UNDER[self.environment]}/auth/<name>"
                 raise ValueError(msg)
         self._check_local_auth(local=local)
+        self._check_files(local=local)
         return self
+
+    def _check_files(self, *, local: bool) -> None:
+        """The kept files' settings (MA-148): a bucket of this environment's; endpoints on the laptop alone, the
+        link's on loopback; and a bucket on the laptop only with both endpoints, so no client there reaches AWS's S3."""
+        bucket = self.documents_bucket_name
+        if bucket is not None and (
+            not _BUCKET.fullmatch(bucket) or not bucket.startswith(f"mypaisa-{self.environment}-")
+        ):
+            msg = f"the documents bucket is a mypaisa-{self.environment}-* bucket"
+            raise ValueError(msg)
+        for name, endpoint in (("s3_endpoint", self.s3_endpoint), ("s3_link_endpoint", self.s3_link_endpoint)):
+            if endpoint is None:
+                continue
+            if not local:
+                msg = f"{name} is the laptop's S3 stand-in: only where environment is local"
+                raise ValueError(msg)
+            if not is_endpoint(endpoint):
+                msg = f"{name} is an http(s) address with a host, and no path"
+                raise ValueError(msg)
+        if self.s3_link_endpoint is not None and not is_loopback(self.s3_link_endpoint):
+            msg = "s3_link_endpoint is on this machine (localhost or a loopback address): the browser opens it"
+            raise ValueError(msg)
+        if self.s3_link_endpoint is not None and self.s3_endpoint is None:
+            msg = "s3_link_endpoint names the S3 stand-in s3_endpoint names; set both"
+            raise ValueError(msg)
+        if local and bucket is not None and (self.s3_endpoint is None or self.s3_link_endpoint is None):
+            msg = "on the laptop a documents bucket needs s3_endpoint and s3_link_endpoint: it never reaches AWS's S3"
+            raise ValueError(msg)
 
     def _check_origin(self, *, local: bool) -> None:
         if self.web_origin is None:
