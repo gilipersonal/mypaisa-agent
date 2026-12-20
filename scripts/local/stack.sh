@@ -4,7 +4,7 @@
 #   scripts/local/stack.sh up [--images]     household-v5's database, sign-in in stub mode (tests, agents, QA)
 #   scripts/local/stack.sh up --cognito [--live]   household-v5's database, sign-in in Cognito mode (the owner alone)
 #   scripts/local/stack.sh up --owner [--live]     the owner's own database, in Cognito mode (the owner alone)
-#   scripts/local/stack.sh auth              restart the api with fresh credentials in Cognito mode (the owner alone)
+#   scripts/local/stack.sh auth              fresh credentials for the api in Cognito mode, live if it was (the owner alone)
 #   scripts/local/stack.sh claim [--owner] <member-id> [--email <address>]   a claim link (the owner alone)
 #   scripts/local/stack.sh down              stop the stack; the databases stay in their volumes
 #   scripts/local/stack.sh reset [--owner]   stop it and empty that database
@@ -23,7 +23,8 @@
 # Live mode (MA-448): `--live` beside `--cognito` or `--owner` adds compose.live.yaml, which mounts this checkout's
 # backend/src and scripts/local read-only into the api and runs it with reload on, so a saved change is served within
 # seconds, with no rebuild. Plain `up` refuses it: tests and agents run the built image. It changes nothing else: every
-# refusal above holds, in the same order.
+# refusal above holds, in the same order, but one: a reload after the credentials' hour starts with sign-in waiting,
+# members signed in kept, rather than stopping (MA-449); `auth` then restarts it live with fresh ones.
 #
 # The owner's database (Arun, 10 Dec 2026: "My real file, laptop only") is its own volume, mypaisa-local-ddb-owner.
 # Every --owner action refuses to run under Claude Code or a crew agent (CLAUDECODE is set there), and `check` and the
@@ -118,6 +119,23 @@ api_mode_is_cognito() {
   [[ "$said" == cognito ]]
 }
 
+api_is_live() {
+  # Whether the running api was started live (MA-448): docker answers only whether its environment holds exactly
+  # MYPAISA_LOCAL_RELOAD=1, so nothing else of that environment is read here. Fails closed when docker cannot say.
+  local id said
+  id=$("${compose[@]}" ps -q api) || die "docker compose ps failed: cannot tell whether the api is live"
+  [[ -n "$id" ]] || return 1
+  said=$(docker inspect --format '{{range .Config.Env}}{{if eq . "MYPAISA_LOCAL_RELOAD=1"}}live{{end}}{{end}}' \
+    "$id") || die "docker inspect failed: cannot tell whether the api is live"
+  [[ "$said" == live ]]
+}
+
+live_override() {
+  # compose.live.yaml mounts this checkout's code into the api; MYPAISA_LIVE_ROOT names it for compose alone.
+  export MYPAISA_LIVE_ROOT="$repo"
+  live_files=(-f "$here/compose.live.yaml")
+}
+
 start() {
   # Start every service on the volume and in the mode given: $1 the volume, $2 stub or cognito, then compose's flags.
   export MYPAISA_DB_VOLUME="$1" MYPAISA_LOCAL_AUTH="$2"
@@ -154,23 +172,24 @@ case "$cmd" in
       cognito_credentials
     fi
     live_files=()
-    if [[ -n "$live" ]]; then
-      # compose.live.yaml mounts this checkout's code into the api; MYPAISA_LIVE_ROOT names it for compose alone.
-      export MYPAISA_LIVE_ROOT="$repo"
-      live_files=(-f "$here/compose.live.yaml")
-    fi
+    if [[ -n "$live" ]]; then live_override; fi
     start "$(volume_for "$owner")" "$mode" ${live_files[@]+"${live_files[@]}"} ${profiles[@]+"${profiles[@]}"}
     ;;
   auth)
-    # Fresh credentials for the api in Cognito mode (§6.2): they last an hour, and a claim redeemed after that asks
-    # for this. The api restarts on the database that is up, in Cognito mode; nothing else changes.
+    # Fresh credentials for the api in Cognito mode (§6.2): they last an hour, and a sign-in or a claim after that
+    # asks for this. The api restarts on the database that is up, in Cognito mode, and live if it was live (MA-449);
+    # nothing else changes.
     [[ $# -eq 0 ]] || die "auth takes nothing, not $*" 2
     owner_only auth
     interactive || die "auth runs only from the owner's own interactive terminal" 2
     need_docker
     api_mode_is_cognito || die "the api is not up in Cognito mode: start it with stack.sh up --cognito or up --owner"
+    live_files=()
+    if api_is_live; then live_override; fi
     cognito_credentials
-    if owner_up; then start "$owner_volume" cognito; else start "$v5_volume" cognito; fi
+    volume="$v5_volume"
+    if owner_up; then volume="$owner_volume"; fi
+    start "$volume" cognito ${live_files[@]+"${live_files[@]}"}
     ;;
   claim)
     # A member's single-use sign-in link (MA-416, auth-design §3.2, §6.5), on the database that is up.

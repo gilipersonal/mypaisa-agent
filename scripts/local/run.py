@@ -19,7 +19,8 @@ Live mode (MA-448): with MYPAISA_LOCAL_RELOAD=1 inside the container (`stack.sh 
 `compose.live.yaml`), uvicorn runs `live_app` as a factory with reload on, watching both mounted folders, and builds
 the app again in a fresh process after each saved change. The factory builds what `run_in_docker` builds without it:
 the same settings from `start_settings`, the same endpoints, the same `create_local_app`, so every refusal runs again
-on each reload. Without the variable nothing changes.
+on each reload, but one: a reload after the local api role's hour starts with sign-in waiting rather than stopping
+(`app.py`'s `start_or_wait`, MA-449). Without the variable nothing changes.
 """
 
 import argparse
@@ -109,15 +110,15 @@ def live_reload() -> bool:
     return value == "1"
 
 
-def docker_app(agent: str, settings: Settings) -> FastAPI:
+def docker_app(agent: str, settings: Settings, *, live: bool = False) -> FastAPI:
     """The app against compose.yaml's stand-ins, at the endpoints the container is given, in the mode `settings`
-    names: what the api container serves, live or not."""
+    names: what the api container serves, live (`live`, from `live_app`) or not."""
     endpoints = aws.Endpoints(
         dynamodb=os.environ["MYPAISA_DYNAMODB_ENDPOINT"],
         sqs=os.environ["MYPAISA_SQS_ENDPOINT"],
         s3=os.environ["MYPAISA_S3_ENDPOINT"],
     )
-    return create_local_app(aws.connect_services(endpoints), build_agent(agent), settings=settings)
+    return create_local_app(aws.connect_services(endpoints), build_agent(agent), settings=settings, live=live)
 
 
 def refuse_outside_docker() -> None:
@@ -135,7 +136,7 @@ def live_app() -> FastAPI:
     if agent not in AGENTS:
         message = f"live mode's factory needs {LIVE_AGENT} set to one of {', '.join(AGENTS)} by run_in_docker"
         raise SystemExit(message)
-    return docker_app(agent, start_settings())
+    return docker_app(agent, start_settings(), live=True)
 
 
 def run_in_docker(agent: str, port: int, settings: Settings | None = None) -> None:

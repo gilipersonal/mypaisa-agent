@@ -67,7 +67,12 @@ code; the web dev server already reloads on its own. Only the first `up` builds 
   macOS bind mount do not always reach Docker's Linux VM.
 - Plain `up` refuses `--live`: stub mode, for tests and agents, always runs the built image. Every other refusal holds
   as before, in the same order.
-- `stack.sh auth` restarts the api from the built image, without the mounts: run `up --owner --live` again instead.
+- The local api role's credentials last an hour, and a reload re-runs the start-up checks. A reload after the hour
+  no longer stops the api (MA-449): it starts with sign-in waiting, and the log says so ("dev's credentials have
+  expired: members signed in keep working ..."). You stay signed in and every page keeps loading; only a new sign-in
+  or a claim waits. Any other refusal (the api running as another role, say) still stops it.
+- `stack.sh auth` gets fresh credentials (one MFA code) and restarts the api live if it was live, so it keeps
+  reloading; a built api restarts built.
 
 ## Seeding (MA-110)
 
@@ -179,7 +184,7 @@ stand-in chat takes the member from the real session instead.
 **Cognito mode** is the owner's alone, from his own terminal: refused inside Claude Code and its agents. `up --cognito`
 and `up --owner` take the local api role's credentials (`aws configure export-credentials --profile mypaisa-local-api`,
 which asks for his MFA code once) into the api container's environment only, never shown or written by the script;
-they last an hour, and `stack.sh auth` restarts the api with fresh ones. The api refuses to start unless its admin
+they last an hour, and `stack.sh auth` restarts the api with fresh ones (live if it was live, MA-449). The api refuses to start unless its admin
 calls run as `mypaisa-dev-local-api`, and until the laptop pool's public ids and the dev Google web client's id are in
 `config.py` (`LOCAL_POOL_ID`, `LOCAL_WEB_CLIENT_ID`, `GOOGLE_WEB_CLIENT_ID`; dev's Terraform output `cognito_pools`,
 and MA-143). Its page is `https://local.dashboard-dev.mypaisapp.com`: Vite listens on 8443 (`MYPAISA_DEV_PORT`), and a pf rule,
