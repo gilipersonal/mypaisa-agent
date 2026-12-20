@@ -1,0 +1,127 @@
+# Every file kept, shown and opened from its record (MA-148)
+
+Status: **proposed, 21 Dec 2026, waiting for Arun's word** (his rule: the backend design is shown before any backend
+code). ARCHITECTURE §4.6, "Every file is kept, and opens from the log", is the requirement; this is how MA-148 builds
+it. The Audit screen's Files view is MA-149; the chat's upload is MA-37. Examples use made-up names.
+
+## 1. What it does
+
+1. A file is checked (its real type, read from its bytes, and its size: at most 20 MB), then copied to S3 under
+   `<household>/<member>/<yyyy>/<mm>/<document_id>`, **before** anything else is written. Nothing is ever deleted.
+2. Then one DynamoDB transaction writes a `DOC#` row (the Document), a `DOCOF#` link to the record it belongs to, and
+   its audit row. The document id is derived from the sender and the file's SHA-256, so keeping the same file again
+   changes nothing.
+3. A record's one-asset sheet lists its files in its Files section; **Open** asks the api, which writes an audit row
+   for the opening first and then answers a link to the file that works for five minutes.
+4. Who opens what (§4.5, §4.6): an owner or admin any file, a member only files they sent, a viewer none. A file the
+   reader may not open is not listed, and opening it is a 404, so its existence is not confirmed.
+
+## 2. What exists today
+
+- The unit of work (`registry/uow.py`) writes exactly one audit row per transaction and refuses a commit without it;
+  events and audit rows already carry `document_id` (`services/records.py`, `domain/audit.py`).
+- No S3 code in `backend/src`; the api Lambda has no S3 grant; the laptop's S3 stand-in is a moto server whose data
+  is lost when its container stops (`scripts/local/compose.yaml`).
+- Terraform's `mypaisa-<env>-documents` bucket exists: private, encrypted, TLS only, no lifecycle rule, prod
+  versioned and protected (`infra/modules/mypaisa/s3.tf`).
+- The sheet's Files section is a placeholder that is always empty (`wealth/asset_sheet.py`, `no_files`), drawn by
+  `web/src/lib/components/records/Sheet.svelte`, whose Open today opens the chat. **A deposit's sheet has no Files
+  section at all**, on its picked board or in code (decision 1).
+
+## 3. The design, layer by layer
+
+**Domain, `domain/documents.py` (new, pure).** `Document` (written once, never changed): `document_id`, `sent_by`,
+`original_name` (cleaned, never in a key), `mime` (sniffed from the bytes: JPEG, PNG, WebP, HEIC, PDF; HTML, SVG and
+zip refused), `size`, `sha256`, `s3_key`, `sent_at`, `via` (migration now, chat with MA-37), `kind`, `caption`.
+`DocumentLink` (one per record and document, copying the Document's display fields so the sheet reads in one query).
+`OpenLink` (url, expires_at, name, mime). `domain/access.py` gains `can_open(reader, sent_by)`; `domain/audit.py`
+gains entity `document`, action `open` and `via: sheet`. `FileRow` gains an optional `id`.
+
+**Ports, `repositories/documents.py` (new).** `DocumentStore` (`get`, `of_record`) and `FileStore` (`put`, write once
+with S3 checking the SHA-256; `link`, a presigned GET signed locally). `UnitOfWork` gains `keep_document`,
+`link_document` and `record_opening`, each one transaction with its audit row and idempotency key.
+
+**Registry, `registry/documents.py` (new).** `DOC#<document_id>` and
+`DOCOF#<record_id>#<sent_at>#<document_id>`, both written once with a condition; no new index (§4.1 holds). At most
+five items per transaction.
+
+**Gateway, `gateways/s3.py` (new).** `S3FileStore`: `put_object` with `ChecksumSHA256` and `IfNoneMatch="*"`; the
+presigned link sets the response type, `inline` for images and PDFs (else `attachment`), and `no-store`. It has no
+delete method. On the laptop the link is signed for the host the browser uses (`127.0.0.1`), since the signature
+covers the host.
+
+**Services.** `DocumentService.keep` (check, put the bytes, then the rows through the one write service; a failed
+put writes no row; a retry reuses the same key), `link`, and `open` (role check, audit row, then the link).
+`AssetsService.asset` passes the record's links the reader may open to the composer, so `wealth` still imports only
+the domain.
+
+**Audit rows** (`entity: document`): keep is `create` with the Document's fields and the record; link is `link`;
+open is `open` with when the link expires. A row never holds the bytes or the link.
+
+**The sheet.** Each `no_files` becomes `files_section`: empty, byte-identical to today; with files, "1 file", rows
+newest first, the note `Photo · <caption>` when a caption was given, else `Photo · Sun 20 Dec 2026 · 1.2 MB`.
+
+**Settings and wiring.** `documents_bucket`, and on the laptop `s3_endpoint` with `s3_link_endpoint` (loopback only);
+the laptop never builds a client for real AWS S3. `api/container.py` wires `documents` and `files`; three
+lint-imports contracts gain one allowed import each, proved by planted imports.
+
+## 4. The API
+
+- `GET /v1/assets/{record_id}`: unchanged, except each file row carries its `id`.
+- `POST /v1/documents/{document_id}/open`, body `{"from": "sheet"}`: 200 `{url, expiresAt, name, mime}`; 403 for a
+  viewer, 404 for a file the reader may not open, 503 when no file store is set up. A POST, not a GET, because
+  opening writes an audit row: it gets the Origin and JSON checks every write has, and the link never sits in the
+  browser's history (decision 9).
+
+## 5. How the slip gets in before the chat takes files
+
+A seed subcommand run by the owner: `stack.sh keep --owner <record-id> <file> --caption "the deposit slip"`, which
+calls the same `DocumentService.keep` the chat will. It reuses the seed's guards (loopback, never prod; his database
+and dev only from his own terminal, refused under Claude Code); on household-v5 agents and tests run it with made-up
+images. No upload route is added: adding happens in the chat (§4.10).
+
+## 6. The laptop's file store
+
+moto loses files on restart. MinIO is out (no official images since Oct 2025, maintenance mode since Dec 2025).
+**versitygw** (Apache-2.0, official image, files on a Docker volume, SigV4 and presigned links) replaces moto for S3
+alone, on one named volume per database (`mypaisa-local-s3-v5`, `mypaisa-local-s3-owner`), published on
+127.0.0.1:7070; moto stays for SNS and SSM. A link from the laptop's HTTPS page to `http://127.0.0.1:7070` is a
+top-level navigation, which mixed-content rules allow. SeaweedFS is the fallback.
+
+## 7. Tests
+
+Unit tests with fakes (type sniffing, ids, keys, the 20 MB cap, `can_open`, bytes before rows, audit row before link,
+the five-minute link, the rows' words); integration on DynamoDB Local (the transactions, the chain head, time order);
+the gateway on moto in process; the api's shapes and refusals; the local stack in Docker (keep a made-up PNG, stack
+down and up, and it still opens); the web's Open (Vitest, `MA-148 AC<k>:`). household-v5 keeps no files, so every
+asset golden stays byte-identical, except the deposit's empty Files section if decision 1 is yes.
+
+## 8. Build lanes
+
+Wave 0, the lead: the contract files (domain, ports, schemas, the thin router, regenerated api types). Wave 1, four
+lanes with one owner per file: data (registry), backend (services, gateway, wiring, the keep command), local stack
+(versitygw, volumes, `stack.sh keep`), web (Open on the sheet). Wave 2 on decision 7: dev's read grant in Terraform.
+
+## 9. Left out (lesson 54)
+
+Reading a file into a card (MA-37), the chat's upload (MA-37), the Audit screen's Files view and thumbnails (MA-149),
+import ids (MA-111), Debts' Files rows (decision 6), prod's grant (MA-418), Object Lock and S3 data events (not filed).
+
+## 10. Decisions for Arun
+
+| # | Question | Recommended |
+| --- | --- | --- |
+| 1 | A deposit's sheet has no Files section. Add it, board first? | Yes. MA-450's MIS board already draws it; the fixed deposit's board gets the same section |
+| 2 | A file row's note | `Photo · <caption>` with a caption, else `Photo · <day> · <size>` |
+| 3 | What a member who is not an admin sees in Files | Only the files they sent |
+| 4 | How the slip gets in now | The `stack.sh keep --owner` command, run from your terminal |
+| 5 | Does `stack.sh reset --owner` empty your files too? | No: only `reset --owner --files` does |
+| 6 | The loan sheet's made-up "HDFC statement" row | A follow-up story replaces it with kept files |
+| 7 | Dev: let the api read its documents bucket, in this story? | Yes (no cost) |
+| 8 | A photo's location data (EXIF) | Kept untouched: the original is the record |
+| 9 | Open is a POST, a change to §4.10's "every other data route is GET" | Accept |
+| 10 | The laptop's file store | versitygw on a volume per database |
+
+Not yet checked, each a lane's done-check: versitygw on Docker Desktop's volumes and its support for the checksum and
+conditional write; the open-in-a-new-tab step under dev's cross-origin policy; whether the developer role may put
+objects into dev's documents bucket.
