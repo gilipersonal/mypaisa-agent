@@ -8632,6 +8632,36 @@
       ]
     },
     {
+      "key": "MA-451",
+      "type": "Story",
+      "epic": "MA-192",
+      "phase": 4,
+      "summary": "A loan's sheet lists the files kept with it, and its made-up statement row goes",
+      "status": "To Do",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "4.6",
+        "8.3"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 · Assets and debts.dc.html",
+          "board": "Browser · A loan"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Assets and debts.dc.html",
+          "board": "iPhone · A loan"
+        }
+      ],
+      "notes": "Filed 21 Dec 2026 from MA-148's decision 6 (Arun: \"Accept all\"): the loan sheet's Files rows come from kept files, as an asset's do, and the stub's invented statement row goes. Its boards are the loan sheet's picked boards, whose Files section it fills. Estimate 0 until planned."
+    },
+    {
       "key": "MA-206",
       "type": "Story",
       "epic": "MA-189",

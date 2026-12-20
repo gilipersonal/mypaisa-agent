@@ -1948,6 +1948,8 @@ records stay current with a tap, not a form.
   member; one loan shows its balance against its plan, the yearly split, the
   end date, prepayment what-ifs from the engine, its events and its files, at
   both doors.
+- **A loan's kept files (MA-451):** a loan's sheet lists the files kept with
+  it, as an asset's does since MA-148, and its made-up statement row goes.
 
 **Tests:** the EMI, the schedule and the split against the old tracker's
 amortisation cases to the penny; events replayed in order, with hypothesis;
