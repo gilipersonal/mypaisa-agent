@@ -1,0 +1,68 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "813239",
+    "currency": "INR"
+  },
+  "ask": "Ask about Personal loan · HSBC",
+  "chips": [
+    {
+      "icon": "calendar",
+      "text": "Ends Sep 2027",
+      "tone": "neutral"
+    }
+  ],
+  "id": "personal_loan_1",
+  "kind": "debt",
+  "line": "£7,381 left to pay. The balance on the app at the start of the month.",
+  "over": "Personal loan · UK · Mashu’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next statement.",
+      "title": "One balance on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "id": "ends",
+          "label": "Ends",
+          "note": "the planned payoff",
+          "text": "Sep 2027"
+        }
+      ],
+      "title": "The loan"
+    },
+    {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "icon": "calendar-range",
+          "id": "payoff",
+          "note": "what is left is cleared then; on the Projection as a milestone",
+          "text": "to come",
+          "title": "Planned payoff · Sep 2027"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A loan statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Ends Sep 2027",
+  "title": "Personal loan · HSBC",
+  "update": "Update Personal loan · HSBC",
+  "value": {
+    "amount": "7381",
+    "currency": "GBP"
+  },
+  "valueNote": "left to pay"
+}

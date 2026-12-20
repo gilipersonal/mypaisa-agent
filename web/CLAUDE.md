@@ -75,7 +75,8 @@ job. In order:
    moves one fails until the files are written again with
    `MP_WRITE_GOLDEN=1 corepack pnpm@12.16.1 --dir web exec vitest run src/lib/stub/golden-home.test.ts`;
    it holds Assets and every asset's sheet the same way, against `backend/tests/golden/assets/` (MA-217,
-   `src/lib/stub/golden-assets.test.ts`, written again with `MP_WRITE_GOLDEN=1` on that file);
+   `src/lib/stub/golden-assets.test.ts`, written again with `MP_WRITE_GOLDEN=1` on that file), and Debts and every
+   debt's sheet against `backend/tests/golden/debts/` (MA-447, `src/lib/stub/golden-debts.test.ts`, the same way);
 7. the build, which must emit the CSP and the service worker, and carry no stub sign-in: the gate fails on
    `/v1/auth/local`, `auth/local`, `mp_local_session`, `StubSession` or `mp.session` in the build, counting with `grep -c` after it
    reads a known string, and `scripts/web_gates_selftest.sh` plants each to prove it bites (MA-185, lesson 49);
@@ -124,16 +125,17 @@ self-hosted (MA-340). The Google client needs the authorised redirect URI `<orig
 Passkeys go through `@simplewebauthn/browser` (`#lib/auth/passkey.ts`); a browser without WebAuthn hides the passkey
 button, with no error. The service worker never caches a cross-origin request.
 
-**Where Home's and Assets' figures come from (MA-388, MA-217, MA-411, MA-185).** Every finished screen loads from the
+**Where Home's, Assets' and Debts' figures come from (MA-388, MA-217, MA-411, MA-185, MA-447).** Every finished screen loads from the
 database (Arun, 11 Dec 2026: "in future everything should load from DB for the screens completed"). Home and Assets
 read only the api (`#lib/api/wealth-api.ts`), for the member signed in, in `pnpm dev`, a preview and a build alike: Home's
 overview (the hero and its seven cards), What we own and owe and the day's rates, the Assets page and one asset's sheet
 (`GET /v1/assets`, `GET /v1/assets/{record_id}`), each XIRR with its method chip and working as the api composes them.
 Home's five cards the api does not compose yet (`due`, `cash-flow`, `moved`, `saving`, `invested-owed`) are hidden until
 their backend lands, never stub figures beside real ones; Assets hides nothing, since it reads only the api and has no
-Portfolio card (Arun, 14 Dec 2026, MA-185 round 2: "Nothing to hide"). Debts and every page with no
-backend yet read the stub through `#lib/api/wealth-composite.ts` until its own backend story moves it (Arun, 11 Dec
-2026). A story that finishes a screen's backend moves that screen's reads to the api in the same change. A viewer is
+Portfolio card (Arun, 14 Dec 2026, MA-185 round 2: "Nothing to hide"). Debts and one debt's sheet read the api too
+since MA-447 (`GET /v1/debts`, `GET /v1/debts/{record_id}`), and are shown to everyone, viewers included (Arun, 20 Dec
+2026). Every page with no backend yet reads the stub through `#lib/api/wealth-composite.ts` until its own backend story
+moves it (Arun, 11 Dec 2026). A story that finishes a screen's backend moves that screen's reads to the api in the same change. A viewer is
 refused Assets by the api until MA-396 (403 `not_for_viewers`), and the page says so in its place (`viewerRefusal` in
 `#lib/api/wealth-api.ts`). A correction's Save on a page read from the api is refused with "Saving a correction here
 comes with MA-28. Nothing has changed; your figure is still here." A document the api masked for a viewer holds privacy

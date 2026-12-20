@@ -6,5 +6,6 @@
  "docs/design/ds-v1/**",
  "docs/design/figures/*",
  "backend/tests/golden/home/**",
- "backend/tests/golden/assets/**"
+ "backend/tests/golden/assets/**",
+ "backend/tests/golden/debts/**"
 ]

@@ -1,9 +1,11 @@
-/** Home and Assets on the api, with the stub beside them for every page whose backend is not built (MA-388, H1; MA-217,
- * AC8; MA-185): the api answers the overview, What we own and owe, the rates, Assets and one asset's sheet, for the
- * member its session names. Home's five cards the api does not compose yet are hidden until their backend lands, and
- * the page closes up around them (OQ-6, the owner, 13 Dec 2026: "Accept all"; Web v4 · Home charts, block 7); Assets hides
- * nothing (the owner, 14 Dec 2026: "Nothing to hide"). Every other method is the stub's (Debts, the chat's Portfolio card and
- * the rest), except a correction in place, which waits for MA-28 (the owner, 11 Dec 2026, D4).
+/** Home, Assets and Debts on the api, with the stub beside them for every page whose backend is not built (MA-388, H1;
+ * MA-217, AC8; MA-185; MA-447): the api answers the overview, What we own and owe, the rates, Assets and one asset's
+ * sheet, and Debts and one debt's sheet, for the member its session names. Home's five cards the api does not compose
+ * yet are hidden until their backend lands, and the page closes up around them (OQ-6, the owner, 13 Dec 2026: "Accept
+ * all"; Web v4 · Home charts, block 7); Assets hides nothing (the owner, 14 Dec 2026: "Nothing to hide"), and Debts are
+ * shown to everyone, viewers included (the owner, 20 Dec 2026). Every other method is the stub's (the chat's Portfolio
+ * card, Projection, Plans, Budget and the rest), except a correction in place, which waits for MA-28 (the owner, 11 Dec
+ * 2026, D4).
  * Shared by both doors (lesson 48): no Svelte, no Svelte Query, no `import.meta.env`, nothing from `#lib/stub/`. */
 import type { Rates } from '../formatting/fx.ts';
 import type { BudgetAsk, BudgetCorrection, BudgetMonth, BudgetView } from '../wealth/budget.ts';
@@ -64,7 +66,7 @@ export function hideWaiting(api: Overview): Overview {
 	return { ...api, rows };
 }
 
-/** The wealth seam (`AppShell.svelte`): Home and Assets from the api, every page with no backend yet from the stub. */
+/** The wealth seam (`AppShell.svelte`): Home, Assets and Debts from the api, every page with no backend yet from the stub. */
 export class CompositeWealthSource implements WealthSource {
 	constructor(
 		private readonly api: ApiReads,
@@ -133,12 +135,14 @@ export class CompositeWealthSource implements WealthSource {
 		return this.api.asset(id, currency);
 	}
 
+	/** The api's (MA-447): Debts are shown to every member, viewers included (the owner, 20 Dec 2026). */
 	debts(view: string, currency: DisplayCurrency): Promise<DebtsPage> {
-		return this.stub.debts(view, currency);
+		return this.api.debts(view, currency);
 	}
 
+	/** The api's (MA-447), as Debts is. */
 	debt(id: string, currency: DisplayCurrency): Promise<RecordSheet> {
-		return this.stub.debt(id, currency);
+		return this.api.debt(id, currency);
 	}
 
 	budgetMonth(currency: DisplayCurrency): Promise<BudgetMonth> {

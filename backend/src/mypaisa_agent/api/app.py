@@ -30,7 +30,7 @@ from opentelemetry.trace import TracerProvider
 
 from mypaisa_agent.api import middleware, origin, problems
 from mypaisa_agent.api.container import Container, build_container
-from mypaisa_agent.api.routers import assets, auth, health, members, wealth
+from mypaisa_agent.api.routers import assets, auth, debts, health, members, wealth
 from mypaisa_agent.core.config import Settings, get_settings
 
 # FastAPI's own OpenTelemetry, off: the spans are OpenTelemetry's FastAPI instrumentation's (`api/middleware.py`)
@@ -76,6 +76,7 @@ def create_app(
     app.include_router(health.router)
     app.include_router(wealth.router)
     app.include_router(assets.router)
+    app.include_router(debts.router)
     app.include_router(members.router)
     app.include_router(auth.router)
     return app

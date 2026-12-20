@@ -162,7 +162,9 @@ describe('CompositeWealthSource', () => {
 			ownOwe: () => Promise.reject(new Error('unused')),
 			rates: () => Promise.reject(new Error('unused')),
 			assets: () => Promise.reject(new Error('unused')),
-			asset: () => Promise.reject(new Error('unused'))
+			asset: () => Promise.reject(new Error('unused')),
+			debts: () => Promise.reject(new Error('unused')),
+			debt: () => Promise.reject(new Error('unused'))
 		};
 		const stub = recording();
 		const out = await new CompositeWealthSource(api, stub.source).overview('someone-else', 'USD');
@@ -179,7 +181,7 @@ describe('CompositeWealthSource', () => {
 		expect([...api.calls, ...stub.calls]).toEqual([]);
 	});
 
-	it('MA-388 AC7, MA-217 AC8: own and owe, the rates, Assets and one asset are the api’s; every other read is the stub’s', async () => {
+	it('MA-388 AC7, MA-217 AC8, MA-447 AC1: own and owe, the rates, Assets and one asset, Debts and one debt are the api’s; every other read is the stub’s', async () => {
 		const api = recording();
 		const stub = recording();
 		const c = new CompositeWealthSource(api.source, stub.source);
@@ -188,11 +190,15 @@ describe('CompositeWealthSource', () => {
 		const filters = { kind: 'all', country: 'all', matures: 'any' } as never;
 		await expect(c.assets('mashu', 'EUR', filters)).resolves.toBe('assets');
 		await expect(c.asset('ppfas', 'INR')).resolves.toBe('asset');
+		await expect(c.debts('mashu', 'USD')).resolves.toBe('debts');
+		await expect(c.debt('hdfc', 'INR')).resolves.toBe('debt');
 		expect(api.calls).toEqual([
 			['ownOwe', ['mashu', 'INR']],
 			['rates', []],
 			['assets', ['mashu', 'EUR', filters]],
-			['asset', ['ppfas', 'INR']]
+			['asset', ['ppfas', 'INR']],
+			['debts', ['mashu', 'USD']],
+			['debt', ['hdfc', 'INR']]
 		]);
 		const correction = { id: 'x' } as never;
 		await Promise.all([
@@ -202,8 +208,6 @@ describe('CompositeWealthSource', () => {
 			c.changePlan(correction),
 			c.budgetForecast(10, 'today', 'GBP', 2030),
 			c.portfolio('household', 'GBP'),
-			c.debts('household', 'GBP'),
-			c.debt('d1', 'GBP'),
 			c.budgetMonth('GBP'),
 			c.undoWay('w1'),
 			c.budget({ view: 'household', currency: 'GBP' }),
@@ -217,8 +221,6 @@ describe('CompositeWealthSource', () => {
 			'changePlan',
 			'budgetForecast',
 			'portfolio',
-			'debts',
-			'debt',
 			'budgetMonth',
 			'undoWay',
 			'budget',
@@ -226,7 +228,20 @@ describe('CompositeWealthSource', () => {
 			'undoBudget'
 		]);
 		expect(stub.calls[4]).toEqual(['budgetForecast', [10, 'today', 'GBP', 2030]]);
-		expect(api.calls).toHaveLength(4);
+		expect(api.calls).toHaveLength(6);
+	});
+
+	it('MA-447 AC1: Debts and one debt are read from the api alone; the stub is never asked for them', async () => {
+		const api = recording();
+		const stub = recording();
+		const c = new CompositeWealthSource(api.source, stub.source);
+		await expect(c.debts(HOUSEHOLD, 'GBP')).resolves.toBe('debts');
+		await expect(c.debt('hdfc', 'EUR')).resolves.toBe('debt');
+		expect(api.calls).toEqual([
+			['debts', [HOUSEHOLD, 'GBP']],
+			['debt', ['hdfc', 'EUR']]
+		]);
+		expect(stub.calls).toEqual([]);
 	});
 
 	it('MA-388 AC7: a correction in place is refused until MA-28, and reaches neither source (D4)', async () => {
