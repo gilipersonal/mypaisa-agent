@@ -1029,6 +1029,8 @@ Claude's:
 - **A failed ledger run files a Bug (MA-442):** a failed review ledger run on
   `main` or the nightly run files or reopens a Jira Bug, once Arun settles
   whether CI holds a Jira credential.
+- **The local stack runs live (MA-448):** `stack.sh up --owner --live` reloads the api from the
+  checkout as code changes, so each change shows on the laptop at once (Arun, 20 Dec 2026).
 - **Review tooling still about 6 minutes (MA-443, bug):** CI's Review tooling
   job takes about 6 minutes on a pull request even when every slow review check
   is skipped, and MA-441's per-check times show where that time goes.

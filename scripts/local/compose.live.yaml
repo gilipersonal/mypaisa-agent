@@ -1,0 +1,25 @@
+# Live mode for the local stack's api (MA-448): an override of compose.yaml's `api` service alone, added by
+# `stack.sh up --owner --live` and `stack.sh up --cognito --live` (never by plain `up`: tests and agents use the built
+# image). The repo's backend/src and scripts/local are mounted read-only over the image's copies, and the api runs
+# uvicorn with reload on (run.py, MYPAISA_LOCAL_RELOAD), so a saved change is served within seconds, with no rebuild.
+#
+# The image's `uv sync` installs the backend editable (its .pth names /app/backend/src), so the mounted src is the
+# code imported; nothing else is needed on the path. stack.sh sets MYPAISA_LIVE_ROOT to the repo root it lives in;
+# unset, compose refuses to start rather than mount the wrong folder.
+services:
+  api:
+    volumes:
+      - type: bind
+        source: ${MYPAISA_LIVE_ROOT:?stack.sh up --live sets MYPAISA_LIVE_ROOT}/backend/src
+        target: /app/backend/src
+        read_only: true
+      - type: bind
+        source: ${MYPAISA_LIVE_ROOT:?stack.sh up --live sets MYPAISA_LIVE_ROOT}/scripts/local
+        target: /app/scripts/local
+        read_only: true
+    environment:
+      MYPAISA_LOCAL_RELOAD: "1"
+      # uvicorn[standard] brings watchfiles, so uvicorn reloads through it rather than StatReload. File events from a
+      # macOS bind mount do not always reach the Linux VM, so watchfiles polls instead (every 500 ms).
+      WATCHFILES_FORCE_POLLING: "true"
+      WATCHFILES_POLL_DELAY_MS: "500"

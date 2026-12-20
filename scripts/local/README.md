@@ -48,6 +48,27 @@ sign-in. `seed --owner` fills it from his git-ignored `.local/household-local.js
 AWS. `--owner` needs an interactive terminal and is refused inside Claude Code and its agents; `seed --owner` refuses
 unless the owner's volume is up, and plain `seed` refuses while it is.
 
+## Live mode (MA-448)
+
+```bash
+scripts/local/stack.sh up --owner --live
+```
+
+`--live` beside `--owner` or `--cognito` keeps the api running on this checkout's code: `compose.live.yaml` mounts
+`backend/src` and `scripts/local` read-only over the image's copies, and the api runs uvicorn with reload on
+(`MYPAISA_LOCAL_RELOAD=1`). A saved change to either folder is served within a few seconds, with no rebuild and no new MFA
+code; the web dev server already reloads on its own. Only the first `up` builds the image; a change to `uv.lock` or
+`pyproject.toml` still needs `up` again.
+
+- The image installs the backend editable, so the mounted `src` is the code imported.
+- Each reload builds the app again in a fresh process, through the same settings, endpoints and `create_local_app`, so
+  every refusal runs again; a file saved half-written fails that reload, and the next save brings it back.
+- uvicorn reloads through watchfiles (`uvicorn[standard]`), forced to poll every 500 ms, because file events from a
+  macOS bind mount do not always reach Docker's Linux VM.
+- Plain `up` refuses `--live`: stub mode, for tests and agents, always runs the built image. Every other refusal holds
+  as before, in the same order.
+- `stack.sh auth` restarts the api from the built image, without the mounts: run `up --owner --live` again instead.
+
 ## Seeding (MA-110)
 
 ```bash
