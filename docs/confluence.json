@@ -925,15 +925,15 @@
   },
   "phase-02-web.jpg": {
    "page": "phase-02",
-   "media": "49e17f3f-223b-4d4d-8fa4-801d5593ede2",
+   "media": "1b34108c-335e-471b-bd57-b44ff6ef8195",
    "collection": "contentId-197173",
-   "source": "a87aead08109fbaa2700229309d078cb8aa884cecb2bc8f464511ebe6c63e5e6"
+   "source": "fc33fb57259f68638149909930de76971d064f90c16c72fe7ca8b4289ba2460b"
   },
   "phase-02-ios.jpg": {
    "page": "phase-02",
-   "media": "a4edd261-33a9-4036-8d0c-33021190d7bc",
+   "media": "1d724dc2-8e98-4015-befc-d9fa6be4a617",
    "collection": "contentId-197173",
-   "source": "f1d4a049eb8acb1b023f4f5deb2d09bc5775ed62e777b47c7e996a81d408a382"
+   "source": "260374dcbae59ee26b559c6aaf8ee1fda099725accb12431ae2ca199c5de89de"
   },
   "phase-02-system.jpg": {
    "page": "phase-02",
@@ -2944,13 +2944,25 @@
    "media": "136c3d82-538d-4120-901b-306c8fad104c",
    "collection": "contentId-66185",
    "source": "9102990b39d346bdd247f5dbb785f5eff837beb58a462ddd6ad7a0773dccf6a1"
+  },
+  "screens-assets-web-v4-assets-and-debts-charts.jpg": {
+   "page": "screens-assets",
+   "media": "e73f88dc-c192-44a3-87f4-843f8e4ea80f",
+   "collection": "contentId-66185",
+   "source": "85ea32f4110acf784fbcdc3dc995cdd20b82288c8eb2c79481f13bcd003874e1"
+  },
+  "screens-assets-iphone-v4-assets-and-debts-charts.jpg": {
+   "page": "screens-assets",
+   "media": "0005087a-146a-464c-a8c1-d4303d193bfc",
+   "collection": "contentId-66185",
+   "source": "9a04795095135e1c9ba2cc3d6a49f0bc41a1304b9c36d376d71dafc39c42e8f9"
   }
  },
  "databases": {
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "55dc1cd208d9661aa6edf0882559a52c0073e48a0f784b5b131da95b01d9d5c2"
+   "sha256": "fda48ef8c79d36f0ca0df627c428585bc1b8fc8779c9f959e8f11a1e8c4631b1"
   }
  }
 }
