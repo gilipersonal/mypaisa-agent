@@ -13,106 +13,15 @@
   "over": "Property · India · Akash, Mashu and Mani, a third each",
   "sections": [
     {
-      "chart": {
-        "aria": "The value from Wed 2 Dec 2026, a step at each valuation",
-        "dots": [
-          {
-            "amount": {
-              "amount": "8450000",
-              "currency": "INR"
-            },
-            "pre": "Bought ",
-            "x": 0,
-            "y": 0.75
-          },
-          {
-            "amount": {
-              "amount": "8450000",
-              "currency": "INR"
-            },
-            "x": 0,
-            "y": 0.75
-          }
-        ],
-        "kind": "line",
-        "legend": [
-          {
-            "key": "line",
-            "text": "Value as recorded, a step at each valuation"
-          }
-        ],
-        "steps": false,
-        "value": [
-          [
-            0,
-            0.75
-          ],
-          [
-            0,
-            0.75
-          ],
-          [
-            0,
-            0.75
-          ],
-          [
-            0,
-            0.75
-          ]
-        ],
-        "xs": [
-          {
-            "at": 0,
-            "label": "Dec 2026"
-          },
-          {
-            "at": 0,
-            "label": "2026"
-          },
-          {
-            "at": 0,
-            "label": "Dec 2026"
-          }
-        ],
-        "ys": []
-      },
-      "kind": "chart"
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next valuation or balance.",
+      "title": "One value on record"
     },
     {
       "aside": "tap a figure to correct it",
       "cols": 3,
       "kind": "stats",
       "stats": [
-        {
-          "edit": {
-            "currency": "INR",
-            "current": "8450000",
-            "field": "bought",
-            "kind": "amount",
-            "label": "Bought for",
-            "lead": "₹",
-            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
-            "recordId": "property_1"
-          },
-          "fig": {
-            "amount": "8450000",
-            "currency": "INR"
-          },
-          "id": "bought",
-          "label": "Bought",
-          "note": "Wed 2 Dec 2026"
-        },
-        {
-          "fig": {
-            "amount": "0",
-            "currency": "INR",
-            "pre": "▲ "
-          },
-          "id": "gain",
-          "label": "Gain on paper",
-          "note": "▲ 0.0% on the price",
-          "up": true
-        },
         {
           "fig": {
             "amount": "2588000",
@@ -150,7 +59,7 @@
       "title": "The property"
     },
     {
-      "aside": "2 events",
+      "aside": "1 event",
       "kind": "events",
       "rows": [
         {
@@ -162,16 +71,6 @@
           "id": "valued",
           "note": "Akash, in the chat",
           "title": "Valuation · Wed 2 Dec 2026"
-        },
-        {
-          "fig": {
-            "amount": "8450000",
-            "currency": "INR"
-          },
-          "icon": "flag",
-          "id": "bought",
-          "note": "Akash, Mashu and Mani, a third each",
-          "title": "Bought · Wed 2 Dec 2026"
         }
       ],
       "title": "Events"

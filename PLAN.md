@@ -1796,6 +1796,11 @@ maths arrives.
   its figure is the flat's valuation, dated, with a Being built chip and its
   expected handover, not what is paid so far, which the loan drawn against it
   shows (Arun, 20 Dec 2026: "The valuation is valuation").
+- **Interactive charts on Assets and Debts (MA-446, `ARCHITECTURE.md` §8.3):** each screen
+  leads with a chart a member can tap to see a part's value and open it; the Debts chart
+  answers a tap too (Arun, 20 Dec 2026).
+- **Asset sheet glitches (MA-445, bug):** a collapsed one-valuation chart, a flat being built
+  without its events, and overlapping chart labels.
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the

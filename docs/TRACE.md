@@ -291,6 +291,8 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-414 | In api mode the web app signs in to the local stack as the member this browser signed in as | Done | §4.5, §8.4 | none |  |
 | MA-431 | Dev holds the owner's real household in place of the made-up one, loaded from his figures file | In Progress | §17.1 | none |  |
 | MA-444 | A flat being built shows its valuation, with a Being built chip and its expected handover, instead of what is paid so far | In Progress | §8.3 | picked | Web v4 · A flat being built.dc.html: Browser · A flat being built · Option A · Light; Web v4 · A flat being built.dc.html: Browser · A flat being built, phone · Option A · Dark; Web v4 · A flat being built.dc.html: Browser · A flat being built, amounts hidden · Option A · Light; iPhone v4 · A flat being built.dc.html: iPhone · A flat being built · Option A · Light; iPhone v4 · A flat being built.dc.html: iPhone · A flat being built · Option A · Dark; iPhone v4 · A flat being built.dc.html: iPhone · A flat being built, amounts hidden · Option A · Dark |
+| MA-445 | An asset's sheet draws a collapsed chart for one valuation, leaves a flat being built without its events, and overlaps a chart's labels | In Progress | §8.3 | none |  |
+| MA-446 | Assets and Debts lead with interactive charts: tap a part to see its value, and the debts chart answers a tap | In Progress | §8.3 | todo |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 

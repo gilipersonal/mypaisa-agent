@@ -171,17 +171,14 @@ describe('assets shaped unlike the figure set’s', () => {
 		const h = new Shapes([flat], []);
 		const s = buildAssetSheet(h, 'flat', 'GBP');
 		expect([s.chips.map((c) => c.text), s.valueEdit?.lead]).toEqual([['Locked'], '$']);
+		// MA-445: no price on record, so no Bought and no Gain on paper (no price made up), and one value, not a chart.
 		expect(stats(s)).toEqual([
-			['Bought', 'USD 415000', dayLabel(TODAY, true)],
-			['Gain on paper', 'USD 0', '▲ 0.0% on the price'],
 			['Mortgage on it', 'USD 0', 'none on record'],
 			['Equity', 'USD 415000', 'value less the mortgage'],
 			['Last valued', dayLabel(TODAY), 'the one valuation on record']
 		]);
-		expect(section(s, 'events')?.rows.map((r) => r.title)).toEqual([
-			`Valuation · ${dayLabel(TODAY, true)}`,
-			`Bought · ${dayLabel(TODAY, true)}`
-		]);
+		expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'events']);
+		expect(section(s, 'events')?.rows.map((r) => r.title)).toEqual([`Valuation · ${dayLabel(TODAY, true)}`]);
 		// No owner holds an equal share, so there is no "Each" figure.
 		expect(stats(s)?.some((x) => String(x[0]).startsWith('Each'))).toBe(false);
 		expect(buildAssetSheet(new Shapes([{ ...flat, ccy: 'EUR' }], []), 'flat', 'GBP').valueEdit?.lead).toBe('€');

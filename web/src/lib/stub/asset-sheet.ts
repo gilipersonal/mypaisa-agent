@@ -470,10 +470,62 @@ function depositSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency, 
 
 /* ---------- a property: its valuations as steps, what it is worth to each owner ---------- */
 
-function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
-	const [boughtOn = h.today, boughtFor = a.value] = a.bought ?? [];
-	const valueCorrection = [...h.recordCorrections].reverse().find((c) => c.recordId === a.id && c.field === 'value');
-	const valued = a.valued ?? h.today;
+/** A property's events, newest first, and a flat being built's the same way (MA-445): a correction in place (the
+ * stub's scene), the open check-in when a valuation is due, the valuation, and the purchase only when its price is on
+ * record (never a price made up). */
+function propertyEvents(h: StubHousehold, a: StubAsset, valueCorrection?: StubRecordCorrection): DatedRow[] {
+	const before = valueCorrection ? Number(valueCorrection.was) : a.value;
+	const events: DatedRow[] = [];
+	if (valueCorrection) {
+		events.push({
+			id: 'correction',
+			icon: 'pencil',
+			title: `Correction · ${dayLabel(h.today)}, ${clock(valueCorrection.at)}`,
+			note: `${h.member(valueCorrection.by)?.name ?? ''}, in place · your estimate · was ${money(before, a.ccy)}`,
+			chip: { tone: 'add', text: 'New' },
+			fig: fig(a.value, a.ccy)
+		});
+	}
+	if (a.valuation_due) {
+		events.push({
+			id: 'checkin',
+			icon: 'bell',
+			title: `Check-in · ${dayLabel(h.today)}, 09:00`,
+			note: `Is ${money(before, a.ccy)} still about right? ${valueCorrection ? 'Answered by the correction' : 'Not answered yet'}`,
+			text: valueCorrection ? 'answered' : 'open'
+		});
+	}
+	events.push({
+		id: 'valued',
+		icon: 'house',
+		title: `Valuation · ${dayLabel(valuedBefore(a, valueCorrection, h.today), true)}`,
+		note: `${adminName(h)}, in the chat`,
+		fig: fig(before, a.ccy)
+	});
+	if (a.bought) {
+		const [boughtOn, boughtFor] = a.bought;
+		const whoBought =
+			a.owners.length > 1 ? whoseWords(h, a.owners).replace('’s', '') : (h.member(a.owners[0]?.[0] ?? '')?.name ?? '');
+		events.push({
+			id: 'bought',
+			icon: 'flag',
+			title: `Bought · ${dayLabel(boughtOn, true)}`,
+			note: whoBought,
+			fig: fig(boughtFor, a.ccy)
+		});
+	}
+	return events;
+}
+
+/** A property's value as recorded: a step at its valuation from what it was bought for, to today; a correction in
+ * place (the stub's scene) adds its step today. */
+function propertyChart(
+	h: StubHousehold,
+	a: StubAsset,
+	bought: readonly [string, number],
+	valueCorrection: StubRecordCorrection | undefined
+): LineChart {
+	const [boughtOn, boughtFor] = bought;
 	const before = valueCorrection ? Number(valueCorrection.was) : a.value;
 	const steps: [string, number][] = [
 		[boughtOn, boughtFor],
@@ -484,39 +536,80 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	if (valueCorrection) steps.push([h.today, a.value]);
 	const top = Math.max(...steps.map(([, v]) => v));
 	const axis: Axis = { from: boughtOn, to: h.today, min: boughtFor * 0.82, max: top * 1.06 };
+	const startY = Number(boughtOn.slice(0, 4));
+	const mid = String(Math.round((startY + Number(h.today.slice(0, 4))) / 2));
+	return {
+		kind: 'line',
+		steps: false,
+		value: points(axis, steps),
+		ys: yTicks(
+			axis,
+			gridFor(axis, a.ccy).filter((v) => v > boughtFor),
+			a.ccy
+		),
+		xs: xTicks(axis, [
+			[boughtOn, `${dayParts(boughtOn).month} ${String(startY)}`],
+			[`${mid}-01-01`, mid],
+			[h.today, `${dayParts(h.today).month} ${h.today.slice(0, 4)}`]
+		]),
+		dots: [
+			{ ...dot(axis, boughtOn, boughtFor, fig(boughtFor, a.ccy), 'Bought ') },
+			...(valueCorrection ? [dot(axis, valuedBefore(a, valueCorrection, h.today), before)] : []),
+			{ ...dot(axis, h.today, a.value, fig(a.value, a.ccy)) }
+		],
+		legend: [{ key: 'line', text: 'Value as recorded, a step at each valuation' }],
+		aria: `The value from ${dayLabel(boughtOn, true)}, a step at each valuation`
+	};
+}
+
+/** A property: its value as recorded, a step at each valuation from what it was bought for; the gain on paper, the loan
+ * on it and the equity; each owner's equal share; when it is next valued.
+ *
+ * MA-445: the chart needs two dated points on different days, the purchase (its day, with its price on record) and the
+ * valuation (its day on record); with fewer it is the one value on record. With no price on record there is no Bought
+ * and no Gain on paper: a price is never made up from the value. */
+function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
+	const valueCorrection = [...h.recordCorrections].reverse().find((c) => c.recordId === a.id && c.field === 'value');
+	const valued = a.valued ?? h.today;
 	const mortgage = h.debts.find((d) => linkedIds(d.linked).includes(a.id) || (a.id === 'home' && d.id === 'mortgage'));
 	const owed = mortgage ? mortgage.balance : 0;
-	const gain = a.value - boughtFor;
 	// Each owner's equal share, where the owners hold it equally (MA-380: a half, a third), named from their percentages.
 	const nouns = a.owners.map(([, pc]) => shareNoun(pc));
 	const equal = a.owners.length > 1 && nouns.every((x) => x === nouns[0]) ? nouns[0] : undefined;
 	const c = last(h, a.id);
 	const due = a.valuation_due;
 	const ccySym = a.ccy === 'INR' ? '₹' : '£';
-	const stats: Stat[] = [
-		{
-			id: 'bought',
-			label: 'Bought',
-			fig: fig(boughtFor, a.ccy),
-			note: dayLabel(boughtOn, true),
-			...edit(admin, {
-				recordId: a.id,
-				field: 'bought',
-				kind: 'amount',
-				label: 'Bought for',
-				current: String(boughtFor),
-				lead: ccySym,
-				currency: a.ccy,
-				note: SAVE_NOTE
-			})
-		},
-		{
-			id: 'gain',
-			label: 'Gain on paper',
-			fig: fig(gain, a.ccy, gain >= 0 ? '▲ ' : '▼ '),
-			up: gain >= 0,
-			note: `${gain >= 0 ? '▲' : '▼'} ${pctOf(Math.abs(gain), boughtFor)} on the price`
-		},
+	const stats: Stat[] = [];
+	if (a.bought) {
+		const [boughtOn, boughtFor] = a.bought;
+		const gain = a.value - boughtFor;
+		stats.push(
+			{
+				id: 'bought',
+				label: 'Bought',
+				fig: fig(boughtFor, a.ccy),
+				note: dayLabel(boughtOn, true),
+				...edit(admin, {
+					recordId: a.id,
+					field: 'bought',
+					kind: 'amount',
+					label: 'Bought for',
+					current: String(boughtFor),
+					lead: ccySym,
+					currency: a.ccy,
+					note: SAVE_NOTE
+				})
+			},
+			{
+				id: 'gain',
+				label: 'Gain on paper',
+				fig: fig(gain, a.ccy, gain >= 0 ? '▲ ' : '▼ '),
+				up: gain >= 0,
+				note: `${gain >= 0 ? '▲' : '▼'} ${pctOf(Math.abs(gain), boughtFor)} on the price`
+			}
+		);
+	}
+	stats.push(
 		{
 			id: 'mortgage',
 			label: a.ccy === 'INR' ? 'Loan on it' : 'Mortgage on it',
@@ -526,7 +619,7 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 				: 'none on record'
 		},
 		{ id: 'equity', label: 'Equity', fig: fig(a.value - owed, a.ccy), note: 'value less the mortgage' }
-	];
+	);
 	if (equal) {
 		const names = a.owners.map(([id]) => `${h.member(id)?.name ?? id}’s`);
 		stats.push({
@@ -550,44 +643,7 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 						: 'the one valuation on record'
 				}
 	);
-	const whoBought =
-		a.owners.length > 1 ? whoseWords(h, a.owners).replace('’s', '') : (h.member(a.owners[0]?.[0] ?? '')?.name ?? '');
-	const events: DatedRow[] = [];
-	if (valueCorrection) {
-		events.push({
-			id: 'correction',
-			icon: 'pencil',
-			title: `Correction · ${dayLabel(h.today)}, ${clock(valueCorrection.at)}`,
-			note: `${h.member(valueCorrection.by)?.name ?? ''}, in place · your estimate · was ${money(before, a.ccy)}`,
-			chip: { tone: 'add', text: 'New' },
-			fig: fig(a.value, a.ccy)
-		});
-	}
-	if (due) {
-		events.push({
-			id: 'checkin',
-			icon: 'bell',
-			title: `Check-in · ${dayLabel(h.today)}, 09:00`,
-			note: `Is ${money(before, a.ccy)} still about right? ${valueCorrection ? 'Answered by the correction' : 'Not answered yet'}`,
-			text: valueCorrection ? 'answered' : 'open'
-		});
-	}
-	events.push(
-		{
-			id: 'valued',
-			icon: 'house',
-			title: `Valuation · ${dayLabel(valuedBefore(a, valueCorrection, h.today), true)}`,
-			note: `${adminName(h)}, in the chat`,
-			fig: fig(before, a.ccy)
-		},
-		{
-			id: 'bought',
-			icon: 'flag',
-			title: `Bought · ${dayLabel(boughtOn, true)}`,
-			note: whoBought,
-			fig: fig(boughtFor, a.ccy)
-		}
-	);
+	const events = propertyEvents(h, a, valueCorrection);
 	const chips: RecChip[] = [{ tone: 'neutral', icon: 'lock', text: 'Locked' }];
 	if (valueCorrection) chips.push({ tone: 'add', icon: 'calendar-check', text: 'Valuation check-in answered' });
 	else if (due)
@@ -596,36 +652,14 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 				? { tone: 'pause', icon: 'clock', text: `Valuation overdue since ${shortDay(due)}` }
 				: { tone: 'pause', icon: 'clock', text: `Valuation due ${dayLabel(due)}` }
 		);
-	const startY = Number(boughtOn.slice(0, 4));
-	const mid = String(Math.round((startY + Number(h.today.slice(0, 4))) / 2));
-	const chart: LineChart = {
-		kind: 'line',
-		steps: false,
-		value: points(axis, steps),
-		ys: yTicks(
-			axis,
-			gridFor(axis, a.ccy).filter((v) => v > boughtFor),
-			a.ccy
-		),
-		xs: xTicks(axis, [
-			[boughtOn, `${dayParts(boughtOn).month} ${String(startY)}`],
-			[`${mid}-01-01`, mid],
-			[h.today, `${dayParts(h.today).month} ${h.today.slice(0, 4)}`]
-		]),
-		dots: [
-			{ ...dot(axis, boughtOn, boughtFor, fig(boughtFor, a.ccy), 'Bought ') },
-			...(valueCorrection ? [dot(axis, valuedBefore(a, valueCorrection, h.today), before)] : []),
-			{ ...dot(axis, h.today, a.value, fig(a.value, a.ccy)) }
-		],
-		legend: [{ key: 'line', text: 'Value as recorded, a step at each valuation' }],
-		aria: `The value from ${dayLabel(boughtOn, true)}, a step at each valuation`
-	};
+	const recordValued = valueCorrection ? (a.valued_was ?? a.valued) : a.valued;
+	const dated = new Set([a.bought?.[0], recordValued].filter((d) => d !== undefined && d !== ''));
 	return {
 		chips,
 		valueNote: valueCorrection ? `your estimate, ${dayLabel(h.today)}` : `valued ${dayLabel(valued)}`,
 		sub: valueCorrection ? `Locked · your estimate, ${dayLabel(h.today)}` : `Locked · valued ${dayLabel(valued)}`,
 		sections: [
-			{ kind: 'chart', chart },
+			a.bought && dated.size >= 2 ? { kind: 'chart', chart: propertyChart(h, a, a.bought, valueCorrection) } : single(),
 			{ kind: 'stats', title: 'The property', aside: aside(admin, c !== undefined), cols: 3, stats },
 			{ kind: 'events', title: 'Events', aside: count(events.length, 'event'), rows: events }
 		] satisfies SheetSection[]
@@ -638,8 +672,9 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
  * flat; what has been paid towards it is followed on the loan. One block, The flat, holds the loan drawn against it,
  * the equity (the valuation less that loan), each owner's equal share of the valuation, when it was valued, the
  * handover and, quietly, the price at completion. Being built and the handover are chips; Locked is not, since Being
- * built says it (the list and the totals still count the flat as locked). Nothing on it is corrected in place. Its
- * payment stages wait for a story that stores the schedule (MA-217 Q1 c). */
+ * built says it (the list and the totals still count the flat as locked). Its Events follow, built as a property's are
+ * (MA-445). Nothing on it is corrected in place. Its payment stages wait for a story that stores the schedule (MA-217
+ * Q1 c). */
 function buildingSections(h: StubHousehold, a: StubAsset) {
 	const price = a.at_completion;
 	const loan = h.debts.find((d) => linkedIds(d.linked).includes(a.id));
@@ -696,6 +731,7 @@ function buildingSections(h: StubHousehold, a: StubAsset) {
 	if (handover) chips.push({ tone: 'neutral', icon: 'key-round', text: `Handover ${handover}` });
 	if (a.estimate) chips.push({ tone: 'pause', icon: 'circle-question-mark', text: 'An estimate' });
 	const note = [a.value_note, a.estimate_basis].find((x) => x !== undefined && x !== '');
+	const events = propertyEvents(h, a); // MA-445: the property's Events, built the same way
 	return {
 		chips,
 		valueNote: `valued ${dayLabel(valued, true)}`,
@@ -704,6 +740,7 @@ function buildingSections(h: StubHousehold, a: StubAsset) {
 		sections: [
 			single(),
 			{ kind: 'stats', title: 'The flat', aside: 'as recorded', cols: 3, stats },
+			{ kind: 'events', title: 'Events', aside: count(events.length, 'event'), rows: events },
 			noFiles('A demand letter')
 		] satisfies SheetSection[]
 	};
