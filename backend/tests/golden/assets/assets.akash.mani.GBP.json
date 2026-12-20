@@ -983,7 +983,271 @@
         "tone": "c3"
       }
     ],
+    "chart": {
+      "of": "of what Mani owns",
+      "switches": [
+        {
+          "hidden": "What Mani owns, by kind.",
+          "id": "kind",
+          "label": "Kind",
+          "line": "£106,314, by kind.",
+          "parts": [
+            {
+              "alt": {
+                "amount": "3954166",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "35888",
+                "currency": "GBP"
+              },
+              "head": "2 homes · of what Mani owns",
+              "id": "property",
+              "label": "Property",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "35888",
+                        "currency": "GBP"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "25562",
+                        "currency": "GBP"
+                      },
+                      "fig": {
+                        "amount": "2816385",
+                        "currency": "INR"
+                      },
+                      "label": "Flat, Tattvam",
+                      "note": "Mani’s third · India",
+                      "to": {
+                        "record": "property_1"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "10327",
+                        "currency": "GBP"
+                      },
+                      "fig": {
+                        "amount": "1137781",
+                        "currency": "INR"
+                      },
+                      "label": "Flat, Merlin Ivy (under construction)",
+                      "note": "Being built · handover 2029",
+                      "to": {
+                        "record": "property_under_construction_1"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Property",
+              "share": 0.33756947190893855,
+              "shareText": "33.8%",
+              "sub": "2 homes",
+              "to": {
+                "kind": "property"
+              },
+              "tone": "c1"
+            },
+            {
+              "alt": {
+                "amount": "7071000",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "64177",
+                "currency": "GBP"
+              },
+              "head": "18 fixed terms · of what Mani owns",
+              "id": "deposits",
+              "label": "Deposits",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "64177",
+                        "currency": "GBP"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "11545",
+                        "currency": "GBP"
+                      },
+                      "fig": {
+                        "amount": "1272000",
+                        "currency": "INR"
+                      },
+                      "label": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+                      "note": "India · matures Apr 2028",
+                      "to": {
+                        "record": "fixed_deposit_17"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "7488",
+                        "currency": "GBP"
+                      },
+                      "fig": {
+                        "amount": "825000",
+                        "currency": "INR"
+                      },
+                      "label": "MIS 5 yrs · Post Office",
+                      "note": "India · matures Apr 2030",
+                      "to": {
+                        "record": "mis_1"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "5682",
+                        "currency": "GBP"
+                      },
+                      "fig": {
+                        "amount": "626000",
+                        "currency": "INR"
+                      },
+                      "label": "MIS 5 yrs · Post Office",
+                      "note": "India · matures Apr 2030",
+                      "to": {
+                        "record": "mis_2"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Deposits",
+              "share": 0.6036554383394608,
+              "shareText": "60.4%",
+              "sub": "18 fixed terms",
+              "to": {
+                "kind": "deposits"
+              },
+              "tone": "c5"
+            },
+            {
+              "alt": {
+                "amount": "688470",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "6249",
+                "currency": "GBP"
+              },
+              "head": "10 accounts and pots · of what Mani owns",
+              "id": "cash",
+              "label": "Cash",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "6249",
+                        "currency": "GBP"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "1309",
+                        "currency": "GBP"
+                      },
+                      "fig": {
+                        "amount": "144280",
+                        "currency": "INR"
+                      },
+                      "label": "Savings · BOI",
+                      "note": "India",
+                      "to": {
+                        "record": "savings_account_5"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "1262",
+                        "currency": "GBP"
+                      },
+                      "fig": {
+                        "amount": "139000",
+                        "currency": "INR"
+                      },
+                      "label": "Savings · BOI",
+                      "note": "India",
+                      "to": {
+                        "record": "savings_account_4"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "787",
+                        "currency": "GBP"
+                      },
+                      "fig": {
+                        "amount": "86660",
+                        "currency": "INR"
+                      },
+                      "label": "Savings · SBI",
+                      "note": "India",
+                      "to": {
+                        "record": "savings_account_6"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Cash",
+              "share": 0.0587750897516007,
+              "shareText": "5.9%",
+              "sub": "10 accounts and pots",
+              "to": {
+                "kind": "cash"
+              },
+              "tone": "c3"
+            }
+          ]
+        }
+      ],
+      "title": "What it is made of"
+    },
     "hero": {
+      "alt": {
+        "amount": "11713636",
+        "currency": "INR"
+      },
       "aside": "30 records",
       "line": "UK and India, in pounds at £1 = ₹110.18 (ECB, Tue 1 Dec). Joint records at Mani’s third.",
       "over": "What Mani owns",

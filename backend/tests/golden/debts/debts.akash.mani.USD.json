@@ -7,6 +7,10 @@
   "head": "No debts on record · Wed 2 Dec",
   "summary": {
     "hero": {
+      "alt": {
+        "amount": "0",
+        "currency": "INR"
+      },
       "aside": "0 debts",
       "line": "After each loan’s last payment. Rupees in dollars at £1 = ₹110.18.",
       "over": "What Mani owes",
@@ -49,6 +53,22 @@
         {
           "key": "line",
           "text": "What Mani owes, from each loan’s schedule, in dollars"
+        }
+      ],
+      "months": [
+        {
+          "alt": {
+            "amount": "0",
+            "currency": "INR"
+          },
+          "kinds": [],
+          "label": "Dec 2026",
+          "left": {
+            "amount": "0",
+            "currency": "USD"
+          },
+          "loans": [],
+          "month": "2026-12"
         }
       ],
       "scaleRight": true,

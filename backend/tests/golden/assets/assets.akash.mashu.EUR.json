@@ -718,7 +718,480 @@
         "tone": "c3"
       }
     ],
+    "chart": {
+      "of": "of what Mashu owns",
+      "switches": [
+        {
+          "hidden": "What Mashu owns, by kind.",
+          "id": "kind",
+          "label": "Kind",
+          "line": "€443,812, by kind.",
+          "parts": [
+            {
+              "alt": {
+                "amount": "32316516",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "343169",
+                "currency": "EUR"
+              },
+              "head": "4 homes · of what Mashu owns",
+              "id": "property",
+              "label": "Property",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "242775",
+                        "currency": "EUR"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "100394",
+                        "currency": "EUR"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "242775",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "207500",
+                        "currency": "GBP"
+                      },
+                      "label": "Home, Reading",
+                      "note": "Mashu’s half · UK",
+                      "to": {
+                        "record": "home"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "58404",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "5500000",
+                        "currency": "INR"
+                      },
+                      "label": "Flat, Pune",
+                      "note": "Mashu’s half · India",
+                      "to": {
+                        "record": "pune"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "29907",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "2816385",
+                        "currency": "INR"
+                      },
+                      "label": "Flat, Tattvam",
+                      "note": "Mashu’s third · India",
+                      "to": {
+                        "record": "property_1"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Property",
+              "share": 0.7732301373990842,
+              "shareText": "77.3%",
+              "sub": "4 homes",
+              "to": {
+                "kind": "property"
+              },
+              "tone": "c1"
+            },
+            {
+              "alt": {
+                "amount": "5747630",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "61034",
+                "currency": "EUR"
+              },
+              "head": "3 pensions · of what Mashu owns",
+              "id": "pensions",
+              "label": "Pensions",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "55908",
+                        "currency": "EUR"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "5126",
+                        "currency": "EUR"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "36563",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "31250",
+                        "currency": "GBP"
+                      },
+                      "label": "SIPP · Vanguard",
+                      "note": "unlocks at 57",
+                      "to": {
+                        "record": "sipp_asha"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "19346",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "16535",
+                        "currency": "GBP"
+                      },
+                      "label": "Workplace pension",
+                      "note": "unlocks at 57",
+                      "to": {
+                        "record": "workplace_pension_2"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "5126",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "482679",
+                        "currency": "INR"
+                      },
+                      "label": "NPS · Mashu",
+                      "note": "India · unlocks at 60",
+                      "to": {
+                        "record": "nps_1"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Pensions",
+              "share": 0.13752228066527578,
+              "shareText": "13.8%",
+              "sub": "3 pensions",
+              "to": {
+                "kind": "pensions"
+              },
+              "tone": "c2"
+            },
+            {
+              "alt": {
+                "amount": "1850808",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "19654",
+                "currency": "EUR"
+              },
+              "head": "9 funds and shares · of what Mashu owns",
+              "id": "investments",
+              "label": "Investments",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "599",
+                        "currency": "EUR"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "19055",
+                        "currency": "EUR"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "5968",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "561995",
+                        "currency": "INR"
+                      },
+                      "label": "Parag Parikh Flexi Cap",
+                      "note": "India",
+                      "to": {
+                        "record": "ppfas"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "4108",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "386808",
+                        "currency": "INR"
+                      },
+                      "label": "Mutual funds · Mashu",
+                      "note": "India",
+                      "to": {
+                        "record": "mutual_fund_2"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "2145",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "201972",
+                        "currency": "INR"
+                      },
+                      "label": "Tata Steel",
+                      "note": "Mashu’s 26.68% · India",
+                      "to": {
+                        "record": "share_17"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Investments",
+              "share": 0.0442838653794262,
+              "shareText": "4.4%",
+              "sub": "9 funds and shares",
+              "to": {
+                "kind": "investments"
+              },
+              "tone": "c4"
+            },
+            {
+              "alt": {
+                "amount": "1441800",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "15310",
+                "currency": "EUR"
+              },
+              "head": "2 fixed terms · of what Mashu owns",
+              "id": "deposits",
+              "label": "Deposits",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "11700",
+                        "currency": "EUR"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "3610",
+                        "currency": "EUR"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "11700",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "10000",
+                        "currency": "GBP"
+                      },
+                      "label": "Fixed-rate saver · Nationwide",
+                      "note": "matures Mon 14 Dec",
+                      "to": {
+                        "record": "saver"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "3610",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "340000",
+                        "currency": "INR"
+                      },
+                      "label": "LIC Jeevan Anand",
+                      "note": "India · matures Mar 2031",
+                      "to": {
+                        "record": "lic"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Deposits",
+              "share": 0.03449763013866682,
+              "shareText": "3.4%",
+              "sub": "2 fixed terms",
+              "to": {
+                "kind": "deposits"
+              },
+              "tone": "c5"
+            },
+            {
+              "alt": {
+                "amount": "437421",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "4645",
+                "currency": "EUR"
+              },
+              "head": "3 accounts and pots · of what Mashu owns",
+              "id": "cash",
+              "label": "Cash",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "4332",
+                        "currency": "EUR"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "313",
+                        "currency": "EUR"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "4226",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "3612",
+                        "currency": "GBP"
+                      },
+                      "label": "UK savings · Mashu",
+                      "note": "Mashu’s",
+                      "to": {
+                        "record": "cash_1"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "313",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "29480",
+                        "currency": "INR"
+                      },
+                      "label": "Other Indian bank balances",
+                      "note": "Mashu’s half · India",
+                      "to": {
+                        "record": "savings_account_12"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "106",
+                        "currency": "EUR"
+                      },
+                      "fig": {
+                        "amount": "91",
+                        "currency": "GBP"
+                      },
+                      "label": "Monzo pot",
+                      "note": "Mashu’s half",
+                      "to": {
+                        "record": "pot"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Cash",
+              "share": 0.010466086417547054,
+              "shareText": "1.0%",
+              "sub": "3 accounts and pots",
+              "to": {
+                "kind": "cash"
+              },
+              "tone": "c3"
+            }
+          ]
+        }
+      ],
+      "title": "What it is made of"
+    },
     "hero": {
+      "alt": {
+        "amount": "41794175",
+        "currency": "INR"
+      },
       "aside": "21 records",
       "line": "UK and India, in euros at £1 = €1.17 (ECB, Tue 1 Dec). Joint records at Mashu’s share of each.",
       "over": "What Mashu owns",

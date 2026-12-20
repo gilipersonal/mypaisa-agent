@@ -116,7 +116,31 @@
   ],
   "summary": {
     "byKind": [],
+    "chart": {
+      "of": "of what we own",
+      "switches": [
+        {
+          "hidden": "What we own, by kind.",
+          "id": "kind",
+          "label": "Kind",
+          "line": "£0, by kind.",
+          "parts": []
+        },
+        {
+          "hidden": "What we own, by owner.",
+          "id": "owner",
+          "label": "Owner",
+          "line": "£0, by owner.",
+          "parts": []
+        }
+      ],
+      "title": "What it is made of"
+    },
     "hero": {
+      "alt": {
+        "amount": "0",
+        "currency": "INR"
+      },
       "aside": "0 records",
       "line": "UK and India, in pounds at £1 = ₹110.18 (ECB, Tue 1 Dec)",
       "over": "What we own · Household",

@@ -5,6 +5,7 @@ words Arun asked for (Q3: never "Illustrative figures"; S5: no "No buy history")
 on household-v5 (`Web v4 · Assets and debts 1a`, round 2's 2c); the parity gate (`tests/golden/`) compares every view,
 currency and filter with the stub's whole document."""
 
+import re
 from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
@@ -18,11 +19,17 @@ from mypaisa_agent.domain.assets import (
     AssetFigures,
     AssetFilters,
     AssetsPage,
+    ChartPart,
     GroupRest,
     KindTo,
     ListGroup,
+    PartLine,
+    PartList,
+    PartsChart,
+    PartSwitch,
     RecordTo,
     RowRest,
+    ViewTo,
 )
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, Reader
 from mypaisa_agent.domain.money import Currency
@@ -540,3 +547,207 @@ def test_ma217_ac1_a_year_on_from_29_february_is_1_march_as_the_calendar_reads_i
     a = v5_assets()
     moved = a.model_copy(update={"figures": a.figures.model_copy(update={"today": date.fromisoformat(today)})})
     assert page(a=moved).menus[2].options[1].sub == by
+
+
+# ---------- MA-446: the chart at the top, a bar you tap (option A) ----------
+
+FIGURE = re.compile(r"[0-9£₹$€]")
+ADDING_UP = frozenset({"Whose", "Where", "By kind"})  # the panel lists whose lines add up to their part
+
+
+def chart_of(doc: AssetsPage) -> PartsChart:
+    assert doc.summary.chart is not None
+    return doc.summary.chart
+
+
+def switch_of(chart: PartsChart, switch_id: str) -> PartSwitch:
+    (found,) = [s for s in chart.switches if s.id == switch_id]
+    return found
+
+
+def part_of(s: PartSwitch, part_id: str) -> ChartPart:
+    (found,) = [p for p in s.parts if p.id == part_id]
+    return found
+
+
+def list_of(p: ChartPart, title: str) -> PartList:
+    (found,) = [x for x in p.lists if x.title == title]
+    return found
+
+
+def figures(lines: Sequence[PartLine]) -> list[tuple[str, int]]:
+    return [(x.label, int(x.fig.amount)) for x in lines if x.fig is not None]
+
+
+@pytest.mark.parametrize("currency", CURRENCIES)
+@pytest.mark.parametrize("view", VIEWS)
+def test_ma446_every_switch_adds_up_to_the_whole_in_both_currencies_and_its_shares_to_one(
+    view: str, currency: Currency
+) -> None:
+    """Each switch's parts add up to the page's total, and their `alt` to the hero's figure beside it, by largest
+    remainder; their shares add up to 1; and each panel's Whose, Where and By kind lines add up to their part."""
+    doc = page(view, currency)
+    hero = doc.summary.hero
+    assert hero.alt is not None
+    assert hero.alt.currency == ("GBP" if currency == "INR" else "INR")
+    for s in chart_of(doc).switches:
+        assert sum_of([p.fig.amount for p in s.parts]) == hero.total.amount, (view, currency, s.id)
+        assert sum_of([p.alt.amount for p in s.parts if p.alt is not None]) == hero.alt.amount, (view, currency, s.id)
+        assert all(p.alt is not None and p.alt.currency == hero.alt.currency for p in s.parts)
+        assert abs(sum_of([p.share for p in s.parts]) - 1) < Decimal("1e-50"), (view, currency, s.id)
+        for p in s.parts:
+            for x in p.lists:
+                if x.title in ADDING_UP:
+                    assert sum(n for _, n in figures(x.lines)) == p.fig.amount, (view, currency, p.id, x.title)
+
+
+@pytest.mark.parametrize("currency", CURRENCIES)
+@pytest.mark.parametrize("view", VIEWS)
+def test_ma446_the_kind_switch_is_the_summarys_by_kind(view: str, currency: Currency) -> None:
+    doc = page(view, currency)
+    assert doc.summary.by_kind is not None
+    kinds = switch_of(chart_of(doc), "kind").parts
+    assert [(p.id, p.label, p.tone, p.fig, p.share, p.share_text) for p in kinds] == [
+        (k.id, k.label, k.tone, k.fig, k.share, k.share_text) for k in doc.summary.by_kind
+    ]
+
+
+def test_ma446_the_owner_switch_is_whose_and_wheres_members() -> None:
+    doc = page()
+    assert doc.summary.whose is not None
+    owners = switch_of(chart_of(doc), "owner").parts
+    assert [(p.label, p.fig) for p in owners] == [(m.label, m.fig) for m in doc.summary.whose.members]
+
+
+@pytest.mark.parametrize("currency", CURRENCIES)
+@pytest.mark.parametrize("view", ["akash", "mashu", "mani"])
+def test_ma446_the_owner_switch_is_only_in_the_households_view(view: str, currency: Currency) -> None:
+    doc = page(view, currency)
+    assert [s.id for s in chart_of(doc).switches] == ["kind"]
+    assert all(x.title != "Whose" for p in chart_of(doc).switches[0].parts for x in p.lists)
+    assert [s.id for s in chart_of(page(HOUSEHOLD_VIEW, currency)).switches] == ["kind", "owner"]
+
+
+@pytest.mark.parametrize("currency", CURRENCIES)
+@pytest.mark.parametrize("view", VIEWS)
+def test_ma446_with_amounts_hidden_a_switch_carries_no_figure(view: str, currency: Currency) -> None:
+    for s in chart_of(page(view, currency)).switches:
+        assert not FIGURE.search(s.hidden), s.hidden
+        assert FIGURE.search(s.line), s.line
+
+
+def test_ma446_the_kind_switch_has_the_boards_words_and_figures() -> None:
+    """The board's Browser · Assets charts · Option A · Light, on household-v5: Property's part and its panel."""
+    doc = page()
+    assert doc.summary.hero.alt == Fig(amount=Decimal(129850155), currency="INR")
+    chart = chart_of(doc)
+    assert (chart.title, chart.of, chart.foot) == ("What it is made of", "of what we own", None)
+    kinds = switch_of(chart, "kind")
+    assert (kinds.label, kinds.line, kinds.hidden) == ("Kind", "£1,178,527, by kind.", "What we own, by kind.")
+    assert [(p.label, p.sub, int(p.fig.amount), p.share_text) for p in kinds.parts] == [
+        ("Property", "5 homes", 654913, "55.6%"),
+        ("Pensions", "5 pensions", 202962, "17.2%"),
+        ("Investments", "30 funds and shares", 176058, "14.9%"),
+        ("Deposits", "30 fixed terms", 122886, "10.4%"),
+        ("Cash", "17 accounts and pots", 21708, "1.8%"),
+    ]
+    prop = part_of(kinds, "property")
+    assert (prop.head, prop.alt, prop.to, prop.open) == (
+        "5 homes · of what we own",
+        Fig(amount=Decimal(72158384), currency="INR"),
+        KindTo(kind="property"),
+        "Open Property",
+    )
+    assert [(x.title, x.kind) for x in prop.lists] == [("Whose", "fact"), ("Where", "fact"), ("Largest first", "rows")]
+    assert figures(list_of(prop, "Whose").lines) == [("Akash", 325719), ("Mashu", 293306), ("Mani", 35888)]
+    assert figures(list_of(prop, "Where").lines) == [("UK", 415000), ("India", 239913)]
+    largest = list_of(prop, "Largest first").lines
+    assert [(x.label, x.note, x.fig, x.alt, x.to) for x in largest] == [
+        ("Home, Reading", "Joint · UK", gbp(415000), None, RecordTo(record="home")),
+        (
+            "Flat, Pune",
+            "Joint · India",
+            Fig(amount=Decimal(11000000), currency="INR"),
+            gbp(99837),
+            RecordTo(record=largest[1].to.record if largest[1].to else ""),
+        ),
+        (
+            "Flat, Tattvam",
+            "Joint · India",
+            Fig(amount=Decimal(8450000), currency="INR"),
+            gbp(76693),
+            RecordTo(record=largest[2].to.record if largest[2].to else ""),
+        ),
+    ]
+    cash = part_of(kinds, "cash")
+    assert figures(list_of(cash, "Where").lines) == [("UK", 12681), ("India", 9027)]
+
+
+def test_ma446_the_owner_switch_has_the_boards_words_and_figures() -> None:
+    """The board's Browser · Assets charts, phone · Option A · Dark: each owner, their kinds, and their view's button;
+    "their", never a pronoun picked by a name."""
+    owners = switch_of(chart_of(page()), "owner")
+    assert (owners.label, owners.line, owners.hidden) == ("Owner", "£1,178,527, by owner.", "What we own, by owner.")
+    assert [(p.label, int(p.fig.amount), p.share_text, p.tone) for p in owners.parts] == [
+        ("Akash", 692887, "58.8%", "c1"),
+        ("Mashu", 379326, "32.2%", "c2"),
+        ("Mani", 106314, "9.0%", "c3"),
+    ]
+    akash = part_of(owners, "akash")
+    assert (akash.sub, akash.head) == ("their own, and their share of each joint record",) * 2
+    assert (akash.alt, akash.to, akash.open) == (
+        Fig(amount=Decimal(76342344), currency="INR"),
+        ViewTo(view="akash"),
+        "See Akash\u2019s view",
+    )
+    assert figures(list_of(part_of(owners, "mani"), "By kind").lines) == [
+        ("Property", 35888),
+        ("Deposits", 64177),
+        ("Cash", 6249),
+    ]
+    words = " ".join(every_text(chart_of(page())))
+    assert not re.search(r"\b(her|his|she|he|him)\b", words)
+
+
+def test_ma446_an_owners_button_is_there_only_when_the_reader_has_their_tab() -> None:
+    a = v5_assets()
+    reader = reader_for("mashu", a)
+    owners = switch_of(chart_of(page(who="mashu", a=a)), "owner").parts
+    assert [(p.id, p.to is not None, p.open is not None) for p in owners] == [
+        (p.id, p.id in reader.tabs, p.id in reader.tabs) for p in owners
+    ]
+    assert any(p.to is None for p in owners)
+
+
+def test_ma446_on_a_rupee_page_the_figure_beside_is_in_pounds() -> None:
+    doc = page(currency="INR")
+    assert doc.summary.hero.alt == gbp(1178527)
+    prop = part_of(switch_of(chart_of(doc), "kind"), "property")
+    assert (prop.fig, prop.alt) == (Fig(amount=Decimal(72158384), currency="INR"), gbp(654913))
+    assert switch_of(chart_of(doc), "kind").line == "₹12,98,50,155, by kind."
+
+
+def test_ma446_a_members_view_splits_their_share_by_kind() -> None:
+    doc = page("mashu")
+    chart = chart_of(doc)
+    assert chart.of == "of what Mashu owns"
+    kinds = switch_of(chart, "kind")
+    assert kinds.hidden == "What Mashu owns, by kind."
+    assert sum_of([p.fig.amount for p in kinds.parts]) == doc.summary.hero.total.amount == 379326
+    assert [x.title for x in kinds.parts[0].lists] == ["Where", "Largest first"]
+
+
+def test_ma446_the_chart_is_there_exactly_when_by_kind_is() -> None:
+    assert page().summary.chart is not None
+    filtered = page(filters=AssetFilters(kind="deposits"))
+    assert (filtered.summary.by_kind, filtered.summary.chart) == (None, None)
+    empty = page(a=household_of(v5_assets(), ()))
+    assert empty.summary.by_kind == ()
+    assert [(s.id, s.parts) for s in chart_of(empty).switches] == [("kind", ()), ("owner", ())]
+
+
+def test_ma446_a_filtered_hero_keeps_its_one_currency_beside() -> None:
+    """The figure beside a filtered total stays what it was (MA-217): the one currency the matches are held in."""
+    doc = page(filters=AssetFilters(country="IN"))
+    assert doc.summary.hero.alt is not None
+    assert doc.summary.hero.alt.currency == "INR"

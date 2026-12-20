@@ -115,13 +115,36 @@ def test_a_view_without_a_tab_is_the_households(mashu: TestClient) -> None:
     assert get(mashu, PAGE, view="mashu")["head"] == "Me · 3 loans · Wed 2 Dec"
 
 
+def member_parts(page: Doc) -> list[Doc]:
+    """The chart's Member switch's parts (MA-446): one per member who owes."""
+    chart = cast("Doc", cast("Doc", page["summary"])["chart"])
+    switch = next(s for s in cast("list[Doc]", chart["switches"]) if s["id"] == "member")
+    return cast("list[Doc]", switch["parts"])
+
+
 def test_a_viewer_gets_the_page_and_every_sheet(viewer: TestClient, akash: TestClient) -> None:
     """Arun, 20 Dec 2026: Debts are shown to everyone, viewers included. A viewer has no tab, so every view is the
-    household's; they correct nothing, so they read the lock in place of the pencil."""
+    household's; they correct nothing, so they read the lock in place of the pencil. MA-446: the one other difference
+    is the chart's Member parts, which go to a member's view: the admin has a tab for each, so each carries its `to`
+    and `open`; the viewer has none, so none carries either, while every loan's part still opens its sheet."""
     page = get(viewer, PAGE, view="akash")
     admin = get(akash, PAGE)
     assert page["admin"] is False
-    assert {**page, "admin": True} == admin
+    theirs, ours = member_parts(page), member_parts(admin)
+    assert [p["id"] for p in theirs] == [p["id"] for p in ours] == ["akash", "mashu"]
+    assert [(p["to"], p["open"]) for p in ours] == [
+        ({"view": "akash"}, "See Akash\u2019s view"),
+        ({"view": "mashu"}, "See Mashu\u2019s view"),
+    ]
+    assert not [p["id"] for p in theirs if "to" in p or "open" in p]
+    loans = cast(
+        "list[Doc]", cast("list[Doc]", cast("Doc", cast("Doc", page["summary"])["chart"])["switches"])[0]["parts"]
+    )
+    assert all(cast("Doc", p["to"]) == {"record": p["id"]} for p in loans)
+    without_views = json.loads(json.dumps(admin))
+    for part in member_parts(without_views):
+        del part["to"], part["open"]
+    assert {**page, "admin": True} == without_views
     for record_id in DEBT_IDS:
         sheet = get(viewer, sheet_path(record_id))
         assert (sheet.get("missing"), sheet["admin"], sheet["lock"]) == (None, False, LOCK)

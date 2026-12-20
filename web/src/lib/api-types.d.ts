@@ -382,6 +382,8 @@ export interface components {
         AssetsSummary: {
             /** Bykind */
             byKind?: components["schemas"]["KindBar"][];
+            /** Chart */
+            chart?: components["schemas"]["PartsChart"];
             /** Foot */
             foot?: string;
             hero: components["schemas"]["SummaryHero"];
@@ -520,6 +522,35 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /** ChartPart */
+        ChartPart: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            fig: components["schemas"]["Fig"];
+            /** Head */
+            head: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Lists */
+            lists: components["schemas"]["PartList"][];
+            /** Open */
+            open?: string;
+            /** Share */
+            share: number;
+            /** Sharetext */
+            shareText: string;
+            /** Sub */
+            sub: string;
+            /** To */
+            to?: components["schemas"]["KindTo"] | components["schemas"]["ViewTo"] | components["schemas"]["RecordTo"];
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "c1" | "c2" | "c3" | "c4" | "c5" | "owed";
         };
         /** ChartSection */
         ChartSection: {
@@ -801,6 +832,8 @@ export interface components {
             byMember?: components["schemas"]["ByMember"];
             /** Card */
             card?: components["schemas"]["CardSummary"];
+            /** Chart */
+            chart?: components["schemas"]["PartsChart"];
             hero: components["schemas"]["SummaryHero"];
             /** Joint */
             joint?: components["schemas"]["JointLoan"];
@@ -1144,6 +1177,12 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** LoanLeft */
+        LoanLeft: {
+            fig: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+        };
         /** LookRow */
         LookRow: {
             /** Icon */
@@ -1355,6 +1394,59 @@ export interface components {
             note: string;
         };
         Part: components["schemas"]["MetersPart"] | components["schemas"]["StackPart"] | components["schemas"]["DuePart"] | components["schemas"]["RunoffPart"] | components["schemas"]["RowsPart"] | components["schemas"]["ListPart"] | components["schemas"]["TextPart"] | components["schemas"]["LinkPart"] | components["schemas"]["OwnOwePart"];
+        /** PartLine */
+        PartLine: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            fig?: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /** Note */
+            note?: string;
+            /** Text */
+            text?: string;
+            /** To */
+            to?: components["schemas"]["RecordTo"];
+        };
+        /** PartList */
+        PartList: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fact" | "rows";
+            /** Lines */
+            lines: components["schemas"]["PartLine"][];
+            /** Title */
+            title: string;
+        };
+        /** PartSwitch */
+        PartSwitch: {
+            /** Hidden */
+            hidden: string;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "kind" | "owner" | "loan" | "member";
+            /** Label */
+            label: string;
+            /** Line */
+            line: string;
+            /** Parts */
+            parts: components["schemas"]["ChartPart"][];
+        };
+        /** PartsChart */
+        PartsChart: {
+            /** Foot */
+            foot?: string;
+            /** Of */
+            of: string;
+            /** Switches */
+            switches: components["schemas"]["PartSwitch"][];
+            /** Title */
+            title: string;
+        };
         /**
          * PasskeysOut
          * @description How many passkeys the member has, the new one included.
@@ -1608,6 +1700,8 @@ export interface components {
             kind: "runoff";
             /** Legend */
             legend: components["schemas"]["LegendItem"][];
+            /** Months */
+            months: components["schemas"]["RunoffMonth"][];
             /** Scaleright */
             scaleRight?: boolean;
             /** Value */
@@ -1637,6 +1731,22 @@ export interface components {
             noteFig?: components["schemas"]["Fig"];
             /** Share */
             share: number;
+        };
+        /** RunoffMonth */
+        RunoffMonth: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            /** Kinds */
+            kinds: components["schemas"]["PartLine"][];
+            /** Label */
+            label: string;
+            left: components["schemas"]["Fig"];
+            /** Loans */
+            loans: components["schemas"]["LoanLeft"][];
+            /** Month */
+            month: string;
+            /** Note */
+            note?: string;
         };
         /** RunoffPart */
         RunoffPart: {
@@ -1836,6 +1946,11 @@ export interface components {
             id: string;
             /** Label */
             label: string;
+        };
+        /** ViewTo */
+        ViewTo: {
+            /** View */
+            view: string;
         };
         /** WealthCard */
         WealthCard: {

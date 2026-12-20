@@ -98,7 +98,149 @@
   ],
   "head": "Mashu · 3 loans · Wed 2 Dec",
   "summary": {
+    "chart": {
+      "foot": "Colour is the kind of loan (mortgage, personal loans, buy now pay later); each loan is its own part, named in the list.",
+      "of": "of what Mashu owes",
+      "switches": [
+        {
+          "hidden": "What Mashu owes, by loan.",
+          "id": "loan",
+          "label": "Loan",
+          "line": "$148,941, by loan.",
+          "parts": [
+            {
+              "alt": {
+                "amount": "12289463",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "139258",
+                "currency": "USD"
+              },
+              "head": "UK · mortgage",
+              "id": "mortgage",
+              "label": "Mortgage · Nationwide",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "label": "Mashu’s half"
+                    }
+                  ],
+                  "title": "Whose"
+                },
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "label": "£1,456 a month · ends Oct 2045"
+                    }
+                  ],
+                  "title": "Payment"
+                }
+              ],
+              "open": "Open the loan",
+              "share": 0.9349851786576862,
+              "shareText": "93.5%",
+              "sub": "£1,456 a month · ends Oct 2045",
+              "to": {
+                "record": "mortgage"
+              },
+              "tone": "c2"
+            },
+            {
+              "alt": {
+                "amount": "813239",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "head": "UK · personal loans",
+              "id": "personal_loan_1",
+              "label": "Personal loan · HSBC",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "label": "Mashu"
+                    }
+                  ],
+                  "title": "Whose"
+                },
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "label": "planned payoff Sep 2027"
+                    }
+                  ],
+                  "title": "Payment"
+                }
+              ],
+              "open": "Open the loan",
+              "share": 0.06187137652496367,
+              "shareText": "6.2%",
+              "sub": "planned payoff Sep 2027",
+              "to": {
+                "record": "personal_loan_1"
+              },
+              "tone": "c3"
+            },
+            {
+              "alt": {
+                "amount": "41318",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "468",
+                "currency": "USD"
+              },
+              "head": "UK · buy now, pay later",
+              "id": "bnpl_1",
+              "label": "Monzo Flex",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "label": "Mashu"
+                    }
+                  ],
+                  "title": "Whose"
+                },
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "label": "£125 a month · ends May 2027"
+                    }
+                  ],
+                  "title": "Payment"
+                }
+              ],
+              "open": "Open the loan",
+              "share": 0.003143444817350139,
+              "shareText": "0.3%",
+              "sub": "£125 a month · ends May 2027",
+              "to": {
+                "record": "bnpl_1"
+              },
+              "tone": "c1"
+            }
+          ]
+        }
+      ],
+      "title": "What Mashu owes, part by part"
+    },
     "hero": {
+      "alt": {
+        "amount": "13144020",
+        "currency": "INR"
+      },
       "aside": "3 debts",
       "line": "After each loan’s last payment. The joint mortgage at Mashu’s half. Rupees in dollars at £1 = ₹110.18.",
       "over": "What Mashu owes",
@@ -159,6 +301,6973 @@
         {
           "key": "dot",
           "text": "The Monzo Flex ends, Mar 2027; then Personal loan · HSBC, Sep 2027"
+        }
+      ],
+      "months": [
+        {
+          "alt": {
+            "amount": "13144020",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "139258",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            },
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "label": "Personal loans"
+            },
+            {
+              "fig": {
+                "amount": "468",
+                "currency": "USD"
+              },
+              "label": "Buy now, pay later"
+            }
+          ],
+          "label": "Dec 2026",
+          "left": {
+            "amount": "148941",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "468",
+                "currency": "USD"
+              },
+              "id": "bnpl_1"
+            },
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "id": "personal_loan_1"
+            },
+            {
+              "fig": {
+                "amount": "139258",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2026-12"
+        },
+        {
+          "alt": {
+            "amount": "13094970",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "138858",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            },
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "label": "Personal loans"
+            },
+            {
+              "fig": {
+                "amount": "312",
+                "currency": "USD"
+              },
+              "label": "Buy now, pay later"
+            }
+          ],
+          "label": "Jan 2027",
+          "left": {
+            "amount": "148385",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "312",
+                "currency": "USD"
+              },
+              "id": "bnpl_1"
+            },
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "id": "personal_loan_1"
+            },
+            {
+              "fig": {
+                "amount": "138858",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2027-01"
+        },
+        {
+          "alt": {
+            "amount": "13045791",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "138457",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            },
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "label": "Personal loans"
+            },
+            {
+              "fig": {
+                "amount": "156",
+                "currency": "USD"
+              },
+              "label": "Buy now, pay later"
+            }
+          ],
+          "label": "Feb 2027",
+          "left": {
+            "amount": "147828",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "156",
+                "currency": "USD"
+              },
+              "id": "bnpl_1"
+            },
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "id": "personal_loan_1"
+            },
+            {
+              "fig": {
+                "amount": "138457",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2027-02"
+        },
+        {
+          "alt": {
+            "amount": "12996482",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "138054",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            },
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "label": "Personal loans"
+            }
+          ],
+          "label": "Mar 2027",
+          "left": {
+            "amount": "147269",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "id": "personal_loan_1"
+            },
+            {
+              "fig": {
+                "amount": "138054",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2027-03",
+          "note": "last payment of Monzo Flex"
+        },
+        {
+          "alt": {
+            "amount": "12960816",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "137650",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            },
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "label": "Personal loans"
+            }
+          ],
+          "label": "Apr 2027",
+          "left": {
+            "amount": "146865",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "id": "personal_loan_1"
+            },
+            {
+              "fig": {
+                "amount": "137650",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2027-04"
+        },
+        {
+          "alt": {
+            "amount": "12925020",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "137244",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            },
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "label": "Personal loans"
+            }
+          ],
+          "label": "May 2027",
+          "left": {
+            "amount": "146459",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "id": "personal_loan_1"
+            },
+            {
+              "fig": {
+                "amount": "137244",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2027-05"
+        },
+        {
+          "alt": {
+            "amount": "12889092",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "136837",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            },
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "label": "Personal loans"
+            }
+          ],
+          "label": "Jun 2027",
+          "left": {
+            "amount": "146052",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "id": "personal_loan_1"
+            },
+            {
+              "fig": {
+                "amount": "136837",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2027-06"
+        },
+        {
+          "alt": {
+            "amount": "12853033",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "136429",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            },
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "label": "Personal loans"
+            }
+          ],
+          "label": "Jul 2027",
+          "left": {
+            "amount": "145644",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "id": "personal_loan_1"
+            },
+            {
+              "fig": {
+                "amount": "136429",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2027-07"
+        },
+        {
+          "alt": {
+            "amount": "12816842",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "136019",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            },
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "label": "Personal loans"
+            }
+          ],
+          "label": "Aug 2027",
+          "left": {
+            "amount": "145234",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "9215",
+                "currency": "USD"
+              },
+              "id": "personal_loan_1"
+            },
+            {
+              "fig": {
+                "amount": "136019",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2027-08"
+        },
+        {
+          "alt": {
+            "amount": "11967281",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "135607",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2027",
+          "left": {
+            "amount": "135607",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "135607",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2027-09",
+          "note": "Personal loan · HSBC cleared at its planned payoff"
+        },
+        {
+          "alt": {
+            "amount": "11930825",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "135194",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2027",
+          "left": {
+            "amount": "135194",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "135194",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2027-10"
+        },
+        {
+          "alt": {
+            "amount": "11894235",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "134779",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2027",
+          "left": {
+            "amount": "134779",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "134779",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2027-11"
+        },
+        {
+          "alt": {
+            "amount": "11857512",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "134363",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2027",
+          "left": {
+            "amount": "134363",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "134363",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2027-12"
+        },
+        {
+          "alt": {
+            "amount": "11820654",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "133945",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2028",
+          "left": {
+            "amount": "133945",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "133945",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2028-01"
+        },
+        {
+          "alt": {
+            "amount": "11783662",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "133526",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2028",
+          "left": {
+            "amount": "133526",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "133526",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2028-02"
+        },
+        {
+          "alt": {
+            "amount": "11746534",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "133105",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2028",
+          "left": {
+            "amount": "133105",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "133105",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2028-03"
+        },
+        {
+          "alt": {
+            "amount": "11709270",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "132683",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2028",
+          "left": {
+            "amount": "132683",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "132683",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2028-04"
+        },
+        {
+          "alt": {
+            "amount": "11671870",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "132259",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2028",
+          "left": {
+            "amount": "132259",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "132259",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2028-05"
+        },
+        {
+          "alt": {
+            "amount": "11634333",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "131834",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2028",
+          "left": {
+            "amount": "131834",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "131834",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2028-06"
+        },
+        {
+          "alt": {
+            "amount": "11596659",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "131407",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2028",
+          "left": {
+            "amount": "131407",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "131407",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2028-07"
+        },
+        {
+          "alt": {
+            "amount": "11558847",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "130979",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2028",
+          "left": {
+            "amount": "130979",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "130979",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2028-08"
+        },
+        {
+          "alt": {
+            "amount": "11520897",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "130549",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2028",
+          "left": {
+            "amount": "130549",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "130549",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2028-09"
+        },
+        {
+          "alt": {
+            "amount": "11482808",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "130117",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2028",
+          "left": {
+            "amount": "130117",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "130117",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2028-10"
+        },
+        {
+          "alt": {
+            "amount": "11444580",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "129684",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2028",
+          "left": {
+            "amount": "129684",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "129684",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2028-11"
+        },
+        {
+          "alt": {
+            "amount": "11406211",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "129249",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2028",
+          "left": {
+            "amount": "129249",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "129249",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2028-12"
+        },
+        {
+          "alt": {
+            "amount": "11367703",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "128813",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2029",
+          "left": {
+            "amount": "128813",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "128813",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2029-01"
+        },
+        {
+          "alt": {
+            "amount": "11329053",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "128375",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2029",
+          "left": {
+            "amount": "128375",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "128375",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2029-02"
+        },
+        {
+          "alt": {
+            "amount": "11290262",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "127935",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2029",
+          "left": {
+            "amount": "127935",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "127935",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2029-03"
+        },
+        {
+          "alt": {
+            "amount": "11251329",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "127494",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2029",
+          "left": {
+            "amount": "127494",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "127494",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2029-04"
+        },
+        {
+          "alt": {
+            "amount": "11212254",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "127051",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2029",
+          "left": {
+            "amount": "127051",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "127051",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2029-05"
+        },
+        {
+          "alt": {
+            "amount": "11173036",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "126607",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2029",
+          "left": {
+            "amount": "126607",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "126607",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2029-06"
+        },
+        {
+          "alt": {
+            "amount": "11133674",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "126161",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2029",
+          "left": {
+            "amount": "126161",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "126161",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2029-07"
+        },
+        {
+          "alt": {
+            "amount": "11094168",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "125713",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2029",
+          "left": {
+            "amount": "125713",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "125713",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2029-08"
+        },
+        {
+          "alt": {
+            "amount": "11054518",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "125264",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2029",
+          "left": {
+            "amount": "125264",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "125264",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2029-09"
+        },
+        {
+          "alt": {
+            "amount": "11014723",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "124813",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2029",
+          "left": {
+            "amount": "124813",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "124813",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2029-10"
+        },
+        {
+          "alt": {
+            "amount": "10974782",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "124360",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2029",
+          "left": {
+            "amount": "124360",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "124360",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2029-11"
+        },
+        {
+          "alt": {
+            "amount": "10934695",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "123906",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2029",
+          "left": {
+            "amount": "123906",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "123906",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2029-12"
+        },
+        {
+          "alt": {
+            "amount": "10894462",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "123450",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2030",
+          "left": {
+            "amount": "123450",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "123450",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2030-01"
+        },
+        {
+          "alt": {
+            "amount": "10854081",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "122993",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2030",
+          "left": {
+            "amount": "122993",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "122993",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2030-02"
+        },
+        {
+          "alt": {
+            "amount": "10813552",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "122533",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2030",
+          "left": {
+            "amount": "122533",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "122533",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2030-03"
+        },
+        {
+          "alt": {
+            "amount": "10772875",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "122072",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2030",
+          "left": {
+            "amount": "122072",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "122072",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2030-04"
+        },
+        {
+          "alt": {
+            "amount": "10732050",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "121610",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2030",
+          "left": {
+            "amount": "121610",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "121610",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2030-05"
+        },
+        {
+          "alt": {
+            "amount": "10691075",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "121145",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2030",
+          "left": {
+            "amount": "121145",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "121145",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2030-06"
+        },
+        {
+          "alt": {
+            "amount": "10649950",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "120679",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2030",
+          "left": {
+            "amount": "120679",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "120679",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2030-07"
+        },
+        {
+          "alt": {
+            "amount": "10608675",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "120212",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2030",
+          "left": {
+            "amount": "120212",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "120212",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2030-08"
+        },
+        {
+          "alt": {
+            "amount": "10567248",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "119742",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2030",
+          "left": {
+            "amount": "119742",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "119742",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2030-09"
+        },
+        {
+          "alt": {
+            "amount": "10525670",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "119271",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2030",
+          "left": {
+            "amount": "119271",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "119271",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2030-10"
+        },
+        {
+          "alt": {
+            "amount": "10483941",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "118798",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2030",
+          "left": {
+            "amount": "118798",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "118798",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2030-11"
+        },
+        {
+          "alt": {
+            "amount": "10442058",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "118324",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2030",
+          "left": {
+            "amount": "118324",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "118324",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2030-12"
+        },
+        {
+          "alt": {
+            "amount": "10400022",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "117847",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2031",
+          "left": {
+            "amount": "117847",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "117847",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2031-01"
+        },
+        {
+          "alt": {
+            "amount": "10357832",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "117369",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2031",
+          "left": {
+            "amount": "117369",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "117369",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2031-02"
+        },
+        {
+          "alt": {
+            "amount": "10315488",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "116890",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2031",
+          "left": {
+            "amount": "116890",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "116890",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2031-03"
+        },
+        {
+          "alt": {
+            "amount": "10272990",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "116408",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2031",
+          "left": {
+            "amount": "116408",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "116408",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2031-04"
+        },
+        {
+          "alt": {
+            "amount": "10230335",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "115925",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2031",
+          "left": {
+            "amount": "115925",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "115925",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2031-05"
+        },
+        {
+          "alt": {
+            "amount": "10187525",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "115440",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2031",
+          "left": {
+            "amount": "115440",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "115440",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2031-06"
+        },
+        {
+          "alt": {
+            "amount": "10144558",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "114953",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2031",
+          "left": {
+            "amount": "114953",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "114953",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2031-07"
+        },
+        {
+          "alt": {
+            "amount": "10101434",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "114464",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2031",
+          "left": {
+            "amount": "114464",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "114464",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2031-08"
+        },
+        {
+          "alt": {
+            "amount": "10058152",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "113974",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2031",
+          "left": {
+            "amount": "113974",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "113974",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2031-09"
+        },
+        {
+          "alt": {
+            "amount": "10014711",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "113481",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2031",
+          "left": {
+            "amount": "113481",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "113481",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2031-10"
+        },
+        {
+          "alt": {
+            "amount": "9971112",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "112987",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2031",
+          "left": {
+            "amount": "112987",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "112987",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2031-11"
+        },
+        {
+          "alt": {
+            "amount": "9927353",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "112491",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2031",
+          "left": {
+            "amount": "112491",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "112491",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2031-12"
+        },
+        {
+          "alt": {
+            "amount": "9883434",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "111994",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2032",
+          "left": {
+            "amount": "111994",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "111994",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2032-01"
+        },
+        {
+          "alt": {
+            "amount": "9839355",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "111494",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2032",
+          "left": {
+            "amount": "111494",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "111494",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2032-02"
+        },
+        {
+          "alt": {
+            "amount": "9795114",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "110993",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2032",
+          "left": {
+            "amount": "110993",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "110993",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2032-03"
+        },
+        {
+          "alt": {
+            "amount": "9750712",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "110490",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2032",
+          "left": {
+            "amount": "110490",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "110490",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2032-04"
+        },
+        {
+          "alt": {
+            "amount": "9706147",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "109985",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2032",
+          "left": {
+            "amount": "109985",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "109985",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2032-05"
+        },
+        {
+          "alt": {
+            "amount": "9661419",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "109478",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2032",
+          "left": {
+            "amount": "109478",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "109478",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2032-06"
+        },
+        {
+          "alt": {
+            "amount": "9616527",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "108969",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2032",
+          "left": {
+            "amount": "108969",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "108969",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2032-07"
+        },
+        {
+          "alt": {
+            "amount": "9571471",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "108459",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2032",
+          "left": {
+            "amount": "108459",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "108459",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2032-08"
+        },
+        {
+          "alt": {
+            "amount": "9526250",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "107946",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2032",
+          "left": {
+            "amount": "107946",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "107946",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2032-09"
+        },
+        {
+          "alt": {
+            "amount": "9480864",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "107432",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2032",
+          "left": {
+            "amount": "107432",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "107432",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2032-10"
+        },
+        {
+          "alt": {
+            "amount": "9435312",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "106916",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2032",
+          "left": {
+            "amount": "106916",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "106916",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2032-11"
+        },
+        {
+          "alt": {
+            "amount": "9389593",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "106398",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2032",
+          "left": {
+            "amount": "106398",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "106398",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2032-12"
+        },
+        {
+          "alt": {
+            "amount": "9343707",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "105878",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2033",
+          "left": {
+            "amount": "105878",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "105878",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2033-01"
+        },
+        {
+          "alt": {
+            "amount": "9297653",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "105356",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2033",
+          "left": {
+            "amount": "105356",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "105356",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2033-02"
+        },
+        {
+          "alt": {
+            "amount": "9251430",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "104832",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2033",
+          "left": {
+            "amount": "104832",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "104832",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2033-03"
+        },
+        {
+          "alt": {
+            "amount": "9205039",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "104307",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2033",
+          "left": {
+            "amount": "104307",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "104307",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2033-04"
+        },
+        {
+          "alt": {
+            "amount": "9158478",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "103779",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2033",
+          "left": {
+            "amount": "103779",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "103779",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2033-05"
+        },
+        {
+          "alt": {
+            "amount": "9111746",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "103249",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2033",
+          "left": {
+            "amount": "103249",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "103249",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2033-06"
+        },
+        {
+          "alt": {
+            "amount": "9064843",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "102718",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2033",
+          "left": {
+            "amount": "102718",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "102718",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2033-07"
+        },
+        {
+          "alt": {
+            "amount": "9017769",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "102184",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2033",
+          "left": {
+            "amount": "102184",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "102184",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2033-08"
+        },
+        {
+          "alt": {
+            "amount": "8970523",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "101649",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2033",
+          "left": {
+            "amount": "101649",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "101649",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2033-09"
+        },
+        {
+          "alt": {
+            "amount": "8923104",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "101112",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2033",
+          "left": {
+            "amount": "101112",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "101112",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2033-10"
+        },
+        {
+          "alt": {
+            "amount": "8875511",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "100572",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2033",
+          "left": {
+            "amount": "100572",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "100572",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2033-11"
+        },
+        {
+          "alt": {
+            "amount": "8827744",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "100031",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2033",
+          "left": {
+            "amount": "100031",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "100031",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2033-12"
+        },
+        {
+          "alt": {
+            "amount": "8779803",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "99488",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2034",
+          "left": {
+            "amount": "99488",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "99488",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2034-01"
+        },
+        {
+          "alt": {
+            "amount": "8731686",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "98943",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2034",
+          "left": {
+            "amount": "98943",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "98943",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2034-02"
+        },
+        {
+          "alt": {
+            "amount": "8683393",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "98395",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2034",
+          "left": {
+            "amount": "98395",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "98395",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2034-03"
+        },
+        {
+          "alt": {
+            "amount": "8634923",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "97846",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2034",
+          "left": {
+            "amount": "97846",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "97846",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2034-04"
+        },
+        {
+          "alt": {
+            "amount": "8586276",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "97295",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2034",
+          "left": {
+            "amount": "97295",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "97295",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2034-05"
+        },
+        {
+          "alt": {
+            "amount": "8537451",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "96742",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2034",
+          "left": {
+            "amount": "96742",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "96742",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2034-06"
+        },
+        {
+          "alt": {
+            "amount": "8488448",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "96186",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2034",
+          "left": {
+            "amount": "96186",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "96186",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2034-07"
+        },
+        {
+          "alt": {
+            "amount": "8439265",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "95629",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2034",
+          "left": {
+            "amount": "95629",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "95629",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2034-08"
+        },
+        {
+          "alt": {
+            "amount": "8389902",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "95070",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2034",
+          "left": {
+            "amount": "95070",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "95070",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2034-09"
+        },
+        {
+          "alt": {
+            "amount": "8340359",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "94508",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2034",
+          "left": {
+            "amount": "94508",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "94508",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2034-10"
+        },
+        {
+          "alt": {
+            "amount": "8290634",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "93945",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2034",
+          "left": {
+            "amount": "93945",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "93945",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2034-11"
+        },
+        {
+          "alt": {
+            "amount": "8240728",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "93379",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2034",
+          "left": {
+            "amount": "93379",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "93379",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2034-12"
+        },
+        {
+          "alt": {
+            "amount": "8190639",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "92812",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2035",
+          "left": {
+            "amount": "92812",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "92812",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2035-01"
+        },
+        {
+          "alt": {
+            "amount": "8140366",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "92242",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2035",
+          "left": {
+            "amount": "92242",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "92242",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2035-02"
+        },
+        {
+          "alt": {
+            "amount": "8089910",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "91670",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2035",
+          "left": {
+            "amount": "91670",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "91670",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2035-03"
+        },
+        {
+          "alt": {
+            "amount": "8039269",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "91097",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2035",
+          "left": {
+            "amount": "91097",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "91097",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2035-04"
+        },
+        {
+          "alt": {
+            "amount": "7988443",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "90521",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2035",
+          "left": {
+            "amount": "90521",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "90521",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2035-05"
+        },
+        {
+          "alt": {
+            "amount": "7937431",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "89943",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2035",
+          "left": {
+            "amount": "89943",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "89943",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2035-06"
+        },
+        {
+          "alt": {
+            "amount": "7886233",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "89363",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2035",
+          "left": {
+            "amount": "89363",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "89363",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2035-07"
+        },
+        {
+          "alt": {
+            "amount": "7834847",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "88780",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2035",
+          "left": {
+            "amount": "88780",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "88780",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2035-08"
+        },
+        {
+          "alt": {
+            "amount": "7783273",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "88196",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2035",
+          "left": {
+            "amount": "88196",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "88196",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2035-09"
+        },
+        {
+          "alt": {
+            "amount": "7731510",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "87609",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2035",
+          "left": {
+            "amount": "87609",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "87609",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2035-10"
+        },
+        {
+          "alt": {
+            "amount": "7679558",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "87021",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2035",
+          "left": {
+            "amount": "87021",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "87021",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2035-11"
+        },
+        {
+          "alt": {
+            "amount": "7627416",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "86430",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2035",
+          "left": {
+            "amount": "86430",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "86430",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2035-12"
+        },
+        {
+          "alt": {
+            "amount": "7575084",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "85837",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2036",
+          "left": {
+            "amount": "85837",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "85837",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2036-01"
+        },
+        {
+          "alt": {
+            "amount": "7522559",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "85242",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2036",
+          "left": {
+            "amount": "85242",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "85242",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2036-02"
+        },
+        {
+          "alt": {
+            "amount": "7469843",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "84644",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2036",
+          "left": {
+            "amount": "84644",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "84644",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2036-03"
+        },
+        {
+          "alt": {
+            "amount": "7416934",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "84045",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2036",
+          "left": {
+            "amount": "84045",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "84045",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2036-04"
+        },
+        {
+          "alt": {
+            "amount": "7363831",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "83443",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2036",
+          "left": {
+            "amount": "83443",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "83443",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2036-05"
+        },
+        {
+          "alt": {
+            "amount": "7310534",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "82839",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2036",
+          "left": {
+            "amount": "82839",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "82839",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2036-06"
+        },
+        {
+          "alt": {
+            "amount": "7257042",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "82233",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2036",
+          "left": {
+            "amount": "82233",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "82233",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2036-07"
+        },
+        {
+          "alt": {
+            "amount": "7203354",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "81625",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2036",
+          "left": {
+            "amount": "81625",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "81625",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2036-08"
+        },
+        {
+          "alt": {
+            "amount": "7149470",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "81014",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2036",
+          "left": {
+            "amount": "81014",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "81014",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2036-09"
+        },
+        {
+          "alt": {
+            "amount": "7095389",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "80401",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2036",
+          "left": {
+            "amount": "80401",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "80401",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2036-10"
+        },
+        {
+          "alt": {
+            "amount": "7041110",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "79786",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2036",
+          "left": {
+            "amount": "79786",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "79786",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2036-11"
+        },
+        {
+          "alt": {
+            "amount": "6986632",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "79169",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2036",
+          "left": {
+            "amount": "79169",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "79169",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2036-12"
+        },
+        {
+          "alt": {
+            "amount": "6931955",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "78549",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2037",
+          "left": {
+            "amount": "78549",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "78549",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2037-01"
+        },
+        {
+          "alt": {
+            "amount": "6877078",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "77927",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2037",
+          "left": {
+            "amount": "77927",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "77927",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2037-02"
+        },
+        {
+          "alt": {
+            "amount": "6822001",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "77303",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2037",
+          "left": {
+            "amount": "77303",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "77303",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2037-03"
+        },
+        {
+          "alt": {
+            "amount": "6766721",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "76677",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2037",
+          "left": {
+            "amount": "76677",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "76677",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2037-04"
+        },
+        {
+          "alt": {
+            "amount": "6711240",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "76048",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2037",
+          "left": {
+            "amount": "76048",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "76048",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2037-05"
+        },
+        {
+          "alt": {
+            "amount": "6655555",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "75417",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2037",
+          "left": {
+            "amount": "75417",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "75417",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2037-06"
+        },
+        {
+          "alt": {
+            "amount": "6599667",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "74784",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2037",
+          "left": {
+            "amount": "74784",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "74784",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2037-07"
+        },
+        {
+          "alt": {
+            "amount": "6543575",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "74148",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2037",
+          "left": {
+            "amount": "74148",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "74148",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2037-08"
+        },
+        {
+          "alt": {
+            "amount": "6487277",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "73510",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2037",
+          "left": {
+            "amount": "73510",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "73510",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2037-09"
+        },
+        {
+          "alt": {
+            "amount": "6430773",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "72870",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2037",
+          "left": {
+            "amount": "72870",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "72870",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2037-10"
+        },
+        {
+          "alt": {
+            "amount": "6374063",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "72227",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2037",
+          "left": {
+            "amount": "72227",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "72227",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2037-11"
+        },
+        {
+          "alt": {
+            "amount": "6317145",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "71582",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2037",
+          "left": {
+            "amount": "71582",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "71582",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2037-12"
+        },
+        {
+          "alt": {
+            "amount": "6260019",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "70935",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2038",
+          "left": {
+            "amount": "70935",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "70935",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2038-01"
+        },
+        {
+          "alt": {
+            "amount": "6202683",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "70285",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2038",
+          "left": {
+            "amount": "70285",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "70285",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2038-02"
+        },
+        {
+          "alt": {
+            "amount": "6145139",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "69633",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2038",
+          "left": {
+            "amount": "69633",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "69633",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2038-03"
+        },
+        {
+          "alt": {
+            "amount": "6087383",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "68979",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2038",
+          "left": {
+            "amount": "68979",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "68979",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2038-04"
+        },
+        {
+          "alt": {
+            "amount": "6029416",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "68322",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2038",
+          "left": {
+            "amount": "68322",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "68322",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2038-05"
+        },
+        {
+          "alt": {
+            "amount": "5971238",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "67663",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2038",
+          "left": {
+            "amount": "67663",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "67663",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2038-06"
+        },
+        {
+          "alt": {
+            "amount": "5912846",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "67001",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2038",
+          "left": {
+            "amount": "67001",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "67001",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2038-07"
+        },
+        {
+          "alt": {
+            "amount": "5854241",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "66337",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2038",
+          "left": {
+            "amount": "66337",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "66337",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2038-08"
+        },
+        {
+          "alt": {
+            "amount": "5795421",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "65671",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2038",
+          "left": {
+            "amount": "65671",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "65671",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2038-09"
+        },
+        {
+          "alt": {
+            "amount": "5736386",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "65002",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2038",
+          "left": {
+            "amount": "65002",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "65002",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2038-10"
+        },
+        {
+          "alt": {
+            "amount": "5677136",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "64330",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2038",
+          "left": {
+            "amount": "64330",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "64330",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2038-11"
+        },
+        {
+          "alt": {
+            "amount": "5617668",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "63656",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2038",
+          "left": {
+            "amount": "63656",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "63656",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2038-12"
+        },
+        {
+          "alt": {
+            "amount": "5557983",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "62980",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2039",
+          "left": {
+            "amount": "62980",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "62980",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2039-01"
+        },
+        {
+          "alt": {
+            "amount": "5498080",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "62301",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2039",
+          "left": {
+            "amount": "62301",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "62301",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2039-02"
+        },
+        {
+          "alt": {
+            "amount": "5437957",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "61620",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2039",
+          "left": {
+            "amount": "61620",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "61620",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2039-03"
+        },
+        {
+          "alt": {
+            "amount": "5377614",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "60936",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2039",
+          "left": {
+            "amount": "60936",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "60936",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2039-04"
+        },
+        {
+          "alt": {
+            "amount": "5317051",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "60250",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2039",
+          "left": {
+            "amount": "60250",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "60250",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2039-05"
+        },
+        {
+          "alt": {
+            "amount": "5256266",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "59561",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2039",
+          "left": {
+            "amount": "59561",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "59561",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2039-06"
+        },
+        {
+          "alt": {
+            "amount": "5195259",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "58870",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2039",
+          "left": {
+            "amount": "58870",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "58870",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2039-07"
+        },
+        {
+          "alt": {
+            "amount": "5134029",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "58176",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2039",
+          "left": {
+            "amount": "58176",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "58176",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2039-08"
+        },
+        {
+          "alt": {
+            "amount": "5072574",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "57480",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2039",
+          "left": {
+            "amount": "57480",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "57480",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2039-09"
+        },
+        {
+          "alt": {
+            "amount": "5010895",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "56781",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2039",
+          "left": {
+            "amount": "56781",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "56781",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2039-10"
+        },
+        {
+          "alt": {
+            "amount": "4948990",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "56079",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2039",
+          "left": {
+            "amount": "56079",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "56079",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2039-11"
+        },
+        {
+          "alt": {
+            "amount": "4886859",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "55375",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2039",
+          "left": {
+            "amount": "55375",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "55375",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2039-12"
+        },
+        {
+          "alt": {
+            "amount": "4824500",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "54669",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2040",
+          "left": {
+            "amount": "54669",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "54669",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2040-01"
+        },
+        {
+          "alt": {
+            "amount": "4761914",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "53959",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2040",
+          "left": {
+            "amount": "53959",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "53959",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2040-02"
+        },
+        {
+          "alt": {
+            "amount": "4699098",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "53248",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2040",
+          "left": {
+            "amount": "53248",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "53248",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2040-03"
+        },
+        {
+          "alt": {
+            "amount": "4636052",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "52533",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2040",
+          "left": {
+            "amount": "52533",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "52533",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2040-04"
+        },
+        {
+          "alt": {
+            "amount": "4572776",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "51816",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2040",
+          "left": {
+            "amount": "51816",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "51816",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2040-05"
+        },
+        {
+          "alt": {
+            "amount": "4509269",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "51097",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2040",
+          "left": {
+            "amount": "51097",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "51097",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2040-06"
+        },
+        {
+          "alt": {
+            "amount": "4445529",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "50374",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2040",
+          "left": {
+            "amount": "50374",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "50374",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2040-07"
+        },
+        {
+          "alt": {
+            "amount": "4381555",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "49649",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2040",
+          "left": {
+            "amount": "49649",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "49649",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2040-08"
+        },
+        {
+          "alt": {
+            "amount": "4317348",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "48922",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2040",
+          "left": {
+            "amount": "48922",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "48922",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2040-09"
+        },
+        {
+          "alt": {
+            "amount": "4252906",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "48192",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2040",
+          "left": {
+            "amount": "48192",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "48192",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2040-10"
+        },
+        {
+          "alt": {
+            "amount": "4188228",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "47459",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2040",
+          "left": {
+            "amount": "47459",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "47459",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2040-11"
+        },
+        {
+          "alt": {
+            "amount": "4123314",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "46723",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2040",
+          "left": {
+            "amount": "46723",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "46723",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2040-12"
+        },
+        {
+          "alt": {
+            "amount": "4058162",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "45985",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2041",
+          "left": {
+            "amount": "45985",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "45985",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2041-01"
+        },
+        {
+          "alt": {
+            "amount": "3992772",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "45244",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2041",
+          "left": {
+            "amount": "45244",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "45244",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2041-02"
+        },
+        {
+          "alt": {
+            "amount": "3927142",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "44500",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2041",
+          "left": {
+            "amount": "44500",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "44500",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2041-03"
+        },
+        {
+          "alt": {
+            "amount": "3861273",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "43754",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2041",
+          "left": {
+            "amount": "43754",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "43754",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2041-04"
+        },
+        {
+          "alt": {
+            "amount": "3795162",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "43005",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2041",
+          "left": {
+            "amount": "43005",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "43005",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2041-05"
+        },
+        {
+          "alt": {
+            "amount": "3728810",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "42253",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2041",
+          "left": {
+            "amount": "42253",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "42253",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2041-06"
+        },
+        {
+          "alt": {
+            "amount": "3662215",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "41498",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2041",
+          "left": {
+            "amount": "41498",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "41498",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2041-07"
+        },
+        {
+          "alt": {
+            "amount": "3595376",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "40741",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2041",
+          "left": {
+            "amount": "40741",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "40741",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2041-08"
+        },
+        {
+          "alt": {
+            "amount": "3528292",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "39981",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2041",
+          "left": {
+            "amount": "39981",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "39981",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2041-09"
+        },
+        {
+          "alt": {
+            "amount": "3460964",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "39218",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2041",
+          "left": {
+            "amount": "39218",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "39218",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2041-10"
+        },
+        {
+          "alt": {
+            "amount": "3393389",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "38452",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2041",
+          "left": {
+            "amount": "38452",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "38452",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2041-11"
+        },
+        {
+          "alt": {
+            "amount": "3325566",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "37684",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2041",
+          "left": {
+            "amount": "37684",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "37684",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2041-12"
+        },
+        {
+          "alt": {
+            "amount": "3257496",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "36912",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2042",
+          "left": {
+            "amount": "36912",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "36912",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2042-01"
+        },
+        {
+          "alt": {
+            "amount": "3189177",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "36138",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2042",
+          "left": {
+            "amount": "36138",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "36138",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2042-02"
+        },
+        {
+          "alt": {
+            "amount": "3120607",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "35361",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2042",
+          "left": {
+            "amount": "35361",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "35361",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2042-03"
+        },
+        {
+          "alt": {
+            "amount": "3051787",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "34581",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2042",
+          "left": {
+            "amount": "34581",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "34581",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2042-04"
+        },
+        {
+          "alt": {
+            "amount": "2982715",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "33799",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2042",
+          "left": {
+            "amount": "33799",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "33799",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2042-05"
+        },
+        {
+          "alt": {
+            "amount": "2913391",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "33013",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2042",
+          "left": {
+            "amount": "33013",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "33013",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2042-06"
+        },
+        {
+          "alt": {
+            "amount": "2843812",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "32225",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2042",
+          "left": {
+            "amount": "32225",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "32225",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2042-07"
+        },
+        {
+          "alt": {
+            "amount": "2773980",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "31433",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2042",
+          "left": {
+            "amount": "31433",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "31433",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2042-08"
+        },
+        {
+          "alt": {
+            "amount": "2703891",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "30639",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2042",
+          "left": {
+            "amount": "30639",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "30639",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2042-09"
+        },
+        {
+          "alt": {
+            "amount": "2633547",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "29842",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2042",
+          "left": {
+            "amount": "29842",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "29842",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2042-10"
+        },
+        {
+          "alt": {
+            "amount": "2562945",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "29042",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2042",
+          "left": {
+            "amount": "29042",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "29042",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2042-11"
+        },
+        {
+          "alt": {
+            "amount": "2492085",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "28239",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2042",
+          "left": {
+            "amount": "28239",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "28239",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2042-12"
+        },
+        {
+          "alt": {
+            "amount": "2420965",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "27433",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2043",
+          "left": {
+            "amount": "27433",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "27433",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2043-01"
+        },
+        {
+          "alt": {
+            "amount": "2349585",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "26624",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2043",
+          "left": {
+            "amount": "26624",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "26624",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2043-02"
+        },
+        {
+          "alt": {
+            "amount": "2277945",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "25812",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2043",
+          "left": {
+            "amount": "25812",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "25812",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2043-03"
+        },
+        {
+          "alt": {
+            "amount": "2206042",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "24998",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2043",
+          "left": {
+            "amount": "24998",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "24998",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2043-04"
+        },
+        {
+          "alt": {
+            "amount": "2133876",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "24180",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2043",
+          "left": {
+            "amount": "24180",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "24180",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2043-05"
+        },
+        {
+          "alt": {
+            "amount": "2061446",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "23359",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2043",
+          "left": {
+            "amount": "23359",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "23359",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2043-06"
+        },
+        {
+          "alt": {
+            "amount": "1988751",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "22535",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2043",
+          "left": {
+            "amount": "22535",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "22535",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2043-07"
+        },
+        {
+          "alt": {
+            "amount": "1915790",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "21709",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2043",
+          "left": {
+            "amount": "21709",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "21709",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2043-08"
+        },
+        {
+          "alt": {
+            "amount": "1842562",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "20879",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2043",
+          "left": {
+            "amount": "20879",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "20879",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2043-09"
+        },
+        {
+          "alt": {
+            "amount": "1769067",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "20046",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2043",
+          "left": {
+            "amount": "20046",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "20046",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2043-10"
+        },
+        {
+          "alt": {
+            "amount": "1695302",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "19210",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2043",
+          "left": {
+            "amount": "19210",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "19210",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2043-11"
+        },
+        {
+          "alt": {
+            "amount": "1621268",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "18371",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2043",
+          "left": {
+            "amount": "18371",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "18371",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2043-12"
+        },
+        {
+          "alt": {
+            "amount": "1546962",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "17529",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2044",
+          "left": {
+            "amount": "17529",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "17529",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2044-01"
+        },
+        {
+          "alt": {
+            "amount": "1472385",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "16684",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2044",
+          "left": {
+            "amount": "16684",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "16684",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2044-02"
+        },
+        {
+          "alt": {
+            "amount": "1397535",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "15836",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2044",
+          "left": {
+            "amount": "15836",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "15836",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2044-03"
+        },
+        {
+          "alt": {
+            "amount": "1322412",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "14985",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2044",
+          "left": {
+            "amount": "14985",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "14985",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2044-04"
+        },
+        {
+          "alt": {
+            "amount": "1247013",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "14130",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2044",
+          "left": {
+            "amount": "14130",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "14130",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2044-05"
+        },
+        {
+          "alt": {
+            "amount": "1171339",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "13273",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2044",
+          "left": {
+            "amount": "13273",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "13273",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2044-06"
+        },
+        {
+          "alt": {
+            "amount": "1095387",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "12412",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2044",
+          "left": {
+            "amount": "12412",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "12412",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2044-07"
+        },
+        {
+          "alt": {
+            "amount": "1019158",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "11549",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2044",
+          "left": {
+            "amount": "11549",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "11549",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2044-08"
+        },
+        {
+          "alt": {
+            "amount": "942650",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "10682",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2044",
+          "left": {
+            "amount": "10682",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "10682",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2044-09"
+        },
+        {
+          "alt": {
+            "amount": "865863",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "9811",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Oct 2044",
+          "left": {
+            "amount": "9811",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "9811",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2044-10"
+        },
+        {
+          "alt": {
+            "amount": "788794",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "8938",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Nov 2044",
+          "left": {
+            "amount": "8938",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "8938",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2044-11"
+        },
+        {
+          "alt": {
+            "amount": "711443",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "8062",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Dec 2044",
+          "left": {
+            "amount": "8062",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "8062",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2044-12"
+        },
+        {
+          "alt": {
+            "amount": "633809",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "7182",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jan 2045",
+          "left": {
+            "amount": "7182",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "7182",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2045-01"
+        },
+        {
+          "alt": {
+            "amount": "555892",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "6299",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Feb 2045",
+          "left": {
+            "amount": "6299",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "6299",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2045-02"
+        },
+        {
+          "alt": {
+            "amount": "477689",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "5413",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Mar 2045",
+          "left": {
+            "amount": "5413",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "5413",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2045-03"
+        },
+        {
+          "alt": {
+            "amount": "399200",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "4524",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Apr 2045",
+          "left": {
+            "amount": "4524",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "4524",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2045-04"
+        },
+        {
+          "alt": {
+            "amount": "320424",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "3631",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "May 2045",
+          "left": {
+            "amount": "3631",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "3631",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2045-05"
+        },
+        {
+          "alt": {
+            "amount": "241360",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "2735",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jun 2045",
+          "left": {
+            "amount": "2735",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "2735",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2045-06"
+        },
+        {
+          "alt": {
+            "amount": "162007",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "1836",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Jul 2045",
+          "left": {
+            "amount": "1836",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "1836",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2045-07"
+        },
+        {
+          "alt": {
+            "amount": "82363",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "933",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Aug 2045",
+          "left": {
+            "amount": "933",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "933",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2045-08"
+        },
+        {
+          "alt": {
+            "amount": "2428",
+            "currency": "INR"
+          },
+          "kinds": [
+            {
+              "fig": {
+                "amount": "28",
+                "currency": "USD"
+              },
+              "label": "Mortgage"
+            }
+          ],
+          "label": "Sep 2045",
+          "left": {
+            "amount": "28",
+            "currency": "USD"
+          },
+          "loans": [
+            {
+              "fig": {
+                "amount": "28",
+                "currency": "USD"
+              },
+              "id": "mortgage"
+            }
+          ],
+          "month": "2045-09"
+        },
+        {
+          "alt": {
+            "amount": "0",
+            "currency": "INR"
+          },
+          "kinds": [],
+          "label": "Oct 2045",
+          "left": {
+            "amount": "0",
+            "currency": "USD"
+          },
+          "loans": [],
+          "month": "2045-10",
+          "note": "last payment of the mortgage"
         }
       ],
       "scaleRight": true,

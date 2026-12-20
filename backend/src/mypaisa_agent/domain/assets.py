@@ -257,6 +257,81 @@ class KindTo(DomainModel):
     kind: str
 
 
+class ViewTo(DomainModel):
+    """Where a chart's part goes: a member's own view of the page (MA-446)."""
+
+    view: str
+
+
+# ---------- the chart at the top of the page (MA-446, option A) ----------
+
+PartTone = Literal["c1", "c2", "c3", "c4", "c5", "owed"]
+SwitchId = Literal["kind", "owner", "loan", "member"]
+
+
+class PartLine(DomainModel):
+    """A line of a part's panel: `label`, then its `fig` (and `alt`, the same in another currency) or `text` in its
+    place; `note` the line under the label; `to` the record it opens. In a `fact` list the lines are the fact's values
+    ("Akash £325,719"); in a `rows` list each is a row of its own."""
+
+    label: str
+    fig: Fig | None = None
+    alt: Fig | None = None
+    text: str | None = None
+    note: str | None = None
+    to: RecordTo | None = None
+
+
+class PartList(DomainModel):
+    """A part of a panel: one labelled fact whose lines are read together ("Whose", "Where", "Payment"), or rows
+    under a heading ("The largest")."""
+
+    title: str
+    kind: Literal["fact", "rows"]
+    lines: tuple[PartLine, ...]
+
+
+class ChartPart(DomainModel):
+    """One part of the bar, and its panel: `fig` in the page's currency and `alt` in rupees (in pounds when the page is
+    in rupees); `share` its part of the whole, 0 to 1, and `share_text` it in words; `sub` the line under its name in
+    the list; `head` the line beside its name in the panel; `lists` what it holds; `to` and `open` where its one button
+    goes and what the button says, absent when the reader has nowhere to go."""
+
+    id: str
+    label: str
+    sub: str
+    head: str
+    tone: PartTone
+    fig: Fig
+    alt: Fig | None = None
+    share: Decimal
+    share_text: str
+    lists: tuple[PartList, ...]
+    to: KindTo | ViewTo | RecordTo | None = None
+    open: str | None = None
+
+
+class PartSwitch(DomainModel):
+    """One way of splitting the bar. `line` says the whole and the split ("£1,178,527, by kind."), `hidden` the same
+    with amounts hidden ("What we own, by kind."); the parts' figures add up to the whole."""
+
+    id: SwitchId
+    label: str
+    line: str
+    hidden: str
+    parts: tuple[ChartPart, ...]
+
+
+class PartsChart(DomainModel):
+    """The card at the top of Assets and Debts: a bar of the whole, split by a switch; `of` is what a share is of, "of
+    what we own"; `foot` the line under it."""
+
+    title: str
+    of: str
+    switches: tuple[PartSwitch, ...]
+    foot: str | None = None
+
+
 class LookRow(DomainModel):
     """A line of Needs a look, and where a press goes: a record's sheet or a kind's page."""
 
@@ -292,6 +367,7 @@ class AssetsSummary(DomainModel):
     whose: Whose | None = None
     foot: str | None = None
     look: tuple[LookRow, ...] | None = None
+    chart: PartsChart | None = None
 
 
 # ---------- the page ----------

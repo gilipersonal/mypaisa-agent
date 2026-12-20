@@ -14,6 +14,7 @@ import {
 	type AssetFilters,
 	type AssetsPage,
 	type AssetsSummary,
+	type ChartPart,
 	type DatedRow,
 	type FilterMenu,
 	type GroupTone,
@@ -25,6 +26,8 @@ import {
 	type ListRow,
 	type LookRow,
 	type MaturesFilter,
+	type PartList,
+	type PartsChart,
 	type RecChip,
 	type Split,
 	type Stat,
@@ -56,6 +59,18 @@ import {
 import { kindOf } from './home-charts.ts';
 import type { GrowthFlow as FigureFlow, Share, StubAsset, StubGrowthPolicy, StubHousehold } from './household.ts';
 import { xirr, type Solve } from './loans.ts';
+import {
+	altOf,
+	at,
+	figureLinesExact,
+	ofWords,
+	partSwitch,
+	splitExact,
+	toneAt,
+	viewLink,
+	type ExactAmounts,
+	type ExactSplit
+} from './parts.ts';
 import { MONEY_WORDS } from './rates.ts';
 import {
 	BEHIND_DAY,
@@ -99,6 +114,18 @@ export const KIND_NOUN: Readonly<Record<KindId, { one: string; many: string }>> 
 	deposits: { one: 'deposit', many: 'deposits' },
 	cash: { one: 'cash account', many: 'cash accounts' }
 };
+
+/** MA-446: what a kind's records are called in the chart's list and panel ("5 homes", "30 funds and shares"). */
+export const CHART_NOUN: Readonly<Record<KindId, { one: string; many: string }>> = {
+	property: { one: 'home', many: 'homes' },
+	pensions: { one: 'pension', many: 'pensions' },
+	investments: { one: 'fund or share', many: 'funds and shares' },
+	deposits: { one: 'fixed term', many: 'fixed terms' },
+	cash: { one: 'account or pot', many: 'accounts and pots' }
+};
+/** A kind's panel lists its three largest records. */
+const LARGEST = 3;
+const OWNER_LINE = 'their own, and their share of each joint record';
 
 const NUMBER_WORDS = [
 	'No',
@@ -729,6 +756,12 @@ function wholeIn(items: readonly Held[], head: DisplayCurrency, h: StubHousehold
 	return BigInt(convert(String(roundOf(sumOf(items, 'pounds'))), 'GBP', head, h.rates));
 }
 
+/** MA-446: the view's whole in the currency beside the page's, pounds or rupees, the records' own amounts in it added
+ * and rounded once (`total_in` in pounds and rupees). */
+function besideWholeIn(items: readonly Held[], alt: 'GBP' | 'INR', h: StubHousehold): bigint {
+	return roundOf(total(items.map((x) => inHeadOf(x.own, x.a.ccy, alt, h.rates))));
+}
+
 const figOf = (n: bigint, currency: DisplayCurrency): Fig => ({ amount: String(n), currency });
 /** `a` of `b` as the float a bar draws, and nothing of nothing. */
 const shareOf = (a: Exact, b: Exact): number => toNumber(ratioOf(a, b));
@@ -1301,6 +1334,183 @@ function whose(
 	};
 }
 
+/* ---------- the chart at the top (MA-446, option A; `wealth/assets.py` `assets_chart`) ---------- */
+
+/** The members who own: every one who is not a viewer, with their place in the household's list. */
+const ownersOf = (h: StubHousehold) => h.members.map((m, i) => ({ m, i })).filter(({ m }) => m.role !== 'viewer');
+
+/** A record's own amount at a member's share of it, exactly. */
+const ownedBy = (x: Held, member: string, behind: boolean): Exact =>
+	times(exactOf(valueOf(x.a, behind)), exactWeight(x.a.owners, member));
+
+/** Whose a kind is, in the household's view: each member's own and their share of each joint record. */
+function whoseFact(
+	h: StubHousehold,
+	head: DisplayCurrency,
+	items: readonly Held[],
+	part: bigint,
+	behind: boolean
+): PartList {
+	const owners = ownersOf(h);
+	const amounts = owners.map(({ m }) =>
+		total(items.map((x) => inHeadOf(ownedBy(x, m.id, behind), x.a.ccy, head, h.rates)))
+	);
+	return {
+		title: 'Whose',
+		kind: 'fact',
+		lines: figureLinesExact(
+			amounts,
+			part,
+			owners.map(({ m }) => m.name),
+			head
+		)
+	};
+}
+
+/** Where a kind is held: the UK, then India, then any other country in the order the records come. */
+function whereFact(items: readonly Held[], part: bigint, head: DisplayCurrency): PartList {
+	const countries = [...new Set<string>(['UK', 'IN', ...items.map((x) => x.a.country)])];
+	const amounts = countries.map((c) =>
+		sumOf(
+			items.filter((x) => x.a.country === c),
+			'counted'
+		)
+	);
+	const labels = countries.map((c) => (COUNTRY_WORD as Readonly<Record<string, string>>)[c] ?? c);
+	return { title: 'Where', kind: 'fact', lines: figureLinesExact(amounts, part, labels, head) };
+}
+
+/** A kind's three largest records, each in its own currency and the page's beside it, as its row says them. */
+function largestOf(h: StubHousehold, items: readonly Held[], view: View, head: DisplayCurrency): PartList {
+	const largest = [...items].sort((a, b) => compare(b.pounds, a.pounds)).slice(0, LARGEST);
+	return {
+		title: 'Largest first',
+		kind: 'rows',
+		lines: largest.map((x) => ({
+			label: nameOf(x.a),
+			note: noteOf(h, x.a, view, false),
+			fig: exactFig(x.own, x.a.ccy),
+			...(x.a.ccy === head ? {} : { alt: exactFig(x.counted, head) }),
+			to: { record: x.a.id }
+		}))
+	};
+}
+
+/** A kind's part: its figure, its share, whose (in the household's view) and where it is, its largest records, and the
+ * button to its page. */
+function kindPart(
+	h: StubHousehold,
+	kind: (typeof KINDS)[number],
+	items: readonly Held[],
+	s: ExactSplit,
+	ctx: { view: View; head: DisplayCurrency; of: string; behind: boolean }
+): ChartPart {
+	const { view, head, of, behind } = ctx;
+	const lists: PartList[] = [];
+	if (view === HOUSEHOLD) lists.push(whoseFact(h, head, items, s.head, behind));
+	lists.push(whereFact(items, s.head, head), largestOf(h, items, view, head));
+	const noun = CHART_NOUN[kind.id];
+	const counted = `${String(items.length)} ${items.length === 1 ? noun.one : noun.many}`;
+	return {
+		id: kind.id,
+		label: kind.label,
+		sub: counted,
+		head: `${counted} · ${of}`,
+		tone: kind.tone,
+		fig: figOf(s.head, head),
+		alt: figOf(s.alt, altOf(head)),
+		share: toNumber(s.share),
+		shareText: exactShareText(s.share),
+		lists,
+		to: { kind: kind.id },
+		open: `Open ${kind.label}`
+	};
+}
+
+/** Each owner's part, in the household's view: the same figures as Whose and where, each owner's kinds adding up to it,
+ * and the button to their view when the asker has it. */
+function ownerParts(
+	h: StubHousehold,
+	every: readonly Held[],
+	whole: { head: bigint; alt: bigint },
+	head: DisplayCurrency,
+	behind: boolean
+): ChartPart[] {
+	const alt = altOf(head);
+	const heads = largestRemainderOf(memberRaw(h, head, behind), whole.head);
+	const alts = largestRemainderOf(memberRaw(h, alt, behind), whole.alt);
+	const allGbp = sumOf(every, 'pounds');
+	const parts: ChartPart[] = [];
+	ownersOf(h).forEach(({ m, i }, tone) => {
+		const part = at(heads, i);
+		if (part <= 0n) return;
+		const amounts = KINDS.map((k) =>
+			total(
+				every.filter((x) => kindOf(x.a) === k.id).map((x) => inHeadOf(ownedBy(x, m.id, behind), x.a.ccy, head, h.rates))
+			)
+		);
+		const share = ratioOf(total(every.map((x) => poundsOf(ownedBy(x, m.id, behind), x.a.ccy, h.rates))), allGbp);
+		parts.push({
+			id: m.id,
+			label: m.name,
+			sub: OWNER_LINE,
+			head: OWNER_LINE,
+			tone: toneAt(tone),
+			fig: figOf(part, head),
+			alt: figOf(at(alts, i), alt),
+			share: toNumber(share),
+			shareText: exactShareText(share),
+			lists: [
+				{
+					title: 'By kind',
+					kind: 'rows',
+					lines: figureLinesExact(
+						amounts,
+						part,
+						KINDS.map((k) => k.label),
+						head
+					)
+				}
+			],
+			...viewLink(h, m.id, m.name)
+		});
+	});
+	return parts;
+}
+
+/** The card at the top of Assets (MA-446, option A): what the view owns split by kind, and in the household's view by
+ * owner too, each part with its panel. The kinds' figures are the summary's by kind; the owners' are Whose and where's. */
+function assetsChart(
+	h: StubHousehold,
+	view: View,
+	every: readonly Held[],
+	kinds: readonly { k: (typeof KINDS)[number]; items: Held[] }[],
+	whole: { head: bigint; alt: bigint },
+	head: DisplayCurrency,
+	behind: boolean
+): PartsChart {
+	const alt = altOf(head);
+	const own = viewWords(h, view).own;
+	const of = ofWords(own);
+	const amounts = (items: readonly Held[]): ExactAmounts => ({
+		head: sumOf(items, 'counted'),
+		alt: total(items.map((x) => inHeadOf(x.own, x.a.ccy, alt, h.rates))),
+		gbp: sumOf(items, 'pounds')
+	});
+	const splits = splitExact(
+		kinds.map((g) => amounts(g.items)),
+		whole,
+		sumOf(every, 'pounds')
+	);
+	const ctx = { view, head, of, behind };
+	const byKind = kinds.map((g, i) => kindPart(h, g.k, g.items, at(splits, i), ctx));
+	const said = { total: whole.head, head, words: own };
+	const switches = [partSwitch('kind', 'Kind', said, 'kind', byKind)];
+	if (view === HOUSEHOLD && ownersOf(h).length > 1)
+		switches.push(partSwitch('owner', 'Owner', said, 'owner', ownerParts(h, every, whole, head, behind)));
+	return { title: 'What it is made of', of, switches };
+}
+
 function filterWords(f: AssetFilters): string {
 	return [
 		f.kind === 'all' ? '' : KIND_LABEL[f.kind],
@@ -1338,6 +1548,9 @@ export function buildAssets(
 	const all = heldIn(h, known, head, behind);
 	const allPounds = sumOf(all, 'pounds');
 	const total = known === HOUSEHOLD ? wholeIn(all, head, h) : memberTotal(h, known, head, behind);
+	// MA-446: the whole in the currency beside the page's, as the page would show it in that currency.
+	const alt = altOf(head);
+	const altTotal = known === HOUSEHOLD ? besideWholeIn(all, alt, h) : memberTotal(h, known, alt, behind);
 	const filtered = filters.kind !== 'all' || filters.country !== 'all' || filters.matures !== 'any';
 	const shown = filtered ? all.filter((x) => matches(x, filters, h.today)) : all;
 	const shownTotal = filtered ? wholeIn(shown, head, h) : total;
@@ -1387,6 +1600,7 @@ export function buildAssets(
 			over: known === HOUSEHOLD ? `${words.own} · Household` : words.own,
 			aside: count(all.length, 'record'),
 			total: figOf(total, head),
+			alt: figOf(altTotal, alt),
 			line: `UK and India, in ${money} at ${rate}${late.length > 0 ? `. ${staleWords(late).title}.` : half ? `.${half}` : ''}`,
 			parts: heroParts(all, total, head, false)
 		};
@@ -1425,7 +1639,8 @@ export function buildAssets(
 				...(methods ? { methods } : {}),
 				maturing: { rows: maturing(h, all, head), foot: FOOT_MATURES },
 				whose: whose(h, known, all, total, head, behind),
-				look: lookOf(h, all, known)
+				look: lookOf(h, all, known),
+				chart: assetsChart(h, known, all, kinds, { head: total, alt: altTotal }, head, behind)
 			};
 
 	return {

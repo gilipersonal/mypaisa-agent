@@ -226,6 +226,58 @@ class KindTo(Wire):
     kind: str
 
 
+class ViewTo(Wire):
+    view: str
+
+
+# ---------- the chart at the top (MA-446) ----------
+
+
+class PartLine(Wire):
+    label: str
+    fig: Fig | SkipJsonSchema[None] = None
+    alt: Fig | SkipJsonSchema[None] = None
+    text: str | SkipJsonSchema[None] = None
+    note: str | SkipJsonSchema[None] = None
+    to: RecordTo | SkipJsonSchema[None] = None
+
+
+class PartList(Wire):
+    title: str
+    kind: Literal["fact", "rows"]
+    lines: list[PartLine]
+
+
+class ChartPart(Wire):
+    id: str
+    label: str
+    sub: str
+    head: str
+    tone: Literal["c1", "c2", "c3", "c4", "c5", "owed"]
+    fig: Fig
+    alt: Fig | SkipJsonSchema[None] = None
+    share: float
+    share_text: str
+    lists: list[PartList]
+    to: KindTo | ViewTo | RecordTo | SkipJsonSchema[None] = None
+    open: str | SkipJsonSchema[None] = None
+
+
+class PartSwitch(Wire):
+    id: Literal["kind", "owner", "loan", "member"]
+    label: str
+    line: str
+    hidden: str
+    parts: list[ChartPart]
+
+
+class PartsChart(Wire):
+    title: str
+    of: str
+    switches: list[PartSwitch]
+    foot: str | SkipJsonSchema[None] = None
+
+
 class LookRow(Wire):
     id: str
     icon: str
@@ -256,6 +308,7 @@ class AssetsSummary(Wire):
     whose: Whose | SkipJsonSchema[None] = None
     foot: str | SkipJsonSchema[None] = None
     look: list[LookRow] | SkipJsonSchema[None] = None
+    chart: PartsChart | SkipJsonSchema[None] = None
 
 
 # ---------- the page ----------
@@ -562,6 +615,60 @@ def _look(r: d.LookRow) -> LookRow:
     return LookRow(id=r.id, icon=r.icon, title=r.title, note=r.note, to=to)
 
 
+def line_out(x: d.PartLine) -> PartLine:
+    return PartLine(
+        label=x.label,
+        fig=_fig_or_none(x.fig),
+        alt=_fig_or_none(x.alt),
+        text=x.text,
+        note=x.note,
+        to=None if x.to is None else RecordTo(record=x.to.record),
+    )
+
+
+def _to(t: d.KindTo | d.ViewTo | d.RecordTo | None) -> KindTo | ViewTo | RecordTo | None:
+    match t:
+        case d.KindTo():
+            return KindTo(kind=t.kind)
+        case d.ViewTo():
+            return ViewTo(view=t.view)
+        case d.RecordTo():
+            return RecordTo(record=t.record)
+        case None:
+            return None
+
+
+def _part(p: d.ChartPart) -> ChartPart:
+    return ChartPart(
+        id=p.id,
+        label=p.label,
+        sub=p.sub,
+        head=p.head,
+        tone=p.tone,
+        fig=fig_out(p.fig),
+        alt=_fig_or_none(p.alt),
+        share=float(p.share),
+        share_text=p.share_text,
+        lists=[PartList(title=x.title, kind=x.kind, lines=[line_out(n) for n in x.lines]) for x in p.lists],
+        to=_to(p.to),
+        open=p.open,
+    )
+
+
+def chart_parts_out(c: d.PartsChart | None) -> PartsChart | None:
+    if c is None:
+        return None
+    return PartsChart(
+        title=c.title,
+        of=c.of,
+        switches=[
+            PartSwitch(id=w.id, label=w.label, line=w.line, hidden=w.hidden, parts=[_part(p) for p in w.parts])
+            for w in c.switches
+        ],
+        foot=c.foot,
+    )
+
+
 def _methods(m: d.XirrMethods) -> XirrMethods:
     return XirrMethods(
         title=m.title,
@@ -603,6 +710,7 @@ def _summary(m: d.AssetsSummary) -> AssetsSummary:
         ),
         foot=m.foot,
         look=None if m.look is None else [_look(r) for r in m.look],
+        chart=chart_parts_out(m.chart),
     )
 
 

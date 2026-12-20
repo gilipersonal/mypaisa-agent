@@ -5,7 +5,9 @@
 	// until a loan is chosen, then that loan on one sheet beside them. With 12 debts or fewer they are listed under their
 	// kinds; from 13 the page opens on its kinds as Assets does. Nothing scrolls inside a card. Under 700 px of page, two
 	// pages. Nothing is created or deleted here. While it is read it shows its own cards' shapes, a loan its name at
-	// once, then each column reveals in one cascade (MA-390 1c).
+	// once, then each column reveals in one cascade (MA-390 1c). MA-446 (option A): above the loans and the summary,
+	// What we owe, part by part: one bar of the whole, split by loan or by member, each part tapped open in its panel
+	// (`PartsChart`), while the summary carries it; the run-off on the hero reads any month.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
@@ -27,6 +29,9 @@
 	import ListPane from './ListPane.svelte';
 	import Money from './Money.svelte';
 	import Msg from './Msg.svelte';
+	import PartsChart from './PartsChart.svelte';
+	import { partsOf } from './parts.ts';
+	import PartsShape from './PartsShape.svelte';
 	import { AUDIT } from './places.ts';
 	import RecIcon from './RecIcon.svelte';
 	import RecordShape from './RecordShape.svelte';
@@ -72,7 +77,22 @@
 		});
 	});
 	const reveal = $derived(data !== undefined && !settled);
+	const parts = $derived(data ? partsOf(data.summary) : undefined);
 </script>
+
+{#snippet partsCard()}
+	{#if parts}
+		<PartsChart
+			chart={parts}
+			page="debts"
+			onview={(v: string) => {
+				choice.setView(v);
+			}}
+		/>
+	{:else if !data}
+		<PartsShape title="What we owe, part by part" />
+	{/if}
+{/snippet}
 
 <div class="mp-pagepad adp">
 	<header class="mp-pagehead">
@@ -141,9 +161,11 @@
 			</div>
 		</div>
 	{:else}
+		{#if !solo && !id}<div class="contents" class:mp-reveal={reveal}>{@render partsCard()}</div>{/if}
 		<div class={solo || id ? 'two' : 'l5-ovw'}>
 			{#if !(solo && id)}
 				<div class="lcol" class:mp-reveal={reveal}>
+					{#if solo}{@render partsCard()}{/if}
 					{#if solo && data}
 						<SummaryHero hero={data.summary.hero} />
 					{:else if solo}

@@ -73,6 +73,10 @@
       ]
     },
     "hero": {
+      "alt": {
+        "amount": "0",
+        "currency": "INR"
+      },
       "aside": "0 debts",
       "line": "After each loan’s last payment. Rupees in pounds at £1 = ₹110.18.",
       "over": "What we owe · Household",
@@ -115,6 +119,22 @@
         {
           "key": "line",
           "text": "What we owe, from each loan’s schedule, in pounds"
+        }
+      ],
+      "months": [
+        {
+          "alt": {
+            "amount": "0",
+            "currency": "INR"
+          },
+          "kinds": [],
+          "label": "Dec 2026",
+          "left": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "loans": [],
+          "month": "2026-12"
         }
       ],
       "scaleRight": true,
