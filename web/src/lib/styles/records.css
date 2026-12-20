@@ -1673,3 +1673,120 @@ button.mchip:focus-visible {
 			var(--mp-shadow);
 	}
 }
+
+/* MA-450 (board Web v4 · An MIS deposit): an MIS's payout beside its rate, its payouts on a strip of one step a payout,
+   and what comes back at maturity. The sizes are the board's; every colour is a token. */
+.adp .mi-pay {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	gap: 10px 24px;
+}
+.adp .mi-cell {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.adp .mi-big {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 2px 8px;
+}
+.adp .mi-fig {
+	font: 800 26px/32px var(--mp-font-round);
+	letter-spacing: -0.02em;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	color: var(--mp-ink);
+}
+.adp .mi-rate {
+	font: 700 22px/32px var(--mp-font-round);
+	letter-spacing: -0.01em;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	color: var(--mp-ink);
+}
+.adp .mi-unit {
+	font: 600 15px/20px var(--mp-font);
+	color: var(--mp-ink-2);
+	white-space: nowrap;
+}
+.adp .mi-sep {
+	width: 1px;
+	background: var(--mp-line);
+	flex: none;
+}
+.adp .mi-words {
+	max-width: 46em;
+}
+.adp .mi-two {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 8px 16px;
+	flex-wrap: wrap;
+}
+.adp .mi-r {
+	align-items: flex-end;
+	text-align: right;
+}
+.adp .mi-n,
+.adp .mi-back .mp-hl {
+	font-variant-numeric: tabular-nums;
+}
+.adp .mi-strip,
+.adp .mi-yrs {
+	display: grid;
+	grid-template-columns: repeat(var(--mi-n, 60), minmax(0, 1fr));
+	gap: 2px;
+}
+.adp .mi-strip {
+	height: 24px;
+}
+.adp .mi-strip > i {
+	display: block;
+	border-radius: 2px;
+	background: var(--mp-track);
+}
+.adp .mi-strip > i.p,
+.adp .mi-k.p {
+	background: var(--mp-chart-line);
+}
+.adp .mi-yrs {
+	margin-top: -6px;
+}
+.adp .mi-yrs > span {
+	font: 600 12px/14px var(--mp-font);
+	color: var(--mp-ink-2);
+	border-left: 1px solid var(--mp-ink-2);
+	padding: 4px 0 0 4px;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.adp .mi-k {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	border-radius: 3px;
+	background: var(--mp-track);
+}
+.adp .mi-back {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	padding: 12px 14px;
+	border-radius: 14px;
+	background: var(--mp-surface-2);
+}
+.adp .mi-back .nb {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.adp .mi-tile {
+	background: var(--mp-surface);
+	color: var(--mp-ink-2);
+}

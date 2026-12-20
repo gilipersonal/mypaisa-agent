@@ -2,9 +2,10 @@
 function, with 2c's XIRR chip (`wealth/xirr_words.py`) and the fixes the contract names. Its value and the line it
 draws, its figures with the ones an admin may correct, its events and its files, each in the board's words.
 
-**Which sheet, in the stub's order:** a record with a SIP is a fund; a fixed deposit with its compounding a deposit; a
-property; a flat being built; a record that unlocks at an age a pension; a cash pot or an account cash; a record with
-units a holding; anything else the record's figures. A record not on file, or a debt's id, is the `missing` sheet.
+**Which sheet, in the stub's order:** a record with a SIP is a fund; a fixed deposit with its compounding a deposit; an
+MIS its own (MA-450: its payout, its payouts and the principal back at maturity); a property; a flat being built; a
+record that unlocks at an age a pension; a cash pot or an account cash; a record with units a holding; anything else
+the record's figures. A record not on file, or a debt's id, is the `missing` sheet.
 
 **Where it differs from the stub, on purpose** (each named in the contract):
 
@@ -41,9 +42,13 @@ from mypaisa_agent.domain.asset_sheet import (
     FilesSection,
     LegendItem,
     LineChart,
+    MaturitySection,
+    PayoutSection,
+    PayoutsSection,
     SheetSection,
     SingleSection,
     StatsSection,
+    StripYear,
 )
 from mypaisa_agent.domain.assets import AssetFigures, DatedChip, DatedRow, RecChip, Stat
 from mypaisa_agent.domain.documents import DocumentKind, DocumentLink
@@ -66,7 +71,7 @@ from mypaisa_agent.wealth.assets import (
 )
 from mypaisa_agent.wealth.charts import Axis, days_between, dot, points, x_ticks, y_ticks
 from mypaisa_agent.wealth.deposits import add_months, day_in, deposit_value, months_from, quarters
-from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS
+from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, rate_pair
 from mypaisa_agent.wealth.home import money as fig
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.record_words import BEING_BUILT, LINKED_BY_ID, LONG_SUB, kind_word, shown_name
@@ -86,6 +91,7 @@ from mypaisa_agent.wealth.totals import amount_of, member_name
 from mypaisa_agent.wealth.words import (
     CENTS,
     COUNTRY_SHORT,
+    MONTH_NAMES,
     day_label,
     day_parts,
     grouped_units,
@@ -155,6 +161,8 @@ class Built(NamedTuple):
     secret: str | None = None
     value_note: str | None = None
     sub: str | None = None
+    value: Decimal | None = None  # the head's figure, when it is not the record's value (an MIS: its principal)
+    value_edit: RecordEdit | None = None  # the head's pencil, when it corrects a field other than the value
 
 
 class Sheet(NamedTuple):
@@ -747,6 +755,338 @@ def deposit_sections(s: Sheet) -> Built:
             ),
             files_section("A deposit receipt", s.files),  # decision 1 (MA-148): a deposit's files, as every sheet's
         ),
+    )
+
+
+# ---------- an MIS deposit: a payout each month, the principal back at maturity (MA-450) ----------
+
+PAYOUT_ROWS = 3  # the newest payouts Events names one by one
+THREE_ACROSS = 3  # Owners shows three across when it has three figures
+OPENED_NOTE = "Save writes a correction with its audit row. The payout days follow from it."
+
+
+def payout_days(opened: str, matures: str) -> tuple[str, ...]:
+    """The days an MIS pays out: monthly on the day of the month it opened (held to a month's last day: the 31st is
+    30 Apr, and 28 or 29 Feb), from a month after it opened to the day it matures."""
+    day = int(opened[8:10])
+    every = (day_in(add_months(opened, m), day) for m in range(1, months_from(opened, matures) + 1))
+    return tuple(d for d in every if d <= matures)
+
+
+def paise_fig(n: Decimal, ccy: Currency, pre: str | None = None, post: str | None = None) -> Fig:
+    """An MIS amount as it is paid (MA-450, settled: a payout with paise shows its paise): to the paise, a half rounded
+    up, and whole when it has none."""
+    held = n.quantize(CENTS, rounding=ROUND_HALF_UP, context=WIDE)
+    amount = js_round(held) if held == held.to_integral_value() else held
+    return Fig(amount=amount, currency=ccy, pre=pre or None, post=post or None)
+
+
+def paise_text(n: Decimal, ccy: Currency) -> str:
+    """The same in words: "₹5,018.75", "₹1,850"."""
+    amount = paise_fig(n, ccy).amount
+    return format_money(amount, ccy, whole=amount.as_tuple().exponent == 0)
+
+
+def month_name_year(day: str) -> str:
+    """A day's month in full, with its year: "April 2030"."""
+    d = date.fromisoformat(day)
+    return f"{MONTH_NAMES[d.month - 1]} {d.year}"
+
+
+def term_words(months: int) -> str:
+    """A term in a sentence: "five years", "one year", "18 months"."""
+    years, rest = divmod(months, MONTHS_A_YEAR)
+    if rest or not years:
+        return plural(months, "month")
+    return f"{count_word(years)} {'year' if years == 1 else 'years'}"
+
+
+def term_count(months: int) -> str:
+    """A term in digits: "5 years", "18 months"."""
+    years, rest = divmod(months, MONTHS_A_YEAR)
+    return plural(months, "month") if rest or not years else plural(years, "year")
+
+
+def time_to(today: str, day: str) -> str:
+    """How long until `day`, in whole months: "in 3 years and 4 months", "in 4 months", "within the month"; "today",
+    or "matured" once it has gone."""
+    if day < today:
+        return "matured"
+    if day == today:
+        return "today"
+    months = months_from(today, day) - (1 if int(day[8:10]) < int(today[8:10]) else 0)
+    years, rest = divmod(months, MONTHS_A_YEAR)
+    parts = [plural(n, word) for n, word in ((years, "year"), (rest, "month")) if n]
+    return f"in {' and '.join(parts)}" if parts else "within the month"
+
+
+def strip_years(days: Sequence[str]) -> tuple[StripYear, ...]:
+    """The years under the strip of payouts, each with how many payouts fall in it."""
+    spans: dict[str, int] = {}
+    for d in days:
+        spans[d[:4]] = spans.get(d[:4], 0) + 1
+    return tuple(StripYear(label=year, span=n) for year, n in spans.items())
+
+
+def pairs_text(ccy: Currency, head: Currency, s: Sheet) -> str:
+    """The rates a figure in the head's money is at: "£1 = ₹110.18", and the head's too when neither is the pound."""
+    shown: dict[Currency, None] = dict.fromkeys(c for c in (ccy, head) if c != "GBP")
+    return ", ".join(rate_pair(c, s.h.rates) for c in shown)
+
+
+def mis_owners(s: Sheet, principal: Decimal, each: Decimal) -> StatsSection:
+    """Owners (MA-450): whose it is, and each one's share of the payout a month. Held equally by two or more, as the
+    board draws it: each one's share of the principal and of the payout; else each owner's payout by their share."""
+    ccy, owners = s.ccy, s.holding.record.owners
+    names = [name_of_member(s.h, o.member) for o in owners]
+    noun = equal_share(owners)
+    if len(owners) == 1:
+        stats = [Stat(id="whose", label="Whose", text=whose_split(s.a, owners), note="all of it")]
+        aside_text = "one owner"
+    else:
+        stats = [Stat(id="whose", label="Whose", text=list_words(names), note="a joint deposit")]
+        aside_text = f"{noun} each" if noun is not None else "shared"
+    if noun is not None:
+        n = Decimal(len(owners))
+        stats.extend(
+            [
+                Stat(
+                    id="half",
+                    label=f"Each {noun}",
+                    fig=fig(WIDE.divide(principal, n), ccy),
+                    note=f"of the principal: {list_words([f'{x}\u2019s' for x in names])}",
+                ),
+                Stat(
+                    id="payout-share",
+                    label=f"Each {noun} of the payout",
+                    fig=paise_fig(WIDE.divide(each, n), ccy, post=" a month"),
+                    note="counted in each one\u2019s own view",
+                ),
+            ]
+        )
+    else:
+        stats.extend(
+            Stat(
+                id=f"payout-{o.member}",
+                label=f"{name}\u2019s payout",
+                fig=paise_fig(WIDE.divide(WIDE.multiply(each, o.share_pct), HUNDRED), ccy, post=" a month"),
+                note="all of it" if len(owners) == 1 else f"{share_noun(o.share_pct)} of it",
+            )
+            for o, name in zip(owners, names, strict=True)
+        )
+    return StatsSection(
+        kind="stats",
+        title="Owners",
+        aside=aside_text,
+        cols=3 if len(stats) >= THREE_ACROSS else 2,
+        stats=tuple(stats),
+    )
+
+
+def mis_sections(s: Sheet) -> Built:
+    """An MIS deposit (MA-450, board Web v4 · An MIS deposit): the principal is the value, never grown; the payout and
+    its rate, joined in a sentence; the payouts paid and to come on a strip of one step a payout; the principal back at
+    maturity; each owner's share; the payouts as events. The payout is the record's own monthly figure, or the principal
+    at its rate a year over twelve when it holds none; payouts fall monthly on the opening's day of the month, from a
+    month after it to maturity, and are paid once their day is the household's day or before; every total is a count
+    times the payout, exact, its paise kept. An admin corrects the principal, the rate and the opening day in place."""
+    ccy, head, today, admin = s.ccy, s.head, s.today, s.admin
+    principal = money_attr(s.holding, "principal") or s.value
+    opened = text_attr(s.holding, "opened") or today
+    matures = text_attr(s.holding, "maturity_date") or today
+    rate_pct = number_attr(s.holding, "rate") or ZERO
+    a_year = WIDE.divide(WIDE.multiply(principal, rate_pct), HUNDRED)
+    each = money_attr(s.holding, "monthly_payout") or WIDE.divide(a_year, Decimal(MONTHS_A_YEAR))
+    days = payout_days(opened, matures)
+    total = len(days)
+    paid = sum(1 for d in days if d <= today)
+    left = total - paid
+    months = months_from(opened, matures)
+    term = term_words(months)
+    rate_text = rate_pct_text(rate_pct)
+    each_text = paise_text(each, ccy)
+    on = ordinal(int(opened[8:10]))
+    record_id = s.holding.record.record_id
+    beside = beside_fig(each, ccy, head, s.h.rates)
+    times = WIDE.multiply
+
+    payout = PayoutSection(
+        kind="payout",
+        title="The payout",
+        aside=f"on the {on} of each month",
+        stats=(
+            Stat(id="payout", label="Paid out", fig=paise_fig(each, ccy), note="a month"),
+            Stat(
+                id="rate",
+                label="Rate",
+                text=rate_text,
+                note="a year",
+                edit=edit_for(
+                    admin,
+                    RecordEdit(
+                        record_id=record_id,
+                        field="rate",
+                        kind="rate",
+                        label="Rate, a year",
+                        current=rate_text.removesuffix("%"),
+                        unit="%",
+                        note=SAVE_NOTE,
+                    ),
+                ),
+            ),
+        ),
+        text=(
+            f"{rate_text} a year on {money_words(principal, ccy)} is {paise_text(a_year, ccy)} a year, paid monthly: "
+            f"{each_text} on the {on} of each month."
+        ),
+        foot=(
+            f"{format_money(beside.amount, head, whole=True)} a month at today\u2019s rate, {pairs_text(ccy, head, s)}"
+            if beside is not None
+            else None
+        ),
+    )
+
+    last = days[paid - 1] if paid else None
+    nxt = days[paid] if left else None
+    if last is not None:
+        last_stat = Stat(
+            id="last",
+            label="Last payout",
+            text=day_label(last, with_year=True),
+            note=f"{each_text}, the {ordinal(paid)}",
+        )
+    else:
+        first_note = f"the first on {day_label(days[0], with_year=True)}" if days else "none on record"
+        last_stat = Stat(id="last", label="Last payout", text="None yet", note=first_note)
+    if nxt is not None:
+        next_stat = Stat(
+            id="next",
+            label="Next payout",
+            text=day_label(nxt, with_year=True),
+            note=f"{each_text}, the {ordinal(paid + 1)} of {total}",
+        )
+    else:
+        next_stat = Stat(id="next", label="Next payout", text="None", note=f"all {total} paid")
+    payouts = PayoutsSection(
+        kind="payouts",
+        title="Payouts",
+        aside=f"{total} in all, one a month for {term}",
+        paid=f"{paid} of {total} paid",
+        so_far=paise_fig(times(each, Decimal(paid)), ccy, post=" so far"),
+        to_come=f"{left} to come",
+        ahead=paise_fig(times(each, Decimal(left)), ccy, post=" more"),
+        steps=total,
+        done=paid,
+        years=strip_years(days),
+        aria=(
+            f"{paid} of {total} monthly payouts paid, from {month_name_year(days[0])}; {left} to come, to "
+            f"{month_name_year(days[-1])}"
+            if days
+            else "No payouts on record"
+        ),
+        stats=(
+            Stat(
+                id="opened",
+                label="Opened",
+                text=day_label(opened, with_year=True),
+                note=f"the payouts fall on the {on}",
+                edit=edit_for(
+                    admin,
+                    RecordEdit(
+                        record_id=record_id,
+                        field="opened",
+                        kind="date",
+                        label="Opened on",
+                        current=opened,
+                        note=OPENED_NOTE,
+                    ),
+                ),
+            ),
+            last_stat,
+            next_stat,
+        ),
+    )
+
+    maturity = MaturitySection(
+        kind="maturity",
+        title="At maturity",
+        aside=time_to(today, matures),
+        head=(
+            f"{money_words(principal, ccy)} {'came' if matures < today else 'comes'} back on "
+            f"{day_label(matures, with_year=True)}"
+        ),
+        text=(
+            f"with the last of the {total} payouts. Over the {term} the deposit pays "
+            f"{paise_text(times(each, Decimal(total)), ccy)} in all: {total} payouts of {each_text}."
+        ),
+    )
+
+    rows = [
+        DatedRow(
+            id=d,
+            icon="banknote",
+            title=f"Payout · {day_label(d, with_year=True)}",
+            note="paid out",
+            fig=paise_fig(each, ccy, "+"),
+        )
+        for d in reversed(days[max(0, paid - PAYOUT_ROWS) : paid])
+    ]
+    if paid > PAYOUT_ROWS:
+        rows.append(
+            DatedRow(
+                id="first",
+                icon="calendar-check",
+                title=f"First payout · {day_label(days[0], with_year=True)}",
+                note=f"{paid} so far, {each_text} each",
+                fig=paise_fig(each, ccy, "+"),
+            )
+        )
+    rows.append(
+        DatedRow(
+            id="opened",
+            icon="flag",
+            title=f"Opened · {day_label(opened, with_year=True)}",
+            note=f"for {term_count(months)} at {rate_text}",
+            fig=fig(principal, ccy),
+        )
+    )
+    events = EventsSection(
+        kind="events",
+        title="Events",
+        aside=plural(paid + 1, "event"),
+        rows=tuple(rows),
+        link=f"All {plural(paid, 'payout')} in Activity" if paid else None,
+        foot=f"Next payout: {day_label(nxt, with_year=True)}." if nxt is not None else None,
+    )
+
+    matured = matures < today
+    ends = month_name_year(matures)
+    return Built(
+        chips=(
+            RecChip(tone="neutral", icon="banknote", text="Monthly income"),
+            RecChip(tone="neutral", icon="calendar", text=f"{'Matured' if matured else 'Matures'} {ends}"),
+        ),
+        value=principal,
+        value_note="the principal",
+        value_edit=edit_for(
+            admin,
+            RecordEdit(
+                record_id=record_id,
+                field="principal",
+                kind="amount",
+                label="Put in",
+                current=decimal_text(principal),
+                lead=CURRENCY_SYMBOL[ccy],
+                currency=ccy,
+                note=SAVE_NOTE,
+            ),
+        ),
+        sub=f"Monthly income · {'matured' if matured else 'matures'} {ends}",
+        line=(
+            f"Put in on {day_label(opened, with_year=True)} for {term}. The principal stays at "
+            f"{money_words(principal, ccy)}: the interest is paid out each month, never added to it."
+        ),
+        sections=(payout, payouts, maturity, mis_owners(s, principal, each), events),
     )
 
 
@@ -1380,6 +1720,8 @@ def builder_of(holding: Holding) -> str:  # noqa: PLR0911 - one return per sheet
         return "fund"
     if kind == "fixed_deposit" and text_attr(holding, "compounding") is not None:
         return "deposit"
+    if kind == "mis":
+        return "mis"
     if kind == "property":
         return "property"
     if kind in BEING_BUILT:
@@ -1396,6 +1738,7 @@ def builder_of(holding: Holding) -> str:  # noqa: PLR0911 - one return per sheet
 BUILDERS = {
     "fund": fund_sections,
     "deposit": deposit_sections,
+    "mis": mis_sections,
     "property": property_sections,
     "building": building_sections,
     "pension": pension_sections,
@@ -1449,7 +1792,7 @@ def compose_asset(
     record = holding.record
     built = BUILDERS[builder_of(holding)](s)
     name = shown_name(record_id, name_of(holding))
-    value = amount_of(holding)
+    value = built.value if built.value is not None else amount_of(holding)
     long_sub = LONG_SUB.get(record_id)
     country = COUNTRY_SHORT.get(record.country, record.country)
     sub = (
@@ -1478,7 +1821,7 @@ def compose_asset(
         value=fig(value, record.ccy),
         alt=beside_fig(value, record.ccy, currency, h.rates),
         value_note=built.value_note,
-        value_edit=value_edit(reader, holding, SAVE_NOTE),
+        value_edit=built.value_edit if built.value_edit is not None else value_edit(reader, holding, SAVE_NOTE),
         line=line,
         secret=secret,
         chips=built.chips,

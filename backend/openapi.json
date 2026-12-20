@@ -2196,6 +2196,41 @@
         "title": "Maturing",
         "type": "object"
       },
+      "MaturitySection": {
+        "description": "MA-450: what an MIS gives back at maturity.",
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "head": {
+            "title": "Head",
+            "type": "string"
+          },
+          "kind": {
+            "const": "maturity",
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "aside",
+          "head",
+          "text"
+        ],
+        "title": "MaturitySection",
+        "type": "object"
+      },
       "MemberOut": {
         "properties": {
           "id": {
@@ -2920,6 +2955,122 @@
           "passkeys"
         ],
         "title": "PasskeysOut",
+        "type": "object"
+      },
+      "PayoutSection": {
+        "description": "MA-450: an MIS's payout beside its rate, and the sentence that joins them.",
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "foot": {
+            "title": "Foot",
+            "type": "string"
+          },
+          "kind": {
+            "const": "payout",
+            "title": "Kind",
+            "type": "string"
+          },
+          "stats": {
+            "items": {
+              "$ref": "#/components/schemas/Stat"
+            },
+            "title": "Stats",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "aside",
+          "stats",
+          "text"
+        ],
+        "title": "PayoutSection",
+        "type": "object"
+      },
+      "PayoutsSection": {
+        "description": "MA-450: an MIS's payouts so far and to come, on a strip of one step a payout.",
+        "properties": {
+          "ahead": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "aria": {
+            "title": "Aria",
+            "type": "string"
+          },
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "payouts",
+            "title": "Kind",
+            "type": "string"
+          },
+          "paid": {
+            "title": "Paid",
+            "type": "string"
+          },
+          "soFar": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "stats": {
+            "items": {
+              "$ref": "#/components/schemas/Stat"
+            },
+            "title": "Stats",
+            "type": "array"
+          },
+          "steps": {
+            "title": "Steps",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "toCome": {
+            "title": "Tocome",
+            "type": "string"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/StripYear"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "aside",
+          "paid",
+          "soFar",
+          "toCome",
+          "ahead",
+          "steps",
+          "done",
+          "years",
+          "aria",
+          "stats"
+        ],
+        "title": "PayoutsSection",
         "type": "object"
       },
       "PerPound": {
@@ -3650,6 +3801,9 @@
             "chart": "#/components/schemas/ChartSection",
             "events": "#/components/schemas/EventsSection",
             "files": "#/components/schemas/FilesSection",
+            "maturity": "#/components/schemas/MaturitySection",
+            "payout": "#/components/schemas/PayoutSection",
+            "payouts": "#/components/schemas/PayoutsSection",
             "single": "#/components/schemas/SingleSection",
             "stats": "#/components/schemas/StatsSection"
           },
@@ -3673,6 +3827,15 @@
           },
           {
             "$ref": "#/components/schemas/FilesSection"
+          },
+          {
+            "$ref": "#/components/schemas/PayoutSection"
+          },
+          {
+            "$ref": "#/components/schemas/PayoutsSection"
+          },
+          {
+            "$ref": "#/components/schemas/MaturitySection"
           }
         ]
       },
@@ -3954,6 +4117,24 @@
           "stats"
         ],
         "title": "StatsSection",
+        "type": "object"
+      },
+      "StripYear": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "span": {
+            "title": "Span",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "span"
+        ],
+        "title": "StripYear",
         "type": "object"
       },
       "SummaryHero": {

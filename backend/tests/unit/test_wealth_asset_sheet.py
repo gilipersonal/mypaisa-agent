@@ -14,12 +14,16 @@ from functools import cache
 import pytest
 from pydantic import BaseModel
 
+from mypaisa_agent.api.schemas.assets import record_sheet_out
 from mypaisa_agent.domain.asset_sheet import (
     AssetSheet,
     CalloutSection,
     ChartSection,
     EventsSection,
     FilesSection,
+    MaturitySection,
+    PayoutSection,
+    PayoutsSection,
     SheetSection,
     SingleSection,
     StatsSection,
@@ -40,7 +44,11 @@ from mypaisa_agent.wealth.asset_sheet import (
     lender_of,
     liquid_chip,
     lock_line,
+    paise_fig,
+    payout_days,
     pct_of,
+    term_words,
+    time_to,
 )
 from mypaisa_agent.wealth.rounding import WIDE
 from tests.fakes import FakeKinds, FakeMembers, FakeRates, FakeRecords, FakeSettings
@@ -166,7 +174,7 @@ def asset_ids() -> list[str]:
 
 def test_ma217_ac2_each_asset_is_drawn_by_its_kinds_sheet_in_the_stubs_order() -> None:
     assert Counter(builder_of(holding(i)) for i in asset_ids()) == {
-        "other": 38,
+        "other": 35,
         "holding": 26,
         "cash": 17,
         "pension": 5,
@@ -174,6 +182,7 @@ def test_ma217_ac2_each_asset_is_drawn_by_its_kinds_sheet_in_the_stubs_order() -
         "building": 1,
         "deposit": 1,
         "fund": 1,
+        "mis": 3,  # MA-450: household-v5's three MIS have their own sheet
     }
     expected = {
         "ppfas": "fund",
@@ -190,6 +199,7 @@ def test_ma217_ac2_each_asset_is_drawn_by_its_kinds_sheet_in_the_stubs_order() -
         "lic": "other",
         "mutual_fund_1": "other",
         "fixed_deposit_1": "other",
+        "mis_1": "mis",
     }
     assert {i: builder_of(holding(i)) for i in expected} == expected
 
@@ -213,7 +223,8 @@ def test_ma217_ac5_every_asset_answers_its_sheet_with_whole_figures(currency: Cu
             assert f.amount.as_tuple().exponent in {0, -2}
         priced = [st.fig for sec in sections(s, StatsSection) if isinstance(sec, StatsSection) for st in sec.stats]
         exact = [f for f in figs(s) if f.amount.as_tuple().exponent == -2]
-        assert all(f in priced for f in exact)  # only the price or NAV stat is to the penny
+        if x.record.kind != "mis":  # MA-450: an MIS payout keeps its paise, and its totals and shares with it
+            assert all(f in priced for f in exact)  # only the price or NAV stat is to the penny
 
 
 def test_ma217_ac2_an_id_with_no_asset_is_the_missing_sheet() -> None:
@@ -907,3 +918,284 @@ def test_ma217_ac2_counts_percentages_and_the_year_ahead_in_words() -> None:
     assert pct_of(Decimal(101_995), Decimal(460_000)) == "22.2%"
     assert pct_of(Decimal(1), Decimal(0)) == "0.0%"
     assert pct_of(Decimal(-1), Decimal(40)) == "-2.5%"
+
+
+# ---------- an MIS deposit (MA-450, board Web v4 · An MIS deposit) ----------
+
+
+def inr(amount: str) -> Money:
+    return Money(amount=Decimal(amount), currency="INR")
+
+
+def on_day(a: AssetFigures, day: date) -> AssetFigures:
+    """`a` read on another household day."""
+    return a.model_copy(update={"figures": a.figures.model_copy(update={"today": day})})
+
+
+def mis(a: AssetFigures | None = None, currency: Currency = "INR", member_id: str = "akash") -> AssetSheet:
+    reader, base = read(member_id)
+    return compose_asset(a or base, reader, "mis_1", currency)
+
+
+def kind_of[K: BaseModel](s: AssetSheet, kind: type[K]) -> K:
+    (found,) = [x for x in s.sections if isinstance(x, kind)]
+    return found
+
+
+def owners_of(s: AssetSheet) -> StatsSection:
+    return stats_of(s, "Owners")
+
+
+BOARD_OWNERS = (Owner(member="akash", share_pct=Decimal(50)), Owner(member="mani", share_pct=Decimal(50)))
+
+
+def board_mis(payout: str | None = "1850") -> AssetFigures:
+    """household-v5 with `mis_1` made the board's own: ₹3,00,000 at 7.4%, Akash and Mani half each."""
+    _, a = read()
+    attrs: dict[str, object] = {"principal": inr("300000"), "rate": Decimal("7.4"), "monthly_payout": None}
+    if payout is not None:
+        attrs["monthly_payout"] = inr(payout)
+    return changed(a, "mis_1", attrs=attrs, owners=BOARD_OWNERS)
+
+
+def test_ma450_ac3_payouts_fall_monthly_on_the_opening_day_from_a_month_on_to_maturity() -> None:
+    days = payout_days("2025-04-02", "2030-04-02")
+    assert len(days) == 60
+    assert (days[0], days[19], days[20], days[-1]) == ("2025-05-02", "2026-12-02", "2027-01-02", "2030-04-02")
+
+
+def test_ma450_ac3_a_payout_past_a_months_end_is_held_to_its_last_day_in_a_leap_year_too() -> None:
+    days = payout_days("2027-01-31", "2028-07-31")
+    assert days[:4] == ("2027-02-28", "2027-03-31", "2027-04-30", "2027-05-31")
+    assert "2028-02-29" in days
+    assert (days[-1], len(days)) == ("2028-07-31", 18)
+    assert payout_days("2024-01-30", "2024-04-30") == ("2024-02-29", "2024-03-30", "2024-04-30")
+    assert payout_days("2026-12-02", "2026-12-30") == ()
+
+
+def test_ma450_ac1_the_head_is_the_principal_with_monthly_income_and_matures_and_no_locked_chip() -> None:
+    s = mis(currency="GBP")
+    assert (s.value, s.alt, s.value_note) == (
+        Fig(amount=Decimal(825_000), currency="INR"),
+        Fig(amount=Decimal(7488), currency="GBP"),
+        "the principal",
+    )
+    assert [(c.icon, c.text) for c in s.chips] == [("banknote", "Monthly income"), ("calendar", "Matures April 2030")]
+    assert s.sub == "Monthly income · matures April 2030"
+    assert s.line == (
+        "Put in on Wed 2 Apr 2025 for five years. The principal stays at ₹8,25,000: the interest is paid out each "
+        "month, never added to it."
+    )
+    assert [type(x).__name__ for x in s.sections] == [
+        "PayoutSection",
+        "PayoutsSection",
+        "MaturitySection",
+        "StatsSection",
+        "EventsSection",
+    ]
+
+
+def test_ma450_ac2_the_payout_keeps_its_paise_beside_the_rate_a_year_joined_in_words() -> None:
+    p = kind_of(mis(currency="GBP"), PayoutSection)
+    assert p.aside == "on the 2nd of each month"
+    assert [(x.label, x.fig.amount if x.fig else x.text, x.note) for x in p.stats] == [
+        ("Paid out", Decimal("5018.75"), "a month"),
+        ("Rate", "7.3%", "a year"),
+    ]
+    assert p.text == ("7.3% a year on ₹8,25,000 is ₹60,225 a year, paid monthly: ₹5,018.75 on the 2nd of each month.")
+    assert p.foot == "£46 a month at today\u2019s rate, £1 = ₹110.18"
+    assert kind_of(mis(), PayoutSection).foot is None
+
+
+def test_ma450_ac3_twenty_of_sixty_paid_on_the_households_day_each_total_a_count_times_the_payout() -> None:
+    p = kind_of(mis(), PayoutsSection)
+    assert (p.paid, p.so_far, p.to_come, p.ahead) == (
+        "20 of 60 paid",
+        Fig(amount=Decimal(100_375), currency="INR", post=" so far"),
+        "40 to come",
+        Fig(amount=Decimal(200_750), currency="INR", post=" more"),
+    )
+    assert (p.steps, p.done) == (60, 20)
+    assert [(y.label, y.span) for y in p.years] == [
+        ("2025", 8),
+        ("2026", 12),
+        ("2027", 12),
+        ("2028", 12),
+        ("2029", 12),
+        ("2030", 4),
+    ]
+    assert [(x.label, x.text, x.note) for x in p.stats] == [
+        ("Opened", "Wed 2 Apr 2025", "the payouts fall on the 2nd"),
+        ("Last payout", "Wed 2 Dec 2026", "₹5,018.75, the 20th"),
+        ("Next payout", "Sat 2 Jan 2027", "₹5,018.75, the 21st of 60"),
+    ]
+
+
+def test_ma450_ac3_a_payout_is_paid_on_its_own_day_not_the_day_before() -> None:
+    _, a = read()
+    before = kind_of(mis(on_day(a, date(2026, 12, 1))), PayoutsSection)
+    assert (before.paid, before.done, before.so_far.amount) == ("19 of 60 paid", 19, Decimal("95356.25"))
+    none = mis(on_day(a, date(2025, 4, 20)))
+    p = kind_of(none, PayoutsSection)
+    assert (p.paid, p.so_far.amount, p.stats[1].text, p.stats[1].note) == (
+        "0 of 60 paid",
+        Decimal(0),
+        "None yet",
+        "the first on Fri 2 May 2025",
+    )
+    e = events_of(none)
+    assert ([r.id for r in e.rows], e.aside, e.link) == (["opened"], "1 event", None)
+
+
+def test_ma450_ac4_past_maturity_every_payout_is_paid_and_the_principal_came_back() -> None:
+    _, a = read()
+    s = mis(on_day(a, date(2030, 5, 1)))
+    assert [c.text for c in s.chips] == ["Monthly income", "Matured April 2030"]
+    p = kind_of(s, PayoutsSection)
+    assert (p.paid, p.ahead.amount, p.stats[2].text, p.stats[2].note) == (
+        "60 of 60 paid",
+        Decimal(0),
+        "None",
+        "all 60 paid",
+    )
+    m = kind_of(s, MaturitySection)
+    assert (m.aside, m.head) == ("matured", "₹8,25,000 came back on Tue 2 Apr 2030")
+    assert events_of(s).foot is None
+
+
+def test_ma450_ac4_at_maturity_the_principal_comes_back_with_every_payout_counted() -> None:
+    m = kind_of(compose_asset(read()[1], read()[0], "mis_3", "INR"), MaturitySection)
+    assert (m.title, m.aside, m.head) == (
+        "At maturity",
+        "in 3 years and 4 months",
+        "₹5,56,000 comes back on Tue 2 Apr 2030",
+    )
+    assert m.text == (
+        "with the last of the 60 payouts. Over the five years the deposit pays ₹1,87,650 in all: 60 payouts of "
+        "₹3,127.50."
+    )
+
+
+@pytest.mark.parametrize(
+    ("day", "shown"),
+    [
+        ("2030-04-02", "in 3 years and 4 months"),
+        ("2027-12-02", "in 1 year"),
+        ("2027-02-01", "in 1 month"),
+        ("2026-12-30", "within the month"),
+        ("2026-12-02", "today"),
+        ("2026-12-01", "matured"),
+    ],
+)
+def test_ma450_ac4_how_long_until_maturity_in_whole_months(day: str, shown: str) -> None:
+    assert time_to("2026-12-02", day) == shown
+
+
+def test_ma450_ac5_one_owner_has_the_whole_payout() -> None:
+    o = owners_of(mis())
+    assert (o.aside, o.cols) == ("one owner", 2)
+    assert [(x.label, x.fig.amount if x.fig else x.text, x.note) for x in o.stats] == [
+        ("Whose", "Mani\u2019s", "all of it"),
+        ("Mani\u2019s payout", Decimal("5018.75"), "all of it"),
+    ]
+
+
+def test_ma450_ac2_ac5_the_boards_own_figures_each_half_of_the_principal_and_the_payout() -> None:
+    s = mis(board_mis(), "GBP")
+    assert kind_of(s, PayoutSection).text == (
+        "7.4% a year on ₹3,00,000 is ₹22,200 a year, paid monthly: ₹1,850 on the 2nd of each month."
+    )
+    assert kind_of(s, PayoutSection).foot == "£17 a month at today\u2019s rate, £1 = ₹110.18"
+    p = kind_of(s, PayoutsSection)
+    assert (p.so_far.amount, p.ahead.amount) == (Decimal(37_000), Decimal(74_000))
+    o = owners_of(s)
+    assert (o.aside, o.cols) == ("half each", 3)
+    assert [(x.label, x.fig.amount if x.fig else x.text, x.note) for x in o.stats] == [
+        ("Whose", "Akash and Mani", "a joint deposit"),
+        ("Each half", Decimal(150_000), "of the principal: Akash\u2019s and Mani\u2019s"),
+        ("Each half of the payout", Decimal(925), "counted in each one\u2019s own view"),
+    ]
+
+
+def test_ma450_ac5_unequal_owners_each_see_their_payout_by_their_share() -> None:
+    _, a = read()
+    split = (Owner(member="akash", share_pct=Decimal(60)), Owner(member="mani", share_pct=Decimal(40)))
+    o = owners_of(mis(changed(a, "mis_1", owners=split)))
+    assert o.aside == "shared"
+    assert [(x.label, x.fig.amount if x.fig else x.text) for x in o.stats] == [
+        ("Whose", "Akash and Mani"),
+        ("Akash\u2019s payout", Decimal("3011.25")),
+        ("Mani\u2019s payout", Decimal("2007.50")),
+    ]
+
+
+def test_ma450_ac6_events_name_the_last_three_payouts_the_first_and_the_opening() -> None:
+    e = events_of(mis())
+    assert [(r.id, r.icon, r.title, r.note) for r in e.rows] == [
+        ("2026-12-02", "banknote", "Payout · Wed 2 Dec 2026", "paid out"),
+        ("2026-11-02", "banknote", "Payout · Mon 2 Nov 2026", "paid out"),
+        ("2026-10-02", "banknote", "Payout · Fri 2 Oct 2026", "paid out"),
+        ("first", "calendar-check", "First payout · Fri 2 May 2025", "20 so far, ₹5,018.75 each"),
+        ("opened", "flag", "Opened · Wed 2 Apr 2025", "for 5 years at 7.3%"),
+    ]
+    assert all(r.fig == Fig(amount=Decimal("5018.75"), currency="INR", pre="+") for r in e.rows[:4])
+    assert (e.aside, e.link, e.foot) == ("21 events", "All 20 payouts in Activity", "Next payout: Sat 2 Jan 2027.")
+    three = events_of(mis(on_day(read()[1], date(2025, 7, 2))))
+    assert [r.id for r in three.rows] == ["2025-07-02", "2025-06-02", "2025-05-02", "opened"]
+
+
+def test_ma450_ac7_with_no_monthly_payout_the_rate_over_twelve_and_each_total_exact() -> None:
+    _, a = read()
+    bare = changed(a, "mis_1", attrs={"principal": inr("100000"), "rate": Decimal("7.4"), "monthly_payout": None})
+    s = mis(bare)
+    assert kind_of(s, PayoutSection).stats[0].fig == Fig(amount=Decimal("616.67"), currency="INR")
+    p = kind_of(s, PayoutsSection)
+    # 20 x (7,400 / 12) is 12,333.33, never 20 x 616.67 (12,333.40).
+    assert (p.so_far.amount, p.ahead.amount) == (Decimal("12333.33"), Decimal("24666.67"))
+
+
+def test_ma450_ac7_an_admin_corrects_the_principal_the_rate_and_the_opening_in_place() -> None:
+    s = mis()
+    assert s.value_edit is not None
+    assert (s.value_edit.field, s.value_edit.kind, s.value_edit.current, s.value_edit.lead) == (
+        "principal",
+        "amount",
+        "825000",
+        "₹",
+    )
+    rate = kind_of(s, PayoutSection).stats[1].edit
+    opened = kind_of(s, PayoutsSection).stats[0].edit
+    assert rate is not None
+    assert opened is not None
+    assert (rate.field, rate.kind, rate.current, rate.unit) == ("rate", "rate", "7.3", "%")
+    assert (opened.field, opened.kind, opened.current) == ("opened", "date", "2025-04-02")
+    member = mis(member_id="mashu")
+    assert member.value_edit is None
+    every = [st for sec in member.sections for st in getattr(sec, "stats", ())]
+    assert [st.id for st in every if st.edit is not None] == []
+    assert member.lock is not None
+
+
+def test_ma450_ac7_amounts_keep_their_paise_to_two_places_and_whole_ones_none() -> None:
+    assert paise_fig(Decimal("5018.75"), "INR") == Fig(amount=Decimal("5018.75"), currency="INR")
+    assert paise_fig(Decimal("616.6666"), "INR").amount == Decimal("616.67")
+    assert paise_fig(Decimal("2509.375"), "INR").amount == Decimal("2509.38")  # a half rounded up
+    whole = paise_fig(Decimal("100375.00"), "INR").amount
+    assert (whole, whole.as_tuple().exponent) == (Decimal(100_375), 0)
+    assert term_words(60) == "five years"
+    assert term_words(12) == "one year"
+    assert term_words(18) == "18 months"
+
+
+def test_ma450_ac7_the_wire_carries_the_paise_and_every_new_section() -> None:
+    wire = record_sheet_out(mis()).model_dump(mode="json", by_alias=True, exclude_none=True)
+    kinds = [x["kind"] for x in wire["sections"]]
+    assert kinds == ["payout", "payouts", "maturity", "stats", "events"]
+    payout, payouts = wire["sections"][0], wire["sections"][1]
+    assert payout["stats"][0]["fig"] == {"amount": "5018.75", "currency": "INR"}
+    assert (payouts["soFar"], payouts["ahead"]["amount"], payouts["toCome"]) == (
+        {"amount": "100375", "currency": "INR", "post": " so far"},
+        "200750",
+        "40 to come",
+    )
+    assert payouts["years"][0] == {"label": "2025", "span": 8}

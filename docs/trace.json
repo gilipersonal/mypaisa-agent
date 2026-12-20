@@ -7854,7 +7854,24 @@
           "board": "iPhone · An MIS deposit · Light"
         }
       ],
-      "code": [],
+      "code": [
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/api/schemas/debts.py",
+        "backend/tests/unit/test_wealth_asset_sheet.py",
+        "backend/tests/golden/assets/asset.akash.mis_*",
+        "backend/openapi.json",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/records/Money.svelte",
+        "web/src/lib/components/records/Sheet.svelte",
+        "web/src/lib/components/records/PayoutStrip.svelte",
+        "web/src/lib/stub/asset-sheet.ts",
+        "web/src/lib/stub/asset-sheets.test.ts",
+        "web/src/lib/stub/mis-sheet.test.ts",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/wealth/records.ts"
+      ],
       "notes": "Filed 20 Dec 2026 from Arun: \"I need you to show a monthly payout for MIS, because MIS means monthly income scheme, and show percentage and other things.\" Estimate 0 until planned. Drawn: The one-asset sheet of an MIS deposit, with its payout, rate and payouts to come (20 Dec 2026, one board at both doors, docs/design/reviews/MA-450/). Picked: the one board (Arun, 21 Dec 2026, \"Accept all\"; docs/design/reviews/MA-450/decision.md). Settled: Should an admin correct the rate, the principal or the opening date in place: yes, as a fixed deposit's Terms. Settled: Keep Locked as a third chip: no. Settled: Should the payout show to the rupee: no, paise shown.",
       "undrawn": []
     },
