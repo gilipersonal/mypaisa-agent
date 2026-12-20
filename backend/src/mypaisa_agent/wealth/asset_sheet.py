@@ -16,7 +16,8 @@ units a holding; anything else the record's figures. A record not on file, or a 
   close of the record's figure day (S15); the SIP's day is an ordinal (S19); its invented file goes (S6);
 - a pension is drawn as 2c draws it: its dated valuations joined at their XIRR, "Last valued" counting them, its Events
   newest first with the undated figure XIRR leaves out (Q1 b, Q4 b);
-- a flat being built shows no payment stages until a story seeds the schedule (Q1 c);
+- a flat being built shows no payment stages until a story seeds the schedule (Q1 c), and since MA-444 (option A)
+  its figure is its valuation, never what is paid so far;
 - no prices are behind (S10), and corrections in place and records added in the chat today are the stub's scenes
   alone: the api writes neither (D4), so no sheet here says "after the correction" or "Added today";
 - the missing sheet never says "Illustrative figures" (Q3).
@@ -47,7 +48,17 @@ from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.overview import Fig, RecordEdit
 from mypaisa_agent.domain.records import Owner, RecordStatus
-from mypaisa_agent.wealth.assets import admin_name, beside_fig, matures_of, pct_text, share_noun, whose_split
+from mypaisa_agent.wealth.assets import (
+    admin_name,
+    being_built_line,
+    beside_fig,
+    handover_of,
+    matures_of,
+    pct_text,
+    possession_month,
+    share_noun,
+    whose_split,
+)
 from mypaisa_agent.wealth.charts import Axis, days_between, dot, points, x_ticks, y_ticks
 from mypaisa_agent.wealth.deposits import add_months, day_in, deposit_value, months_from, quarters
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS
@@ -116,6 +127,11 @@ TWO_VALUATIONS = 2
 FUND_STATS_WITH_HEAD = 3  # paid in, the gain, and the value in the head's money
 MINUS = "\u2212"  # the board's minus sign
 # A count in a sentence (`assets.ts` `numberWord`): "two"; past twelve, its digits.
+# A flat being built's handover note (MA-444): months to a year, then to the nearest half year, "2½".
+MONTHS_A_YEAR = 12
+HALF_YEAR = 6
+TWO_HALVES = 2  # one year: "1 year", not "1 years"
+HALF = "\u00bd"
 COUNT_WORDS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 
@@ -844,74 +860,93 @@ def property_sections(s: Sheet) -> Built:
     )
 
 
-# ---------- a flat being built: what is paid so far against its price ----------
+# ---------- a flat being built: its valuation, and its handover (MA-444, option A) ----------
+
+
+def handover_note(holding: Holding, today: str) -> str:
+    """How far off the handover is (MA-444): "expected, in about 2½ years" when `expected_possession` is a month
+    ("2029-06"), counted in whole months from today's month, in months under a year and to the nearest half year (a
+    half rounded up) past it; plain "expected" for any other text, or a month already here or gone."""
+    month = possession_month(holding)
+    if month is None:
+        return "expected"
+    months = (month[0] - int(today[:4])) * MONTHS_A_YEAR + month[1] - int(today[5:7])
+    if months <= 0:
+        return "expected"
+    if months < MONTHS_A_YEAR:
+        return f"expected, in about {plural(months, 'month')}"
+    halves = (months + HALF_YEAR // 2) // HALF_YEAR
+    years = f"{halves // 2}{HALF if halves % 2 else ''}"
+    return f"expected, in about {years} {'year' if halves == TWO_HALVES else 'years'}"
 
 
 def building_sections(s: Sheet) -> Built:
-    """A property under construction: its value is what is paid towards the price so far, against the price at
-    completion and what is still to pay, the loan drawn against it and each owner's share. The payment stages are left
-    out until a story seeds the schedule (Q1 c). Nothing on it is corrected in place."""
-    ccy, head = s.ccy, s.head
+    """A property under construction (MA-444, option A): its figure is its valuation, dated, with the record's own
+    note as its line, never what is paid so far (the payments are followed on the loan). Chips: Being built, its
+    handover, an estimate; Locked leaves the chips (the list and the totals still count it locked). One block, The
+    flat: the loan drawn against it and the equity, each owner's equal share of the valuation, when it was valued, the
+    handover and the price at completion. The payment stages are left out until a story seeds the schedule (Q1 c).
+    Nothing on it is corrected in place."""
+    ccy, today = s.ccy, s.today
+    valued = text_attr(s.holding, "valued") or today
     price = money_attr(s.holding, "at_completion")
-    possession = text_attr(s.holding, "expected_possession")
-    stats = [Stat(id="paid", label="Paid so far", fig=fig(s.value, ccy), note="towards the price")]
-    if price is not None:
-        beside = beside_fig(price, ccy, head, s.h.rates)
-        stats.extend(
-            [
-                Stat(
-                    id="price",
-                    label="At completion",
-                    fig=fig(price, ccy),
-                    note=(
-                        f"{format_money(beside.amount, head, whole=True)} at today\u2019s rate"
-                        if beside is not None
-                        else "the price with its charges"
-                    ),
-                ),
-                Stat(
-                    id="left",
-                    label="Still to pay",
-                    fig=fig(max(ZERO, WIDE.subtract(price, s.value)), ccy),
-                    note=f"by possession, {possession}" if possession else "by possession",
-                ),
-            ]
-        )
+    handover = handover_of(s.holding)
+    estimate = s.holding.state.attrs.get("estimate") is True
+    due = text_attr(s.holding, "valuation_due")
+    stats: list[Stat] = []
     loan = next(
         (d for d in s.h.holdings if d.spec.side is Side.DEBT and s.holding.record.record_id in linked_ids(d)), None
     )
     if loan is not None:
         sanctioned = money_attr(loan, "sanctioned")
-        stats.append(
-            Stat(
-                id="loan",
-                label="Loan on it",
-                fig=fig(amount_of(loan), loan.record.ccy),
-                note=(
-                    f"drawn of {money_words(sanctioned, loan.record.ccy)} sanctioned"
-                    if sanctioned is not None
-                    else (
-                        f"{shown_name(loan.record.record_id, name_of(loan))}, "
-                        f"{'joint' if len(loan.record.owners) > 1 else whose_split(s.a, loan.record.owners)}"
-                    )
+        whose = "joint" if len(loan.record.owners) > 1 else whose_split(s.a, loan.record.owners)
+        drawn = f" · drawn of {money_words(sanctioned, loan.record.ccy)} sanctioned" if sanctioned is not None else ""
+        stats.extend(
+            [
+                Stat(
+                    id="loan",
+                    label="Loan on it",
+                    fig=fig(amount_of(loan), loan.record.ccy),
+                    note=f"{lender_of(name_of(loan))}, {whose}{drawn}",
                 ),
-            )
+                Stat(
+                    id="equity",
+                    label="Equity",
+                    fig=fig(WIDE.subtract(s.value, amount_of(loan)), ccy),
+                    note="the valuation less the loan",
+                ),
+            ]
         )
     noun = equal_share(s.holding.record.owners)
     if noun is not None:
-        stats.append(each_share(s, noun))
-    chips = [RecChip(tone="neutral", icon="lock", text="Locked")]
-    if possession:
-        chips.append(RecChip(tone="neutral", icon="calendar", text=f"Possession {possession}"))
-    if s.holding.state.attrs.get("estimate") is True:
+        share = each_share(s, noun)
+        stats.append(share.model_copy(update={"note": f"of the valuation: {share.note}"}))
+    if due:
+        valued_note = f"overdue since {day_label(due)}" if due < today else f"due again {day_label(due)}"
+    elif estimate:
+        valued_note = f"{admin_name(s.a)}\u2019s estimate"
+    else:
+        valued_note = "the one valuation on record"
+    stats.append(Stat(id="valued", label="Last valued", text=day_label(valued), note=valued_note))
+    if handover:
+        stats.append(Stat(id="handover", label="Handover", text=handover, note=handover_note(s.holding, today)))
+    if price is not None:
+        stats.append(
+            Stat(
+                id="price", label="At completion", fig=fig(price, ccy), note="the price with its charges; not its value"
+            )
+        )
+    chips = [RecChip(tone="neutral", icon="construction", text="Being built")]
+    if handover:
+        chips.append(RecChip(tone="neutral", icon="key-round", text=f"Handover {handover}"))
+    if estimate:
         chips.append(RecChip(tone="pause", icon="circle-question-mark", text="An estimate"))
-    basis = text_attr(s.holding, "estimate_basis") or text_attr(s.holding, "value_note")
-    towards = money_words(price, ccy) if price is not None else "the price"
+    note = text_attr(s.holding, "value_note") or text_attr(s.holding, "estimate_basis")
     return Built(
         chips=tuple(chips),
-        value_note="paid so far",
-        sub=f"Being built{f' · possession {possession}' if possession else ''}",
-        line=f"{money_words(s.value, ccy)} paid towards {towards} so far{f': {basis}' if basis else ''}.",
+        value_note=f"valued {day_label(valued, with_year=True)}",
+        sub=being_built_line(s.holding),
+        line=(note if note.endswith(".") else f"{note}.") if note else None,
         sections=(
             single(),
             StatsSection(kind="stats", title="The flat", aside="as recorded", cols=3, stats=tuple(stats)),

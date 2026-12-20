@@ -13,10 +13,13 @@ import {
 	atMaturityOf,
 	clock,
 	figureDay,
+	beingBuiltLine,
 	growthOf,
+	handoverOf,
 	maturesOf,
 	numberWord,
 	ordinal,
+	POSSESSION_MONTH,
 	rateShown,
 	shareNoun,
 	valueOf,
@@ -629,79 +632,94 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	};
 }
 
-/* ---------- a flat being built: what is paid so far against its price ---------- */
+/* ---------- a flat being built: its valuation, and its handover ---------- */
 
-/** A property under construction (MA-380, following the property's sheet): its value is what is paid towards the price
- * so far, the loan drawn against it, and what each owner's share is. Nothing on it is corrected in place. Its payment
- * stages and "N of M stages" wait for a story that stores the schedule (MA-217 Q1 c: no record holds it yet, so
- * neither door shows it). */
-function buildingSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency) {
+/** A property under construction (MA-444 option A, after MA-380): its value is its valuation, dated, like any other
+ * flat; what has been paid towards it is followed on the loan. One block, The flat, holds the loan drawn against it,
+ * the equity (the valuation less that loan), each owner's equal share of the valuation, when it was valued, the
+ * handover and, quietly, the price at completion. Being built and the handover are chips; Locked is not, since Being
+ * built says it (the list and the totals still count the flat as locked). Nothing on it is corrected in place. Its
+ * payment stages wait for a story that stores the schedule (MA-217 Q1 c). */
+function buildingSections(h: StubHousehold, a: StubAsset) {
 	const price = a.at_completion;
 	const loan = h.debts.find((d) => linkedIds(d.linked).includes(a.id));
 	const nouns = a.owners.map(([, pc]) => shareNoun(pc));
 	const equal = a.owners.length > 1 && nouns.every((x) => x === nouns[0]) ? nouns[0] : undefined;
-	const possession = a.expected_possession;
-	const stats: Stat[] = [
-		{
-			id: 'paid',
-			label: 'Paid so far',
-			fig: fig(a.value, a.ccy),
-			note: 'towards the price'
-		}
-	];
-	if (price !== undefined) {
-		const beside = besideFig(price, a.ccy, head, h.rates);
+	const handover = handoverOf(a);
+	const valued = a.valued ?? h.today;
+	const due = a.valuation_due;
+	const stats: Stat[] = [];
+	if (loan) {
+		const lender = loan.name.split(' · ')[1]?.replace(/ \(.+\)$/, '') ?? loan.name;
+		const whose = `${lender}, ${loan.owners.length > 1 ? 'joint' : whoseWords(h, loan.owners)}`;
 		stats.push(
 			{
-				id: 'price',
-				label: 'At completion',
-				fig: fig(price, a.ccy),
-				note: beside
-					? `${formatMoney(beside.amount, head, { whole: true })} at today’s rate`
-					: 'the price with its charges'
+				id: 'loan',
+				label: 'Loan on it',
+				fig: fig(loan.balance, loan.ccy),
+				note:
+					loan.sanctioned !== undefined ? `${whose} · drawn of ${money(loan.sanctioned, loan.ccy)} sanctioned` : whose
 			},
-			{
-				id: 'left',
-				label: 'Still to pay',
-				fig: fig(Math.max(0, price - a.value), a.ccy),
-				note: possession ? `by possession, ${possession}` : 'by possession'
-			}
+			{ id: 'equity', label: 'Equity', fig: fig(a.value - loan.balance, a.ccy), note: 'the valuation less the loan' }
 		);
-	}
-	if (loan) {
-		stats.push({
-			id: 'loan',
-			label: 'Loan on it',
-			fig: fig(loan.balance, loan.ccy),
-			note:
-				loan.sanctioned !== undefined
-					? `drawn of ${money(loan.sanctioned, loan.ccy)} sanctioned`
-					: `${nameOf(loan)}, ${loan.owners.length > 1 ? 'joint' : whoseWords(h, loan.owners)}`
-		});
 	}
 	if (equal) {
 		stats.push({
 			id: 'half',
 			label: `Each ${equal}`,
 			fig: fig(a.value / a.owners.length, a.ccy),
-			note: listWords(a.owners.map(([id]) => `${h.member(id)?.name ?? id}’s`))
+			note: `of the valuation: ${listWords(a.owners.map(([id]) => `${h.member(id)?.name ?? id}’s`))}`
 		});
 	}
-	const chips: RecChip[] = [{ tone: 'neutral', icon: 'lock', text: 'Locked' }];
-	if (possession) chips.push({ tone: 'neutral', icon: 'calendar', text: `Possession ${possession}` });
+	stats.push({
+		id: 'valued',
+		label: 'Last valued',
+		text: dayLabel(valued),
+		note: due
+			? due < h.today
+				? `overdue since ${dayLabel(due)}`
+				: `due again ${dayLabel(due)}`
+			: a.estimate
+				? `${adminName(h)}’s estimate`
+				: 'the one valuation on record'
+	});
+	if (handover) stats.push({ id: 'handover', label: 'Handover', text: handover, note: handoverNote(a, h.today) });
+	if (price !== undefined) {
+		stats.push({
+			id: 'price',
+			label: 'At completion',
+			fig: fig(price, a.ccy),
+			note: 'the price with its charges; not its value'
+		});
+	}
+	const chips: RecChip[] = [{ tone: 'neutral', icon: 'construction', text: 'Being built' }];
+	if (handover) chips.push({ tone: 'neutral', icon: 'key-round', text: `Handover ${handover}` });
 	if (a.estimate) chips.push({ tone: 'pause', icon: 'circle-question-mark', text: 'An estimate' });
-	const basis = a.estimate_basis ?? a.value_note;
+	const note = [a.value_note, a.estimate_basis].find((x) => x !== undefined && x !== '');
 	return {
 		chips,
-		valueNote: 'paid so far',
-		sub: `Being built${possession ? ` · possession ${possession}` : ''}`,
-		line: `${money(a.value, a.ccy)} paid towards ${price !== undefined ? money(price, a.ccy) : 'the price'} so far${basis ? `: ${basis}` : ''}.`,
+		valueNote: `valued ${dayLabel(valued, true)}`,
+		sub: beingBuiltLine(a),
+		...(note ? { line: note.endsWith('.') ? note : `${note}.` } : {}),
 		sections: [
 			single(),
 			{ kind: 'stats', title: 'The flat', aside: 'as recorded', cols: 3, stats },
 			noFiles('A demand letter')
 		] satisfies SheetSection[]
 	};
+}
+
+/** How far off the handover is (MA-444): "expected, in about 2½ years" when `expected_possession` is a month
+ * ("2029-06"), counted in whole months from today's month, in months under a year and to the nearest half year (a half
+ * rounded up) past it; plain "expected" for any other text, or a month already here or gone. */
+function handoverNote(a: StubAsset, today: string): string {
+	const month = POSSESSION_MONTH.exec(a.expected_possession ?? '');
+	if (!month) return 'expected';
+	const months = (Number(month[1]) - Number(today.slice(0, 4))) * 12 + Number(month[2]) - Number(today.slice(5, 7));
+	if (months <= 0) return 'expected';
+	if (months < 12) return `expected, in about ${count(months, 'month')}`;
+	const halves = Math.floor((months + 3) / 6);
+	return `expected, in about ${String(Math.floor(halves / 2))}${halves % 2 ? '½' : ''} ${halves === 2 ? 'year' : 'years'}`;
 }
 
 /** The day of the valuation before a correction: the record's own, which a correction moves to today; today when the
@@ -1127,7 +1145,7 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 	if (a.sip) built = fundSections(h, a, head, g);
 	else if (a.kind === 'fixed_deposit' && a.compounding !== undefined) built = depositSections(h, a, head, admin);
 	else if (a.kind === 'property') built = propertySections(h, a, admin);
-	else if (a.kind === 'property_under_construction') built = buildingSections(h, a, head);
+	else if (a.kind === 'property_under_construction') built = buildingSections(h, a);
 	else if (a.unlocks_at !== undefined) built = pensionSections(h, a, head, admin, g);
 	else if (['cash', 'savings_account', 'current_account'].includes(a.kind)) built = cashSections(h, a, admin);
 	else if (HOLDINGS[a.id] || a.units !== undefined) built = holdingSections(h, a, admin, behind);

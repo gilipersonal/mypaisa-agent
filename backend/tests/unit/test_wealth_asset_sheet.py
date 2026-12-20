@@ -470,45 +470,155 @@ def test_ma217_ac2_a_property_below_its_price_shows_the_loss() -> None:
 # ---------- a flat being built ----------
 
 
-def test_ma217_ac2_a_flat_being_built_shows_what_is_paid_and_no_stages() -> None:
-    s = sheet("property_under_construction_1")
-    assert s.sub == "Being built · possession 2029"
+FLAT = "property_under_construction_1"
+PAID_WORDS = ("paid so far", "Paid so far", "Still to pay", "still to pay", "paid towards the price", "Possession")
+
+
+def words_of(s: AssetSheet) -> str:
+    """Every word the sheet says, as one text: its head, chips and sections."""
+    return s.model_dump_json()
+
+
+def test_ma444_a_flat_being_built_shows_its_valuation_dated_with_its_own_note() -> None:
+    s = sheet(FLAT)
+    assert s.value == Fig(amount=Decimal(3_413_684), currency="INR")  # household-v5's stored figure, the valuation
+    assert s.value_note == "valued Wed 2 Dec 2026"
     assert s.line == (
-        "₹34,13,684 paid towards ₹98,30,000 so far: the stages due by the end of 2026 are assumed paid by today."
+        "Akash's valuation of the flat, an estimate. The money paid towards it is followed on the SBI loan."
     )
-    assert [c.text for c in s.chips] == ["Locked", "Possession 2029", "An estimate"]
+    assert s.sub == "Being built · handover 2029"
     assert [x.kind for x in s.sections] == ["single", "stats", "files"]  # Q1 c: no payment schedule
-    stats = stats_of(s, "The flat")
-    assert [(x.id, x.note) for x in stats.stats] == [
-        ("paid", "towards the price"),
-        ("price", "£89,218 at today\u2019s rate"),
-        ("left", "by possession, 2029"),
-        ("loan", "drawn of ₹71,40,000 sanctioned"),
-        ("half", "Akash\u2019s, Mashu\u2019s and Mani\u2019s"),
+    assert s.value_edit is None  # not corrected in place: Arun's question on MA-444
+
+
+def test_ma444_a_flat_being_built_says_nothing_of_what_is_paid_so_far() -> None:
+    for currency in CURRENCIES:
+        said = words_of(sheet(FLAT, currency))
+        assert [w for w in PAID_WORDS if w in said] == [], currency
+    assert all(x.id not in {"paid", "left"} for x in stats_of(sheet(FLAT), "The flat").stats)
+
+
+def test_ma444_a_flat_being_built_wears_being_built_and_its_handover_never_locked() -> None:
+    s = sheet(FLAT)
+    assert [(c.tone, c.icon, c.text) for c in s.chips] == [
+        ("neutral", "construction", "Being built"),
+        ("neutral", "key-round", "Handover 2029"),
+        ("pause", "circle-question-mark", "An estimate"),
     ]
-    assert s.value_edit is None  # paid stage by stage: nothing to correct
+    assert holding(FLAT).record.liquidity is Liquidity.LOCKED  # the list and the totals still count it locked
 
 
-def test_ma217_ac2_a_flat_being_built_with_little_on_record() -> None:
+def test_ma444_the_flat_block_holds_the_loan_the_equity_each_share_and_the_handover() -> None:
+    stats = stats_of(sheet(FLAT), "The flat")
+    assert stats.aside == "as recorded"
+    assert [(x.id, x.label, x.fig, x.text, x.note) for x in stats.stats] == [
+        (
+            "loan",
+            "Loan on it",
+            Fig(amount=Decimal(2_312_064), currency="INR"),
+            None,
+            "SBI, Akash\u2019s · drawn of ₹71,40,000 sanctioned",
+        ),
+        ("equity", "Equity", Fig(amount=Decimal(1_101_620), currency="INR"), None, "the valuation less the loan"),
+        (
+            "half",
+            "Each third",
+            Fig(amount=Decimal(1_137_895), currency="INR"),
+            None,
+            "of the valuation: Akash\u2019s, Mashu\u2019s and Mani\u2019s",
+        ),
+        ("valued", "Last valued", None, "Wed 2 Dec", "Akash\u2019s estimate"),
+        ("handover", "Handover", None, "2029", "expected"),
+        (
+            "price",
+            "At completion",
+            Fig(amount=Decimal(9_830_000), currency="INR"),
+            None,
+            "the price with its charges; not its value",
+        ),
+    ]
+
+
+def test_ma444_the_equity_is_the_valuation_less_the_loan_drawn() -> None:
+    s = sheet(FLAT, "GBP")
+    stats = stats_of(s, "The flat")
+    loan, equity = stat(stats, "loan").fig, stat(stats, "equity").fig
+    assert loan is not None
+    assert equity is not None
+    assert equity == Fig(amount=WIDE.subtract(s.value.amount, loan.amount), currency="INR")
+    assert equity.amount == Decimal(1_101_620)
+    reader, a = read()
+    unlinked = compose_asset(changed(a, "home_loan_2", attrs={"linked": None}), reader, FLAT, "INR")
+    assert [x.id for x in stats_of(unlinked, "The flat").stats if x.id in {"loan", "equity"}] == []
+
+
+@pytest.mark.parametrize(
+    ("possession", "shown", "note"),
+    [
+        ("2029-06", "June 2029", "expected, in about 2\u00bd years"),  # 30 months from Dec 2026
+        ("2027-12", "December 2027", "expected, in about 1 year"),
+        ("2028-03", "March 2028", "expected, in about 1\u00bd years"),  # 15 months: a half rounded up
+        ("2027-05", "May 2027", "expected, in about 5 months"),
+        ("2027-01", "January 2027", "expected, in about 1 month"),
+        ("2026-12", "December 2026", "expected"),  # this month: no count
+        ("2026-03", "March 2026", "expected"),  # gone
+        ("2029", "2029", "expected"),  # a year alone: as written, no count
+        ("2029-13", "2029-13", "expected"),  # not a month: as written
+        ("2029-ab", "2029-ab", "expected"),
+        ("mid 2029", "mid 2029", "expected"),
+    ],
+)
+def test_ma444_the_handover_reads_a_month_and_counts_the_time_to_it(possession: str, shown: str, note: str) -> None:
+    reader, a = read()
+    s = compose_asset(changed(a, FLAT, attrs={"expected_possession": possession}), reader, FLAT, "INR")
+    assert f"Handover {shown}" in [c.text for c in s.chips]
+    assert s.sub == f"Being built · handover {shown}"
+    handover = stat(stats_of(s, "The flat"), "handover")
+    assert (handover.text, handover.note) == (shown, note)
+
+
+def test_ma444_a_flat_being_built_with_little_on_record() -> None:
     reader, a = read()
     bare = changed(
         a,
-        "property_under_construction_1",
-        attrs={"at_completion": None, "expected_possession": None, "estimate": None, "estimate_basis": None},
+        FLAT,
+        attrs={"at_completion": None, "expected_possession": None, "estimate": None, "value_note": None},
     )
     bare = changed(bare, "home_loan_2", attrs={"sanctioned": None})
-    s = compose_asset(bare, reader, "property_under_construction_1", "INR")
+    s = compose_asset(bare, reader, FLAT, "INR")
     assert s.sub == "Being built"
-    assert s.line is not None
-    assert s.line.startswith("₹34,13,684 paid towards the price so far: paid towards the price so far")
+    assert s.line == "Akash's own estimate of what the flat is worth."  # the basis, given its full stop
+    assert [c.text for c in s.chips] == ["Being built"]
     stats = stats_of(s, "The flat")
-    assert [x.id for x in stats.stats] == ["paid", "loan", "half"]
-    assert stat(stats, "loan").note == "Home loan · SBI (Merlin Ivy, pre-EMI), Akash\u2019s"
-    assert [c.text for c in s.chips] == ["Locked"]
+    assert [x.id for x in stats.stats] == ["loan", "equity", "half", "valued"]
+    assert stat(stats, "loan").note == "SBI, Akash\u2019s"
+    assert stat(stats, "valued").note == "the one valuation on record"
     alone = changed(bare, "home_loan_2", attrs={"linked": None})
-    alone = changed(alone, "property_under_construction_1", owners=(Owner(member="akash", share_pct=Decimal(100)),))
-    stats = stats_of(compose_asset(alone, reader, "property_under_construction_1", "INR"), "The flat")
-    assert [x.id for x in stats.stats] == ["paid"]
+    alone = changed(
+        alone,
+        FLAT,
+        owners=(Owner(member="akash", share_pct=Decimal(100)),),
+        attrs={"estimate_basis": None, "valued": None, "valuation_due": "2027-03-01"},
+    )
+    s = compose_asset(alone, reader, FLAT, "INR")
+    assert s.line is None
+    assert s.value_note == "valued Wed 2 Dec 2026"  # no valued day on record: today's
+    stats = stats_of(s, "The flat")
+    assert [x.id for x in stats.stats] == ["valued"]  # no loan, so no equity; one owner, so no share
+    assert stat(stats, "valued").note == "due again Mon 1 Mar"
+    overdue = compose_asset(changed(alone, FLAT, attrs={"valuation_due": "2026-11-01"}), reader, FLAT, "INR")
+    assert stat(stats_of(overdue, "The flat"), "valued").note == "overdue since Sun 1 Nov"
+
+
+def test_ma444_a_joint_loan_on_a_flat_being_built_says_joint() -> None:
+    reader, a = read()
+    joint = changed(
+        a,
+        "home_loan_2",
+        owners=(Owner(member="akash", share_pct=Decimal(50)), Owner(member="mashu", share_pct=Decimal(50))),
+    )
+    stats = stats_of(compose_asset(joint, reader, FLAT, "INR"), "The flat")
+    assert stat(stats, "loan").note == "SBI, joint · drawn of ₹71,40,000 sanctioned"
 
 
 # ---------- a pension ----------

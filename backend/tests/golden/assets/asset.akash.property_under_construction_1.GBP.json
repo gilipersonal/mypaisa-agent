@@ -7,13 +7,13 @@
   "ask": "Ask about Flat, Merlin Ivy (under construction)",
   "chips": [
     {
-      "icon": "lock",
-      "text": "Locked",
+      "icon": "construction",
+      "text": "Being built",
       "tone": "neutral"
     },
     {
-      "icon": "calendar",
-      "text": "Possession 2029",
+      "icon": "key-round",
+      "text": "Handover 2029",
       "tone": "neutral"
     },
     {
@@ -24,7 +24,7 @@
   ],
   "id": "property_under_construction_1",
   "kind": "asset",
-  "line": "₹34,13,684 paid towards ₹98,30,000 so far: the stages due by the end of 2026 are assumed paid by today.",
+  "line": "Akash's valuation of the flat, an estimate. The money paid towards it is followed on the SBI loan.",
   "over": "Flat being built · India · Akash, Mashu and Mani, a third each",
   "sections": [
     {
@@ -39,39 +39,21 @@
       "stats": [
         {
           "fig": {
-            "amount": "3413684",
-            "currency": "INR"
-          },
-          "id": "paid",
-          "label": "Paid so far",
-          "note": "towards the price"
-        },
-        {
-          "fig": {
-            "amount": "9830000",
-            "currency": "INR"
-          },
-          "id": "price",
-          "label": "At completion",
-          "note": "£89,218 at today’s rate"
-        },
-        {
-          "fig": {
-            "amount": "6416316",
-            "currency": "INR"
-          },
-          "id": "left",
-          "label": "Still to pay",
-          "note": "by possession, 2029"
-        },
-        {
-          "fig": {
             "amount": "2312064",
             "currency": "INR"
           },
           "id": "loan",
           "label": "Loan on it",
-          "note": "drawn of ₹71,40,000 sanctioned"
+          "note": "SBI, Akash’s · drawn of ₹71,40,000 sanctioned"
+        },
+        {
+          "fig": {
+            "amount": "1101620",
+            "currency": "INR"
+          },
+          "id": "equity",
+          "label": "Equity",
+          "note": "the valuation less the loan"
         },
         {
           "fig": {
@@ -80,7 +62,28 @@
           },
           "id": "half",
           "label": "Each third",
-          "note": "Akash’s, Mashu’s and Mani’s"
+          "note": "of the valuation: Akash’s, Mashu’s and Mani’s"
+        },
+        {
+          "id": "valued",
+          "label": "Last valued",
+          "note": "Akash’s estimate",
+          "text": "Wed 2 Dec"
+        },
+        {
+          "id": "handover",
+          "label": "Handover",
+          "note": "expected",
+          "text": "2029"
+        },
+        {
+          "fig": {
+            "amount": "9830000",
+            "currency": "INR"
+          },
+          "id": "price",
+          "label": "At completion",
+          "note": "the price with its charges; not its value"
         }
       ],
       "title": "The flat"
@@ -92,12 +95,12 @@
       "rows": []
     }
   ],
-  "sub": "Being built · possession 2029",
+  "sub": "Being built · handover 2029",
   "title": "Flat, Merlin Ivy (under construction)",
   "update": "Update Flat, Merlin Ivy (under construction)",
   "value": {
     "amount": "3413684",
     "currency": "INR"
   },
-  "valueNote": "paid so far"
+  "valueNote": "valued Wed 2 Dec 2026"
 }

@@ -14,11 +14,13 @@
 	import CirclePlus from '@lucide/svelte/icons/circle-plus';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
 	import Clock from '@lucide/svelte/icons/clock';
+	import Construction from '@lucide/svelte/icons/construction';
 	import Droplet from '@lucide/svelte/icons/droplet';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import Flag from '@lucide/svelte/icons/flag';
 	import House from '@lucide/svelte/icons/house';
 	import Info from '@lucide/svelte/icons/info';
+	import KeyRound from '@lucide/svelte/icons/key-round';
 	import Landmark from '@lucide/svelte/icons/landmark';
 	import Lock from '@lucide/svelte/icons/lock';
 	import Pencil from '@lucide/svelte/icons/pencil';
@@ -49,11 +51,13 @@
 		'circle-plus': CirclePlus,
 		'circle-question-mark': CircleQuestionMark,
 		clock: Clock,
+		construction: Construction,
 		droplet: Droplet,
 		'file-text': FileText,
 		flag: Flag,
 		house: House,
 		info: Info,
+		'key-round': KeyRound,
 		landmark: Landmark,
 		lock: Lock,
 		pencil: Pencil,

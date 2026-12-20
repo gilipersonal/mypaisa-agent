@@ -15602,6 +15602,69 @@
       "notes": "Filed 19 Dec 2026 from MA-377's first measured PR (#243, Review tooling 5 min 45 s with 45 slow checks skipped). MA-441's per-check times show where the time goes. Estimate 0 until planned."
     },
     {
+      "key": "MA-444",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A flat being built shows its valuation, with a Being built chip and its expected handover, instead of what is paid so far",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.3"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 A flat being built.dc.html",
+          "board": "Browser \u00b7 A flat being built \u00b7 Option A \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 A flat being built.dc.html",
+          "board": "Browser \u00b7 A flat being built, phone \u00b7 Option A \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 A flat being built.dc.html",
+          "board": "Browser \u00b7 A flat being built, amounts hidden \u00b7 Option A \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 A flat being built.dc.html",
+          "board": "iPhone \u00b7 A flat being built \u00b7 Option A \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 A flat being built.dc.html",
+          "board": "iPhone \u00b7 A flat being built \u00b7 Option A \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 A flat being built.dc.html",
+          "board": "iPhone \u00b7 A flat being built, amounts hidden \u00b7 Option A \u00b7 Dark"
+        }
+      ],
+      "code": [
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/assets.py",
+        "backend/src/mypaisa_agent/wealth/record_words.py",
+        "backend/tests/golden/assets/*",
+        "backend/tests/unit/test_wealth_asset_sheet.py",
+        "backend/tests/unit/test_wealth_assets.py",
+        "web/src/lib/components/records/RecIcon.svelte",
+        "web/src/lib/stub/asset-sheet.test.ts",
+        "web/src/lib/stub/asset-sheet.ts",
+        "web/src/lib/stub/assets.test.ts",
+        "web/src/lib/stub/assets.ts",
+        "web/src/lib/stub/household-v5.json"
+      ],
+      "notes": "Filed 20 Dec 2026 from Arun's Merlin Ivy figures: \"The valuation is valuation\", and a handover date to see. No board draws the being-built sheet yet; its design-first round draws one before any code. Picked: option A, Arun, 20 Dec 2026 (\"A\"): the valuation leads, with Being built and Handover chips, loan, equity, each share, last valued, handover and a quiet price at completion (docs/design/reviews/MA-444/decision.md)."
+    },
+    {
       "key": "MA-402",
       "type": "Task",
       "epic": "MA-187",

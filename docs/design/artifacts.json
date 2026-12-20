@@ -242,6 +242,12 @@
       "url": "https://claude.ai/artifact/LrgNAfFUcwCnw7n182C41p",
       "status": "record",
       "note": "MA-95's options round, 1 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-95/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-95/. Recorded by MA-438 on 19 Dec 2026. Its version could not be read from this account on 19 Dec 2026 (the artifact server answers \"not found\": it may live on Arun's other account), so none is recorded."
+    },
+    {
+      "name": "MA-444 design review",
+      "url": "https://claude.ai/artifact/8CGJJJnwNaSkt4XgoptKkM",
+      "status": "record",
+      "note": "MA-444's options round, 20 Dec 2026; a dated record. Its page is docs/design/reviews/MA-444/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-444/. Version 1797751487-860a."
     }
   ]
 }
