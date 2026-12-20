@@ -124,6 +124,37 @@ def test_ma217_ac4_every_record_that_takes_an_xirr_wears_its_chip_in_the_list() 
     assert all(r.xirr is None for kind in ("property", "cash") for r in group(page(), kind).rows)
 
 
+def possession_at(a: AssetFigures, possession: str | None) -> AssetFigures:
+    """household-v5 with Merlin Ivy's `expected_possession` set to `possession`, or removed for None."""
+
+    def change(x: Holding) -> Holding:
+        if x.record.record_id != "property_under_construction_1":
+            return x
+        attrs = {k: v for k, v in x.state.attrs.items() if k != "expected_possession"}
+        if possession is not None:
+            attrs["expected_possession"] = possession
+        return x.model_copy(update={"state": x.state.model_copy(update={"attrs": attrs})})
+
+    return a.model_copy(
+        update={"figures": a.figures.model_copy(update={"holdings": tuple(map(change, a.figures.holdings))})}
+    )
+
+
+def flat_row_note(a: AssetFigures, view: str = HOUSEHOLD_VIEW) -> str:
+    (row,) = [r for r in group(page(view, a=a), "property").rows if r.id == "property_under_construction_1"]
+    return row.note
+
+
+def test_ma444_a_flat_being_built_reads_being_built_and_its_handover_on_its_row() -> None:
+    a = v5_assets()
+    for view in VIEWS:
+        assert flat_row_note(a, view) == "Being built · handover 2029", view
+    assert flat_row_note(possession_at(a, "2029-06")) == "Being built · handover June 2029"
+    assert flat_row_note(possession_at(a, None)) == "Being built"
+    (row,) = [r for r in group(page(currency="INR"), "property").rows if r.id == "property_under_construction_1"]
+    assert row.fig == Fig(amount=Decimal(3_413_684), currency="INR")  # the valuation, as the record holds it
+
+
 def test_ma217_s5_no_buy_history_and_the_notes_xirr_are_gone_everywhere() -> None:
     for view in VIEWS:
         words = every_text(page(view))

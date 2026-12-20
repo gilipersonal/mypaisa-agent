@@ -172,37 +172,77 @@ describe('one asset’s sheet', () => {
 		]);
 	});
 
-	it('MA-380 AC2: the flat being built has its own sheet: what is paid against its price and its loan, no stages (Q1 c)', () => {
+	it('MA-444 AC1: the flat being built shows its valuation, dated, with its own note; nothing paid so far or still to pay', () => {
 		const flat = assetOf('property_under_construction_1');
-		const loan = V5.debts.find((d) => d.linked === flat.id);
 		const s = buildAssetSheet(boards(), flat.id, 'GBP');
-		expect([s.over.split(' · ')[0], s.valueNote, s.sub, amount(s.value)]).toEqual([
+		expect([s.over.split(' · ')[0], s.valueNote, s.line, amount(s.value)]).toEqual([
 			'Flat being built',
-			'paid so far',
-			`Being built · possession ${flat.expected_possession ?? ''}`,
+			`valued ${dayLabel(flat.valued ?? '', true)}`,
+			flat.value_note,
 			`INR ${String(flat.value)}`
 		]);
-		expect(s.chips.map((c) => c.text)).toEqual([
-			'Locked',
-			`Possession ${flat.expected_possession ?? ''}`,
-			'An estimate'
-		]);
-		expect(section(s, 'stats')?.stats.map((x) => [x.label, amount(x.fig), x.note])).toEqual([
-			['Paid so far', `INR ${String(flat.value)}`, 'towards the price'],
-			['At completion', `INR ${String(flat.at_completion)}`, '£89,218 at today’s rate'],
-			[
-				'Still to pay',
-				`INR ${String((flat.at_completion ?? 0) - flat.value)}`,
-				`by possession, ${flat.expected_possession ?? ''}`
-			],
-			['Loan on it', `INR ${String(loan?.balance)}`, `drawn of ${money(loan?.sanctioned ?? 0, 'INR')} sanctioned`],
-			['Each third', `INR ${String(Math.round(flat.value / 3))}`, expect.stringContaining('’s')]
-		]);
-		// No record holds the payment schedule yet, so neither door shows its stages or "N of M stages".
+		expect(JSON.stringify(s)).not.toMatch(/[Pp]aid so far|[Ss]till to pay|by possession/);
+		// No record holds the payment schedule yet, so neither door shows its stages or "N of M stages" (MA-217 Q1 c).
 		expect(section(s, 'events')).toBeUndefined();
 		expect(JSON.stringify(s)).not.toMatch(/\d+ of \d+|Payment schedule|Next stage/);
 		expect(s.valueEdit).toBeUndefined();
 		expect(s.xirr).toBeUndefined();
+	});
+
+	it('MA-444 AC2: its chips are Being built, its handover and An estimate, with no Locked; its sub names the handover', () => {
+		const flat = assetOf('property_under_construction_1');
+		const s = buildAssetSheet(boards(), flat.id, 'GBP');
+		expect(s.chips.map((c) => [c.icon, c.text])).toEqual([
+			['construction', 'Being built'],
+			['key-round', `Handover ${flat.expected_possession ?? ''}`],
+			['circle-question-mark', 'An estimate']
+		]);
+		expect(s.sub).toBe(`Being built · handover ${flat.expected_possession ?? ''}`);
+	});
+
+	it('MA-444 AC2: with no handover and no estimate on the record, only Being built is a chip and the sub is plain', () => {
+		const flat = assetOf('property_under_construction_1');
+		const set = figuresWith((raw) => {
+			raw.assets = raw.assets.map((a) => {
+				if (a.id !== flat.id) return a;
+				const { expected_possession: _when, at_completion: _price, ...bare } = a;
+				return { ...bare, estimate: false };
+			});
+		});
+		const s = buildAssetSheet(new StubHousehold({ figures: set }), flat.id, 'GBP');
+		expect(s.chips.map((c) => c.text)).toEqual(['Being built']);
+		expect(s.sub).toBe('Being built');
+		const ids = section(s, 'stats')?.stats.map((x) => x.id);
+		expect(ids).not.toContain('handover');
+		expect(ids).not.toContain('price');
+		expect(section(s, 'stats')?.stats.find((x) => x.id === 'valued')?.note).toBe('the one valuation on record');
+	});
+
+	it('MA-444 AC3: one block, The flat: the loan, the equity, each third of the valuation, last valued, handover, at completion', () => {
+		const flat = assetOf('property_under_construction_1');
+		const loan = V5.debts.find((d) => d.linked === flat.id);
+		const s = buildAssetSheet(boards(), flat.id, 'GBP');
+		const names = V5.members.map((m) => `${m.name}’s`);
+		const admin = V5.members.find((m) => m.admin)?.name ?? '';
+		expect(s.sections.filter((x) => x.kind === 'stats')).toHaveLength(1);
+		const block = section(s, 'stats');
+		expect([block?.title, block?.aside]).toEqual(['The flat', 'as recorded']);
+		expect(block?.stats.map((x) => [x.label, amount(x.fig) ?? x.text, x.note])).toEqual([
+			[
+				'Loan on it',
+				`INR ${String(loan?.balance)}`,
+				`${loan?.name.split(' · ')[1]?.replace(/ \(.+\)$/, '') ?? ''}, ${admin}’s · drawn of ${money(loan?.sanctioned ?? 0, 'INR')} sanctioned`
+			],
+			['Equity', `INR ${String(Math.round(flat.value - (loan?.balance ?? 0)))}`, 'the valuation less the loan'],
+			[
+				'Each third',
+				`INR ${String(Math.round(flat.value / 3))}`,
+				`of the valuation: ${names[0] ?? ''}, ${names[1] ?? ''} and ${names[2] ?? ''}`
+			],
+			['Last valued', dayLabel(flat.valued ?? ''), `${admin}’s estimate`],
+			['Handover', flat.expected_possession, 'expected'],
+			['At completion', `INR ${String(flat.at_completion)}`, 'the price with its charges; not its value']
+		]);
 	});
 
 	it('MA-217 AC2: a SIP whose day this month has passed is next taken on its day next month', () => {
@@ -216,7 +256,80 @@ describe('one asset’s sheet', () => {
 		expect(section(s, 'events')?.rows[0]?.title).toBe(`Next: ${dayLabel(next)}`);
 	});
 
-	it('MA-380 AC2: a flat being built with no price on record, one owner and an unsanctioned loan says so', () => {
+	it('MA-444 AC2: a handover written as a month reads as the month, and the Handover fact says how far off it is', () => {
+		const flat = assetOf('property_under_construction_1');
+		const [y = 0, m = 0] = TODAY.split('-').map(Number);
+		/** The month `n` months after today's, written as the record writes it: "2029-06". */
+		const monthOn = (n: number) => {
+			const at = y * 12 + (m - 1) + n;
+			return `${String(Math.floor(at / 12))}-${String((at % 12) + 1).padStart(2, '0')}`;
+		};
+		const sheetWith = (when: string) =>
+			buildAssetSheet(
+				new StubHousehold({
+					figures: figuresWith((raw) => {
+						raw.assets = raw.assets.map((a) => (a.id === flat.id ? { ...a, expected_possession: when } : a));
+					})
+				}),
+				flat.id,
+				'GBP'
+			);
+		const handover = (when: string) => section(sheetWith(when), 'stats')?.stats.find((x) => x.id === 'handover');
+		const thirty = monthOn(30);
+		const name = new Date(Date.UTC(2000, Number(thirty.slice(5)) - 1, 1)).toLocaleString('en-GB', {
+			month: 'long',
+			timeZone: 'UTC'
+		});
+		const s = sheetWith(thirty);
+		expect(s.chips[1]?.text).toBe(`Handover ${name} ${thirty.slice(0, 4)}`);
+		expect(s.sub).toBe(`Being built · handover ${name} ${thirty.slice(0, 4)}`);
+		expect([handover(thirty)?.text, handover(thirty)?.note]).toEqual([
+			`${name} ${thirty.slice(0, 4)}`,
+			'expected, in about 2½ years'
+		]);
+		// Months under a year; a year to the nearest half, a half rounded up; a month here or gone is plain "expected".
+		expect(handover(monthOn(1))?.note).toBe('expected, in about 1 month');
+		expect(handover(monthOn(7))?.note).toBe('expected, in about 7 months');
+		expect(handover(monthOn(12))?.note).toBe('expected, in about 1 year');
+		expect(handover(monthOn(14))?.note).toBe('expected, in about 1 year');
+		expect(handover(monthOn(15))?.note).toBe('expected, in about 1½ years');
+		expect(handover(monthOn(0))?.note).toBe('expected');
+		expect(handover(monthOn(-3))?.note).toBe('expected');
+		// Any other text stays as the record writes it.
+		expect([handover('2029')?.text, handover('2029')?.note]).toEqual(['2029', 'expected']);
+	});
+
+	it('MA-444 AC2: the Assets list row of a flat being built reads Being built and its handover, in every view', () => {
+		const flat = assetOf('property_under_construction_1');
+		for (const view of [HOUSEHOLD, ...V5.members.map((x) => x.id)]) {
+			const row = buildAssets(boards(), view, 'GBP')
+				.groups.flatMap((g) => g.rows)
+				.find((r) => r.id === flat.id);
+			expect(row?.note).toBe(`Being built · handover ${flat.expected_possession ?? ''}`);
+		}
+	});
+
+	it('MA-444 AC3: a valuation due on the flat is said on Last valued; a note with no full stop gets one as the line', () => {
+		const flat = assetOf('property_under_construction_1');
+		const sheetWith = (due: string) =>
+			buildAssetSheet(
+				new StubHousehold({
+					figures: figuresWith((raw) => {
+						raw.assets = raw.assets.map((a) =>
+							a.id === flat.id ? { ...a, valuation_due: due, value_note: 'a valuation' } : a
+						);
+					})
+				}),
+				flat.id,
+				'GBP'
+			);
+		const valued = (due: string) => section(sheetWith(due), 'stats')?.stats.find((x) => x.id === 'valued')?.note;
+		expect(valued('2000-01-03')).toBe(`overdue since ${dayLabel('2000-01-03')}`);
+		expect(valued('2100-01-04')).toBe(`due again ${dayLabel('2100-01-04')}`);
+		expect(sheetWith('2100-01-04').line).toBe('a valuation.');
+	});
+
+	it('MA-444 AC3: a flat being built with no price on record, one owner and an unsanctioned loan says so', () => {
 		const flat = assetOf('property_under_construction_1');
 		const loan = V5.debts.find((d) => d.linked === flat.id);
 		if (!loan) throw new Error('household-v5 has no loan on the flat being built');
@@ -236,8 +349,9 @@ describe('one asset’s sheet', () => {
 		});
 		const s = buildAssetSheet(new StubHousehold({ figures: set }), flat.id, 'GBP');
 		const stats = section(s, 'stats')?.stats ?? [];
-		expect(stats.map((x) => x.id)).toEqual(['paid', 'loan']);
-		expect(stats[1]?.note).toBe(`${loan.name}, ${ADMIN.name}’s`);
+		expect(stats.map((x) => x.id)).toEqual(['loan', 'equity', 'valued', 'handover']);
+		// The lender alone, as the property sheet names its mortgage's: "SBI, Akash’s".
+		expect(stats[0]?.note).toBe(`${loan.name.split(' · ')[1]?.replace(/ \(.+\)$/, '') ?? ''}, ${ADMIN.name}’s`);
 	});
 
 	it('MA-217 AC2: a pension and an account added today have one value, said where the line will be', () => {

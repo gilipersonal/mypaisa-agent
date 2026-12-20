@@ -761,9 +761,45 @@ export function clock(at: Date): string {
 	return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
 }
 
+const MONTH_NAMES = [
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December'
+] as const;
+
+/** A flat being built's handover, when its `expected_possession` is written as a month: "2029-06" (MA-444). */
+export const POSSESSION_MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;
+
+/** When a flat being built is handed over (MA-444), from its `expected_possession`: a month written "2029-06" as
+ * "June 2029", any other text as the record writes it ("2029"); undefined when the record has none. */
+export function handoverOf(a: StubAsset): string | undefined {
+	const text = a.expected_possession;
+	if (!text) return undefined;
+	const month = POSSESSION_MONTH.exec(text);
+	return month ? `${MONTH_NAMES[Number(month[2]) - 1] ?? ''} ${month[1] ?? ''}` : text;
+}
+
+/** A flat being built's line under its name, on its row and its sheet (MA-444): "Being built · handover June 2029", or
+ * "Being built" with no handover on record. */
+export function beingBuiltLine(a: StubAsset): string {
+	const handover = handoverOf(a);
+	return handover ? `Being built · handover ${handover}` : 'Being built';
+}
+
 /** The line under a record's name: whose, where, the account, and when it matures or unlocks. The Portfolio card's
- * rows add the record's XIRR (`withXirr`); Assets' rows wear it as a chip instead (2c). */
+ * rows add the record's XIRR (`withXirr`); Assets' rows wear it as a chip instead (2c). A flat being built says so,
+ * and when it is handed over, in their place (MA-444). */
 export function noteOf(h: StubHousehold, a: StubAsset, view: View, withXirr = true): string {
+	if (a.kind === 'property_under_construction') return beingBuiltLine(a);
 	const joint = a.owners.length > 1;
 	const parts: string[] = [];
 	if (view === HOUSEHOLD) parts.push(joint ? 'Joint' : (h.member(a.owners[0]?.[0] ?? '')?.name ?? ''));

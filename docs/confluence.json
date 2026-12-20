@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 178,
-   "sha256": "1939f990325be9ab6f59b5b9baefb36d30e4bda56d5be07dda0cd37655ef64ab",
-   "source_sha256": "1939f990325be9ab6f59b5b9baefb36d30e4bda56d5be07dda0cd37655ef64ab",
+   "version": 179,
+   "sha256": "ac865c5a2ea78b6dc92942d2c0cdf0dac71d2f8237f71d7c755fcd86b17a7ef8",
+   "source_sha256": "ac865c5a2ea78b6dc92942d2c0cdf0dac71d2f8237f71d7c755fcd86b17a7ef8",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 121,
-   "sha256": "58e97d6944890a953ea8c7f13cb33fb387d533bd446e810bd3a08f4e661dcadd",
-   "source_sha256": "58e97d6944890a953ea8c7f13cb33fb387d533bd446e810bd3a08f4e661dcadd",
+   "version": 122,
+   "sha256": "a5bb6a5d14fe20b55dfef2a1954245e44ecdd28a2bc3ca220ca91d236505bcb5",
+   "source_sha256": "a5bb6a5d14fe20b55dfef2a1954245e44ecdd28a2bc3ca220ca91d236505bcb5",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -42,9 +42,9 @@
   "screens": {
    "id": "197153",
    "title": "Screens, area by area",
-   "version": 44,
-   "sha256": "9429efb96823b7cdadf085e3b428ca1daca2e8946b38495452ca8d5012a630f5",
-   "source_sha256": "9429efb96823b7cdadf085e3b428ca1daca2e8946b38495452ca8d5012a630f5",
+   "version": 45,
+   "sha256": "22cfd91df6a50535255845bd64d5d3f00e0e898e28b7434db6d147e32b3f0c97",
+   "source_sha256": "22cfd91df6a50535255845bd64d5d3f00e0e898e28b7434db6d147e32b3f0c97",
    "readback_sha256": "146f2dc41deff3461f57643b3587e1088e0adb78465ebf5423cc22cb7605c224",
    "readback_source_sha256": "c257d1862fdca7d8a14058e348c6fceccc4093a9e6f66ea40e6c7b894b33bff6",
    "readback_ok": true,
@@ -53,9 +53,9 @@
   "decisions": {
    "id": "327919",
    "title": "Design decisions and the UX choices kept",
-   "version": 7,
-   "sha256": "5fb487c468fc340a05f254dfb608033253b1a0ece11576868fff76c5451ff1e6",
-   "source_sha256": "5fb487c468fc340a05f254dfb608033253b1a0ece11576868fff76c5451ff1e6",
+   "version": 8,
+   "sha256": "c3fc19dcdc8e49fc5505ea3ed6bad35048c5ce5eac7f6225a7c85ecd21b1f487",
+   "source_sha256": "c3fc19dcdc8e49fc5505ea3ed6bad35048c5ce5eac7f6225a7c85ecd21b1f487",
    "readback_sha256": "44cbbad1b40f69a29768029f4939541bbc981a27d90700eee064499c970fa78e",
    "readback_source_sha256": "e82ecc0e4960bac1e5aea10917ac5300c38883589ef7174c4f969938ce1ed8af",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 85,
-   "sha256": "5c86c1a408f2f009e5896437268ca2a0321c05e3b9f21fece513ea29eda5ba0c",
-   "source_sha256": "5c86c1a408f2f009e5896437268ca2a0321c05e3b9f21fece513ea29eda5ba0c",
+   "version": 86,
+   "sha256": "52c44d72a5af34dcc7d37980969ffd44b81a2c74001408038cb62a765fa4d360",
+   "source_sha256": "52c44d72a5af34dcc7d37980969ffd44b81a2c74001408038cb62a765fa4d360",
    "readback_sha256": "eb0b9ecda929f2a7acc6520a8fcf4163ad1590b9a97c051d5937ef6b9bda1d58",
    "readback_source_sha256": "3291058ab4f20329f1f00582937eb9c4860138dbb5956fec0e2fd82e515a3386",
    "readback_ok": true,
@@ -330,9 +330,9 @@
   "screens-assets": {
    "id": "66185",
    "title": "Screens · Assets and debts",
-   "version": 17,
-   "sha256": "c236b9707154bcd9e28145e655efc272e4d52aea71a4357e007589ed390367d7",
-   "source_sha256": "c236b9707154bcd9e28145e655efc272e4d52aea71a4357e007589ed390367d7",
+   "version": 18,
+   "sha256": "1b2bd11a9317275796a348eddf5efcb5c7123b5a18eadba96cf0a1e219cf5fe7",
+   "source_sha256": "1b2bd11a9317275796a348eddf5efcb5c7123b5a18eadba96cf0a1e219cf5fe7",
    "readback_sha256": "ded89fbd002d9d9d891e68f5ec4c6ec3144ee98bd0f5c841311d2919525be80a",
    "readback_source_sha256": "c236b9707154bcd9e28145e655efc272e4d52aea71a4357e007589ed390367d7",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 113,
-   "sha256": "06cd700e284bba56a43e999a6c080143e5617bb7d47d1bd0939f747cb2f47393",
-   "source_sha256": "06cd700e284bba56a43e999a6c080143e5617bb7d47d1bd0939f747cb2f47393",
+   "version": 114,
+   "sha256": "d73d17c00b09f791fd4d748aaaab9fec1d09c6dfe65cf9bc500bb8e32fd16764",
+   "source_sha256": "d73d17c00b09f791fd4d748aaaab9fec1d09c6dfe65cf9bc500bb8e32fd16764",
    "readback_sha256": "f32b7fef0bbcc9f663586818ef6ad82dad012055fa4f6ead619bc549726d70f4",
    "readback_source_sha256": "7afe1c853085a13fd5549b8980aff02370d5447f190ba463f61de250c5086f2f",
    "readback_ok": true,
@@ -925,15 +925,15 @@
   },
   "phase-02-web.jpg": {
    "page": "phase-02",
-   "media": "70490478-9647-46f0-8944-453e213ae02c",
+   "media": "49e17f3f-223b-4d4d-8fa4-801d5593ede2",
    "collection": "contentId-197173",
-   "source": "7af74f4f5b14b15e1c02336b5f9044e91c481322067f6ac12a15b6dcd2a3a4bf"
+   "source": "a87aead08109fbaa2700229309d078cb8aa884cecb2bc8f464511ebe6c63e5e6"
   },
   "phase-02-ios.jpg": {
    "page": "phase-02",
-   "media": "6cbd9556-7f65-42dc-a00b-ad5f28d7b819",
+   "media": "a4edd261-33a9-4036-8d0c-33021190d7bc",
    "collection": "contentId-197173",
-   "source": "51fb0b795b74ddee7502e8e03389feb395178464bf3ef710daa5b15d7b8a0241"
+   "source": "f1d4a049eb8acb1b023f4f5deb2d09bc5775ed62e777b47c7e996a81d408a382"
   },
   "phase-02-system.jpg": {
    "page": "phase-02",
@@ -2932,13 +2932,25 @@
    "media": "35aedf10-1347-4ff6-9521-c36f4e2f7f30",
    "collection": "contentId-295002",
    "source": "f12c2c7053f1924a5a5c674b37cfe8a71e01310dcf9455c4c4779a858c72f505"
+  },
+  "screens-assets-web-v4-a-flat-being-built.jpg": {
+   "page": "screens-assets",
+   "media": "82e9188b-8cb9-4dfd-962e-e1e764bfc7c7",
+   "collection": "contentId-66185",
+   "source": "80046297f7a204978e0844b65649660af4005a606728e6071afa88cb30571c01"
+  },
+  "screens-assets-iphone-v4-a-flat-being-built.jpg": {
+   "page": "screens-assets",
+   "media": "136c3d82-538d-4120-901b-306c8fad104c",
+   "collection": "contentId-66185",
+   "source": "9102990b39d346bdd247f5dbb785f5eff837beb58a462ddd6ad7a0773dccf6a1"
   }
  },
  "databases": {
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "0c7a117b93ed550d5357cd511894cc2f827f8c171d1f6e2d8b8e4e5dc8bad47a"
+   "sha256": "53edeca2a13ad160ef8dff9b2bcddd1c801d0ad3a4edd4214d55c0c81aef016f"
   }
  }
 }

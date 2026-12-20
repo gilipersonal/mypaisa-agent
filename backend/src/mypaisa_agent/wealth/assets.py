@@ -62,7 +62,7 @@ from mypaisa_agent.wealth.fx import MONEY_WORDS, convert, rate_pair, to_gbp
 from mypaisa_agent.wealth.home import resolve_view
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.own_owe import ring_class, share_text
-from mypaisa_agent.wealth.record_words import KIND_NOUNS, record_lead_of, shown_name
+from mypaisa_agent.wealth.record_words import BEING_BUILT, KIND_NOUNS, record_lead_of, shown_name
 from mypaisa_agent.wealth.returns import Growth, growth_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, largest_remainder, ratio, sum_of
 from mypaisa_agent.wealth.rows import money_attr, name_of, name_of_member, number_attr, text_attr
@@ -171,6 +171,8 @@ PROPERTY_KIND = "property"
 MATURITY_DATE = "maturity_date"
 UNLOCKS_AT = "unlocks_at"
 VALUATION_DUE = "valuation_due"
+DIGITS = frozenset("0123456789")
+MONTH_TEXT = len("2029-06")
 # The shares a record splits into that have a word: the noun after "Your" and as said of each owner.
 FRACTIONS: tuple[tuple[Decimal, str, str], ...] = (
     (Decimal(50), "half", "half"),
@@ -201,6 +203,35 @@ def kind_of(holding: Holding) -> KindId:
     """Home's kind for the record (`home-charts.ts` `kindOf`, the ring's class)."""
     kind = ring_class(holding)
     return next(k.id for k in KINDS if k.id == kind)
+
+
+def possession_month(holding: Holding) -> tuple[int, int] | None:
+    """A flat being built's handover as a year and a month (MA-444), when its `expected_possession` is written as a
+    month, "2029-06"; None for any other text, or none."""
+    text = text_attr(holding, "expected_possession") or ""
+    year, month = text[:4], text[5:]
+    if len(text) != MONTH_TEXT or text[4] != "-" or not DIGITS.issuperset(year + month):
+        return None
+    if not 1 <= int(month) <= len(MONTH_NAMES):
+        return None
+    return int(year), int(month)
+
+
+def handover_of(holding: Holding) -> str | None:
+    """When a flat being built is handed over (MA-444), from its `expected_possession`: a month written "2029-06" as
+    "June 2029", any other text as the record writes it ("2029"); None when the record has none."""
+    text = text_attr(holding, "expected_possession")
+    if not text:
+        return None
+    month = possession_month(holding)
+    return f"{MONTH_NAMES[month[1] - 1]} {month[0]}" if month else text
+
+
+def being_built_line(holding: Holding) -> str:
+    """A flat being built's line under its name, on its row and its sheet (MA-444): "Being built · handover June
+    2029", or "Being built" with no handover on record."""
+    handover = handover_of(holding)
+    return f"Being built · handover {handover}" if handover else "Being built"
 
 
 def owner_name(a: AssetFigures, owners: Sequence[Owner]) -> str:
@@ -423,8 +454,10 @@ def _chip(holding: Holding, today: str) -> RecChip | None:
 
 def note_of(a: AssetFigures, reader: Reader, holding: Holding, view: str) -> str:
     """The line under a record's name (`noteOf`, without its XIRR: the chip says it, S5): whose, where, the account,
-    and when it matures or unlocks."""
+    and when it matures or unlocks. A flat being built says so, and when it is handed over, in their place (MA-444)."""
     record = holding.record
+    if record.kind in BEING_BUILT:
+        return being_built_line(holding)
     joint = len(record.owners) > 1
     parts: list[str] = []
     if view == HOUSEHOLD_VIEW:

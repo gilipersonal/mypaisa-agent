@@ -4,8 +4,9 @@ SHORT_LOAN); they are ported here exactly, so the backend's Home says what the s
 to the rule: its first two letters, its own name. They retire when short names become record data (the follow-up the
 lead files under MA-187) and the leads give way to icons (MA-241).
 
-`BEING_BUILT` lists the kinds whose figure is not corrected in place: a flat being built is worth what is paid towards
-it, stage by stage (`web/src/lib/stub/asset-sheet.ts` `valueEditOf`). MA-28's kind spec retires it.
+`BEING_BUILT` lists the kinds drawn as a flat being built: its figure is its valuation, with a Being built chip and its
+handover (MA-444, option A), and it is not corrected in place (`web/src/lib/stub/asset-sheet.ts` `valueEditOf`;
+whether an admin may correct the valuation in place is Arun's question on MA-444). MA-28's kind spec retires it.
 
 MA-217 (S9, the same answer D3) adds Assets' words keyed to record ids and kinds, from `record-parts.ts` and
 `asset-sheet.ts`: the list's leads (`LEADS` there, which differ from Home's), the names a page shows in place of the

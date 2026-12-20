@@ -57,9 +57,9 @@
         "scripts/boards_page/viewer.html"
       ],
       "note": "index.html is built by scripts/boards_page/build.py from the three board folders; see its docstring for the publish. Retired by MA-296 on 30 Oct 2026 and kept in sync again since MA-324.",
-      "sources_sha256": "71f3d62167bbccd08679c0644755f4dfea823ec6de93886c3ce5b749d57d026a",
-      "version": "1797695794-9a9c",
-      "published_at": "2026-12-19"
+      "sources_sha256": "e8c642c71f37747657b163c89624c4a06dda1619cacfbf5e2ea5cb2568c5d637",
+      "version": "1797754267-3b78",
+      "published_at": "2026-12-20"
     },
     {
       "name": "MyPaisa Agent Journey",
@@ -242,6 +242,12 @@
       "url": "https://claude.ai/artifact/LrgNAfFUcwCnw7n182C41p",
       "status": "record",
       "note": "MA-95's options round, 1 Dec 2026; a dated record, never republished. Its page is docs/design/reviews/MA-95/options.html, published with root docs/design, and its decision is docs/design/reviews/MA-95/. Recorded by MA-438 on 19 Dec 2026. Its version could not be read from this account on 19 Dec 2026 (the artifact server answers \"not found\": it may live on Arun's other account), so none is recorded."
+    },
+    {
+      "name": "MA-444 design review",
+      "url": "https://claude.ai/artifact/8CGJJJnwNaSkt4XgoptKkM",
+      "status": "record",
+      "note": "MA-444's options round, 20 Dec 2026; a dated record. Its page is docs/design/reviews/MA-444/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-444/. Version 1797751487-860a."
     }
   ]
 }

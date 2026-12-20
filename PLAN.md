@@ -1792,6 +1792,10 @@ maths arrives.
   XIRR over its dated valuations, the default 6% with fewer than two ("XIRR
   from its valuations"; `docs/backend/home-slice-design.md` §12); daily
   market prices stay in phase 5 (MA-42).
+- **A flat being built shows its valuation (MA-444, `ARCHITECTURE.md` §8.3):**
+  its figure is the flat's valuation, dated, with a Being built chip and its
+  expected handover, not what is paid so far, which the loan drawn against it
+  shows (Arun, 20 Dec 2026: "The valuation is valuation").
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the

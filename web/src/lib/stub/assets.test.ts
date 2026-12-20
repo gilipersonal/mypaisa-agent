@@ -56,6 +56,12 @@ function missesAssets(v5: HouseholdV5, set: FigureSet): string[] {
 			const pc = a.owners.find(([id]) => id === m.id)?.[1];
 			if (pc === undefined) continue;
 			const note = rows.find((r) => r.id === a.id)?.note ?? '';
+			// MA-444: a flat being built says so, and its handover, in place of whose and where.
+			if (a.kind === 'property_under_construction') {
+				const built = `Being built${a.expected_possession ? ` · handover ${a.expected_possession}` : ''}`;
+				if (note !== built) misses.push(`${m.id} ${a.id}: "${note}"`);
+				continue;
+			}
 			const whose = m.id === h.me ? 'Your' : `${m.name}’s`;
 			if (!note.startsWith(`${whose} ${word(pc)}`)) misses.push(`${m.id} ${a.id}: "${note}"`);
 		}

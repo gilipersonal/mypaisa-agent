@@ -436,8 +436,8 @@ merlin = asset('property_under_construction', 'Flat, Merlin Ivy (under construct
                {'method': 'valuation_cagr', 'rate': 0.06, 'from': TODAY.isoformat(), 'to': None, 'flows': [],
                 'note': 'valued forward at a 6% a year CAGR; under construction, it applies from possession'},
                valued=TODAY.isoformat(), estimate=True,
-               estimate_basis='the stages due by the end of 2026 are assumed paid by today',
-               value_note='paid towards the price so far: the stages due by the end of 2026',
+               estimate_basis="Akash's own estimate of what the flat is worth",
+               value_note="Akash's valuation of the flat, an estimate. The money paid towards it is followed on the SBI loan.",
                at_completion=_m_fig['total'], owner_estimate=round(_m_fig['total'] * rng.uniform(1.05, 1.25), -4),
                expected_possession='2029', area_sqft=_area())
 asset('property', 'Property, India (third)', 'INR', [[A, 100]], amount(2500000, 5000000, 10000), 'locked',
