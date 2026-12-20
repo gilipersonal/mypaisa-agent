@@ -8,6 +8,7 @@ import { auditLine } from '#lib/wealth/edit.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 import type {
 	BarYear,
+	ChartPart,
 	DatedRow,
 	DebtsPage,
 	GroupRest,
@@ -15,9 +16,14 @@ import type {
 	ListGroup,
 	ListRow,
 	OweRow,
+	PartLine,
+	PartList,
+	PartTone,
+	PartsChart,
 	RecChip,
 	RecordSheet,
 	RunoffChart,
+	RunoffMonth,
 	SheetSection,
 	Stat
 } from '#lib/wealth/records.ts';
@@ -42,6 +48,19 @@ import {
 	viewWords
 } from './record-parts.ts';
 import { jointShare, shareNoun, shareWord, viewOwner, viewShare, whoseSplit } from './assets.ts';
+import {
+	altOf,
+	at,
+	figureLines,
+	ofWords,
+	partSwitch,
+	shareTextOf,
+	split,
+	toneAt,
+	viewLink,
+	type Amounts,
+	type Split
+} from './parts.ts';
 import { MONEY_WORDS } from './rates.ts';
 import { HOUSEHOLD, largestRemainder, toGbp, weight, type View } from './sums.ts';
 
@@ -94,6 +113,35 @@ const ordinal = (n: number) =>
 	`${String(n)}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 
 const isLoan = (d: StubDebt) => d.kind !== 'credit_card';
+
+/** MA-446: past this many debts, a member's line in the chart counts their own. */
+const NAMED_LOANS = 3;
+
+/** A kind of debt in the chart (MA-446): its name in a month's reading, its words beside a loan's name in its panel and
+ * in the chart's foot, and its colour. Each loan is its own part, coloured by its kind. */
+interface LoanKind {
+	name: string;
+	words: string;
+	listed: string;
+	tone: PartTone;
+}
+
+/** The kinds of debt in the catalogue, in the chart's order (the board's legend). */
+const LOAN_KINDS: Readonly<Record<string, LoanKind>> = {
+	mortgage: { name: 'Mortgage', words: 'mortgage', listed: 'mortgage', tone: 'c2' },
+	home_loan: { name: 'Home loans', words: 'home loans', listed: 'home loans', tone: 'c5' },
+	car_loan: { name: 'Car loans', words: 'car loans', listed: 'car loans', tone: 'c4' },
+	personal_loan: { name: 'Personal loans', words: 'personal loans', listed: 'personal loans', tone: 'c3' },
+	bnpl: { name: 'Buy now, pay later', words: 'buy now, pay later', listed: 'buy now pay later', tone: 'c1' },
+	credit_card: { name: 'Cards', words: 'cards', listed: 'cards', tone: 'owed' }
+};
+
+/** The kind of a debt in the chart; a kind the chart has no colour for is a fault, never a guess. */
+function loanKind(d: StubDebt): LoanKind {
+	const found = LOAN_KINDS[d.kind];
+	if (!found) throw new Error(`the chart has no colour for the kind of debt ${d.kind}`);
+	return found;
+}
 
 /** MA-381 (board Web v5 · Lists 1a): an opened kind shows its eight largest, five under 600 px, then the rest in one
  * line and "Show all"; up to twelve debts the page lists them all under their kinds. */
@@ -365,15 +413,44 @@ function runoff(h: StubHousehold, view: View, head: DisplayCurrency, total: numb
 			.sort()
 			.at(-1) ?? h.today.slice(0, 7);
 	const months = monthsFrom(h.today, lastMonth);
-	const owedAt = (k: number) =>
-		sum(
-			worked.map(({ d, w, l }) => {
-				const month = addMonths(h.today.slice(0, 7), k);
-				const paid = l.left.filter((p) => p.month <= month);
-				const left = paid.length === 0 ? d.balance : (paid.at(-1)?.balance ?? 0);
-				return inHead(left * w, d.ccy, head, h.rates);
-			})
+	const alt = altOf(head);
+	/** What is left of each loan once month `k`'s payments are made, at the view's share, in `ccy` (`left_after`). */
+	const lefts = (k: number, ccy: DisplayCurrency) =>
+		worked.map(({ d, w, l }) => {
+			const month = addMonths(h.today.slice(0, 7), k);
+			const paid = l.left.filter((p) => p.month <= month);
+			const left = paid.length === 0 ? d.balance : (paid.at(-1)?.balance ?? 0);
+			return inHead(left * w, d.ccy, ccy, h.rates);
+		});
+	const owedAt = (k: number) => sum(lefts(k, head));
+	/** MA-446: the line read at month `k`: what is left, rounded once, each running loan's part of it by largest
+	 * remainder, their sums by kind of loan, the same in the currency beside the head's, and what ends. */
+	const reading = (k: number): RunoffMonth => {
+		const month = addMonths(h.today.slice(0, 7), k);
+		const raw = lefts(k, head);
+		const left = Math.round(sum(raw));
+		const running = worked.map((x, i) => ({ x, r: at(raw, i) })).filter(({ r }) => r > 0);
+		const figs = largestRemainder(
+			running.map(({ r }) => r),
+			left
 		);
+		const kinds: PartLine[] = Object.values(LOAN_KINDS)
+			.filter((kind) => running.some(({ x }) => loanKind(x.d) === kind))
+			.map((kind) => ({
+				label: kind.name,
+				fig: fig(sum(running.map(({ x }, i) => (loanKind(x.d) === kind ? at(figs, i) : 0))), head)
+			}));
+		const note = endingNote(h, month, worked);
+		return {
+			month,
+			label: monthYear(`${month}-01`),
+			left: fig(left, head),
+			alt: fig(sum(lefts(k, alt)), alt),
+			kinds,
+			loans: running.map(({ x }, i) => ({ id: x.d.id, fig: fig(at(figs, i), head) })),
+			...(note ? { note } : {})
+		};
+	};
 	const top = Math.max(owedAt(0), total);
 	const steps = [
 		10_000, 20_000, 50_000, 100_000, 200_000, 500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000, 20_000_000,
@@ -410,7 +487,231 @@ function runoff(h: StubHousehold, view: View, head: DisplayCurrency, total: numb
 			{ key: 'line', text: `${viewWords(h, view).owe}, from each loan’s schedule, in ${MONEY_WORDS[head].many}` },
 			...(said.length > 0 ? [{ key: 'dot' as const, text: said.join('; ') }] : [])
 		],
-		aria: `What is owed from ${monthYear(h.today)} to ${monthYear(`${lastMonth}-01`)}, falling as each loan is paid`
+		aria: `What is owed from ${monthYear(h.today)} to ${monthYear(`${lastMonth}-01`)}, falling as each loan is paid`,
+		months: Array.from({ length: months + 1 }, (_, k) => reading(k))
+	};
+}
+
+/** Whether a loan is held at its balance and cleared on its planned payoff, as `loanOf` runs it: it has a planned
+ * payoff, and no payment that repays it. */
+function clearedAtPayoff(h: StubHousehold, d: StubDebt): boolean {
+	return d.planned_payoff !== undefined && !repays(d.balance, d.rate ?? 0, paymentIn(d, loanOf(h, d).next));
+}
+
+/** The loans whose last payment falls in `month`, in words: "last payment of the HDFC loan", "Personal loan · HSBC and
+ * Personal loan · Monzo cleared at their planned payoff"; none when no loan ends that month. */
+function endingNote(
+	h: StubHousehold,
+	month: string,
+	worked: readonly { d: StubDebt; l: ReturnType<typeof loanOf> }[]
+): string | undefined {
+	const ending = worked.filter((x) => !x.l.open && x.l.lastMonth === month).map((x) => x.d);
+	const held = ending.filter((d) => clearedAtPayoff(h, d));
+	const paid = ending.filter((d) => !clearedAtPayoff(h, d));
+	const named = (d: StubDebt) => {
+		const short = OWN_SHORT[d.id];
+		return short ? `the ${short}` : nameOf(d);
+	};
+	const said: string[] = [];
+	if (paid.length > 0) said.push(`last payment of ${listWords(paid.map(named))}`);
+	if (held.length > 0)
+		said.push(`${listWords(held.map(named))} cleared at ${held.length === 1 ? 'its' : 'their'} planned payoff`);
+	return said.join('; ') || undefined;
+}
+
+/* ---------- the chart at the top (MA-446, option A; `wealth/debts.py` `debts_chart`) ---------- */
+
+/** A debt's payment and when it ends, as the chart's list and panel say it: "£1,456 a month · ends Oct 2045", "£357 a
+ * month from Dec", "pre-EMI ₹16,473 a month · planned payoff Jan 2030", "planned payoff Sep 2027"; a card, "revolving"
+ * with its next statement. The loan's own payment, whole, whoever's share is shown. */
+function payWords(h: StubHousehold, d: StubDebt): string {
+	if (!isLoan(d))
+		return d.next_statement ? `revolving · next statement ${dayLabel(d.next_statement.date)}` : 'revolving';
+	const ends = d.ends
+		? `ends ${monthYear(d.ends)}`
+		: d.planned_payoff
+			? `planned payoff ${monthYear(d.planned_payoff)}`
+			: '';
+	if (d.payment === undefined) return ends || 'no payment on record';
+	const month = h.today.slice(0, 7);
+	const change = d.payment_change;
+	let pay =
+		change && change.from.slice(0, 7) >= month
+			? `${money(change.amount, d.ccy)} a month from ${
+					change.from.slice(0, 4) === h.today.slice(0, 4) ? dayParts(change.from).month : monthYear(change.from)
+				}`
+			: `${money(paymentIn(d, month), d.ccy)} a month`;
+	if (clearedAtPayoff(h, d)) pay = `pre-EMI ${pay}`;
+	return [pay, ends].filter(Boolean).join(' · ');
+}
+
+/** A joint debt's part split by owner, "Each half: Akash £111,540, Mashu £111,540", adding up to the part. */
+function sharesOf(h: StubHousehold, d: StubDebt, part: number, head: DisplayCurrency): PartList {
+	const nouns = [...new Set(d.owners.map(([, pc]) => shareNoun(pc)))];
+	const amounts = d.owners.map(([member]) => inHead(d.balance * weight(d.owners, member), d.ccy, head, h.rates));
+	const labels = d.owners.map(([member]) => h.member(member)?.name ?? member);
+	return {
+		title: nouns.length === 1 ? `Each ${at(nouns, 0)}` : 'Each share',
+		kind: 'fact',
+		lines: figureLines(amounts, part, labels, head)
+	};
+}
+
+/** A debt's panel: whose it is, its payment (a card's statement), and in the household's view a joint debt's share for
+ * each owner. */
+function loanFacts(h: StubHousehold, d: StubDebt, view: View, part: number, head: DisplayCurrency): PartList[] {
+	const joint = d.owners.length > 1;
+	let whose: string;
+	if (!joint) whose = h.member(d.owners[0]?.[0] ?? '')?.name ?? '';
+	else if (view === HOUSEHOLD) {
+		const words = d.owners.map(([, pc]) => shareWord(pc));
+		const first = at(words, 0);
+		whose = words.every((w) => w === first) ? `Joint, ${first} each` : `Joint: ${whoseSplit(h, d.owners)}`;
+	} else whose = viewShare(h, view, d.owners);
+	const lists: PartList[] = [{ title: 'Whose', kind: 'fact', lines: [{ label: whose }] }];
+	if (isLoan(d)) lists.push({ title: 'Payment', kind: 'fact', lines: [{ label: payWords(h, d) }] });
+	else if (d.statement) {
+		const s = d.statement;
+		lists.push({
+			title: 'Statement',
+			kind: 'fact',
+			lines: [{ label: `minimum ${money(s.minimum ?? 0, d.ccy)}, due ${dayLabel(s.due)}` }]
+		});
+	}
+	if (joint && view === HOUSEHOLD) lists.push(sharesOf(h, d, part, head));
+	return lists;
+}
+
+/** A debt's part: coloured by its kind, its figure and share, its panel, and the button to its sheet. */
+function loanPart(h: StubHousehold, d: StubDebt, view: View, s: Split, head: DisplayCurrency): ChartPart {
+	const kind = loanKind(d);
+	return {
+		id: d.id,
+		label: nameOf(d),
+		sub: payWords(h, d),
+		head: `${COUNTRY_WORD[d.country]} · ${kind.words}`,
+		tone: kind.tone,
+		fig: fig(s.head, head),
+		alt: fig(s.alt, altOf(head)),
+		share: s.share,
+		shareText: shareTextOf(s.share),
+		lists: loanFacts(h, d, view, s.head, head),
+		to: { record: d.id },
+		open: isLoan(d) ? 'Open the loan' : 'Open the card'
+	};
+}
+
+/** What a debt of one member's own is called in their line: "HSBC", "Monzo Flex", the "HDFC". */
+const soleName = (d: StubDebt) => SHORT[d.id] ?? nameOf(d).split(' · ').at(-1) ?? '';
+
+/** A member's debts in a line, "their half of the mortgage, HSBC and Monzo Flex"; past three, their own counted, "their
+ * half of the mortgage and six loans of their own". Always "their", never a pronoun picked by a name. */
+function theirWords(own: readonly StubDebt[], member: string): string {
+	const joint = own.filter((d) => d.owners.length > 1);
+	const sole = own.filter((d) => d.owners.length === 1);
+	const shared = (d: StubDebt) => `${shareNoun(pcOf(d, member))} of the ${SHORT[d.id] ?? 'loan'}`;
+	if (own.length <= NAMED_LOANS)
+		return `their ${listWords(own.map((d) => (d.owners.length > 1 ? shared(d) : soleName(d))))}`;
+	const noun = sole.every(isLoan) ? 'loan' : 'debt';
+	const counted = `${NUMBER[sole.length] ?? String(sole.length)} ${sole.length === 1 ? noun : `${noun}s`} of their own`;
+	return `their ${listWords([...joint.map(shared), counted])}`;
+}
+
+/** Each member's part, in the household's view: the same figures as By member, each member's debts adding up to it,
+ * and the button to their view when the asker has it. A member who owes nothing has no part. */
+function memberParts(
+	h: StubHousehold,
+	owing: readonly StubDebt[],
+	whole: { head: number; alt: number },
+	head: DisplayCurrency
+): ChartPart[] {
+	const alt = altOf(head);
+	const members = h.members.filter((m) => m.role !== 'viewer');
+	const owes = (member: string, ccy: DisplayCurrency) =>
+		sum(owing.map((d) => inHead(d.balance * weight(d.owners, member), d.ccy, ccy, h.rates)));
+	const heads = largestRemainder(
+		members.map((m) => owes(m.id, head)),
+		whole.head
+	);
+	const alts = largestRemainder(
+		members.map((m) => owes(m.id, alt)),
+		whole.alt
+	);
+	const allGbp = sum(owing.map((d) => toGbp(d.balance, d.ccy, h.rates)));
+	const out: ChartPart[] = [];
+	members.forEach((m, i) => {
+		const own = owing.filter((d) => weight(d.owners, m.id) > 0);
+		if (own.length === 0) return;
+		const part = at(heads, i);
+		const rounded = largestRemainder(
+			own.map((d) => inHead(d.balance * weight(d.owners, m.id), d.ccy, head, h.rates)),
+			part
+		);
+		const lines: PartLine[] = own.map((d, k) => ({
+			label: d.owners.length > 1 ? `${nameOf(d)} (${shareNoun(pcOf(d, m.id))})` : nameOf(d),
+			note: payWords(h, d),
+			fig: fig(at(rounded, k), head),
+			to: { record: d.id }
+		}));
+		const share =
+			allGbp === 0 ? 0 : sum(own.map((d) => toGbp(d.balance * weight(d.owners, m.id), d.ccy, h.rates))) / allGbp;
+		const words = theirWords(own, m.id);
+		out.push({
+			id: m.id,
+			label: m.name,
+			sub: words,
+			head: words,
+			tone: toneAt(i),
+			fig: fig(part, head),
+			alt: fig(at(alts, i), alt),
+			share,
+			shareText: shareTextOf(share),
+			lists: [{ title: 'Their debts', kind: 'rows', lines }],
+			...viewLink(h, m.id, m.name)
+		});
+	});
+	return out;
+}
+
+/** The card at the top of Debts (MA-446, option A): what the view owes split by debt, largest first, and in the
+ * household's view by member too, each part with its panel; none when the view owes nothing. */
+function debtsChart(
+	h: StubHousehold,
+	mine: readonly StubDebt[],
+	view: View,
+	whole: { head: number; alt: number },
+	head: DisplayCurrency
+): PartsChart | undefined {
+	const alt = altOf(head);
+	const owe = viewWords(h, view).owe;
+	const owing = mine
+		.filter((d) => d.balance > 0)
+		.sort((a, b) => toGbp(b.balance, b.ccy, h.rates) - toGbp(a.balance, a.ccy, h.rates));
+	if (owing.length === 0) return undefined;
+	const amounts = (d: StubDebt): Amounts => {
+		const value = d.balance * weight(d.owners, view);
+		return {
+			head: inHead(value, d.ccy, head, h.rates),
+			alt: inHead(value, d.ccy, alt, h.rates),
+			gbp: toGbp(value, d.ccy, h.rates)
+		};
+	};
+	const splits = split(owing.map(amounts), whole);
+	const byLoan = owing.map((d, i) => loanPart(h, d, view, at(splits, i), head));
+	const said = { total: whole.head, head, words: owe };
+	const switches = [partSwitch('loan', 'Loan', said, 'loan', byLoan)];
+	if (view === HOUSEHOLD && h.members.filter((m) => m.role !== 'viewer').length > 1)
+		switches.push(partSwitch('member', 'Member', said, 'member', memberParts(h, owing, whole, head)));
+	const present = new Set(owing.map(loanKind));
+	const listed = Object.values(LOAN_KINDS)
+		.filter((k) => present.has(k))
+		.map((k) => k.listed)
+		.join(', ');
+	return {
+		title: `${owe}, part by part`,
+		of: ofWords(owe),
+		switches,
+		foot: `Colour is the kind of loan (${listed}); each loan is its own part, named in the list.`
 	};
 }
 
@@ -423,6 +724,14 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 	const shown = (d: StubDebt) => inHead(d.balance * weight(d.owners, known), d.ccy, head, h.rates);
 	const gbp = (d: StubDebt) => toGbp(d.balance * weight(d.owners, known), d.ccy, h.rates);
 	const total = totalIn(sum(mine.map(shown)), sum(mine.map(gbp)), head, h.rates);
+	// MA-446: the whole in the currency beside the page's, as the page would show it in that currency.
+	const alt = altOf(head);
+	const altTotal = totalIn(
+		sum(mine.map((d) => inHead(d.balance * weight(d.owners, known), d.ccy, alt, h.rates))),
+		sum(mine.map(gbp)),
+		alt,
+		h.rates
+	);
 	const what = [
 		loans.length > 0 ? count(loans.length, 'loan') : '',
 		cards.length > 0 ? (cards.length === 1 ? 'a card' : count(cards.length, 'card')) : ''
@@ -492,6 +801,7 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 			over: known === HOUSEHOLD ? `${words.owe} · Household` : words.owe,
 			aside: count(mine.length, 'debt'),
 			total: fig(total, head),
+			alt: fig(altTotal, alt),
 			line,
 			parts: [
 				{ id: 'month', label: 'Each month', fig: fig(monthly, head), note: count(paying.length, 'loan') },
@@ -582,6 +892,8 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 	}
 	const card = cards[0];
 	if (card) summary.card = cardSection(h, card);
+	const chart = debtsChart(h, mine, known, { head: total, alt: altTotal }, head);
+	if (chart) summary.chart = chart;
 
 	return {
 		empty: mine.length === 0,

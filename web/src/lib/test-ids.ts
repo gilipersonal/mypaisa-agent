@@ -140,7 +140,17 @@ export const TestIDs = {
 	chatDeleteConfirm: 'mp.chat.delete.confirm',
 	chatDeleteRestore: 'mp.chat.delete.restore',
 	chatDeleteUndo: 'mp.chat.delete.undo',
-	auditRestore: 'mp.audit.restore'
+	auditRestore: 'mp.audit.restore',
+	// MA-446 The bar of parts at the top of Assets and Debts, and the run-off read month by month
+	partsChart: 'mp.parts.chart',
+	partsSwitch: 'mp.parts.switch',
+	partsBar: 'mp.parts.bar',
+	partsRow: 'mp.parts.row',
+	partsPanel: 'mp.parts.panel',
+	partsOpen: 'mp.parts.open',
+	partsClear: 'mp.parts.clear',
+	runoffScrub: 'mp.runoff.scrub',
+	runoffReading: 'mp.runoff.reading'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

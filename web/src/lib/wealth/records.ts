@@ -127,7 +127,87 @@ export interface LookRow {
 	title: string;
 	note: string;
 	/** Where it leads: a record's own page, or a kind's page of its own. */
-	to: { record: string } | { kind: string };
+	to: RecordTo | KindTo;
+}
+
+/** Where a press leads: a record's own sheet, a kind's page of its own, or a member's view of the page (MA-446). */
+export interface RecordTo {
+	record: string;
+}
+export interface KindTo {
+	kind: string;
+}
+export interface ViewTo {
+	view: string;
+}
+
+/* ---------- MA-446 (option A): the card at the top of Assets and Debts, a bar of the whole split by a switch ---------- */
+
+/** A part's colour: the house chart tokens in their fixed order, or the quiet ink of what is owed. */
+export type PartTone = GroupTone;
+
+/** A line of a part's panel: `label`, then its `fig` (and `alt`, the same in the other currency) or `text` in its place;
+ * `note` the line under the label; `to` the record it opens. In a `fact` list the lines are read together ("Akash
+ * £325,719, Mashu £325,719"); in a `rows` list each is a row of its own. */
+export interface PartLine {
+	label: string;
+	fig?: Fig;
+	alt?: Fig;
+	text?: string;
+	note?: string;
+	to?: RecordTo;
+}
+
+/** What a part holds: one labelled fact ("Whose", "Where", "Payment") or rows under a heading ("Largest first"). */
+export interface PartList {
+	title: string;
+	kind: 'fact' | 'rows';
+	lines: PartLine[];
+}
+
+/** One part of the bar: a kind, an owner, a loan or a member. */
+export interface ChartPart {
+	id: string;
+	label: string;
+	/** The line under its name in the list: "5 homes", "£1,456 a month · ends Oct 2045". */
+	sub: string;
+	/** The line beside its name in the panel: "5 homes · of what we own", "UK · mortgage". */
+	head: string;
+	tone: PartTone;
+	/** In the page's currency. */
+	fig: Fig;
+	/** In rupees, or in pounds when the page is in rupees. */
+	alt?: Fig;
+	/** Of the whole, 0 to 1: the part's length on the bar. */
+	share: number;
+	/** As a row writes it: "55.6%", "under 0.1%". */
+	shareText: string;
+	lists: PartList[];
+	/** Where a second tap, or its one button, goes; absent when the reader has nowhere to go. */
+	to?: KindTo | ViewTo | RecordTo;
+	/** Its button: "Open Property", "Open the loan", "See Akash’s view". */
+	open?: string;
+}
+
+/** One way to split the whole: Kind or Owner on Assets, Loan or Member on Debts. */
+export interface PartSwitch {
+	id: 'kind' | 'owner' | 'loan' | 'member';
+	label: string;
+	/** The card's first sentence: "£1,178,527, by kind." */
+	line: string;
+	/** The same with amounts hidden: "What we own, by kind." */
+	hidden: string;
+	parts: ChartPart[];
+}
+
+export interface PartsChart {
+	/** "What it is made of", "What we owe, part by part". */
+	title: string;
+	/** What a share is of: "of what we own". */
+	of: string;
+	switches: PartSwitch[];
+	/** Under the card: "Colour is the kind of loan …". */
+	foot?: string;
 }
 
 export interface ListGroup {
@@ -249,6 +329,8 @@ export interface AssetsSummary {
 	foot?: string;
 	/** MA-381: Needs a look, the few things to look at first. */
 	look?: LookRow[];
+	/** MA-446: What it is made of, the card at the top. */
+	chart?: PartsChart;
 }
 
 export interface AssetsPage {
@@ -291,6 +373,8 @@ export interface DebtsSummary {
 	/** In a member's view, the joint mortgage in words. */
 	joint?: { title: string; aside: string; text: string };
 	card?: { title: string; aside: string; lead: string; text: string; rows: DatedRow[]; foot: string };
+	/** MA-446: What we owe, part by part, the card at the top; absent when nothing is owed. */
+	chart?: PartsChart;
 }
 
 export interface DebtsPage {
@@ -361,8 +445,28 @@ export interface LineChart {
 	aria: string;
 }
 
+/** MA-446: the run-off read at one month, under a finger, the pointer or the arrow keys. */
+export interface RunoffMonth {
+	/** "2030-01". */
+	month: string;
+	/** "Jan 2030". */
+	label: string;
+	/** What is left once that month's payments are made. */
+	left: Fig;
+	/** The same in rupees (in pounds when the page is in rupees), at today's rate. */
+	alt?: Fig;
+	/** What is left by kind of loan. */
+	kinds: PartLine[];
+	/** Each loan still running that month, adding up to `left`. */
+	loans: { id: string; fig: Fig }[];
+	/** The loans whose last payment falls in the month. */
+	note?: string;
+}
+
 export interface RunoffChart extends Omit<LineChart, 'kind'> {
 	kind: 'runoff';
+	/** MA-446: the line read at each of its points, one per point, in the same order. */
+	months: RunoffMonth[];
 }
 
 export interface BarYear {

@@ -24,6 +24,8 @@ from mypaisa_agent.api.schemas.assets import (
     GroupRest,
     KindNoun,
     LegendItem,
+    PartLine,
+    PartsChart,
     RecChip,
     RowRest,
     ShowAll,
@@ -31,9 +33,11 @@ from mypaisa_agent.api.schemas.assets import (
     Stat,
     StatsSection,
     SummaryHero,
+    chart_parts_out,
     chip_out,
     dated_out,
     fig_out,
+    line_out,
     section_out,
     stat_out,
 )
@@ -80,6 +84,21 @@ class DebtGroup(Wire):
     all: ShowAll | SkipJsonSchema[None] = None
 
 
+class LoanLeft(Wire):
+    id: str
+    fig: Fig
+
+
+class RunoffMonth(Wire):
+    month: str
+    label: str
+    left: Fig
+    alt: Fig | SkipJsonSchema[None] = None
+    kinds: list[PartLine]
+    loans: list[LoanLeft]
+    note: str | SkipJsonSchema[None] = None
+
+
 class RunoffChart(Wire):
     kind: Literal["runoff"]
     value: list[tuple[float, float]]
@@ -89,6 +108,7 @@ class RunoffChart(Wire):
     dots: list[ChartDot]
     legend: list[LegendItem]
     aria: str
+    months: list[RunoffMonth]
 
 
 class OweRow(Wire):
@@ -125,6 +145,7 @@ class DebtsSummary(Wire):
     by_member: ByMember | SkipJsonSchema[None] = None
     joint: JointLoan | SkipJsonSchema[None] = None
     card: CardSummary | SkipJsonSchema[None] = None
+    chart: PartsChart | SkipJsonSchema[None] = None
 
 
 class DebtsPage(Wire):
@@ -285,6 +306,18 @@ def _runoff(c: d.RunoffChart) -> RunoffChart:
         dots=[_dot(p) for p in c.dots],
         legend=[LegendItem(key=i.key, text=i.text) for i in c.legend],
         aria=c.aria,
+        months=[
+            RunoffMonth(
+                month=m.month,
+                label=m.label,
+                left=fig_out(m.left),
+                alt=_fig_or_none(m.alt),
+                kinds=[line_out(k) for k in m.kinds],
+                loans=[LoanLeft(id=n.id, fig=fig_out(n.fig)) for n in m.loans],
+                note=m.note,
+            )
+            for m in c.months
+        ],
     )
 
 
@@ -325,6 +358,7 @@ def _summary(m: d.DebtsSummary) -> DebtsSummary:
             rows=[dated_out(r) for r in m.card.rows],
             foot=m.card.foot,
         ),
+        chart=chart_parts_out(m.chart),
     )
 
 

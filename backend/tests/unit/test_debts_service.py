@@ -134,7 +134,12 @@ async def test_the_page_on_the_wire_is_camel_case_with_nothing_null(v5: FakeStor
     assert set(doc) == {"empty", "head", "admin", "groups", "comingUp", "summary", "currency", "few"}
     assert doc["few"] is True
     summary = cast("Doc", doc["summary"])
-    assert set(summary) == {"hero", "runoff", "byMember", "card"}
+    assert set(summary) == {"hero", "runoff", "byMember", "card", "chart"}
+    chart = cast("Doc", summary["chart"])
+    assert set(chart) == {"title", "of", "switches", "foot"}
+    part = cast("list[Doc]", cast("list[Doc]", chart["switches"])[0]["parts"])[0]
+    assert {"shareText", "head", "lists", "to", "open"} <= set(part)
+    assert isinstance(part["share"], float)
     rows = cast("list[Doc]", cast("Doc", summary["byMember"])["rows"])
     assert [("total" in r) for r in rows] == [False, False, False, True]
     group = cast("list[Doc]", doc["groups"])[0]

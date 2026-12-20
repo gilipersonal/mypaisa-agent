@@ -1644,7 +1644,473 @@
         "tone": "c3"
       }
     ],
+    "chart": {
+      "of": "of what I own",
+      "switches": [
+        {
+          "hidden": "What I own, by kind.",
+          "id": "kind",
+          "label": "Kind",
+          "line": "$865,070, by kind.",
+          "parts": [
+            {
+              "alt": {
+                "amount": "35887702",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "406660",
+                "currency": "USD"
+              },
+              "head": "5 homes · of what I own",
+              "id": "property",
+              "label": "Property",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "259064",
+                        "currency": "USD"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "147596",
+                        "currency": "USD"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "259064",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "207500",
+                        "currency": "GBP"
+                      },
+                      "label": "Home, Reading",
+                      "note": "Your half · UK",
+                      "to": {
+                        "record": "home"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "62323",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "5500000",
+                        "currency": "INR"
+                      },
+                      "label": "Flat, Pune",
+                      "note": "Your half · India",
+                      "to": {
+                        "record": "pune"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "40453",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "3570000",
+                        "currency": "INR"
+                      },
+                      "label": "Property, India (third)",
+                      "note": "India",
+                      "to": {
+                        "record": "property_2"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Property",
+              "share": 0.4700890792797836,
+              "shareText": "47.0%",
+              "sub": "5 homes",
+              "to": {
+                "kind": "property"
+              },
+              "tone": "c1"
+            },
+            {
+              "alt": {
+                "amount": "16614703",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "188269",
+                "currency": "USD"
+              },
+              "head": "2 pensions · of what I own",
+              "id": "pensions",
+              "label": "Pensions",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "188269",
+                        "currency": "USD"
+                      },
+                      "label": "UK"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "107870",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "86400",
+                        "currency": "GBP"
+                      },
+                      "label": "Workplace pension · Aviva",
+                      "note": "unlocks at 57",
+                      "to": {
+                        "record": "pension_arun"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "80398",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "64396",
+                        "currency": "GBP"
+                      },
+                      "label": "Workplace pension · Aviva",
+                      "note": "unlocks at 57",
+                      "to": {
+                        "record": "workplace_pension_1"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Pensions",
+              "share": 0.21763417768992416,
+              "shareText": "21.8%",
+              "sub": "2 pensions",
+              "to": {
+                "kind": "pensions"
+              },
+              "tone": "c2"
+            },
+            {
+              "alt": {
+                "amount": "17547281",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "198836",
+                "currency": "USD"
+              },
+              "head": "27 funds and shares · of what I own",
+              "id": "investments",
+              "label": "Investments",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "75512",
+                        "currency": "USD"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "123324",
+                        "currency": "USD"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "46276",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "37065",
+                        "currency": "GBP"
+                      },
+                      "label": "Stocks and shares ISA",
+                      "note": "ISA",
+                      "to": {
+                        "record": "share_1"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "28622",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "22925",
+                        "currency": "GBP"
+                      },
+                      "label": "Balanced (BlackRock MyMap 5)",
+                      "note": "ISA · Monzo",
+                      "to": {
+                        "record": "balanced"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "19912",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "1757273",
+                        "currency": "INR"
+                      },
+                      "label": "Websol",
+                      "note": "India",
+                      "to": {
+                        "record": "share_14"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Investments",
+              "share": 0.2298499037105132,
+              "shareText": "23.0%",
+              "sub": "27 funds and shares",
+              "to": {
+                "kind": "investments"
+              },
+              "tone": "c4"
+            },
+            {
+              "alt": {
+                "amount": "5026777",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "56961",
+                "currency": "USD"
+              },
+              "head": "10 fixed terms · of what I own",
+              "id": "deposits",
+              "label": "Deposits",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "2560",
+                        "currency": "USD"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "54401",
+                        "currency": "USD"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "7705",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "680000",
+                        "currency": "INR"
+                      },
+                      "label": "PPF · SBI",
+                      "note": "India · matures Mar 2031",
+                      "to": {
+                        "record": "ppf"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "7649",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "675000",
+                        "currency": "INR"
+                      },
+                      "label": "LIC Jeevan Anand, second policy",
+                      "note": "India · matures Dec 2045",
+                      "to": {
+                        "record": "endowment_4"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "7184",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "634000",
+                        "currency": "INR"
+                      },
+                      "label": "LIC Jeevan Anand",
+                      "note": "India · matures Mar 2041",
+                      "to": {
+                        "record": "endowment_2"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Deposits",
+              "share": 0.06584520110825741,
+              "shareText": "6.6%",
+              "sub": "10 fixed terms",
+              "to": {
+                "kind": "deposits"
+              },
+              "tone": "c5"
+            },
+            {
+              "alt": {
+                "amount": "1265881",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "14344",
+                "currency": "USD"
+              },
+              "head": "6 accounts and pots · of what I own",
+              "id": "cash",
+              "label": "Cash",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "11210",
+                        "currency": "USD"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "3134",
+                        "currency": "USD"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "9803",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "7852",
+                        "currency": "GBP"
+                      },
+                      "label": "UK savings · Akash",
+                      "note": "Yours",
+                      "to": {
+                        "record": "cash_2"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "2436",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "215000",
+                        "currency": "INR"
+                      },
+                      "label": "NRE savings · HDFC",
+                      "note": "India",
+                      "to": {
+                        "record": "nre"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "1293",
+                        "currency": "USD"
+                      },
+                      "fig": {
+                        "amount": "1036",
+                        "currency": "GBP"
+                      },
+                      "label": "Savings · Monzo",
+                      "note": "Yours",
+                      "to": {
+                        "record": "savings_account_13"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Cash",
+              "share": 0.016581638211521643,
+              "shareText": "1.7%",
+              "sub": "6 accounts and pots",
+              "to": {
+                "kind": "cash"
+              },
+              "tone": "c3"
+            }
+          ]
+        }
+      ],
+      "title": "What it is made of"
+    },
     "hero": {
+      "alt": {
+        "amount": "76342344",
+        "currency": "INR"
+      },
       "aside": "50 records",
       "line": "UK and India, in dollars at £1 = $1.2485 (ECB, Tue 1 Dec). Joint records at your share of each.",
       "over": "What I own",

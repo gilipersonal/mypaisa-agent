@@ -11,6 +11,7 @@ import pytest
 from mypaisa_agent.wealth.loans import (
     MOST_PAYMENTS,
     interest_left,
+    left_after,
     payment_for,
     payments_left,
     repays,
@@ -106,3 +107,30 @@ def test_every_figure_is_a_decimal_and_the_principal_adds_up_to_the_balance(rate
     assert abs(sum_of([p.principal for p in payments]) - d("223079.75")) < d("1E-40")
     for p in payments:
         assert all(isinstance(x, Decimal) for x in (p.interest, p.principal, p.balance))
+
+
+# ---------- MA-446: what is left of a loan at a month, the run-off's one reading of each loan ----------
+
+
+def test_ma446_what_is_left_after_a_month_is_the_balance_after_its_last_payment() -> None:
+    payments = schedule(d(1000), d("0.12"), d(300), "2027-01")
+    assert [p.month for p in payments] == ["2027-01", "2027-02", "2027-03", "2027-04"]
+    assert left_after(payments, "2026-12", d(1000)) == d(1000)
+    for p in payments:
+        assert left_after(payments, p.month, d(1000)) == p.balance
+    assert left_after(payments, "2027-02-15"[:7], d(1000)) == payments[1].balance
+    assert left_after(payments, "2031-06", d(1000)) == 0
+
+
+def test_ma446_a_loan_with_no_payments_left_is_its_balance_at_every_month() -> None:
+    assert left_after((), "2030-01", d("2588000")) == d("2588000")
+
+
+def test_ma446_every_month_reads_the_same_as_a_walk_through_the_schedule() -> None:
+    """The halving search agrees with reading the payments one by one, at every month from before the first to after
+    the last, on a long schedule."""
+    payments = schedule(d("224353.48"), d("0.0439"), d("1456.46"), "2026-12")
+    months = sorted({p.month for p in payments} | {"2026-11", "2045-11", "2050-01"})
+    for month in months:
+        made = [p for p in payments if p.month <= month]
+        assert left_after(payments, month, d("224353.48")) == (made[-1].balance if made else d("224353.48"))

@@ -12,7 +12,7 @@ from decimal import Decimal
 from typing import Literal
 
 from mypaisa_agent.domain.asset_sheet import ChartDot, ChartTick, LegendItem
-from mypaisa_agent.domain.assets import DatedRow, KindNoun, RowRest, ShowAll, SummaryHero
+from mypaisa_agent.domain.assets import DatedRow, KindNoun, PartLine, PartsChart, RowRest, ShowAll, SummaryHero
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
@@ -60,8 +60,30 @@ class DebtGroup(DomainModel):
     all: ShowAll | None = None
 
 
+class LoanLeft(DomainModel):
+    """What is left of one loan in a month of the run-off, in the page's currency (MA-446)."""
+
+    id: str
+    fig: Fig
+
+
+class RunoffMonth(DomainModel):
+    """The run-off read at one month (MA-446): `left` what is owed once that month's payments are made, `alt` the same
+    in rupees (in pounds when the page is in rupees) at today's rate; `loans` each loan still running, adding up to
+    `left`, and `kinds` their sums by kind of loan; `note` the loans whose last payment falls in the month."""
+
+    month: str
+    label: str
+    left: Fig
+    alt: Fig | None = None
+    kinds: tuple[PartLine, ...]
+    loans: tuple[LoanLeft, ...]
+    note: str | None = None
+
+
 class RunoffChart(DomainModel):
-    """What is owed month by month to the day the last loan ends: `value` the line's points as (x, y), each 0 to 1."""
+    """What is owed month by month to the day the last loan ends: `value` the line's points as (x, y), each 0 to 1;
+    `months` the line read at each point, one per point, in the same order (MA-446)."""
 
     kind: Literal["runoff"]
     value: tuple[tuple[Decimal, Decimal], ...]
@@ -71,6 +93,7 @@ class RunoffChart(DomainModel):
     dots: tuple[ChartDot, ...]
     legend: tuple[LegendItem, ...]
     aria: str
+    months: tuple[RunoffMonth, ...]
 
 
 class OweRow(DomainModel):
@@ -112,6 +135,7 @@ class DebtsSummary(DomainModel):
     by_member: ByMember | None = None
     joint: JointLoan | None = None
     card: CardSummary | None = None
+    chart: PartsChart | None = None
 
 
 class DebtsPage(DomainModel):

@@ -9,6 +9,8 @@
 	// While it is read it shows its own cards' shapes, a record its name at once, then each column reveals in one
 	// cascade (MA-390 1c). The summary counts how each XIRR is worked out (MA-217, 2c). It never says its figures are
 	// illustrative (MA-217 Q3). In api mode a viewer is refused Assets until MA-396 (S2), and the page says so in place.
+	// MA-446 (option A): above the kinds and the summary, What it is made of: one bar of the whole, split by kind or by
+	// owner, each part tapped open in its panel (`PartsChart`); it shows while the summary carries it.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
@@ -37,6 +39,9 @@
 	import ListPane from './ListPane.svelte';
 	import MethodsCard from './MethodsCard.svelte';
 	import Money from './Money.svelte';
+	import PartsChart from './PartsChart.svelte';
+	import { partsOf } from './parts.ts';
+	import PartsShape from './PartsShape.svelte';
 	import Words from './Words.svelte';
 	import Msg from './Msg.svelte';
 	import { AUDIT } from './places.ts';
@@ -90,6 +95,7 @@
 	const look = $derived<LookRow[]>(data?.summary.look?.slice(0, 3) ?? []);
 	/** A viewer's refusal (403 `not_for_viewers`, MA-217 S2), said in the page's place: trying again changes nothing. */
 	const refused = $derived(viewerRefusal(page.error) ?? viewerRefusal(record.error));
+	const parts = $derived(data ? partsOf(data.summary) : undefined);
 </script>
 
 {#snippet empty(admin: boolean, adminName: string)}
@@ -169,6 +175,20 @@
 		/>
 	{:else}
 		<KindsShape />
+	{/if}
+{/snippet}
+
+{#snippet partsCard()}
+	{#if parts}
+		<PartsChart
+			chart={parts}
+			page="assets"
+			onview={(v: string) => {
+				choice.setView(v);
+			}}
+		/>
+	{:else if !data}
+		<PartsShape title="What it is made of" />
 	{/if}
 {/snippet}
 
@@ -302,6 +322,7 @@
 		<div class="rp" class:mp-reveal={record.data !== undefined}>{@render recordPane()}</div>
 	{:else if solo}
 		<div class="l5-colm" class:mp-reveal={reveal}>
+			{@render partsCard()}
 			{#if data}<SummaryHero hero={data.summary.hero} />{:else}<SummaryShape />{/if}
 			{@render stale()}
 			{#if data}{@render needsLook()}{:else}<RowsShape n={3} title="Needs a look" />{/if}
@@ -314,6 +335,7 @@
 			<div class="rp" class:mp-reveal={record.data !== undefined}>{@render recordPane()}</div>
 		</div>
 	{:else}
+		<div class="contents" class:mp-reveal={reveal}>{@render partsCard()}</div>
 		<div class="l5-ovw">
 			<div class="l5-colm" class:mp-reveal={reveal}>{@render groupsPane()}</div>
 			<div class="l5-cols rp" class:mp-reveal={reveal}>

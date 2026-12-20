@@ -25,6 +25,7 @@ from mypaisa_agent.domain.assets import (
     AssetFilters,
     AssetsPage,
     AssetsSummary,
+    ChartPart,
     DatedRow,
     Few,
     FilterMenu,
@@ -41,6 +42,9 @@ from mypaisa_agent.domain.assets import (
     LookRow,
     Maturing,
     NoMatch,
+    PartLine,
+    PartList,
+    PartsChart,
     RecChip,
     RecordTo,
     RowRest,
@@ -62,6 +66,18 @@ from mypaisa_agent.wealth.fx import MONEY_WORDS, convert, rate_pair, to_gbp
 from mypaisa_agent.wealth.home import resolve_view
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.own_owe import ring_class, share_text
+from mypaisa_agent.wealth.parts import (
+    Amounts,
+    Whole,
+    alt_of,
+    figure_lines,
+    of_words,
+    split,
+    switch,
+    tone_at,
+    view_link,
+)
+from mypaisa_agent.wealth.parts import Split as PartSplit
 from mypaisa_agent.wealth.record_words import BEING_BUILT, KIND_NOUNS, record_lead_of, shown_name
 from mypaisa_agent.wealth.returns import Growth, growth_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, largest_remainder, ratio, sum_of
@@ -185,6 +201,16 @@ FRACTIONS: tuple[tuple[Decimal, str, str], ...] = (
 FRACTION_WITHIN = Decimal("0.01")
 NAMED_JOINT = 3  # past this many shares, or records at one share, the foot counts them
 THOUSAND = Decimal(1000)
+# MA-446: what a kind's records are called in the chart's list and panel ("5 homes", "30 funds and shares").
+CHART_NOUN: Mapping[KindId, KindNoun] = {
+    "property": KindNoun(one="home", many="homes"),
+    "pensions": KindNoun(one="pension", many="pensions"),
+    "investments": KindNoun(one="fund or share", many="funds and shares"),
+    "deposits": KindNoun(one="fixed term", many="fixed terms"),
+    "cash": KindNoun(one="account or pot", many="accounts and pots"),
+}
+LARGEST = 3  # a kind's panel lists its three largest records
+OWNER_LINE = "their own, and their share of each joint record"
 
 
 # ---------- reading a record ----------
@@ -1034,6 +1060,161 @@ def whose(p: Page, held: Sequence[Held], total: Decimal) -> Whose:
     )
 
 
+# ---------- the chart at the top (MA-446, option A) ----------
+
+
+def _whose_fact(a: AssetFigures, head: Currency, items: Sequence[Held], part: Decimal) -> PartList:
+    """Whose a kind is, in the household's view: each member's own and their share of each joint record."""
+    rates = a.figures.rates
+    owners = [m for m in a.figures.members if m.role is not Role.VIEWER]
+    amounts = [
+        sum_of(
+            [
+                in_head(
+                    WIDE.multiply(amount_of(x.holding), weight(x.holding.record.owners, m.member_id)),
+                    x.holding.record.ccy,
+                    head,
+                    rates,
+                )
+                for x in items
+            ]
+        )
+        for m in owners
+    ]
+    return PartList(
+        title="Whose", kind="fact", lines=figure_lines(amounts, part, [member_name(m) for m in owners], head)
+    )
+
+
+def _where_fact(items: Sequence[Held], part: Decimal, head: Currency) -> PartList:
+    """Where a kind is held: the UK, then India, then any other country in the order the records come."""
+    countries = list(dict.fromkeys([UK, INDIA, *(x.holding.record.country for x in items)]))
+    amounts = [sum_of([x.shown for x in items if x.holding.record.country == c]) for c in countries]
+    labels = [COUNTRY_WORD.get(c, c) for c in countries]
+    return PartList(title="Where", kind="fact", lines=figure_lines(amounts, part, labels, head))
+
+
+def _largest(p: Page, items: Sequence[Held]) -> PartList:
+    """A kind's three largest records, each in its own currency and the page's beside it, as its row says them."""
+    a, reader, view, head = p
+    rates = a.figures.rates
+    largest = sorted(items, key=lambda x: x.gbp, reverse=True)[:LARGEST]  # stable: ties keep their order
+    return PartList(
+        title="Largest first",
+        kind="rows",
+        lines=tuple(
+            PartLine(
+                label=shown(x.holding),
+                note=note_of(a, reader, x.holding, view),
+                fig=fig(x.value, x.holding.record.ccy),
+                alt=beside_fig(x.value, x.holding.record.ccy, head, rates),
+                to=RecordTo(record=x.holding.record.record_id),
+            )
+            for x in largest
+        ),
+    )
+
+
+def _kind_part(p: Page, kind: Kind, items: Sequence[Held], s: PartSplit, of: str) -> ChartPart:
+    """A kind's part: its figure, its share, whose (in the household's view) and where it is, its largest records,
+    and the button to its page."""
+    a, _, view, head = p
+    lists: list[PartList] = []
+    if view == HOUSEHOLD_VIEW:
+        lists.append(_whose_fact(a, head, items, s.head))
+    lists.extend((_where_fact(items, s.head, head), _largest(p, items)))
+    noun = CHART_NOUN[kind.id]
+    count = f"{len(items)} {noun.one if len(items) == 1 else noun.many}"
+    return ChartPart(
+        id=kind.id,
+        label=kind.label,
+        sub=count,
+        head=f"{count} · {of}",
+        tone=kind.tone,
+        fig=fig(s.head, head),
+        alt=fig(s.alt, alt_of(head)),
+        share=s.share,
+        share_text=share_text(s.share),
+        lists=tuple(lists),
+        to=KindTo(kind=kind.id),
+        open=f"Open {kind.label}",
+    )
+
+
+def _owner_parts(p: Page, every: Sequence[Held], whole: Whole) -> list[ChartPart]:
+    """Each owner's part, in the household's view: the same figures as Whose and where, each owner's kinds adding up
+    to it, and the button to their view when the reader has it."""
+    a, reader, _, head = p
+    rates, alt = a.figures.rates, alt_of(head)
+    heads, alts = _member_split(a, head, whole.head), _member_split(a, alt, whole.alt)
+    all_gbp = sum_of([x.gbp for x in every])
+    parts: list[ChartPart] = []
+    owners = [(i, m) for i, m in enumerate(a.figures.members) if m.role is not Role.VIEWER]
+    for tone, (i, m) in enumerate(owners):
+        if heads[i] <= 0:
+            continue
+
+        def own(x: Held, member: str = m.member_id) -> Decimal:
+            return WIDE.multiply(amount_of(x.holding), weight(x.holding.record.owners, member))
+
+        kinds = [[x for x in every if kind_of(x.holding) == k.id] for k in KINDS]
+        amounts = [sum_of([in_head(own(x), x.holding.record.ccy, head, rates) for x in xs]) for xs in kinds]
+        share = ratio(sum_of([to_gbp(own(x), x.holding.record.ccy, rates) for x in every]), all_gbp)
+        name = member_name(m)
+        to, button = view_link(reader, m.member_id, name)
+        parts.append(
+            ChartPart(
+                id=m.member_id,
+                label=name,
+                sub=OWNER_LINE,
+                head=OWNER_LINE,
+                tone=tone_at(tone),
+                fig=fig(heads[i], head),
+                alt=fig(alts[i], alt),
+                share=share,
+                share_text=share_text(share),
+                lists=(
+                    PartList(
+                        title="By kind",
+                        kind="rows",
+                        lines=figure_lines(amounts, heads[i], [k.label for k in KINDS], head),
+                    ),
+                ),
+                to=to,
+                open=button,
+            )
+        )
+    return parts
+
+
+def assets_chart(
+    p: Page, every: Sequence[Held], kinds: Sequence[tuple[Kind, Sequence[Held]]], whole: Whole
+) -> PartsChart:
+    """The card at the top of Assets (MA-446, option A): what the view owns split by kind, and in the household's view
+    by owner too, each part with its panel. The kinds' figures are the summary's by kind; the owners' are Whose and
+    where's."""
+    a, reader, view, head = p
+    rates, alt = a.figures.rates, alt_of(head)
+    own = view_words(a, reader, view).own
+    of = of_words(own)
+
+    def amounts(items: Sequence[Held]) -> Amounts:
+        return Amounts(
+            head=sum_of([x.shown for x in items]),
+            alt=sum_of([in_head(x.value, x.holding.record.ccy, alt, rates) for x in items]),
+            gbp=sum_of([x.gbp for x in items]),
+        )
+
+    splits = split([amounts(items) for _, items in kinds], whole, sum_of([x.gbp for x in every]))
+    by_kind = [_kind_part(p, k, items, s, of) for (k, items), s in zip(kinds, splits, strict=True)]
+    switches = [switch("kind", "Kind", total=whole.head, head=head, whole=own, by="kind", parts=by_kind)]
+    owners = [m for m in a.figures.members if m.role is not Role.VIEWER]
+    if view == HOUSEHOLD_VIEW and len(owners) > 1:
+        by_owner = _owner_parts(p, every, whole)
+        switches.append(switch("owner", "Owner", total=whole.head, head=head, whole=own, by="owner", parts=by_owner))
+    return PartsChart(title="What it is made of", of=of, switches=tuple(switches))
+
+
 def member_total(a: AssetFigures, view: str, head: Currency, growths: Mapping[str, Growth]) -> Decimal:
     """A member's total, the same figure as their part of Whose and where: the household's total split by largest
     remainder."""
@@ -1088,6 +1269,13 @@ def compose_assets(a: AssetFigures, reader: Reader, view: str, currency: Currenc
         if known == HOUSEHOLD_VIEW
         else member_total(a, known, head, growths)
     )
+    # MA-446: the whole in the currency beside the page's, as the page would show it in that currency.
+    alt = alt_of(head)
+    alt_total = (
+        total_in(sum_of([in_head(x.value, x.holding.record.ccy, alt, rates) for x in every]), all_gbp, alt, rates)
+        if known == HOUSEHOLD_VIEW
+        else member_total(a, known, alt, growths)
+    )
     filtered = filters.kind != "all" or filters.country != "all" or filters.matures != "any"
     shown_held = [x for x in every if _matches(x, filters, today)] if filtered else every
     shown_total = (
@@ -1123,6 +1311,7 @@ def compose_assets(a: AssetFigures, reader: Reader, view: str, currency: Currenc
             over=f"{words.own} · Household" if known == HOUSEHOLD_VIEW else words.own,
             aside=plural(len(every), "record"),
             total=fig(total, head),
+            alt=fig(alt_total, alt),
             line=f"UK and India, in {money} at {rate}{f'.{half}' if half else ''}",
             parts=hero_parts(every, total, head, filtered=False),
         )
@@ -1156,6 +1345,7 @@ def compose_assets(a: AssetFigures, reader: Reader, view: str, currency: Currenc
             maturing=Maturing(rows=maturing(a, every, head), foot=FOOT_MATURES),
             whose=whose(page, every, total),
             look=look_of(a, reader, every, known),
+            chart=assets_chart(page, every, kinds, Whole(total, alt_total)),
         )
 
     n = len(every)

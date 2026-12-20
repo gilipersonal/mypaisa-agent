@@ -8,7 +8,7 @@ Every sum is a `Decimal` in `WIDE`, never a float and never rounded here: a figu
 the caller. The stub's thresholds are kept as they are: a balance at or under half a penny is cleared, and a balance
 under one unit is paid with the payment that leaves it, as a lender rounds the last EMI."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from decimal import Decimal
 from typing import NamedTuple
 
@@ -68,6 +68,20 @@ def schedule(  # noqa: PLR0913, PLR0917 - the stub's own signature
         out.append(Payment(n, month, interest, WIDE.add(WIDE.subtract(paid, interest), lump), left))
         n += 1
     return tuple(out)
+
+
+def left_after(payments: Sequence[Payment], month: str, balance: Decimal) -> Decimal:
+    """What is left of a loan once its payments up to and including `month` ("YYYY-MM") are made: the balance after the
+    last of them, or `balance` before the first (MA-446). The run-off's line and its readings each month both read a
+    loan through this, so the two never disagree. `payments` are in month order, as `schedule` makes them."""
+    lo, hi = 0, len(payments)  # the payments made by `month` are the first `lo`, found by halving
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if payments[mid].month <= month:
+            lo = mid + 1
+        else:
+            hi = mid
+    return payments[lo - 1].balance if lo else balance
 
 
 def interest_left(balance: Decimal, rate: Decimal, payment: Decimal) -> Decimal:

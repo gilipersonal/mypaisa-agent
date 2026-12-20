@@ -138,4 +138,13 @@ public enum TestIDs {
   public static let chatDeleteRestore = "mp.chat.delete.restore"
   public static let chatDeleteUndo = "mp.chat.delete.undo"
   public static let auditRestore = "mp.audit.restore"
+  public static let partsChart = "mp.parts.chart"
+  public static let partsSwitch = "mp.parts.switch"
+  public static let partsBar = "mp.parts.bar"
+  public static let partsRow = "mp.parts.row"
+  public static let partsPanel = "mp.parts.panel"
+  public static let partsOpen = "mp.parts.open"
+  public static let partsClear = "mp.parts.clear"
+  public static let runoffScrub = "mp.runoff.scrub"
+  public static let runoffReading = "mp.runoff.reading"
 }

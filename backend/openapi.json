@@ -135,6 +135,10 @@
             "title": "Bykind",
             "type": "array"
           },
+          "chart": {
+            "$ref": "#/components/schemas/PartsChart",
+            "title": "Chart"
+          },
           "foot": {
             "title": "Foot",
             "type": "string"
@@ -476,6 +480,91 @@
           "y"
         ],
         "title": "ChartDot",
+        "type": "object"
+      },
+      "ChartPart": {
+        "properties": {
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "head": {
+            "title": "Head",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lists": {
+            "items": {
+              "$ref": "#/components/schemas/PartList"
+            },
+            "title": "Lists",
+            "type": "array"
+          },
+          "open": {
+            "title": "Open",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "shareText": {
+            "title": "Sharetext",
+            "type": "string"
+          },
+          "sub": {
+            "title": "Sub",
+            "type": "string"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KindTo"
+              },
+              {
+                "$ref": "#/components/schemas/ViewTo"
+              },
+              {
+                "$ref": "#/components/schemas/RecordTo"
+              }
+            ],
+            "title": "To"
+          },
+          "tone": {
+            "enum": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5",
+              "owed"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "sub",
+          "head",
+          "tone",
+          "fig",
+          "share",
+          "shareText",
+          "lists"
+        ],
+        "title": "ChartPart",
         "type": "object"
       },
       "ChartSection": {
@@ -1142,6 +1231,10 @@
           "card": {
             "$ref": "#/components/schemas/CardSummary",
             "title": "Card"
+          },
+          "chart": {
+            "$ref": "#/components/schemas/PartsChart",
+            "title": "Chart"
           },
           "hero": {
             "$ref": "#/components/schemas/SummaryHero"
@@ -2020,6 +2113,23 @@
         "title": "LivenessOut",
         "type": "object"
       },
+      "LoanLeft": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fig"
+        ],
+        "title": "LoanLeft",
+        "type": "object"
+      },
       "LookRow": {
         "properties": {
           "icon": {
@@ -2572,6 +2682,140 @@
             "$ref": "#/components/schemas/OwnOwePart"
           }
         ]
+      },
+      "PartLine": {
+        "properties": {
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "to": {
+            "$ref": "#/components/schemas/RecordTo",
+            "title": "To"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "PartLine",
+        "type": "object"
+      },
+      "PartList": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "fact",
+              "rows"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PartLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "lines"
+        ],
+        "title": "PartList",
+        "type": "object"
+      },
+      "PartSwitch": {
+        "properties": {
+          "hidden": {
+            "title": "Hidden",
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "kind",
+              "owner",
+              "loan",
+              "member"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/ChartPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "line",
+          "hidden",
+          "parts"
+        ],
+        "title": "PartSwitch",
+        "type": "object"
+      },
+      "PartsChart": {
+        "properties": {
+          "foot": {
+            "title": "Foot",
+            "type": "string"
+          },
+          "of": {
+            "title": "Of",
+            "type": "string"
+          },
+          "switches": {
+            "items": {
+              "$ref": "#/components/schemas/PartSwitch"
+            },
+            "title": "Switches",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "of",
+          "switches"
+        ],
+        "title": "PartsChart",
+        "type": "object"
       },
       "PasskeysOut": {
         "description": "How many passkeys the member has, the new one included.",
@@ -3130,6 +3374,13 @@
             "title": "Legend",
             "type": "array"
           },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/RunoffMonth"
+            },
+            "title": "Months",
+            "type": "array"
+          },
           "scaleRight": {
             "title": "Scaleright",
             "type": "boolean"
@@ -3173,7 +3424,8 @@
           "xs",
           "dots",
           "legend",
-          "aria"
+          "aria",
+          "months"
         ],
         "title": "RunoffChart",
         "type": "object"
@@ -3222,6 +3474,52 @@
           "aria"
         ],
         "title": "RunoffItem",
+        "type": "object"
+      },
+      "RunoffMonth": {
+        "properties": {
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/PartLine"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "left": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "loans": {
+            "items": {
+              "$ref": "#/components/schemas/LoanLeft"
+            },
+            "title": "Loans",
+            "type": "array"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "label",
+          "left",
+          "kinds",
+          "loans"
+        ],
+        "title": "RunoffMonth",
         "type": "object"
       },
       "RunoffPart": {
@@ -3716,6 +4014,19 @@
           "label"
         ],
         "title": "ViewOption",
+        "type": "object"
+      },
+      "ViewTo": {
+        "properties": {
+          "view": {
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "title": "ViewTo",
         "type": "object"
       },
       "WealthCard": {

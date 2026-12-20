@@ -26,10 +26,16 @@ from typing import NamedTuple
 from mypaisa_agent.domain.asset_sheet import LegendItem
 from mypaisa_agent.domain.assets import (
     AssetFigures,
+    ChartPart,
     DatedChip,
     DatedRow,
     GroupRest,
     KindNoun,
+    PartLine,
+    PartList,
+    PartsChart,
+    PartTone,
+    RecordTo,
     RowRest,
     ShowAll,
     Stat,
@@ -44,9 +50,11 @@ from mypaisa_agent.domain.debts import (
     DebtsPage,
     DebtsSummary,
     JointLoan,
+    LoanLeft,
     OweRow,
     Repaid,
     RunoffChart,
+    RunoffMonth,
 )
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, Reader
 from mypaisa_agent.domain.kinds import EventType
@@ -56,6 +64,7 @@ from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.records import Event, Owner
 from mypaisa_agent.wealth.assets import (
     APOSTROPHE,
+    COUNTRY_WORD,
     INDIA,
     beside_fig,
     fig,
@@ -72,11 +81,23 @@ from mypaisa_agent.wealth.charts import Axis, dot, points, x_ticks, y_ticks
 from mypaisa_agent.wealth.deposits import add_months, months_from
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, to_gbp
 from mypaisa_agent.wealth.home import resolve_view
-from mypaisa_agent.wealth.loans import Payment, repays, schedule
+from mypaisa_agent.wealth.loans import Payment, left_after, repays, schedule
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.own_owe import share_text
+from mypaisa_agent.wealth.parts import (
+    Amounts,
+    Whole,
+    alt_of,
+    figure_lines,
+    of_words,
+    split,
+    switch,
+    tone_at,
+    view_link,
+)
+from mypaisa_agent.wealth.parts import Split as PartSplit
 from mypaisa_agent.wealth.record_words import record_lead_of, shown_name
-from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, largest_remainder, sum_of
+from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, largest_remainder, ratio, sum_of
 from mypaisa_agent.wealth.rows import flag_attr, member_of, money_attr, name_of, name_of_member, number_attr, text_attr
 from mypaisa_agent.wealth.shares import weight
 from mypaisa_agent.wealth.totals import amount_of, debts_of, member_name
@@ -147,6 +168,28 @@ MOST_LINES = 4
 YEARS_APART = 6  # the runoff marks a year every six
 LONG_DATE = 10
 MONTH_TEXT = 7
+NAMED_LOANS = 3  # past this many debts, a member's line counts their own
+
+
+class LoanKind(NamedTuple):
+    """A kind of debt in the chart (MA-446): its name in a month's reading, its words beside a loan's name in its panel
+    and in the chart's foot, and its colour. Each loan is its own part, coloured by its kind."""
+
+    name: str
+    words: str
+    listed: str
+    tone: PartTone
+
+
+# The kinds of debt in the catalogue, in the chart's order (the board's legend).
+LOAN_KINDS: Mapping[str, LoanKind] = {
+    "mortgage": LoanKind("Mortgage", "mortgage", "mortgage", "c2"),
+    "home_loan": LoanKind("Home loans", "home loans", "home loans", "c5"),
+    "car_loan": LoanKind("Car loans", "car loans", "car loans", "c4"),
+    "personal_loan": LoanKind("Personal loans", "personal loans", "personal loans", "c3"),
+    "bnpl": LoanKind("Buy now, pay later", "buy now, pay later", "buy now pay later", "c1"),
+    "credit_card": LoanKind("Cards", "cards", "cards", "owed"),
+}
 
 
 # ---------- days, as the stub writes them ----------
@@ -677,10 +720,47 @@ class Worked(NamedTuple):
     loan: Loan
 
 
+def loan_kind(d: Debt) -> LoanKind:
+    """The kind of a debt in the chart; a kind the chart has no colour for is a fault, never a guess."""
+    found = LOAN_KINDS.get(d.kind)
+    if found is None:
+        msg = f"the chart has no colour for the kind of debt {d.kind!r}"
+        raise ValueError(msg)
+    return found
+
+
+def cleared_at_payoff(today: str, d: Debt) -> bool:
+    """Whether a loan is held at its balance and cleared on its planned payoff, as `loan_of` runs it: it has a planned
+    payoff, and no payment that repays it."""
+    return d.planned_payoff is not None and not repays(d.balance, d.fraction, payment_in(d, loan_of(today, d).next))
+
+
+def ending_note(today: str, month: str, worked: Sequence[Worked]) -> str | None:
+    """The loans whose last payment falls in `month`, in words: "last payment of the HDFC loan", "Personal loan · HSBC
+    and Personal loan · Monzo cleared at their planned payoff"; none when no loan ends that month."""
+    ending = [x.d for x in worked if not x.loan.open and x.loan.last_month == month]
+    held = [d for d in ending if cleared_at_payoff(today, d)]
+    paid = [d for d in ending if not cleared_at_payoff(today, d)]
+
+    def named(d: Debt) -> str:
+        return f"the {OWN_SHORT[d.id]}" if d.id in OWN_SHORT else name_shown(d)
+
+    said: list[str] = []
+    if paid:
+        said.append(f"last payment of {list_words([named(d) for d in paid])}")
+    if held:
+        its = "its" if len(held) == 1 else "their"
+        said.append(f"{list_words([named(d) for d in held])} cleared at {its} planned payoff")
+    return "; ".join(said) or None
+
+
 def runoff(c: Ctx, debts: Sequence[Debt], view: str, total: Decimal) -> RunoffChart:
-    """What is owed month by month to the day the last loan ends, in the head's currency (`runoff`)."""
+    """What is owed month by month to the day the last loan ends, in the head's currency (`runoff`), and the line read
+    at each of its months (MA-446): what is left, each loan still running and their sums by kind, all from each loan's
+    one schedule (`left_after`), so the line and its readings never disagree."""
     rates, today = c.a.figures.rates, c.today
     this_month = today[:MONTH_TEXT]
+    alt = alt_of(c.head)
     worked = [
         Worked(d, weight(d.owners, view), loan_of(today, d))
         for d in debts
@@ -690,14 +770,42 @@ def runoff(c: Ctx, debts: Sequence[Debt], view: str, total: Decimal) -> RunoffCh
     last_month = ending[-1] if ending else this_month
     months = months_from(today, last_month)
 
-    def owed_at(k: int) -> Decimal:
+    def lefts(k: int, ccy: Currency) -> list[Decimal]:
+        """What is left of each loan once month `k`'s payments are made, at the view's share, in `ccy`."""
         month = add_months(this_month, k)
-        out: list[Decimal] = []
-        for d, w, loan in worked:
-            paid = [p for p in loan.left if p.month <= month]
-            left = paid[-1].balance if paid else d.balance
-            out.append(in_head(WIDE.multiply(left, w), d.ccy, c.head, rates))
-        return sum_of(out)
+        return [
+            in_head(WIDE.multiply(left_after(loan.left, month, d.balance), w), d.ccy, ccy, rates)
+            for d, w, loan in worked
+        ]
+
+    def owed_at(k: int) -> Decimal:
+        return sum_of(lefts(k, c.head))
+
+    def reading(k: int) -> RunoffMonth:
+        """The line read at month `k`: what is left, rounded once, each running loan's part of it by largest
+        remainder, their sums by kind of loan, the same in the currency beside the head's, and what ends."""
+        month = add_months(this_month, k)
+        raw = lefts(k, c.head)
+        left = js_round(sum_of(raw))
+        running = [(x, r) for x, r in zip(worked, raw, strict=True) if r > 0]
+        figs = largest_remainder([r for _, r in running], left)
+        kinds = [
+            PartLine(
+                label=kind.name,
+                fig=fig(sum_of([n for (x, _), n in zip(running, figs, strict=True) if loan_kind(x.d) == kind]), c.head),
+            )
+            for kind in LOAN_KINDS.values()
+            if any(loan_kind(x.d) == kind for x, _ in running)
+        ]
+        return RunoffMonth(
+            month=month,
+            label=month_year(f"{month}-01"),
+            left=fig(left, c.head),
+            alt=fig(sum_of(lefts(k, alt)), alt),
+            kinds=tuple(kinds),
+            loans=tuple(LoanLeft(id=x.d.id, fig=fig(n, c.head)) for (x, _), n in zip(running, figs, strict=True)),
+            note=ending_note(today, month, worked),
+        )
 
     top = max(owed_at(0), total)
     step = next((s for s in STEPS if WIDE.divide(top, s) <= MOST_LINES), LAST_STEP)
@@ -736,6 +844,207 @@ def runoff(c: Ctx, debts: Sequence[Debt], view: str, total: Decimal) -> RunoffCh
         dots=tuple(dot(axis, f"{x.loan.last_month}-01", owed_at(months_from(today, x.loan.last_month))) for x in ends),
         legend=tuple(legend),
         aria=f"What is owed from {month_year(today)} to {month_year(f'{last_month}-01')}, falling as each loan is paid",
+        months=tuple(reading(k) for k in range(months + 1)),
+    )
+
+
+# ---------- the chart at the top (MA-446, option A) ----------
+
+
+def pay_words(today: str, d: Debt) -> str:
+    """A debt's payment and when it ends, as the chart's list and panel say it: "£1,456 a month · ends Oct 2045",
+    "£357 a month from Dec", "pre-EMI ₹16,473 a month · planned payoff Jan 2030", "planned payoff Sep 2027"; a card,
+    "revolving" with its next statement. The loan's own payment, whole, whoever's share is shown."""
+    if not d.is_loan:
+        nxt = d.next_statement
+        return f"revolving · next statement {day_label(nxt.day)}" if nxt is not None else "revolving"
+    if d.ends is not None:
+        ends = f"ends {month_year(d.ends)}"
+    elif d.planned_payoff is not None:
+        ends = f"planned payoff {month_year(d.planned_payoff)}"
+    else:
+        ends = ""
+    if d.payment is None:
+        return ends or "no payment on record"
+    month = today[:MONTH_TEXT]
+    change = d.payment_change
+    if change is not None and change.start[:MONTH_TEXT] >= month:
+        when = parts(change.start).month if change.start[:4] == today[:4] else month_year(change.start)
+        pay = f"{money(change.amount, d.ccy)} a month from {when}"
+    else:
+        pay = f"{money(payment_in(d, month), d.ccy)} a month"
+    if cleared_at_payoff(today, d):
+        pay = f"pre-EMI {pay}"
+    return " · ".join(p for p in (pay, ends) if p)
+
+
+def _shares(c: Ctx, d: Debt, part: Decimal) -> PartList:
+    """A joint debt's part split by owner, "Each half: Akash £111,540, Mashu £111,540", adding up to the part."""
+    nouns = list(dict.fromkeys(share_noun(o.share_pct) for o in d.owners))
+    amounts = [
+        in_head(WIDE.multiply(d.balance, weight(d.owners, o.member)), d.ccy, c.head, c.a.figures.rates)
+        for o in d.owners
+    ]
+    labels = [called(c.a, o.member, o.member) for o in d.owners]
+    return PartList(
+        title=f"Each {nouns[0]}" if len(nouns) == 1 else "Each share",
+        kind="fact",
+        lines=figure_lines(amounts, part, labels, c.head),
+    )
+
+
+def loan_facts(c: Ctx, d: Debt, view: str, part: Decimal) -> tuple[PartList, ...]:
+    """A debt's panel: whose it is, its payment (a card's statement), and in the household's view a joint debt's
+    share for each owner."""
+    joint = len(d.owners) > 1
+    if not joint:
+        whose = first_owner(c.a, d)
+    elif view == HOUSEHOLD_VIEW:
+        words = [share_word(o.share_pct) for o in d.owners]
+        whose = (
+            f"Joint, {words[0]} each" if all(w == words[0] for w in words) else f"Joint: {whose_split(c.a, d.owners)}"
+        )
+    else:
+        whose = view_share(c.a, c.reader, view, d.owners)
+    lists = [PartList(title="Whose", kind="fact", lines=(PartLine(label=whose),))]
+    if d.is_loan:
+        lists.append(PartList(title="Payment", kind="fact", lines=(PartLine(label=pay_words(c.today, d)),)))
+    elif d.statement is not None:
+        s = d.statement
+        due = f"minimum {money(s.minimum or ZERO, d.ccy)}, due {day_label(s.due)}"
+        lists.append(PartList(title="Statement", kind="fact", lines=(PartLine(label=due),)))
+    if joint and view == HOUSEHOLD_VIEW:
+        lists.append(_shares(c, d, part))
+    return tuple(lists)
+
+
+def loan_part(c: Ctx, d: Debt, view: str, s: PartSplit) -> ChartPart:
+    """A debt's part: coloured by its kind, its figure and share, its panel, and the button to its sheet."""
+    kind = loan_kind(d)
+    country = COUNTRY_WORD.get(d.holding.record.country, d.holding.record.country)
+    return ChartPart(
+        id=d.id,
+        label=name_shown(d),
+        sub=pay_words(c.today, d),
+        head=f"{country} · {kind.words}",
+        tone=kind.tone,
+        fig=fig(s.head, c.head),
+        alt=fig(s.alt, alt_of(c.head)),
+        share=s.share,
+        share_text=share_text(s.share),
+        lists=loan_facts(c, d, view, s.head),
+        to=RecordTo(record=d.id),
+        open="Open the loan" if d.is_loan else "Open the card",
+    )
+
+
+def sole_name(d: Debt) -> str:
+    """What a debt of one member's own is called in their line: "HSBC", "Monzo Flex", the "HDFC"."""
+    return SHORT.get(d.id) or name_shown(d).split(" · ")[-1]
+
+
+def their_words(own: Sequence[Debt], member: str) -> str:
+    """A member's debts in a line, "their half of the mortgage, HSBC and Monzo Flex"; past three, their own counted,
+    "their half of the mortgage and six loans of their own". Always "their", never a pronoun picked by a name."""
+    joint = [d for d in own if len(d.owners) > 1]
+    sole = [d for d in own if len(d.owners) == 1]
+
+    def shared(d: Debt) -> str:
+        return f"{share_noun(pc_of(d, member))} of the {SHORT.get(d.id) or 'loan'}"
+
+    if len(own) <= NAMED_LOANS:
+        return f"their {list_words([shared(d) if len(d.owners) > 1 else sole_name(d) for d in own])}"
+    noun = "loan" if all(d.is_loan for d in sole) else "debt"
+    counted = f"{number_word(len(sole))} {noun if len(sole) == 1 else f'{noun}s'} of their own"
+    return f"their {list_words([*(shared(d) for d in joint), counted])}"
+
+
+def member_parts(c: Ctx, owing: Sequence[Debt], whole: Whole) -> list[ChartPart]:
+    """Each member's part, in the household's view: the same figures as By member, each member's debts adding up to
+    it, and the button to their view when the reader has it. A member who owes nothing has no part."""
+    rates, alt = c.a.figures.rates, alt_of(c.head)
+    members = members_of(c.a)
+
+    def owes(m: Member, ccy: Currency) -> Decimal:
+        return sum_of(
+            [in_head(WIDE.multiply(d.balance, weight(d.owners, m.member_id)), d.ccy, ccy, rates) for d in owing]
+        )
+
+    heads = largest_remainder([owes(m, c.head) for m in members], whole.head)
+    alts = largest_remainder([owes(m, alt) for m in members], whole.alt)
+    all_gbp = sum_of([to_gbp(d.balance, d.ccy, rates) for d in owing])
+    out: list[ChartPart] = []
+    for i, m in enumerate(members):
+        own = [d for d in owing if weight(d.owners, m.member_id) > 0]
+        if not own:
+            continue
+        amounts = [in_head(WIDE.multiply(d.balance, weight(d.owners, m.member_id)), d.ccy, c.head, rates) for d in own]
+        rounded = largest_remainder(amounts, heads[i])
+        lines = tuple(
+            PartLine(
+                label=f"{name_shown(d)} ({share_noun(pc_of(d, m.member_id))})" if len(d.owners) > 1 else name_shown(d),
+                note=pay_words(c.today, d),
+                fig=fig(n, c.head),
+                to=RecordTo(record=d.id),
+            )
+            for d, n in zip(own, rounded, strict=True)
+        )
+        share = ratio(
+            sum_of([to_gbp(WIDE.multiply(d.balance, weight(d.owners, m.member_id)), d.ccy, rates) for d in own]),
+            all_gbp,
+        )
+        name = member_name(m)
+        words = their_words(own, m.member_id)
+        to, button = view_link(c.reader, m.member_id, name)
+        out.append(
+            ChartPart(
+                id=m.member_id,
+                label=name,
+                sub=words,
+                head=words,
+                tone=tone_at(i),
+                fig=fig(heads[i], c.head),
+                alt=fig(alts[i], alt),
+                share=share,
+                share_text=share_text(share),
+                lists=(PartList(title="Their debts", kind="rows", lines=lines),),
+                to=to,
+                open=button,
+            )
+        )
+    return out
+
+
+def debts_chart(c: Ctx, mine: Sequence[Debt], view: str, whole: Whole) -> PartsChart | None:
+    """The card at the top of Debts (MA-446, option A): what the view owes split by debt, largest first, and in the
+    household's view by member too, each part with its panel; none when the view owes nothing."""
+    rates, alt = c.a.figures.rates, alt_of(c.head)
+    owe = owe_words(c, view)[1]
+    owing = sorted((d for d in mine if d.balance > 0), key=lambda d: to_gbp(d.balance, d.ccy, rates), reverse=True)
+    if not owing:
+        return None
+
+    def amounts(d: Debt) -> Amounts:
+        value = WIDE.multiply(d.balance, weight(d.owners, view))
+        return Amounts(
+            in_head(value, d.ccy, c.head, rates), in_head(value, d.ccy, alt, rates), to_gbp(value, d.ccy, rates)
+        )
+
+    splits = split([amounts(d) for d in owing], whole)
+    by_loan = [loan_part(c, d, view, s) for d, s in zip(owing, splits, strict=True)]
+    switches = [switch("loan", "Loan", total=whole.head, head=c.head, whole=owe, by="loan", parts=by_loan)]
+    if view == HOUSEHOLD_VIEW and len(members_of(c.a)) > 1:
+        by_member = member_parts(c, owing, whole)
+        switches.append(
+            switch("member", "Member", total=whole.head, head=c.head, whole=owe, by="member", parts=by_member)
+        )
+    present = {loan_kind(d) for d in owing}
+    listed = ", ".join(k.listed for k in LOAN_KINDS.values() if k in present)
+    return PartsChart(
+        title=f"{owe}, part by part",
+        of=of_words(owe),
+        switches=tuple(switches),
+        foot=f"Colour is the kind of loan ({listed}); each loan is its own part, named in the list.",
     )
 
 
@@ -879,6 +1188,14 @@ def compose_debts(a: AssetFigures, reader: Reader, view: str, currency: Currency
         return total_in(sum_of([shown(d) for d in items]), sum_of([gbp(d) for d in items]), head, rates)
 
     total = total_of(mine)
+    # MA-446: the whole in the currency beside the page's, as the page would show it in that currency.
+    alt = alt_of(head)
+    alt_total = total_in(
+        sum_of([in_head(WIDE.multiply(d.balance, weight(d.owners, known)), d.ccy, alt, rates) for d in mine]),
+        sum_of([gbp(d) for d in mine]),
+        alt,
+        rates,
+    )
     what = " and ".join(
         p
         for p in (
@@ -953,6 +1270,7 @@ def compose_debts(a: AssetFigures, reader: Reader, view: str, currency: Currency
         over=f"{owe} · Household" if known == HOUSEHOLD_VIEW else owe,
         aside=plural(len(mine), "debt"),
         total=fig(total, head),
+        alt=fig(alt_total, alt),
         line=line,
         parts=(
             Stat(id="month", label="Each month", fig=fig(monthly, head), note=plural(len(paying), "loan")),
@@ -979,6 +1297,7 @@ def compose_debts(a: AssetFigures, reader: Reader, view: str, currency: Currency
         )
     if cards:
         summary = summary.model_copy(update={"card": card_section(a, cards[0])})
+    summary = summary.model_copy(update={"chart": debts_chart(c, mine, known, Whole(total, alt_total))})
     return DebtsPage(
         empty=not mine,
         head=head_words,

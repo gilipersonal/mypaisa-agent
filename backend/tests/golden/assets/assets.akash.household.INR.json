@@ -2531,7 +2531,778 @@
         "tone": "c3"
       }
     ],
+    "chart": {
+      "of": "of what we own",
+      "switches": [
+        {
+          "hidden": "What we own, by kind.",
+          "id": "kind",
+          "label": "Kind",
+          "line": "₹12,98,50,155, by kind.",
+          "parts": [
+            {
+              "alt": {
+                "amount": "654913",
+                "currency": "GBP"
+              },
+              "fig": {
+                "amount": "72158384",
+                "currency": "INR"
+              },
+              "head": "5 homes · of what we own",
+              "id": "property",
+              "label": "Property",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "35887702",
+                        "currency": "INR"
+                      },
+                      "label": "Akash"
+                    },
+                    {
+                      "fig": {
+                        "amount": "32316516",
+                        "currency": "INR"
+                      },
+                      "label": "Mashu"
+                    },
+                    {
+                      "fig": {
+                        "amount": "3954166",
+                        "currency": "INR"
+                      },
+                      "label": "Mani"
+                    }
+                  ],
+                  "title": "Whose"
+                },
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "45724700",
+                        "currency": "INR"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "26433684",
+                        "currency": "INR"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "45724700",
+                        "currency": "INR"
+                      },
+                      "fig": {
+                        "amount": "415000",
+                        "currency": "GBP"
+                      },
+                      "label": "Home, Reading",
+                      "note": "Joint · UK",
+                      "to": {
+                        "record": "home"
+                      }
+                    },
+                    {
+                      "fig": {
+                        "amount": "11000000",
+                        "currency": "INR"
+                      },
+                      "label": "Flat, Pune",
+                      "note": "Joint · India",
+                      "to": {
+                        "record": "pune"
+                      }
+                    },
+                    {
+                      "fig": {
+                        "amount": "8450000",
+                        "currency": "INR"
+                      },
+                      "label": "Flat, Tattvam",
+                      "note": "Joint · India",
+                      "to": {
+                        "record": "property_1"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Property",
+              "share": 0.5557050268610603,
+              "shareText": "55.6%",
+              "sub": "5 homes",
+              "to": {
+                "kind": "property"
+              },
+              "tone": "c1"
+            },
+            {
+              "alt": {
+                "amount": "202962",
+                "currency": "GBP"
+              },
+              "fig": {
+                "amount": "22362334",
+                "currency": "INR"
+              },
+              "head": "5 pensions · of what we own",
+              "id": "pensions",
+              "label": "Pensions",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "16614703",
+                        "currency": "INR"
+                      },
+                      "label": "Akash"
+                    },
+                    {
+                      "fig": {
+                        "amount": "5747631",
+                        "currency": "INR"
+                      },
+                      "label": "Mashu"
+                    }
+                  ],
+                  "title": "Whose"
+                },
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "21879655",
+                        "currency": "INR"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "482679",
+                        "currency": "INR"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "9519552",
+                        "currency": "INR"
+                      },
+                      "fig": {
+                        "amount": "86400",
+                        "currency": "GBP"
+                      },
+                      "label": "Workplace pension · Aviva",
+                      "note": "Akash · unlocks at 57",
+                      "to": {
+                        "record": "pension_arun"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "7095151",
+                        "currency": "INR"
+                      },
+                      "fig": {
+                        "amount": "64396",
+                        "currency": "GBP"
+                      },
+                      "label": "Workplace pension · Aviva",
+                      "note": "Akash · unlocks at 57",
+                      "to": {
+                        "record": "workplace_pension_1"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "3443125",
+                        "currency": "INR"
+                      },
+                      "fig": {
+                        "amount": "31250",
+                        "currency": "GBP"
+                      },
+                      "label": "SIPP · Vanguard",
+                      "note": "Mashu · unlocks at 57",
+                      "to": {
+                        "record": "sipp_asha"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Pensions",
+              "share": 0.17221645627138615,
+              "shareText": "17.2%",
+              "sub": "5 pensions",
+              "to": {
+                "kind": "pensions"
+              },
+              "tone": "c2"
+            },
+            {
+              "alt": {
+                "amount": "176058",
+                "currency": "GBP"
+              },
+              "fig": {
+                "amount": "19398088",
+                "currency": "INR"
+              },
+              "head": "30 funds and shares · of what we own",
+              "id": "investments",
+              "label": "Investments",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "17547280",
+                        "currency": "INR"
+                      },
+                      "label": "Akash"
+                    },
+                    {
+                      "fig": {
+                        "amount": "1850808",
+                        "currency": "INR"
+                      },
+                      "label": "Mashu"
+                    }
+                  ],
+                  "title": "Whose"
+                },
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "6720319",
+                        "currency": "INR"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "12677769",
+                        "currency": "INR"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "4083822",
+                        "currency": "INR"
+                      },
+                      "fig": {
+                        "amount": "37065",
+                        "currency": "GBP"
+                      },
+                      "label": "Stocks and shares ISA",
+                      "note": "Akash · ISA",
+                      "to": {
+                        "record": "share_1"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "2525877",
+                        "currency": "INR"
+                      },
+                      "fig": {
+                        "amount": "22925",
+                        "currency": "GBP"
+                      },
+                      "label": "Balanced (BlackRock MyMap 5)",
+                      "note": "Akash · ISA · Monzo",
+                      "to": {
+                        "record": "balanced"
+                      }
+                    },
+                    {
+                      "fig": {
+                        "amount": "1757273",
+                        "currency": "INR"
+                      },
+                      "label": "Websol",
+                      "note": "Akash · India",
+                      "to": {
+                        "record": "share_14"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Investments",
+              "share": 0.149388254759039,
+              "shareText": "14.9%",
+              "sub": "30 funds and shares",
+              "to": {
+                "kind": "investments"
+              },
+              "tone": "c4"
+            },
+            {
+              "alt": {
+                "amount": "122886",
+                "currency": "GBP"
+              },
+              "fig": {
+                "amount": "13539577",
+                "currency": "INR"
+              },
+              "head": "30 fixed terms · of what we own",
+              "id": "deposits",
+              "label": "Deposits",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "5026777",
+                        "currency": "INR"
+                      },
+                      "label": "Akash"
+                    },
+                    {
+                      "fig": {
+                        "amount": "1441800",
+                        "currency": "INR"
+                      },
+                      "label": "Mashu"
+                    },
+                    {
+                      "fig": {
+                        "amount": "7071000",
+                        "currency": "INR"
+                      },
+                      "label": "Mani"
+                    }
+                  ],
+                  "title": "Whose"
+                },
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "1327669",
+                        "currency": "INR"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "12211908",
+                        "currency": "INR"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "1272000",
+                        "currency": "INR"
+                      },
+                      "label": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+                      "note": "Mani · India · matures Apr 2028",
+                      "to": {
+                        "record": "fixed_deposit_17"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "1101800",
+                        "currency": "INR"
+                      },
+                      "fig": {
+                        "amount": "10000",
+                        "currency": "GBP"
+                      },
+                      "label": "Fixed-rate saver · Nationwide",
+                      "note": "Mashu · matures Mon 14 Dec",
+                      "to": {
+                        "record": "saver"
+                      }
+                    },
+                    {
+                      "fig": {
+                        "amount": "825000",
+                        "currency": "INR"
+                      },
+                      "label": "MIS 5 yrs · Post Office",
+                      "note": "Mani · India · matures Apr 2030",
+                      "to": {
+                        "record": "mis_1"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Deposits",
+              "share": 0.10427078023909729,
+              "shareText": "10.4%",
+              "sub": "30 fixed terms",
+              "to": {
+                "kind": "deposits"
+              },
+              "tone": "c5"
+            },
+            {
+              "alt": {
+                "amount": "21708",
+                "currency": "GBP"
+              },
+              "fig": {
+                "amount": "2391772",
+                "currency": "INR"
+              },
+              "head": "17 accounts and pots · of what we own",
+              "id": "cash",
+              "label": "Cash",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "1265881",
+                        "currency": "INR"
+                      },
+                      "label": "Akash"
+                    },
+                    {
+                      "fig": {
+                        "amount": "437421",
+                        "currency": "INR"
+                      },
+                      "label": "Mashu"
+                    },
+                    {
+                      "fig": {
+                        "amount": "688470",
+                        "currency": "INR"
+                      },
+                      "label": "Mani"
+                    }
+                  ],
+                  "title": "Whose"
+                },
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "1397192",
+                        "currency": "INR"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "994580",
+                        "currency": "INR"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "alt": {
+                        "amount": "865133",
+                        "currency": "INR"
+                      },
+                      "fig": {
+                        "amount": "7852",
+                        "currency": "GBP"
+                      },
+                      "label": "UK savings · Akash",
+                      "note": "Akash",
+                      "to": {
+                        "record": "cash_2"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "397970",
+                        "currency": "INR"
+                      },
+                      "fig": {
+                        "amount": "3612",
+                        "currency": "GBP"
+                      },
+                      "label": "UK savings · Mashu",
+                      "note": "Mashu",
+                      "to": {
+                        "record": "cash_1"
+                      }
+                    },
+                    {
+                      "fig": {
+                        "amount": "215000",
+                        "currency": "INR"
+                      },
+                      "label": "NRE savings · HDFC",
+                      "note": "Akash · India",
+                      "to": {
+                        "record": "nre"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Cash",
+              "share": 0.018419481869417244,
+              "shareText": "1.8%",
+              "sub": "17 accounts and pots",
+              "to": {
+                "kind": "cash"
+              },
+              "tone": "c3"
+            }
+          ]
+        },
+        {
+          "hidden": "What we own, by owner.",
+          "id": "owner",
+          "label": "Owner",
+          "line": "₹12,98,50,155, by owner.",
+          "parts": [
+            {
+              "alt": {
+                "amount": "692887",
+                "currency": "GBP"
+              },
+              "fig": {
+                "amount": "76342344",
+                "currency": "INR"
+              },
+              "head": "their own, and their share of each joint record",
+              "id": "akash",
+              "label": "Akash",
+              "lists": [
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "35887702",
+                        "currency": "INR"
+                      },
+                      "label": "Property"
+                    },
+                    {
+                      "fig": {
+                        "amount": "16614703",
+                        "currency": "INR"
+                      },
+                      "label": "Pensions"
+                    },
+                    {
+                      "fig": {
+                        "amount": "17547281",
+                        "currency": "INR"
+                      },
+                      "label": "Investments"
+                    },
+                    {
+                      "fig": {
+                        "amount": "5026777",
+                        "currency": "INR"
+                      },
+                      "label": "Deposits"
+                    },
+                    {
+                      "fig": {
+                        "amount": "1265881",
+                        "currency": "INR"
+                      },
+                      "label": "Cash"
+                    }
+                  ],
+                  "title": "By kind"
+                }
+              ],
+              "open": "See Akash’s view",
+              "share": 0.5879264754024276,
+              "shareText": "58.8%",
+              "sub": "their own, and their share of each joint record",
+              "to": {
+                "view": "akash"
+              },
+              "tone": "c1"
+            },
+            {
+              "alt": {
+                "amount": "379326",
+                "currency": "GBP"
+              },
+              "fig": {
+                "amount": "41794175",
+                "currency": "INR"
+              },
+              "head": "their own, and their share of each joint record",
+              "id": "mashu",
+              "label": "Mashu",
+              "lists": [
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "32316516",
+                        "currency": "INR"
+                      },
+                      "label": "Property"
+                    },
+                    {
+                      "fig": {
+                        "amount": "5747630",
+                        "currency": "INR"
+                      },
+                      "label": "Pensions"
+                    },
+                    {
+                      "fig": {
+                        "amount": "1850808",
+                        "currency": "INR"
+                      },
+                      "label": "Investments"
+                    },
+                    {
+                      "fig": {
+                        "amount": "1441800",
+                        "currency": "INR"
+                      },
+                      "label": "Deposits"
+                    },
+                    {
+                      "fig": {
+                        "amount": "437421",
+                        "currency": "INR"
+                      },
+                      "label": "Cash"
+                    }
+                  ],
+                  "title": "By kind"
+                }
+              ],
+              "open": "See Mashu’s view",
+              "share": 0.3218646537922048,
+              "shareText": "32.2%",
+              "sub": "their own, and their share of each joint record",
+              "to": {
+                "view": "mashu"
+              },
+              "tone": "c2"
+            },
+            {
+              "alt": {
+                "amount": "106314",
+                "currency": "GBP"
+              },
+              "fig": {
+                "amount": "11713636",
+                "currency": "INR"
+              },
+              "head": "their own, and their share of each joint record",
+              "id": "mani",
+              "label": "Mani",
+              "lists": [
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "3954166",
+                        "currency": "INR"
+                      },
+                      "label": "Property"
+                    },
+                    {
+                      "fig": {
+                        "amount": "7071000",
+                        "currency": "INR"
+                      },
+                      "label": "Deposits"
+                    },
+                    {
+                      "fig": {
+                        "amount": "688470",
+                        "currency": "INR"
+                      },
+                      "label": "Cash"
+                    }
+                  ],
+                  "title": "By kind"
+                }
+              ],
+              "open": "See Mani’s view",
+              "share": 0.09020887080536762,
+              "shareText": "9.0%",
+              "sub": "their own, and their share of each joint record",
+              "to": {
+                "view": "mani"
+              },
+              "tone": "c3"
+            }
+          ]
+        }
+      ],
+      "title": "What it is made of"
+    },
     "hero": {
+      "alt": {
+        "amount": "1178527",
+        "currency": "GBP"
+      },
       "aside": "87 records",
       "line": "UK and India, in rupees at £1 = ₹110.18 (ECB, Tue 1 Dec)",
       "over": "What we own · Household",
