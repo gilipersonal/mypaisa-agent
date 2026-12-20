@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 179,
-   "sha256": "ac865c5a2ea78b6dc92942d2c0cdf0dac71d2f8237f71d7c755fcd86b17a7ef8",
-   "source_sha256": "ac865c5a2ea78b6dc92942d2c0cdf0dac71d2f8237f71d7c755fcd86b17a7ef8",
+   "version": 180,
+   "sha256": "b858752aebc333439f14efa8a2e077c8fa3fde8276f26846fda00ac104d1cbf6",
+   "source_sha256": "b858752aebc333439f14efa8a2e077c8fa3fde8276f26846fda00ac104d1cbf6",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 122,
-   "sha256": "a5bb6a5d14fe20b55dfef2a1954245e44ecdd28a2bc3ca220ca91d236505bcb5",
-   "source_sha256": "a5bb6a5d14fe20b55dfef2a1954245e44ecdd28a2bc3ca220ca91d236505bcb5",
+   "version": 123,
+   "sha256": "1094f8b504e4f99d5ed29067a431cb96c3065c215fea0d1f2f0cf8623e9f8d97",
+   "source_sha256": "1094f8b504e4f99d5ed29067a431cb96c3065c215fea0d1f2f0cf8623e9f8d97",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 86,
-   "sha256": "52c44d72a5af34dcc7d37980969ffd44b81a2c74001408038cb62a765fa4d360",
-   "source_sha256": "52c44d72a5af34dcc7d37980969ffd44b81a2c74001408038cb62a765fa4d360",
+   "version": 87,
+   "sha256": "49c9f306eec3c850feb26055a2715a08d03cbc8ba341db2b462d34c1d17777c2",
+   "source_sha256": "49c9f306eec3c850feb26055a2715a08d03cbc8ba341db2b462d34c1d17777c2",
    "readback_sha256": "eb0b9ecda929f2a7acc6520a8fcf4163ad1590b9a97c051d5937ef6b9bda1d58",
    "readback_source_sha256": "3291058ab4f20329f1f00582937eb9c4860138dbb5956fec0e2fd82e515a3386",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 114,
-   "sha256": "d73d17c00b09f791fd4d748aaaab9fec1d09c6dfe65cf9bc500bb8e32fd16764",
-   "source_sha256": "d73d17c00b09f791fd4d748aaaab9fec1d09c6dfe65cf9bc500bb8e32fd16764",
+   "version": 115,
+   "sha256": "4422a8dc8d93637976c96128632e8f4cd30d76950178f8273eef13f3f54f3c17",
+   "source_sha256": "4422a8dc8d93637976c96128632e8f4cd30d76950178f8273eef13f3f54f3c17",
    "readback_sha256": "f32b7fef0bbcc9f663586818ef6ad82dad012055fa4f6ead619bc549726d70f4",
    "readback_source_sha256": "7afe1c853085a13fd5549b8980aff02370d5447f190ba463f61de250c5086f2f",
    "readback_ok": true,
@@ -2950,7 +2950,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "53edeca2a13ad160ef8dff9b2bcddd1c801d0ad3a4edd4214d55c0c81aef016f"
+   "sha256": "36902fa33d4d49b3a26810569c3646b995123734027316cc2a1786fc960dc7bb"
   }
  }
 }
