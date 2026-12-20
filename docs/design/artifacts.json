@@ -250,6 +250,12 @@
       "note": "MA-444's options round, 20 Dec 2026; a dated record. Its page is docs/design/reviews/MA-444/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-444/. Version 1797751487-860a."
     },
     {
+      "name": "MA-148 design review",
+      "url": "https://claude.ai/artifact/9MjTMGuSwLPXc3wQsfxuCS",
+      "status": "record",
+      "note": "MA-148's options round for opening a kept file inside the app, 21 Dec 2026; a dated record. Its page is docs/design/reviews/MA-148/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-148/. Version 1797795976-b114."
+    },
+    {
       "name": "MA-446 design review",
       "url": "https://claude.ai/artifact/APf8ttiYnoF5ohLPKPJZmw",
       "status": "record",
