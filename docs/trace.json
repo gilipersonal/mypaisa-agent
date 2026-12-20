@@ -7818,6 +7818,47 @@
       "undrawn": []
     },
     {
+      "key": "MA-450",
+      "type": "Story",
+      "epic": "MA-188",
+      "phase": 3,
+      "summary": "An MIS deposit's sheet shows its monthly payout, its rate a year, and the payouts paid and still to come until it matures",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.3"
+      ],
+      "ui": true,
+      "design": "planned",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 · An MIS deposit.dc.html",
+          "board": "Browser · An MIS deposit · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · An MIS deposit.dc.html",
+          "board": "Browser · An MIS deposit · Phone 390 · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · An MIS deposit.dc.html",
+          "board": "Browser · An MIS deposit · Privacy on"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · An MIS deposit.dc.html",
+          "board": "iPhone · An MIS deposit · Light"
+        }
+      ],
+      "code": [],
+      "notes": "Filed 20 Dec 2026 from Arun: \"I need you to show a monthly payout for MIS, because MIS means monthly income scheme, and show percentage and other things.\" Estimate 0 until planned. Drawn: The one-asset sheet of an MIS deposit, with its payout, rate and payouts to come (20 Dec 2026, one board at both doors, docs/design/reviews/MA-450/).",
+      "undrawn": []
+    },
+    {
       "key": "MA-204",
       "type": "Story",
       "epic": "MA-192",

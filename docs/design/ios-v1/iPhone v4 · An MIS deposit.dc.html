@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>iPhone v4 · An MIS deposit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas" />
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="ios.css" />
+<link rel="stylesheet" href="motion.css" />
+<script src="motion.js"></script>
+<style>
+html, body { margin: 0; background: #ECEAE6; }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; }
+.dv-turn { padding: 44px 48px 36px; }
+.dv-thd { display: flex; align-items: baseline; gap: 12px; margin: 0 0 8px; }
+.dv-tid { font: 600 10px ui-monospace, Menlo, monospace; padding: 3px 7px; background: #1a1a1a; color: #fff; border-radius: 4px; text-decoration: none; }
+.dv-tname { font: 700 24px/30px -apple-system, "SF Pro Display", "Inter", system-ui, sans-serif; color: #14171F; letter-spacing: -0.02em; }
+.dv-intro { max-width: 1100px; font: 15px/22px -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; color: #3D424D; margin: 0 0 14px; text-wrap: pretty; }
+.dv-intro b { color: #14171F; }
+.plan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; max-width: 1100px; box-sizing: border-box; margin: 0; padding: 10px 14px; border-radius: 12px; background: #F9F8F6; border: 1px solid rgba(0,0,0,.1); font: 13px/18px -apple-system, system-ui, sans-serif; color: #3D424D; }
+.plan-k { font: 600 11px/14px ui-monospace, Menlo, monospace; padding: 4px 8px; border-radius: 5px; background: #13213A; color: #FFFFFF; text-decoration: none; }
+.plan-s { font-weight: 700; color: #14171F; }
+.dv-opt { display: flex; flex-direction: column; gap: 12px; margin: 30px 0 60px; }
+.dv-olabel { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; font: 14px/20px -apple-system, system-ui, sans-serif; color: #3D424D; }
+.dv-oid { font: 600 10.5px ui-monospace, Menlo, monospace; padding: 3px 7px; background: rgba(0,0,0,.08); color: #1a1a1a; border-radius: 5px; text-decoration: none; }
+.dv-oname { font: 700 19px/24px -apple-system, "SF Pro Display", system-ui, sans-serif; color: #14171F; letter-spacing: -0.01em; }
+.dv-keys { font: 600 12px/16px ui-monospace, Menlo, monospace; color: #5A606C; }
+.dv-lead { max-width: 1100px; margin: 0 0 8px; font: 15px/22px -apple-system, system-ui, sans-serif; color: #3D424D; text-wrap: pretty; }
+.bnotes { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px 32px; max-width: 1480px; margin: 18px 0 0; font: 14px/20px -apple-system, system-ui, sans-serif; color: #3D424D; text-wrap: pretty; }
+.bnotes p { margin: 0; } .bnotes b { color: #14171F; }
+.fx{display:flex}.ac{align-items:center}.jb{justify-content:space-between}.wrap{flex-wrap:wrap}.g8{gap:8px}.pp{margin:0;text-wrap:pretty}.nowrap{white-space:nowrap}
+:where(button){-webkit-appearance:none;appearance:none;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer}
+.sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.ipg { display: flex; flex-direction: column; gap: 16px; padding: 2px 16px 130px; }
+.sh4 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 4px 6px 16px; }
+.i-row { align-items: center; min-height: 60px; }
+.rt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rv { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; text-align: right; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; } .tags .lc { width: 14px; height: 14px; }
+.bigr { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.i-sw { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.i-chv { width: 18px; height: 18px; color: var(--mp-ink-2); flex: none; }
+.i-kind.open { background: var(--mp-surface-2); }
+.i-kind.on { background: var(--mp-surface-2); box-shadow: inset 0 0 0 2px var(--mp-ink); border-radius: 14px; }
+.i-more { justify-content: space-between; }
+.i-acc { color: var(--mp-accent); }
+.i-note { padding: 0 8px; }
+.mp-icontile.mp-pause { width: 36px; height: 36px; border-radius: 10px; } .mp-icontile .lc { width: 18px; height: 18px; }
+.i-search { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--mp-surface-2); }
+.i-search > .lc { width: 18px; height: 18px; color: var(--mp-ink-2); }
+.i-sorts { flex-wrap: wrap; margin-top: -6px; }
+.i-pill { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--mp-surface); box-shadow: inset 0 0 0 1px var(--mp-line); font: 600 14px/18px var(--mp-font); position: relative; }
+.i-pill::after { content: ""; position: absolute; inset: -4px 0; }
+.i-sech { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 8px 0 12px; border-radius: 14px; background: var(--mp-surface); }
+.i-sech[aria-expanded="true"] { border-radius: 14px 14px 0 0; border-bottom: 1px solid var(--mp-line); }
+.i-sech[aria-expanded="true"] + .mp-group { border-radius: 0 0 14px 14px; }
+.i-sech .lc { color: var(--mp-ink-2); } .i-sp { flex: 1; }
+.l5-cbar { display: flex; gap: 3px; height: 28px; }
+.i-cbar { margin-top: 14px; }
+.l5-seg { min-width: 6px; border-radius: 7px; }
+.mp-hero .l5-seg.on { box-shadow: 0 0 0 2px var(--mp-hero), 0 0 0 4px var(--mp-hero-ink); z-index: 1; }
+.i-pickrow { display: flex; gap: 6px; flex-wrap: wrap; }
+.i-chip { min-height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; background: var(--mp-surface); box-shadow: inset 0 0 0 1px var(--mp-line); font: 600 14px/18px var(--mp-font); }
+.i-chip.on { background: var(--mp-ink); color: var(--mp-bg); box-shadow: none; }
+.i-pad { padding: 14px 12px; }
+.l5-strip2 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: end; }
+.l5-col { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 44px; padding: 4px 0; border-radius: 10px; min-width: 0; }
+.l5-col.on { background: var(--mp-surface-2); box-shadow: inset 0 0 0 2px var(--mp-ink); }
+.l5-colb { width: 100%; max-width: 30px; height: 84px; display: flex; align-items: flex-end; }
+.l5-colb > span { display: block; width: 100%; border-radius: 5px 5px 2px 2px; background: var(--mp-chart-5); }
+.l5-col:not(.on) .l5-colb > span { opacity: .55; }
+.l5-colk { font-size: 11px; line-height: 13px; white-space: nowrap; color: var(--mp-ink); }
+.l5-colv { white-space: nowrap; font-size: 11px; }
+.z1 { position: relative; z-index: 1; }
+.dv-col { display: flex; flex-direction: column; min-width: 0; }
+.dv-cap { font: 600 12px/16px ui-monospace, Menlo, monospace; color: #3D424D; margin: 0 0 18px; }
+.dv-row { display: flex; flex-wrap: wrap; gap: 48px 56px; align-items: flex-start; padding: 12px; }
+
+.dev.fb-tall { height: auto; min-height: 844px; }
+.dev.fb-tall .scrn { position: relative; inset: auto; min-height: 844px; }
+.dev.fb-tall .scroll { overflow: visible; }
+.fb-ipg { padding-bottom: 150px; }
+.fb-ihead { display: flex; flex-direction: column; gap: 6px; padding: 0 4px; }
+.fb-ititle { margin: 0; text-wrap: balance; }
+.fb-ihead .pp { margin: 0; }
+.fb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.fb-kv { align-items: center; }
+.fb-icard { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.fb-gap { margin-top: 10px; }
+.fb-ifoot { display: flex; gap: 6px; align-items: flex-start; padding: 8px 16px 0; margin: 0; }
+.fb-ifoot .lc { flex: none; margin-top: 2px; }
+.mp-icontile .lc { width: 18px; height: 18px; }
+.fb-chips .mp-chip .lc { width: 14px; height: 14px; }
+.fb-upd { align-self: flex-start; margin-top: 4px; }
+.fb-upd .lc { width: 18px; height: 18px; }
+.fb-strip .lc { width: 16px; height: 16px; }
+/* MA-450: an MIS deposit (board-own; existing tokens only) */
+.mi-chips .mp-chip .lc { width: 14px; height: 14px; }
+.mi-pay { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 24px; }
+.mi-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mi-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
+.mi-fig { font: 800 26px/32px var(--mp-font-round); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--mp-ink); }
+.mi-rate { font: 700 22px/32px var(--mp-font-round); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--mp-ink); }
+.mi-unit { font: 600 15px/20px var(--mp-font); color: var(--mp-ink-2); white-space: nowrap; }
+.mi-sep { width: 1px; background: var(--mp-line); flex: none; }
+.mi-words { max-width: 46em; }
+.mi-two { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px 16px; flex-wrap: wrap; }
+.mi-r { align-items: flex-end; text-align: right; }
+.mi-n { font-variant-numeric: tabular-nums; }
+.mi-strip { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); gap: 2px; height: 24px; }
+.mi-strip > i { display: block; border-radius: 2px; background: var(--mp-track); }
+.mi-strip > i.p { background: var(--mp-chart-line); }
+.mi-yrs { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); gap: 2px; margin-top: -6px; }
+.mi-yrs > span { font: 600 12px/14px var(--mp-font); color: var(--mp-ink-2); border-left: 1px solid var(--mp-ink-2); padding: 4px 0 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mi-k { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--mp-track); }
+.mi-k.p { background: var(--mp-chart-line); }
+.mi-back { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--mp-surface-2); }
+.mi-back .nb { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mi-tile { background: var(--mp-surface); color: var(--mp-ink-2); }
+.mi-back .mp-hl, .mi-n, .kvv { font-variant-numeric: tabular-nums; }
+.rec .mp-num-l, .rv .mp-sub, .bigr .mp-sub { font-variant-numeric: tabular-nums; }
+.lgd4 { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 13px/18px var(--mp-font); }
+.lgd4 .lgk { display: inline-flex; align-items: center; gap: 6px; }
+.mi-irow { align-items: flex-start; }
+.mi-irow .mp-icontile { margin-top: 2px; }
+.fb-icard .mi-strip { height: 22px; }
+.mp-group .mp-btn-plain { margin-right: -8px; }
+.mp-group a.mp-row { text-decoration: none; color: inherit; }
+</style>
+</helmet>
+<section class="dv-turn" id="t0" data-screen-label="iPhone v4 · An MIS deposit: intro"><div class="dv-thd"><a class="dv-tid" href="#t0">MA-450</a><span class="dv-tname">An MIS deposit on iPhone: its monthly payout, and its rate</span></div><p class="dv-intro">Arun, Sun 20 Dec 2026: <b>“I need you to show a monthly payout for MIS, because MIS means monthly income scheme, and show percentage and other things.”</b></p><div class="plan"><a class="plan-k" href="#">MA-450</a><span>ARCHITECTURE.md §8.3</span><span class="plan-s">One board, for Arun’s eye; not picked.</span><span>One asset’s sheet for an MIS (<code>mis</code>), the same sheet as the browser board <code>Web v4 · An MIS deposit</code>.</span><span>Illustrative figures, made up and round: one Post Office MIS of ₹3,00,000 at 7.4% a year, opened Wed 2 Apr 2025, held by Akash and Mani half each, in household-v5’s household; it stands in for household-v5’s three MIS (Mani’s alone, with payouts in paise). ₹3,00,000 × 7.4% = ₹22,200 a year = ₹1,850 a month; 20 paid by Sun 20 Dec 2026 (₹37,000), 40 to come (₹74,000), 60 in all (₹1,11,000). £1 = ₹110.18. Members Akash (admin, signed in) and Mani. Never the household’s real figures.</span></div></section><section class="dv-turn" id="t1"><div class="dv-opt" id="board"><div class="dv-olabel"><a class="dv-oid" href="#board">MIS</a><span class="dv-oname">The payout leads, after the value</span><span class="dv-keys">MA-450 · ARCHITECTURE §8.3</span></div><p class="dv-lead">Pushed from Assets: the head with the principal and its two chips; then The payout, Payouts with the 60 steps, At maturity, Owners, Events and Files as inset groups.</p><div class="dv-row"><div class="dv-col" id="f-iphone-light"><div class="dv-cap">iPhone · An MIS deposit · Light</div><div class="dev dev-iphone mp t-light fb-tall" data-screen-label="iPhone · An MIS deposit · Light"><div class="island"></div><div class="scrn"><div class="sbar"><span>9:41</span><span class="sbar-ic"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/></svg><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></svg><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 14v-4"/><path d="M4 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z"/><path d="M6 10v4"/><path d="M10 10v4"/></svg></span></div><header class="nav"><button type="button" class="gbtn lg" aria-label="Back to Assets"><svg class="lc z1" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><span class="fx g8"><button type="button" class="gbtn lg" aria-label="Hide amounts" aria-pressed="false"><svg class="lc z1" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/></svg></button><button type="button" class="gtext lg" aria-haspopup="dialog"><svg class="lc z1" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg><span class="z1">Ask</span></button></span></header><main class="scroll"><div class="ipg fb-ipg"><div class="fb-ihead"><span class="mp-over mp-ink2">Monthly income scheme · India · Akash and Mani, half each</span><h1 class="mp-t1 fb-ititle">MIS 5 yrs · Post Office</h1><div class="bigr"><span class="mp-num-l mi-n">₹3,00,000</span><span class="mp-sub mp-ink2 mi-n">£2,723</span></div><span class="mp-foot mp-ink2">the principal</span><p class="mp-sub pp">Put in on Wed 2 Apr 2025 for five years. The principal stays at ₹3,00,000: the interest is paid out each month, never added to it.</p><div class="chipr fb-chips mi-chips"><span class="mp-chip mp-neutral"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z"></path><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M6 12h.01M18 12h.01"></path></svg>Monthly income</span><span class="mp-chip mp-neutral"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"></path><path d="M3 9h18"></path></svg>Matures April 2030</span></div><button type="button" class="mp-btn mp-btn-tinted mp-btn-small fb-upd" title="Opens the chat with this record"><svg class="lc lc-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"></path></svg>Update</button></div><div><div class="sh4"><span class="mp-over mp-ink2">The payout</span><span class="mp-foot mp-ink2">on the 2nd of each month</span></div><div class="mp-group"><div class="fb-icard"><div class="mi-pay"><div class="mi-cell"><span class="mp-foot mp-ink2">Paid out</span><span class="mi-big"><span class="mi-fig">₹1,850</span><span class="mi-unit">a month</span></span></div><span class="mi-sep" aria-hidden="true"></span><div class="mi-cell"><span class="mp-foot mp-ink2">Rate</span><span class="mi-big"><span class="mi-rate">7.4%</span><span class="mi-unit">a year</span></span></div></div><p class="mp-sub pp">7.4% a year on ₹3,00,000 is ₹22,200 a year, paid monthly: ₹1,850 on the 2nd of each month, into the joint Post Office savings account.</p><span class="mp-foot mp-ink2">£17 a month at today’s rate</span></div></div></div><div><div class="sh4"><span class="mp-over mp-ink2">Payouts</span><span class="mp-foot mp-ink2">60 in all</span></div><div class="mp-group"><div class="fb-icard"><div class="mi-two"><div class="mi-cell"><span class="mp-hl mi-n">20 of 60 paid</span><span class="mp-sub mi-n">₹37,000 so far</span></div><div class="mi-cell mi-r"><span class="mp-hl mi-n">40 to come</span><span class="mp-sub mi-n">₹74,000 more</span></div></div><div class="mi-strip" role="img" aria-label="20 of 60 monthly payouts paid, from May 2025; 40 to come, to April 2030"><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mi-yrs" aria-hidden="true"><span style="grid-column:1 / span 8">2025</span><span style="grid-column:9 / span 12">2026</span><span style="grid-column:21 / span 12">2027</span><span style="grid-column:33 / span 12">2028</span><span style="grid-column:45 / span 12">2029</span><span style="grid-column:57 / span 4">2030</span></div><div class="lgd4 mp-ink2"><span class="lgk"><span class="mi-k p"></span>Paid</span><span class="lgk"><span class="mi-k"></span>To come</span></div></div><div class="mp-row fb-kv"><div class="rt"><span class="mp-sub">Last payout</span><span class="mp-foot mp-ink2">₹1,850, the 20th</span></div><span class="mp-sub mp-w6 nowrap mi-n">Wed 2 Dec 2026</span></div><div class="mp-row fb-kv"><div class="rt"><span class="mp-sub">Next payout</span><span class="mp-foot mp-ink2">₹1,850, the 21st of 60</span></div><span class="mp-sub mp-w6 nowrap mi-n">Sat 2 Jan 2027</span></div></div></div><div><div class="sh4"><span class="mp-over mp-ink2">At maturity</span><span class="mp-foot mp-ink2">in 3 years and 4 months</span></div><div class="mp-group"><div class="mp-row mi-irow"><span class="mp-icontile mp-neutral"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg></span><div class="rt"><span class="mp-sub mp-w6 mi-n">₹3,00,000 comes back on Tue 2 Apr 2030</span><span class="mp-foot mp-ink2">with the last of the 60 payouts; ₹1,11,000 paid out over the five years, 60 × ₹1,850.</span></div></div></div></div><div><div class="sh4"><span class="mp-over mp-ink2">Owners</span><span class="mp-foot mp-ink2">half each</span></div><div class="mp-group"><div class="mp-row fb-kv"><div class="rt"><span class="mp-sub">Whose</span><span class="mp-foot mp-ink2">a joint deposit, half each</span></div><span class="mp-sub mp-w6 nowrap mi-n">Akash and Mani</span></div><div class="mp-row fb-kv"><div class="rt"><span class="mp-sub">Each half</span><span class="mp-foot mp-ink2">of the principal: Akash’s and Mani’s</span></div><span class="mp-sub mp-w6 nowrap mi-n">₹1,50,000</span></div><div class="mp-row fb-kv"><div class="rt"><span class="mp-sub">Each half of the payout</span><span class="mp-foot mp-ink2">counted in each one’s own view</span></div><span class="mp-sub mp-w6 nowrap mi-n">₹925 a month</span></div></div></div><div><div class="sh4"><span class="mp-over mp-ink2">Events</span><span class="mp-foot mp-ink2">21 events</span></div><div class="mp-group"><div class="mp-row"><span class="mp-icontile mp-neutral"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z"></path><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M6 12h.01M18 12h.01"></path></svg></span><div class="rt"><span class="mp-sub">Payout · Wed 2 Dec 2026</span><span class="mp-foot mp-ink2">into the Post Office savings account</span></div><span class="mp-sub mp-w6 nowrap mi-n">+₹1,850</span></div><div class="mp-row"><span class="mp-icontile mp-neutral"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z"></path><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M6 12h.01M18 12h.01"></path></svg></span><div class="rt"><span class="mp-sub">Payout · Mon 2 Nov 2026</span><span class="mp-foot mp-ink2">into the Post Office savings account</span></div><span class="mp-sub mp-w6 nowrap mi-n">+₹1,850</span></div><div class="mp-row"><span class="mp-icontile mp-neutral"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z"></path><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M6 12h.01M18 12h.01"></path></svg></span><div class="rt"><span class="mp-sub">Payout · Fri 2 Oct 2026</span><span class="mp-foot mp-ink2">into the Post Office savings account</span></div><span class="mp-sub mp-w6 nowrap mi-n">+₹1,850</span></div><div class="mp-row"><span class="mp-icontile mp-neutral"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"></path><path d="M3 9h18"></path><path d="m9 15 2 2 4-4"></path></svg></span><div class="rt"><span class="mp-sub">First payout · Fri 2 May 2025</span><span class="mp-foot mp-ink2">20 so far, ₹1,850 each</span></div><span class="mp-sub mp-w6 nowrap mi-n">+₹1,850</span></div><div class="mp-row"><span class="mp-icontile mp-neutral"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"></path></svg></span><div class="rt"><span class="mp-sub">Opened · Wed 2 Apr 2025</span><span class="mp-foot mp-ink2">for 5 years at 7.4%</span></div><span class="mp-sub mp-w6 nowrap mi-n">₹3,00,000</span></div><a class="mp-row i-more" href="#"><span class="mp-sub mp-w6 i-acc">All 20 payouts in Activity</span><svg class="lc i-chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a></div><p class="mp-foot mp-ink2 pp fb-ifoot"><svg class="lc lc-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg><span>Next payout: Sat 2 Jan 2027.</span></p></div><div><div class="sh4"><span class="mp-over mp-ink2">Files</span><span class="mp-foot mp-ink2">1 file</span></div><div class="mp-group"><div class="mp-row"><span class="mp-icontile mp-neutral"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"></path><path d="M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg></span><div class="rt"><span class="mp-sub mp-w6">Deposit slip · photo</span><span class="mp-foot mp-ink2">JPEG · sent in the chat on Sat 19 Dec 2026</span></div><button type="button" class="mp-btn mp-btn-plain mp-btn-small">Open</button></div></div><p class="mp-foot mp-ink2 pp fb-ifoot"><svg class="lc lc-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2Z"></path><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>A file opens with a link that works for five minutes, and the opening is logged.</span></p></div></div></main><div class="edge-bot"></div><nav class="tabdock" aria-label="Primary"><div class="tabs lg" role="tablist"><button type="button" class="tab" role="tab" aria-selected="false"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>Chat</button><button type="button" class="tab on" role="tab" aria-selected="true"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</button><button type="button" class="tab" role="tab" aria-selected="false"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>Activity</button><button type="button" class="tab" role="tab" aria-selected="false"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0"/><path d="M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>You</button></div><button type="button" class="tabsearch lg" aria-label="Search"><svg class="lc z1" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button></nav><div class="homebar"></div></div></div></div></div></div></section>
+</x-dc>
+</body>
+</html>

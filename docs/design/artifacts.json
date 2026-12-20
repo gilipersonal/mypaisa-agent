@@ -260,6 +260,12 @@
       "url": "https://claude.ai/artifact/APf8ttiYnoF5ohLPKPJZmw",
       "status": "record",
       "note": "MA-446's options round, 20 Dec 2026; a dated record. Its page is docs/design/reviews/MA-446/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-446/. Version 1797759053-dbcf."
+    },
+    {
+      "name": "MA-450 design review",
+      "url": "https://claude.ai/artifact/LfjV4AMhhXA4bFd7247RTA",
+      "status": "record",
+      "note": "MA-450's one-board round, 20 Dec 2026; a dated record. Its page is docs/design/reviews/MA-450/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-450/. Version 1797791210-e9ca."
     }
   ]
 }
