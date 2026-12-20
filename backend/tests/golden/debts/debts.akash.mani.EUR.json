@@ -1,0 +1,70 @@
+{
+  "admin": true,
+  "comingUp": [],
+  "currency": "EUR",
+  "empty": true,
+  "groups": [],
+  "head": "No debts on record · Wed 2 Dec",
+  "summary": {
+    "hero": {
+      "aside": "0 debts",
+      "line": "After each loan’s last payment. Rupees in euros at £1 = ₹110.18.",
+      "over": "What Mani owes",
+      "parts": [
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "EUR"
+          },
+          "id": "month",
+          "label": "Each month",
+          "note": "0 loans"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "EUR"
+          },
+          "id": "interest",
+          "label": "Interest left",
+          "note": "at today’s rates"
+        },
+        {
+          "id": "free",
+          "label": "Debt-free",
+          "note": "nothing is owed",
+          "text": "Today"
+        }
+      ],
+      "total": {
+        "amount": "0",
+        "currency": "EUR"
+      }
+    },
+    "runoff": {
+      "aria": "What is owed from Dec 2026 to Dec 2026, falling as each loan is paid",
+      "dots": [],
+      "kind": "runoff",
+      "legend": [
+        {
+          "key": "line",
+          "text": "What Mani owes, from each loan’s schedule, in euros"
+        }
+      ],
+      "scaleRight": true,
+      "value": [
+        [
+          0,
+          0
+        ]
+      ],
+      "xs": [
+        {
+          "at": 0,
+          "label": "2026"
+        }
+      ],
+      "ys": []
+    }
+  }
+}

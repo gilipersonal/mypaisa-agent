@@ -5,7 +5,7 @@ import { buildOwnOwe } from '#lib/stub/home-charts.ts';
 import { buildOverview } from '#lib/stub/overview.ts';
 import { HOUSEHOLD } from '#lib/stub/sums.ts';
 import { ApiError, createApiClient } from './client.ts';
-import { assetQuery, assetsQuery, memberKeys, membersQuery, overviewQuery } from './queries.ts';
+import { assetQuery, assetsQuery, debtQuery, debtsQuery, memberKeys, membersQuery, overviewQuery } from './queries.ts';
 import { ApiWealthSource, signedInMember, viewerRefusal } from './wealth-api.ts';
 import { heldOverview } from './wealth-composite.ts';
 
@@ -54,6 +54,8 @@ describe('ApiWealthSource', () => {
 		await api.rates();
 		await api.assets(HOUSEHOLD, 'GBP', { kind: 'deposits', country: 'IN', matures: 'year' });
 		await api.asset('home', 'GBP');
+		await api.debts(HOUSEHOLD, 'GBP');
+		await api.debt('hdfc', 'GBP');
 		await api.members();
 		expect(seen.map((r) => new URL(r.url).pathname)).toEqual([
 			'/v1/overview',
@@ -61,6 +63,8 @@ describe('ApiWealthSource', () => {
 			'/v1/rates',
 			'/v1/assets',
 			'/v1/assets/home',
+			'/v1/debts',
+			'/v1/debts/hdfc',
 			'/v1/members'
 		]);
 		expect(seen.every((r) => r.credentials === 'same-origin')).toBe(true);
@@ -195,5 +199,70 @@ describe('ApiWealthSource on Assets', () => {
 		expect(viewerRefusal(new ApiError(503, 'not_for_viewers', 'x'))).toBeUndefined();
 		expect(viewerRefusal(new Error('Assets are not shown to a viewer yet.'))).toBeUndefined();
 		expect(viewerRefusal(null)).toBeUndefined();
+	});
+});
+
+describe('ApiWealthSource on Debts', () => {
+	it('MA-447 AC1: reads Debts for the view and the currency, and passes the body on unchanged', async () => {
+		const body = { empty: false, head: '9 debts in the UK and India', beyond: 'kept as it came', groups: [] };
+		const { fetchImpl, urls } = answering(json(200, body));
+		const out = await new ApiWealthSource(createApiClient('http://api.test', fetchImpl)).debts('mashu', 'INR');
+		expect(urls).toEqual(['http://api.test/v1/debts?view=mashu&currency=INR']);
+		expect(out).toStrictEqual(body);
+	});
+
+	it('MA-447 AC2: reads one debt’s sheet in a currency, the missing sheet as a document, not an error', async () => {
+		const sheet = { id: 'hdfc', kind: 'debt', title: 'Home loan · HDFC', sections: [] };
+		const missing = { id: 'ppfas', kind: 'debt', missing: true };
+		const { fetchImpl, urls } = answering(json(200, sheet), json(200, missing));
+		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
+		await expect(api.debt('hdfc', 'USD')).resolves.toStrictEqual(sheet);
+		await expect(api.debt('ppfas', 'GBP')).resolves.toStrictEqual(missing);
+		expect(urls).toEqual(['http://api.test/v1/debts/hdfc?currency=USD', 'http://api.test/v1/debts/ppfas?currency=GBP']);
+	});
+
+	it.each([
+		['debts', 401, 'unauthenticated'],
+		['debts', 503, 'no_rates'],
+		['debt', 403, 'not_a_member'],
+		['debt', 503, 'record_unreadable']
+	] as const)('MA-447 AC1: a refused %s read is an ApiError (%i %s), never retried', async (read, status, code) => {
+		const problem = { type: `https://mypaisapp.com/problems#${code}`, status, detail: 'Refused.' };
+		const { fetchImpl, urls } = answering(json(status, problem, 'application/problem+json'));
+		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
+		const err = await (read === 'debts' ? api.debts(HOUSEHOLD, 'GBP') : api.debt('hdfc', 'GBP')).catch(
+			(e: unknown) => e
+		);
+		expect(err).toBeInstanceOf(ApiError);
+		expect(err).toMatchObject({ status, code, message: 'Refused.' });
+		expect(viewerRefusal(err)).toBeUndefined();
+		if (status >= 500) return;
+		const again = answering(json(status, problem, 'application/problem+json'));
+		const retried = new ApiWealthSource(createApiClient('http://api.test', again.fetchImpl));
+		const source = {
+			debts: (v: string, c: 'GBP') => retried.debts(v, c),
+			debt: (id: string, c: 'GBP') => retried.debt(id, c)
+		} as never;
+		const queries = createQueryClient();
+		const asking =
+			read === 'debts'
+				? queries.query({ ...debtsQuery(source, HOUSEHOLD, 'GBP'), retry: shouldRetry })
+				: queries.query({ ...debtQuery(source, 'hdfc', 'GBP'), retry: shouldRetry });
+		await expect(asking).rejects.toThrow('Refused.');
+		expect(again.urls).toHaveLength(1);
+		expect(urls).toHaveLength(1);
+	});
+
+	it('MA-447 AC3: a viewer is shown Debts and a debt’s sheet as the api answers them, with no refusal (the owner, 20 Dec 2026)', async () => {
+		const page = { empty: false, head: 'What the household owes', admin: false, groups: [] };
+		const sheet = { id: 'hdfc', kind: 'debt', title: 'Home loan · HDFC', admin: false, sections: [] };
+		const { fetchImpl, urls } = answering(json(200, page), json(200, sheet));
+		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
+		await expect(api.debts(HOUSEHOLD, 'GBP')).resolves.toStrictEqual(page);
+		await expect(api.debt('hdfc', 'GBP')).resolves.toStrictEqual(sheet);
+		expect(urls).toEqual([
+			'http://api.test/v1/debts?view=household&currency=GBP',
+			'http://api.test/v1/debts/hdfc?currency=GBP'
+		]);
 	});
 });

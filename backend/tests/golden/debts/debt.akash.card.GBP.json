@@ -1,0 +1,118 @@
+{
+  "admin": true,
+  "ask": "Ask about Barclaycard",
+  "chips": [
+    {
+      "icon": "circle-check",
+      "text": "Paid in full",
+      "tone": "add"
+    },
+    {
+      "icon": "calendar",
+      "text": "Next statement Tue 1 Dec",
+      "tone": "neutral"
+    }
+  ],
+  "id": "card",
+  "kind": "debt",
+  "line": "Clear today. The Sun 1 Nov statement’s £1,458 was paid in full on Fri 20 Nov, so nothing is owed and no interest is charged.",
+  "over": "Credit card · UK · Akash’s",
+  "sections": [
+    {
+      "aside": "from the statement",
+      "cols": 4,
+      "kind": "stats",
+      "note": "A card has no end date and no pencil: its balance, due date and minimum come from each statement, sent in the chat.",
+      "noteIcon": "info",
+      "stats": [
+        {
+          "fig": {
+            "amount": "1458",
+            "currency": "GBP"
+          },
+          "id": "statement",
+          "label": "Statement",
+          "note": "Sun 1 Nov"
+        },
+        {
+          "fig": {
+            "amount": "25",
+            "currency": "GBP"
+          },
+          "id": "minimum",
+          "label": "Minimum",
+          "note": "due Fri 20 Nov"
+        },
+        {
+          "fig": {
+            "amount": "1458",
+            "currency": "GBP"
+          },
+          "id": "paid",
+          "label": "Paid",
+          "note": "in full, Fri 20 Nov"
+        },
+        {
+          "id": "next",
+          "label": "Next statement",
+          "note": "due Sun 20 Dec",
+          "text": "Tue 1 Dec"
+        }
+      ],
+      "title": "The last statement"
+    },
+    {
+      "aside": "3 events",
+      "kind": "events",
+      "rows": [
+        {
+          "chip": {
+            "text": "Next",
+            "tone": "info"
+          },
+          "icon": "calendar-clock",
+          "id": "next",
+          "note": "due Sun 20 Dec; MyPaisa asks then: in full, the minimum, or part?",
+          "text": "to come",
+          "title": "Next statement · Tue 1 Dec"
+        },
+        {
+          "fig": {
+            "amount": "1458",
+            "currency": "GBP",
+            "pre": "−"
+          },
+          "icon": "circle-check",
+          "id": "paid",
+          "note": "a transfer, not spending",
+          "title": "Paid in full · Fri 20 Nov"
+        },
+        {
+          "fig": {
+            "amount": "1458",
+            "currency": "GBP"
+          },
+          "icon": "receipt",
+          "id": "statement",
+          "note": "minimum £25, due Fri 20 Nov",
+          "title": "Statement · Sun 1 Nov"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A card statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Clear today · next statement Tue 1 Dec",
+  "title": "Barclaycard",
+  "update": "Update Barclaycard",
+  "value": {
+    "amount": "0",
+    "currency": "GBP"
+  },
+  "valueNote": "owed today"
+}

@@ -1,0 +1,400 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "952358",
+    "currency": "INR"
+  },
+  "ask": "Ask about Car loan · Close Brothers",
+  "chips": [
+    {
+      "icon": "circle-check",
+      "text": "On its original plan",
+      "tone": "add"
+    },
+    {
+      "icon": "calendar",
+      "text": "Ends Tue 20 Feb 2029",
+      "tone": "neutral"
+    }
+  ],
+  "id": "car",
+  "kind": "debt",
+  "line": "Of £14,500 borrowed at 6.9% over 4 years, payments from Thu 20 Mar 2025. 21 payments made, 27 to go.",
+  "over": "Car loan · UK · Akash’s",
+  "sections": [
+    {
+      "chart": {
+        "aria": "The balance from Mar 2025, as paid, against the plan to Feb 2029",
+        "dashed": [
+          [
+            0.4466154919748779,
+            0.5961144827586207
+          ],
+          [
+            0.4466154919748779,
+            0.5756421410344827
+          ],
+          [
+            0.46824842986741105,
+            0.5550520833454311
+          ],
+          [
+            0.4898813677599442,
+            0.5343436328246673
+          ],
+          [
+            0.5094207955338451,
+            0.5135161087134091
+          ],
+          [
+            0.5310537334263782,
+            0.49256882633851123
+          ],
+          [
+            0.5519888346127007,
+            0.4715010970899577
+          ],
+          [
+            0.5736217725052338,
+            0.4503122283982249
+          ],
+          [
+            0.5945568736915562,
+            0.4290015237115146
+          ],
+          [
+            0.6161898115840894,
+            0.4075682824728558
+          ],
+          [
+            0.6378227494766224,
+            0.38601180009707475
+          ],
+          [
+            0.6587578506629449,
+            0.3643313679476329
+          ],
+          [
+            0.680390788555478,
+            0.3425262733133318
+          ],
+          [
+            0.7013258897418004,
+            0.3205957993848834
+          ],
+          [
+            0.7229588276343336,
+            0.29853922523134646
+          ],
+          [
+            0.7445917655268667,
+            0.2763558257764267
+          ],
+          [
+            0.7648290300069783,
+            0.25404487177464113
+          ],
+          [
+            0.7864619678995115,
+            0.23160562978734534
+          ],
+          [
+            0.8073970690858339,
+            0.20903736215862256
+          ],
+          [
+            0.829030006978367,
+            0.18633932699103462
+          ],
+          [
+            0.8499651081646895,
+            0.16351077812123305
+          ],
+          [
+            0.8715980460572226,
+            0.14055096509543014
+          ],
+          [
+            0.8932309839497558,
+            0.11745913314472886
+          ],
+          [
+            0.9141660851360781,
+            0.09423452316031106
+          ],
+          [
+            0.9357990230286113,
+            0.07087637166848285
+          ],
+          [
+            0.9567341242149338,
+            0.04738391080557662
+          ],
+          [
+            0.9783670621074668,
+            0.023756368292708684
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dots": [
+          {
+            "amount": {
+              "amount": "8644",
+              "currency": "GBP"
+            },
+            "pre": "Now ",
+            "x": 0.42568039078855546,
+            "y": 0.5961144827586207
+          }
+        ],
+        "kind": "line",
+        "legend": [
+          {
+            "key": "line",
+            "text": "Paid down"
+          },
+          {
+            "key": "dash",
+            "text": "The schedule ahead"
+          }
+        ],
+        "scaleRight": true,
+        "value": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0.98185
+          ],
+          [
+            0.021632937892533146,
+            0.9635956375000001
+          ],
+          [
+            0.04256803907885555,
+            0.9452363124156252
+          ],
+          [
+            0.0642009769713887,
+            0.9267714212120151
+          ],
+          [
+            0.0851360781577111,
+            0.9082003568839842
+          ],
+          [
+            0.10676901605024425,
+            0.8895225089360671
+          ],
+          [
+            0.1284019539427774,
+            0.8707372633624495
+          ],
+          [
+            0.14933705512909978,
+            0.8518440026267836
+          ],
+          [
+            0.17096999302163293,
+            0.8328421056418878
+          ],
+          [
+            0.19190509420795535,
+            0.8137309477493285
+          ],
+          [
+            0.2135380321004885,
+            0.7945099006988873
+          ],
+          [
+            0.23517096999302164,
+            0.7751783326279058
+          ],
+          [
+            0.25471039776692256,
+            0.7557356080405163
+          ],
+          [
+            0.2763433356594557,
+            0.7361810877867494
+          ],
+          [
+            0.2972784368457781,
+            0.7165141290415232
+          ],
+          [
+            0.3189113747383112,
+            0.696734085283512
+          ],
+          [
+            0.33984647592463363,
+            0.6768403062738922
+          ],
+          [
+            0.3614794138171668,
+            0.6568321380349672
+          ],
+          [
+            0.3831123517096999,
+            0.6367089228286683
+          ],
+          [
+            0.40404745289602234,
+            0.6164699991349332
+          ],
+          [
+            0.42568039078855546,
+            0.5961147016299592
+          ]
+        ],
+        "xs": [
+          {
+            "at": 0,
+            "label": "Mar 2025"
+          },
+          {
+            "at": 0.2135380321004885,
+            "label": "2026"
+          },
+          {
+            "at": 0.46824842986741105,
+            "label": "2027"
+          },
+          {
+            "at": 0.7229588276343336,
+            "label": "2028"
+          },
+          {
+            "at": 1,
+            "label": "Feb 2029"
+          }
+        ],
+        "ys": [
+          {
+            "amount": true,
+            "at": 0.3448275862068966,
+            "label": "£5k"
+          },
+          {
+            "amount": true,
+            "at": 0.6896551724137931,
+            "label": "£10k"
+          }
+        ]
+      },
+      "kind": "chart"
+    },
+    {
+      "aside": "tap the rate to correct it",
+      "cols": 4,
+      "kind": "stats",
+      "note": "The payment and the end date are worked out from the terms, so they are not edited themselves: correct the rate and they follow.",
+      "noteIcon": "square-function",
+      "stats": [
+        {
+          "fig": {
+            "amount": "347",
+            "currency": "GBP"
+          },
+          "id": "payment",
+          "label": "Payment",
+          "note": "on the 20th · ₹38,183 · autopay"
+        },
+        {
+          "edit": {
+            "current": "6.9",
+            "field": "rate",
+            "kind": "rate",
+            "label": "Rate, a year",
+            "note": "Save writes a correction with its audit row. The end date and the interest left follow from the rate; the EMI stays as recorded.",
+            "recordId": "car",
+            "unit": "%"
+          },
+          "id": "rate",
+          "label": "Rate",
+          "note": "fixed",
+          "text": "6.9%"
+        },
+        {
+          "fig": {
+            "amount": "713",
+            "currency": "GBP"
+          },
+          "id": "interest",
+          "label": "Interest left",
+          "note": "over 27 payments"
+        },
+        {
+          "fig": {
+            "amount": "347",
+            "currency": "GBP"
+          },
+          "id": "frees",
+          "label": "Then frees",
+          "note": "a month, from Mar 2029"
+        }
+      ],
+      "title": "The loan"
+    },
+    {
+      "aside": "21 payments made",
+      "kind": "events",
+      "rows": [
+        {
+          "chip": {
+            "text": "Next",
+            "tone": "info"
+          },
+          "fig": {
+            "amount": "347",
+            "currency": "GBP"
+          },
+          "icon": "calendar-clock",
+          "id": "next",
+          "note": "autopay",
+          "title": "Next: Sun 20 Dec"
+        },
+        {
+          "fig": {
+            "amount": "347",
+            "currency": "GBP"
+          },
+          "icon": "calendar-check",
+          "id": "last",
+          "note": "autopay, in this week’s digest",
+          "title": "Payment · Fri 20 Nov 2026"
+        },
+        {
+          "fig": {
+            "amount": "14500",
+            "currency": "GBP"
+          },
+          "icon": "flag",
+          "id": "first",
+          "note": "4 years at 6.9%",
+          "title": "First payment · Thu 20 Mar 2025"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A loan statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Ends Feb 2029",
+  "title": "Car loan · Close Brothers",
+  "update": "Update Car loan · Close Brothers",
+  "value": {
+    "amount": "8644",
+    "currency": "GBP"
+  },
+  "valueNote": "left to pay"
+}

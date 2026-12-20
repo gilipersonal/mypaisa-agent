@@ -1,0 +1,125 @@
+{
+  "admin": true,
+  "ask": "Ask about Home loan · SBI (Merlin Ivy, pre-EMI)",
+  "chips": [
+    {
+      "icon": "calendar",
+      "text": "Ends Jan 2030",
+      "tone": "neutral"
+    },
+    {
+      "icon": "circle-question-mark",
+      "text": "An estimate",
+      "tone": "pause"
+    }
+  ],
+  "id": "home_loan_2",
+  "kind": "debt",
+  "line": "₹23,12,064 left to pay at 8.55%, ₹16,473 a month. Pre-EMI: interest only on what is drawn, until possession. An estimate: drawn so far: the stages due by the end of 2026.",
+  "over": "Home loan · India · Akash’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next statement.",
+      "title": "One balance on record"
+    },
+    {
+      "aside": "tap the rate to correct it",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "16473",
+            "currency": "INR"
+          },
+          "id": "payment",
+          "label": "EMI",
+          "note": "a month · autopay"
+        },
+        {
+          "edit": {
+            "current": "8.55",
+            "field": "rate",
+            "kind": "rate",
+            "label": "Rate, a year",
+            "note": "Save writes a correction with its audit row. The end date and the interest left follow from the rate; the payment stays as recorded.",
+            "recordId": "home_loan_2",
+            "unit": "%"
+          },
+          "id": "rate",
+          "label": "Rate",
+          "note": "interest only, until it is paid off",
+          "text": "8.55%"
+        },
+        {
+          "fig": {
+            "amount": "7140000",
+            "currency": "INR"
+          },
+          "id": "sanctioned",
+          "label": "Sanctioned",
+          "note": "₹23,12,064 drawn so far"
+        },
+        {
+          "id": "ends",
+          "label": "Ends",
+          "note": "the planned payoff",
+          "text": "Jan 2030"
+        },
+        {
+          "fig": {
+            "amount": "609518",
+            "currency": "INR"
+          },
+          "id": "interest",
+          "label": "Interest left",
+          "note": "at 8.55%"
+        }
+      ],
+      "title": "The loan"
+    },
+    {
+      "aside": "2 events",
+      "kind": "events",
+      "rows": [
+        {
+          "chip": {
+            "text": "Next",
+            "tone": "info"
+          },
+          "fig": {
+            "amount": "16473",
+            "currency": "INR"
+          },
+          "icon": "calendar-clock",
+          "id": "next",
+          "note": "autopay",
+          "title": "Next: Fri 1 Jan"
+        },
+        {
+          "icon": "calendar-range",
+          "id": "payoff",
+          "note": "what is left is cleared then; on the Projection as a milestone",
+          "text": "to come",
+          "title": "Planned payoff · Jan 2030"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A loan statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "On Flat, Merlin Ivy (under construction) · ends Jan 2030",
+  "title": "Home loan · SBI (Merlin Ivy, pre-EMI)",
+  "update": "Update Home loan · SBI (Merlin Ivy, pre-EMI)",
+  "value": {
+    "amount": "2312064",
+    "currency": "INR"
+  },
+  "valueNote": "left to pay"
+}

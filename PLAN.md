@@ -1799,6 +1799,8 @@ maths arrives.
 - **Interactive charts on Assets and Debts (MA-446, `ARCHITECTURE.md` §8.3):** each screen
   leads with a chart a member can tap to see a part's value and open it; the Debts chart
   answers a tap too (Arun, 20 Dec 2026).
+- **Debts from the records (MA-447, `ARCHITECTURE.md` §8.3):** the Debts page and a loan's
+  sheet are served by the backend, as Assets is, and shown to every member, viewers included.
 - **Asset sheet glitches (MA-445, bug):** a collapsed one-valuation chart, a flat being built
   without its events, and overlapping chart labels.
 

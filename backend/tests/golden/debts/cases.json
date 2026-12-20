@@ -1,0 +1,443 @@
+[
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.household.GBP.json",
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.household.INR.json",
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.household.USD.json",
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.household.EUR.json",
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.akash.GBP.json",
+    "id": null,
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.akash.INR.json",
+    "id": null,
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.akash.USD.json",
+    "id": null,
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.akash.EUR.json",
+    "id": null,
+    "view": "akash"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.mashu.GBP.json",
+    "id": null,
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.mashu.INR.json",
+    "id": null,
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.mashu.USD.json",
+    "id": null,
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.mashu.EUR.json",
+    "id": null,
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.mani.GBP.json",
+    "id": null,
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.mani.INR.json",
+    "id": null,
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.mani.USD.json",
+    "id": null,
+    "view": "mani"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.akash.mani.EUR.json",
+    "id": null,
+    "view": "mani"
+  },
+  {
+    "asker": "mashu",
+    "currency": "GBP",
+    "doc": "debts",
+    "empty": false,
+    "file": "debts.mashu.household.GBP.json",
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "mashu",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.mashu.mortgage.GBP.json",
+    "id": "mortgage",
+    "view": null
+  },
+  {
+    "asker": "mashu",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.mashu.card.GBP.json",
+    "id": "card",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debts",
+    "empty": true,
+    "file": "debts.empty.json",
+    "id": null,
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.home_loan_1.GBP.json",
+    "id": "home_loan_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.home_loan_1.INR.json",
+    "id": "home_loan_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.home_loan_2.GBP.json",
+    "id": "home_loan_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.home_loan_2.INR.json",
+    "id": "home_loan_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.car_loan_1.GBP.json",
+    "id": "car_loan_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.car_loan_1.INR.json",
+    "id": "car_loan_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.bnpl_1.GBP.json",
+    "id": "bnpl_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.bnpl_1.INR.json",
+    "id": "bnpl_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.personal_loan_1.GBP.json",
+    "id": "personal_loan_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.personal_loan_1.INR.json",
+    "id": "personal_loan_1",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.personal_loan_2.GBP.json",
+    "id": "personal_loan_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.personal_loan_2.INR.json",
+    "id": "personal_loan_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.mortgage.GBP.json",
+    "id": "mortgage",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.mortgage.INR.json",
+    "id": "mortgage",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.car.GBP.json",
+    "id": "car",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.car.INR.json",
+    "id": "car",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.hdfc.GBP.json",
+    "id": "hdfc",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.hdfc.INR.json",
+    "id": "hdfc",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.card.GBP.json",
+    "id": "card",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.card.INR.json",
+    "id": "card",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.mortgage.USD.json",
+    "id": "mortgage",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.mortgage.EUR.json",
+    "id": "mortgage",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.hdfc.USD.json",
+    "id": "hdfc",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.hdfc.EUR.json",
+    "id": "hdfc",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.home_loan_2.USD.json",
+    "id": "home_loan_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.home_loan_2.EUR.json",
+    "id": "home_loan_2",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.card.USD.json",
+    "id": "card",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.akash.card.EUR.json",
+    "id": "card",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "doc": "debt",
+    "empty": false,
+    "file": "debt.missing.json",
+    "id": "no_such_record",
+    "view": null
+  }
+]

@@ -1,0 +1,80 @@
+{
+  "admin": true,
+  "ask": "Ask about Monzo Flex",
+  "chips": [
+    {
+      "icon": "calendar",
+      "text": "Ends Mar 2027",
+      "tone": "neutral"
+    }
+  ],
+  "id": "bnpl_1",
+  "kind": "debt",
+  "line": "£375 left to pay, £125 a month.",
+  "over": "Buy now, pay later · UK · Mashu’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next statement.",
+      "title": "One balance on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "fig": {
+            "amount": "125",
+            "currency": "GBP"
+          },
+          "id": "payment",
+          "label": "Payment",
+          "note": "a month · autopay"
+        },
+        {
+          "id": "ends",
+          "label": "Ends",
+          "note": "after 3 payments",
+          "text": "Mar 2027"
+        }
+      ],
+      "title": "The loan"
+    },
+    {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "chip": {
+            "text": "Next",
+            "tone": "info"
+          },
+          "fig": {
+            "amount": "125",
+            "currency": "GBP"
+          },
+          "icon": "calendar-clock",
+          "id": "next",
+          "note": "autopay",
+          "title": "Next: Fri 1 Jan"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A loan statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "Ends Mar 2027",
+  "title": "Monzo Flex",
+  "update": "Update Monzo Flex",
+  "value": {
+    "amount": "375",
+    "currency": "GBP"
+  },
+  "valueNote": "left to pay"
+}

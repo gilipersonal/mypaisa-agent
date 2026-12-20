@@ -191,6 +191,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/debts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Debts page: the loans and cards, what is coming up and how what is owed runs off, for a view and a currency */
+        get: operations["debts_v1_debts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debts/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One debt's sheet: a loan against its plan, or a card's statement, in a currency */
+        get: operations["debt_v1_debts__record_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -390,6 +424,46 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** BarYear */
+        BarYear: {
+            /** Ahead */
+            ahead: boolean;
+            /** Interest */
+            interest: number;
+            /** Label */
+            label: string;
+            /** Now */
+            now: boolean;
+            /** Principal */
+            principal: number;
+            /** Tick */
+            tick: boolean;
+        };
+        /** BarsSection */
+        BarsSection: {
+            /** Aside */
+            aside: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "bars";
+            /** Note */
+            note: string;
+            /** Stats */
+            stats: components["schemas"]["Stat"][];
+            /** Title */
+            title: string;
+            /** Years */
+            years: components["schemas"]["BarYear"][];
+        };
+        /** ByMember */
+        ByMember: {
+            /** Note */
+            note: string;
+            /** Rows */
+            rows: components["schemas"]["OweRow"][];
+        };
         /** CalloutSection */
         CalloutSection: {
             /**
@@ -416,6 +490,21 @@ export interface components {
              * @enum {string}
              */
             layout: "two" | "one";
+        };
+        /** CardSummary */
+        CardSummary: {
+            /** Aside */
+            aside: string;
+            /** Foot */
+            foot: string;
+            /** Lead */
+            lead: string;
+            /** Rows */
+            rows: components["schemas"]["DatedRow"][];
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
         };
         /** ChartDot */
         ChartDot: {
@@ -582,6 +671,141 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** DebtGroup */
+        DebtGroup: {
+            /** All */
+            all?: components["schemas"]["ShowAll"];
+            /** Count */
+            count: number;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "loans" | "cards";
+            /** Label */
+            label: string;
+            /** Line */
+            line: string;
+            /** Name */
+            name: string;
+            noun: components["schemas"]["KindNoun"];
+            /** Rest */
+            rest?: components["schemas"]["RowRest"];
+            /** Rows */
+            rows: components["schemas"]["DebtRow"][];
+            /** Share */
+            share: number;
+            /** Sharetext */
+            shareText: string;
+            /**
+             * Tone
+             * @constant
+             */
+            tone: "owed";
+            total: components["schemas"]["Fig"];
+        };
+        /** DebtRow */
+        DebtRow: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            fig: components["schemas"]["Fig"];
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Lead */
+            lead: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+            repaid?: components["schemas"]["Repaid"];
+        };
+        DebtSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["BarsSection"] | components["schemas"]["WhatIfsSection"] | components["schemas"]["EventsSection"] | components["schemas"]["FilesSection"];
+        /**
+         * DebtSheet
+         * @description One debt's sheet (GET /v1/debts/{record_id}). `missing` is present, and true, only for an id with no debt on
+         *     record: an asset's id, a deleted record's, or none at all.
+         */
+        DebtSheet: {
+            /** Admin */
+            admin: boolean;
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            /** Ask */
+            ask: string;
+            /** Chips */
+            chips: components["schemas"]["RecChip"][];
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "debt";
+            /** Line */
+            line?: string;
+            /** Lock */
+            lock?: string;
+            /**
+             * Missing
+             * @constant
+             */
+            missing?: true;
+            /** Over */
+            over: string;
+            /** Sections */
+            sections: components["schemas"]["DebtSection"][];
+            /** Sub */
+            sub: string;
+            /** Title */
+            title: string;
+            /** Update */
+            update: string;
+            value: components["schemas"]["Fig"];
+            /** Valueedit */
+            valueEdit?: components["schemas"]["RecordEdit"];
+            /** Valuenote */
+            valueNote?: string;
+        };
+        /**
+         * DebtsPage
+         * @description The Debts page (GET /v1/debts).
+         */
+        DebtsPage: {
+            /** Admin */
+            admin: boolean;
+            /** Comingup */
+            comingUp: components["schemas"]["DatedRow"][];
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "GBP" | "INR" | "USD" | "EUR";
+            /** Empty */
+            empty: boolean;
+            /**
+             * Few
+             * @constant
+             */
+            few?: true;
+            /** Groups */
+            groups: components["schemas"]["DebtGroup"][];
+            /** Head */
+            head: string;
+            summary: components["schemas"]["DebtsSummary"];
+        };
+        /** DebtsSummary */
+        DebtsSummary: {
+            /** Bymember */
+            byMember?: components["schemas"]["ByMember"];
+            /** Card */
+            card?: components["schemas"]["CardSummary"];
+            hero: components["schemas"]["SummaryHero"];
+            /** Joint */
+            joint?: components["schemas"]["JointLoan"];
+            runoff: components["schemas"]["RunoffChart"];
+        };
         /** DueItem */
         DueItem: {
             chip: components["schemas"]["Chip"];
@@ -743,6 +967,15 @@ export interface components {
             over: string;
             /** Rate */
             rate: string;
+        };
+        /** JointLoan */
+        JointLoan: {
+            /** Aside */
+            aside: string;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
         };
         /** KindBar */
         KindBar: {
@@ -1041,6 +1274,19 @@ export interface components {
             /** Views */
             views: components["schemas"]["ViewOption"][];
         };
+        /** OweRow */
+        OweRow: {
+            interest: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            month: components["schemas"]["Fig"];
+            owes: components["schemas"]["Fig"];
+            /**
+             * Total
+             * @constant
+             */
+            total?: true;
+        };
         /**
          * OwnOwe
          * @description What we own and owe (GET /v1/own-owe). `masked` as on the Overview.
@@ -1278,6 +1524,13 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** Repaid */
+        Repaid: {
+            /** Share */
+            share: number;
+            /** Text */
+            text: string;
+        };
         /**
          * RequestOptions
          * @description `PublicKeyCredentialRequestOptionsJSON` (§3.4 step 1): an empty `allowCredentials` asks for a discoverable
@@ -1341,6 +1594,31 @@ export interface components {
              * @enum {string}
              */
             kind: "rows";
+        };
+        /** RunoffChart */
+        RunoffChart: {
+            /** Aria */
+            aria: string;
+            /** Dots */
+            dots: components["schemas"]["ChartDot"][];
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "runoff";
+            /** Legend */
+            legend: components["schemas"]["LegendItem"][];
+            /** Scaleright */
+            scaleRight?: boolean;
+            /** Value */
+            value: [
+                number,
+                number
+            ][];
+            /** Xs */
+            xs: components["schemas"]["ChartTick"][];
+            /** Ys */
+            ys: components["schemas"]["ChartTick"][];
         };
         /** RunoffItem */
         RunoffItem: {
@@ -1569,6 +1847,35 @@ export interface components {
             id: string;
             /** Parts */
             parts: components["schemas"]["Part"][];
+            /** Title */
+            title: string;
+        };
+        /** WhatIf */
+        WhatIf: {
+            /** Icon */
+            icon: string;
+            /** Id */
+            id: string;
+            /** Note */
+            note: string;
+            /** Saves */
+            saves: string;
+            /** Title */
+            title: string;
+        };
+        /** WhatIfsSection */
+        WhatIfsSection: {
+            /** Aside */
+            aside: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "whatifs";
+            /** Note */
+            note: string;
+            /** Rows */
+            rows: components["schemas"]["WhatIf"][];
             /** Title */
             title: string;
         };
@@ -2323,6 +2630,117 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    debts_v1_debts_get: {
+        parameters: {
+            query?: {
+                /** @description `household`, or a member's id for their tab */
+                view?: string;
+                /** @description The currency every figure is shown in */
+                currency?: "GBP" | "INR" | "USD" | "EUR";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebtsPage"];
+                };
+            };
+            /** @description No member is signed in (unauthenticated) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The member is not one of the household's (not_a_member) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No rates are stored (no_rates), no settings are (no_settings), or a record cannot be read (record_unreadable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    debt_v1_debts__record_id__get: {
+        parameters: {
+            query?: {
+                /** @description The currency every figure is shown in */
+                currency?: "GBP" | "INR" | "USD" | "EUR";
+            };
+            header?: never;
+            path: {
+                /** @description The record's id */
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebtSheet"];
+                };
+            };
+            /** @description No member is signed in (unauthenticated) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The member is not one of the household's (not_a_member) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No rates are stored (no_rates), no settings are (no_settings), or a record cannot be read (record_unreadable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

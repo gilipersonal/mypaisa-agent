@@ -113,6 +113,8 @@ def test_a_router_importing_the_registry_breaks_the_composition_root_rule(tree: 
         ("api/schemas/wealth.py", "from mypaisa_agent.registry import serde"),
         ("api/routers/assets.py", "from mypaisa_agent.registry import records"),
         ("api/schemas/assets.py", "from mypaisa_agent.registry.records import DynamoRecords"),
+        ("api/routers/debts.py", "from mypaisa_agent.registry import records"),
+        ("api/schemas/debts.py", "from mypaisa_agent.registry.records import DynamoRecords"),
     ],
 )
 def test_only_the_container_imports_the_registry_in_the_api(tree: Path, planted: str, line: str) -> None:
@@ -139,9 +141,10 @@ def test_the_container_is_the_rules_only_exception() -> None:
     assert not rule.get("allow_indirect_imports", False)
 
 
-@pytest.mark.parametrize("planted", ["services/home.py", "services/assets.py"])
+@pytest.mark.parametrize("planted", ["services/home.py", "services/assets.py", "services/debts.py"])
 def test_a_service_importing_the_registry_breaks_the_adapter_rule(tree: Path, planted: str) -> None:
-    """MA-388 AC8, MA-217 AC10: Home's and Assets' services read through the ports, never the registry."""
+    """MA-388 AC8, MA-217 AC10, MA-447: Home's, Assets' and Debts' services read through the ports, never the
+    registry."""
     plant(tree / "src/mypaisa_agent" / planted, "from mypaisa_agent.registry import records")
     done = lint(tree)
     assert done.returncode == 1
@@ -162,6 +165,7 @@ def test_core_importing_the_registry_breaks_it_too(tree: Path) -> None:
         ("api/deps.py", "from botocore.config import Config"),
         ("api/app.py", "from mypy_boto3_dynamodb import DynamoDBClient"),
         ("api/routers/assets.py", "import boto3"),
+        ("api/routers/debts.py", "import boto3"),
     ],
 )
 def test_only_the_container_imports_boto3_in_the_api(tree: Path, planted: str, line: str) -> None:
@@ -180,7 +184,7 @@ def test_the_container_importing_boto3_keeps_the_api_aws_rule(tree: Path) -> Non
     assert not broken(done.stdout, API_AWS_RULE)
 
 
-@pytest.mark.parametrize("planted", ["services/health.py", "services/assets.py"])
+@pytest.mark.parametrize("planted", ["services/health.py", "services/assets.py", "services/debts.py"])
 def test_a_service_importing_boto3_breaks_the_aws_rule(tree: Path, planted: str) -> None:
     plant(tree / "src/mypaisa_agent" / planted, "import boto3")
     done = lint(tree)
@@ -232,6 +236,18 @@ def test_the_container_importing_the_gateways_stubs_keeps_the_api_aws_rule(tree:
 )
 def test_the_wealth_maths_importing_anything_but_the_domain_breaks_its_rule(tree: Path, line: str) -> None:
     plant(tree / "src/mypaisa_agent/wealth/valuation.py", line)
+    done = lint(tree)
+    assert done.returncode == 1
+    assert broken(done.stdout, WEALTH_RULE)
+
+
+@pytest.mark.parametrize("planted", ["wealth/loans.py", "wealth/debts.py", "wealth/debt_sheet.py"])
+def test_the_debts_maths_importing_its_service_breaks_the_wealth_rule(tree: Path, planted: str) -> None:
+    """MA-447: Debts' schedule and composers import only the domain (and the wealth maths), like Assets'."""
+    plant(
+        tree / "src/mypaisa_agent" / planted,
+        "from mypaisa_agent.services import debts\nfrom mypaisa_agent.core import errors",
+    )
     done = lint(tree)
     assert done.returncode == 1
     assert broken(done.stdout, WEALTH_RULE)

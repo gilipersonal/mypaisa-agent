@@ -293,6 +293,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-444 | A flat being built shows its valuation, with a Being built chip and its expected handover, instead of what is paid so far | In Progress | §8.3 | picked | Web v4 · A flat being built.dc.html: Browser · A flat being built · Option A · Light; Web v4 · A flat being built.dc.html: Browser · A flat being built, phone · Option A · Dark; Web v4 · A flat being built.dc.html: Browser · A flat being built, amounts hidden · Option A · Light; iPhone v4 · A flat being built.dc.html: iPhone · A flat being built · Option A · Light; iPhone v4 · A flat being built.dc.html: iPhone · A flat being built · Option A · Dark; iPhone v4 · A flat being built.dc.html: iPhone · A flat being built, amounts hidden · Option A · Dark |
 | MA-445 | An asset's sheet draws a collapsed chart for one valuation, leaves a flat being built without its events, and overlaps a chart's labels | In Progress | §8.3 | none |  |
 | MA-446 | Assets and Debts lead with interactive charts: tap a part to see its value, and the debts chart answers a tap | In Progress | §8.3 | todo |  |
+| MA-447 | Debts and one loan's sheet are served by the backend from the household's records, as Assets is | In Progress | §8.3 | none |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 

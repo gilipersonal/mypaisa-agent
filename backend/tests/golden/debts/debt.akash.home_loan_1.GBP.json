@@ -1,0 +1,73 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "23489",
+    "currency": "GBP"
+  },
+  "ask": "Ask about Home loan · SBI (Tattvam)",
+  "chips": [
+    {
+      "icon": "calendar",
+      "text": "Ends Jan 2030",
+      "tone": "neutral"
+    },
+    {
+      "icon": "circle-question-mark",
+      "text": "An estimate",
+      "tone": "pause"
+    }
+  ],
+  "id": "home_loan_1",
+  "kind": "debt",
+  "line": "₹25,88,000 left to pay. Floating, linked to the bank's lending rate. An estimate: the last statement, less the EMIs paid since.",
+  "over": "Home loan · India · Akash’s",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "A line needs two. The chart starts with the next statement.",
+      "title": "One balance on record"
+    },
+    {
+      "aside": "as recorded",
+      "cols": 3,
+      "kind": "stats",
+      "stats": [
+        {
+          "id": "ends",
+          "label": "Ends",
+          "note": "the planned payoff",
+          "text": "Jan 2030"
+        }
+      ],
+      "title": "The loan"
+    },
+    {
+      "aside": "1 event",
+      "kind": "events",
+      "rows": [
+        {
+          "icon": "calendar-range",
+          "id": "payoff",
+          "note": "what is left is cleared then; on the Projection as a milestone",
+          "text": "to come",
+          "title": "Planned payoff · Jan 2030"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A loan statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "On Flat, Tattvam · ends Jan 2030",
+  "title": "Home loan · SBI (Tattvam)",
+  "update": "Update Home loan · SBI (Tattvam)",
+  "value": {
+    "amount": "2588000",
+    "currency": "INR"
+  },
+  "valueNote": "left to pay"
+}
