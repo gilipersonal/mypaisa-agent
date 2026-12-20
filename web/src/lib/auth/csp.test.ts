@@ -3,22 +3,59 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ConfigEnv, Plugin, UserConfig } from 'vite';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CSP_DIRECTIVES, devHost } from '../../../vite.config.ts';
+import { CSP_DIRECTIVES, DOCUMENT_HOSTS, devHost } from '../../../vite.config.ts';
 
 describe('MA-426 AC4: the CSP names no Google host (auth-design §8.4)', () => {
 	it('MA-426 AC4: no Google anywhere in the policy: going to Google is a top-level navigation, which the CSP does not govern', () => {
 		expect(JSON.stringify(CSP_DIRECTIVES)).not.toMatch(/google/i);
 		expect(CSP_DIRECTIVES['script-src']).toEqual(['self']);
 		expect(CSP_DIRECTIVES['style-src']).toEqual(['self', 'unsafe-inline']);
-		expect(CSP_DIRECTIVES['connect-src']).toEqual(['self']);
+		expect(CSP_DIRECTIVES['connect-src']).toEqual(['self', ...DOCUMENT_HOSTS]);
 		expect(CSP_DIRECTIVES['frame-src']).toEqual(['none']);
 	});
 
-	it('MA-426 AC4: no host at all, in any directive: only keywords, and data: and blob: images', () => {
+	it('MA-426 AC4: no other host, in any directive: only keywords, data: and blob: images, and the documents bucket (MA-148)', () => {
 		const sources: string[] = Object.values(CSP_DIRECTIVES).flat();
 		const keywords = ['self', 'unsafe-inline', 'none'];
-		expect(sources.filter((v) => !keywords.includes(v))).toEqual(['data:', 'blob:']);
-		expect(CSP_DIRECTIVES['img-src']).toEqual(['self', 'data:', 'blob:']);
+		expect(sources.filter((v) => !keywords.includes(v) && !(DOCUMENT_HOSTS as readonly string[]).includes(v))).toEqual([
+			'data:',
+			'blob:'
+		]);
+		expect(CSP_DIRECTIVES['img-src']).toEqual(['self', 'data:', 'blob:', ...DOCUMENT_HOSTS]);
+	});
+});
+
+describe('MA-148 AC3: the CSP lets a kept file into the viewer, and nothing else new', () => {
+	it('MA-148 AC3: names exactly the documents bucket’s host in each place: the laptop’s file store, dev’s and prod’s S3 (global virtual-hosted, as the backend signs)', () => {
+		expect([...DOCUMENT_HOSTS]).toEqual([
+			'http://127.0.0.1:7070',
+			'https://mypaisa-dev-documents.s3.amazonaws.com',
+			'https://mypaisa-prod-documents.s3.amazonaws.com'
+		]);
+		// Exact hosts: no wildcard, no path, no other bucket or region.
+		for (const host of DOCUMENT_HOSTS) {
+			expect(host).not.toContain('*');
+			expect(new URL(host).pathname).toBe('/');
+			expect(new URL(host).origin).toBe(host);
+		}
+	});
+
+	it('MA-148 AC3: lets the bucket in for images (the photo) and fetches (pdf.js reads the PDF), and in no other directive', () => {
+		for (const [directive, sources] of Object.entries(CSP_DIRECTIVES)) {
+			const hosts = (sources as readonly string[]).filter((v) => (DOCUMENT_HOSTS as readonly string[]).includes(v));
+			expect(hosts, directive).toEqual(
+				directive === 'img-src' || directive === 'connect-src' ? [...DOCUMENT_HOSTS] : []
+			);
+		}
+	});
+
+	it('MA-148 AC3: pdf.js’s worker is the app’s own asset, nothing is framed, and no script runs from the bucket', () => {
+		expect(CSP_DIRECTIVES['worker-src']).toEqual(['self']);
+		expect(CSP_DIRECTIVES['frame-src']).toEqual(['none']);
+		expect(CSP_DIRECTIVES['script-src']).toEqual(['self']);
+		expect(CSP_DIRECTIVES['object-src']).toEqual(['none']);
+		expect(CSP_DIRECTIVES['default-src']).toEqual(['self']);
+		expect(JSON.stringify(CSP_DIRECTIVES)).not.toMatch(/wasm-unsafe-eval|unsafe-eval/);
 	});
 
 	it('MA-185 AC1: fonts stay the app’s own (MA-340), and no script runs inline', () => {

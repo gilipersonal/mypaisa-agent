@@ -1,7 +1,8 @@
 """MA-148 (docs/backend/files-design.md §1, §3): a kept file's domain. Its type is read from its bytes (JPEG, PNG, WebP,
 HEIC, PDF; HTML, SVG, zip, AVIF and text refused); its id comes from its sender and its SHA-256; its bytes' key is
 `<household>/<member>/<yyyy>/<mm>/<document_id>`; its name and caption are cleaned; a document holds at most 20 MB and
-its kind follows its type; who may open it is `can_open`. Every name here is made up."""
+its kind follows its type; who may open it is `can_open`; what opening answers (`OpenLink`) carries the viewer's
+fields within the document's own bounds. Every name here is made up."""
 
 import hashlib
 from datetime import UTC, datetime, timedelta, timezone
@@ -19,6 +20,7 @@ from mypaisa_agent.domain.documents import (
     DocumentKind,
     DocumentLink,
     Mime,
+    OpenLink,
     clean_caption,
     clean_name,
     document_id_for,
@@ -172,3 +174,27 @@ def test_ma148_who_opens_what(role: Role, own: bool, other: bool) -> None:  # no
     reader = Member(member_id="asha", role=role)
     assert can_open(reader, "asha") is own
     assert can_open(reader, "ravi") is other
+
+
+def test_ma148_an_opened_link_carries_the_viewers_fields_within_the_documents_bounds() -> None:
+    when = datetime(2026, 12, 20, 10, 30, tzinfo=UTC)
+    fields: dict[str, object] = {
+        "url": "https://files.example/x",
+        "expires_at": when + OPEN_FOR,
+        "name": "slip.png",
+        "mime": Mime.PNG,
+        "size": 1,
+        "sent_by_name": "asha",
+        "sent_at": when,
+    }
+    assert OpenLink.model_validate(fields).caption is None
+    assert OpenLink.model_validate(fields | {"size": MAX_BYTES, "caption": "c" * MAX_CAPTION}).size == MAX_BYTES
+    for bad in (
+        {"size": 0},
+        {"size": MAX_BYTES + 1},
+        {"sent_by_name": ""},
+        {"caption": ""},
+        {"sent_at": when.replace(tzinfo=None)},
+    ):
+        with pytest.raises(ValidationError):
+            OpenLink.model_validate(fields | bad)

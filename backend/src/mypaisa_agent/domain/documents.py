@@ -10,7 +10,8 @@ are kept under `<household>/<member>/<yyyy>/<mm>/<document_id>` (`s3_key_for`), 
 
 A `DocumentLink` ties one document to one record and copies the document's display fields, so a record's sheet lists
 its files in one read. An `OpenLink` is what opening a file answers: a link that works for `OPEN_FOR`, five minutes,
-with the file's name and type; it is never stored."""
+with what the app's viewer shows beside it (the file's name, type and size, who sent it by the name the household knows
+them by, when, and its caption); it is never stored."""
 
 import hashlib
 import unicodedata
@@ -188,10 +189,15 @@ class DocumentLink(DomainModel):
 
 
 class OpenLink(DomainModel):
-    """What opening a file answers: its link, which works until `expires_at`, and its name and type. Never stored,
-    never in an audit row."""
+    """What opening a file answers: its link, which works until `expires_at`, and what the viewer shows beside it: its
+    name, type and size in bytes, `sent_by_name` (the sender's display name, else their member id), when it was sent
+    and its caption. Never stored, never in an audit row."""
 
     url: str = Field(min_length=1)
     expires_at: Instant
     name: str
     mime: Mime
+    size: int = Field(ge=1, le=MAX_BYTES)
+    sent_by_name: str = Field(min_length=1)
+    sent_at: Instant
+    caption: str | None = Field(default=None, min_length=1, max_length=MAX_CAPTION)

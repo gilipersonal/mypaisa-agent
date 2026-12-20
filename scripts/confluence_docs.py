@@ -140,6 +140,7 @@ AREAS = [
       "Web v4 · Assets and debts 1a.dc.html", "Web v4 · Privacy on.dc.html",
       "Web v5 · Lists 1a.dc.html", "iPhone v5 · Lists 1a.dc.html",
       "Web v4 · A flat being built.dc.html", "iPhone v4 · A flat being built.dc.html",
+      "Web v4 · A file opened.dc.html", "iPhone v4 · A file opened.dc.html", "iPad v4 · A file opened.dc.html",
       "Web v4 · Assets and debts charts.dc.html", "iPhone v4 · Assets and debts charts.dc.html"]),
     ("budget", "Budget and statements",
      "Each member's income, a plan per category, plan against actual, statements read and categorised, and the month closed on the 1st.",

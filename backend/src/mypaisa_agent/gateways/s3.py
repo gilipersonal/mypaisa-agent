@@ -7,7 +7,8 @@ takes them, and `IfNoneMatch="*"`, so nothing already under the key is overwritt
 out of reach, a missing bucket, a refused call or throttling is a `FileStoreUnavailableError`, never a fallback.
 
 `link` signs a presigned GET with no call to S3: five minutes, the file's type, `inline` for an image or a PDF (else
-`attachment`) with its name, and `no-store`. It is signed by `signer`, a client for the host the browser reaches: on
+`attachment`) with its name, and `no-store`; a download's link (`attachment=True`) is always `attachment`, so the
+browser saves the file under its name. It is signed by `signer`, a client for the host the browser reaches: on
 the laptop the stand-in's loopback address (a signature covers its host), deployed the same client as `put`'s.
 
 There is no delete, on purpose: nothing kept is ever removed (§4.6). botocore's loggers are held at WARNING
@@ -72,10 +73,11 @@ def checksum_of(sha256_hex: str) -> str:
     return base64.b64encode(bytes.fromhex(sha256_hex)).decode()
 
 
-def disposition(name: str, mime: Mime) -> str:
-    """`inline` for a type the browser shows, else `attachment`, with the file's name: an ASCII stand-in in `filename`
-    and the name itself, UTF-8 and percent-encoded, in `filename*` (RFC 6266)."""
-    how = "inline" if mime in INLINE else "attachment"
+def disposition(name: str, mime: Mime, *, attachment: bool = False) -> str:
+    """`inline` for a type the browser shows, else `attachment`, and always `attachment` for a download, with the
+    file's name: an ASCII stand-in in `filename` and the name itself, UTF-8 and percent-encoded, in `filename*`
+    (RFC 6266)."""
+    how = "inline" if mime in INLINE and not attachment else "attachment"
     plain = "".join(c if ord(c) in _ASCII_SHOWN and c not in '"\\' else "_" for c in name)
     return f"{how}; filename=\"{plain}\"; filename*=UTF-8''{quote(name, safe='')}"
 
@@ -135,7 +137,7 @@ class S3FileStore:
         if head.get("ChecksumSHA256") != checksum:
             raise ConflictError(KEPT_OTHERWISE)
 
-    async def link(self, key: str, *, name: str, mime: Mime, expires_in: timedelta) -> str:
+    async def link(self, key: str, *, name: str, mime: Mime, expires_in: timedelta, attachment: bool = False) -> str:
         seconds = int(expires_in.total_seconds())
         if seconds <= 0:
             msg = "a link works for a while: expires_in is at least a second"
@@ -144,7 +146,7 @@ class S3FileStore:
             "Bucket": self._bucket,
             "Key": key,
             "ResponseContentType": mime.value,
-            "ResponseContentDisposition": disposition(name, mime),
+            "ResponseContentDisposition": disposition(name, mime, attachment=attachment),
             "ResponseCacheControl": NO_STORE,
         }
         try:

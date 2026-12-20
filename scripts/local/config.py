@@ -50,6 +50,20 @@ STUB_ORIGIN = "http://localhost:5173"
 # Cognito mode's page and passkey relying party (§6.3, OQ-3): the laptop's own HTTPS host, served on 443.
 LAPTOP_HOST = "local.dashboard-dev.mypaisapp.com"
 LAPTOP_ORIGIN = f"https://{LAPTOP_HOST}"
+# The documents bucket's one CORS rule (MA-148, docs/design/reviews/MA-148/decision.md, option A): the web app's viewer
+# reads a kept file with pdf.js from its page, through the presigned link, so GET and HEAD from the laptop's two pages
+# alone, with Range asked and the headers pdf.js reads exposed. No other bucket has a rule.
+DOCUMENTS_CORS_ORIGINS = (LAPTOP_ORIGIN, STUB_ORIGIN)
+DOCUMENTS_CORS_METHODS = ("GET", "HEAD")
+DOCUMENTS_CORS_ALLOWED_HEADERS = ("Range",)
+DOCUMENTS_CORS_EXPOSE_HEADERS = (
+    "Content-Type",
+    "Content-Length",
+    "Content-Disposition",
+    "Accept-Ranges",
+    "Content-Range",
+)
+DOCUMENTS_CORS_MAX_AGE_S = 300
 # The laptop's pool, mypaisa-local-users (infra/modules/mypaisa/cognito.tf, MA-109): its public ids, which dev's
 # Terraform output `cognito_pools` gives once the release has applied it, and the dev Google web client's id (MA-143,
 # the owner's to make). Public, so they live in reviewed code (OQ-5). Until each is set here, Cognito mode refuses to

@@ -2,8 +2,9 @@
 # pyright: basic, reportTypedDictNotRequiredAccess=false
 """`stack.sh check` (MA-387): every service of compose.yaml answers on 127.0.0.1, and the api has made the table, the
 queues and the buckets. It makes and changes nothing itself: the table, buckets and queues are looked up, never made,
-and a missing one is a FAIL. It touches household-v5's database twice: one scratch key it writes, reads back and
-deletes, and one chat turn on viewer_guest's stream (the scripted reply the journey reads back)."""
+and a missing one is a FAIL, as is a documents bucket without the viewer's CORS rule (MA-148). It touches household-v5's
+database twice: one scratch key it writes, reads back and deletes, and one chat turn on viewer_guest's stream (the
+scripted reply the journey reads back)."""
 
 import json
 import subprocess
@@ -11,6 +12,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import httpx
 from botocore.exceptions import BotoCoreError, ClientError
@@ -18,6 +20,9 @@ from botocore.exceptions import BotoCoreError, ClientError
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from local import aws, config
+
+if TYPE_CHECKING:
+    from mypy_boto3_s3 import S3Client
 
 HOST = f"http://{config.HOST}"
 COMPOSE = Path(__file__).resolve().parent / "compose.yaml"
@@ -135,6 +140,59 @@ def check_aws(report: Report, dynamodb) -> None:  # noqa: ANN001 - boto3's clien
             report.ok(name, passed=True)
 
 
+def check_cors(report: Report, s3: S3Client) -> None:
+    """The documents bucket carries exactly the viewer's CORS rule (MA-148, aws.py's ensure_cors), and no other
+    bucket has one."""
+    name = f"s3: {config.BUCKET} has the viewer's CORS rule"
+    got = report.read(name, lambda: s3.get_bucket_cors(Bucket=config.BUCKET)["CORSRules"])
+    if got is not None:
+        want = aws.documents_cors()["CORSRules"]
+        report.ok(name, got == want, f"{got} is not {want}")
+    for bucket in config.BUCKETS:
+        if bucket == config.BUCKET:
+            continue
+        name = f"s3: {bucket} has no CORS rule"
+        try:
+            s3.get_bucket_cors(Bucket=bucket)
+            report.ok(name, passed=False, detail="it has one")
+        except ClientError as e:
+            code = e.response.get("Error", {}).get("Code", type(e).__name__)
+            report.ok(name, code == "NoSuchCORSConfiguration", code)
+        except BotoCoreError as e:
+            report.ok(name, passed=False, detail=type(e).__name__)
+
+
+CORS_REFUSED_ORIGIN = "https://not-mypaisa.example"
+
+
+def preflight(http: httpx.Client, origin: str) -> httpx.Response:
+    """A browser's preflight for the viewer's ranged GET of a file in the documents bucket. The object need not exist:
+    S3 answers a preflight from the bucket's CORS rule alone."""
+    return http.options(
+        f"{HOST}:{config.S3_PORT}/{config.BUCKET}/stack-check.pdf",
+        headers={"Origin": origin, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "range"},
+    )
+
+
+def check_preflight(report: Report, http: httpx.Client) -> None:
+    """versitygw answers the viewer's preflight from each of the laptop's two pages, and no other page."""
+    for origin in config.DOCUMENTS_CORS_ORIGINS:
+        name = f"s3: a preflight from {origin} is allowed"
+        try:
+            got = preflight(http, origin)
+            allowed = got.headers.get("access-control-allow-origin")
+            report.ok(name, got.status_code == 200 and allowed == origin, f"{got.status_code}, allows {allowed}")  # noqa: PLR2004
+        except httpx.HTTPError as e:
+            report.ok(name, passed=False, detail=type(e).__name__)
+    name = f"s3: a preflight from {CORS_REFUSED_ORIGIN} is refused"
+    try:
+        got = preflight(http, CORS_REFUSED_ORIGIN)
+        allowed = got.headers.get("access-control-allow-origin")
+        report.ok(name, got.status_code != 200 and allowed is None, f"{got.status_code}, allows {allowed}")  # noqa: PLR2004
+    except httpx.HTTPError as e:
+        report.ok(name, passed=False, detail=type(e).__name__)
+
+
 def check_journey(report: Report, http: httpx.Client, dynamodb) -> None:  # noqa: ANN001 - boto3's client
     name = "api: the scripted journey (sign in, send, the reply streamed back)"
     try:
@@ -175,6 +233,8 @@ def check() -> list[str]:
         report.get(http, "api: /v1/health", f"{HOST}:8787/v1/health")
         report.get(http, "jaeger: its UI", f"{HOST}:16686/")
         report.get(http, "prices: WireMock answers", f"{HOST}:8089/ping")
+        check_cors(report, aws.client("s3", f"{HOST}:{config.S3_PORT}"))
+        check_preflight(report, http)
         check_journey(report, http, dynamodb)
         check_otel(report, http)
         check_stream_image(report, http)

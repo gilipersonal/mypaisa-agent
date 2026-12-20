@@ -31,7 +31,11 @@ const LINK = {
 	url: 'https://files.test/h/m/2026/12/doc1?X-Amz-Signature=s',
 	expiresAt: '2026-12-21T10:05:00Z',
 	name: 'deposit-slip.jpg',
-	mime: 'image/jpeg'
+	mime: 'image/jpeg',
+	size: 1_200_000,
+	sentBy: 'Akash',
+	sentAt: '2026-12-20T18:42:00Z',
+	caption: 'the deposit receipt'
 };
 
 describe('MA-148 AC3: opening a kept file over the api (files-design §4)', () => {
@@ -46,6 +50,16 @@ describe('MA-148 AC3: opening a kept file over the api (files-design §4)', () =
 				type: 'application/json',
 				same: true
 			}
+		]);
+	});
+
+	it('MA-148 AC3: Download posts {"from": "download"} to the same route, so every download is an opening of its own', async () => {
+		const { client, sent } = api(undefined, json(200, LINK), json(200, LINK));
+		await openDocument(client, 'doc1', 'download');
+		await openDocument(client, 'doc1', 'download');
+		expect(sent.map((s) => [s.method, s.path, s.body])).toEqual([
+			['POST', '/v1/documents/doc1/open', { from: 'download' }],
+			['POST', '/v1/documents/doc1/open', { from: 'download' }]
 		]);
 	});
 

@@ -3,8 +3,8 @@
 `put` writes once, with S3 checking the SHA-256: the same bytes again is no fault (a retry, and the owner's files after
 `stack.sh reset --owner`), other bytes under the key a `ConflictError`, bytes that do not match their SHA-256 refused by
 S3; a missing bucket or a store out of reach is a `FileStoreUnavailableError`. `link` signs a presigned GET with no call
-to S3: five minutes, the type, `inline` with the name, `no-store`, signed for the signer's host (the laptop's loopback
-address). There is no delete. The files here are made up."""
+to S3: five minutes, the type, `inline` with the name (`attachment` for a download, whatever the type), `no-store`,
+signed for the signer's host (the laptop's loopback address). There is no delete. The files here are made up."""
 
 import base64
 import hashlib
@@ -131,6 +131,17 @@ async def test_ma148_the_link_opens_inline_for_five_minutes_never_cached(s3: S3C
     assert urlsplit(link).path.endswith(KEY)
 
 
+@pytest.mark.parametrize(("name", "mime"), [("slip.png", Mime.PNG), ("slip.pdf", Mime.PDF)])
+async def test_ma148_a_downloads_link_saves_the_file_under_its_name(s3: S3Client, name: str, mime: Mime) -> None:
+    store = S3FileStore(s3, BUCKET)
+    link = await store.link(KEY, name=name, mime=mime, expires_in=timedelta(minutes=5), attachment=True)
+    query = parse_qs(urlsplit(link).query)
+    assert query["response-content-disposition"] == [f"attachment; filename=\"{name}\"; filename*=UTF-8''{name}"]
+    assert query["response-content-type"] == [mime.value]
+    assert query["response-cache-control"] == ["no-store"]
+    assert query["X-Amz-Expires"] == ["300"]
+
+
 async def test_ma148_the_link_is_signed_for_the_browsers_host() -> None:
     """On the laptop the api writes to the compose host and signs for loopback: a signature covers its host."""
     local = Config(signature_version="s3v4", s3={"addressing_style": "path"})
@@ -153,6 +164,12 @@ def test_ma148_a_names_disposition_is_safe_and_keeps_the_name() -> None:
     shown = disposition('ra"vi\\s slip ₹.pdf', Mime.PDF)
     assert shown.startswith('inline; filename="ra_vi_s slip _.pdf"; ')
     assert shown.endswith("filename*=UTF-8''ra%22vi%5Cs%20slip%20%E2%82%B9.pdf")
+
+
+def test_ma148_a_downloads_disposition_is_an_attachment_with_the_same_safe_name() -> None:
+    shown = disposition('ra"vi\\s slip ₹.pdf', Mime.PDF, attachment=True)
+    assert shown == "attachment; filename=\"ra_vi_s slip _.pdf\"; filename*=UTF-8''ra%22vi%5Cs%20slip%20%E2%82%B9.pdf"
+    assert disposition("slip.png", Mime.PNG).startswith("inline; ")
 
 
 def test_ma148_a_checksum_is_the_raw_digest_in_base64() -> None:

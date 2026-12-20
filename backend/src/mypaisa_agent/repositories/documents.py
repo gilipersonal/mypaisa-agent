@@ -30,7 +30,7 @@ class FileStore(Protocol):
         a `ConflictError`. A store that cannot be reached, or refuses, is a `FileStoreUnavailableError`."""
         ...
 
-    async def link(self, key: str, *, name: str, mime: Mime, expires_in: timedelta) -> str:
+    async def link(self, key: str, *, name: str, mime: Mime, expires_in: timedelta, attachment: bool = False) -> str:
         """A link that opens the file under `key` for `expires_in`, as `mime`, named `name`, never cached; signed
-        here, with no call to the store."""
+        here, with no call to the store. `attachment` saves the file under `name` whatever its type (a download)."""
         ...

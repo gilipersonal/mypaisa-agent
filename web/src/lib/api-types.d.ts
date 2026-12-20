@@ -234,7 +234,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Open a kept file: its audit row is written, then a link that works for five minutes */
+        /** Open a kept file, to show or to download: its audit row is written, then a link that works for five minutes, with what the viewer shows beside it */
         post: operations["open_document_v1_documents__document_id__open_post"];
         delete?: never;
         options?: never;
@@ -1310,21 +1310,26 @@ export interface components {
         };
         /**
          * OpenIn
-         * @description Where the file is opened from: a record's sheet (the Audit screen's Files view is MA-149's). A field it does
-         *     not know is refused.
+         * @description How the file is opened: `sheet`, shown in the viewer over a record's sheet (inline for a photo or a PDF), or
+         *     `download`, saved from there under its name (the Audit screen's Files view is MA-149's). A field it does not know
+         *     is refused.
          */
         OpenIn: {
             /**
              * From
-             * @constant
+             * @enum {string}
              */
-            from: "sheet";
+            from: "sheet" | "download";
         };
         /**
          * OpenOut
-         * @description The file's link, which works until `expiresAt` (five minutes), and its name and type.
+         * @description The file's link, which works until `expiresAt` (five minutes), and what the viewer shows beside it: its name,
+         *     type and size in bytes, `sentBy` (the sender's display name, else their member id), `sentAt` and its caption
+         *     (null when it has none).
          */
         OpenOut: {
+            /** Caption */
+            caption: string | null;
             /**
              * Expiresat
              * Format: date-time
@@ -1333,6 +1338,15 @@ export interface components {
             mime: components["schemas"]["MimeOut"];
             /** Name */
             name: string;
+            /**
+             * Sentat
+             * Format: date-time
+             */
+            sentAt: string;
+            /** Sentby */
+            sentBy: string;
+            /** Size */
+            size: number;
             /** Url */
             url: string;
         };

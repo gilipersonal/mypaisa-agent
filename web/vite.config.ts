@@ -8,18 +8,32 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { localFigures } from './local-figures.ts';
 
+/** The documents bucket's host in each place a kept file is opened from (MA-148, the pick A): the viewer shows the photo
+ * with an <img> and pdf.js fetches the PDF, from the five-minute link the api answers, so `img-src` and `connect-src`
+ * name these and nothing else; nothing is framed. On AWS the backend's S3 client signs links on the bucket's global
+ * virtual-hosted host (`<bucket>.s3.amazonaws.com`); on the laptop the loopback file store (versitygw) answers. One build serves every place: CI builds the web app once and the release
+ * publishes that same build to dev and then prod, and `pnpm preview` serves a build on the laptop for e2e and QA, so the
+ * build cannot know which host it is for, and names the three, each exact (no wildcard, no other bucket). */
+export const DOCUMENT_HOSTS = [
+	'http://127.0.0.1:7070',
+	'https://mypaisa-dev-documents.s3.amazonaws.com',
+	'https://mypaisa-prod-documents.s3.amazonaws.com'
+] as const;
+
 /** The page's CSP, SvelteKit's, with the hashes of its own inline scripts added in the build. The api is same-origin
  * (auth-design §1.3, OQ-2), so `self` is every call. It names no Google host (MA-426): Google's sign-in is MyPaisa's own
  * button and a top-level navigation to Google's page and back, which the CSP does not govern, so no Google script,
- * frame, call or stylesheet is let in, and the page frames nothing. Fonts stay the app's own (MA-340). */
+ * frame, call or stylesheet is let in, and the page frames nothing. Fonts stay the app's own (MA-340). The one host it
+ * names is a kept file's, the documents bucket's, for images and fetches (DOCUMENT_HOSTS, MA-148); pdf.js's worker is
+ * the app's own asset (`worker-src 'self'`). */
 export const CSP_DIRECTIVES = {
 	'default-src': ['self'],
 	'script-src': ['self'],
 	// The fonts are served from the app's own origin (MA-340): no font or stylesheet host but self.
 	'style-src': ['self', 'unsafe-inline'],
 	'font-src': ['self'],
-	'img-src': ['self', 'data:', 'blob:'],
-	'connect-src': ['self'],
+	'img-src': ['self', 'data:', 'blob:', ...DOCUMENT_HOSTS],
+	'connect-src': ['self', ...DOCUMENT_HOSTS],
 	'frame-src': ['none'],
 	'manifest-src': ['self'],
 	'worker-src': ['self'],

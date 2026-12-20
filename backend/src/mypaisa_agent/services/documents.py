@@ -11,7 +11,10 @@ the rows failed puts the same bytes under the same key (in the same month), whic
 **Open** (`DocumentService.open`): who asks must be a member (else `NotAMemberError`); a viewer opens nothing (403
 `not_for_viewers`); a file that is not kept, or that `domain/access.py`'s `can_open` keeps from the reader, is 404
 `file_not_found`, so its existence is never confirmed; with no file store set up here, 503 `files_unavailable`. Then
-the opening's audit row is written, and only after it the link is signed, for five minutes (`OPEN_FOR`).
+the opening's audit row is written, and only after it the link is signed, for five minutes (`OPEN_FOR`). It answers
+what the app's viewer shows beside the file: its name, type, size, caption, when it was sent, and who sent it by their
+display name, else their member id. Opened `via` the sheet, an image or a PDF is shown inline; downloaded
+(`OpenVia.DOWNLOAD`), the same checks and its own audit row, its link always saves the file under its name.
 
 **The sheet** (`DocumentService.visible`): the record's files the reader may open, for the Assets sheet's Files
 section (`services/assets.py`); one the reader may not open is not listed."""
@@ -153,7 +156,8 @@ class DocumentService:
         return tuple(link for link in links if can_open(reader, link.sent_by))
 
     async def open(self, who: Principal, document_id: str, via: OpenVia) -> OpenLink:
-        """Open a kept file: the checks in the module's order, the opening's audit row, then a five-minute link."""
+        """Open a kept file: the checks in the module's order, the opening's audit row, then a five-minute link, saved
+        as an attachment when `via` is a download."""
         member = await self._reader(who)
         if member.role is Role.VIEWER:
             msg = "A viewer opens no file."
@@ -162,7 +166,29 @@ class DocumentService:
         if document is None or not can_open(member, document.sent_by):
             raise FileNotFoundForReaderError(NOT_KEPT)
         files = self._store()
+        sender = await self._sender_name(who.portfolio_id, member, document.sent_by)
         expires_at: datetime = self._clock.now() + OPEN_FOR
         await self._writes.record_opening(who, document, via=via, expires_at=expires_at)
-        url = await files.link(document.s3_key, name=document.original_name, mime=document.mime, expires_in=OPEN_FOR)
-        return OpenLink(url=url, expires_at=expires_at, name=document.original_name, mime=document.mime)
+        url = await files.link(
+            document.s3_key,
+            name=document.original_name,
+            mime=document.mime,
+            expires_in=OPEN_FOR,
+            attachment=via is OpenVia.DOWNLOAD,
+        )
+        return OpenLink(
+            url=url,
+            expires_at=expires_at,
+            name=document.original_name,
+            mime=document.mime,
+            size=document.size,
+            sent_by_name=sender,
+            sent_at=document.sent_at,
+            caption=document.caption,
+        )
+
+    async def _sender_name(self, portfolio_id: str, reader: Member, sent_by: str) -> str:
+        """The name the household knows a file's sender by: their display name, else their member id (also when they
+        are no longer among the household's members)."""
+        sender = reader if reader.member_id == sent_by else await self._members.get(portfolio_id, sent_by)
+        return sender.display_name if sender is not None and sender.display_name else sent_by

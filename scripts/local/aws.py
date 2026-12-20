@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from moto.server import ThreadedMotoServer
     from mypy_boto3_dynamodb import DynamoDBClient
     from mypy_boto3_s3 import S3Client
+    from mypy_boto3_s3.type_defs import CORSConfigurationTypeDef
     from mypy_boto3_sqs import SQSClient
 
 
@@ -125,6 +126,29 @@ def ensure_bucket(s3: S3Client, bucket: str = config.BUCKET) -> None:
             raise
 
 
+def documents_cors() -> CORSConfigurationTypeDef:
+    """The documents bucket's one CORS rule (config.DOCUMENTS_CORS_*, MA-148): the web app's viewer reads a kept file
+    through its presigned link from the laptop's two pages alone, GET and HEAD, asking for a Range."""
+    return {
+        "CORSRules": [
+            {
+                "AllowedOrigins": list(config.DOCUMENTS_CORS_ORIGINS),
+                "AllowedMethods": list(config.DOCUMENTS_CORS_METHODS),
+                "AllowedHeaders": list(config.DOCUMENTS_CORS_ALLOWED_HEADERS),
+                "ExposeHeaders": list(config.DOCUMENTS_CORS_EXPOSE_HEADERS),
+                "MaxAgeSeconds": config.DOCUMENTS_CORS_MAX_AGE_S,
+            }
+        ]
+    }
+
+
+def ensure_cors(s3: S3Client, bucket: str = config.BUCKET) -> None:
+    """Puts the documents bucket's CORS rule on every start. S3 (versitygw, moto) replaces a bucket's whole CORS
+    configuration on each put, so a rule changed here reaches a bucket kept in a volume, and a second start leaves one
+    rule. A refusal is raised: the viewer cannot open a file without it."""
+    s3.put_bucket_cors(Bucket=bucket, CORSConfiguration=documents_cors())
+
+
 def ensure_queue(sqs: SQSClient, name: str, attributes: dict[str, str]) -> str:
     """A queue's url, made only if missing: ElasticMQ's own config already declares the queues and their dead-letter
     queues (compose.yaml), so in Docker this only looks them up."""
@@ -138,13 +162,15 @@ def ensure_queue(sqs: SQSClient, name: str, attributes: dict[str, str]) -> str:
 
 def connect_services(endpoints: Endpoints) -> Stack:
     """Clients for each stand-in, and the table, buckets and queues the real stack has, under `mypaisa-local-` names:
-    all four of Terraform's buckets (config.BUCKETS), the documents one being config.BUCKET."""
+    all four of Terraform's buckets (config.BUCKETS), the documents one being config.BUCKET, which alone gets the
+    viewer's CORS rule (ensure_cors)."""
     dynamodb = client("dynamodb", endpoints.dynamodb)
     sqs = client("sqs", endpoints.sqs)
     s3 = client("s3", endpoints.s3)
     ensure_table(dynamodb)
     for bucket in config.BUCKETS:
         ensure_bucket(s3, bucket)
+    ensure_cors(s3, config.BUCKET)
     return Stack(
         endpoint=endpoints.dynamodb,
         dynamodb=dynamodb,

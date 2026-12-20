@@ -19,8 +19,10 @@ public key.
 
 A kept file's rows (MA-148, docs/backend/files-design.md §3): `entity: document` with the document's id. Keeping it is
 `create`, holding the document's fields and the record it is kept with; keeping it with another record is `link`;
-opening it is `open`, `via: sheet` (`OpenVia`), holding when its link expires. A row never holds the file's bytes or
-its link. `OpenVia` is its own enum, as `AuthVia` is: opening a file is no source of a record's event."""
+opening it is `open`, holding when its link expires, `via: sheet` (`OpenVia`) when it is shown in the app's viewer
+and `via: download` when it is saved from there, a second opening of its own (MA-148, decision.md, the pick). A row
+never holds the file's bytes or its link. `OpenVia` is its own enum, as `AuthVia` is: opening a file is no source of a
+record's event."""
 
 from enum import StrEnum
 
@@ -52,9 +54,11 @@ class AuthVia(StrEnum):
 
 
 class OpenVia(StrEnum):
-    """Where a member opened a kept file from (MA-148): a record's sheet. The Audit screen's Files view is MA-149's."""
+    """How a member opened a kept file (MA-148): shown in the viewer over a record's sheet, or downloaded from there,
+    each its own opening and its own row. The Audit screen's Files view is MA-149's."""
 
     SHEET = "sheet"
+    DOWNLOAD = "download"
 
 
 # a record's source for a change to the records; how they came for sign-in; where a file was opened from

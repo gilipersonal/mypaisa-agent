@@ -1,21 +1,21 @@
 /** Opening a kept file (MA-148; docs/backend/files-design.md §4): `POST /v1/documents/{document_id}/open` with
- * `{"from": "sheet"}`. The api writes the opening's audit row first, then answers a link to the file that works for five
- * minutes. It is a POST, not a GET, so it carries the Origin and JSON checks every write has, and the link never sits in
- * the browser's history (decision 9). A refusal is an `ApiError`: 403 for a viewer, 404 `no_such_file` for a file the
+ * `{"from": "sheet"}` to show it in the viewer over the sheet, or `{"from": "download"}` to save it (decision.md, the
+ * pick: A). The api writes the opening's audit row first, then answers a link to the file that works for five minutes,
+ * and what the viewer shows beside it; so every download is an opening of its own. It is a POST, not a GET, so it
+ * carries the Origin and JSON checks every write has, and the link never sits in the browser's history (decision 9). A refusal is an `ApiError`: 403 for a viewer, 404 `no_such_file` for a file the
  * reader may not open (its existence is not confirmed), 503 `files_unavailable` when no file store is set up.
  * Shared by both doors (lesson 48): no Svelte, no Svelte Query, no `import.meta.env`. */
+import type { components } from '#lib/api-types.d.ts';
 import { ApiError, toApiError, type ApiClient } from './client.ts';
 
-/** The answer: a link that works for five minutes, when it stops working, and the file's name and type. */
-export interface OpenLink {
-	url: string;
-	expiresAt: string;
-	name: string;
-	mime: string;
-}
+/** The answer, as the api's OpenOut: a link that works for five minutes, when it stops working, and what the viewer
+ * shows beside the file: its name, type and size in bytes, who sent it (a display name) and when, and its caption (null
+ * when it has none). */
+export type OpenLink = components['schemas']['OpenOut'];
 
-/** Where the opening was asked from; the sheet's Open is the only one so far (the Audit screen's comes with MA-149). */
-export type OpenFrom = 'sheet';
+/** How the file is opened, as the api's OpenIn: shown in the viewer over a record's sheet, or saved from there (an
+ * attachment). The Audit screen's comes with MA-149. */
+export type OpenFrom = components['schemas']['OpenIn']['from'];
 
 /** Asks the api to open the file: the opening is logged, then the link comes back. */
 export async function openDocument(api: ApiClient, documentId: string, from: OpenFrom = 'sheet'): Promise<OpenLink> {

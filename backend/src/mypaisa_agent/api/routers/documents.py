@@ -1,6 +1,7 @@
 """Opening a kept file (MA-148, docs/backend/files-design.md §4). The route takes who is asking (`CurrentMember`),
 parses its body and calls one service, `services/documents.py`'s `DocumentService.open`, which writes the opening's
-audit row before it signs the link. Every POST passes `api/origin.py`'s exact-Origin and JSON checks first."""
+audit row before it signs the link: shown in the viewer (`from: sheet`) or saved (`from: download`), each its own
+opening. Every POST passes `api/origin.py`'s exact-Origin and JSON checks first."""
 
 from typing import Annotated, Any
 
@@ -32,7 +33,8 @@ ANSWERS: dict[int | str, dict[str, Any]] = {
 
 @router.post(
     "/documents/{document_id}/open",
-    summary="Open a kept file: its audit row is written, then a link that works for five minutes",
+    summary="Open a kept file, to show or to download: its audit row is written, then a link that works for five "
+    "minutes, with what the viewer shows beside it",
     responses=ANSWERS,
 )
 async def open_document(

@@ -20,7 +20,8 @@ it. The Audit screen's Files view is MA-149; the chat's upload is MA-37. Example
 
 - The unit of work (`registry/uow.py`) writes exactly one audit row per transaction and refuses a commit without it;
   events and audit rows already carry `document_id` (`services/records.py`, `domain/audit.py`).
-- No S3 code in `backend/src`; the api Lambda has no S3 grant; the laptop's S3 stand-in is a moto server whose data
+- Before MA-148: no S3 code in `backend/src`; the api Lambda had no S3 grant (it now reads its own documents bucket on
+  dev, decision 7); the laptop's S3 stand-in was a moto server whose data
   is lost when its container stops (`scripts/local/compose.yaml`).
 - Terraform's `mypaisa-<env>-documents` bucket exists: private, encrypted, TLS only, no lifecycle rule, prod
   versioned and protected (`infra/modules/mypaisa/s3.tf`).
@@ -68,7 +69,9 @@ lint-imports contracts gain one allowed import each, proved by planted imports.
 ## 4. The API
 
 - `GET /v1/assets/{record_id}`: unchanged, except each file row carries its `id`.
-- `POST /v1/documents/{document_id}/open`, body `{"from": "sheet"}`: 200 `{url, expiresAt, name, mime}`; 403 for a
+- `POST /v1/documents/{document_id}/open`, body `{"from": "sheet" | "download"}`: 200 `{url, expiresAt, name, mime,
+  size, sentBy, sentAt, caption}`, which the in-app viewer (option A, `docs/design/reviews/MA-148/`) shows; `download`
+  is its own logged opening (audit `via: download`) whose link is always an attachment; 403 for a
   viewer, 404 for a file the reader may not open, 503 when no file store is set up. A POST, not a GET, because
   opening writes an audit row: it gets the Origin and JSON checks every write has, and the link never sits in the
   browser's history (decision 9).
@@ -125,3 +128,14 @@ import ids (MA-111), Debts' Files rows (decision 6), prod's grant (MA-418), Obje
 Not yet checked, each a lane's done-check: versitygw on Docker Desktop's volumes and its support for the checksum and
 conditional write; the open-in-a-new-tab step under dev's cross-origin policy; whether the developer role may put
 objects into dev's documents bucket.
+
+## 11. The in-app viewer (after the first build)
+
+Arun, 21 Dec 2026: "The file opener is not looking good. I want it to be opening in a pop-up like thing inside the
+app." Picked: option A, a viewer over the page (`docs/design/reviews/MA-148/decision.md`). Open shows the file in a
+dialog (a full-height sheet on a phone) with zoom, a PDF's pages drawn by pdf.js, who sent it, when it was kept, its
+type and size, Download and Close; while amounts are hidden it opens covered until Show. The page loads the file from
+the bucket's host, so the web app's CSP names the three hosts in `img-src` and `connect-src`
+(`http://127.0.0.1:7070`, `https://mypaisa-dev-documents.s3.amazonaws.com`,
+`https://mypaisa-prod-documents.s3.amazonaws.com`: one build serves every place), and each documents bucket carries a
+CORS rule for GET and HEAD from its own web app's origin (`scripts/local/aws.py`, `infra/modules/mypaisa/s3.tf`).

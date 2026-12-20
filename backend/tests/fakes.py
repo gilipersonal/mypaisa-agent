@@ -614,7 +614,8 @@ class FakeDocuments:
 class FakeFiles:
     """The file store in memory (MA-148): a key is written once; the same bytes again is no fault, others a
     `ConflictError`, as `gateways/s3.py` answers. `log` records each call in order, `fails` stands in for a store out of
-    reach, and `before_link` runs as a link is signed (a test's check that the audit row came first)."""
+    reach, and `before_link` runs as a link is signed (a test's check that the audit row came first). A link says how
+    it opens, `as=inline` or `as=attachment`, as the gateway's disposition would (`attachment` for a download)."""
 
     objects: dict[str, tuple[bytes, Mime]] = field(default_factory=dict[str, tuple[bytes, Mime]])
     log: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
@@ -636,11 +637,13 @@ class FakeFiles:
             return
         self.objects[key] = (content, mime)
 
-    async def link(self, key: str, *, name: str, mime: Mime, expires_in: timedelta) -> str:
+    async def link(self, key: str, *, name: str, mime: Mime, expires_in: timedelta, attachment: bool = False) -> str:
         self.log.append(("link", key))
         if self.before_link is not None:
             self.before_link()
-        return f"https://files.example/{key}?type={mime.value}&for={int(expires_in.total_seconds())}&name={name}"
+        how = "attachment" if attachment else "inline"
+        seconds = int(expires_in.total_seconds())
+        return f"https://files.example/{key}?type={mime.value}&for={seconds}&name={name}&as={how}"
 
 
 # ---------- the sign-in ports (MA-185, repositories/identity.py): the table's items over the same store ----------

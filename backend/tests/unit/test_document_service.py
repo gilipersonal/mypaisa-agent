@@ -5,7 +5,10 @@ the rows through the one write service: a failed put writes no row; the same fil
 record it adds only that link; a retry after the rows failed puts the same bytes under the same key. Each write's audit
 row holds the document's fields, never its bytes or a link. Open refuses a viewer (403), hides a file the reader may
 not open (404, as a missing one), answers 503 with no file store, writes its audit row before the link, and the link
-works for five minutes. The Assets sheet lists only the files the reader may open. Every name here is made up."""
+works for five minutes. It answers what the viewer shows beside the file (its size, when it was sent, its caption, and
+its sender by display name, else member id). A download is a second opening with the same refusals, its own audit row
+(`via: download`) and a link that saves the file. The Assets sheet lists only the files the reader may open. Every
+name here is made up."""
 
 import hashlib
 from dataclasses import dataclass
@@ -333,6 +336,80 @@ async def test_ma148_a_member_opens_their_own_file() -> None:
     link = await keep(w, sent_by="mira")
     opened = await w.service.open(asking("mira"), link.document_id, OpenVia.SHEET)
     assert opened.url.startswith("https://files.example/")
+
+
+async def test_ma148_open_answers_what_the_viewer_shows_beside_the_file() -> None:
+    w = world()
+    link = await keep(w, caption="the deposit slip")
+    opened = await w.service.open(asking("ravi"), link.document_id, OpenVia.SHEET)
+    assert (opened.size, opened.sent_at, opened.caption) == (len(PNG), NOW, "the deposit slip")
+    assert opened.sent_by_name == "asha"  # no display name: the member id
+    assert opened.url.endswith("&as=inline")
+
+
+async def test_ma148_a_file_with_no_caption_answers_none() -> None:
+    w = world()
+    link = await keep(w)
+    opened = await w.service.open(asking("asha"), link.document_id, OpenVia.SHEET)
+    assert opened.caption is None
+
+
+async def test_ma148_the_sender_is_named_by_their_display_name() -> None:
+    w = world()
+    household = w.store.of(PID)
+    household.members["asha"] = household.members["asha"].model_copy(update={"display_name": "Asha Rao"})
+    link = await keep(w)
+    by_admin = await w.service.open(asking("ravi"), link.document_id, OpenVia.SHEET)
+    by_sender = await w.service.open(asking("asha"), link.document_id, OpenVia.SHEET)
+    assert by_admin.sent_by_name == by_sender.sent_by_name == "Asha Rao"
+
+
+async def test_ma148_a_sender_no_longer_among_the_members_is_named_by_their_id() -> None:
+    w = world()
+    link = await keep(w, sent_by="mira")
+    del w.store.of(PID).members["mira"]
+    opened = await w.service.open(asking("asha"), link.document_id, OpenVia.SHEET)
+    assert opened.sent_by_name == "mira"
+
+
+async def test_ma148_a_download_is_its_own_opening_and_saves_the_file() -> None:
+    w = world()
+    link = await keep(w)
+    seen: list[int] = []
+    w.files.before_link = lambda: seen.append(len(w.store.of(PID).audit))
+    shown = await w.service.open(asking("asha"), link.document_id, OpenVia.SHEET)
+    saved = await w.service.open(asking("asha"), link.document_id, OpenVia.DOWNLOAD)
+    assert seen == [2, 3]  # each opening's row before its link
+    assert shown.url.endswith("&as=inline")
+    assert saved.url.endswith("&as=attachment")
+    assert "for=300" in saved.url
+    assert (saved.name, saved.mime, saved.size, saved.sent_by_name) == ("slip.png", Mime.PNG, len(PNG), "asha")
+    rows = w.store.of(PID).audit
+    assert [(r.action, r.via) for r in rows[1:]] == [
+        (AuditAction.OPEN, OpenVia.SHEET),
+        (AuditAction.OPEN, OpenVia.DOWNLOAD),
+    ]
+    assert rows[-1].after == {"expires_at": (NOW + timedelta(minutes=5)).isoformat()}
+    assert all(saved.url not in str(r.after) for r in rows)
+
+
+@pytest.mark.parametrize("via", list(OpenVia))
+async def test_ma148_every_way_of_opening_keeps_the_same_refusals(via: OpenVia) -> None:
+    w = world()
+    link = await keep(w)
+    with pytest.raises(FilesNotForViewersError):
+        await w.service.open(asking("guest"), link.document_id, via)
+    with pytest.raises(FileNotFoundForReaderError):
+        await w.service.open(asking("mira"), link.document_id, via)
+    with pytest.raises(FileNotFoundForReaderError):
+        await w.service.open(asking("mira"), "0" * 32, via)
+    with pytest.raises(NotAMemberError):
+        await w.service.open(asking("stranger"), link.document_id, via)
+    w.service._files = None  # noqa: SLF001 - the store goes, the rows stay  # pyright: ignore[reportPrivateUsage]
+    with pytest.raises(FileStoreUnavailableError):
+        await w.service.open(asking("asha"), link.document_id, via)
+    assert len(w.store.of(PID).audit) == 1
+    assert not [entry for entry in w.files.log if entry[0] == "link"]
 
 
 async def test_ma148_no_file_store_is_a_503_and_writes_no_row() -> None:

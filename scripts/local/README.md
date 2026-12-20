@@ -63,6 +63,10 @@ backend keeps each bucket as a folder in a named volume beside the database's, c
 So **a file kept on the laptop survives `down` and `up`**, as the database does. The api makes the four buckets on
 start (`aws.py`'s `connect_services`), reaches versitygw as `http://s3:7070` inside the network, and signs a file's
 five-minute link for `http://127.0.0.1:7070`, the address the browser opens it at. moto stays, for SNS and SSM alone.
+On every start it also puts one CORS rule on `mypaisa-local-documents` alone (`aws.py`'s `ensure_cors`, from
+`config.py`'s `DOCUMENTS_CORS_*`), replacing any rule before it: GET and HEAD from `LAPTOP_ORIGIN` and `STUB_ORIGIN`,
+the `Range` header allowed, the headers pdf.js reads exposed, max age 300 s, so the web app's viewer opens a kept PDF in
+the page (MA-148); `stack.sh check` reads the rule back and sends a preflight from each page and from one it refuses.
 
 ```bash
 scripts/local/stack.sh keep <record-id> <file> --caption "the deposit slip"

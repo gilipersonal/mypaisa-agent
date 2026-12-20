@@ -4274,6 +4274,21 @@
           "project": "ios",
           "file": "iPhone v4 · A file opened.dc.html",
           "board": "iPhone · A file opened, A · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file opened.dc.html",
+          "board": "Browser · A file opened, A · 320 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file opened.dc.html",
+          "board": "Browser · A file opened, A · 1920 · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v4 · A file opened.dc.html",
+          "board": "iPad · A file opened, A · Light"
         }
       ],
       "notes": "Its output is shown on Audit and files · Browser · Files and iPhone audit and activity · iPhone · Audit and files (drawn for the stories with UI). Design: docs/backend/files-design.md, accepted by Arun on 21 Dec 2026 (\"Accept all\"). Settled: A deposit's sheet has no Files section: add it, board first (decision 1), so the story has UI: the deposit boards gain the Files section every other sheet draws, and MA-450's MIS board draws it with a kept slip. The other nine decisions are the design's section 10. Arun, 21 Dec 2026, after the first build: \"The file opener is not looking good. I want it to be opening in a pop-up like thing inside the app.\" Picked: A, a viewer over the page (\"A, as recommended\"; docs/design/reviews/MA-148/decision.md). Settled: Hide amounts: a file opens covered until Show. Settled: PDFs: pages drawn in the app with pdf.js. Settled: Download after the five minutes: asks again, logged.",
@@ -4314,6 +4329,7 @@
         "backend/tests/golden/assets/asset.akash.sbi_fd.INR.json",
         "backend/tests/golden/assets/asset.akash.sbi_fd.USD.json",
         "backend/tests/integration/test_documents.py",
+        "backend/tests/local/test_documents_cors.py",
         "backend/tests/local/test_stack_files.py",
         "backend/tests/local/test_stack_refusals.py",
         "backend/tests/unit/test_assets_service.py",
@@ -4325,16 +4341,33 @@
         "backend/tests/unit/test_registry_documents.py",
         "backend/tests/unit/test_seed_keep.py",
         "backend/tests/unit/test_wealth_asset_sheet_files.py",
+        "infra/README.md",
+        "infra/modules/mypaisa/api.tf",
+        "infra/modules/mypaisa/s3.tf",
         "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/package.json",
+        "web/pnpm-lock.yaml",
+        "web/pnpm-workspace.yaml",
         "web/src/lib/api-types.d.ts",
         "web/src/lib/api/documents.test.ts",
         "web/src/lib/api/documents.ts",
+        "web/src/lib/auth/csp.test.ts",
+        "web/src/lib/components/records/FileViewer.svelte",
+        "web/src/lib/components/records/PdfPages.svelte",
         "web/src/lib/components/records/Sheet.svelte",
+        "web/src/lib/components/records/ViewerAbout.svelte",
+        "web/src/lib/components/records/ViewerCase.svelte",
+        "web/src/lib/components/records/ViewerStage.svelte",
+        "web/src/lib/components/records/file-facts.ts",
         "web/src/lib/components/records/open-file.test.ts",
         "web/src/lib/components/records/open-file.ts",
+        "web/src/lib/components/records/viewer.svelte.test.ts",
+        "web/src/lib/components/records/viewer.svelte.ts",
         "web/src/lib/stub/asset-sheet.ts",
+        "web/src/lib/styles/viewer.css",
         "web/src/lib/test-ids.ts",
-        "web/src/lib/wealth/records.ts"
+        "web/src/lib/wealth/records.ts",
+        "web/vite.config.ts"
       ]
     },
     {

@@ -2403,10 +2403,13 @@
       },
       "OpenIn": {
         "additionalProperties": false,
-        "description": "Where the file is opened from: a record's sheet (the Audit screen's Files view is MA-149's). A field it does\nnot know is refused.",
+        "description": "How the file is opened: `sheet`, shown in the viewer over a record's sheet (inline for a photo or a PDF), or\n`download`, saved from there under its name (the Audit screen's Files view is MA-149's). A field it does not know\nis refused.",
         "properties": {
           "from": {
-            "const": "sheet",
+            "enum": [
+              "sheet",
+              "download"
+            ],
             "title": "From",
             "type": "string"
           }
@@ -2418,8 +2421,19 @@
         "type": "object"
       },
       "OpenOut": {
-        "description": "The file's link, which works until `expiresAt` (five minutes), and its name and type.",
+        "description": "The file's link, which works until `expiresAt` (five minutes), and what the viewer shows beside it: its name,\ntype and size in bytes, `sentBy` (the sender's display name, else their member id), `sentAt` and its caption\n(null when it has none).",
         "properties": {
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
           "expiresAt": {
             "format": "date-time",
             "title": "Expiresat",
@@ -2432,6 +2446,19 @@
             "title": "Name",
             "type": "string"
           },
+          "sentAt": {
+            "format": "date-time",
+            "title": "Sentat",
+            "type": "string"
+          },
+          "sentBy": {
+            "title": "Sentby",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
           "url": {
             "title": "Url",
             "type": "string"
@@ -2441,7 +2468,11 @@
           "url",
           "expiresAt",
           "name",
-          "mime"
+          "mime",
+          "size",
+          "sentBy",
+          "sentAt",
+          "caption"
         ],
         "title": "OpenOut",
         "type": "object"
@@ -5305,7 +5336,7 @@
             "description": "No file store is set up here (files_unavailable)"
           }
         },
-        "summary": "Open a kept file: its audit row is written, then a link that works for five minutes",
+        "summary": "Open a kept file, to show or to download: its audit row is written, then a link that works for five minutes, with what the viewer shows beside it",
         "tags": [
           "documents"
         ]

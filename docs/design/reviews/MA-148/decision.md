@@ -152,11 +152,10 @@ picture, A's dialog can take a "full window" toggle later without changing its p
 
 ## Not drawn
 
-- The narrowest (320) and widest (1920) web widths. A's dialog is capped at 1120 px and centred at 1920. At 320 the
-  sheet is the window's width, and the toolbar's size label drops before the zoom does.
-- iPad, and the iPhone at AX5 text. The picked option gets these before the build.
-- A long file name (it wraps, `overflow-wrap: anywhere`), and a record with many files. Only C moves between a
-  record's files; in A and B you close the file and open the next.
+- Drawn for A after the pick (21 Dec 2026), no longer missing: the narrowest (320) and widest (1920) web widths, a long
+  file name with a long caption, iPad, and the iPhone at AX5 text. The boards are listed under the pick below.
+- B and C stay as the round drew them: no 320, 1920, iPad, AX5 or long-name frames, as they were not picked.
+- A record with many files. Only C moves between a record's files; in A and B you close the file and open the next.
 
 ## The pick
 
@@ -167,3 +166,21 @@ Picked: **A, a viewer over the page**, 21 Dec 2026 (Arun: "A, as recommended", w
   the web app's own origin) and the bucket's host allowed for fetches and images in the CSP.
 - Settled: Download after the five minutes: it asks again, a second opening logged in Audit.
 - Before the build, A gets its remaining states: 320 and 1920, iPad, AX5 text, a long name.
+
+A's remaining states, drawn 21 Dec 2026 (made-up files, as the round's):
+
+- `app-v1/Web v4 · A file opened.dc.html`, under option A:
+  - `Browser · A file opened, A · 320 · Light`: the sheet at the window's width; the zoom keeps its three 44 px
+    buttons and the hint wraps.
+  - `Browser · A file opened, A · Long name · Light`: a long name and a long caption wrap in full in the header (the
+    icon and Close hold to the first line); the Files row behind wraps the same way.
+  - `Browser · A file opened, A · 1920 · Light`: the dialog stops at 1120 px, centred, 44 px from the top and bottom;
+    the stage grows taller.
+- `ios-v1/iPad v4 · A file opened.dc.html` (new): `iPad · A file opened, A · Light`, a regular-width window with the
+  web's desktop dialog (stage at the left, About this photo at the right, Save to Files), on the iPad frame and glass
+  sidebar of `iPad v4 · Budget, assets and debts`. A compact window keeps the iPhone's sheet.
+- `ios-v1/iPhone v4 · A file opened.dc.html`, under option A: `iPhone · A file opened, A · AX5 · Light`, drawn tall
+  (the whole sheet, the screen's edge marked): Close alone on the top line and pinned, the name and caption wrap in
+  full, the facts stack label above value, and Save to Files wraps.
+- Both earlier boards' plan line now reads "A picked, Mon 21 Dec 2026." instead of "Options, not picked."; no other
+  frame or board name changed.

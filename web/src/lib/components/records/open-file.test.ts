@@ -1,93 +1,102 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '#lib/api/client.ts';
-import type { OpenLink } from '#lib/api/documents.ts';
-import { BLOCKED, fileKey, openFile, opensFile, type FileTab, type OpenParts } from './open-file.ts';
+import type { OpenFrom, OpenLink } from '#lib/api/documents.ts';
+import { askOpen, fileKey, opensFile, saveLink, webLink, type LinkDocument } from './open-file.ts';
 
 const LINK: OpenLink = {
 	url: 'https://files.test/h/m/2026/12/doc1?X-Amz-Signature=s',
-	expiresAt: '2026-12-21T10:05:00Z',
+	expiresAt: '2026-12-21T10:19:00Z',
 	name: 'deposit-slip.jpg',
-	mime: 'image/jpeg'
+	mime: 'image/jpeg',
+	size: 1_200_000,
+	sentBy: 'Akash',
+	sentAt: '2026-12-20T18:42:00Z',
+	caption: 'the deposit slip'
 };
 
-/** A browser whose tabs and api calls are recorded in the order they happen. */
-function browser(answer: () => Promise<OpenLink>, blocked = false) {
-	const log: string[] = [];
-	const tabs: (FileTab & { closed: boolean })[] = [];
-	const parts: OpenParts = {
-		openTab: (url, target) => {
-			log.push(`tab ${url} ${target}`);
-			if (blocked) return null;
-			const tab = {
-				opener: 'the app' as unknown,
-				location: { href: url },
-				closed: false,
-				close() {
-					log.push('close');
-					this.closed = true;
-				}
-			};
-			tabs.push(tab);
-			return tab;
-		},
-		ask: (id) => {
-			log.push(`ask ${id}`);
-			return answer();
-		}
+/** An api whose asks are recorded in the order they happen. */
+function api(answer: () => Promise<OpenLink>) {
+	const asked: [string, OpenFrom][] = [];
+	const ask = (id: string, from: OpenFrom) => {
+		asked.push([id, from]);
+		return answer();
 	};
-	return { parts, log, tabs };
+	return { ask, asked };
 }
 
-describe('MA-148 AC3: Open on a file the api lists', () => {
-	it('MA-148 AC3: opens a blank tab before anything is awaited, asks the api, then sends the tab to the link', async () => {
-		const b = browser(() => Promise.resolve(LINK));
-		const pending = openFile('doc1', b.parts);
-		// Synchronously, inside the click: the tab is open and the api asked, nothing awaited yet.
-		expect(b.log).toEqual(['tab about:blank _blank', 'ask doc1']);
-		await expect(pending).resolves.toBeUndefined();
-		expect(b.tabs).toHaveLength(1);
-		expect(b.tabs[0]?.location.href).toBe(LINK.url);
-		expect(b.tabs[0]?.opener).toBeNull();
-		expect(b.tabs[0]?.closed).toBe(false);
+describe('MA-148 AC3: Open asks the api once, a logged opening', () => {
+	it('MA-148 AC3: one ask per press, from the sheet, and the link comes back', async () => {
+		const a = api(() => Promise.resolve(LINK));
+		await expect(askOpen('doc1', 'sheet', a.ask)).resolves.toEqual({ link: LINK });
+		expect(a.asked).toEqual([['doc1', 'sheet']]);
 	});
 
-	it('MA-148 AC3: follows the laptop file store’s http link too', async () => {
-		const b = browser(() => Promise.resolve({ ...LINK, url: 'http://127.0.0.1:7070/b/k?sig=1' }));
-		await expect(openFile('doc1', b.parts)).resolves.toBeUndefined();
-		expect(b.tabs[0]?.location.href).toBe('http://127.0.0.1:7070/b/k?sig=1');
+	it('MA-148 AC3: takes the laptop file store’s http link too', async () => {
+		const local = { ...LINK, url: 'http://127.0.0.1:7070/b/k?sig=1' };
+		const a = api(() => Promise.resolve(local));
+		await expect(askOpen('doc1', 'sheet', a.ask)).resolves.toEqual({ link: local });
 	});
 
-	it('MA-148 AC3: on each refusal the tab closes and the row says in plain words that the file could not be opened', async () => {
+	it('MA-148 AC3: each refusal comes back in plain words, saying the file could not be opened', async () => {
 		for (const [refusal, words] of [
 			[new ApiError(404, 'no_such_file', 'x'), 'there is no file here that you can open'],
 			[new ApiError(403, 'not_for_viewers', 'x'), 'files are not open to a viewer'],
 			[new ApiError(503, 'files_unavailable', 'x'), 'files are not set up here yet'],
 			[new TypeError('Failed to fetch'), 'Nothing has changed; try again.']
 		] as const) {
-			const b = browser(() => Promise.reject(refusal));
-			const line = await openFile('doc1', b.parts);
-			expect(line).toMatch(/^This file could not be opened/);
-			expect(line).toContain(words);
-			expect(b.log).toEqual(['tab about:blank _blank', 'ask doc1', 'close']);
-			expect(b.tabs[0]?.location.href).toBe('about:blank');
+			const a = api(() => Promise.reject(refusal));
+			const answer = await askOpen('doc1', 'sheet', a.ask);
+			expect(answer.link).toBeUndefined();
+			expect(answer.refusal).toMatch(/^This file could not be opened/);
+			expect(answer.refusal).toContain(words);
+			expect(a.asked).toHaveLength(1);
 		}
 	});
 
-	it('MA-148 AC3: an answer whose link is not a web link closes the tab and is never followed', async () => {
-		for (const url of ['javascript:alert(1)', 'data:text/html,x', 'not a url']) {
-			const b = browser(() => Promise.resolve({ ...LINK, url }));
-			await expect(openFile('doc1', b.parts)).resolves.toBe(
-				'This file could not be opened. Nothing has changed; try again.'
-			);
-			expect(b.tabs[0]?.location.href).toBe('about:blank');
-			expect(b.tabs[0]?.closed).toBe(true);
+	it('MA-148 AC3: an answer whose link is not a web link is refused and never used', async () => {
+		for (const url of ['javascript:alert(1)', 'data:text/html,x', 'not a url', 'file:///etc/passwd']) {
+			const a = api(() => Promise.resolve({ ...LINK, url }));
+			await expect(askOpen('doc1', 'sheet', a.ask)).resolves.toEqual({
+				refusal: 'This file could not be opened. Nothing has changed; try again.'
+			});
+			expect(webLink(url)).toBe(false);
 		}
 	});
+});
 
-	it('MA-148 AC3: when the browser stops the tab, the api is not asked, so no opening is logged, and the row says why', async () => {
-		const b = browser(() => Promise.resolve(LINK), true);
-		await expect(openFile('doc1', b.parts)).resolves.toBe(BLOCKED);
-		expect(b.log).toEqual(['tab about:blank _blank']);
+describe('MA-148 AC3: Download follows its link through a hidden link', () => {
+	function page() {
+		const log: string[] = [];
+		const made: Record<string, unknown>[] = [];
+		const doc: LinkDocument = {
+			createElement: () => {
+				const a = {
+					href: '',
+					download: '',
+					rel: '',
+					hidden: false,
+					click: () => log.push(`click ${a.href} as ${a.download}`),
+					remove: () => log.push('remove')
+				};
+				made.push(a);
+				return a;
+			},
+			body: { append: () => log.push('append') }
+		};
+		return { doc, log, made };
+	}
+
+	it('MA-148 AC3: makes a hidden link to the answer’s url, named for the file, clicks it, and takes it away', () => {
+		const p = page();
+		saveLink(LINK.url, 'SBI FD receipt.jpg', p.doc);
+		expect(p.log).toEqual(['append', `click ${LINK.url} as SBI FD receipt.jpg`, 'remove']);
+		expect(p.made[0]).toMatchObject({ hidden: true, rel: 'noopener' });
+	});
+
+	it('MA-148 AC3: never follows a link that is not a web link', () => {
+		const p = page();
+		saveLink('javascript:alert(1)', 'x', p.doc);
+		expect(p.log).toEqual([]);
 	});
 });
 
