@@ -53,7 +53,24 @@ export function parseShares(typed: string): string | undefined {
 	return `${String(Number(whole))}${kept ? `.${kept}` : ''}`;
 }
 
+/** The longest key detail kept as words (MA-452): a society's name, the names a slip gives. */
+export const TEXT_MAX = 200;
+
+/** A key detail typed as words (MA-452): its spaces run together and trimmed, 1 to `TEXT_MAX` characters. */
+export function parseText(typed: string): string | undefined {
+	const t = typed.trim().replace(/\s+/g, ' ');
+	return t.length > 0 && t.length <= TEXT_MAX ? t : undefined;
+}
+
+/** An account number as it is typed (MA-452): the digits alone, spaces dropped, 6 to 34 of them. The record keeps
+ * the digits; the spaces are put in for reading. */
+export function parseAccountNumber(typed: string): string | undefined {
+	const t = typed.replace(/\s+/g, '');
+	return /^\d{6,34}$/.test(t) ? t : undefined;
+}
+
 export function parseRecordValue(kind: RecordEdit['kind'], typed: string): string | undefined {
+	if (kind === 'text') return parseText(typed);
 	if (kind === 'rate') return parseRate(typed);
 	if (kind === 'date') return parseDay(typed);
 	if (kind === 'shares') return parseShares(typed);
@@ -72,6 +89,7 @@ export function recordProblem(kind: RecordEdit['kind'], typed: string): string |
 	if (kind === 'rate') return 'Type a rate from 0 to 100, with up to two decimals: 4.8';
 	if (kind === 'date') return 'Type a day as it is written: 12 Mar 2026';
 	if (kind === 'shares') return 'Type a number above nothing, with up to four decimals: 24.0506';
+	if (kind === 'text') return `Type up to ${String(TEXT_MAX)} characters`;
 	return 'Type a whole amount above nothing: 35,000';
 }
 

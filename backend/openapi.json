@@ -1032,6 +1032,7 @@
             "bars": "#/components/schemas/BarsSection",
             "callout": "#/components/schemas/CalloutSection",
             "chart": "#/components/schemas/ChartSection",
+            "details": "#/components/schemas/KeyDetailsSection",
             "events": "#/components/schemas/EventsSection",
             "files": "#/components/schemas/FilesSection",
             "single": "#/components/schemas/SingleSection",
@@ -1061,6 +1062,9 @@
           },
           {
             "$ref": "#/components/schemas/EventsSection"
+          },
+          {
+            "$ref": "#/components/schemas/KeyDetailsSection"
           },
           {
             "$ref": "#/components/schemas/FilesSection"
@@ -1686,6 +1690,89 @@
           "text"
         ],
         "title": "JointLoan",
+        "type": "object"
+      },
+      "KeyDetail": {
+        "description": "MA-452: one key detail. `blank` is present, and true, only when the record has none (\"Not applicable\");\n`private` only for the account number, which masking hides; `documentId` the kept file Read from opens.",
+        "properties": {
+          "blank": {
+            "const": true,
+            "title": "Blank",
+            "type": "boolean"
+          },
+          "documentId": {
+            "title": "Documentid",
+            "type": "string"
+          },
+          "edit": {
+            "$ref": "#/components/schemas/RecordEdit",
+            "title": "Edit"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "private": {
+            "const": true,
+            "title": "Private",
+            "type": "boolean"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "value"
+        ],
+        "title": "KeyDetail",
+        "type": "object"
+      },
+      "KeyDetailsSection": {
+        "description": "MA-452: a record's key details, just above Files.",
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "foot": {
+            "title": "Foot",
+            "type": "string"
+          },
+          "kind": {
+            "const": "details",
+            "title": "Kind",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/KeyDetail"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "aside",
+          "rows"
+        ],
+        "title": "KeyDetailsSection",
         "type": "object"
       },
       "KindBar": {
@@ -3204,7 +3291,8 @@
               "rate",
               "amount",
               "date",
-              "shares"
+              "shares",
+              "text"
             ],
             "title": "Kind",
             "type": "string"
@@ -3799,6 +3887,7 @@
           "mapping": {
             "callout": "#/components/schemas/CalloutSection",
             "chart": "#/components/schemas/ChartSection",
+            "details": "#/components/schemas/KeyDetailsSection",
             "events": "#/components/schemas/EventsSection",
             "files": "#/components/schemas/FilesSection",
             "maturity": "#/components/schemas/MaturitySection",
@@ -3824,6 +3913,9 @@
           },
           {
             "$ref": "#/components/schemas/EventsSection"
+          },
+          {
+            "$ref": "#/components/schemas/KeyDetailsSection"
           },
           {
             "$ref": "#/components/schemas/FilesSection"

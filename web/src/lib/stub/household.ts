@@ -185,6 +185,14 @@ export interface StubAsset {
 	payout_text?: string;
 	expected_possession?: string;
 	area_sqft?: { rera_carpet?: number; super_built_up?: number };
+	/** MA-452: the key details the record keeps as words (the account number its digits alone), and the kept document
+	 * they were read from; household-v5 carries none of them, so each reads Not applicable. */
+	account_number?: string;
+	held_with?: string;
+	scheme?: string;
+	holders?: string;
+	details_from?: string;
+	nominee?: string;
 }
 
 export interface StubDebt {
@@ -222,6 +230,13 @@ export interface StubDebt {
 	/** The payment from a month ("YYYY-MM") on. */
 	payment_change?: { from: string; amount: number };
 	value_note?: string;
+	/** MA-452: the key details the record keeps as words (the account number its digits alone), and the kept document
+	 * they were read from; household-v5 carries none of them, so each reads Not applicable. */
+	account_number?: string;
+	held_with?: string;
+	scheme?: string;
+	holders?: string;
+	details_from?: string;
 }
 
 /** MA-309: a record or a plan item deleted through the chat (ARCHITECTURE §4.10): hidden from every view, total and

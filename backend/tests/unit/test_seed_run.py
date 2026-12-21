@@ -22,7 +22,7 @@ from tests.seedkit import plan_of
 pytestmark = pytest.mark.anyio
 
 ITEMS = ("household", "rates", "kinds", "members", "records", "events")
-WRITES = 1 + 1 + 50 + 3 + 180  # one audit row a write: settings, rates, kinds, members, and every event
+WRITES = 1 + 1 + 76 + 3 + 180  # one audit row a write: settings, rates, kinds, members, and every event
 
 
 @pytest.fixture(scope="module")
@@ -62,7 +62,7 @@ async def test_the_seed_writes_household_v5_as_the_system_with_an_audit_row_for_
     assert Counter(a.entity.value for a in audit) == {
         "household": 1,
         "rates": 1,
-        "kind": 50,
+        "kind": 76,
         "member": 3,
         "record": 180,
     }
@@ -94,7 +94,7 @@ async def test_seeding_twice_writes_nothing_the_second_time(world: World, plan: 
     assert again.verified == 103
 
 
-@pytest.mark.parametrize("allowed", [0, 1, 2, 20, 52, 55, 56, 57, 65, 146, 234])
+@pytest.mark.parametrize("allowed", [0, 1, 2, 20, 78, 81, 82, 83, 91, 172, 260])
 async def test_a_seed_stopped_part_way_finishes_on_the_next_run(world: World, plan: SeedPlan, allowed: int) -> None:
     """MA-110 AC4: a stopped run finishes on the next. Stopped after `allowed` writes: in the settings, the rates
     (MA-388), the kinds, the members, a record's opening, or part way through a record's events (ppfas's 46 SIPs among

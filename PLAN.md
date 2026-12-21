@@ -1819,9 +1819,19 @@ maths arrives.
   without its events, and overlapping chart labels.
 - **A record's key details (MA-452, `ARCHITECTURE.md` §8.3):** every record's sheet
   shows its key details, the account number among them, with "Not applicable" where none
-  is given (Arun, 21 Dec 2026), and the agent's evals gain a document-reading set. Open:
-  how much of an account number a record keeps, since MA-148 says a record keeps none.
-  Drawn first.
+  is given (Arun, 21 Dec 2026): eight rows on an asset's sheet, seven on a debt's (Nominee
+  left off), just above Files. Picked 21 Dec 2026 ("Build it as drawn"). The account number
+  is kept on the record in full and shown in full to everyone who can open it; privacy mode
+  hides it and its Copy ("Full number always"); the PAN and the address stay out of every
+  record. An admin fills a Not applicable row in place, on the sheet; saving waits for MA-28.
+  Every kind gains `account_number`, `held_with`, `scheme`, `holders`, `nominee` and
+  `details_from`. Left for later, with the chat's evals (`ARCHITECTURE.md` §21.3): a document-reading eval set
+  of images and PDFs, not built in MA-452.
+- **Older records take the newest kind (MA-456, `ARCHITECTURE.md` §4.10):** a seed run moves each
+  record written at an older kind version to the newest through the system's `upgrade_kind`, so dev and
+  the laptop take MA-452's key details without a refusal (filed 21 Dec 2026 from MA-452).
+- **Architecture v4 on account numbers (MA-457):** the Architecture v4 explainer says an account number is
+  kept on its record, as MA-452 settled, with its pictures captured again (filed 21 Dec 2026 from MA-452).
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the
@@ -2667,7 +2677,8 @@ every day from then; IN1 adds the history and the other sources.
   Central, the NSDL or CDSL CAS, and a broker's holdings and tradebook
   export; parsed in code, matched by ISIN, a dry run, one summary card,
   Confirm with the second check, rollback by import id; every file kept
-  (MA-148); no PAN, address or account number in any record.
+  (MA-148); no PAN or address in any record, while an account number is kept
+  on its record in full (MA-452).
 - **IN3, accounts and views (MA-153).** `demat`, `mf_folio`, `nre`, `nro`;
   INR with GBP beside it; a tax flag where UK rules differ (the
   reporting-fund flag); rupees and pounds checked against each holding's
@@ -2777,20 +2788,20 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 84.5 | 68 | Mon 12 Jul 2027 | Thu 14 Oct 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Fri 15 Oct 2027 | Thu 4 Nov 2027 |
-| 4 Debts and check-ins | 19 | 16 | Fri 5 Nov 2027 | Fri 26 Nov 2027 |
-| 5 Investments, priced | 27 | 22 | Mon 29 Nov 2027 | Thu 6 Jan 2028 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 7 Jan 2028 | Thu 20 Jan 2028 |
-| 7 Projection | 36.5 | 30 | Fri 21 Jan 2028 | Thu 2 Mar 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Fri 3 Mar 2028 | Wed 5 Apr 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 6 Apr 2028 | Thu 11 May 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Fri 12 May 2028 | Tue 30 May 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Wed 31 May 2028 | Fri 9 Jun 2028 |
+| 2 The first record: one dynamic structure, one write path | 86.5 | 70 | Mon 12 Jul 2027 | Mon 18 Oct 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Tue 19 Oct 2027 | Mon 8 Nov 2027 |
+| 4 Debts and check-ins | 19 | 16 | Tue 9 Nov 2027 | Tue 30 Nov 2027 |
+| 5 Investments, priced | 27 | 22 | Wed 1 Dec 2027 | Mon 10 Jan 2028 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 11 Jan 2028 | Mon 24 Jan 2028 |
+| 7 Projection | 36.5 | 30 | Tue 25 Jan 2028 | Mon 6 Mar 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 7 Mar 2028 | Fri 7 Apr 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Mon 10 Apr 2028 | Mon 15 May 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 16 May 2028 | Thu 1 Jun 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Fri 2 Jun 2028 | Tue 13 Jun 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 12 Jun 2028 | Mon 3 Jul 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 4 Jul 2028 | Fri 14 Jul 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 17 Jul 2028 | Wed 26 Jul 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Wed 14 Jun 2028 | Wed 5 Jul 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Thu 6 Jul 2028 | Tue 18 Jul 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 19 Jul 2028 | Fri 28 Jul 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

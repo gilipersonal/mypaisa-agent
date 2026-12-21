@@ -8,10 +8,11 @@ import { formatMoney, type Currency } from '#lib/formatting/money.ts';
 import { monthLabel, parseAmount, parseMonth, parseRate } from './correct.ts';
 import type { Fig } from './overview.ts';
 import type { EditSpec, EditValue } from './projection.ts';
-import { dayText, parseDay, parseShares } from './record-correct.ts';
+import { dayText, parseAccountNumber, parseDay, parseShares, parseText } from './record-correct.ts';
 import type { RecordEdit } from './records.ts';
 
-export type FigureKind = 'amount' | 'rate' | 'date' | 'shares' | 'month';
+/** `text` and `account` are MA-452's key details: words, and an account number's digits, set in fours for reading. */
+export type FigureKind = 'amount' | 'rate' | 'date' | 'shares' | 'month' | 'text' | 'account';
 
 /** A figure an admin may correct where it stands. */
 export interface FigureEdit {
@@ -42,6 +43,8 @@ export function parseFigure(kind: FigureKind, typed: string): string | undefined
 	if (kind === 'date') return parseDay(typed);
 	if (kind === 'shares') return parseShares(typed);
 	if (kind === 'month') return parseMonth(typed);
+	if (kind === 'text') return parseText(typed);
+	if (kind === 'account') return parseAccountNumber(typed);
 	return parseAmount(typed);
 }
 
@@ -52,6 +55,8 @@ export function figureProblem(kind: FigureKind, typed: string): string | undefin
 	if (kind === 'date') return 'Type a day as it is written: 12 Mar 2026';
 	if (kind === 'shares') return 'Type a number above nothing, with up to four decimals: 24.0506';
 	if (kind === 'month') return 'Type a month and its year: Jul 2040';
+	if (kind === 'text') return 'Type up to 200 characters';
+	if (kind === 'account') return 'Type the account number’s digits, 6 to 34 of them: 5566 7700 1234';
 	return 'Type a whole amount above nothing: 35,000';
 }
 
@@ -65,9 +70,15 @@ export function figureChanges(edit: Pick<FigureEdit, 'kind' | 'current'>, typed:
 export function figureText(edit: Pick<FigureEdit, 'kind' | 'unit' | 'currency' | 'sign'>, value: string): string {
 	if (edit.kind === 'date') return dayText(value);
 	if (edit.kind === 'month') return monthLabel(value);
+	if (edit.kind === 'account') return inFours(value);
 	if (edit.kind === 'amount' && edit.currency)
 		return `${edit.sign ?? ''}${formatMoney(value, edit.currency, { whole: true })}`;
 	return `${value}${edit.unit ?? ''}`;
+}
+
+/** An account number set in fours for reading, its own spaces dropped: "5566 7700 1234" (MA-452). */
+export function inFours(n: string): string {
+	return (n.replace(/\s+/g, '').match(/.{1,4}/g) ?? []).join(' ');
 }
 
 /** The change in an unsigned amount, for the chip beside before → after: "▲ £13,000"; nothing for anything else. */
@@ -96,12 +107,14 @@ export function typedStart(edit: FigureEdit, hidden: boolean): string {
 		return formatMoney(edit.current, edit.currency ?? 'GBP', { whole: true }).replace(/[^\d,]/g, '');
 	if (edit.kind === 'date') return dayText(edit.current).replace(/^\w+ /, '');
 	if (edit.kind === 'month') return monthLabel(edit.current);
+	if (edit.kind === 'account') return inFours(edit.current);
 	return edit.current;
 }
 
-/** Whether the editor must first offer "Show this figure": Hide amounts is on and the figure is money. */
+/** Whether the editor must first offer "Show this figure": Hide amounts is on and the figure is money, or an account
+ * number, which Hide amounts hides with them (MA-452). */
 export function startsHidden(edit: Pick<FigureEdit, 'kind' | 'currency'>, privacy: boolean): boolean {
-	return privacy && isMoney(edit);
+	return privacy && (isMoney(edit) || edit.kind === 'account');
 }
 
 const lowerFirst = (s: string) => `${s.charAt(0).toLowerCase()}${s.slice(1)}`;
@@ -111,19 +124,25 @@ const upperFirst = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
  * the line under the figure ("valued Thu 30 Apr"). */
 export function fromRecord(e: RecordEdit, record: string, sub?: string): FigureEdit {
 	const field = e.field === 'value' ? 'value' : lowerFirst(e.label.replace(/, a year$/, ''));
+	// MA-452: an account number is typed as its digits; a key detail the record has none of opens empty, and Before
+	// reads "Not applicable", as its row does.
+	const kind: FigureKind = e.kind === 'text' && e.field === 'account_number' ? 'account' : e.kind;
+	const none = e.current === '' && (kind === 'text' || kind === 'account' || kind === 'date');
 	return {
-		kind: e.kind,
+		kind,
 		title: `${record} · ${field}`,
 		...(sub ? { sub: upperFirst(sub) } : {}),
-		current: e.current,
-		before: figureText(
-			{
-				kind: e.kind,
-				unit: e.kind === 'shares' ? '' : (e.unit ?? ''),
-				...(e.currency ? { currency: e.currency } : {})
-			},
-			e.current
-		),
+		...(none ? {} : { current: e.current }),
+		before: none
+			? 'Not applicable'
+			: figureText(
+					{
+						kind,
+						unit: e.kind === 'shares' ? '' : (e.unit ?? ''),
+						...(e.currency ? { currency: e.currency } : {})
+					},
+					e.current
+				),
 		...(e.lead ? { lead: e.lead } : {}),
 		...(e.unit ? { unit: e.unit } : {}),
 		...(e.currency ? { currency: e.currency } : {}),

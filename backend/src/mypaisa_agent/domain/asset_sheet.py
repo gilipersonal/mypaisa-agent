@@ -167,12 +167,42 @@ class MaturitySection(DomainModel):
     text: str
 
 
+# ---------- a record's key details (MA-452, board Web v4 · Key details) ----------
+
+
+class KeyDetail(DomainModel):
+    """One key detail: its `label`, its `value` as shown ("Not applicable" with `blank` set, when the record has none),
+    the quieter line under it (`note`); `private` when masking must hide the value (the account number);
+    `document_id` the kept file it opens (Read from); `edit` the field an admin corrects in place."""
+
+    id: str
+    label: str
+    value: str
+    note: str | None = None
+    blank: bool = False
+    private: bool = False
+    document_id: str | None = None
+    edit: RecordEdit | None = None
+
+
+class KeyDetailsSection(DomainModel):
+    """A record's key details, just above Files: always the same rows in the same order (eight on an asset, seven on a
+    debt, which has no Nominee), and the line under them (`foot`)."""
+
+    kind: Literal["details"]
+    title: str
+    aside: str
+    rows: tuple[KeyDetail, ...]
+    foot: str | None = None
+
+
 type SheetSection = Annotated[
     ChartSection
     | SingleSection
     | StatsSection
     | CalloutSection
     | EventsSection
+    | KeyDetailsSection
     | FilesSection
     | PayoutSection
     | PayoutsSection

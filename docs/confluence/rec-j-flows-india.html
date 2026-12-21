@@ -105,7 +105,7 @@
 <tr><td data-background="#FFFAE6"><strong>5</strong></td><td data-background="#FFFAE6">AWS</td><td><strong>worker λ</strong> parses each file in code: an open-source CAS parser, pinned and tested on synthetic statements, and the broker&#x27;s CSV. Claude reads only a file the parsers cannot</td></tr>
 <tr><td data-background="#FFFAE6"><strong>6</strong></td><td data-background="#FFFAE6">AWS to External data</td><td>Each holding matched by ISIN: a fund to its <strong>AMFI</strong> scheme code, a share or ETF to its <code>.NS</code> or <code>.BO</code> listing</td></tr>
 <tr><td data-background="#FFFAE6"><strong>7</strong></td><td data-background="#FFFAE6">External data to AWS</td><td>The matches. One share&#x27;s ISIN has no listing: it is listed, never guessed</td></tr>
-<tr><td data-background="#FFFAE6"><strong>8</strong></td><td data-background="#FFFAE6">AWS</td><td>The dry run: what would be added, what is already there (fingerprints, so the same statement never adds twice) and every line refused, with the reason. No PAN, address or account number goes into any record</td></tr>
+<tr><td data-background="#FFFAE6"><strong>8</strong></td><td data-background="#FFFAE6">AWS</td><td>The dry run: what would be added, what is already there (fingerprints, so the same statement never adds twice) and every line refused, with the reason. No PAN or address goes into any record; an account number is kept on its record, in full, in its Key details</td></tr>
 <tr><td data-background="#FFFAE6"><strong>9</strong></td><td data-background="#FFFAE6">AWS to App</td><td>One summary card, with <strong>Confirm</strong></td></tr>
 <tr><td data-background="#FFEBE6"><strong>10</strong></td><td data-background="#FFEBE6">Member to App</td><td>Confirm, then the second check: an import is one of the actions that need it</td></tr>
 <tr><td data-background="#FFFAE6"><strong>11</strong></td><td data-background="#FFFAE6">AWS</td><td>Written in batches under <strong>one import id</strong>: the <code>mf_folio</code> and <code>demat</code> Accounts, the <code>in_mutual_fund</code> and <code>in_listed</code> Instruments, Positions in INR and every past Transaction, each with an audit row that names the file it came from</td></tr>
@@ -113,7 +113,7 @@
 </tbody>
 </table>
 <h3>👀 What the member sees</h3>
-<figure data-type="media-single" data-layout="center" data-width="100" data-width-type="percentage"><div data-type="media" data-media-type="file" data-id="129040aa-ddfb-4215-aad3-2225d91e72d9" data-collection="contentId-1736765" data-alt="rec-j-flows-india--flow-india-import.png"></div>
+<figure data-type="media-single" data-layout="center" data-width="100" data-width-type="percentage"><div data-type="media" data-media-type="file" data-id="340716e1-79af-4ac4-868a-dd1559902bb9" data-collection="contentId-1736765" data-alt="rec-j-flows-india--flow-india-import.png"></div>
 <figcaption>What the member sees: Importing the existing Indian portfolio, once (Agent Journey)</figcaption></figure>
 <ul><li><strong>The files.</strong> Kept before they are read; the password typed once in a secure field, used in memory.</li>
 <li><strong>One summary card.</strong> Everything at once; the unmatched share in amber, left out. Identifiers shortened.</li>
@@ -148,7 +148,7 @@
 </div>
 </section>
 <section data-type="layout-two-equal"><div data-type="column"><div data-type="panel-custom" data-icon=":shield:" data-color="#E3FCEF"><p><strong><strong>Nothing personal in the records</strong></strong></p>
-<p>No PAN, address or account number in any record, though the file is kept as sent.</p>
+<p>No PAN or address in any record, though the file is kept as sent; an account number is kept on its record, in full.</p>
 </div>
 </div>
 <div data-type="column"><p></p>

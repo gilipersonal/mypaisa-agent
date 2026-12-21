@@ -168,6 +168,7 @@ def test_every_debt_answers_its_sheet(akash: TestClient) -> None:
         "bars",
         "whatifs",
         "events",
+        "details",
         "files",
     ]
     assert hdfc["value"] == {"amount": "1484587", "currency": "INR"}

@@ -33,6 +33,7 @@ from decimal import Decimal
 from mypaisa_agent.domain.kinds import (
     FIGURE,
     MAX_TEXT,
+    SYSTEM_EVENTS,
     AttrValue,
     EventType,
     FieldType,
@@ -51,9 +52,10 @@ NOTE = "note"
 
 # The events each method handles; a kind accepts a subset of its method's. A last_figure kind that carries a maturity
 # date takes a maturity as well (`handled`, MA-110).
+# A system event (a kind upgrade, MA-452) is no method's to handle: no spec lists it, so `append_event` refuses one.
 HANDLED: Mapping[ValuationMethod, frozenset[EventType]] = {
-    ValuationMethod.LAST_FIGURE: frozenset(EventType) - {EventType.MATURITY},
-    ValuationMethod.FIXED_MATURITY: frozenset(EventType),
+    ValuationMethod.LAST_FIGURE: frozenset(EventType) - {EventType.MATURITY} - SYSTEM_EVENTS,
+    ValuationMethod.FIXED_MATURITY: frozenset(EventType) - SYSTEM_EVENTS,
 }
 # The fields a method reads, with their types: a kind of that method declares each, required.
 NEEDS: Mapping[ValuationMethod, Mapping[str, FieldType]] = {
@@ -95,6 +97,23 @@ def check_kind(spec: KindSpec) -> None:
         if field is None or field.type is not FieldType.RATE:
             msg = "a kind that takes a rate change has a rate field"
             raise KindViolation(msg)
+
+
+def check_upgrade(was: KindSpec, newer: KindSpec) -> None:
+    """A record of kind `was` may move to `newer` (MA-452): the same kind, side and valuation method, every field of
+    `was` kept with its type, and every event `was` takes still taken, so every event already in the record's ledger
+    folds the same way under `newer`. A `KindViolation` naming what differs, never a value."""
+    if (newer.kind, newer.side, newer.valuation) != (was.kind, was.side, was.valuation):
+        msg = f"{newer.kind} {newer.version} is not the same kind, side and valuation as {was.kind} {was.version}"
+        raise KindViolation(msg)
+    changed = [f.name for f in was.fields if (kept := newer.field(f.name)) is None or kept.type is not f.type]
+    if changed:
+        msg = f"{newer.kind} {newer.version} drops or retypes {', '.join(changed)}"
+        raise KindViolation(msg)
+    dropped = sorted(set(was.events) - set(newer.events))
+    if dropped:
+        msg = f"{newer.kind} {newer.version} no longer takes {', '.join(dropped)}"
+        raise KindViolation(msg)
 
 
 # ---------- checking what is about to be written ----------
@@ -275,7 +294,9 @@ def apply(spec: KindSpec, state: RecordState | None, event: Event) -> RecordStat
         case EventType.CLOSURE:
             status = RecordStatus(str(event.payload["status"]))
         case _:
-            pass  # a figure (above), a back-dated rate change, or money moving: kept in the ledger, nothing moved
+            # a figure (above), a back-dated rate change, money moving, or a kind upgrade (MA-452): kept in the
+            # ledger, nothing moved
+            pass
     return RecordState(
         record_id=state.record_id,
         value=value,

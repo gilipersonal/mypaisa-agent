@@ -222,6 +222,62 @@
       "title": "Events"
     },
     {
+      "aside": "as the record holds them",
+      "foot": "No document was read for these details.",
+      "kind": "details",
+      "rows": [
+        {
+          "blank": true,
+          "id": "account_number",
+          "label": "Account number",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "held_with",
+          "label": "Held with",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "scheme",
+          "label": "Scheme or type",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "holders",
+          "label": "In the names of",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "opened",
+          "label": "Opened",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "matures",
+          "label": "Matures or ends",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "nominee",
+          "label": "Nominee",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "read_from",
+          "label": "Read from",
+          "value": "Not applicable"
+        }
+      ],
+      "title": "Key details"
+    },
+    {
       "aside": "none yet",
       "empty": "No files yet. A pension statement sent in the chat is kept with this record, and opens from here.",
       "kind": "files",

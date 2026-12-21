@@ -2661,7 +2661,7 @@ footer.foot b { color: var(--mp-ink); }
       <li class="st act inA" data-lanes="AWS"><span class="box"><b>worker λ</b> parses each file <span class="sg">in code</span>: an open-source CAS parser, pinned and tested on synthetic statements, and the broker's CSV. Claude reads only a file the parsers cannot</span></li>
       <li class="st mv fa toE" data-lanes="AWS to External data"><span class="lb">Each holding matched by ISIN: a fund to its <b>AMFI</b> scheme code, a share or ETF to its <code>.NS</code> or <code>.BO</code> listing</span><span class="ln"></span></li>
       <li class="st mv fe toA rev" data-lanes="External data to AWS"><span class="lb">The matches. One share's ISIN has no listing: it is <span class="sg">listed, never guessed</span></span><span class="ln"></span></li>
-      <li class="st act inA" data-lanes="AWS"><span class="box">The <span class="sg">dry run</span>: what would be added, what is already there (fingerprints, so the same statement never adds twice) and every line refused, with the reason. No PAN, address or account number goes into any record</span></li>
+      <li class="st act inA" data-lanes="AWS"><span class="box">The <span class="sg">dry run</span>: what would be added, what is already there (fingerprints, so the same statement never adds twice) and every line refused, with the reason. No PAN or address goes into any record; an account number is kept on its record, in full, in its Key details</span></li>
       <li class="st mv fa toP rev" data-lanes="AWS to App"><span class="lb">One summary card, with <b>Confirm</b></span><span class="ln"></span></li>
       <li class="st mv fm toP" data-lanes="Member to App"><span class="lb"><span class="sg">Confirm</span>, then the <span class="sg">second check</span>: an import is one of the actions that need it</span><span class="ln"></span></li>
       <li class="st act inA" data-lanes="AWS"><span class="box">Written in batches under <b>one import id</b>: the <code>mf_folio</code> and <code>demat</code> Accounts, the <code>in_mutual_fund</code> and <code>in_listed</code> Instruments, Positions in INR and every past Transaction, each with an <span class="sg">audit row</span> that names the file it came from</span></li>
@@ -2713,7 +2713,7 @@ footer.foot b { color: var(--mp-ink); }
               </div>
               <small>Matched by ISIN: the funds to their AMFI codes, the ETF to its .NS listing.</small>
               <div class="qt">INE0········ in the NSDL CAS: no NSE or BSE listing found. Send a screenshot or type it to add it on its own.</div>
-              <small>No PAN, address or account number is kept in the records. The files stay as sent and open from the Audit screen.</small>
+              <small>No PAN or address is kept in the records; an account number is kept on its record, in full. The files stay as sent and open from the Audit screen.</small>
               <div class="cbs c2"><span class="cb p">Confirm</span><span class="cb">Cancel</span></div>
             </div>
           </div></div>
@@ -2756,7 +2756,7 @@ footer.foot b { color: var(--mp-ink); }
     <div class="sgc"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>A dry run, one Confirm, the second check</b><span>The Excel importer's safety: one summary card, Confirm with the second check, batch writes with audit rows.</span></div></div>
     <div class="sgc"><svg class="ic" aria-hidden="true"><use href="#i-retry"/></svg><div><b>Never twice, and undoable</b><span>Fingerprints stop the same statement adding twice; any import rolls back by its id.</span></div></div>
     <div class="sgc"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><div><b>The password, once</b><span>Typed into a secure field, never into the chat; used in memory, never stored or logged.</span></div></div>
-    <div class="sgc"><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><div><b>Nothing personal in the records</b><span>No PAN, address or account number in any record, though the file is kept as sent.</span></div></div>
+    <div class="sgc"><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><div><b>Nothing personal in the records</b><span>No PAN or address in any record, though the file is kept as sent; an account number is kept on its record, in full.</span></div></div>
   </div>
 
   <h3 class="blk">Built by</h3>

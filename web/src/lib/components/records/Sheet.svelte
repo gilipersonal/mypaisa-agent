@@ -9,7 +9,8 @@
 	// Its value counts up once as it reveals (MA-390 1c). A file the api lists opens in the viewer over the page, its
 	// opening logged (MA-148, the pick A: FileViewer.svelte, viewer.svelte.ts). An MIS (MA-450, board An MIS deposit)
 	// adds its payout beside its rate, its payouts on a strip, and what comes back at maturity; its rate and opening day
-	// are corrected in place there.
+	// are corrected in place there. Every sheet ends with its key details just above Files (MA-452, board Web v4 · Key
+	// details: KeyDetails.svelte), each row corrected in place in the one editor, Read from opening its kept file here.
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -35,10 +36,12 @@
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import type { Decimal } from '#lib/formatting/money.ts';
 	import { figureText, fromRecord } from '#lib/wealth/edit.ts';
-	import type { RecordEdit, RecordSheet, Stat } from '#lib/wealth/records.ts';
+	import type { KeyDetail, RecordEdit, RecordSheet, Stat } from '#lib/wealth/records.ts';
 	import Bars from './Bars.svelte';
 	import DatedRows from './DatedRows.svelte';
 	import FileViewer from './FileViewer.svelte';
+	import KeyDetails from './KeyDetails.svelte';
+	import { browserCopy, CopyState } from './key-details.svelte.ts';
 	import LineChart from './LineChart.svelte';
 	import Money from './Money.svelte';
 	import { fileKey, opensFile, saveLink } from './open-file.ts';
@@ -142,6 +145,22 @@
 		},
 		now: () => new Date()
 	});
+
+	/** Copy beside the account number (MA-452): "Copied" for a moment; its timer goes with the sheet. */
+	const copier = new CopyState(browserCopy());
+	$effect(() => () => {
+		copier.dispose();
+	});
+
+	/** Read from opens its kept file in the viewer, named as the Files section names it (MA-452). */
+	function openFrom(documentId: string, row: KeyDetail, trigger: HTMLElement) {
+		const file = sheet.sections.flatMap((x) => (x.kind === 'files' ? x.rows : [])).find((f) => f.id === documentId);
+		viewer.open(
+			{ id: documentId, name: file?.name ?? row.value, note: file?.note ?? '', record: sheet.title },
+			trigger
+		);
+	}
+	const detailFields = (rows: readonly KeyDetail[]) => rows.flatMap((r) => (r.edit ? [r.edit.field] : []));
 </script>
 
 {#snippet acts(where: 'top' | 'low')}
@@ -484,6 +503,37 @@
 					</div>
 				</div>
 			</section>
+		{:else if s.kind === 'details'}
+			{@const fields = detailFields(s.rows)}
+			<KeyDetails
+				{uid}
+				index={i}
+				title={s.title}
+				aside={s.aside}
+				rows={s.rows}
+				foot={s.foot}
+				{editing}
+				copy={copier}
+				onEdit={open}
+				onOpenFile={openFrom}
+			>
+				{#snippet editor(edit: RecordEdit)}
+					<Editor
+						edit={fromRecord(edit, sheet.title)}
+						error={refused}
+						busy={correct.isPending}
+						onSave={(v: string) => void save(edit, v)}
+						onCancel={cancel}
+					/>
+				{/snippet}
+				{#snippet after()}
+					{@render waiting(fields)}
+					{#if sheet.saved?.at === 'section' && sheet.saved.section === i && !fields.some((f) => f === editing)}<SavedLine
+							saved={sheet.saved}
+							head={headOf(fields)}
+						/>{/if}
+				{/snippet}
+			</KeyDetails>
 		{:else}
 			<section class="sec" aria-labelledby="{uid}-s{i}">
 				<div class="ctl">

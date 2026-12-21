@@ -22,6 +22,12 @@ daily series does (MA-22). Members, the household's settings and each day's rate
 added here is stamped with when they joined (`joined_at`, the clock's now, MA-388), unless the member given carries
 one; the household's members are ordered by it.
 
+**A record's kind version** (MA-452). A record is checked against the version of its kind it was written at. The
+system alone moves it to a newer version (`upgrade_kind`), so it can hold the fields that version adds: a
+`kind_upgrade` event in its ledger, which no kind lists and the fold keeps without moving anything, with one audit row
+naming the version before and after. The newer version keeps every field with its type, every event, the kind's side
+and valuation method, and fits the record's attributes, so every event already in the ledger folds the same way.
+
 No event, the opening included, is dated after the household's today, worked out from the clock on Europe/London
 (lesson 58), nor before its record's opening.
 
@@ -93,7 +99,7 @@ from mypaisa_agent.repositories.records import (
     MemberRepository,
     RecordRepository,
 )
-from mypaisa_agent.wealth.valuation import apply, check_date, check_event, check_kind, opening_payload
+from mypaisa_agent.wealth.valuation import apply, check_date, check_event, check_kind, check_upgrade, opening_payload
 
 HOUSEHOLD_ZONE = ZoneInfo("Europe/London")  # the household's day, for "not in the future" (lesson 58)
 ATTR = "attr."  # an attribute's key in a record's audit row; a kind's field name never holds a dot, so none clashes
@@ -347,27 +353,7 @@ class RecordWriteService:
         _check_source(who, draft.source)
         author = await self._writer(who)
         pid = who.portfolio_id
-        record = await self._records.get(pid, record_id)
-        if record is None:
-            msg = "There is no such record."
-            raise NotFoundError(msg)
-        if record.version != expected_version:
-            if await self._records_made(pid, idempotency_key):
-                msg = "This request was already made."
-                raise DuplicateIdempotencyKeyError(msg)
-            msg = "The record changed since it was read; read it again."
-            raise OptimisticLockError(msg)
-        spec = await self._kinds.get(pid, record.kind, record.kind_version)
-        state = await self._records.state(pid, record_id)
-        if spec is None or state is None:
-            msg = f"record {record_id} has lost its kind or its view"
-            raise RuntimeError(msg)
-        if state.seq > expected_version:  # the view moved between the two reads: another write won the race
-            msg = "The record changed since it was read; read it again."
-            raise OptimisticLockError(msg)
-        if state.seq < expected_version:  # one transaction writes both, so a view behind its record is corruption
-            msg = f"record {record_id} is at version {expected_version} but its view has read only {state.seq} events"
-            raise RuntimeError(msg)
+        record, spec, state = await self._at(pid, record_id, expected_version, idempotency_key)
         try:
             check_date(draft.effective_date, today=self._today(), opened_on=state.opened_on)
             payload = check_event(spec, state, draft.type, draft.payload, record.ccy)
@@ -406,6 +392,97 @@ class RecordWriteService:
         )
         await self._uow.append_event(pid, record=moved, event=event, state=after, audit=audit, change=change)
         return RecordWritten(record=moved, event=event, state=after)
+
+    async def upgrade_kind(
+        self,
+        who: SystemActor,
+        record_id: str,
+        to_version: int,
+        expected_version: int,
+        idempotency_key: str,
+    ) -> RecordWritten:
+        """Move a record to a newer version of its kind (MA-452), so it can hold the fields that version adds: the
+        system's alone, as `migration` (a `Principal` is a `SystemOnlyError`). Written as a `kind_upgrade` event in
+        the record's ledger, which the fold keeps and which moves nothing, so the record's version and its view's seq
+        move together as any event's do, with the optimistic lock and the idempotency `append_event` has. The record
+        keeps its id, its events, its figure, owners, status and kept files; only its `kind_version` changes, and one
+        audit row (`update`) names the version before and after.
+
+        Refused (`DoesNotFitKindError`) unless the version exists, is of the same kind, side and valuation method,
+        keeps every field of the record's version with the same type, takes every event it took, and the record's
+        attributes fit it; a version not newer than the record's is a `ConflictError`."""
+        system = _system_only(who, "Only the system moves a record to a newer version of its kind.")
+        pid = system.portfolio_id
+        record, spec, state = await self._at(pid, record_id, expected_version, idempotency_key)
+        if to_version <= record.kind_version:
+            msg = f"The record is already at version {record.kind_version} of {record.kind}."
+            raise ConflictError(msg)
+        newer = await self._kind(pid, record.kind, to_version)
+        try:
+            check_upgrade(spec, newer)
+            newer.coerce_attrs(state.attrs, record.ccy)
+        except KindViolation as e:
+            raise DoesNotFitKindError(str(e)) from e
+
+        now = self._clock.now()
+        event = Event(
+            record_id=record_id,
+            seq=expected_version + 1,
+            type=EventType.KIND_UPGRADE,
+            effective_date=self._today(),
+            payload={"from_version": Decimal(record.kind_version), "to_version": Decimal(to_version)},
+            source=system.via,
+            actor=system.actor_id,
+            recorded_at=now,
+        )
+        after = apply(newer, state, event)
+        moved = record.model_copy(update={"version": event.seq, "kind_version": to_version})
+        audit = AuditEvent(
+            actor=system.actor_id,
+            via=system.via,
+            action=AuditAction.UPDATE,
+            entity=AuditEntity.RECORD,
+            entity_id=record_id,
+            before={"kind": record.kind, "kind_version": Decimal(record.kind_version)},
+            after={**_appended(event), "kind": record.kind, "kind_version": Decimal(to_version)},
+        )
+        change = Change(
+            idempotency_key=idempotency_key,
+            request_hash=request_hash("upgrade_kind", record_id, str(expected_version), str(to_version)),
+            at=now,
+            result={"record_id": record_id, "version": Decimal(event.seq)},
+        )
+        await self._uow.append_event(pid, record=moved, event=event, state=after, audit=audit, change=change)
+        return RecordWritten(record=moved, event=event, state=after)
+
+    async def _at(
+        self, portfolio_id: str, record_id: str, expected_version: int, idempotency_key: str
+    ) -> tuple[Record, KindSpec, RecordState]:
+        """The record at `expected_version`, its kind at its own version and its view, before an event is appended: a
+        `NotFoundError` with no record, a `DuplicateIdempotencyKeyError` for a request already made, an
+        `OptimisticLockError` when the record or its view has moved past `expected_version`."""
+        record = await self._records.get(portfolio_id, record_id)
+        if record is None:
+            msg = "There is no such record."
+            raise NotFoundError(msg)
+        if record.version != expected_version:
+            if await self._records_made(portfolio_id, idempotency_key):
+                msg = "This request was already made."
+                raise DuplicateIdempotencyKeyError(msg)
+            msg = "The record changed since it was read; read it again."
+            raise OptimisticLockError(msg)
+        spec = await self._kinds.get(portfolio_id, record.kind, record.kind_version)
+        state = await self._records.state(portfolio_id, record_id)
+        if spec is None or state is None:
+            msg = f"record {record_id} has lost its kind or its view"
+            raise RuntimeError(msg)
+        if state.seq > expected_version:  # the view moved between the two reads: another write won the race
+            msg = "The record changed since it was read; read it again."
+            raise OptimisticLockError(msg)
+        if state.seq < expected_version:  # one transaction writes both, so a view behind its record is corruption
+            msg = f"record {record_id} is at version {expected_version} but its view has read only {state.seq} events"
+            raise RuntimeError(msg)
+        return record, spec, state
 
     async def _records_made(self, portfolio_id: str, idempotency_key: str) -> bool:
         return await self._uow.made(portfolio_id, idempotency_key) is not None

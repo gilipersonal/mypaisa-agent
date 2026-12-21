@@ -3,12 +3,13 @@
  * the record has moved since the screen showed it; otherwise kept with what it was, and what follows from it worked
  * out (a deposit's value from its terms, a holding's from its shares). The figure set's own file never changes. */
 import { formatMoney } from '#lib/formatting/money.ts';
-import { parseRecordValue, recordProblem, recordValueText } from '#lib/wealth/record-correct.ts';
+import { parseAccountNumber, parseRecordValue, recordProblem, recordValueText } from '#lib/wealth/record-correct.ts';
 import type { RecordCorrection, RecordEdit } from '#lib/wealth/records.ts';
 import { clock } from './assets.ts';
 import { dayLabel } from './dates.ts';
 import type { StubAsset, StubDebt, StubHousehold } from './household.ts';
 import { depositValue, quarters } from './loans.ts';
+import { TEXT_FIELDS, type KeyTextField } from './key-details.ts';
 import { HOLDINGS } from './record-parts.ts';
 
 /** What each field takes, and where its value is kept. */
@@ -18,8 +19,12 @@ const FIELDS: Record<string, RecordEdit['kind']> = {
 	principal: 'amount',
 	rate: 'rate',
 	opened: 'date',
-	units: 'shares'
+	units: 'shares',
+	// MA-452: the key details kept as words; a record with none of one fills it in place (the owner: "On the sheet").
+	...Object.fromEntries(TEXT_FIELDS.map((f) => [f, 'text' as const]))
 };
+
+const isText = (field: string): field is KeyTextField => (TEXT_FIELDS as readonly string[]).includes(field);
 
 const pct = (r: number) => String(Number((r * 100).toFixed(2)));
 
@@ -31,6 +36,7 @@ export function fieldValue(r: StubAsset | StubDebt, field: string): string | und
 	if (field === 'principal') return r.principal === undefined ? undefined : String(r.principal);
 	if (field === 'rate') return r.rate === undefined ? undefined : pct(r.rate);
 	if (field === 'opened') return a.opened;
+	if (isText(field)) return (r as Partial<Record<KeyTextField, string>>)[field] ?? '';
 	if (field === 'units')
 		return a.units !== undefined ? String(a.units) : HOLDINGS[r.id] ? String(HOLDINGS[r.id]?.units) : undefined;
 	return undefined;
@@ -57,6 +63,7 @@ function withTerms(a: StubAsset, today: string): StubAsset {
 }
 
 function apply(r: StubAsset | StubDebt, field: string, value: string, today: string): StubAsset | StubDebt {
+	if (isText(field)) return { ...r, [field]: value };
 	if (field === 'rate') {
 		const next = { ...r, rate: Number(value) / 100 };
 		return 'value' in next ? withTerms(next, today) : next;
@@ -87,8 +94,14 @@ export function correctRecord(h: StubHousehold, c: RecordCorrection, at: Date): 
 	const kind = FIELDS[c.field];
 	const current = record ? fieldValue(record, c.field) : undefined;
 	if (!record || !kind || current === undefined) throw new Error('this figure cannot be corrected here.');
-	const value = parseRecordValue(kind, c.value);
-	if (value === undefined) throw new Error(recordProblem(kind, c.value) ?? 'the value cannot be saved.');
+	// An account number keeps its digits alone; the spaces are put in for reading (MA-452).
+	const value = c.field === 'account_number' ? parseAccountNumber(c.value) : parseRecordValue(kind, c.value);
+	if (value === undefined)
+		throw new Error(
+			c.field === 'account_number'
+				? 'type the account number’s digits, 6 to 34 of them.'
+				: (recordProblem(kind, c.value) ?? 'the value cannot be saved.')
+		);
 	// The kind's own range, checked by the write service on Save (MA-201; board f1, refused by the kind): a deposit
 	// cannot open after today.
 	if (c.field === 'opened' && value > h.today) {

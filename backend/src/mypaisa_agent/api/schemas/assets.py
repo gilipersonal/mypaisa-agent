@@ -440,6 +440,30 @@ class FilesSection(Wire):
     empty: str | SkipJsonSchema[None] = None
 
 
+class KeyDetail(Wire):
+    """MA-452: one key detail. `blank` is present, and true, only when the record has none ("Not applicable");
+    `private` only for the account number, which masking hides; `documentId` the kept file Read from opens."""
+
+    id: str
+    label: str
+    value: str
+    note: str | SkipJsonSchema[None] = None
+    blank: Literal[True] | SkipJsonSchema[None] = None
+    private: Literal[True] | SkipJsonSchema[None] = None
+    document_id: str | SkipJsonSchema[None] = None
+    edit: RecordEdit | SkipJsonSchema[None] = None
+
+
+class KeyDetailsSection(Wire):
+    """MA-452: a record's key details, just above Files."""
+
+    kind: Literal["details"]
+    title: str
+    aside: str
+    rows: list[KeyDetail]
+    foot: str | SkipJsonSchema[None] = None
+
+
 class PayoutSection(Wire):
     """MA-450: an MIS's payout beside its rate, and the sentence that joins them."""
 
@@ -489,6 +513,7 @@ type SheetSection = Annotated[
     | StatsSection
     | CalloutSection
     | EventsSection
+    | KeyDetailsSection
     | FilesSection
     | PayoutSection
     | PayoutsSection
@@ -821,11 +846,34 @@ def chart_out(c: s.LineChart) -> LineChart:
     )
 
 
-type SharedSection = ChartSection | SingleSection | StatsSection | CalloutSection | EventsSection | FilesSection
-type SharedIn = s.ChartSection | s.SingleSection | s.StatsSection | s.CalloutSection | s.EventsSection | s.FilesSection
+type SharedSection = (
+    ChartSection | SingleSection | StatsSection | CalloutSection | EventsSection | KeyDetailsSection | FilesSection
+)
+type SharedIn = (
+    s.ChartSection
+    | s.SingleSection
+    | s.StatsSection
+    | s.CalloutSection
+    | s.EventsSection
+    | s.KeyDetailsSection
+    | s.FilesSection
+)
 
 
-def shared_section_out(x: SharedIn) -> SharedSection:
+def key_detail_out(r: s.KeyDetail) -> KeyDetail:
+    return KeyDetail(
+        id=r.id,
+        label=r.label,
+        value=r.value,
+        note=r.note,
+        blank=_true_or_none(r.blank),
+        private=_true_or_none(r.private),
+        document_id=r.document_id,
+        edit=None if r.edit is None else edit_out(r.edit),
+    )
+
+
+def shared_section_out(x: SharedIn) -> SharedSection:  # noqa: PLR0911 - one return per section kind
     """The section kinds an asset's sheet and a debt's share (`api/schemas/debts.py`)."""
     match x:
         case s.ChartSection():
@@ -851,6 +899,14 @@ def shared_section_out(x: SharedIn) -> SharedSection:
                 aside=x.aside,
                 rows=[dated_out(r) for r in x.rows],
                 link=x.link,
+                foot=x.foot,
+            )
+        case s.KeyDetailsSection():
+            return KeyDetailsSection(
+                kind=x.kind,
+                title=x.title,
+                aside=x.aside,
+                rows=[key_detail_out(r) for r in x.rows],
                 foot=x.foot,
             )
         case s.FilesSection():

@@ -26,6 +26,8 @@ the record's figures. A record not on file, or a debt's id, is the `missing` she
   docs/backend/files-design.md §3), and with none is the stub's "none yet" as before; a fixed deposit's sheet ends
   with one too (decision 1).
 
+Every sheet but the missing one has its key details just above Files (MA-452, `wealth/key_details.py`).
+
 Words that name who did something are ported as they are (Q1 d), and so are the hard-coded chart scales (S20). Pure."""
 
 from collections.abc import Sequence
@@ -73,6 +75,7 @@ from mypaisa_agent.wealth.charts import Axis, days_between, dot, points, x_ticks
 from mypaisa_agent.wealth.deposits import add_months, day_in, deposit_value, months_from, quarters
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, rate_pair
 from mypaisa_agent.wealth.home import money as fig
+from mypaisa_agent.wealth.key_details import before_files, key_details
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.record_words import BEING_BUILT, LINKED_BY_ID, LONG_SUB, kind_word, shown_name
 from mypaisa_agent.wealth.returns import A_VALUATION, YEAR_DAYS, Growth, Valuation, growth_of
@@ -1833,7 +1836,7 @@ def compose_asset(
         secret=secret,
         chips=built.chips,
         xirr=xirr_chip(a, reader, holding, growth),
-        sections=built.sections,
+        sections=before_files(built.sections, key_details(holding, admin, s.files)),
         admin=admin,
         lock=None if admin else lock_line(h),
         ask=f"Ask about {name}",
