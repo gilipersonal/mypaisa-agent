@@ -1086,7 +1086,14 @@ def mis_sections(s: Sheet) -> Built:
             f"Put in on {day_label(opened, with_year=True)} for {term}. The principal stays at "
             f"{money_words(principal, ccy)}: the interest is paid out each month, never added to it."
         ),
-        sections=(payout, payouts, maturity, mis_owners(s, principal, each), events),
+        sections=(
+            payout,
+            payouts,
+            maturity,
+            mis_owners(s, principal, each),
+            events,
+            files_section("A deposit receipt", s.files),  # MA-148's Files, on the MIS board's place (MA-450)
+        ),
     )
 
 

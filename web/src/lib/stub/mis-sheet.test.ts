@@ -89,8 +89,8 @@ describe('MA-450: household-v5’s MIS, in paise', () => {
 		expect(s.line).toBe(
 			'Put in on Wed 2 Apr 2025 for five years. The principal stays at ₹8,25,000: the interest is paid out each month, never added to it.'
 		);
-		expect(s.sections.map((x) => x.kind)).toEqual(['payout', 'payouts', 'maturity', 'stats', 'events']);
-		expect(s.sections.some((x) => x.kind === 'single' || x.kind === 'files')).toBe(false);
+		expect(s.sections.map((x) => x.kind)).toEqual(['payout', 'payouts', 'maturity', 'stats', 'events', 'files']);
+		expect(s.sections.some((x) => x.kind === 'single')).toBe(false); // the MIS's Files is MA-148's, its last section
 	});
 
 	it('MA-450 AC2: the payout keeps its paise, beside the rate a year, joined in one sentence', () => {

@@ -534,7 +534,6 @@ export interface FileRow {
 	note: string;
 }
 
-
 /** MA-450: a year under an MIS's strip of payouts, and how many of its steps fall in it. */
 export interface StripYear {
 	label: string;

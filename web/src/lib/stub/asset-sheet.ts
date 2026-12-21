@@ -811,7 +811,8 @@ function misSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency, admi
 				rows,
 				...(paid > 0 ? { link: `All ${count(paid, 'payout')} in Activity` } : {}),
 				...(nextDay ? { foot: `Next payout: ${dayLabel(nextDay, true)}.` } : {})
-			}
+			},
+			noFiles('A deposit receipt')
 		] satisfies SheetSection[]
 	};
 }

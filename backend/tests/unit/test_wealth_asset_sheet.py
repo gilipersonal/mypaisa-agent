@@ -992,6 +992,7 @@ def test_ma450_ac1_the_head_is_the_principal_with_monthly_income_and_matures_and
         "MaturitySection",
         "StatsSection",
         "EventsSection",
+        "FilesSection",  # MA-148: a deposit's kept files, the MIS's included
     ]
 
 
@@ -1190,7 +1191,7 @@ def test_ma450_ac7_amounts_keep_their_paise_to_two_places_and_whole_ones_none() 
 def test_ma450_ac7_the_wire_carries_the_paise_and_every_new_section() -> None:
     wire = record_sheet_out(mis()).model_dump(mode="json", by_alias=True, exclude_none=True)
     kinds = [x["kind"] for x in wire["sections"]]
-    assert kinds == ["payout", "payouts", "maturity", "stats", "events"]
+    assert kinds == ["payout", "payouts", "maturity", "stats", "events", "files"]
     payout, payouts = wire["sections"][0], wire["sections"][1]
     assert payout["stats"][0]["fig"] == {"amount": "5018.75", "currency": "INR"}
     assert (payouts["soFar"], payouts["ahead"]["amount"], payouts["toCome"]) == (

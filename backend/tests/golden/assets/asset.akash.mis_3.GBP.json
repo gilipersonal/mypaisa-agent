@@ -222,6 +222,12 @@
         }
       ],
       "title": "Events"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A deposit receipt sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
     }
   ],
   "sub": "Monthly income · matures April 2030",
