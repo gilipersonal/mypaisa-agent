@@ -18,11 +18,11 @@ from mypaisa_agent.domain.overview import Fig, OwnOwe, PaidRow, RingPart
 from mypaisa_agent.domain.rates import POUND, DayRates
 from mypaisa_agent.wealth.fx import convert, to_gbp
 from mypaisa_agent.wealth.home import resolve_view
-from mypaisa_agent.wealth.record_words import SHORT_LOANS
+from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, SHORT_LOANS
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, largest_remainder, ratio, sum_of
 from mypaisa_agent.wealth.rows import name_of, name_of_member, number_attr, short_name, statement_of, text_attr
 from mypaisa_agent.wealth.totals import RUPEE, Weighed, amount_of, assets_of, debts_of, weighed
-from mypaisa_agent.wealth.words import HUNDRED, capital, day_label, day_parts, tenths_text
+from mypaisa_agent.wealth.words import HUNDRED, capital, day_label, day_parts, plural, tenths_text
 
 type RingTone = Literal["c1", "c2", "c3", "c4", "c5"]
 KEY = "Outer ring: what is owned, by kind. Inner ring: what is owed, on the same scale."
@@ -88,6 +88,10 @@ def kind_note(kind: str, items: Sequence[Weighed]) -> str:
         age = ages[0] if len(ages) == 1 else None
         return f"{n}, locked until {decimal_text(age)}" if age is not None else f"{n} pensions"
     if kind == "investments":
+        if any(
+            x.holding.record.kind in ACCOUNT_KINDS for x in items
+        ):  # an account is neither a fund nor a share (MA-459)
+            return plural(n, "investment")
         return "1 fund or share" if n == 1 else f"{n} funds and shares"
     if kind == "deposits":
         return "1 fixed term" if n == 1 else f"{n} fixed terms"

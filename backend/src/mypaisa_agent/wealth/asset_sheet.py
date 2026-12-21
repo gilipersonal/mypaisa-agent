@@ -2,10 +2,12 @@
 function, with 2c's XIRR chip (`wealth/xirr_words.py`) and the fixes the contract names. Its value and the line it
 draws, its figures with the ones an admin may correct, its events and its files, each in the board's words.
 
-**Which sheet, in the stub's order:** a record with a SIP is a fund; a fixed deposit with its compounding a deposit; an
-MIS its own (MA-450: its payout, its payouts and the principal back at maturity); a property; a flat being built; a
-record that unlocks at an age a pension; a cash pot or an account cash; a record with units a holding; anything else
-the record's figures. A record not on file, or a debt's id, is the `missing` sheet.
+**Which sheet, in the stub's order:** an investment account its own (MA-459, `wealth/accounts.py`: its curve, its
+returns with the XIRR's chip among them, its payments and balances, and what is inside it); a record with a SIP is a
+fund; a fixed deposit with its compounding a deposit; an MIS its own (MA-450: its payout, its payouts and the principal
+back at maturity); a property; a flat being built; a record that unlocks at an age a pension; a cash pot or an account
+cash; a record with units a holding; anything else the record's figures. A record not on file, or a debt's id, is the
+`missing` sheet.
 
 **Where it differs from the stub, on purpose** (each named in the contract):
 
@@ -19,8 +21,8 @@ the record's figures. A record not on file, or a debt's id, is the `missing` she
   newest first with the undated figure XIRR leaves out (Q1 b, Q4 b);
 - a flat being built shows no payment stages until a story seeds the schedule (Q1 c), and since MA-444 (option A)
   its figure is its valuation, never what is paid so far;
-- no prices are behind (S10), and corrections in place and records added in the chat today are the stub's scenes
-  alone: the api writes neither (D4), so no sheet here says "after the correction" or "Added today";
+- no prices are behind (S10), and no sheet here says "after the correction" or "Added today", which are the stub's
+  scenes: a correction in place is its own route's (MA-459), and it answers who made it and when;
 - the missing sheet never says "Illustrative figures" (Q3);
 - a sheet's Files section lists the record's kept files the reader may open, newest first (MA-148,
   docs/backend/files-design.md §3), and with none is the stub's "none yet" as before; a fixed deposit's sheet ends
@@ -47,6 +49,7 @@ from mypaisa_agent.domain.asset_sheet import (
     MaturitySection,
     PayoutSection,
     PayoutsSection,
+    SheetBack,
     SheetSection,
     SingleSection,
     StatsSection,
@@ -60,10 +63,10 @@ from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.overview import Fig, RecordEdit
 from mypaisa_agent.domain.records import Owner, RecordStatus
+from mypaisa_agent.wealth.accounts import View, account_sections, balance_edit, day_text, over_line, read_account
 from mypaisa_agent.wealth.assets import (
     admin_name,
     being_built_line,
-    beside_fig,
     handover_of,
     matures_of,
     pct_text,
@@ -77,7 +80,8 @@ from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, rate_pair
 from mypaisa_agent.wealth.home import money as fig
 from mypaisa_agent.wealth.key_details import before_files, key_details
 from mypaisa_agent.wealth.money_text import format_money
-from mypaisa_agent.wealth.record_words import BEING_BUILT, LINKED_BY_ID, LONG_SUB, kind_word, shown_name
+from mypaisa_agent.wealth.parts import alt_of, beside_fig
+from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, LINKED_BY_ID, LONG_SUB, kind_word, shown_name
 from mypaisa_agent.wealth.returns import A_VALUATION, YEAR_DAYS, Growth, Valuation, growth_of
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, ratio, sum_of
 from mypaisa_agent.wealth.rows import (
@@ -87,6 +91,7 @@ from mypaisa_agent.wealth.rows import (
     name_of,
     name_of_member,
     number_attr,
+    owner_names,
     text_attr,
     value_edit,
 )
@@ -166,6 +171,9 @@ class Built(NamedTuple):
     sub: str | None = None
     value: Decimal | None = None  # the head's figure, when it is not the record's value (an MIS: its principal)
     value_edit: RecordEdit | None = None  # the head's pencil, when it corrects a field other than the value
+    over: str | None = None  # the line over the title, when it is not the kind, the country and whose it is
+    alt: Fig | None = None  # the figure beside the head's, when it is not the head's currency beside the record's own
+    back: SheetBack | None = None  # where the way back goes, when it is not the page's list
 
 
 class Sheet(NamedTuple):
@@ -218,6 +226,13 @@ def aside(admin: bool, what: str = "a figure") -> str:  # noqa: FBT001 - the stu
 
 def edit_for(admin: bool, e: RecordEdit) -> RecordEdit | None:  # noqa: FBT001 - the stub's own signature
     return e if admin else None
+
+
+def held_money(holding: Holding, name: str) -> str:
+    """An amount as its pencil sends it: what the record holds, "" while it holds none, never what the sheet draws in
+    its place. The api refuses a Save whose `seen` is not the record's own (MA-459)."""
+    amount = money_attr(holding, name)
+    return "" if amount is None else decimal_text(amount)
 
 
 def single() -> SingleSection:
@@ -616,7 +631,7 @@ def deposit_sections(s: Sheet) -> Built:
                     field="principal",
                     kind="amount",
                     label="Put in",
-                    current=decimal_text(principal),
+                    current=held_money(s.holding, "principal"),
                     lead=symbol,
                     currency=ccy,
                     note=SAVE_NOTE,
@@ -656,7 +671,7 @@ def deposit_sections(s: Sheet) -> Built:
                     field="opened",
                     kind="date",
                     label="Opened on",
-                    current=opened,
+                    current=text_attr(s.holding, "opened") or "",
                     note="Save writes a correction with its audit row. The term and the interest dates follow from it.",
                 ),
             ),
@@ -1000,7 +1015,7 @@ def mis_sections(s: Sheet) -> Built:
                         field="opened",
                         kind="date",
                         label="Opened on",
-                        current=opened,
+                        current=text_attr(s.holding, "opened") or "",
                         note=OPENED_NOTE,
                     ),
                 ),
@@ -1078,7 +1093,7 @@ def mis_sections(s: Sheet) -> Built:
                 field="principal",
                 kind="amount",
                 label="Put in",
-                current=decimal_text(principal),
+                current=held_money(s.holding, "principal"),
                 lead=CURRENCY_SYMBOL[ccy],
                 currency=ccy,
                 note=SAVE_NOTE,
@@ -1723,9 +1738,29 @@ def other_sections(s: Sheet) -> Built:
 # ---------- the sheet ----------
 
 
+def account_sheet(s: Sheet) -> Built:
+    """An investment account (MA-459): no chips, its XIRR in its returns, its balance's day at the head and its way back
+    to every investment."""
+    record_id = s.holding.record.record_id
+    account = read_account(s.holding, s.a.history.get(record_id, ()), s.growth)
+    v = View(s.a, s.reader, account, s.head)
+    other = alt_of(s.head) if s.ccy == s.head else s.head  # the board always sets a second currency beside the balance
+    return Built(
+        chips=(),
+        alt=beside_fig(account.value, s.ccy, other, s.h.rates),
+        value_note=f"on {day_text(account.as_of)}",
+        value_edit=balance_edit(v),
+        over=over_line(owner_names(s.h, s.holding.record.owners), s.holding),
+        back=SheetBack(href="/assets/investments", label="All investments"),
+        sections=(*account_sections(v), files_section("A statement", s.files)),
+    )
+
+
 def builder_of(holding: Holding) -> str:  # noqa: PLR0911 - one return per sheet, in the stub's order
-    """Which sheet the record is drawn as, in the stub's order."""
+    """Which sheet the record is drawn as: an investment account's (MA-459), then in the stub's order."""
     kind = holding.record.kind
+    if kind in ACCOUNT_KINDS:
+        return "account"
     if money_attr(holding, "sip_amount") is not None:
         return "fund"
     if kind == "fixed_deposit" and text_attr(holding, "compounding") is not None:
@@ -1746,6 +1781,7 @@ def builder_of(holding: Holding) -> str:  # noqa: PLR0911 - one return per sheet
 
 
 BUILDERS = {
+    "account": account_sheet,
     "fund": fund_sections,
     "deposit": deposit_sections,
     "mis": mis_sections,
@@ -1825,17 +1861,18 @@ def compose_asset(
             line = f"{grouped_units(units)} units \u00d7 {nav_text}, the NAV at the {close} close."
     return AssetSheet(
         id=record_id,
-        over=f"{kind_word(record.kind)} · {country} · {whose_split(a, record.owners)}",
+        back=built.back,
+        over=built.over or f"{kind_word(record.kind)} · {country} · {whose_split(a, record.owners)}",
         title=name,
         sub=sub,
         value=fig(value, record.ccy),
-        alt=beside_fig(value, record.ccy, currency, h.rates),
+        alt=built.alt if built.alt is not None else beside_fig(value, record.ccy, currency, h.rates),
         value_note=built.value_note,
         value_edit=built.value_edit if built.value_edit is not None else value_edit(reader, holding, SAVE_NOTE),
         line=line,
         secret=secret,
         chips=built.chips,
-        xirr=xirr_chip(a, reader, holding, growth),
+        xirr=None if record.kind in ACCOUNT_KINDS else xirr_chip(a, reader, holding, growth),
         sections=before_files(built.sections, key_details(holding, admin, s.files)),
         admin=admin,
         lock=None if admin else lock_line(h),

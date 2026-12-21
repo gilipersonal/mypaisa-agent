@@ -11,6 +11,8 @@ from collections.abc import Mapping
 from decimal import Decimal
 from typing import Literal
 
+from pydantic import model_validator
+
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.home import Holding, HouseholdFigures
 from mypaisa_agent.domain.household import HouseholdSettings
@@ -39,6 +41,21 @@ class RecChip(DomainModel):
     icon: str | None = None
     text: str
     hidden: str | None = None
+
+
+class Bit(DomainModel):
+    """A piece of a sentence (MA-459): words or an amount, exactly one of them, so no amount sits in a string and
+    masking the figures masks the sentence."""
+
+    text: str | None = None
+    fig: Fig | None = None
+
+    @model_validator(mode="after")
+    def _one(self) -> Bit:
+        if (self.text is None) == (self.fig is None):
+            msg = "a piece of a sentence is words or an amount"
+            raise ValueError(msg)
+        return self
 
 
 # ---------- an XIRR and how it was worked out (2c) ----------
@@ -72,15 +89,28 @@ class XirrOffer(DomainModel):
     ask: str
 
 
+class XirrPart(DomainModel):
+    """One of the two parts a return over several accounts is made of (MA-459): "Solved: 7.18%", the balance it stands
+    for, that balance's share of the whole ("82.0%"), and whose accounts they are."""
+
+    label: str
+    fig: Fig
+    share_text: str
+    note: str
+
+
 class XirrWorking(DomainModel):
     """What the chip's popover (a sheet on a phone) shows, every word the backend's. `heads` and `rows` are absent for
-    the default; an admin gets `offer`, a member who is not an admin `lock`."""
+    the default; an admin gets `offer`, a member who is not an admin `lock`. `parts` and `sum` are a return's over
+    several accounts (MA-459): what was solved, what was assumed, and the sum that joins them."""
 
     title: str
     intro: str
     heads: tuple[str, str, str] | None = None
     rows: tuple[WorkingRow, ...]
     solve: tuple[str, ...]
+    parts: tuple[XirrPart, ...] | None = None
+    sum: tuple[Bit, ...] | None = None
     note: str | None = None
     offer: XirrOffer | None = None
     lock: str | None = None
@@ -138,9 +168,18 @@ class ShowAll(DomainModel):
     href: str
 
 
+class GroupOverview(DomainModel):
+    """The row above a kind's own that opens every record of it together: "All investments" (MA-459)."""
+
+    label: str
+    note: str
+    href: Literal["/assets/investments"]
+
+
 class ListGroup(DomainModel):
     """A kind's rows. `share` is the kind's part of what the view owns, 0 to 1, and `share_text` it in words; `line`
-    the kind line ("1 from pay-ins · 29 at the default"); `rest` the line for the rows below the fold."""
+    the kind line ("1 from pay-ins · 29 at the default"); `rest` the line for the rows below the fold; `overview` the
+    row that opens every investment together, once an investment account is held (MA-459)."""
 
     id: KindId
     label: str
@@ -155,6 +194,7 @@ class ListGroup(DomainModel):
     line: str
     rest: RowRest | None = None
     all: ShowAll | None = None
+    overview: GroupOverview | None = None
 
 
 class FilterOption(DomainModel):

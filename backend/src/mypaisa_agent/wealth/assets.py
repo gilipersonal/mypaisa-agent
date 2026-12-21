@@ -30,6 +30,7 @@ from mypaisa_agent.domain.assets import (
     Few,
     FilterMenu,
     FilterOption,
+    GroupOverview,
     GroupRest,
     GroupTone,
     KindBar,
@@ -62,7 +63,8 @@ from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.rates import POUND, DayRates
 from mypaisa_agent.domain.records import Owner
-from mypaisa_agent.wealth.fx import MONEY_WORDS, convert, rate_pair, to_gbp
+from mypaisa_agent.wealth.accounts import accounts_line, gained, read_account
+from mypaisa_agent.wealth.fx import MONEY_WORDS, convert, in_head, rate_pair, to_gbp
 from mypaisa_agent.wealth.home import resolve_view
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.own_owe import ring_class, share_text
@@ -70,6 +72,7 @@ from mypaisa_agent.wealth.parts import (
     Amounts,
     Whole,
     alt_of,
+    beside_fig,
     figure_lines,
     of_words,
     split,
@@ -78,7 +81,7 @@ from mypaisa_agent.wealth.parts import (
     view_link,
 )
 from mypaisa_agent.wealth.parts import Split as PartSplit
-from mypaisa_agent.wealth.record_words import BEING_BUILT, KIND_NOUNS, record_lead_of, shown_name
+from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, KIND_NOUNS, record_lead_of, shown_name
 from mypaisa_agent.wealth.returns import Growth, growth_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, largest_remainder, ratio, sum_of
 from mypaisa_agent.wealth.rows import money_attr, name_of, name_of_member, number_attr, text_attr
@@ -209,6 +212,9 @@ CHART_NOUN: Mapping[KindId, KindNoun] = {
     "deposits": KindNoun(one="fixed term", many="fixed terms"),
     "cash": KindNoun(one="account or pot", many="accounts and pots"),
 }
+# MA-459: once an account is held the Investments are neither all funds nor all shares.
+WITH_ACCOUNTS = KindNoun(one="investment", many="investments")
+OVERVIEW = GroupOverview(label="All investments", note="the curve and every account", href="/assets/investments")
 LARGEST = 3  # a kind's panel lists its three largest records
 OWNER_LINE = "their own, and their share of each joint record"
 
@@ -223,6 +229,11 @@ def matures(holding: Holding) -> str | None:
 
 def unlocks_at(holding: Holding) -> Decimal | None:
     return number_attr(holding, UNLOCKS_AT)
+
+
+def is_account(holding: Holding) -> bool:
+    """An investment account (MA-459)."""
+    return holding.record.kind in ACCOUNT_KINDS
 
 
 def kind_of(holding: Holding) -> KindId:
@@ -278,24 +289,12 @@ def fig(n: Decimal, currency: Currency, pre: str | None = None, post: str | None
     return Fig(amount=js_round(n), currency=currency, pre=pre or None, post=post or None)
 
 
-def in_head(value: Decimal, ccy: Currency, head: Currency, rates: DayRates) -> Decimal:
-    """An amount of a record's own currency in the head's: as it is, or through the pound, never rounded here."""
-    if ccy == head:
-        return value
-    return WIDE.multiply(to_gbp(value, ccy, rates), rates.per_pound[head])
-
-
 def total_in(raw: Decimal, gbp: Decimal, head: Currency, rates: DayRates) -> Decimal:
     """A total in the head's currency: in pounds and rupees the sum of what each record is in it, rounded once; in
     dollars and euros the pound total converted (`totalIn`)."""
     if head in {POUND, RUPEE}:
         return js_round(raw)
     return convert(js_round(gbp), POUND, head, rates)
-
-
-def beside_fig(value: Decimal, ccy: Currency, head: Currency, rates: DayRates) -> Fig | None:
-    """The figure beside a record's own: the head's currency, when it is not the record's."""
-    return None if ccy == head else fig(in_head(value, ccy, head, rates), head)
 
 
 def pct_text(share: Decimal) -> str:
@@ -478,12 +477,25 @@ def _chip(holding: Holding, today: str) -> RecChip | None:
     return RecChip(tone="pause", icon="clock", text=f"Valuation due {day_label(due)}")
 
 
+def account_note(a: AssetFigures, reader: Reader, holding: Holding, view: str) -> str:
+    """An investment account's line, in every view (MA-459): "Akash · UK", "Joint · UK", "Your half · India"."""
+    record = holding.record
+    if len(record.owners) == 1:
+        who = owner_name(a, record.owners)
+    else:
+        who = "Joint" if view == HOUSEHOLD_VIEW else view_share(a, reader, view, record.owners)
+    return f"{who} · {COUNTRY_WORD.get(record.country, record.country)}"
+
+
 def note_of(a: AssetFigures, reader: Reader, holding: Holding, view: str) -> str:
     """The line under a record's name (`noteOf`, without its XIRR: the chip says it, S5): whose, where, the account,
-    and when it matures or unlocks. A flat being built says so, and when it is handed over, in their place (MA-444)."""
+    and when it matures or unlocks. A flat being built says so, and when it is handed over, in their place (MA-444);
+    an investment account always says whose it is and where, "Akash · UK" (MA-459)."""
     record = holding.record
     if record.kind in BEING_BUILT:
         return being_built_line(holding)
+    if is_account(holding):
+        return account_note(a, reader, holding, view)
     joint = len(record.owners) > 1
     parts: list[str] = []
     if view == HOUSEHOLD_VIEW:
@@ -577,9 +589,17 @@ def _valuation_parts(items: Sequence[Held], today: str) -> list[str]:
 
 
 def kind_line(a: AssetFigures, kind: KindId, items: Sequence[Held]) -> str:
-    """One plain line for a kind (`kindLine`, with 2c's counts): what needs a look first, a valuation overdue or due,
+    """One plain line for a kind (`kindLine`, with 2c's counts); the Investments' says how many and what they gained
+    once an account is held (MA-459). Else what needs a look first, a valuation overdue or due,
     what matures this month, how many next year, how each XIRR came, when they unlock, cash ready today, how many in
     India; the first two of these, the methods' counts kept whole when they start within them."""
+    if any(is_account(x.holding) for x in items):
+        read = [
+            (read_account(x.holding, a.history.get(x.holding.record.record_id, ()), x.growth), x.weight) for x in items
+        ]
+        return accounts_line(
+            len(items), all(is_account(x.holding) for x in items), gained(read, a.figures.rates, POUND)
+        )
     today = a.figures.today.isoformat()
     n = len(items)
     parts = _valuation_parts(items, today)
@@ -672,6 +692,7 @@ def _group(p: Page, kind: Kind, unsorted: Sequence[Held], kind_total: Decimal, a
         all=ShowAll(label=f"Show all {len(items)} {noun.many}", href=f"/assets/kind/{kind.id}")
         if narrow is not None
         else None,
+        overview=OVERVIEW if any(is_account(x.holding) for x in items) else None,
     )
 
 
@@ -1123,7 +1144,7 @@ def _kind_part(p: Page, kind: Kind, items: Sequence[Held], s: PartSplit, of: str
     if view == HOUSEHOLD_VIEW:
         lists.append(_whose_fact(a, head, items, s.head))
     lists.extend((_where_fact(items, s.head, head), _largest(p, items)))
-    noun = CHART_NOUN[kind.id]
+    noun = WITH_ACCOUNTS if any(is_account(x.holding) for x in items) else CHART_NOUN[kind.id]
     count = f"{len(items)} {noun.one if len(items) == 1 else noun.many}"
     return ChartPart(
         id=kind.id,
@@ -1225,6 +1246,25 @@ def member_total(a: AssetFigures, view: str, head: Currency, growths: Mapping[st
     return next((part for m, part in zip(a.figures.members, split, strict=True) if m.member_id == view), ZERO)
 
 
+def view_total(p: Page, every: Sequence[Held], growths: Mapping[str, Growth]) -> Decimal:
+    """What the view owns, in the page's currency, as the page's head shows it: the household's whole, or a member's
+    part of it."""
+    if p.view == HOUSEHOLD_VIEW:
+        rates = p.a.figures.rates
+        return total_in(sum_of([x.shown for x in every]), sum_of([x.gbp for x in every]), p.head, rates)
+    return member_total(p.a, p.view, p.head, growths)
+
+
+def kind_total(p: Page, kind: KindId, growths: Mapping[str, Growth]) -> tuple[list[Held], Decimal]:
+    """One kind's records in the view, and their total exactly as the list's group shows it: the kinds rounded together
+    by largest remainder, so they add up to the head (MA-459: every investment together is the group's own total)."""
+    every = held_in(p.a, p.view, p.head, growths)
+    kinds = [[x for x in every if kind_of(x.holding) == k.id] for k in KINDS]
+    totals = largest_remainder([sum_of([x.shown for x in items]) for items in kinds], view_total(p, every, growths))
+    at = next(i for i, k in enumerate(KINDS) if k.id == kind)
+    return kinds[at], totals[at]
+
+
 class ViewWords(NamedTuple):
     who: str
     own: str
@@ -1264,11 +1304,7 @@ def compose_assets(a: AssetFigures, reader: Reader, view: str, currency: Currenc
     growths = growths_of(a)
     every = held_in(a, known, head, growths)
     all_gbp = sum_of([x.gbp for x in every])
-    total = (
-        total_in(sum_of([x.shown for x in every]), all_gbp, head, rates)
-        if known == HOUSEHOLD_VIEW
-        else member_total(a, known, head, growths)
-    )
+    total = view_total(page, every, growths)
     # MA-446: the whole in the currency beside the page's, as the page would show it in that currency.
     alt = alt_of(head)
     alt_total = (

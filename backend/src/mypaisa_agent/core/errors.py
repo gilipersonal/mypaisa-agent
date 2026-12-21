@@ -70,6 +70,29 @@ class DoesNotFitKindError(InvalidInputError):
     code = "does_not_fit_kind"
 
 
+# A correction in place raises these (MA-459, docs/backend/investments-design.md §9.2); the api answers each with its
+# parent's status. None of them holds an amount, nor anything the caller sent.
+class NotCorrectableError(InvalidInputError):
+    """Not a figure this record corrects in place: no field of its kind, one its kind does not mark as corrected so, or
+    a payment or a balance that does not stand. The api answers it with a 400."""
+
+    code = "not_correctable"
+
+
+class FigureFollowsError(InvalidInputError):
+    """A figure whose correction is held back: the record's value has to follow it, and nothing works that out yet (a
+    holding's units, an MIS's principal, a compounding deposit's terms). The api answers it with a 400."""
+
+    code = "figure_follows"
+
+
+class FigureMovedError(ConflictError):
+    """The figure is no longer what the correction was made from: another door changed it. Nothing is written, and the
+    page is read again. The api answers it with a 409."""
+
+    code = "figure_moved"
+
+
 class NotAWriterError(ForbiddenError):
     """Only the household's owner or an admin writes (ARCHITECTURE §4.5, MA-307, MA-308)."""
 

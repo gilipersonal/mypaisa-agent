@@ -1,6 +1,84 @@
 {
   "components": {
     "schemas": {
+      "AccountGroup": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/AccountRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Fig"
+          }
+        },
+        "required": [
+          "label",
+          "total",
+          "rows"
+        ],
+        "title": "AccountGroup",
+        "type": "object"
+      },
+      "AccountRow": {
+        "properties": {
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "gain": {
+            "$ref": "#/components/schemas/GainFig",
+            "title": "Gain"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "putIn": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Putin"
+          },
+          "sub": {
+            "title": "Sub",
+            "type": "string"
+          },
+          "when": {
+            "title": "When",
+            "type": "string"
+          },
+          "xirr": {
+            "$ref": "#/components/schemas/XirrMark"
+          }
+        },
+        "required": [
+          "id",
+          "href",
+          "name",
+          "sub",
+          "xirr",
+          "fig",
+          "when"
+        ],
+        "title": "AccountRow",
+        "type": "object"
+      },
       "AssetFilters": {
         "properties": {
           "country": {
@@ -323,6 +401,20 @@
           "note"
         ],
         "title": "BarsSection",
+        "type": "object"
+      },
+      "Bit": {
+        "description": "MA-459: a piece of a sentence, words or an amount, exactly one of them.",
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "title": "Bit",
         "type": "object"
       },
       "ByMember": {
@@ -725,6 +817,79 @@
         "title": "ClaimPeekOut",
         "type": "object"
       },
+      "CorrectionIn": {
+        "additionalProperties": false,
+        "description": "`field` is a pencil's `field`, `value` the figure as corrected, in the form its `current` has, `seen` that\n`current` as the page last read it, and `requestId` the id the page gave this Save, the same each time it is\nsent.",
+        "properties": {
+          "field": {
+            "maxLength": 100,
+            "title": "Field",
+            "type": "string"
+          },
+          "requestId": {
+            "format": "uuid",
+            "title": "Requestid",
+            "type": "string"
+          },
+          "seen": {
+            "maxLength": 1000,
+            "title": "Seen",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 1000,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "value",
+          "seen",
+          "requestId"
+        ],
+        "title": "CorrectionIn",
+        "type": "object"
+      },
+      "CorrectionOut": {
+        "description": "The record at `version`. `changed` is false when this call wrote nothing: the figure was already that value, or\nthis Save was already made. `by`, `day` and `time` say who saved it and when, on the household's clock.",
+        "properties": {
+          "by": {
+            "title": "By",
+            "type": "string"
+          },
+          "changed": {
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "recordId": {
+            "title": "Recordid",
+            "type": "string"
+          },
+          "time": {
+            "title": "Time",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recordId",
+          "version",
+          "changed",
+          "by",
+          "day",
+          "time"
+        ],
+        "title": "CorrectionOut",
+        "type": "object"
+      },
       "CreationOptions": {
         "additionalProperties": false,
         "description": "`PublicKeyCredentialCreationOptionsJSON` (\u00a73.3 step 2).",
@@ -833,6 +998,264 @@
           "alg"
         ],
         "title": "CredentialParameter",
+        "type": "object"
+      },
+      "CurveKey": {
+        "properties": {
+          "key": {
+            "enum": [
+              "balance",
+              "in",
+              "gain",
+              "loss",
+              "paid",
+              "taken"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text"
+        ],
+        "title": "CurveKey",
+        "type": "object"
+      },
+      "CurveMark": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "way": {
+            "enum": [
+              "in",
+              "out"
+            ],
+            "title": "Way",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "way"
+        ],
+        "title": "CurveMark",
+        "type": "object"
+      },
+      "CurvePoint": {
+        "properties": {
+          "balance": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "gain": {
+            "$ref": "#/components/schemas/GainFig",
+            "title": "Gain"
+          },
+          "inY": {
+            "title": "Iny",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "moneyIn": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Moneyin"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "label",
+          "balance",
+          "y"
+        ],
+        "title": "CurvePoint",
+        "type": "object"
+      },
+      "CurveRange": {
+        "properties": {
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "high": {
+            "title": "High",
+            "type": "number"
+          },
+          "id": {
+            "enum": [
+              "1m",
+              "6m",
+              "1y",
+              "tax",
+              "all"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "low": {
+            "title": "Low",
+            "type": "number"
+          },
+          "off": {
+            "title": "Off",
+            "type": "string"
+          },
+          "said": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Said",
+            "type": "array"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          },
+          "xs": {
+            "items": {
+              "$ref": "#/components/schemas/ChartTick"
+            },
+            "title": "Xs",
+            "type": "array"
+          },
+          "ys": {
+            "items": {
+              "$ref": "#/components/schemas/ChartTick"
+            },
+            "title": "Ys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "from",
+          "to",
+          "low",
+          "high",
+          "xs",
+          "ys"
+        ],
+        "title": "CurveRange",
+        "type": "object"
+      },
+      "CurveSection": {
+        "description": "The recorded balances against the money put in.",
+        "properties": {
+          "aria": {
+            "title": "Aria",
+            "type": "string"
+          },
+          "foot": {
+            "title": "Foot",
+            "type": "string"
+          },
+          "kind": {
+            "const": "curve",
+            "title": "Kind",
+            "type": "string"
+          },
+          "legend": {
+            "items": {
+              "$ref": "#/components/schemas/CurveKey"
+            },
+            "title": "Legend",
+            "type": "array"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/CurveMark"
+            },
+            "title": "Marks",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/CurvePoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "putLabel": {
+            "title": "Putlabel",
+            "type": "string"
+          },
+          "ranges": {
+            "items": {
+              "$ref": "#/components/schemas/CurveRange"
+            },
+            "title": "Ranges",
+            "type": "array"
+          },
+          "start": {
+            "const": "all",
+            "title": "Start",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/CurveStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "points",
+          "steps",
+          "marks",
+          "ranges",
+          "start",
+          "putLabel",
+          "legend",
+          "foot",
+          "aria"
+        ],
+        "title": "CurveSection",
+        "type": "object"
+      },
+      "CurveStep": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "y"
+        ],
+        "title": "CurveStep",
         "type": "object"
       },
       "DatedChip": {
@@ -1573,6 +1996,35 @@
         "title": "FilterOption",
         "type": "object"
       },
+      "GainFig": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "string"
+          },
+          "up": {
+            "title": "Up",
+            "type": "boolean"
+          },
+          "word": {
+            "enum": [
+              "Gain",
+              "Loss"
+            ],
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "fig"
+        ],
+        "title": "GainFig",
+        "type": "object"
+      },
       "GoogleIn": {
         "additionalProperties": false,
         "properties": {
@@ -1600,6 +2052,31 @@
           "id_token"
         ],
         "title": "GoogleIn",
+        "type": "object"
+      },
+      "GroupOverview": {
+        "description": "MA-459: the row that opens every investment together.",
+        "properties": {
+          "href": {
+            "const": "/assets/investments",
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "note",
+          "href"
+        ],
+        "title": "GroupOverview",
         "type": "object"
       },
       "GroupRest": {
@@ -1668,6 +2145,185 @@
         ],
         "title": "Hero",
         "type": "object"
+      },
+      "InsidePart": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "shareText": {
+            "title": "Sharetext",
+            "type": "string"
+          },
+          "units": {
+            "title": "Units",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "InsidePart",
+        "type": "object"
+      },
+      "InsideSection": {
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "empty": {
+            "title": "Empty",
+            "type": "string"
+          },
+          "foot": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Foot",
+            "type": "array"
+          },
+          "kind": {
+            "const": "inside",
+            "title": "Kind",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/InsidePart"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "rows"
+        ],
+        "title": "InsideSection",
+        "type": "object"
+      },
+      "InvestmentsPage": {
+        "description": "Every investment together (GET /v1/investments).",
+        "properties": {
+          "admin": {
+            "title": "Admin",
+            "type": "boolean"
+          },
+          "alt": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "altNote": {
+            "title": "Altnote",
+            "type": "string"
+          },
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "ask": {
+            "title": "Ask",
+            "type": "string"
+          },
+          "currency": {
+            "enum": [
+              "GBP",
+              "INR",
+              "USD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "empty": {
+            "title": "Empty",
+            "type": "boolean"
+          },
+          "emptyText": {
+            "title": "Emptytext",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/AccountGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "over": {
+            "title": "Over",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/InvestmentsSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "update": {
+            "title": "Update",
+            "type": "string"
+          }
+        },
+        "required": [
+          "empty",
+          "admin",
+          "over",
+          "title",
+          "total",
+          "alt",
+          "altNote",
+          "currency",
+          "ask",
+          "update",
+          "sections",
+          "aside",
+          "groups"
+        ],
+        "title": "InvestmentsPage",
+        "type": "object"
+      },
+      "InvestmentsSection": {
+        "discriminator": {
+          "mapping": {
+            "curve": "#/components/schemas/CurveSection",
+            "returns": "#/components/schemas/ReturnsSection",
+            "single": "#/components/schemas/SingleSection"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CurveSection"
+          },
+          {
+            "$ref": "#/components/schemas/SingleSection"
+          },
+          {
+            "$ref": "#/components/schemas/ReturnsSection"
+          }
+        ]
       },
       "JointLoan": {
         "properties": {
@@ -1888,6 +2544,192 @@
         "title": "KindTo",
         "type": "object"
       },
+      "LedgerBalances": {
+        "properties": {
+          "first": {
+            "title": "First",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "more": {
+            "title": "More",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "first",
+          "rows"
+        ],
+        "title": "LedgerBalances",
+        "type": "object"
+      },
+      "LedgerEdits": {
+        "description": "An admin's two pencils on one payment or balance: `event.<seq>.amount` and `event.<seq>.day`.",
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/RecordEdit"
+          },
+          "day": {
+            "$ref": "#/components/schemas/RecordEdit"
+          }
+        },
+        "required": [
+          "amount",
+          "day"
+        ],
+        "title": "LedgerEdits",
+        "type": "object"
+      },
+      "LedgerPayments": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "more": {
+            "title": "More",
+            "type": "string"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerRow"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerYear"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "runs",
+          "years"
+        ],
+        "title": "LedgerPayments",
+        "type": "object"
+      },
+      "LedgerRow": {
+        "properties": {
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "edits": {
+            "$ref": "#/components/schemas/LedgerEdits",
+            "title": "Edits"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "gain": {
+            "$ref": "#/components/schemas/GainFig",
+            "title": "Gain"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Note",
+            "type": "array"
+          },
+          "title": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Title",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "note",
+          "fig"
+        ],
+        "title": "LedgerRow",
+        "type": "object"
+      },
+      "LedgerSection": {
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "balances": {
+            "$ref": "#/components/schemas/LedgerBalances"
+          },
+          "kind": {
+            "const": "ledger",
+            "title": "Kind",
+            "type": "string"
+          },
+          "payments": {
+            "$ref": "#/components/schemas/LedgerPayments",
+            "title": "Payments"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "aside",
+          "balances"
+        ],
+        "title": "LedgerSection",
+        "type": "object"
+      },
+      "LedgerYear": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "said": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Said",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "said",
+          "rows"
+        ],
+        "title": "LedgerYear",
+        "type": "object"
+      },
       "LegendItem": {
         "properties": {
           "key": {
@@ -2056,6 +2898,10 @@
           },
           "noun": {
             "$ref": "#/components/schemas/KindNoun"
+          },
+          "overview": {
+            "$ref": "#/components/schemas/GroupOverview",
+            "title": "Overview"
           },
           "rest": {
             "$ref": "#/components/schemas/RowRest",
@@ -3383,7 +4229,7 @@
         "type": "object"
       },
       "RecordSheet": {
-        "description": "One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id with no record,\nor a deleted one.",
+        "description": "One asset's sheet (GET /v1/assets/{record_id}). `back` is present only on an investment account's (MA-459);\n`missing` is present, and true, only for an id with no record,\nor a deleted one.",
         "properties": {
           "admin": {
             "title": "Admin",
@@ -3396,6 +4242,10 @@
           "ask": {
             "title": "Ask",
             "type": "string"
+          },
+          "back": {
+            "$ref": "#/components/schemas/SheetBack",
+            "title": "Back"
           },
           "chips": {
             "items": {
@@ -3572,6 +4422,95 @@
           "userVerification"
         ],
         "title": "RequestOptions",
+        "type": "object"
+      },
+      "ReturnCell": {
+        "properties": {
+          "chip": {
+            "$ref": "#/components/schemas/XirrChip",
+            "title": "Chip"
+          },
+          "edit": {
+            "$ref": "#/components/schemas/RecordEdit",
+            "title": "Edit"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "enum": [
+              "put_in",
+              "taken_out",
+              "gain",
+              "xirr",
+              "first",
+              "last"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Note",
+            "type": "array"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "up": {
+            "title": "Up",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "note"
+        ],
+        "title": "ReturnCell",
+        "type": "object"
+      },
+      "ReturnsSection": {
+        "properties": {
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnCell"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "foot": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/Bit"
+              },
+              "type": "array"
+            },
+            "title": "Foot",
+            "type": "array"
+          },
+          "kind": {
+            "const": "returns",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "cells"
+        ],
+        "title": "ReturnsSection",
         "type": "object"
       },
       "RingPart": {
@@ -3882,19 +4821,43 @@
         "title": "RunoffPart",
         "type": "object"
       },
+      "SheetBack": {
+        "properties": {
+          "href": {
+            "const": "/assets/investments",
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "href",
+          "label"
+        ],
+        "title": "SheetBack",
+        "type": "object"
+      },
       "SheetSection": {
         "discriminator": {
           "mapping": {
             "callout": "#/components/schemas/CalloutSection",
             "chart": "#/components/schemas/ChartSection",
+            "curve": "#/components/schemas/CurveSection",
             "details": "#/components/schemas/KeyDetailsSection",
             "events": "#/components/schemas/EventsSection",
             "files": "#/components/schemas/FilesSection",
+            "inside": "#/components/schemas/InsideSection",
+            "ledger": "#/components/schemas/LedgerSection",
             "maturity": "#/components/schemas/MaturitySection",
             "payout": "#/components/schemas/PayoutSection",
             "payouts": "#/components/schemas/PayoutsSection",
+            "returns": "#/components/schemas/ReturnsSection",
             "single": "#/components/schemas/SingleSection",
-            "stats": "#/components/schemas/StatsSection"
+            "stats": "#/components/schemas/StatsSection",
+            "went_in": "#/components/schemas/WentInSection"
           },
           "propertyName": "kind"
         },
@@ -3928,6 +4891,21 @@
           },
           {
             "$ref": "#/components/schemas/MaturitySection"
+          },
+          {
+            "$ref": "#/components/schemas/CurveSection"
+          },
+          {
+            "$ref": "#/components/schemas/WentInSection"
+          },
+          {
+            "$ref": "#/components/schemas/ReturnsSection"
+          },
+          {
+            "$ref": "#/components/schemas/LedgerSection"
+          },
+          {
+            "$ref": "#/components/schemas/InsideSection"
           }
         ]
       },
@@ -4428,6 +5406,69 @@
         "title": "WealthCard",
         "type": "object"
       },
+      "WentInRow": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "fig",
+          "share"
+        ],
+        "title": "WentInRow",
+        "type": "object"
+      },
+      "WentInSection": {
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "ask": {
+            "title": "Ask",
+            "type": "string"
+          },
+          "kind": {
+            "const": "went_in",
+            "title": "Kind",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/WentInRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "aside",
+          "rows",
+          "text"
+        ],
+        "title": "WentInSection",
+        "type": "object"
+      },
       "WhatIf": {
         "properties": {
           "icon": {
@@ -4678,6 +5719,33 @@
         "title": "XirrOffer",
         "type": "object"
       },
+      "XirrPart": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "shareText": {
+            "title": "Sharetext",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "fig",
+          "shareText",
+          "note"
+        ],
+        "title": "XirrPart",
+        "type": "object"
+      },
       "XirrWorking": {
         "properties": {
           "heads": {
@@ -4713,6 +5781,13 @@
             "$ref": "#/components/schemas/XirrOffer",
             "title": "Offer"
           },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/XirrPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
           "rows": {
             "items": {
               "$ref": "#/components/schemas/WorkingRow"
@@ -4725,6 +5800,13 @@
               "type": "string"
             },
             "title": "Solve",
+            "type": "array"
+          },
+          "sum": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Sum",
             "type": "array"
           },
           "title": {
@@ -5667,6 +6749,79 @@
         ]
       }
     },
+    "/v1/investments": {
+      "get": {
+        "operationId": "investments_v1_investments_get",
+        "parameters": [
+          {
+            "description": "`household`, or a member's id for their tab",
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "default": "household",
+              "description": "`household`, or a member's id for their tab",
+              "pattern": "^[!\"$-~]{1,128}$",
+              "title": "View",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The currency every figure is shown in",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "GBP",
+              "description": "The currency every figure is shown in",
+              "enum": [
+                "GBP",
+                "INR",
+                "USD",
+                "EUR"
+              ],
+              "title": "Currency",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentsPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No member is signed in (unauthenticated)"
+          },
+          "403": {
+            "description": "The member is not one of the household's (not_a_member), or is a viewer (not_for_viewers)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "No rates are stored (no_rates), no settings are (no_settings), or a record cannot be read (record_unreadable)"
+          }
+        },
+        "summary": "Every investment together: the curve of the balances on record, the combined return and each account",
+        "tags": [
+          "investments"
+        ]
+      }
+    },
     "/v1/members": {
       "get": {
         "operationId": "members_v1_members_get",
@@ -5867,6 +7022,82 @@
         "summary": "The day's reference rates the household's figures are at",
         "tags": [
           "wealth"
+        ]
+      }
+    },
+    "/v1/records/{record_id}": {
+      "patch": {
+        "operationId": "correct_record_v1_records__record_id__patch",
+        "parameters": [
+          {
+            "description": "The record's id, as its pencil names it",
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "description": "The record's id, as its pencil names it",
+              "pattern": "^[!\"$-~]{1,128}$",
+              "title": "Record Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Not a figure this record corrects in place (not_correctable), one whose value has to follow it (figure_follows), or a value outside the rules (does_not_fit_kind)"
+          },
+          "401": {
+            "description": "No member is signed in (unauthenticated), or the session ended"
+          },
+          "403": {
+            "description": "Not from MyPaisa's own page (origin_refused), not one of the household's members (not_a_member), or not its owner or an admin (not_a_writer)"
+          },
+          "404": {
+            "description": "No such record in this household, or a deleted one (not_found)"
+          },
+          "409": {
+            "description": "The figure changed at another door (figure_moved), or other changes kept landing first (stale_version, audit_chain_moved)"
+          },
+          "415": {
+            "description": "Not sent as application/json (unsupported_media)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "The record cannot be read just now (record_unreadable)"
+          }
+        },
+        "summary": "Correct one figure of a record in place: a correction in its ledger with its audit row, or nothing",
+        "tags": [
+          "records"
         ]
       }
     }

@@ -5,12 +5,12 @@ what-ifs; a loan the records hold with no history is what is left, its payment a
 last statement. Each with its events and its files.
 
 **Where it differs from the stub, on purpose:** every figure is a `Decimal` from the records, rounded once where it is
-shown (`wealth/debts.py`); corrections in place are the stub's scenes alone, and the api writes none (Assets' D4), so
-no sheet here says "after the correction" or carries the stub's `saved` note; and a debt is shown to everyone, viewers
-included (Arun, 20 Dec 2026). An id with no debt on record (an asset's, a deleted record's, or none) is the `missing`
-sheet, never "Illustrative figures" (MA-217 Q3). The words the stub picks by household-v5 record id are ported as they
-are (D3). Every sheet but the missing one has its key details just above Files (MA-452, `wealth/key_details.py`): a
-debt keeps no files yet, so its Read from is Not applicable. Pure."""
+shown (`wealth/debts.py`); a correction in place is written by its own route (MA-459, `services/corrections.py`), which
+answers who made it and when, so no sheet here says "after the correction" or carries the stub's `saved` note; and a
+debt is shown to everyone, viewers included (Arun, 20 Dec 2026). An id with no debt on record (an asset's, a deleted
+record's, or none) is the `missing` sheet, never "Illustrative figures" (MA-217 Q3). The words the stub picks by
+household-v5 record id are ported as they are (D3). Every sheet but the missing one has its key details just above
+Files (MA-452, `wealth/key_details.py`): a debt keeps no files yet, so its Read from is Not applicable. Pure."""
 
 from decimal import Decimal
 from typing import NamedTuple
@@ -32,7 +32,7 @@ from mypaisa_agent.domain.kinds import Side
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import RecordEdit
 from mypaisa_agent.wealth.asset_sheet import lock_line
-from mypaisa_agent.wealth.assets import COUNTRY_WORD, beside_fig, fig, whose_split
+from mypaisa_agent.wealth.assets import COUNTRY_WORD, fig, whose_split
 from mypaisa_agent.wealth.charts import Axis, dot, points, x_ticks, y_ticks
 from mypaisa_agent.wealth.debts import (
     CARD_KIND,
@@ -62,6 +62,7 @@ from mypaisa_agent.wealth.deposits import add_months
 from mypaisa_agent.wealth.key_details import before_files, key_details
 from mypaisa_agent.wealth.loans import Payment, payment_for, repays, schedule
 from mypaisa_agent.wealth.money_text import format_money
+from mypaisa_agent.wealth.parts import beside_fig
 from mypaisa_agent.wealth.record_words import kind_word
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, ratio, sum_of
 from mypaisa_agent.wealth.rows import money_attr, name_of, text_attr
@@ -293,7 +294,8 @@ def by_year(d: Debt, loan: Loan, today: str) -> BarsSection:
 
 def what_ifs(c: SheetCtx, d: Debt, loan: Loan) -> WhatIfsSection | None:
     """Prepay: what if (`whatIfs`): the NRE savings with the next EMI, shortening the term or lowering the EMI, and the
-    SBI deposit when it matures. None for a loan with nothing left to pay."""
+    SBI deposit when it matures. None for a loan with nothing left to pay, and none in its last month (MA-459): the next
+    EMI clears it, so there is no balance after it to prepay and no EMI to lower."""
     nre, fd = c.asset("nre"), c.asset("sbi_fd")
     r = d.fraction
     payment = d.payment if d.payment is not None else ZERO
@@ -302,6 +304,8 @@ def what_ifs(c: SheetCtx, d: Debt, loan: Loan) -> WhatIfsSection | None:
     after_next = loan.left[0].balance
     next_month = add_months(loan.next, 1)
     rest = schedule(after_next, r, payment, next_month)
+    if not rest:
+        return None
     base = sum_of([p.interest for p in rest])
     rows: list[WhatIf] = []
     next_day = end_day(d, loan.next)

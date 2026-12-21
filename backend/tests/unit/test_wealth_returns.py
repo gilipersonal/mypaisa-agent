@@ -7,6 +7,7 @@ years apart), the reasons no rate is worked out, and the method each kind's grow
 kind exactly as the write service folds them, so a record's figure, its day and its history are what the seed writes.
 The other Assets tests use it; the parity gate (`tests/golden/`) reads the same household through the services."""
 
+import random
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -24,6 +25,7 @@ from mypaisa_agent.wealth.returns import (
     Flow,
     Growth,
     Valuation,
+    counted_flows,
     flow_events,
     growth_of,
     xirr,
@@ -32,7 +34,8 @@ from mypaisa_agent.wealth.returns import (
 )
 from mypaisa_agent.wealth.rounding import WIDE
 from mypaisa_agent.wealth.valuation import apply, check_event, opening_payload
-from mypaisa_agent.wealth.words import fixed_pct
+from mypaisa_agent.wealth.words import fixed_pct, places_pct
+from tests.accounts import Accounts, only
 from tests.seedkit import plan_of
 
 T0 = datetime(2026, 12, 2, 9, tzinfo=UTC)
@@ -398,3 +401,43 @@ def test_ma217_ac3_a_pay_out_and_a_sell_are_flows_out() -> None:
     assert g.flows[-2] == Flow(date(2026, 10, 20), Decimal(5000), "out")
     assert g.method == "xirr"
     assert g.rate_pct is not None
+
+
+# ---------- a backdated kind's payments (MA-459) ----------
+
+
+def rate_text(g: Growth) -> str | None:
+    return None if g.rate_pct is None else places_pct(g.rate_pct, 1)
+
+
+def test_ma459_a_payment_after_the_balances_day_does_not_move_the_return() -> None:
+    """The board's ISA is 9.4% (investments-design §1.2). £500 paid in the day after its last balance would read as a
+    loss and drop it to 8.4%, as it still would for a kind that is not backdated."""
+    _, a = Accounts(only("isa")).read()
+    isa, history = a.figures.holdings[0], a.history["isa"]
+    paid = event(isa, len(history) + 1, EventType.CONTRIBUTION, date(2026, 12, 22), {"amount": gbp(500)})
+    assert rate_text(growth_of(isa, history, a.settings)) == "9.4%"
+    assert rate_text(growth_of(isa, (*history, paid), a.settings)) == "9.4%"
+    assert len(counted_flows(isa, (*history, paid))) == 43
+    not_backdated = isa.model_copy(update={"spec": isa.spec.model_copy(update={"backdated": False})})
+    assert rate_text(growth_of(not_backdated, (*history, paid), a.settings)) == "8.4%"
+
+
+def test_ma459_an_accounts_flows_go_by_day_whatever_order_they_were_recorded_in() -> None:
+    _, a = Accounts(only("gia"), random.Random(5)).read()  # noqa: S311 - a fixed seed, so a failure can be read again
+    recorded = [e.effective_date for e in flow_events(a.history["gia"])]
+    counted = [e.day for e in counted_flows(a.figures.holdings[0], a.history["gia"])]
+    assert recorded != sorted(recorded)
+    assert counted == sorted(recorded)
+
+
+def test_ma459_every_other_kinds_flows_are_as_they_were_recorded() -> None:
+    a = v5_assets()
+    seen = 0
+    for holding in a.figures.holdings:
+        history = a.history[holding.record.record_id]
+        moved = [e.model_dump()["payload"]["amount"]["amount"] for e in flow_events(history)]
+        assert [e.amount for e in counted_flows(holding, history)] == moved
+        assert [e.seq for e in counted_flows(holding, history)] == [e.seq for e in flow_events(history)]
+        seen += len(moved)
+    assert seen >= 46

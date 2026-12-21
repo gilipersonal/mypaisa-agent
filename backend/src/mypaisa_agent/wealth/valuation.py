@@ -5,13 +5,17 @@ A record's state is the fold of its events, in the order they were recorded, thr
 
 **Dates.** No event is dated after the household's today (worked out by the write service on Europe/London and passed
 in, so this library stays pure), nor before the record's opening date (`check_date`). The fold refuses an event dated
-before the opening too.
+before the opening too. A backdated kind (MA-459) is the one exception: its payments, its balances and their
+amendments may be dated before the opening, and nothing else may (`floor_of`, which both the service and the fold ask).
 
 - **The figure, dated:** an opening, a balance checkpoint or a valuation sets the figure when its effective date is on
   or after the figure's current date (`as_of`); on the same day, the one recorded last wins. One dated earlier is kept
   in the history and moves nothing.
 - **The figure, corrected:** a correction of the figure always wins, whatever its date: it corrects the figure that
   is there. It sets the figure and `figure_seq`, and `as_of` becomes the later of the current `as_of` and its date.
+- **An entry, amended** (MA-459): an amendment replaces one payment's or one balance's amount and day
+  (`wealth/ledger.py`). Amending a payment moves nothing. Amending a balance leaves the figure, its date and
+  `figure_seq` as the newest balance on record then gives them, so `apply` reads the record's whole history for it.
 - **Attributes, dated:** every attribute is dated at the opening (`attrs_as_of`). A rate change sets the rate only when
   its date is on or after the rate's current date, and dates the rate at its own; a back-dated one is kept in the
   ledger and moves nothing. A correction of a field always applies (it corrects what is there) and dates the field at
@@ -26,7 +30,7 @@ before the opening too.
   over the principal, and from then on the rules above hold; a correction of the principal moves the figure while
   none has been recorded. A maturity event marks the record matured."""
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import date
 from decimal import Decimal
 
@@ -34,6 +38,7 @@ from mypaisa_agent.domain.kinds import (
     FIGURE,
     MAX_TEXT,
     SYSTEM_EVENTS,
+    TRANSACTIONS,
     AttrValue,
     EventType,
     FieldType,
@@ -44,6 +49,7 @@ from mypaisa_agent.domain.kinds import (
 )
 from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.records import Event, RecordState, RecordStatus
+from mypaisa_agent.wealth.ledger import AMOUNT, TARGET, entries, newest_balance, target_of
 
 PRINCIPAL = "principal"
 RATE = "rate"
@@ -53,15 +59,20 @@ NOTE = "note"
 # The events each method handles; a kind accepts a subset of its method's. A last_figure kind that carries a maturity
 # date takes a maturity as well (`handled`, MA-110).
 # A system event (a kind upgrade, MA-452) is no method's to handle: no spec lists it, so `append_event` refuses one.
+# An amendment is no method's either: a backdated kind alone takes one (`handled`, MA-459).
 HANDLED: Mapping[ValuationMethod, frozenset[EventType]] = {
-    ValuationMethod.LAST_FIGURE: frozenset(EventType) - {EventType.MATURITY} - SYSTEM_EVENTS,
-    ValuationMethod.FIXED_MATURITY: frozenset(EventType) - SYSTEM_EVENTS,
+    ValuationMethod.LAST_FIGURE: frozenset(EventType) - {EventType.MATURITY, EventType.AMENDMENT} - SYSTEM_EVENTS,
+    ValuationMethod.FIXED_MATURITY: frozenset(EventType) - {EventType.AMENDMENT} - SYSTEM_EVENTS,
 }
+# What a backdated kind may date before its record's opening (MA-459): its payments, its balances and their amendments.
+BACKDATED_EVENTS = TRANSACTIONS | {EventType.VALUATION, EventType.BALANCE_CHECKPOINT, EventType.AMENDMENT}
 # The fields a method reads, with their types: a kind of that method declares each, required.
 NEEDS: Mapping[ValuationMethod, Mapping[str, FieldType]] = {
     ValuationMethod.LAST_FIGURE: {},
     ValuationMethod.FIXED_MATURITY: {PRINCIPAL: FieldType.MONEY, RATE: FieldType.RATE, MATURITY_DATE: FieldType.DATE},
 }
+# What a record that has ended still takes: a correction of a figure or a field, or of one payment or balance.
+CORRECTIONS = frozenset({EventType.CORRECTION, EventType.AMENDMENT})
 CLOSING_STATUSES = frozenset({RecordStatus.CLOSED, RecordStatus.SOLD})
 
 
@@ -73,16 +84,22 @@ def carries_maturity(spec: KindSpec) -> bool:
 
 
 def handled(spec: KindSpec) -> frozenset[EventType]:
-    """The events the kind's method handles for it: its method's, and a maturity for a last_figure kind that carries a
-    maturity date (MA-110)."""
+    """The events the kind's method handles for it: its method's, a maturity for a last_figure kind that carries a
+    maturity date (MA-110), and an amendment for a backdated kind (MA-459)."""
     events = HANDLED[spec.valuation]
+    if spec.backdated:
+        events |= {EventType.AMENDMENT}
     if spec.valuation is ValuationMethod.LAST_FIGURE and carries_maturity(spec):
         return events | {EventType.MATURITY}
     return events
 
 
 def check_kind(spec: KindSpec) -> None:
-    """A spec combines only what the library has: events its method handles, and the fields its method reads."""
+    """A spec combines only what the library has: events its method handles, and the fields its method reads. Only a
+    last_figure kind is backdated (MA-459): a deposit's figure is worked out from its opening."""
+    if spec.backdated and spec.valuation is not ValuationMethod.LAST_FIGURE:
+        msg = f"{spec.valuation} takes nothing dated before the opening"
+        raise KindViolation(msg)
     unhandled = sorted(set(spec.events) - handled(spec))
     if unhandled:
         msg = f"{spec.valuation} does not handle {', '.join(unhandled)}"
@@ -101,8 +118,9 @@ def check_kind(spec: KindSpec) -> None:
 
 def check_upgrade(was: KindSpec, newer: KindSpec) -> None:
     """A record of kind `was` may move to `newer` (MA-452): the same kind, side and valuation method, every field of
-    `was` kept with its type, and every event `was` takes still taken, so every event already in the record's ledger
-    folds the same way under `newer`. A `KindViolation` naming what differs, never a value."""
+    `was` kept with its type, every event `was` takes still taken, and a backdated kind still backdated (MA-459), so
+    every event already in the record's ledger folds the same way under `newer`. A `KindViolation` naming what differs,
+    never a value."""
     if (newer.kind, newer.side, newer.valuation) != (was.kind, was.side, was.valuation):
         msg = f"{newer.kind} {newer.version} is not the same kind, side and valuation as {was.kind} {was.version}"
         raise KindViolation(msg)
@@ -113,6 +131,9 @@ def check_upgrade(was: KindSpec, newer: KindSpec) -> None:
     dropped = sorted(set(was.events) - set(newer.events))
     if dropped:
         msg = f"{newer.kind} {newer.version} no longer takes {', '.join(dropped)}"
+        raise KindViolation(msg)
+    if was.backdated and not newer.backdated:
+        msg = f"{newer.kind} {newer.version} no longer takes an event dated before its record's opening"
         raise KindViolation(msg)
 
 
@@ -132,9 +153,17 @@ def opening_payload(
     return payload
 
 
+def floor_of(spec: KindSpec, event_type: EventType, state: RecordState) -> date | None:
+    """The earliest day an event of this type may carry on a record in `state`: its opening, or none for a backdated
+    kind's payments, balances and amendments (MA-459). The write service and the fold both ask here, so neither takes
+    what the other refuses."""
+    return None if spec.backdated and event_type in BACKDATED_EVENTS else state.opened_on
+
+
 def check_date(day: date, *, today: date, opened_on: date | None = None) -> None:
     """An event's effective date: never after the household's `today`, and never before the record's opening (none
-    for the opening itself). A `KindViolation`, so the caller is told what they sent cannot be taken."""
+    for the opening itself, nor where `floor_of` says so). A `KindViolation`, so the caller is told what they sent
+    cannot be taken."""
     if day > today:
         msg = "an event is dated today or earlier, never in the future"
         raise KindViolation(msg)
@@ -153,7 +182,7 @@ def check_event(
     if event_type is EventType.OPENING:
         msg = "a record opens once"
         raise KindViolation(msg)
-    if state.status is not RecordStatus.OPEN and event_type is not EventType.CORRECTION:
+    if state.status is not RecordStatus.OPEN and event_type not in CORRECTIONS:
         msg = f"the record is {state.status}: only a correction is taken"
         raise KindViolation(msg)
     return _payload(spec, event_type, payload, ccy)
@@ -167,8 +196,9 @@ def _payload(
             # a valuation may say what it was, in words (MA-217); the fold reads only the figure
             _keys(payload, {FIGURE}, frozenset({NOTE}) if event_type is EventType.VALUATION else frozenset())
             return {FIGURE: _money(FIGURE, payload[FIGURE], ccy)} | _note(payload)
-        case EventType.CORRECTION:
-            return _correction(spec, payload, ccy)
+        case EventType.CORRECTION | EventType.AMENDMENT:
+            amends = event_type is EventType.AMENDMENT
+            return _amendment(payload, ccy) if amends else _correction(spec, payload, ccy)
         case EventType.RATE_CHANGE:
             _keys(payload, {RATE})
             rate = spec.field(RATE)
@@ -229,6 +259,24 @@ def _correction(spec: KindSpec, payload: Mapping[str, object], ccy: Currency) ->
     return {"field": name, FIGURE: field.coerce(payload[FIGURE], ccy)}
 
 
+def _amendment(payload: Mapping[str, object], ccy: Currency) -> dict[str, AttrValue]:
+    """The entry amended, by its event's seq, and its amount as corrected; the event's own date is its day as
+    corrected. Whether the target stands is `wealth/ledger.py`'s `check_amendment`, which reads the history."""
+    _keys(payload, {TARGET, AMOUNT})
+    target = payload[TARGET]
+    if isinstance(target, bool) or not isinstance(target, int | Decimal) or not storable(Decimal(target)):
+        msg = "an amendment names its event by its number"
+        raise KindViolation(msg)
+    if Decimal(target) != Decimal(target).to_integral_value() or Decimal(target) < 1:
+        msg = "an amendment names its event by its number"
+        raise KindViolation(msg)
+    amount = _money(AMOUNT, payload[AMOUNT], ccy)
+    if amount.amount <= 0:
+        msg = "an amended amount is more than zero"
+        raise KindViolation(msg)
+    return {TARGET: Decimal(target), AMOUNT: amount}
+
+
 def _transaction(payload: Mapping[str, object], ccy: Currency) -> dict[str, AttrValue]:
     _keys(payload, {"amount"}, frozenset({"units", NOTE}))
     amount = _money("amount", payload["amount"], ccy)
@@ -262,8 +310,10 @@ def _note(payload: Mapping[str, object]) -> dict[str, AttrValue]:
 # ---------- the fold ----------
 
 
-def apply(spec: KindSpec, state: RecordState | None, event: Event) -> RecordState:
-    """`state` with `event` applied. The first event is the opening, at seq 1; each after it is the next seq."""
+def apply(spec: KindSpec, state: RecordState | None, event: Event, history: Sequence[Event] = ()) -> RecordState:
+    """`state` with `event` applied. The first event is the opening, at seq 1; each after it is the next seq.
+    `history` is every event before this one, which only an amendment reads (MA-459): one applied without it is a
+    `ValueError`, never a figure worked out from part of the ledger."""
     if state is None:
         return _open(spec, event)
     if event.seq != state.seq + 1 or event.record_id != state.record_id:
@@ -273,10 +323,13 @@ def apply(spec: KindSpec, state: RecordState | None, event: Event) -> RecordStat
         msg = "a record opens once"
         raise ValueError(msg)
     day = event.effective_date
-    if day < state.opened_on:
+    floor = floor_of(spec, event.type, state)
+    if floor is not None and day < floor:
         msg = f"event {event.seq} is dated before its record's opening"
         raise ValueError(msg)
-    value, as_of, figure_seq = _figure(state, event)
+    value, as_of, figure_seq = (
+        _amended(state, event, history) if event.type is EventType.AMENDMENT else _figure(state, event)
+    )
     attrs, attrs_as_of = dict(state.attrs), dict(state.attrs_as_of)
     status = state.status
     match event.type:
@@ -294,8 +347,8 @@ def apply(spec: KindSpec, state: RecordState | None, event: Event) -> RecordStat
         case EventType.CLOSURE:
             status = RecordStatus(str(event.payload["status"]))
         case _:
-            # a figure (above), a back-dated rate change, money moving, or a kind upgrade (MA-452): kept in the
-            # ledger, nothing moved
+            # a figure (above, an amendment's too), a back-dated rate change, money moving, or a kind upgrade
+            # (MA-452): kept in the ledger, nothing moved
             pass
     return RecordState(
         record_id=state.record_id,
@@ -322,6 +375,20 @@ def _figure(state: RecordState, event: Event) -> tuple[Money, date, int | None]:
     if state.figure_seq is None or day >= state.as_of:
         return figure, day, event.seq
     return state.value, state.as_of, state.figure_seq
+
+
+def _amended(state: RecordState, event: Event, history: Sequence[Event]) -> tuple[Money, date, int | None]:
+    """The figure, its date and its event once `event` amends an entry (MA-459): as they were for a payment, and the
+    newest balance's for a balance, whose `figure_seq` is the last event that set it."""
+    if [e.seq for e in history] != list(range(1, event.seq)) or any(e.record_id != state.record_id for e in history):
+        msg = f"event {event.seq} is an amendment, applied with its record's every event before it"
+        raise ValueError(msg)
+    standing = entries((*history, event))
+    amended = next(e for e in standing if e.seq == target_of(event))
+    newest = newest_balance(standing)
+    if not amended.is_balance or newest is None:
+        return state.value, state.as_of, state.figure_seq
+    return Money(amount=newest.amount, currency=state.value.currency), newest.day, newest.set_by
 
 
 def _open(spec: KindSpec, event: Event) -> RecordState:
@@ -357,8 +424,10 @@ def _principal(attrs: Mapping[str, AttrValue]) -> Money:
 def fold(spec: KindSpec, events: Iterable[Event]) -> RecordState:
     """A record's state rebuilt from all of its events, from nothing."""
     state: RecordState | None = None
+    seen: list[Event] = []
     for event in sorted(events, key=lambda e: e.seq):
-        state = apply(spec, state, event)
+        state = apply(spec, state, event, seen)
+        seen.append(event)
     if state is None:
         msg = "a record has at least its opening event"
         raise ValueError(msg)

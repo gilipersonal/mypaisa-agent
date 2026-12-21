@@ -15,7 +15,7 @@ debt's sheet, its rows always present and always in one order, each "Not applica
 
 **Corrections in place.** An admin gets each row's `edit` (Read from excepted), a Not applicable row's too (Arun: "On
 the sheet"), wherever the record's kind holds the field as one corrected in place; a reader who does not write gets
-none. Saving one waits for MA-28, as every correction in place does. Pure."""
+none. Saving one is the correction route's (MA-459, `services/corrections.py`). Pure."""
 
 from collections.abc import Sequence
 

@@ -1,0 +1,596 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "660000",
+    "currency": "INR"
+  },
+  "altNote": "£1 = ₹110 today",
+  "aside": "each in its own currency",
+  "ask": "Ask about Investments",
+  "currency": "GBP",
+  "empty": false,
+  "groups": [
+    {
+      "label": "Akash",
+      "rows": [
+        {
+          "fig": {
+            "amount": "6000",
+            "currency": "GBP"
+          },
+          "gain": {
+            "fig": {
+              "amount": "238",
+              "currency": "GBP",
+              "pre": "▲ "
+            },
+            "pct": "4.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "href": "/assets/dealing",
+          "id": "dealing",
+          "name": "Share dealing account",
+          "putIn": {
+            "amount": "6012",
+            "currency": "GBP"
+          },
+          "sub": "Harbour Invest · UK",
+          "when": "on Mon 30 Nov 2026",
+          "xirr": {
+            "method": "xirr",
+            "text": "XIRR 3% · From pay-ins",
+            "tone": "neutral"
+          }
+        }
+      ],
+      "total": {
+        "amount": "6000",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "over": "1 account · Akash · UK",
+  "sections": [
+    {
+      "aria": "The balances of 1 account together against the money in, on 3 days from Tue 31 Mar 2026 to Mon 30 Nov 2026, up 4.0% by the last.",
+      "foot": "Drawn from the balances on record of 1 account, a dot on each day one was read. Last known balance: each dot adds what every account held when it was last read by then. Between them the line is only a join.",
+      "kind": "curve",
+      "legend": [
+        {
+          "key": "balance",
+          "text": "Balance"
+        },
+        {
+          "key": "in",
+          "text": "Money in, net of what came out"
+        },
+        {
+          "key": "gain",
+          "text": "▲ Gain"
+        },
+        {
+          "key": "loss",
+          "text": "▼ Loss"
+        }
+      ],
+      "marks": [],
+      "points": [
+        {
+          "balance": {
+            "amount": "5200",
+            "currency": "GBP"
+          },
+          "day": "2026-03-31",
+          "gain": {
+            "fig": {
+              "amount": "300",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−5.5%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 0.916667,
+          "label": "Tue 31 Mar 2026",
+          "moneyIn": {
+            "amount": "5500",
+            "currency": "GBP"
+          },
+          "y": 0.866667
+        },
+        {
+          "balance": {
+            "amount": "5400",
+            "currency": "GBP"
+          },
+          "day": "2026-06-30",
+          "gain": {
+            "fig": {
+              "amount": "150",
+              "currency": "GBP",
+              "pre": "▲ "
+            },
+            "pct": "2.7%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.875,
+          "label": "Tue 30 Jun 2026",
+          "moneyIn": {
+            "amount": "5250",
+            "currency": "GBP"
+          },
+          "y": 0.9
+        },
+        {
+          "balance": {
+            "amount": "6000",
+            "currency": "GBP"
+          },
+          "day": "2026-11-30",
+          "gain": {
+            "fig": {
+              "amount": "238",
+              "currency": "GBP",
+              "pre": "▲ "
+            },
+            "pct": "4.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.960395,
+          "label": "Mon 30 Nov 2026",
+          "moneyIn": {
+            "amount": "5762",
+            "currency": "GBP"
+          },
+          "y": 1.0
+        }
+      ],
+      "putLabel": "Money in, net",
+      "ranges": [
+        {
+          "from": "2026-11-21",
+          "high": 1.0,
+          "id": "1m",
+          "label": "1M",
+          "low": 0.0,
+          "off": "one balance in the last month",
+          "to": "2026-12-21",
+          "xs": [],
+          "ys": []
+        },
+        {
+          "from": "2026-06-21",
+          "high": 1.01,
+          "id": "6m",
+          "label": "6M",
+          "low": 0.86,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "5400",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " on Tue 30 Jun 2026: "
+            },
+            {
+              "fig": {
+                "amount": "512",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "88",
+                "currency": "GBP",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Jun"
+            },
+            {
+              "at": 0.224044,
+              "label": "Aug"
+            },
+            {
+              "at": 0.393443,
+              "label": "Sep"
+            },
+            {
+              "at": 0.557377,
+              "label": "Oct"
+            },
+            {
+              "at": 0.726776,
+              "label": "Nov"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.1,
+              "label": "£5.25k"
+            },
+            {
+              "amount": true,
+              "at": 0.377778,
+              "label": "£5.5k"
+            },
+            {
+              "amount": true,
+              "at": 0.655556,
+              "label": "£5.75k"
+            },
+            {
+              "amount": true,
+              "at": 0.933333,
+              "label": "£6k"
+            }
+          ]
+        },
+        {
+          "from": "2025-12-21",
+          "high": 1.010667,
+          "id": "1y",
+          "label": "1Y",
+          "low": 0.850667,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "5200",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " on Tue 31 Mar 2026: "
+            },
+            {
+              "fig": {
+                "amount": "512",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", "
+            },
+            {
+              "fig": {
+                "amount": "250",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " taken out"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "538",
+                "currency": "GBP",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Dec 2025"
+            },
+            {
+              "at": 0.276712,
+              "label": "Apr"
+            },
+            {
+              "at": 0.526027,
+              "label": "Jul"
+            },
+            {
+              "at": 0.778082,
+              "label": "Oct"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.152083,
+              "label": "£5.25k"
+            },
+            {
+              "amount": true,
+              "at": 0.4125,
+              "label": "£5.5k"
+            },
+            {
+              "amount": true,
+              "at": 0.672917,
+              "label": "£5.75k"
+            },
+            {
+              "amount": true,
+              "at": 0.933333,
+              "label": "£6k"
+            }
+          ]
+        },
+        {
+          "from": "2026-03-31",
+          "high": 1.010667,
+          "id": "tax",
+          "label": "Tax year",
+          "low": 0.850667,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "5200",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " on Tue 31 Mar 2026: "
+            },
+            {
+              "fig": {
+                "amount": "512",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", "
+            },
+            {
+              "fig": {
+                "amount": "250",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " taken out"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "538",
+                "currency": "GBP",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "6 Apr"
+            },
+            {
+              "at": 0.34717,
+              "label": "Jul"
+            },
+            {
+              "at": 0.69434,
+              "label": "Oct"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.152083,
+              "label": "£5.25k"
+            },
+            {
+              "amount": true,
+              "at": 0.4125,
+              "label": "£5.5k"
+            },
+            {
+              "amount": true,
+              "at": 0.672917,
+              "label": "£5.75k"
+            },
+            {
+              "amount": true,
+              "at": 0.933333,
+              "label": "£6k"
+            }
+          ]
+        },
+        {
+          "from": "2026-03-31",
+          "high": 1.08,
+          "id": "all",
+          "label": "All",
+          "low": 0.0,
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Mar 2026"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.0,
+              "label": "£0"
+            },
+            {
+              "amount": true,
+              "at": 0.308642,
+              "label": "£2k"
+            },
+            {
+              "amount": true,
+              "at": 0.617284,
+              "label": "£4k"
+            },
+            {
+              "amount": true,
+              "at": 0.925926,
+              "label": "£6k"
+            }
+          ]
+        }
+      ],
+      "start": "all",
+      "steps": [
+        {
+          "day": "2026-03-31",
+          "y": 0.916667
+        },
+        {
+          "day": "2026-06-30",
+          "y": 0.875
+        },
+        {
+          "day": "2026-11-30",
+          "y": 0.960395
+        }
+      ],
+      "title": "Balance against money in"
+    },
+    {
+      "cells": [
+        {
+          "fig": {
+            "amount": "6012",
+            "currency": "GBP"
+          },
+          "id": "put_in",
+          "label": "Put in",
+          "note": [
+            {
+              "text": "1 account"
+            }
+          ]
+        },
+        {
+          "fig": {
+            "amount": "250",
+            "currency": "GBP"
+          },
+          "id": "taken_out",
+          "label": "Taken out",
+          "note": [
+            {
+              "text": "from Akash’s Share dealing account"
+            }
+          ]
+        },
+        {
+          "fig": {
+            "amount": "238",
+            "currency": "GBP",
+            "pre": "▲ "
+          },
+          "id": "gain",
+          "label": "Gain",
+          "note": [
+            {
+              "text": "of what went in"
+            }
+          ],
+          "pct": "4.0%",
+          "up": true
+        },
+        {
+          "chip": {
+            "method": "xirr",
+            "text": "From pay-ins",
+            "tone": "neutral",
+            "working": {
+              "intro": "Every payment in and out of each account, dated, with each account’s last balance as its own closing flow, solved together. The engine finds the one yearly rate at which they net to nothing.",
+              "rows": [],
+              "solve": [
+                "solved  2.95% over 5 dated flows",
+                "shown   3.0% a year"
+              ],
+              "title": "XIRR 3.0% a year, from pay-ins"
+            }
+          },
+          "id": "xirr",
+          "label": "XIRR",
+          "note": [
+            {
+              "text": "a year, over 5 dated flows"
+            }
+          ],
+          "text": "3.0%"
+        }
+      ],
+      "foot": [
+        [
+          {
+            "text": "1 payment made after an account’s last balance is left out here."
+          }
+        ]
+      ],
+      "kind": "returns"
+    }
+  ],
+  "title": "Investments",
+  "total": {
+    "amount": "6000",
+    "currency": "GBP"
+  },
+  "update": "Update Investments"
+}

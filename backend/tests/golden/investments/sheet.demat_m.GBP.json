@@ -1,0 +1,154 @@
+{
+  "admin": false,
+  "alt": {
+    "amount": "2000",
+    "currency": "GBP"
+  },
+  "ask": "Ask about Demat account",
+  "back": {
+    "href": "/assets/investments",
+    "label": "All investments"
+  },
+  "chips": [],
+  "id": "demat_m",
+  "kind": "asset",
+  "lock": "Only an admin corrects a figure; Akash is one. Ask about any figure in the chat.",
+  "over": "Mani · India · Tulsi Securities",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "Wed 30 Sep 2026. A curve needs at least two balances. A gain or loss needs what was put in. An admin can send both in the chat.",
+      "title": "One balance on record"
+    },
+    {
+      "cells": [
+        {
+          "id": "put_in",
+          "label": "Put in",
+          "note": [
+            {
+              "text": "no payment sent yet"
+            }
+          ],
+          "text": "Not on record"
+        },
+        {
+          "id": "taken_out",
+          "label": "Taken out",
+          "note": [],
+          "text": "Not on record"
+        },
+        {
+          "id": "gain",
+          "label": "Gain or loss",
+          "note": [
+            {
+              "text": "needs what was put in"
+            }
+          ],
+          "text": "Not known"
+        },
+        {
+          "chip": {
+            "method": "default",
+            "text": "Default",
+            "tone": "pause",
+            "working": {
+              "intro": "No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it.",
+              "lock": "Only an admin adds pay-ins or valuations; ask one in the chat.",
+              "rows": [],
+              "solve": [
+                "rule   dated flows → XIRR over them",
+                "found  no dated flow on record",
+                "shown  6% a year, the default"
+              ],
+              "title": "XIRR 6% a year, the default"
+            }
+          },
+          "id": "xirr",
+          "label": "XIRR",
+          "note": [
+            {
+              "text": "assumed until the dates are on record"
+            }
+          ],
+          "text": "6.0%"
+        }
+      ],
+      "kind": "returns"
+    },
+    {
+      "empty": "Not on record. A statement that lists the funds or shares fills this in; the balance is counted once either way.",
+      "kind": "inside",
+      "rows": [],
+      "title": "Inside this account"
+    },
+    {
+      "aside": "as the record holds them",
+      "foot": "The account number shows in full to everyone who can open this record; Hide amounts hides it. No document was read for these details.",
+      "kind": "details",
+      "rows": [
+        {
+          "id": "account_number",
+          "label": "Account number",
+          "private": true,
+          "value": "1234 5678 0006"
+        },
+        {
+          "id": "held_with",
+          "label": "Held with",
+          "value": "Tulsi Securities"
+        },
+        {
+          "id": "scheme",
+          "label": "Scheme or type",
+          "value": "Demat account"
+        },
+        {
+          "id": "holders",
+          "label": "In the names of",
+          "value": "Mani"
+        },
+        {
+          "blank": true,
+          "id": "opened",
+          "label": "Opened",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "matures",
+          "label": "Matures or ends",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "nominee",
+          "label": "Nominee",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "read_from",
+          "label": "Read from",
+          "value": "Not applicable"
+        }
+      ],
+      "title": "Key details"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "India",
+  "title": "Demat account",
+  "update": "Update Demat account",
+  "value": {
+    "amount": "220000",
+    "currency": "INR"
+  },
+  "valueNote": "on Wed 30 Sep 2026"
+}

@@ -1,0 +1,1497 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "660000",
+    "currency": "INR"
+  },
+  "ask": "Ask about Share dealing account",
+  "back": {
+    "href": "/assets/investments",
+    "label": "All investments"
+  },
+  "chips": [],
+  "id": "dealing",
+  "kind": "asset",
+  "over": "Akash · UK · Harbour Invest",
+  "sections": [
+    {
+      "aria": "The balance against the money in, at 3 recorded balances from Tue 31 Mar 2026 to Mon 30 Nov 2026, up 4.0% by the last.",
+      "foot": "Drawn from the 3 balances on record, a dot at each. Between them the line is only a join: MyPaisa never fills in a balance it was not given.",
+      "kind": "curve",
+      "legend": [
+        {
+          "key": "balance",
+          "text": "Balance"
+        },
+        {
+          "key": "in",
+          "text": "Money in, net of what came out"
+        },
+        {
+          "key": "gain",
+          "text": "▲ Gain"
+        },
+        {
+          "key": "loss",
+          "text": "▼ Loss"
+        },
+        {
+          "key": "paid",
+          "text": "Paid in"
+        },
+        {
+          "key": "taken",
+          "text": "Taken out"
+        }
+      ],
+      "marks": [
+        {
+          "day": "2025-01-06",
+          "way": "in"
+        },
+        {
+          "day": "2026-01-05",
+          "way": "in"
+        },
+        {
+          "day": "2026-05-11",
+          "way": "out"
+        },
+        {
+          "day": "2026-08-04",
+          "way": "in"
+        }
+      ],
+      "points": [
+        {
+          "balance": {
+            "amount": "5200",
+            "currency": "GBP"
+          },
+          "day": "2026-03-31",
+          "gain": {
+            "fig": {
+              "amount": "300",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−5.5%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 0.916667,
+          "label": "Tue 31 Mar 2026",
+          "moneyIn": {
+            "amount": "5500",
+            "currency": "GBP"
+          },
+          "y": 0.866667
+        },
+        {
+          "balance": {
+            "amount": "5400",
+            "currency": "GBP"
+          },
+          "day": "2026-06-30",
+          "gain": {
+            "fig": {
+              "amount": "150",
+              "currency": "GBP",
+              "pre": "▲ "
+            },
+            "pct": "2.7%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.875,
+          "label": "Tue 30 Jun 2026",
+          "moneyIn": {
+            "amount": "5250",
+            "currency": "GBP"
+          },
+          "y": 0.9
+        },
+        {
+          "balance": {
+            "amount": "6000",
+            "currency": "GBP"
+          },
+          "day": "2026-11-30",
+          "gain": {
+            "fig": {
+              "amount": "238",
+              "currency": "GBP",
+              "pre": "▲ "
+            },
+            "pct": "4.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.960395,
+          "label": "Mon 30 Nov 2026",
+          "moneyIn": {
+            "amount": "5762",
+            "currency": "GBP"
+          },
+          "y": 1.0
+        }
+      ],
+      "putLabel": "Money in, net",
+      "ranges": [
+        {
+          "from": "2026-11-21",
+          "high": 1.0,
+          "id": "1m",
+          "label": "1M",
+          "low": 0.0,
+          "off": "one balance in the last month",
+          "to": "2026-12-21",
+          "xs": [],
+          "ys": []
+        },
+        {
+          "from": "2026-06-21",
+          "high": 1.01,
+          "id": "6m",
+          "label": "6M",
+          "low": 0.86,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "5400",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " on Tue 30 Jun 2026: "
+            },
+            {
+              "fig": {
+                "amount": "512",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "88",
+                "currency": "GBP",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Jun"
+            },
+            {
+              "at": 0.224044,
+              "label": "Aug"
+            },
+            {
+              "at": 0.393443,
+              "label": "Sep"
+            },
+            {
+              "at": 0.557377,
+              "label": "Oct"
+            },
+            {
+              "at": 0.726776,
+              "label": "Nov"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.1,
+              "label": "£5.25k"
+            },
+            {
+              "amount": true,
+              "at": 0.377778,
+              "label": "£5.5k"
+            },
+            {
+              "amount": true,
+              "at": 0.655556,
+              "label": "£5.75k"
+            },
+            {
+              "amount": true,
+              "at": 0.933333,
+              "label": "£6k"
+            }
+          ]
+        },
+        {
+          "from": "2025-12-21",
+          "high": 1.04,
+          "id": "1y",
+          "label": "1Y",
+          "low": 0.44,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "5200",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " on Tue 31 Mar 2026: "
+            },
+            {
+              "fig": {
+                "amount": "512",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", "
+            },
+            {
+              "fig": {
+                "amount": "250",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " taken out"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "538",
+                "currency": "GBP",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Dec 2025"
+            },
+            {
+              "at": 0.276712,
+              "label": "Apr"
+            },
+            {
+              "at": 0.526027,
+              "label": "Jul"
+            },
+            {
+              "at": 0.778082,
+              "label": "Oct"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.1,
+              "label": "£3k"
+            },
+            {
+              "amount": true,
+              "at": 0.377778,
+              "label": "£4k"
+            },
+            {
+              "amount": true,
+              "at": 0.655556,
+              "label": "£5k"
+            },
+            {
+              "amount": true,
+              "at": 0.933333,
+              "label": "£6k"
+            }
+          ]
+        },
+        {
+          "from": "2026-03-31",
+          "high": 1.010667,
+          "id": "tax",
+          "label": "Tax year",
+          "low": 0.850667,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "5200",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " on Tue 31 Mar 2026: "
+            },
+            {
+              "fig": {
+                "amount": "512",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", "
+            },
+            {
+              "fig": {
+                "amount": "250",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " taken out"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "538",
+                "currency": "GBP",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "6 Apr"
+            },
+            {
+              "at": 0.34717,
+              "label": "Jul"
+            },
+            {
+              "at": 0.69434,
+              "label": "Oct"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.152083,
+              "label": "£5.25k"
+            },
+            {
+              "amount": true,
+              "at": 0.4125,
+              "label": "£5.5k"
+            },
+            {
+              "amount": true,
+              "at": 0.672917,
+              "label": "£5.75k"
+            },
+            {
+              "amount": true,
+              "at": 0.933333,
+              "label": "£6k"
+            }
+          ]
+        },
+        {
+          "from": "2025-01-06",
+          "high": 1.08,
+          "id": "all",
+          "label": "All",
+          "low": 0.0,
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Jan 2025"
+            },
+            {
+              "at": 0.504202,
+              "label": "2026"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.0,
+              "label": "£0"
+            },
+            {
+              "amount": true,
+              "at": 0.308642,
+              "label": "£2k"
+            },
+            {
+              "amount": true,
+              "at": 0.617284,
+              "label": "£4k"
+            },
+            {
+              "amount": true,
+              "at": 0.925926,
+              "label": "£6k"
+            }
+          ]
+        }
+      ],
+      "start": "all",
+      "steps": [
+        {
+          "day": "2025-01-06",
+          "y": 0.5
+        },
+        {
+          "day": "2026-01-05",
+          "y": 0.916667
+        },
+        {
+          "day": "2026-05-11",
+          "y": 0.875
+        },
+        {
+          "day": "2026-08-04",
+          "y": 0.960395
+        }
+      ],
+      "title": "Balance against money in"
+    },
+    {
+      "cells": [
+        {
+          "fig": {
+            "amount": "6012",
+            "currency": "GBP"
+          },
+          "id": "put_in",
+          "label": "Put in",
+          "note": [
+            {
+              "text": "3 payments"
+            }
+          ]
+        },
+        {
+          "fig": {
+            "amount": "250",
+            "currency": "GBP"
+          },
+          "id": "taken_out",
+          "label": "Taken out",
+          "note": [
+            {
+              "text": "once, on Mon 11 May 2026"
+            }
+          ]
+        },
+        {
+          "fig": {
+            "amount": "238",
+            "currency": "GBP",
+            "pre": "▲ "
+          },
+          "id": "gain",
+          "label": "Gain",
+          "note": [
+            {
+              "text": "of what went in"
+            }
+          ],
+          "pct": "4.0%",
+          "up": true
+        },
+        {
+          "chip": {
+            "method": "xirr",
+            "text": "From pay-ins",
+            "tone": "neutral",
+            "working": {
+              "heads": [
+                "Date and flow",
+                "Amount",
+                "Years"
+              ],
+              "intro": "Every pound in and out, dated, with today’s value as the last flow. The engine finds the yearly rate at which they net to nothing.",
+              "note": "Years count 365.25 days. Newton’s method, with bisection if it ever strays. Claude only puts it into words.",
+              "rows": [
+                {
+                  "fig": {
+                    "amount": "3000",
+                    "currency": "GBP",
+                    "pre": "−"
+                  },
+                  "label": "Mon 6 Jan 2025 · pay-in",
+                  "years": "0.00"
+                },
+                {
+                  "fig": {
+                    "amount": "2500",
+                    "currency": "GBP",
+                    "pre": "−"
+                  },
+                  "label": "Mon 5 Jan 2026 · pay-in",
+                  "years": "1.00"
+                },
+                {
+                  "fig": {
+                    "amount": "250",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "label": "Mon 11 May 2026 · pay-out",
+                  "years": "1.34"
+                },
+                {
+                  "fig": {
+                    "amount": "512",
+                    "currency": "GBP",
+                    "pre": "−"
+                  },
+                  "label": "Tue 4 Aug 2026 · pay-in",
+                  "years": "1.57"
+                },
+                {
+                  "fig": {
+                    "amount": "6000",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "label": "Mon 30 Nov 2026 · value at the close",
+                  "strong": true,
+                  "years": "1.90"
+                }
+              ],
+              "solve": [
+                "solve  Σ flow ÷ (1 + r)^years = 0",
+                "newton 8% → 2.553% → 2.952% → 2.955%",
+                "check  at r = 2.955% the 5 flows net to nothing",
+                "shown  3% a year"
+              ],
+              "title": "XIRR 3% a year, from pay-ins"
+            }
+          },
+          "id": "xirr",
+          "label": "XIRR",
+          "note": [
+            {
+              "text": "a year, over 5 dated flows"
+            }
+          ],
+          "text": "3.0%"
+        },
+        {
+          "id": "first",
+          "label": "First payment",
+          "note": [
+            {
+              "fig": {
+                "amount": "3000",
+                "currency": "GBP"
+              }
+            }
+          ],
+          "text": "Mon 6 Jan 2025"
+        },
+        {
+          "id": "last",
+          "label": "Last payment",
+          "note": [
+            {
+              "fig": {
+                "amount": "512",
+                "currency": "GBP"
+              }
+            }
+          ],
+          "text": "Tue 4 Aug 2026"
+        }
+      ],
+      "foot": [
+        [
+          {
+            "text": "The total given, "
+          },
+          {
+            "fig": {
+              "amount": "9000",
+              "currency": "GBP"
+            }
+          },
+          {
+            "text": ", is "
+          },
+          {
+            "fig": {
+              "amount": "2988",
+              "currency": "GBP"
+            }
+          },
+          {
+            "text": " more than the dated payments, which are what counts here."
+          }
+        ],
+        [
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            }
+          },
+          {
+            "text": " paid in"
+          },
+          {
+            "text": " on Fri 4 Dec 2026, after the last balance of Mon 30 Nov 2026, is listed below and left out here."
+          }
+        ]
+      ],
+      "kind": "returns"
+    },
+    {
+      "aside": "newest first",
+      "balances": {
+        "first": 6,
+        "label": "Balances · 3",
+        "rows": [
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "6000",
+                "field": "event.1.amount",
+                "kind": "amount",
+                "label": "Balance of Mon 30 Nov 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The gain and the return follow it.",
+                "recordId": "dealing"
+              },
+              "day": {
+                "current": "2026-11-30",
+                "field": "event.1.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The gain and the return follow it.",
+                "recordId": "dealing"
+              }
+            },
+            "fig": {
+              "amount": "6000",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "238",
+                "currency": "GBP",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.1",
+            "note": [
+              {
+                "fig": {
+                  "amount": "5762",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Mon 30 Nov 2026"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "5400",
+                "field": "event.3.amount",
+                "kind": "amount",
+                "label": "Balance of Tue 30 Jun 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "dealing"
+              },
+              "day": {
+                "current": "2026-06-30",
+                "field": "event.3.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "dealing"
+              }
+            },
+            "fig": {
+              "amount": "5400",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "150",
+                "currency": "GBP",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.3",
+            "note": [
+              {
+                "fig": {
+                  "amount": "5250",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Tue 30 Jun 2026"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "5200",
+                "field": "event.2.amount",
+                "kind": "amount",
+                "label": "Balance of Tue 31 Mar 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "dealing"
+              },
+              "day": {
+                "current": "2026-03-31",
+                "field": "event.2.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "dealing"
+              }
+            },
+            "fig": {
+              "amount": "5200",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "300",
+                "currency": "GBP",
+                "pre": "▼ "
+              },
+              "up": false,
+              "word": "Loss"
+            },
+            "id": "event.2",
+            "note": [
+              {
+                "fig": {
+                  "amount": "5500",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Tue 31 Mar 2026"
+              }
+            ]
+          }
+        ]
+      },
+      "kind": "ledger",
+      "payments": {
+        "label": "Payments · 5",
+        "runs": [
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "500",
+                "field": "event.7.amount",
+                "kind": "amount",
+                "label": "Payment of Fri 4 Dec 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "dealing"
+              },
+              "day": {
+                "current": "2026-12-04",
+                "field": "event.7.day",
+                "kind": "date",
+                "label": "Date of the payment",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "dealing"
+              }
+            },
+            "fig": {
+              "amount": "500",
+              "currency": "GBP",
+              "pre": "+"
+            },
+            "id": "event.7",
+            "note": [
+              {
+                "text": "Fri 4 Dec 2026"
+              }
+            ],
+            "title": [
+              {
+                "text": "Payment"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "512.37",
+                "field": "event.8.amount",
+                "kind": "amount",
+                "label": "Payment of Tue 4 Aug 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "dealing"
+              },
+              "day": {
+                "current": "2026-08-04",
+                "field": "event.8.day",
+                "kind": "date",
+                "label": "Date of the payment",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "dealing"
+              }
+            },
+            "fig": {
+              "amount": "512",
+              "currency": "GBP",
+              "pre": "+"
+            },
+            "id": "event.8",
+            "note": [
+              {
+                "text": "Tue 4 Aug 2026"
+              }
+            ],
+            "title": [
+              {
+                "text": "Payment"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "250",
+                "field": "event.6.amount",
+                "kind": "amount",
+                "label": "Withdrawal of Mon 11 May 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "dealing"
+              },
+              "day": {
+                "current": "2026-05-11",
+                "field": "event.6.day",
+                "kind": "date",
+                "label": "Date of the withdrawal",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "dealing"
+              }
+            },
+            "fig": {
+              "amount": "250",
+              "currency": "GBP",
+              "pre": "−"
+            },
+            "id": "event.6",
+            "note": [
+              {
+                "text": "Mon 11 May 2026"
+              }
+            ],
+            "title": [
+              {
+                "text": "Taken out"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "2500",
+                "field": "event.5.amount",
+                "kind": "amount",
+                "label": "Payment of Mon 5 Jan 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "dealing"
+              },
+              "day": {
+                "current": "2026-01-05",
+                "field": "event.5.day",
+                "kind": "date",
+                "label": "Date of the payment",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "dealing"
+              }
+            },
+            "fig": {
+              "amount": "2500",
+              "currency": "GBP",
+              "pre": "+"
+            },
+            "id": "event.5",
+            "note": [
+              {
+                "text": "Mon 5 Jan 2026"
+              }
+            ],
+            "title": [
+              {
+                "text": "Payment"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "3000",
+                "field": "event.4.amount",
+                "kind": "amount",
+                "label": "Payment of Mon 6 Jan 2025",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "dealing"
+              },
+              "day": {
+                "current": "2025-01-06",
+                "field": "event.4.day",
+                "kind": "date",
+                "label": "Date of the payment",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "dealing"
+              }
+            },
+            "fig": {
+              "amount": "3000",
+              "currency": "GBP",
+              "pre": "+"
+            },
+            "id": "event.4",
+            "note": [
+              {
+                "text": "Mon 6 Jan 2025"
+              }
+            ],
+            "title": [
+              {
+                "text": "Opening payment"
+              }
+            ]
+          }
+        ],
+        "years": [
+          {
+            "label": "Tax year 2026-27",
+            "rows": [
+              {
+                "edits": {
+                  "amount": {
+                    "currency": "GBP",
+                    "current": "500",
+                    "field": "event.7.amount",
+                    "kind": "amount",
+                    "label": "Payment of Fri 4 Dec 2026",
+                    "lead": "£",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "dealing"
+                  },
+                  "day": {
+                    "current": "2026-12-04",
+                    "field": "event.7.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "dealing"
+                  }
+                },
+                "fig": {
+                  "amount": "500",
+                  "currency": "GBP",
+                  "pre": "+"
+                },
+                "id": "event.7",
+                "note": [
+                  {
+                    "text": "Fri 4 Dec 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Payment"
+                  }
+                ]
+              },
+              {
+                "edits": {
+                  "amount": {
+                    "currency": "GBP",
+                    "current": "512.37",
+                    "field": "event.8.amount",
+                    "kind": "amount",
+                    "label": "Payment of Tue 4 Aug 2026",
+                    "lead": "£",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "dealing"
+                  },
+                  "day": {
+                    "current": "2026-08-04",
+                    "field": "event.8.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "dealing"
+                  }
+                },
+                "fig": {
+                  "amount": "512",
+                  "currency": "GBP",
+                  "pre": "+"
+                },
+                "id": "event.8",
+                "note": [
+                  {
+                    "text": "Tue 4 Aug 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Payment"
+                  }
+                ]
+              },
+              {
+                "edits": {
+                  "amount": {
+                    "currency": "GBP",
+                    "current": "250",
+                    "field": "event.6.amount",
+                    "kind": "amount",
+                    "label": "Withdrawal of Mon 11 May 2026",
+                    "lead": "£",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "dealing"
+                  },
+                  "day": {
+                    "current": "2026-05-11",
+                    "field": "event.6.day",
+                    "kind": "date",
+                    "label": "Date of the withdrawal",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "dealing"
+                  }
+                },
+                "fig": {
+                  "amount": "250",
+                  "currency": "GBP",
+                  "pre": "−"
+                },
+                "id": "event.6",
+                "note": [
+                  {
+                    "text": "Mon 11 May 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Taken out"
+                  }
+                ]
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "1012",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in"
+              },
+              {
+                "text": ", "
+              },
+              {
+                "fig": {
+                  "amount": "250",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " out"
+              }
+            ]
+          },
+          {
+            "label": "Tax year 2025-26",
+            "rows": [
+              {
+                "edits": {
+                  "amount": {
+                    "currency": "GBP",
+                    "current": "2500",
+                    "field": "event.5.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 5 Jan 2026",
+                    "lead": "£",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "dealing"
+                  },
+                  "day": {
+                    "current": "2026-01-05",
+                    "field": "event.5.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "dealing"
+                  }
+                },
+                "fig": {
+                  "amount": "2500",
+                  "currency": "GBP",
+                  "pre": "+"
+                },
+                "id": "event.5",
+                "note": [
+                  {
+                    "text": "Mon 5 Jan 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Payment"
+                  }
+                ]
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "2500",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          },
+          {
+            "label": "Tax year 2024-25",
+            "rows": [
+              {
+                "edits": {
+                  "amount": {
+                    "currency": "GBP",
+                    "current": "3000",
+                    "field": "event.4.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 6 Jan 2025",
+                    "lead": "£",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "dealing"
+                  },
+                  "day": {
+                    "current": "2025-01-06",
+                    "field": "event.4.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "dealing"
+                  }
+                },
+                "fig": {
+                  "amount": "3000",
+                  "currency": "GBP",
+                  "pre": "+"
+                },
+                "id": "event.4",
+                "note": [
+                  {
+                    "text": "Mon 6 Jan 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Opening payment"
+                  }
+                ]
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "3000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Payments and balances"
+    },
+    {
+      "aside": "3 parts",
+      "foot": [
+        {
+          "text": "As read on Mon 30 Nov 2026. The parts come to "
+        },
+        {
+          "fig": {
+            "amount": "5750",
+            "currency": "GBP"
+          }
+        },
+        {
+          "text": ", "
+        },
+        {
+          "fig": {
+            "amount": "250",
+            "currency": "GBP"
+          }
+        },
+        {
+          "text": " less than the balance."
+        }
+      ],
+      "kind": "inside",
+      "rows": [
+        {
+          "fig": {
+            "amount": "4100",
+            "currency": "GBP"
+          },
+          "name": "World Index Fund",
+          "share": 0.6833333333333333,
+          "shareText": "68%"
+        },
+        {
+          "fig": {
+            "amount": "1250",
+            "currency": "GBP"
+          },
+          "name": "Example Ltd",
+          "share": 0.20833333333333334,
+          "shareText": "21%",
+          "units": "1,250.5"
+        },
+        {
+          "fig": {
+            "amount": "400",
+            "currency": "GBP"
+          },
+          "name": "Cash in the account",
+          "share": 0.06666666666666667,
+          "shareText": "7%"
+        }
+      ],
+      "title": "Inside this account"
+    },
+    {
+      "aside": "tap a detail to correct it",
+      "foot": "No document was read for these details.",
+      "kind": "details",
+      "rows": [
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "account_number",
+            "kind": "text",
+            "label": "Account number",
+            "note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes.",
+            "recordId": "dealing"
+          },
+          "id": "account_number",
+          "label": "Account number",
+          "value": "Not applicable"
+        },
+        {
+          "edit": {
+            "current": "Harbour Invest",
+            "field": "held_with",
+            "kind": "text",
+            "label": "Held with",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "dealing"
+          },
+          "id": "held_with",
+          "label": "Held with",
+          "value": "Harbour Invest"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "scheme",
+            "kind": "text",
+            "label": "Scheme or type",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "dealing"
+          },
+          "id": "scheme",
+          "label": "Scheme or type",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "holders",
+            "kind": "text",
+            "label": "In the names of",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "dealing"
+          },
+          "id": "holders",
+          "label": "In the names of",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "opened",
+            "kind": "date",
+            "label": "Opened",
+            "note": "Save writes a correction with its audit row. Anything worked out from the date follows it.",
+            "recordId": "dealing"
+          },
+          "id": "opened",
+          "label": "Opened",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "matures",
+          "label": "Matures or ends",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "nominee",
+            "kind": "text",
+            "label": "Nominee",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "dealing"
+          },
+          "id": "nominee",
+          "label": "Nominee",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "read_from",
+          "label": "Read from",
+          "value": "Not applicable"
+        }
+      ],
+      "title": "Key details"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "UK",
+  "title": "Share dealing account",
+  "update": "Update Share dealing account",
+  "value": {
+    "amount": "6000",
+    "currency": "GBP"
+  },
+  "valueEdit": {
+    "currency": "GBP",
+    "current": "6000",
+    "field": "value",
+    "kind": "amount",
+    "label": "Balance",
+    "lead": "£",
+    "note": "Save writes a correction with its audit row. The gain and the return follow it.",
+    "recordId": "dealing"
+  },
+  "valueNote": "on Mon 30 Nov 2026"
+}

@@ -45,8 +45,11 @@ def money(amount: str, ccy: Currency) -> Money:
     return Money(amount=Decimal(amount), currency=ccy)
 
 
-# Every event a kind may list but a maturity; a system event (MA-452's kind upgrade) no kind lists.
-EVERY_EVENT_BUT_MATURITY = tuple(e for e in EventType if e is not EventType.MATURITY and e not in SYSTEM_EVENTS)
+# Every event a kind may list but a maturity; a system event (MA-452's kind upgrade) no kind lists, and an amendment
+# (MA-459) only a backdated one.
+EVERY_EVENT_BUT_MATURITY = tuple(
+    e for e in EventType if e not in {EventType.MATURITY, EventType.AMENDMENT} and e not in SYSTEM_EVENTS
+)
 
 SAVINGS = KindSpec(
     kind="savings",

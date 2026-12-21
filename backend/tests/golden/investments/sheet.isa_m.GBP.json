@@ -1,0 +1,258 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "950400",
+    "currency": "INR"
+  },
+  "ask": "Ask about Stocks and Shares ISA",
+  "back": {
+    "href": "/assets/investments",
+    "label": "All investments"
+  },
+  "chips": [],
+  "id": "isa_m",
+  "kind": "asset",
+  "over": "Mashu · UK · Elm Invest",
+  "sections": [
+    {
+      "aside": "no dates yet",
+      "ask": "Send the dated payments and past balances for Stocks and Shares ISA",
+      "kind": "went_in",
+      "rows": [
+        {
+          "fig": {
+            "amount": "9000",
+            "currency": "GBP"
+          },
+          "label": "Put in",
+          "share": 1.0
+        },
+        {
+          "fig": {
+            "amount": "8640",
+            "currency": "GBP"
+          },
+          "label": "Balance",
+          "share": 0.96
+        }
+      ],
+      "text": "For the curve and a real XIRR, send the list of payments and withdrawals with their dates, and any past balances you have.",
+      "title": "What went in, and today"
+    },
+    {
+      "cells": [
+        {
+          "edit": {
+            "currency": "GBP",
+            "current": "9000",
+            "field": "invested",
+            "kind": "amount",
+            "label": "Put in",
+            "lead": "£",
+            "note": "Save writes a correction with its audit row. The gain and its percentage follow it.",
+            "recordId": "isa_m"
+          },
+          "fig": {
+            "amount": "9000",
+            "currency": "GBP"
+          },
+          "id": "put_in",
+          "label": "Put in",
+          "note": [
+            {
+              "text": "the total, no dates"
+            }
+          ]
+        },
+        {
+          "id": "taken_out",
+          "label": "Taken out",
+          "note": [
+            {
+              "text": "none given"
+            }
+          ],
+          "text": "Nothing"
+        },
+        {
+          "fig": {
+            "amount": "360",
+            "currency": "GBP",
+            "pre": "▼ "
+          },
+          "id": "gain",
+          "label": "Loss",
+          "note": [
+            {
+              "text": "of what went in"
+            }
+          ],
+          "pct": "−4.0%",
+          "up": false
+        },
+        {
+          "chip": {
+            "method": "default",
+            "text": "Default",
+            "tone": "pause",
+            "working": {
+              "intro": "No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it.",
+              "offer": {
+                "ask": "Give the past pay-ins for Stocks and Shares ISA",
+                "label": "Give MyPaisa the past pay-ins",
+                "note": "Opens the chat: a statement, the pay-ins with their dates, or an estimate. Each comes back as a card to confirm."
+              },
+              "rows": [],
+              "solve": [
+                "rule   dated flows → XIRR over them",
+                "found  no dated flow on record",
+                "shown  6% a year, the default"
+              ],
+              "title": "XIRR 6% a year, the default"
+            }
+          },
+          "id": "xirr",
+          "label": "XIRR",
+          "note": [
+            {
+              "text": "assumed, not earned: this account is below what went in"
+            }
+          ],
+          "text": "6.0%"
+        }
+      ],
+      "kind": "returns"
+    },
+    {
+      "empty": "Not on record. A statement that lists the funds or shares fills this in; the balance is counted once either way.",
+      "kind": "inside",
+      "rows": [],
+      "title": "Inside this account"
+    },
+    {
+      "aside": "tap a detail to correct it",
+      "foot": "The account number shows in full to everyone who can open this record; Hide amounts hides it. No document was read for these details.",
+      "kind": "details",
+      "rows": [
+        {
+          "edit": {
+            "current": "123456780004",
+            "field": "account_number",
+            "kind": "text",
+            "label": "Account number",
+            "note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes.",
+            "recordId": "isa_m"
+          },
+          "id": "account_number",
+          "label": "Account number",
+          "private": true,
+          "value": "1234 5678 0004"
+        },
+        {
+          "edit": {
+            "current": "Elm Invest",
+            "field": "held_with",
+            "kind": "text",
+            "label": "Held with",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "isa_m"
+          },
+          "id": "held_with",
+          "label": "Held with",
+          "value": "Elm Invest"
+        },
+        {
+          "edit": {
+            "current": "Stocks and Shares ISA",
+            "field": "scheme",
+            "kind": "text",
+            "label": "Scheme or type",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "isa_m"
+          },
+          "id": "scheme",
+          "label": "Scheme or type",
+          "value": "Stocks and Shares ISA"
+        },
+        {
+          "edit": {
+            "current": "Mashu",
+            "field": "holders",
+            "kind": "text",
+            "label": "In the names of",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "isa_m"
+          },
+          "id": "holders",
+          "label": "In the names of",
+          "value": "Mashu"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "opened",
+            "kind": "date",
+            "label": "Opened",
+            "note": "Save writes a correction with its audit row. Anything worked out from the date follows it.",
+            "recordId": "isa_m"
+          },
+          "id": "opened",
+          "label": "Opened",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "matures",
+          "label": "Matures or ends",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "nominee",
+            "kind": "text",
+            "label": "Nominee",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "isa_m"
+          },
+          "id": "nominee",
+          "label": "Nominee",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "read_from",
+          "label": "Read from",
+          "value": "Not applicable"
+        }
+      ],
+      "title": "Key details"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "UK",
+  "title": "Stocks and Shares ISA",
+  "update": "Update Stocks and Shares ISA",
+  "value": {
+    "amount": "8640",
+    "currency": "GBP"
+  },
+  "valueEdit": {
+    "currency": "GBP",
+    "current": "8640",
+    "field": "value",
+    "kind": "amount",
+    "label": "Balance",
+    "lead": "£",
+    "note": "Save writes a correction with its audit row. The gain and the return follow it.",
+    "recordId": "isa_m"
+  },
+  "valueNote": "on Fri 18 Dec 2026"
+}

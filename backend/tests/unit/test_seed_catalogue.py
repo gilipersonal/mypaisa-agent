@@ -8,7 +8,16 @@ from typing import cast
 
 import pytest
 
-from mypaisa_agent.domain.kinds import FieldSpec, FieldType, GrowthMethod, KindSpec, Liquidity, Side, ValuationMethod
+from mypaisa_agent.domain.kinds import (
+    EventType,
+    FieldSpec,
+    FieldType,
+    GrowthMethod,
+    KindSpec,
+    Liquidity,
+    Side,
+    ValuationMethod,
+)
 from mypaisa_agent.seed.catalogue import CatalogueError, load_catalogue, newest, parse_catalogue
 from mypaisa_agent.seed.plan import ASSET_KEYS, DEBT_KEYS
 from mypaisa_agent.wealth.valuation import check_kind
@@ -39,6 +48,10 @@ CORRECTED_IN_PLACE = frozenset(
         "ends",
     }
 )
+# MA-459: what an investment account corrects in place beside those: the total put in, and its parts, which only the
+# chat replaces (the correction route never takes `inside`).
+ACCOUNT_CORRECTED = frozenset({"invested", "inside"})
+ACCOUNT = "investment_account"
 # MA-452: the key details' fields every kind's newest version adds, a debt's without the Nominee.
 KEY_DETAILS = ("account_number", "held_with", "scheme", "holders", "nominee", "details_from")
 # MA-452: the days the key details show that an admin corrects in place from that version on.
@@ -60,8 +73,14 @@ def kind_of(asset: Json) -> str:
 
 
 @pytest.fixture(scope="module")
-def catalogue() -> tuple[KindSpec, ...]:
+def everything() -> tuple[KindSpec, ...]:
     return load_catalogue()
+
+
+@pytest.fixture(scope="module")
+def catalogue(everything: tuple[KindSpec, ...]) -> tuple[KindSpec, ...]:
+    """household-v5's kinds: every one but the investment account, which no record of the figure set is (MA-459)."""
+    return tuple(s for s in everything if s.kind != ACCOUNT)
 
 
 def test_the_catalogue_is_exactly_household_v5s_26_kinds(catalogue: tuple[KindSpec, ...]) -> None:
@@ -138,8 +157,57 @@ def test_ma452_each_kinds_newest_version_adds_its_key_details_and_corrects_the_d
     assert not bnpl.editable
 
 
-def test_every_kind_passes_check_kind_and_is_last_figure(catalogue: tuple[KindSpec, ...]) -> None:
+def test_ma459_the_investment_account_is_one_new_kind_and_every_other_is_as_it_was(
+    everything: tuple[KindSpec, ...], catalogue: tuple[KindSpec, ...]
+) -> None:
+    """MA-459 (investments-design §1.1, §10): one kind more, at version 1, an asset in Investments that takes its past
+    payments and balances and their amendments. It is the only backdated kind and the only one that takes an
+    amendment, and no other kind's spec says a word of either."""
+    (account,) = [s for s in everything if s.kind == ACCOUNT]
+    assert (account.version, account.side, account.valuation, account.growth, account.backdated) == (
+        1,
+        Side.ASSET,
+        ValuationMethod.LAST_FIGURE,
+        GrowthMethod.XIRR_OR_DEFAULT,
+        True,
+    )
+    assert (account.grouping.class_name, account.grouping.liquidity, account.grouping.country) == (
+        "investments",
+        Liquidity.LIQUID,
+        None,
+    )
+    assert account.events == (
+        EventType.OPENING,
+        EventType.VALUATION,
+        EventType.BALANCE_CHECKPOINT,
+        EventType.CORRECTION,
+        EventType.AMENDMENT,
+        EventType.CONTRIBUTION,
+        EventType.WITHDRAWAL,
+        EventType.CLOSURE,
+    )
+    assert [(f.name, f.type, f.editable) for f in account.fields] == [
+        ("name", FieldType.TEXT, False),
+        ("account", FieldType.TEXT, False),
+        ("value_note", FieldType.TEXT, False),
+        ("joint_holders", FieldType.TEXT, False),
+        ("estimate", FieldType.BOOL, False),
+        ("estimate_basis", FieldType.TEXT, False),
+        ("invested", FieldType.MONEY, True),
+        ("inside", FieldType.INSIDE, True),
+        ("opened", FieldType.DATE, True),
+        ("valued", FieldType.DATE, False),
+        *((name, FieldType.TEXT, True) for name in KEY_DETAILS),
+    ]
     for spec in catalogue:
+        assert not spec.backdated, spec.kind
+        assert not spec.accepts(EventType.AMENDMENT), spec.kind
+        assert "backdated" not in spec.model_dump(mode="json"), spec.kind  # so its write request's hash is unchanged
+    assert account.model_dump(mode="json")["backdated"] is True
+
+
+def test_every_kind_passes_check_kind_and_is_last_figure(everything: tuple[KindSpec, ...]) -> None:
+    for spec in everything:
         check_kind(spec)
         assert spec.valuation is ValuationMethod.LAST_FIGURE, spec.kind
         assert [f.name for f in spec.fields if f.required] == ["name"], spec.kind
@@ -165,9 +233,13 @@ def test_each_kinds_class_is_the_stubs_kind_of_for_every_v5_record(catalogue: tu
         assert by_kind[cast("str", debt["kind"])].grouping.class_name == expected
 
 
-def test_the_editable_fields_are_exactly_what_the_stub_corrects_in_place(catalogue: tuple[KindSpec, ...]) -> None:
+def test_the_editable_fields_are_exactly_what_the_stub_corrects_in_place(
+    catalogue: tuple[KindSpec, ...], everything: tuple[KindSpec, ...]
+) -> None:
     editable = {f.name for s in catalogue for f in s.fields if f.editable}
     assert editable == CORRECTED_IN_PLACE
+    account = {f.name for s in everything if s.kind == ACCOUNT for f in s.fields if f.editable}
+    assert account - CORRECTED_IN_PLACE == ACCOUNT_CORRECTED
 
 
 def test_every_kind_with_a_maturity_date_holds_it_as_a_date(catalogue: tuple[KindSpec, ...]) -> None:

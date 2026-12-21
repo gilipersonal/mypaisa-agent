@@ -21,6 +21,7 @@ from mypaisa_agent.domain.members import Principal
 from mypaisa_agent.repositories.probes import ReadinessProbe
 from mypaisa_agent.repositories.system import RandomIds
 from mypaisa_agent.services.assets import AssetsReader, AssetsService
+from mypaisa_agent.services.corrections import CorrectionService
 from mypaisa_agent.services.debts import DebtsReader, DebtsService
 from mypaisa_agent.services.documents import DocumentService
 from mypaisa_agent.services.health import HealthService
@@ -142,12 +143,29 @@ def get_members_service(c: ContainerDep) -> MembersService:
 MembersServiceDep = Annotated[MembersService, Depends(get_members_service)]
 
 
-def get_document_service(c: ContainerDep) -> DocumentService:
-    """Keeping and opening the kept files (MA-148): the opening's audit row goes through the one write service. A
-    container with no document store answers 503 `files_unavailable`, as one with no file store does."""
-    writes = RecordWriteService(
+def get_record_writes(c: ContainerDep) -> RecordWriteService:
+    """The one write service: every change to the records, and a kept file's rows, go through it."""
+    return RecordWriteService(
         kinds=c.kinds, records=c.records, members=c.members, uow=c.uow, clock=c.clock, ids=RandomIds()
     )
+
+
+RecordWritesDep = Annotated[RecordWriteService, Depends(get_record_writes)]
+
+
+def get_correction_service(c: ContainerDep, writes: RecordWritesDep) -> CorrectionService:
+    """Correcting one figure in place (MA-459)."""
+    return CorrectionService(
+        records=c.records, kinds=c.kinds, members=c.members, uow=c.uow, writes=writes, clock=c.clock
+    )
+
+
+CorrectionServiceDep = Annotated[CorrectionService, Depends(get_correction_service)]
+
+
+def get_document_service(c: ContainerDep, writes: RecordWritesDep) -> DocumentService:
+    """Keeping and opening the kept files (MA-148): the opening's audit row goes through the one write service. A
+    container with no document store answers 503 `files_unavailable`, as one with no file store does."""
     if c.documents is None:
         raise FileStoreUnavailableError(NO_FILES)
     return DocumentService(

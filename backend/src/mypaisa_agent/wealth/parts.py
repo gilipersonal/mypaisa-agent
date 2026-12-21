@@ -18,9 +18,10 @@ from mypaisa_agent.domain.assets import ChartPart, PartLine, PartSwitch, PartTon
 from mypaisa_agent.domain.home import Reader
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
-from mypaisa_agent.domain.rates import POUND
+from mypaisa_agent.domain.rates import POUND, DayRates
+from mypaisa_agent.wealth.fx import in_head
 from mypaisa_agent.wealth.money_text import format_money
-from mypaisa_agent.wealth.rounding import largest_remainder, ratio, sum_of
+from mypaisa_agent.wealth.rounding import js_round, largest_remainder, ratio, sum_of
 from mypaisa_agent.wealth.totals import RUPEE
 
 APOSTROPHE = "\u2019"  # the board's apostrophe, U+2019
@@ -31,6 +32,11 @@ TONES: tuple[PartTone, ...] = ("c1", "c2", "c3", "c4", "c5")
 def alt_of(head: Currency) -> Currency:
     """The currency beside the page's: rupees, or pounds when the page is in rupees (Arun, 20 Dec 2026)."""
     return POUND if head == RUPEE else RUPEE
+
+
+def beside_fig(value: Decimal, ccy: Currency, head: Currency, rates: DayRates) -> Fig | None:
+    """The figure beside a record's own: the head's currency, when it is not the record's."""
+    return None if ccy == head else Fig(amount=js_round(in_head(value, ccy, head, rates)), currency=head)
 
 
 def tone_at(i: int) -> PartTone:

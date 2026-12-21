@@ -29,7 +29,7 @@ from mypaisa_agent.domain.kinds import (
     ValuationMethod,
 )
 from mypaisa_agent.domain.members import Member, Role
-from mypaisa_agent.domain.records import EventDraft, EventSource
+from mypaisa_agent.domain.records import EventDraft, EventSource, OpeningDraft, RecordDraft
 from mypaisa_agent.domain.system import SystemActor
 from mypaisa_agent.registry import keys
 from mypaisa_agent.registry.client import DynamoTable, Item
@@ -46,8 +46,10 @@ from mypaisa_agent.registry.records import (
 from mypaisa_agent.registry.serde import from_attributes, to_item
 from mypaisa_agent.registry.uow import GENESIS, IDEMPOTENCY_RETENTION, chain_hash
 from mypaisa_agent.repositories.records import Change
+from mypaisa_agent.seed.catalogue import load_catalogue
 from mypaisa_agent.services.record_queries import RecordQueryService
 from mypaisa_agent.services.records import RecordWriteService
+from mypaisa_agent.wealth.valuation import fold
 from tests.fakes import CountingIds, FakeRecords, FakeStore, FixedClock
 from tests.household import (
     ARUN,
@@ -251,6 +253,49 @@ async def test_every_view_rebuilt_from_its_events_from_scratch_matches(stack: St
 
 
 # ---------- no migration for a new kind ----------
+
+
+async def test_ma459_an_accounts_past_and_an_amendment_go_to_the_table_and_the_view_is_the_rebuild(
+    stack: Stack,
+) -> None:
+    """MA-459 on the real table: the backdated kind reads back as it was defined, its parts as the text they were stored
+    as; payments and a balance dated before the opening are taken and move nothing; and an amendment, worked out from
+    the events the table holds, writes one event and one audit row saying what stood."""
+    spec = next(s for s in load_catalogue() if s.kind == "investment_account")
+    await stack.writes.define_kind(as_principal(ARUN), spec, "kind:account")
+    assert await DynamoKinds(stack.table).get(PID, spec.kind, 1) == spec
+    parts = '[["A fund","900",null],["Example Ltd",null,"12.5"]]'
+    draft = RecordDraft(
+        kind=spec.kind,
+        for_member="arun",
+        country="GB",
+        ccy="GBP",
+        attrs={"name": "ISA", "inside": parts},
+        opening=OpeningDraft(effective_date=DAY0, value=gbp("1000")),
+    )
+    rid = (await stack.writes.register(as_principal(ARUN), draft, "open")).record.record_id
+    past = [
+        txn(EventType.CONTRIBUTION, "500", date(2023, 7, 3)),
+        txn(EventType.WITHDRAWAL, "20", date(2024, 7, 3)),
+        valuation("700", date(2025, 4, 5)),
+    ]
+    for version, event in enumerate(past, 1):
+        done = await stack.writes.append_event(as_principal(ARUN), rid, event, version, f"past:{version}")
+        assert (done.state.value, done.state.as_of, done.state.figure_seq) == (gbp("1000"), DAY0, 1)
+    amend = EventDraft(
+        type=EventType.AMENDMENT,
+        effective_date=date(2024, 1, 5),
+        payload={"target": 1, "amount": gbp("650.25")},
+        source=EventSource.INLINE_EDIT,
+    )
+    done = await stack.writes.append_event(as_principal(ARUN), rid, amend, 4, "amend")
+    assert (done.state.value, done.state.as_of, done.state.figure_seq) == (gbp("700"), date(2025, 4, 5), 4)
+    stored = await stack.records.events(PID, rid)
+    assert stored[-1].payload == {"target": Decimal(1), "amount": gbp("650.25")}
+    assert await stack.records.state(PID, rid) == fold(spec, stored)
+    assert done.state.attrs["inside"] == parts
+    with pytest.raises(OptimisticLockError):
+        await stack.writes.append_event(as_principal(ARUN), rid, amend, 4, "again")
 
 
 async def test_a_new_kind_is_only_a_spec_no_table_and_no_store_code(stack: Stack) -> None:

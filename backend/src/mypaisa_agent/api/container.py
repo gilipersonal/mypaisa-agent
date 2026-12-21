@@ -23,7 +23,8 @@ its links are signed for `s3_link_endpoint`, the loopback address the browser op
 `core/config.py` refuses a bucket there without both, so the laptop never builds a client for AWS's own S3. Deployed,
 one client with the default chain both writes and signs. Nothing is called here.
 
-The writes go through `services/records.py`'s write service over `uow`; the api itself writes only sign-in's items."""
+The writes go through `services/records.py`'s write service over `uow`: sign-in's items, a kept file's opening and,
+since MA-459, a correction in place to a record."""
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass

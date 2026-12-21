@@ -22,7 +22,7 @@ from tests.seedkit import plan_of
 pytestmark = pytest.mark.anyio
 
 ITEMS = ("household", "rates", "kinds", "members", "records", "events")
-WRITES = 1 + 1 + 76 + 3 + 180  # one audit row a write: settings, rates, kinds, members, and every event
+WRITES = 1 + 1 + 77 + 3 + 180  # one audit row a write: settings, rates, kinds, members, and every event
 
 
 @pytest.fixture(scope="module")
@@ -62,7 +62,7 @@ async def test_the_seed_writes_household_v5_as_the_system_with_an_audit_row_for_
     assert Counter(a.entity.value for a in audit) == {
         "household": 1,
         "rates": 1,
-        "kind": 76,
+        "kind": 77,
         "member": 3,
         "record": 180,
     }

@@ -60,12 +60,28 @@ class XirrOffer(Wire):
     ask: str
 
 
+class Bit(Wire):
+    """MA-459: a piece of a sentence, words or an amount, exactly one of them."""
+
+    text: str | SkipJsonSchema[None] = None
+    fig: Fig | SkipJsonSchema[None] = None
+
+
+class XirrPart(Wire):
+    label: str
+    fig: Fig
+    share_text: str
+    note: str
+
+
 class XirrWorking(Wire):
     title: str
     intro: str
     heads: tuple[str, str, str] | SkipJsonSchema[None] = None
     rows: list[WorkingRow]
     solve: list[str]
+    parts: list[XirrPart] | SkipJsonSchema[None] = None
+    sum: list[Bit] | SkipJsonSchema[None] = None
     note: str | SkipJsonSchema[None] = None
     offer: XirrOffer | SkipJsonSchema[None] = None
     lock: str | SkipJsonSchema[None] = None
@@ -113,6 +129,14 @@ class ShowAll(Wire):
     href: str
 
 
+class GroupOverview(Wire):
+    """MA-459: the row that opens every investment together."""
+
+    label: str
+    note: str
+    href: Literal["/assets/investments"]
+
+
 class ListGroup(Wire):
     id: KindId
     label: str
@@ -127,6 +151,7 @@ class ListGroup(Wire):
     line: str
     rest: RowRest | SkipJsonSchema[None] = None
     all: ShowAll | SkipJsonSchema[None] = None
+    overview: GroupOverview | SkipJsonSchema[None] = None
 
 
 class AssetFilters(Wire):
@@ -507,6 +532,165 @@ class MaturitySection(Wire):
     text: str
 
 
+# ---------- an investment account (MA-459) ----------
+
+
+class GainFig(Wire):
+    word: Literal["Gain", "Loss"]
+    fig: Fig
+    pct: str | SkipJsonSchema[None] = None
+    up: bool | SkipJsonSchema[None] = None
+
+
+class CurvePoint(Wire):
+    day: str
+    label: str
+    balance: Fig
+    money_in: Fig | SkipJsonSchema[None] = None
+    gain: GainFig | SkipJsonSchema[None] = None
+    y: float
+    in_y: float | SkipJsonSchema[None] = None
+
+
+class CurveStep(Wire):
+    day: str
+    y: float
+
+
+class CurveMark(Wire):
+    day: str
+    way: Literal["in", "out"]
+
+
+class CurveRange(Wire):
+    id: Literal["1m", "6m", "1y", "tax", "all"]
+    label: str
+    off: str | SkipJsonSchema[None] = None
+    start: str = Field(serialization_alias="from", validation_alias="from")
+    end: str = Field(serialization_alias="to", validation_alias="to")
+    low: float
+    high: float
+    xs: list[ChartTick]
+    ys: list[ChartTick]
+    said: list[Bit] | SkipJsonSchema[None] = None
+
+
+class CurveKey(Wire):
+    key: Literal["balance", "in", "gain", "loss", "paid", "taken"]
+    text: str
+
+
+class CurveSection(Wire):
+    """The recorded balances against the money put in."""
+
+    kind: Literal["curve"]
+    title: str
+    points: list[CurvePoint]
+    steps: list[CurveStep]
+    marks: list[CurveMark]
+    ranges: list[CurveRange]
+    begin: Literal["all"] = Field(serialization_alias="start", validation_alias="start")
+    put_label: str
+    legend: list[CurveKey]
+    foot: str
+    aria: str
+
+
+class WentInRow(Wire):
+    label: str
+    fig: Fig
+    share: float
+
+
+class WentInSection(Wire):
+    kind: Literal["went_in"]
+    title: str
+    aside: str
+    rows: list[WentInRow]
+    text: str
+    ask: str | SkipJsonSchema[None] = None
+
+
+class ReturnCell(Wire):
+    id: Literal["put_in", "taken_out", "gain", "xirr", "first", "last"]
+    label: str
+    fig: Fig | SkipJsonSchema[None] = None
+    text: str | SkipJsonSchema[None] = None
+    up: bool | SkipJsonSchema[None] = None
+    pct: str | SkipJsonSchema[None] = None
+    note: list[Bit]
+    chip: XirrChip | SkipJsonSchema[None] = None
+    edit: RecordEdit | SkipJsonSchema[None] = None
+
+
+class ReturnsSection(Wire):
+    kind: Literal["returns"]
+    cells: list[ReturnCell]
+    foot: list[list[Bit]] | SkipJsonSchema[None] = None
+
+
+class LedgerEdits(Wire):
+    """An admin's two pencils on one payment or balance: `event.<seq>.amount` and `event.<seq>.day`."""
+
+    amount: RecordEdit
+    day: RecordEdit
+
+
+class LedgerRow(Wire):
+    id: str
+    title: list[Bit]
+    note: list[Bit]
+    fig: Fig
+    alt: Fig | SkipJsonSchema[None] = None
+    gain: GainFig | SkipJsonSchema[None] = None
+    edits: LedgerEdits | SkipJsonSchema[None] = None
+
+
+class LedgerYear(Wire):
+    label: str
+    said: list[Bit]
+    rows: list[LedgerRow]
+
+
+class LedgerPayments(Wire):
+    label: str
+    runs: list[LedgerRow]
+    more: str | SkipJsonSchema[None] = None
+    years: list[LedgerYear]
+
+
+class LedgerBalances(Wire):
+    label: str
+    first: int
+    rows: list[LedgerRow]
+    more: str | SkipJsonSchema[None] = None
+
+
+class LedgerSection(Wire):
+    kind: Literal["ledger"]
+    title: str
+    aside: str
+    payments: LedgerPayments | SkipJsonSchema[None] = None
+    balances: LedgerBalances
+
+
+class InsidePart(Wire):
+    name: str
+    fig: Fig | SkipJsonSchema[None] = None
+    units: str | SkipJsonSchema[None] = None
+    share: float | SkipJsonSchema[None] = None
+    share_text: str | SkipJsonSchema[None] = None
+
+
+class InsideSection(Wire):
+    kind: Literal["inside"]
+    title: str
+    aside: str | SkipJsonSchema[None] = None
+    rows: list[InsidePart]
+    empty: str | SkipJsonSchema[None] = None
+    foot: list[Bit] | SkipJsonSchema[None] = None
+
+
 type SheetSection = Annotated[
     ChartSection
     | SingleSection
@@ -517,18 +701,30 @@ type SheetSection = Annotated[
     | FilesSection
     | PayoutSection
     | PayoutsSection
-    | MaturitySection,
+    | MaturitySection
+    | CurveSection
+    | WentInSection
+    | ReturnsSection
+    | LedgerSection
+    | InsideSection,
     Field(discriminator="kind"),
 ]
 
 
+class SheetBack(Wire):
+    href: Literal["/assets/investments"]
+    label: str
+
+
 class RecordSheet(Wire):
-    """One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id with no record,
+    """One asset's sheet (GET /v1/assets/{record_id}). `back` is present only on an investment account's (MA-459);
+    `missing` is present, and true, only for an id with no record,
     or a deleted one."""
 
     id: str
     kind: Literal["asset"]
     missing: Literal[True] | SkipJsonSchema[None] = None
+    back: SheetBack | SkipJsonSchema[None] = None
     over: str
     title: str
     sub: str
@@ -588,6 +784,14 @@ def _working_row(r: d.WorkingRow) -> WorkingRow:
     )
 
 
+def bits_out(bits: tuple[d.Bit, ...]) -> list[Bit]:
+    return [Bit(text=b.text, fig=_fig_or_none(b.fig)) for b in bits]
+
+
+def _bits_or_none(bits: tuple[d.Bit, ...] | None) -> list[Bit] | None:
+    return None if bits is None else bits_out(bits)
+
+
 def working_out(w: d.XirrWorking) -> XirrWorking:
     return XirrWorking(
         title=w.title,
@@ -595,6 +799,10 @@ def working_out(w: d.XirrWorking) -> XirrWorking:
         heads=w.heads,
         rows=[_working_row(r) for r in w.rows],
         solve=list(w.solve),
+        parts=None
+        if w.parts is None
+        else [XirrPart(label=p.label, fig=fig_out(p.fig), share_text=p.share_text, note=p.note) for p in w.parts],
+        sum=_bits_or_none(w.sum),
         note=w.note,
         offer=None if w.offer is None else XirrOffer(label=w.offer.label, note=w.offer.note, ask=w.offer.ask),
         lock=w.lock,
@@ -645,6 +853,9 @@ def _group(g: d.ListGroup) -> ListGroup:
         line=g.line,
         rest=_row_rest(g.rest),
         all=None if g.all is None else ShowAll(label=g.all.label, href=g.all.href),
+        overview=None
+        if g.overview is None
+        else GroupOverview(label=g.overview.label, note=g.overview.note, href=g.overview.href),
     )
 
 
@@ -918,8 +1129,159 @@ def shared_section_out(x: SharedIn) -> SharedSection:  # noqa: PLR0911 - one ret
             )
 
 
+def gain_out(g: s.GainFig) -> GainFig:
+    return GainFig(word=g.word, fig=fig_out(g.fig), pct=g.pct, up=g.up)
+
+
+def _gain_or_none(g: s.GainFig | None) -> GainFig | None:
+    return None if g is None else gain_out(g)
+
+
+def curve_out(x: s.CurveSection) -> CurveSection:
+    return CurveSection(
+        kind=x.kind,
+        title=x.title,
+        points=[
+            CurvePoint(
+                day=p.day,
+                label=p.label,
+                balance=fig_out(p.balance),
+                money_in=_fig_or_none(p.money_in),
+                gain=_gain_or_none(p.gain),
+                y=float(p.y),
+                in_y=None if p.in_y is None else float(p.in_y),
+            )
+            for p in x.points
+        ],
+        steps=[CurveStep(day=t.day, y=float(t.y)) for t in x.steps],
+        marks=[CurveMark(day=m.day, way=m.way) for m in x.marks],
+        ranges=[
+            CurveRange(
+                id=r.id,
+                label=r.label,
+                off=r.off,
+                start=r.start,
+                end=r.end,
+                low=float(r.low),
+                high=float(r.high),
+                xs=[_tick(t) for t in r.xs],
+                ys=[_tick(t) for t in r.ys],
+                said=_bits_or_none(r.said),
+            )
+            for r in x.ranges
+        ],
+        begin=x.begin,
+        put_label=x.put_label,
+        legend=[CurveKey(key=k.key, text=k.text) for k in x.legend],
+        foot=x.foot,
+        aria=x.aria,
+    )
+
+
+def returns_out(x: s.ReturnsSection) -> ReturnsSection:
+    return ReturnsSection(
+        kind=x.kind,
+        cells=[
+            ReturnCell(
+                id=c.id,
+                label=c.label,
+                fig=_fig_or_none(c.fig),
+                text=c.text,
+                up=c.up,
+                pct=c.pct,
+                note=bits_out(c.note),
+                chip=None if c.chip is None else xirr_chip_out(c.chip),
+                edit=None if c.edit is None else edit_out(c.edit),
+            )
+            for c in x.cells
+        ],
+        foot=None if x.foot is None else [bits_out(line) for line in x.foot],
+    )
+
+
+def _ledger_row(r: s.LedgerRow) -> LedgerRow:
+    return LedgerRow(
+        id=r.id,
+        title=bits_out(r.title),
+        note=bits_out(r.note),
+        fig=fig_out(r.fig),
+        alt=_fig_or_none(r.alt),
+        gain=_gain_or_none(r.gain),
+        edits=None if r.edits is None else LedgerEdits(amount=edit_out(r.edits.amount), day=edit_out(r.edits.day)),
+    )
+
+
+def _ledger(x: s.LedgerSection) -> LedgerSection:
+    paid, held = x.payments, x.balances
+    return LedgerSection(
+        kind=x.kind,
+        title=x.title,
+        aside=x.aside,
+        payments=None
+        if paid is None
+        else LedgerPayments(
+            label=paid.label,
+            runs=[_ledger_row(r) for r in paid.runs],
+            more=paid.more,
+            years=[
+                LedgerYear(label=y.label, said=bits_out(y.said), rows=[_ledger_row(r) for r in y.rows])
+                for y in paid.years
+            ],
+        ),
+        balances=LedgerBalances(
+            label=held.label, first=held.first, rows=[_ledger_row(r) for r in held.rows], more=held.more
+        ),
+    )
+
+
+def _inside(x: s.InsideSection) -> InsideSection:
+    return InsideSection(
+        kind=x.kind,
+        title=x.title,
+        aside=x.aside,
+        rows=[
+            InsidePart(
+                name=r.name,
+                fig=_fig_or_none(r.fig),
+                units=None if r.units is None else r.units.text,
+                share=None if r.share is None else float(r.share),
+                share_text=r.share_text,
+            )
+            for r in x.rows
+        ],
+        empty=x.empty,
+        foot=_bits_or_none(x.foot),
+    )
+
+
+type AccountSection = CurveSection | WentInSection | ReturnsSection | LedgerSection | InsideSection
+type AccountIn = s.CurveSection | s.WentInSection | s.ReturnsSection | s.LedgerSection | s.InsideSection
+
+
+def account_section_out(x: AccountIn) -> AccountSection:
+    """An investment account's own sections (MA-459)."""
+    match x:
+        case s.CurveSection():
+            return curve_out(x)
+        case s.WentInSection():
+            return WentInSection(
+                kind=x.kind,
+                title=x.title,
+                aside=x.aside,
+                rows=[WentInRow(label=r.label, fig=fig_out(r.fig), share=float(r.share)) for r in x.rows],
+                text=x.text,
+                ask=x.ask,
+            )
+        case s.ReturnsSection():
+            return returns_out(x)
+        case s.LedgerSection():
+            return _ledger(x)
+        case s.InsideSection():
+            return _inside(x)
+
+
 def section_out(x: s.SheetSection) -> SheetSection:
-    """An asset's sheet's section: the shared kinds, and an MIS's own (MA-450)."""
+    """An asset's sheet's section: the shared kinds, an MIS's own (MA-450) and an investment account's (MA-459)."""
     match x:
         case s.PayoutSection():
             return PayoutSection(
@@ -947,6 +1309,8 @@ def section_out(x: s.SheetSection) -> SheetSection:
             )
         case s.MaturitySection():
             return MaturitySection(kind=x.kind, title=x.title, aside=x.aside, head=x.head, text=x.text)
+        case s.CurveSection() | s.WentInSection() | s.ReturnsSection() | s.LedgerSection() | s.InsideSection():
+            return account_section_out(x)
         case _:
             return shared_section_out(x)
 
@@ -956,6 +1320,7 @@ def record_sheet_out(doc: s.AssetSheet) -> RecordSheet:
         id=doc.id,
         kind=doc.kind,
         missing=_true_or_none(doc.missing),
+        back=None if doc.back is None else SheetBack(href=doc.back.href, label=doc.back.label),
         over=doc.over,
         title=doc.title,
         sub=doc.sub,

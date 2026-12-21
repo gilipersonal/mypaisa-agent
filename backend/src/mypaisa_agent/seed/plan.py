@@ -811,6 +811,8 @@ class _Planner:
                 return cast("str", value) if ok else self._none(where, "not text of 1 to 500 characters")
             case FieldType.BOOL:
                 return value if isinstance(value, bool) else self._none(where, "not true or false")
+            case FieldType.INSIDE:  # an investment account is moved by the lead, never read from a figure file (MA-459)
+                return self._none(where, "an account's parts, which no figure file holds")
 
     def _none(self, where: str, what: str) -> None:
         self.fault(where, what)

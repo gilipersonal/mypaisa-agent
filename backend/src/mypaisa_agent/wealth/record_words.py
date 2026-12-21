@@ -33,6 +33,9 @@ SHORT_NAMES: Mapping[str, str] = {"saver": "the saver", "sbi_fd": "the SBI depos
 # A loan's short name where the part before " · " would not tell two loans apart (home-charts.ts SHORT_LOAN).
 SHORT_LOANS: Mapping[str, str] = {"hdfc": "HDFC loan"}
 BEING_BUILT: frozenset[str] = frozenset({"property_under_construction"})
+# An account that holds investments and is known by its balance (MA-459): its own sheet, and what turns "funds and
+# shares" into "investments" once one is held.
+ACCOUNT_KINDS: frozenset[str] = frozenset({"investment_account"})
 
 
 def lead_of(record_id: str, name: str) -> str:
@@ -103,6 +106,7 @@ KIND_WORDS: Mapping[str, str] = {
     "rent_deposit": "Tenancy deposit",
     "bnpl": "Buy now, pay later",
     "personal_loan": "Personal loan",
+    "investment_account": "Investment account",
 }
 # What one and many of Home's kinds are called: "The other 26 deposits", "29 investments" (`assets.ts` KIND_NOUN).
 KIND_NOUNS: Mapping[str, KindNoun] = {

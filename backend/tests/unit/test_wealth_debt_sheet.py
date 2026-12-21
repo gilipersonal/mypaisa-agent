@@ -19,6 +19,7 @@ from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import RecordStatus
 from mypaisa_agent.wealth.debt_sheet import compose_debt
+from tests.unit.test_wealth_asset_sheet import changed
 from tests.unit.test_wealth_assets import reader_for
 from tests.unit.test_wealth_returns import v5_assets
 
@@ -121,6 +122,20 @@ def test_the_hdfc_years_and_what_ifs(v5: AssetFigures) -> None:
     assert [(f.name, f.note) for f in files.rows] == [
         ("HDFC statement, Nov 2026.pdf", "PDF · the balance after the 5 Nov EMI")
     ]
+
+
+@pytest.mark.parametrize("ends", ["2026-12-05", "2026-12-01", "2026-12-31"])
+def test_ma459_a_rupee_loan_in_its_last_month_composes_with_no_what_if_left_to_prepay(
+    v5: AssetFigures, ends: str
+) -> None:
+    """MA-459: with its end in the current month one EMI is left, which clears the loan: nothing is owed after it, so no
+    prepayment could shorten it or lower an EMI, and the what-ifs are not drawn. The rest of the sheet is."""
+    s = sheet(changed(v5, "hdfc", attrs={"ends": ends}), "hdfc", currency="INR")
+    assert [x.kind for x in s.sections] == ["chart", "stats", "bars", "events", "details", "files"]
+    assert s.sub.endswith("ends Dec 2026")
+    assert next(t.note for t in stats_of(s).stats if t.id == "ends") == "the 137th EMI, Sat 5 Dec 2026"
+    one_more = sheet(changed(v5, "hdfc", attrs={"ends": "2027-01-05"}), "hdfc", currency="INR")
+    assert "whatifs" in [x.kind for x in one_more.sections]
 
 
 def test_the_mortgage_is_ahead_of_its_plan_after_the_overpayment(v5: AssetFigures) -> None:
