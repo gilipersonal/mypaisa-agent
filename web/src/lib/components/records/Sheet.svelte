@@ -7,7 +7,9 @@
 	// offline, it waits in this browser. A member who is not one sees no pencil and no Update, and a line saying who
 	// can. Update opens the chat on the record, and its Ask is the page head's (MA-80 a1): nothing is created or deleted here.
 	// Its value counts up once as it reveals (MA-390 1c). A file the api lists opens in the viewer over the page, its
-	// opening logged (MA-148, the pick A: FileViewer.svelte, viewer.svelte.ts).
+	// opening logged (MA-148, the pick A: FileViewer.svelte, viewer.svelte.ts). An MIS (MA-450, board An MIS deposit)
+	// adds its payout beside its rate, its payouts on a strip, and what comes back at maturity; its rate and opening day
+	// are corrected in place there.
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -17,6 +19,7 @@
 	import Lock from '@lucide/svelte/icons/lock';
 	import SquarePen from '@lucide/svelte/icons/square-pen';
 	import { openDocument } from '#lib/api/documents.ts';
+	import Undo2 from '@lucide/svelte/icons/undo-2';
 	import { correctRecordMutation, wealthKeys } from '#lib/api/queries.ts';
 	import { appSession } from '#lib/auth/session.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
@@ -39,6 +42,7 @@
 	import LineChart from './LineChart.svelte';
 	import Money from './Money.svelte';
 	import { fileKey, opensFile, saveLink } from './open-file.ts';
+	import PayoutStrip from './PayoutStrip.svelte';
 	import { ACTIVITY, AUDIT } from './places.ts';
 	import RecChip from './RecChip.svelte';
 	import RecIcon from './RecIcon.svelte';
@@ -162,6 +166,49 @@
 
 {#snippet statValue(s: Stat)}
 	{#if s.fig}<Money fig={s.fig} />{:else}{s.text}{/if}
+{/snippet}
+
+{#snippet pencil(st: Stat)}
+	{#if st.edit}
+		{@const field = st.edit.field}
+		<EditFigure
+			id="{uid}-e-{field}"
+			label="Correct {st.label}"
+			open={editing === field}
+			onclick={() => {
+				open(field);
+			}}
+		>
+			{@render statValue(st)}
+		</EditFigure>
+	{:else}
+		{@render statValue(st)}
+	{/if}
+{/snippet}
+
+{#snippet editorIn(stats: readonly Stat[], i: number)}
+	{@const edit = editIn(stats)}
+	{#if edit}
+		<Editor
+			edit={fromRecord(edit, sheet.title, stats.find((st) => st.edit === edit)?.note)}
+			error={refused}
+			busy={correct.isPending}
+			onSave={(v: string) => void save(edit, v)}
+			onCancel={cancel}
+		/>
+	{/if}
+	{@render waiting(statFields(stats))}
+	{#if sheet.saved?.at === 'section' && sheet.saved.section === i && !edit}<SavedLine
+			saved={sheet.saved}
+			head={headOf(statFields(stats))}
+		/>{/if}
+{/snippet}
+
+{#snippet sectionHead(title: string, aside: string, i: number)}
+	<div class="ctl">
+		<h3 id="{uid}-s{i}" class="mp-hl m-0">{title}</h3>
+		<span class="mp-foot mp-ink2">{aside}</span>
+	</div>
 {/snippet}
 
 <article class="rec" aria-labelledby="{uid}-t">
@@ -377,6 +424,65 @@
 				{#if s.foot}<p class="ftn mp-foot mp-ink2 pp">
 						<RecIcon name="calendar-clock" small /><span>{s.foot}</span>
 					</p>{/if}
+			</section>
+		{:else if s.kind === 'payout'}
+			<section class="sec" aria-labelledby="{uid}-s{i}">
+				{@render sectionHead(s.title, s.aside, i)}
+				<div class="mi-pay">
+					{#each s.stats as st, k (st.id)}
+						{#if k > 0}<span class="mi-sep" aria-hidden="true"></span>{/if}
+						<div class="mi-cell">
+							<span class="mp-foot mp-ink2">{st.label}</span>
+							<span class="mi-big">
+								<span class={st.fig ? 'mi-fig' : 'mi-rate'}>{@render pencil(st)}</span>
+								<span class="mi-unit">
+									{#if st.edit && editing === st.edit.field}being corrected{:else}{st.note}{/if}
+								</span>
+							</span>
+						</div>
+					{/each}
+				</div>
+				{@render editorIn(s.stats, i)}
+				<p class="mp-sub pp mi-words"><Words text={s.text} /></p>
+				{#if s.foot}<span class="mp-foot mp-ink2"><Words text={s.foot} /></span>{/if}
+			</section>
+		{:else if s.kind === 'payouts'}
+			<section class="sec" aria-labelledby="{uid}-s{i}">
+				{@render sectionHead(s.title, s.aside, i)}
+				<div class="mi-two">
+					<div class="mi-cell">
+						<span class="mp-hl mi-n">{s.paid}</span>
+						<span class="mp-sub"><Money fig={s.soFar} /></span>
+					</div>
+					<div class="mi-cell mi-r">
+						<span class="mp-hl mi-n">{s.toCome}</span>
+						<span class="mp-sub"><Money fig={s.ahead} /></span>
+					</div>
+				</div>
+				<PayoutStrip steps={s.steps} done={s.done} years={s.years} aria={s.aria} />
+				<div class="kvg c{s.stats.length}">
+					{#each s.stats as st (st.id)}
+						<div>
+							<span class="mp-foot mp-ink2">{st.label}</span>
+							<span class="mp-hl kvv">{@render pencil(st)}</span>
+							<span class="mp-foot mp-ink2">
+								{#if st.edit && editing === st.edit.field}being corrected{:else}<Words text={st.note} />{/if}
+							</span>
+						</div>
+					{/each}
+				</div>
+				{@render editorIn(s.stats, i)}
+			</section>
+		{:else if s.kind === 'maturity'}
+			<section class="sec" aria-labelledby="{uid}-s{i}">
+				{@render sectionHead(s.title, s.aside, i)}
+				<div class="mi-back">
+					<span class="mp-icontile mi-tile"><Undo2 class="lc lc-s" aria-hidden="true" /></span>
+					<div class="nb">
+						<span class="mp-hl"><Words text={s.head} /></span>
+						<span class="mp-foot mp-ink2"><Words text={s.text} /></span>
+					</div>
+				</div>
 			</section>
 		{:else}
 			<section class="sec" aria-labelledby="{uid}-s{i}">

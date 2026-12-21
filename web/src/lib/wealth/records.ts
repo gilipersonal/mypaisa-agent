@@ -502,7 +502,28 @@ export type SheetSection =
 			note: string;
 	  }
 	| { kind: 'events'; title: string; aside: string; rows: DatedRow[]; link?: string; foot?: string }
-	| { kind: 'files'; aside: string; rows: FileRow[]; empty?: string };
+	| { kind: 'files'; aside: string; rows: FileRow[]; empty?: string }
+	/** MA-450, an MIS: the payout beside its rate, each cell drawn large with its note as its unit, the sentence that
+	 * joins them and the payout in the head's money. */
+	| { kind: 'payout'; title: string; aside: string; stats: Stat[]; text: string; foot?: string }
+	/** MA-450, an MIS: the payouts paid and to come over a strip of `steps` steps, the first `done` paid, with the years
+	 * under it; then the opening day and the last and next payout. */
+	| {
+			kind: 'payouts';
+			title: string;
+			aside: string;
+			paid: string;
+			soFar: Fig;
+			toCome: string;
+			ahead: Fig;
+			steps: number;
+			done: number;
+			years: StripYear[];
+			aria: string;
+			stats: Stat[];
+	  }
+	/** MA-450, an MIS: what comes back at maturity, and the line under it. */
+	| { kind: 'maturity'; title: string; aside: string; head: string; text: string };
 
 /** A file kept with the record (MA-148): its name and note, and, once the api lists it, the document's `id`, which Open
  * asks the api to open (null when the api writes none, as the backend's model may). A row with no `id` opens the chat
@@ -511,6 +532,12 @@ export interface FileRow {
 	id?: string | null;
 	name: string;
 	note: string;
+}
+
+/** MA-450: a year under an MIS's strip of payouts, and how many of its steps fall in it. */
+export interface StripYear {
+	label: string;
+	span: number;
 }
 
 /** What the sheet says once a correction is kept: the audit row's line and what follows, with the way to it. */

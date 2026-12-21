@@ -38,7 +38,7 @@ from mypaisa_agent.api.schemas.assets import (
     dated_out,
     fig_out,
     line_out,
-    section_out,
+    shared_section_out,
     stat_out,
 )
 from mypaisa_agent.api.schemas.wealth import Fig, RecordEdit, Wire, edit_out
@@ -405,7 +405,7 @@ def _section(x: s.DebtSection) -> DebtSection:
                 note=x.note,
             )
         case _:
-            return section_out(x)
+            return shared_section_out(x)
 
 
 def debt_sheet_out(doc: s.DebtSheet) -> DebtSheet:

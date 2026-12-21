@@ -3,7 +3,8 @@
 
 Names are snake_case here; the wire (`api/schemas/assets.py`) is the web's camelCase. A chart's places (`at`, `x`, `y`,
 a line's points) are `Decimal` here and JSON numbers on the wire; an optional field is `None` here and omitted on the
-wire. A price or NAV figure has its `amount` to 2 places (`Decimal("87.30")`); every other `Fig.amount` is whole. The
+wire. A price or NAV figure has its `amount` to 2 places (`Decimal("87.30")`), and so has an MIS payout with paise and
+any total or share of it that keeps them (MA-450); every other `Fig.amount` is whole. The
 wealth maths composes it (`wealth/asset_sheet.py`). Pure: no I/O."""
 
 from decimal import Decimal
@@ -115,8 +116,67 @@ class FilesSection(DomainModel):
     empty: str | None = None
 
 
+# ---------- an MIS deposit's payout (MA-450, board Web v4 · An MIS deposit) ----------
+
+
+class PayoutSection(DomainModel):
+    """The payout beside its rate, each `stats` cell drawn large with its note as its unit ("a month", "a year"), the
+    sentence that joins them (`text`) and the payout in the head's money (`foot`); an admin corrects the rate there."""
+
+    kind: Literal["payout"]
+    title: str
+    aside: str
+    stats: tuple[Stat, ...]
+    text: str
+    foot: str | None = None
+
+
+class StripYear(DomainModel):
+    """A year under the strip of payouts: its label and how many of the strip's steps fall in it."""
+
+    label: str
+    span: int
+
+
+class PayoutsSection(DomainModel):
+    """The payouts so far and to come: `paid` ("20 of 60 paid") over `so_far`, `to_come` over `ahead`; a strip of
+    `steps` steps, one a payout, the first `done` of them paid, with `years` under it and `aria` what a screen reader
+    hears for it; then `stats`, the opening day an admin corrects in place and the last and next payout."""
+
+    kind: Literal["payouts"]
+    title: str
+    aside: str
+    paid: str
+    so_far: Fig
+    to_come: str
+    ahead: Fig
+    steps: int
+    done: int
+    years: tuple[StripYear, ...]
+    aria: str
+    stats: tuple[Stat, ...]
+
+
+class MaturitySection(DomainModel):
+    """What comes back at maturity (`head`) and the line under it (`text`)."""
+
+    kind: Literal["maturity"]
+    title: str
+    aside: str
+    head: str
+    text: str
+
+
 type SheetSection = Annotated[
-    ChartSection | SingleSection | StatsSection | CalloutSection | EventsSection | FilesSection,
+    ChartSection
+    | SingleSection
+    | StatsSection
+    | CalloutSection
+    | EventsSection
+    | FilesSection
+    | PayoutSection
+    | PayoutsSection
+    | MaturitySection,
     Field(discriminator="kind"),
 ]
 

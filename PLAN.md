@@ -1899,6 +1899,9 @@ rupees, dollars or euros.
   date asks whether the deposit was renewed, paid out or moved; a renewal,
   with or without the interest, starts a successor record linked to the old
   one; nothing is deleted.
+- **An MIS shows its monthly income (MA-450):** a Monthly Income Scheme's
+  sheet shows its payout a month, its rate a year, the payouts paid and still
+  to come, and the principal it returns at maturity (Arun, 20 Dec 2026).
 
 **Tests:** accrual for every deposit and policy kind against fixtures to the
 penny, the old tracker's cases included; the maturity timeline; the daily net

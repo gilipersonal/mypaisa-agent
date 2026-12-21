@@ -1225,6 +1225,25 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["DatedRow"][];
         };
+        /**
+         * MaturitySection
+         * @description MA-450: what an MIS gives back at maturity.
+         */
+        MaturitySection: {
+            /** Aside */
+            aside: string;
+            /** Head */
+            head: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "maturity";
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
         /** MemberOut */
         MemberOut: {
             /** Id */
@@ -1520,6 +1539,58 @@ export interface components {
         PasskeysOut: {
             /** Passkeys */
             passkeys: number;
+        };
+        /**
+         * PayoutSection
+         * @description MA-450: an MIS's payout beside its rate, and the sentence that joins them.
+         */
+        PayoutSection: {
+            /** Aside */
+            aside: string;
+            /** Foot */
+            foot?: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "payout";
+            /** Stats */
+            stats: components["schemas"]["Stat"][];
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * PayoutsSection
+         * @description MA-450: an MIS's payouts so far and to come, on a strip of one step a payout.
+         */
+        PayoutsSection: {
+            ahead: components["schemas"]["Fig"];
+            /** Aria */
+            aria: string;
+            /** Aside */
+            aside: string;
+            /** Done */
+            done: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "payouts";
+            /** Paid */
+            paid: string;
+            soFar: components["schemas"]["Fig"];
+            /** Stats */
+            stats: components["schemas"]["Stat"][];
+            /** Steps */
+            steps: number;
+            /** Title */
+            title: string;
+            /** Tocome */
+            toCome: string;
+            /** Years */
+            years: components["schemas"]["StripYear"][];
         };
         /**
          * PerPound
@@ -1826,7 +1897,7 @@ export interface components {
              */
             kind: "runoff";
         };
-        SheetSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["EventsSection"] | components["schemas"]["FilesSection"];
+        SheetSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["EventsSection"] | components["schemas"]["FilesSection"] | components["schemas"]["PayoutSection"] | components["schemas"]["PayoutsSection"] | components["schemas"]["MaturitySection"];
         /** ShowAll */
         ShowAll: {
             /** Href */
@@ -1954,6 +2025,13 @@ export interface components {
             stats: components["schemas"]["Stat"][];
             /** Title */
             title?: string;
+        };
+        /** StripYear */
+        StripYear: {
+            /** Label */
+            label: string;
+            /** Span */
+            span: number;
         };
         /** SummaryHero */
         SummaryHero: {

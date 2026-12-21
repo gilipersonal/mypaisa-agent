@@ -5,9 +5,10 @@ the web expects its own `AssetsPage`, with no cast.
 As Home's (`api/schemas/wealth.py`): the wire is the web's camelCase; a ratio and a chart's place are JSON numbers; an
 optional field is omitted, never null, and its schema is not nullable, so the generated TypeScript is `field?: T`.
 `missing` and `strong` are present only when true. An amount is a decimal string: a whole amount as `decimal_text`
-writes it ("4175"), a price or NAV to its 2 places ("87.30"); any other amount is a fault of the composer and is
-refused, never rounded here. Built from the domain's documents (`domain/assets.py`, `domain/asset_sheet.py`) by the
-`*_out` functions below, so the API can change without the domain."""
+writes it ("4175"), a price or NAV to its 2 places ("87.30"), as is an MIS payout with paise (MA-450); any other
+amount is a fault of the composer and is refused, never rounded here. Built from the domain's documents
+(`domain/assets.py`, `domain/asset_sheet.py`) by the `*_out` functions below, so the API can change without the
+domain."""
 
 from decimal import Decimal
 from typing import Annotated, Literal
@@ -439,8 +440,59 @@ class FilesSection(Wire):
     empty: str | SkipJsonSchema[None] = None
 
 
+class PayoutSection(Wire):
+    """MA-450: an MIS's payout beside its rate, and the sentence that joins them."""
+
+    kind: Literal["payout"]
+    title: str
+    aside: str
+    stats: list[Stat]
+    text: str
+    foot: str | SkipJsonSchema[None] = None
+
+
+class StripYear(Wire):
+    label: str
+    span: int
+
+
+class PayoutsSection(Wire):
+    """MA-450: an MIS's payouts so far and to come, on a strip of one step a payout."""
+
+    kind: Literal["payouts"]
+    title: str
+    aside: str
+    paid: str
+    so_far: Fig
+    to_come: str
+    ahead: Fig
+    steps: int
+    done: int
+    years: list[StripYear]
+    aria: str
+    stats: list[Stat]
+
+
+class MaturitySection(Wire):
+    """MA-450: what an MIS gives back at maturity."""
+
+    kind: Literal["maturity"]
+    title: str
+    aside: str
+    head: str
+    text: str
+
+
 type SheetSection = Annotated[
-    ChartSection | SingleSection | StatsSection | CalloutSection | EventsSection | FilesSection,
+    ChartSection
+    | SingleSection
+    | StatsSection
+    | CalloutSection
+    | EventsSection
+    | FilesSection
+    | PayoutSection
+    | PayoutsSection
+    | MaturitySection,
     Field(discriminator="kind"),
 ]
 
@@ -769,7 +821,12 @@ def chart_out(c: s.LineChart) -> LineChart:
     )
 
 
-def section_out(x: s.SheetSection) -> SheetSection:
+type SharedSection = ChartSection | SingleSection | StatsSection | CalloutSection | EventsSection | FilesSection
+type SharedIn = s.ChartSection | s.SingleSection | s.StatsSection | s.CalloutSection | s.EventsSection | s.FilesSection
+
+
+def shared_section_out(x: SharedIn) -> SharedSection:
+    """The section kinds an asset's sheet and a debt's share (`api/schemas/debts.py`)."""
     match x:
         case s.ChartSection():
             return ChartSection(kind=x.kind, chart=chart_out(x.chart))
@@ -803,6 +860,39 @@ def section_out(x: s.SheetSection) -> SheetSection:
                 rows=[FileRow(id=f.id, name=f.name, note=f.note) for f in x.rows],
                 empty=x.empty,
             )
+
+
+def section_out(x: s.SheetSection) -> SheetSection:
+    """An asset's sheet's section: the shared kinds, and an MIS's own (MA-450)."""
+    match x:
+        case s.PayoutSection():
+            return PayoutSection(
+                kind=x.kind,
+                title=x.title,
+                aside=x.aside,
+                stats=[stat_out(t) for t in x.stats],
+                text=x.text,
+                foot=x.foot,
+            )
+        case s.PayoutsSection():
+            return PayoutsSection(
+                kind=x.kind,
+                title=x.title,
+                aside=x.aside,
+                paid=x.paid,
+                so_far=fig_out(x.so_far),
+                to_come=x.to_come,
+                ahead=fig_out(x.ahead),
+                steps=x.steps,
+                done=x.done,
+                years=[StripYear(label=y.label, span=y.span) for y in x.years],
+                aria=x.aria,
+                stats=[stat_out(t) for t in x.stats],
+            )
+        case s.MaturitySection():
+            return MaturitySection(kind=x.kind, title=x.title, aside=x.aside, head=x.head, text=x.text)
+        case _:
+            return shared_section_out(x)
 
 
 def record_sheet_out(doc: s.AssetSheet) -> RecordSheet:

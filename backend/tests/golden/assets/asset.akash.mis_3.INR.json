@@ -3,67 +3,244 @@
   "ask": "Ask about MIS 5 yrs · Post Office",
   "chips": [
     {
-      "icon": "lock",
-      "text": "Locked until Tue 2 Apr 2030",
+      "icon": "banknote",
+      "text": "Monthly income",
+      "tone": "neutral"
+    },
+    {
+      "icon": "calendar",
+      "text": "Matures April 2030",
       "tone": "neutral"
     }
   ],
   "id": "mis_3",
   "kind": "asset",
+  "line": "Put in on Wed 2 Apr 2025 for five years. The principal stays at ₹5,56,000: the interest is paid out each month, never added to it.",
   "over": "Monthly income scheme · India · Mani’s",
   "sections": [
     {
-      "kind": "single",
-      "text": "A line needs two. The chart starts with the next valuation or balance.",
-      "title": "One value on record"
-    },
-    {
-      "aside": "as recorded",
-      "cols": 3,
-      "kind": "stats",
+      "aside": "on the 2nd of each month",
+      "kind": "payout",
       "stats": [
         {
           "fig": {
-            "amount": "556000",
+            "amount": "3127.50",
             "currency": "INR"
           },
-          "id": "at",
-          "label": "At maturity",
-          "note": "the engine’s"
+          "id": "payout",
+          "label": "Paid out",
+          "note": "a month"
         },
         {
+          "edit": {
+            "current": "6.75",
+            "field": "rate",
+            "kind": "rate",
+            "label": "Rate, a year",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "mis_3",
+            "unit": "%"
+          },
           "id": "rate",
           "label": "Rate",
           "note": "a year",
           "text": "6.75%"
+        }
+      ],
+      "text": "6.75% a year on ₹5,56,000 is ₹37,530 a year, paid monthly: ₹3,127.50 on the 2nd of each month.",
+      "title": "The payout"
+    },
+    {
+      "ahead": {
+        "amount": "125100",
+        "currency": "INR",
+        "post": " more"
+      },
+      "aria": "20 of 60 monthly payouts paid, from May 2025; 40 to come, to April 2030",
+      "aside": "60 in all, one a month for five years",
+      "done": 20,
+      "kind": "payouts",
+      "paid": "20 of 60 paid",
+      "soFar": {
+        "amount": "62550",
+        "currency": "INR",
+        "post": " so far"
+      },
+      "stats": [
+        {
+          "edit": {
+            "current": "2025-04-02",
+            "field": "opened",
+            "kind": "date",
+            "label": "Opened on",
+            "note": "Save writes a correction with its audit row. The payout days follow from it.",
+            "recordId": "mis_3"
+          },
+          "id": "opened",
+          "label": "Opened",
+          "note": "the payouts fall on the 2nd",
+          "text": "Wed 2 Apr 2025"
         },
         {
-          "id": "matures",
-          "label": "Matures",
-          "note": "MyPaisa asks on the day",
-          "text": "Tue 2 Apr 2030"
+          "id": "last",
+          "label": "Last payout",
+          "note": "₹3,127.50, the 20th",
+          "text": "Wed 2 Dec 2026"
         },
+        {
+          "id": "next",
+          "label": "Next payout",
+          "note": "₹3,127.50, the 21st of 60",
+          "text": "Sat 2 Jan 2027"
+        }
+      ],
+      "steps": 60,
+      "title": "Payouts",
+      "toCome": "40 to come",
+      "years": [
+        {
+          "label": "2025",
+          "span": 8
+        },
+        {
+          "label": "2026",
+          "span": 12
+        },
+        {
+          "label": "2027",
+          "span": 12
+        },
+        {
+          "label": "2028",
+          "span": 12
+        },
+        {
+          "label": "2029",
+          "span": 12
+        },
+        {
+          "label": "2030",
+          "span": 4
+        }
+      ]
+    },
+    {
+      "aside": "in 3 years and 4 months",
+      "head": "₹5,56,000 comes back on Tue 2 Apr 2030",
+      "kind": "maturity",
+      "text": "with the last of the 60 payouts. Over the five years the deposit pays ₹1,87,650 in all: 60 payouts of ₹3,127.50.",
+      "title": "At maturity"
+    },
+    {
+      "aside": "one owner",
+      "cols": 2,
+      "kind": "stats",
+      "stats": [
         {
           "id": "whose",
           "label": "Whose",
           "note": "all of it",
           "text": "Mani’s"
+        },
+        {
+          "fig": {
+            "amount": "3127.50",
+            "currency": "INR",
+            "post": " a month"
+          },
+          "id": "payout-mani",
+          "label": "Mani’s payout",
+          "note": "all of it"
         }
       ],
-      "title": "The record"
+      "title": "Owners"
+    },
+    {
+      "aside": "21 events",
+      "foot": "Next payout: Sat 2 Jan 2027.",
+      "kind": "events",
+      "link": "All 20 payouts in Activity",
+      "rows": [
+        {
+          "fig": {
+            "amount": "3127.50",
+            "currency": "INR",
+            "pre": "+"
+          },
+          "icon": "banknote",
+          "id": "2026-12-02",
+          "note": "paid out",
+          "title": "Payout · Wed 2 Dec 2026"
+        },
+        {
+          "fig": {
+            "amount": "3127.50",
+            "currency": "INR",
+            "pre": "+"
+          },
+          "icon": "banknote",
+          "id": "2026-11-02",
+          "note": "paid out",
+          "title": "Payout · Mon 2 Nov 2026"
+        },
+        {
+          "fig": {
+            "amount": "3127.50",
+            "currency": "INR",
+            "pre": "+"
+          },
+          "icon": "banknote",
+          "id": "2026-10-02",
+          "note": "paid out",
+          "title": "Payout · Fri 2 Oct 2026"
+        },
+        {
+          "fig": {
+            "amount": "3127.50",
+            "currency": "INR",
+            "pre": "+"
+          },
+          "icon": "calendar-check",
+          "id": "first",
+          "note": "20 so far, ₹3,127.50 each",
+          "title": "First payout · Fri 2 May 2025"
+        },
+        {
+          "fig": {
+            "amount": "556000",
+            "currency": "INR"
+          },
+          "icon": "flag",
+          "id": "opened",
+          "note": "for 5 years at 6.75%",
+          "title": "Opened · Wed 2 Apr 2025"
+        }
+      ],
+      "title": "Events"
     },
     {
       "aside": "none yet",
-      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "empty": "No files yet. A deposit receipt sent in the chat is kept with this record, and opens from here.",
       "kind": "files",
       "rows": []
     }
   ],
-  "sub": "Locked until Tue 2 Apr 2030 · Post Office deposit",
+  "sub": "Monthly income · matures April 2030",
   "title": "MIS 5 yrs · Post Office",
   "update": "Update MIS 5 yrs · Post Office",
   "value": {
     "amount": "556000",
     "currency": "INR"
-  }
+  },
+  "valueEdit": {
+    "currency": "INR",
+    "current": "556000",
+    "field": "principal",
+    "kind": "amount",
+    "label": "Put in",
+    "lead": "₹",
+    "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+    "recordId": "mis_3"
+  },
+  "valueNote": "the principal"
 }

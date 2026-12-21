@@ -121,6 +121,14 @@ describe('every asset’s sheet', () => {
 		for (const a of h.assets.filter((x) => x.growth?.method === 'fixed_maturity' && x.compounding === undefined)) {
 			const s = buildAssetSheet(h, a.id, 'GBP');
 			const due = a.growth?.at_maturity;
+			if (a.kind === 'mis') {
+				// MA-450: an MIS says it in At maturity, "₹8,25,000 comes back on Tue 2 Apr 2030".
+				const back = s.sections.find((x) => x.kind === 'maturity');
+				expect(back?.kind === 'maturity' ? back.head : undefined).toMatch(
+					new RegExp(`^${formatMoney(String(due), 'INR', { whole: true })} comes back on `)
+				);
+				continue;
+			}
 			const shown = section(s, 'stats')?.stats.find((x) => x.id === 'at');
 			expect(shown?.fig?.amount).toBe(due === null || due === undefined ? undefined : String(Math.round(due)));
 		}

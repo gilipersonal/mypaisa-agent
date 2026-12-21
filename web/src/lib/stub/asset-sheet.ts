@@ -4,11 +4,21 @@
  * files. Every figure is the figure set's or worked out from it here, as the engine would (`loans.ts`, `./exact.ts`);
  * the words are the board's. It is the reference the api's goldens are written from; the api's record read replaces
  * it. */
+import { ratePair } from '#lib/formatting/fx.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import { auditLine } from '#lib/wealth/edit.ts';
-import type { DisplayCurrency } from '#lib/wealth/overview.ts';
+import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import type { Saved } from '#lib/wealth/projection.ts';
-import type { DatedRow, LineChart, RecChip, RecordEdit, RecordSheet, SheetSection, Stat } from '#lib/wealth/records.ts';
+import type {
+	DatedRow,
+	LineChart,
+	RecChip,
+	RecordEdit,
+	RecordSheet,
+	SheetSection,
+	Stat,
+	StripYear
+} from '#lib/wealth/records.ts';
 import {
 	atMaturityOf,
 	clock,
@@ -31,7 +41,18 @@ import {
 } from './assets.ts';
 import { daysBetween, dot, points, xTicks, yTicks, type Axis } from './charts.ts';
 import { dayLabel, dayParts, shortDay } from './dates.ts';
-import { exactOf, pctText, ratePctText, ratioOf } from './exact.ts';
+import {
+	exactFig,
+	exactOf,
+	HUNDRED,
+	inHeadOf,
+	pctText,
+	ratePctText,
+	ratioOf,
+	roundOf,
+	times,
+	type Exact
+} from './exact.ts';
 import { kindOf } from './home-charts.ts';
 import { linkedIds, type StubAsset, type StubHousehold, type StubRecordCorrection } from './household.ts';
 import { addMonths, depositValue, monthsFrom, quarters } from './loans.ts';
@@ -467,6 +488,332 @@ function depositSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency, 
 		] satisfies SheetSection[],
 		atMaturity,
 		now
+	};
+}
+
+/* ---------- an MIS deposit: a payout each month, the principal back at maturity (MA-450) ---------- */
+
+/** The newest payouts Events names one by one. */
+const PAYOUT_ROWS = 3;
+const OPENED_NOTE = 'Save writes a correction with its audit row. The payout days follow from it.';
+const MONTH_NAMES = [
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December'
+] as const;
+
+/** The `day`th of the month `month` ("YYYY-MM"), held to the month's last day: June's 31st is its 30th. */
+function dayIn(month: string, day: number): string {
+	const [y = 0, m = 1] = month.split('-').map(Number);
+	const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+	return `${month.slice(0, 7)}-${String(Math.min(day, last)).padStart(2, '0')}`;
+}
+
+/** The days an MIS pays out: monthly on the day of the month it opened (held to a month's last day: the 31st is 30 Apr,
+ * and 28 or 29 Feb), from a month after it opened to the day it matures. */
+export function payoutDays(opened: string, matures: string): string[] {
+	const day = Number(opened.slice(8, 10));
+	return Array.from({ length: Math.max(0, monthsFrom(opened, matures)) }, (_, k) =>
+		dayIn(addMonths(opened.slice(0, 7), k + 1), day)
+	).filter((d) => d <= matures);
+}
+
+/** An MIS amount as it is paid (MA-450, settled: a payout with paise shows its paise): to the paise, a half rounded
+ * up, and whole when it has none. */
+export function paiseFig(n: Exact, currency: StubAsset['ccy'], pre?: string, post?: string): Fig {
+	const paise = roundOf(times(n, HUNDRED));
+	const whole = paise / 100n;
+	const rest = paise % 100n;
+	const amount = rest === 0n ? String(whole) : `${String(whole)}.${String(rest).padStart(2, '0')}`;
+	return { amount, currency, ...(pre ? { pre } : {}), ...(post ? { post } : {}) };
+}
+
+/** The same in words: "₹5,018.75", "₹1,850". */
+function paiseText(n: Exact, currency: StubAsset['ccy']): string {
+	const { amount } = paiseFig(n, currency);
+	return formatMoney(amount, currency, { whole: !amount.includes('.') });
+}
+
+/** A day's month in full, with its year: "April 2030". */
+const monthNameYear = (day: string) => `${MONTH_NAMES[Number(day.slice(5, 7)) - 1] ?? ''} ${day.slice(0, 4)}`;
+
+/** A term in a sentence: "five years", "one year", "18 months". */
+function termWords(months: number): string {
+	const years = Math.floor(months / 12);
+	if (months % 12 !== 0 || years === 0) return count(months, 'month');
+	return `${numberWord(years)} ${years === 1 ? 'year' : 'years'}`;
+}
+
+/** A term in digits: "5 years", "18 months". */
+const termCount = (months: number) =>
+	months % 12 !== 0 || months < 12 ? count(months, 'month') : count(months / 12, 'year');
+
+/** How long until `day`, in whole months: "in 3 years and 4 months", "in 4 months", "within the month"; "today", or
+ * "matured" once it has gone. */
+export function timeTo(today: string, day: string): string {
+	if (day < today) return 'matured';
+	if (day === today) return 'today';
+	const months = monthsFrom(today, day) - (Number(day.slice(8, 10)) < Number(today.slice(8, 10)) ? 1 : 0);
+	const parts = [
+		[Math.floor(months / 12), 'year'],
+		[months % 12, 'month']
+	] as const;
+	const words = parts.filter(([n]) => n > 0).map(([n, w]) => count(n, w));
+	return words.length > 0 ? `in ${words.join(' and ')}` : 'within the month';
+}
+
+/** The years under the strip of payouts, each with how many payouts fall in it. */
+function stripYears(days: readonly string[]): StripYear[] {
+	const out: StripYear[] = [];
+	for (const d of days) {
+		const year = d.slice(0, 4);
+		const at = out.at(-1);
+		if (at?.label === year) at.span += 1;
+		else out.push({ label: year, span: 1 });
+	}
+	return out;
+}
+
+/** An MIS deposit (MA-450, board Web v4 · An MIS deposit): the principal is the value, never grown; the payout and its
+ * rate, joined in a sentence; the payouts paid and to come on a strip of one step a payout; the principal back at
+ * maturity; each owner's share; the payouts as events. The payout is the record's own monthly figure, or the principal
+ * at its rate a year over twelve when it holds none; payouts fall monthly on the opening's day of the month, from a month
+ * after it to maturity, and are paid once their day is the household's day or before; every total is a count times the
+ * payout, exact, its paise kept. An admin corrects the principal, the rate and the opening day in place. */
+function misSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency, admin: boolean) {
+	const today = h.today;
+	const principalN = a.principal ?? a.value;
+	const principal = exactOf(principalN);
+	const opened = a.opened ?? today;
+	const matures = a.matures ?? today;
+	const r = a.rate ?? 0;
+	const aYear = times(principal, exactOf(r));
+	const each = a.monthly_payout ? exactOf(a.monthly_payout) : ratioOf(aYear, exactOf(12));
+	const days = payoutDays(opened, matures);
+	const total = days.length;
+	const paid = days.filter((d) => d <= today).length;
+	const left = total - paid;
+	const months = monthsFrom(opened, matures);
+	const term = termWords(months);
+	const rateText = rate(r);
+	const eachText = paiseText(each, a.ccy);
+	const on = ordinal(Number(opened.slice(8, 10)));
+	const beside = a.ccy === head ? undefined : exactFig(inHeadOf(each, a.ccy, head, h.rates), head);
+	const pairs = [...new Set([a.ccy, head])]
+		.filter((c) => c !== 'GBP')
+		.map((c) => ratePair(c, h.rates))
+		.join(', ');
+	const many = (n: number) => times(each, exactOf(n));
+
+	const payout: SheetSection = {
+		kind: 'payout',
+		title: 'The payout',
+		aside: `on the ${on} of each month`,
+		stats: [
+			{ id: 'payout', label: 'Paid out', fig: paiseFig(each, a.ccy), note: 'a month' },
+			{
+				id: 'rate',
+				label: 'Rate',
+				text: rateText,
+				note: 'a year',
+				...edit(admin, {
+					recordId: a.id,
+					field: 'rate',
+					kind: 'rate',
+					label: 'Rate, a year',
+					current: rateText.replace(/%$/, ''),
+					unit: '%',
+					note: SAVE_NOTE
+				})
+			}
+		],
+		text: `${rateText} a year on ${money(principalN, a.ccy)} is ${paiseText(aYear, a.ccy)} a year, paid monthly: ${eachText} on the ${on} of each month.`,
+		...(beside
+			? { foot: `${formatMoney(beside.amount, head, { whole: true })} a month at today’s rate, ${pairs}` }
+			: {})
+	};
+
+	const lastDay = paid > 0 ? days[paid - 1] : undefined;
+	const nextDay = left > 0 ? days[paid] : undefined;
+	const lastStat: Stat = lastDay
+		? { id: 'last', label: 'Last payout', text: dayLabel(lastDay, true), note: `${eachText}, the ${ordinal(paid)}` }
+		: {
+				id: 'last',
+				label: 'Last payout',
+				text: 'None yet',
+				note: days[0] ? `the first on ${dayLabel(days[0], true)}` : 'none on record'
+			};
+	const nextStat: Stat = nextDay
+		? {
+				id: 'next',
+				label: 'Next payout',
+				text: dayLabel(nextDay, true),
+				note: `${eachText}, the ${ordinal(paid + 1)} of ${String(total)}`
+			}
+		: { id: 'next', label: 'Next payout', text: 'None', note: `all ${String(total)} paid` };
+	const first = days[0];
+	const final = days.at(-1);
+	const payouts: SheetSection = {
+		kind: 'payouts',
+		title: 'Payouts',
+		aside: `${String(total)} in all, one a month for ${term}`,
+		paid: `${String(paid)} of ${String(total)} paid`,
+		soFar: paiseFig(many(paid), a.ccy, undefined, ' so far'),
+		toCome: `${String(left)} to come`,
+		ahead: paiseFig(many(left), a.ccy, undefined, ' more'),
+		steps: total,
+		done: paid,
+		years: stripYears(days),
+		aria:
+			first && final
+				? `${String(paid)} of ${String(total)} monthly payouts paid, from ${monthNameYear(first)}; ${String(left)} to come, to ${monthNameYear(final)}`
+				: 'No payouts on record',
+		stats: [
+			{
+				id: 'opened',
+				label: 'Opened',
+				text: dayLabel(opened, true),
+				note: `the payouts fall on the ${on}`,
+				...edit(admin, {
+					recordId: a.id,
+					field: 'opened',
+					kind: 'date',
+					label: 'Opened on',
+					current: opened,
+					note: OPENED_NOTE
+				})
+			},
+			lastStat,
+			nextStat
+		]
+	};
+
+	const maturity: SheetSection = {
+		kind: 'maturity',
+		title: 'At maturity',
+		aside: timeTo(today, matures),
+		head: `${money(principalN, a.ccy)} ${matures < today ? 'came' : 'comes'} back on ${dayLabel(matures, true)}`,
+		text: `with the last of the ${String(total)} payouts. Over the ${term} the deposit pays ${paiseText(many(total), a.ccy)} in all: ${String(total)} payouts of ${eachText}.`
+	};
+
+	// Owners: whose it is, and each one's share of the payout a month; held equally by two or more, as the board draws
+	// it, each one's share of the principal and of the payout; else each owner's payout by their share.
+	const names = a.owners.map(([id]) => h.member(id)?.name ?? id);
+	const nouns = a.owners.map(([, pc]) => shareNoun(pc));
+	const equal = a.owners.length > 1 && nouns.every((x) => x === nouns[0]) ? nouns[0] : undefined;
+	const owners: Stat[] =
+		a.owners.length === 1
+			? [{ id: 'whose', label: 'Whose', text: whoseWords(h, a.owners), note: 'all of it' }]
+			: [{ id: 'whose', label: 'Whose', text: listWords(names), note: 'a joint deposit' }];
+	if (equal) {
+		const n = exactOf(a.owners.length);
+		owners.push(
+			{
+				id: 'half',
+				label: `Each ${equal}`,
+				fig: exactFig(ratioOf(principal, n), a.ccy),
+				note: `of the principal: ${listWords(names.map((x) => `${x}’s`))}`
+			},
+			{
+				id: 'payout-share',
+				label: `Each ${equal} of the payout`,
+				fig: paiseFig(ratioOf(each, n), a.ccy, undefined, ' a month'),
+				note: 'counted in each one’s own view'
+			}
+		);
+	} else {
+		a.owners.forEach(([id, pc], k) => {
+			owners.push({
+				id: `payout-${id}`,
+				label: `${names[k] ?? id}’s payout`,
+				fig: paiseFig(ratioOf(times(each, exactOf(pc)), HUNDRED), a.ccy, undefined, ' a month'),
+				note: a.owners.length === 1 ? 'all of it' : `${shareNoun(pc)} of it`
+			});
+		});
+	}
+	const ownersAside = a.owners.length === 1 ? 'one owner' : equal ? `${equal} each` : 'shared';
+
+	const rows: DatedRow[] = days
+		.slice(Math.max(0, paid - PAYOUT_ROWS), paid)
+		.reverse()
+		.map((d) => ({
+			id: d,
+			icon: 'banknote',
+			title: `Payout · ${dayLabel(d, true)}`,
+			note: 'paid out',
+			fig: paiseFig(each, a.ccy, '+')
+		}));
+	if (paid > PAYOUT_ROWS && first)
+		rows.push({
+			id: 'first',
+			icon: 'calendar-check',
+			title: `First payout · ${dayLabel(first, true)}`,
+			note: `${String(paid)} so far, ${eachText} each`,
+			fig: paiseFig(each, a.ccy, '+')
+		});
+	rows.push({
+		id: 'opened',
+		icon: 'flag',
+		title: `Opened · ${dayLabel(opened, true)}`,
+		note: `for ${termCount(months)} at ${rateText}`,
+		fig: fig(principalN, a.ccy)
+	});
+
+	const matured = matures < today;
+	const ends = monthNameYear(matures);
+	return {
+		chips: [
+			{ tone: 'neutral', icon: 'banknote', text: 'Monthly income' },
+			{ tone: 'neutral', icon: 'calendar', text: `${matured ? 'Matured' : 'Matures'} ${ends}` }
+		] satisfies RecChip[],
+		value: principalN,
+		valueNote: 'the principal',
+		...(admin
+			? {
+					valueEdit: {
+						recordId: a.id,
+						field: 'principal',
+						kind: 'amount',
+						label: 'Put in',
+						current: String(principalN),
+						lead: a.ccy === 'INR' ? '₹' : a.ccy === 'GBP' ? '£' : a.ccy === 'USD' ? '$' : '€',
+						currency: a.ccy,
+						note: SAVE_NOTE
+					} satisfies RecordEdit
+				}
+			: {}),
+		sub: `Monthly income · ${matured ? 'matured' : 'matures'} ${ends}`,
+		line: `Put in on ${dayLabel(opened, true)} for ${term}. The principal stays at ${money(principalN, a.ccy)}: the interest is paid out each month, never added to it.`,
+		sections: [
+			payout,
+			payouts,
+			maturity,
+			{
+				kind: 'stats',
+				title: 'Owners',
+				aside: ownersAside,
+				cols: owners.length >= 3 ? 3 : 2,
+				stats: owners
+			},
+			{
+				kind: 'events',
+				title: 'Events',
+				aside: count(paid + 1, 'event'),
+				rows,
+				...(paid > 0 ? { link: `All ${count(paid, 'payout')} in Activity` } : {}),
+				...(nextDay ? { foot: `Next payout: ${dayLabel(nextDay, true)}.` } : {})
+			},
+			noFiles('A deposit receipt')
+		] satisfies SheetSection[]
 	};
 }
 
@@ -1165,12 +1512,9 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 			update: ''
 		};
 	}
-	const value = valueOf(a, behind);
-	const beside = besideFig(value, a.ccy, head, h.rates);
 	const over = `${kindWord(a.kind)} · ${COUNTRY_WORD[a.country]} · ${whoseWords(h, a.owners)}`;
 	const name = nameOf(a);
 	const c = last(h, a.id);
-	const valueEdit = valueEditOf(h, a);
 	const g = growthOf(h, a);
 	const xirr = xirrChip(h, a, g);
 	let built: {
@@ -1180,9 +1524,13 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 		secret?: string;
 		valueNote?: string;
 		sub?: string;
+		/** The head's figure, when it is not the record's value (an MIS: its principal), and its pencil. */
+		value?: number;
+		valueEdit?: RecordEdit;
 	};
 	if (a.sip) built = fundSections(h, a, head, g);
 	else if (a.kind === 'fixed_deposit' && a.compounding !== undefined) built = depositSections(h, a, head, admin);
+	else if (a.kind === 'mis') built = misSections(h, a, head, admin);
 	else if (a.kind === 'property') built = propertySections(h, a, admin);
 	else if (a.kind === 'property_under_construction') built = buildingSections(h, a);
 	else if (a.unlocks_at !== undefined) built = pensionSections(h, a, head, admin, g);
@@ -1190,6 +1538,9 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 	else if (HOLDINGS[a.id] || a.units !== undefined) built = holdingSections(h, a, admin, behind);
 	else built = otherSections(h, a, head);
 
+	const value = built.value ?? valueOf(a, behind);
+	const beside = besideFig(value, a.ccy, head, h.rates);
+	const valueEdit = built.valueEdit ?? valueEditOf(h, a);
 	const sub =
 		built.sub ??
 		LONG[a.id]?.sub ??
@@ -1200,8 +1551,19 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 		line = `${grouped(a.units)} units × ${formatMoney(a.nav.toFixed(2), a.ccy)}, the NAV at the ${dayLabel(figureDay(h, a))} close.`;
 	}
 	const secret = a.sip && a.units !== undefined ? grouped(a.units) : built.secret;
+	// A correction shows where its figure is: the head's (the value, or an MIS's principal), else the section that holds
+	// its pencil, else the first titled block of figures.
+	const atHead = c?.field === (built.valueEdit?.field ?? (a.kind === 'mis' ? 'principal' : 'value'));
+	const holds = (s: SheetSection) =>
+		(s.kind === 'stats' || s.kind === 'payout' || s.kind === 'payouts') &&
+		s.stats.some((x) => x.edit?.field === c?.field);
+	const pencilAt = built.sections.findIndex(holds);
 	const savedSection =
-		c && c.field !== 'value' ? built.sections.findIndex((s) => s.kind === 'stats' && s.title !== undefined) : -1;
+		c && !atHead
+			? pencilAt >= 0
+				? pencilAt
+				: built.sections.findIndex((s) => s.kind === 'stats' && s.title !== undefined)
+			: -1;
 	return {
 		id: a.id,
 		kind: 'asset',
@@ -1219,7 +1581,7 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 		...(c
 			? {
 					saved:
-						c.field === 'value'
+						atHead || c.field === 'value'
 							? { ...savedText(h, a, c), at: 'value' as const }
 							: { ...savedText(h, a, c), at: 'section' as const, section: savedSection }
 				}
